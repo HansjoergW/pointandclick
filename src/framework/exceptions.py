@@ -1,5 +1,4 @@
-"""
-Engine exceptions — Custom exception hierarchy for the Point & Click engine.
+"""Engine exceptions — Custom exception hierarchy for the Point & Click engine.
 
 All engine-specific exceptions inherit from EngineError, providing
 a consistent error handling pattern across the codebase.

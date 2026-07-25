@@ -8,9 +8,9 @@ Tests game mechanics without requiring a display/GPU:
 - Pathfinding
 """
 
-from src.engine.ink_runner import parse_ink_events
-from src.engine.inventory import Inventory
-from src.engine.scene_manager import SceneManager
+from framework.narrative.ink_runner import parse_ink_events
+from framework.scene.inventory import Inventory
+from framework.scene.scene_manager import SceneManager
 
 
 class TestSceneManager:

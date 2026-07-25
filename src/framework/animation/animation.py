@@ -1,5 +1,4 @@
-"""
-Animation — Sprite-sheet renderer and animation state machine.
+"""Animation — Sprite-sheet renderer and animation state machine.
 
 Responsibilities:
 - Load sprite-sheet manifests (JSON)

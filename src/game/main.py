@@ -1,8 +1,7 @@
-"""
-Point & Click Adventure Engine — Main Entry Point
+"""Point & Click Adventure Engine — Game Application Entry Point
 
 Initializes the Arcade window, loads the starting scene,
-and runs the game loop.
+and runs the game loop using the Point & Click Framework.
 """
 
 import arcade
@@ -17,15 +16,15 @@ STARTING_SCENE = "room_street"
 class GameWindow(arcade.Window):
     """Main game window."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
         arcade.set_background_color(arcade.color.BLACK)
 
     def setup(self) -> None:
         """Initialize the game state."""
-        # TODO: Initialize SceneManager
-        # TODO: Initialize Inventory
-        # TODO: Initialize InkRunner
+        # TODO: Initialize SceneManager from framework.scene.scene_manager
+        # TODO: Initialize Inventory from framework.scene.inventory
+        # TODO: Initialize InkRunner from framework.narrative.ink_runner
 
     def on_draw(self) -> None:
         """Render the screen."""
@@ -48,7 +47,7 @@ class GameWindow(arcade.Window):
             self.close()
 
 
-def main():
+def main() -> None:
     """Launch the game."""
     window = GameWindow()
     window.setup()

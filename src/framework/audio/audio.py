@@ -1,5 +1,4 @@
-"""
-Audio Manager — SFX, environment sounds, and background music.
+"""Audio Manager — SFX, environment sounds, and background music.
 
 Responsibilities:
 - Play sound effects triggered by animations (frame-synced)

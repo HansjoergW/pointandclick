@@ -12,7 +12,10 @@ dependencies = [
 ]
 
 [tool.poetry]
-packages = [{ include = "engine", from = "src" }]
+packages = [
+    { include = "framework", from = "src" },
+    { include = "game", from = "src" },
+]
 
 [tool.poetry.group.dev.dependencies]
 pytest = ">=8.0"
@@ -39,7 +42,7 @@ docstring-code-format = true
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["engine"]
+known-first-party = ["framework", "game"]
 
 # ---------- pyright ----------
 [tool.pyright]
@@ -50,6 +53,7 @@ venvPath = "."
 venv = ".venv"
 include = ["src"]
 exclude = ["**/__pycache__"]
+
 
 [build-system]
 requires = ["poetry-core>=2.0"]
