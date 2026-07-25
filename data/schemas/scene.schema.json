@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "scene.schema.json",
+  "title": "Point & Click Scene Definition",
+  "description": "Schema for defining a scene/room in the Point & Click Adventure engine.",
+  "type": "object",
+  "required": ["id", "background_image", "walkbox", "hotspots"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for the scene (e.g. 'room_street').",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "background_image": {
+      "type": "string",
+      "description": "Relative path to the background layer image."
+    },
+    "foreground_image": {
+      "type": ["string", "null"],
+      "description": "Optional relative path to the foreground layer image (rendered on top for parallax)."
+    },
+    "bgm": {
+      "type": ["string", "null"],
+      "description": "Optional relative path to background music file for this scene."
+    },
+    "walkbox": {
+      "type": "array",
+      "description": "Polygon defining the walkable area as an array of [x, y] coordinate pairs.",
+      "items": {
+        "type": "array",
+        "items": { "type": "number" },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "minItems": 3
+    },
+    "hotspots": {
+      "type": "array",
+      "description": "Interactive areas on the scene background.",
+      "items": {
+        "$ref": "#/$defs/hotspot"
+      }
+    },
+    "player_start": {
+      "type": "array",
+      "description": "Default [x, y] position where the player spawns in this scene.",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2
+    }
+  },
+  "$defs": {
+    "hotspot": {
+      "type": "object",
+      "required": ["id", "polygon", "actions"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique hotspot identifier within the scene."
+        },
+        "polygon": {
+          "type": "array",
+          "description": "Polygon defining the clickable area as [x, y] pairs.",
+          "items": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name shown to the player on hover."
+        },
+        "walk_to": {
+          "type": "array",
+          "description": "Position [x, y] where the player walks before interacting.",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "actions": {
+          "type": "object",
+          "description": "Map of verb -> action. Actions can be plain text, 'ink:<knot>', 'change_scene:<scene_id>', or 'add_item:<item_id>'.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

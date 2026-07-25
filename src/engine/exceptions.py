@@ -1,0 +1,62 @@
+"""
+Engine exceptions — Custom exception hierarchy for the Point & Click engine.
+
+All engine-specific exceptions inherit from EngineError, providing
+a consistent error handling pattern across the codebase.
+"""
+
+
+class EngineError(Exception):
+    """Base exception for all engine errors."""
+
+
+class SceneNotFoundError(EngineError):
+    """Raised when a scene JSON file cannot be found or loaded."""
+
+    def __init__(self, scene_id: str) -> None:
+        self.scene_id = scene_id
+        super().__init__(f"Scene not found: '{scene_id}'")
+
+
+class HotspotError(EngineError):
+    """Raised when a hotspot definition is invalid or missing."""
+
+    def __init__(self, hotspot_id: str, message: str = "") -> None:
+        self.hotspot_id = hotspot_id
+        detail = f": {message}" if message else ""
+        super().__init__(f"Hotspot error for '{hotspot_id}'{detail}")
+
+
+class InkEvaluationError(EngineError):
+    """Raised when an Ink knot evaluation fails."""
+
+    def __init__(self, knot_name: str, message: str = "") -> None:
+        self.knot_name = knot_name
+        detail = f": {message}" if message else ""
+        super().__init__(f"Ink evaluation error at knot '{knot_name}'{detail}")
+
+
+class InventoryError(EngineError):
+    """Raised when an inventory operation fails."""
+
+    def __init__(self, item_id: str, message: str = "") -> None:
+        self.item_id = item_id
+        detail = f": {message}" if message else ""
+        super().__init__(f"Inventory error for item '{item_id}'{detail}")
+
+
+class AssetNotFoundError(EngineError):
+    """Raised when a required asset file is missing."""
+
+    def __init__(self, asset_path: str) -> None:
+        self.asset_path = asset_path
+        super().__init__(f"Asset not found: '{asset_path}'")
+
+
+class SchemaValidationError(EngineError):
+    """Raised when a JSON file fails schema validation."""
+
+    def __init__(self, file_path: str, message: str = "") -> None:
+        self.file_path = file_path
+        detail = f": {message}" if message else ""
+        super().__init__(f"Schema validation failed for '{file_path}'{detail}")

@@ -1,0 +1,4 @@
+# This directory contains sprite-sheets and Aseprite source files.
+# Subdirectories:
+#   - characters/  — Player and NPC sprites
+#   - items/       — Inventory item icons

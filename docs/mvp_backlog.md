@@ -1,0 +1,111 @@
+# MVP Implementation Backlog
+
+This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" Minigame).
+
+## Division of Responsibilities
+
+### AI Autonomous Tasks
+- **Coding:** Implementing the Python core logic, including `InkRunner` integration, engine-to-narrative bindings, inventory UI, drawing/rendering routines, and basic pathfinding/walking.
+- **Testing:** Writing unit and integration tests under `tests/` and ensuring 90%+ code coverage.
+- **Validation:** JSON schema validation for scenes, sprites, and inventory.
+- **Linting & Formatting:** Running Ruff format/check and Pyright type-checking to keep the codebase clean.
+
+### User Tasks (Collaboration Required)
+- **Asset Creation:** Providing/drawing backgrounds (`street_bg.png`, `street_fg.png`, etc.) and character sprites (idle/walking animations).
+- **Audio Assets:** Providing sound effects or background music (if desired).
+- **Dependency Approval:** Reviewing and approving the installation of new dependencies (e.g., `ink-py` or other Ink parser libraries).
+- **Playtesting:** Running and testing the visual components since the AI runs in a headless environment and cannot visually playtest the OpenGL arcade window.
+
+---
+
+## 1. Setup & Dependencies
+
+- [ ] **Task 1.1: Ink Parser Library Approval & Installation**
+  - **Description:** Ink integration requires a runtime (e.g., `ink-py` / `ink-purchased` / compiling to JSON using `inklecate` and reading it).
+  - **Responsibility:** AI proposes library options; User approves; AI installs and updates `pyproject.toml`.
+  - **Verification:** `poetry install` succeeds.
+
+---
+
+## 2. Narrative Bridge (Ink Integration)
+
+- [ ] **Task 2.1: Implement `InkRunner` Class**
+  - **Description:** Complete the implementation in [ink_runner.py](file:///c:/ieu/projects/pointAndClick/src/engine/ink_runner.py) to load compiled story JSON files, evaluate knots/stitches, and get/set story variables.
+  - **Responsibility:** AI.
+  - **Verification:** Unit tests in `tests/test_gameplay.py` passing for the running story.
+
+- [ ] **Task 2.2: Compile Ink Script to JSON**
+  - **Description:** Set up a compilation workflow or build script to compile `dialogue/main_story.ink` into `dialogue/main_story.json` so the Python runtime can load it.
+  - **Responsibility:** AI (scripting), User (approving tool dependencies like `inklecate`).
+  - **Verification:** `main_story.json` is generated and loaded successfully.
+
+---
+
+## 3. Graphics & Asset Pipeline
+
+- [ ] **Task 3.1: Provide Background & Foreground Images**
+  - **Description:** Create images for `room_street` (background + foreground layer for parallax/depth), `room_alley`, and `room_inside`.
+  - **Responsibility:** User (can request AI to generate placeholders using the image generation tool, but final art is up to User).
+  - **Verification:** PNG files present in `assets/backgrounds/`.
+
+- [ ] **Task 3.2: Provide Player Sprite Sheet**
+  - **Description:** Create sprite sheet for player characters (idle, walking left/right).
+  - **Responsibility:** User / AI (Aseprite or PNG format).
+  - **Verification:** Sprite sheet and JSON manifest (conforming to `sprite.schema.json`) present in `assets/sprites/`.
+
+- [ ] **Task 3.3: Implement Asset Pipeline (Aseprite CLI Export)**
+  - **Description:** Implement `scripts/export_sprites.py` to automate exporting sprites from Aseprite (if used).
+  - **Responsibility:** AI.
+  - **Verification:** `poetry run python scripts/export_sprites.py` executes without errors.
+
+---
+
+## 4. Engine & UI Rendering
+
+- [ ] **Task 4.1: Render Background & Foreground Layers**
+  - **Description:** Implement image loading and z-ordered drawing of background/foreground PNGs in `SceneManager` / `GameWindow.on_draw`.
+  - **Responsibility:** AI.
+  - **Verification:** Run game and visually inspect (User).
+
+- [ ] **Task 4.2: Draw Walkbox and Hotspots (Debug Mode)**
+  - **Description:** Add a debug toggling key (e.g., `F3` or `D`) to render the walkbox outlines and hotspot polygon outlines to assist with positioning/testing.
+  - **Responsibility:** AI.
+  - **Verification:** Toggle outline rendering in-game.
+
+- [ ] **Task 4.3: Implement Dialog Textbox UI**
+  - **Description:** Render dialog text overlay and NPC names at the bottom of the screen when Ink output is displayed.
+  - **Responsibility:** AI.
+  - **Verification:** Dialog text is legible and advances on click.
+
+- [ ] **Task 4.4: Implement Inventar / UI Bar**
+  - **Description:** Implement an inventory UI bar (e.g., at the top or bottom of the screen) that shows current inventory items.
+  - **Responsibility:** AI.
+  - **Verification:** Items appear in inventory bar when picked up.
+
+---
+
+## 5. Player Character & Interaction Logic
+
+- [ ] **Task 5.1: Implement Player Movement & Basic Pathfinding**
+  - **Description:** Integrate pathfinding logic (using [pathfinding.py](file:///c:/ieu/projects/pointAndClick/src/engine/pathfinding.py)) to move the player toward clicked walkable coordinates.
+  - **Responsibility:** AI.
+  - **Verification:** Player moves to target position, constrained inside the walkbox.
+
+- [ ] **Task 5.2: Handle Hotspot Clicks & Action Dispatching**
+  - **Description:** Identify clicked hotspots, move player to their `walk_to` position, and trigger the action (either evaluating an Ink knot, changing scene, or showing description).
+  - **Responsibility:** AI.
+  - **Verification:** Clicking "Alter Mann" walks the player to him and triggers `npc_talk` knot.
+
+- [ ] **Task 5.3: Implement Item Use on Hotspots**
+  - **Description:** Support selecting an item from the inventory and clicking a hotspot to trigger actions like `use_item_key`.
+  - **Responsibility:** AI.
+  - **Verification:** Clicking door with `key` selected triggers `use_key_on_door`.
+
+---
+
+## 6. Integration & Polish
+
+- [ ] **Task 6.1: Run Full MVP Game Loop QA**
+  - **Description:** Run all QA checks (Ruff, Pyright, tests) and playtest the entire story from Street -> Alley -> Find Key -> Street -> Unlock Door -> Inside.
+  - **Responsibility:** AI (QA checks/headless tests), User (Playtesting).
+  - **Verification:** Mini-game is completed without crashes or story lockouts.

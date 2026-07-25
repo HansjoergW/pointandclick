@@ -1,0 +1,4 @@
+# This directory contains background images for scenes.
+# Each scene can have multiple layers:
+#   - *_bg.png  — Background layer (rendered first)
+#   - *_fg.png  — Foreground layer (rendered on top for parallax/depth)
