@@ -50,7 +50,13 @@ Every piece of work (feature, bugfix, refactoring) must be tracked in a structur
   - Always run the `compliance-check` skill to run quality gates and populate Section 3 of active tasks.
 - **Constraint:** Do not create or modify project tasks, guidelines, requirements, or PRDs manually if a specialized skill exists for that purpose.
 
+### 3.1 Guideline- & Skill-First Assurance
+- **Artifact Protection:** Every created or modified artifact (regardless of whether it is code, JSON schemas, tests, or documentation) must be backed and validated by corresponding guidelines and skills.
+- **Guideline First:** If no suitable guideline document exists for a task or artifact type, you MUST create the guideline document first (under `docs/engineering/guidelines/`) and define the core rules before creating the artifact.
+- **Skill First:** If no local skill exists to automate or verify the task/artifact, you MUST define and create a suitable skill under `.agents/skills/` first (using the `skill-creator` skill if applicable) before proceeding with the implementation.
+
 ---
+
 
 ## 4. Compliance & Verification
 
