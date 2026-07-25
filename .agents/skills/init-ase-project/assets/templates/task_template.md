@@ -1,0 +1,99 @@
+# TASK-[ID]: [Title]
+
+## metadata
+- **Status:** PLANNED | UNDER_REVIEW | READY_TO_IMPLEMENT | IN_PROGRESS | VALIDATING | COMPLETED
+- **Task Type:** FEATURE_IMPLEMENTATION | BUG_FIX | REFACTORING
+- **References:** 
+  - Requirement: [Link to doc/product/requirements/...] (Optional, e.g., empty for pure refactorings)
+  - Bug Report: [Link to bug description / issue] (Optional)
+  - ADR (Architecture Decision Record): [Link to doc/engineering/adr/...] (Optional)
+  - Active Guidelines: [Link to doc/engineering/guidelines/...] (Always linked, applies implicitly)
+- **Traceability & History (For Analysis):**
+  - **Conversation ID:** `[Insert Conversation ID here]`
+  - **Design & Thought Log:** [TASK-[ID]-thoughts.md](../../../scratch/TASK-[ID]-thoughts.md) (Optional)
+  - **Execution Logs Archive:** [TASK-[ID]-logs.zip](./[Optional-relative-path-to-zip]) (Created during archiving)
+
+---
+
+## I. WHAT (Definition & Scope)
+<!--
+To be filled out during the task planning phase and frozen after review. 
+No modifications allowed during implementation without moving the task back to UNDER_REVIEW.
+-->
+
+### 1. Goal
+[Brief description of the goal in 2-3 sentences. What is the problem, what is the solution?]
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] Criterion 1 (e.g., "The CLI command `payment refund <id>` exists")
+- [ ] Criterion 2 (e.g., "Invalid input raises a PaymentValidationError")
+*Note: Focus purely on observable behavior and requirements, not on implementation details.*
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+<!-- 
+Architecture and design decisions must be clarified during the review phase. 
+This prevents the agent or developer from making ad-hoc structural decisions during implementation.
+If a decision affects the global architecture, write an ADR first or update the global Guidelines.
+-->
+- **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
+- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
+- **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
+- **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
+
+---
+
+## II. HOW (Implementation Log)
+<!--
+To be filled out continuously by the executing Agent / Developer during implementation.
+-->
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+*(If deviations were necessary, document them here explicitly with justification)*
+
+### 2. Implementation Checklist & Files Changed
+
+#### Source Code Changes
+- [ ] **Component: [Component Name]**
+  - [NEW/MODIFY/DELETE] [filename.py](file:///absolute/path/to/file.py)
+
+#### Test Code Changes (New & Modified Tests)
+- [ ] **Unit Tests**
+  - [NEW/MODIFY/DELETE] [test_filename.py](file:///absolute/path/to/test_filename.py)
+- [ ] **Integration & Smoke Tests**
+  - [NEW/MODIFY/DELETE] [test_it_filename.py](file:///absolute/path/to/test_it_filename.py)
+
+### 3. Execution Log / Notes
+[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+
+---
+
+## III. QA (Validation & Quality Gate)
+<!--
+Executed after implementation is complete to demonstrate compliance with quality standards.
+-->
+
+### 1. Automated Verification
+- [ ] **Unit Tests:** [Description & Command] -> `pytest tests/unit/test_xyz.py`
+- [ ] **Integration Tests:** [Description & Command] -> `pytest tests/integration/test_xyz.py`
+- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run black --check . && poetry run ruff check .`
+
+### 2. Compliance Check
+- [ ] Layer boundaries are respected (e.g., no direct DB access from the Interface Layer).
+- [ ] Test coverage meets the framework's threshold requirements.
+
+### 3. Test & Verification Output
+```bash
+# Copy and paste the terminal output of the successful test runs here
+```
+
+---
+
+## IV. Post-Implementation & Archiving
+<!--
+Steps to execute when closing the task.
+-->
+- [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-[ID]-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.

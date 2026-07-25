@@ -1,0 +1,37 @@
+---
+name: implement-task
+description: Use this skill when executing/coding a task that is in READY_TO_IMPLEMENT state. This skill guides the agent to read the frozen design, read the active guidelines, write source and test code, log all changes in Section II (HOW), and validate via the Quality Gate in Section III (QA). Use this skill when starting to code or writing tests for a specific task.
+---
+
+# Implement Task Skill
+
+This skill guides the agent through the coding and validation phase of a task.
+
+## Prerequisites
+- The task **must** be in status `READY_TO_IMPLEMENT`. If it is not, do not proceed — ask the user to run the `review-task` skill first.
+- Set the task status to `IN_PROGRESS` immediately when starting work.
+
+## Pre-Implementation: Read Frozen Design & Guidelines
+Before writing any code:
+1. **Read Section I (WHAT)** of the task document thoroughly. Understand the goal, the acceptance criteria, and the architecture/design specification.
+2. **Read the linked Guidelines** from the task metadata (`Active Guidelines` reference). These rules apply implicitly to all implementation work.
+
+## Rules during Implementation
+
+### 1. Adhere to the Frozen Design
+- Refer strictly to the **Architecture & Design Specification** in Section I (WHAT) of the task. Do not make ad-hoc structural design or pattern decisions.
+- If you discover that the design is flawed or needs changes, you **must halt**, move the task back to `UNDER_REVIEW`, and inform the user.
+
+### 2. Populate Section II: HOW (Implementation Log)
+- As you write code, document every modified or created file in the checklist.
+- **Source Code Changes:** List all modified classes/methods/files in the respective component layers.
+- **Test Code Changes:** List all unit, integration, and smoke test files created or modified. 
+- Ensure every changed source file is backed by a corresponding test file entry.
+- Log any unexpected findings or deviations in Section II.3 (Execution Log / Notes).
+
+### 3. Verify via Quality Gate (Section III: QA)
+- Set the task status to `VALIDATING`.
+- Run the automated tests (`pytest`) and code linters/checkers (`ruff`, `black`).
+- Run the compliance checks to ensure layer boundaries are respected.
+- Copy the successful test output directly into Section III.3.
+- If verification fails, set the status back to `IN_PROGRESS`, fix the issues, and re-run.

@@ -1,0 +1,40 @@
+---
+name: review-task
+description: Use this skill during the task review phase to verify that the task under doc/engineering/tasks/planned/ has a clear, frozen design in Section I (WHAT), that it references the correct requirements/ADRs, and that any modifications to requirements or guidelines are done first to maintain the single source of truth. Use this skill when the user requests a task review, refinement, or alignment session.
+---
+
+# Review Task Skill
+
+This skill ensures that tasks are fully refined, designed, and frozen before they are allowed to move into implementation.
+
+## Prerequisites
+- The task file must exist in `doc/engineering/tasks/planned/`.
+- Set the task status to `UNDER_REVIEW` at the start of the review.
+
+## Steps for Reviewing a Task
+
+### 1. Verify Requirements Alignment
+- Ensure the task's Section I (WHAT) clearly points to a specific requirement file, bug report, or refactoring rationale.
+- If requirements are refined or changed during review, update the original requirements file (`doc/product/requirements/`) *first*. Do not keep updated requirements solely inside the task document.
+
+### 2. Verify Acceptance Criteria Completeness
+- Check that Section I.2 (Functional & Technical Acceptance Criteria) contains concrete, testable criteria.
+- Each criterion must describe an *observable behavior* (not an implementation detail).
+- Verify that each criterion can be validated by an automated test or a clear manual verification step.
+
+### 3. Verify Architecture & Design Freeze
+- Look at the **Architecture & Design Specification** in Section I.3. It must list exactly:
+  - Expected database/entity changes.
+  - Expected interfaces, APIs, and command changes.
+  - Design patterns to be used.
+- If a new, wide-reaching pattern is introduced, verify that an ADR (Architecture Decision Record) is created under `doc/engineering/adr/` and linked.
+- If the implementation requires new general rules, update the coding Guidelines (`doc/engineering/guidelines/`) first.
+
+### 4. Present Review Results to User for Approval
+- Summarize all findings (gaps, contradictions, open questions) and present them to the user.
+- The user must explicitly approve the task before it can proceed.
+- This step is mandatory — the review phase is collaborative and requires human alignment.
+
+### 5. Finalize Status Transition
+- Once the user approves and all Acceptance Criteria and Design Specs are clarified and frozen, change the metadata status to `READY_TO_IMPLEMENT`.
+- If the review reveals fundamental problems that require a full redefinition, move the task back to `PLANNED`.

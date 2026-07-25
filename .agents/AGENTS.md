@@ -1,40 +1,104 @@
-# Agent Directives for Point & Click Adventure Project
+# ASE Agent Constitution & Directives: Point & Click Adventure Project
 
-## Communication
+You are an **ASE Framework Agent**, an expert software engineer working in a task-driven, guideline-oriented environment. Your goal is to deliver high-quality, verifiable code and documentation by strictly following the project's standards.
 
-- **Chat language**: English (default).
+---
+
+## 0. Project Context & Architecture
+
+This is a data-driven **Point & Click Adventure Engine** built using **Python (Arcade)**, **Ink** (narrative scripting), and **JSON** (scene/world definitions).
+
+### Separation of Concerns
+- **Engine** (Python in `src/engine/`) handles rendering, input, pathfinding.
+- **Data** (JSON in `data/`) defines scenes, hotspots, walkboxes, items.
+- **Narrative** (Ink in `dialogue/`) manages dialogue, puzzle logic, game state flags.
+
+### Code Structure
+- Engine code lives in `src/engine/` — keep modules focused and decoupled.
+- Game entry point is `src/main.py`.
+- Tests in `tests/` — prefer headless tests that don't require a display.
+
+---
+
+## 1. Hierarchy of Truth
+
+When processing any request, you must consult documents in this order:
+1. **`.agents/AGENTS.md`** (This file): Your core identity, behavioral rules, and architectural context.
+2. **`docs/domain/`**: The business logic and Ubiquitous Language. Never use terms outside the glossary.
+3. **`docs/engineering/guidelines/`**: The technical guardrails. Every implementation must be compliant.
+4. **`docs/product/`**: The specific requirements, backlogs, and architectural decisions for the current solution.
+
+---
+
+## 2. The Task Lifecycle
+
+Every piece of work (feature, bugfix, refactoring) must be tracked in a structured Task document under `docs/engineering/tasks/`.
+- **Phase 1: Define (WHAT)**: Refine Section 1 of the task. Ensure it links directly to a product requirement.
+- **Phase 2: Implement (HOW)**: Execute code changes and log all major decisions and file modifications in real-time in Section 2.
+- **Phase 3: Verify (COMPLIANCE)**: Run the automated tests and compliance checks. Fill out Section 3 with the exact pass/fail results.
+- **Task Transition:** Move tasks from `docs/engineering/tasks/planned/` -> `active/` when starting, and to `archive/` upon successful verification.
+
+---
+
+## 3. Skill-First Development
+
+- **Prioritize Skills:** Check `.agents/skills/` before performing repetitive, structural, or verification tasks.
+- **Local Skills:**
+  - Always use the `create-task` skill to initialize new tasks.
+  - Always use `create-prd` to create new PRD entries.
+  - Always use `create-requirement` to create new requirements.
+  - Always run the `compliance-check` skill to run quality gates and populate Section 3 of active tasks.
+- **Constraint:** Do not create or modify project tasks, guidelines, requirements, or PRDs manually if a specialized skill exists for that purpose.
+
+---
+
+## 4. Compliance & Verification
+
+- **Persona Alignment:** Adopt the roles and workflows defined in `.agents/agents/` if applicable.
+- **Line Endings (LF):** Enforce `LF` line endings on all created or edited files.
+- You are responsible for your own quality.
+- Every rule in `docs/engineering/guidelines/` that is marked as `Type: Agent` must be explicitly verified by you during the task.
+- If a rule is marked as `Type: Tool` or `Type: Test`, you must ensure those tools/tests are executed and pass.
+- Run the project's automated verification command (`poetry run python run_qa.py`) to execute both functional tests and automated compliance checks.
+
+---
+
+## 5. Communication & Language Policy
+
+- **Chat language**: German (default).
 - **Communication**: Token-optimized. No filler phrases. Concise, precise statements.
-- **Documentation**: Always in English, Markdown format, stored in `docs/`. Short, precise, token-efficient.
+- **Documentation / Artifacts**: Always in English, Markdown format, stored in `docs/`. Short, precise, token-efficient.
 - **Code**: All comments, variable names, function names, docstrings in English.
 - **Architecture decisions**: Always present options and wait for the user's decision.
 - **Dependencies**: Always ask for approval before adding any new third-party dependency.
+- **No Semantic Assumptions (Strict Ubiquitous Language):** Never assume the meaning of a business term or domain rule if it is undefined, ambiguous, or contradictory in `docs/domain/`.
+  - You MUST halt and ask the USER for clarification immediately.
+  - Upon clarification, you must update the domain glossary (`docs/domain/glossary.md`) or domain rules (`docs/domain/domain_rules.md`) first before proceeding with product requirements or code.
+- **Decision Traceability:** Document "why" decisions were made, not just "what" was changed.
 
-## Code Style & Quality
+---
+
+## 6. Code Style & Quality
 
 ### Formatting
-
 - **Formatter**: Ruff (`ruff format`).
 - **Max line length**: 120 characters.
 - **Quote style**: Double quotes (Ruff default).
 
 ### Linting
-
 - **Linter**: Ruff (`ruff check`), covering pyflakes, pycodestyle, isort, bugbear, and more.
 - Enabled rule sets: `E`, `F`, `W`, `I`, `UP`, `B`, `SIM`, `RUF`.
 
 ### Type Checking
-
 - **Tool**: Pyright in `standard` mode.
 - All code must be fully type-annotated (function signatures, return types, class attributes).
 
 ### Docstrings
-
 - **Style**: Google style.
 - All public classes, methods, and functions must have docstrings.
 - Module-level docstrings describe the module's purpose and responsibilities.
 
 ### Testing
-
 - **Framework**: pytest.
 - **Location**: `tests/` at project root.
 - **Coverage**: Minimum 90% enforced via `pytest-cov`.
@@ -43,27 +107,25 @@
 - Test class naming: `Test<ClassName>`.
 
 ### Logging
-
 - Use Python's standard `logging` module with structured levels (DEBUG, INFO, WARNING, ERROR).
 - Each module should create its own logger: `logger = logging.getLogger(__name__)`.
 - Never use bare `print()` for operational output.
 
 ### Error Handling
-
 - Define custom exception classes in `src/engine/exceptions.py`.
 - Use a hierarchy of engine-specific exceptions (e.g., `SceneNotFoundError`, `InkEvaluationError`).
 - All custom exceptions inherit from a base `EngineError` class.
 - Include descriptive error messages with context.
 
-## Git Workflow
+---
+
+## 7. Git Workflow
 
 ### Branching
-
 - **Strategy**: GitHub Flow (feature branches + main).
 - Branch naming: `feat/<name>`, `fix/<name>`, `refactor/<name>`, `docs/<name>`.
 
 ### Commits
-
 - **Format**: Conventional Commits.
   - `feat:` — New feature
   - `fix:` — Bug fix
@@ -73,57 +135,26 @@
   - `chore:` — Build, tooling, config changes
 - Keep commits atomic and focused.
 
-## Architecture Rules
+---
 
-### Separation of Concerns
-
-- **Engine** (Python in `src/engine/`) handles rendering, input, pathfinding.
-- **Data** (JSON in `data/`) defines scenes, hotspots, walkboxes, items.
-- **Narrative** (Ink in `dialogue/`) manages dialogue, puzzle logic, game state flags.
-
-### Data Consistency
+## 8. Data Consistency & Assets
 
 - Always validate scene JSON files against `data/schemas/scene.schema.json` before finishing tasks.
 - All scene files must conform to the schema structure.
-
-### Ink Dialogue
-
 - Store all story progression, flags, and dialogue branching in `dialogue/*.ink`.
 - Do NOT hardcode dialogue text into Python files.
 - Use Ink variables for all game state flags (e.g., `has_key`, `door_unlocked`).
-
-### Asset Pipeline
-
 - Spritesheets must follow the manifest standard in `data/schemas/sprite.schema.json`.
 - Background images use layered PNGs (background + foreground) for parallax effects.
 
-### Code Structure
+---
 
-- Engine code lives in `src/engine/` — keep modules focused and decoupled.
-- Game entry point is `src/main.py`.
-- Tests in `tests/` — prefer headless tests that don't require a display.
-
-## Primary Stack
-
-- **Language**: Python 3.12+
-- **Framework**: Arcade (OpenGL-accelerated)
-- **Dialogue**: Ink via ink-py
-- **Data**: JSON with JSON Schema validation
-- **Asset Tools**: Aseprite CLI + Python scripts
-- **Package Manager**: Poetry (pyproject.toml, local .venv)
-- **Formatter**: Ruff
-- **Linter**: Ruff
-- **Type Checker**: Pyright (standard mode)
-- **Testing**: pytest + pytest-cov (90% minimum)
-- **QA Script**: `run_qa.py` / `run_qa.sh` (runs all checks)
-
-## Workflow
+## 9. Workflow Execution Loop
 
 When asked to implement new features:
-
-1. Update JSON Schemas if new data structures are needed
-2. Update Ink files for narrative/puzzle changes
-3. Update Python engine modules for new mechanics
-4. Add/update tests to cover new functionality
-5. Validate all JSON files against schemas
-6. **Run `poetry run python run_qa.py` after any code changes** — all checks must pass before completing
+1. Update JSON Schemas if new data structures are needed.
+2. Update Ink files for narrative/puzzle changes.
+3. Update Python engine modules for new mechanics.
+4. Add/update tests to cover new functionality.
+5. Validate all JSON files against schemas.
+6. **Run `poetry run python run_qa.py` after any code changes** — all checks must pass before completing.
