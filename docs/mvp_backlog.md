@@ -20,7 +20,7 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
 
 ## 1. Setup & Dependencies
 
-- [ ] **Task 1.1: Ink Parser Library Approval & Installation**
+- [x] **Task 1.1: Ink Parser Library Approval & Installation**
   - **Description:** Ink integration requires a runtime (e.g., `ink-py` / `ink-purchased` / compiling to JSON using `inklecate` and reading it).
   - **Responsibility:** AI proposes library options; User approves; AI installs and updates `pyproject.toml`.
   - **Verification:** `poetry install` succeeds.

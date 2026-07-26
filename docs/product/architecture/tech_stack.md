@@ -13,7 +13,7 @@ This document serves as the single source of truth for all technologies, framewo
 | :--- | :--- | :--- | :--- |
 | **Programming Language** | Python | `>=3.12` | Core programming language for engine, game logic, and scripting. |
 | **Graphics Engine** | Arcade | `>=3.0` | OpenGL-accelerated 2D graphics framework used for window management, drawing, and input. |
-| **Dialogue Engine** | Ink | *TBD* (via ink-py) | Narrative scripting language for dialogue flow and puzzle state. |
+| **Dialogue Engine** | Ink | `bink>=0.7.1` | Narrative scripting language for dialogue flow and puzzle state. |
 | **Data Validation** | jsonschema | `>=4.0` | Validation of scenes, sprites, and inventory JSON files against schemas. |
 
 ---
@@ -34,4 +34,5 @@ This document serves as the single source of truth for all technologies, framewo
 ## 3. Asset Pipeline
 
 - **Aseprite CLI:** Used for automated pixel art sprite sheet rendering and atlas packing.
+- **Ink Compiler (inklecate):** Located under `localtools/inklecate/` to compile `.ink` files into `.json` narrative assets.
 - **Python Manifest Exporter:** Automatically generates JSON manifests matching `sprite.schema.json`.

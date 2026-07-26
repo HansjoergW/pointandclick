@@ -9,6 +9,7 @@ license = { text = "MIT" }
 dependencies = [
     "arcade>=3.0",
     "jsonschema>=4.0",
+    "bink (>=0.7.1,<0.8.0)",
 ]
 
 [tool.poetry]

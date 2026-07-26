@@ -35,6 +35,22 @@ files = [
 ]
 
 [[package]]
+name = "bink"
+version = "0.7.1"
+description = "Runtime for Ink, a scripting language for writing interactive narrative"
+optional = false
+python-versions = "*"
+groups = ["main"]
+files = [
+    {file = "bink-0.7.1-py3-none-macosx_10_15_x86_64.whl", hash = "sha256:14798be6e636a7bd033e59d08c20363bffff8b67c0db09a83d7a2c501e7c4ffa"},
+    {file = "bink-0.7.1-py3-none-macosx_14_0_arm64.whl", hash = "sha256:64a413dc09c79070ebe77e929b2ae695a43ea3170de21e24091fd508c3f57956"},
+    {file = "bink-0.7.1-py3-none-manylinux_2_17_aarch64.whl", hash = "sha256:902eee433b3811847f59e47d53f43c791d30e2353877513d784f7831cb406747"},
+    {file = "bink-0.7.1-py3-none-manylinux_2_17_x86_64.whl", hash = "sha256:103f1dc866b46363ab94244740e75276bf7213a1d14542ab8d22c29a2bcf9a94"},
+    {file = "bink-0.7.1-py3-none-win_amd64.whl", hash = "sha256:0966445c4e53ce01605b330ec03e906848bea61558a3eb10f059985bdbf6bced"},
+    {file = "bink-0.7.1.tar.gz", hash = "sha256:a254edde170c39809af307bddaecc5fdbf834dcd3d3252c70de2b0a59d37b732"},
+]
+
+[[package]]
 name = "cffi"
 version = "2.1.0"
 description = "Foreign Function Interface for Python calling C code."
@@ -854,4 +870,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12"
-content-hash = "8204f99247d6404161f06c0a24d49f61c29b061859178d369d73e443fda60516"
+content-hash = "ddc4355c05c0a432bfafc6e53022d2f54958c7f31a9a5eb126e265105963684a"

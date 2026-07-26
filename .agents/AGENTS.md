@@ -19,6 +19,36 @@ This is a data-driven **Point & Click Adventure Engine** built using **Python (A
 - Game entry point is `src/game/main.py`.
 - Tests in `tests/` — prefer headless tests that don't require a display.
 
+### Directory & Resource Mapping
+To locate information and resources quickly, refer to this mapping:
+- **Core Engine Framework:** `src/pacframework/`
+  - *Scene Management:* [scene_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/scene/scene_manager.py)
+  - *Inventory & Items:* [inventory.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/scene/inventory.py)
+  - *Narrative Runner:* [ink_runner.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/narrative/ink_runner.py)
+  - *Pathfinding:* [pathfinding.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/navigation/pathfinding.py)
+  - *Exceptions:* [exceptions.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/exceptions.py)
+- **Game Entry Point:** [main.py](file:///c:/ieu/projects/pointAndClick/src/game/main.py)
+- **Data & Configuration:**
+  - *Scene JSON Definitions:* `data/scenes/`
+  - *JSON Validation Schemas:* `data/schemas/`
+  - *Item Database:* [items.json](file:///c:/ieu/projects/pointAndClick/data/items.json)
+- **Narrative Scripting:** [main_story.ink](file:///c:/ieu/projects/pointAndClick/dialogue/main_story.ink)
+- **Assets (Sprites, Backgrounds):** `assets/`
+- **Specifications & Documentation:**
+  - *Requirements Specifications:* `docs/product/requirements/`
+  - *System Architecture:* `docs/product/architecture/`
+  - *Domain Glossary:* [glossary.md](file:///c:/ieu/projects/pointAndClick/docs/domain/glossary.md)
+  - *Domain Business Rules:* [domain_rules.md](file:///c:/ieu/projects/pointAndClick/docs/domain/domain_rules.md)
+  - *MVP Backlog:* [mvp_backlog.md](file:///c:/ieu/projects/pointAndClick/docs/mvp_backlog.md)
+- **Development & Verification:**
+  - *Active Tasks (WHAT/HOW/QA):* `docs/engineering/tasks/active/`
+  - *Planned Tasks:* `docs/engineering/tasks/planned/`
+  - *Archived Tasks:* `docs/engineering/tasks/archive/`
+  - *Engineering Guidelines:* `docs/engineering/guidelines/`
+  - *Functional Tests:* `tests/functional/`
+  - *Compliance & Architecture Tests:* `tests/compliance/`
+  - *QA Runner:* [run_qa.py](file:///c:/ieu/projects/pointAndClick/run_qa.py) (run via `poetry run python run_qa.py`)
+
 ---
 
 ## 1. Hierarchy of Truth
