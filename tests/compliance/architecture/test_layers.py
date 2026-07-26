@@ -32,9 +32,9 @@ def get_imports_from_file(file_path: Path) -> list[str]:
 @pytest.mark.compliance("ARC-LAY-002-C-01")
 def test_framework_does_not_import_game() -> None:
     """Verifies that framework code does not import from the game application layer."""
-    framework_dir = SRC_DIR / "framework"
+    pacframework_dir = SRC_DIR / "pacframework"
 
-    for py_file in framework_dir.rglob("*.py"):
+    for py_file in pacframework_dir.rglob("*.py"):
         imports = get_imports_from_file(py_file)
         for imp in imports:
             assert not (imp == "game" or imp.startswith("game.")), (
@@ -44,10 +44,10 @@ def test_framework_does_not_import_game() -> None:
 
 def test_framework_internal_dependencies() -> None:
     """Verifies dependency directions within the framework layers."""
-    framework_dir = SRC_DIR / "framework"
+    pacframework_dir = SRC_DIR / "pacframework"
 
-    for py_file in framework_dir.rglob("*.py"):
-        relative_path = py_file.relative_to(framework_dir)
+    for py_file in pacframework_dir.rglob("*.py"):
+        relative_path = py_file.relative_to(pacframework_dir)
         module_parts = relative_path.parts
 
         if not module_parts:
@@ -57,7 +57,7 @@ def test_framework_internal_dependencies() -> None:
         imports = get_imports_from_file(py_file)
 
         for imp in imports:
-            if imp.startswith("framework."):
+            if imp.startswith("pacframework."):
                 imported_module = imp.split(".")[1]
                 # Rule: narrative must not depend on scene, navigation, animation, or audio
                 if current_module == "narrative":

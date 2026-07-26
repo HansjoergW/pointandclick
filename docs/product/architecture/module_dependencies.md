@@ -11,7 +11,7 @@ graph TD
         GameMain["main.py (Game Loop / Window)"]
     end
 
-    subgraph Framework_Layer ["Point & Click Framework (src/framework/)"]
+    subgraph Framework_Layer ["Point & Click Framework (src/pacframework/)"]
         SceneMod["scene (SceneManager)"]
         NavMod["navigation (Pathfinding)"]
         NarrativeMod["narrative (InkRunner)"]

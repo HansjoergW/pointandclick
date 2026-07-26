@@ -22,9 +22,9 @@ class GameWindow(arcade.Window):
 
     def setup(self) -> None:
         """Initialize the game state."""
-        # TODO: Initialize SceneManager from framework.scene.scene_manager
-        # TODO: Initialize Inventory from framework.scene.inventory
-        # TODO: Initialize InkRunner from framework.narrative.ink_runner
+        # TODO: Initialize SceneManager from pacframework.scene.scene_manager
+        # TODO: Initialize Inventory from pacframework.scene.inventory
+        # TODO: Initialize InkRunner from pacframework.narrative.ink_runner
 
     def on_draw(self) -> None:
         """Render the screen."""

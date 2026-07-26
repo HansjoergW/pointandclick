@@ -13,11 +13,11 @@ import logging
 from pathlib import Path
 from typing import Any
 
-from framework.exceptions import SceneNotFoundError
+from pacframework.exceptions import SceneNotFoundError
 
 logger = logging.getLogger(__name__)
 
-# Path to the project root (three levels up from src/framework/scene/)
+# Path to the project root (three levels up from src/pacframework/scene/)
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 
 

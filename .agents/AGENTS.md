@@ -9,13 +9,13 @@ You are an **ASE Framework Agent**, an expert software engineer working in a tas
 This is a data-driven **Point & Click Adventure Engine** built using **Python (Arcade)**, **Ink** (narrative scripting), and **JSON** (scene/world definitions).
 
 ### Separation of Concerns
-- **Framework** (Python in `src/framework/`) handles generic rendering, narrative runner, pathfinding.
+- **Framework** (Python in `src/pacframework/`) handles generic rendering, narrative runner, pathfinding.
 - **Game Application** (Python in `src/game/`) orchestrates the framework and defines the game loop.
 - **Data** (JSON in `data/`) defines scenes, hotspots, walkboxes, items.
 - **Narrative** (Ink in `dialogue/`) manages dialogue, puzzle logic, game state flags.
 
 ### Code Structure
-- Framework code lives in `src/framework/` — keep modules focused and decoupled.
+- Framework code lives in `src/pacframework/` — keep modules focused and decoupled.
 - Game entry point is `src/game/main.py`.
 - Tests in `tests/` — prefer headless tests that don't require a display.
 
@@ -125,7 +125,7 @@ Every piece of work (feature, bugfix, refactoring) must be tracked in a structur
 - Never use bare `print()` for operational output.
 
 ### Error Handling
-- Define custom exception classes in `src/framework/exceptions.py`.
+- Define custom exception classes in `src/pacframework/exceptions.py`.
 - Use a hierarchy of engine-specific exceptions (e.g., `SceneNotFoundError`, `InkEvaluationError`).
 - All custom exceptions inherit from a base `EngineError` class.
 - Include descriptive error messages with context.

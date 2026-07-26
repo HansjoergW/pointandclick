@@ -13,7 +13,7 @@ dependencies = [
 
 [tool.poetry]
 packages = [
-    { include = "framework", from = "src" },
+    { include = "pacframework", from = "src" },
     { include = "game", from = "src" },
 ]
 
@@ -45,7 +45,7 @@ docstring-code-format = true
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["framework", "game"]
+known-first-party = ["pacframework", "game"]
 
 
 
