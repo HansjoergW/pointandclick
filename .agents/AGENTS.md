@@ -53,8 +53,14 @@ Every piece of work (feature, bugfix, refactoring) must be tracked in a structur
 
 ### 3.1 Guideline- & Skill-First Assurance
 - **Artifact Protection:** Every created or modified artifact (regardless of whether it is code, JSON schemas, tests, or documentation) must be backed and validated by corresponding guidelines and skills.
-- **Guideline First:** If no suitable guideline document exists for a task or artifact type, you MUST create the guideline document first (under `docs/engineering/guidelines/`) and define the core rules before creating the artifact.
+- **Guideline First:** If no suitable guideline document exists for a task or artifact type, you MUST create the guideline document first (under `docs/engineering/guidelines/`) and define the core rules before creating the artifact. Use the `create-guideline-rule` skill to add rules.
 - **Skill First:** If no local skill exists to automate or verify the task/artifact, you MUST define and create a suitable skill under `.agents/skills/` first (using the `skill-creator` skill if applicable) before proceeding with the implementation.
+- **Mandatory Verification Levels:**
+  - Every guideline rule must define its checklist verification items.
+  - Priority 1: Automated enforcement via static analysis tools (e.g. Ruff config, Pyright).
+  - Priority 2: Automated testing via custom compliance tests in `tests/compliance/` (decorated with `@pytest.mark.compliance("RULE-ID-C-XX")`).
+  - Priority 3: Logical verification by the Agent during Quality Gates (for rules that cannot be automated).
+  - You MUST create the compliance tests / configurations *before* writing the source implementation of the artifact.
 
 ---
 

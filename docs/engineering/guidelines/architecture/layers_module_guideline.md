@@ -58,4 +58,4 @@ from game.main import GameWindow  # ERROR: Circular dependency / wrong direction
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| ARC-LAY-002-C-01 | Check that no file under `src/framework/` imports anything from `src/game/`. | Tool | `pyright` or simple import grep |
+| ARC-LAY-002-C-01 | Check that no file under `src/framework/` imports anything from `src/game/`. | Test | tests/compliance/architecture/test_layers.py |

@@ -11,7 +11,13 @@
 - Every task must result in a verifiable artifact.
 - Maintain traceability (Vision -> Task -> Code).
 
-## 3. Session Initialization Routine
+## 3. Guideline & Compliance Workflow
+- Before implementing any new feature or refactoring:
+  1. If new design rules or standards are introduced, you **MUST** create or update a guideline file under `docs/engineering/guidelines/` using the `create-guideline-rule` skill first.
+  2. Every rule in the guidelines of `Type: Test` or `Type: Tool` **MUST** have a corresponding automated check (e.g. Ruff rule or Pytest in `tests/compliance/`).
+  3. No task can be finished (`COMPLETED`) unless all compliance tests are written, integrated into `run_qa.py`, and pass.
+
+## 4. Session Initialization Routine
 - Upon starting a new session, the Agent **MUST** read:
   1. `/.agents/AGENTS.md`
   2. `/.rules/*.md`
