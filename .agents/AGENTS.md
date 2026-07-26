@@ -159,6 +159,7 @@ Every piece of work (feature, bugfix, refactoring) must be tracked in a structur
 - Use Ink variables for all game state flags (e.g., `has_key`, `door_unlocked`).
 - Spritesheets must follow the manifest standard in `data/schemas/sprite.schema.json`.
 - Background images use layered PNGs (background + foreground) for parallax effects.
+- **Tech Stack Synchronisation:** Always update `docs/product/architecture/tech_stack.md` when modifying dependencies or package configurations in `pyproject.toml`.
 
 ---
 
