@@ -1,0 +1,31 @@
+{
+  "sprite_id": "player",
+  "image": "assets/sprites/player/player_sheet.png",
+  "frame_size": {
+    "width": 96,
+    "height": 128
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0
+      ],
+      "fps": 1.0,
+      "loop": true
+    },
+    "walk": {
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "fps": 10.0,
+      "loop": true
+    }
+  }
+}

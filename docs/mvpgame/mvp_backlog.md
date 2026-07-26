@@ -48,7 +48,7 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
   - **Responsibility:** User (can request AI to generate placeholders using the image generation tool, but final art is up to User).
   - **Verification:** PNG files present in `assets/backgrounds/`.
 
-- [ ] **Task 3.2: Provide Player Sprite Sheet**
+- [x] **Task 3.2: Provide Player Sprite Sheet**
   - **Description:** Create sprite sheet for player characters (idle, walking left/right).
   - **Responsibility:** User / AI (Aseprite or PNG format).
   - **Verification:** Sprite sheet and JSON manifest (conforming to `sprite.schema.json`) present in `assets/sprites/`.
