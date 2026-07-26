@@ -1,0 +1,14 @@
+# Set default behavior to automatically normalize line endings
+* text=auto
+
+# Enforce LF for source code and documents
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.ink text eol=lf
+*.toml text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
