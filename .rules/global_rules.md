@@ -17,7 +17,10 @@
   2. Every rule in the guidelines of `Type: Test` or `Type: Tool` **MUST** have a corresponding automated check (e.g. Ruff rule or Pytest in `tests/compliance/`).
   3. No task can be finished (`COMPLETED`) unless all compliance tests are written, integrated into `run_qa.py`, and pass.
 
-## 4. Session Initialization Routine
+## 4. Command Execution Guidelines (Tooling & Permissions)
+- **No Command Chaining:** **NEVER** chain terminal commands using `&&`, `;`, or pipe operators in a single shell command tool call. Always execute them as separate, individual tool calls. This ensures the Antigravity sandbox can auto-approve commands based on prefix permissions (e.g. `git`, `poetry`, `Remove-Item`) without prompting the user.
+
+## 5. Session Initialization Routine
 - Upon starting a new session, the Agent **MUST** read:
   1. `/.agents/AGENTS.md`
   2. `/.rules/*.md`
