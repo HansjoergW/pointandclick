@@ -62,7 +62,7 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
 
 ## 4. Engine & UI Rendering
 
-- [ ] **Task 4.1: Render Background & Foreground Layers**
+- [x] **Task 4.1: Render Background & Foreground Layers**
   - **Description:** Implement image loading and z-ordered drawing of background/foreground PNGs in `SceneManager` / `GameWindow.on_draw`.
   - **Responsibility:** AI.
   - **Verification:** Run game and visually inspect (User).

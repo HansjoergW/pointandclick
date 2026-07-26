@@ -43,6 +43,18 @@ class TestSceneManager:
         # Click on empty area
         assert sm.get_hotspot_at(400, 125) is None
 
+    def test_load_scene_textures(self):
+        sm = SceneManager()
+        sm.load_scene("room_street")
+        assert sm.background_texture is not None
+        assert sm.foreground_texture is not None
+
+    def test_draw_scene_layers(self):
+        sm = SceneManager()
+        sm.load_scene("room_street")
+        sm.draw_background(800, 600)
+        sm.draw_foreground(800, 600)
+
 
 class TestInventory:
     """Tests for the Inventory system."""

@@ -13,6 +13,8 @@ import logging
 from pathlib import Path
 from typing import Any
 
+import arcade
+
 from pacframework.exceptions import SceneNotFoundError
 
 logger = logging.getLogger(__name__)
@@ -27,9 +29,11 @@ class SceneManager:
     def __init__(self) -> None:
         self.current_scene: dict[str, Any] | None = None
         self.scenes_path: Path = PROJECT_ROOT / "data" / "scenes"
+        self.background_texture: arcade.Texture | None = None
+        self.foreground_texture: arcade.Texture | None = None
 
     def load_scene(self, scene_id: str) -> dict[str, Any]:
-        """Load a scene definition from JSON.
+        """Load a scene definition from JSON and load layer textures.
 
         Args:
             scene_id: The scene identifier (e.g. 'room_street').
@@ -48,8 +52,59 @@ class SceneManager:
             scene: dict[str, Any] = json.load(f)
 
         self.current_scene = scene
+
+        # Load background texture
+        bg_rel_path = scene.get("background_image")
+        if bg_rel_path:
+            bg_path = PROJECT_ROOT / bg_rel_path
+            if bg_path.exists():
+                self.background_texture = arcade.load_texture(bg_path)
+            else:
+                self.background_texture = None
+        else:
+            self.background_texture = None
+
+        # Load foreground texture
+        fg_rel_path = scene.get("foreground_image")
+        if fg_rel_path:
+            fg_path = PROJECT_ROOT / fg_rel_path
+            if fg_path.exists():
+                self.foreground_texture = arcade.load_texture(fg_path)
+            else:
+                self.foreground_texture = None
+        else:
+            self.foreground_texture = None
+
         logger.info("Loaded scene: %s", scene_id)
         return scene
+
+    def draw_background(self, screen_width: int = 800, screen_height: int = 600) -> None:
+        """Render the scene background layer.
+
+        Args:
+            screen_width: Target rendering width.
+            screen_height: Target rendering height.
+        """
+        if self.background_texture:
+            try:
+                rect = arcade.rect.LBWH(0, 0, screen_width, screen_height)
+                arcade.draw_texture_rect(self.background_texture, rect)
+            except RuntimeError as e:
+                logger.debug("Skipping draw_background (no window context): %s", e)
+
+    def draw_foreground(self, screen_width: int = 800, screen_height: int = 600) -> None:
+        """Render the scene foreground layer (on top of player for parallax depth).
+
+        Args:
+            screen_width: Target rendering width.
+            screen_height: Target rendering height.
+        """
+        if self.foreground_texture:
+            try:
+                rect = arcade.rect.LBWH(0, 0, screen_width, screen_height)
+                arcade.draw_texture_rect(self.foreground_texture, rect)
+            except RuntimeError as e:
+                logger.debug("Skipping draw_foreground (no window context): %s", e)
 
     def get_hotspot_at(self, x: float, y: float) -> dict[str, Any] | None:
         """Find a hotspot at the given screen coordinates.

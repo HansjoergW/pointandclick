@@ -6,6 +6,8 @@ and runs the game loop using the Point & Click Framework.
 
 import arcade
 
+from pacframework.scene.scene_manager import SceneManager
+
 # Game constants
 SCREEN_WIDTH = 800
 SCREEN_HEIGHT = 600
@@ -19,17 +21,20 @@ class GameWindow(arcade.Window):
     def __init__(self) -> None:
         super().__init__(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
         arcade.set_background_color(arcade.color.BLACK)
+        self.scene_manager: SceneManager = SceneManager()
 
     def setup(self) -> None:
         """Initialize the game state."""
-        # TODO: Initialize SceneManager from pacframework.scene.scene_manager
+        self.scene_manager.load_scene(STARTING_SCENE)
         # TODO: Initialize Inventory from pacframework.scene.inventory
         # TODO: Initialize InkRunner from pacframework.narrative.ink_runner
 
     def on_draw(self) -> None:
         """Render the screen."""
         self.clear()
-        # TODO: Draw current scene (background, hotspots, player, foreground)
+        self.scene_manager.draw_background(SCREEN_WIDTH, SCREEN_HEIGHT)
+        # TODO: Draw hotspots (debug), player character
+        self.scene_manager.draw_foreground(SCREEN_WIDTH, SCREEN_HEIGHT)
 
     def on_mouse_press(self, x: int, y: int, button: int, modifiers: int) -> None:
         """Handle mouse click — walk to position or interact with hotspot."""
