@@ -29,12 +29,12 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
 
 ## 2. Narrative Bridge (Ink Integration)
 
-- [ ] **Task 2.1: Implement `InkRunner` Class**
-  - **Description:** Complete the implementation in [ink_runner.py](file:///c:/ieu/projects/pointAndClick/src/engine/ink_runner.py) to load compiled story JSON files, evaluate knots/stitches, and get/set story variables.
+- [x] **Task 2.1: Implement `InkRunner` Class**
+  - **Description:** Complete the implementation in [ink_runner.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/narrative/ink_runner.py) to load compiled story JSON files, evaluate knots/stitches, and get/set story variables.
   - **Responsibility:** AI.
   - **Verification:** Unit tests in `tests/test_gameplay.py` passing for the running story.
 
-- [ ] **Task 2.2: Compile Ink Script to JSON**
+- [x] **Task 2.2: Compile Ink Script to JSON**
   - **Description:** Set up a compilation workflow or build script to compile `dialogue/main_story.ink` into `dialogue/main_story.json` so the Python runtime can load it.
   - **Responsibility:** AI (scripting), User (approving tool dependencies like `inklecate`).
   - **Verification:** `main_story.json` is generated and loaded successfully.

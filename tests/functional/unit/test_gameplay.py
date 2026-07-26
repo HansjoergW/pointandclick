@@ -8,7 +8,10 @@ Tests game mechanics without requiring a display/GPU:
 - Pathfinding
 """
 
-from pacframework.narrative.ink_runner import parse_ink_events
+import pytest
+
+from pacframework.exceptions import InkEvaluationError
+from pacframework.narrative.ink_runner import InkRunner, parse_ink_events
 from pacframework.scene.inventory import Inventory
 from pacframework.scene.scene_manager import SceneManager
 
@@ -87,3 +90,31 @@ class TestInkRunner:
         output = "Hier ist nichts Interessantes."
         events = parse_ink_events(output)
         assert len(events) == 0
+
+    def test_load_story(self):
+        runner = InkRunner("dialogue/main_story.json")
+        assert runner.story is not None
+
+    def test_load_story_not_found(self):
+        with pytest.raises(InkEvaluationError):
+            InkRunner("dialogue/non_existent.json")
+
+    def test_evaluate_knot(self):
+        runner = InkRunner("dialogue/main_story.json")
+        text, _events = runner.evaluate_knot("npc_talk")
+        assert "Alter Mann" in text
+        assert runner.get_variable("knows_key_location") is True
+
+    def test_get_and_set_variable(self):
+        runner = InkRunner("dialogue/main_story.json")
+        assert runner.get_variable("has_key") is False
+        runner.set_variable("has_key", True)
+        assert runner.get_variable("has_key") is True
+
+    def test_evaluate_knot_with_event(self):
+        runner = InkRunner("dialogue/main_story.json")
+        runner.set_variable("knows_key_location", True)
+        _text, events = runner.evaluate_knot("search_alley")
+        assert len(events) == 1
+        assert events[0] == ("ADD_ITEM", "key")
+        assert runner.get_variable("has_key") is True

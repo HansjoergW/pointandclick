@@ -1,28 +1,37 @@
-"""Ink Runner — Bridge between the Arcade engine and ink-py.
+"""Ink Runner — Bridge between the Arcade engine and bink Ink runtime.
 
 Responsibilities:
-- Load and initialize Ink story from .ink/.json files
+- Load and initialize Ink story from compiled .json files
 - Evaluate Ink knots/stitches (e.g. 'npc_talk', 'search_alley')
 - Read/write Ink variables (game state flags)
 - Parse event triggers from Ink output (e.g. '// EVENT: ADD_ITEM(key)')
 """
 
+import logging
 import re
+from pathlib import Path
+from typing import Any
 
-# Regex to match event trigger comments in Ink output
-EVENT_PATTERN = re.compile(r"//\s*EVENT:\s*(\w+)\(([^)]*)\)")
+from bink.story import Story, story_from_file
+
+from pacframework.exceptions import InkEvaluationError
+
+logger = logging.getLogger(__name__)
+
+# Regex to match event trigger comments or tags in Ink output
+EVENT_PATTERN = re.compile(r"(?://|#)?\s*EVENT:\s*(\w+)\(([^)]*)\)")
 
 
 def parse_ink_events(ink_output: str) -> list[tuple[str, str]]:
-    """Parse event trigger comments from Ink story output.
+    """Parse event trigger comments or tags from Ink story output.
 
-    Ink stories can embed engine events as comments::
+    Ink stories can embed engine events as comments or tags::
 
         // EVENT: ADD_ITEM(key)
-        // EVENT: CHANGE_SCENE(room_inside)
+        # EVENT: CHANGE_SCENE(room_inside)
 
     Args:
-        ink_output: The raw text output from an Ink evaluation.
+        ink_output: The raw text or tag output from an Ink evaluation.
 
     Returns:
         List of (event_name, event_arg) tuples.
@@ -30,8 +39,116 @@ def parse_ink_events(ink_output: str) -> list[tuple[str, str]]:
     return EVENT_PATTERN.findall(ink_output)
 
 
-# TODO: Implement InkRunner class
-# - load_story(ink_path: str) -> load and compile Ink story
-# - evaluate_knot(knot_name: str) -> run a knot and return text + events
-# - get_variable(name: str) -> read an Ink variable
-# - set_variable(name: str, value) -> set an Ink variable
+class InkRunner:
+    """Manages Ink story execution, variable state, and event parsing."""
+
+    def __init__(self, json_file_path: str | Path | None = None) -> None:
+        self.story: Story | None = None
+        if json_file_path:
+            self.load_story(json_file_path)
+
+    def load_story(self, json_file_path: str | Path) -> None:
+        """Load a compiled Ink story JSON file.
+
+        Args:
+            json_file_path: Path to the compiled Ink story JSON file.
+
+        Raises:
+            InkEvaluationError: If the file does not exist or fails to load.
+        """
+        path = Path(json_file_path)
+        if not path.exists():
+            raise InkEvaluationError(str(json_file_path), f"File not found: '{json_file_path}'")
+
+        try:
+            self.story = story_from_file(str(path))
+            logger.info("Loaded Ink story from: %s", path)
+        except Exception as e:
+            raise InkEvaluationError(str(json_file_path), f"Failed to load story: {e}") from e
+
+    def load_story_string(self, json_string: str) -> None:
+        """Load a compiled Ink story directly from a JSON string.
+
+        Args:
+            json_string: The raw JSON string of the compiled story.
+
+        Raises:
+            InkEvaluationError: If parsing the string fails.
+        """
+        try:
+            self.story = Story(json_string)
+            logger.info("Loaded Ink story from JSON string")
+        except Exception as e:
+            raise InkEvaluationError("JSON_STRING", f"Failed to load story from string: {e}") from e
+
+    def evaluate_knot(self, knot_name: str) -> tuple[str, list[tuple[str, str]]]:
+        """Evaluate an Ink knot or stitch by name.
+
+        Args:
+            knot_name: Name of the knot (e.g. 'npc_talk').
+
+        Returns:
+            Tuple of (text_output, list_of_parsed_events).
+
+        Raises:
+            InkEvaluationError: If no story is loaded or evaluation fails.
+        """
+        if not self.story:
+            raise InkEvaluationError(knot_name, "No story loaded")
+
+        try:
+            self.story.choose_path_string(knot_name)
+            output_lines: list[str] = []
+            events: list[tuple[str, str]] = []
+            while self.story.can_continue():
+                output_lines.append(self.story.cont())
+                tags = self.story.get_current_tags()
+                if tags:
+                    for tag in tags:
+                        events.extend(parse_ink_events(tag))
+
+            full_text = "".join(output_lines)
+            events.extend(parse_ink_events(full_text))
+            logger.debug("Evaluated knot '%s': %d chars, %d events", knot_name, len(full_text), len(events))
+            return full_text, events
+        except Exception as e:
+            raise InkEvaluationError(knot_name, str(e)) from e
+
+    def get_variable(self, name: str) -> Any:
+        """Get an Ink variable value.
+
+        Args:
+            name: Name of the variable.
+
+        Returns:
+            Variable value.
+
+        Raises:
+            InkEvaluationError: If no story is loaded or variable access fails.
+        """
+        if not self.story:
+            raise InkEvaluationError(name, "No story loaded")
+
+        try:
+            return self.story.get_variable(name)
+        except Exception as e:
+            raise InkEvaluationError(name, f"Failed to get variable: {e}") from e
+
+    def set_variable(self, name: str, value: Any) -> None:
+        """Set an Ink variable value.
+
+        Args:
+            name: Name of the variable.
+            value: New value for the variable.
+
+        Raises:
+            InkEvaluationError: If no story is loaded or variable setting fails.
+        """
+        if not self.story:
+            raise InkEvaluationError(name, "No story loaded")
+
+        try:
+            self.story.set_variable(name, value)
+            logger.debug("Set Ink variable '%s' = %s", name, value)
+        except Exception as e:
+            raise InkEvaluationError(name, f"Failed to set variable: {e}") from e

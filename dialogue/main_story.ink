@@ -25,7 +25,7 @@ VAR door_unlocked = false
 { knows_key_location and not has_key:
     Du durchsuchst die Ecke... Gefunden! Ein rostiger Schlüssel liegt im Dreck.
     ~ has_key = true
-    // EVENT: ADD_ITEM(key)
+    # EVENT: ADD_ITEM(key)
 - else:
     { not knows_key_location:
         Hier ist nichts Interessantes außer Unrat.
@@ -42,7 +42,7 @@ VAR door_unlocked = false
 { has_key and not door_unlocked:
     Das Schloss knackt laut. Die Tür ist offen!
     ~ door_unlocked = true
-    // EVENT: CHANGE_SCENE(room_inside)
+    # EVENT: CHANGE_SCENE(room_inside)
 - else:
     { not has_key:
         Die Tür ist verschlossen. Du brauchst einen Schlüssel.
