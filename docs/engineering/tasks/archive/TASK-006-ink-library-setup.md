@@ -4,7 +4,7 @@
 - **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
-  - Requirement: [mvp_backlog.md](file:///c:/ieu/projects/pointAndClick/docs/mvp_backlog.md) (Task 1.1)
+  - Requirement: [mvp_backlog.md](file:///c:/ieu/projects/pointAndClick/docs/mvpgame/mvp_backlog.md) (Task 1.1)
   - Bug Report: 
   - ADR (Architecture Decision Record): 
   - Active Guidelines: [python_coding_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md), [layers_module_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/layers_module_guideline.md)

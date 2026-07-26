@@ -39,7 +39,7 @@ To locate information and resources quickly, refer to this mapping:
   - *System Architecture:* `docs/product/architecture/`
   - *Domain Glossary:* [glossary.md](file:///c:/ieu/projects/pointAndClick/docs/domain/glossary.md)
   - *Domain Business Rules:* [domain_rules.md](file:///c:/ieu/projects/pointAndClick/docs/domain/domain_rules.md)
-  - *MVP Backlog:* [mvp_backlog.md](file:///c:/ieu/projects/pointAndClick/docs/mvp_backlog.md)
+  - *MVP Backlog:* [mvp_backlog.md](file:///c:/ieu/projects/pointAndClick/docs/mvpgame/mvp_backlog.md)
 - **Development & Verification:**
   - *Active Tasks (WHAT/HOW/QA):* `docs/engineering/tasks/active/`
   - *Planned Tasks:* `docs/engineering/tasks/planned/`
