@@ -53,10 +53,10 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
   - **Responsibility:** User / AI (Aseprite or PNG format).
   - **Verification:** Sprite sheet and JSON manifest (conforming to `sprite.schema.json`) present in `assets/sprites/`.
 
-- [ ] **Task 3.3: Implement Asset Pipeline (Aseprite CLI Export)**
-  - **Description:** Implement `scripts/export_sprites.py` to automate exporting sprites from Aseprite (if used).
+- [x] **Task 3.3: Implement Asset Pipeline (Aseprite CLI Export) — SKIPPED**
+  - **Description:** Implement `scripts/export_sprites.py` to automate exporting sprites from Aseprite (if used). (Skipped: compiled directly from PNG frames using PIL in scripts/build_player_spritesheet.py).
   - **Responsibility:** AI.
-  - **Verification:** `poetry run python scripts/export_sprites.py` executes without errors.
+  - **Verification:** N/A.
 
 ---
 
