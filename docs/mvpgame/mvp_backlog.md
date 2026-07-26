@@ -43,7 +43,7 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
 
 ## 3. Graphics & Asset Pipeline
 
-- [ ] **Task 3.1: Provide Background & Foreground Images**
+- [x] **Task 3.1: Provide Background & Foreground Images**
   - **Description:** Create images for `room_street` (background + foreground layer for parallax/depth), `room_alley`, and `room_inside`.
   - **Responsibility:** User (can request AI to generate placeholders using the image generation tool, but final art is up to User).
   - **Verification:** PNG files present in `assets/backgrounds/`.

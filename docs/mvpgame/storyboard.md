@@ -12,6 +12,19 @@ The game is set in a dark, atmospheric fantasy-noir town at late dusk/twilight. 
 - **General Tone:** Mysterious, slightly melancholic, but inviting.
 - **Central Objective:** Find the lost rusty key to gain entrance to the warmth of the local tavern.
 
+### Visual Assets Specification
+All background and foreground scene assets must conform to these dimensions and file paths:
+- **Resolution:** 800x600 pixels (aspect ratio 4:3).
+- **Format:** PNG format (with alpha channel for foreground transparency).
+- **Directory:** `assets/backgrounds/`
+
+| Scene ID | Asset Type | File Path | Description |
+| :--- | :--- | :--- | :--- |
+| `room_street` | Background | `assets/backgrounds/street_bg.png` | Main street view under gaslight. |
+| `room_street` | Foreground | `assets/backgrounds/street_fg.png` | Foreground silhouette (mist/lamppost) for parallax depth. |
+| `room_alley` | Background | `assets/backgrounds/alley_bg.png` | Dark alleyway next to trash bin. |
+| `room_inside` | Background | `assets/backgrounds/inside_bg.png` | Warm tavern interior with fireplace. |
+
 ---
 
 ## Scene 1: The Street (`room_street`)
