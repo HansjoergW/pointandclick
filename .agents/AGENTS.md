@@ -191,6 +191,7 @@ Every piece of work (feature, bugfix, refactoring) must be tracked in a structur
 - Spritesheets must follow the manifest standard in `data/schemas/sprite.schema.json`.
 - Background images use layered PNGs (background + foreground) for parallax effects.
 - **Tech Stack Synchronisation:** Always update `docs/product/architecture/tech_stack.md` when modifying dependencies or package configurations in `pyproject.toml`.
+- **Architecture Document Synchronisation:** Always update architecture specifications under `docs/product/architecture/` (such as `module_dependencies.md`, `tech_stack.md`, `asset_directory.md`) whenever architectural structures, module layers, core classes, or dependencies are added or modified.
 
 ---
 

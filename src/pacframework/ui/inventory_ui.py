@@ -1,0 +1,184 @@
+"""Inventory UI Bar — Renders player inventory items in a top screen overlay.
+
+Provides a top bar overlay section displaying collected item slots,
+supporting item selection for interaction with scene hotspots.
+"""
+
+import logging
+from typing import Any
+
+import arcade
+
+from pacframework.scene.inventory import Inventory
+
+logger = logging.getLogger(__name__)
+
+
+class InventoryUI(arcade.Section):
+    """Arcade Section rendering player inventory items in a top bar overlay."""
+
+    def __init__(
+        self,
+        inventory: Inventory | None = None,
+        bar_height: int = 55,
+        slot_width: int = 140,
+        screen_width: int = 800,
+        screen_height: int = 600,
+    ) -> None:
+        """Initialize the InventoryUI section overlay.
+
+        Args:
+            inventory: Inventory instance to display.
+            bar_height: Height of the top UI bar in pixels.
+            slot_width: Width of each item slot in pixels.
+            screen_width: Viewport width.
+            screen_height: Viewport height.
+        """
+        top_y = screen_height - bar_height
+        try:
+            super().__init__(
+                left=0,
+                bottom=top_y,
+                width=screen_width,
+                height=bar_height,
+                enabled=True,
+            )
+        except RuntimeError:
+            self._left = 0
+            self._bottom = top_y
+            self._width = screen_width
+            self._height = bar_height
+            self._enabled = True
+
+        self.inventory: Inventory = inventory or Inventory()
+        self.selected_item_id: str | None = None
+        self.bar_height: int = bar_height
+        self.slot_width: int = slot_width
+
+    def select_item(self, item_id: str | None) -> None:
+        """Select an item or clear current selection.
+
+        Args:
+            item_id: Item ID to select, or None to deselect.
+        """
+        if item_id is None or self.inventory.has_item(item_id):
+            self.selected_item_id = item_id
+            logger.info("Selected inventory item: %s", item_id)
+
+    def get_selected_item(self) -> str | None:
+        """Get the currently selected item ID.
+
+        Returns:
+            The selected item ID or None.
+        """
+        return self.selected_item_id
+
+    def on_draw(self) -> None:
+        """Draw the top inventory UI bar and item slots."""
+        self.draw(int(self.width), int(self.bottom + self.height))
+
+    def draw(self, screen_width: int = 800, screen_height: int = 600) -> None:
+        """Render the inventory bar graphics and item slots.
+
+        Args:
+            screen_width: Viewport width.
+            screen_height: Viewport height.
+        """
+        if not self.enabled:
+            return
+
+        try:
+            bar_bottom = screen_height - self.bar_height
+            bar_rect = arcade.rect.LBWH(0, bar_bottom, screen_width, self.bar_height)
+
+            # Draw background bar (dark semi-transparent)
+            bg_color = (20, 24, 34, 230)
+            arcade.draw_rect_filled(bar_rect, bg_color)
+
+            # Draw bottom border line
+            border_color = (80, 90, 110, 255)
+            arcade.draw_line(0, bar_bottom, screen_width, bar_bottom, border_color, 2)
+
+            # Draw inventory label at left edge
+            label_color = (180, 190, 200, 255)
+            arcade.draw_text(
+                "INVENTAR:",
+                15,
+                bar_bottom + (self.bar_height // 2),
+                label_color,
+                font_size=11,
+                bold=True,
+                anchor_y="center",
+            )
+
+            # Draw Item Slots
+            start_x = 110
+            slot_height = self.bar_height - 12
+            slot_y = bar_bottom + 6
+
+            for idx, item_id in enumerate(self.inventory.items):
+                slot_x = start_x + (idx * (self.slot_width + 10))
+                if slot_x + self.slot_width > screen_width - 15:
+                    break  # Stop drawing if exceeding bar width
+
+                rect = arcade.rect.LBWH(slot_x, slot_y, self.slot_width, slot_height)
+                is_selected = item_id == self.selected_item_id
+
+                # Fill color
+                slot_bg = (40, 48, 64, 255) if not is_selected else (60, 70, 95, 255)
+                arcade.draw_rect_filled(rect, slot_bg)
+
+                # Border color
+                slot_border = (255, 215, 0, 255) if is_selected else (90, 100, 120, 255)
+                line_width = 2.0 if is_selected else 1.0
+                arcade.draw_rect_outline(rect, slot_border, line_width)
+
+                # Fetch item name from database
+                item_info: dict[str, Any] | None = self.inventory.get_item_info(item_id)
+                item_name = item_info.get("name", item_id) if item_info else item_id
+
+                text_color = (255, 225, 120, 255) if is_selected else (230, 230, 230, 255)
+                arcade.draw_text(
+                    item_name,
+                    slot_x + (self.slot_width // 2),
+                    slot_y + (slot_height // 2),
+                    text_color,
+                    font_size=10,
+                    bold=is_selected,
+                    anchor_x="center",
+                    anchor_y="center",
+                )
+        except RuntimeError as e:
+            logger.debug("Skipping InventoryUI draw (no window context): %s", e)
+
+    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
+        """Handle mouse click inside top inventory bar.
+
+        Args:
+            x: Click X coordinate.
+            y: Click Y coordinate.
+            button: Mouse button ID.
+            modifiers: Active key modifiers.
+        """
+        if button == arcade.MOUSE_BUTTON_RIGHT:
+            self.select_item(None)
+            return
+
+        # Check slot clicks
+        start_x = 110
+        clicked_item: str | None = None
+
+        for idx, item_id in enumerate(self.inventory.items):
+            slot_x = start_x + (idx * (self.slot_width + 10))
+            if slot_x <= x <= slot_x + self.slot_width:
+                clicked_item = item_id
+                break
+
+        if clicked_item:
+            # Toggle selection if clicking already selected item
+            if clicked_item == self.selected_item_id:
+                self.select_item(None)
+            else:
+                self.select_item(clicked_item)
+        else:
+            self.select_item(None)

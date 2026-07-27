@@ -79,6 +79,15 @@ classDiagram
         +on_key_press(symbol, modifiers)
     }
 
+    class InventoryUI {
+        +Inventory inventory
+        +str selected_item_id
+        +select_item(item_id)
+        +get_selected_item()
+        +on_draw()
+        +on_mouse_press(x, y, button, modifiers)
+    }
+
     class SceneManager {
         +dict current_scene
         +bool debug_mode
@@ -107,8 +116,11 @@ classDiagram
     GameWindow --> GameplayView : launches via show_view
     GameplayView --> SceneSection : registers in SectionManager
     GameplayView --> DialogUI : registers modal Section
+    GameplayView --> InventoryUI : registers top bar Section
+    InventoryUI --> Inventory : reads item database
     SceneSection --> SceneManager : renders background & debug
     DialogUI ..> arcade_Section : inherits (modal=True)
+    InventoryUI ..> arcade_Section : inherits
     SceneSection ..> arcade_Section : inherits
 ```
 

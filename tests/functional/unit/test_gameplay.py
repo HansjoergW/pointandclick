@@ -15,6 +15,7 @@ from pacframework.narrative.ink_runner import InkRunner, parse_ink_events
 from pacframework.scene.inventory import Inventory
 from pacframework.scene.scene_manager import SceneManager
 from pacframework.ui.dialog_ui import DialogUI
+from pacframework.ui.inventory_ui import InventoryUI
 
 
 class TestSceneManager:
@@ -186,3 +187,52 @@ class TestDialogUI:
         ui.draw(800, 600)
         ui.show_dialog("Text", speaker="Test")
         ui.draw(800, 600)
+
+
+class TestInventoryUI:
+    """Tests for the InventoryUI bar overlay."""
+
+    def test_item_selection(self):
+        inv = Inventory()
+        inv.add_item("key")
+        inv_ui = InventoryUI(inv)
+
+        assert inv_ui.get_selected_item() is None
+        inv_ui.select_item("key")
+        assert inv_ui.get_selected_item() == "key"
+
+        inv_ui.select_item(None)
+        assert inv_ui.get_selected_item() is None
+
+    def test_click_selection_and_toggle(self):
+        inv = Inventory()
+        inv.add_item("key")
+        inv_ui = InventoryUI(inv)
+
+        # Click inside slot 1 (start_x=110, width=140 -> x=150)
+        inv_ui.on_mouse_press(150, 570, 1, 0)
+        assert inv_ui.get_selected_item() == "key"
+
+        # Toggle deselect on clicking same slot
+        inv_ui.on_mouse_press(150, 570, 1, 0)
+        assert inv_ui.get_selected_item() is None
+
+    def test_right_click_deselect(self):
+        import arcade
+
+        inv = Inventory()
+        inv.add_item("key")
+        inv_ui = InventoryUI(inv)
+        inv_ui.select_item("key")
+
+        # Right click anywhere deselects
+        inv_ui.on_mouse_press(150, 570, arcade.MOUSE_BUTTON_RIGHT, 0)
+        assert inv_ui.get_selected_item() is None
+
+    def test_draw_headless(self):
+        inv = Inventory()
+        inv.add_item("key")
+        inv_ui = InventoryUI(inv)
+        inv_ui.draw(800, 600)
+        inv_ui.select_item("key")
+        inv_ui.draw(800, 600)
