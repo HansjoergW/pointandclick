@@ -17,8 +17,16 @@ Bei der Suche und Einbindung neuer Assets verwendet der Agent bevorzugt folgende
 
 | ID | Quelle | Lizenz | Typen | Formate | Zugriff / Schnittstelle |
 | --- | --- | --- | --- | --- | --- |
-| `audio_freesound` | Freesound.org | CC0, CC-BY | SFX, Schritte, Ambiance | WAV, OGG, MP3 | CLI Tool: [search_freesound.py](file:///c:/ieu/projects/pointAndClick/scripts/search_freesound.py) (REST API v2) |
+| `audio_fma` | Free Music Archive | CC0, CC-BY | SFX, Schritt, Ambiance | WAV, OGG, MP3 | CLI Tool: [search_freesound.py](file:///c:/ieu/projects/pointAndClick/scripts/search_freesound.py) (REST API v2) |
 | `audio_kenney` | Kenney Audio | CC0 1.0 | UI-Klicks, SFX, Voice | WAV, OGG | Direct ZIP (kenney.nl/assets/category:Audio) |
 | `audio_sonniss_gdc` | Sonniss GDC | Royalty-Free High-End Studio | SFX | WAV (24bit/96kHz) | Direct Torrent / Drive Archive |
 | `audio_incompetech` | Incompetech | CC-BY 4.0 | Hintergrundmusik (BGM) | MP3 | Search URL (incompetech.com/music/) |
 | `audio_fma` | Free Music Archive | CC-BY, CC0 | Ambient Tracks, BGM | MP3, OGG | Search URL (freemusicarchive.org/search) |
+
+## 3. Lokale Projekt-Sprites
+
+| ID | Relativer Pfad | Beschreibung | Frame-Größe | Animationen |
+| --- | --- | --- | --- | --- |
+| `player_sprite` | `assets/sprites/player/player_sheet.png` | Spielfigur (8 Frames) | 96x128 px | Idle (0), Walk (1..7) |
+| `player_manifest` | `assets/sprites/player/player.json` | Spritesheet-Manifest | N/A | Metadata & FPS Config |
+
