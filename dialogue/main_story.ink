@@ -47,7 +47,8 @@ VAR door_unlocked = false
     { not has_key:
         Die Tür ist verschlossen. Du brauchst einen Schlüssel.
     - else:
-        Die Tür ist bereits offen.
+        Du betrittst die Taverne.
+        # EVENT: CHANGE_SCENE(room_inside)
     }
 }
 -> END

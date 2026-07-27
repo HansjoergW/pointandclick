@@ -64,13 +64,52 @@ class GameplayView(arcade.View):
             # Headless test mode fallback (no window context active)
             pass
 
+    def change_scene(self, target_scene: str) -> None:
+        """Switch active scene and set player spawn position based on exit/entrance point.
+
+        Args:
+            target_scene: Target scene ID to load.
+        """
+        previous_scene = self.scene_manager.current_scene.get("id") if self.scene_manager.current_scene else None
+
+        self.scene_manager.load_scene(target_scene)
+
+        # Set player spawn position based on entry point
+        if target_scene == "room_street":
+            if previous_scene == "room_alley":
+                self.player.set_position(80.0, 125.0)
+            elif previous_scene == "room_inside":
+                self.player.set_position(590.0, 200.0)
+            else:
+                start = (
+                    self.scene_manager.current_scene.get("player_start", [400, 150])
+                    if self.scene_manager.current_scene
+                    else [400, 150]
+                )
+                self.player.set_position(float(start[0]), float(start[1]))
+        elif target_scene == "room_alley":
+            self.player.set_position(650.0, 125.0)
+        elif target_scene == "room_inside":
+            self.player.set_position(100.0, 150.0)
+        else:
+            if self.scene_manager.current_scene:
+                start = self.scene_manager.current_scene.get("player_start", [400, 150])
+                self.player.set_position(float(start[0]), float(start[1]))
+
+        logger.info(
+            "Changed scene from '%s' to '%s'. Player at: %s",
+            previous_scene,
+            target_scene,
+            self.player.position,
+        )
+
     def setup(self, starting_scene: str = "room_street") -> None:
         """Initialize starting scene state, inventory items, and load Ink story.
 
         Args:
             starting_scene: Scene ID to load.
         """
-        self.scene_manager.load_scene(starting_scene)
+        self.change_scene(starting_scene)
 
         # Add starter small key to inventory for wrong-item test case
         self.inventory.add_item("small_key")
@@ -142,13 +181,13 @@ class GameplayView(arcade.View):
                     if event_name == "ADD_ITEM":
                         self.inventory.add_item(event_arg)
                     elif event_name == "CHANGE_SCENE":
-                        self.scene_manager.load_scene(event_arg)
+                        self.change_scene(event_arg)
             except Exception as e:
                 logger.error("Failed to evaluate knot '%s': %s", knot_name, e)
 
         elif action_payload.startswith("change_scene:"):
             target_scene = action_payload[13:]
-            self.scene_manager.load_scene(target_scene)
+            self.change_scene(target_scene)
         else:
             # Plain dialogue description
             self.dialog_ui.show_dialog(action_payload, speaker=speaker_name)
