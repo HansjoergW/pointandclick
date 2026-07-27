@@ -67,7 +67,7 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
   - **Responsibility:** AI.
   - **Verification:** Run game and visually inspect (User).
 
-- [ ] **Task 4.2: Draw Walkbox and Hotspots (Debug Mode)**
+- [x] **Task 4.2: Draw Walkbox and Hotspots (Debug Mode)**
   - **Description:** Add a debug toggling key (e.g., `F3` or `D`) to render the walkbox outlines and hotspot polygon outlines to assist with positioning/testing.
   - **Responsibility:** AI.
   - **Verification:** Toggle outline rendering in-game.

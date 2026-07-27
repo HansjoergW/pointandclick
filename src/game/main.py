@@ -33,8 +33,9 @@ class GameWindow(arcade.Window):
         """Render the screen."""
         self.clear()
         self.scene_manager.draw_background(SCREEN_WIDTH, SCREEN_HEIGHT)
-        # TODO: Draw hotspots (debug), player character
+        # TODO: Draw player character
         self.scene_manager.draw_foreground(SCREEN_WIDTH, SCREEN_HEIGHT)
+        self.scene_manager.draw_debug()
 
     def on_mouse_press(self, x: int, y: int, button: int, modifiers: int) -> None:
         """Handle mouse click — walk to position or interact with hotspot."""
@@ -50,6 +51,8 @@ class GameWindow(arcade.Window):
         """Handle keyboard input."""
         if symbol == arcade.key.ESCAPE:
             self.close()
+        elif symbol in (arcade.key.F3, arcade.key.D):
+            self.scene_manager.debug_mode = not self.scene_manager.debug_mode
 
 
 def main() -> None:

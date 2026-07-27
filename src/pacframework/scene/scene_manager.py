@@ -31,6 +31,7 @@ class SceneManager:
         self.scenes_path: Path = PROJECT_ROOT / "data" / "scenes"
         self.background_texture: arcade.Texture | None = None
         self.foreground_texture: arcade.Texture | None = None
+        self.debug_mode: bool = False
 
     def load_scene(self, scene_id: str) -> dict[str, Any]:
         """Load a scene definition from JSON and load layer textures.
@@ -105,6 +106,27 @@ class SceneManager:
                 arcade.draw_texture_rect(self.foreground_texture, rect)
             except RuntimeError as e:
                 logger.debug("Skipping draw_foreground (no window context): %s", e)
+
+    def draw_debug(self) -> None:
+        """Render debug overlays (walkbox and hotspot outlines) if debug_mode is enabled."""
+        if not self.debug_mode or not self.current_scene:
+            return
+
+        try:
+            # Draw walkbox outline (lime)
+            walkbox = self.current_scene.get("walkbox", [])
+            if len(walkbox) >= 3:
+                points: list[tuple[float, float]] = [(float(p[0]), float(p[1])) for p in walkbox]
+                arcade.draw_polygon_outline(points, arcade.color.LIME, 2.0)
+
+            # Draw hotspot outlines (cyan)
+            for hotspot in self.current_scene.get("hotspots", []):
+                polygon = hotspot.get("polygon", [])
+                if len(polygon) >= 3:
+                    points = [(float(p[0]), float(p[1])) for p in polygon]
+                    arcade.draw_polygon_outline(points, arcade.color.CYAN, 2.0)
+        except RuntimeError as e:
+            logger.debug("Skipping draw_debug (no window context): %s", e)
 
     def get_hotspot_at(self, x: float, y: float) -> dict[str, Any] | None:
         """Find a hotspot at the given screen coordinates.

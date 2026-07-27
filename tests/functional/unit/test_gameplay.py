@@ -55,6 +55,21 @@ class TestSceneManager:
         sm.draw_background(800, 600)
         sm.draw_foreground(800, 600)
 
+    def test_debug_mode_toggle(self):
+        sm = SceneManager()
+        assert sm.debug_mode is False
+        sm.debug_mode = True
+        assert sm.debug_mode is True
+
+    def test_draw_debug(self):
+        sm = SceneManager()
+        sm.load_scene("room_street")
+        # Draw with debug_mode disabled
+        sm.draw_debug()
+        # Draw with debug_mode enabled
+        sm.debug_mode = True
+        sm.draw_debug()
+
 
 class TestInventory:
     """Tests for the Inventory system."""
