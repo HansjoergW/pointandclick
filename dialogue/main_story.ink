@@ -36,19 +36,27 @@ VAR door_unlocked = false
 -> END
 
 // ============================================================
-// Street: Use key on the tavern door
+// Street: Use key ITEM on tavern door
 // ============================================================
-=== use_key_on_door ===
-{ has_key and not door_unlocked:
+=== unlock_door ===
+{ not door_unlocked:
     Das Schloss knackt laut. Die Tür ist offen!
     ~ door_unlocked = true
     # EVENT: CHANGE_SCENE(room_inside)
 - else:
-    { not has_key:
-        Die Tür ist verschlossen. Du brauchst einen Schlüssel.
-    - else:
-        Du betrittst die Taverne.
-        # EVENT: CHANGE_SCENE(room_inside)
-    }
+    Du betrittst die Taverne.
+    # EVENT: CHANGE_SCENE(room_inside)
+}
+-> END
+
+// ============================================================
+// Street: Normal click on tavern door (without item)
+// ============================================================
+=== enter_door ===
+{ door_unlocked:
+    Du betrittst die Taverne.
+    # EVENT: CHANGE_SCENE(room_inside)
+- else:
+    Die Tür ist fest verschlossen. Du benötigst den passenden Schlüssel.
 }
 -> END

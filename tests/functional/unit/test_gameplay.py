@@ -364,3 +364,25 @@ class TestHotspotActions:
         assert view.dialog_ui.active is True
         assert "Das Schloss knackt laut" in view.dialog_ui.text
         assert view.inventory_ui.get_selected_item() is None
+
+    def test_normal_click_locked_door_does_not_open(self):
+        import arcade
+
+        from game.views.gameplay_view import GameplayView
+
+        win = arcade.Window(800, 600, visible=False)
+        view = GameplayView()
+        win.show_view(view)
+        view.setup("room_street")
+
+        # Player has key in inventory, BUT does NOT select it
+        view.inventory.add_item("key")
+
+        # Click door with no item selected
+        view.scene_section.on_mouse_press(640, 200, 1, 0)
+        view.on_update(3.0)
+
+        # Should NOT open door automatically
+        assert view.dialog_ui.active is True
+        assert "fest verschlossen" in view.dialog_ui.text
+        assert view.scene_manager.current_scene.get("id") == "room_street"

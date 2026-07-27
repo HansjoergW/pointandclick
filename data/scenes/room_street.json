@@ -24,8 +24,8 @@
       "walk_to": [590, 200],
       "actions": {
         "look": "Die alte Holztür zur Taverne.",
-        "use": "ink:use_key_on_door",
-        "use_item_key": "ink:use_key_on_door"
+        "use": "ink:enter_door",
+        "use_item_key": "ink:unlock_door"
       }
     },
     {
