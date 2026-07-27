@@ -126,12 +126,12 @@ sequenceDiagram
     participant SceneSec as SceneSection
     participant DialogSec as DialogUI
 
-    Win->>View: on_draw()
-    View->>SecMgr: draw_sections()
-    SecMgr->>SceneSec: on_draw()
+    Win->>View: on_draw
+    View->>SecMgr: draw_sections
+    SecMgr->>SceneSec: on_draw
     Note over SceneSec: draw_background -> draw_foreground -> draw_debug
     alt Dialogue Active
-        SecMgr->>DialogSec: on_draw()
+        SecMgr->>DialogSec: on_draw
     end
 ```
 
@@ -143,15 +143,15 @@ sequenceDiagram
     autonumber
     participant User as Player Input
     participant SecMgr as SectionManager
-    participant DialogSec as "DialogUI (modal=True)"
+    participant DialogSec as DialogUI
     participant SceneSec as SceneSection
     participant Story as InkRunner
 
     alt Dialogue Active
-        User->>SecMgr: Click / SPACE / ENTER
-        SecMgr->>DialogSec: on_mouse_press / on_key_press
-        Note over SecMgr, SceneSec: Modal section captures event; SceneSection receives no events
-        DialogSec->>DialogSec: advance() / hide()
+        User->>SecMgr: Click or Key Press
+        SecMgr->>DialogSec: on_mouse_press or on_key_press
+        Note over SecMgr: Modal section captures event
+        DialogSec->>DialogSec: advance dialogue
     else Normal Exploration
         User->>SecMgr: Click Hotspot at (x, y)
         SecMgr->>SceneSec: on_mouse_press(x, y)
@@ -161,7 +161,7 @@ sequenceDiagram
             Story-->>DialogSec: show_dialog(text, speaker)
         else Walkable Click
             SceneSec->>SceneSec: is_walkable(x, y)
-            Note over SceneSec: Pathfind & move player character
+            Note over SceneSec: Pathfind and move player character
         end
     end
 ```
