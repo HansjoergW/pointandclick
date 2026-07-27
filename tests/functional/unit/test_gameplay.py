@@ -386,3 +386,51 @@ class TestHotspotActions:
         assert view.dialog_ui.active is True
         assert "fest verschlossen" in view.dialog_ui.text
         assert view.scene_manager.current_scene.get("id") == "room_street"
+
+    def test_full_mvp_game_loop(self):
+        import arcade
+
+        from game.views.gameplay_view import GameplayView
+
+        win = arcade.Window(800, 600, visible=False)
+        view = GameplayView()
+        win.show_view(view)
+        view.setup("room_street")
+
+        # 1. Talk to Old Man to learn key location
+        view.scene_section.on_mouse_press(225, 150, 1, 0)
+        view.on_update(2.0)
+        assert view.dialog_ui.active is True
+        assert "Gasse" in view.dialog_ui.text
+        view.dialog_ui.hide()
+
+        # 2. Walk to Alley exit
+        view.scene_section.on_mouse_press(25, 100, 1, 0)
+        view.on_update(3.0)
+        assert view.scene_manager.current_scene.get("id") == "room_alley"
+
+        # 3. Search trash can for key
+        view.scene_section.on_mouse_press(335, 140, 1, 0)
+        view.on_update(3.0)
+        assert view.inventory.has_item("key") is True
+        assert "Gefunden" in view.dialog_ui.text
+        view.dialog_ui.hide()
+
+        # 4. Return to Street
+        view.scene_section.on_mouse_press(725, 125, 1, 0)
+        view.on_update(4.0)
+        assert view.scene_manager.current_scene.get("id") == "room_street"
+
+        # 5. Select key in inventory & click tavern door
+        view.inventory_ui.select_item("key")
+        view.scene_section.on_mouse_press(640, 200, 1, 0)
+        view.on_update(4.0)
+
+        # 6. Verify player entered Tavern (room_inside)
+        assert view.scene_manager.current_scene.get("id") == "room_inside"
+
+        # 7. Exit Tavern back to Street
+        view.dialog_ui.hide()
+        view.scene_section.on_mouse_press(25, 175, 1, 0)
+        view.on_update(3.0)
+        assert view.scene_manager.current_scene.get("id") == "room_street"

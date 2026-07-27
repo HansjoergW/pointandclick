@@ -105,7 +105,7 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
 
 ## 6. Integration & Polish
 
-- [ ] **Task 6.1: Run Full MVP Game Loop QA**
+- [x] **Task 6.1: Run Full MVP Game Loop QA**
   - **Description:** Run all QA checks (Ruff, Pyright, tests) and playtest the entire story from Street -> Alley -> Find Key -> Street -> Unlock Door -> Inside.
   - **Responsibility:** AI (QA checks/headless tests), User (Playtesting).
   - **Verification:** Mini-game is completed without crashes or story lockouts.
