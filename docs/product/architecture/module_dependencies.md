@@ -48,9 +48,32 @@ graph TD
 ```mermaid
 classDiagram
     class GameWindow {
+        +show_view(GameplayView)
+    }
+
+    class GameplayView {
         +SceneManager scene_manager
         +DialogUI dialog_ui
+        +SceneSection scene_section
         +setup()
+        +on_key_press(symbol, modifiers)
+    }
+
+    class SceneSection {
+        +SceneManager scene_manager
+        +on_draw()
+        +on_mouse_press(x, y, button, modifiers)
+        +on_key_press(symbol, modifiers)
+    }
+
+    class DialogUI {
+        +bool active (enabled)
+        +bool modal
+        +str speaker
+        +str text
+        +show_dialog(text, speaker, on_advance)
+        +hide()
+        +advance()
         +on_draw()
         +on_mouse_press(x, y, button, modifiers)
         +on_key_press(symbol, modifiers)
@@ -67,17 +90,6 @@ classDiagram
         +is_walkable(x, y)
     }
 
-    class DialogUI {
-        +bool active
-        +str speaker
-        +str text
-        +show_dialog(text, speaker, on_advance)
-        +hide()
-        +advance()
-        +draw(width, height)
-        +handle_click(x, y, width)
-    }
-
     class InkRunner {
         +Story story
         +evaluate_knot(knot_name)
@@ -92,59 +104,64 @@ classDiagram
         +has_item(item_id)
     }
 
-    GameWindow --> SceneManager : owns & orchestrates
-    GameWindow --> DialogUI : owns & renders
-    GameWindow --> InkRunner : evaluates narrative
-    GameWindow --> Inventory : manages player items
+    GameWindow --> GameplayView : launches via show_view
+    GameplayView --> SceneSection : registers in SectionManager
+    GameplayView --> DialogUI : registers modal Section
+    SceneSection --> SceneManager : renders background & debug
+    DialogUI ..> arcade_Section : inherits (modal=True)
+    SceneSection ..> arcade_Section : inherits
 ```
 
 ## 3. Runtime Loops (Draw & Control Flow)
 
 ### 3.1 Frame Draw Loop (`on_draw`)
-The render loop executes every frame to draw layers in Z-order:
+Arcade's `SectionManager` draws registered sections in Z-order:
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Window as GameWindow
-    participant Scene as SceneManager
-    participant UI as DialogUI
+    participant Win as GameWindow
+    participant View as GameplayView
+    participant SecMgr as SectionManager
+    participant SceneSec as SceneSection
+    participant DialogSec as DialogUI
 
-    Window->>Window: clear()
-    Window->>Scene: draw_background(width, height)
-    Note over Window: [Future: Draw Player Character / Sprites]
-    Window->>Scene: draw_foreground(width, height)
-    Window->>Scene: draw_debug() (If debug_mode enabled)
-    Window->>UI: draw(width, height) (If active)
+    Win->>View: on_draw()
+    View->>SecMgr: draw_sections()
+    SecMgr->>SceneSec: on_draw()
+    Note over SceneSec: draw_background() -> draw_foreground() -> draw_debug()
+    alt Dialogue Active (enabled=True)
+        SecMgr->>DialogSec: on_draw() (Draws modal overlay on top)
+    end
 ```
 
-### 3.2 Input & Event Control Flow
-How user input is routed to UI, scene interactions, and story evaluation:
+### 3.2 Input & Event Control Flow (Arcade Native Section Isolation)
+How Arcade's `SectionManager` automatically routes user input via `modal=True`:
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant User as Player Input
-    participant Window as GameWindow
-    participant UI as DialogUI
-    participant Scene as SceneManager
+    participant SecMgr as SectionManager
+    participant DialogSec as DialogUI (modal=True)
+    participant SceneSec as SceneSection
     participant Story as InkRunner
 
-    alt Dialogue Active
-        User->>Window: Click / SPACE / ENTER
-        Window->>UI: handle_click() / advance()
-        UI-->>Window: Close or Next Line
-    else Scene Exploration
-        User->>Window: Click Hotspot at (x, y)
-        Window->>Scene: get_hotspot_at(x, y)
+    alt Dialogue Active (DialogUI enabled)
+        User->>SecMgr: Click / SPACE / ENTER
+        SecMgr->>DialogSec: on_mouse_press() / on_key_press()
+        Note over SecMgr: Modal section captures event; SceneSection receives NOTHING
+        DialogSec->>DialogSec: advance() / hide()
+    else Normal Exploration (DialogUI disabled)
+        User->>SecMgr: Click Hotspot at (x, y)
+        SecMgr->>SceneSec: on_mouse_press(x, y)
+        SceneSec->>SceneSec: get_hotspot_at(x, y)
         alt Hotspot Hit
-            Scene-->>Window: hotspot dict
-            Window->>Story: evaluate_knot(action_knot)
-            Story-->>Window: text output & events
-            Window->>UI: show_dialog(text, speaker)
+            SceneSec->>Story: evaluate_knot(action_knot)
+            Story-->>DialogSec: show_dialog(text, speaker) (Enables modal section)
         else Walkable Click
-            Window->>Scene: is_walkable(x, y)
-            Note over Window: Pathfind & move player character
+            SceneSec->>SceneSec: is_walkable(x, y)
+            Note over SceneSec: Pathfind & move player character
         end
     end
 ```

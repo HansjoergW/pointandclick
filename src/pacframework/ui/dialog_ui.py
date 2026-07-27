@@ -1,7 +1,7 @@
 """Dialog Textbox UI — Renders dialog overlays and speaker names.
 
-Provides a bottom overlay box for displaying narrative dialogue lines,
-speaker identifiers, and handling input advance events.
+Provides a bottom overlay section for displaying narrative dialogue lines,
+speaker identifiers, and handling input advance events natively in Arcade.
 """
 
 import logging
@@ -12,22 +12,50 @@ import arcade
 logger = logging.getLogger(__name__)
 
 
-class DialogUI:
-    """Renders narrative dialogue text and speaker names at the bottom of the screen."""
+class DialogUI(arcade.Section):
+    """Arcade Section rendering dialogue text and speaker names at the bottom of the screen."""
 
-    def __init__(self, box_height: int = 140, margin: int = 10) -> None:
-        """Initialize the DialogUI overlay.
+    def __init__(self, box_height: int = 140, margin: int = 10, screen_width: int = 800) -> None:
+        """Initialize the DialogUI section overlay.
 
         Args:
             box_height: Height of the dialog box overlay in pixels.
             margin: Padding margin from screen edges.
+            screen_width: Width of the viewport.
         """
+        width = screen_width - (2 * margin)
+        try:
+            super().__init__(
+                left=margin,
+                bottom=margin,
+                width=width,
+                height=box_height,
+                modal=True,
+                enabled=False,
+            )
+        except RuntimeError:
+            self._left = margin
+            self._bottom = margin
+            self._width = width
+            self._height = box_height
+            self._modal = True
+            self._enabled = False
+
         self.box_height: int = box_height
         self.margin: int = margin
-        self.active: bool = False
         self.speaker: str | None = None
         self.text: str = ""
         self.on_advance: Callable[[], None] | None = None
+
+    @property
+    def active(self) -> bool:
+        """Check if dialogue section is active."""
+        return self.enabled
+
+    @active.setter
+    def active(self, value: bool) -> None:
+        """Set dialogue section active status."""
+        self.enabled = value
 
     def show_dialog(
         self,
@@ -45,12 +73,12 @@ class DialogUI:
         self.text = text
         self.speaker = speaker
         self.on_advance = on_advance
-        self.active = True
+        self.enabled = True
         logger.debug("Show dialog (speaker: %s): %s", speaker, text)
 
     def hide(self) -> None:
         """Hide/deactivate the dialogue box."""
-        self.active = False
+        self.enabled = False
         self.speaker = None
         self.text = ""
         self.on_advance = None
@@ -62,7 +90,7 @@ class DialogUI:
         Returns:
             True if dialogue was active and advanced, False otherwise.
         """
-        if not self.active:
+        if not self.enabled:
             return False
 
         callback = self.on_advance
@@ -71,14 +99,18 @@ class DialogUI:
             callback()
         return True
 
+    def on_draw(self) -> None:
+        """Draw the dialogue textbox overlay if active."""
+        self.draw(int(self.width + 2 * self.margin), int(self.height + 2 * self.margin))
+
     def draw(self, screen_width: int = 800, screen_height: int = 600) -> None:
-        """Draw the dialogue textbox overlay if active.
+        """Render the dialogue box graphics and text.
 
         Args:
             screen_width: Width of the render window.
             screen_height: Height of the render window.
         """
-        if not self.active or not self.text:
+        if not self.enabled or not self.text:
             return
 
         try:
@@ -137,8 +169,17 @@ class DialogUI:
         except RuntimeError as e:
             logger.debug("Skipping DialogUI draw (no window context): %s", e)
 
+    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
+        """Handle mouse press inside modal dialogue section."""
+        self.advance()
+
+    def on_key_press(self, symbol: int, modifiers: int) -> None:
+        """Handle key press inside modal dialogue section."""
+        if symbol in (arcade.key.SPACE, arcade.key.ENTER):
+            self.advance()
+
     def handle_click(self, x: float, y: float, screen_width: int = 800) -> bool:
-        """Handle click event — advance dialogue if box was clicked or dialogue is active.
+        """Handle click event (for manual trigger / backwards compatibility).
 
         Args:
             x: Click X coordinate.
@@ -148,15 +189,7 @@ class DialogUI:
         Returns:
             True if click was handled by the dialog UI.
         """
-        if not self.active:
+        if not self.enabled:
             return False
-
-        # If click is within dialog box or anywhere on screen while dialog active
-        box_y_max = self.margin + self.box_height
-        if 0 <= y <= box_y_max and 0 <= x <= screen_width:
-            self.advance()
-            return True
-
-        # Click outside box while dialogue is open still advances dialogue
         self.advance()
         return True

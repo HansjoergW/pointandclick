@@ -57,3 +57,32 @@ def on_click(self, hotspot):
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | ARC-GAM-002-C-01 | Ensure scene changes verify the player is at the hotspot's walk-to point. | Agent | Verify scene loading calls are preceded by player position checks |
+
+---
+
+## ARC-GAM-003 View and Section Modular Architecture
+**Description:** Game screens and UI overlays must be structured using `arcade.View` for game state separation and `arcade.Section` for modular UI & event isolation. This prevents monolithic window event handling and ensures modal UI components isolate input events cleanly.
+
+### Examples
+#### Good
+> [!TIP]
+> Structuring UI overlays as arcade.Section with modal event handling.
+```python
+class DialogueSection(arcade.Section):
+    def __init__(self):
+        super().__init__(modal=True)  # Captures input events when active
+```
+
+#### Bad
+> [!WARNING]
+> Manual event interception and rendering directly inside monolithic Window event loops.
+```python
+def on_mouse_press(self, x, y, button, modifiers):
+    if self.dialog_active:  # BAD: manual monolithic event interception
+        return
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-GAM-003-C-01 | Verify UI overlays use `arcade.Section` and state screens use `arcade.View`. | Agent | Verify View and Section inheritance for UI components |
