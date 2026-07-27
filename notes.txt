@@ -14,4 +14,9 @@ Sonst:
 - bereiche für inventar liegt über dem bild
 - wie gross sind eigentlich die einzelnen bereiche?
 - mehr 2d retro feeling, Animation wäre eher nach links  und rechts, und nicht so sehr in die tiefe
-- 
+- inventar grafisch, entweder mit hoover text oder clickable mit zusätzlichen infos
+  -> ausklappbares inventar für details?
+- ein und ausstieg stimmen nicht: wenn ich die kleine gasse mit mülltonne verlasse, erscheine ich am rechten rand,
+  anstatt am linken, wo ich in die gasse reingegangen bin
+  
+
