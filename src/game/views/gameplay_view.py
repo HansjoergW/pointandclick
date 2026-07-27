@@ -45,8 +45,29 @@ class GameplayView(arcade.View):
         """
         self.scene_manager.load_scene(starting_scene)
 
+    def on_draw(self) -> None:
+        """Render the scene and UI overlays."""
+        self.clear()
+        self.scene_section.on_draw()
+        if self.dialog_ui.active:
+            self.dialog_ui.on_draw()
+
+    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
+        """Delegate mouse clicks to active section (modal dialogue or scene).
+
+        Args:
+            x: Click X coordinate.
+            y: Click Y coordinate.
+            button: Mouse button identifier.
+            modifiers: Active modifier keys.
+        """
+        if self.dialog_ui.active:
+            self.dialog_ui.on_mouse_press(x, y, button, modifiers)
+        else:
+            self.scene_section.on_mouse_press(x, y, button, modifiers)
+
     def on_key_press(self, symbol: int, modifiers: int) -> None:
-        """Global key handling for the GameplayView.
+        """Global key handling and section event delegation.
 
         Args:
             symbol: Key symbol.
@@ -54,3 +75,7 @@ class GameplayView(arcade.View):
         """
         if symbol == arcade.key.ESCAPE and self.window:
             self.window.close()
+        elif self.dialog_ui.active:
+            self.dialog_ui.on_key_press(symbol, modifiers)
+        else:
+            self.scene_section.on_key_press(symbol, modifiers)
