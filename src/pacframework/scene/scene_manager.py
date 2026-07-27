@@ -108,7 +108,7 @@ class SceneManager:
                 logger.debug("Skipping draw_foreground (no window context): %s", e)
 
     def draw_debug(self) -> None:
-        """Render debug overlays (walkbox and hotspot outlines) if debug_mode is enabled."""
+        """Render debug overlays (walkbox and hotspot outlines with ID labels) if debug_mode is enabled."""
         if not self.debug_mode or not self.current_scene:
             return
 
@@ -118,13 +118,24 @@ class SceneManager:
             if len(walkbox) >= 3:
                 points: list[tuple[float, float]] = [(float(p[0]), float(p[1])) for p in walkbox]
                 arcade.draw_polygon_outline(points, arcade.color.LIME, 2.0)
+                # Label at center of walkbox
+                cx = sum(p[0] for p in points) / len(points)
+                cy = sum(p[1] for p in points) / len(points)
+                arcade.draw_text("WALKBOX", cx, cy, arcade.color.LIME, 12, anchor_x="center", anchor_y="center")
 
-            # Draw hotspot outlines (cyan)
+            # Draw hotspot outlines and labels (cyan)
             for hotspot in self.current_scene.get("hotspots", []):
                 polygon = hotspot.get("polygon", [])
                 if len(polygon) >= 3:
                     points = [(float(p[0]), float(p[1])) for p in polygon]
                     arcade.draw_polygon_outline(points, arcade.color.CYAN, 2.0)
+                    # Label at center of hotspot
+                    cx = sum(p[0] for p in points) / len(points)
+                    cy = sum(p[1] for p in points) / len(points)
+                    label = hotspot.get("id", "")
+                    if "name" in hotspot:
+                        label += f" ({hotspot['name']})"
+                    arcade.draw_text(label, cx, cy, arcade.color.CYAN, 11, anchor_x="center", anchor_y="center")
         except RuntimeError as e:
             logger.debug("Skipping draw_debug (no window context): %s", e)
 
