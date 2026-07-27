@@ -67,17 +67,13 @@ class PlayerCharacter:
             return
 
         try:
+            full_sheet = arcade.load_texture(sheet_path)
             for i in range(8):
-                tex_right = arcade.load_texture(
-                    sheet_path,
-                    x=i * self.frame_width,  # pyright: ignore[reportCallIssue]
-                    y=0,  # pyright: ignore[reportCallIssue]
-                    width=self.frame_width,  # pyright: ignore[reportCallIssue]
-                    height=self.frame_height,  # pyright: ignore[reportCallIssue]
-                )
+                tex_right = full_sheet.crop(i * self.frame_width, 0, self.frame_width, self.frame_height)
                 tex_left = tex_right.flip_horizontally()
                 self.sprite_textures_right.append(tex_right)
                 self.sprite_textures_left.append(tex_left)
+
             self._textures_loaded = True
             logger.info(
                 "PlayerCharacter: Successfully loaded %d sprite textures from %s",
@@ -85,7 +81,7 @@ class PlayerCharacter:
                 sheet_path,
             )
         except Exception as e:
-            logger.debug("Could not load player sprite sheet yet (window active?): %s", e)
+            logger.warning("Could not load player sprite sheet: %s", e)
 
     @property
     def is_moving(self) -> bool:
