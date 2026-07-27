@@ -118,3 +118,8 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
   - **Description:** Implement a helper utility (e.g., `scripts/scene_editor.py`) to load any scene JSON definition, visually display and fine-tune walkbox points and hotspot polygon vertices, and save the updated coordinates back to `data/scenes/*.json`.
   - **Responsibility:** AI.
   - **Verification:** Can load any scene, adjust polygon points interactively or via CLI, and save valid JSON files conforming to `scene.schema.json`.
+
+- [ ] **Task 7.2: Implement Sprite & Animation Tester Tool**
+  - **Description:** Implement a standalone preview utility (e.g., `scripts/sprite_tester.py`) to load character sprite sheets and manifests, preview animation cycles (idle, walking), test animation timing/frame speeds, and verify character movement controls.
+  - **Responsibility:** AI.
+  - **Verification:** Can load sprite sheets conforming to `sprite.schema.json`, switch animation states interactively, and test movement response.
