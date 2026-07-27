@@ -24,7 +24,7 @@
       "walk_to": [590, 200],
       "actions": {
         "look": "Die alte Holztür zur Taverne.",
-        "use": "ink:use_key_on_door",
+        "use": "Die Tür ist fest verschlossen. Ohne den passenden Schlüssel kommst du hier nicht rein.",
         "use_item_key": "ink:use_key_on_door"
       }
     },
