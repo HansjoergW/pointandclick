@@ -63,6 +63,7 @@ class PlayerCharacter:
 
         sheet_path = PROJECT_ROOT / "assets" / "sprites" / "player" / "player_sheet.png"
         if not sheet_path.exists():
+            logger.warning("Player sprite sheet not found at: %s", sheet_path)
             return
 
         try:
@@ -79,8 +80,9 @@ class PlayerCharacter:
                 self.sprite_textures_left.append(tex_left)
             self._textures_loaded = True
             logger.info(
-                "Successfully loaded %d player sprite textures",
+                "PlayerCharacter: Successfully loaded %d sprite textures from %s",
                 len(self.sprite_textures_right),
+                sheet_path,
             )
         except Exception as e:
             logger.debug("Could not load player sprite sheet yet (window active?): %s", e)
