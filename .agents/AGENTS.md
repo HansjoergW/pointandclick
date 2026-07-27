@@ -37,6 +37,7 @@ To locate information and resources quickly, refer to this mapping:
 - **Specifications & Documentation:**
   - *Requirements Specifications:* `docs/product/requirements/`
   - *System Architecture:* `docs/product/architecture/`
+  - *Asset Directory:* [asset_directory.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/asset_directory.md)
   - *Domain Glossary:* [glossary.md](file:///c:/ieu/projects/pointAndClick/docs/domain/glossary.md)
   - *Domain Business Rules:* [domain_rules.md](file:///c:/ieu/projects/pointAndClick/docs/domain/domain_rules.md)
   - *MVP Backlog:* [mvp_backlog.md](file:///c:/ieu/projects/pointAndClick/docs/mvpgame/mvp_backlog.md)

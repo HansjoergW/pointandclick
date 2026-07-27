@@ -1,0 +1,24 @@
+# Open-Source Asset Directory (2D Grafik & Audio)
+
+Bei der Suche und Einbindung neuer Assets verwendet der Agent bevorzugt folgende Indizes:
+
+## 1. Grafiken und Sprites
+
+| ID | Quelle | Lizenz | Typen | Formate | Zugriff / Schnittstelle |
+| --- | --- | --- | --- | --- | --- |
+| `graphics_kenney` | Kenney Assets | CC0 1.0 | Sprites, UI, Tilesets | PNG, SVG, JSON | Direct ZIP / Git (kenney.nl/assets) |
+| `graphics_oga_2d` | OpenGameArt 2D | CC0, CC-BY, GPL | Animationen, Hintergründe | PNG, SVG, PSD, Aseprite | Search URL (opengameart.org/art-search-advanced) |
+| `graphics_gameicons` | Game-Icons.net | CC-BY 3.0 | UI- & Item-Icons | SVG, PNG | GitHub Repo (github.com/game-icons/icons) |
+| `graphics_lpc` | Liberated Pixel Cup | CC-BY-SA / GPLv3 | 4-Wege Walk-Cycles | PNG | Grid Sheets Universal LPC Character Generator |
+| `graphics_itch_free` | Itch.io 2D Free | CC0, Custom Free | Parallax BGs, UI, VFX | PNG, GIF, Aseprite | Search URL (itch.io/game-assets/free/tag-2d) |
+| `graphics_craftpix` | CraftPix Freebies | Custom Free | Szenen-Hintergründe, UI | PNG, PSD | Direct Download (craftpix.net/freebies/) |
+
+## 2. Audio & Soundeffekte
+
+| ID | Quelle | Lizenz | Typen | Formate | Zugriff / Schnittstelle |
+| --- | --- | --- | --- | --- | --- |
+| `audio_freesound` | Freesound.org | CC0, CC-BY | SFX, Schritte, Ambiance | WAV, OGG, MP3 | REST API v2: freesound.org/apiv2/search/text/ |
+| `audio_kenney` | Kenney Audio | CC0 1.0 | UI-Klicks, SFX, Voice | WAV, OGG | Direct ZIP (kenney.nl/assets/category:Audio) |
+| `audio_sonniss_gdc` | Sonniss GDC | Royalty-Free High-End Studio | SFX | WAV (24bit/96kHz) | Direct Torrent / Drive Archive |
+| `audio_incompetech` | Incompetech | CC-BY 4.0 | Hintergrundmusik (BGM) | MP3 | Search URL (incompetech.com/music/) |
+| `audio_fma` | Free Music Archive | CC-BY, CC0 | Ambient Tracks, BGM | MP3, OGG | Search URL (freemusicarchive.org/search) |
