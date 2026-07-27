@@ -11,7 +11,7 @@ This glossary defines the single source of truth for all domain terms used in pr
 
 ### Walkbox
 - **Definition:** A polygon defining the walkable area inside a scene where the player character is permitted to move.
-- **Synonyms / Forbidden Terms:** Navigation Mesh, Move Zone.
+- **Synonyms / Forbidden Terms:** Navigation Mesh, Move Zone, Walkmesh.
 - **Example:** The pathfinding algorithm constrains the character's movement within the scene's walkbox.
 
 ### Hotspot
@@ -23,6 +23,11 @@ This glossary defines the single source of truth for all domain terms used in pr
 - **Definition:** An object collected by the player (e.g., rusty key) that is stored in the inventory database and can be used on hotspots.
 - **Synonyms / Forbidden Terms:** Object, Loot, Tool.
 - **Example:** The player uses the "key" inventory item on the tavern door hotspot.
+
+### Inventory State
+- **Definition:** The global data structure and state tracker that stores all collected inventory items and their combinations or states.
+- **Synonyms / Forbidden Terms:** Bag State, Inventory Cache.
+- **Example:** The UI updates its rendering of the inventory bar whenever the inventory state changes.
 
 ### Z-Sorting / Parallax
 - **Definition:** A rendering technique that draws background and foreground layers in a specific order (often based on layers or player Y-position) to create a visual sense of 3D depth.
