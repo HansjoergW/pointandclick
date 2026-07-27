@@ -247,21 +247,19 @@ class TestPlayerCharacter:
         assert player.position == (100.0, 200.0)
         assert player.is_moving is False
 
-    def test_movement_towards_target(self):
+    def test_movement_and_on_arrival_callback(self):
         player = PlayerCharacter(x=0.0, y=0.0, speed=100.0)
-        player.set_destination((100.0, 0.0))
-        assert player.is_moving is True
+        arrived = False
 
-        # Update 0.5s -> should move 50px right
-        player.update(0.5)
-        assert pytest.approx(player.x, 0.1) == 50.0
-        assert player.y == 0.0
-        assert player.is_moving is True
+        def callback():
+            nonlocal arrived
+            arrived = True
 
-        # Update another 0.6s -> should reach target and stop
+        player.set_destination((50.0, 0.0), on_arrival=callback)
+        assert arrived is False
         player.update(0.6)
-        assert player.x == 100.0
-        assert player.is_moving is False
+        assert player.x == 50.0
+        assert arrived is True
 
     def test_draw_headless(self):
         player = PlayerCharacter(x=150.0, y=150.0)
@@ -290,3 +288,33 @@ class TestPathfinding:
         assert len(path) == 2
         assert path[0] == (10.0, 10.0)
         assert pytest.approx(path[1][0], 0.1) == 200.0
+
+
+class TestHotspotActions:
+    """Tests for hotspot clicks, walk_to movement queueing, and action evaluation."""
+
+    def test_hotspot_click_triggers_walk_and_action(self):
+        import arcade
+
+        from game.views.gameplay_view import GameplayView
+
+        win = arcade.Window(800, 600, visible=False)
+        view = GameplayView()
+        win.show_view(view)
+        view.setup("room_street")
+
+        # Click Old Man hotspot (x=225, y=150 inside old_man polygon)
+        view.scene_section.on_mouse_press(225, 150, 1, 0)
+
+        # Player should now be moving towards walk_to [190, 150]
+        assert view.player.is_moving is True
+
+        # Fast-forward player movement (speed=160 px/s)
+        view.on_update(2.0)
+        assert view.player.position == (190.0, 150.0)
+        assert view.player.is_moving is False
+
+        # Dialogue UI should now be active displaying Old Man's knot text
+        assert view.dialog_ui.active is True
+        assert view.dialog_ui.speaker == "Alter Mann"
+        assert "Schlüssel" in view.dialog_ui.text

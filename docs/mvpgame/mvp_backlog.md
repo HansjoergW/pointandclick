@@ -91,7 +91,7 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
   - **Responsibility:** AI.
   - **Verification:** Player moves to target position, constrained inside the walkbox.
 
-- [ ] **Task 5.2: Handle Hotspot Clicks & Action Dispatching**
+- [x] **Task 5.2: Handle Hotspot Clicks & Action Dispatching**
   - **Description:** Identify clicked hotspots, move player to their `walk_to` position, and trigger the action (either evaluating an Ink knot, changing scene, or showing description).
   - **Responsibility:** AI.
   - **Verification:** Clicking "Alter Mann" walks the player to him and triggers `npc_talk` knot.

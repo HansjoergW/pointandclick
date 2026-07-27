@@ -170,6 +170,8 @@ sequenceDiagram
     participant SecMgr as SectionManager
     participant DialogSec as DialogUI
     participant SceneSec as SceneSection
+    participant Player as PlayerCharacter
+    participant View as GameplayView
     participant Story as InkRunner
 
     alt Dialogue Active
@@ -181,12 +183,15 @@ sequenceDiagram
         User->>SecMgr: Click Hotspot at (x, y)
         SecMgr->>SceneSec: on_mouse_press(x, y)
         SceneSec->>SceneSec: get_hotspot_at(x, y)
-        alt Hotspot Hit
-            SceneSec->>Story: evaluate_knot(action_knot)
+        alt Hotspot Hit with walk_to
+            SceneSec->>Player: set_destination(walk_to, on_arrival)
+            Note over Player: Player moves to walk_to position
+            Player->>View: on_arrival callback
+            View->>Story: evaluate_knot(action_knot)
             Story-->>DialogSec: show_dialog(text, speaker)
         else Walkable Click
-            SceneSec->>SceneSec: is_walkable(x, y)
-            Note over SceneSec: Pathfind and move player character
+            SceneSec->>Player: set_destination(x, y)
+            Note over Player: Player moves to clicked coordinates
         end
     end
 ```

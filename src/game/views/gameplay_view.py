@@ -1,9 +1,12 @@
 """Gameplay View — Main gameplay state view in Arcade."""
 
 import logging
+from pathlib import Path
+from typing import Any
 
 import arcade
 
+from pacframework.narrative.ink_runner import InkRunner
 from pacframework.navigation.character import PlayerCharacter
 from pacframework.scene.inventory import Inventory
 from pacframework.scene.scene_manager import SceneManager
@@ -12,6 +15,9 @@ from pacframework.ui.dialog_ui import DialogUI
 from pacframework.ui.inventory_ui import InventoryUI
 
 logger = logging.getLogger(__name__)
+
+# Path to the project root (three levels up from src/game/views/)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 
 
 class GameplayView(arcade.View):
@@ -23,6 +29,7 @@ class GameplayView(arcade.View):
         dialog_ui: DialogUI | None = None,
         inventory: Inventory | None = None,
         player: PlayerCharacter | None = None,
+        ink_runner: InkRunner | None = None,
     ) -> None:
         """Initialize the GameplayView and register its modular sections.
 
@@ -31,16 +38,19 @@ class GameplayView(arcade.View):
             dialog_ui: DialogUI instance.
             inventory: Inventory instance.
             player: PlayerCharacter instance.
+            ink_runner: InkRunner instance.
         """
         super().__init__()
         self.scene_manager: SceneManager = scene_manager or SceneManager()
         self.dialog_ui: DialogUI = dialog_ui or DialogUI()
         self.inventory: Inventory = inventory or Inventory()
         self.player: PlayerCharacter = player or PlayerCharacter(x=200.0, y=150.0)
+        self.ink_runner: InkRunner = ink_runner or InkRunner()
 
         # Create InventoryUI & SceneSection
         self.inventory_ui: InventoryUI = InventoryUI(self.inventory, 55, 140, 800, 600)
         self.scene_section: SceneSection = SceneSection(self.scene_manager, self.player, 800, 600)
+        self.scene_section.on_hotspot_action = self.handle_hotspot_action
 
         # Register sections with Arcade SectionManager if window context is present
         try:
@@ -53,14 +63,68 @@ class GameplayView(arcade.View):
             pass
 
     def setup(self, starting_scene: str = "room_street") -> None:
-        """Initialize starting scene state.
+        """Initialize starting scene state and load Ink story.
 
         Args:
             starting_scene: Scene ID to load.
         """
         self.scene_manager.load_scene(starting_scene)
-        # Add starter key item to inventory for testing/demonstration
-        self.inventory.add_item("key")
+
+        # Load main Ink story
+        story_file = PROJECT_ROOT / "dialogue" / "main_story.json"
+        if story_file.exists() and not self.ink_runner.story:
+            try:
+                self.ink_runner.load_story(story_file)
+            except Exception as e:
+                logger.warning("Could not load Ink story: %s", e)
+
+    def handle_hotspot_action(self, hotspot: dict[str, Any]) -> None:
+        """Process and execute actions triggered by clicking a scene hotspot.
+
+        Args:
+            hotspot: Hotspot dictionary payload from scene JSON.
+        """
+        actions: dict[str, Any] = hotspot.get("actions", {})
+        speaker_name: str | None = hotspot.get("name")
+
+        # Determine primary action key priority
+        action_payload: str | None = None
+        for key in ("talk", "use", "look", "walk"):
+            if key in actions:
+                action_payload = str(actions[key])
+                break
+
+        if not action_payload and actions:
+            action_payload = str(next(iter(actions.values())))
+
+        if not action_payload:
+            return
+
+        logger.info("Executing hotspot action payload: %s", action_payload)
+
+        if action_payload.startswith("ink:"):
+            knot_name = action_payload[4:]
+            try:
+                text_output, events = self.ink_runner.evaluate_knot(knot_name)
+                if text_output and text_output.strip():
+                    self.dialog_ui.show_dialog(text_output.strip(), speaker=speaker_name)
+
+                # Process parsed Ink events
+                for event_name, event_arg in events:
+                    logger.info("Processing Ink event: %s(%s)", event_name, event_arg)
+                    if event_name == "ADD_ITEM":
+                        self.inventory.add_item(event_arg)
+                    elif event_name == "CHANGE_SCENE":
+                        self.scene_manager.load_scene(event_arg)
+            except Exception as e:
+                logger.error("Failed to evaluate knot '%s': %s", knot_name, e)
+
+        elif action_payload.startswith("change_scene:"):
+            target_scene = action_payload[13:]
+            self.scene_manager.load_scene(target_scene)
+        else:
+            # Plain dialogue description
+            self.dialog_ui.show_dialog(action_payload, speaker=speaker_name)
 
     def on_update(self, delta_time: float) -> None:
         """Update game state and player movement.

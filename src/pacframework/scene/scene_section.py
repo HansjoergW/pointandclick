@@ -1,6 +1,7 @@
 """Scene Section — Manages scene rendering and interaction within an Arcade View."""
 
 import logging
+from collections.abc import Callable
 from typing import Any
 
 import arcade
@@ -41,6 +42,7 @@ class SceneSection(arcade.Section):
 
         self.scene_manager: SceneManager = scene_manager
         self.player: PlayerCharacter | None = player
+        self.on_hotspot_action: Callable[[dict[str, Any]], None] | None = None
 
     def on_draw(self) -> None:
         """Render background, player character, foreground, and debug layers."""
@@ -60,6 +62,14 @@ class SceneSection(arcade.Section):
         # 4. Debug outlines (F3/D mode)
         self.scene_manager.draw_debug()
 
+    def _get_walkbox_data(self) -> list[list[float]] | None:
+        """Extract walkbox polygon from current scene definition."""
+        if self.scene_manager.current_scene:
+            walkbox_data: Any = self.scene_manager.current_scene.get("walkbox")
+            if isinstance(walkbox_data, list):
+                return walkbox_data
+        return None
+
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
         """Handle mouse click in scene section.
 
@@ -71,16 +81,25 @@ class SceneSection(arcade.Section):
         """
         hotspot = self.scene_manager.get_hotspot_at(x, y)
         if hotspot:
-            logger.info("Clicked hotspot: %s", hotspot.get("id"))
-            # TODO: Dispatch hotspot action
+            logger.info("Clicked hotspot: %s (%s)", hotspot.get("id"), hotspot.get("name"))
+
+            walk_to = hotspot.get("walk_to")
+            walkbox = self._get_walkbox_data()
+
+            def execute_action() -> None:
+                if self.on_hotspot_action:
+                    self.on_hotspot_action(hotspot)
+
+            if walk_to and isinstance(walk_to, list) and len(walk_to) == 2 and self.player:
+                target = (float(walk_to[0]), float(walk_to[1]))
+                self.player.set_destination(target, walkbox, on_arrival=execute_action)
+            else:
+                execute_action()
+
         elif self.scene_manager.is_walkable(x, y):
             logger.info("Clicked walkable area at (%s, %s)", x, y)
             if self.player:
-                walkbox: list[list[float]] | None = None
-                if self.scene_manager.current_scene:
-                    walkbox_data: Any = self.scene_manager.current_scene.get("walkbox")
-                    if isinstance(walkbox_data, list):
-                        walkbox = walkbox_data
+                walkbox = self._get_walkbox_data()
                 self.player.set_destination((x, y), walkbox)
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:

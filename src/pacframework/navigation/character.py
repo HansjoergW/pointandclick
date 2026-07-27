@@ -5,6 +5,7 @@ Provides vector movement along calculated waypoints and Z-ordered drawing.
 
 import logging
 import math
+from collections.abc import Callable
 
 import arcade
 
@@ -37,6 +38,7 @@ class PlayerCharacter:
         self.radius: float = radius
         self.waypoints: list[tuple[float, float]] = []
         self.facing_angle: float = 0.0  # Angle in radians
+        self.on_arrival: Callable[[], None] | None = None
 
     @property
     def is_moving(self) -> bool:
@@ -49,7 +51,7 @@ class PlayerCharacter:
         return (self.x, self.y)
 
     def set_position(self, x: float, y: float) -> None:
-        """Set position directly and clear active waypoints.
+        """Set position directly and clear active waypoints and arrival callback.
 
         Args:
             x: New X coordinate.
@@ -58,14 +60,22 @@ class PlayerCharacter:
         self.x = x
         self.y = y
         self.waypoints.clear()
+        self.on_arrival = None
 
-    def set_destination(self, target: tuple[float, float], walkbox: list[list[float]] | None = None) -> None:
+    def set_destination(
+        self,
+        target: tuple[float, float],
+        walkbox: list[list[float]] | None = None,
+        on_arrival: Callable[[], None] | None = None,
+    ) -> None:
         """Set a target destination and calculate path waypoints.
 
         Args:
             target: Destination (x, y) coordinate.
             walkbox: Optional walkbox polygon to clamp movement path.
+            on_arrival: Optional callback invoked when reaching final destination.
         """
+        self.on_arrival = on_arrival
         path = find_path((self.x, self.y), target, walkbox)
         # Omit start point if already present
         if len(path) > 1 and path[0] == (self.x, self.y):
@@ -99,6 +109,12 @@ class PlayerCharacter:
             self.x = target_x
             self.y = target_y
             self.waypoints.pop(0)
+
+            # Check if final destination reached
+            if not self.waypoints and self.on_arrival:
+                callback = self.on_arrival
+                self.on_arrival = None
+                callback()
         else:
             # Move towards waypoint
             self.x += (dx / distance) * move_step
