@@ -17,7 +17,7 @@ Bei der Suche und Einbindung neuer Assets verwendet der Agent bevorzugt folgende
 
 | ID | Quelle | Lizenz | Typen | Formate | Zugriff / Schnittstelle |
 | --- | --- | --- | --- | --- | --- |
-| `audio_freesound` | Freesound.org | CC0, CC-BY | SFX, Schritte, Ambiance | WAV, OGG, MP3 | REST API v2: freesound.org/apiv2/search/text/ |
+| `audio_freesound` | Freesound.org | CC0, CC-BY | SFX, Schritte, Ambiance | WAV, OGG, MP3 | CLI Tool: [search_freesound.py](file:///c:/ieu/projects/pointAndClick/scripts/search_freesound.py) (REST API v2) |
 | `audio_kenney` | Kenney Audio | CC0 1.0 | UI-Klicks, SFX, Voice | WAV, OGG | Direct ZIP (kenney.nl/assets/category:Audio) |
 | `audio_sonniss_gdc` | Sonniss GDC | Royalty-Free High-End Studio | SFX | WAV (24bit/96kHz) | Direct Torrent / Drive Archive |
 | `audio_incompetech` | Incompetech | CC-BY 4.0 | Hintergrundmusik (BGM) | MP3 | Search URL (incompetech.com/music/) |
