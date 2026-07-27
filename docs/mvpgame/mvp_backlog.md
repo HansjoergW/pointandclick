@@ -109,3 +109,12 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
   - **Description:** Run all QA checks (Ruff, Pyright, tests) and playtest the entire story from Street -> Alley -> Find Key -> Street -> Unlock Door -> Inside.
   - **Responsibility:** AI (QA checks/headless tests), User (Playtesting).
   - **Verification:** Mini-game is completed without crashes or story lockouts.
+
+---
+
+## 7. Developer Tooling & Fine-Tuning
+
+- [ ] **Task 7.1: Implement Scene Box & Geometry Editor Tool**
+  - **Description:** Implement a helper utility (e.g., `scripts/scene_editor.py`) to load any scene JSON definition, visually display and fine-tune walkbox points and hotspot polygon vertices, and save the updated coordinates back to `data/scenes/*.json`.
+  - **Responsibility:** AI.
+  - **Verification:** Can load any scene, adjust polygon points interactively or via CLI, and save valid JSON files conforming to `scene.schema.json`.
