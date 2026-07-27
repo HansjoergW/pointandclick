@@ -1,0 +1,39 @@
+{
+  "assets": [
+    {
+      "asset_id": "street_bg",
+      "source_provider": "graphics_oga_2d",
+      "file_path": "assets/backgrounds/street_bg.png",
+      "type": "background",
+      "license": "CC0"
+    },
+    {
+      "asset_id": "street_fg",
+      "source_provider": "graphics_oga_2d",
+      "file_path": "assets/backgrounds/street_fg.png",
+      "type": "foreground",
+      "license": "CC0"
+    },
+    {
+      "asset_id": "alley_bg",
+      "source_provider": "graphics_oga_2d",
+      "file_path": "assets/backgrounds/alley_bg.png",
+      "type": "background",
+      "license": "CC0"
+    },
+    {
+      "asset_id": "inside_bg",
+      "source_provider": "graphics_oga_2d",
+      "file_path": "assets/backgrounds/inside_bg.png",
+      "type": "background",
+      "license": "CC0"
+    },
+    {
+      "asset_id": "player_sheet",
+      "source_provider": "graphics_lpc",
+      "file_path": "assets/sprites/player/player_sheet.png",
+      "type": "sprite_character",
+      "license": "CC-BY-SA"
+    }
+  ]
+}

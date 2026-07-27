@@ -6,7 +6,7 @@ prefix: "DOC-AST"
 # Asset Cataloging Guidelines
 
 ## DOC-AST-001 Asset Catalog Schema Standardization
-**Description:** All project assets must be registered in the asset catalog using standardized JSON structures. This ensures consistent licensing, tracking, and paths.
+**Description:** All project assets must be registered in the central asset catalog database (`data/assets.json`) and validate against the asset JSON schema (`data/schemas/asset.schema.json`). This ensures consistent licensing, tracking, and paths.
 
 ### Examples
 #### Good
@@ -35,4 +35,5 @@ prefix: "DOC-AST"
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| DOC-AST-001-C-01 | Ensure any new assets added are documented in the catalog with required metadata. | Agent | Check documentation/data for new asset references |
+| DOC-AST-001-C-01 | Verify `data/assets.json` is successfully validated against `data/schemas/asset.schema.json`. | Test | tests/compliance/document/test_asset_catalog.py |
+
