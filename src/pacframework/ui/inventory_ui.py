@@ -65,6 +65,10 @@ class InventoryUI(arcade.Section):
             self.selected_item_id = item_id
             logger.info("Selected inventory item: %s", item_id)
 
+    def clear_selection(self) -> None:
+        """Deselect currently active inventory item."""
+        self.select_item(None)
+
     def get_selected_item(self) -> str | None:
         """Get the currently selected item ID.
 

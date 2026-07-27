@@ -42,7 +42,8 @@ class SceneSection(arcade.Section):
 
         self.scene_manager: SceneManager = scene_manager
         self.player: PlayerCharacter | None = player
-        self.on_hotspot_action: Callable[[dict[str, Any]], None] | None = None
+        self.on_hotspot_action: Callable[[dict[str, Any], str | None], None] | None = None
+        self.get_selected_item: Callable[[], str | None] | None = None
 
     def on_draw(self) -> None:
         """Render background, player character, foreground, and debug layers."""
@@ -85,10 +86,11 @@ class SceneSection(arcade.Section):
 
             walk_to = hotspot.get("walk_to")
             walkbox = self._get_walkbox_data()
+            selected_item = self.get_selected_item() if self.get_selected_item else None
 
             def execute_action() -> None:
                 if self.on_hotspot_action:
-                    self.on_hotspot_action(hotspot)
+                    self.on_hotspot_action(hotspot, selected_item)
 
             if walk_to and isinstance(walk_to, list) and len(walk_to) == 2 and self.player:
                 target = (float(walk_to[0]), float(walk_to[1]))

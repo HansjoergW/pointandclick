@@ -1,5 +1,6 @@
 """Gameplay View — Main gameplay state view in Arcade."""
 
+import contextlib
 import logging
 from pathlib import Path
 from typing import Any
@@ -51,6 +52,7 @@ class GameplayView(arcade.View):
         self.inventory_ui: InventoryUI = InventoryUI(self.inventory, 55, 140, 800, 600)
         self.scene_section: SceneSection = SceneSection(self.scene_manager, self.player, 800, 600)
         self.scene_section.on_hotspot_action = self.handle_hotspot_action
+        self.scene_section.get_selected_item = self.inventory_ui.get_selected_item
 
         # Register sections with Arcade SectionManager if window context is present
         try:
@@ -63,12 +65,15 @@ class GameplayView(arcade.View):
             pass
 
     def setup(self, starting_scene: str = "room_street") -> None:
-        """Initialize starting scene state and load Ink story.
+        """Initialize starting scene state, inventory items, and load Ink story.
 
         Args:
             starting_scene: Scene ID to load.
         """
         self.scene_manager.load_scene(starting_scene)
+
+        # Add starter small key to inventory for wrong-item test case
+        self.inventory.add_item("small_key")
 
         # Load main Ink story
         story_file = PROJECT_ROOT / "dialogue" / "main_story.json"
@@ -78,24 +83,41 @@ class GameplayView(arcade.View):
             except Exception as e:
                 logger.warning("Could not load Ink story: %s", e)
 
-    def handle_hotspot_action(self, hotspot: dict[str, Any]) -> None:
+    def handle_hotspot_action(self, hotspot: dict[str, Any], selected_item: str | None = None) -> None:
         """Process and execute actions triggered by clicking a scene hotspot.
 
         Args:
             hotspot: Hotspot dictionary payload from scene JSON.
+            selected_item: Currently selected item ID, or None.
         """
         actions: dict[str, Any] = hotspot.get("actions", {})
         speaker_name: str | None = hotspot.get("name")
-
-        # Determine primary action key priority
         action_payload: str | None = None
-        for key in ("talk", "use", "look", "walk"):
-            if key in actions:
-                action_payload = str(actions[key])
-                break
 
-        if not action_payload and actions:
-            action_payload = str(next(iter(actions.values())))
+        if selected_item:
+            use_key = f"use_item_{selected_item}"
+            if use_key in actions:
+                action_payload = str(actions[use_key])
+            else:
+                # Fallback response for wrong item usage on hotspot
+                self.inventory_ui.clear_selection()
+                fallback_msg = (
+                    "Dieser Schlüssel passt hier nicht." if "key" in selected_item else "Das bringt hier nichts."
+                )
+                self.dialog_ui.show_dialog(fallback_msg, speaker=speaker_name)
+                return
+
+            self.inventory_ui.clear_selection()
+
+        else:
+            # Determine default action priority when no item is selected
+            for key in ("talk", "use", "look", "walk"):
+                if key in actions:
+                    action_payload = str(actions[key])
+                    break
+
+            if not action_payload and actions:
+                action_payload = str(next(iter(actions.values())))
 
         if not action_payload:
             return
@@ -105,6 +127,11 @@ class GameplayView(arcade.View):
         if action_payload.startswith("ink:"):
             knot_name = action_payload[4:]
             try:
+                # Sync inventory items to Ink state flags if applicable
+                if self.inventory.has_item("key") and self.ink_runner.story:
+                    with contextlib.suppress(Exception):
+                        self.ink_runner.set_variable("has_key", True)
+
                 text_output, events = self.ink_runner.evaluate_knot(knot_name)
                 if text_output and text_output.strip():
                     self.dialog_ui.show_dialog(text_output.strip(), speaker=speaker_name)

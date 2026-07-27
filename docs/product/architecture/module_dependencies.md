@@ -183,10 +183,20 @@ sequenceDiagram
         User->>SecMgr: Click Hotspot at (x, y)
         SecMgr->>SceneSec: on_mouse_press(x, y)
         SceneSec->>SceneSec: get_hotspot_at(x, y)
-        alt Hotspot Hit with walk_to
+        alt Hotspot Hit with Selected Item
             SceneSec->>Player: set_destination(walk_to, on_arrival)
             Note over Player: Player moves to walk_to position
-            Player->>View: on_arrival callback
+            Player->>View: on_arrival callback(hotspot, selected_item)
+            alt Correct Item (use_item_<id> matched)
+                View->>Story: evaluate_knot(use_key_on_door)
+                Story-->>DialogSec: show_dialog(text, speaker)
+            else Wrong Item (fallback)
+                View-->>DialogSec: show_dialog("Dieser Schlüssel passt hier nicht.")
+            end
+            View->>SecMgr: clear_selection()
+        else Hotspot Hit (No Item)
+            SceneSec->>Player: set_destination(walk_to, on_arrival)
+            Player->>View: on_arrival callback(hotspot, None)
             View->>Story: evaluate_knot(action_knot)
             Story-->>DialogSec: show_dialog(text, speaker)
         else Walkable Click

@@ -6,6 +6,13 @@
       "description": "Ein alter, rostiger Schlüssel. Er sieht aus, als würde er zu einem großen Schloss passen.",
       "icon": "assets/sprites/items/key.png",
       "combinable_with": []
+    },
+    {
+      "id": "small_key",
+      "name": "Kleiner Schlüssel",
+      "description": "Ein winziger Schlüssel. Passt definitiv nicht zu großen Holztüren.",
+      "icon": "assets/sprites/items/small_key.png",
+      "combinable_with": []
     }
   ]
 }

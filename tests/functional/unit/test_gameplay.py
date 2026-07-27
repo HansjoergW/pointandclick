@@ -318,3 +318,49 @@ class TestHotspotActions:
         assert view.dialog_ui.active is True
         assert view.dialog_ui.speaker == "Alter Mann"
         assert "Schlüssel" in view.dialog_ui.text
+
+    def test_wrong_item_on_door(self):
+        import arcade
+
+        from game.views.gameplay_view import GameplayView
+
+        win = arcade.Window(800, 600, visible=False)
+        view = GameplayView()
+        win.show_view(view)
+        view.setup("room_street")
+
+        # Select small_key
+        view.inventory_ui.select_item("small_key")
+        assert view.inventory_ui.get_selected_item() == "small_key"
+
+        # Click door (x=640, y=200 inside door polygon)
+        view.scene_section.on_mouse_press(640, 200, 1, 0)
+        view.on_update(3.0)
+
+        # Fallback response displayed & selection cleared
+        assert view.dialog_ui.active is True
+        assert "passt hier nicht" in view.dialog_ui.text
+        assert view.inventory_ui.get_selected_item() is None
+
+    def test_correct_item_on_door(self):
+        import arcade
+
+        from game.views.gameplay_view import GameplayView
+
+        win = arcade.Window(800, 600, visible=False)
+        view = GameplayView()
+        win.show_view(view)
+        view.setup("room_street")
+
+        # Add and select correct key
+        view.inventory.add_item("key")
+        view.inventory_ui.select_item("key")
+
+        # Click door (x=640, y=200 inside door polygon)
+        view.scene_section.on_mouse_press(640, 200, 1, 0)
+        view.on_update(3.0)
+
+        # Success dialogue displayed & item selection cleared
+        assert view.dialog_ui.active is True
+        assert "Das Schloss knackt laut" in view.dialog_ui.text
+        assert view.inventory_ui.get_selected_item() is None

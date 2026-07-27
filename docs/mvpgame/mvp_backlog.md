@@ -96,7 +96,7 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
   - **Responsibility:** AI.
   - **Verification:** Clicking "Alter Mann" walks the player to him and triggers `npc_talk` knot.
 
-- [ ] **Task 5.3: Implement Item Use on Hotspots**
+- [x] **Task 5.3: Implement Item Use on Hotspots**
   - **Description:** Support selecting an item from the inventory and clicking a hotspot to trigger actions like `use_item_key`.
   - **Responsibility:** AI.
   - **Verification:** Clicking door with `key` selected triggers `use_key_on_door`.
