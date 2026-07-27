@@ -54,17 +54,18 @@ class PlayerCharacter:
         self.sprite_textures_left: list[arcade.Texture] = []
         self.frame_width: int = 96
         self.frame_height: int = 128
-
-        self._load_textures()
+        self._textures_loaded: bool = False
 
     def _load_textures(self) -> None:
-        """Attempt to load player sprite sheet textures."""
+        """Attempt to load player sprite sheet textures when an active Arcade window is present."""
+        if self._textures_loaded:
+            return
+
         sheet_path = PROJECT_ROOT / "assets" / "sprites" / "player" / "player_sheet.png"
         if not sheet_path.exists():
             return
 
         try:
-            # Load 8 frames (frame 0 = idle, frames 1..7 = walk animation)
             for i in range(8):
                 tex_right = arcade.load_texture(
                     sheet_path,
@@ -76,9 +77,13 @@ class PlayerCharacter:
                 tex_left = tex_right.flip_horizontally()
                 self.sprite_textures_right.append(tex_right)
                 self.sprite_textures_left.append(tex_left)
-            logger.info("Successfully loaded %d player sprite textures", len(self.sprite_textures_right))
+            self._textures_loaded = True
+            logger.info(
+                "Successfully loaded %d player sprite textures",
+                len(self.sprite_textures_right),
+            )
         except Exception as e:
-            logger.warning("Could not load player sprite sheet: %s", e)
+            logger.debug("Could not load player sprite sheet yet (window active?): %s", e)
 
     @property
     def is_moving(self) -> bool:
@@ -169,6 +174,9 @@ class PlayerCharacter:
     def draw(self) -> None:
         """Render the player character sprite or vector fallback avatar."""
         try:
+            if not self._textures_loaded:
+                self._load_textures()
+
             # Render shadow at feet position
             shadow_width = self.radius * 2.2
             shadow_height = self.radius * 0.7
