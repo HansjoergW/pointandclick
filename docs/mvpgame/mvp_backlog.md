@@ -86,7 +86,7 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
 
 ## 5. Player Character & Interaction Logic
 
-- [ ] **Task 5.1: Implement Player Movement & Basic Pathfinding**
+- [x] **Task 5.1: Implement Player Movement & Basic Pathfinding**
   - **Description:** Integrate pathfinding logic (using [pathfinding.py](file:///c:/ieu/projects/pointAndClick/src/engine/pathfinding.py)) to move the player toward clicked walkable coordinates.
   - **Responsibility:** AI.
   - **Verification:** Player moves to target position, constrained inside the walkbox.

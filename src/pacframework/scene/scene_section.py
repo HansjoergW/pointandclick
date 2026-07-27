@@ -1,22 +1,31 @@
 """Scene Section — Manages scene rendering and interaction within an Arcade View."""
 
 import logging
+from typing import Any
 
 import arcade
 
+from pacframework.navigation.character import PlayerCharacter
 from pacframework.scene.scene_manager import SceneManager
 
 logger = logging.getLogger(__name__)
 
 
 class SceneSection(arcade.Section):
-    """Arcade Section handling scene layer rendering, walkbox debug, and hotspot clicks."""
+    """Arcade Section handling scene layer rendering, player updates, walkbox debug, and hotspot clicks."""
 
-    def __init__(self, scene_manager: SceneManager, width: int = 800, height: int = 600) -> None:
+    def __init__(
+        self,
+        scene_manager: SceneManager,
+        player: PlayerCharacter | None = None,
+        width: int = 800,
+        height: int = 600,
+    ) -> None:
         """Initialize SceneSection.
 
         Args:
             scene_manager: SceneManager instance.
+            player: PlayerCharacter instance.
             width: Viewport width.
             height: Viewport height.
         """
@@ -31,12 +40,24 @@ class SceneSection(arcade.Section):
             self._enabled = True
 
         self.scene_manager: SceneManager = scene_manager
+        self.player: PlayerCharacter | None = player
 
     def on_draw(self) -> None:
-        """Render background, foreground, and debug layers."""
-        self.scene_manager.draw_background(int(self.width), int(self.height))
-        # TODO: Draw player character
-        self.scene_manager.draw_foreground(int(self.width), int(self.height))
+        """Render background, player character, foreground, and debug layers."""
+        width_int = int(self.width)
+        height_int = int(self.height)
+
+        # 1. Background layer
+        self.scene_manager.draw_background(width_int, height_int)
+
+        # 2. Player character (Z-ordered between background and foreground)
+        if self.player:
+            self.player.draw()
+
+        # 3. Foreground layer
+        self.scene_manager.draw_foreground(width_int, height_int)
+
+        # 4. Debug outlines (F3/D mode)
         self.scene_manager.draw_debug()
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
@@ -54,7 +75,13 @@ class SceneSection(arcade.Section):
             # TODO: Dispatch hotspot action
         elif self.scene_manager.is_walkable(x, y):
             logger.info("Clicked walkable area at (%s, %s)", x, y)
-            # TODO: Trigger player movement
+            if self.player:
+                walkbox: list[list[float]] | None = None
+                if self.scene_manager.current_scene:
+                    walkbox_data: Any = self.scene_manager.current_scene.get("walkbox")
+                    if isinstance(walkbox_data, list):
+                        walkbox = walkbox_data
+                self.player.set_destination((x, y), walkbox)
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:
         """Handle key press in scene section.

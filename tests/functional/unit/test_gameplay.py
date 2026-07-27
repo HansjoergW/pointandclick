@@ -12,6 +12,7 @@ import pytest
 
 from pacframework.exceptions import InkEvaluationError
 from pacframework.narrative.ink_runner import InkRunner, parse_ink_events
+from pacframework.navigation import PlayerCharacter, clamp_point_to_walkbox, find_path
 from pacframework.scene.inventory import Inventory
 from pacframework.scene.scene_manager import SceneManager
 from pacframework.ui.dialog_ui import DialogUI
@@ -236,3 +237,56 @@ class TestInventoryUI:
         inv_ui.draw(800, 600)
         inv_ui.select_item("key")
         inv_ui.draw(800, 600)
+
+
+class TestPlayerCharacter:
+    """Tests for PlayerCharacter movement and pathfinding integration."""
+
+    def test_initial_position_and_state(self):
+        player = PlayerCharacter(x=100.0, y=200.0, speed=100.0)
+        assert player.position == (100.0, 200.0)
+        assert player.is_moving is False
+
+    def test_movement_towards_target(self):
+        player = PlayerCharacter(x=0.0, y=0.0, speed=100.0)
+        player.set_destination((100.0, 0.0))
+        assert player.is_moving is True
+
+        # Update 0.5s -> should move 50px right
+        player.update(0.5)
+        assert pytest.approx(player.x, 0.1) == 50.0
+        assert player.y == 0.0
+        assert player.is_moving is True
+
+        # Update another 0.6s -> should reach target and stop
+        player.update(0.6)
+        assert player.x == 100.0
+        assert player.is_moving is False
+
+    def test_draw_headless(self):
+        player = PlayerCharacter(x=150.0, y=150.0)
+        player.draw()
+
+
+class TestPathfinding:
+    """Tests for pathfinding and walkbox clamping."""
+
+    def test_clamp_point_inside(self):
+        box = [[0, 0], [200, 0], [200, 200], [0, 200]]
+        pt = (100.0, 100.0)
+        clamped = clamp_point_to_walkbox(pt, box)
+        assert clamped == pt
+
+    def test_clamp_point_outside(self):
+        box = [[0, 0], [200, 0], [200, 200], [0, 200]]
+        pt = (250.0, 100.0)
+        clamped = clamp_point_to_walkbox(pt, box)
+        assert pytest.approx(clamped[0], 0.1) == 200.0
+        assert pytest.approx(clamped[1], 0.1) == 100.0
+
+    def test_find_path(self):
+        box = [[0, 0], [200, 0], [200, 200], [0, 200]]
+        path = find_path((10.0, 10.0), (300.0, 50.0), box)
+        assert len(path) == 2
+        assert path[0] == (10.0, 10.0)
+        assert pytest.approx(path[1][0], 0.1) == 200.0

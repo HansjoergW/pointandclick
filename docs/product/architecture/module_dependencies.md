@@ -88,6 +88,16 @@ classDiagram
         +on_mouse_press(x, y, button, modifiers)
     }
 
+    class PlayerCharacter {
+        +float x
+        +float y
+        +float speed
+        +bool is_moving
+        +set_destination(target, walkbox)
+        +update(delta_time)
+        +draw()
+    }
+
     class SceneManager {
         +dict current_scene
         +bool debug_mode
@@ -117,8 +127,11 @@ classDiagram
     GameplayView --> SceneSection : registers in SectionManager
     GameplayView --> DialogUI : registers modal Section
     GameplayView --> InventoryUI : registers top bar Section
+    GameplayView --> PlayerCharacter : owns avatar state
     InventoryUI --> Inventory : reads item database
     SceneSection --> SceneManager : renders background & debug
+    SceneSection --> PlayerCharacter : renders player avatar
+    PlayerCharacter --> Pathfinding : calculates path waypoints
     DialogUI ..> arcade_Section : inherits (modal=True)
     InventoryUI ..> arcade_Section : inherits
     SceneSection ..> arcade_Section : inherits

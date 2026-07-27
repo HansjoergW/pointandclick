@@ -4,6 +4,7 @@ import logging
 
 import arcade
 
+from pacframework.navigation.character import PlayerCharacter
 from pacframework.scene.inventory import Inventory
 from pacframework.scene.scene_manager import SceneManager
 from pacframework.scene.scene_section import SceneSection
@@ -21,6 +22,7 @@ class GameplayView(arcade.View):
         scene_manager: SceneManager | None = None,
         dialog_ui: DialogUI | None = None,
         inventory: Inventory | None = None,
+        player: PlayerCharacter | None = None,
     ) -> None:
         """Initialize the GameplayView and register its modular sections.
 
@@ -28,15 +30,17 @@ class GameplayView(arcade.View):
             scene_manager: SceneManager instance.
             dialog_ui: DialogUI instance.
             inventory: Inventory instance.
+            player: PlayerCharacter instance.
         """
         super().__init__()
         self.scene_manager: SceneManager = scene_manager or SceneManager()
         self.dialog_ui: DialogUI = dialog_ui or DialogUI()
         self.inventory: Inventory = inventory or Inventory()
-        self.inventory_ui: InventoryUI = InventoryUI(self.inventory, 55, 140, 800, 600)
+        self.player: PlayerCharacter = player or PlayerCharacter(x=200.0, y=150.0)
 
-        # Create SceneSection
-        self.scene_section: SceneSection = SceneSection(self.scene_manager, 800, 600)
+        # Create InventoryUI & SceneSection
+        self.inventory_ui: InventoryUI = InventoryUI(self.inventory, 55, 140, 800, 600)
+        self.scene_section: SceneSection = SceneSection(self.scene_manager, self.player, 800, 600)
 
         # Register sections with Arcade SectionManager if window context is present
         try:
@@ -57,6 +61,14 @@ class GameplayView(arcade.View):
         self.scene_manager.load_scene(starting_scene)
         # Add starter key item to inventory for testing/demonstration
         self.inventory.add_item("key")
+
+    def on_update(self, delta_time: float) -> None:
+        """Update game state and player movement.
+
+        Args:
+            delta_time: Elapsed frame time in seconds.
+        """
+        self.player.update(delta_time)
 
     def on_draw(self) -> None:
         """Render the scene and UI overlays."""
