@@ -77,7 +77,7 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
   - **Responsibility:** AI.
   - **Verification:** Dialog text is legible and advances on click.
 
-- [ ] **Task 4.4: Implement Inventar / UI Bar**
+- [x] **Task 4.4: Implement Inventar / UI Bar**
   - **Description:** Implement an inventory UI bar (e.g., at the top or bottom of the screen) that shows current inventory items.
   - **Responsibility:** AI.
   - **Verification:** Items appear in inventory bar when picked up.
