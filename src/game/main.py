@@ -7,6 +7,7 @@ and runs the game loop using the Point & Click Framework.
 import arcade
 
 from pacframework.scene.scene_manager import SceneManager
+from pacframework.ui.dialog_ui import DialogUI
 
 # Game constants
 SCREEN_WIDTH = 800
@@ -22,6 +23,7 @@ class GameWindow(arcade.Window):
         super().__init__(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
         arcade.set_background_color(arcade.color.BLACK)
         self.scene_manager: SceneManager = SceneManager()
+        self.dialog_ui: DialogUI = DialogUI()
 
     def setup(self) -> None:
         """Initialize the game state."""
@@ -36,9 +38,14 @@ class GameWindow(arcade.Window):
         # TODO: Draw player character
         self.scene_manager.draw_foreground(SCREEN_WIDTH, SCREEN_HEIGHT)
         self.scene_manager.draw_debug()
+        self.dialog_ui.draw(SCREEN_WIDTH, SCREEN_HEIGHT)
 
     def on_mouse_press(self, x: int, y: int, button: int, modifiers: int) -> None:
         """Handle mouse click — walk to position or interact with hotspot."""
+        if self.dialog_ui.active:
+            self.dialog_ui.handle_click(float(x), float(y), SCREEN_WIDTH)
+            return
+
         # TODO: Check hotspot hit -> trigger action
         # TODO: Otherwise -> pathfind and walk player to (x, y)
 
@@ -51,6 +58,9 @@ class GameWindow(arcade.Window):
         """Handle keyboard input."""
         if symbol == arcade.key.ESCAPE:
             self.close()
+        elif symbol in (arcade.key.SPACE, arcade.key.ENTER):
+            if self.dialog_ui.active:
+                self.dialog_ui.advance()
         elif symbol in (arcade.key.F3, arcade.key.D):
             self.scene_manager.debug_mode = not self.scene_manager.debug_mode
 

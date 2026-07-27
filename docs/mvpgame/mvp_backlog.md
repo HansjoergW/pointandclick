@@ -72,7 +72,7 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
   - **Responsibility:** AI.
   - **Verification:** Toggle outline rendering in-game.
 
-- [ ] **Task 4.3: Implement Dialog Textbox UI**
+- [x] **Task 4.3: Implement Dialog Textbox UI**
   - **Description:** Render dialog text overlay and NPC names at the bottom of the screen when Ink output is displayed.
   - **Responsibility:** AI.
   - **Verification:** Dialog text is legible and advances on click.

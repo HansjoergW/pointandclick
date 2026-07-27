@@ -14,6 +14,7 @@ from pacframework.exceptions import InkEvaluationError
 from pacframework.narrative.ink_runner import InkRunner, parse_ink_events
 from pacframework.scene.inventory import Inventory
 from pacframework.scene.scene_manager import SceneManager
+from pacframework.ui.dialog_ui import DialogUI
 
 
 class TestSceneManager:
@@ -145,3 +146,43 @@ class TestInkRunner:
         assert len(events) == 1
         assert events[0] == ("ADD_ITEM", "key")
         assert runner.get_variable("has_key") is True
+
+
+class TestDialogUI:
+    """Tests for the DialogUI overlay."""
+
+    def test_show_and_hide_dialog(self):
+        ui = DialogUI()
+        assert ui.active is False
+        ui.show_dialog("Hallo Welt!", speaker="Alter Mann")
+        assert ui.active is True
+        assert ui.text == "Hallo Welt!"
+        assert ui.speaker == "Alter Mann"
+        ui.hide()
+        assert ui.active is False
+
+    def test_advance_callback(self):
+        ui = DialogUI()
+        called = False
+
+        def on_advance():
+            nonlocal called
+            called = True
+
+        ui.show_dialog("Text", on_advance=on_advance)
+        assert ui.advance() is True
+        assert called is True
+        assert ui.active is False
+        assert ui.advance() is False
+
+    def test_handle_click(self):
+        ui = DialogUI()
+        ui.show_dialog("Text")
+        assert ui.handle_click(100, 50, 800) is True
+        assert ui.active is False
+
+    def test_draw_headless(self):
+        ui = DialogUI()
+        ui.draw(800, 600)
+        ui.show_dialog("Text", speaker="Test")
+        ui.draw(800, 600)
