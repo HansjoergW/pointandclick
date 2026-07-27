@@ -129,9 +129,9 @@ sequenceDiagram
     Win->>View: on_draw()
     View->>SecMgr: draw_sections()
     SecMgr->>SceneSec: on_draw()
-    Note over SceneSec: draw_background() -> draw_foreground() -> draw_debug()
-    alt Dialogue Active (enabled=True)
-        SecMgr->>DialogSec: on_draw() (Draws modal overlay on top)
+    Note over SceneSec: draw_background -> draw_foreground -> draw_debug
+    alt Dialogue Active
+        SecMgr->>DialogSec: on_draw()
     end
 ```
 
@@ -143,22 +143,22 @@ sequenceDiagram
     autonumber
     participant User as Player Input
     participant SecMgr as SectionManager
-    participant DialogSec as DialogUI (modal=True)
+    participant DialogSec as "DialogUI (modal=True)"
     participant SceneSec as SceneSection
     participant Story as InkRunner
 
-    alt Dialogue Active (DialogUI enabled)
+    alt Dialogue Active
         User->>SecMgr: Click / SPACE / ENTER
-        SecMgr->>DialogSec: on_mouse_press() / on_key_press()
-        Note over SecMgr: Modal section captures event; SceneSection receives NOTHING
+        SecMgr->>DialogSec: on_mouse_press / on_key_press
+        Note over SecMgr, SceneSec: Modal section captures event; SceneSection receives no events
         DialogSec->>DialogSec: advance() / hide()
-    else Normal Exploration (DialogUI disabled)
+    else Normal Exploration
         User->>SecMgr: Click Hotspot at (x, y)
         SecMgr->>SceneSec: on_mouse_press(x, y)
         SceneSec->>SceneSec: get_hotspot_at(x, y)
         alt Hotspot Hit
             SceneSec->>Story: evaluate_knot(action_knot)
-            Story-->>DialogSec: show_dialog(text, speaker) (Enables modal section)
+            Story-->>DialogSec: show_dialog(text, speaker)
         else Walkable Click
             SceneSec->>SceneSec: is_walkable(x, y)
             Note over SceneSec: Pathfind & move player character
