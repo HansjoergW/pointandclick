@@ -123,3 +123,13 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
   - **Description:** Implement a standalone preview utility (e.g., `scripts/sprite_tester.py`) to load character sprite sheets and manifests, preview animation cycles (idle, walking), test animation timing/frame speeds, and verify character movement controls.
   - **Responsibility:** AI.
   - **Verification:** Can load sprite sheets conforming to `sprite.schema.json`, switch animation states interactively, and test movement response.
+
+- [ ] **Task 7.3: Advanced Scene Movement & Depth Scaling**
+  - **Description:** Implement advanced character movement patterns and room depth scaling:
+    - Stairs climbing movement vectors (left, right, and upwards/in-depth).
+    - Ladder climbing or rope swinging/sliding mechanics.
+    - Multi-level navigation support across 3 to 4 independent walkable layers/walkboxes.
+    - Dynamic depth-based player scaling (character shrinks stufenlos when walking far into the background/horizon).
+  - **Responsibility:** AI.
+  - **Verification:** Walkboxes support vertical/depth movement modifiers, and player scales down continuously as Y increases towards the horizon.
+
