@@ -204,6 +204,7 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 - Background images use layered PNGs (background + foreground) for parallax effects.
 - **Tech Stack Synchronisation:** Always update `docs/product/architecture/tech_stack.md` when modifying dependencies or package configurations in `pyproject.toml`.
 - **Architecture Document Synchronisation:** Always update architecture specifications under `docs/product/architecture/` (such as `module_dependencies.md`, `tech_stack.md`, `asset_directory.md`) whenever architectural structures, module layers, core classes, or dependencies are added or modified.
+- **SVG Diagrams in Documentation:** SVG graphics in markdown files (`.md` files) must be directly embedded as `<svg>` tags (do NOT place them inside markdown code blocks). Furthermore, no empty lines (blank lines) are allowed inside the `<svg>` tag block, as this breaks the markdown preview rendering.
 
 ---
 

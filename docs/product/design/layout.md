@@ -24,7 +24,6 @@ This document defines the resolution, layout boundaries, and overlay behavior fo
 
 ## 3. UI Visual Layout Mockup (SVG Diagram)
 
-```xml
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
   <!-- Background Screen -->
   <rect x="0" y="0" width="640" height="360" fill="#141822" stroke="#444" stroke-width="2"/>
@@ -42,16 +41,12 @@ This document defines the resolution, layout boundaries, and overlay behavior fo
     <rect x="0" y="0" width="640" height="35" fill="#141822" fill-opacity="0.9" stroke="#505a6e" stroke-width="1"/>
     <rect x="15" y="5" width="70" height="25" fill="none" stroke="#505a6e" rx="3"/>
     <text x="50" y="21" fill="#e0e0e0" font-family="sans-serif" font-size="11" text-anchor="middle">Load</text>
-    
     <rect x="95" y="5" width="70" height="25" fill="none" stroke="#505a6e" rx="3"/>
     <text x="130" y="21" fill="#e0e0e0" font-family="sans-serif" font-size="11" text-anchor="middle">Save</text>
-    
     <rect x="175" y="5" width="70" height="25" fill="none" stroke="#505a6e" rx="3"/>
     <text x="210" y="21" fill="#e0e0e0" font-family="sans-serif" font-size="11" text-anchor="middle">Quit</text>
-    
     <rect x="255" y="5" width="70" height="25" fill="none" stroke="#505a6e" rx="3"/>
     <text x="290" y="21" fill="#e0e0e0" font-family="sans-serif" font-size="11" text-anchor="middle">About</text>
-
     <text x="625" y="22" fill="#a0aec0" font-family="sans-serif" font-size="10" text-anchor="end">[ Top Menu (Y >= 345) ]</text>
   </g>
 
@@ -67,19 +62,15 @@ This document defines the resolution, layout boundaries, and overlay behavior fo
   <g id="bottom-inventory">
     <rect x="0" y="315" width="640" height="45" fill="#141822" fill-opacity="0.9" stroke="#505a6e" stroke-width="1"/>
     <text x="15" y="342" fill="#b4bec8" font-family="sans-serif" font-size="10" font-weight="bold">INVENTAR:</text>
-    
     <!-- Item Slot 1 -->
     <rect x="90" y="320" width="90" height="35" fill="#283040" stroke="#ffd700" stroke-width="1.5" rx="3"/>
     <text x="135" y="341" fill="#ffe178" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle">Schlüssel</text>
-
     <!-- Item Slot 2 -->
     <rect x="190" y="320" width="90" height="35" fill="#283040" stroke="#5a6478" stroke-width="1" rx="3"/>
     <text x="235" y="341" fill="#e0e0e0" font-family="sans-serif" font-size="10" text-anchor="middle">Kleine Lampe</text>
-
     <text x="625" y="342" fill="#a0aec0" font-family="sans-serif" font-size="10" text-anchor="end">[ Inventory (Y <= 15) ]</text>
   </g>
 </svg>
-```
 
 ---
 
