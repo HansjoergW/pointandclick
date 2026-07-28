@@ -50,9 +50,13 @@ class PlayerCharacter:
         # Animation state
         self.anim_time: float = 0.0
         self.walk_fps: float = 10.0
-        self.sprite_textures_right: list[arcade.Texture] = []
-        self.sprite_textures_left: list[arcade.Texture] = []
-        self.frame_width: int = 96
+        self.sprite_textures: dict[str, list[arcade.Texture]] = {
+            "north": [],
+            "west": [],
+            "south": [],
+            "east": [],
+        }
+        self.frame_width: int = 128
         self.frame_height: int = 128
         self._textures_loaded: bool = False
 
@@ -68,16 +72,25 @@ class PlayerCharacter:
 
         try:
             full_sheet = arcade.load_texture(sheet_path)
-            for i in range(8):
-                tex_right = full_sheet.crop(i * self.frame_width, 0, self.frame_width, self.frame_height)
-                tex_left = tex_right.flip_horizontally()
-                self.sprite_textures_right.append(tex_right)
-                self.sprite_textures_left.append(tex_left)
+            # The sheet is 1024x1024. With 128x128 frames, we have an 8x8 grid.
+            # Row 0 (Y index 0): North
+            # Row 1 (Y index 1): West
+            # Row 2 (Y index 2): South
+            # Row 3 (Y index 3): East
+            directions = ["north", "west", "south", "east"]
+            for row_idx, direction in enumerate(directions):
+                for col_idx in range(8):
+                    tex = full_sheet.crop(
+                        col_idx * self.frame_width,
+                        row_idx * self.frame_height,
+                        self.frame_width,
+                        self.frame_height,
+                    )
+                    self.sprite_textures[direction].append(tex)
 
             self._textures_loaded = True
             logger.info(
-                "PlayerCharacter: Successfully loaded %d sprite textures from %s",
-                len(self.sprite_textures_right),
+                "PlayerCharacter: Successfully loaded 4-directional sprite textures from %s",
                 sheet_path,
             )
         except Exception as e:
@@ -169,6 +182,24 @@ class PlayerCharacter:
             self.x += (dx / distance) * move_step
             self.y += (dy / distance) * move_step
 
+    def get_current_direction(self) -> str:
+        """Calculate the current facing direction string ('north', 'south', 'east', 'west') based on facing_angle."""
+        # Convert angle to degrees in range [0, 360)
+        angle_deg = math.degrees(self.facing_angle) % 360.0
+        # Determine 4 quadrants:
+        # North: Y positive (angle approx 90 degrees) -> [45, 135)
+        # West: X negative (angle approx 180 degrees) -> [135, 225)
+        # South: Y negative (angle approx 270 degrees) -> [225, 315)
+        # East: X positive (angle approx 0/360 degrees) -> [315, 360) or [0, 45)
+        if 45.0 <= angle_deg < 135.0:
+            return "north"
+        elif 135.0 <= angle_deg < 225.0:
+            return "west"
+        elif 225.0 <= angle_deg < 315.0:
+            return "south"
+        else:
+            return "east"
+
     def draw(self) -> None:
         """Render the player character sprite or vector fallback avatar."""
         try:
@@ -186,13 +217,14 @@ class PlayerCharacter:
             )
             arcade.draw_rect_filled(shadow_rect, (0, 0, 0, 110))
 
-            if self.sprite_textures_right:
-                # Select current frame (frames 1..7 for walk animation, frame 0 for idle)
-                frame_offset = int((self.anim_time * self.walk_fps) % 7) + 1 if self.is_moving else 0
+            has_sprites = any(self.sprite_textures.values())
+            if has_sprites:
+                # Get direction
+                direction = self.get_current_direction()
+                textures = self.sprite_textures[direction]
 
-                # Determine horizontal flip based on facing angle
-                facing_left = math.cos(self.facing_angle) < 0.0
-                textures = self.sprite_textures_left if facing_left else self.sprite_textures_right
+                # Select current frame (frames 1..7 for walk cycle, frame 0 for idle)
+                frame_offset = int((self.anim_time * self.walk_fps) % 7) + 1 if self.is_moving else 0
                 texture = textures[frame_offset]
 
                 draw_width = self.frame_width * self.scale

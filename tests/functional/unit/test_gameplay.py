@@ -276,6 +276,43 @@ class TestPlayerCharacter:
         assert player.x == 50.0
         assert arrived is True
 
+    def test_get_current_direction(self):
+        import math
+
+        player = PlayerCharacter()
+
+        # Test East (approx 0 degrees)
+        player.facing_angle = 0.0
+        assert player.get_current_direction() == "east"
+        player.facing_angle = math.radians(30.0)
+        assert player.get_current_direction() == "east"
+        player.facing_angle = math.radians(340.0)
+        assert player.get_current_direction() == "east"
+
+        # Test North (approx 90 degrees)
+        player.facing_angle = math.radians(90.0)
+        assert player.get_current_direction() == "north"
+        player.facing_angle = math.radians(50.0)
+        assert player.get_current_direction() == "north"
+        player.facing_angle = math.radians(130.0)
+        assert player.get_current_direction() == "north"
+
+        # Test West (approx 180 degrees)
+        player.facing_angle = math.radians(180.0)
+        assert player.get_current_direction() == "west"
+        player.facing_angle = math.radians(140.0)
+        assert player.get_current_direction() == "west"
+        player.facing_angle = math.radians(220.0)
+        assert player.get_current_direction() == "west"
+
+        # Test South (approx 270 degrees)
+        player.facing_angle = math.radians(270.0)
+        assert player.get_current_direction() == "south"
+        player.facing_angle = math.radians(230.0)
+        assert player.get_current_direction() == "south"
+        player.facing_angle = math.radians(310.0)
+        assert player.get_current_direction() == "south"
+
     def test_draw_headless(self):
         player = PlayerCharacter(x=150.0, y=150.0)
         player.draw()
