@@ -27,7 +27,7 @@ class PlayerCharacter:
         y: float = 150.0,
         speed: float = 160.0,
         radius: float = 16.0,
-        scale: float = 0.4,
+        scale: float = 1.0,
     ) -> None:
         """Initialize PlayerCharacter.
 
@@ -56,8 +56,8 @@ class PlayerCharacter:
             "south": [],
             "east": [],
         }
-        self.frame_width: int = 128
-        self.frame_height: int = 128
+        self.frame_width: int = 64
+        self.frame_height: int = 64
         self._textures_loaded: bool = False
 
     def _load_textures(self) -> None:
@@ -72,14 +72,14 @@ class PlayerCharacter:
 
         try:
             full_sheet = arcade.load_texture(sheet_path)
-            # The sheet is 1024x1024. With 128x128 frames, we have an 8x8 grid.
+            # The sheet is 576x256. With 64x64 frames, we have a 9x4 grid.
             # Row 0 (Y index 0): North
             # Row 1 (Y index 1): West
             # Row 2 (Y index 2): South
             # Row 3 (Y index 3): East
             directions = ["north", "west", "south", "east"]
             for row_idx, direction in enumerate(directions):
-                for col_idx in range(8):
+                for col_idx in range(9):
                     tex = full_sheet.crop(
                         col_idx * self.frame_width,
                         row_idx * self.frame_height,
@@ -223,8 +223,8 @@ class PlayerCharacter:
                 direction = self.get_current_direction()
                 textures = self.sprite_textures[direction]
 
-                # Select current frame (frames 1..7 for walk cycle, frame 0 for idle)
-                frame_offset = int((self.anim_time * self.walk_fps) % 7) + 1 if self.is_moving else 0
+                # Select current frame (frames 1..8 for walk cycle, frame 0 for idle)
+                frame_offset = int((self.anim_time * self.walk_fps) % 8) + 1 if self.is_moving else 0
                 texture = textures[frame_offset]
 
                 draw_width = self.frame_width * self.scale

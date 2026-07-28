@@ -49,8 +49,8 @@ These prompts are optimized for text-to-image systems (like DALL-E 3) to generat
 
 ### 3.2 Directional Player Character Sprites
 
-> **Prompt Template:**
-> `"A retro pixel art character sprite sheet of a Victorian investigator wearing a dark tweed coat, waist vest, trousers, and a flat cap. Shown in flat 2D side profile view. Contains three walk-cycle frames facing left, and three walk-cycle frames facing right. Clean pixel art, solid black background for easy transparency masking, limited colors, retro game aesthetic, 8-bit game character."`
+> [!WARNING]
+> **Generative AI Exception:** Do NOT use generative AI (such as text-to-image generators) to create player character walking animations or spritesheets. Image generators are currently unable to maintain the frame-by-frame structural consistency, limb positions, clothing details, and orientation requirements necessary for animation sheets. Character spritesheets must always be sourced from hand-drawn open-source pixel art resources (such as LPC - Liberated Pixel Cup) or drawn manually.
 
 ### 3.3 Inventory Icons
 
