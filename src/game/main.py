@@ -30,7 +30,7 @@ class GameWindow(arcade.Window):
 
     def __init__(self) -> None:
         """Initialize the main window."""
-        super().__init__(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE, resizable=True)
+        super().__init__(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
         arcade.set_background_color(arcade.color.BLACK)
         logger.info("Initializing GameWindow (%dx%d)", SCREEN_WIDTH, SCREEN_HEIGHT)
         self.scene_manager: SceneManager = SceneManager()
