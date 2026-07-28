@@ -4,15 +4,19 @@ This document defines the visual style, camera perspective, camera setup, and ge
 
 ---
 
-## 1. Core Visual Style: Retro Cyber-Noir Pixel Art
+## 1. Core Visual Style: Victorian Cyber-Noir / Steampunk Pixel Art
 
-To establish a moody, classic atmosphere, the game uses a low-resolution but high-fidelity **Retro Cyber-Noir Pixel Art** style.
+To establish a moody, classic atmosphere, the game is set in an **alternative late Victorian era (approx. 1890s)**, fusing classic gothic steampunk with cyber-noir elements.
+
+### Era & Setting Specification
+- **Era:** Alternative 1890s. Heavy industrial revolution driven by high-pressure steam, clockwork automation, and early, experimental "arc-electric" technology.
+- **Thematic Elements:** Cobblestone streets, dark brick alleyways, visible brass and copper piping running along external building walls, thick coal smoke/smog, glowing gaslights, and humming glass vacuum tubes or glowing blue electric arcs.
+- **Atmosphere:** A dark, damp, fog-choked London-style metropolis at night. Rain-slicked cobblestones reflecting flickering copper gaslamps and early electric shop signs.
 
 ### Art Style Constraints
 - **Target Resolution:** `640 x 360` pixels. Assets must be generated or downscaled to fit this exact 16:9 viewport.
-- **Color Palette:** Dominated by cold dark tones (deep blues, charcoal greys, cyans) accented with vibrant neon lights (golden yellow, cyan, electric magenta).
+- **Color Palette:** Dominated by deep, cold tones (charcoal greys, deep Prussian blues, dark copper/rust shadows) accented by warm gaslight gold, flickering amber, and cold arc-electric blue/cyan highlights.
 - **Pixel Scale:** 1x (no double-scaling of source artwork).
-- **Atmosphere:** Wet streets reflecting neon signs, misty alleyways, warm dim interior tavern lighting.
 
 ---
 
@@ -21,9 +25,9 @@ To establish a moody, classic atmosphere, the game uses a low-resolution but hig
 ### Camera Setup & Viewpoint
 - **Perspective:** Flat, orthographic side-view (2.5D layered depth). 
 - **Layers:** 
-  1. **Far Background:** Distant buildings, night sky, moon.
-  2. **Playable Midground:** Streets, doors, NPCs, walkboxes.
-  3. **Foreground Parallax Overlay:** Silhouetted objects (e.g., street lamps, signposts) passing close to the screen.
+  1. **Far Background:** Distant smoking chimneys, Gothic spires, foggy night sky, large full moon.
+  2. **Playable Midground:** Cobblestone streets, brick storefronts, gaslamps, interactive hotspots, walkboxes.
+  3. **Foreground Parallax Overlay:** Silhouetted objects (e.g., iron railings, dangling copper pipes, signposts) passing close to the screen.
 
 ### Walkboxes & Depth Scaling
 To simulate three-dimensional depth within the 2D walkbox:
@@ -41,17 +45,17 @@ These prompts are optimized for text-to-image systems (like DALL-E 3) to generat
 ### 3.1 Background Landscapes
 
 > **Prompt Template:**
-> `"A retro pixel art background scene for a side-scrolling adventure game. Cyber-noir city street, rain-slicked pavement reflecting glowing neon signs, wet asphalt. Dimly lit dark alleyway on the side, neon sign saying 'BAR'. High-fidelity pixel art, 640x360 aspect ratio, limited color palette, deep blues, cyans, and dark purple shadows, accented by warm gold and magenta neon lights. Clean lines, flat 2D projection, side view."`
+> `"A retro pixel art background scene for a side-scrolling adventure game. Alternating Victorian steampunk and cyber-noir city street at night. Wet cobblestones reflecting glowing gaslamps and blue vacuum-tube electrical signs. Dark brick buildings with exterior brass pipes, copper valves, and venting steam. A dark foggy alleyway on the side with a sign saying 'TAVERNE'. High-fidelity pixel art, 640x360 aspect ratio, limited color palette, deep Prussian blues, charcoal greys, and copper shadows, accented by warm gaslight gold and electric blue. Clean lines, flat 2D projection, side view."`
 
 ### 3.2 Directional Player Character Sprites
 
 > **Prompt Template:**
-> `"A retro pixel art character sprite sheet of a noir detective wearing a trench coat and a fedora. Shown in flat 2D side profile view. Contains three walk-cycle frames facing left, and three walk-cycle frames facing right. Clean pixel art, solid black background for easy transparency masking, limited colors, retro game aesthetic, 8-bit game character."`
+> `"A retro pixel art character sprite sheet of a Victorian investigator wearing a dark tweed coat, waist vest, trousers, and a flat cap. Shown in flat 2D side profile view. Contains three walk-cycle frames facing left, and three walk-cycle frames facing right. Clean pixel art, solid black background for easy transparency masking, limited colors, retro game aesthetic, 8-bit game character."`
 
 ### 3.3 Inventory Icons
 
 > **Prompt Template:**
-> `"A retro pixel art game icon of a shiny brass key, isolated on a solid dark grey square background. Retro 16-bit game asset, pixel art style, highlights and shadows, clean outlines, gold and brass colors, 32x32 pixel representation."`
+> `"A retro pixel art game icon of an ornate, heavy brass Victorian clockwork key, isolated on a solid dark grey square background. Retro 16-bit game asset, pixel art style, highlights and shadows, clean outlines, gold and brass colors, 32x32 pixel representation."`
 
 ---
 
@@ -60,7 +64,7 @@ These prompts are optimized for text-to-image systems (like DALL-E 3) to generat
 ### Background Graphics Integration
 - [ ] Aspect ratio is exactly 16:9 (`640x360`).
 - [ ] Saved as a lossless 24-bit PNG with transparency for overlay/foreground layers.
-- [ ] Fits the cyber-noir palette (blues, greys, neon highlights).
+- [ ] Fits the Victorian cyber-noir palette (Prussian blues, charcoal, copper, gold/amber light).
 
 ### Sprites & Walk Animation
 - [ ] Character walks to left and right with correct frame cycles.
