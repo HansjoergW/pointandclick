@@ -1,6 +1,6 @@
 {
   "id": "room_inside",
-  "background_image": "assets/backgrounds/inside_bg.png",
+  "background_image": "gimp/taverne.png",
   "foreground_image": null,
   "player_start": [320, 90],
   "walkbox": [
