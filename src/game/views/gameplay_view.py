@@ -14,6 +14,7 @@ from pacframework.scene.scene_manager import SceneManager
 from pacframework.scene.scene_section import SceneSection
 from pacframework.ui.dialog_ui import DialogUI
 from pacframework.ui.inventory_ui import InventoryUI
+from pacframework.ui.menu_ui import MenuUI
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +32,7 @@ class GameplayView(arcade.View):
         inventory: Inventory | None = None,
         player: PlayerCharacter | None = None,
         ink_runner: InkRunner | None = None,
+        menu_ui: MenuUI | None = None,
     ) -> None:
         """Initialize the GameplayView and register its modular sections.
 
@@ -40,17 +42,19 @@ class GameplayView(arcade.View):
             inventory: Inventory instance.
             player: PlayerCharacter instance.
             ink_runner: InkRunner instance.
+            menu_ui: MenuUI instance.
         """
         super().__init__()
         self.scene_manager: SceneManager = scene_manager or SceneManager()
-        self.dialog_ui: DialogUI = dialog_ui or DialogUI()
+        self.dialog_ui: DialogUI = dialog_ui or DialogUI(box_height=90, margin=10, screen_width=640)
         self.inventory: Inventory = inventory or Inventory()
-        self.player: PlayerCharacter = player or PlayerCharacter(x=200.0, y=150.0)
+        self.player: PlayerCharacter = player or PlayerCharacter(x=160.0, y=90.0)
         self.ink_runner: InkRunner = ink_runner or InkRunner()
 
-        # Create InventoryUI & SceneSection
-        self.inventory_ui: InventoryUI = InventoryUI(self.inventory, 55, 140, 800, 600)
-        self.scene_section: SceneSection = SceneSection(self.scene_manager, self.player, 800, 600)
+        # Create UI sections & SceneSection for 640x360 resolution
+        self.menu_ui: MenuUI = menu_ui or MenuUI(bar_height=35, screen_width=640, screen_height=360)
+        self.inventory_ui: InventoryUI = InventoryUI(self.inventory, 45, 110, 640, 360)
+        self.scene_section: SceneSection = SceneSection(self.scene_manager, self.player, 640, 360)
         self.scene_section.on_hotspot_action = self.handle_hotspot_action
         self.scene_section.get_selected_item = self.inventory_ui.get_selected_item
 
@@ -59,6 +63,7 @@ class GameplayView(arcade.View):
             self.section_manager: arcade.SectionManager = arcade.SectionManager(self)
             self.section_manager.add_section(self.scene_section)
             self.section_manager.add_section(self.inventory_ui)
+            self.section_manager.add_section(self.menu_ui)
             self.section_manager.add_section(self.dialog_ui)
         except RuntimeError:
             # Headless test mode fallback (no window context active)
@@ -74,26 +79,26 @@ class GameplayView(arcade.View):
 
         self.scene_manager.load_scene(target_scene)
 
-        # Set player spawn position based on entry point
+        # Set player spawn position based on entry point (scaled for 640x360)
         if target_scene == "room_street":
             if previous_scene == "room_alley":
-                self.player.set_position(80.0, 125.0)
+                self.player.set_position(64.0, 75.0)
             elif previous_scene == "room_inside":
-                self.player.set_position(590.0, 200.0)
+                self.player.set_position(472.0, 120.0)
             else:
                 start = (
-                    self.scene_manager.current_scene.get("player_start", [400, 150])
+                    self.scene_manager.current_scene.get("player_start", [320, 90])
                     if self.scene_manager.current_scene
-                    else [400, 150]
+                    else [320, 90]
                 )
                 self.player.set_position(float(start[0]), float(start[1]))
         elif target_scene == "room_alley":
-            self.player.set_position(650.0, 125.0)
+            self.player.set_position(520.0, 75.0)
         elif target_scene == "room_inside":
-            self.player.set_position(100.0, 150.0)
+            self.player.set_position(80.0, 90.0)
         else:
             if self.scene_manager.current_scene:
-                start = self.scene_manager.current_scene.get("player_start", [400, 150])
+                start = self.scene_manager.current_scene.get("player_start", [320, 90])
                 self.player.set_position(float(start[0]), float(start[1]))
 
         logger.info(
@@ -200,16 +205,44 @@ class GameplayView(arcade.View):
         """
         self.player.update(delta_time)
 
+    def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
+        """Toggle top menu bar and bottom inventory bar visibility based on mouse hover coordinates.
+
+        Args:
+            x: Current mouse X coordinate.
+            y: Current mouse Y coordinate.
+            dx: Mouse movement delta X.
+            dy: Mouse movement delta Y.
+        """
+        # Top menu bar hover: show when Y >= 345, hide when Y < 320
+        if y >= 345:
+            self.menu_ui.enabled = True
+        elif y < 320:
+            self.menu_ui.enabled = False
+
+        # Bottom inventory bar hover: show when Y <= 15, hide when Y > 45
+        # Suppress inventory hover if dialogue box is active
+        if not self.dialog_ui.active:
+            if y <= 15:
+                self.inventory_ui.enabled = True
+            elif y > 45:
+                self.inventory_ui.enabled = False
+        else:
+            self.inventory_ui.enabled = False
+
     def on_draw(self) -> None:
         """Render the scene and UI overlays."""
         self.clear()
         self.scene_section.on_draw()
-        self.inventory_ui.on_draw()
+        if self.inventory_ui.enabled:
+            self.inventory_ui.on_draw()
+        if self.menu_ui.enabled:
+            self.menu_ui.on_draw()
         if self.dialog_ui.active:
             self.dialog_ui.on_draw()
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
-        """Delegate mouse clicks to active section (modal dialogue, inventory, or scene).
+        """Delegate mouse clicks to active section (modal dialogue, menu, inventory, or scene).
 
         Args:
             x: Click X coordinate.
@@ -219,7 +252,9 @@ class GameplayView(arcade.View):
         """
         if self.dialog_ui.active:
             self.dialog_ui.on_mouse_press(x, y, button, modifiers)
-        elif y >= (600 - self.inventory_ui.bar_height):
+        elif self.menu_ui.enabled and y >= (360 - self.menu_ui.bar_height):
+            self.menu_ui.on_mouse_press(x, y, button, modifiers)
+        elif self.inventory_ui.enabled and y <= self.inventory_ui.bar_height:
             self.inventory_ui.on_mouse_press(x, y, button, modifiers)
         else:
             self.scene_section.on_mouse_press(x, y, button, modifiers)

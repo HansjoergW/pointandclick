@@ -4,6 +4,17 @@ ink editor testen: was genau macht dieser, wie funktioniert dieser
 
 trennung: was ist framework, was ist game?
 
+next:
+- Entscheidung UI Design Muster
+  Auflösung, Aufbau für Main Screen, Inventory
+  wie sollen Dialog angezeigt werden
+  Stil der zu erstellenden Grafiken
+  In welcher Epoche spielt das ganze, wie ist die Atmosphäre
+
+- passende Grafiken erstellen, die zu UI Design passen, so dass es einigermassen stimmig ist.
+
+
+
 Sonst:
 - logging fehlt komplett. 
 - wie ist die eigentliche Grösse des ganzen? Also Spielbereich, Inventory, Dialoge, Spielfigur?

@@ -2,16 +2,16 @@
   "id": "room_street",
   "background_image": "assets/backgrounds/street_bg.png",
   "foreground_image": "assets/backgrounds/street_fg.png",
-  "player_start": [400, 150],
+  "player_start": [320, 90],
   "walkbox": [
-    [100, 50], [700, 50], [700, 200], [100, 200]
+    [80, 30], [560, 30], [560, 120], [80, 120]
   ],
   "hotspots": [
     {
       "id": "old_man",
       "name": "Alter Mann",
-      "polygon": [[200, 100], [250, 100], [250, 250], [200, 250]],
-      "walk_to": [190, 150],
+      "polygon": [[160, 60], [200, 60], [200, 150], [160, 150]],
+      "walk_to": [152, 90],
       "actions": {
         "talk": "ink:npc_talk",
         "look": "Ein alter Mann lehnt an der Hauswand."
@@ -20,8 +20,8 @@
     {
       "id": "door",
       "name": "Holztür",
-      "polygon": [[600, 150], [680, 150], [680, 350], [600, 350]],
-      "walk_to": [590, 200],
+      "polygon": [[480, 90], [544, 90], [544, 210], [480, 210]],
+      "walk_to": [472, 120],
       "actions": {
         "look": "Die alte Holztür zur Taverne.",
         "use": "ink:enter_door",
@@ -31,8 +31,8 @@
     {
       "id": "exit_to_alley",
       "name": "Zur Gasse",
-      "polygon": [[0, 50], [50, 50], [50, 200], [0, 200]],
-      "walk_to": [60, 125],
+      "polygon": [[0, 30], [40, 30], [40, 120], [0, 120]],
+      "walk_to": [48, 75],
       "actions": {
         "walk": "change_scene:room_alley"
       }

@@ -1,11 +1,11 @@
-"""
-Headless tests for the Point & Click Adventure gameplay logic.
+"""Headless tests for the Point & Click Adventure gameplay logic.
 
 Tests game mechanics without requiring a display/GPU:
 - Scene loading and hotspot detection
 - Inventory management
 - Ink event parsing
 - Pathfinding
+- UI Layout and hover events (640x360 resolution)
 """
 
 import pytest
@@ -17,6 +17,7 @@ from pacframework.scene.inventory import Inventory
 from pacframework.scene.scene_manager import SceneManager
 from pacframework.ui.dialog_ui import DialogUI
 from pacframework.ui.inventory_ui import InventoryUI
+from pacframework.ui.menu_ui import MenuUI
 
 
 class TestSceneManager:
@@ -31,20 +32,20 @@ class TestSceneManager:
     def test_point_in_walkbox(self):
         sm = SceneManager()
         sm.load_scene("room_street")
-        # Point inside walkbox
-        assert sm.is_walkable(400, 125) is True
+        # Point inside walkbox (scaled for 640x360)
+        assert sm.is_walkable(320, 75) is True
         # Point outside walkbox
-        assert sm.is_walkable(400, 300) is False
+        assert sm.is_walkable(320, 250) is False
 
     def test_hotspot_detection(self):
         sm = SceneManager()
         sm.load_scene("room_street")
-        # Click on old man area
-        hotspot = sm.get_hotspot_at(225, 175)
+        # Click on old man area (scaled polygon [160, 60]..[200, 150])
+        hotspot = sm.get_hotspot_at(180, 105)
         assert hotspot is not None
         assert hotspot["id"] == "old_man"
         # Click on empty area
-        assert sm.get_hotspot_at(400, 125) is None
+        assert sm.get_hotspot_at(320, 75) is None
 
     def test_load_scene_textures(self):
         sm = SceneManager()
@@ -55,8 +56,8 @@ class TestSceneManager:
     def test_draw_scene_layers(self):
         sm = SceneManager()
         sm.load_scene("room_street")
-        sm.draw_background(800, 600)
-        sm.draw_foreground(800, 600)
+        sm.draw_background(640, 360)
+        sm.draw_foreground(640, 360)
 
     def test_debug_mode_toggle(self):
         sm = SceneManager()
@@ -180,14 +181,25 @@ class TestDialogUI:
     def test_handle_click(self):
         ui = DialogUI()
         ui.show_dialog("Text")
-        assert ui.handle_click(100, 50, 800) is True
+        assert ui.handle_click(100, 50, 640) is True
         assert ui.active is False
 
     def test_draw_headless(self):
         ui = DialogUI()
-        ui.draw(800, 600)
+        ui.draw(640, 360)
         ui.show_dialog("Text", speaker="Test")
-        ui.draw(800, 600)
+        ui.draw(640, 360)
+
+
+class TestMenuUI:
+    """Tests for top MenuUI hover bar."""
+
+    def test_menu_ui_buttons(self):
+        menu = MenuUI()
+        assert menu.enabled is False
+        menu.enabled = True
+        menu.draw(640, 360)
+        assert len(menu.buttons) == 4
 
 
 class TestInventoryUI:
@@ -209,13 +221,14 @@ class TestInventoryUI:
         inv = Inventory()
         inv.add_item("key")
         inv_ui = InventoryUI(inv)
+        inv_ui.enabled = True
 
-        # Click inside slot 1 (start_x=110, width=140 -> x=150)
-        inv_ui.on_mouse_press(150, 570, 1, 0)
+        # Click inside slot 1 (start_x=90, width=110 -> x=130, y=20)
+        inv_ui.on_mouse_press(130, 20, 1, 0)
         assert inv_ui.get_selected_item() == "key"
 
         # Toggle deselect on clicking same slot
-        inv_ui.on_mouse_press(150, 570, 1, 0)
+        inv_ui.on_mouse_press(130, 20, 1, 0)
         assert inv_ui.get_selected_item() is None
 
     def test_right_click_deselect(self):
@@ -224,19 +237,21 @@ class TestInventoryUI:
         inv = Inventory()
         inv.add_item("key")
         inv_ui = InventoryUI(inv)
+        inv_ui.enabled = True
         inv_ui.select_item("key")
 
         # Right click anywhere deselects
-        inv_ui.on_mouse_press(150, 570, arcade.MOUSE_BUTTON_RIGHT, 0)
+        inv_ui.on_mouse_press(130, 20, arcade.MOUSE_BUTTON_RIGHT, 0)
         assert inv_ui.get_selected_item() is None
 
     def test_draw_headless(self):
         inv = Inventory()
         inv.add_item("key")
         inv_ui = InventoryUI(inv)
-        inv_ui.draw(800, 600)
+        inv_ui.enabled = True
+        inv_ui.draw(640, 360)
         inv_ui.select_item("key")
-        inv_ui.draw(800, 600)
+        inv_ui.draw(640, 360)
 
 
 class TestPlayerCharacter:
@@ -293,25 +308,51 @@ class TestPathfinding:
 class TestHotspotActions:
     """Tests for hotspot clicks, walk_to movement queueing, and action evaluation."""
 
+    def test_mouse_motion_hover_bars(self):
+        import arcade
+
+        from game.views.gameplay_view import GameplayView
+
+        win = arcade.Window(640, 360, visible=False)
+        view = GameplayView()
+        win.show_view(view)
+        view.setup("room_street")
+
+        # Hover top -> MenuUI shows
+        view.on_mouse_motion(320, 350, 0, 0)
+        assert view.menu_ui.enabled is True
+
+        # Move mouse down -> MenuUI hides
+        view.on_mouse_motion(320, 200, 0, 0)
+        assert view.menu_ui.enabled is False
+
+        # Hover bottom -> InventoryUI shows
+        view.on_mouse_motion(320, 10, 0, 0)
+        assert view.inventory_ui.enabled is True
+
+        # Move mouse up -> InventoryUI hides
+        view.on_mouse_motion(320, 100, 0, 0)
+        assert view.inventory_ui.enabled is False
+
     def test_hotspot_click_triggers_walk_and_action(self):
         import arcade
 
         from game.views.gameplay_view import GameplayView
 
-        win = arcade.Window(800, 600, visible=False)
+        win = arcade.Window(640, 360, visible=False)
         view = GameplayView()
         win.show_view(view)
         view.setup("room_street")
 
-        # Click Old Man hotspot (x=225, y=150 inside old_man polygon)
-        view.scene_section.on_mouse_press(225, 150, 1, 0)
+        # Click Old Man hotspot (x=180, y=105 inside old_man polygon)
+        view.scene_section.on_mouse_press(180, 105, 1, 0)
 
-        # Player should now be moving towards walk_to [190, 150]
+        # Player should now be moving towards walk_to [152, 90]
         assert view.player.is_moving is True
 
-        # Fast-forward player movement (speed=160 px/s)
+        # Fast-forward player movement
         view.on_update(2.0)
-        assert view.player.position == (190.0, 150.0)
+        assert view.player.position == (152.0, 90.0)
         assert view.player.is_moving is False
 
         # Dialogue UI should now be active displaying Old Man's knot text
@@ -324,7 +365,7 @@ class TestHotspotActions:
 
         from game.views.gameplay_view import GameplayView
 
-        win = arcade.Window(800, 600, visible=False)
+        win = arcade.Window(640, 360, visible=False)
         view = GameplayView()
         win.show_view(view)
         view.setup("room_street")
@@ -333,8 +374,8 @@ class TestHotspotActions:
         view.inventory_ui.select_item("small_key")
         assert view.inventory_ui.get_selected_item() == "small_key"
 
-        # Click door (x=640, y=200 inside door polygon)
-        view.scene_section.on_mouse_press(640, 200, 1, 0)
+        # Click door (x=500, y=150 inside door polygon)
+        view.scene_section.on_mouse_press(500, 150, 1, 0)
         view.on_update(3.0)
 
         # Fallback response displayed & selection cleared
@@ -347,7 +388,7 @@ class TestHotspotActions:
 
         from game.views.gameplay_view import GameplayView
 
-        win = arcade.Window(800, 600, visible=False)
+        win = arcade.Window(640, 360, visible=False)
         view = GameplayView()
         win.show_view(view)
         view.setup("room_street")
@@ -356,8 +397,8 @@ class TestHotspotActions:
         view.inventory.add_item("key")
         view.inventory_ui.select_item("key")
 
-        # Click door (x=640, y=200 inside door polygon)
-        view.scene_section.on_mouse_press(640, 200, 1, 0)
+        # Click door (x=500, y=150 inside door polygon)
+        view.scene_section.on_mouse_press(500, 150, 1, 0)
         view.on_update(3.0)
 
         # Success dialogue displayed & item selection cleared
@@ -370,7 +411,7 @@ class TestHotspotActions:
 
         from game.views.gameplay_view import GameplayView
 
-        win = arcade.Window(800, 600, visible=False)
+        win = arcade.Window(640, 360, visible=False)
         view = GameplayView()
         win.show_view(view)
         view.setup("room_street")
@@ -379,7 +420,7 @@ class TestHotspotActions:
         view.inventory.add_item("key")
 
         # Click door with no item selected
-        view.scene_section.on_mouse_press(640, 200, 1, 0)
+        view.scene_section.on_mouse_press(500, 150, 1, 0)
         view.on_update(3.0)
 
         # Should NOT open door automatically
@@ -392,45 +433,45 @@ class TestHotspotActions:
 
         from game.views.gameplay_view import GameplayView
 
-        win = arcade.Window(800, 600, visible=False)
+        win = arcade.Window(640, 360, visible=False)
         view = GameplayView()
         win.show_view(view)
         view.setup("room_street")
 
-        # 1. Talk to Old Man to learn key location
-        view.scene_section.on_mouse_press(225, 150, 1, 0)
+        # 1. Talk to Old Man to learn key location (click x=180, y=105)
+        view.scene_section.on_mouse_press(180, 105, 1, 0)
         view.on_update(2.0)
         assert view.dialog_ui.active is True
         assert "Gasse" in view.dialog_ui.text
         view.dialog_ui.hide()
 
-        # 2. Walk to Alley exit
-        view.scene_section.on_mouse_press(25, 100, 1, 0)
+        # 2. Walk to Alley exit (click x=20, y=60)
+        view.scene_section.on_mouse_press(20, 60, 1, 0)
         view.on_update(3.0)
         assert view.scene_manager.current_scene.get("id") == "room_alley"
 
-        # 3. Search trash can for key
-        view.scene_section.on_mouse_press(335, 140, 1, 0)
+        # 3. Search trash can for key (click x=260, y=80)
+        view.scene_section.on_mouse_press(260, 80, 1, 0)
         view.on_update(3.0)
         assert view.inventory.has_item("key") is True
         assert "Gefunden" in view.dialog_ui.text
         view.dialog_ui.hide()
 
-        # 4. Return to Street
-        view.scene_section.on_mouse_press(725, 125, 1, 0)
+        # 4. Return to Street (click x=580, y=75)
+        view.scene_section.on_mouse_press(580, 75, 1, 0)
         view.on_update(4.0)
         assert view.scene_manager.current_scene.get("id") == "room_street"
 
-        # 5. Select key in inventory & click tavern door
+        # 5. Select key in inventory & click tavern door (click x=500, y=150)
         view.inventory_ui.select_item("key")
-        view.scene_section.on_mouse_press(640, 200, 1, 0)
+        view.scene_section.on_mouse_press(500, 150, 1, 0)
         view.on_update(4.0)
 
         # 6. Verify player entered Tavern (room_inside)
         assert view.scene_manager.current_scene.get("id") == "room_inside"
 
-        # 7. Exit Tavern back to Street
+        # 7. Exit Tavern back to Street (click x=20, y=100)
         view.dialog_ui.hide()
-        view.scene_section.on_mouse_press(25, 175, 1, 0)
+        view.scene_section.on_mouse_press(20, 100, 1, 0)
         view.on_update(3.0)
         assert view.scene_manager.current_scene.get("id") == "room_street"

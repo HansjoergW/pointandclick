@@ -112,19 +112,33 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
 
 ---
 
-## 7. Developer Tooling & Fine-Tuning
+## 7. Layout & Resolution Definition
 
-- [ ] **Task 7.1: Implement Scene Box & Geometry Editor Tool**
+- [x] **Task 7.1: Define Main Screen, Inventory, and Dialog Layout & Resolution**
+  - **Description:** Define the screen resolution and design/implement the structural layout coordinates, sizes, margins, and boundaries for the main game screen, the inventory UI bar, and the dialogue textbox UI.
+  - **Responsibility:** AI.
+  - **Verification:** Resolution is configured, UI components adhere to the layout rules, and QA checks pass.
+
+- [x] **Task 7.2: Create Layout Documentation & SVG Mockup**
+  - **Description:** Document screen resolution (640x360), top menu bar hover layout, inventory bar hover layout, and dialog UI box dimensions including SVG mockups in `docs/product/design/layout.md`.
+  - **Responsibility:** AI.
+  - **Verification:** `docs/product/design/layout.md` exists and contains layout specifications and SVG diagrams/mockups.
+
+---
+
+## 8. Developer Tooling & Fine-Tuning
+
+- [ ] **Task 8.1: Implement Scene Box & Geometry Editor Tool**
   - **Description:** Implement a helper utility (e.g., `scripts/scene_editor.py`) to load any scene JSON definition, visually display and fine-tune walkbox points and hotspot polygon vertices, and save the updated coordinates back to `data/scenes/*.json`.
   - **Responsibility:** AI.
   - **Verification:** Can load any scene, adjust polygon points interactively or via CLI, and save valid JSON files conforming to `scene.schema.json`.
 
-- [ ] **Task 7.2: Implement Sprite & Animation Tester Tool**
+- [ ] **Task 8.2: Implement Sprite & Animation Tester Tool**
   - **Description:** Implement a standalone preview utility (e.g., `scripts/sprite_tester.py`) to load character sprite sheets and manifests, preview animation cycles (idle, walking), test animation timing/frame speeds, and verify character movement controls.
   - **Responsibility:** AI.
   - **Verification:** Can load sprite sheets conforming to `sprite.schema.json`, switch animation states interactively, and test movement response.
 
-- [ ] **Task 7.3: Advanced Scene Movement & Depth Scaling**
+- [ ] **Task 8.3: Advanced Scene Movement & Depth Scaling**
   - **Description:** Implement advanced character movement patterns and room depth scaling:
     - Stairs climbing movement vectors (left, right, and upwards/in-depth).
     - Ladder climbing or rope swinging/sliding mechanics.

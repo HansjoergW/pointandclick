@@ -2,16 +2,16 @@
   "id": "room_inside",
   "background_image": "assets/backgrounds/inside_bg.png",
   "foreground_image": null,
-  "player_start": [400, 150],
+  "player_start": [320, 90],
   "walkbox": [
-    [50, 50], [750, 50], [750, 250], [50, 250]
+    [40, 30], [600, 30], [600, 150], [40, 150]
   ],
   "hotspots": [
     {
       "id": "exit_to_street",
       "name": "Hinaus zur Straße",
-      "polygon": [[0, 100], [50, 100], [50, 250], [0, 250]],
-      "walk_to": [60, 175],
+      "polygon": [[0, 60], [40, 60], [40, 150], [0, 150]],
+      "walk_to": [48, 105],
       "actions": {
         "walk": "change_scene:room_street"
       }

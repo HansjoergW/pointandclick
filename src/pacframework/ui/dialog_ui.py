@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 class DialogUI(arcade.Section):
     """Arcade Section rendering dialogue text and speaker names at the bottom of the screen."""
 
-    def __init__(self, box_height: int = 140, margin: int = 10, screen_width: int = 800) -> None:
+    def __init__(self, box_height: int = 90, margin: int = 10, screen_width: int = 640) -> None:
         """Initialize the DialogUI section overlay.
 
         Args:
@@ -103,7 +103,7 @@ class DialogUI(arcade.Section):
         """Draw the dialogue textbox overlay if active."""
         self.draw(int(self.width + 2 * self.margin), int(self.height + 2 * self.margin))
 
-    def draw(self, screen_width: int = 800, screen_height: int = 600) -> None:
+    def draw(self, screen_width: int = 640, screen_height: int = 360) -> None:
         """Render the dialogue box graphics and text.
 
         Args:
@@ -129,41 +129,41 @@ class DialogUI(arcade.Section):
             arcade.draw_rect_outline(rect, border_color, 2)
 
             # Draw Speaker Name (if present)
-            text_start_y = y + height - 25
+            text_start_y = y + height - 20
             if self.speaker:
                 speaker_text = f"【 {self.speaker} 】"
                 speaker_color = (255, 215, 0, 255)
                 arcade.draw_text(
                     speaker_text,
-                    x + 15,
+                    x + 12,
                     text_start_y,
                     speaker_color,
-                    font_size=13,
+                    font_size=11,
                     bold=True,
                 )
-                text_start_y -= 25
+                text_start_y -= 20
 
             # Draw Dialogue Text
             dialogue_color = (240, 240, 240, 255)
             arcade.draw_text(
                 self.text,
-                x + 15,
+                x + 12,
                 text_start_y,
                 dialogue_color,
-                font_size=12,
-                width=width - 30,
+                font_size=10,
+                width=width - 24,
                 multiline=True,
             )
 
             # Draw prompt hint in bottom right
-            hint_text = "[ Klick / LEERTASTE zum Weiterschalten ]"
+            hint_text = "[ Klick / LEERTASTE ]"
             hint_color = (160, 160, 160, 200)
             arcade.draw_text(
                 hint_text,
-                x + width - 15,
-                y + 12,
+                x + width - 12,
+                y + 8,
                 hint_color,
-                font_size=9,
+                font_size=8,
                 anchor_x="right",
             )
         except RuntimeError as e:
@@ -178,7 +178,7 @@ class DialogUI(arcade.Section):
         if symbol in (arcade.key.SPACE, arcade.key.ENTER):
             self.advance()
 
-    def handle_click(self, x: float, y: float, screen_width: int = 800) -> bool:
+    def handle_click(self, x: float, y: float, screen_width: int = 640) -> bool:
         """Handle click event (for manual trigger / backwards compatibility).
 
         Args:
