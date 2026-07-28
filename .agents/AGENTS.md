@@ -62,13 +62,25 @@ When processing any request, you must consult documents in this order:
 
 ---
 
-## 2. The Task Lifecycle
+## 2. Mandatory Implementation Workflow
 
-Every piece of work (feature, bugfix, refactoring) must be tracked in a structured Task document under `docs/engineering/tasks/`.
-- **Phase 1: Define (WHAT)**: Refine Section 1 of the task. Ensure it links directly to a product requirement.
-- **Phase 2: Implement (HOW)**: Execute code changes and log all major decisions and file modifications in real-time in Section 2.
-- **Phase 3: Verify (COMPLIANCE)**: Run the automated tests and compliance checks. Fill out Section 3 with the exact pass/fail results.
-- **Task Transition:** Move tasks from `docs/engineering/tasks/planned/` -> `active/` when starting, and to `archive/` upon successful verification.
+This workflow is strictly mandatory for any code modifications (except trivial changes like fixing a typo in a comment). You must follow these steps in sequence:
+1. **Task Document Initiation:**
+   - Every implementation must be based on an active Task Document in `docs/engineering/tasks/active/`.
+   - If no task exists, use the `create-task` skill to plan it first.
+2. **Git Branch & Workspace Verification:**
+   - Implementations must occur within a dedicated feature/fix branch.
+   - **Pre-flight Check:** You must verify the git status before starting. The working directory must be clean (no uncommitted changes). If there are uncommitted changes, halt immediately and ask the user to commit or stash them before you proceed.
+3. **Real-time Logging:**
+   - Log all engineering decisions, file changes, and structural modifications in Section 2 (HOW) of the active task document as they occur.
+4. **Post-Implementation Verification (QA Gate):**
+   - Run the full project verification suite: `poetry run python run_qa.py`.
+   - Record the exact test results and linting status in Section 3 (QA) of the active task document. Do not complete a task unless all checks pass.
+5. **Documentation Review & Synchronization:**
+   - Before archiving the task, evaluate and update the relevant documents under `docs/`:
+     - **Domain (`docs/domain/`):** Do we have new terms in `glossary.md` or updated business/domain rules in `domain_rules.md`?
+     - **Engineering (`docs/engineering/`):** Should decisions be documented as an ADR under `docs/product/architecture/adr/`? Are there new technical rules to add to `guidelines/`?
+     - **Product (`docs/product/`):** Update architecture specifications (e.g., `tech_stack.md`, `module_dependencies.md`, `asset_directory.md`) if dependencies, core classes, or assets changed.
 
 ---
 
