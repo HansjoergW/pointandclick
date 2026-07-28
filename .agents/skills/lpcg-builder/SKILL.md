@@ -30,7 +30,7 @@ Each character JSON must conform to the following format:
 ```json
 {
   "character_id": "<string>",
-  "assets_dir": "<path_to_lpc_assets>",
+  "assets_dir": "localtools/lpc-spritesheets",
   "output_path": "assets/sprites/<character_id>/<character_id>_sheet.png",
   "layers": ["<layer_path_1>", "<layer_path_2>"]
 }
