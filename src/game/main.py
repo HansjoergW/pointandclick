@@ -37,9 +37,20 @@ class GameWindow(arcade.Window):
         self.dialog_ui: DialogUI = DialogUI()
         self.gameplay_view: GameplayView = GameplayView(self.scene_manager, self.dialog_ui)
 
+    def update_camera_viewport(self) -> None:
+        """Ensure default camera viewport covers full physical framebuffer for DPI scaling."""
+        fb_w, fb_h = self.get_framebuffer_size()
+        self.default_camera.viewport = arcade.rect.LBWH(0, 0, fb_w, fb_h)
+
+    def on_resize(self, width: int, height: int) -> None:
+        """Handle window resize events."""
+        super().on_resize(width, height)
+        self.update_camera_viewport()
+
     def setup(self) -> None:
         """Initialize starting view."""
         logger.info("Setting up starting scene: %s", STARTING_SCENE)
+        self.update_camera_viewport()
         self.gameplay_view.setup(STARTING_SCENE)
         self.show_view(self.gameplay_view)
 
