@@ -6,9 +6,9 @@
     "body::bodies::male::light",
     "eyes::male::brown",
     "feet::shoes::male::brown",
-    "legs::pants::male::charcoal",
-    "torso::clothes::male::longsleeve::white",
-    "torso::clothes::male::vest::brown",
+    "legs::pantaloons::male",
+    "torso::clothes::shortsleeve::male::white",
+    "torso::waist::belt_leather::male",
     "hair::buzzcut::male::black",
     "hat::formal::black"
   ]
