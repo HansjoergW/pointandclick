@@ -124,21 +124,53 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
   - **Responsibility:** AI.
   - **Verification:** `docs/product/design/layout.md` exists and contains layout specifications and SVG diagrams/mockups.
 
+## 8. Art Style & Asset Definition
+
+- [ ] **Task 8.1: Define Art Style, Viewpoint & Perspective**
+  - **Description:** Define the graphical style suitable for a classic point-and-click adventure (e.g., retro pixel art, stylized vector art), including the common viewpoint, alignment, and camera perspective.
+  - **Responsibility:** AI & User.
+  - **Verification:** Style guidelines are documented.
+
+- [ ] **Task 8.2: Define Era, Setting & Atmosphere**
+  - **Description:** Define the setting, time period, and atmospheric tone of the game story to guide all visual asset creation.
+  - **Responsibility:** AI & User.
+  - **Verification:** Setting details are documented.
+
+- [ ] **Task 8.3: Image Generator Prompt Templates**
+  - **Description:** Create specialized text prompt templates for AI image generators (like DALL-E or Midjourney) to generate consistent art style backgrounds, characters, and items.
+  - **Responsibility:** AI.
+  - **Verification:** Prompt templates are documented and verified.
+
+- [ ] **Task 8.4: Create Matching Background Graphics**
+  - **Description:** Generate and optimize the final background graphics (Street, Alley, Tavern Inside) matching the 16:9 aspect ratio and visual style.
+  - **Responsibility:** AI.
+  - **Verification:** PNG files exist under `assets/backgrounds/` and load correctly in the game.
+
+- [ ] **Task 8.5: Find/Create Directional Player Character Sprites**
+  - **Description:** Find or create a matching player character sprite sheet that supports movement/animation in multiple directions (e.g., left, right, idle).
+  - **Responsibility:** AI.
+  - **Verification:** Sprite assets and manifests exist and anims run successfully in the engine.
+
+- [ ] **Task 8.6: Design/Find Inventory Icons**
+  - **Description:** Find or create matching high-quality icons for inventory items (like the key, lantern) consistent with the chosen art style.
+  - **Responsibility:** AI.
+  - **Verification:** Item icon PNG files are stored and rendered correctly in the Inventory UI bar.
+
 ---
 
-## 8. Developer Tooling & Fine-Tuning
+## 9. Developer Tooling & Fine-Tuning
 
-- [ ] **Task 8.1: Implement Scene Box & Geometry Editor Tool**
+- [ ] **Task 9.1: Implement Scene Box & Geometry Editor Tool**
   - **Description:** Implement a helper utility (e.g., `scripts/scene_editor.py`) to load any scene JSON definition, visually display and fine-tune walkbox points and hotspot polygon vertices, and save the updated coordinates back to `data/scenes/*.json`.
   - **Responsibility:** AI.
   - **Verification:** Can load any scene, adjust polygon points interactively or via CLI, and save valid JSON files conforming to `scene.schema.json`.
 
-- [ ] **Task 8.2: Implement Sprite & Animation Tester Tool**
+- [ ] **Task 9.2: Implement Sprite & Animation Tester Tool**
   - **Description:** Implement a standalone preview utility (e.g., `scripts/sprite_tester.py`) to load character sprite sheets and manifests, preview animation cycles (idle, walking), test animation timing/frame speeds, and verify character movement controls.
   - **Responsibility:** AI.
   - **Verification:** Can load sprite sheets conforming to `sprite.schema.json`, switch animation states interactively, and test movement response.
 
-- [ ] **Task 8.3: Advanced Scene Movement & Depth Scaling**
+- [ ] **Task 9.3: Advanced Scene Movement & Depth Scaling**
   - **Description:** Implement advanced character movement patterns and room depth scaling:
     - Stairs climbing movement vectors (left, right, and upwards/in-depth).
     - Ladder climbing or rope swinging/sliding mechanics.
