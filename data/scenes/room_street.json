@@ -2,54 +2,24 @@
   "id": "room_street",
   "background_image": "assets/backgrounds/strasse_bg.png",
   "foreground_image": "assets/backgrounds/street_scene_fg.png",
-  "player_start": [
-    320,
-    90
-  ],
+  "player_start": [320, 90],
   "walkbox": [
-    [
-      80,
-      30
-    ],
-    [
-      560,
-      30
-    ],
-    [
-      560,
-      120
-    ],
-    [
-      80,
-      120
-    ]
+    [80, 30],
+    [560, 30],
+    [560, 120],
+    [80, 120]
   ],
   "hotspots": [
     {
       "id": "old_man",
       "name": "Alter Mann",
       "polygon": [
-        [
-          160,
-          60
-        ],
-        [
-          200,
-          60
-        ],
-        [
-          200,
-          150
-        ],
-        [
-          160,
-          150
-        ]
+        [160, 60],
+        [200, 60],
+        [200, 150],
+        [160, 150]
       ],
-      "walk_to": [
-        152,
-        90
-      ],
+      "walk_to": [152, 90],
       "actions": {
         "talk": "ink:npc_talk",
         "look": "Ein alter Mann lehnt an der Hauswand."
@@ -59,27 +29,12 @@
       "id": "door",
       "name": "Holztür",
       "polygon": [
-        [
-          480,
-          90
-        ],
-        [
-          544,
-          90
-        ],
-        [
-          544,
-          210
-        ],
-        [
-          480,
-          210
-        ]
+        [480, 90],
+        [544, 90],
+        [544, 210],
+        [480, 210]
       ],
-      "walk_to": [
-        472,
-        120
-      ],
+      "walk_to": [472, 120],
       "actions": {
         "look": "Die alte Holztür zur Taverne.",
         "use": "ink:enter_door",
@@ -90,27 +45,12 @@
       "id": "exit_to_alley",
       "name": "Zur Gasse",
       "polygon": [
-        [
-          0,
-          30
-        ],
-        [
-          40,
-          30
-        ],
-        [
-          40,
-          120
-        ],
-        [
-          0,
-          120
-        ]
+        [0, 30],
+        [40, 30],
+        [40, 120],
+        [0, 120]
       ],
-      "walk_to": [
-        48,
-        75
-      ],
+      "walk_to": [48, 75],
       "actions": {
         "walk": "change_scene:room_alley"
       }
