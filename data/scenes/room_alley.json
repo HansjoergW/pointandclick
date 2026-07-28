@@ -1,6 +1,6 @@
 {
   "id": "room_alley",
-  "background_image": "gimp/seitengasse.png",
+  "background_image": "assets/backgrounds/seitengasse.png",
   "foreground_image": null,
   "player_start": [520, 90],
   "walkbox": [
