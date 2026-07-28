@@ -27,6 +27,7 @@ Thumbs.db
 .gemini/
 
 #localtools
-localtools
+localtools/
+!localtools/README.md
 
 keys.env
