@@ -1,0 +1,14 @@
+{
+  "character_id": "player",
+  "assets_dir": "localtools/lpc-spritesheets",
+  "output_path": "assets/sprites/player/player_sheet.png",
+  "layers": [
+    "body::bodies::male::light",
+    "feet::shoes::male::brown",
+    "legs::pants::male::charcoal",
+    "torso::clothes::male::longsleeve::white",
+    "torso::clothes::male::vest::brown",
+    "hair::buzzcut::male::black",
+    "hat::formal::black"
+  ]
+}
