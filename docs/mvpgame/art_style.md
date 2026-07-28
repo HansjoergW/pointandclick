@@ -31,10 +31,10 @@ To establish a moody, classic atmosphere, the game is set in an **alternative la
 
 ### Walkboxes & Depth Scaling
 To simulate three-dimensional depth within the 2D walkbox:
-- **Horizon Line:** Set at $Y = 280$ (scaled coordinate).
-- **Foreground Boundary:** Set at $Y = 180$.
-- **Depth Scaling Formula:** The player character scales down dynamically by up to 30% as they move further back towards the horizon ($Y = 280$).
-  $$\text{Scale}(Y) = 1.0 - 0.3 \times \frac{Y - 180}{280 - 180}$$
+- **Horizon Line:** Set at $Y = 120$ (scaled coordinate).
+- **Foreground Boundary:** Set at $Y = 30$.
+- **Depth Scaling Formula:** The player character scales down dynamically by up to 30% as they move further back towards the horizon ($Y = 120$).
+  $$\text{Scale}(Y) = 1.0 - 0.3 \times \frac{Y - 30}{120 - 30}$$
 
 ---
 
