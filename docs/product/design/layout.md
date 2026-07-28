@@ -27,15 +27,12 @@ This document defines the resolution, layout boundaries, and overlay behavior fo
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
   <!-- Background Screen -->
   <rect x="0" y="0" width="640" height="360" fill="#141822" stroke="#444" stroke-width="2"/>
-  
   <!-- Scene Viewport Area -->
   <rect x="0" y="0" width="640" height="360" fill="#1b2230"/>
   <text x="320" y="170" fill="#4a5568" font-family="sans-serif" font-size="18" text-anchor="middle">SCENE VIEWPORT (640x360)</text>
-
   <!-- Walkbox Mockup Outline -->
   <polygon points="60,280 580,280 580,180 60,180" fill="none" stroke="#32cd32" stroke-width="1.5" stroke-dasharray="4"/>
   <text x="320" y="235" fill="#32cd32" font-family="sans-serif" font-size="12" text-anchor="middle">WALKBOX AREA</text>
-
   <!-- Top Menu Bar (Hover Top) -->
   <g id="top-menu">
     <rect x="0" y="0" width="640" height="35" fill="#141822" fill-opacity="0.9" stroke="#505a6e" stroke-width="1"/>
@@ -49,7 +46,6 @@ This document defines the resolution, layout boundaries, and overlay behavior fo
     <text x="290" y="21" fill="#e0e0e0" font-family="sans-serif" font-size="11" text-anchor="middle">About</text>
     <text x="625" y="22" fill="#a0aec0" font-family="sans-serif" font-size="10" text-anchor="end">[ Top Menu (Y >= 345) ]</text>
   </g>
-
   <!-- Dialogue Box Overlay -->
   <g id="dialog-box">
     <rect x="10" y="260" width="620" height="90" fill="#141822" fill-opacity="0.9" stroke="#dcb450" stroke-width="2" rx="4"/>
@@ -57,7 +53,6 @@ This document defines the resolution, layout boundaries, and overlay behavior fo
     <text x="25" y="302" fill="#f0f0f0" font-family="sans-serif" font-size="11">Guten Tag, Abenteurer! Suche nach dem Schlüssel in der dunklen Gasse...</text>
     <text x="615" y="338" fill="#a0a0a0" font-family="sans-serif" font-size="9" text-anchor="end">[ Klick / LEERTASTE ]</text>
   </g>
-
   <!-- Bottom Inventory Bar (Hover Bottom) -->
   <g id="bottom-inventory">
     <rect x="0" y="315" width="640" height="45" fill="#141822" fill-opacity="0.9" stroke="#505a6e" stroke-width="1"/>
