@@ -27,7 +27,7 @@ class PlayerCharacter:
         y: float = 150.0,
         speed: float = 160.0,
         radius: float = 16.0,
-        scale: float = 0.75,
+        scale: float = 0.4,
     ) -> None:
         """Initialize PlayerCharacter.
 
