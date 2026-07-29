@@ -4,9 +4,10 @@
   "output_path": "assets/sprites/player/player_sheet.png",
   "layers": [
     "body::bodies::male::light",
+    "head::heads::human::male::light",
     "eyes::male::brown",
     "feet::shoes::male::brown",
-    "legs::pantaloons::male",
+    "legs::pants::male::charcoal",
     "torso::clothes::shortsleeve::male::white",
     "torso::waist::belt_leather::male",
     "hair::buzzcut::male::black",
