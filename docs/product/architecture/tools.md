@@ -13,24 +13,25 @@ The basic principle is based on strictly adhered-to standards for dimensions and
 - **Metadata & Attribution Export:** Since many LPC assets are created by different open-source artists, the tools automatically generate a credits file (`CREDITS.csv`) listing all creators alongside the graphic file (`character.png`).
 
 Links
+
 - https://lpc.opengameart.org/
 - https://sanderfrenken.github.io/Universal-LPC-Spritesheet-Character-Generator/ online LPC Sprite Generator
 - https://pflat.itch.io/lpc-character-generator desktop application to create sprites
-- lpcg (Rust CLI Tool) 
-   - GitHub Repository: github.com/buxx/lpcg
-   - Crates.io (Rust Package Registry): crates.io/crates/lpcg
+- lpcg (Rust CLI Tool)
+  - GitHub Repository: github.com/buxx/lpcg
+  - Crates.io (Rust Package Registry): crates.io/crates/lpcg
 
-
-## [ASEPRITE](https://www.aseprite.org/) 
+## [ASEPRITE](https://www.aseprite.org/)
 
 Sprite Editor: Kostet USD 18
 
+## [TexturePacker](https://www.codeandweb.de/texturepacker)
 
-## [TexturePacker](https://www.codeandweb.de/texturepacker) 
 packs multiple loose png images into on and also produces a mapping.json for engines.
 
-
 ## Skills
-- https://github.com/tachikomared/character-animation-creator-skill
-skill to create character animations. using codex and 
 
+- https://github.com/tachikomared/character-animation-creator-skill
+  skill to create character animations. using codex and
+
+- https://github.com/openai/plugins/tree/main/plugins/game-studio/skills/sprite-pipeline

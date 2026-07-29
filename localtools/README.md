@@ -5,27 +5,32 @@ To generate spritesheets using the `lpcg-builder` skill, you need to populate th
 ## Installation Steps
 
 1. **Clone the Universal LPC Character Generator** repository to a temporary location:
+
    ```bash
    git clone https://github.com/buxx/lpcg.git temp-lpcg
    ```
-2. **Move the spritesheets** folder to `localtools`:
-   ```bash
-   # On Windows/PowerShell:
-   Move-Item -Path temp-lpcg/spritesheets -Destination localtools/lpc-spritesheets
 
-   # On Linux/macOS:
-   mv temp-lpcg/spritesheets localtools/lpc-spritesheets
-   ```
-3. **Clean up** the temporary cloned folder:
-   ```bash
-   # On Windows/PowerShell:
-   Remove-Item -Path temp-lpcg -Recurse -Force
+2. **Clone the officzal LPC Asset Repository**
 
-   # On Linux/macOS:
-   rm -rf temp-lpcg
+   ```bash
+   git clone https://github.com/sanderfrenken/Universal-LPC-Spritesheet-Character-Generator.git
    ```
+
+3. **Convert the official LPC Asset Repository**
+
+   ```python
+   poetry run python localtools/lpcg/import_from_ulpcscg.py --ulpcscg-spritesheets-path localtools/Universal-LPC-Spritesheet-Character-Generator/spritesheets --lpcg-spritesheets-path localtools/lpc-spritesheets
+   ```
+
+Attention: python 3.13 and higher need to install  "pip install standard-imghdr"
+Attention: size check in the file was deacivated, failing credits entry was skipped
+
+There needs to be a CREDITS.csv file
+
+4. **Clean the checkout directories**
 
 After these steps, the directory structure should look like this:
+
 ```text
 localtools/
 ├── lpc-spritesheets/
