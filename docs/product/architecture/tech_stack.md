@@ -36,3 +36,33 @@ This document serves as the single source of truth for all technologies, framewo
 - **Aseprite CLI:** Used for automated pixel art sprite sheet rendering and atlas packing.
 - **Ink Compiler (inklecate):** Located under `localtools/inklecate/` to compile `.ink` files into `.json` narrative assets.
 - **Python Manifest Exporter:** Automatically generates JSON manifests matching `sprite.schema.json`.
+
+---
+
+## 4. Directory Structure
+
+```
+├── .agents/                    # Custom agent loops and local skills
+├── assets/                     # Consolidated runtime game resources
+│   ├── backgrounds/            # Scene background and foreground PNGs
+│   ├── data/                   # Runtime scenes and items databases
+│   │   └── scenes/             # Scene JSON definitions
+│   │       └── room_*.json
+│   │   └── items.json          # Global items database
+│   ├── sprites/                # Spritesheets and animation JSON manifests
+│   └── story/                  # Compiled Ink story JSON files (main_story.json)
+├── data/                       # Source configs and validation schemas
+│   ├── characters/             # Character LPCG layout files (build source)
+│   └── schemas/                # JSON schemas for scenes, sprites, assets validation
+├── dialogue/                   # Narrative dialogue sources
+│   └── main_story.ink          # Raw Ink narrative story script
+├── localtools/                 # Local binaries and resources (inklecate, spritesheets)
+├── scripts/                    # Asset compilation and helper developer tools
+├── src/                        # Python codebase
+│   ├── game/                   # Game application entry, gameplay view and resources
+│   └── pacframework/           # Generic reusable point-and-click engine framework
+└── tests/                      # pytest test suite
+    ├── compliance/             # Guidelines enforcement and architecture compliance tests
+    └── functional/             # Headless functional unit and integration tests
+```
+
