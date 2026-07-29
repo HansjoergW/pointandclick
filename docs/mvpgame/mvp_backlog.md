@@ -151,26 +151,45 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
   - **Responsibility:** AI.
   - **Verification:** Sprite assets and manifests exist and anims run successfully in the engine.
 
-- [ ] **Task 8.6: Design/Find Inventory Icons**
+- [x] **Task 8.6: Design/Find Inventory Icons**
   - **Description:** Find or create matching high-quality icons for inventory items (like the key, lantern) consistent with the chosen art style.
   - **Responsibility:** AI.
   - **Verification:** Item icon PNG files are stored and rendered correctly in the Inventory UI bar.
 
 ---
 
-## 9. Developer Tooling & Fine-Tuning
+## 9. NPC Interaction & Behavior
 
-- [ ] **Task 9.1: Implement Scene Box & Geometry Editor Tool**
+- [ ] **Task 9.1: LPC Sprite Integration for NPC**
+  - **Description:** Replace the static/hotspot-only "Old Man" (alter Mann) representation with a dynamic NPC character using a standard LPC sprite sheet.
+  - **Responsibility:** AI & User.
+  - **Verification:** NPC character renders in the scene using LPC sprite animation.
+
+- [ ] **Task 9.2: NPC Talk Animation & Face-to-Face Positioning**
+  - **Description:** During interactions, position the player character and the NPC so they face each other directly. Execute a talk/interact animation sequence for both characters.
+  - **Responsibility:** AI.
+  - **Verification:** When interacting, characters turn to face each other and play their talking animations.
+
+- [ ] **Task 9.3: NPC Path Patrol & Proximity Stop**
+  - **Description:** Make the NPC walk along a predefined path (patrol behavior). When the player approaches within a certain radius, the NPC stops walking and turns to the player, ready for interaction.
+  - **Responsibility:** AI.
+  - **Verification:** NPC patrols automatically, pauses and stands still when player is close.
+
+---
+
+## 10. Developer Tooling & Fine-Tuning
+
+- [ ] **Task 10.1: Implement Scene Box & Geometry Editor Tool**
   - **Description:** Implement a helper utility (e.g., `scripts/scene_editor.py`) to load any scene JSON definition, visually display and fine-tune walkbox points and hotspot polygon vertices, and save the updated coordinates back to `data/scenes/*.json`.
   - **Responsibility:** AI.
   - **Verification:** Can load any scene, adjust polygon points interactively or via CLI, and save valid JSON files conforming to `scene.schema.json`.
 
-- [ ] **Task 9.2: Implement Sprite & Animation Tester Tool**
+- [ ] **Task 10.2: Implement Sprite & Animation Tester Tool**
   - **Description:** Implement a standalone preview utility (e.g., `scripts/sprite_tester.py`) to load character sprite sheets and manifests, preview animation cycles (idle, walking), test animation timing/frame speeds, and verify character movement controls.
   - **Responsibility:** AI.
   - **Verification:** Can load sprite sheets conforming to `sprite.schema.json`, switch animation states interactively, and test movement response.
 
-- [ ] **Task 9.3: Advanced Scene Movement & Depth Scaling**
+- [ ] **Task 10.3: Advanced Scene Movement & Depth Scaling**
   - **Description:** Implement advanced character movement patterns and room depth scaling:
     - Stairs climbing movement vectors (left, right, and upwards/in-depth).
     - Ladder climbing or rope swinging/sliding mechanics.
