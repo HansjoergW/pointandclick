@@ -3,7 +3,6 @@
   "assets_dir": "localtools/lpc-spritesheets",
   "output_path": "assets/sprites/old_man/old_man_sheet.png",
   "layers": [
-    "shadow::adult::shadow",
     "body::bodies::male::light",
     "head::heads::human::male::light",
     "head::wrinkles::light",
