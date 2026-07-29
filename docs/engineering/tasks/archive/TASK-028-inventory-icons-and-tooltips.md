@@ -1,13 +1,14 @@
 # TASK-028: Inventory Icons and Tooltips
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [mvp_backlog.md](../../../mvpgame/mvp_backlog.md#L154-L157)
   - Active Guidelines: [python_coding_guideline.md](../../guidelines/code/python_coding_guideline.md)
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `73a5929e-6783-45e5-be14-f1733312b661`
+  - **Execution Logs Archive:** [TASK-028-logs.zip](./TASK-028-logs.zip)
 
 ---
 
@@ -17,10 +18,10 @@
 Replace the text representation of items in the inventory slots with 32x32 pixel art icons. Display the item's name as a hover tooltip when the user moves the mouse cursor over an inventory slot.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Instead of item text, the 32x32 icon specified in the item database is drawn centered inside its inventory slot.
-- [ ] If the mouse hovers over an inventory slot containing an item, a hover tooltip displays the item's name.
-- [ ] If the mouse leaves the inventory slots, the tooltip disappears.
-- [ ] Tooltip rendering is visually clean, high-contrast, and does not overlap with other game overlays when not hovered.
+- [x] Instead of item text, the 32x32 icon specified in the item database is drawn centered inside its inventory slot.
+- [x] If the mouse hovers over an inventory slot containing an item, a hover tooltip displays the item's name.
+- [x] If the mouse leaves the inventory slots, the tooltip disappears.
+- [x] Tooltip rendering is visually clean, high-contrast, and does not overlap with other game overlays when not hovered.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **InventoryUI Changes:**
@@ -35,40 +36,51 @@ Replace the text representation of items in the inventory slots with 32x32 pixel
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: UI**
+- [x] **Component: UI**
   - [MODIFY] [inventory_ui.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/ui/inventory_ui.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [MODIFY] [test_gameplay.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_gameplay.py)
 
 ### 3. Execution Log / Notes
-*(To be populated during execution)*
+- The tooltip is drawn correctly and cleared immediately if the mouse moves out of bounds or y > bar_height.
+- Handled headless tests correctly by wrapping arcade rendering inside the try/except block.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/test_gameplay.py`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/test_gameplay.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements.
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements.
 
 ### 3. Test & Verification Output
-*(To be populated during execution)*
+```bash
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check
+  [PASS]  Ruff Lint Check
+  [PASS]  Pyright Type Check
+  [PASS]  Pytest + Coverage
+========================================================================
+  All checks passed!
+========================================================================
+```
 
 ---
 
 ## IV. Post-Implementation & Archiving
-- [ ] Zip the conversation log folder to `TASK-028-logs.zip` and place it in the same directory as this file.
-- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
-- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+- [x] Zip the conversation log folder to `TASK-028-logs.zip` and place it in the same directory as this file.
+- [x] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [x] Commit the completed task markdown file and the zipped logs archive to version control.

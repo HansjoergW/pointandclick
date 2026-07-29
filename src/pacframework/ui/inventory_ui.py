@@ -5,6 +5,7 @@ supporting item selection for interaction with scene hotspots.
 """
 
 import logging
+from pathlib import Path
 from typing import Any
 
 import arcade
@@ -54,6 +55,10 @@ class InventoryUI(arcade.Section):
         self.selected_item_id: str | None = None
         self.bar_height: int = bar_height
         self.slot_width: int = slot_width
+        self.texture_cache: dict[str, arcade.Texture] = {}
+        self.mouse_x: float = 0.0
+        self.mouse_y: float = 0.0
+        self.hovered_item_id: str | None = None
 
     def select_item(self, item_id: str | None) -> None:
         """Select an item or clear current selection.
@@ -137,23 +142,111 @@ class InventoryUI(arcade.Section):
                 line_width = 2.0 if is_selected else 1.0
                 arcade.draw_rect_outline(rect, slot_border, line_width)
 
-                # Fetch item name from database
+                # Fetch item name and icon from database
                 item_info: dict[str, Any] | None = self.inventory.get_item_info(item_id)
                 item_name = item_info.get("name", item_id) if item_info else item_id
+                icon_path = item_info.get("icon") if item_info else None
+                icon_texture = None
 
-                text_color = (255, 225, 120, 255) if is_selected else (230, 230, 230, 255)
+                if icon_path:
+                    if icon_path not in self.texture_cache:
+                        p = Path(icon_path)
+                        if p.exists():
+                            try:
+                                self.texture_cache[icon_path] = arcade.load_texture(p)
+                            except Exception as e:
+                                logger.debug("Could not load texture %s: %s", icon_path, e)
+                    icon_texture = self.texture_cache.get(icon_path)
+
+                if icon_texture:
+                    icon_w = 32
+                    icon_h = 32
+                    icon_x = slot_x + (self.slot_width - icon_w) // 2
+                    icon_y = slot_y + (slot_height - icon_h) // 2
+                    icon_rect = arcade.rect.LBWH(icon_x, icon_y, icon_w, icon_h)
+                    arcade.draw_texture_rect(icon_texture, icon_rect)
+                else:
+                    text_color = (255, 225, 120, 255) if is_selected else (230, 230, 230, 255)
+                    arcade.draw_text(
+                        item_name,
+                        slot_x + (self.slot_width // 2),
+                        slot_y + (slot_height // 2),
+                        text_color,
+                        font_size=9,
+                        bold=is_selected,
+                        anchor_x="center",
+                        anchor_y="center",
+                    )
+
+            # If mouse y is not within the section bounds, don't show the tooltip
+            if self.mouse_y > self.bar_height:
+                self.hovered_item_id = None
+
+            # Draw hover tooltip if an item is hovered
+            if self.hovered_item_id and self.enabled:
+                hovered_info = self.inventory.get_item_info(self.hovered_item_id)
+                hovered_name = hovered_info.get("name", self.hovered_item_id) if hovered_info else self.hovered_item_id
+
+                # Position above the mouse pointer
+                tooltip_x = self.mouse_x
+                tooltip_y = self.mouse_y + 20
+
+                text_len = len(hovered_name)
+                box_w = max(80, text_len * 7 + 10)
+                box_h = 20
+
+                # Clamp tooltip position to stay within screen boundaries
+                if tooltip_x - box_w // 2 < 0:
+                    tooltip_x = box_w // 2
+                elif tooltip_x + box_w // 2 > screen_width:
+                    tooltip_x = screen_width - box_w // 2
+
+                tooltip_rect = arcade.rect.LBWH(tooltip_x - box_w // 2, tooltip_y, box_w, box_h)
+
+                # Draw tooltip background box (dark gray, semi-transparent)
+                arcade.draw_rect_filled(tooltip_rect, (30, 35, 45, 240))
+                # Draw tooltip border
+                arcade.draw_rect_outline(tooltip_rect, (150, 160, 180, 255), 1.0)
+
+                # Draw tooltip text centered inside the box
                 arcade.draw_text(
-                    item_name,
-                    slot_x + (self.slot_width // 2),
-                    slot_y + (slot_height // 2),
-                    text_color,
-                    font_size=9,
-                    bold=is_selected,
+                    hovered_name,
+                    tooltip_x,
+                    tooltip_y + (box_h // 2),
+                    (255, 255, 255, 255),
+                    font_size=8,
+                    bold=True,
                     anchor_x="center",
                     anchor_y="center",
                 )
         except RuntimeError as e:
             logger.debug("Skipping InventoryUI draw (no window context): %s", e)
+
+    def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
+        """Handle mouse movement within bottom inventory bar to track hovered item.
+
+        Args:
+            x: Mouse X coordinate.
+            y: Mouse Y coordinate.
+            dx: Mouse movement delta X.
+            dy: Mouse movement delta Y.
+        """
+        self.mouse_x = x
+        self.mouse_y = y
+
+        # If mouse y is not within the section bounds, don't show/track the tooltip
+        if y > self.bar_height or y < 0:
+            self.hovered_item_id = None
+            return
+
+        # Determine if hovering over an item slot
+        start_x = 90
+        self.hovered_item_id = None
+        for idx, item_id in enumerate(self.inventory.items):
+            slot_x = start_x + (idx * (self.slot_width + 8))
+            if slot_x <= x <= slot_x + self.slot_width:
+                self.hovered_item_id = item_id
+                break
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
         """Handle mouse click inside bottom inventory bar.
