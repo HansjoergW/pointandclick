@@ -28,7 +28,7 @@ class PlayerCharacter:
         y: float = 150.0,
         speed: float = 160.0,
         radius: float = 16.0,
-        scale: float = 1.0,
+        scale: float = 1.5,
         animator: SpriteSheetAnimationProvider | None = None,
     ) -> None:
         """Initialize PlayerCharacter.

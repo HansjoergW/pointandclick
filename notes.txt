@@ -1,17 +1,10 @@
 ink editor testen: was genau macht dieser, wie funktioniert dieser
 
 überlegen, wie so ein dev - scene umgebung aussehen müsste, was man alles in diesem kontext editieren und anpassen können sollte.
+-> eine scene hat auch einfluss auf die Grösse der Charakter, das müsste auch getestet werden können.
+-> wie definieren wir die Grösse der Umgebung? in ähnlichen Ausschnitten sollte der Charakter immer etwa gleich gross sein
+   und auch der Betrachtungswinkel und damit die Beweungsmöglichkeiten sollten ähnlich sein.
 
-trennung: was ist framework, was ist game?
-
-next:
-- Entscheidung UI Design Muster
-  Auflösung, Aufbau für Main Screen, Inventory
-  wie sollen Dialog angezeigt werden
-  Stil der zu erstellenden Grafiken
-  In welcher Epoche spielt das ganze, wie ist die Atmosphäre
-
-- passende Grafiken erstellen, die zu UI Design passen, so dass es einigermassen stimmig ist.
 
 
 
