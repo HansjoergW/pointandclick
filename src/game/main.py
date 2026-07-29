@@ -4,6 +4,7 @@ Initializes the Arcade window and launches the initial GameplayView.
 """
 
 import logging
+from pathlib import Path
 
 import arcade
 
@@ -24,6 +25,9 @@ SCREEN_HEIGHT = 360
 SCREEN_TITLE = "Point & Click Adventure"
 STARTING_SCENE = "room_street"
 
+# Path to the project root
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+
 
 class GameWindow(arcade.Window):
     """Main game window launching the initial Arcade View."""
@@ -33,7 +37,8 @@ class GameWindow(arcade.Window):
         super().__init__(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
         arcade.set_background_color(arcade.color.BLACK)
         logger.info("Initializing GameWindow (%dx%d)", SCREEN_WIDTH, SCREEN_HEIGHT)
-        self.scene_manager: SceneManager = SceneManager()
+        scenes_path = PROJECT_ROOT / "assets" / "data" / "scenes"
+        self.scene_manager: SceneManager = SceneManager(scenes_path)
         self.dialog_ui: DialogUI = DialogUI()
         self.gameplay_view: GameplayView = GameplayView(self.scene_manager, self.dialog_ui)
 

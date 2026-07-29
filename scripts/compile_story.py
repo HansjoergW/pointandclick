@@ -16,11 +16,13 @@ import sys
 def main() -> None:
     """Find inklecate and compile the main story Ink script."""
     ink_file = os.path.join("dialogue", "main_story.ink")
-    json_file = os.path.join("dialogue", "main_story.json")
+    json_file = os.path.join("assets", "story", "main_story.json")
 
     if not os.path.exists(ink_file):
         print(f"Error: Source story file '{ink_file}' not found.", file=sys.stderr)
         sys.exit(1)
+
+    os.makedirs(os.path.dirname(json_file), exist_ok=True)
 
     # Search for inklecate in PATH or local directory
     compiler_path = shutil.which("inklecate")

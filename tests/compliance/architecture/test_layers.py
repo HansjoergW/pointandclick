@@ -64,3 +64,87 @@ def test_framework_internal_dependencies() -> None:
                     assert imported_module not in ("scene", "navigation", "animation", "audio"), (
                         f"Architecture violation: narrative component '{py_file.name}' is not allowed to import '{imp}'"
                     )
+
+
+class HardcodedPathVisitor(ast.NodeVisitor):
+    """AST visitor to find hardcoded game paths in non-docstring constants."""
+
+    def __init__(self) -> None:
+        self.violations: list[str] = []
+
+    def visit_Module(self, node: ast.Module) -> None:
+        self.visit_body(node.body)
+
+    def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        for dec in node.decorator_list:
+            self.visit(dec)
+        for base in node.bases:
+            self.visit(base)
+        for kw in node.keywords:
+            self.visit(kw)
+        self.visit_body(node.body)
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        for dec in node.decorator_list:
+            self.visit(dec)
+        self.visit(node.args)
+        if node.returns:
+            self.visit(node.returns)
+        self.visit_body(node.body)
+
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
+        for dec in node.decorator_list:
+            self.visit(dec)
+        self.visit(node.args)
+        if node.returns:
+            self.visit(node.returns)
+        self.visit_body(node.body)
+
+    def visit_body(self, body: list[ast.stmt]) -> None:
+        if not body:
+            return
+        start = 0
+        if (
+            isinstance(body[0], ast.Expr)
+            and isinstance(body[0].value, ast.Constant)
+            and isinstance(body[0].value.value, str)
+        ):
+            start = 1
+        for stmt in body[start:]:
+            self.visit(stmt)
+
+    def visit_Constant(self, node: ast.Constant) -> None:
+        if isinstance(node.value, str):
+            val = node.value
+            normalized = val.replace("\\", "/")
+            parts = normalized.split("/")
+
+            # Check for path components that are exactly 'data' or 'assets'
+            has_forbidden_component = any(part in ("data", "assets") for part in parts)
+
+            # Check for specific files or folder structures
+            has_forbidden_file = any(pattern in normalized for pattern in ("characters/", "scenes/", "items.json"))
+
+            if has_forbidden_component or has_forbidden_file:
+                self.violations.append(val)
+
+
+@pytest.mark.compliance("ARC-LAY-003-C-01")
+def test_framework_has_no_hardcoded_data_paths() -> None:
+    """Verifies that framework code does not contain hardcoded paths to game data/resources."""
+    pacframework_dir = SRC_DIR / "pacframework"
+    violations: list[str] = []
+
+    for py_file in pacframework_dir.rglob("*.py"):
+        with open(py_file, encoding="utf-8") as f:
+            try:
+                tree = ast.parse(f.read(), filename=str(py_file))
+            except SyntaxError:
+                continue
+
+        visitor = HardcodedPathVisitor()
+        visitor.visit(tree)
+        for val in visitor.violations:
+            violations.append(f"{py_file.relative_to(PROJECT_ROOT)}: {val!r}")
+
+    assert not violations, "Found hardcoded game resource references in pacframework:\n" + "\n".join(violations)

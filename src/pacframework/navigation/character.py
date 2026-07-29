@@ -28,6 +28,7 @@ class PlayerCharacter:
         speed: float = 160.0,
         radius: float = 16.0,
         scale: float = 1.0,
+        sheet_path: Path | str | None = None,
     ) -> None:
         """Initialize PlayerCharacter.
 
@@ -37,12 +38,14 @@ class PlayerCharacter:
             speed: Movement speed in pixels per second.
             radius: Character avatar visual radius in pixels (for fallback rendering).
             scale: Sprite visual scale factor.
+            sheet_path: Path to the character sprite sheet PNG file.
         """
         self.x: float = x
         self.y: float = y
         self.speed: float = speed
         self.radius: float = radius
         self.scale: float = scale
+        self.sheet_path: Path | None = Path(sheet_path) if sheet_path else None
         self.waypoints: list[tuple[float, float]] = []
         self.facing_angle: float = 0.0  # Angle in radians (0.0 = right, pi = left)
         self.on_arrival: Callable[[], None] | None = None
@@ -62,16 +65,15 @@ class PlayerCharacter:
 
     def _load_textures(self) -> None:
         """Attempt to load player sprite sheet textures when an active Arcade window is present."""
-        if self._textures_loaded:
+        if self._textures_loaded or not self.sheet_path:
             return
 
-        sheet_path = PROJECT_ROOT / "assets" / "sprites" / "player" / "player_sheet.png"
-        if not sheet_path.exists():
-            logger.warning("Player sprite sheet not found at: %s", sheet_path)
+        if not self.sheet_path.exists():
+            logger.warning("Player sprite sheet not found at: %s", self.sheet_path)
             return
 
         try:
-            full_sheet = arcade.load_texture(sheet_path)
+            full_sheet = arcade.load_texture(self.sheet_path)
             # The sheet is 576x256. With 64x64 frames, we have a 9x4 grid.
             # Row 0 (Y index 0): North
             # Row 1 (Y index 1): West
@@ -91,7 +93,7 @@ class PlayerCharacter:
             self._textures_loaded = True
             logger.info(
                 "PlayerCharacter: Successfully loaded 4-directional sprite textures from %s",
-                sheet_path,
+                self.sheet_path,
             )
         except Exception as e:
             logger.warning("Could not load player sprite sheet: %s", e)

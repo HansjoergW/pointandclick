@@ -21,14 +21,14 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 class Inventory:
     """Manages the player's inventory."""
 
-    def __init__(self) -> None:
+    def __init__(self, items_file: Path | str | None = None) -> None:
         self.items: list[str] = []
         self.item_db: dict[str, dict[str, Any]] = {}
-        self._load_item_database()
+        if items_file is not None:
+            self._load_item_database(Path(items_file))
 
-    def _load_item_database(self) -> None:
-        """Load item definitions from data/items.json."""
-        items_file = PROJECT_ROOT / "data" / "items.json"
+    def _load_item_database(self, items_file: Path) -> None:
+        """Load item definitions from JSON database file."""
         with open(items_file, encoding="utf-8") as f:
             data: dict[str, Any] = json.load(f)
         for item in data.get("items", []):

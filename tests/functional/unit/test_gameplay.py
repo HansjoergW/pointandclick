@@ -8,6 +8,8 @@ Tests game mechanics without requiring a display/GPU:
 - UI Layout and hover events (640x360 resolution)
 """
 
+from pathlib import Path
+
 import pytest
 
 from pacframework.exceptions import InkEvaluationError
@@ -19,18 +21,24 @@ from pacframework.ui.dialog_ui import DialogUI
 from pacframework.ui.inventory_ui import InventoryUI
 from pacframework.ui.menu_ui import MenuUI
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+SCENES_PATH = PROJECT_ROOT / "assets" / "data" / "scenes"
+ITEMS_FILE = PROJECT_ROOT / "assets" / "data" / "items.json"
+SHEET_PATH = PROJECT_ROOT / "assets" / "sprites" / "player" / "player_sheet.png"
+STORY_FILE = PROJECT_ROOT / "assets" / "story" / "main_story.json"
+
 
 class TestSceneManager:
     """Tests for the SceneManager."""
 
     def test_load_scene(self):
-        sm = SceneManager()
+        sm = SceneManager(SCENES_PATH)
         scene = sm.load_scene("room_street")
         assert scene["id"] == "room_street"
         assert len(scene["hotspots"]) == 3
 
     def test_point_in_walkbox(self):
-        sm = SceneManager()
+        sm = SceneManager(SCENES_PATH)
         sm.load_scene("room_street")
         # Point inside walkbox (scaled for 640x360)
         assert sm.is_walkable(320, 75) is True
@@ -38,7 +46,7 @@ class TestSceneManager:
         assert sm.is_walkable(320, 250) is False
 
     def test_hotspot_detection(self):
-        sm = SceneManager()
+        sm = SceneManager(SCENES_PATH)
         sm.load_scene("room_street")
         # Click on old man area (scaled polygon [160, 60]..[200, 150])
         hotspot = sm.get_hotspot_at(180, 105)
@@ -48,25 +56,25 @@ class TestSceneManager:
         assert sm.get_hotspot_at(320, 75) is None
 
     def test_load_scene_textures(self):
-        sm = SceneManager()
+        sm = SceneManager(SCENES_PATH)
         sm.load_scene("room_street")
         assert sm.background_texture is not None
         assert sm.foreground_texture is not None
 
     def test_draw_scene_layers(self):
-        sm = SceneManager()
+        sm = SceneManager(SCENES_PATH)
         sm.load_scene("room_street")
         sm.draw_background(640, 360)
         sm.draw_foreground(640, 360)
 
     def test_debug_mode_toggle(self):
-        sm = SceneManager()
+        sm = SceneManager(SCENES_PATH)
         assert sm.debug_mode is False
         sm.debug_mode = True
         assert sm.debug_mode is True
 
     def test_draw_debug(self):
-        sm = SceneManager()
+        sm = SceneManager(SCENES_PATH)
         sm.load_scene("room_street")
         # Draw with debug_mode disabled
         sm.draw_debug()
@@ -79,24 +87,24 @@ class TestInventory:
     """Tests for the Inventory system."""
 
     def test_add_and_has_item(self):
-        inv = Inventory()
+        inv = Inventory(ITEMS_FILE)
         assert inv.has_item("key") is False
         assert inv.add_item("key") is True
         assert inv.has_item("key") is True
 
     def test_add_duplicate_item(self):
-        inv = Inventory()
+        inv = Inventory(ITEMS_FILE)
         inv.add_item("key")
         assert inv.add_item("key") is False
 
     def test_remove_item(self):
-        inv = Inventory()
+        inv = Inventory(ITEMS_FILE)
         inv.add_item("key")
         assert inv.remove_item("key") is True
         assert inv.has_item("key") is False
 
     def test_item_info(self):
-        inv = Inventory()
+        inv = Inventory(ITEMS_FILE)
         info = inv.get_item_info("key")
         assert info is not None
         assert info["name"] == "Rostiger Schlüssel"
@@ -123,27 +131,27 @@ class TestInkRunner:
         assert len(events) == 0
 
     def test_load_story(self):
-        runner = InkRunner("dialogue/main_story.json")
+        runner = InkRunner(STORY_FILE)
         assert runner.story is not None
 
     def test_load_story_not_found(self):
         with pytest.raises(InkEvaluationError):
-            InkRunner("dialogue/non_existent.json")
+            InkRunner(PROJECT_ROOT / "assets" / "story" / "non_existent.json")
 
     def test_evaluate_knot(self):
-        runner = InkRunner("dialogue/main_story.json")
+        runner = InkRunner(STORY_FILE)
         text, _events = runner.evaluate_knot("npc_talk")
         assert "Alter Mann" in text
         assert runner.get_variable("knows_key_location") is True
 
     def test_get_and_set_variable(self):
-        runner = InkRunner("dialogue/main_story.json")
+        runner = InkRunner(STORY_FILE)
         assert runner.get_variable("has_key") is False
         runner.set_variable("has_key", True)
         assert runner.get_variable("has_key") is True
 
     def test_evaluate_knot_with_event(self):
-        runner = InkRunner("dialogue/main_story.json")
+        runner = InkRunner(STORY_FILE)
         runner.set_variable("knows_key_location", True)
         _text, events = runner.evaluate_knot("search_alley")
         assert len(events) == 1
@@ -206,7 +214,7 @@ class TestInventoryUI:
     """Tests for the InventoryUI bar overlay."""
 
     def test_item_selection(self):
-        inv = Inventory()
+        inv = Inventory(ITEMS_FILE)
         inv.add_item("key")
         inv_ui = InventoryUI(inv)
 
@@ -218,7 +226,7 @@ class TestInventoryUI:
         assert inv_ui.get_selected_item() is None
 
     def test_click_selection_and_toggle(self):
-        inv = Inventory()
+        inv = Inventory(ITEMS_FILE)
         inv.add_item("key")
         inv_ui = InventoryUI(inv)
         inv_ui.enabled = True
@@ -234,7 +242,7 @@ class TestInventoryUI:
     def test_right_click_deselect(self):
         import arcade
 
-        inv = Inventory()
+        inv = Inventory(ITEMS_FILE)
         inv.add_item("key")
         inv_ui = InventoryUI(inv)
         inv_ui.enabled = True
@@ -245,7 +253,7 @@ class TestInventoryUI:
         assert inv_ui.get_selected_item() is None
 
     def test_draw_headless(self):
-        inv = Inventory()
+        inv = Inventory(ITEMS_FILE)
         inv.add_item("key")
         inv_ui = InventoryUI(inv)
         inv_ui.enabled = True
@@ -314,7 +322,7 @@ class TestPlayerCharacter:
         assert player.get_current_direction() == "south"
 
     def test_draw_headless(self):
-        player = PlayerCharacter(x=150.0, y=150.0)
+        player = PlayerCharacter(x=150.0, y=150.0, sheet_path=SHEET_PATH)
         player.draw()
 
 

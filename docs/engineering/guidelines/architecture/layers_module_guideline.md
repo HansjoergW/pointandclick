@@ -59,3 +59,35 @@ from game.main import GameWindow  # ERROR: Circular dependency / wrong direction
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | ARC-LAY-002-C-01 | Check that no file under `src/pacframework/` imports anything from `src/game/`. | Test | tests/compliance/architecture/test_layers.py |
+
+---
+
+## ARC-LAY-003 Generic Resource Loading
+**Description:** The generic `pacframework` must not contain hardcoded paths to game resources (e.g., `data/` folder files). All resources must be loaded dynamically or supplied by the `game` package configuration.
+
+### Examples
+#### Good
+> [!TIP]
+> Resource path is passed as a parameter or loaded from a generic configuration.
+```python
+# In src/pacframework/navigation/character.py
+class Character:
+    def __init__(self, config_path: str):
+        self.config_path = config_path
+```
+
+#### Bad
+> [!WARNING]
+> Resource path is hardcoded directly to a specific game asset.
+```python
+# In src/pacframework/navigation/character.py
+class Character:
+    def __init__(self):
+        self.config_path = "data/characters/player.json"
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-003-C-01 | Ensure that no code in `src/pacframework/` has hardcoded references to the game data directories or specific JSON files inside `data/`. | Test | tests/compliance/architecture/test_layers.py::test_framework_has_no_hardcoded_data_paths |
+

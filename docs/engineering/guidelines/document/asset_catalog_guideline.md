@@ -37,3 +37,32 @@ prefix: "DOC-AST"
 | :--- | :--- | :--- | :--- |
 | DOC-AST-001-C-01 | Verify `data/assets.json` is successfully validated against `data/schemas/asset.schema.json`. | Test | tests/compliance/document/test_asset_catalog.py |
 
+---
+
+## DOC-AST-002 Resource Directory Organization
+**Description:** All runtime resources required during game execution must reside under the `assets/` directory (e.g., scenes, items, sprites, compiled story JSON). Build-time configurations, schemas, and source files (e.g., `.ink` files, character spritesheet source JSONs) must reside outside `assets/`.
+
+### Examples
+#### Good
+> [!TIP]
+> Runtime resources are nested in the assets folder.
+```
+assets/data/scenes/room_street.json
+assets/data/items.json
+assets/story/main_story.json
+```
+
+#### Bad
+> [!WARNING]
+> Runtime resources are mixed with schemas or developer configs in the project root data directory.
+```
+data/scenes/room_street.json
+dialogue/main_story.json
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| DOC-AST-002-C-01 | Verify that no runtime resources (scenes, items, compiled story JSON) exist outside the `assets/` directory. | Test | tests/compliance/document/test_asset_catalog.py::test_runtime_resources_are_inside_assets |
+
+

@@ -26,9 +26,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 class SceneManager:
     """Loads, manages, and renders game scenes from JSON definitions."""
 
-    def __init__(self) -> None:
+    def __init__(self, scenes_path: Path | str) -> None:
         self.current_scene: dict[str, Any] | None = None
-        self.scenes_path: Path = PROJECT_ROOT / "data" / "scenes"
+        self.scenes_path: Path = Path(scenes_path)
         self.background_texture: arcade.Texture | None = None
         self.foreground_texture: arcade.Texture | None = None
         self.debug_mode: bool = False

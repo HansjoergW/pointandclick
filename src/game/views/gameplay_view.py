@@ -45,10 +45,14 @@ class GameplayView(arcade.View):
             menu_ui: MenuUI instance.
         """
         super().__init__()
-        self.scene_manager: SceneManager = scene_manager or SceneManager()
+        scenes_path = PROJECT_ROOT / "assets" / "data" / "scenes"
+        items_file = PROJECT_ROOT / "assets" / "data" / "items.json"
+        sheet_path = PROJECT_ROOT / "assets" / "sprites" / "player" / "player_sheet.png"
+
+        self.scene_manager: SceneManager = scene_manager or SceneManager(scenes_path)
         self.dialog_ui: DialogUI = dialog_ui or DialogUI(box_height=90, margin=10, screen_width=640)
-        self.inventory: Inventory = inventory or Inventory()
-        self.player: PlayerCharacter = player or PlayerCharacter(x=160.0, y=90.0)
+        self.inventory: Inventory = inventory or Inventory(items_file)
+        self.player: PlayerCharacter = player or PlayerCharacter(x=160.0, y=90.0, sheet_path=sheet_path)
         self.ink_runner: InkRunner = ink_runner or InkRunner()
 
         # Create UI sections & SceneSection for 640x360 resolution
@@ -120,7 +124,7 @@ class GameplayView(arcade.View):
         self.inventory.add_item("small_key")
 
         # Load main Ink story
-        story_file = PROJECT_ROOT / "dialogue" / "main_story.json"
+        story_file = PROJECT_ROOT / "assets" / "story" / "main_story.json"
         if story_file.exists() and not self.ink_runner.story:
             try:
                 self.ink_runner.load_story(story_file)
