@@ -5,12 +5,13 @@
   "layers": [
     "body::bodies::male::light",
     "head::heads::human::male::light",
-    "eyes::male::brown",
+    "eyes::human::adult::brown",
     "feet::shoes::male::brown",
     "legs::pants::male::charcoal",
-    "torso::clothes::shortsleeve::male::white",
+    "torso::clothes::shortsleeve::shortsleeve::male::white",
+    "torso::jacket::trench::male::dark_gray",
     "torso::waist::belt_leather::male",
-    "hair::buzzcut::male::black",
-    "hat::formal::black"
+    "hair::buzzcut::adult::black",
+    "hat::formal::bowler::adult::black"
   ]
 }
