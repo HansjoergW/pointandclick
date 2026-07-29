@@ -23,6 +23,13 @@ next steps:
   - Schornstein, der raucht
   - Ratte, die umher läuft
 
+- Animation im Bild aufgrund Interaktion
+  - z.B. öffnen des Mülleimers
+  - öffnen einer Türe
+
+- Tooltips auf Objekten in der Szene
+
+
 
 Sonst:
 - logging fehlt komplett. 
