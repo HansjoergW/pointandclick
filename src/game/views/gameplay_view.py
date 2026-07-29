@@ -240,6 +240,10 @@ class GameplayView(arcade.View):
         else:
             self.inventory_ui.enabled = False
 
+        # Dispatch event to inventory UI
+        if self.inventory_ui.enabled:
+            self.inventory_ui.on_mouse_motion(x, y, dx, dy)
+
     def on_draw(self) -> None:
         """Render the scene and UI overlays."""
         self.clear()

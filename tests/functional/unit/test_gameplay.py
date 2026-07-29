@@ -403,8 +403,9 @@ class TestHotspotActions:
         assert view.menu_ui.enabled is False
 
         # Hover bottom -> InventoryUI shows
-        view.on_mouse_motion(320, 10, 0, 0)
+        view.on_mouse_motion(130, 10, 0, 0)
         assert view.inventory_ui.enabled is True
+        assert view.inventory_ui.hovered_item_id == "small_key"
 
         # Move mouse up -> InventoryUI hides
         view.on_mouse_motion(320, 100, 0, 0)
