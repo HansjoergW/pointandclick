@@ -5,7 +5,23 @@ ink editor testen: was genau macht dieser, wie funktioniert dieser
 -> wie definieren wir die Grösse der Umgebung? in ähnlichen Ausschnitten sollte der Charakter immer etwa gleich gross sein
    und auch der Betrachtungswinkel und damit die Beweungsmöglichkeiten sollten ähnlich sein.
 
+next steps:
+- mehrere Layers
+  - Background -> wird immer zuerst gezeichnet
+  - Forground -> immer zuvorderst
+  - zwischen layer sind statisch, figur ist je nach position vorne oder hinten, vermutlich aufgrund von unterem Rand
+    Frage: ist das immer auch ein ganzes Bild oder nur ausschnitte, die positioniert werden?
+  - Idee Lampe an der Strasse nach vorne schieben, evtl noch ein weiteres Objekt
 
+- Interaktion mit anderem Spritesheet
+  - Hotspot kann sich verschieden 
+  - benötigt autonome Bewegungsrichtung
+  - animation muss sich bei interaktion verändern
+
+- Animationen im Bild, ohne Interaktion/Hotspot
+  - Lampe, die leicht flackert
+  - Schornstein, der raucht
+  - Ratte, die umher läuft
 
 
 Sonst:

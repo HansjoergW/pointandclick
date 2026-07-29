@@ -126,27 +126,27 @@ This backlog outlines all the necessary tasks to complete the MVP ("Key Puzzle" 
 
 ## 8. Art Style & Asset Definition
 
-- [ ] **Task 8.1: Define Art Style, Viewpoint & Perspective**
+- [x] **Task 8.1: Define Art Style, Viewpoint & Perspective**
   - **Description:** Define the graphical style suitable for a classic point-and-click adventure (e.g., retro pixel art, stylized vector art), including the common viewpoint, alignment, and camera perspective.
   - **Responsibility:** AI & User.
   - **Verification:** Style guidelines are documented.
 
-- [ ] **Task 8.2: Define Era, Setting & Atmosphere**
+- [x] **Task 8.2: Define Era, Setting & Atmosphere**
   - **Description:** Define the setting, time period, and atmospheric tone of the game story to guide all visual asset creation.
   - **Responsibility:** AI & User.
   - **Verification:** Setting details are documented.
 
-- [ ] **Task 8.3: Image Generator Prompt Templates**
+- [x] **Task 8.3: Image Generator Prompt Templates**
   - **Description:** Create specialized text prompt templates for AI image generators (like DALL-E or Midjourney) to generate consistent art style backgrounds, characters, and items.
   - **Responsibility:** AI.
   - **Verification:** Prompt templates are documented and verified.
 
-- [ ] **Task 8.4: Create Matching Background Graphics**
+- [x] **Task 8.4: Create Matching Background Graphics**
   - **Description:** Generate and optimize the final background graphics (Street, Alley, Tavern Inside) matching the 16:9 aspect ratio and visual style.
   - **Responsibility:** AI.
   - **Verification:** PNG files exist under `assets/backgrounds/` and load correctly in the game.
 
-- [ ] **Task 8.5: Find/Create Directional Player Character Sprites**
+- [x] **Task 8.5: Find/Create Directional Player Character Sprites**
   - **Description:** Find or create a matching player character sprite sheet that supports movement/animation in multiple directions (e.g., left, right, idle).
   - **Responsibility:** AI.
   - **Verification:** Sprite assets and manifests exist and anims run successfully in the engine.
