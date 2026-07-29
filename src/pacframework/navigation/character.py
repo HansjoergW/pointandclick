@@ -57,7 +57,6 @@ class PlayerCharacter:
         self.frame_width: int = 64
         self.frame_height: int = 64
 
-
     @property
     def is_moving(self) -> bool:
         """Check if character is currently moving along waypoints."""
@@ -145,7 +144,7 @@ class PlayerCharacter:
             self.y += (dy / distance) * move_step
 
     def get_current_direction(self) -> AnimationDirection:
-        """Calculate the current facing direction based on facing_angle."""
+        """Calculate the current facing direction based on facing_angle and return its string value."""
         angle_deg = math.degrees(self.facing_angle) % 360.0
         if 45.0 <= angle_deg < 135.0:
             return AnimationDirection.NORTH
@@ -174,9 +173,7 @@ class PlayerCharacter:
                 direction = self.get_current_direction()
 
                 if self.is_moving:
-                    textures = self.animator.get_animation_textures(
-                        AnimationAction.WALK, direction
-                    )
+                    textures = self.animator.get_animation_textures(AnimationAction.WALK, direction)
                     frame_offset = int((self.anim_time * self.walk_fps) % len(textures))
                     texture = textures[frame_offset]
                 else:
@@ -199,12 +196,9 @@ class PlayerCharacter:
                 body_color = (245, 195, 60, 255)
                 arcade.draw_circle_filled(self.x, self.y + self.radius, self.radius, body_color)
                 border_color = (40, 30, 10, 255)
-                arcade.draw_circle_outline(
-                    self.x, self.y + self.radius, self.radius, border_color, 2
-                )
+                arcade.draw_circle_outline(self.x, self.y + self.radius, self.radius, border_color, 2)
                 dir_x = self.x + math.cos(self.facing_angle) * (self.radius * 0.6)
                 dir_y = (self.y + self.radius) + math.sin(self.facing_angle) * (self.radius * 0.6)
                 arcade.draw_circle_filled(dir_x, dir_y, 4, (30, 30, 30, 255))
         except RuntimeError as e:
             logger.debug("Skipping PlayerCharacter draw (no window context): %s", e)
-

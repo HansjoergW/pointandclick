@@ -7,6 +7,7 @@ from typing import Any
 
 import arcade
 
+from pacframework.animation.lpc import LPCSpriteSheet
 from pacframework.narrative.ink_runner import InkRunner
 from pacframework.navigation.character import PlayerCharacter
 from pacframework.scene.inventory import Inventory
@@ -17,6 +18,9 @@ from pacframework.ui.inventory_ui import InventoryUI
 from pacframework.ui.menu_ui import MenuUI
 
 logger = logging.getLogger(__name__)
+
+# Determine assets path via SceneManager after it is created
+# assets_path will be derived from the SceneManager instance
 
 # Path to the project root (three levels up from src/game/views/)
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
@@ -45,16 +49,18 @@ class GameplayView(arcade.View):
             menu_ui: MenuUI instance.
         """
         super().__init__()
-        scenes_path = PROJECT_ROOT / "assets" / "data" / "scenes"
-        items_file = PROJECT_ROOT / "assets" / "data" / "items.json"
-        sheet_path = PROJECT_ROOT / "assets" / "sprites" / "player" / "player_sheet.png"
+        # Determine asset directories
+        assets_path = PROJECT_ROOT / "assets"
+        scenes_path = assets_path / "data" / "scenes"
+        items_file = assets_path / "data" / "items.json"
+        sheet_path = assets_path / "sprites" / "player" / "player_sheet.png"
 
-        self.scene_manager: SceneManager = scene_manager or SceneManager(scenes_path, PROJECT_ROOT / "assets")
+        self.scene_manager: SceneManager = scene_manager or SceneManager(scenes_path, assets_path)
+        animator = LPCSpriteSheet(sheet_path)
         self.dialog_ui: DialogUI = dialog_ui or DialogUI(box_height=90, margin=10, screen_width=640)
         self.inventory: Inventory = inventory or Inventory(items_file)
-        self.player: PlayerCharacter = player or PlayerCharacter(x=160.0, y=90.0, sheet_path=sheet_path)
+        self.player: PlayerCharacter = player or PlayerCharacter(x=160.0, y=90.0, animator=animator)
         self.ink_runner: InkRunner = ink_runner or InkRunner()
-
         # Create UI sections & SceneSection for 640x360 resolution
         self.menu_ui: MenuUI = menu_ui or MenuUI(bar_height=35, screen_width=640, screen_height=360)
         self.inventory_ui: InventoryUI = InventoryUI(self.inventory, 45, 110, 640, 360)

@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pytest
 
+from pacframework.animation.lpc import LPCSpriteSheet
+from pacframework.animation.provider import AnimationDirection
 from pacframework.exceptions import InkEvaluationError
 from pacframework.narrative.ink_runner import InkRunner, parse_ink_events
 from pacframework.navigation import PlayerCharacter, clamp_point_to_walkbox, find_path
@@ -292,38 +294,39 @@ class TestPlayerCharacter:
 
         # Test East (approx 0 degrees)
         player.facing_angle = 0.0
-        assert player.get_current_direction() == "east"
+        assert player.get_current_direction() == AnimationDirection.EAST
         player.facing_angle = math.radians(30.0)
-        assert player.get_current_direction() == "east"
+        assert player.get_current_direction() == AnimationDirection.EAST
         player.facing_angle = math.radians(340.0)
-        assert player.get_current_direction() == "east"
+        assert player.get_current_direction() == AnimationDirection.EAST
 
         # Test North (approx 90 degrees)
         player.facing_angle = math.radians(90.0)
-        assert player.get_current_direction() == "north"
+        assert player.get_current_direction() == AnimationDirection.NORTH
         player.facing_angle = math.radians(50.0)
-        assert player.get_current_direction() == "north"
+        assert player.get_current_direction() == AnimationDirection.NORTH
         player.facing_angle = math.radians(130.0)
-        assert player.get_current_direction() == "north"
+        assert player.get_current_direction() == AnimationDirection.NORTH
 
         # Test West (approx 180 degrees)
         player.facing_angle = math.radians(180.0)
-        assert player.get_current_direction() == "west"
+        assert player.get_current_direction() == AnimationDirection.WEST
         player.facing_angle = math.radians(140.0)
-        assert player.get_current_direction() == "west"
+        assert player.get_current_direction() == AnimationDirection.WEST
         player.facing_angle = math.radians(220.0)
-        assert player.get_current_direction() == "west"
+        assert player.get_current_direction() == AnimationDirection.WEST
 
         # Test South (approx 270 degrees)
         player.facing_angle = math.radians(270.0)
-        assert player.get_current_direction() == "south"
+        assert player.get_current_direction() == AnimationDirection.SOUTH
         player.facing_angle = math.radians(230.0)
-        assert player.get_current_direction() == "south"
+        assert player.get_current_direction() == AnimationDirection.SOUTH
         player.facing_angle = math.radians(310.0)
-        assert player.get_current_direction() == "south"
+        assert player.get_current_direction() == AnimationDirection.SOUTH
 
     def test_draw_headless(self):
-        player = PlayerCharacter(x=150.0, y=150.0, sheet_path=SHEET_PATH)
+        animator = LPCSpriteSheet(SHEET_PATH)
+        player = PlayerCharacter(x=150.0, y=150.0, animator=animator)
         player.draw()
 
 
