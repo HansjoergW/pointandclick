@@ -52,9 +52,20 @@ def main():
 
   # 4. lpcg-build im System aufrufen
   try:
-    result = subprocess.run(cmd, check=True, capture_output=True, text=True)
+    result = subprocess.run(
+      cmd, 
+    check=True, 
+    capture_output=True, 
+    text=True, 
+    encoding="utf-8",
+    errors="replace"
+    )
     if result.stdout:
-      print(f"[LPC-Builder Output]: {result.stdout.strip()}")
+      # Encode and print safely on Windows consoles
+      try:
+          print(f"[LPC-Builder Output]: {result.stdout.strip()}")
+      except UnicodeEncodeError:
+          print(f"[LPC-Builder Output]: {result.stdout.encode('ascii', 'replace').decode('ascii').strip()}")
   except FileNotFoundError:
     print(
         "Fehler: 'lpcg-build' wurde nicht im PATH gefunden. Bitte Rust/lpcg installieren ('cargo install lpcg').",
@@ -62,7 +73,12 @@ def main():
     )
     sys.exit(1)
   except subprocess.CalledProcessError as e:
-    print(f"Fehler bei der Sprite-Generierung:\n{e.stderr}", file=sys.stderr)
+    # Safely print stderr
+    stderr_output = e.stderr or ""
+    try:
+        print(f"Fehler bei der Sprite-Generierung:\n{stderr_output}", file=sys.stderr)
+    except UnicodeEncodeError:
+        print(f"Fehler bei der Sprite-Generierung:\n{stderr_output.encode('ascii', 'replace').decode('ascii')}", file=sys.stderr)
     sys.exit(1)
 
   # 5. Output-Validierung

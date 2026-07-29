@@ -54,9 +54,15 @@ Layers must be specified in the correct order so that clothing and hair overlay 
 - Random Selection (_): "legs::pantaloons::_" selects a random pair of pants.
 - Filtered Random Selection (_(filter)): "legs::pantaloons::_(light)" selects only light-colored pants.
 
+## Critical Troubleshooting & Guidelines
+
+- **Verify Layer Existence:** Before running the build command, always verify that the target PNG file exists inside the `localtools/lpc-spritesheets/` structure by replacing `::` with path separators (e.g., `body/bodies/male/light.png`). If the file is missing, the generator will fail or silently skip the layer.
+- **Windows Console Encoding:** On Windows systems, `lpcg-build` output can contain UTF-8 checkmark symbols. The python script handles this gracefully by fallback encoding, but you must ensure the layers listed in the JSON match the actual filesystem casing and naming conventions.
+
 ## Execution Steps for the Agent
 
 1. Create JSON: Create the configuration file under `data/characters/`.
-2. Execute Script: Run `python .agents/skills/lpcg-builder/scripts/build_lpc_character.py --config <path_to_json>`.
-3. Verify Result: Ensure the Python script returns the status `[LPC-Builder Erfolg]`.
+2. Verify Files: Check that all layers correspond to actual files inside `localtools/lpc-spritesheets/`.
+3. Execute Script: Run `python .agents/skills/lpcg-builder/scripts/build_lpc_character.py --config <path_to_json>`.
+4. Verify Result: Ensure the Python script returns the status `[LPC-Builder Erfolg]`.
 
