@@ -1,0 +1,17 @@
+{
+  "character_id": "old_man",
+  "assets_dir": "localtools/lpc-spritesheets",
+  "output_path": "assets/sprites/old_man/old_man_sheet.png",
+  "layers": [
+    "shadow::adult::shadow",
+    "body::bodies::male::light",
+    "head::heads::human::male::light",
+    "head::wrinkles::light",
+    "eyes::human::adult::brown",
+    "beards::beard::medium::white",
+    "feet::shoes::male::black",
+    "legs::pants::male::brown",
+    "torso::clothes::longsleeve::laced::male::green",
+    "hair::balding::adult::white"
+  ]
+}
