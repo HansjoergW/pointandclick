@@ -19,18 +19,27 @@ class AnimationAction(Enum):
     ROLL = "roll"
 
 
+class AnimationDirection(Enum):
+    """Standard directions supported by the Point & Click engine spritesheets."""
+
+    NORTH = "north"
+    WEST = "west"
+    SOUTH = "south"
+    EAST = "east"
+
+
 @runtime_checkable
 class SpriteSheetAnimationProvider(Protocol):
     """Protocol defining the interface for obtaining animation frames."""
 
     def get_animation_textures(
-        self, action: AnimationAction | str, direction: str | None = None
+        self, action: AnimationAction, direction: AnimationDirection | None = None
     ) -> list[arcade.Texture]:
         """Retrieve the list of textures for a specific action and direction.
 
         Args:
-            action: The animation action name (e.g. 'walk', 'slash').
-            direction: Optional direction name string (e.g. 'north', 'west', 'south', 'east').
+            action: The AnimationAction enum value.
+            direction: Optional AnimationDirection enum value.
 
         Returns:
             List of arcade.Texture frames for the animation sequence.
@@ -40,11 +49,11 @@ class SpriteSheetAnimationProvider(Protocol):
         """
         ...
 
-    def get_idle_texture(self, direction: str = "south") -> arcade.Texture:
+    def get_idle_texture(self, direction: AnimationDirection = AnimationDirection.SOUTH) -> arcade.Texture:
         """Retrieve the idle texture for a specific direction.
 
         Args:
-            direction: Direction name string (e.g. 'north', 'west', 'south', 'east'). Default 'south'.
+            direction: AnimationDirection enum value. Default SOUTH.
 
         Returns:
             An arcade.Texture representing the idle/standing frame.

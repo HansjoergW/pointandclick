@@ -9,7 +9,7 @@ from pathlib import Path
 
 import arcade
 
-from pacframework.animation.provider import AnimationAction
+from pacframework.animation.provider import AnimationAction, AnimationDirection
 from pacframework.exceptions import ActionNotAvailable
 
 logger = logging.getLogger(__name__)
@@ -20,15 +20,12 @@ LPCAction = AnimationAction
 
 # Mapping from standard direction names to LPC row indices within an action block
 DIRECTION_ROW_MAP = {
-    "north": 0,
-    "up": 0,
-    "west": 1,
-    "left": 1,
-    "south": 2,
-    "down": 2,
-    "east": 3,
-    "right": 3,
+    AnimationDirection.NORTH: 0,
+    AnimationDirection.WEST: 1,
+    AnimationDirection.SOUTH: 2,
+    AnimationDirection.EAST: 3,
 }
+
 
 # Mapping of actions to their starting row indices (top-down) and frame counts
 ACTION_CONFIG = {
@@ -110,12 +107,14 @@ class LPCSpriteSheet:
             logger.error("Failed to load and parse LPC spritesheet: %s", e)
             raise
 
-    def get_animation_textures(self, action: LPCAction | str, direction: str | None = None) -> list[arcade.Texture]:
+    def get_animation_textures(
+        self, action: LPCAction, direction: AnimationDirection | None = None
+    ) -> list[arcade.Texture]:
         """Retrieve the list of textures for a specific action and direction.
 
         Args:
-            action: The LPCAction enum value or corresponding action name string (e.g. 'walk', 'slash').
-            direction: Direction name string (e.g. 'north', 'west', 'south', 'east', 'left', etc.).
+            action: The LPCAction enum value.
+            direction: Optional AnimationDirection enum value.
                 Optional/ignored for single-direction actions like HURT/DIE.
 
         Returns:
@@ -126,39 +125,29 @@ class LPCSpriteSheet:
         """
         self._load_textures()
 
-        # Parse string action to LPCAction enum
-        if isinstance(action, str):
-            try:
-                lpc_action = LPCAction(action.lower())
-            except ValueError:
-                raise ActionNotAvailable(action, f"LPC spritesheet does not support action '{action}'") from None
-        else:
-            lpc_action = action
-
-        if lpc_action not in ACTION_CONFIG:
+        if action not in ACTION_CONFIG:
             raise ActionNotAvailable(
-                lpc_action.value if hasattr(lpc_action, "value") else str(lpc_action),
-                f"LPC spritesheet does not support action '{lpc_action}'",
+                action.value,
+                f"LPC spritesheet does not support action '{action}'",
             )
 
-        if lpc_action in (LPCAction.HURT, LPCAction.DIE):
-            return self._cache.get((lpc_action, 0), [])
+        if action in (LPCAction.HURT, LPCAction.DIE):
+            return self._cache.get((action, 0), [])
 
         if not direction:
-            raise ValueError(f"Direction is required for LPC action: {lpc_action.name}")
+            raise ValueError(f"Direction is required for LPC action: {action.name}")
 
-        normalized_dir = direction.lower()
-        if normalized_dir not in DIRECTION_ROW_MAP:
+        if direction not in DIRECTION_ROW_MAP:
             raise ValueError(f"Invalid direction: {direction}. Must be one of {list(DIRECTION_ROW_MAP.keys())}")
 
-        dir_idx = DIRECTION_ROW_MAP[normalized_dir]
-        return self._cache.get((lpc_action, dir_idx), [])
+        dir_idx = DIRECTION_ROW_MAP[direction]
+        return self._cache.get((action, dir_idx), [])
 
-    def get_idle_texture(self, direction: str = "south") -> arcade.Texture:
+    def get_idle_texture(self, direction: AnimationDirection = AnimationDirection.SOUTH) -> arcade.Texture:
         """Retrieve the idle texture (first column of WALK action) for a specific direction.
 
         Args:
-            direction: Direction name string (e.g. 'north', 'west', 'south', 'east'). Default 'south'.
+            direction: AnimationDirection enum value. Default SOUTH.
 
         Returns:
             An arcade.Texture representing the idle/standing frame.

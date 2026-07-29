@@ -1,4 +1,10 @@
 from pacframework.animation.lpc import LPCAction, LPCSpriteSheet
-from pacframework.animation.provider import AnimationAction, SpriteSheetAnimationProvider
+from pacframework.animation.provider import AnimationAction, AnimationDirection, SpriteSheetAnimationProvider
 
-__all__ = ["AnimationAction", "LPCAction", "LPCSpriteSheet", "SpriteSheetAnimationProvider"]
+__all__ = [
+    "AnimationAction",
+    "AnimationDirection",
+    "LPCAction",
+    "LPCSpriteSheet",
+    "SpriteSheetAnimationProvider",
+]
