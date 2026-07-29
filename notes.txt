@@ -27,6 +27,17 @@ next steps:
   - z.B. öffnen des Mülleimers
   - öffnen einer Türe
 
+
+=> Grundsätzlich benötigen wir eine Klassenhierarchie, oder entsprechende Interfaces, über die
+  animierte Objekte in die Szene eingebunden werdne können.
+  - das können statische animationen sein -> z.B. das Flackern der Lampe
+  - Animationen, die sich bewegen, z.B. eine Ratte, die einen vordefinierten "Pfad" ab läuft,
+    wobei der Pfad verschiedene Animationen ahbne kann -> läuft von links nach rechts, stoppt, isst etwas, läuft weiter
+  - Interaktive Animationen, die ihr Verhalten ändern, wenn der Player mit ihr interagiert,
+    z.B. eine Ratte, die beim Annähern des Players wegrennt, der Player, der eine Türe öffnet, oder der Player,
+     der mit einem anderen charakter interagiert
+
+
 - Tooltips auf Objekten in der Szene
 
 

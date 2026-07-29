@@ -1,6 +1,6 @@
 {
   "id": "room_street",
-  "background_image": "assets/backgrounds/strasse_bg.png",
+  "background_image": "assets/backgrounds/street_bg_2.png",
   "foreground_image": "assets/backgrounds/street_scene_fg.png",
   "player_start": [320, 90],
   "walkbox": [
