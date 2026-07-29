@@ -14,9 +14,6 @@ from pacframework.navigation.pathfinding import find_path
 
 logger = logging.getLogger(__name__)
 
-# Path to project root
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
-
 
 class PlayerCharacter:
     """Represents the player avatar in the Point & Click scene."""

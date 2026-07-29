@@ -38,7 +38,8 @@ class GameWindow(arcade.Window):
         arcade.set_background_color(arcade.color.BLACK)
         logger.info("Initializing GameWindow (%dx%d)", SCREEN_WIDTH, SCREEN_HEIGHT)
         scenes_path = PROJECT_ROOT / "assets" / "data" / "scenes"
-        self.scene_manager: SceneManager = SceneManager(scenes_path)
+        assets_path = PROJECT_ROOT / "assets"
+        self.scene_manager: SceneManager = SceneManager(scenes_path, assets_path)
         self.dialog_ui: DialogUI = DialogUI()
         self.gameplay_view: GameplayView = GameplayView(self.scene_manager, self.dialog_ui)
 

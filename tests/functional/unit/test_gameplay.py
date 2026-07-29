@@ -26,19 +26,20 @@ SCENES_PATH = PROJECT_ROOT / "assets" / "data" / "scenes"
 ITEMS_FILE = PROJECT_ROOT / "assets" / "data" / "items.json"
 SHEET_PATH = PROJECT_ROOT / "assets" / "sprites" / "player" / "player_sheet.png"
 STORY_FILE = PROJECT_ROOT / "assets" / "story" / "main_story.json"
+ASSETS_PATH = PROJECT_ROOT / "assets"
 
 
 class TestSceneManager:
     """Tests for the SceneManager."""
 
     def test_load_scene(self):
-        sm = SceneManager(SCENES_PATH)
+        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         scene = sm.load_scene("room_street")
         assert scene["id"] == "room_street"
         assert len(scene["hotspots"]) == 3
 
     def test_point_in_walkbox(self):
-        sm = SceneManager(SCENES_PATH)
+        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         sm.load_scene("room_street")
         # Point inside walkbox (scaled for 640x360)
         assert sm.is_walkable(320, 75) is True
@@ -46,7 +47,7 @@ class TestSceneManager:
         assert sm.is_walkable(320, 250) is False
 
     def test_hotspot_detection(self):
-        sm = SceneManager(SCENES_PATH)
+        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         sm.load_scene("room_street")
         # Click on old man area (scaled polygon [160, 60]..[200, 150])
         hotspot = sm.get_hotspot_at(180, 105)
@@ -56,25 +57,25 @@ class TestSceneManager:
         assert sm.get_hotspot_at(320, 75) is None
 
     def test_load_scene_textures(self):
-        sm = SceneManager(SCENES_PATH)
+        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         sm.load_scene("room_street")
         assert sm.background_texture is not None
         assert sm.foreground_texture is not None
 
     def test_draw_scene_layers(self):
-        sm = SceneManager(SCENES_PATH)
+        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         sm.load_scene("room_street")
         sm.draw_background(640, 360)
         sm.draw_foreground(640, 360)
 
     def test_debug_mode_toggle(self):
-        sm = SceneManager(SCENES_PATH)
+        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         assert sm.debug_mode is False
         sm.debug_mode = True
         assert sm.debug_mode is True
 
     def test_draw_debug(self):
-        sm = SceneManager(SCENES_PATH)
+        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         sm.load_scene("room_street")
         # Draw with debug_mode disabled
         sm.draw_debug()

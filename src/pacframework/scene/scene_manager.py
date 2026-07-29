@@ -19,16 +19,14 @@ from pacframework.exceptions import SceneNotFoundError
 
 logger = logging.getLogger(__name__)
 
-# Path to the project root (three levels up from src/pacframework/scene/)
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
-
 
 class SceneManager:
     """Loads, manages, and renders game scenes from JSON definitions."""
 
-    def __init__(self, scenes_path: Path | str) -> None:
+    def __init__(self, scenes_path: Path | str, assets_path: Path | str) -> None:
         self.current_scene: dict[str, Any] | None = None
         self.scenes_path: Path = Path(scenes_path)
+        self.assets_path: Path = Path(assets_path)
         self.background_texture: arcade.Texture | None = None
         self.foreground_texture: arcade.Texture | None = None
         self.debug_mode: bool = False
@@ -57,7 +55,12 @@ class SceneManager:
         # Load background texture
         bg_rel_path = scene.get("background_image")
         if bg_rel_path:
-            bg_path = PROJECT_ROOT / bg_rel_path
+            p = Path(bg_rel_path)
+            if p.parts and p.parts[0] == self.assets_path.name:
+                bg_path = self.assets_path / Path(*p.parts[1:])
+            else:
+                bg_path = self.assets_path / p
+
             if bg_path.exists():
                 self.background_texture = arcade.load_texture(bg_path)
             else:
@@ -68,7 +71,12 @@ class SceneManager:
         # Load foreground texture
         fg_rel_path = scene.get("foreground_image")
         if fg_rel_path:
-            fg_path = PROJECT_ROOT / fg_rel_path
+            p = Path(fg_rel_path)
+            if p.parts and p.parts[0] == self.assets_path.name:
+                fg_path = self.assets_path / Path(*p.parts[1:])
+            else:
+                fg_path = self.assets_path / p
+
             if fg_path.exists():
                 self.foreground_texture = arcade.load_texture(fg_path)
             else:

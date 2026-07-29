@@ -14,9 +14,6 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-# Path to the project root (three levels up from src/pacframework/scene/)
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
-
 
 class Inventory:
     """Manages the player's inventory."""
