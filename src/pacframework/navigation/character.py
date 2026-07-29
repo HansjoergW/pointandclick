@@ -149,11 +149,11 @@ class PlayerCharacter:
         if 45.0 <= angle_deg < 135.0:
             return AnimationDirection.NORTH
         elif 135.0 <= angle_deg < 225.0:
-            return AnimationDirection.WEST
+            return AnimationDirection.EAST
         elif 225.0 <= angle_deg < 315.0:
             return AnimationDirection.SOUTH
         else:
-            return AnimationDirection.EAST
+            return AnimationDirection.WEST
 
     def draw(self) -> None:
         """Render the player character sprite or vector fallback avatar."""
