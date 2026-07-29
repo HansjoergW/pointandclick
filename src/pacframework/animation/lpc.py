@@ -5,26 +5,17 @@ of individual animation frame sequences for all standard actions and directions.
 """
 
 import logging
-from enum import Enum
 from pathlib import Path
 
 import arcade
 
+from pacframework.animation.provider import AnimationAction
 from pacframework.exceptions import ActionNotAvailable
 
 logger = logging.getLogger(__name__)
 
 
-class LPCAction(Enum):
-    """Standard actions supported by Liberated Pixel Cup (LPC) spritesheet layout."""
-
-    CAST = "cast"
-    THRUST = "thrust"
-    WALK = "walk"
-    SLASH = "slash"
-    SHOOT = "shoot"
-    HURT = "hurt"
-    DIE = "die"
+LPCAction = AnimationAction
 
 
 # Mapping from standard direction names to LPC row indices within an action block
@@ -144,6 +135,12 @@ class LPCSpriteSheet:
         else:
             lpc_action = action
 
+        if lpc_action not in ACTION_CONFIG:
+            raise ActionNotAvailable(
+                lpc_action.value if hasattr(lpc_action, "value") else str(lpc_action),
+                f"LPC spritesheet does not support action '{lpc_action}'",
+            )
+
         if lpc_action in (LPCAction.HURT, LPCAction.DIE):
             return self._cache.get((lpc_action, 0), [])
 
@@ -156,3 +153,23 @@ class LPCSpriteSheet:
 
         dir_idx = DIRECTION_ROW_MAP[normalized_dir]
         return self._cache.get((lpc_action, dir_idx), [])
+
+    def get_idle_texture(self, direction: str = "south") -> arcade.Texture:
+        """Retrieve the idle texture (first column of WALK action) for a specific direction.
+
+        Args:
+            direction: Direction name string (e.g. 'north', 'west', 'south', 'east'). Default 'south'.
+
+        Returns:
+            An arcade.Texture representing the idle/standing frame.
+
+        Raises:
+            ActionNotAvailable: If the walk animation is not supported or empty.
+        """
+        walk_textures = self.get_animation_textures(LPCAction.WALK, direction)
+        if not walk_textures:
+            raise ActionNotAvailable(
+                "walk",
+                f"Idle texture unavailable because walk animation is empty on {self.sheet_path}",
+            )
+        return walk_textures[0]

@@ -57,6 +57,16 @@ def test_lpc_spritesheet_parsing() -> None:
     hurt = sheet.get_animation_textures(LPCAction.HURT, "west")  # passing direction is fine
     assert len(hurt) == 6
 
+    # 7. Test get_idle_texture (first column of WALK action)
+    walk_south = sheet.get_animation_textures(LPCAction.WALK, "south")
+    idle_south = sheet.get_idle_texture("south")
+    assert isinstance(idle_south, arcade.Texture)
+    assert idle_south == walk_south[0]
+
+    # Compare to walk_left[0]
+    idle_left = sheet.get_idle_texture("left")
+    assert idle_left == walk_left[0]
+
 
 def test_lpc_spritesheet_invalid_arguments() -> None:
     """Verifies that invalid actions or directions raise appropriate errors."""
@@ -75,7 +85,13 @@ def test_lpc_spritesheet_invalid_arguments() -> None:
 
     # Unsupported string action raises ActionNotAvailable
     with pytest.raises(ActionNotAvailable, match="does not support action"):
-        sheet.get_animation_textures("jump", "north")
+        sheet.get_animation_textures("ROLL", "north")
+
+    # Unsupported Enum action raises ActionNotAvailable
+    from pacframework.animation import AnimationAction
+
+    with pytest.raises(ActionNotAvailable, match="does not support action"):
+        sheet.get_animation_textures(AnimationAction.ROLL, "north")
 
 
 def test_lpc_spritesheet_not_found() -> None:
