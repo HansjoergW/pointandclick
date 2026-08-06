@@ -68,6 +68,10 @@ class PlayerCharacter:
         """Get current (x, y) position tuple."""
         return (self.x, self.y)
 
+    def get_ground_pivot(self) -> int:
+        """Get the Y coordinate of the character's ground pivot point (feet position)."""
+        return int(self.y)
+
     def set_position(self, x: float, y: float) -> None:
         """Set position directly and clear active waypoints and arrival callback.
 

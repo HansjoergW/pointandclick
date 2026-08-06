@@ -50,6 +50,18 @@ class TestSceneManager:
         assert drawing.drawbox.bottom_left.y == 80
         assert drawing.drawbox.top_right.x == 230
         assert drawing.drawbox.top_right.y == 230
+        assert drawing.ground_offset == 0
+        assert drawing.get_ground_pivot() == 80
+
+        # Verify it follows Drawable Protocol
+        from pacframework.navigation.geometry import Drawable
+
+        assert isinstance(drawing, Drawable)
+
+        # Test character ground pivot and protocol compliance
+        player = PlayerCharacter(x=100, y=150)
+        assert isinstance(player, Drawable)
+        assert player.get_ground_pivot() == 150
 
     def test_point_in_walkbox(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)

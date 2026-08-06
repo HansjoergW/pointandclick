@@ -1,6 +1,6 @@
 """Geometry classes for point and polygon operations."""
 
-from typing import Any
+from typing import Any, Protocol, runtime_checkable
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -73,3 +73,16 @@ class BoundingBox(BaseModel):
         if isinstance(data, list) and len(data) == 2:
             return {"bottom_left": data[0], "top_right": data[1]}
         return data
+
+
+@runtime_checkable
+class Drawable(Protocol):
+    """Protocol for objects that can be drawn and have a depth-sorting pivot on the ground."""
+
+    def draw(self) -> None:
+        """Render the object."""
+        ...
+
+    def get_ground_pivot(self) -> int:
+        """Get the Y coordinate of the bottom/ground anchor for depth-sorting."""
+        ...
