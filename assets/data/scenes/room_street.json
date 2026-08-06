@@ -3,7 +3,7 @@
   "scenery": {
     "background_image": "assets/backgrounds/street_bg_2.png",
     "foreground_image": "assets/backgrounds/street_scene_fg.png",
-    "drawing": [
+    "drawings": [
       {
         "type": "static_img_object",
         "image": "assets/objects/lantern.png",

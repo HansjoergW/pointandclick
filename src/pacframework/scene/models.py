@@ -88,7 +88,7 @@ class SceneryModel(BaseModel):
     foreground_image: str | None = Field(
         default=None, description="Optional relative path to the foreground layer image."
     )
-    drawing: list[DrawingModel] = Field(
+    drawings: list[DrawingModel] = Field(
         default_factory=list, description="List of drawings or animations in the scene."
     )
 

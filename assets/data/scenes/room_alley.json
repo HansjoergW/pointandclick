@@ -3,7 +3,7 @@
   "scenery": {
     "background_image": "assets/backgrounds/seitengasse.png",
     "foreground_image": null,
-    "drawing": []
+    "drawings": []
   },
   "player": {
     "start_point": [520, 50],

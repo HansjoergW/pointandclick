@@ -6,7 +6,7 @@ from collections.abc import Callable
 import arcade
 
 from pacframework.navigation.character import PlayerCharacter
-from pacframework.navigation.geometry import Point, Polygon
+from pacframework.navigation.geometry import Drawable, Point, Polygon
 from pacframework.scene.models import HotspotModel
 from pacframework.scene.scene_manager import SceneManager
 
@@ -47,16 +47,27 @@ class SceneSection(arcade.Section):
         self.get_selected_item: Callable[[], str | None] | None = None
 
     def on_draw(self) -> None:
-        """Render background, player character, foreground, and debug layers."""
+        """Render background, player character, scenery drawings, foreground, and debug layers."""
         width_int = int(self.width)
         height_int = int(self.height)
 
         # 1. Background layer
         self.scene_manager.draw_background(width_int, height_int)
 
-        # 2. Player character (Z-ordered between background and foreground)
+        # 2. Gather drawables (player + scene scenery drawings)
+        drawables: list[Drawable] = []
         if self.player:
-            self.player.draw()
+            drawables.append(self.player)
+
+        if self.scene_manager.current_scene:
+            drawables.extend(self.scene_manager.current_scene.scenery.drawings)
+
+        # 3. Sort drawables by ground pivot (highest Y value = background first, drawn first)
+        drawables.sort(key=lambda d: d.get_ground_pivot(), reverse=True)
+
+        # 4. Draw all objects in order
+        for drawable in drawables:
+            drawable.draw()
 
         # 3. Foreground layer
         self.scene_manager.draw_foreground(width_int, height_int)
