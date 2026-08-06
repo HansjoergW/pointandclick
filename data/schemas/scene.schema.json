@@ -23,7 +23,7 @@
           "type": ["string", "null"],
           "description": "Optional relative path to the foreground layer image."
         },
-        "drawing": {
+        "drawings": {
           "type": "array",
           "description": "List of drawings / scenery animations.",
           "items": { "type": "object" }

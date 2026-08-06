@@ -42,16 +42,83 @@ class TestSceneManager:
         assert len(scene.hotspots) == 3
 
         # Verify drawings are loaded
-        assert len(scene.scenery.drawing) == 1
-        drawing = scene.scenery.drawing[0]
+        assert len(scene.scenery.drawings) == 2
+        drawing = scene.scenery.drawings[0]
         assert drawing.draw_type == "static_img_object"
         assert drawing.image == "assets/objects/lantern.png"
-        assert drawing.drawbox.bottom_left.x == 200
-        assert drawing.drawbox.bottom_left.y == 80
-        assert drawing.drawbox.top_right.x == 230
-        assert drawing.drawbox.top_right.y == 230
+        assert drawing.drawbox.bottom_left.x == 250
+        assert drawing.drawbox.bottom_left.y == 65
+        assert drawing.drawbox.top_right.x == 270
+        assert drawing.drawbox.top_right.y == 213
         assert drawing.ground_offset == 0
-        assert drawing.get_ground_pivot() == 80
+        assert drawing.get_ground_pivot() == 65
+
+        # Verify it follows Drawable Protocol
+        from pacframework.navigation.geometry import Drawable
+
+        assert isinstance(drawing, Drawable)
+
+        # Test character ground pivot and protocol compliance
+        player = PlayerCharacter(x=100, y=150)
+        assert isinstance(player, Drawable)
+        assert player.get_ground_pivot() == 140
+
+    def test_z_order_sorting(self):
+        # Create a mock SceneSection with drawings and player
+        from pacframework.navigation.geometry import BoundingBox
+        from pacframework.scene.models import StaticImageDrawingModel
+        from pacframework.scene.scene_section import SceneSection
+
+        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        player = PlayerCharacter(x=100, y=100)  # ground_pivot = 100 - 10 = 90
+
+        # SceneSection instantiation
+        section = SceneSection(sm, player)
+
+        # Load scene with a drawing at ground_pivot = 65 (und zweite Laterne bei 55)
+        scene = sm.load_scene("room_street")
+        sm.current_scene = scene
+
+        # Add another custom drawing to verify ordering
+        custom_drawing = StaticImageDrawingModel(
+            type="static_img_object",
+            image="assets/objects/lantern.png",
+            drawbox=BoundingBox(bottom_left=[200, 120], top_right=[230, 270]),  # ground_pivot = 120
+            ground_offset=5,
+        )  # ground_pivot = 120 + 5 = 125
+        scene.scenery.drawings.append(custom_drawing)
+
+        # Drawables should be sorted: highest Y-pivot (custom_drawing: 125) -> player (90) -> lanterns (65/55)
+        # Verify ordering logic inside a simulated on_draw structure
+
+        # Instead of mock.patch, let's do a simple manual monkeypatching of the classes
+        orig_drawing_draw = StaticImageDrawingModel.draw
+        orig_player_draw = PlayerCharacter.draw
+
+        calls = []
+        try:
+
+            def spy_drawing_draw(self):
+                if self == custom_drawing:
+                    calls.append("custom")
+                else:
+                    calls.append("lantern")
+
+            def spy_player_draw(self):
+                calls.append("player")
+
+            # Override
+            StaticImageDrawingModel.draw = spy_drawing_draw
+            PlayerCharacter.draw = spy_player_draw
+
+            section.on_draw()
+        finally:
+            # Restore
+            StaticImageDrawingModel.draw = orig_drawing_draw
+            PlayerCharacter.draw = orig_player_draw
+
+        # Expected order: custom (125) first, then player (90), then two lanterns (65, 55)
+        assert calls == ["custom", "player", "lantern", "lantern"]
 
     def test_point_in_walkbox(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)

@@ -3,14 +3,23 @@
   "scenery": {
     "background_image": "assets/backgrounds/street_bg_2.png",
     "foreground_image": "assets/backgrounds/street_scene_fg.png",
-    "drawing": [
+    "drawings": [
       {
         "type": "static_img_object",
         "image": "assets/objects/lantern.png",
         "ground_offset": 0,
         "drawbox": [
-          [200, 80],
-          [230, 230]
+          [250, 65],
+          [270, 213]
+        ]
+      },
+      {
+        "type": "static_img_object",
+        "image": "assets/objects/lantern.png",
+        "ground_offset": 0,
+        "drawbox": [
+          [580, 65],
+          [600, 213]
         ]
       }
     ]
