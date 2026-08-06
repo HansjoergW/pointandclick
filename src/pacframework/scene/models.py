@@ -29,7 +29,10 @@ class DrawingBaseModel(BaseModel):
     model_config = {"populate_by_name": True}
 
     draw_type: Literal["static_img_object"] = Field(alias="type", description="Drawing type identifier.")
-    ground_offset: int = Field(default=0, description="Y-offset added to determine the sort depth.")
+
+    def get_ground_pivot(self) -> int:
+        """Get the Y coordinate of the drawing's bottom/ground anchor point."""
+        raise NotImplementedError("Subclasses must implement get_ground_pivot")
 
 
 class StaticImageDrawingModel(DrawingBaseModel):
@@ -38,6 +41,11 @@ class StaticImageDrawingModel(DrawingBaseModel):
     draw_type: Literal["static_img_object"] = Field(default="static_img_object", alias="type")
     image: str = Field(description="Relative path to the image resource.")
     drawbox: BoundingBox = Field(description="Bounding box coordinates to draw the image inside.")
+    ground_offset: int = Field(default=0, description="Y-offset added to determine the sort depth.")
+
+    def get_ground_pivot(self) -> int:
+        """Get the Y coordinate of the drawing's bottom anchor point plus ground offset."""
+        return self.drawbox.bottom_left.y + self.ground_offset
 
 
 DrawingModel = Annotated[StaticImageDrawingModel, Field(discriminator="draw_type")]

@@ -50,6 +50,8 @@ class TestSceneManager:
         assert drawing.drawbox.bottom_left.y == 80
         assert drawing.drawbox.top_right.x == 230
         assert drawing.drawbox.top_right.y == 230
+        assert drawing.ground_offset == 0
+        assert drawing.get_ground_pivot() == 80
 
     def test_point_in_walkbox(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
