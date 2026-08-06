@@ -31,6 +31,7 @@ class PlayerCharacter:
         radius: float = 16.0,
         scale: float = 1.5,
         animator: SpriteSheetAnimationProvider | None = None,
+        ground_offset: float = -10.0,
     ) -> None:
         """Initialize PlayerCharacter.
 
@@ -41,6 +42,7 @@ class PlayerCharacter:
             radius: Character avatar visual radius in pixels (for fallback rendering).
             scale: Sprite visual scale factor.
             animator: Provider supplying animation textures.
+            ground_offset: Visual Y draw offset for the character's feet.
         """
         self.x: float = x
         self.y: float = y
@@ -48,6 +50,7 @@ class PlayerCharacter:
         self.radius: float = radius
         self.scale: float = scale
         self.animator: SpriteSheetAnimationProvider | None = animator
+        self.ground_offset: float = ground_offset
         self.waypoints: list[Point] = []
         self.facing_angle: float = 0.0  # Angle in radians (0.0 = right, pi = left)
         self.on_arrival: Callable[[], None] | None = None
@@ -70,7 +73,7 @@ class PlayerCharacter:
 
     def get_ground_pivot(self) -> int:
         """Get the Y coordinate of the character's ground pivot point (feet position)."""
-        return int(self.y)
+        return int(self.y + self.ground_offset)
 
     def set_position(self, x: float, y: float) -> None:
         """Set position directly and clear active waypoints and arrival callback.
@@ -193,7 +196,7 @@ class PlayerCharacter:
                     texture,
                     arcade.rect.LBWH(
                         self.x - (draw_width / 2.0),
-                        self.y - 10.0,
+                        self.y + self.ground_offset,
                         draw_width,
                         draw_height,
                     ),
