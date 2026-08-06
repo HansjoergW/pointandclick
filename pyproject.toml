@@ -10,6 +10,7 @@ dependencies = [
     "arcade>=3.0",
     "jsonschema>=4.0",
     "bink (>=0.7.1,<0.8.0)",
+    "pydantic (>=2.13.4,<3.0.0)",
 ]
 
 [tool.poetry]

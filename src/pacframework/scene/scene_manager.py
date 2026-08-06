@@ -2,7 +2,7 @@
 
 Responsibilities:
 - Load scene JSON files from data/scenes/
-- Validate against scene.schema.json
+- Validate against scene.schema.json (via Pydantic)
 - Render background and foreground layers (Z-sorting)
 - Manage hotspot polygons and their actions
 - Handle scene transitions
@@ -11,34 +11,34 @@ Responsibilities:
 import json
 import logging
 from pathlib import Path
-from typing import Any
 
 import arcade
 
 from pacframework.exceptions import SceneNotFoundError
+from pacframework.scene.models import HotspotModel, SceneModel
 
 logger = logging.getLogger(__name__)
 
 
 class SceneManager:
-    """Loads, manages, and renders game scenes from JSON definitions."""
+    """Loads, manages, and renders game scenes from Pydantic definitions."""
 
     def __init__(self, scenes_path: Path | str, assets_path: Path | str) -> None:
-        self.current_scene: dict[str, Any] | None = None
+        self.current_scene: SceneModel | None = None
         self.scenes_path: Path = Path(scenes_path)
         self.assets_path: Path = Path(assets_path)
         self.background_texture: arcade.Texture | None = None
         self.foreground_texture: arcade.Texture | None = None
         self.debug_mode: bool = False
 
-    def load_scene(self, scene_id: str) -> dict[str, Any]:
+    def load_scene(self, scene_id: str) -> SceneModel:
         """Load a scene definition from JSON and load layer textures.
 
         Args:
             scene_id: The scene identifier (e.g. 'room_street').
 
         Returns:
-            The parsed scene dictionary.
+            The parsed SceneModel.
 
         Raises:
             SceneNotFoundError: If the scene file does not exist.
@@ -48,12 +48,13 @@ class SceneManager:
             raise SceneNotFoundError(scene_id)
 
         with open(scene_file, encoding="utf-8") as f:
-            scene: dict[str, Any] = json.load(f)
+            data = json.load(f)
+            scene = SceneModel.model_validate(data)
 
         self.current_scene = scene
 
         # Load background texture
-        bg_rel_path = scene.get("background_image")
+        bg_rel_path = scene.background_image
         if bg_rel_path:
             p = Path(bg_rel_path)
             if p.parts and p.parts[0] == self.assets_path.name:
@@ -69,7 +70,7 @@ class SceneManager:
             self.background_texture = None
 
         # Load foreground texture
-        fg_rel_path = scene.get("foreground_image")
+        fg_rel_path = scene.foreground_image
         if fg_rel_path:
             p = Path(fg_rel_path)
             if p.parts and p.parts[0] == self.assets_path.name:
@@ -122,7 +123,7 @@ class SceneManager:
 
         try:
             # Draw walkbox outline (lime)
-            walkbox = self.current_scene.get("walkbox", [])
+            walkbox = self.current_scene.walkbox
             if len(walkbox) >= 3:
                 points: list[tuple[float, float]] = [(float(p[0]), float(p[1])) for p in walkbox]
                 arcade.draw_polygon_outline(points, arcade.color.LIME, 2.0)
@@ -132,22 +133,22 @@ class SceneManager:
                 arcade.draw_text("WALKBOX", cx, cy, arcade.color.LIME, 12, anchor_x="center", anchor_y="center")
 
             # Draw hotspot outlines and labels (cyan)
-            for hotspot in self.current_scene.get("hotspots", []):
-                polygon = hotspot.get("polygon", [])
+            for hotspot in self.current_scene.hotspots:
+                polygon = hotspot.polygon
                 if len(polygon) >= 3:
                     points = [(float(p[0]), float(p[1])) for p in polygon]
                     arcade.draw_polygon_outline(points, arcade.color.CYAN, 2.0)
                     # Label at center of hotspot
                     cx = sum(p[0] for p in points) / len(points)
                     cy = sum(p[1] for p in points) / len(points)
-                    label = hotspot.get("id", "")
-                    if "name" in hotspot:
-                        label += f" ({hotspot['name']})"
+                    label = hotspot.id
+                    if hotspot.name:
+                        label += f" ({hotspot.name})"
                     arcade.draw_text(label, cx, cy, arcade.color.CYAN, 11, anchor_x="center", anchor_y="center")
         except RuntimeError as e:
             logger.debug("Skipping draw_debug (no window context): %s", e)
 
-    def get_hotspot_at(self, x: float, y: float) -> dict[str, Any] | None:
+    def get_hotspot_at(self, x: float, y: float) -> HotspotModel | None:
         """Find a hotspot at the given screen coordinates.
 
         Args:
@@ -155,14 +156,14 @@ class SceneManager:
             y: Y coordinate of the click.
 
         Returns:
-            The hotspot dict if found, None otherwise.
+            The HotspotModel if found, None otherwise.
         """
         if not self.current_scene:
             return None
 
-        for hotspot in self.current_scene.get("hotspots", []):
-            if self._point_in_polygon(x, y, hotspot["polygon"]):
-                logger.debug("Hotspot hit: %s at (%s, %s)", hotspot["id"], x, y)
+        for hotspot in self.current_scene.hotspots:
+            if self._point_in_polygon(x, y, hotspot.polygon):
+                logger.debug("Hotspot hit: %s at (%s, %s)", hotspot.id, x, y)
                 return hotspot
         return None
 
@@ -178,16 +179,16 @@ class SceneManager:
         """
         if not self.current_scene:
             return False
-        return self._point_in_polygon(x, y, self.current_scene.get("walkbox", []))
+        return self._point_in_polygon(x, y, self.current_scene.walkbox)
 
     @staticmethod
-    def _point_in_polygon(x: float, y: float, polygon: list[list[float]]) -> bool:
+    def _point_in_polygon(x: float, y: float, polygon: list[tuple[int, int]]) -> bool:
         """Ray-casting algorithm to check if a point is inside a polygon.
 
         Args:
             x: X coordinate.
             y: Y coordinate.
-            polygon: List of [x, y] coordinate pairs.
+            polygon: List of (x, y) coordinate pairs.
 
         Returns:
             True if point is inside the polygon.

@@ -3,7 +3,6 @@
 import contextlib
 import logging
 from pathlib import Path
-from typing import Any
 
 import arcade
 
@@ -11,6 +10,7 @@ from pacframework.animation.lpc import LPCSpriteSheet
 from pacframework.narrative.ink_runner import InkRunner
 from pacframework.navigation.character import PlayerCharacter
 from pacframework.scene.inventory import Inventory
+from pacframework.scene.models import HotspotModel
 from pacframework.scene.scene_manager import SceneManager
 from pacframework.scene.scene_section import SceneSection
 from pacframework.ui.dialog_ui import DialogUI
@@ -85,7 +85,7 @@ class GameplayView(arcade.View):
         Args:
             target_scene: Target scene ID to load.
         """
-        previous_scene = self.scene_manager.current_scene.get("id") if self.scene_manager.current_scene else None
+        previous_scene = self.scene_manager.current_scene.id if self.scene_manager.current_scene else None
 
         self.scene_manager.load_scene(target_scene)
 
@@ -97,9 +97,9 @@ class GameplayView(arcade.View):
                 self.player.set_position(472.0, 120.0)
             else:
                 start = (
-                    self.scene_manager.current_scene.get("player_start", [320, 90])
-                    if self.scene_manager.current_scene
-                    else [320, 90]
+                    self.scene_manager.current_scene.player_start
+                    if self.scene_manager.current_scene and self.scene_manager.current_scene.player_start
+                    else (320, 90)
                 )
                 self.player.set_position(float(start[0]), float(start[1]))
         elif target_scene == "room_alley":
@@ -108,7 +108,11 @@ class GameplayView(arcade.View):
             self.player.set_position(80.0, 90.0)
         else:
             if self.scene_manager.current_scene:
-                start = self.scene_manager.current_scene.get("player_start", [320, 90])
+                start = (
+                    self.scene_manager.current_scene.player_start
+                    if self.scene_manager.current_scene.player_start
+                    else (320, 90)
+                )
                 self.player.set_position(float(start[0]), float(start[1]))
 
         logger.info(
@@ -137,15 +141,15 @@ class GameplayView(arcade.View):
             except Exception as e:
                 logger.warning("Could not load Ink story: %s", e)
 
-    def handle_hotspot_action(self, hotspot: dict[str, Any], selected_item: str | None = None) -> None:
+    def handle_hotspot_action(self, hotspot: HotspotModel, selected_item: str | None = None) -> None:
         """Process and execute actions triggered by clicking a scene hotspot.
 
         Args:
-            hotspot: Hotspot dictionary payload from scene JSON.
+            hotspot: HotspotModel payload.
             selected_item: Currently selected item ID, or None.
         """
-        actions: dict[str, Any] = hotspot.get("actions", {})
-        speaker_name: str | None = hotspot.get("name")
+        actions: dict[str, str] = hotspot.actions
+        speaker_name: str | None = hotspot.name
         action_payload: str | None = None
 
         if selected_item:

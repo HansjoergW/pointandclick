@@ -82,7 +82,7 @@ class PlayerCharacter:
     def set_destination(
         self,
         target: tuple[float, float],
-        walkbox: list[list[float]] | None = None,
+        walkbox: list[tuple[int, int]] | None = None,
         on_arrival: Callable[[], None] | None = None,
     ) -> None:
         """Set a target destination and calculate path waypoints.

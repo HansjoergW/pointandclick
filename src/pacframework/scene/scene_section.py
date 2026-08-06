@@ -2,11 +2,11 @@
 
 import logging
 from collections.abc import Callable
-from typing import Any
 
 import arcade
 
 from pacframework.navigation.character import PlayerCharacter
+from pacframework.scene.models import HotspotModel
 from pacframework.scene.scene_manager import SceneManager
 
 logger = logging.getLogger(__name__)
@@ -42,7 +42,7 @@ class SceneSection(arcade.Section):
 
         self.scene_manager: SceneManager = scene_manager
         self.player: PlayerCharacter | None = player
-        self.on_hotspot_action: Callable[[dict[str, Any], str | None], None] | None = None
+        self.on_hotspot_action: Callable[[HotspotModel, str | None], None] | None = None
         self.get_selected_item: Callable[[], str | None] | None = None
 
     def on_draw(self) -> None:
@@ -63,12 +63,10 @@ class SceneSection(arcade.Section):
         # 4. Debug outlines (F3/D mode)
         self.scene_manager.draw_debug()
 
-    def _get_walkbox_data(self) -> list[list[float]] | None:
+    def _get_walkbox_data(self) -> list[tuple[int, int]] | None:
         """Extract walkbox polygon from current scene definition."""
         if self.scene_manager.current_scene:
-            walkbox_data: Any = self.scene_manager.current_scene.get("walkbox")
-            if isinstance(walkbox_data, list):
-                return walkbox_data
+            return self.scene_manager.current_scene.walkbox
         return None
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
@@ -82,9 +80,9 @@ class SceneSection(arcade.Section):
         """
         hotspot = self.scene_manager.get_hotspot_at(x, y)
         if hotspot:
-            logger.info("Clicked hotspot: %s (%s)", hotspot.get("id"), hotspot.get("name"))
+            logger.info("Clicked hotspot: %s (%s)", hotspot.id, hotspot.name)
 
-            walk_to = hotspot.get("walk_to")
+            walk_to = hotspot.walk_to
             walkbox = self._get_walkbox_data()
             selected_item = self.get_selected_item() if self.get_selected_item else None
 
@@ -92,9 +90,11 @@ class SceneSection(arcade.Section):
                 if self.on_hotspot_action:
                     self.on_hotspot_action(hotspot, selected_item)
 
-            if walk_to and isinstance(walk_to, list) and len(walk_to) == 2 and self.player:
+            if walk_to:
                 target = (float(walk_to[0]), float(walk_to[1]))
-                self.player.set_destination(target, walkbox, on_arrival=execute_action)
+                self.player.set_destination(
+                    target, walkbox, on_arrival=execute_action
+                ) if self.player else execute_action()
             else:
                 execute_action()
 

@@ -1,19 +1,13 @@
-"""Pathfinding — Polygon boundary validation and path calculation.
-
-Responsibilities:
-- Validate and calculate walkable path between start and end coordinates
-- Clamp destination points to walkbox polygon boundaries when out-of-bounds
-- Return path as a list of 2D waypoint tuples
-"""
+from collections.abc import Sequence
 
 
-def point_in_polygon(x: float, y: float, polygon: list[list[float]]) -> bool:
+def point_in_polygon(x: float, y: float, polygon: Sequence[Sequence[float]] | Sequence[tuple[int, int]]) -> bool:
     """Check if point (x, y) lies within a polygon using ray-casting.
 
     Args:
         x: X coordinate.
         y: Y coordinate.
-        polygon: List of [x, y] vertex pairs defining the polygon.
+        polygon: List of vertex pairs defining the polygon.
 
     Returns:
         True if (x, y) is inside or on the boundary of the polygon.
@@ -53,7 +47,9 @@ def _closest_point_on_segment(px: float, py: float, ax: float, ay: float, bx: fl
     return (ax + t * abx, ay + t * aby)
 
 
-def clamp_point_to_walkbox(point: tuple[float, float], walkbox: list[list[float]]) -> tuple[float, float]:
+def clamp_point_to_walkbox(
+    point: tuple[float, float], walkbox: Sequence[Sequence[float]] | Sequence[tuple[int, int]]
+) -> tuple[float, float]:
     """Clamp a target point to the nearest boundary edge of a walkbox polygon if out of bounds.
 
     Args:
@@ -86,14 +82,14 @@ def clamp_point_to_walkbox(point: tuple[float, float], walkbox: list[list[float]
 def find_path(
     start: tuple[float, float],
     end: tuple[float, float],
-    walkbox: list[list[float]] | None = None,
+    walkbox: Sequence[Sequence[float]] | Sequence[tuple[int, int]] | None = None,
 ) -> list[tuple[float, float]]:
     """Find a walkable path from start to end within the walkbox polygon.
 
     Args:
         start: Starting position (x, y).
         end: Target position (x, y).
-        walkbox: Optional walkable area polygon as list of [x, y] pairs.
+        walkbox: Optional walkable area polygon.
 
     Returns:
         List of waypoints from start to target.

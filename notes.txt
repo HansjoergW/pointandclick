@@ -7,6 +7,9 @@ ink editor testen: was genau macht dieser, wie funktioniert dieser
 
 next steps:
 - json Files sollten in saubere Datenobjekte geladen werden
+  - player: startposition, walkbox, initial action
+  - scenery: fg, bg, objects, animations: achtung: hier gibt es nicht nur grafiken, sondern konkrete Animationen, die wir definieren müssen
+- standard sprites benötigen noch weitere default actions -> wait_left, wait_right, usw. 
 
 - mehrere Layers
   - Background -> wird immer zuerst gezeichnet

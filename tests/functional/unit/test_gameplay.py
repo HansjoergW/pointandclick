@@ -37,14 +37,14 @@ class TestSceneManager:
     def test_load_scene(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         scene = sm.load_scene("room_street")
-        assert scene["id"] == "room_street"
-        assert len(scene["hotspots"]) == 3
+        assert scene.id == "room_street"
+        assert len(scene.hotspots) == 3
 
     def test_point_in_walkbox(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         scene = sm.load_scene("room_street")
         # Dynamically get a point from the walkbox
-        walkbox = scene["walkbox"]
+        walkbox = scene.walkbox
         # Calculate center of walkbox
         cx = sum(p[0] for p in walkbox) / len(walkbox)
         cy = sum(p[1] for p in walkbox) / len(walkbox)
@@ -57,18 +57,18 @@ class TestSceneManager:
         scene = sm.load_scene("room_street")
 
         # Find the old man hotspot dynamically
-        old_man_hs = next(hs for hs in scene["hotspots"] if hs["id"] == "old_man")
-        poly = old_man_hs["polygon"]
+        old_man_hs = next(hs for hs in scene.hotspots if hs.id == "old_man")
+        poly = old_man_hs.polygon
         # Calculate center of the old man hotspot
         cx = sum(p[0] for p in poly) / len(poly)
         cy = sum(p[1] for p in poly) / len(poly)
 
         hotspot = sm.get_hotspot_at(cx, cy)
         assert hotspot is not None
-        assert hotspot["id"] == "old_man"
+        assert hotspot.id == "old_man"
 
         # Click on empty area (walkbox center should not overlap old_man)
-        walkbox = scene["walkbox"]
+        walkbox = scene.walkbox
         w_cx = sum(p[0] for p in walkbox) / len(walkbox)
         w_cy = sum(p[1] for p in walkbox) / len(walkbox)
         assert sm.get_hotspot_at(w_cx, w_cy) is None
@@ -438,11 +438,11 @@ class TestHotspotActions:
 
         # Dynamically get center and walk_to of Old Man hotspot
         scene = view.scene_manager.current_scene
-        old_man_hs = next(hs for hs in scene["hotspots"] if hs["id"] == "old_man")
-        poly = old_man_hs["polygon"]
+        old_man_hs = next(hs for hs in scene.hotspots if hs.id == "old_man")
+        poly = old_man_hs.polygon
         cx = sum(p[0] for p in poly) / len(poly)
         cy = sum(p[1] for p in poly) / len(poly)
-        target_walk_to = tuple(old_man_hs["walk_to"])
+        target_walk_to = tuple(old_man_hs.walk_to)
 
         # Click Old Man hotspot dynamically
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
@@ -476,8 +476,8 @@ class TestHotspotActions:
 
         # Dynamically get center of door hotspot
         scene = view.scene_manager.current_scene
-        door_hs = next(hs for hs in scene["hotspots"] if hs["id"] == "door")
-        poly = door_hs["polygon"]
+        door_hs = next(hs for hs in scene.hotspots if hs.id == "door")
+        poly = door_hs.polygon
         cx = sum(p[0] for p in poly) / len(poly)
         cy = sum(p[1] for p in poly) / len(poly)
 
@@ -506,8 +506,8 @@ class TestHotspotActions:
 
         # Dynamically get center of door hotspot
         scene = view.scene_manager.current_scene
-        door_hs = next(hs for hs in scene["hotspots"] if hs["id"] == "door")
-        poly = door_hs["polygon"]
+        door_hs = next(hs for hs in scene.hotspots if hs.id == "door")
+        poly = door_hs.polygon
         cx = sum(p[0] for p in poly) / len(poly)
         cy = sum(p[1] for p in poly) / len(poly)
 
@@ -535,8 +535,8 @@ class TestHotspotActions:
 
         # Dynamically get center of door hotspot
         scene = view.scene_manager.current_scene
-        door_hs = next(hs for hs in scene["hotspots"] if hs["id"] == "door")
-        poly = door_hs["polygon"]
+        door_hs = next(hs for hs in scene.hotspots if hs.id == "door")
+        poly = door_hs.polygon
         cx = sum(p[0] for p in poly) / len(poly)
         cy = sum(p[1] for p in poly) / len(poly)
 
@@ -547,7 +547,7 @@ class TestHotspotActions:
         # Should NOT open door automatically
         assert view.dialog_ui.active is True
         assert "fest verschlossen" in view.dialog_ui.text
-        assert view.scene_manager.current_scene.get("id") == "room_street"
+        assert view.scene_manager.current_scene.id == "room_street"
 
     def test_full_mvp_game_loop(self):
         import arcade
@@ -561,8 +561,8 @@ class TestHotspotActions:
 
         # 1. Talk to Old Man to learn key location
         scene = view.scene_manager.current_scene
-        old_man_hs = next(hs for hs in scene["hotspots"] if hs["id"] == "old_man")
-        poly = old_man_hs["polygon"]
+        old_man_hs = next(hs for hs in scene.hotspots if hs.id == "old_man")
+        poly = old_man_hs.polygon
         cx = sum(p[0] for p in poly) / len(poly)
         cy = sum(p[1] for p in poly) / len(poly)
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
@@ -572,21 +572,20 @@ class TestHotspotActions:
         view.dialog_ui.hide()
 
         # 2. Walk to Alley exit
-        exit_alley_hs = next(hs for hs in scene["hotspots"] if hs["id"] == "exit_to_alley")
-        poly = exit_alley_hs["polygon"]
+        exit_alley_hs = next(hs for hs in scene.hotspots if hs.id == "exit_to_alley")
+        poly = exit_alley_hs.polygon
         cx = sum(p[0] for p in poly) / len(poly)
         cy = sum(p[1] for p in poly) / len(poly)
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
         view.on_update(3.0)
-        assert view.scene_manager.current_scene.get("id") == "room_alley"
+        assert view.scene_manager.current_scene.id == "room_alley"
 
         # Update scene reference
         scene = view.scene_manager.current_scene
 
         # 3. Search trash can for key
-        scene = view.scene_manager.current_scene
-        trash_hs = next(hs for hs in scene["hotspots"] if hs["id"] == "trash_can")
-        poly = trash_hs["polygon"]
+        trash_hs = next(hs for hs in scene.hotspots if hs.id == "trash_can")
+        poly = trash_hs.polygon
         cx = sum(p[0] for p in poly) / len(poly)
         cy = sum(p[1] for p in poly) / len(poly)
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
@@ -596,34 +595,34 @@ class TestHotspotActions:
         view.dialog_ui.hide()
 
         # 4. Return to Street
-        exit_street_hs = next(hs for hs in scene["hotspots"] if hs["id"] == "exit_to_street")
-        poly = exit_street_hs["polygon"]
+        exit_street_hs = next(hs for hs in scene.hotspots if hs.id == "exit_to_street")
+        poly = exit_street_hs.polygon
         cx = sum(p[0] for p in poly) / len(poly)
         cy = sum(p[1] for p in poly) / len(poly)
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
         view.on_update(4.0)
-        assert view.scene_manager.current_scene.get("id") == "room_street"
+        assert view.scene_manager.current_scene.id == "room_street"
 
         # 5. Select key in inventory & click tavern door
         view.inventory_ui.select_item("key")
         scene = view.scene_manager.current_scene
-        door_hs = next(hs for hs in scene["hotspots"] if hs["id"] == "door")
-        poly = door_hs["polygon"]
+        door_hs = next(hs for hs in scene.hotspots if hs.id == "door")
+        poly = door_hs.polygon
         cx = sum(p[0] for p in poly) / len(poly)
         cy = sum(p[1] for p in poly) / len(poly)
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
         view.on_update(4.0)
 
         # 6. Verify player entered Tavern (room_inside)
-        assert view.scene_manager.current_scene.get("id") == "room_inside"
+        assert view.scene_manager.current_scene.id == "room_inside"
 
         # 7. Exit Tavern back to Street
         view.dialog_ui.hide()
         scene = view.scene_manager.current_scene
-        exit_street_hs = next(hs for hs in scene["hotspots"] if hs["id"] == "exit_to_street")
-        poly = exit_street_hs["polygon"]
+        exit_street_hs = next(hs for hs in scene.hotspots if hs.id == "exit_to_street")
+        poly = exit_street_hs.polygon
         cx = sum(p[0] for p in poly) / len(poly)
         cy = sum(p[1] for p in poly) / len(poly)
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
         view.on_update(3.0)
-        assert view.scene_manager.current_scene.get("id") == "room_street"
+        assert view.scene_manager.current_scene.id == "room_street"
