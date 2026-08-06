@@ -8,16 +8,6 @@ ink editor testen: was genau macht dieser, wie funktioniert dieser
 next steps:
 - standard sprites benötigen noch weitere default actions -> wait_left, wait_right, usw. 
 
-- mehrere Layers
-  - Background -> wird immer zuerst gezeichnet
-  - Forground -> immer zuletzt
-  - zwischen layer sind statisch, figur ist je nach position vorne oder hinten, vermutlich aufgrund von unterem Rand
-    Frage: ist das immer auch ein ganzes Bild oder nur ausschnitte, die positioniert werden?
-  - Idee Lampe an der Strasse nach vorne schieben, evtl noch ein weiteres Objekt
-  - Gegenstand, der genommen werden kann und dann in der Szene nicht mehr sichtbar ist
-  - Frage: Wie und wo definieren wir das in der Szene?
-    -> Sind solche Objekte immer Sprites, oder können das auch nur "images" sein?
-
 - Interaktion mit anderem Spritesheet
   - Hotspot kann sich verschieden 
   - benötigt autonome Bewegungsrichtung
@@ -31,6 +21,10 @@ next steps:
 - Animation im Bild aufgrund Interaktion
   - z.B. öffnen des Mülleimers
   - öffnen einer Türe
+
+- Gegenstand, der genommen werden kann und dann in der Szene nicht mehr sichtbar ist
+  -> muss an eine Variable gebunden werden können.
+
 
 
 => Grundsätzlich benötigen wir eine Klassenhierarchie, oder entsprechende Interfaces, über die
@@ -68,6 +62,9 @@ Sonst:
 - Lampen leicht flackernd mit "Lichtschein", der siche bewegt.
 - Multi-language
 - Die Tests für Game und Framework sind noch vermischt. Man sollte das sauber trennen.
+- Pfadfinder sollte "Objekte, die im Weg sind" beachten. z.B. ich kann nicht von hinten nach vorne durch eine Lampe hindurchlaufen.
+  d.h., auf der Grundlinie, muss es so etwas wie einen blockierenden bereich geben, der nicht begehbar ist.
+  oder definieren wir das über die Walkbox?
 
 
 Inputs aus chat:

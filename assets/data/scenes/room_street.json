@@ -18,8 +18,8 @@
         "image": "assets/objects/lantern.png",
         "ground_offset": 0,
         "drawbox": [
-          [600, 65],
-          [620, 213]
+          [580, 65],
+          [600, 213]
         ]
       }
     ]
