@@ -2,24 +2,24 @@
   "id": "room_street",
   "background_image": "assets/backgrounds/street_bg_2.png",
   "foreground_image": "assets/backgrounds/street_scene_fg.png",
-  "player_start": [320, 90],
+  "player_start": [540, 50],
   "walkbox": [
-    [80, 30],
-    [560, 30],
-    [560, 120],
-    [80, 120]
+    [40, 30],
+    [620, 30],
+    [620, 80],
+    [40, 80]
   ],
   "hotspots": [
     {
       "id": "old_man",
       "name": "Alter Mann",
       "polygon": [
-        [160, 60],
-        [200, 60],
-        [200, 150],
-        [160, 150]
+        [280, 60],
+        [320, 60],
+        [320, 150],
+        [280, 150]
       ],
-      "walk_to": [152, 90],
+      "walk_to": [328, 60],
       "actions": {
         "talk": "ink:npc_talk",
         "look": "Ein alter Mann lehnt an der Hauswand."
@@ -29,10 +29,10 @@
       "id": "door",
       "name": "Holztür",
       "polygon": [
-        [480, 90],
-        [544, 90],
-        [544, 210],
-        [480, 210]
+        [480, 70],
+        [544, 70],
+        [544, 190],
+        [480, 190]
       ],
       "walk_to": [472, 120],
       "actions": {
@@ -47,10 +47,10 @@
       "polygon": [
         [0, 30],
         [40, 30],
-        [40, 120],
-        [0, 120]
+        [40, 80],
+        [0, 80]
       ],
-      "walk_to": [48, 75],
+      "walk_to": [40, 75],
       "actions": {
         "walk": "change_scene:room_alley"
       }

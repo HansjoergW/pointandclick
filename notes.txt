@@ -6,12 +6,17 @@ ink editor testen: was genau macht dieser, wie funktioniert dieser
    und auch der Betrachtungswinkel und damit die Beweungsmöglichkeiten sollten ähnlich sein.
 
 next steps:
+- json Files sollten in saubere Datenobjekte geladen werden
+
 - mehrere Layers
   - Background -> wird immer zuerst gezeichnet
-  - Forground -> immer zuvorderst
+  - Forground -> immer zuletzt
   - zwischen layer sind statisch, figur ist je nach position vorne oder hinten, vermutlich aufgrund von unterem Rand
     Frage: ist das immer auch ein ganzes Bild oder nur ausschnitte, die positioniert werden?
   - Idee Lampe an der Strasse nach vorne schieben, evtl noch ein weiteres Objekt
+  - Gegenstand, der genommen werden kann und dann in der Szene nicht mehr sichtbar ist
+  - Frage: Wie und wo definieren wir das in der Szene?
+    -> Sind solche Objekte immer Sprites, oder können das auch nur "images" sein?
 
 - Interaktion mit anderem Spritesheet
   - Hotspot kann sich verschieden 
@@ -36,7 +41,7 @@ next steps:
   - Interaktive Animationen, die ihr Verhalten ändern, wenn der Player mit ihr interagiert,
     z.B. eine Ratte, die beim Annähern des Players wegrennt, der Player, der eine Türe öffnet, oder der Player,
      der mit einem anderen charakter interagiert
-
+  - Interaktion muss gesteuerte Animationssquenz / Pfad auslösen können, evtl. auch für mehrere Objekte
 
 - Tooltips auf Objekten in der Szene
 
@@ -58,8 +63,11 @@ Sonst:
   -> ausklappbares inventar für details?
 - ein und ausstieg stimmen nicht: wenn ich die kleine gasse mit mülltonne verlasse, erscheine ich am rechten rand,
   anstatt am linken, wo ich in die gasse reingegangen bin
-- beispiell mit mehreren pallax ebenen -> z.B in Bar   
-
+- beispiell mit mehreren pallax ebenen -> z.B in Bar
+- Nebel in der Gasse -> leicht transparent, bewegend
+- Lampen leicht flackernd mit "Lichtschein", der siche bewegt.
+- Multi-language
+- Die Tests für Game und Framework sind noch vermischt. Man sollte das sauber trennen.
 
 
 Inputs aus chat:
