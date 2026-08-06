@@ -6,6 +6,7 @@ from collections.abc import Callable
 import arcade
 
 from pacframework.navigation.character import PlayerCharacter
+from pacframework.navigation.geometry import Point, Polygon
 from pacframework.scene.models import HotspotModel
 from pacframework.scene.scene_manager import SceneManager
 
@@ -63,7 +64,7 @@ class SceneSection(arcade.Section):
         # 4. Debug outlines (F3/D mode)
         self.scene_manager.draw_debug()
 
-    def _get_walkbox_data(self) -> list[tuple[int, int]] | None:
+    def _get_walkbox_data(self) -> Polygon | None:
         """Extract walkbox polygon from current scene definition."""
         if self.scene_manager.current_scene:
             return self.scene_manager.current_scene.walkbox
@@ -91,9 +92,8 @@ class SceneSection(arcade.Section):
                     self.on_hotspot_action(hotspot, selected_item)
 
             if walk_to:
-                target = (float(walk_to[0]), float(walk_to[1]))
                 self.player.set_destination(
-                    target, walkbox, on_arrival=execute_action
+                    walk_to, walkbox, on_arrival=execute_action
                 ) if self.player else execute_action()
             else:
                 execute_action()
@@ -102,7 +102,7 @@ class SceneSection(arcade.Section):
             logger.info("Clicked walkable area at (%s, %s)", x, y)
             if self.player:
                 walkbox = self._get_walkbox_data()
-                self.player.set_destination((x, y), walkbox)
+                self.player.set_destination(Point(x=int(x), y=int(y)), walkbox)
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:
         """Handle key press in scene section.

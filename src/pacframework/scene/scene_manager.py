@@ -15,6 +15,7 @@ from pathlib import Path
 import arcade
 
 from pacframework.exceptions import SceneNotFoundError
+from pacframework.navigation.geometry import Point
 from pacframework.scene.models import HotspotModel, SceneModel
 
 logger = logging.getLogger(__name__)
@@ -124,8 +125,8 @@ class SceneManager:
         try:
             # Draw walkbox outline (lime)
             walkbox = self.current_scene.walkbox
-            if len(walkbox) >= 3:
-                points: list[tuple[float, float]] = [(float(p[0]), float(p[1])) for p in walkbox]
+            if len(walkbox.vertices) >= 3:
+                points = [(float(p.x), float(p.y)) for p in walkbox.vertices]
                 arcade.draw_polygon_outline(points, arcade.color.LIME, 2.0)
                 # Label at center of walkbox
                 cx = sum(p[0] for p in points) / len(points)
@@ -135,8 +136,8 @@ class SceneManager:
             # Draw hotspot outlines and labels (cyan)
             for hotspot in self.current_scene.hotspots:
                 polygon = hotspot.polygon
-                if len(polygon) >= 3:
-                    points = [(float(p[0]), float(p[1])) for p in polygon]
+                if len(polygon.vertices) >= 3:
+                    points = [(float(p.x), float(p.y)) for p in polygon.vertices]
                     arcade.draw_polygon_outline(points, arcade.color.CYAN, 2.0)
                     # Label at center of hotspot
                     cx = sum(p[0] for p in points) / len(points)
@@ -161,8 +162,9 @@ class SceneManager:
         if not self.current_scene:
             return None
 
+        pt = Point(x=int(x), y=int(y))
         for hotspot in self.current_scene.hotspots:
-            if self._point_in_polygon(x, y, hotspot.polygon):
+            if hotspot.polygon.inside(pt):
                 logger.debug("Hotspot hit: %s at (%s, %s)", hotspot.id, x, y)
                 return hotspot
         return None
@@ -179,27 +181,4 @@ class SceneManager:
         """
         if not self.current_scene:
             return False
-        return self._point_in_polygon(x, y, self.current_scene.walkbox)
-
-    @staticmethod
-    def _point_in_polygon(x: float, y: float, polygon: list[tuple[int, int]]) -> bool:
-        """Ray-casting algorithm to check if a point is inside a polygon.
-
-        Args:
-            x: X coordinate.
-            y: Y coordinate.
-            polygon: List of (x, y) coordinate pairs.
-
-        Returns:
-            True if point is inside the polygon.
-        """
-        n = len(polygon)
-        inside = False
-        j = n - 1
-        for i in range(n):
-            xi, yi = polygon[i]
-            xj, yj = polygon[j]
-            if ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / (yj - yi) + xi):
-                inside = not inside
-            j = i
-        return inside
+        return self.current_scene.walkbox.inside(Point(x=int(x), y=int(y)))

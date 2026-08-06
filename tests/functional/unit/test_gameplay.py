@@ -17,6 +17,7 @@ from pacframework.animation.provider import AnimationDirection
 from pacframework.exceptions import InkEvaluationError
 from pacframework.narrative.ink_runner import InkRunner, parse_ink_events
 from pacframework.navigation import PlayerCharacter, clamp_point_to_walkbox, find_path
+from pacframework.navigation.geometry import Point, Polygon
 from pacframework.scene.inventory import Inventory
 from pacframework.scene.scene_manager import SceneManager
 from pacframework.ui.dialog_ui import DialogUI
@@ -46,8 +47,8 @@ class TestSceneManager:
         # Dynamically get a point from the walkbox
         walkbox = scene.walkbox
         # Calculate center of walkbox
-        cx = sum(p[0] for p in walkbox) / len(walkbox)
-        cy = sum(p[1] for p in walkbox) / len(walkbox)
+        cx = sum(p.x for p in walkbox.vertices) / len(walkbox.vertices)
+        cy = sum(p.y for p in walkbox.vertices) / len(walkbox.vertices)
         assert sm.is_walkable(cx, cy) is True
         # Point way outside
         assert sm.is_walkable(cx, cy + 300) is False
@@ -60,8 +61,8 @@ class TestSceneManager:
         old_man_hs = next(hs for hs in scene.hotspots if hs.id == "old_man")
         poly = old_man_hs.polygon
         # Calculate center of the old man hotspot
-        cx = sum(p[0] for p in poly) / len(poly)
-        cy = sum(p[1] for p in poly) / len(poly)
+        cx = sum(p.x for p in poly.vertices) / len(poly.vertices)
+        cy = sum(p.y for p in poly.vertices) / len(poly.vertices)
 
         hotspot = sm.get_hotspot_at(cx, cy)
         assert hotspot is not None
@@ -69,8 +70,8 @@ class TestSceneManager:
 
         # Click on empty area (walkbox center should not overlap old_man)
         walkbox = scene.walkbox
-        w_cx = sum(p[0] for p in walkbox) / len(walkbox)
-        w_cy = sum(p[1] for p in walkbox) / len(walkbox)
+        w_cx = sum(p.x for p in walkbox.vertices) / len(walkbox.vertices)
+        w_cy = sum(p.y for p in walkbox.vertices) / len(walkbox.vertices)
         assert sm.get_hotspot_at(w_cx, w_cy) is None
 
     def test_load_scene_textures(self):
@@ -323,7 +324,7 @@ class TestPlayerCharacter:
             nonlocal arrived
             arrived = True
 
-        player.set_destination((50.0, 0.0), on_arrival=callback)
+        player.set_destination(Point(x=50, y=0), on_arrival=callback)
         assert arrived is False
         player.update(0.6)
         assert player.x == 50.0
@@ -376,24 +377,27 @@ class TestPathfinding:
     """Tests for pathfinding and walkbox clamping."""
 
     def test_clamp_point_inside(self):
-        box = [[0, 0], [200, 0], [200, 200], [0, 200]]
-        pt = (100.0, 100.0)
+        box = Polygon(vertices=[Point(x=0, y=0), Point(x=200, y=0), Point(x=200, y=200), Point(x=0, y=200)])
+        pt = Point(x=100, y=100)
         clamped = clamp_point_to_walkbox(pt, box)
-        assert clamped == pt
+        assert clamped.x == pt.x
+        assert clamped.y == pt.y
 
     def test_clamp_point_outside(self):
-        box = [[0, 0], [200, 0], [200, 200], [0, 200]]
-        pt = (250.0, 100.0)
+        box = Polygon(vertices=[Point(x=0, y=0), Point(x=200, y=0), Point(x=200, y=200), Point(x=0, y=200)])
+        pt = Point(x=250, y=100)
         clamped = clamp_point_to_walkbox(pt, box)
-        assert pytest.approx(clamped[0], 0.1) == 200.0
-        assert pytest.approx(clamped[1], 0.1) == 100.0
+        assert clamped.x == 200
+        assert clamped.y == 100
 
     def test_find_path(self):
-        box = [[0, 0], [200, 0], [200, 200], [0, 200]]
-        path = find_path((10.0, 10.0), (300.0, 50.0), box)
+        box = Polygon(vertices=[Point(x=0, y=0), Point(x=200, y=0), Point(x=200, y=200), Point(x=0, y=200)])
+        path = find_path(Point(x=10, y=10), Point(x=300, y=50), box)
         assert len(path) == 2
-        assert path[0] == (10.0, 10.0)
-        assert pytest.approx(path[1][0], 0.1) == 200.0
+        assert path[0].x == 10
+        assert path[0].y == 10
+        assert path[1].x == 200
+        assert path[1].y == 50
 
 
 class TestHotspotActions:
@@ -440,9 +444,9 @@ class TestHotspotActions:
         scene = view.scene_manager.current_scene
         old_man_hs = next(hs for hs in scene.hotspots if hs.id == "old_man")
         poly = old_man_hs.polygon
-        cx = sum(p[0] for p in poly) / len(poly)
-        cy = sum(p[1] for p in poly) / len(poly)
-        target_walk_to = tuple(old_man_hs.walk_to)
+        cx = sum(p.x for p in poly.vertices) / len(poly.vertices)
+        cy = sum(p.y for p in poly.vertices) / len(poly.vertices)
+        target_walk_to = old_man_hs.walk_to
 
         # Click Old Man hotspot dynamically
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
@@ -452,7 +456,7 @@ class TestHotspotActions:
 
         # Fast-forward player movement
         view.on_update(2.0)
-        assert view.player.position == (float(target_walk_to[0]), float(target_walk_to[1]))
+        assert view.player.position == (float(target_walk_to.x), float(target_walk_to.y))
         assert view.player.is_moving is False
 
         # Dialogue UI should now be active displaying Old Man's knot text
@@ -478,8 +482,8 @@ class TestHotspotActions:
         scene = view.scene_manager.current_scene
         door_hs = next(hs for hs in scene.hotspots if hs.id == "door")
         poly = door_hs.polygon
-        cx = sum(p[0] for p in poly) / len(poly)
-        cy = sum(p[1] for p in poly) / len(poly)
+        cx = sum(p.x for p in poly.vertices) / len(poly.vertices)
+        cy = sum(p.y for p in poly.vertices) / len(poly.vertices)
 
         # Click door
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
@@ -508,8 +512,8 @@ class TestHotspotActions:
         scene = view.scene_manager.current_scene
         door_hs = next(hs for hs in scene.hotspots if hs.id == "door")
         poly = door_hs.polygon
-        cx = sum(p[0] for p in poly) / len(poly)
-        cy = sum(p[1] for p in poly) / len(poly)
+        cx = sum(p.x for p in poly.vertices) / len(poly.vertices)
+        cy = sum(p.y for p in poly.vertices) / len(poly.vertices)
 
         # Click door
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
@@ -537,8 +541,8 @@ class TestHotspotActions:
         scene = view.scene_manager.current_scene
         door_hs = next(hs for hs in scene.hotspots if hs.id == "door")
         poly = door_hs.polygon
-        cx = sum(p[0] for p in poly) / len(poly)
-        cy = sum(p[1] for p in poly) / len(poly)
+        cx = sum(p.x for p in poly.vertices) / len(poly.vertices)
+        cy = sum(p.y for p in poly.vertices) / len(poly.vertices)
 
         # Click door with no item selected
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
@@ -563,8 +567,8 @@ class TestHotspotActions:
         scene = view.scene_manager.current_scene
         old_man_hs = next(hs for hs in scene.hotspots if hs.id == "old_man")
         poly = old_man_hs.polygon
-        cx = sum(p[0] for p in poly) / len(poly)
-        cy = sum(p[1] for p in poly) / len(poly)
+        cx = sum(p.x for p in poly.vertices) / len(poly.vertices)
+        cy = sum(p.y for p in poly.vertices) / len(poly.vertices)
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
         view.on_update(2.0)
         assert view.dialog_ui.active is True
@@ -574,8 +578,8 @@ class TestHotspotActions:
         # 2. Walk to Alley exit
         exit_alley_hs = next(hs for hs in scene.hotspots if hs.id == "exit_to_alley")
         poly = exit_alley_hs.polygon
-        cx = sum(p[0] for p in poly) / len(poly)
-        cy = sum(p[1] for p in poly) / len(poly)
+        cx = sum(p.x for p in poly.vertices) / len(poly.vertices)
+        cy = sum(p.y for p in poly.vertices) / len(poly.vertices)
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
         view.on_update(3.0)
         assert view.scene_manager.current_scene.id == "room_alley"
@@ -586,8 +590,8 @@ class TestHotspotActions:
         # 3. Search trash can for key
         trash_hs = next(hs for hs in scene.hotspots if hs.id == "trash_can")
         poly = trash_hs.polygon
-        cx = sum(p[0] for p in poly) / len(poly)
-        cy = sum(p[1] for p in poly) / len(poly)
+        cx = sum(p.x for p in poly.vertices) / len(poly.vertices)
+        cy = sum(p.y for p in poly.vertices) / len(poly.vertices)
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
         view.on_update(3.0)
         assert view.inventory.has_item("key") is True
@@ -597,8 +601,8 @@ class TestHotspotActions:
         # 4. Return to Street
         exit_street_hs = next(hs for hs in scene.hotspots if hs.id == "exit_to_street")
         poly = exit_street_hs.polygon
-        cx = sum(p[0] for p in poly) / len(poly)
-        cy = sum(p[1] for p in poly) / len(poly)
+        cx = sum(p.x for p in poly.vertices) / len(poly.vertices)
+        cy = sum(p.y for p in poly.vertices) / len(poly.vertices)
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
         view.on_update(4.0)
         assert view.scene_manager.current_scene.id == "room_street"
@@ -608,8 +612,8 @@ class TestHotspotActions:
         scene = view.scene_manager.current_scene
         door_hs = next(hs for hs in scene.hotspots if hs.id == "door")
         poly = door_hs.polygon
-        cx = sum(p[0] for p in poly) / len(poly)
-        cy = sum(p[1] for p in poly) / len(poly)
+        cx = sum(p.x for p in poly.vertices) / len(poly.vertices)
+        cy = sum(p.y for p in poly.vertices) / len(poly.vertices)
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
         view.on_update(4.0)
 
@@ -621,8 +625,8 @@ class TestHotspotActions:
         scene = view.scene_manager.current_scene
         exit_street_hs = next(hs for hs in scene.hotspots if hs.id == "exit_to_street")
         poly = exit_street_hs.polygon
-        cx = sum(p[0] for p in poly) / len(poly)
-        cy = sum(p[1] for p in poly) / len(poly)
+        cx = sum(p.x for p in poly.vertices) / len(poly.vertices)
+        cy = sum(p.y for p in poly.vertices) / len(poly.vertices)
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
         view.on_update(3.0)
         assert view.scene_manager.current_scene.id == "room_street"

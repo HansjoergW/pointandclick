@@ -99,9 +99,12 @@ class GameplayView(arcade.View):
                 start = (
                     self.scene_manager.current_scene.player_start
                     if self.scene_manager.current_scene and self.scene_manager.current_scene.player_start
-                    else (320, 90)
+                    else None
                 )
-                self.player.set_position(float(start[0]), float(start[1]))
+                if start:
+                    self.player.set_position(float(start.x), float(start.y))
+                else:
+                    self.player.set_position(320.0, 90.0)
         elif target_scene == "room_alley":
             self.player.set_position(520.0, 75.0)
         elif target_scene == "room_inside":
@@ -111,9 +114,12 @@ class GameplayView(arcade.View):
                 start = (
                     self.scene_manager.current_scene.player_start
                     if self.scene_manager.current_scene.player_start
-                    else (320, 90)
+                    else None
                 )
-                self.player.set_position(float(start[0]), float(start[1]))
+                if start:
+                    self.player.set_position(float(start.x), float(start.y))
+                else:
+                    self.player.set_position(320.0, 90.0)
 
         logger.info(
             "Changed scene from '%s' to '%s'. Player at: %s",

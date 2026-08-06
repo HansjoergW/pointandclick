@@ -2,16 +2,16 @@
 
 from pydantic import BaseModel, Field
 
+from pacframework.navigation.geometry import Point, Polygon
+
 
 class HotspotModel(BaseModel):
     """Pydantic model representing an interactive area (hotspot) in a scene."""
 
     id: str = Field(description="Unique hotspot identifier within the scene.")
-    polygon: list[tuple[int, int]] = Field(description="Polygon defining the clickable area as [x, y] pairs.")
+    polygon: Polygon = Field(description="Polygon defining the clickable area.")
     name: str | None = Field(default=None, description="Display name shown to the player on hover.")
-    walk_to: tuple[int, int] | None = Field(
-        default=None, description="Position [x, y] where the player walks before interacting."
-    )
+    walk_to: Point | None = Field(default=None, description="Position where the player walks before interacting.")
     actions: dict[str, str] = Field(description="Map of verb -> action string.")
 
 
@@ -24,6 +24,6 @@ class SceneModel(BaseModel):
         default=None, description="Optional relative path to the foreground layer image."
     )
     bgm: str | None = Field(default=None, description="Optional relative path to background music file.")
-    walkbox: list[tuple[int, int]] = Field(description="Polygon defining the walkable area.")
+    walkbox: Polygon = Field(description="Polygon defining the walkable area.")
     hotspots: list[HotspotModel] = Field(description="List of interactive areas on the scene.")
-    player_start: tuple[int, int] | None = Field(default=None, description="Default spawn position for the player.")
+    player_start: Point | None = Field(default=None, description="Default spawn position for the player.")

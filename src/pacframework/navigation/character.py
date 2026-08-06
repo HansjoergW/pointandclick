@@ -14,6 +14,7 @@ from pacframework.animation import (
     AnimationDirection,
     SpriteSheetAnimationProvider,
 )
+from pacframework.navigation.geometry import Point, Polygon
 from pacframework.navigation.pathfinding import find_path
 
 logger = logging.getLogger(__name__)
@@ -47,7 +48,7 @@ class PlayerCharacter:
         self.radius: float = radius
         self.scale: float = scale
         self.animator: SpriteSheetAnimationProvider | None = animator
-        self.waypoints: list[tuple[float, float]] = []
+        self.waypoints: list[Point] = []
         self.facing_angle: float = 0.0  # Angle in radians (0.0 = right, pi = left)
         self.on_arrival: Callable[[], None] | None = None
 
@@ -81,21 +82,22 @@ class PlayerCharacter:
 
     def set_destination(
         self,
-        target: tuple[float, float],
-        walkbox: list[tuple[int, int]] | None = None,
+        target: Point,
+        walkbox: Polygon | None = None,
         on_arrival: Callable[[], None] | None = None,
     ) -> None:
         """Set a target destination and calculate path waypoints.
 
         Args:
-            target: Destination (x, y) coordinate.
-            walkbox: Optional walkbox polygon to clamp movement path.
+            target: Destination Point.
+            walkbox: Optional walkbox Polygon to clamp movement path.
             on_arrival: Optional callback invoked when reaching final destination.
         """
         self.on_arrival = on_arrival
-        path = find_path((self.x, self.y), target, walkbox)
+        start_pt = Point(x=int(self.x), y=int(self.y))
+        path = find_path(start_pt, target, walkbox)
         # Omit start point if already present
-        if len(path) > 1 and path[0] == (self.x, self.y):
+        if len(path) > 1 and path[0].x == start_pt.x and path[0].y == start_pt.y:
             self.waypoints = path[1:]
         else:
             self.waypoints = path
@@ -115,7 +117,8 @@ class PlayerCharacter:
         # Advance animation clock
         self.anim_time += delta_time
 
-        target_x, target_y = self.waypoints[0]
+        target_pt = self.waypoints[0]
+        target_x, target_y = float(target_pt.x), float(target_pt.y)
         dx = target_x - self.x
         dy = target_y - self.y
         distance = math.hypot(dx, dy)
