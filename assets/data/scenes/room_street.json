@@ -1,14 +1,20 @@
 {
   "id": "room_street",
-  "background_image": "assets/backgrounds/street_bg_2.png",
-  "foreground_image": "assets/backgrounds/street_scene_fg.png",
-  "player_start": [540, 50],
-  "walkbox": [
-    [40, 30],
-    [620, 30],
-    [620, 80],
-    [40, 80]
-  ],
+  "scenery": {
+    "background_image": "assets/backgrounds/street_bg_2.png",
+    "foreground_image": "assets/backgrounds/street_scene_fg.png",
+    "drawing": []
+  },
+  "player": {
+    "start_point": [540, 50],
+    "walkbox": [
+      [40, 30],
+      [620, 30],
+      [620, 80],
+      [40, 80]
+    ],
+    "initial_action": "wait"
+  },
   "hotspots": [
     {
       "id": "old_man",

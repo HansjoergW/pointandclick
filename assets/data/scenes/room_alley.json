@@ -1,17 +1,31 @@
 {
   "id": "room_alley",
-  "background_image": "assets/backgrounds/seitengasse.png",
-  "foreground_image": null,
-  "player_start": [520, 90],
-  "walkbox": [
-    [40, 30], [560, 30], [560, 120], [40, 120]
-  ],
+  "scenery": {
+    "background_image": "assets/backgrounds/seitengasse.png",
+    "foreground_image": null,
+    "drawing": []
+  },
+  "player": {
+    "start_point": [520, 50],
+    "walkbox": [
+      [100, 10],
+      [580, 10],
+      [550, 65],
+      [315, 65]
+    ],
+    "initial_action": "wait"
+  },
   "hotspots": [
     {
       "id": "trash_can",
       "name": "Mülltonne",
-      "polygon": [[240, 48], [296, 48], [296, 120], [240, 120]],
-      "walk_to": [224, 90],
+      "polygon": [
+        [296, 48],
+        [350, 48],
+        [350, 120],
+        [296, 120]
+      ],
+      "walk_to": [350, 48],
       "actions": {
         "look": "Eine verbeulte Mülltonne. Es riecht nicht gut.",
         "use": "ink:search_alley"
@@ -20,8 +34,13 @@
     {
       "id": "exit_to_street",
       "name": "Zurück zur Straße",
-      "polygon": [[560, 30], [600, 30], [600, 120], [560, 120]],
-      "walk_to": [552, 75],
+      "polygon": [
+        [450, 65],
+        [550, 65],
+        [550, 90],
+        [495, 90]
+      ],
+      "walk_to": [525, 75],
       "actions": {
         "walk": "change_scene:room_street"
       }

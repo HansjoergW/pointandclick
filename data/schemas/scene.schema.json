@@ -4,35 +4,63 @@
   "title": "Point & Click Scene Definition",
   "description": "Schema for defining a scene/room in the Point & Click Adventure engine.",
   "type": "object",
-  "required": ["id", "background_image", "walkbox", "hotspots"],
+  "required": ["id", "scenery", "player", "hotspots"],
   "properties": {
     "id": {
       "type": "string",
       "description": "Unique identifier for the scene (e.g. 'room_street').",
       "pattern": "^[a-z][a-z0-9_]*$"
     },
-    "background_image": {
-      "type": "string",
-      "description": "Relative path to the background layer image."
+    "scenery": {
+      "type": "object",
+      "required": ["background_image", "drawing"],
+      "properties": {
+        "background_image": {
+          "type": "string",
+          "description": "Relative path to the background layer image."
+        },
+        "foreground_image": {
+          "type": ["string", "null"],
+          "description": "Optional relative path to the foreground layer image."
+        },
+        "drawing": {
+          "type": "array",
+          "description": "List of drawings / scenery animations.",
+          "items": { "type": "object" }
+        }
+      }
     },
-    "foreground_image": {
-      "type": ["string", "null"],
-      "description": "Optional relative path to the foreground layer image (rendered on top for parallax)."
+    "player": {
+      "type": "object",
+      "required": ["walkbox"],
+      "properties": {
+        "start_point": {
+          "type": "array",
+          "description": "Default [x, y] spawn position.",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "walkbox": {
+          "type": "array",
+          "description": "Polygon defining walkable area.",
+          "items": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3
+        },
+        "initial_action": {
+          "type": ["string", "null"],
+          "description": "Default starting action for the player character."
+        }
+      }
     },
     "bgm": {
       "type": ["string", "null"],
-      "description": "Optional relative path to background music file for this scene."
-    },
-    "walkbox": {
-      "type": "array",
-      "description": "Polygon defining the walkable area as an array of [x, y] coordinate pairs.",
-      "items": {
-        "type": "array",
-        "items": { "type": "number" },
-        "minItems": 2,
-        "maxItems": 2
-      },
-      "minItems": 3
+      "description": "Optional relative path to background music file."
     },
     "hotspots": {
       "type": "array",
@@ -40,13 +68,6 @@
       "items": {
         "$ref": "#/$defs/hotspot"
       }
-    },
-    "player_start": {
-      "type": "array",
-      "description": "Default [x, y] position where the player spawns in this scene.",
-      "items": { "type": "number" },
-      "minItems": 2,
-      "maxItems": 2
     }
   },
   "$defs": {
@@ -82,7 +103,7 @@
         },
         "actions": {
           "type": "object",
-          "description": "Map of verb -> action. Actions can be plain text, 'ink:<knot>', 'change_scene:<scene_id>', or 'add_item:<item_id>'.",
+          "description": "Map of verb -> action.",
           "additionalProperties": {
             "type": "string"
           }

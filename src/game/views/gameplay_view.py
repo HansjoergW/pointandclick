@@ -97,8 +97,8 @@ class GameplayView(arcade.View):
                 self.player.set_position(472.0, 120.0)
             else:
                 start = (
-                    self.scene_manager.current_scene.player_start
-                    if self.scene_manager.current_scene and self.scene_manager.current_scene.player_start
+                    self.scene_manager.current_scene.player.start_point
+                    if self.scene_manager.current_scene and self.scene_manager.current_scene.player.start_point
                     else None
                 )
                 if start:
@@ -112,8 +112,8 @@ class GameplayView(arcade.View):
         else:
             if self.scene_manager.current_scene:
                 start = (
-                    self.scene_manager.current_scene.player_start
-                    if self.scene_manager.current_scene.player_start
+                    self.scene_manager.current_scene.player.start_point
+                    if self.scene_manager.current_scene.player.start_point
                     else None
                 )
                 if start:

@@ -45,7 +45,7 @@ class TestSceneManager:
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         scene = sm.load_scene("room_street")
         # Dynamically get a point from the walkbox
-        walkbox = scene.walkbox
+        walkbox = scene.player.walkbox
         # Calculate center of walkbox
         cx = sum(p.x for p in walkbox.vertices) / len(walkbox.vertices)
         cy = sum(p.y for p in walkbox.vertices) / len(walkbox.vertices)
@@ -69,7 +69,7 @@ class TestSceneManager:
         assert hotspot.id == "old_man"
 
         # Click on empty area (walkbox center should not overlap old_man)
-        walkbox = scene.walkbox
+        walkbox = scene.player.walkbox
         w_cx = sum(p.x for p in walkbox.vertices) / len(walkbox.vertices)
         w_cy = sum(p.y for p in walkbox.vertices) / len(walkbox.vertices)
         assert sm.get_hotspot_at(w_cx, w_cy) is None

@@ -67,7 +67,7 @@ class SceneSection(arcade.Section):
     def _get_walkbox_data(self) -> Polygon | None:
         """Extract walkbox polygon from current scene definition."""
         if self.scene_manager.current_scene:
-            return self.scene_manager.current_scene.walkbox
+            return self.scene_manager.current_scene.player.walkbox
         return None
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:

@@ -55,7 +55,7 @@ class SceneManager:
         self.current_scene = scene
 
         # Load background texture
-        bg_rel_path = scene.background_image
+        bg_rel_path = scene.scenery.background_image
         if bg_rel_path:
             p = Path(bg_rel_path)
             if p.parts and p.parts[0] == self.assets_path.name:
@@ -71,7 +71,7 @@ class SceneManager:
             self.background_texture = None
 
         # Load foreground texture
-        fg_rel_path = scene.foreground_image
+        fg_rel_path = scene.scenery.foreground_image
         if fg_rel_path:
             p = Path(fg_rel_path)
             if p.parts and p.parts[0] == self.assets_path.name:
@@ -124,7 +124,7 @@ class SceneManager:
 
         try:
             # Draw walkbox outline (lime)
-            walkbox = self.current_scene.walkbox
+            walkbox = self.current_scene.player.walkbox
             if len(walkbox.vertices) >= 3:
                 points = [(float(p.x), float(p.y)) for p in walkbox.vertices]
                 arcade.draw_polygon_outline(points, arcade.color.LIME, 2.0)
@@ -181,4 +181,4 @@ class SceneManager:
         """
         if not self.current_scene:
             return False
-        return self.current_scene.walkbox.inside(Point(x=int(x), y=int(y)))
+        return self.current_scene.player.walkbox.inside(Point(x=int(x), y=int(y)))

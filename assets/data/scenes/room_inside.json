@@ -1,11 +1,17 @@
 {
   "id": "room_inside",
-  "background_image": "assets/backgrounds/taverne.png",
-  "foreground_image": null,
-  "player_start": [320, 90],
-  "walkbox": [
-    [40, 30], [600, 30], [600, 150], [40, 150]
-  ],
+  "scenery": {
+    "background_image": "assets/backgrounds/taverne.png",
+    "foreground_image": null,
+    "drawing": []
+  },
+  "player": {
+    "start_point": [320, 90],
+    "walkbox": [
+      [40, 30], [600, 30], [600, 150], [40, 150]
+    ],
+    "initial_action": "wait"
+  },
   "hotspots": [
     {
       "id": "exit_to_street",
