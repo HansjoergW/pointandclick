@@ -58,3 +58,18 @@ class Polygon(BaseModel):
         if isinstance(data, list):
             return {"vertices": data}
         return data
+
+
+class BoundingBox(BaseModel):
+    """A 2D Bounding Box defined by bottom_left and top_right Points."""
+
+    bottom_left: Point = Field(description="Bottom left Point of the bounding box")
+    top_right: Point = Field(description="Top right Point of the bounding box")
+
+    @model_validator(mode="before")
+    @classmethod
+    def validate_before(cls, data: Any) -> Any:
+        """Allow parsing a list of two Point-like coordinates [[x1, y1], [x2, y2]] into a BoundingBox."""
+        if isinstance(data, list) and len(data) == 2:
+            return {"bottom_left": data[0], "top_right": data[1]}
+        return data

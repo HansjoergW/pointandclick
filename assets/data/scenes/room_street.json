@@ -3,7 +3,17 @@
   "scenery": {
     "background_image": "assets/backgrounds/street_bg_2.png",
     "foreground_image": "assets/backgrounds/street_scene_fg.png",
-    "drawing": []
+    "drawing": [
+      {
+        "type": "static_img_object",
+        "image": "assets/objects/lantern.png",
+        "ground_offset": 0,
+        "drawbox": [
+          [200, 80],
+          [230, 230]
+        ]
+      }
+    ]
   },
   "player": {
     "start_point": [540, 50],

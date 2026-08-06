@@ -1,10 +1,8 @@
-"""Pydantic models for scene definitions."""
-
-from typing import Any
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-from pacframework.navigation.geometry import Point, Polygon
+from pacframework.navigation.geometry import BoundingBox, Point, Polygon
 
 
 class HotspotModel(BaseModel):
@@ -25,6 +23,26 @@ class PlayerSceneModel(BaseModel):
     initial_action: str | None = Field(default="wait", description="Starting action/state of the player character.")
 
 
+class DrawingBaseModel(BaseModel):
+    """Base class for all drawings/animations in the scenery."""
+
+    model_config = {"populate_by_name": True}
+
+    draw_type: Literal["static_img_object"] = Field(alias="type", description="Drawing type identifier.")
+    ground_offset: int = Field(default=0, description="Y-offset added to determine the sort depth.")
+
+
+class StaticImageDrawingModel(DrawingBaseModel):
+    """Static image scenery object drawing."""
+
+    draw_type: Literal["static_img_object"] = Field(default="static_img_object", alias="type")
+    image: str = Field(description="Relative path to the image resource.")
+    drawbox: BoundingBox = Field(description="Bounding box coordinates to draw the image inside.")
+
+
+DrawingModel = Annotated[StaticImageDrawingModel, Field(discriminator="draw_type")]
+
+
 class SceneryModel(BaseModel):
     """Sub-model for graphical and layer components of a scene."""
 
@@ -32,7 +50,9 @@ class SceneryModel(BaseModel):
     foreground_image: str | None = Field(
         default=None, description="Optional relative path to the foreground layer image."
     )
-    drawing: list[Any] = Field(default_factory=list, description="List of drawings or animations in the scene.")
+    drawing: list[DrawingModel] = Field(
+        default_factory=list, description="List of drawings or animations in the scene."
+    )
 
 
 class SceneModel(BaseModel):
