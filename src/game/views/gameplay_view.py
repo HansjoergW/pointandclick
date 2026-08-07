@@ -8,8 +8,8 @@ import arcade
 
 from pacframework.core.json.models import HotspotModel
 from pacframework.core.narrative.ink_runner import InkRunner
-from pacframework.core.navigation.character import PlayerCharacter
 from pacframework.core.navigation.geometry import Updatable
+from pacframework.core.scene.entities import PlayerCharacter
 from pacframework.core.scene.inventory import Inventory
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.core.scene.scene_section import SceneSection

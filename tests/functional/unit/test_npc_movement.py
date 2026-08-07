@@ -2,8 +2,8 @@ from pacframework.core.json.models import (
     PatrollingCharacterDrawingModel,
     PatrolPathModel,
 )
-from pacframework.core.navigation.character import SceneryCharacter
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.scene.entities import SceneryCharacter
 
 
 def test_patrol_path_parsing():

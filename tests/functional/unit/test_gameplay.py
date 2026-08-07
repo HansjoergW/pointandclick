@@ -13,8 +13,9 @@ from pathlib import Path
 import pytest
 
 from pacframework.core.narrative.ink_runner import InkRunner, parse_ink_events
-from pacframework.core.navigation import PlayerCharacter, clamp_point_to_walkbox, find_path
+from pacframework.core.navigation import clamp_point_to_walkbox, find_path
 from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.scene.entities import PlayerCharacter
 from pacframework.core.scene.inventory import Inventory
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.core.scene.scene_section import SceneSection
@@ -24,6 +25,7 @@ from pacframework.presentation.ui.inventory_ui import InventoryUI
 from pacframework.presentation.ui.menu_ui import MenuUI
 from pacframework.rendering.animation.lpc import LPCSpriteSheet
 from pacframework.rendering.animation.provider import AnimationDirection
+from pacframework.rendering.renderers import MovingEntityRenderer
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 SCENES_PATH = PROJECT_ROOT / "assets" / "data" / "scenes"
@@ -63,8 +65,9 @@ class TestSceneManager:
 
         # Test character ground pivot and protocol compliance
         player = PlayerCharacter(x=100, y=150)
-        assert isinstance(player, Drawable)
-        assert player.get_ground_pivot() == 140
+        renderer = MovingEntityRenderer(player)
+        assert isinstance(renderer, Drawable)
+        assert renderer.get_ground_pivot() == 140
 
     def test_z_order_sorting(self):
         # Create a mock SceneSection with drawings and player
@@ -97,7 +100,7 @@ class TestSceneManager:
         from pacframework.rendering.renderers import StaticImageSceneryRenderer
 
         orig_drawing_draw = StaticImageSceneryRenderer.draw
-        orig_player_draw = PlayerCharacter.draw
+        orig_player_draw = MovingEntityRenderer.draw
 
         calls = []
         try:
@@ -109,20 +112,25 @@ class TestSceneManager:
                     calls.append("lantern")
 
             def spy_player_draw(self):
-                calls.append("player")
+                from pacframework.core.scene.entities import PlayerCharacter
+
+                if isinstance(self.entity, PlayerCharacter):
+                    calls.append("player")
+                else:
+                    calls.append("lantern")
 
             # Override
             StaticImageSceneryRenderer.draw = spy_drawing_draw
-            PlayerCharacter.draw = spy_player_draw
+            MovingEntityRenderer.draw = spy_player_draw
 
             section.on_draw()
         finally:
             # Restore
             StaticImageSceneryRenderer.draw = orig_drawing_draw
-            PlayerCharacter.draw = orig_player_draw
+            MovingEntityRenderer.draw = orig_player_draw
 
-        # Expected order: custom (125) first, then player (90), then two lanterns (65, 55)
-        assert calls == ["custom", "player", "lantern", "lantern"]
+        # Expected order: custom (125) first, then player (90), then three scenery items (65, 65, 80)
+        assert calls == ["custom", "player", "lantern", "lantern", "lantern"]
 
     def test_point_in_walkbox(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
@@ -429,43 +437,45 @@ class TestPlayerCharacter:
         import math
 
         player = PlayerCharacter()
+        renderer = MovingEntityRenderer(player)
 
         # Test East (approx 0 degrees)
         player.facing_angle = 0.0
-        assert player.get_current_direction() == AnimationDirection.WEST
+        assert renderer.get_current_direction() == AnimationDirection.WEST
         player.facing_angle = math.radians(30.0)
-        assert player.get_current_direction() == AnimationDirection.WEST
+        assert renderer.get_current_direction() == AnimationDirection.WEST
         player.facing_angle = math.radians(340.0)
-        assert player.get_current_direction() == AnimationDirection.WEST
+        assert renderer.get_current_direction() == AnimationDirection.WEST
 
         # Test North (approx 90 degrees)
         player.facing_angle = math.radians(90.0)
-        assert player.get_current_direction() == AnimationDirection.NORTH
+        assert renderer.get_current_direction() == AnimationDirection.NORTH
         player.facing_angle = math.radians(50.0)
-        assert player.get_current_direction() == AnimationDirection.NORTH
+        assert renderer.get_current_direction() == AnimationDirection.NORTH
         player.facing_angle = math.radians(130.0)
-        assert player.get_current_direction() == AnimationDirection.NORTH
+        assert renderer.get_current_direction() == AnimationDirection.NORTH
 
         # Test West (approx 180 degrees)
         player.facing_angle = math.radians(180.0)
-        assert player.get_current_direction() == AnimationDirection.EAST
+        assert renderer.get_current_direction() == AnimationDirection.EAST
         player.facing_angle = math.radians(140.0)
-        assert player.get_current_direction() == AnimationDirection.EAST
+        assert renderer.get_current_direction() == AnimationDirection.EAST
         player.facing_angle = math.radians(220.0)
-        assert player.get_current_direction() == AnimationDirection.EAST
+        assert renderer.get_current_direction() == AnimationDirection.EAST
 
         # Test South (approx 270 degrees)
         player.facing_angle = math.radians(270.0)
-        assert player.get_current_direction() == AnimationDirection.SOUTH
+        assert renderer.get_current_direction() == AnimationDirection.SOUTH
         player.facing_angle = math.radians(230.0)
-        assert player.get_current_direction() == AnimationDirection.SOUTH
+        assert renderer.get_current_direction() == AnimationDirection.SOUTH
         player.facing_angle = math.radians(310.0)
-        assert player.get_current_direction() == AnimationDirection.SOUTH
+        assert renderer.get_current_direction() == AnimationDirection.SOUTH
 
     def test_draw_headless(self):
         animator = LPCSpriteSheet(SHEET_PATH)
         player = PlayerCharacter(x=150.0, y=150.0, animator=animator)
-        player.draw()
+        renderer = MovingEntityRenderer(player)
+        renderer.draw()
 
 
 class TestPathfinding:

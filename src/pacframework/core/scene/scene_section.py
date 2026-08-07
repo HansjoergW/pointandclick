@@ -6,9 +6,10 @@ from collections.abc import Callable
 import arcade
 
 from pacframework.core.json.models import HotspotModel
-from pacframework.core.navigation.character import PlayerCharacter
 from pacframework.core.navigation.geometry import Drawable, Point, Polygon
+from pacframework.core.scene.entities import PlayerCharacter
 from pacframework.core.scene.scene_manager import SceneManager
+from pacframework.rendering.renderers import MovingEntityRenderer
 
 logger = logging.getLogger(__name__)
 
@@ -169,7 +170,7 @@ class SceneSection(arcade.Section):
         # 2. Gather drawables (player + scene scenery drawings from cache)
         drawables: list[Drawable] = []
         if self.player:
-            drawables.append(self.player)
+            drawables.append(MovingEntityRenderer(self.player))
 
         drawables.extend(self._scenery_renderers)
 

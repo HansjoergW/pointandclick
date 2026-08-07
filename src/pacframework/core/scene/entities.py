@@ -6,19 +6,24 @@ Provides abstractions for both player and scenery character movement and drawing
 import logging
 import math
 from collections.abc import Callable
-from typing import Literal
-
-import arcade
+from typing import Any, Literal, Protocol
 
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.navigation.pathfinding import find_path
-from pacframework.rendering.animation import (
-    AnimationAction,
-    AnimationDirection,
-    SpriteSheetAnimationProvider,
-)
 
 logger = logging.getLogger(__name__)
+
+
+class SpriteSheetAnimator(Protocol):
+    """Protocol defining the expected interface for animation providers in the scene layer."""
+
+    def get_animation_textures(self, action: Any, direction: Any = None) -> list[Any]:
+        """Retrieve the list of texture frames for a specific action and direction."""
+        ...
+
+    def get_idle_texture(self, direction: Any = None) -> Any:
+        """Retrieve the idle/standing frame texture."""
+        ...
 
 
 class Entity:
@@ -64,11 +69,11 @@ class MovingEntity(Entity):
         scale: float = 1.5,
         radius: float = 16.0,
         ground_offset: float = -10.0,
-        animator: SpriteSheetAnimationProvider | None = None,
+        animator: SpriteSheetAnimator | None = None,
     ) -> None:
         super().__init__(x=x, y=y, scale=scale, radius=radius, ground_offset=ground_offset)
         self.speed: float = speed
-        self.animator: SpriteSheetAnimationProvider | None = animator
+        self.animator: SpriteSheetAnimator | None = animator
         self.waypoints: list[Point] = []
         self.facing_angle: float = 0.0  # Angle in radians
 
@@ -122,65 +127,6 @@ class MovingEntity(Entity):
         """Hook called when final waypoint is reached."""
         pass
 
-    def get_current_direction(self) -> AnimationDirection:
-        """Calculate the current facing direction based on facing_angle."""
-        angle_deg = math.degrees(self.facing_angle) % 360.0
-        if 45.0 <= angle_deg < 135.0:
-            return AnimationDirection.NORTH
-        elif 135.0 <= angle_deg < 225.0:
-            return AnimationDirection.EAST
-        elif 225.0 <= angle_deg < 315.0:
-            return AnimationDirection.SOUTH
-        else:
-            return AnimationDirection.WEST
-
-    def draw(self) -> None:
-        """Render character shadow and sprite or fallback vector shapes."""
-        try:
-            # Shadow
-            shadow_width = self.radius * 2.2
-            shadow_height = self.radius * 0.7
-            shadow_rect = arcade.rect.LBWH(
-                self.x - (shadow_width / 2),
-                self.y - (shadow_height / 2),
-                shadow_width,
-                shadow_height,
-            )
-            arcade.draw_rect_filled(shadow_rect, (0, 0, 0, 110))
-
-            if self.animator:
-                direction = self.get_current_direction()
-                if self.is_moving:
-                    textures = self.animator.get_animation_textures(AnimationAction.WALK, direction)
-                    frame_offset = int((self.anim_time * self.walk_fps) % len(textures))
-                    texture = textures[frame_offset]
-                else:
-                    texture = self.animator.get_idle_texture(direction)
-
-                draw_width = self.frame_width * self.scale
-                draw_height = self.frame_height * self.scale
-
-                arcade.draw_texture_rect(
-                    texture,
-                    arcade.rect.LBWH(
-                        self.x - (draw_width / 2.0),
-                        self.y + self.ground_offset,
-                        draw_width,
-                        draw_height,
-                    ),
-                )
-            else:
-                # Vector Fallback
-                body_color = (245, 195, 60, 255)
-                arcade.draw_circle_filled(self.x, self.y + self.radius, self.radius, body_color)
-                border_color = (40, 30, 10, 255)
-                arcade.draw_circle_outline(self.x, self.y + self.radius, self.radius, border_color, 2)
-                dir_x = self.x + math.cos(self.facing_angle) * (self.radius * 0.6)
-                dir_y = (self.y + self.radius) + math.sin(self.facing_angle) * (self.radius * 0.6)
-                arcade.draw_circle_filled(dir_x, dir_y, 4, (30, 30, 30, 255))
-        except RuntimeError as e:
-            logger.debug("Skipping draw (no window context): %s", e)
-
 
 class PlayerCharacter(MovingEntity):
     """Represents the player avatar in the Point & Click scene."""
@@ -192,7 +138,7 @@ class PlayerCharacter(MovingEntity):
         speed: float = 160.0,
         radius: float = 16.0,
         scale: float = 1.5,
-        animator: SpriteSheetAnimationProvider | None = None,
+        animator: SpriteSheetAnimator | None = None,
         ground_offset: float = -10.0,
     ) -> None:
         super().__init__(
@@ -244,7 +190,7 @@ class SceneryCharacter(MovingEntity):
         scale: float = 1.5,
         radius: float = 16.0,
         ground_offset: float = -10.0,
-        animator: SpriteSheetAnimationProvider | None = None,
+        animator: SpriteSheetAnimator | None = None,
     ) -> None:
         super().__init__(
             x=x,

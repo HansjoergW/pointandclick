@@ -12,9 +12,9 @@ graph TD
     end
 
     subgraph Framework_Layer ["Point & Click Framework (src/pacframework/)"]
-        SceneMod["scene (SceneManager, Inventory)"]
+        SceneMod["scene (SceneManager, Inventory, Entities)"]
         UIMod["ui (DialogUI)"]
-        NavMod["navigation (Pathfinding)"]
+        NavMod["navigation (Pathfinding, Geometry)"]
         NarrativeMod["narrative (InkRunner)"]
         AnimMod["animation (Sprite/Sheet Rendering)"]
         AudioMod["audio (SFX & Music Mixer)"]
@@ -104,6 +104,11 @@ classDiagram
         +bool is_moving
         +set_destination(target, walkbox)
         +update(delta_time)
+    }
+
+    class MovingEntityRenderer {
+        +MovingEntity entity
+        +get_ground_pivot()
         +draw()
     }
 
@@ -139,7 +144,8 @@ classDiagram
     GameplayView --> PlayerCharacter : owns avatar state
     InventoryUI --> Inventory : reads item database
     SceneSection --> SceneManager : queries scene state
-    SceneSection --> PlayerCharacter : renders player avatar
+    SceneSection --> MovingEntityRenderer : wraps & draws player/NPCs
+    MovingEntityRenderer --> PlayerCharacter : renders player avatar
     PlayerCharacter --> Pathfinding : calculates path waypoints
     SceneManager --> SceneLoader : delegates loading
     DialogUI ..> arcade_Section : inherits (modal=True)
