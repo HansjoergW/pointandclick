@@ -54,13 +54,7 @@
       "id": "old_man",
       "target_entity_id": "old_man",
       "name": "Alter Mann",
-      "polygon": [
-        [-110, -20],
-        [-70, -20],
-        [-70, 70],
-        [-110, 70]
-      ],
-      "walk_to": [-62, -20],
+      "walk_to": [-32, 0],
       "actions": {
         "talk": "ink:npc_talk",
         "look": "Ein alter Mann lehnt an der Hauswand."

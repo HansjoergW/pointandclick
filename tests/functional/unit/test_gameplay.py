@@ -154,14 +154,18 @@ class TestSceneManager:
         mock_old_man = Mock()
         mock_old_man.x = 390.0
         mock_old_man.y = 80.0
+        mock_old_man.radius = 16.0
         sm.register_entity("old_man", mock_old_man)
 
         # Find the old man hotspot dynamically
         old_man_hs = next(hs for hs in scene.hotspots if hs.id == "old_man")
-        poly = old_man_hs.polygon
-        # Calculate center of the old man hotspot (offset by mock entity position)
-        cx = sum(p.x for p in poly.vertices) / len(poly.vertices) + mock_old_man.x
-        cy = sum(p.y for p in poly.vertices) / len(poly.vertices) + mock_old_man.y
+        if old_man_hs.polygon:
+            poly = old_man_hs.polygon
+            cx = sum(p.x for p in poly.vertices) / len(poly.vertices) + mock_old_man.x
+            cy = sum(p.y for p in poly.vertices) / len(poly.vertices) + mock_old_man.y
+        else:
+            cx = mock_old_man.x
+            cy = mock_old_man.y + mock_old_man.radius * 2.0
 
         hotspot = sm.get_hotspot_at(cx, cy)
         assert hotspot is not None
@@ -556,14 +560,14 @@ class TestHotspotActions:
         # Dynamically get center and walk_to of Old Man hotspot
         scene = view.scene_manager.current_scene
         old_man_hs = next(hs for hs in scene.hotspots if hs.id == "old_man")
-        poly = old_man_hs.polygon
-
         entity = view.scene_manager.get_entity("old_man")
-        offset_x = entity.x if entity else 0.0
-        offset_y = entity.y if entity else 0.0
-
-        cx = sum(p.x for p in poly.vertices) / len(poly.vertices) + offset_x
-        cy = sum(p.y for p in poly.vertices) / len(poly.vertices) + offset_y
+        if old_man_hs.polygon:
+            poly = old_man_hs.polygon
+            cx = sum(p.x for p in poly.vertices) / len(poly.vertices) + (entity.x if entity else 0.0)
+            cy = sum(p.y for p in poly.vertices) / len(poly.vertices) + (entity.y if entity else 0.0)
+        else:
+            cx = entity.x if entity else 0.0
+            cy = (entity.y + entity.radius * 2.0) if entity else 0.0
         target_walk_to = view.scene_manager.get_resolved_walk_to(old_man_hs)
 
         # Click Old Man hotspot dynamically
@@ -685,13 +689,14 @@ class TestHotspotActions:
         # 1. Talk to Old Man to learn key location
         scene = view.scene_manager.current_scene
         old_man_hs = next(hs for hs in scene.hotspots if hs.id == "old_man")
-        poly = old_man_hs.polygon
-
         entity = view.scene_manager.get_entity("old_man")
-        offset_x = entity.x if entity else 0.0
-        offset_y = entity.y if entity else 0.0
-        cx = sum(p.x for p in poly.vertices) / len(poly.vertices) + offset_x
-        cy = sum(p.y for p in poly.vertices) / len(poly.vertices) + offset_y
+        if old_man_hs.polygon:
+            poly = old_man_hs.polygon
+            cx = sum(p.x for p in poly.vertices) / len(poly.vertices) + (entity.x if entity else 0.0)
+            cy = sum(p.y for p in poly.vertices) / len(poly.vertices) + (entity.y if entity else 0.0)
+        else:
+            cx = entity.x if entity else 0.0
+            cy = (entity.y + entity.radius * 2.0) if entity else 0.0
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
         view.on_update(2.0)
         assert view.dialog_ui.active is True
