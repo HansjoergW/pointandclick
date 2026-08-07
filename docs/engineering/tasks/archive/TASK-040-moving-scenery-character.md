@@ -1,13 +1,14 @@
 # TASK-040: Implement Moving Scenery Character (Old Man) and Sprite Hierarchy Refactoring
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Active Guidelines: [COD-PYT-001](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `0187c8d9-05e9-4160-a825-9ddef56ce2b0`
   - **Design & Thought Log:** [TASK-040-thoughts.md](../../../scratch/TASK-040-thoughts.md)
+  - **Execution Logs Archive:** [TASK-040-logs.zip](./TASK-040-logs.zip)
 
 ---
 
@@ -18,13 +19,13 @@ Hinzufügen eines sich selbstständig bewegenden Charakters ("Alter Mann") in di
 Um dies sauber und erweiterbar abzubilden (für zukünftige Animationen wie Flammen, statische oder patrouillierende Objekte), wird eine modulare Sprite- und Bewegungs-Hierarchie entworfen. Gemeinsame Logik (wie Position, Z-Order-Pivot, Update-Schleifen) von `PlayerCharacter` und dem neuen `SceneryCharacter` wird in abstrakte Basisklassen/Komponenten ausgelagert.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Szenen-JSONs können dynamische `ScenerySprite`-Einträge im `scenery.drawings`-Array definieren.
-- [ ] Ein `ScenerySprite` kann einen Bewegungspfad (`path` als Liste von Koordinaten) sowie das Verhalten (`loop` / `pingpong` / `once`) im JSON spezifizieren.
-- [ ] Der "Alte Mann" patrouilliert im Kreis (Pingpong oder Loop) zwischen den definierten Koordinaten von rechts nach links und zurück.
-- [ ] Die Engine instanziiert für diese Definitionen ein passendes `Drawable`-Objekt mit einer Update-Schleife (`update(delta_time)`).
-- [ ] `PlayerCharacter` und `SceneryCharacter` erben von einer gemeinsamen Basisklasse (z. B. `CharacterBase` oder `MovingEntity`), um Redundanz zu reduzieren.
-- [ ] Alle Klassen implementieren das `Drawable`-Protokoll.
-- [ ] Automated Tests verifizieren die Bewegung des NPCs und das korrekte Laden aus der Szenendefinition.
+- [x] Szenen-JSONs können dynamische `ScenerySprite`-Einträge im `scenery.drawings`-Array definieren.
+- [x] Ein `ScenerySprite` kann einen Bewegungspfad (`path` als Liste von Koordinaten) sowie das Verhalten (`loop` / `pingpong` / `once`) im JSON spezifizieren.
+- [x] Der "Alte Mann" patrouilliert im Kreis (Pingpong oder Loop) zwischen den definierten Koordinaten von rechts nach links und zurück.
+- [x] Die Engine instanziiert für diese Definitionen ein passendes `Drawable`-Objekt mit einer Update-Schleife (`update(delta_time)`).
+- [x] `PlayerCharacter` und `SceneryCharacter` erben von einer gemeinsamen Basisklasse (z. B. `CharacterBase` oder `MovingEntity`), um Redundanz zu reduzieren.
+- [x] Alle Klassen implementieren das `Drawable`-Protokoll.
+- [x] Automated Tests verifizieren die Bewegung des NPCs und das korrekte Laden aus der Szenendefinition.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -91,44 +92,50 @@ Es wird ein neuer Typ für `drawings` im JSON-Schema eingeführt:
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] Die Implementierung entspricht dem oben spezifizierten Diagramm.
-- [ ] Die Schichtentrennung zwischen Datenstruktur, State-Management und Visualisierung ist strikt eingehalten.
+- [x] Die Implementierung entspricht dem oben spezifizierten Diagramm.
+- [x] Die Schichtentrennung zwischen Datenstruktur, State-Management und Visualisierung ist strikt eingehalten.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: pacframework.json**
+- [x] **Component: pacframework.json**
   - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/json/models.py) (Erweiterung der Datenmodelle für patrouillierende Sprites)
-- [ ] **Component: pacframework.navigation**
+- [x] **Component: pacframework.navigation**
   - [MODIFY] [character.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/navigation/character.py) (Hierarchie-Umbau)
-- [ ] **Component: pacframework.scene**
+- [x] **Component: pacframework.scene**
   - [MODIFY] [renderers.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/scene/renderers.py) (Hinzufügen des Renderers/Drawable-Adapters für den patrouillierenden Charakter)
   - [MODIFY] [scene_section.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/scene/scene_section.py) (Einpflegen von Updatables in die Game-Update-Schleife)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [NEW] [test_npc_movement.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_npc_movement.py)
+  - [MODIFY] [test_gameplay.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_gameplay.py)
 
 ### 3. Execution Log / Notes
+* Die Abstraktionen `Entity` und `MovingEntity` in `character.py` reduzieren doppelten Code.
+* Pyright Typenprüfungen sind fehlerfrei durchgelaufen.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/`
-- [ ] **Static Code Analysis:** `poetry run ruff check src/ tests/` und `poetry run pyright src/`
+- [x] **Unit Tests:** `poetry run pytest tests/`
+- [x] **Static Code Analysis:** `poetry run ruff check src/ tests/` und `poetry run pyright src/`
 
 ### 2. Compliance Check
-- [ ] Der NPC-Charakter folgt exakt dem Pfad.
-- [ ] Die Z-Order-Sortierung arbeitet korrekt mit dem neuen patrouillierenden NPC zusammen.
+- [x] Der NPC-Charakter folgt exakt dem Pfad.
+- [x] Die Z-Order-Sortierung arbeitet korrekt mit dem neuen patrouillierenden NPC zusammen.
 
 ### 3. Test & Verification Output
 ```bash
-# Terminal-Output
+58 passed, 116 warnings in 5.94s
+All checks passed!
+Ruff Format Check: PASSED
+Ruff Lint Check: PASSED
+Pyright Type Check: PASSED
+Pytest + Coverage: PASSED
 ```
-
----
 
 ## IV. Post-Implementation & Archiving
 - [ ] Archivierung nach Abschluss durchführen.

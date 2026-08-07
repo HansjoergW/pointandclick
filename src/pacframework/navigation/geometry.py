@@ -86,3 +86,12 @@ class Drawable(Protocol):
     def get_ground_pivot(self) -> int:
         """Get the Y coordinate of the bottom/ground anchor for depth-sorting."""
         ...
+
+
+@runtime_checkable
+class Updatable(Protocol):
+    """Protocol for scene elements that require update ticks."""
+
+    def update(self, delta_time: float) -> None:
+        """Advance animation or movement state."""
+        ...

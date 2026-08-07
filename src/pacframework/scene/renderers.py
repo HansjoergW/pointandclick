@@ -5,7 +5,11 @@ import logging
 
 import arcade
 
-from pacframework.json.models import StaticImageDrawingModel
+from pacframework.json.models import (
+    PatrollingCharacterDrawingModel,
+    StaticImageDrawingModel,
+)
+from pacframework.navigation.character import SceneryCharacter
 from pacframework.navigation.geometry import Drawable
 
 logger = logging.getLogger(__name__)
@@ -48,3 +52,63 @@ class StaticImageSceneryRenderer(Drawable):
 
             with contextlib.suppress(RuntimeError):
                 arcade.draw_texture_rect(self._texture, rect)
+
+
+class PatrollingCharacterRenderer(Drawable):
+    """Renderer and updater wrapper for PatrollingCharacterDrawingModel.
+
+    Implements both Drawable and exposes update.
+    """
+
+    def __init__(self, model: PatrollingCharacterDrawingModel) -> None:
+        self.model: PatrollingCharacterDrawingModel = model
+        self.character: SceneryCharacter | None = None
+
+    def _ensure_character(self) -> None:
+        if self.character is not None:
+            return
+
+        # Setup SceneryCharacter
+        waypoints = self.model.patrol.waypoints
+        # Initial spawn position is the first waypoint
+        start_x = float(waypoints[0].x) if waypoints else 0.0
+        start_y = float(waypoints[0].y) if waypoints else 0.0
+
+        animator = None
+        try:
+            from pacframework.animation.lpc import LPCSpriteSheet
+
+            # We assume LPC character spritesheet setup
+            animator = LPCSpriteSheet(
+                self.model.image,
+            )
+        except Exception as e:
+            logger.debug("Failed to load animator for %s: %s", self.model.image, e)
+
+        self.character = SceneryCharacter(
+            x=start_x,
+            y=start_y,
+            patrol_path=waypoints,
+            patrol_mode=self.model.patrol.mode,
+            speed=self.model.speed,
+            scale=self.model.scale,
+            ground_offset=self.model.ground_offset,
+            animator=animator,
+        )
+
+    def update(self, delta_time: float) -> None:
+        """Advance NPC patrol movement and animation."""
+        self._ensure_character()
+        if self.character:
+            self.character.update(delta_time)
+
+    def get_ground_pivot(self) -> int:
+        self._ensure_character()
+        if self.character:
+            return self.character.get_ground_pivot()
+        return 0
+
+    def draw(self) -> None:
+        self._ensure_character()
+        if self.character:
+            self.character.draw()

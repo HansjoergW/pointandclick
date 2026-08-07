@@ -10,6 +10,7 @@ from pacframework.animation.lpc import LPCSpriteSheet
 from pacframework.json.models import HotspotModel
 from pacframework.narrative.ink_runner import InkRunner
 from pacframework.navigation.character import PlayerCharacter
+from pacframework.navigation.geometry import Updatable
 from pacframework.scene.inventory import Inventory
 from pacframework.scene.scene_manager import SceneManager
 from pacframework.scene.scene_section import SceneSection
@@ -218,12 +219,17 @@ class GameplayView(arcade.View):
             self.dialog_ui.show_dialog(action_payload, speaker=speaker_name)
 
     def on_update(self, delta_time: float) -> None:
-        """Update game state and player movement.
+        """Update game state, player movement and scenery animations.
 
         Args:
             delta_time: Elapsed frame time in seconds.
         """
         self.player.update(delta_time)
+        # Update scenery renderers that have an update method (like PatrollingCharacterRenderer)
+        if hasattr(self, "scene_section") and self.scene_section:
+            for renderer in self.scene_section._scenery_renderers:
+                if isinstance(renderer, Updatable):
+                    renderer.update(delta_time)
 
     def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
         """Toggle top menu bar and bottom inventory bar visibility based on mouse hover coordinates.

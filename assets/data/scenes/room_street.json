@@ -21,6 +21,20 @@
           [580, 65],
           [600, 213]
         ]
+      },
+      {
+        "type": "patrolling_character",
+        "image": "assets/sprites/old_man/old_man_sheet.png",
+        "scale": 1.5,
+        "speed": 50.0,
+        "ground_offset": -10,
+        "patrol": {
+          "waypoints": [
+            [390, 80],
+            [230, 80]
+          ],
+          "mode": "pingpong"
+        }
       }
     ]
   },

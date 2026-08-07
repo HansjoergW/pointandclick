@@ -26,7 +26,75 @@
         "drawings": {
           "type": "array",
           "description": "List of drawings / scenery animations.",
-          "items": { "type": "object" }
+          "items": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["static_img_object", "patrolling_character"]
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": { "type": { "const": "static_img_object" } }
+                },
+                "then": {
+                  "required": ["image", "drawbox"],
+                  "properties": {
+                    "image": { "type": "string" },
+                    "drawbox": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": { "type": "number" },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "ground_offset": { "type": "integer" }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": { "type": { "const": "patrolling_character" } }
+                },
+                "then": {
+                  "required": ["image", "patrol"],
+                  "properties": {
+                    "image": { "type": "string" },
+                    "scale": { "type": "number" },
+                    "speed": { "type": "number" },
+                    "ground_offset": { "type": "integer" },
+                    "patrol": {
+                      "type": "object",
+                      "required": ["waypoints"],
+                      "properties": {
+                        "waypoints": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": { "type": "number" },
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          "minItems": 1
+                        },
+                        "mode": {
+                          "type": "string",
+                          "enum": ["pingpong", "loop"]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
         }
       }
     },

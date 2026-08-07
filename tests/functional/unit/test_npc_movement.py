@@ -1,0 +1,64 @@
+from pacframework.json.models import (
+    PatrollingCharacterDrawingModel,
+    PatrolPathModel,
+)
+from pacframework.navigation.character import SceneryCharacter
+from pacframework.navigation.geometry import Point
+
+
+def test_patrol_path_parsing():
+    waypoints = [Point(x=100, y=50), Point(x=200, y=50)]
+    patrol = PatrolPathModel(waypoints=waypoints, mode="pingpong")
+    drawing = PatrollingCharacterDrawingModel(
+        type="patrolling_character",
+        image="assets/sprites/old_man/old_man_sheet.png",
+        patrol=patrol,
+        speed=100.0,
+    )
+    assert drawing.patrol.mode == "pingpong"
+    assert len(drawing.patrol.waypoints) == 2
+    assert drawing.speed == 100.0
+
+
+def test_scenery_character_patrol_pingpong():
+    patrol_path = [Point(x=100, y=50), Point(x=200, y=50)]
+    char = SceneryCharacter(
+        x=100.0,
+        y=50.0,
+        patrol_path=patrol_path,
+        patrol_mode="pingpong",
+        speed=100.0,
+    )
+
+    # Initial state: moving towards first waypoint
+    assert char.x == 100.0
+    assert char.waypoints == [Point(x=100, y=50)]
+
+    # Update 0.1 seconds -> reached target since start point matches
+    char.update(0.1)
+    # Reaches 100, 50, then selects next waypoint based on index transition (forward to 200, 50)
+    assert char.waypoints == [Point(x=200, y=50)]
+
+    # Move to (200, 50)
+    char.update(1.0)  # speed is 100, distance is 100. Should reach it.
+    assert char.x == 200.0
+    # On reach (200, 50), n=2, index is 1. Pingpong direction reverses: next index = 1 - 1 = 0 (100, 50)
+    assert char.waypoints == [Point(x=100, y=50)]
+
+
+def test_scenery_character_patrol_loop():
+    patrol_path = [Point(x=100, y=50), Point(x=200, y=50)]
+    char = SceneryCharacter(
+        x=100.0,
+        y=50.0,
+        patrol_path=patrol_path,
+        patrol_mode="loop",
+        speed=100.0,
+    )
+    assert char.waypoints == [Point(x=100, y=50)]
+    char.update(0.1)
+    assert char.waypoints == [Point(x=200, y=50)]
+    char.update(1.0)
+    assert char.x == 200.0
+    # On reach (200, 50) in loop mode: (1 + 1) % 2 = 0 -> (100, 50)
+    assert char.waypoints == [Point(x=100, y=50)]

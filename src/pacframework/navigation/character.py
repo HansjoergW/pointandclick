@@ -1,11 +1,12 @@
-"""Player Character — Manages character positioning, movement, animations, and rendering.
+"""Character classes — Manages positioning, movement, animations, and rendering.
 
-Provides vector movement along calculated waypoints, sprite sheet animation, and Z-ordered drawing.
+Provides abstractions for both player and scenery character movement and drawing.
 """
 
 import logging
 import math
 from collections.abc import Callable
+from typing import Literal
 
 import arcade
 
@@ -20,51 +21,22 @@ from pacframework.navigation.pathfinding import find_path
 logger = logging.getLogger(__name__)
 
 
-class PlayerCharacter:
-    """Represents the player avatar in the Point & Click scene."""
+class Entity:
+    """Base class for all visual game entities that exist in the scene space."""
 
     def __init__(
         self,
-        x: float = 200.0,
-        y: float = 150.0,
-        speed: float = 160.0,
+        x: float,
+        y: float,
+        scale: float = 1.0,
         radius: float = 16.0,
-        scale: float = 1.5,
-        animator: SpriteSheetAnimationProvider | None = None,
-        ground_offset: float = -10.0,
+        ground_offset: float = 0.0,
     ) -> None:
-        """Initialize PlayerCharacter.
-
-        Args:
-            x: Initial X coordinate (feet ground position).
-            y: Initial Y coordinate (feet ground position).
-            speed: Movement speed in pixels per second.
-            radius: Character avatar visual radius in pixels (for fallback rendering).
-            scale: Sprite visual scale factor.
-            animator: Provider supplying animation textures.
-            ground_offset: Visual Y draw offset for the character's feet.
-        """
         self.x: float = x
         self.y: float = y
-        self.speed: float = speed
-        self.radius: float = radius
         self.scale: float = scale
-        self.animator: SpriteSheetAnimationProvider | None = animator
+        self.radius: float = radius
         self.ground_offset: float = ground_offset
-        self.waypoints: list[Point] = []
-        self.facing_angle: float = 0.0  # Angle in radians (0.0 = right, pi = left)
-        self.on_arrival: Callable[[], None] | None = None
-
-        # Animation state
-        self.anim_time: float = 0.0
-        self.walk_fps: float = 10.0
-        self.frame_width: int = 64
-        self.frame_height: int = 64
-
-    @property
-    def is_moving(self) -> bool:
-        """Check if character is currently moving along waypoints."""
-        return len(self.waypoints) > 0
 
     @property
     def position(self) -> tuple[float, float]:
@@ -72,56 +44,56 @@ class PlayerCharacter:
         return (self.x, self.y)
 
     def get_ground_pivot(self) -> int:
-        """Get the Y coordinate of the character's ground pivot point (feet position)."""
+        """Get the Y coordinate of the entity's ground pivot point for sorting."""
         return int(self.y + self.ground_offset)
 
     def set_position(self, x: float, y: float) -> None:
-        """Set position directly and clear active waypoints and arrival callback.
-
-        Args:
-            x: New X coordinate.
-            y: New Y coordinate.
-        """
+        """Set position directly."""
         self.x = x
         self.y = y
-        self.waypoints.clear()
-        self.on_arrival = None
 
-    def set_destination(
+
+class MovingEntity(Entity):
+    """Abstract base class for entities that move along waypoints with animated textures."""
+
+    def __init__(
         self,
-        target: Point,
-        walkbox: Polygon | None = None,
-        on_arrival: Callable[[], None] | None = None,
+        x: float,
+        y: float,
+        speed: float = 100.0,
+        scale: float = 1.5,
+        radius: float = 16.0,
+        ground_offset: float = -10.0,
+        animator: SpriteSheetAnimationProvider | None = None,
     ) -> None:
-        """Set a target destination and calculate path waypoints.
+        super().__init__(x=x, y=y, scale=scale, radius=radius, ground_offset=ground_offset)
+        self.speed: float = speed
+        self.animator: SpriteSheetAnimationProvider | None = animator
+        self.waypoints: list[Point] = []
+        self.facing_angle: float = 0.0  # Angle in radians
 
-        Args:
-            target: Destination Point.
-            walkbox: Optional walkbox Polygon to clamp movement path.
-            on_arrival: Optional callback invoked when reaching final destination.
-        """
-        self.on_arrival = on_arrival
-        start_pt = Point(x=int(self.x), y=int(self.y))
-        path = find_path(start_pt, target, walkbox)
-        # Omit start point if already present
-        if len(path) > 1 and path[0].x == start_pt.x and path[0].y == start_pt.y:
-            self.waypoints = path[1:]
-        else:
-            self.waypoints = path
+        # Animation State
+        self.anim_time: float = 0.0
+        self.walk_fps: float = 10.0
+        self.frame_width: int = 64
+        self.frame_height: int = 64
 
-        logger.debug("Set destination to %s, waypoints: %s", target, self.waypoints)
+    @property
+    def is_moving(self) -> bool:
+        """Check if entity is currently moving."""
+        return len(self.waypoints) > 0
+
+    def set_position(self, x: float, y: float) -> None:
+        """Set position directly and clear active movement."""
+        super().set_position(x, y)
+        self.waypoints.clear()
 
     def update(self, delta_time: float) -> None:
-        """Update character position and animation frame.
-
-        Args:
-            delta_time: Frame elapsed time in seconds.
-        """
+        """Update entity position and advance animation clock."""
         if not self.waypoints:
             self.anim_time = 0.0
             return
 
-        # Advance animation clock
         self.anim_time += delta_time
 
         target_pt = self.waypoints[0]
@@ -136,25 +108,22 @@ class PlayerCharacter:
         move_step = self.speed * delta_time
 
         if distance <= move_step:
-            # Reached current waypoint
             self.x = target_x
             self.y = target_y
             self.waypoints.pop(0)
-
-            # Check if final destination reached
             if not self.waypoints:
                 self.anim_time = 0.0
-                if self.on_arrival:
-                    callback = self.on_arrival
-                    self.on_arrival = None
-                    callback()
+                self.on_destination_reached()
         else:
-            # Move towards waypoint
             self.x += (dx / distance) * move_step
             self.y += (dy / distance) * move_step
 
+    def on_destination_reached(self) -> None:
+        """Hook called when final waypoint is reached."""
+        pass
+
     def get_current_direction(self) -> AnimationDirection:
-        """Calculate the current facing direction based on facing_angle and return its string value."""
+        """Calculate the current facing direction based on facing_angle."""
         angle_deg = math.degrees(self.facing_angle) % 360.0
         if 45.0 <= angle_deg < 135.0:
             return AnimationDirection.NORTH
@@ -166,9 +135,9 @@ class PlayerCharacter:
             return AnimationDirection.WEST
 
     def draw(self) -> None:
-        """Render the player character sprite or vector fallback avatar."""
+        """Render character shadow and sprite or fallback vector shapes."""
         try:
-            # Render shadow at feet position
+            # Shadow
             shadow_width = self.radius * 2.2
             shadow_height = self.radius * 0.7
             shadow_rect = arcade.rect.LBWH(
@@ -181,7 +150,6 @@ class PlayerCharacter:
 
             if self.animator:
                 direction = self.get_current_direction()
-
                 if self.is_moving:
                     textures = self.animator.get_animation_textures(AnimationAction.WALK, direction)
                     frame_offset = int((self.anim_time * self.walk_fps) % len(textures))
@@ -202,7 +170,7 @@ class PlayerCharacter:
                     ),
                 )
             else:
-                # Vector fallback if sprite sheet is not available
+                # Vector Fallback
                 body_color = (245, 195, 60, 255)
                 arcade.draw_circle_filled(self.x, self.y + self.radius, self.radius, body_color)
                 border_color = (40, 30, 10, 255)
@@ -211,4 +179,114 @@ class PlayerCharacter:
                 dir_y = (self.y + self.radius) + math.sin(self.facing_angle) * (self.radius * 0.6)
                 arcade.draw_circle_filled(dir_x, dir_y, 4, (30, 30, 30, 255))
         except RuntimeError as e:
-            logger.debug("Skipping PlayerCharacter draw (no window context): %s", e)
+            logger.debug("Skipping draw (no window context): %s", e)
+
+
+class PlayerCharacter(MovingEntity):
+    """Represents the player avatar in the Point & Click scene."""
+
+    def __init__(
+        self,
+        x: float = 200.0,
+        y: float = 150.0,
+        speed: float = 160.0,
+        radius: float = 16.0,
+        scale: float = 1.5,
+        animator: SpriteSheetAnimationProvider | None = None,
+        ground_offset: float = -10.0,
+    ) -> None:
+        super().__init__(
+            x=x,
+            y=y,
+            speed=speed,
+            scale=scale,
+            radius=radius,
+            ground_offset=ground_offset,
+            animator=animator,
+        )
+        self.on_arrival: Callable[[], None] | None = None
+
+    def set_position(self, x: float, y: float) -> None:
+        super().set_position(x, y)
+        self.on_arrival = None
+
+    def set_destination(
+        self,
+        target: Point,
+        walkbox: Polygon | None = None,
+        on_arrival: Callable[[], None] | None = None,
+    ) -> None:
+        self.on_arrival = on_arrival
+        start_pt = Point(x=int(self.x), y=int(self.y))
+        path = find_path(start_pt, target, walkbox)
+        if len(path) > 1 and path[0].x == start_pt.x and path[0].y == start_pt.y:
+            self.waypoints = path[1:]
+        else:
+            self.waypoints = path
+
+    def on_destination_reached(self) -> None:
+        if self.on_arrival:
+            callback = self.on_arrival
+            self.on_arrival = None
+            callback()
+
+
+class SceneryCharacter(MovingEntity):
+    """NPC Scenery Character that patrols along a predefined list of waypoints."""
+
+    def __init__(
+        self,
+        x: float,
+        y: float,
+        patrol_path: list[Point],
+        patrol_mode: Literal["pingpong", "loop"] = "pingpong",
+        speed: float = 100.0,
+        scale: float = 1.5,
+        radius: float = 16.0,
+        ground_offset: float = -10.0,
+        animator: SpriteSheetAnimationProvider | None = None,
+    ) -> None:
+        super().__init__(
+            x=x,
+            y=y,
+            speed=speed,
+            scale=scale,
+            radius=radius,
+            ground_offset=ground_offset,
+            animator=animator,
+        )
+        self.patrol_path: list[Point] = patrol_path
+        self.patrol_mode: Literal["pingpong", "loop"] = patrol_mode
+        self._current_patrol_idx: int = 0
+        self._direction: int = 1  # 1 for forward, -1 for backward (pingpong)
+
+        # Start patrol immediately
+        self._set_next_patrol_waypoint()
+
+    def _set_next_patrol_waypoint(self) -> None:
+        if not self.patrol_path:
+            return
+
+        target = self.patrol_path[self._current_patrol_idx]
+        self.waypoints = [target]
+
+    def on_destination_reached(self) -> None:
+        """Selects the next waypoint on the patrol path."""
+        n = len(self.patrol_path)
+        if n <= 1:
+            return
+
+        if self.patrol_mode == "loop":
+            self._current_patrol_idx = (self._current_patrol_idx + 1) % n
+        else:  # pingpong
+            next_idx = self._current_patrol_idx + self._direction
+            if next_idx >= n:
+                self._direction = -1
+                self._current_patrol_idx = n - 2
+            elif next_idx < 0:
+                self._direction = 1
+                self._current_patrol_idx = 1
+            else:
+                self._current_patrol_idx = next_idx
+
+        self._set_next_patrol_waypoint()

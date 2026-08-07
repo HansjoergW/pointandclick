@@ -95,9 +95,18 @@ class SceneSection(arcade.Section):
             self._foreground_texture = None
 
         # Instanstiate scenery renderers once
-        from pacframework.scene.renderers import StaticImageSceneryRenderer
+        from pacframework.json.models import PatrollingCharacterDrawingModel, StaticImageDrawingModel
+        from pacframework.scene.renderers import (
+            PatrollingCharacterRenderer,
+            StaticImageSceneryRenderer,
+        )
 
-        self._scenery_renderers = [StaticImageSceneryRenderer(d) for d in scene.scenery.drawings]
+        self._scenery_renderers = []
+        for d in scene.scenery.drawings:
+            if isinstance(d, StaticImageDrawingModel):
+                self._scenery_renderers.append(StaticImageSceneryRenderer(d))
+            elif isinstance(d, PatrollingCharacterDrawingModel):
+                self._scenery_renderers.append(PatrollingCharacterRenderer(d))
 
     def draw_background(self, screen_width: int, screen_height: int) -> None:
         """Render the scene background layer."""
