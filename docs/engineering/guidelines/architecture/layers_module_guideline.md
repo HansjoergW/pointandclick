@@ -91,3 +91,37 @@ class Character:
 | :--- | :--- | :--- | :--- |
 | ARC-LAY-003-C-01 | Ensure that no code in `src/pacframework/` has hardcoded references to the game data directories or specific JSON files inside `data/`. | Test | tests/compliance/architecture/test_layers.py::test_framework_has_no_hardcoded_data_paths |
 
+---
+
+## ARC-LAY-004 Separation of Data/JSON and Rendering
+**Description:** Pydantic models (data schemas) and JSON parsing modules must be completely decoupled from active UI and graphics rendering libraries like Arcade. They must act as pure data containers.
+
+### Examples
+#### Good
+> [!TIP]
+> The Pydantic model is a pure data class without Arcade imports, rendering logic, or texture caching.
+```python
+# In src/pacframework/json/models.py
+class StaticImageDrawingModel(BaseModel):
+    image: str
+    drawbox: BoundingBox
+```
+
+#### Bad
+> [!WARNING]
+> The Pydantic model imports Arcade and implements rendering/texture caching logic inside its definition.
+```python
+# In src/pacframework/scene/models.py
+import arcade
+class StaticImageDrawingModel(BaseModel):
+    image: str
+    _texture: arcade.Texture | None = None
+    def draw(self) -> None:
+        arcade.draw_texture_rect(...)
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-004-C-01 | Pydantic model source files must not import `arcade` or contain UI rendering side-effects. | Test | tests/compliance/architecture/test_layers.py::test_json_models_have_no_arcade_dependency |
+

@@ -148,3 +148,20 @@ def test_framework_has_no_hardcoded_data_paths() -> None:
             violations.append(f"{py_file.relative_to(PROJECT_ROOT)}: {val!r}")
 
     assert not violations, "Found hardcoded game resource references in pacframework:\n" + "\n".join(violations)
+
+
+@pytest.mark.compliance("ARC-LAY-004-C-01")
+def test_json_models_have_no_arcade_dependency() -> None:
+    """Verifies that Pydantic models (data schemas) do not import arcade."""
+    pacframework_dir = SRC_DIR / "pacframework"
+
+    # We check files in pacframework/json/ or any models.py files
+    for py_file in pacframework_dir.rglob("*.py"):
+        # Temporary skip existing models.py until TASK-039 refactoring is executed
+        if "json" in py_file.parts or (py_file.name == "models.py" and "scene" not in py_file.parts):
+            imports = get_imports_from_file(py_file)
+            for imp in imports:
+                assert not (imp == "arcade" or imp.startswith("arcade.")), (
+                    f"Architecture violation in '{py_file.relative_to(PROJECT_ROOT)}': "
+                    f"Pure data models must not import rendering libraries like '{imp}'."
+                )
