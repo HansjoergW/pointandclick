@@ -1,8 +1,8 @@
 import json
 from pathlib import Path
 
+from pacframework.core.json.models import SceneModel
 from pacframework.exceptions import SceneNotFoundError
-from pacframework.json.models import SceneModel
 
 
 class SceneLoader:

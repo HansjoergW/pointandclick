@@ -9,8 +9,8 @@ from pathlib import Path
 import arcade
 
 from game.views.gameplay_view import GameplayView
-from pacframework.scene.scene_manager import SceneManager
-from pacframework.ui.dialog_ui import DialogUI
+from pacframework.core.scene.scene_manager import SceneManager
+from pacframework.presentation.ui.dialog_ui import DialogUI
 
 # Configure application-wide logging
 logging.basicConfig(

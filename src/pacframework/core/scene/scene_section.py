@@ -5,10 +5,10 @@ from collections.abc import Callable
 
 import arcade
 
-from pacframework.json.models import HotspotModel
-from pacframework.navigation.character import PlayerCharacter
-from pacframework.navigation.geometry import Drawable, Point, Polygon
-from pacframework.scene.scene_manager import SceneManager
+from pacframework.core.json.models import HotspotModel
+from pacframework.core.navigation.character import PlayerCharacter
+from pacframework.core.navigation.geometry import Drawable, Point, Polygon
+from pacframework.core.scene.scene_manager import SceneManager
 
 logger = logging.getLogger(__name__)
 
@@ -95,8 +95,8 @@ class SceneSection(arcade.Section):
             self._foreground_texture = None
 
         # Instanstiate scenery renderers once
-        from pacframework.json.models import PatrollingCharacterDrawingModel, StaticImageDrawingModel
-        from pacframework.scene.renderers import (
+        from pacframework.core.json.models import PatrollingCharacterDrawingModel, StaticImageDrawingModel
+        from pacframework.rendering.renderers import (
             PatrollingCharacterRenderer,
             StaticImageSceneryRenderer,
         )

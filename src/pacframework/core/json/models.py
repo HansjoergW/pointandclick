@@ -2,7 +2,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-from pacframework.navigation.geometry import BoundingBox, Point, Polygon
+from pacframework.core.navigation.geometry import BoundingBox, Point, Polygon
 
 
 class HotspotModel(BaseModel):

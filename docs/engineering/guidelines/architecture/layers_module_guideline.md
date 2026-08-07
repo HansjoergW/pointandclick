@@ -101,7 +101,7 @@ class Character:
 > [!TIP]
 > The Pydantic model is a pure data class without Arcade imports, rendering logic, or texture caching.
 ```python
-# In src/pacframework/json/models.py
+# In src/pacframework/core/json/models.py
 class StaticImageDrawingModel(BaseModel):
     image: str
     drawbox: BoundingBox
@@ -111,7 +111,7 @@ class StaticImageDrawingModel(BaseModel):
 > [!WARNING]
 > The Pydantic model imports Arcade and implements rendering/texture caching logic inside its definition.
 ```python
-# In src/pacframework/scene/models.py
+# In src/pacframework/core/json/models.py
 import arcade
 class StaticImageDrawingModel(BaseModel):
     image: str
@@ -124,4 +124,33 @@ class StaticImageDrawingModel(BaseModel):
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | ARC-LAY-004-C-01 | Pydantic model source files must not import `arcade` or contain UI rendering side-effects. | Test | tests/compliance/architecture/test_layers.py::test_json_models_have_no_arcade_dependency |
+
+---
+
+## ARC-LAY-005 Core Package Decoupling
+**Description:** The `pacframework/core` package houses the core business logic, narrative story runner, state managers, and data structures. It must remain completely decoupled from rendering frameworks (e.g., Arcade) and other layers (`rendering/`, `presentation/`).
+
+### Examples
+#### Good
+> [!TIP]
+> Navigation or story logic uses abstract classes or protocols, remaining completely unaware of how graphics are displayed.
+```python
+# In src/pacframework/core/navigation/pathfinding.py
+# Only imports from core geometries
+from pacframework.core.navigation.geometry import Point
+```
+
+#### Bad
+> [!WARNING]
+> Core business or movement logic imports arcade classes or depends on the presentation overlay.
+```python
+# In src/pacframework/core/navigation/pathfinding.py
+import arcade # ERROR: core must not import arcade
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-005-C-01 | Verify no file under `src/pacframework/core/` imports `arcade` or anything from `pacframework/rendering/` or `pacframework/presentation/`. | Test | tests/compliance/architecture/test_layers.py |
+
 

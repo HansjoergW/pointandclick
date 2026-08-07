@@ -5,14 +5,14 @@ from pathlib import Path
 import arcade
 import pytest
 
-from pacframework.animation import (
+from pacframework.exceptions import ActionNotAvailable
+from pacframework.rendering.animation import (
     AnimationAction,
     AnimationDirection,
     LPCAction,
     LPCSpriteSheet,
     SpriteSheetAnimationProvider,
 )
-from pacframework.exceptions import ActionNotAvailable
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 TEST_SHEET_PATH = PROJECT_ROOT / "tests" / "resources" / "player_sheet.png"

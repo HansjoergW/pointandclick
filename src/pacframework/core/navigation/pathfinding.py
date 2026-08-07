@@ -1,4 +1,4 @@
-from pacframework.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.geometry import Point, Polygon
 
 
 def _closest_point_on_segment(px: float, py: float, ax: float, ay: float, bx: float, by: float) -> tuple[float, float]:

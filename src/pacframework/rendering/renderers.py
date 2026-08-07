@@ -5,12 +5,12 @@ import logging
 
 import arcade
 
-from pacframework.json.models import (
+from pacframework.core.json.models import (
     PatrollingCharacterDrawingModel,
     StaticImageDrawingModel,
 )
-from pacframework.navigation.character import SceneryCharacter
-from pacframework.navigation.geometry import Drawable
+from pacframework.core.navigation.character import SceneryCharacter
+from pacframework.core.navigation.geometry import Drawable
 
 logger = logging.getLogger(__name__)
 
@@ -76,7 +76,7 @@ class PatrollingCharacterRenderer(Drawable):
 
         animator = None
         try:
-            from pacframework.animation.lpc import LPCSpriteSheet
+            from pacframework.rendering.animation.lpc import LPCSpriteSheet
 
             # We assume LPC character spritesheet setup
             animator = LPCSpriteSheet(

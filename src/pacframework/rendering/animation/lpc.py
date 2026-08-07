@@ -9,8 +9,8 @@ from pathlib import Path
 
 import arcade
 
-from pacframework.animation.provider import AnimationAction, AnimationDirection
 from pacframework.exceptions import ActionNotAvailable
+from pacframework.rendering.animation.provider import AnimationAction, AnimationDirection
 
 logger = logging.getLogger(__name__)
 

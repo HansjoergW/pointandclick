@@ -8,9 +8,9 @@ Responsibilities:
 import logging
 from pathlib import Path
 
-from pacframework.json.loader import SceneLoader
-from pacframework.json.models import HotspotModel, SceneModel
-from pacframework.navigation.geometry import Point
+from pacframework.core.json.loader import SceneLoader
+from pacframework.core.json.models import HotspotModel, SceneModel
+from pacframework.core.navigation.geometry import Point
 
 logger = logging.getLogger(__name__)
 

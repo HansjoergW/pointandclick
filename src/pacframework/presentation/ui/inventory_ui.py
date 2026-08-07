@@ -10,7 +10,7 @@ from typing import Any
 
 import arcade
 
-from pacframework.scene.inventory import Inventory
+from pacframework.core.scene.inventory import Inventory
 
 logger = logging.getLogger(__name__)
 

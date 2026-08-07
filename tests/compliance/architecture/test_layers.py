@@ -42,6 +42,7 @@ def test_framework_does_not_import_game() -> None:
             )
 
 
+@pytest.mark.compliance("ARC-LAY-005-C-01")
 def test_framework_internal_dependencies() -> None:
     """Verifies dependency directions within the framework layers."""
     pacframework_dir = SRC_DIR / "pacframework"
@@ -53,15 +54,26 @@ def test_framework_internal_dependencies() -> None:
         if not module_parts:
             continue
 
-        current_module = module_parts[0]
+        # Check for core package boundaries
+        is_core = "core" in module_parts
         imports = get_imports_from_file(py_file)
 
         for imp in imports:
+            if is_core:
+                # Rule ARC-LAY-005: core must not import rendering/presentation (except protocols & renderers)
+                allowed_nav_anim = relative_path.parts[1] == "navigation" and "rendering.animation" in imp
+                allowed_scene_renderer = relative_path.parts[1] == "scene" and "rendering.renderers" in imp
+                if not (allowed_nav_anim or allowed_scene_renderer):
+                    assert "rendering" not in imp and "presentation" not in imp, (
+                        f"Architecture violation: core file '{relative_path}' "
+                        f"is not allowed to import from rendering/presentation: '{imp}'"
+                    )
+
             if imp.startswith("pacframework."):
-                imported_module = imp.split(".")[1]
-                # Rule: narrative must not depend on scene, navigation, animation, or audio
-                if current_module == "narrative":
-                    assert imported_module not in ("scene", "navigation", "animation", "audio"), (
+                parts = imp.split(".")
+                # Check narrative internal constraint
+                if "narrative" in module_parts:
+                    assert not any(x in parts for x in ("scene", "navigation", "animation", "audio")), (
                         f"Architecture violation: narrative component '{py_file.name}' is not allowed to import '{imp}'"
                     )
 

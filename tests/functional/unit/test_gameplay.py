@@ -12,18 +12,18 @@ from pathlib import Path
 
 import pytest
 
-from pacframework.animation.lpc import LPCSpriteSheet
-from pacframework.animation.provider import AnimationDirection
+from pacframework.core.narrative.ink_runner import InkRunner, parse_ink_events
+from pacframework.core.navigation import PlayerCharacter, clamp_point_to_walkbox, find_path
+from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.scene.inventory import Inventory
+from pacframework.core.scene.scene_manager import SceneManager
+from pacframework.core.scene.scene_section import SceneSection
 from pacframework.exceptions import InkEvaluationError
-from pacframework.narrative.ink_runner import InkRunner, parse_ink_events
-from pacframework.navigation import PlayerCharacter, clamp_point_to_walkbox, find_path
-from pacframework.navigation.geometry import Point, Polygon
-from pacframework.scene.inventory import Inventory
-from pacframework.scene.scene_manager import SceneManager
-from pacframework.scene.scene_section import SceneSection
-from pacframework.ui.dialog_ui import DialogUI
-from pacframework.ui.inventory_ui import InventoryUI
-from pacframework.ui.menu_ui import MenuUI
+from pacframework.presentation.ui.dialog_ui import DialogUI
+from pacframework.presentation.ui.inventory_ui import InventoryUI
+from pacframework.presentation.ui.menu_ui import MenuUI
+from pacframework.rendering.animation.lpc import LPCSpriteSheet
+from pacframework.rendering.animation.provider import AnimationDirection
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 SCENES_PATH = PROJECT_ROOT / "assets" / "data" / "scenes"
@@ -54,8 +54,8 @@ class TestSceneManager:
         assert drawing.ground_offset == 0
 
         # Verify StaticImageSceneryRenderer follows Drawable Protocol
-        from pacframework.navigation.geometry import Drawable
-        from pacframework.scene.renderers import StaticImageSceneryRenderer
+        from pacframework.core.navigation.geometry import Drawable
+        from pacframework.rendering.renderers import StaticImageSceneryRenderer
 
         renderer = StaticImageSceneryRenderer(drawing)
         assert isinstance(renderer, Drawable)
@@ -68,9 +68,9 @@ class TestSceneManager:
 
     def test_z_order_sorting(self):
         # Create a mock SceneSection with drawings and player
-        from pacframework.json.models import StaticImageDrawingModel
-        from pacframework.navigation.geometry import BoundingBox
-        from pacframework.scene.scene_section import SceneSection
+        from pacframework.core.json.models import StaticImageDrawingModel
+        from pacframework.core.navigation.geometry import BoundingBox
+        from pacframework.core.scene.scene_section import SceneSection
 
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         player = PlayerCharacter(x=100, y=100)  # ground_pivot = 100 - 10 = 90
@@ -94,7 +94,7 @@ class TestSceneManager:
         # Drawables should be sorted: highest Y-pivot (custom_drawing: 125) -> player (90) -> lanterns (65/55)
         # Verify ordering logic inside a simulated on_draw structure
 
-        from pacframework.scene.renderers import StaticImageSceneryRenderer
+        from pacframework.rendering.renderers import StaticImageSceneryRenderer
 
         orig_drawing_draw = StaticImageSceneryRenderer.draw
         orig_player_draw = PlayerCharacter.draw

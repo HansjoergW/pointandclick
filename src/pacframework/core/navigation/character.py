@@ -10,13 +10,13 @@ from typing import Literal
 
 import arcade
 
-from pacframework.animation import (
+from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.pathfinding import find_path
+from pacframework.rendering.animation import (
     AnimationAction,
     AnimationDirection,
     SpriteSheetAnimationProvider,
 )
-from pacframework.navigation.geometry import Point, Polygon
-from pacframework.navigation.pathfinding import find_path
 
 logger = logging.getLogger(__name__)
 

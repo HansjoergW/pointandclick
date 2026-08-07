@@ -30,11 +30,13 @@ next steps:
 => Grundsätzlich benötigen wir eine Klassenhierarchie, oder entsprechende Interfaces, über die
   animierte Objekte in die Szene eingebunden werdne können.
   - das können statische animationen sein -> z.B. das Flackern der Lampe
-  - Animationen, die sich bewegen, z.B. eine Ratte, die einen vordefinierten "Pfad" ab läuft,
-    wobei der Pfad verschiedene Animationen ahbne kann -> läuft von links nach rechts, stoppt, isst etwas, läuft weiter
   - Interaktive Animationen, die ihr Verhalten ändern, wenn der Player mit ihr interagiert,
     z.B. eine Ratte, die beim Annähern des Players wegrennt, der Player, der eine Türe öffnet, oder der Player,
      der mit einem anderen charakter interagiert
+    -> d.h., dass sich der hotspot ändert, bzw. es muss die Möglichkeit geben, einen dynamischen hotsport zu definieren,
+       der auf ein "Drawable" zeigt, welches die Position immer aktuell zurückgibt.
+      Drawable und Hotspot könnten z.b. über eine Id verlinkt werden.
+      Variante: Sollte ein Hotspot direkt im Drawable definiert werden, oder wäre es besser, diese Definition nur über Ids zu verlinken?
   - Interaktion muss gesteuerte Animationssquenz / Pfad auslösen können, evtl. auch für mehrere Objekte
 
 - Tooltips auf Objekten in der Szene

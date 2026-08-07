@@ -6,17 +6,17 @@ from pathlib import Path
 
 import arcade
 
-from pacframework.animation.lpc import LPCSpriteSheet
-from pacframework.json.models import HotspotModel
-from pacframework.narrative.ink_runner import InkRunner
-from pacframework.navigation.character import PlayerCharacter
-from pacframework.navigation.geometry import Updatable
-from pacframework.scene.inventory import Inventory
-from pacframework.scene.scene_manager import SceneManager
-from pacframework.scene.scene_section import SceneSection
-from pacframework.ui.dialog_ui import DialogUI
-from pacframework.ui.inventory_ui import InventoryUI
-from pacframework.ui.menu_ui import MenuUI
+from pacframework.core.json.models import HotspotModel
+from pacframework.core.narrative.ink_runner import InkRunner
+from pacframework.core.navigation.character import PlayerCharacter
+from pacframework.core.navigation.geometry import Updatable
+from pacframework.core.scene.inventory import Inventory
+from pacframework.core.scene.scene_manager import SceneManager
+from pacframework.core.scene.scene_section import SceneSection
+from pacframework.presentation.ui.dialog_ui import DialogUI
+from pacframework.presentation.ui.inventory_ui import InventoryUI
+from pacframework.presentation.ui.menu_ui import MenuUI
+from pacframework.rendering.animation.lpc import LPCSpriteSheet
 
 logger = logging.getLogger(__name__)
 
