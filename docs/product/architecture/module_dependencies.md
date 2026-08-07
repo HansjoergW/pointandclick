@@ -19,6 +19,7 @@ graph TD
         AnimMod["animation (Sprite/Sheet Rendering)"]
         AudioMod["audio (SFX & Music Mixer)"]
         ExceptionsMod["exceptions (Custom Engine Errors)"]
+        JsonMod["json (SceneLoader, models)"]
     end
 
     %% Dependencies
@@ -35,12 +36,13 @@ graph TD
     NarrativeMod --> ExceptionsMod
     NavMod --> SceneMod
     AnimMod --> SceneMod
+    SceneMod --> JsonMod
 
     %% Styling
     classDef game fill:#1f77b4,stroke:#fff,stroke-width:2px,color:#fff;
     classDef framework fill:#2ca02c,stroke:#fff,stroke-width:2px,color:#fff;
     class GameMain game;
-    class SceneMod,UIMod,NavMod,NarrativeMod,AnimMod,AudioMod,ExceptionsMod framework;
+    class SceneMod,UIMod,NavMod,NarrativeMod,AnimMod,AudioMod,ExceptionsMod,JsonMod framework;
 ```
 
 ## 2. Core Classes & Component Connections
@@ -61,9 +63,16 @@ classDiagram
 
     class SceneSection {
         +SceneManager scene_manager
+        +arcade_Texture background_texture
+        +arcade_Texture foreground_texture
+        +list scenery_renderers
+        +bool debug_mode
         +on_draw()
         +on_mouse_press(x, y, button, modifiers)
         +on_key_press(symbol, modifiers)
+        +draw_background(width, height)
+        +draw_foreground(width, height)
+        +draw_debug()
     }
 
     class DialogUI {
@@ -100,13 +109,13 @@ classDiagram
 
     class SceneManager {
         +dict current_scene
-        +bool debug_mode
         +load_scene(scene_id)
-        +draw_background(width, height)
-        +draw_foreground(width, height)
-        +draw_debug()
         +get_hotspot_at(x, y)
         +is_walkable(x, y)
+    }
+
+    class SceneLoader {
+        +load_scene(scenes_path, scene_id)*
     }
 
     class InkRunner {
@@ -129,9 +138,10 @@ classDiagram
     GameplayView --> InventoryUI : registers top bar Section
     GameplayView --> PlayerCharacter : owns avatar state
     InventoryUI --> Inventory : reads item database
-    SceneSection --> SceneManager : renders background & debug
+    SceneSection --> SceneManager : queries scene state
     SceneSection --> PlayerCharacter : renders player avatar
     PlayerCharacter --> Pathfinding : calculates path waypoints
+    SceneManager --> SceneLoader : delegates loading
     DialogUI ..> arcade_Section : inherits (modal=True)
     InventoryUI ..> arcade_Section : inherits
     SceneSection ..> arcade_Section : inherits
