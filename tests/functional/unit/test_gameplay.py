@@ -179,9 +179,11 @@ class TestSceneManager:
 
     def test_debug_mode_toggle(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
-        assert sm.debug_mode is False
-        sm.debug_mode = True
-        assert sm.debug_mode is True
+        player = PlayerCharacter(x=100, y=100)
+        section = SceneSection(sm, player)
+        assert section.debug_mode is False
+        section.debug_mode = True
+        assert section.debug_mode is True
 
     def test_draw_debug(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
@@ -191,7 +193,7 @@ class TestSceneManager:
         # Draw with debug_mode disabled
         section.draw_debug()
         # Draw with debug_mode enabled
-        sm.debug_mode = True
+        section.debug_mode = True
         section.draw_debug()
 
 

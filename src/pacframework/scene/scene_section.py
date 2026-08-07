@@ -51,6 +51,7 @@ class SceneSection(arcade.Section):
         self._background_texture: arcade.Texture | None = None
         self._foreground_texture: arcade.Texture | None = None
         self._scenery_renderers: list[Drawable] = []
+        self.debug_mode: bool = False
 
     def _update_scene_assets(self) -> None:
         """Update cached background, foreground textures and scenery renderers for the current scene."""
@@ -119,7 +120,7 @@ class SceneSection(arcade.Section):
     def draw_debug(self) -> None:
         """Render debug overlays (walkbox and hotspot outlines)."""
         scene = self.scene_manager.current_scene
-        if not self.scene_manager.debug_mode or not scene:
+        if not self.debug_mode or not scene:
             return
 
         try:
@@ -224,4 +225,4 @@ class SceneSection(arcade.Section):
             modifiers: Key modifiers.
         """
         if symbol in (arcade.key.F3, arcade.key.D):
-            self.scene_manager.debug_mode = not self.scene_manager.debug_mode
+            self.debug_mode = not self.debug_mode

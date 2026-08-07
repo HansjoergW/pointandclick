@@ -15,21 +15,23 @@
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Vollständige Entkopplung der Rendering-Verantwortlichkeiten und des Ressourcen-Caching aus dem `SceneManager`.
-Alle Rendering-Aufrufe (Hintergrund, Vordergrund, Drawings und Debug-Layer) sowie das Instanziieren und Cachen der `StaticImageSceneryRenderer`-Objekte (und deren Texturen) werden von `SceneManager` in `SceneSection` (oder den composition root) verlagert. Damit fungiert der `SceneManager` as reiner State- und Data-Manager der Szene, und `SceneSection` hält den Rendering-Zustand.
+Entkopplung von Datenladung, Gameplay-Zuständen und Rendering im Framework.
+- Einführung eines zustandslosen `SceneLoader` in `pacframework.json.loader` zum Parsen und Validieren von JSON-Szenen.
+- `SceneManager` behält das Gameplay-Zustandsmanagement (aktive Szene, Kollisionsabfragen `is_walkable`, `get_hotspot_at`).
+- `debug_mode` (zuvor im `SceneManager`) wird in die Visualisierungs-Schicht (`SceneSection`) verschoben, da es rein die Debug-Darstellung steuert.
+- Caching von `StaticImageSceneryRenderer` und Texturen in `SceneSection` zur Vermeidung von Frame-in-Frame-Ladevorgängen.
 
 ### 2. Functional & Technical Acceptance Criteria
 - [x] `SceneManager` besitzt keine `draw_background()`, `draw_foreground()`, oder `draw_debug()` Methoden mehr.
-- [x] `SceneManager` hält keine `background_texture` oder `foreground_texture` mehr. Er lädt nur das Modell und stellt Pfade bereit.
-- [x] `SceneSection` instanziiert die `StaticImageSceneryRenderer` (und lädt die Hintergrund-/Vordergrund-Texturen) **nur einmalig bei Szenenwechsel** (z.B. nach `load_scene`), nicht im `on_draw`-Loop.
-- [x] Die `StaticImageSceneryRenderer`-Objekte (und die Hintergrund-/Vordergrund-Texturen) werden für die aktive Szene in `SceneSection` gecacht.
+- [x] `SceneManager` delegiert das JSON-Laden an einen zustandslosen `SceneLoader` im `json`-Package.
+- [x] `SceneManager` besitzt kein `debug_mode` Flag mehr. Dieses Flag wird durch `SceneSection` verwaltet.
+- [x] `SceneSection` instanziiert die `StaticImageSceneryRenderer` und lädt Texturen nur bei Szenenwechsel (Caching).
 - [x] Alle bestehenden Tests verifizieren das korrekte Verhalten.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
 #### Vorgeschlagenes Ziel-Klassendiagramm (Erweitert)
 ```mermaid
-classDiagram
     class SceneModel {
         +id: str
         +player: PlayerSceneModel
@@ -77,6 +79,8 @@ classDiagram
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
+- [x] **Component: pacframework.json**
+  - [NEW] [loader.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/json/loader.py)
 - [x] **Component: pacframework.scene**
   - [MODIFY] [scene_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/scene/scene_manager.py)
   - [MODIFY] [scene_section.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/scene/scene_section.py)
@@ -99,7 +103,7 @@ classDiagram
 
 ### 3. Test & Verification Output
 ```bash
-55 passed, 116 warnings in 6.11s
+55 passed, 116 warnings in 6.17s
 All checks passed!
 Ruff Format Check: PASSED
 Ruff Lint Check: PASSED
