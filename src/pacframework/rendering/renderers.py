@@ -3,6 +3,7 @@
 import contextlib
 import logging
 import math
+from typing import Any
 
 import arcade
 
@@ -141,8 +142,9 @@ class PatrollingCharacterRenderer(Drawable):
     Implements both Drawable and exposes update.
     """
 
-    def __init__(self, model: PatrollingCharacterDrawingModel) -> None:
+    def __init__(self, model: PatrollingCharacterDrawingModel, scene_manager: Any = None) -> None:
         self.model: PatrollingCharacterDrawingModel = model
+        self.scene_manager: Any = scene_manager
         self.character: SceneryCharacter | None = None
         self._renderer: MovingEntityRenderer | None = None
 
@@ -178,6 +180,8 @@ class PatrollingCharacterRenderer(Drawable):
             animator=animator,
         )
         self._renderer = MovingEntityRenderer(self.character)
+        if self.model.id and self.scene_manager:
+            self.scene_manager.register_entity(self.model.id, self.character)
 
     def update(self, delta_time: float) -> None:
         """Advance NPC patrol movement and animation."""

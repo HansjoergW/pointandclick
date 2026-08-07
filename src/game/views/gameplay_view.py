@@ -89,6 +89,7 @@ class GameplayView(arcade.View):
         previous_scene = self.scene_manager.current_scene.id if self.scene_manager.current_scene else None
 
         self.scene_manager.load_scene(target_scene)
+        self.scene_section._update_scene_assets()
 
         # Set player spawn position based on entry point (scaled for 640x360)
         if target_scene == "room_street":

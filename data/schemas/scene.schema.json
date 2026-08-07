@@ -33,6 +33,10 @@
               "type": {
                 "type": "string",
                 "enum": ["static_img_object", "patrolling_character"]
+              },
+              "id": {
+                "type": "string",
+                "description": "Unique identifier for the drawing / entity."
               }
             },
             "allOf": [
@@ -141,7 +145,7 @@
   "$defs": {
     "hotspot": {
       "type": "object",
-      "required": ["id", "polygon", "actions"],
+      "required": ["id", "actions"],
       "properties": {
         "id": {
           "type": "string",
@@ -157,6 +161,10 @@
             "maxItems": 2
           },
           "minItems": 3
+        },
+        "target_entity_id": {
+          "type": "string",
+          "description": "Optional ID of a drawing or character this hotspot is relative to."
         },
         "name": {
           "type": "string",

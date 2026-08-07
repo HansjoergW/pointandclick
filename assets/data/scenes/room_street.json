@@ -23,6 +23,7 @@
         ]
       },
       {
+        "id": "old_man",
         "type": "patrolling_character",
         "image": "assets/sprites/old_man/old_man_sheet.png",
         "scale": 1.5,
@@ -51,14 +52,15 @@
   "hotspots": [
     {
       "id": "old_man",
+      "target_entity_id": "old_man",
       "name": "Alter Mann",
       "polygon": [
-        [280, 60],
-        [320, 60],
-        [320, 150],
-        [280, 150]
+        [-110, -20],
+        [-70, -20],
+        [-70, 70],
+        [-110, 70]
       ],
-      "walk_to": [328, 60],
+      "walk_to": [-62, -20],
       "actions": {
         "talk": "ink:npc_talk",
         "look": "Ein alter Mann lehnt an der Hauswand."

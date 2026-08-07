@@ -9,7 +9,10 @@ class HotspotModel(BaseModel):
     """Pydantic model representing an interactive area (hotspot) in a scene."""
 
     id: str = Field(description="Unique hotspot identifier within the scene.")
-    polygon: Polygon = Field(description="Polygon defining the clickable area.")
+    polygon: Polygon | None = Field(default=None, description="Polygon defining the clickable area.")
+    target_entity_id: str | None = Field(
+        default=None, description="Optional ID of a drawing or character this hotspot is relative to."
+    )
     name: str | None = Field(default=None, description="Display name shown to the player on hover.")
     walk_to: Point | None = Field(default=None, description="Position where the player walks before interacting.")
     actions: dict[str, str] = Field(description="Map of verb -> action string.")
@@ -26,6 +29,7 @@ class PlayerSceneModel(BaseModel):
 class DrawingBaseModel(BaseModel):
     """Base class for all drawings/animations in the scenery."""
 
+    id: str | None = Field(default=None, description="Unique identifier for the drawing / entity.")
     model_config = {"populate_by_name": True}
 
 

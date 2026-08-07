@@ -44,6 +44,8 @@ class SceneSection(arcade.Section):
 
         self.scene_manager: SceneManager = scene_manager
         self.player: PlayerCharacter | None = player
+        if player:
+            self.scene_manager.register_entity("player", player)
         self.on_hotspot_action: Callable[[HotspotModel, str | None], None] | None = None
         self.get_selected_item: Callable[[], str | None] | None = None
 
@@ -107,7 +109,9 @@ class SceneSection(arcade.Section):
             if isinstance(d, StaticImageDrawingModel):
                 self._scenery_renderers.append(StaticImageSceneryRenderer(d))
             elif isinstance(d, PatrollingCharacterDrawingModel):
-                self._scenery_renderers.append(PatrollingCharacterRenderer(d))
+                r = PatrollingCharacterRenderer(d, self.scene_manager)
+                r._ensure_character()
+                self._scenery_renderers.append(r)
 
     def draw_background(self, screen_width: int, screen_height: int) -> None:
         """Render the scene background layer."""
@@ -146,15 +150,37 @@ class SceneSection(arcade.Section):
             # Draw hotspot outlines (cyan)
             for hotspot in scene.hotspots:
                 polygon = hotspot.polygon
-                if len(polygon.vertices) >= 3:
-                    points = [(float(p.x), float(p.y)) for p in polygon.vertices]
-                    arcade.draw_polygon_outline(points, arcade.color.CYAN, 2.0)
-                    cx = sum(p[0] for p in points) / len(points)
-                    cy = sum(p[1] for p in points) / len(points)
-                    label = hotspot.id
-                    if hotspot.name:
-                        label += f" ({hotspot.name})"
-                    arcade.draw_text(label, cx, cy, arcade.color.CYAN, 11, anchor_x="center", anchor_y="center")
+                offset_x = 0.0
+                offset_y = 0.0
+                entity = None
+                if hotspot.target_entity_id:
+                    entity = self.scene_manager.get_entity(hotspot.target_entity_id)
+                    if entity:
+                        offset_x = float(entity.x)
+                        offset_y = float(entity.y)
+
+                if polygon and len(polygon.vertices) >= 3:
+                    points = [(float(p.x) + offset_x, float(p.y) + offset_y) for p in polygon.vertices]
+                elif entity:
+                    # Use default relative bounding box
+                    r = float(entity.radius)
+                    h = r * 4.0
+                    points = [
+                        (-r + offset_x, 0.0 + offset_y),
+                        (r + offset_x, 0.0 + offset_y),
+                        (r + offset_x, h + offset_y),
+                        (-r + offset_x, h + offset_y),
+                    ]
+                else:
+                    continue
+
+                arcade.draw_polygon_outline(points, arcade.color.CYAN, 2.0)
+                cx = sum(p[0] for p in points) / len(points)
+                cy = sum(p[1] for p in points) / len(points)
+                label = hotspot.id
+                if hotspot.name:
+                    label += f" ({hotspot.name})"
+                arcade.draw_text(label, cx, cy, arcade.color.CYAN, 11, anchor_x="center", anchor_y="center")
         except RuntimeError as e:
             logger.debug("Skipping draw_debug (no window context): %s", e)
 
@@ -202,11 +228,12 @@ class SceneSection(arcade.Section):
             button: Mouse button identifier.
             modifiers: Active modifier keys.
         """
+        self._update_scene_assets()
         hotspot = self.scene_manager.get_hotspot_at(x, y)
         if hotspot:
             logger.info("Clicked hotspot: %s (%s)", hotspot.id, hotspot.name)
 
-            walk_to = hotspot.walk_to
+            walk_to = self.scene_manager.get_resolved_walk_to(hotspot)
             walkbox = self._get_walkbox_data()
             selected_item = self.get_selected_item() if self.get_selected_item else None
 
