@@ -37,6 +37,7 @@ next steps:
        der auf ein "Drawable" zeigt, welches die Position immer aktuell zurückgibt.
       Drawable und Hotspot könnten z.b. über eine Id verlinkt werden.
       Variante: Sollte ein Hotspot direkt im Drawable definiert werden, oder wäre es besser, diese Definition nur über Ids zu verlinken?
+      2 Arten Hotspots -> SzenenWechsel / Objekt-Aktvivierung (wobei auch beides zusammen sein könnte -> Türe öffnen)
   - Interaktion muss gesteuerte Animationssquenz / Pfad auslösen können, evtl. auch für mehrere Objekte
 
 - Tooltips auf Objekten in der Szene

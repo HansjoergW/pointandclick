@@ -190,7 +190,7 @@ This workflow is strictly mandatory for any code modifications (except trivial c
   - `test:` — Adding or updating tests
   - `chore:` — Build, tooling, config changes
 - Keep commits atomic and focused.
-- **Strict Constraint (No Auto-Commits):** The agent MUST NOT commit or push changes automatically. All changes must be manually reviewed and committed by the user.
+- **Strict Constraint (No Auto-Commits):** The agent MUST NOT commit or push changes automatically unless explicitly requested by the user. All independent changes made by the agent must be manually reviewed and committed by the user.
 
 ---
 
