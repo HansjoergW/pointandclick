@@ -12,28 +12,24 @@ import json
 import logging
 from pathlib import Path
 
-import arcade
-
 from pacframework.exceptions import SceneNotFoundError
+from pacframework.json.models import HotspotModel, SceneModel
 from pacframework.navigation.geometry import Point
-from pacframework.scene.models import HotspotModel, SceneModel
 
 logger = logging.getLogger(__name__)
 
 
 class SceneManager:
-    """Loads, manages, and renders game scenes from Pydantic definitions."""
+    """Loads and manages game scenes from Pydantic definitions."""
 
     def __init__(self, scenes_path: Path | str, assets_path: Path | str) -> None:
         self.current_scene: SceneModel | None = None
         self.scenes_path: Path = Path(scenes_path)
         self.assets_path: Path = Path(assets_path)
-        self.background_texture: arcade.Texture | None = None
-        self.foreground_texture: arcade.Texture | None = None
         self.debug_mode: bool = False
 
     def load_scene(self, scene_id: str) -> SceneModel:
-        """Load a scene definition from JSON and load layer textures.
+        """Load a scene definition from JSON.
 
         Args:
             scene_id: The scene identifier (e.g. 'room_street').
@@ -53,101 +49,8 @@ class SceneManager:
             scene = SceneModel.model_validate(data)
 
         self.current_scene = scene
-
-        # Load background texture
-        bg_rel_path = scene.scenery.background_image
-        if bg_rel_path:
-            p = Path(bg_rel_path)
-            if p.parts and p.parts[0] == self.assets_path.name:
-                bg_path = self.assets_path / Path(*p.parts[1:])
-            else:
-                bg_path = self.assets_path / p
-
-            if bg_path.exists():
-                self.background_texture = arcade.load_texture(bg_path)
-            else:
-                self.background_texture = None
-        else:
-            self.background_texture = None
-
-        # Load foreground texture
-        fg_rel_path = scene.scenery.foreground_image
-        if fg_rel_path:
-            p = Path(fg_rel_path)
-            if p.parts and p.parts[0] == self.assets_path.name:
-                fg_path = self.assets_path / Path(*p.parts[1:])
-            else:
-                fg_path = self.assets_path / p
-
-            if fg_path.exists():
-                self.foreground_texture = arcade.load_texture(fg_path)
-            else:
-                self.foreground_texture = None
-        else:
-            self.foreground_texture = None
-
         logger.info("Loaded scene: %s", scene_id)
         return scene
-
-    def draw_background(self, screen_width: int = 800, screen_height: int = 600) -> None:
-        """Render the scene background layer.
-
-        Args:
-            screen_width: Target rendering width.
-            screen_height: Target rendering height.
-        """
-        if self.background_texture:
-            try:
-                rect = arcade.rect.LBWH(0, 0, screen_width, screen_height)
-                arcade.draw_texture_rect(self.background_texture, rect)
-            except RuntimeError as e:
-                logger.debug("Skipping draw_background (no window context): %s", e)
-
-    def draw_foreground(self, screen_width: int = 800, screen_height: int = 600) -> None:
-        """Render the scene foreground layer (on top of player for parallax depth).
-
-        Args:
-            screen_width: Target rendering width.
-            screen_height: Target rendering height.
-        """
-        if self.foreground_texture:
-            try:
-                rect = arcade.rect.LBWH(0, 0, screen_width, screen_height)
-                arcade.draw_texture_rect(self.foreground_texture, rect)
-            except RuntimeError as e:
-                logger.debug("Skipping draw_foreground (no window context): %s", e)
-
-    def draw_debug(self) -> None:
-        """Render debug overlays (walkbox and hotspot outlines with ID labels) if debug_mode is enabled."""
-        if not self.debug_mode or not self.current_scene:
-            return
-
-        try:
-            # Draw walkbox outline (lime)
-            walkbox = self.current_scene.player.walkbox
-            if len(walkbox.vertices) >= 3:
-                points = [(float(p.x), float(p.y)) for p in walkbox.vertices]
-                arcade.draw_polygon_outline(points, arcade.color.LIME, 2.0)
-                # Label at center of walkbox
-                cx = sum(p[0] for p in points) / len(points)
-                cy = sum(p[1] for p in points) / len(points)
-                arcade.draw_text("WALKBOX", cx, cy, arcade.color.LIME, 12, anchor_x="center", anchor_y="center")
-
-            # Draw hotspot outlines and labels (cyan)
-            for hotspot in self.current_scene.hotspots:
-                polygon = hotspot.polygon
-                if len(polygon.vertices) >= 3:
-                    points = [(float(p.x), float(p.y)) for p in polygon.vertices]
-                    arcade.draw_polygon_outline(points, arcade.color.CYAN, 2.0)
-                    # Label at center of hotspot
-                    cx = sum(p[0] for p in points) / len(points)
-                    cy = sum(p[1] for p in points) / len(points)
-                    label = hotspot.id
-                    if hotspot.name:
-                        label += f" ({hotspot.name})"
-                    arcade.draw_text(label, cx, cy, arcade.color.CYAN, 11, anchor_x="center", anchor_y="center")
-        except RuntimeError as e:
-            logger.debug("Skipping draw_debug (no window context): %s", e)
 
     def get_hotspot_at(self, x: float, y: float) -> HotspotModel | None:
         """Find a hotspot at the given screen coordinates.

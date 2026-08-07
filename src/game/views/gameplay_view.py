@@ -7,10 +7,10 @@ from pathlib import Path
 import arcade
 
 from pacframework.animation.lpc import LPCSpriteSheet
+from pacframework.json.models import HotspotModel
 from pacframework.narrative.ink_runner import InkRunner
 from pacframework.navigation.character import PlayerCharacter
 from pacframework.scene.inventory import Inventory
-from pacframework.scene.models import HotspotModel
 from pacframework.scene.scene_manager import SceneManager
 from pacframework.scene.scene_section import SceneSection
 from pacframework.ui.dialog_ui import DialogUI

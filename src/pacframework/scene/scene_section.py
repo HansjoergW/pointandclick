@@ -5,9 +5,9 @@ from collections.abc import Callable
 
 import arcade
 
+from pacframework.json.models import HotspotModel
 from pacframework.navigation.character import PlayerCharacter
 from pacframework.navigation.geometry import Drawable, Point, Polygon
-from pacframework.scene.models import HotspotModel
 from pacframework.scene.scene_manager import SceneManager
 
 logger = logging.getLogger(__name__)
@@ -46,34 +46,135 @@ class SceneSection(arcade.Section):
         self.on_hotspot_action: Callable[[HotspotModel, str | None], None] | None = None
         self.get_selected_item: Callable[[], str | None] | None = None
 
+        # Caching structures for rendering
+        self._cached_scene_id: str | None = None
+        self._background_texture: arcade.Texture | None = None
+        self._foreground_texture: arcade.Texture | None = None
+        self._scenery_renderers: list[Drawable] = []
+
+    def _update_scene_assets(self) -> None:
+        """Update cached background, foreground textures and scenery renderers for the current scene."""
+        scene = self.scene_manager.current_scene
+        if not scene:
+            self._cached_scene_id = None
+            self._background_texture = None
+            self._foreground_texture = None
+            self._scenery_renderers = []
+            return
+
+        if self._cached_scene_id == scene.id:
+            return  # Already up to date
+
+        self._cached_scene_id = scene.id
+
+        # Load background texture
+        from pathlib import Path
+
+        bg_rel_path = scene.scenery.background_image
+        if bg_rel_path:
+            p = Path(bg_rel_path)
+            if p.parts and p.parts[0] == self.scene_manager.assets_path.name:
+                bg_path = self.scene_manager.assets_path / Path(*p.parts[1:])
+            else:
+                bg_path = self.scene_manager.assets_path / p
+            self._background_texture = arcade.load_texture(bg_path) if bg_path.exists() else None
+        else:
+            self._background_texture = None
+
+        # Load foreground texture
+        fg_rel_path = scene.scenery.foreground_image
+        if fg_rel_path:
+            p = Path(fg_rel_path)
+            if p.parts and p.parts[0] == self.scene_manager.assets_path.name:
+                fg_path = self.scene_manager.assets_path / Path(*p.parts[1:])
+            else:
+                fg_path = self.scene_manager.assets_path / p
+            self._foreground_texture = arcade.load_texture(fg_path) if fg_path.exists() else None
+        else:
+            self._foreground_texture = None
+
+        # Instanstiate scenery renderers once
+        from pacframework.scene.renderers import StaticImageSceneryRenderer
+
+        self._scenery_renderers = [StaticImageSceneryRenderer(d) for d in scene.scenery.drawings]
+
+    def draw_background(self, screen_width: int, screen_height: int) -> None:
+        """Render the scene background layer."""
+        if self._background_texture:
+            try:
+                rect = arcade.rect.LBWH(0, 0, screen_width, screen_height)
+                arcade.draw_texture_rect(self._background_texture, rect)
+            except RuntimeError as e:
+                logger.debug("Skipping draw_background (no window context): %s", e)
+
+    def draw_foreground(self, screen_width: int, screen_height: int) -> None:
+        """Render the scene foreground layer (on top of player)."""
+        if self._foreground_texture:
+            try:
+                rect = arcade.rect.LBWH(0, 0, screen_width, screen_height)
+                arcade.draw_texture_rect(self._foreground_texture, rect)
+            except RuntimeError as e:
+                logger.debug("Skipping draw_foreground (no window context): %s", e)
+
+    def draw_debug(self) -> None:
+        """Render debug overlays (walkbox and hotspot outlines)."""
+        scene = self.scene_manager.current_scene
+        if not self.scene_manager.debug_mode or not scene:
+            return
+
+        try:
+            # Draw walkbox outline (lime)
+            walkbox = scene.player.walkbox
+            if len(walkbox.vertices) >= 3:
+                points = [(float(p.x), float(p.y)) for p in walkbox.vertices]
+                arcade.draw_polygon_outline(points, arcade.color.LIME, 2.0)
+                cx = sum(p[0] for p in points) / len(points)
+                cy = sum(p[1] for p in points) / len(points)
+                arcade.draw_text("WALKBOX", cx, cy, arcade.color.LIME, 12, anchor_x="center", anchor_y="center")
+
+            # Draw hotspot outlines (cyan)
+            for hotspot in scene.hotspots:
+                polygon = hotspot.polygon
+                if len(polygon.vertices) >= 3:
+                    points = [(float(p.x), float(p.y)) for p in polygon.vertices]
+                    arcade.draw_polygon_outline(points, arcade.color.CYAN, 2.0)
+                    cx = sum(p[0] for p in points) / len(points)
+                    cy = sum(p[1] for p in points) / len(points)
+                    label = hotspot.id
+                    if hotspot.name:
+                        label += f" ({hotspot.name})"
+                    arcade.draw_text(label, cx, cy, arcade.color.CYAN, 11, anchor_x="center", anchor_y="center")
+        except RuntimeError as e:
+            logger.debug("Skipping draw_debug (no window context): %s", e)
+
     def on_draw(self) -> None:
         """Render background, player character, scenery drawings, foreground, and debug layers."""
+        self._update_scene_assets()
         width_int = int(self.width)
         height_int = int(self.height)
 
         # 1. Background layer
-        self.scene_manager.draw_background(width_int, height_int)
+        self.draw_background(width_int, height_int)
 
-        # 2. Gather drawables (player + scene scenery drawings)
+        # 2. Gather drawables (player + scene scenery drawings from cache)
         drawables: list[Drawable] = []
         if self.player:
             drawables.append(self.player)
 
-        if self.scene_manager.current_scene:
-            drawables.extend(self.scene_manager.current_scene.scenery.drawings)
+        drawables.extend(self._scenery_renderers)
 
-        # 3. Sort drawables by ground pivot (highest Y value = background first, drawn first)
+        # 3. Sort drawables by ground pivot
         drawables.sort(key=lambda d: d.get_ground_pivot(), reverse=True)
 
         # 4. Draw all objects in order
         for drawable in drawables:
             drawable.draw()
 
-        # 3. Foreground layer
-        self.scene_manager.draw_foreground(width_int, height_int)
+        # 5. Foreground layer
+        self.draw_foreground(width_int, height_int)
 
-        # 4. Debug outlines (F3/D mode)
-        self.scene_manager.draw_debug()
+        # 6. Debug outlines
+        self.draw_debug()
 
     def _get_walkbox_data(self) -> Polygon | None:
         """Extract walkbox polygon from current scene definition."""

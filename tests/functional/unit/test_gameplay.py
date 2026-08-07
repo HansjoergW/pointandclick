@@ -20,6 +20,7 @@ from pacframework.navigation import PlayerCharacter, clamp_point_to_walkbox, fin
 from pacframework.navigation.geometry import Point, Polygon
 from pacframework.scene.inventory import Inventory
 from pacframework.scene.scene_manager import SceneManager
+from pacframework.scene.scene_section import SceneSection
 from pacframework.ui.dialog_ui import DialogUI
 from pacframework.ui.inventory_ui import InventoryUI
 from pacframework.ui.menu_ui import MenuUI
@@ -51,12 +52,14 @@ class TestSceneManager:
         assert drawing.drawbox.top_right.x == 270
         assert drawing.drawbox.top_right.y == 213
         assert drawing.ground_offset == 0
-        assert drawing.get_ground_pivot() == 65
 
-        # Verify it follows Drawable Protocol
+        # Verify StaticImageSceneryRenderer follows Drawable Protocol
         from pacframework.navigation.geometry import Drawable
+        from pacframework.scene.renderers import StaticImageSceneryRenderer
 
-        assert isinstance(drawing, Drawable)
+        renderer = StaticImageSceneryRenderer(drawing)
+        assert isinstance(renderer, Drawable)
+        assert renderer.get_ground_pivot() == 65
 
         # Test character ground pivot and protocol compliance
         player = PlayerCharacter(x=100, y=150)
@@ -65,8 +68,8 @@ class TestSceneManager:
 
     def test_z_order_sorting(self):
         # Create a mock SceneSection with drawings and player
+        from pacframework.json.models import StaticImageDrawingModel
         from pacframework.navigation.geometry import BoundingBox
-        from pacframework.scene.models import StaticImageDrawingModel
         from pacframework.scene.scene_section import SceneSection
 
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
@@ -91,15 +94,16 @@ class TestSceneManager:
         # Drawables should be sorted: highest Y-pivot (custom_drawing: 125) -> player (90) -> lanterns (65/55)
         # Verify ordering logic inside a simulated on_draw structure
 
-        # Instead of mock.patch, let's do a simple manual monkeypatching of the classes
-        orig_drawing_draw = StaticImageDrawingModel.draw
+        from pacframework.scene.renderers import StaticImageSceneryRenderer
+
+        orig_drawing_draw = StaticImageSceneryRenderer.draw
         orig_player_draw = PlayerCharacter.draw
 
         calls = []
         try:
 
             def spy_drawing_draw(self):
-                if self == custom_drawing:
+                if self.model == custom_drawing:
                     calls.append("custom")
                 else:
                     calls.append("lantern")
@@ -108,13 +112,13 @@ class TestSceneManager:
                 calls.append("player")
 
             # Override
-            StaticImageDrawingModel.draw = spy_drawing_draw
+            StaticImageSceneryRenderer.draw = spy_drawing_draw
             PlayerCharacter.draw = spy_player_draw
 
             section.on_draw()
         finally:
             # Restore
-            StaticImageDrawingModel.draw = orig_drawing_draw
+            StaticImageSceneryRenderer.draw = orig_drawing_draw
             PlayerCharacter.draw = orig_player_draw
 
         # Expected order: custom (125) first, then player (90), then two lanterns (65, 55)
@@ -155,15 +159,23 @@ class TestSceneManager:
 
     def test_load_scene_textures(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        player = PlayerCharacter(x=100, y=100)
+        section = SceneSection(sm, player)
+
+        # Trigger texture loading on load
         sm.load_scene("room_street")
-        assert sm.background_texture is not None
-        assert sm.foreground_texture is not None
+        section._update_scene_assets()
+
+        assert section._background_texture is not None
+        assert section._foreground_texture is not None
 
     def test_draw_scene_layers(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        player = PlayerCharacter(x=100, y=100)
+        section = SceneSection(sm, player)
         sm.load_scene("room_street")
-        sm.draw_background(640, 360)
-        sm.draw_foreground(640, 360)
+        section.draw_background(640, 360)
+        section.draw_foreground(640, 360)
 
     def test_debug_mode_toggle(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
@@ -173,12 +185,14 @@ class TestSceneManager:
 
     def test_draw_debug(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        player = PlayerCharacter(x=100, y=100)
+        section = SceneSection(sm, player)
         sm.load_scene("room_street")
         # Draw with debug_mode disabled
-        sm.draw_debug()
+        section.draw_debug()
         # Draw with debug_mode enabled
         sm.debug_mode = True
-        sm.draw_debug()
+        section.draw_debug()
 
 
 class TestInventory:

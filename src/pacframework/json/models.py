@@ -1,6 +1,5 @@
 from typing import Annotated, Literal
 
-import arcade
 from pydantic import BaseModel, Field
 
 from pacframework.navigation.geometry import BoundingBox, Point, Polygon
@@ -31,14 +30,6 @@ class DrawingBaseModel(BaseModel):
 
     draw_type: Literal["static_img_object"] = Field(alias="type", description="Drawing type identifier.")
 
-    def get_ground_pivot(self) -> int:
-        """Get the Y coordinate of the drawing's bottom/ground anchor point."""
-        raise NotImplementedError("Subclasses must implement get_ground_pivot")
-
-    def draw(self) -> None:
-        """Render the drawing object."""
-        raise NotImplementedError("Subclasses must implement draw")
-
 
 class StaticImageDrawingModel(DrawingBaseModel):
     """Static image scenery object drawing."""
@@ -47,35 +38,6 @@ class StaticImageDrawingModel(DrawingBaseModel):
     image: str = Field(description="Relative path to the image resource.")
     drawbox: BoundingBox = Field(description="Bounding box coordinates to draw the image inside.")
     ground_offset: int = Field(default=0, description="Y-offset added to determine the sort depth.")
-
-    # Private field for arcade texture cache
-    _texture: arcade.Texture | None = None
-
-    model_config = {"ignored_types": (arcade.Texture,)}
-
-    def get_ground_pivot(self) -> int:
-        """Get the Y coordinate of the drawing's bottom anchor point plus ground offset."""
-        return self.drawbox.bottom_left.y + self.ground_offset
-
-    def draw(self) -> None:
-        """Render the static image drawing inside its BoundingBox."""
-        if not self._texture:
-            try:
-                self._texture = arcade.load_texture(self.image)
-            except Exception:
-                # Fallback if image not found or no window context
-                return
-
-        if self._texture:
-            width = self.drawbox.top_right.x - self.drawbox.bottom_left.x
-            height = self.drawbox.top_right.y - self.drawbox.bottom_left.y
-            cx = self.drawbox.bottom_left.x + width / 2.0
-            cy = self.drawbox.bottom_left.y + height / 2.0
-            rect = arcade.rect.XYWH(cx, cy, width, height)
-            import contextlib
-
-            with contextlib.suppress(RuntimeError):
-                arcade.draw_texture_rect(self._texture, rect)
 
 
 DrawingModel = Annotated[StaticImageDrawingModel, Field(discriminator="draw_type")]

@@ -157,8 +157,7 @@ def test_json_models_have_no_arcade_dependency() -> None:
 
     # We check files in pacframework/json/ or any models.py files
     for py_file in pacframework_dir.rglob("*.py"):
-        # Temporary skip existing models.py until TASK-039 refactoring is executed
-        if "json" in py_file.parts or (py_file.name == "models.py" and "scene" not in py_file.parts):
+        if "json" in py_file.parts or py_file.name == "models.py":
             imports = get_imports_from_file(py_file)
             for imp in imports:
                 assert not (imp == "arcade" or imp.startswith("arcade.")), (
