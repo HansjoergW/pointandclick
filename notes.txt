@@ -33,12 +33,7 @@ next steps:
   - Interaktive Animationen, die ihr Verhalten ändern, wenn der Player mit ihr interagiert,
     z.B. eine Ratte, die beim Annähern des Players wegrennt, der Player, der eine Türe öffnet, oder der Player,
      der mit einem anderen charakter interagiert
-    -> d.h., dass sich der hotspot ändert, bzw. es muss die Möglichkeit geben, einen dynamischen hotsport zu definieren,
-       der auf ein "Drawable" zeigt, welches die Position immer aktuell zurückgibt.
-      Drawable und Hotspot könnten z.b. über eine Id verlinkt werden.
-      Variante: Sollte ein Hotspot direkt im Drawable definiert werden, oder wäre es besser, diese Definition nur über Ids zu verlinken?
-      2 Arten Hotspots -> SzenenWechsel / Objekt-Aktvivierung (wobei auch beides zusammen sein könnte -> Türe öffnen)
-  - Interaktion muss gesteuerte Animationssquenz / Pfad auslösen können, evtl. auch für mehrere Objekte
+  - Interaktion muss gesteuerte Animationssquenz / Pfad auslösen können, auch für mehrere Objekte
 
 - Tooltips auf Objekten in der Szene
 
@@ -68,6 +63,7 @@ Sonst:
 - Pfadfinder sollte "Objekte, die im Weg sind" beachten. z.B. ich kann nicht von hinten nach vorne durch eine Lampe hindurchlaufen.
   d.h., auf der Grundlinie, muss es so etwas wie einen blockierenden bereich geben, der nicht begehbar ist.
   oder definieren wir das über die Walkbox?
+- Yaml anstatt json?
 
 
 Inputs aus chat:
