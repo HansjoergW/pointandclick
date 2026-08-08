@@ -23,30 +23,46 @@ Instead of immediately evaluating a dialogue knot or moving the player avatar to
 The primary target implementation is the "Talk" action with the patrolling "Old Man" in the street scene, but the architecture must support general sequences (such as using an item on an object, triggering machinery, picking up items, etc.).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Support declaring an action sequence under a hotspot action in the scene JSON.
-- [ ] Support the following sequential steps in the sequence definition:
+- [ ] Support declaring a top-level `"cutscenes"` dictionary in the scene JSON definitions.
+- [ ] Support referencing cutscenes from hotspots using `"cutscene:<cutscene_id>"` as well as executing initial cutscenes on scene entry (`initial_cutscene`).
+- [ ] Support the following sequential steps in the cutscene definition:
   - `pause_entity`: Pauses a moving entity's behavior (e.g. patrolling).
   - `resume_entity`: Resumes a moving entity's behavior.
   - `face_entity`: Forces an entity to look left or right.
   - `walk_to`: Orders an entity (including the player) to walk to a coordinate or relative offset and blocks the sequence until arrival.
   - `start_dialog`: Triggers a dialog box (directly or via Ink knot) and blocks the sequence until closed/advanced.
 - [ ] During the execution of a sequence, block normal player input (exploration mode) to prevent the player from interrupting the sequence.
-- [ ] In `room_street.json`, the `talk` action on the `old_man` hotspot must trigger a sequence that:
+- [ ] In `room_street.json`, the `"talk"` action on the `old_man` hotspot must reference `"cutscene:talk_to_old_man"`, executing the sequence:
   1. Pauses the old man's movement.
   2. Turns the old man to the right.
-  3. Moves the player to the right side of the old man (e.g. offset `[32, 0]` relative to old man) and faces them left.
+  3. Moves the player to the right side of the old man (offset `[32, 0]` relative to old man) and faces them left.
   4. Triggers the conversation (Ink knot `npc_talk`).
   5. Once the dialog ends, moves the player back out of the old man's patrol path (e.g. to `[440, 50]`).
   6. Turns the old man back to his direction and resumes his patrol.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-- **Scene Schema Changes:**
-  - Define a syntax for sequences in scene JSONs. Instead of just a string action mapping (e.g., `"talk": "ink:npc_talk"`), allow an array of steps or a special action key structure.
-  - Let's support an action format: `"talk": { "sequence": [ { "step": "pause_entity", "entity_id": "old_man" }, ... ] }`.
+- **Scene JSON Schema Changes:**
+  - Introduce a top-level `"cutscenes"` dictionary/list in the scene JSON file (e.g. `room_street.json`):
+    ```json
+    "cutscenes": {
+      "talk_to_old_man": [
+        { "action": "pause_entity", "entity_id": "old_man" },
+        { "action": "face_entity", "entity_id": "old_man", "direction": "right" },
+        { "action": "walk_to", "entity_id": "player", "target": "relative_entity", "target_entity_id": "old_man", "offset": [32, 0] },
+        { "action": "face_entity", "entity_id": "player", "direction": "left" },
+        { "action": "start_dialog", "dialog": "ink:npc_talk" },
+        { "action": "walk_to", "entity_id": "player", "target": "absolute", "position": [440, 50] },
+        { "action": "resume_entity", "entity_id": "old_man" }
+      ],
+      "intro_street": [ ... ]
+    }
+    ```
+  - **Action Linking on Hotspots:** Hotspot actions can reference a cutscene using the prefix `cutscene:<id>` (e.g. `"talk": "cutscene:talk_to_old_man"`).
+  - **Initial Cutscenes on Scene Entry:** `player.initial_action` or `scene.initial_cutscene` can reference a cutscene ID (e.g. `"initial_cutscene": "intro_street"`), allowing entrance/intro cutscenes to run automatically upon loading a scene.
 - **Engine Logic Changes:**
-  - Implement a `SequenceManager` or add sequence-running capabilities to `GameplayView` / `SceneSection` / `SceneManager`.
-  - Maintain a sequence execution pointer/state (current step, waiting status, blocked input state).
-  - Update `on_update(delta_time)` to advance the sequence steps if active.
+  - Implement a dedicated `CutsceneRunner` or sequence interpreter in `pacframework`.
+  - Maintain an internal state machine (Active Step Index, Blocked Input State, Step Wait Condition).
+  - Update `on_update(delta_time)` to tick the active cutscene step by step.
 
 ---
 
