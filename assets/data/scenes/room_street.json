@@ -54,9 +54,9 @@
       "id": "old_man",
       "target_entity_id": "old_man",
       "name": "Alter Mann",
-      "walk_to": [-32, 0],
+      "walk_to": null,
       "actions": {
-        "talk": "ink:npc_talk",
+        "talk": "cutscene:talk_to_old_man",
         "look": "Ein alter Mann lehnt an der Hauswand."
       }
     },
@@ -90,5 +90,45 @@
         "walk": "change_scene:room_alley"
       }
     }
-  ]
+  ],
+  "cutscenes": {
+    "talk_to_old_man": [
+      {
+        "action": "pause_entity",
+        "entity_id": "old_man"
+      },
+      {
+        "action": "face_entity",
+        "entity_id": "old_man",
+        "direction": "right"
+      },
+      {
+        "action": "walk_to",
+        "entity_id": "player",
+        "target": "relative_entity",
+        "target_entity_id": "old_man",
+        "offset": [35, 0]
+      },
+      {
+        "action": "face_entity",
+        "entity_id": "player",
+        "direction": "left"
+      },
+      {
+        "action": "start_dialog",
+        "dialog": "ink:npc_talk",
+        "speaker": "Alter Mann"
+      },
+      {
+        "action": "walk_to",
+        "entity_id": "player",
+        "target": "absolute",
+        "position": [440, 50]
+      },
+      {
+        "action": "resume_entity",
+        "entity_id": "old_man"
+      }
+    ]
+  }
 }

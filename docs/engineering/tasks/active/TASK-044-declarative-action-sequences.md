@@ -1,12 +1,12 @@
 # TASK-044: Declarative Action Sequences (Cutscenes)
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
-  - Requirement: [Link to doc/product/requirements/...] (None yet)
+  - Requirement: (None)
   - Bug Report: (None)
-  - ADR (Architecture Decision Record): (None yet)
+  - ADR (Architecture Decision Record): (None)
   - Active Guidelines: [narrative_integration_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/narrative_integration_guideline.md)
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `8b2b6960-0a38-4c06-b697-16629cffd7bc`
@@ -69,37 +69,49 @@ The primary target implementation is the "Talk" action with the patrolling "Old 
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Scene & Interaction**
+- [x] **Component: Scene & Interaction**
+  - [NEW] [cutscene_runner.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/narrative/cutscene_runner.py)
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/json/models.py)
+  - [MODIFY] [entities.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py)
   - [MODIFY] [scene_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py)
-  - [MODIFY] [scene_section.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_section.py)
   - [MODIFY] [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/game/views/gameplay_view.py)
-  - [MODIFY] [models.py / loader.py] (Update pydantic model definitions to accept sequence structures)
+  - [MODIFY] [room_street.json](file:///c:/ieu/projects/pointAndClick/assets/data/scenes/room_street.json)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit & Integration Tests**
+- [x] **Unit & Integration Tests**
   - [NEW] [test_cutscenes.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_cutscenes.py)
+  - [MODIFY] [test_gameplay.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_gameplay.py)
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/test_cutscenes.py`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/test_cutscenes.py`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected (e.g., no direct DB access from the Interface Layer).
-- [ ] Test coverage meets the framework's threshold requirements.
+- [x] Layer boundaries are respected (e.g., no direct DB access from the Interface Layer).
+- [x] Test coverage meets the framework's threshold requirements.
 
 ### 3. Test & Verification Output
 ```bash
-# Copy and paste the terminal output of the successful test runs here
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check
+  [PASS]  Ruff Lint Check
+  [PASS]  Pyright Type Check
+  [PASS]  Pytest + Coverage
+========================================================================
+  All checks passed! (61 passed)
+========================================================================
 ```
 
 ---

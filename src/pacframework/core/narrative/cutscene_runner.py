@@ -1,0 +1,183 @@
+"""Cutscene Runner — State machine and interpreter for declarative cutscene sequences."""
+
+import logging
+from collections.abc import Callable
+from typing import Any, Protocol
+
+from pacframework.core.json.models import (
+    CutsceneStepFaceEntity,
+    CutsceneStepModel,
+    CutsceneStepPauseEntity,
+    CutsceneStepResumeEntity,
+    CutsceneStepStartDialog,
+    CutsceneStepWalkTo,
+    Point,
+    Polygon,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class EntityResolver(Protocol):
+    """Protocol for resolving entities and walkboxes without importing scene_manager."""
+
+    def get_entity(self, entity_id: str) -> Any | None:
+        """Retrieve registered entity by ID."""
+        ...
+
+    def get_walkbox(self) -> Polygon | None:
+        """Retrieve active scene walkbox."""
+        ...
+
+
+class CutsceneRunner:
+    """State machine and interpreter executing a sequence of cutscene steps."""
+
+    def __init__(
+        self,
+        entity_resolver: EntityResolver,
+        dialog_trigger_fn: Callable[[str, str | None], None] | None = None,
+        is_dialog_active_fn: Callable[[], bool] | None = None,
+    ) -> None:
+        """Initialize CutsceneRunner.
+
+        Args:
+            entity_resolver: EntityResolver protocol instance.
+            dialog_trigger_fn: Callback to launch a dialogue (or evaluate Ink knot).
+            is_dialog_active_fn: Callback to check if dialogue UI is currently open.
+        """
+        self.entity_resolver: EntityResolver = entity_resolver
+        self.dialog_trigger_fn: Callable[[str, str | None], None] | None = dialog_trigger_fn
+        self.is_dialog_active_fn: Callable[[], bool] | None = is_dialog_active_fn
+
+        self.current_cutscene_id: str | None = None
+        self.steps: list[CutsceneStepModel] = []
+        self.current_step_index: int = -1
+        self.waiting_for_arrival_entity_id: str | None = None
+        self.waiting_for_dialog: bool = False
+
+    def is_active(self) -> bool:
+        """Check if a cutscene is currently playing.
+
+        Returns:
+            True if a cutscene sequence is active, False otherwise.
+        """
+        return self.current_cutscene_id is not None and 0 <= self.current_step_index < len(self.steps)
+
+    def start_cutscene(self, cutscene_id: str, steps: list[CutsceneStepModel]) -> None:
+        """Start playing a named cutscene sequence.
+
+        Args:
+            cutscene_id: The identifier of the cutscene.
+            steps: List of cutscene steps to execute.
+        """
+        if not steps:
+            logger.warning("Attempted to start empty cutscene: %s", cutscene_id)
+            return
+
+        logger.info("Starting cutscene: %s (%d steps)", cutscene_id, len(steps))
+        self.current_cutscene_id = cutscene_id
+        self.steps = steps
+        self.current_step_index = 0
+        self.waiting_for_arrival_entity_id = None
+        self.waiting_for_dialog = False
+
+        self._execute_current_step()
+
+    def stop_cutscene(self) -> None:
+        """Stop/reset the current cutscene playback."""
+        logger.info("Cutscene finished or stopped: %s", self.current_cutscene_id)
+        self.current_cutscene_id = None
+        self.steps = []
+        self.current_step_index = -1
+        self.waiting_for_arrival_entity_id = None
+        self.waiting_for_dialog = False
+
+    def _execute_current_step(self) -> None:
+        """Execute the logic for the current step at self.current_step_index."""
+        if not self.is_active():
+            return
+
+        step = self.steps[self.current_step_index]
+        logger.info("Executing cutscene step %d/%d: %s", self.current_step_index + 1, len(self.steps), step.action)
+
+        if isinstance(step, CutsceneStepPauseEntity):
+            entity = self.entity_resolver.get_entity(step.entity_id)
+            if entity and hasattr(entity, "paused"):
+                entity.paused = True
+            self._advance_step()
+
+        elif isinstance(step, CutsceneStepResumeEntity):
+            entity = self.entity_resolver.get_entity(step.entity_id)
+            if entity and hasattr(entity, "paused"):
+                entity.paused = False
+            self._advance_step()
+
+        elif isinstance(step, CutsceneStepFaceEntity):
+            entity = self.entity_resolver.get_entity(step.entity_id)
+            if entity and hasattr(entity, "current_direction"):
+                entity.current_direction = step.direction
+            elif entity and hasattr(entity, "direction"):
+                entity.direction = step.direction
+            self._advance_step()
+
+        elif isinstance(step, CutsceneStepWalkTo):
+            entity = self.entity_resolver.get_entity(step.entity_id)
+            if not entity:
+                logger.warning("Cutscene walk_to step target entity '%s' not found.", step.entity_id)
+                self._advance_step()
+                return
+
+            target_pos: Point | None = None
+            if step.target == "absolute":
+                target_pos = step.position
+            elif step.target == "relative_entity" and step.target_entity_id:
+                rel_entity = self.entity_resolver.get_entity(step.target_entity_id)
+                if rel_entity:
+                    offset_x = step.offset.x if step.offset else 0
+                    offset_y = step.offset.y if step.offset else 0
+                    target_pos = Point(x=int(rel_entity.x + offset_x), y=int(rel_entity.y + offset_y))
+
+            if target_pos and hasattr(entity, "set_destination"):
+                walkbox = self.entity_resolver.get_walkbox()
+
+                def on_arrival() -> None:
+                    self.waiting_for_arrival_entity_id = None
+                    self._advance_step()
+
+                self.waiting_for_arrival_entity_id = step.entity_id
+                entity.set_destination(target_pos, walkbox, on_arrival=on_arrival)
+            else:
+                self._advance_step()
+
+        elif isinstance(step, CutsceneStepStartDialog):
+            if self.dialog_trigger_fn:
+                self.waiting_for_dialog = True
+                self.dialog_trigger_fn(step.dialog, step.speaker)
+            else:
+                self._advance_step()
+
+    def _advance_step(self) -> None:
+        """Move pointer to next step and trigger it."""
+        self.current_step_index += 1
+        if self.current_step_index < len(self.steps):
+            self._execute_current_step()
+        else:
+            self.stop_cutscene()
+
+    def update(self, delta_time: float) -> None:
+        """Tick cutscene runner wait conditions.
+
+        Args:
+            delta_time: Elapsed frame time in seconds.
+        """
+        if not self.is_active():
+            return
+
+        # Check dialogue close condition
+        if self.waiting_for_dialog:
+            dialog_active = self.is_dialog_active_fn() if self.is_dialog_active_fn else False
+            if not dialog_active:
+                logger.debug("Dialogue closed, advancing cutscene.")
+                self.waiting_for_dialog = False
+                self._advance_step()

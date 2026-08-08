@@ -69,6 +69,15 @@ class GameplayView(arcade.View):
         self.scene_section.on_hotspot_action = self.handle_hotspot_action
         self.scene_section.get_selected_item = self.inventory_ui.get_selected_item
 
+        # Initialize CutsceneRunner
+        from pacframework.core.narrative.cutscene_runner import CutsceneRunner
+
+        self.cutscene_runner: CutsceneRunner = CutsceneRunner(
+            entity_resolver=self.scene_manager,
+            dialog_trigger_fn=self.trigger_dialog_or_knot,
+            is_dialog_active_fn=lambda: self.dialog_ui.active,
+        )
+
         # Register sections with Arcade SectionManager if window context is present
         try:
             self.section_manager: arcade.SectionManager = arcade.SectionManager(self)
@@ -80,6 +89,30 @@ class GameplayView(arcade.View):
             # Headless test mode fallback (no window context active)
             pass
 
+    def trigger_dialog_or_knot(self, dialog_payload: str, speaker_name: str | None = None) -> None:
+        """Helper to trigger dialogue box or Ink knot evaluation."""
+        if dialog_payload.startswith("ink:"):
+            knot_name = dialog_payload[4:]
+            try:
+                if self.inventory.has_item("key") and self.ink_runner.story:
+                    with contextlib.suppress(Exception):
+                        self.ink_runner.set_variable("has_key", True)
+
+                text_output, events = self.ink_runner.evaluate_knot(knot_name)
+                if text_output and text_output.strip():
+                    self.dialog_ui.show_dialog(text_output.strip(), speaker=speaker_name)
+
+                for event_name, event_arg in events:
+                    logger.info("Processing Ink event: %s(%s)", event_name, event_arg)
+                    if event_name == "ADD_ITEM":
+                        self.inventory.add_item(event_arg)
+                    elif event_name == "CHANGE_SCENE":
+                        self.change_scene(event_arg)
+            except Exception as e:
+                logger.error("Failed to evaluate knot '%s': %s", knot_name, e)
+        else:
+            self.dialog_ui.show_dialog(dialog_payload, speaker=speaker_name)
+
     def change_scene(self, target_scene: str) -> None:
         """Switch active scene and set player spawn position based on exit/entrance point.
 
@@ -88,7 +121,8 @@ class GameplayView(arcade.View):
         """
         previous_scene = self.scene_manager.current_scene.id if self.scene_manager.current_scene else None
 
-        self.scene_manager.load_scene(target_scene)
+        scene = self.scene_manager.load_scene(target_scene)
+        self.scene_manager.register_entity("player", self.player)
         self.scene_section._update_scene_assets()
 
         # Set player spawn position based on entry point (scaled for 640x360)
@@ -122,6 +156,10 @@ class GameplayView(arcade.View):
                     self.player.set_position(float(start.x), float(start.y))
                 else:
                     self.player.set_position(320.0, 90.0)
+
+        # Check for initial cutscene
+        if scene and scene.initial_cutscene and scene.initial_cutscene in scene.cutscenes:
+            self.cutscene_runner.start_cutscene(scene.initial_cutscene, scene.cutscenes[scene.initial_cutscene])
 
         logger.info(
             "Changed scene from '%s' to '%s'. Player at: %s",
@@ -190,27 +228,16 @@ class GameplayView(arcade.View):
 
         logger.info("Executing hotspot action payload: %s", action_payload)
 
-        if action_payload.startswith("ink:"):
-            knot_name = action_payload[4:]
-            try:
-                # Sync inventory items to Ink state flags if applicable
-                if self.inventory.has_item("key") and self.ink_runner.story:
-                    with contextlib.suppress(Exception):
-                        self.ink_runner.set_variable("has_key", True)
+        if action_payload.startswith("cutscene:"):
+            cutscene_id = action_payload[9:]
+            scene = self.scene_manager.current_scene
+            if scene and cutscene_id in scene.cutscenes:
+                self.cutscene_runner.start_cutscene(cutscene_id, scene.cutscenes[cutscene_id])
+            else:
+                logger.warning("Cutscene '%s' referenced by hotspot not found.", cutscene_id)
 
-                text_output, events = self.ink_runner.evaluate_knot(knot_name)
-                if text_output and text_output.strip():
-                    self.dialog_ui.show_dialog(text_output.strip(), speaker=speaker_name)
-
-                # Process parsed Ink events
-                for event_name, event_arg in events:
-                    logger.info("Processing Ink event: %s(%s)", event_name, event_arg)
-                    if event_name == "ADD_ITEM":
-                        self.inventory.add_item(event_arg)
-                    elif event_name == "CHANGE_SCENE":
-                        self.change_scene(event_arg)
-            except Exception as e:
-                logger.error("Failed to evaluate knot '%s': %s", knot_name, e)
+        elif action_payload.startswith("ink:"):
+            self.trigger_dialog_or_knot(action_payload, speaker_name)
 
         elif action_payload.startswith("change_scene:"):
             target_scene = action_payload[13:]
@@ -220,12 +247,15 @@ class GameplayView(arcade.View):
             self.dialog_ui.show_dialog(action_payload, speaker=speaker_name)
 
     def on_update(self, delta_time: float) -> None:
-        """Update game state, player movement and scenery animations.
+        """Update game state, player movement, scenery animations and cutscenes.
 
         Args:
             delta_time: Elapsed frame time in seconds.
         """
         self.player.update(delta_time)
+        if hasattr(self, "cutscene_runner"):
+            self.cutscene_runner.update(delta_time)
+
         # Update scenery renderers that have an update method (like PatrollingCharacterRenderer)
         if hasattr(self, "scene_section") and self.scene_section:
             for renderer in self.scene_section._scenery_renderers:
@@ -281,6 +311,12 @@ class GameplayView(arcade.View):
             button: Mouse button identifier.
             modifiers: Active modifier keys.
         """
+        # Block inputs during active cutscenes (dialog UI handles its own advances)
+        if hasattr(self, "cutscene_runner") and self.cutscene_runner.is_active():
+            if self.dialog_ui.active:
+                self.dialog_ui.on_mouse_press(x, y, button, modifiers)
+            return
+
         if self.dialog_ui.active:
             self.dialog_ui.on_mouse_press(x, y, button, modifiers)
         elif self.menu_ui.enabled and y >= (360 - self.menu_ui.bar_height):

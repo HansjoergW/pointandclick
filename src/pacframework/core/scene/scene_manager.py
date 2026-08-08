@@ -11,7 +11,7 @@ from typing import Any
 
 from pacframework.core.json.loader import SceneLoader
 from pacframework.core.json.models import HotspotModel, SceneModel
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.geometry import Point, Polygon
 
 logger = logging.getLogger(__name__)
 
@@ -155,3 +155,9 @@ class SceneManager:
         if not self.current_scene:
             return False
         return self.current_scene.player.walkbox.inside(Point(x=int(x), y=int(y)))
+
+    def get_walkbox(self) -> Polygon | None:
+        """Get current scene walkbox polygon."""
+        if self.current_scene:
+            return self.current_scene.player.walkbox
+        return None

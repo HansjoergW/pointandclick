@@ -82,11 +82,37 @@ class MovingEntity(Entity):
         self.walk_fps: float = 10.0
         self.frame_width: int = 64
         self.frame_height: int = 64
+        self.paused: bool = False
+
+    @property
+    def current_direction(self) -> str:
+        """Get cardinal direction string derived from facing angle."""
+        angle_deg = math.degrees(self.facing_angle) % 360
+        if 45 <= angle_deg < 135:
+            return "up"
+        elif 135 <= angle_deg < 225:
+            return "left"
+        elif 225 <= angle_deg < 315:
+            return "down"
+        else:
+            return "right"
+
+    @current_direction.setter
+    def current_direction(self, direction: str) -> None:
+        """Set cardinal direction string directly."""
+        angles = {
+            "right": 0.0,
+            "up": math.pi / 2,
+            "left": math.pi,
+            "down": -math.pi / 2,
+        }
+        if direction in angles:
+            self.facing_angle = angles[direction]
 
     @property
     def is_moving(self) -> bool:
         """Check if entity is currently moving."""
-        return len(self.waypoints) > 0
+        return len(self.waypoints) > 0 and not self.paused
 
     def set_position(self, x: float, y: float) -> None:
         """Set position directly and clear active movement."""
@@ -95,7 +121,7 @@ class MovingEntity(Entity):
 
     def update(self, delta_time: float) -> None:
         """Update entity position and advance animation clock."""
-        if not self.waypoints:
+        if self.paused or not self.waypoints:
             self.anim_time = 0.0
             return
 

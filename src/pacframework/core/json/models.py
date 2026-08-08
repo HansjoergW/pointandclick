@@ -78,6 +78,59 @@ class SceneryModel(BaseModel):
     )
 
 
+class CutsceneStepPauseEntity(BaseModel):
+    """Cutscene step to pause a moving/patrolling entity."""
+
+    action: Literal["pause_entity"]
+    entity_id: str = Field(description="ID of the entity to pause.")
+
+
+class CutsceneStepResumeEntity(BaseModel):
+    """Cutscene step to resume a moving/patrolling entity."""
+
+    action: Literal["resume_entity"]
+    entity_id: str = Field(description="ID of the entity to resume.")
+
+
+class CutsceneStepFaceEntity(BaseModel):
+    """Cutscene step to turn an entity towards a direction."""
+
+    action: Literal["face_entity"]
+    entity_id: str = Field(description="ID of the entity to turn.")
+    direction: Literal["left", "right", "up", "down"] = Field(description="Target direction string.")
+
+
+class CutsceneStepWalkTo(BaseModel):
+    """Cutscene step to order an entity to walk to a coordinate or relative entity offset."""
+
+    action: Literal["walk_to"]
+    entity_id: str = Field(default="player", description="ID of the entity to move.")
+    target: Literal["absolute", "relative_entity"] = Field(
+        default="absolute", description="Whether position is absolute or relative to target_entity_id."
+    )
+    position: Point | None = Field(default=None, description="Absolute target position.")
+    target_entity_id: str | None = Field(default=None, description="Target entity ID for relative movement.")
+    offset: Point | None = Field(default=None, description="Relative offset from target entity.")
+
+
+class CutsceneStepStartDialog(BaseModel):
+    """Cutscene step to trigger a dialogue line or Ink knot."""
+
+    action: Literal["start_dialog"]
+    dialog: str = Field(description="Dialogue text or 'ink:knot_name'.")
+    speaker: str | None = Field(default=None, description="Optional speaker name for the dialogue.")
+
+
+CutsceneStepModel = Annotated[
+    CutsceneStepPauseEntity
+    | CutsceneStepResumeEntity
+    | CutsceneStepFaceEntity
+    | CutsceneStepWalkTo
+    | CutsceneStepStartDialog,
+    Field(discriminator="action"),
+]
+
+
 class SceneModel(BaseModel):
     """Pydantic model representing a full game scene."""
 
@@ -86,3 +139,7 @@ class SceneModel(BaseModel):
     scenery: SceneryModel = Field(description="Scenery configuration including background/foreground images.")
     bgm: str | None = Field(default=None, description="Optional relative path to background music file.")
     hotspots: list[HotspotModel] = Field(description="List of interactive areas on the scene.")
+    cutscenes: dict[str, list[CutsceneStepModel]] = Field(
+        default_factory=dict, description="Dictionary of named cutscenes."
+    )
+    initial_cutscene: str | None = Field(default=None, description="Optional cutscene ID to play upon entering scene.")

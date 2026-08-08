@@ -568,21 +568,19 @@ class TestHotspotActions:
         else:
             cx = entity.x if entity else 0.0
             cy = (entity.y + entity.radius * 2.0) if entity else 0.0
-        target_walk_to = view.scene_manager.get_resolved_walk_to(old_man_hs)
 
-        # Click Old Man hotspot dynamically
+        # Click Old Man hotspot dynamically (triggers cutscene:talk_to_old_man)
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
 
-        # Player should now be moving towards walk_to
+        # Cutscene starts: old_man is paused, player walks towards relative target
         assert view.player.is_moving is True
 
-        # Fast-forward player movement
+        # Fast-forward player movement and cutscene steps
         view.on_update(2.0)
-        assert target_walk_to is not None
-        assert view.player.position == (float(target_walk_to.x), float(target_walk_to.y))
-        assert view.player.is_moving is False
 
         # Dialogue UI should now be active displaying Old Man's knot text
+        assert view.dialog_ui.active is True
+        assert "Gasse" in view.dialog_ui.text
         assert view.dialog_ui.active is True
         assert view.dialog_ui.speaker == "Alter Mann"
         assert "Schlüssel" in view.dialog_ui.text
@@ -702,6 +700,7 @@ class TestHotspotActions:
         assert view.dialog_ui.active is True
         assert "Gasse" in view.dialog_ui.text
         view.dialog_ui.hide()
+        view.on_update(2.0)  # Complete cutscene return movement and resume old_man
 
         # 2. Walk to Alley exit
         exit_alley_hs = next(hs for hs in scene.hotspots if hs.id == "exit_to_alley")

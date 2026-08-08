@@ -1,0 +1,82 @@
+"""Unit tests for CutsceneRunner and declarative action sequences."""
+
+from pathlib import Path
+
+from pacframework.core.json.models import (
+    CutsceneStepFaceEntity,
+    CutsceneStepPauseEntity,
+    CutsceneStepResumeEntity,
+    CutsceneStepStartDialog,
+    CutsceneStepWalkTo,
+    Point,
+)
+from pacframework.core.narrative.cutscene_runner import CutsceneRunner
+from pacframework.core.scene.entities import PlayerCharacter, SceneryCharacter
+from pacframework.core.scene.scene_manager import SceneManager
+
+
+def test_cutscene_runner_step_execution():
+    """Test step execution sequence (pause, face, walk, dialog, resume)."""
+    scenes_path = Path("assets/data/scenes")
+    assets_path = Path("assets")
+    scene_manager = SceneManager(scenes_path, assets_path)
+    scene_manager.load_scene("room_street")
+
+    player = PlayerCharacter(x=540.0, y=50.0)
+    npc = SceneryCharacter(x=300.0, y=80.0, patrol_path=[Point(x=300, y=80), Point(x=200, y=80)])
+    scene_manager.register_entity("player", player)
+    scene_manager.register_entity("old_man", npc)
+
+    triggered_dialogs = []
+    dialog_active = False
+
+    def trigger_dialog(d: str, speaker: str | None = None):
+        nonlocal dialog_active
+        triggered_dialogs.append(d)
+        dialog_active = True
+
+    runner = CutsceneRunner(
+        entity_resolver=scene_manager,
+        dialog_trigger_fn=trigger_dialog,
+        is_dialog_active_fn=lambda: dialog_active,
+    )
+
+    steps = [
+        CutsceneStepPauseEntity(action="pause_entity", entity_id="old_man"),
+        CutsceneStepFaceEntity(action="face_entity", entity_id="old_man", direction="right"),
+        CutsceneStepWalkTo(
+            action="walk_to",
+            entity_id="player",
+            target="relative_entity",
+            target_entity_id="old_man",
+            offset=Point(x=35, y=0),
+        ),
+        CutsceneStepFaceEntity(action="face_entity", entity_id="player", direction="left"),
+        CutsceneStepStartDialog(action="start_dialog", dialog="ink:npc_talk"),
+        CutsceneStepResumeEntity(action="resume_entity", entity_id="old_man"),
+    ]
+
+    runner.start_cutscene("test_seq", steps)
+
+    assert npc.paused is True
+    assert npc.current_direction == "right"
+    assert player.is_moving is True
+
+    # Simulate player arrival at target position (335, 80)
+    player.x = 335.0
+    player.y = 80.0
+    player.update(0.1)
+
+    # CutsceneRunner ticks and processes arrival -> turns player left -> triggers dialog
+    runner.update(0.1)
+    assert player.current_direction == "left"
+    assert triggered_dialogs == ["ink:npc_talk"]
+    assert runner.waiting_for_dialog is True
+
+    # Simulate dialog closing
+    dialog_active = False
+    runner.update(0.1)
+
+    # Cutscene finishes -> resumes NPC
+    assert npc.paused is False
+    assert runner.is_active() is False

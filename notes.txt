@@ -6,12 +6,10 @@ ink editor testen: was genau macht dieser, wie funktioniert dieser
    und auch der Betrachtungswinkel und damit die Beweungsmöglichkeiten sollten ähnlich sein.
 
 next steps:
-- standard sprites benötigen noch weitere default actions -> wait_left, wait_right, usw. 
+- Aufräumen der Logik im "game" Package: das sollte wirklich nur "Initialisierung" des eigentlichen Spiels vorhandne sein.
+  Alles andere müsste im Framework liegen.
 
-- Interaktion mit anderem Spritesheet
-  - Hotspot kann sich verschieden 
-  - benötigt autonome Bewegungsrichtung
-  - animation muss sich bei interaktion verändern
+- cutscene_runner vielleicht besser als state maschine, anstatt if-else konstrukt.
 
 - Animationen im Bild, ohne Interaktion/Hotspot
   - Lampe, die leicht flackert
@@ -24,6 +22,8 @@ next steps:
 
 - Gegenstand, der genommen werden kann und dann in der Szene nicht mehr sichtbar ist
   -> muss an eine Variable gebunden werden können.
+
+- standard sprites benötigen noch weitere default actions -> wait_left, wait_right, usw. 
 
 
 
