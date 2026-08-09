@@ -24,6 +24,9 @@ class PlayerSceneModel(BaseModel):
     start_point: Point | None = Field(default=None, description="Default spawn position for the player.")
     walkbox: Polygon = Field(description="Polygon defining the walkable area.")
     initial_action: str | None = Field(default="wait", description="Starting action/state of the player character.")
+    entrances: dict[str, Point] | None = Field(
+        default=None, description="Spawn coordinates for the player when transitioning from specific scenes."
+    )
 
 
 class DrawingBaseModel(BaseModel):

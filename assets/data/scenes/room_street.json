@@ -47,7 +47,11 @@
       [620, 80],
       [40, 80]
     ],
-    "initial_action": "wait"
+    "initial_action": "wait",
+    "entrances": {
+      "room_alley": [64, 75],
+      "room_inside": [472, 120]
+    }
   },
   "hotspots": [
     {

@@ -10,7 +10,10 @@
     "walkbox": [
       [40, 30], [600, 30], [600, 150], [40, 150]
     ],
-    "initial_action": "wait"
+    "initial_action": "wait",
+    "entrances": {
+      "room_street": [80, 90]
+    }
   },
   "hotspots": [
     {

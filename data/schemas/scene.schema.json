@@ -127,6 +127,16 @@
         "initial_action": {
           "type": ["string", "null"],
           "description": "Default starting action for the player character."
+        },
+        "entrances": {
+          "type": "object",
+          "description": "Spawn coordinates for the player when transitioning from specific scenes.",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 2,
+            "maxItems": 2
+          }
         }
       }
     },

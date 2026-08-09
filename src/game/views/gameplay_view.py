@@ -94,9 +94,10 @@ class GameplayView(arcade.View):
         if dialog_payload.startswith("ink:"):
             knot_name = dialog_payload[4:]
             try:
-                if self.inventory.has_item("key") and self.ink_runner.story:
-                    with contextlib.suppress(Exception):
-                        self.ink_runner.set_variable("has_key", True)
+                if self.ink_runner.story:
+                    for item_id in self.inventory.item_db:
+                        with contextlib.suppress(Exception):
+                            self.ink_runner.set_variable(f"has_{item_id}", self.inventory.has_item(item_id))
 
                 text_output, events = self.ink_runner.evaluate_knot(knot_name)
                 if text_output and text_output.strip():
@@ -125,37 +126,18 @@ class GameplayView(arcade.View):
         self.scene_manager.register_entity("player", self.player)
         self.scene_section._update_scene_assets()
 
-        # Set player spawn position based on entry point (scaled for 640x360)
-        if target_scene == "room_street":
-            if previous_scene == "room_alley":
-                self.player.set_position(64.0, 75.0)
-            elif previous_scene == "room_inside":
-                self.player.set_position(472.0, 120.0)
+        # Set player spawn position dynamically based on entrances mapping
+        spawned = False
+        if previous_scene and scene.player.entrances and previous_scene in scene.player.entrances:
+            entrance_pt = scene.player.entrances[previous_scene]
+            self.player.set_position(float(entrance_pt.x), float(entrance_pt.y))
+            spawned = True
+
+        if not spawned:
+            if scene.player.start_point:
+                self.player.set_position(float(scene.player.start_point.x), float(scene.player.start_point.y))
             else:
-                start = (
-                    self.scene_manager.current_scene.player.start_point
-                    if self.scene_manager.current_scene and self.scene_manager.current_scene.player.start_point
-                    else None
-                )
-                if start:
-                    self.player.set_position(float(start.x), float(start.y))
-                else:
-                    self.player.set_position(320.0, 90.0)
-        elif target_scene == "room_alley":
-            self.player.set_position(520.0, 75.0)
-        elif target_scene == "room_inside":
-            self.player.set_position(80.0, 90.0)
-        else:
-            if self.scene_manager.current_scene:
-                start = (
-                    self.scene_manager.current_scene.player.start_point
-                    if self.scene_manager.current_scene.player.start_point
-                    else None
-                )
-                if start:
-                    self.player.set_position(float(start.x), float(start.y))
-                else:
-                    self.player.set_position(320.0, 90.0)
+                self.player.set_position(320.0, 90.0)
 
         # Check for initial cutscene
         if scene and scene.initial_cutscene and scene.initial_cutscene in scene.cutscenes:

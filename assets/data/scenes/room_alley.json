@@ -13,7 +13,10 @@
       [550, 65],
       [315, 65]
     ],
-    "initial_action": "wait"
+    "initial_action": "wait",
+    "entrances": {
+      "room_street": [520, 75]
+    }
   },
   "hotspots": [
     {
