@@ -1,0 +1,78 @@
+# TASK-045: Refactor Game-Specific Logic to Pacframework
+
+## metadata
+- **Status:** PLANNED
+- **Task Type:** REFACTORING
+- **References:** 
+  - Active Guidelines: [layers_module_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/layers_module_guideline.md)
+- **Traceability & History (For Analysis):**
+  - **Conversation ID:** `a0e7cfc5-8ac1-4ea8-bf42-9131623213f4`
+  - **Design & Thought Log:** None
+  - **Execution Logs Archive:** [TASK-045-logs.zip](./TASK-045-logs.zip)
+
+---
+
+## I. WHAT (Definition & Scope)
+
+### 1. Goal
+Refactor gameplay view logic to comply with the `ARC-LAY-001` guideline (Reusable Framework vs. Game Application). Specifically, move hardcoded spawn/transition logic, story variable synchronization (e.g. `has_key`), and standard narrative events (`ADD_ITEM`, `CHANGE_SCENE`) from the `game` package into the generic `pacframework` package. This reduces the game package to a minimal initialization wrapper.
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] Scene JSONs can specify spawn coordinates/positions or transition targets directly (or scene entrance points are resolved dynamically).
+- [ ] `game/views/gameplay_view.py` has no hardcoded scene-to-scene coordinate mapping during scene changes.
+- [ ] Ink event actions (`ADD_ITEM`, `CHANGE_SCENE`) and variable synchronization are handled generically in the framework.
+- [ ] All existing functional and compliance tests pass successfully.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+- **Scene Schema Changes:**
+  - Update `data/schemas/scene.schema.json` to allow specifying exit destinations and matching entrance points or spawn coordinates.
+- **Framework Core Changes:**
+  - Move the Ink event parsing and handling logic into the framework (e.g., inside `InkRunner` or a framework-level scene transition handler).
+  - Provide a generic mechanism for synchronizing the inventory items with Ink story variables.
+- **Game View Clean-up:**
+  - Remove game-specific conditional branches in `GameplayView.change_scene` and `GameplayView.trigger_dialog_or_knot`.
+
+---
+
+## II. HOW (Implementation Log)
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked Guidelines.
+
+### 2. Implementation Checklist & Files Changed
+
+#### Source Code Changes
+- [ ] **Component: pacframework**
+  - [MODIFY] [scene_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py)
+  - [MODIFY] [ink_runner.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/narrative/ink_runner.py)
+- [ ] **Component: game**
+  - [MODIFY] [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/game/views/gameplay_view.py)
+
+#### Test Code Changes (New & Modified Tests)
+- [ ] **Unit Tests**
+  - [MODIFY] [test_gameplay.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_gameplay.py)
+
+---
+
+## III. QA (Validation & Quality Gate)
+
+### 1. Automated Verification
+- [ ] **QA Suite Run:** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] No hardcoded scene transition positions remain in `GameplayView`.
+- [ ] Framework modules do not import from the `game` package.
+
+### 3. Test & Verification Output
+```bash
+# To be populated after execution
+```
+
+---
+
+## IV. Post-Implementation & Archiving
+- [ ] Review and update relevant documents under `docs/product/` (such as `module_dependencies.md`, `tech_stack.md`, etc.) to align with architecture changes.
+- [ ] Zip the conversation log folder to `TASK-045-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.

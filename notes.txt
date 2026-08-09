@@ -8,8 +8,8 @@ ink editor testen: was genau macht dieser, wie funktioniert dieser
 next steps:
 - Aufräumen der Logik im "game" Package: das sollte wirklich nur "Initialisierung" des eigentlichen Spiels vorhandne sein.
   Alles andere müsste im Framework liegen.
+  entsprechend auch in den tests expliziter aufteilen.
 
-- cutscene_runner vielleicht besser als state maschine, anstatt if-else konstrukt.
 
 - Animationen im Bild, ohne Interaktion/Hotspot
   - Lampe, die leicht flackert
@@ -26,7 +26,6 @@ next steps:
 - standard sprites benötigen noch weitere default actions -> wait_left, wait_right, usw. 
 
 
-
 => Grundsätzlich benötigen wir eine Klassenhierarchie, oder entsprechende Interfaces, über die
   animierte Objekte in die Szene eingebunden werdne können.
   - das können statische animationen sein -> z.B. das Flackern der Lampe
@@ -38,24 +37,11 @@ next steps:
 - Tooltips auf Objekten in der Szene
 
 
-
 Sonst:
-- logging fehlt komplett. 
 - wie ist die eigentliche Grösse des ganzen? Also Spielbereich, Inventory, Dialoge, Spielfigur?
-- nebel ist zu dicht
-- position lampe forground stimmt nicht
-- walk to gasse box müsste direkt an walk box sein
-- wenn die tür mal offen ist, kommt man nicht  hinein
 - aktionen werden automatisch ausgelöst, sollte man nicht mögliche actions wählen können?
-- noch keine spielfigur
-- bereiche für inventar liegt über dem bild
-- wie gross sind eigentlich die einzelnen bereiche?
-- mehr 2d retro feeling, Animation wäre eher nach links  und rechts, und nicht so sehr in die tiefe
-- inventar grafisch, entweder mit hoover text oder clickable mit zusätzlichen infos
-  -> ausklappbares inventar für details?
 - ein und ausstieg stimmen nicht: wenn ich die kleine gasse mit mülltonne verlasse, erscheine ich am rechten rand,
   anstatt am linken, wo ich in die gasse reingegangen bin
-- beispiell mit mehreren pallax ebenen -> z.B in Bar
 - Nebel in der Gasse -> leicht transparent, bewegend
 - Lampen leicht flackernd mit "Lichtschein", der siche bewegt.
 - Multi-language
@@ -64,69 +50,13 @@ Sonst:
   d.h., auf der Grundlinie, muss es so etwas wie einen blockierenden bereich geben, der nicht begehbar ist.
   oder definieren wir das über die Walkbox?
 - Yaml anstatt json?
+- Spielstand speichern
+- cutscenes
+   - man müsste "den Flow" flexiler definieren können. also dinge, die parallel und squentiell ablaufen müssen/können.
+   - cutscene_runner vielleicht besser als state maschine, anstatt if-else konstrukt.
 
 
 Inputs aus chat:
-
-mehre Ebenen
-------------
-
-das json format, das wir für die definition der szenen benützen, ist das selbstdefiniert, oder ist das ein offizielles format?
-4:36 PM
-Das in diesem Projekt verwendete JSON-Format für die Szenen (z. B. room_street.json) ist ein selbstdefiniertes (proprietäres) Format, das speziell für diese Point-&-Click-Adventure-Engine entwickelt wurde.
-
-Warum ein eigenes Format?
-Einfachheit: Es enthält genau die Daten, die für ein klassisches Adventure benötigt werden (Hintergründe, eine begehbare Polygon-Fläche bzw. Walkbox, Hotspots mit Klickflächen sowie einfache Aktionen wie Dialoge oder Raumwechsel).
-Deklarativer Ansatz: Das Framework (SceneManager in Python) liest diese Daten ein und weiß sofort, welche Texturen es laden und wo es die Interaktionsflächen zeichnen muss, ohne dass dafür Logik hartcodiert werden muss.
-Validierung durch JSON-Schemas:
-Auch wenn das Format selbstdefiniert ist, wird es durch ein offizielles JSON-Schema validiert. Unter 
-
-data/schemas/scene.schema.json
- ist die genaue Struktur definiert. Die automatisierten Compliance-Tests prüfen bei jedem Commit, ob alle Szenen-Dateien diesem Schema entsprechen, um Tippfehler oder fehlende Felder sofort zu verhindern.
-
-4:35 PM
-ok, d.h., wir könnten problemos mehrere parallax ebenen definieren, nicht nur eine einzige Forground
-4:36 PM
-Ja, absolut! Das ist einer der größten Vorteile eines selbstdefinierten Formats. Wir können das Format und die Engine jederzeit erweitern.
-
-Wie wir das für mehrere Parallax-Ebenen umsetzen könnten:
-Anstatt nur einer festen foreground_image-Eigenschaft könnten wir in der JSON-Datei eine Liste von Ebenen (Layers) definieren, von denen jede einen eigenen Parallax-Faktor (Geschwindigkeit) besitzt:
-
-json
-"layers": [
-    {
-      "image": "assets/backgrounds/far_background.png",
-      "parallax_factor": 0.2,
-      "z_order": 0
-    },
-    {
-      "image": "assets/backgrounds/street_bg.png",
-      "parallax_factor": 1.0,
-      "z_order": 10
-    },
-    {
-      "image": "assets/backgrounds/street_fg_lamp.png",
-      "parallax_factor": 1.2,
-      "z_order": 30
-    },
-    {
-      "image": "assets/backgrounds/near_dust_fg.png",
-      "parallax_factor": 1.5,
-      "z_order": 40
-    }
-  ]
-Anpassung in der Engine:
-JSON-Schema: Wir erweitern 
-
-scene.schema.json
- um das neue layers-Array.
-SceneManager: Liest das Array aus, lädt alle Texturen und sortiert sie nach z_order.
-Rendering:
-Alle Layer mit einer z_order kleiner als die des Spielers werden vor dem Spieler gezeichnet (Hintergründe).
-Alle Layer mit einer größeren z_order werden nach dem Spieler gezeichnet (Vordergründe).
-Beim Bewegen der Kamera verschieben wir die Texturen beim Zeichnen proportional zu ihrem parallax_factor.
-4:36 PM
-
 -----------
 
 die walkbox kann ja ein beliebiges polygon sein. 
