@@ -60,11 +60,13 @@ def test_lpc_spritesheet_parsing() -> None:
     hurt = sheet.get_animation_textures(LPCAction.HURT, AnimationDirection.WEST)
     assert len(hurt) == 6
 
-    # 6b. Test WAIT animation (2 frames, derived from CAST)
+    # 6b. Test WAIT animation (4 frames, derived from CAST with frame 0 repeated)
     wait_south = sheet.get_animation_textures(LPCAction.WAIT, AnimationDirection.SOUTH)
-    assert len(wait_south) == 2
+    assert len(wait_south) == 4
     assert wait_south[0] == cast_down[0]
-    assert wait_south[1] == cast_down[1]
+    assert wait_south[1] == cast_down[0]
+    assert wait_south[2] == cast_down[0]
+    assert wait_south[3] == cast_down[1]
 
     # 7. Test get_idle_texture (first column of WALK action)
     walk_south = sheet.get_animation_textures(LPCAction.WALK, AnimationDirection.SOUTH)

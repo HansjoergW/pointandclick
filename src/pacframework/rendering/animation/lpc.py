@@ -101,10 +101,18 @@ class LPCSpriteSheet:
                             frames.append(tex)
                         self._cache[(action, dir_idx)] = frames
 
-            # Generate WAIT animation using the first 2 frames of CAST
+            # Generate WAIT animation using the first 2 frames of CAST, repeating frame 0 to make it calmer
             for dir_idx in range(4):
                 cast_frames = self._cache.get((LPCAction.CAST, dir_idx), [])
-                self._cache[(LPCAction.WAIT, dir_idx)] = cast_frames[:2] if len(cast_frames) >= 2 else cast_frames
+                if len(cast_frames) >= 2:
+                    self._cache[(LPCAction.WAIT, dir_idx)] = [
+                        cast_frames[0],
+                        cast_frames[0],
+                        cast_frames[0],
+                        cast_frames[1],
+                    ]
+                else:
+                    self._cache[(LPCAction.WAIT, dir_idx)] = cast_frames
 
             self._textures_loaded = True
             logger.info("LPCSpriteSheet: Successfully parsed LPC spritesheet from %s", self.sheet_path)
