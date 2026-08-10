@@ -129,8 +129,10 @@ class GameplayView(arcade.View):
         # Set player spawn position dynamically based on entrances mapping
         spawned = False
         if previous_scene and scene.player.entrances and previous_scene in scene.player.entrances:
-            entrance_pt = scene.player.entrances[previous_scene]
-            self.player.set_position(float(entrance_pt.x), float(entrance_pt.y))
+            entrance = scene.player.entrances[previous_scene]
+            self.player.set_position(float(entrance.position.x), float(entrance.position.y))
+            if entrance.direction:
+                self.player.current_direction = entrance.direction
             spawned = True
 
         if not spawned:

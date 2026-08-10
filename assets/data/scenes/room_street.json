@@ -49,8 +49,14 @@
     ],
     "initial_action": "wait",
     "entrances": {
-      "room_alley": [64, 75],
-      "room_inside": [510, 65]
+      "room_alley": {
+        "position": [64, 75],
+        "direction": "right"
+      },
+      "room_inside": {
+        "position": [510, 65],
+        "direction": "down"
+      }
     }
   },
   "hotspots": [

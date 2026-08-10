@@ -130,12 +130,35 @@
         },
         "entrances": {
           "type": "object",
-          "description": "Spawn coordinates for the player when transitioning from specific scenes.",
+          "description": "Spawn coordinates/direction/action for the player when transitioning from specific scenes.",
           "additionalProperties": {
-            "type": "array",
-            "items": { "type": "number" },
-            "minItems": 2,
-            "maxItems": 2
+            "oneOf": [
+              {
+                "type": "array",
+                "items": { "type": "number" },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              {
+                "type": "object",
+                "required": ["position"],
+                "properties": {
+                  "position": {
+                    "type": "array",
+                    "items": { "type": "number" },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": ["left", "right", "up", "down"]
+                  },
+                  "initial_action": {
+                    "type": ["string", "null"]
+                  }
+                }
+              }
+            ]
           }
         }
       }

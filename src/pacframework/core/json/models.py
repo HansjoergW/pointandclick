@@ -1,8 +1,24 @@
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from pacframework.core.navigation.geometry import BoundingBox, Point, Polygon
+
+
+class EntranceModel(BaseModel):
+    """Sub-model for entrance configuration defining spawn state."""
+
+    position: Point = Field(description="Spawn coordinates.")
+    direction: Literal["left", "right", "up", "down"] | None = Field(default=None, description="Spawn direction.")
+    initial_action: str | None = Field(default=None, description="Spawn action.")
+
+    @model_validator(mode="before")
+    @classmethod
+    def validate_before(cls, data: Any) -> Any:
+        """Allow coercion of simple coord lists [x, y] to EntranceModel."""
+        if isinstance(data, (list, tuple)) and len(data) == 2:
+            return {"position": data}
+        return data
 
 
 class HotspotModel(BaseModel):
@@ -24,7 +40,7 @@ class PlayerSceneModel(BaseModel):
     start_point: Point | None = Field(default=None, description="Default spawn position for the player.")
     walkbox: Polygon = Field(description="Polygon defining the walkable area.")
     initial_action: str | None = Field(default="wait", description="Starting action/state of the player character.")
-    entrances: dict[str, Point] | None = Field(
+    entrances: dict[str, EntranceModel] | None = Field(
         default=None, description="Spawn coordinates for the player when transitioning from specific scenes."
     )
 

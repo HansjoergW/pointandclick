@@ -15,7 +15,10 @@
     ],
     "initial_action": "wait",
     "entrances": {
-      "room_street": [520, 75]
+      "room_street": {
+        "position": [520, 75],
+        "direction": "down"
+      }
     }
   },
   "hotspots": [
