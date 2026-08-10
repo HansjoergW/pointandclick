@@ -121,11 +121,13 @@ class MovingEntity(Entity):
 
     def update(self, delta_time: float) -> None:
         """Update entity position and advance animation clock."""
-        if self.paused or not self.waypoints:
-            self.anim_time = 0.0
+        if self.paused:
             return
 
         self.anim_time += delta_time
+
+        if not self.waypoints:
+            return
 
         target_pt = self.waypoints[0]
         target_x, target_y = float(target_pt.x), float(target_pt.y)
@@ -195,6 +197,7 @@ class PlayerCharacter(MovingEntity):
             self.waypoints = path[1:]
         else:
             self.waypoints = path
+        self.anim_time = 0.0
 
     def on_destination_reached(self) -> None:
         if self.on_arrival:
@@ -241,6 +244,7 @@ class SceneryCharacter(MovingEntity):
 
         target = self.patrol_path[self._current_patrol_idx]
         self.waypoints = [target]
+        self.anim_time = 0.0
 
     def on_destination_reached(self) -> None:
         """Selects the next waypoint on the patrol path."""

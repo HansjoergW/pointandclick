@@ -17,6 +17,7 @@ class AnimationAction(Enum):
     HURT = "hurt"
     DIE = "die"
     ROLL = "roll"
+    WAIT = "wait"
 
 
 class AnimationDirection(Enum):

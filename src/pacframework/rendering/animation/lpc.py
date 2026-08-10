@@ -101,6 +101,11 @@ class LPCSpriteSheet:
                             frames.append(tex)
                         self._cache[(action, dir_idx)] = frames
 
+            # Generate WAIT animation using the first 2 frames of CAST
+            for dir_idx in range(4):
+                cast_frames = self._cache.get((LPCAction.CAST, dir_idx), [])
+                self._cache[(LPCAction.WAIT, dir_idx)] = cast_frames[:2] if len(cast_frames) >= 2 else cast_frames
+
             self._textures_loaded = True
             logger.info("LPCSpriteSheet: Successfully parsed LPC spritesheet from %s", self.sheet_path)
         except Exception as e:
@@ -125,7 +130,7 @@ class LPCSpriteSheet:
         """
         self._load_textures()
 
-        if action not in ACTION_CONFIG:
+        if action not in ACTION_CONFIG and action != LPCAction.WAIT:
             raise ActionNotAvailable(
                 action.value,
                 f"LPC spritesheet does not support action '{action}'",

@@ -70,7 +70,12 @@ class MovingEntityRenderer(Drawable):
                     frame_offset = int((entity.anim_time * entity.walk_fps) % len(textures))
                     texture = textures[frame_offset]
                 else:
-                    texture = entity.animator.get_idle_texture(direction)
+                    try:
+                        textures = entity.animator.get_animation_textures(AnimationAction.WAIT, direction)
+                        frame_offset = int((entity.anim_time * 2.0) % len(textures))
+                        texture = textures[frame_offset]
+                    except Exception:
+                        texture = entity.animator.get_idle_texture(direction)
 
                 draw_width = entity.frame_width * entity.scale
                 draw_height = entity.frame_height * entity.scale
