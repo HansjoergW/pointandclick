@@ -70,12 +70,14 @@ class MovingEntity(Entity):
         radius: float = 16.0,
         ground_offset: float = -10.0,
         animator: SpriteSheetAnimator | None = None,
+        draw_shadow: bool = True,
     ) -> None:
         super().__init__(x=x, y=y, scale=scale, radius=radius, ground_offset=ground_offset)
         self.speed: float = speed
         self.animator: SpriteSheetAnimator | None = animator
         self.waypoints: list[Point] = []
         self.facing_angle: float = 0.0  # Angle in radians
+        self.draw_shadow: bool = draw_shadow
 
         # Animation State
         self.anim_time: float = 0.0
@@ -220,6 +222,7 @@ class SceneryCharacter(MovingEntity):
         radius: float = 16.0,
         ground_offset: float = -10.0,
         animator: SpriteSheetAnimator | None = None,
+        draw_shadow: bool = True,
     ) -> None:
         super().__init__(
             x=x,
@@ -229,6 +232,7 @@ class SceneryCharacter(MovingEntity):
             radius=radius,
             ground_offset=ground_offset,
             animator=animator,
+            draw_shadow=draw_shadow,
         )
         self.patrol_path: list[Point] = patrol_path
         self.patrol_mode: Literal["pingpong", "loop"] = patrol_mode

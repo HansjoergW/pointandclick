@@ -72,7 +72,6 @@ class LPCSpriteSheet:
 
         try:
             self.full_sheet = arcade.load_texture(self.sheet_path)
-            height = self.full_sheet.height
 
             # Parse each action
             for action, config in ACTION_CONFIG.items():
@@ -81,7 +80,7 @@ class LPCSpriteSheet:
 
                 # HURT and DIE share row 20 and do not have direction blocks
                 if action in (LPCAction.HURT, LPCAction.DIE):
-                    y = height - (start_row + 1) * self.frame_height
+                    y = start_row * self.frame_height
                     frames = []
                     for col in range(frame_count):
                         x = col * self.frame_width
@@ -93,7 +92,7 @@ class LPCSpriteSheet:
                     # Parse all 4 direction blocks
                     for dir_idx in range(4):
                         row = start_row + dir_idx
-                        y = height - (row + 1) * self.frame_height
+                        y = row * self.frame_height
                         frames = []
                         for col in range(frame_count):
                             x = col * self.frame_width

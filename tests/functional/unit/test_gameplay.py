@@ -453,11 +453,11 @@ class TestPlayerCharacter:
 
         # Test East (approx 0 degrees)
         player.facing_angle = 0.0
-        assert renderer.get_current_direction() == AnimationDirection.WEST
+        assert renderer.get_current_direction() == AnimationDirection.EAST
         player.facing_angle = math.radians(30.0)
-        assert renderer.get_current_direction() == AnimationDirection.WEST
+        assert renderer.get_current_direction() == AnimationDirection.EAST
         player.facing_angle = math.radians(340.0)
-        assert renderer.get_current_direction() == AnimationDirection.WEST
+        assert renderer.get_current_direction() == AnimationDirection.EAST
 
         # Test North (approx 90 degrees)
         player.facing_angle = math.radians(90.0)
@@ -469,11 +469,11 @@ class TestPlayerCharacter:
 
         # Test West (approx 180 degrees)
         player.facing_angle = math.radians(180.0)
-        assert renderer.get_current_direction() == AnimationDirection.EAST
+        assert renderer.get_current_direction() == AnimationDirection.WEST
         player.facing_angle = math.radians(140.0)
-        assert renderer.get_current_direction() == AnimationDirection.EAST
+        assert renderer.get_current_direction() == AnimationDirection.WEST
         player.facing_angle = math.radians(220.0)
-        assert renderer.get_current_direction() == AnimationDirection.EAST
+        assert renderer.get_current_direction() == AnimationDirection.WEST
 
         # Test South (approx 270 degrees)
         player.facing_angle = math.radians(270.0)

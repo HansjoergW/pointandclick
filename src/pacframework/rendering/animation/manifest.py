@@ -1,0 +1,170 @@
+"""Manifest-based Sprite Sheet — Parser and texture supplier for custom JSON-defined layout spritesheets.
+
+Provides parsing for sprite sheets defined via a JSON manifest matching sprite.schema.json,
+allowing retrieval of individual animation frame sequences for all standard actions and directions.
+"""
+
+import json
+import logging
+from pathlib import Path
+from typing import Any
+
+import arcade
+
+from pacframework.exceptions import ActionNotAvailable
+from pacframework.rendering.animation.provider import AnimationAction, AnimationDirection, SpriteSheetAnimationProvider
+
+logger = logging.getLogger(__name__)
+
+
+class ManifestSpriteSheet(SpriteSheetAnimationProvider):
+    """Parser and loader for JSON manifest-defined custom spritesheets."""
+
+    def __init__(self, manifest_path: Path | str) -> None:
+        """Initialize the manifest sprite sheet.
+
+        Args:
+            manifest_path: Path to the JSON manifest file.
+        """
+        self.manifest_path = Path(manifest_path)
+        self._textures_loaded = False
+        self.full_sheet: arcade.Texture | None = None
+        self.frame_width = 0
+        self.frame_height = 0
+        self.animations_config: dict[str, Any] = {}
+        self._cache: dict[str, list[arcade.Texture]] = {}
+
+    def _load_textures(self) -> None:
+        """Load and parse the JSON manifest and extract textures."""
+        if self._textures_loaded:
+            return
+
+        if not self.manifest_path.exists():
+            raise FileNotFoundError(f"Manifest file not found at: {self.manifest_path}")
+
+        try:
+            with open(self.manifest_path, encoding="utf-8") as f:
+                data = json.load(f)
+
+            # Resolve image path relative to the manifest file's directory
+            image_rel_path = data["image"]
+            image_path = self.manifest_path.parent / image_rel_path
+
+            if not image_path.exists():
+                raise FileNotFoundError(f"Sprite sheet image not found at: {image_path}")
+
+            self.frame_width = data["frame_size"]["width"]
+            self.frame_height = data["frame_size"]["height"]
+            self.animations_config = data.get("animations", {})
+
+            self.full_sheet = arcade.load_texture(image_path)
+            width = self.full_sheet.width
+
+            cols = width // self.frame_width
+
+            # Extract frames for each animation key
+            for anim_name, config in self.animations_config.items():
+                frames_def = config.get("frames", [])
+                frames = []
+                for frame_def in frames_def:
+                    if isinstance(frame_def, int):
+                        col = frame_def % cols
+                        row = frame_def // cols
+                    elif isinstance(frame_def, (list, tuple)) and len(frame_def) == 2:
+                        col, row = frame_def
+                    else:
+                        raise ValueError(f"Invalid frame definition in {anim_name}: {frame_def}")
+
+                    x = col * self.frame_width
+                    y = row * self.frame_height
+                    tex = self.full_sheet.crop(x, y, self.frame_width, self.frame_height)
+                    frames.append(tex)
+
+                self._cache[anim_name] = frames
+
+            self._textures_loaded = True
+            logger.info("ManifestSpriteSheet: Successfully loaded sprite manifest from %s", self.manifest_path)
+        except Exception as e:
+            logger.error("Failed to load manifest sprite sheet: %s", e)
+            raise
+
+    def get_animation_textures(
+        self, action: AnimationAction, direction: AnimationDirection | None = None
+    ) -> list[arcade.Texture]:
+        """Retrieve the list of textures for a specific action and direction.
+
+        Args:
+            action: The AnimationAction enum value.
+            direction: Optional AnimationDirection enum value.
+
+        Returns:
+            List of arcade.Texture frames for the requested animation sequence.
+
+        Raises:
+            ActionNotAvailable: If the requested action is not supported.
+        """
+        self._load_textures()
+
+        # Check candidate keys in order
+        candidates = []
+        if direction:
+            candidates.append(f"{action.value}_{direction.value}")
+        candidates.append(action.value)
+
+        # Fallbacks for WAIT action
+        if action == AnimationAction.WAIT:
+            if direction:
+                candidates.append(f"idle_{direction.value}")
+            candidates.append("idle")
+            # If wait/idle is not found, we can fall back to first frame of walk
+            if direction:
+                walk_key = f"walk_{direction.value}"
+                if walk_key in self._cache:
+                    walk_frames = self._cache[walk_key]
+                    if walk_frames:
+                        return [walk_frames[0]]
+
+        # Find the first matching candidate in the cache
+        for cand in candidates:
+            if cand in self._cache:
+                return self._cache[cand]
+
+        raise ActionNotAvailable(
+            action.value,
+            f"Sprite manifest {self.manifest_path} does not support action '{action.value}'",
+        )
+
+    def get_idle_texture(self, direction: AnimationDirection = AnimationDirection.SOUTH) -> arcade.Texture:
+        """Retrieve the idle texture for a specific direction.
+
+        Args:
+            direction: AnimationDirection enum value. Default SOUTH.
+
+        Returns:
+            An arcade.Texture representing the idle/standing frame.
+
+        Raises:
+            ActionNotAvailable: If the idle animation/action is not supported by this sprite.
+        """
+        self._load_textures()
+
+        # Try to resolve idle from WAIT action
+        try:
+            wait_textures = self.get_animation_textures(AnimationAction.WAIT, direction)
+            if wait_textures:
+                return wait_textures[0]
+        except ActionNotAvailable:
+            pass
+
+        # Try to resolve idle from WALK action
+        try:
+            walk_textures = self.get_animation_textures(AnimationAction.WALK, direction)
+            if walk_textures:
+                return walk_textures[0]
+        except ActionNotAvailable:
+            pass
+
+        raise ActionNotAvailable(
+            "idle",
+            f"Idle texture unavailable on {self.manifest_path}",
+        )

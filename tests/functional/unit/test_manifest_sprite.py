@@ -1,0 +1,68 @@
+"""Headless tests for the ManifestSpriteSheet loader and parser."""
+
+from pathlib import Path
+
+import arcade
+import pytest
+
+from pacframework.exceptions import ActionNotAvailable
+from pacframework.rendering.animation import (
+    AnimationAction,
+    AnimationDirection,
+    ManifestSpriteSheet,
+    SpriteSheetAnimationProvider,
+)
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+RAT_MANIFEST_PATH = PROJECT_ROOT / "assets" / "sprites" / "animals" / "rat.json"
+
+
+def test_manifest_spritesheet_parsing() -> None:
+    """Verifies that ManifestSpriteSheet correctly parses custom JSON-defined sprite sheets."""
+    # We need a headless arcade window context to load textures
+    win = arcade.Window(800, 600, visible=False)
+    assert win is not None
+
+    sheet = ManifestSpriteSheet(RAT_MANIFEST_PATH)
+
+    # Verify Protocol compliance
+    assert isinstance(sheet, SpriteSheetAnimationProvider)
+
+    # 1. Test WALK animation (3 frames from rat.json)
+    walk_up = sheet.get_animation_textures(AnimationAction.WALK, AnimationDirection.NORTH)
+    assert len(walk_up) == 3
+    assert all(isinstance(tex, arcade.Texture) for tex in walk_up)
+
+    walk_east = sheet.get_animation_textures(AnimationAction.WALK, AnimationDirection.EAST)
+    assert len(walk_east) == 3
+
+    # 2. Test WAIT animation (which is not explicitly defined in rat.json, should fall back to first frame of walk)
+    wait_north = sheet.get_animation_textures(AnimationAction.WAIT, AnimationDirection.NORTH)
+    assert len(wait_north) == 1
+    assert wait_north[0] == walk_up[0]
+
+    # 3. Test get_idle_texture (first frame of WAIT or WALK)
+    idle_north = sheet.get_idle_texture(AnimationDirection.NORTH)
+    assert isinstance(idle_north, arcade.Texture)
+    assert idle_north == walk_up[0]
+
+    idle_east = sheet.get_idle_texture(AnimationDirection.EAST)
+    assert idle_east == walk_east[0]
+
+
+def test_manifest_spritesheet_invalid_action() -> None:
+    """Verifies that unsupported actions raise ActionNotAvailable."""
+    win = arcade.Window(800, 600, visible=False)
+    assert win is not None
+
+    sheet = ManifestSpriteSheet(RAT_MANIFEST_PATH)
+
+    with pytest.raises(ActionNotAvailable, match="does not support action"):
+        sheet.get_animation_textures(AnimationAction.CAST, AnimationDirection.NORTH)
+
+
+def test_manifest_spritesheet_not_found() -> None:
+    """Verifies that ManifestSpriteSheet raises FileNotFoundError if path is invalid."""
+    sheet = ManifestSpriteSheet(PROJECT_ROOT / "assets" / "sprites" / "animals" / "non_existent.json")
+    with pytest.raises(FileNotFoundError):
+        sheet.get_animation_textures(AnimationAction.WALK, AnimationDirection.NORTH)

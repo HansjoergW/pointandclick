@@ -58,6 +58,7 @@ Sonst:
    - man müsste "den Flow" flexiler definieren können. also dinge, die parallel und squentiell ablaufen müssen/können.
    - cutscene_runner vielleicht besser als state maschine, anstatt if-else konstrukt.
 - scrolling scenes sollten möglich sein, das könnte das ganze noch etwas interessanter machen und ganze Rätsel in einer einzigen Szene ermöglichen
+- Animation Türe öffnen
 
 
 

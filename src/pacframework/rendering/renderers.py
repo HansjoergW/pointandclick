@@ -42,26 +42,27 @@ class MovingEntityRenderer(Drawable):
         if 45.0 <= angle_deg < 135.0:
             return AnimationDirection.NORTH
         elif 135.0 <= angle_deg < 225.0:
-            return AnimationDirection.EAST
+            return AnimationDirection.WEST
         elif 225.0 <= angle_deg < 315.0:
             return AnimationDirection.SOUTH
         else:
-            return AnimationDirection.WEST
+            return AnimationDirection.EAST
 
     def draw(self) -> None:
         """Render character shadow and sprite or fallback vector shapes."""
         entity = self.entity
         try:
             # Shadow
-            shadow_width = entity.radius * 2.2
-            shadow_height = entity.radius * 0.7
-            shadow_rect = arcade.rect.LBWH(
-                entity.x - (shadow_width / 2),
-                entity.y - (shadow_height / 2),
-                shadow_width,
-                shadow_height,
-            )
-            arcade.draw_rect_filled(shadow_rect, (0, 0, 0, 110))
+            if entity.draw_shadow:
+                shadow_width = entity.radius * 2.2
+                shadow_height = entity.radius * 0.7
+                shadow_rect = arcade.rect.LBWH(
+                    entity.x - (shadow_width / 2),
+                    entity.y - (shadow_height / 2),
+                    shadow_width,
+                    shadow_height,
+                )
+                arcade.draw_rect_filled(shadow_rect, (0, 0, 0, 110))
 
             if entity.animator:
                 direction = self.get_current_direction()
@@ -165,12 +166,15 @@ class PatrollingCharacterRenderer(Drawable):
 
         animator = None
         try:
-            from pacframework.rendering.animation.lpc import LPCSpriteSheet
+            image_path = str(self.model.image)
+            if image_path.endswith(".json"):
+                from pacframework.rendering.animation.manifest import ManifestSpriteSheet
 
-            # We assume LPC character spritesheet setup
-            animator = LPCSpriteSheet(
-                self.model.image,
-            )
+                animator = ManifestSpriteSheet(self.model.image)
+            else:
+                from pacframework.rendering.animation.lpc import LPCSpriteSheet
+
+                animator = LPCSpriteSheet(self.model.image)
         except Exception as e:
             logger.debug("Failed to load animator for %s: %s", self.model.image, e)
 
@@ -183,6 +187,7 @@ class PatrollingCharacterRenderer(Drawable):
             scale=self.model.scale,
             ground_offset=self.model.ground_offset,
             animator=animator,
+            draw_shadow=self.model.draw_shadow,
         )
         self._renderer = MovingEntityRenderer(self.character)
         if self.model.id and self.scene_manager:

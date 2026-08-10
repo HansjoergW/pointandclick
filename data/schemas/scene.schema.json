@@ -74,6 +74,7 @@
                     "scale": { "type": "number" },
                     "speed": { "type": "number" },
                     "ground_offset": { "type": "integer" },
+                    "draw_shadow": { "type": "boolean" },
                     "patrol": {
                       "type": "object",
                       "required": ["waypoints"],

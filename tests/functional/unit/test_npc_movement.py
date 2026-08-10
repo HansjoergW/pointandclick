@@ -18,6 +18,17 @@ def test_patrol_path_parsing():
     assert drawing.patrol.mode == "pingpong"
     assert len(drawing.patrol.waypoints) == 2
     assert drawing.speed == 100.0
+    assert drawing.draw_shadow is True
+
+    # Test drawing shadow false
+    drawing_no_shadow = PatrollingCharacterDrawingModel(
+        type="patrolling_character",
+        image="assets/sprites/old_man/old_man_sheet.png",
+        patrol=patrol,
+        speed=100.0,
+        draw_shadow=False,
+    )
+    assert drawing_no_shadow.draw_shadow is False
 
 
 def test_scenery_character_patrol_pingpong():

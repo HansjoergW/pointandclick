@@ -77,6 +77,7 @@ class PatrollingCharacterDrawingModel(DrawingBaseModel):
     speed: float = Field(default=100.0, description="Movement speed in pixels per second.")
     patrol: PatrolPathModel = Field(description="Patrolling configuration.")
     ground_offset: int = Field(default=-10, description="Visual Y draw offset for character sorting.")
+    draw_shadow: bool = Field(default=True, description="Whether to render a drop shadow.")
 
 
 DrawingModel = Annotated[
