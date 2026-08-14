@@ -9,7 +9,12 @@ from collections.abc import Callable
 from typing import Any, Literal, Protocol
 
 from pacframework.core.navigation.geometry import Point, Polygon
-from pacframework.core.navigation.pathfinding import find_path
+from pacframework.core.navigation.movement_controller import (
+    DestinationMovementController,
+    MovementController,
+    PatrolMovementController,
+    StaticMovementController,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -75,7 +80,7 @@ class MovingEntity(Entity):
         super().__init__(x=x, y=y, scale=scale, radius=radius, ground_offset=ground_offset)
         self.speed: float = speed
         self.animator: SpriteSheetAnimator | None = animator
-        self.waypoints: list[Point] = []
+        self.movement_controller: MovementController = StaticMovementController()
         self.facing_angle: float = 0.0  # Angle in radians
         self.draw_shadow: bool = draw_shadow
 
@@ -85,6 +90,16 @@ class MovingEntity(Entity):
         self.frame_width: int = 64
         self.frame_height: int = 64
         self.paused: bool = False
+
+    @property
+    def waypoints(self) -> list[Point]:
+        """Expose waypoints from the active movement controller."""
+        return self.movement_controller.waypoints
+
+    @waypoints.setter
+    def waypoints(self, value: list[Point]) -> None:
+        """Set waypoints on the active movement controller."""
+        self.movement_controller.waypoints = value
 
     @property
     def current_direction(self) -> str:
@@ -114,7 +129,7 @@ class MovingEntity(Entity):
     @property
     def is_moving(self) -> bool:
         """Check if entity is currently moving."""
-        return len(self.waypoints) > 0 and not self.paused
+        return self.movement_controller.is_moving and not self.paused
 
     def set_position(self, x: float, y: float) -> None:
         """Set position directly and clear active movement."""
@@ -123,35 +138,7 @@ class MovingEntity(Entity):
 
     def update(self, delta_time: float) -> None:
         """Update entity position and advance animation clock."""
-        if self.paused:
-            return
-
-        self.anim_time += delta_time
-
-        if not self.waypoints:
-            return
-
-        target_pt = self.waypoints[0]
-        target_x, target_y = float(target_pt.x), float(target_pt.y)
-        dx = target_x - self.x
-        dy = target_y - self.y
-        distance = math.hypot(dx, dy)
-
-        if distance > 0:
-            self.facing_angle = math.atan2(dy, dx)
-
-        move_step = self.speed * delta_time
-
-        if distance <= move_step:
-            self.x = target_x
-            self.y = target_y
-            self.waypoints.pop(0)
-            if not self.waypoints:
-                self.anim_time = 0.0
-                self.on_destination_reached()
-        else:
-            self.x += (dx / distance) * move_step
-            self.y += (dy / distance) * move_step
+        self.movement_controller.update(delta_time, self)
 
     def on_destination_reached(self) -> None:
         """Hook called when final waypoint is reached."""
@@ -180,7 +167,20 @@ class PlayerCharacter(MovingEntity):
             ground_offset=ground_offset,
             animator=animator,
         )
-        self.on_arrival: Callable[[], None] | None = None
+        self.movement_controller = DestinationMovementController()
+
+    @property
+    def on_arrival(self) -> Callable[[], None] | None:
+        """Get the on_arrival callback from the destination controller."""
+        if isinstance(self.movement_controller, DestinationMovementController):
+            return self.movement_controller.on_arrival
+        return None
+
+    @on_arrival.setter
+    def on_arrival(self, value: Callable[[], None] | None) -> None:
+        """Set the on_arrival callback on the destination controller."""
+        if isinstance(self.movement_controller, DestinationMovementController):
+            self.movement_controller.on_arrival = value
 
     def set_position(self, x: float, y: float) -> None:
         super().set_position(x, y)
@@ -192,20 +192,12 @@ class PlayerCharacter(MovingEntity):
         walkbox: Polygon | None = None,
         on_arrival: Callable[[], None] | None = None,
     ) -> None:
-        self.on_arrival = on_arrival
-        start_pt = Point(x=int(self.x), y=int(self.y))
-        path = find_path(start_pt, target, walkbox)
-        if len(path) > 1 and path[0].x == start_pt.x and path[0].y == start_pt.y:
-            self.waypoints = path[1:]
+        if isinstance(self.movement_controller, DestinationMovementController):
+            self.movement_controller.set_destination(self, target, walkbox, on_arrival)
         else:
-            self.waypoints = path
-        self.anim_time = 0.0
-
-    def on_destination_reached(self) -> None:
-        if self.on_arrival:
-            callback = self.on_arrival
-            self.on_arrival = None
-            callback()
+            logger.warning(
+                "set_destination called on PlayerCharacter but active controller is not DestinationMovementController."
+            )
 
 
 class SceneryCharacter(MovingEntity):
@@ -234,39 +226,30 @@ class SceneryCharacter(MovingEntity):
             animator=animator,
             draw_shadow=draw_shadow,
         )
-        self.patrol_path: list[Point] = patrol_path
-        self.patrol_mode: Literal["pingpong", "loop"] = patrol_mode
-        self._current_patrol_idx: int = 0
-        self._direction: int = 1  # 1 for forward, -1 for backward (pingpong)
+        self.movement_controller = PatrolMovementController(patrol_path, patrol_mode)
 
-        # Start patrol immediately
-        self._set_next_patrol_waypoint()
+    @property
+    def patrol_path(self) -> list[Point]:
+        """Expose patrol path from the active patrol controller."""
+        if isinstance(self.movement_controller, PatrolMovementController):
+            return self.movement_controller.patrol_path
+        return []
 
-    def _set_next_patrol_waypoint(self) -> None:
-        if not self.patrol_path:
-            return
+    @patrol_path.setter
+    def patrol_path(self, value: list[Point]) -> None:
+        """Set patrol path on the active patrol controller."""
+        if isinstance(self.movement_controller, PatrolMovementController):
+            self.movement_controller.patrol_path = value
 
-        target = self.patrol_path[self._current_patrol_idx]
-        self.waypoints = [target]
-        self.anim_time = 0.0
+    @property
+    def patrol_mode(self) -> str:
+        """Expose patrol mode from the active patrol controller."""
+        if isinstance(self.movement_controller, PatrolMovementController):
+            return self.movement_controller.patrol_mode
+        return "pingpong"
 
-    def on_destination_reached(self) -> None:
-        """Selects the next waypoint on the patrol path."""
-        n = len(self.patrol_path)
-        if n <= 1:
-            return
-
-        if self.patrol_mode == "loop":
-            self._current_patrol_idx = (self._current_patrol_idx + 1) % n
-        else:  # pingpong
-            next_idx = self._current_patrol_idx + self._direction
-            if next_idx >= n:
-                self._direction = -1
-                self._current_patrol_idx = n - 2
-            elif next_idx < 0:
-                self._direction = 1
-                self._current_patrol_idx = 1
-            else:
-                self._current_patrol_idx = next_idx
-
-        self._set_next_patrol_waypoint()
+    @patrol_mode.setter
+    def patrol_mode(self, value: Literal["pingpong", "loop"]) -> None:
+        """Set patrol mode on the active patrol controller."""
+        if isinstance(self.movement_controller, PatrolMovementController):
+            self.movement_controller.patrol_mode = value
