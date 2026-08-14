@@ -87,13 +87,7 @@ class MovingEntity(Entity):
         self.draw_shadow: bool = draw_shadow
         self.render_y_offset: float = render_y_offset
         self.perspective_scaling: Any = perspective_scaling
-        self._perspective_a: float = 0.0
-        self._perspective_b: float = 0.0
-        if self.perspective_scaling is not None:
-            ps = self.perspective_scaling
-            if ps.scale_near > 0 and ps.scale_far > 0 and ps.y_far != ps.y_near:
-                self._perspective_a = (1.0 / ps.scale_far - 1.0 / ps.scale_near) / (ps.y_far - ps.y_near)
-                self._perspective_b = 1.0 / ps.scale_near - self._perspective_a * ps.y_near
+
         # Animation State
         self.anim_time: float = 0.0
         self.walk_fps: float = 10.0
@@ -108,14 +102,17 @@ class MovingEntity(Entity):
             return self.scale
 
         ps = self.perspective_scaling
+        if ps.y_far == ps.y_near:
+            return ps.scale_near
+
+        # Clamp Y coordinate between y_near and y_far
         y_min = min(ps.y_near, ps.y_far)
         y_max = max(ps.y_near, ps.y_far)
         clamped_y = max(y_min, min(y_max, self.y))
 
-        denom = self._perspective_a * clamped_y + self._perspective_b
-        if denom > 0:
-            return 1.0 / denom
-        return self.scale
+        # Linear interpolation
+        t = (clamped_y - ps.y_near) / (ps.y_far - ps.y_near)
+        return ps.scale_near + t * (ps.scale_far - ps.scale_near)
 
     @property
     def waypoints(self) -> list[Point]:

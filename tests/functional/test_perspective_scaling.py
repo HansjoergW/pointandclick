@@ -23,12 +23,9 @@ def test_perspective_scaling_interpolation():
     entity.y = 90.0
     assert math.isclose(entity.current_scale, 0.5)
 
-    # Non-linear test at Y=60.0
-    # a = (1.0/0.5 - 1.0/1.0) / (80.0 - 40.0) = (2.0 - 1.0) / 40.0 = 1.0/40.0 = 0.025
-    # b = 1.0/1.0 - a * 40.0 = 1.0 - 0.025 * 40.0 = 0.0
-    # For Y=60.0, scale(60.0) = 1.0 / (0.025 * 60.0 + 0.0) = 1.0 / 1.5 = 0.6666...
+    # Linear interpolation test at Y=60.0 (halfway between 40 and 80 should be 0.75)
     entity.y = 60.0
-    assert math.isclose(entity.current_scale, 1.0 / 1.5)
+    assert math.isclose(entity.current_scale, 0.75)
 
 
 def test_perspective_scaling_speed_modification():
