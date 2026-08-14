@@ -80,8 +80,45 @@ class PatrollingCharacterDrawingModel(DrawingBaseModel):
     draw_shadow: bool = Field(default=True, description="Whether to render a drop shadow.")
 
 
+class PatrolMovementConfigModel(BaseModel):
+    """Configuration for patrol movement pattern."""
+
+    movement_type: Literal["patrol"] = Field(default="patrol", alias="type")
+    waypoints: list[Point] = Field(description="Coordinates defining the patrol path.")
+    mode: Literal["pingpong", "loop"] = Field(default="pingpong", description="Patrol path completion behavior.")
+    model_config = {"populate_by_name": True}
+
+
+class EllipseMovementConfigModel(BaseModel):
+    """Configuration for elliptical movement pattern."""
+
+    movement_type: Literal["ellipse"] = Field(default="ellipse", alias="type")
+    center: Point = Field(description="Center coordinate of the ellipse.")
+    radius_x: float = Field(description="Radius along the X axis.")
+    radius_y: float = Field(description="Radius along the Y axis.")
+    model_config = {"populate_by_name": True}
+
+
+MovementConfigModel = Annotated[
+    PatrolMovementConfigModel | EllipseMovementConfigModel,
+    Field(discriminator="movement_type"),
+]
+
+
+class MovingCharacterDrawingModel(DrawingBaseModel):
+    """Character/Sprite scenery object that moves using a configured movement pattern."""
+
+    draw_type: Literal["moving_character"] = Field(default="moving_character", alias="type")
+    image: str = Field(description="Relative path to the character spritesheet png or json.")
+    scale: float = Field(default=1.5, description="Visual scale factor of the character.")
+    speed: float = Field(default=100.0, description="Movement speed in pixels per second.")
+    movement: MovementConfigModel = Field(description="Movement configuration pattern.")
+    ground_offset: int = Field(default=-10, description="Visual Y draw offset for character sorting.")
+    draw_shadow: bool = Field(default=True, description="Whether to render a drop shadow.")
+
+
 DrawingModel = Annotated[
-    StaticImageDrawingModel | PatrollingCharacterDrawingModel,
+    StaticImageDrawingModel | PatrollingCharacterDrawingModel | MovingCharacterDrawingModel,
     Field(discriminator="draw_type"),
 ]
 

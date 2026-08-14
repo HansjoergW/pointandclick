@@ -32,7 +32,7 @@
             "properties": {
               "type": {
                 "type": "string",
-                "enum": ["static_img_object", "patrolling_character"]
+                "enum": ["static_img_object", "patrolling_character", "moving_character"]
               },
               "id": {
                 "type": "string",
@@ -94,6 +94,75 @@
                           "enum": ["pingpong", "loop"]
                         }
                       }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": { "type": { "const": "moving_character" } }
+                },
+                "then": {
+                  "required": ["image", "movement"],
+                  "properties": {
+                    "image": { "type": "string" },
+                    "scale": { "type": "number" },
+                    "speed": { "type": "number" },
+                    "ground_offset": { "type": "integer" },
+                    "draw_shadow": { "type": "boolean" },
+                    "movement": {
+                      "type": "object",
+                      "required": ["type"],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": ["patrol", "ellipse"]
+                        }
+                      },
+                      "allOf": [
+                        {
+                          "if": {
+                            "properties": { "type": { "const": "patrol" } }
+                          },
+                          "then": {
+                            "required": ["waypoints"],
+                            "properties": {
+                              "waypoints": {
+                                "type": "array",
+                                "items": {
+                                  "type": "array",
+                                  "items": { "type": "number" },
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                },
+                                "minItems": 1
+                              },
+                              "mode": {
+                                "type": "string",
+                                "enum": ["pingpong", "loop"]
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "if": {
+                            "properties": { "type": { "const": "ellipse" } }
+                          },
+                          "then": {
+                            "required": ["center", "radius_x", "radius_y"],
+                            "properties": {
+                              "center": {
+                                "type": "array",
+                                "items": { "type": "number" },
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "radius_x": { "type": "number" },
+                              "radius_y": { "type": "number" }
+                            }
+                          }
+                        }
+                      ]
                     }
                   }
                 }

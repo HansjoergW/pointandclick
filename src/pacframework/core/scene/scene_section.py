@@ -98,8 +98,13 @@ class SceneSection(arcade.Section):
             self._foreground_texture = None
 
         # Instanstiate scenery renderers once
-        from pacframework.core.json.models import PatrollingCharacterDrawingModel, StaticImageDrawingModel
+        from pacframework.core.json.models import (
+            MovingCharacterDrawingModel,
+            PatrollingCharacterDrawingModel,
+            StaticImageDrawingModel,
+        )
         from pacframework.rendering.renderers import (
+            MovingCharacterRenderer,
             PatrollingCharacterRenderer,
             StaticImageSceneryRenderer,
         )
@@ -110,6 +115,10 @@ class SceneSection(arcade.Section):
                 self._scenery_renderers.append(StaticImageSceneryRenderer(d))
             elif isinstance(d, PatrollingCharacterDrawingModel):
                 r = PatrollingCharacterRenderer(d, self.scene_manager)
+                r._ensure_character()
+                self._scenery_renderers.append(r)
+            elif isinstance(d, MovingCharacterDrawingModel):
+                r = MovingCharacterRenderer(d, self.scene_manager)
                 r._ensure_character()
                 self._scenery_renderers.append(r)
 

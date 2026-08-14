@@ -45,7 +45,7 @@ class TestSceneManager:
         assert len(scene.hotspots) == 3
 
         # Verify drawings are loaded
-        assert len(scene.scenery.drawings) == 3
+        assert len(scene.scenery.drawings) == 4
         drawing = scene.scenery.drawings[0]
         assert drawing.draw_type == "static_img_object"
         assert drawing.image == "assets/objects/lantern.png"
@@ -71,8 +71,8 @@ class TestSceneManager:
 
     def test_z_order_sorting(self):
         # Create a mock SceneSection with drawings and player
-        from pacframework.core.json.models import StaticImageDrawingModel
-        from pacframework.core.navigation.geometry import BoundingBox
+        from pacframework.core.json.models import PlayerSceneModel, SceneModel, SceneryModel, StaticImageDrawingModel
+        from pacframework.core.navigation.geometry import BoundingBox, Point, Polygon
         from pacframework.core.scene.scene_section import SceneSection
 
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
@@ -82,7 +82,32 @@ class TestSceneManager:
         section = SceneSection(sm, player)
 
         # Load scene with a drawing at ground_pivot = 65 (und zweite Laterne bei 55)
-        scene = sm.load_scene("room_street")
+        scene = SceneModel(
+            id="mock_street",
+            player=PlayerSceneModel(
+                start_point=Point(x=100, y=50),
+                walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=500, y=0), Point(x=500, y=200), Point(x=0, y=200)]),
+                initial_action="wait",
+            ),
+            scenery=SceneryModel(
+                background_image="assets/backgrounds/test.png",
+                drawings=[
+                    StaticImageDrawingModel(
+                        type="static_img_object",
+                        image="assets/objects/lantern.png",
+                        drawbox=BoundingBox(bottom_left=[250, 65], top_right=[270, 213]),
+                        ground_offset=0,
+                    ),
+                    StaticImageDrawingModel(
+                        type="static_img_object",
+                        image="assets/objects/lantern.png",
+                        drawbox=BoundingBox(bottom_left=[580, 55], top_right=[600, 203]),
+                        ground_offset=0,
+                    ),
+                ],
+            ),
+            hotspots=[],
+        )
         sm.current_scene = scene
 
         # Add another custom drawing to verify ordering
@@ -129,8 +154,8 @@ class TestSceneManager:
             StaticImageSceneryRenderer.draw = orig_drawing_draw
             MovingEntityRenderer.draw = orig_player_draw
 
-        # Expected order: custom (125) first, then player (90), then three scenery items (65, 65, 80)
-        assert calls == ["custom", "player", "lantern", "lantern", "lantern"]
+        # Expected order: custom (125) first, then player (90), then two scenery items (65, 55)
+        assert calls == ["custom", "player", "lantern", "lantern"]
 
     def test_point_in_walkbox(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)

@@ -220,3 +220,51 @@ class PatrolMovementController(MovementController):
                 self._current_patrol_idx = 1
             else:
                 self._current_patrol_idx = next_idx
+
+
+class EllipseMovementController(MovementController):
+    """Moves the entity along an elliptical orbit path."""
+
+    def __init__(
+        self,
+        center: Point,
+        radius_x: float,
+        radius_y: float,
+    ) -> None:
+        self.center: Point = center
+        self.radius_x: float = radius_x
+        self.radius_y: float = radius_y
+        self.theta: float = 0.0
+
+    @property
+    def waypoints(self) -> list[Point]:
+        return []
+
+    @waypoints.setter
+    def waypoints(self, value: list[Point]) -> None:
+        pass
+
+    @property
+    def is_moving(self) -> bool:
+        return True
+
+    def update(self, delta_time: float, entity: "MovingEntity") -> None:
+        if entity.paused:
+            return
+
+        entity.anim_time += delta_time
+
+        # Calculate step in theta based on constant linear speed
+        denom = math.sqrt((self.radius_x * math.sin(self.theta)) ** 2 + (self.radius_y * math.cos(self.theta)) ** 2)
+        d_theta = (entity.speed * delta_time) / denom if denom > 0 else 0.0
+
+        self.theta = (self.theta + d_theta) % (2 * math.pi)
+
+        # Update position
+        entity.x = float(self.center.x) + self.radius_x * math.cos(self.theta)
+        entity.y = float(self.center.y) + self.radius_y * math.sin(self.theta)
+
+        # Update facing angle to match tangent of movement
+        vx = -self.radius_x * math.sin(self.theta)
+        vy = self.radius_y * math.cos(self.theta)
+        entity.facing_angle = math.atan2(vy, vx)

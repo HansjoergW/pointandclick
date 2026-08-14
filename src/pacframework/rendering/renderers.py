@@ -8,6 +8,7 @@ from typing import Any
 import arcade
 
 from pacframework.core.json.models import (
+    MovingCharacterDrawingModel,
     PatrollingCharacterDrawingModel,
     StaticImageDrawingModel,
 )
@@ -195,6 +196,88 @@ class PatrollingCharacterRenderer(Drawable):
 
     def update(self, delta_time: float) -> None:
         """Advance NPC patrol movement and animation."""
+        self._ensure_character()
+        if self.character:
+            self.character.update(delta_time)
+
+    def get_ground_pivot(self) -> int:
+        self._ensure_character()
+        if self.character:
+            return self.character.get_ground_pivot()
+        return 0
+
+    def draw(self) -> None:
+        self._ensure_character()
+        if self._renderer:
+            self._renderer.draw()
+
+
+class MovingCharacterRenderer(Drawable):
+    """Renderer and updater wrapper for MovingCharacterDrawingModel.
+
+    Implements both Drawable and exposes update.
+    """
+
+    def __init__(self, model: MovingCharacterDrawingModel, scene_manager: Any = None) -> None:
+        self.model: MovingCharacterDrawingModel = model
+        self.scene_manager: Any = scene_manager
+        self.character: SceneryCharacter | None = None
+        self._renderer: MovingEntityRenderer | None = None
+
+    def _ensure_character(self) -> None:
+        if self.character is not None:
+            return
+
+        movement_model = self.model.movement
+        if movement_model.movement_type == "patrol":
+            start_x = float(movement_model.waypoints[0].x) if movement_model.waypoints else 0.0
+            start_y = float(movement_model.waypoints[0].y) if movement_model.waypoints else 0.0
+            from pacframework.core.navigation.movement_controller import PatrolMovementController
+
+            controller = PatrolMovementController(movement_model.waypoints, movement_model.mode)
+        elif movement_model.movement_type == "ellipse":
+            start_x = float(movement_model.center.x) + movement_model.radius_x
+            start_y = float(movement_model.center.y)
+            from pacframework.core.navigation.movement_controller import EllipseMovementController
+
+            controller = EllipseMovementController(
+                movement_model.center, movement_model.radius_x, movement_model.radius_y
+            )
+        else:
+            raise ValueError(f"Unknown movement type: {movement_model.movement_type}")
+
+        animator = None
+        try:
+            image_path = str(self.model.image)
+            if image_path.endswith(".json"):
+                from pacframework.rendering.animation.manifest import ManifestSpriteSheet
+
+                animator = ManifestSpriteSheet(self.model.image)
+            else:
+                from pacframework.rendering.animation.lpc import LPCSpriteSheet
+
+                animator = LPCSpriteSheet(self.model.image)
+        except Exception as e:
+            logger.debug("Failed to load animator for %s: %s", self.model.image, e)
+
+        self.character = SceneryCharacter(
+            x=start_x,
+            y=start_y,
+            patrol_path=movement_model.waypoints if movement_model.movement_type == "patrol" else [],
+            patrol_mode=movement_model.mode if movement_model.movement_type == "patrol" else "pingpong",
+            speed=self.model.speed,
+            scale=self.model.scale,
+            ground_offset=self.model.ground_offset,
+            animator=animator,
+            draw_shadow=self.model.draw_shadow,
+        )
+        self.character.movement_controller = controller
+        self._renderer = MovingEntityRenderer(self.character)
+        if self.model.id and self.scene_manager:
+            self.scene_manager.register_entity(self.model.id, self.character)
+
+    def update(self, delta_time: float) -> None:
+        """Advance NPC movement and animation."""
         self._ensure_character()
         if self.character:
             self.character.update(delta_time)
