@@ -77,6 +77,7 @@ class MovingEntity(Entity):
         animator: SpriteSheetAnimator | None = None,
         draw_shadow: bool = True,
         render_y_offset: float = 0.0,
+        perspective_scaling: Any = None,
     ) -> None:
         super().__init__(x=x, y=y, scale=scale, radius=radius, ground_offset=ground_offset)
         self.speed: float = speed
@@ -85,13 +86,36 @@ class MovingEntity(Entity):
         self.facing_angle: float = 0.0  # Angle in radians
         self.draw_shadow: bool = draw_shadow
         self.render_y_offset: float = render_y_offset
-
+        self.perspective_scaling: Any = perspective_scaling
+        self._perspective_a: float = 0.0
+        self._perspective_b: float = 0.0
+        if self.perspective_scaling is not None:
+            ps = self.perspective_scaling
+            if ps.scale_near > 0 and ps.scale_far > 0 and ps.y_far != ps.y_near:
+                self._perspective_a = (1.0 / ps.scale_far - 1.0 / ps.scale_near) / (ps.y_far - ps.y_near)
+                self._perspective_b = 1.0 / ps.scale_near - self._perspective_a * ps.y_near
         # Animation State
         self.anim_time: float = 0.0
         self.walk_fps: float = 10.0
         self.frame_width: int = 64
         self.frame_height: int = 64
         self.paused: bool = False
+
+    @property
+    def current_scale(self) -> float:
+        """Get the dynamically computed scale factor based on perspective projection."""
+        if self.perspective_scaling is None:
+            return self.scale
+
+        ps = self.perspective_scaling
+        y_min = min(ps.y_near, ps.y_far)
+        y_max = max(ps.y_near, ps.y_far)
+        clamped_y = max(y_min, min(y_max, self.y))
+
+        denom = self._perspective_a * clamped_y + self._perspective_b
+        if denom > 0:
+            return 1.0 / denom
+        return self.scale
 
     @property
     def waypoints(self) -> list[Point]:
@@ -160,6 +184,7 @@ class PlayerCharacter(MovingEntity):
         animator: SpriteSheetAnimator | None = None,
         ground_offset: float = -10.0,
         render_y_offset: float = 0.0,
+        perspective_scaling: Any = None,
     ) -> None:
         super().__init__(
             x=x,
@@ -170,6 +195,7 @@ class PlayerCharacter(MovingEntity):
             ground_offset=ground_offset,
             animator=animator,
             render_y_offset=render_y_offset,
+            perspective_scaling=perspective_scaling,
         )
         self.movement_controller = DestinationMovementController()
 
@@ -220,6 +246,7 @@ class SceneryCharacter(MovingEntity):
         animator: SpriteSheetAnimator | None = None,
         draw_shadow: bool = True,
         render_y_offset: float = 0.0,
+        perspective_scaling: Any = None,
     ) -> None:
         super().__init__(
             x=x,
@@ -231,6 +258,7 @@ class SceneryCharacter(MovingEntity):
             animator=animator,
             draw_shadow=draw_shadow,
             render_y_offset=render_y_offset,
+            perspective_scaling=perspective_scaling,
         )
         self.movement_controller = PatrolMovementController(patrol_path, patrol_mode)
 

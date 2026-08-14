@@ -115,7 +115,8 @@ class DestinationMovementController(MovementController):
         if distance > 0:
             entity.facing_angle = math.atan2(dy, dx)
 
-        move_step = entity.speed * delta_time
+        scale_ratio = getattr(entity, "current_scale", entity.scale) / entity.scale
+        move_step = entity.speed * scale_ratio * delta_time
 
         if distance <= move_step:
             entity.x = target_x
@@ -187,7 +188,8 @@ class PatrolMovementController(MovementController):
         if distance > 0:
             entity.facing_angle = math.atan2(dy, dx)
 
-        move_step = entity.speed * delta_time
+        scale_ratio = getattr(entity, "current_scale", entity.scale) / entity.scale
+        move_step = entity.speed * scale_ratio * delta_time
 
         if distance <= move_step:
             entity.x = target_x
@@ -256,7 +258,8 @@ class EllipseMovementController(MovementController):
 
         # Calculate step in theta based on constant linear speed
         denom = math.sqrt((self.radius_x * math.sin(self.theta)) ** 2 + (self.radius_y * math.cos(self.theta)) ** 2)
-        d_theta = (entity.speed * delta_time) / denom if denom > 0 else 0.0
+        scale_ratio = getattr(entity, "current_scale", entity.scale) / entity.scale
+        d_theta = (entity.speed * scale_ratio * delta_time) / denom if denom > 0 else 0.0
 
         self.theta = (self.theta + d_theta) % (2 * math.pi)
 

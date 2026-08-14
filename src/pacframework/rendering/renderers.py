@@ -79,8 +79,8 @@ class MovingEntityRenderer(Drawable):
                     except Exception:
                         texture = entity.animator.get_idle_texture(direction)
 
-                draw_width = entity.frame_width * entity.scale
-                draw_height = entity.frame_height * entity.scale
+                draw_width = entity.frame_width * getattr(entity, "current_scale", entity.scale)
+                draw_height = entity.frame_height * getattr(entity, "current_scale", entity.scale)
 
                 arcade.draw_texture_rect(
                     texture,
@@ -272,6 +272,7 @@ class MovingCharacterRenderer(Drawable):
             animator=animator,
             draw_shadow=self.model.draw_shadow,
             render_y_offset=getattr(self.model, "render_y_offset", 0.0),
+            perspective_scaling=getattr(self.model, "perspective_scaling", None),
         )
         self.character.movement_controller = controller
         self._renderer = MovingEntityRenderer(self.character)

@@ -45,7 +45,7 @@ class TestSceneManager:
         assert len(scene.hotspots) == 3
 
         # Verify drawings are loaded
-        assert len(scene.scenery.drawings) == 4
+        assert len(scene.scenery.drawings) == 5
         drawing = scene.scenery.drawings[0]
         assert drawing.draw_type == "static_img_object"
         assert drawing.image == "assets/objects/lantern.png"

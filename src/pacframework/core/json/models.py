@@ -105,6 +105,15 @@ MovementConfigModel = Annotated[
 ]
 
 
+class PerspectiveScalingModel(BaseModel):
+    """Configuration for perspective/dynamic scaling of a character based on Y position."""
+
+    y_near: float = Field(description="Y coordinate at the near plane.")
+    scale_near: float = Field(description="Scale factor at the near plane.")
+    y_far: float = Field(description="Y coordinate at the far plane.")
+    scale_far: float = Field(description="Scale factor at the far plane.")
+
+
 class MovingCharacterDrawingModel(DrawingBaseModel):
     """Character/Sprite scenery object that moves using a configured movement pattern."""
 
@@ -116,6 +125,9 @@ class MovingCharacterDrawingModel(DrawingBaseModel):
     ground_offset: int = Field(default=-10, description="Visual Y draw offset for character sorting.")
     draw_shadow: bool = Field(default=True, description="Whether to render a drop shadow.")
     render_y_offset: float = Field(default=0.0, description="Visual render offset added to drawing Y coordinate.")
+    perspective_scaling: PerspectiveScalingModel | None = Field(
+        default=None, description="Optional configuration for dynamic/perspective scaling."
+    )
 
 
 DrawingModel = Annotated[
