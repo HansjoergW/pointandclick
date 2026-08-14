@@ -86,7 +86,7 @@ class MovingEntityRenderer(Drawable):
                     texture,
                     arcade.rect.LBWH(
                         entity.x - (draw_width / 2.0),
-                        entity.y + entity.ground_offset,
+                        entity.y + entity.ground_offset + getattr(entity, "render_y_offset", 0.0),
                         draw_width,
                         draw_height,
                     ),
@@ -94,11 +94,12 @@ class MovingEntityRenderer(Drawable):
             else:
                 # Vector Fallback
                 body_color = (245, 195, 60, 255)
-                arcade.draw_circle_filled(entity.x, entity.y + entity.radius, entity.radius, body_color)
+                ry = entity.y + entity.radius + getattr(entity, "render_y_offset", 0.0)
+                arcade.draw_circle_filled(entity.x, ry, entity.radius, body_color)
                 border_color = (40, 30, 10, 255)
-                arcade.draw_circle_outline(entity.x, entity.y + entity.radius, entity.radius, border_color, 2)
+                arcade.draw_circle_outline(entity.x, ry, entity.radius, border_color, 2)
                 dir_x = entity.x + math.cos(entity.facing_angle) * (entity.radius * 0.6)
-                dir_y = (entity.y + entity.radius) + math.sin(entity.facing_angle) * (entity.radius * 0.6)
+                dir_y = ry + math.sin(entity.facing_angle) * (entity.radius * 0.6)
                 arcade.draw_circle_filled(dir_x, dir_y, 4, (30, 30, 30, 255))
         except RuntimeError as e:
             logger.debug("Skipping draw (no window context): %s", e)
@@ -270,6 +271,7 @@ class MovingCharacterRenderer(Drawable):
             ground_offset=self.model.ground_offset,
             animator=animator,
             draw_shadow=self.model.draw_shadow,
+            render_y_offset=getattr(self.model, "render_y_offset", 0.0),
         )
         self.character.movement_controller = controller
         self._renderer = MovingEntityRenderer(self.character)

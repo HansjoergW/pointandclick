@@ -76,6 +76,7 @@ class MovingEntity(Entity):
         ground_offset: float = -10.0,
         animator: SpriteSheetAnimator | None = None,
         draw_shadow: bool = True,
+        render_y_offset: float = 0.0,
     ) -> None:
         super().__init__(x=x, y=y, scale=scale, radius=radius, ground_offset=ground_offset)
         self.speed: float = speed
@@ -83,6 +84,7 @@ class MovingEntity(Entity):
         self.movement_controller: MovementController = StaticMovementController()
         self.facing_angle: float = 0.0  # Angle in radians
         self.draw_shadow: bool = draw_shadow
+        self.render_y_offset: float = render_y_offset
 
         # Animation State
         self.anim_time: float = 0.0
@@ -157,6 +159,7 @@ class PlayerCharacter(MovingEntity):
         scale: float = 1.5,
         animator: SpriteSheetAnimator | None = None,
         ground_offset: float = -10.0,
+        render_y_offset: float = 0.0,
     ) -> None:
         super().__init__(
             x=x,
@@ -166,6 +169,7 @@ class PlayerCharacter(MovingEntity):
             radius=radius,
             ground_offset=ground_offset,
             animator=animator,
+            render_y_offset=render_y_offset,
         )
         self.movement_controller = DestinationMovementController()
 
@@ -215,6 +219,7 @@ class SceneryCharacter(MovingEntity):
         ground_offset: float = -10.0,
         animator: SpriteSheetAnimator | None = None,
         draw_shadow: bool = True,
+        render_y_offset: float = 0.0,
     ) -> None:
         super().__init__(
             x=x,
@@ -225,6 +230,7 @@ class SceneryCharacter(MovingEntity):
             ground_offset=ground_offset,
             animator=animator,
             draw_shadow=draw_shadow,
+            render_y_offset=render_y_offset,
         )
         self.movement_controller = PatrolMovementController(patrol_path, patrol_mode)
 
