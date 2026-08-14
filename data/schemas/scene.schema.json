@@ -194,6 +194,16 @@
           "minItems": 2,
           "maxItems": 2
         },
+        "perspective_scaling": {
+          "type": ["object", "null"],
+          "required": ["y_near", "scale_near", "y_far", "scale_far"],
+          "properties": {
+            "y_near": { "type": "number" },
+            "scale_near": { "type": "number" },
+            "y_far": { "type": "number" },
+            "scale_far": { "type": "number" }
+          }
+        },
         "walkbox": {
           "type": "array",
           "description": "Polygon defining walkable area.",

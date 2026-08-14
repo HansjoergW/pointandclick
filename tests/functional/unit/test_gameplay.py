@@ -733,7 +733,7 @@ class TestHotspotActions:
         cx = sum(p.x for p in poly.vertices) / len(poly.vertices)
         cy = sum(p.y for p in poly.vertices) / len(poly.vertices)
         view.scene_section.on_mouse_press(cx, cy, 1, 0)
-        view.on_update(3.0)
+        view.on_update(8.0)
         assert view.scene_manager.current_scene.id == "room_alley"
 
         # Update scene reference

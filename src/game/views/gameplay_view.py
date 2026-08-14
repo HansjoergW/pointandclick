@@ -123,6 +123,7 @@ class GameplayView(arcade.View):
         previous_scene = self.scene_manager.current_scene.id if self.scene_manager.current_scene else None
 
         scene = self.scene_manager.load_scene(target_scene)
+        self.player.perspective_scaling = scene.player.perspective_scaling
         self.scene_manager.register_entity("player", self.player)
         self.scene_section._update_scene_assets()
 

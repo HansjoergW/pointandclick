@@ -43,6 +43,9 @@ class PlayerSceneModel(BaseModel):
     entrances: dict[str, EntranceModel] | None = Field(
         default=None, description="Spawn coordinates for the player when transitioning from specific scenes."
     )
+    perspective_scaling: "PerspectiveScalingModel | None" = Field(
+        default=None, description="Optional configuration for dynamic/perspective scaling."
+    )
 
 
 class DrawingBaseModel(BaseModel):
