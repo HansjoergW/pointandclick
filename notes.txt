@@ -59,6 +59,10 @@ Sonst:
    - cutscene_runner vielleicht besser als state maschine, anstatt if-else konstrukt.
 - scrolling scenes sollten möglich sein, das könnte das ganze noch etwas interessanter machen und ganze Rätsel in einer einzigen Szene ermöglichen
 - Animation Türe öffnen
+- scalefactor für player pro szene
+- schatten bei skalierung wird nicht angepasst
+- playergeschwindigkeit bei skalierung passt nicht.
+
 
 
 

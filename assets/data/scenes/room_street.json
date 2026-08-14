@@ -91,6 +91,12 @@
       [150, 80],
       [40, 80]
     ],
+    "perspective_scaling": {
+      "y_near": 80.0,
+      "scale_near": 1.5,
+      "y_far": 110.0,
+      "scale_far": 0.4
+    },
     "initial_action": "wait",
     "entrances": {
       "room_alley": {
