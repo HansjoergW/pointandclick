@@ -169,7 +169,10 @@
                                 "maxItems": 2
                               },
                               "radius_x": { "type": "number" },
-                              "radius_y": { "type": "number" }
+                              "radius_y": { "type": "number" },
+                              "render_y_offset": { "type": "number" },
+                              "render_y_offset_random": { "type": "number", "minimum": 0 },
+                              "y_random_max": { "type": "number", "minimum": 0 }
                             }
                           }
                         }

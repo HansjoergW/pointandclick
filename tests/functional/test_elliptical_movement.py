@@ -43,7 +43,14 @@ def test_parsing_generalized_character_json():
         "speed": 80.0,
         "ground_offset": 50,
         "draw_shadow": False,
-        "movement": {"type": "ellipse", "center": [400, 220], "radius_x": 120, "radius_y": 40},
+        "movement": {
+            "type": "ellipse",
+            "center": [400, 220],
+            "radius_x": 120,
+            "radius_y": 40,
+            "render_y_offset": 110.0,
+            "render_y_offset_random": 25.0,
+        },
     }
 
     model = MovingCharacterDrawingModel(**data_ellipse)
@@ -51,6 +58,8 @@ def test_parsing_generalized_character_json():
     assert model.movement.movement_type == "ellipse"
     assert model.movement.center.x == 400
     assert model.movement.radius_x == 120.0
+    assert model.effective_render_y_offset == 110.0
+    assert getattr(model.movement, "render_y_offset_random", 0.0) == 25.0
     assert model.draw_shadow is False
 
     # Test Patrol movement parsing
@@ -69,3 +78,37 @@ def test_parsing_generalized_character_json():
     assert model_patrol.movement.movement_type == "patrol"
     assert len(model_patrol.movement.waypoints) == 2
     assert model_patrol.movement.mode == "pingpong"
+
+
+def test_ellipse_movement_controller_with_render_y_offset_random():
+    center = Point(x=200, y=200)
+    base_render_y = 100.0
+    random_max = 15.0
+    controller = EllipseMovementController(
+        center=center,
+        radius_x=50.0,
+        radius_y=30.0,
+        render_y_offset=base_render_y,
+        render_y_offset_random=random_max,
+    )
+    entity = MovingEntity(x=250.0, y=200.0, speed=20.0, render_y_offset=base_render_y)
+    entity.movement_controller = controller
+
+    # Simulate multiple frames
+    min_seen_render_y = float("inf")
+    max_seen_render_y = float("-inf")
+
+    for _ in range(200):
+        entity.update(0.05)
+
+        # Ground Y must be EXACTLY on the mathematical ellipse (100% stable Z-order sorting!)
+        expected_base_y = float(center.y) + 30.0 * math.sin(controller.theta)
+        assert math.isclose(entity.y, expected_base_y, rel_tol=1e-5)
+
+        # Render Y offset must stay strictly bounded within [base - random_max, base + random_max]
+        assert base_render_y - random_max - 1e-5 <= entity.render_y_offset <= base_render_y + random_max + 1e-5
+        min_seen_render_y = min(min_seen_render_y, entity.render_y_offset)
+        max_seen_render_y = max(max_seen_render_y, entity.render_y_offset)
+
+    # Over 200 steps with random decisions, render_y_offset should exhibit variation
+    assert max_seen_render_y > min_seen_render_y or controller._current_y_offset != 0.0

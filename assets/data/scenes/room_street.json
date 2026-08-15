@@ -46,12 +46,13 @@
         "speed": 60.0,
         "ground_offset": 0,
         "draw_shadow": false,
-        "render_y_offset": 110,
         "movement": {
           "type": "ellipse",
           "center": [260, 65],
           "radius_x": 70,
-          "radius_y": 10
+          "radius_y": 10,
+          "render_y_offset": 110,
+          "render_y_offset_random": 30.0
         }
       },
       {

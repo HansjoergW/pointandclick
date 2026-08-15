@@ -242,7 +242,11 @@ class MovingCharacterRenderer(Drawable):
             from pacframework.core.navigation.movement_controller import EllipseMovementController
 
             controller = EllipseMovementController(
-                movement_model.center, movement_model.radius_x, movement_model.radius_y
+                center=movement_model.center,
+                radius_x=movement_model.radius_x,
+                radius_y=movement_model.radius_y,
+                render_y_offset=self.model.effective_render_y_offset,
+                render_y_offset_random=movement_model.effective_random_max,
             )
         else:
             raise ValueError(f"Unknown movement type: {movement_model.movement_type}")
@@ -271,7 +275,7 @@ class MovingCharacterRenderer(Drawable):
             ground_offset=self.model.ground_offset,
             animator=animator,
             draw_shadow=self.model.draw_shadow,
-            render_y_offset=getattr(self.model, "render_y_offset", 0.0),
+            render_y_offset=self.model.effective_render_y_offset,
             perspective_scaling=getattr(self.model, "perspective_scaling", None),
         )
         self.character.movement_controller = controller

@@ -99,7 +99,17 @@ class EllipseMovementConfigModel(BaseModel):
     center: Point = Field(description="Center coordinate of the ellipse.")
     radius_x: float = Field(description="Radius along the X axis.")
     radius_y: float = Field(description="Radius along the Y axis.")
+    render_y_offset: float = Field(default=0.0, description="Visual render offset added to drawing Y coordinate.")
+    render_y_offset_random: float = Field(
+        default=0.0, ge=0.0, description="Maximum vertical random variation band in pixels."
+    )
+    y_random_max: float = Field(default=0.0, ge=0.0, description="Deprecated alias for render_y_offset_random.")
     model_config = {"populate_by_name": True}
+
+    @property
+    def effective_random_max(self) -> float:
+        """Return render_y_offset_random if set, otherwise fallback to y_random_max."""
+        return self.render_y_offset_random if self.render_y_offset_random > 0.0 else self.y_random_max
 
 
 MovementConfigModel = Annotated[
@@ -131,6 +141,14 @@ class MovingCharacterDrawingModel(DrawingBaseModel):
     perspective_scaling: PerspectiveScalingModel | None = Field(
         default=None, description="Optional configuration for dynamic/perspective scaling."
     )
+
+    @property
+    def effective_render_y_offset(self) -> float:
+        """Return movement render_y_offset if configured (> 0.0), else character-level render_y_offset."""
+        movement_offset = getattr(self.movement, "render_y_offset", 0.0)
+        if movement_offset != 0.0:
+            return float(movement_offset)
+        return float(self.render_y_offset)
 
 
 DrawingModel = Annotated[

@@ -1,7 +1,7 @@
 # TASK-054: Dynamic Stochastic Y-Drift for Ellipse Movement Controller
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Active Guidelines: [docs/engineering/guidelines/](../../../docs/engineering/guidelines/)
@@ -18,12 +18,12 @@
 Refactor `render_y_offset` into the `movement` configuration (with backwards-compatible fallback) and add `render_y_offset_random` to `EllipseMovementConfigModel` / `EllipseMovementController`. This ensures the ground coordinate `(x, y)` strictly adheres to the base ellipse (preserving 100% stable Z-sorting / draw-order relative to scenery objects like lampposts) while applying the stochastic vertical variation solely to the visual `entity.render_y_offset`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `EllipseMovementConfigModel` supports `render_y_offset: float = 0.0` and `render_y_offset_random: float = 0.0` (with alias/backwards compatibility for `y_random_max`).
-- [ ] `MovingCharacterDrawingModel` falls back to `movement.render_y_offset` if `render_y_offset` is defined within the movement block.
-- [ ] `scene.schema.json` validates optional `render_y_offset` and `render_y_offset_random` in `movement.ellipse`.
-- [ ] `EllipseMovementController` updates `entity.x` and `entity.y` strictly on the 2D ground ellipse (no random offset on `entity.y`).
-- [ ] `EllipseMovementController` dynamically updates `entity.render_y_offset = base_render_y_offset + current_random_offset`, keeping the stochastic drift strictly bounded within $[\text{base} - r, \text{base} + r]$.
-- [ ] In `room_street.json`, `render_y_offset: 110` and `render_y_offset_random: 30.0` are configured inside `movement` for the bat.
+- [x] `EllipseMovementConfigModel` supports `render_y_offset: float = 0.0` and `render_y_offset_random: float = 0.0` (with alias/backwards compatibility for `y_random_max`).
+- [x] `MovingCharacterDrawingModel` falls back to `movement.render_y_offset` if `render_y_offset` is defined within the movement block.
+- [x] `scene.schema.json` validates optional `render_y_offset` and `render_y_offset_random` in `movement.ellipse`.
+- [x] `EllipseMovementController` updates `entity.x` and `entity.y` strictly on the 2D ground ellipse (no random offset on `entity.y`).
+- [x] `EllipseMovementController` dynamically updates `entity.render_y_offset = base_render_y_offset + current_random_offset`, keeping the stochastic drift strictly bounded within $[\text{base} - r, \text{base} + r]$.
+- [x] In `room_street.json`, `render_y_offset: 110` and `render_y_offset_random: 30.0` are configured inside `movement` for the bat.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Pydantic Model Updates (`src/pacframework/core/json/models.py`):**
@@ -69,7 +69,7 @@ Refactor `render_y_offset` into the `movement` configuration (with backwards-com
   - [MODIFY] [test_elliptical_movement.py](file:///c:/ieu/projects/pointAndClick/tests/functional/test_elliptical_movement.py)
 
 ### 3. Execution Log / Notes
-Added `y_random_max` support to `EllipseMovementController` with stochastic drift (directional inertia + restoring force) and updated JSON models, schema, and `room_street.json`.
+Refactored `render_y_offset` and `render_y_offset_random` into the movement model & controller. Ground coordinates `(x, y)` strictly trace the base ellipse without noise, preventing Z-sorting glitches around scenery objects (like lampposts). Vertical fluttering is purely applied to `entity.render_y_offset`.
 
 ---
 
@@ -100,4 +100,6 @@ Added `y_random_max` support to `EllipseMovementController` with stochastic drif
 ---
 
 ## IV. Post-Implementation & Archiving
-- [ ] Move task to archive upon completion.
+- [x] Move task to archive upon completion.
+
+
