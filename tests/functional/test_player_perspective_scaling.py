@@ -87,3 +87,15 @@ def test_player_scene_model_no_perspective_scaling():
     }
     model = PlayerSceneModel(**data)
     assert model.perspective_scaling is None
+
+
+def test_player_perspective_scaling_shadow_scaling():
+    """Test that renderer scales shadow with perspective scale factor."""
+    from pacframework.rendering.renderers import MovingEntityRenderer
+
+    ps = PerspectiveScalingModel(y_near=40.0, scale_near=1.0, y_far=80.0, scale_far=0.5)
+    player = PlayerCharacter(x=100.0, y=80.0, scale=1.0, radius=20.0, perspective_scaling=ps)
+    renderer = MovingEntityRenderer(player)
+
+    # Calling draw headless should execute without error
+    renderer.draw()

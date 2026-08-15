@@ -52,7 +52,7 @@
           "radius_x": 70,
           "radius_y": 10,
           "render_y_offset": 110,
-          "render_y_offset_random": 30.0
+          "render_y_offset_random": 20.0
         }
       },
       {

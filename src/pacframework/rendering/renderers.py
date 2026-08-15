@@ -53,10 +53,13 @@ class MovingEntityRenderer(Drawable):
         """Render character shadow and sprite or fallback vector shapes."""
         entity = self.entity
         try:
+            current_scale = getattr(entity, "current_scale", entity.scale)
+            scale_factor = (current_scale / entity.scale) if entity.scale > 0 else 1.0
+
             # Shadow
             if entity.draw_shadow:
-                shadow_width = entity.radius * 2.2
-                shadow_height = entity.radius * 0.7
+                shadow_width = entity.radius * 2.2 * scale_factor
+                shadow_height = entity.radius * 0.7 * scale_factor
                 shadow_rect = arcade.rect.LBWH(
                     entity.x - (shadow_width / 2),
                     entity.y - (shadow_height / 2),
@@ -79,8 +82,8 @@ class MovingEntityRenderer(Drawable):
                     except Exception:
                         texture = entity.animator.get_idle_texture(direction)
 
-                draw_width = entity.frame_width * getattr(entity, "current_scale", entity.scale)
-                draw_height = entity.frame_height * getattr(entity, "current_scale", entity.scale)
+                draw_width = entity.frame_width * current_scale
+                draw_height = entity.frame_height * current_scale
 
                 arcade.draw_texture_rect(
                     texture,
@@ -94,13 +97,14 @@ class MovingEntityRenderer(Drawable):
             else:
                 # Vector Fallback
                 body_color = (245, 195, 60, 255)
-                ry = entity.y + entity.radius + getattr(entity, "render_y_offset", 0.0)
-                arcade.draw_circle_filled(entity.x, ry, entity.radius, body_color)
+                scaled_radius = entity.radius * scale_factor
+                ry = entity.y + scaled_radius + getattr(entity, "render_y_offset", 0.0)
+                arcade.draw_circle_filled(entity.x, ry, scaled_radius, body_color)
                 border_color = (40, 30, 10, 255)
-                arcade.draw_circle_outline(entity.x, ry, entity.radius, border_color, 2)
-                dir_x = entity.x + math.cos(entity.facing_angle) * (entity.radius * 0.6)
-                dir_y = ry + math.sin(entity.facing_angle) * (entity.radius * 0.6)
-                arcade.draw_circle_filled(dir_x, dir_y, 4, (30, 30, 30, 255))
+                arcade.draw_circle_outline(entity.x, ry, scaled_radius, border_color, 2)
+                dir_x = entity.x + math.cos(entity.facing_angle) * (scaled_radius * 0.6)
+                dir_y = ry + math.sin(entity.facing_angle) * (scaled_radius * 0.6)
+                arcade.draw_circle_filled(dir_x, dir_y, max(1.0, 4.0 * scale_factor), (30, 30, 30, 255))
         except RuntimeError as e:
             logger.debug("Skipping draw (no window context): %s", e)
 
