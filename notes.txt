@@ -4,20 +4,14 @@ ink editor testen: was genau macht dieser, wie funktioniert dieser
 -> eine scene hat auch einfluss auf die Grösse der Charakter, das müsste auch getestet werden können.
 -> wie definieren wir die Grösse der Umgebung? in ähnlichen Ausschnitten sollte der Charakter immer etwa gleich gross sein
    und auch der Betrachtungswinkel und damit die Beweungsmöglichkeiten sollten ähnlich sein.
+   man bräuchte eine art "perspektivisches" Frame, mit welchem die Bildgeneratorn gefütter werden können.
+   immer auch schwierig, dass nur ohne "Details" gezeichnet werden soll, so dass man die Detals darüber legen kann.
 
 next steps:
-- Aufräumen der Logik im "game" Package: das sollte wirklich nur "Initialisierung" des eigentlichen Spiels vorhandne sein.
-  Alles andere müsste im Framework liegen.
-  entsprechend auch in den tests expliziter aufteilen.
-  noch prüfen, wo genau die "entrypoints" definiert werden sollen. beim player scheint nicht ideal, da der entrypoint 
-  abhängig von der scene ist, wo ich herkomme. Das müsste eher bestandteil von den "scene-changing" hotspots sein,
-  bzw. die scene müsste die entrypoings je nach herkunft definieren können, oder einfach einen default haben, wenn es nur eine Variante gibt.
-
 
 - Animationen im Bild, ohne Interaktion/Hotspot
   - Lampe, die leicht flackert
   - Schornstein, der raucht
-  - Ratte, die umher läuft
 
 - Animation im Bild aufgrund Interaktion
   - z.B. öffnen des Mülleimers
@@ -26,28 +20,13 @@ next steps:
 - Gegenstand, der genommen werden kann und dann in der Szene nicht mehr sichtbar ist
   -> muss an eine Variable gebunden werden können.
 
-- standard sprites benötigen noch weitere default actions -> wait_left, wait_right, usw. 
-
-
-=> Grundsätzlich benötigen wir eine Klassenhierarchie, oder entsprechende Interfaces, über die
-  animierte Objekte in die Szene eingebunden werdne können.
-  - das können statische animationen sein -> z.B. das Flackern der Lampe
-  - Interaktive Animationen, die ihr Verhalten ändern, wenn der Player mit ihr interagiert,
-    z.B. eine Ratte, die beim Annähern des Players wegrennt, der Player, der eine Türe öffnet, oder der Player,
-     der mit einem anderen charakter interagiert
-  - Interaktion muss gesteuerte Animationssquenz / Pfad auslösen können, auch für mehrere Objekte
-
-- Tooltips auf Objekten in der Szene
-
 
 Sonst:
 - wie ist die eigentliche Grösse des ganzen? Also Spielbereich, Inventory, Dialoge, Spielfigur?
 - aktionen werden automatisch ausgelöst, sollte man nicht mögliche actions wählen können?
-- ein und ausstieg stimmen nicht: wenn ich die kleine gasse mit mülltonne verlasse, erscheine ich am rechten rand,
-  anstatt am linken, wo ich in die gasse reingegangen bin
 - Nebel in der Gasse -> leicht transparent, bewegend
-- Lampen leicht flackernd mit "Lichtschein", der siche bewegt.
 - Multi-language
+- Spiel sollte wirklich praktisch nur konfigurativ definiert werdne können. noch zu viel Logik im Game Code.
 - Die Tests für Game und Framework sind noch vermischt. Man sollte das sauber trennen.
 - Pfadfinder sollte "Objekte, die im Weg sind" beachten. z.B. ich kann nicht von hinten nach vorne durch eine Lampe hindurchlaufen.
   d.h., auf der Grundlinie, muss es so etwas wie einen blockierenden bereich geben, der nicht begehbar ist.
@@ -60,8 +39,10 @@ Sonst:
 - scrolling scenes sollten möglich sein, das könnte das ganze noch etwas interessanter machen und ganze Rätsel in einer einzigen Szene ermöglichen
 - Animation Türe öffnen
 - scalefactor für player pro szene
-- schatten bei skalierung wird nicht angepasst
 - playergeschwindigkeit bei skalierung passt nicht.
+- Tooltips auf Objekten in der Szene
+- Code müssen wir noch auf "if-else-Kette" prüfen. und versuchen dinge generischer, eher "Plugin" artig zu gestalten.
+- Übergänge von einer Szene zur anderen dauern noch etwas lang, bis diese geladen sind. man müsste aktuell mögliche nachbarszenen bereits bereit halten. das ganze muss flüssig über die bühne gehen.
 
 
 
