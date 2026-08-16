@@ -56,12 +56,16 @@ class GameplayView(arcade.View):
         items_file = assets_path / "data" / "items.json"
         sheet_path = assets_path / "sprites" / "player" / "player_sheet.png"
 
-        self.scene_manager: SceneManager = scene_manager or SceneManager(scenes_path, assets_path)
+        self.ink_runner: InkRunner = ink_runner or InkRunner()
+        self.scene_manager: SceneManager = scene_manager or SceneManager(
+            scenes_path, assets_path, condition_evaluator=self.evaluate_condition_variable
+        )
+        if self.scene_manager.condition_evaluator is None:
+            self.scene_manager.condition_evaluator = self.evaluate_condition_variable
         animator = LPCSpriteSheet(sheet_path)
         self.dialog_ui: DialogUI = dialog_ui or DialogUI(box_height=90, margin=10, screen_width=640)
         self.inventory: Inventory = inventory or Inventory(items_file)
         self.player: PlayerCharacter = player or PlayerCharacter(x=160.0, y=90.0, animator=animator)
-        self.ink_runner: InkRunner = ink_runner or InkRunner()
         # Create UI sections & SceneSection for 640x360 resolution
         self.menu_ui: MenuUI = menu_ui or MenuUI(bar_height=35, screen_width=640, screen_height=360)
         self.inventory_ui: InventoryUI = InventoryUI(self.inventory, 45, 110, 640, 360)
@@ -89,16 +93,32 @@ class GameplayView(arcade.View):
             # Headless test mode fallback (no window context active)
             pass
 
+    def evaluate_condition_variable(self, var_name: str) -> bool:
+        """Resolve condition variable against Ink story state or inventory fallback.
+
+        Args:
+            var_name: Name of the variable (e.g. 'has_ring', 'door_unlocked').
+
+        Returns:
+            Boolean state of the variable.
+        """
+        # Check ink story variable if available
+        if self.ink_runner and self.ink_runner.story:
+            with contextlib.suppress(Exception):
+                return bool(self.ink_runner.get_variable(var_name))
+
+        # Fallback check against inventory if variable name follows 'has_<item_id>'
+        if var_name.startswith("has_") and hasattr(self, "inventory"):
+            item_id = var_name[4:]
+            return self.inventory.has_item(item_id)
+
+        return False
+
     def trigger_dialog_or_knot(self, dialog_payload: str, speaker_name: str | None = None) -> None:
         """Helper to trigger dialogue box or Ink knot evaluation."""
         if dialog_payload.startswith("ink:"):
             knot_name = dialog_payload[4:]
             try:
-                if self.ink_runner.story:
-                    for item_id in self.inventory.item_db:
-                        with contextlib.suppress(Exception):
-                            self.ink_runner.set_variable(f"has_{item_id}", self.inventory.has_item(item_id))
-
                 text_output, events = self.ink_runner.evaluate_knot(knot_name)
                 if text_output and text_output.strip():
                     self.dialog_ui.show_dialog(text_output.strip(), speaker=speaker_name)
@@ -107,6 +127,8 @@ class GameplayView(arcade.View):
                     logger.info("Processing Ink event: %s(%s)", event_name, event_arg)
                     if event_name == "ADD_ITEM":
                         self.inventory.add_item(event_arg)
+                        with contextlib.suppress(Exception):
+                            self.ink_runner.set_variable(f"has_{event_arg}", True)
                     elif event_name == "CHANGE_SCENE":
                         self.change_scene(event_arg)
             except Exception as e:
@@ -243,7 +265,7 @@ class GameplayView(arcade.View):
 
         # Update scenery renderers that have an update method (like PatrollingCharacterRenderer)
         if hasattr(self, "scene_section") and self.scene_section:
-            for renderer in self.scene_section._scenery_renderers:
+            for _model, renderer in self.scene_section._scenery_renderers:
                 if isinstance(renderer, Updatable):
                     renderer.update(delta_time)
 

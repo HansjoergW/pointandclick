@@ -49,11 +49,13 @@ class SceneSection(arcade.Section):
         self.on_hotspot_action: Callable[[HotspotModel, str | None], None] | None = None
         self.get_selected_item: Callable[[], str | None] | None = None
 
+        from pacframework.core.json.models import DrawingModel
+
         # Caching structures for rendering
         self._cached_scene_id: str | None = None
         self._background_texture: arcade.Texture | None = None
         self._foreground_texture: arcade.Texture | None = None
-        self._scenery_renderers: list[Drawable] = []
+        self._scenery_renderers: list[tuple[DrawingModel, Drawable]] = []
         self.debug_mode: bool = False
 
     def _update_scene_assets(self) -> None:
@@ -97,8 +99,8 @@ class SceneSection(arcade.Section):
         else:
             self._foreground_texture = None
 
-        # Instanstiate scenery renderers once
         from pacframework.core.json.models import (
+            DrawingModel,
             MovingCharacterDrawingModel,
             PatrollingCharacterDrawingModel,
             StaticImageDrawingModel,
@@ -109,18 +111,18 @@ class SceneSection(arcade.Section):
             StaticImageSceneryRenderer,
         )
 
-        self._scenery_renderers = []
+        self._scenery_renderers: list[tuple[DrawingModel, Drawable]] = []
         for d in scene.scenery.drawings:
             if isinstance(d, StaticImageDrawingModel):
-                self._scenery_renderers.append(StaticImageSceneryRenderer(d))
+                self._scenery_renderers.append((d, StaticImageSceneryRenderer(d)))
             elif isinstance(d, PatrollingCharacterDrawingModel):
                 r = PatrollingCharacterRenderer(d, self.scene_manager)
                 r._ensure_character()
-                self._scenery_renderers.append(r)
+                self._scenery_renderers.append((d, r))
             elif isinstance(d, MovingCharacterDrawingModel):
                 r = MovingCharacterRenderer(d, self.scene_manager)
                 r._ensure_character()
-                self._scenery_renderers.append(r)
+                self._scenery_renderers.append((d, r))
 
     def draw_background(self, screen_width: int, screen_height: int) -> None:
         """Render the scene background layer."""
@@ -157,7 +159,11 @@ class SceneSection(arcade.Section):
                 arcade.draw_text("WALKBOX", cx, cy, arcade.color.LIME, 12, anchor_x="center", anchor_y="center")
 
             # Draw hotspot outlines (cyan)
+            from pacframework.core.scene.scene_manager import evaluate_condition
+
             for hotspot in scene.hotspots:
+                if not evaluate_condition(hotspot.visible_if, self.scene_manager.condition_evaluator):
+                    continue
                 polygon = hotspot.polygon
                 offset_x = 0.0
                 offset_y = 0.0
@@ -171,14 +177,26 @@ class SceneSection(arcade.Section):
                 if polygon and len(polygon.vertices) >= 3:
                     points = [(float(p.x) + offset_x, float(p.y) + offset_y) for p in polygon.vertices]
                 elif entity:
-                    # Use default relative bounding box
-                    r = float(entity.radius)
-                    h = r * 4.0
+                    # Use dynamic relative bounding box
+                    bbox = None
+                    if hasattr(entity, "get_relative_bounding_box") and callable(entity.get_relative_bounding_box):
+                        try:
+                            bbox = entity.get_relative_bounding_box()
+                        except Exception:
+                            bbox = None
+
+                    if isinstance(bbox, (tuple, list)) and len(bbox) == 4:
+                        min_x, min_y, max_x, max_y = bbox
+                    else:
+                        r = float(getattr(entity, "radius", 16.0))
+                        h = r * 4.0
+                        min_x, max_x, min_y, max_y = -r, r, 0.0, h
+
                     points = [
-                        (-r + offset_x, 0.0 + offset_y),
-                        (r + offset_x, 0.0 + offset_y),
-                        (r + offset_x, h + offset_y),
-                        (-r + offset_x, h + offset_y),
+                        (min_x + offset_x, min_y + offset_y),
+                        (max_x + offset_x, min_y + offset_y),
+                        (max_x + offset_x, max_y + offset_y),
+                        (min_x + offset_x, max_y + offset_y),
                     ]
                 else:
                     continue
@@ -202,12 +220,16 @@ class SceneSection(arcade.Section):
         # 1. Background layer
         self.draw_background(width_int, height_int)
 
-        # 2. Gather drawables (player + scene scenery drawings from cache)
+        # 2. Gather drawables (player + visible scenery drawings from cache)
+        from pacframework.core.scene.scene_manager import evaluate_condition
+
         drawables: list[Drawable] = []
         if self.player:
             drawables.append(MovingEntityRenderer(self.player))
 
-        drawables.extend(self._scenery_renderers)
+        for model, renderer in self._scenery_renderers:
+            if evaluate_condition(model.visible_if, self.scene_manager.condition_evaluator):
+                drawables.append(renderer)
 
         # 3. Sort drawables by ground pivot
         drawables.sort(key=lambda d: d.get_ground_pivot(), reverse=True)

@@ -32,6 +32,9 @@ class HotspotModel(BaseModel):
     name: str | None = Field(default=None, description="Display name shown to the player on hover.")
     walk_to: Point | None = Field(default=None, description="Position where the player walks before interacting.")
     actions: dict[str, str] = Field(description="Map of verb -> action string.")
+    visible_if: str | None = Field(
+        default=None, description="Optional Ink variable condition (e.g. '!has_ring') for hotspot interactivity."
+    )
 
 
 class PlayerSceneModel(BaseModel):
@@ -52,6 +55,9 @@ class DrawingBaseModel(BaseModel):
     """Base class for all drawings/animations in the scenery."""
 
     id: str | None = Field(default=None, description="Unique identifier for the drawing / entity.")
+    visible_if: str | None = Field(
+        default=None, description="Optional Ink variable condition (e.g. '!has_ring') for drawing visibility."
+    )
     model_config = {"populate_by_name": True}
 
 

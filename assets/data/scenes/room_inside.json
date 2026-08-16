@@ -3,7 +3,7 @@
   "scenery": {
     "background_image": "assets/backgrounds/taverne.png",
     "foreground_image": null,
-    "drawing": []
+    "drawings": []
   },
   "player": {
     "start_point": [320, 90],

@@ -56,6 +56,23 @@ class Entity:
         """Get current (x, y) position tuple."""
         return (self.x, self.y)
 
+    def get_relative_bounding_box(self, min_size: float = 16.0) -> tuple[float, float, float, float]:
+        """Calculate the relative bounding box (min_x, min_y, max_x, max_y) around the entity anchor.
+
+        Args:
+            min_size: Minimum width and height for the clickable region in pixels.
+
+        Returns:
+            Tuple of (min_x, min_y, max_x, max_y) relative to entity (x, y).
+        """
+        r = self.radius * self.scale
+        h = r * 4.0
+        min_x = -max(r, min_size / 2.0)
+        max_x = max(r, min_size / 2.0)
+        min_y = self.ground_offset
+        max_y = self.ground_offset + max(h, min_size)
+        return (min_x, min_y, max_x, max_y)
+
     def get_ground_pivot(self) -> int:
         """Get the Y coordinate of the entity's ground pivot point for sorting."""
         return int(self.y + self.ground_offset)
@@ -98,6 +115,23 @@ class MovingEntity(Entity):
         self.frame_height: int = 64
         self.paused: bool = False
         self.current_action: str | None = None
+
+    def get_relative_bounding_box(self, min_size: float = 16.0) -> tuple[float, float, float, float]:
+        """Calculate the relative bounding box taking sprite frame dimensions and scale into account."""
+        scale = self.current_scale
+        if self.animator and hasattr(self.animator, "frame_width") and self.animator.frame_width > 0:
+            width = self.animator.frame_width * scale
+            height = self.animator.frame_height * scale
+            effective_w = max(width, min_size)
+            effective_h = max(height, min_size)
+            min_x = -(effective_w / 2.0)
+            max_x = effective_w / 2.0
+            base_y = self.ground_offset + getattr(self, "render_y_offset", 0.0)
+            min_y = base_y
+            max_y = base_y + effective_h
+            return (min_x, min_y, max_x, max_y)
+
+        return super().get_relative_bounding_box(min_size=min_size)
 
     @property
     def current_scale(self) -> float:

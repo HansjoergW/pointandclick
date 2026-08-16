@@ -42,10 +42,10 @@ class TestSceneManager:
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         scene = sm.load_scene("room_street")
         assert scene.id == "room_street"
-        assert len(scene.hotspots) == 3
+        assert len(scene.hotspots) == 4
 
-        # Verify drawings are loaded (lantern1, lantern2, old_man, bat, rat, chimney_smoke_1, chimney_smoke_2)
-        assert len(scene.scenery.drawings) == 7
+        # Verify drawings are loaded (lantern1, lantern2, old_man, bat, rat, chimney_smoke_1, chimney_smoke_2, gem_ring)
+        assert len(scene.scenery.drawings) == 8
         drawing = scene.scenery.drawings[0]
         assert drawing.draw_type == "static_img_object"
         assert drawing.image == "assets/objects/lantern.png"

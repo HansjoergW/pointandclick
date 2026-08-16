@@ -9,16 +9,10 @@ ink editor testen: was genau macht dieser, wie funktioniert dieser
 
 next steps:
 
-- Animationen im Bild, ohne Interaktion/Hotspot
-  - Lampe, die leicht flackert
-  - Schornstein, der raucht
 
 - Animation im Bild aufgrund Interaktion
   - z.B. öffnen des Mülleimers
   - öffnen einer Türe
-
-- Gegenstand, der genommen werden kann und dann in der Szene nicht mehr sichtbar ist
-  -> muss an eine Variable gebunden werden können.
 
 
 Sonst:

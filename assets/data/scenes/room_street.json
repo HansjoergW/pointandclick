@@ -42,7 +42,7 @@
         "id": "bat",
         "type": "moving_character",
         "image": "assets/sprites/animals/bat.json",
-        "scale": 0.5,
+        "scale": 0.7,
         "speed": 60.0,
         "ground_offset": 0,
         "draw_shadow": false,
@@ -59,7 +59,7 @@
         "id": "rat",
         "type": "moving_character",
         "image": "assets/sprites/animals/rat.json",
-        "scale": 0.6,
+        "scale": 0.8,
         "speed": 20.0,
         "ground_offset": 0,
         "draw_shadow": false,
@@ -107,6 +107,22 @@
           "action": "run",
           "fps": 6
         }
+      },
+      {
+        "id": "gem_ring",
+        "type": "moving_character",
+        "image": "assets/sprites/objects/ring.json",
+        "visible_if": "!has_gem_ring",
+        "scale": 0.1,
+        "speed": 0.0,
+        "ground_offset": 0,
+        "draw_shadow": false,
+        "movement": {
+          "type": "stationary",
+          "position": [400, 55],
+          "action": "run",
+          "fps": 6
+        }
       }
     ]
   },
@@ -126,7 +142,7 @@
       "y_near": 80.0,
       "scale_near": 1.5,
       "y_far": 110.0,
-      "scale_far": 0.4
+      "scale_far": 0.7
     },
     "initial_action": "wait",
     "entrances": {
@@ -142,18 +158,8 @@
   },
   "hotspots": [
     {
-      "id": "old_man",
-      "target_entity_id": "old_man",
-      "name": "Alter Mann",
-      "walk_to": null,
-      "actions": {
-        "talk": "cutscene:talk_to_old_man",
-        "look": "Ein alter Mann lehnt an der Hauswand."
-      }
-    },
-    {
       "id": "door",
-      "name": "Holztür",
+      "name": "Tavernentür",
       "polygon": [
         [480, 70],
         [544, 70],
@@ -162,9 +168,29 @@
       ],
       "walk_to": [472, 120],
       "actions": {
-        "look": "Die alte Holztür zur Taverne.",
+        "look": "Eine massive Holztür mit einem eisernen Schloss. Sie führt in die Taverne.",
         "use": "ink:enter_door",
         "use_item_key": "ink:unlock_door"
+      }
+    },
+    {
+      "id": "old_man",
+      "name": "Alter Mann",
+      "target_entity_id": "old_man",
+      "actions": {
+        "look": "Ein alter Mann, der nervös auf der Straße auf und ab geht.",
+        "talk": "cutscene:talk_to_old_man"
+      }
+    },
+    {
+      "id": "gem_ring_hotspot",
+      "name": "Funkelnder Ring",
+      "target_entity_id": "gem_ring",
+      "visible_if": "!has_gem_ring",
+      "actions": {
+        "look": "Ein wunderschöner Ring mit einem funkelnden grünen Stein liegt auf dem Pflaster.",
+        "use": "cutscene:pickup_ring",
+        "walk": "cutscene:pickup_ring"
       }
     },
     {
@@ -183,6 +209,24 @@
     }
   ],
   "cutscenes": {
+    "pickup_ring": [
+      {
+        "action": "walk_to",
+        "entity_id": "player",
+        "target": "relative_entity",
+        "target_entity_id": "gem_ring",
+        "offset": [25, 0]
+      },
+      {
+        "action": "face_entity",
+        "entity_id": "player",
+        "direction": "left"
+      },
+      {
+        "action": "start_dialog",
+        "dialog": "ink:pickup_ring"
+      }
+    ],
     "talk_to_old_man": [
       {
         "action": "pause_entity",

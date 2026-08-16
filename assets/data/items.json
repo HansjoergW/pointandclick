@@ -13,6 +13,13 @@
       "description": "Ein winziger Schlüssel. Passt definitiv nicht zu großen Holztüren.",
       "icon": "assets/data/inventory/small_key.png",
       "combinable_with": []
+    },
+    {
+      "id": "gem_ring",
+      "name": "Smaragd-Ring",
+      "description": "Ein wunderschöner Ring mit einem funkelnden grünen Smaragd.",
+      "icon": "assets/data/inventory/gem.png",
+      "combinable_with": []
     }
   ]
 }

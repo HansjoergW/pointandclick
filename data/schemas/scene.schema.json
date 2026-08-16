@@ -13,7 +13,7 @@
     },
     "scenery": {
       "type": "object",
-      "required": ["background_image", "drawing"],
+      "required": ["background_image", "drawings"],
       "properties": {
         "background_image": {
           "type": "string",
@@ -37,6 +37,10 @@
               "id": {
                 "type": "string",
                 "description": "Unique identifier for the drawing / entity."
+              },
+              "visible_if": {
+                "type": "string",
+                "description": "Optional Ink variable condition determining whether this drawing is active/visible (e.g. '!has_ring')."
               }
             },
             "allOf": [
@@ -328,6 +332,10 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "visible_if": {
+          "type": "string",
+          "description": "Optional Ink variable condition determining whether this hotspot is active/interactable (e.g. '!has_ring')."
         }
       }
     }

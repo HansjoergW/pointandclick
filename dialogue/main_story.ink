@@ -4,7 +4,21 @@
 
 VAR knows_key_location = false
 VAR has_key = false
+VAR has_gem_ring = false
 VAR door_unlocked = false
+
+// ============================================================
+// Street: Pick up the sparkling gem ring
+// ============================================================
+=== pickup_ring ===
+{ not has_gem_ring:
+    Du hebst den funkelnden Smaragd-Ring auf. Er strahlt in einem satten Grün.
+    ~ has_gem_ring = true
+    # EVENT: ADD_ITEM(gem_ring)
+- else:
+    Hier liegt kein Ring mehr.
+}
+-> END
 
 // ============================================================
 // NPC: Old Man on the Street

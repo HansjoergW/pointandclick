@@ -141,17 +141,16 @@ def test_dynamic_hotspot_default_bounding_box():
     )
     sm.register_entity("character_id", character)
 
-    # Character is at (100, 100).
-    # Default relative bounding box is:
-    # X: [-radius, radius] -> [-16, 16] -> Absolute: [84, 116]
-    # Y: [0, radius * 4] -> [0, 64] -> Absolute: [100, 164]
+    # Character is at (100, 100), scale=1.5, radius=16.0, ground_offset=-10.
+    # Radius scaled: 16.0 * 1.5 = 24.0 -> min_x=-24, max_x=24 -> Absolute X: [76, 124]
+    # Height scaled: 24.0 * 4 = 96.0 -> min_y=-10, max_y=86 -> Absolute Y: [90, 186]
 
-    # Click at (100, 120) should hit (X: 100 is in [84, 116], Y: 120 is in [100, 164])
+    # Click at (100, 120) should hit (X: 100 is in [76, 124], Y: 120 is in [90, 186])
     assert sm.get_hotspot_at(100, 120) is not None
     assert sm.get_hotspot_at(100, 120).id == "talk_hotspot"
 
-    # Click outside default bbox: X=120 (outside [-16, 16])
-    assert sm.get_hotspot_at(120, 120) is None
+    # Click outside bbox: X=130 (outside [76, 124])
+    assert sm.get_hotspot_at(130, 120) is None
 
-    # Click outside default bbox: Y=80 (outside [0, 64] relative)
+    # Click outside bbox: Y=80 (outside [90, 186])
     assert sm.get_hotspot_at(100, 80) is None
