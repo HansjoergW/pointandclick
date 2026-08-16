@@ -43,7 +43,7 @@ Sonst:
 - Tooltips auf Objekten in der Szene
 - Code müssen wir noch auf "if-else-Kette" prüfen. und versuchen dinge generischer, eher "Plugin" artig zu gestalten.
 - Übergänge von einer Szene zur anderen dauern noch etwas lang, bis diese geladen sind. man müsste aktuell mögliche nachbarszenen bereits bereit halten. das ganze muss flüssig über die bühne gehen.
-
+- sound
 
 
 

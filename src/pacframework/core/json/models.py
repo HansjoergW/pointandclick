@@ -112,8 +112,18 @@ class EllipseMovementConfigModel(BaseModel):
         return self.render_y_offset_random if self.render_y_offset_random > 0.0 else self.y_random_max
 
 
+class StationaryMovementConfigModel(BaseModel):
+    """Configuration for stationary/fixed position entities playing looped actions."""
+
+    movement_type: Literal["stationary"] = Field(default="stationary", alias="type")
+    position: Point = Field(description="Fixed coordinate where the entity is placed.")
+    action: str = Field(default="run", description="Animation action name to play/loop.")
+    fps: float | None = Field(default=None, description="Optional custom playback frame rate.")
+    model_config = {"populate_by_name": True}
+
+
 MovementConfigModel = Annotated[
-    PatrolMovementConfigModel | EllipseMovementConfigModel,
+    PatrolMovementConfigModel | EllipseMovementConfigModel | StationaryMovementConfigModel,
     Field(discriminator="movement_type"),
 ]
 

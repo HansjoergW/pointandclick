@@ -62,6 +62,39 @@ class StaticMovementController(MovementController):
         pass
 
 
+class StationaryMovementController(MovementController):
+    """Movement controller for fixed-position entities that loop an animation."""
+
+    def __init__(self, position: Point, action: str = "run", fps: float | None = None) -> None:
+        self.position = position
+        self.action = action
+        self.fps = fps
+
+    def update(self, delta_time: float, entity: "MovingEntity") -> None:
+        if entity.paused:
+            return
+
+        entity.anim_time += delta_time
+        entity.x = float(self.position.x)
+        entity.y = float(self.position.y)
+        if self.fps is not None:
+            entity.walk_fps = self.fps
+        entity.current_action = self.action
+
+    @property
+    def is_moving(self) -> bool:
+        return False
+
+    @property
+    def waypoints(self) -> list[Point]:
+        return [self.position]
+
+    @waypoints.setter
+    def waypoints(self, value: list[Point]) -> None:
+        if value:
+            self.position = value[0]
+
+
 class DestinationMovementController(MovementController):
     """Controller that moves the entity to a specific destination coordinate."""
 

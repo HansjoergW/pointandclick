@@ -77,6 +77,36 @@
           ],
           "mode": "pingpong"
         }
+      },
+      {
+        "id": "chimney_smoke",
+        "type": "moving_character",
+        "image": "assets/sprites/objects/smoke.json",
+        "scale": 1.5,
+        "speed": 0.0,
+        "ground_offset": 0,
+        "draw_shadow": false,
+        "movement": {
+          "type": "stationary",
+          "position": [275, 310],
+          "action": "run",
+          "fps": 4
+        }
+      },
+      {
+        "id": "chimney_smoke",
+        "type": "moving_character",
+        "image": "assets/sprites/objects/smoke.json",
+        "scale": 1.5,
+        "speed": 0.0,
+        "ground_offset": 0,
+        "draw_shadow": false,
+        "movement": {
+          "type": "stationary",
+          "position": [290, 310],
+          "action": "run",
+          "fps": 6
+        }
       }
     ]
   },

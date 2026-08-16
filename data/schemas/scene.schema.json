@@ -127,7 +127,7 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": ["patrol", "ellipse"]
+                          "enum": ["patrol", "ellipse", "stationary"]
                         }
                       },
                       "allOf": [
@@ -173,6 +173,24 @@
                               "render_y_offset": { "type": "number" },
                               "render_y_offset_random": { "type": "number", "minimum": 0 },
                               "y_random_max": { "type": "number", "minimum": 0 }
+                            }
+                          }
+                        },
+                        {
+                          "if": {
+                            "properties": { "type": { "const": "stationary" } }
+                          },
+                          "then": {
+                            "required": ["position"],
+                            "properties": {
+                              "position": {
+                                "type": "array",
+                                "items": { "type": "number" },
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "action": { "type": "string" },
+                              "fps": { "type": "number", "minimum": 0.1 }
                             }
                           }
                         }

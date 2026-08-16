@@ -120,12 +120,12 @@ class LPCSpriteSheet:
             raise
 
     def get_animation_textures(
-        self, action: LPCAction, direction: AnimationDirection | None = None
+        self, action: AnimationAction, direction: AnimationDirection | None = None
     ) -> list[arcade.Texture]:
         """Retrieve the list of textures for a specific action and direction.
 
         Args:
-            action: The LPCAction enum value.
+            action: The AnimationAction enum value.
             direction: Optional AnimationDirection enum value.
                 Optional/ignored for single-direction actions like HURT/DIE.
 

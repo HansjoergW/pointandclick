@@ -89,12 +89,12 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
             raise
 
     def get_animation_textures(
-        self, action: AnimationAction, direction: AnimationDirection | None = None
+        self, action: AnimationAction | str, direction: AnimationDirection | None = None
     ) -> list[arcade.Texture]:
         """Retrieve the list of textures for a specific action and direction.
 
         Args:
-            action: The AnimationAction enum value.
+            action: The AnimationAction enum value or string action name.
             direction: Optional AnimationDirection enum value.
 
         Returns:
@@ -105,14 +105,16 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
         """
         self._load_textures()
 
+        action_str = action.value if isinstance(action, AnimationAction) else str(action)
+
         # Check candidate keys in order
         candidates = []
         if direction:
-            candidates.append(f"{action.value}_{direction.value}")
-        candidates.append(action.value)
+            candidates.append(f"{action_str}_{direction.value}")
+        candidates.append(action_str)
 
         # Fallbacks for WAIT action
-        if action == AnimationAction.WAIT:
+        if action == AnimationAction.WAIT or action_str == "wait":
             if direction:
                 candidates.append(f"idle_{direction.value}")
             candidates.append("idle")
@@ -130,8 +132,8 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
                 return self._cache[cand]
 
         raise ActionNotAvailable(
-            action.value,
-            f"Sprite manifest {self.manifest_path} does not support action '{action.value}'",
+            action_str,
+            f"Sprite manifest {self.manifest_path} does not support action '{action_str}'",
         )
 
     def get_idle_texture(self, direction: AnimationDirection = AnimationDirection.SOUTH) -> arcade.Texture:

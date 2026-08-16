@@ -69,8 +69,20 @@ class MovingEntityRenderer(Drawable):
                 arcade.draw_rect_filled(shadow_rect, (0, 0, 0, 110))
 
             if entity.animator:
+                if hasattr(entity.animator, "frame_width") and entity.animator.frame_width > 0:
+                    entity.frame_width = entity.animator.frame_width
+                if hasattr(entity.animator, "frame_height") and entity.animator.frame_height > 0:
+                    entity.frame_height = entity.animator.frame_height
+
                 direction = self.get_current_direction()
-                if entity.is_moving:
+                if getattr(entity, "current_action", None):
+                    try:
+                        textures = entity.animator.get_animation_textures(entity.current_action, direction)
+                    except Exception:
+                        textures = entity.animator.get_animation_textures(entity.current_action, None)
+                    frame_offset = int((entity.anim_time * entity.walk_fps) % len(textures))
+                    texture = textures[frame_offset]
+                elif entity.is_moving:
                     textures = entity.animator.get_animation_textures(AnimationAction.WALK, direction)
                     frame_offset = int((entity.anim_time * entity.walk_fps) % len(textures))
                     texture = textures[frame_offset]
@@ -251,6 +263,16 @@ class MovingCharacterRenderer(Drawable):
                 radius_y=movement_model.radius_y,
                 render_y_offset=self.model.effective_render_y_offset,
                 render_y_offset_random=movement_model.effective_random_max,
+            )
+        elif movement_model.movement_type == "stationary":
+            start_x = float(movement_model.position.x)
+            start_y = float(movement_model.position.y)
+            from pacframework.core.navigation.movement_controller import StationaryMovementController
+
+            controller = StationaryMovementController(
+                position=movement_model.position,
+                action=movement_model.action,
+                fps=movement_model.fps,
             )
         else:
             raise ValueError(f"Unknown movement type: {movement_model.movement_type}")

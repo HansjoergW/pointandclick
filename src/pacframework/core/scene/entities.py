@@ -22,6 +22,9 @@ logger = logging.getLogger(__name__)
 class SpriteSheetAnimator(Protocol):
     """Protocol defining the expected interface for animation providers in the scene layer."""
 
+    frame_width: int
+    frame_height: int
+
     def get_animation_textures(self, action: Any, direction: Any = None) -> list[Any]:
         """Retrieve the list of texture frames for a specific action and direction."""
         ...
@@ -94,6 +97,7 @@ class MovingEntity(Entity):
         self.frame_width: int = 64
         self.frame_height: int = 64
         self.paused: bool = False
+        self.current_action: str | None = None
 
     @property
     def current_scale(self) -> float:

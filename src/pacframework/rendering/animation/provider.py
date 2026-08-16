@@ -33,13 +33,16 @@ class AnimationDirection(Enum):
 class SpriteSheetAnimationProvider(Protocol):
     """Protocol defining the interface for obtaining animation frames."""
 
+    frame_width: int
+    frame_height: int
+
     def get_animation_textures(
-        self, action: AnimationAction, direction: AnimationDirection | None = None
+        self, action: AnimationAction | str, direction: AnimationDirection | None = None
     ) -> list[arcade.Texture]:
         """Retrieve the list of textures for a specific action and direction.
 
         Args:
-            action: The AnimationAction enum value.
+            action: The AnimationAction enum value or custom action string.
             direction: Optional AnimationDirection enum value.
 
         Returns:
