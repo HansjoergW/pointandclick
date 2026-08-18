@@ -8,23 +8,29 @@ ink editor testen: was genau macht dieser, wie funktioniert dieser
    immer auch schwierig, dass nur ohne "Details" gezeichnet werden soll, so dass man die Detals darüber legen kann.
 
 next steps:
-
-
 - Animation im Bild aufgrund Interaktion
   - z.B. öffnen des Mülleimers
   - öffnen einer Türe
+
+- Multi-language
+
+- Spiel sollte wirklich praktisch nur konfigurativ definiert werdne können. noch zu viel Logik im Game Code.
+
+- Die Tests für Game und Framework sind noch vermischt. Man sollte das sauber trennen.
+
+- Pfadfinder sollte "Objekte, die im Weg sind" beachten. z.B. ich kann nicht von hinten nach vorne durch eine Lampe hindurchlaufen.
+  d.h., auf der Grundlinie, muss es so etwas wie einen blockierenden bereich geben, der nicht begehbar ist.
+  oder definieren wir das über die Walkbox?
+
+- Code müssen wir noch auf "if-else-Kette" prüfen. und versuchen dinge generischer, eher "Plugin" artig zu gestalten.
+
+
 
 
 Sonst:
 - wie ist die eigentliche Grösse des ganzen? Also Spielbereich, Inventory, Dialoge, Spielfigur?
 - aktionen werden automatisch ausgelöst, sollte man nicht mögliche actions wählen können?
 - Nebel in der Gasse -> leicht transparent, bewegend
-- Multi-language
-- Spiel sollte wirklich praktisch nur konfigurativ definiert werdne können. noch zu viel Logik im Game Code.
-- Die Tests für Game und Framework sind noch vermischt. Man sollte das sauber trennen.
-- Pfadfinder sollte "Objekte, die im Weg sind" beachten. z.B. ich kann nicht von hinten nach vorne durch eine Lampe hindurchlaufen.
-  d.h., auf der Grundlinie, muss es so etwas wie einen blockierenden bereich geben, der nicht begehbar ist.
-  oder definieren wir das über die Walkbox?
 - Yaml anstatt json?
 - Spielstand speichern
 - cutscenes
@@ -35,7 +41,6 @@ Sonst:
 - scalefactor für player pro szene
 - playergeschwindigkeit bei skalierung passt nicht.
 - Tooltips auf Objekten in der Szene
-- Code müssen wir noch auf "if-else-Kette" prüfen. und versuchen dinge generischer, eher "Plugin" artig zu gestalten.
 - Übergänge von einer Szene zur anderen dauern noch etwas lang, bis diese geladen sind. man müsste aktuell mögliche nachbarszenen bereits bereit halten. das ganze muss flüssig über die bühne gehen.
 - sound
 
