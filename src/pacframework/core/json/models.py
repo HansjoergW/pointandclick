@@ -77,18 +77,6 @@ class StaticImageDrawingModel(DrawingBaseModel):
     ground_offset: int = Field(default=0, description="Y-offset added to determine the sort depth.")
 
 
-class PatrollingCharacterDrawingModel(DrawingBaseModel):
-    """Character/Sprite scenery object that patrols along a path."""
-
-    draw_type: Literal["patrolling_character"] = Field(default="patrolling_character", alias="type")
-    image: str = Field(description="Relative path to the character spritesheet png.")
-    scale: float = Field(default=1.5, description="Visual scale factor of the character.")
-    speed: float = Field(default=100.0, description="Movement speed in pixels per second.")
-    patrol: PatrolPathModel = Field(description="Patrolling configuration.")
-    ground_offset: int = Field(default=-10, description="Visual Y draw offset for character sorting.")
-    draw_shadow: bool = Field(default=True, description="Whether to render a drop shadow.")
-
-
 class PatrolMovementConfigModel(BaseModel):
     """Configuration for patrol movement pattern."""
 
@@ -168,7 +156,7 @@ class MovingCharacterDrawingModel(DrawingBaseModel):
 
 
 DrawingModel = Annotated[
-    StaticImageDrawingModel | PatrollingCharacterDrawingModel | MovingCharacterDrawingModel,
+    StaticImageDrawingModel | MovingCharacterDrawingModel,
     Field(discriminator="draw_type"),
 ]
 

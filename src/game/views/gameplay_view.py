@@ -263,7 +263,7 @@ class GameplayView(arcade.View):
         if hasattr(self, "cutscene_runner"):
             self.cutscene_runner.update(delta_time)
 
-        # Update scenery renderers that have an update method (like PatrollingCharacterRenderer)
+        # Update scenery renderers that have an update method (like MovingCharacterRenderer)
         if hasattr(self, "scene_section") and self.scene_section:
             for _model, renderer in self.scene_section._scenery_renderers:
                 if isinstance(renderer, Updatable):

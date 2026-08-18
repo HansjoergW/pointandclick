@@ -1,6 +1,6 @@
 from pacframework.core.json.models import (
-    PatrollingCharacterDrawingModel,
-    PatrolPathModel,
+    MovingCharacterDrawingModel,
+    PatrolMovementConfigModel,
 )
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.entities import SceneryCharacter
@@ -8,23 +8,24 @@ from pacframework.core.scene.entities import SceneryCharacter
 
 def test_patrol_path_parsing():
     waypoints = [Point(x=100, y=50), Point(x=200, y=50)]
-    patrol = PatrolPathModel(waypoints=waypoints, mode="pingpong")
-    drawing = PatrollingCharacterDrawingModel(
-        type="patrolling_character",
+    movement = PatrolMovementConfigModel(type="patrol", waypoints=waypoints, mode="pingpong")
+    drawing = MovingCharacterDrawingModel(
+        type="moving_character",
         image="assets/sprites/old_man/old_man_sheet.png",
-        patrol=patrol,
+        movement=movement,
         speed=100.0,
     )
-    assert drawing.patrol.mode == "pingpong"
-    assert len(drawing.patrol.waypoints) == 2
+    assert isinstance(drawing.movement, PatrolMovementConfigModel)
+    assert drawing.movement.mode == "pingpong"
+    assert len(drawing.movement.waypoints) == 2
     assert drawing.speed == 100.0
     assert drawing.draw_shadow is True
 
     # Test drawing shadow false
-    drawing_no_shadow = PatrollingCharacterDrawingModel(
-        type="patrolling_character",
+    drawing_no_shadow = MovingCharacterDrawingModel(
+        type="moving_character",
         image="assets/sprites/old_man/old_man_sheet.png",
-        patrol=patrol,
+        movement=movement,
         speed=100.0,
         draw_shadow=False,
     )

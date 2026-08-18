@@ -102,12 +102,10 @@ class SceneSection(arcade.Section):
         from pacframework.core.json.models import (
             DrawingModel,
             MovingCharacterDrawingModel,
-            PatrollingCharacterDrawingModel,
             StaticImageDrawingModel,
         )
         from pacframework.rendering.renderers import (
             MovingCharacterRenderer,
-            PatrollingCharacterRenderer,
             StaticImageSceneryRenderer,
         )
 
@@ -115,10 +113,6 @@ class SceneSection(arcade.Section):
         for d in scene.scenery.drawings:
             if isinstance(d, StaticImageDrawingModel):
                 self._scenery_renderers.append((d, StaticImageSceneryRenderer(d)))
-            elif isinstance(d, PatrollingCharacterDrawingModel):
-                r = PatrollingCharacterRenderer(d, self.scene_manager)
-                r._ensure_character()
-                self._scenery_renderers.append((d, r))
             elif isinstance(d, MovingCharacterDrawingModel):
                 r = MovingCharacterRenderer(d, self.scene_manager)
                 r._ensure_character()

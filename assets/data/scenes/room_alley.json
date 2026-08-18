@@ -6,13 +6,14 @@
     "drawings": [
       {
         "id": "rat",
-        "type": "patrolling_character",
+        "type": "moving_character",
         "image": "assets/sprites/animals/rat.json",
         "scale": 0.5,
         "speed": 40.0,
         "ground_offset": 0,
         "draw_shadow": false,
-        "patrol": {
+        "movement": {
+          "type": "patrol",
           "waypoints": [
             [200, 30],
             [400, 30]

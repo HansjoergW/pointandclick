@@ -9,7 +9,6 @@ import arcade
 
 from pacframework.core.json.models import (
     MovingCharacterDrawingModel,
-    PatrollingCharacterDrawingModel,
     StaticImageDrawingModel,
 )
 from pacframework.core.navigation.geometry import Drawable
@@ -158,75 +157,6 @@ class StaticImageSceneryRenderer(Drawable):
 
             with contextlib.suppress(RuntimeError):
                 arcade.draw_texture_rect(self._texture, rect)
-
-
-class PatrollingCharacterRenderer(Drawable):
-    """Renderer and updater wrapper for PatrollingCharacterDrawingModel.
-
-    Implements both Drawable and exposes update.
-    """
-
-    def __init__(self, model: PatrollingCharacterDrawingModel, scene_manager: Any = None) -> None:
-        self.model: PatrollingCharacterDrawingModel = model
-        self.scene_manager: Any = scene_manager
-        self.character: SceneryCharacter | None = None
-        self._renderer: MovingEntityRenderer | None = None
-
-    def _ensure_character(self) -> None:
-        if self.character is not None:
-            return
-
-        # Setup SceneryCharacter
-        waypoints = self.model.patrol.waypoints
-        # Initial spawn position is the first waypoint
-        start_x = float(waypoints[0].x) if waypoints else 0.0
-        start_y = float(waypoints[0].y) if waypoints else 0.0
-
-        animator = None
-        try:
-            image_path = str(self.model.image)
-            if image_path.endswith(".json"):
-                from pacframework.rendering.animation.manifest import ManifestSpriteSheet
-
-                animator = ManifestSpriteSheet(self.model.image)
-            else:
-                from pacframework.rendering.animation.lpc import LPCSpriteSheet
-
-                animator = LPCSpriteSheet(self.model.image)
-        except Exception as e:
-            logger.debug("Failed to load animator for %s: %s", self.model.image, e)
-
-        self.character = SceneryCharacter(
-            x=start_x,
-            y=start_y,
-            patrol_path=waypoints,
-            patrol_mode=self.model.patrol.mode,
-            speed=self.model.speed,
-            scale=self.model.scale,
-            ground_offset=self.model.ground_offset,
-            animator=animator,
-            draw_shadow=self.model.draw_shadow,
-        )
-        self._renderer = MovingEntityRenderer(self.character)
-        if self.model.id and self.scene_manager:
-            self.scene_manager.register_entity(self.model.id, self.character)
-
-    def update(self, delta_time: float) -> None:
-        """Advance NPC patrol movement and animation."""
-        self._ensure_character()
-        if self.character:
-            self.character.update(delta_time)
-
-    def get_ground_pivot(self) -> int:
-        self._ensure_character()
-        if self.character:
-            return self.character.get_ground_pivot()
-        return 0
-
-    def draw(self) -> None:
-        self._ensure_character()
-        if self._renderer:
-            self._renderer.draw()
 
 
 class MovingCharacterRenderer(Drawable):

@@ -1,7 +1,7 @@
 from pacframework.core.json.models import (
     HotspotModel,
-    PatrollingCharacterDrawingModel,
-    PatrolPathModel,
+    MovingCharacterDrawingModel,
+    PatrolMovementConfigModel,
     PlayerSceneModel,
     SceneModel,
     SceneryModel,
@@ -14,16 +14,16 @@ from pacframework.core.scene.scene_manager import SceneManager
 def test_dynamic_hotspot_movement():
     # 1. Setup a mock SceneModel
     waypoints = [Point(x=390, y=80), Point(x=230, y=80)]
-    patrol = PatrolPathModel(waypoints=waypoints, mode="pingpong")
+    movement = PatrolMovementConfigModel(type="patrol", waypoints=waypoints, mode="pingpong")
 
-    drawing = PatrollingCharacterDrawingModel(
+    drawing = MovingCharacterDrawingModel(
         id="old_man",
-        type="patrolling_character",
+        type="moving_character",
         image="assets/sprites/old_man/old_man_sheet.png",
         scale=1.5,
         speed=50.0,
         ground_offset=-10,
-        patrol=patrol,
+        movement=movement,
     )
 
     # Hotspot defined relative to "old_man"
@@ -95,15 +95,15 @@ def test_dynamic_hotspot_movement():
 def test_dynamic_hotspot_default_bounding_box():
     # Setup a mock SceneModel with hotspot having no polygon
     waypoints = [Point(x=100, y=100)]
-    patrol = PatrolPathModel(waypoints=waypoints, mode="pingpong")
-    drawing = PatrollingCharacterDrawingModel(
+    movement = PatrolMovementConfigModel(type="patrol", waypoints=waypoints, mode="pingpong")
+    drawing = MovingCharacterDrawingModel(
         id="character_id",
-        type="patrolling_character",
+        type="moving_character",
         image="assets/sprites/old_man/old_man_sheet.png",
         scale=1.5,
         speed=50.0,
         ground_offset=-10,
-        patrol=patrol,
+        movement=movement,
     )
 
     # Hotspot has NO polygon defined
