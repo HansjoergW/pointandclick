@@ -1,6 +1,7 @@
 import math
 
-from pacframework.core.json.models import PerspectiveScalingModel, PlayerSceneModel
+from pacframework.core.json.models import PlayerSceneModel
+from pacframework.core.scene.drawings import PerspectiveScalingModel
 from pacframework.core.scene.entities import PlayerCharacter
 
 
@@ -41,8 +42,10 @@ def test_player_no_perspective_scaling_uses_base_scale():
 
 def test_player_perspective_scaling_speed_ratio():
     """Test that movement step is scaled by the perspective scale ratio."""
+    from pacframework.core.navigation.controllers.destination import (
+        DestinationMovementController,
+    )
     from pacframework.core.navigation.geometry import Point
-    from pacframework.core.navigation.movement_controller import DestinationMovementController
 
     # At y_far=80, scale_far=0.5 => scale_ratio = 0.5 / 1.0 = 0.5
     ps = PerspectiveScalingModel(y_near=40.0, scale_near=1.0, y_far=80.0, scale_far=0.5)
@@ -91,7 +94,7 @@ def test_player_scene_model_no_perspective_scaling():
 
 def test_player_perspective_scaling_shadow_scaling():
     """Test that renderer scales shadow with perspective scale factor."""
-    from pacframework.rendering.renderers import MovingEntityRenderer
+    from pacframework.rendering.entity_renderer import MovingEntityRenderer
 
     ps = PerspectiveScalingModel(y_near=40.0, scale_near=1.0, y_far=80.0, scale_far=0.5)
     player = PlayerCharacter(x=100.0, y=80.0, scale=1.0, radius=20.0, perspective_scaling=ps)

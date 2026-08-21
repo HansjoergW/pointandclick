@@ -86,3 +86,42 @@ def on_mouse_press(self, x, y, button, modifiers):
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | ARC-GAM-003-C-01 | Verify UI overlays use `arcade.Section` and state screens use `arcade.View`. | Agent | Verify View and Section inheritance for UI components |
+
+---
+
+## ARC-GAM-004 Component Registry Pattern for Extensibility
+**Description:** Extensible engine subsystems (such as Drawables and Movement Controllers) must use the `ComponentRegistry` pattern for registration and dynamic creation instead of hardcoded `if/elif` branches. To maintain high cohesion and clear plugin boundaries, each component's Pydantic configuration data model and its runtime logic (Renderer or MovementController) MUST be co-located within the same module. Core data models only reference the registry and do not import concrete component modules.
+
+### Examples
+#### Good
+> [!TIP]
+> Co-locating Pydantic model and component logic in the same module and registering with the registry.
+```python
+# In pacframework/rendering/drawables/custom_effect.py
+class CustomEffectDrawingModel(DrawingBaseModel):
+    draw_type: Literal["custom_effect"] = Field(default="custom_effect", alias="type")
+    intensity: float = 1.0
+
+@drawable_registry.register("custom_effect", config_model=CustomEffectDrawingModel)
+class CustomEffectRenderer(BaseDrawableRenderer):
+    ...
+```
+
+#### Bad
+> [!WARNING]
+> Splitting models and renderers into separate files or hardcoded type checks and manual instantiation branching in framework classes.
+```python
+# Model in core/scene/drawings.py, Renderer in rendering/drawables/custom_effect.py
+if drawing.draw_type == "moving_character":
+    renderer = MovingCharacterRenderer(drawing)
+elif drawing.draw_type == "static_img":
+    renderer = StaticImageSceneryRenderer(drawing)
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-GAM-004-C-01 | Ensure new extensible components register with `ComponentRegistry` rather than adding `if/elif` branches. | Agent | Verify `@registry.register` usage and dynamic creation via `registry.create(...)` |
+| ARC-GAM-004-C-02 | Verify that the component's Pydantic data model and its runtime logic/renderer are co-located in the same module. | Agent | Model and class reside in the same `.py` file |
+
+

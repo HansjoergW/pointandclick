@@ -1,18 +1,20 @@
 """Functional unit tests for stationary movement controller and animated scenery rendering."""
 
-from pacframework.core.json.models import (
-    MovingCharacterDrawingModel,
-    StationaryMovementConfigModel,
+from pacframework.core.navigation.controllers.stationary import (
+    StationaryMovementConfig,
+    StationaryMovementController,
 )
 from pacframework.core.navigation.geometry import Point
-from pacframework.core.navigation.movement_controller import StationaryMovementController
 from pacframework.core.scene.entities import MovingEntity, SceneryCharacter
-from pacframework.rendering.renderers import MovingCharacterRenderer
+from pacframework.rendering.drawables.moving_character import (
+    MovingCharacterDrawingModel,
+    MovingCharacterRenderer,
+)
 
 
 def test_stationary_movement_config_model_parsing():
-    """Verify StationaryMovementConfigModel schema parsing and defaults."""
-    model = StationaryMovementConfigModel(
+    """Verify StationaryMovementConfig schema parsing and defaults."""
+    model = StationaryMovementConfig(
         type="stationary",
         position=Point(x=410, y=360),
         action="run",
@@ -66,7 +68,7 @@ def test_moving_character_renderer_with_stationary_movement():
         image="assets/sprites/objects/smoke.json",
         scale=1.0,
         draw_shadow=False,
-        movement=StationaryMovementConfigModel(
+        movement=StationaryMovementConfig(
             type="stationary",
             position=Point(x=410, y=360),
             action="run",

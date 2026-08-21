@@ -1,9 +1,11 @@
-from pacframework.core.navigation.geometry import Point, Polygon
-from pacframework.core.navigation.movement_controller import (
+from pacframework.core.navigation.controllers.base import StaticMovementController
+from pacframework.core.navigation.controllers.destination import (
     DestinationMovementController,
-    PatrolMovementController,
-    StaticMovementController,
 )
+from pacframework.core.navigation.controllers.patrol import (
+    PatrolMovementController,
+)
+from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.scene.entities import MovingEntity, PlayerCharacter, SceneryCharacter
 
 

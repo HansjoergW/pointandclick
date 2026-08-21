@@ -1,1 +1,9 @@
-# Point & Click Framework Package
+"""Point & Click Framework Package."""
+
+# Central auto-registration of built-in components
+import pacframework.core.navigation.controllers.destination
+import pacframework.core.navigation.controllers.ellipse
+import pacframework.core.navigation.controllers.patrol
+import pacframework.core.navigation.controllers.stationary
+import pacframework.rendering.drawables.moving_character
+import pacframework.rendering.drawables.static_image  # noqa: F401

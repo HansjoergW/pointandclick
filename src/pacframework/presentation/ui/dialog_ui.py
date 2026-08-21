@@ -179,7 +179,7 @@ class DialogUI(arcade.Section):
             self.advance()
 
     def handle_click(self, x: float, y: float, screen_width: int = 640) -> bool:
-        """Handle click event (for manual trigger / backwards compatibility).
+        """Handle click event for manual advance trigger.
 
         Args:
             x: Click X coordinate.

@@ -25,7 +25,7 @@ from pacframework.presentation.ui.inventory_ui import InventoryUI
 from pacframework.presentation.ui.menu_ui import MenuUI
 from pacframework.rendering.animation.lpc import LPCSpriteSheet
 from pacframework.rendering.animation.provider import AnimationDirection
-from pacframework.rendering.renderers import MovingEntityRenderer
+from pacframework.rendering.entity_renderer import MovingEntityRenderer
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 SCENES_PATH = PROJECT_ROOT / "assets" / "data" / "scenes"
@@ -57,7 +57,9 @@ class TestSceneManager:
 
         # Verify StaticImageSceneryRenderer follows Drawable Protocol
         from pacframework.core.navigation.geometry import Drawable
-        from pacframework.rendering.renderers import StaticImageSceneryRenderer
+        from pacframework.rendering.drawables.static_image import (
+            StaticImageSceneryRenderer,
+        )
 
         renderer = StaticImageSceneryRenderer(drawing)
         assert isinstance(renderer, Drawable)
@@ -71,9 +73,10 @@ class TestSceneManager:
 
     def test_z_order_sorting(self):
         # Create a mock SceneSection with drawings and player
-        from pacframework.core.json.models import PlayerSceneModel, SceneModel, SceneryModel, StaticImageDrawingModel
+        from pacframework.core.json.models import PlayerSceneModel, SceneModel, SceneryModel
         from pacframework.core.navigation.geometry import BoundingBox, Point, Polygon
         from pacframework.core.scene.scene_section import SceneSection
+        from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         player = PlayerCharacter(x=100, y=100)  # ground_pivot = 100 - 10 = 90
@@ -122,7 +125,9 @@ class TestSceneManager:
         # Drawables should be sorted: highest Y-pivot (custom_drawing: 125) -> player (90) -> lanterns (65/55)
         # Verify ordering logic inside a simulated on_draw structure
 
-        from pacframework.rendering.renderers import StaticImageSceneryRenderer
+        from pacframework.rendering.drawables.static_image import (
+            StaticImageSceneryRenderer,
+        )
 
         orig_drawing_draw = StaticImageSceneryRenderer.draw
         orig_player_draw = MovingEntityRenderer.draw

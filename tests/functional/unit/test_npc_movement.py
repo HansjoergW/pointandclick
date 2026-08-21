@@ -1,21 +1,21 @@
-from pacframework.core.json.models import (
-    MovingCharacterDrawingModel,
-    PatrolMovementConfigModel,
-)
+from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.entities import SceneryCharacter
+from pacframework.rendering.drawables.moving_character import (
+    MovingCharacterDrawingModel,
+)
 
 
 def test_patrol_path_parsing():
     waypoints = [Point(x=100, y=50), Point(x=200, y=50)]
-    movement = PatrolMovementConfigModel(type="patrol", waypoints=waypoints, mode="pingpong")
+    movement = PatrolMovementConfig(type="patrol", waypoints=waypoints, mode="pingpong")
     drawing = MovingCharacterDrawingModel(
         type="moving_character",
         image="assets/sprites/old_man/old_man_sheet.png",
         movement=movement,
         speed=100.0,
     )
-    assert isinstance(drawing.movement, PatrolMovementConfigModel)
+    assert isinstance(drawing.movement, PatrolMovementConfig)
     assert drawing.movement.mode == "pingpong"
     assert len(drawing.movement.waypoints) == 2
     assert drawing.speed == 100.0

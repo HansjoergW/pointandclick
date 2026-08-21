@@ -9,7 +9,7 @@ from pacframework.core.json.models import HotspotModel
 from pacframework.core.navigation.geometry import Drawable, Point, Polygon
 from pacframework.core.scene.entities import PlayerCharacter
 from pacframework.core.scene.scene_manager import SceneManager
-from pacframework.rendering.renderers import MovingEntityRenderer
+from pacframework.rendering.entity_renderer import MovingEntityRenderer
 
 logger = logging.getLogger(__name__)
 
@@ -99,24 +99,19 @@ class SceneSection(arcade.Section):
         else:
             self._foreground_texture = None
 
-        from pacframework.core.json.models import (
-            DrawingModel,
-            MovingCharacterDrawingModel,
-            StaticImageDrawingModel,
-        )
-        from pacframework.rendering.renderers import (
-            MovingCharacterRenderer,
-            StaticImageSceneryRenderer,
-        )
+        from pacframework.core.components.drawable import drawable_registry
+        from pacframework.core.json.models import DrawingModel
 
         self._scenery_renderers: list[tuple[DrawingModel, Drawable]] = []
         for d in scene.scenery.drawings:
-            if isinstance(d, StaticImageDrawingModel):
-                self._scenery_renderers.append((d, StaticImageSceneryRenderer(d)))
-            elif isinstance(d, MovingCharacterDrawingModel):
-                r = MovingCharacterRenderer(d, self.scene_manager)
-                r._ensure_character()
-                self._scenery_renderers.append((d, r))
+            try:
+                renderer = drawable_registry.create(d, scene_manager=self.scene_manager)
+                ensure_fn = getattr(renderer, "_ensure_character", None)
+                if callable(ensure_fn):
+                    ensure_fn()
+                self._scenery_renderers.append((d, renderer))
+            except Exception as e:
+                logger.error("Failed to create renderer for drawing %s: %s", getattr(d, "id", d), e)
 
     def draw_background(self, screen_width: int, screen_height: int) -> None:
         """Render the scene background layer."""

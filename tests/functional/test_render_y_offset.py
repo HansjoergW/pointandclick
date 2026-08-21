@@ -1,5 +1,7 @@
-from pacframework.core.json.models import MovingCharacterDrawingModel
 from pacframework.core.scene.entities import MovingEntity
+from pacframework.rendering.drawables.moving_character import (
+    MovingCharacterDrawingModel,
+)
 
 
 def test_render_y_offset_sorting_decoupling():

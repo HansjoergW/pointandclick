@@ -8,13 +8,17 @@ import math
 from collections.abc import Callable
 from typing import Any, Literal, Protocol
 
-from pacframework.core.navigation.geometry import Point, Polygon
-from pacframework.core.navigation.movement_controller import (
-    DestinationMovementController,
+from pacframework.core.navigation.controllers.base import (
     MovementController,
-    PatrolMovementController,
     StaticMovementController,
 )
+from pacframework.core.navigation.controllers.destination import (
+    DestinationMovementController,
+)
+from pacframework.core.navigation.controllers.patrol import (
+    PatrolMovementController,
+)
+from pacframework.core.navigation.geometry import Point, Polygon
 
 logger = logging.getLogger(__name__)
 
@@ -227,14 +231,16 @@ class PlayerCharacter(MovingEntity):
     def on_arrival(self) -> Callable[[], None] | None:
         """Get the on_arrival callback from the destination controller."""
         if isinstance(self.movement_controller, DestinationMovementController):
-            return self.movement_controller.on_arrival
+            ctrl: DestinationMovementController = self.movement_controller
+            return ctrl.on_arrival
         return None
 
     @on_arrival.setter
     def on_arrival(self, value: Callable[[], None] | None) -> None:
         """Set the on_arrival callback on the destination controller."""
         if isinstance(self.movement_controller, DestinationMovementController):
-            self.movement_controller.on_arrival = value
+            ctrl: DestinationMovementController = self.movement_controller
+            ctrl.on_arrival = value
 
     def set_position(self, x: float, y: float) -> None:
         super().set_position(x, y)
@@ -247,7 +253,8 @@ class PlayerCharacter(MovingEntity):
         on_arrival: Callable[[], None] | None = None,
     ) -> None:
         if isinstance(self.movement_controller, DestinationMovementController):
-            self.movement_controller.set_destination(self, target, walkbox, on_arrival)
+            ctrl: DestinationMovementController = self.movement_controller
+            ctrl.set_destination(self, target, walkbox, on_arrival)
         else:
             logger.warning(
                 "set_destination called on PlayerCharacter but active controller is not DestinationMovementController."
@@ -290,24 +297,28 @@ class SceneryCharacter(MovingEntity):
     def patrol_path(self) -> list[Point]:
         """Expose patrol path from the active patrol controller."""
         if isinstance(self.movement_controller, PatrolMovementController):
-            return self.movement_controller.patrol_path
+            ctrl: PatrolMovementController = self.movement_controller
+            return ctrl.patrol_path
         return []
 
     @patrol_path.setter
     def patrol_path(self, value: list[Point]) -> None:
         """Set patrol path on the active patrol controller."""
         if isinstance(self.movement_controller, PatrolMovementController):
-            self.movement_controller.patrol_path = value
+            ctrl: PatrolMovementController = self.movement_controller
+            ctrl.patrol_path = value
 
     @property
     def patrol_mode(self) -> str:
         """Expose patrol mode from the active patrol controller."""
         if isinstance(self.movement_controller, PatrolMovementController):
-            return self.movement_controller.patrol_mode
+            ctrl: PatrolMovementController = self.movement_controller
+            return ctrl.patrol_mode
         return "pingpong"
 
     @patrol_mode.setter
     def patrol_mode(self, value: Literal["pingpong", "loop"]) -> None:
         """Set patrol mode on the active patrol controller."""
         if isinstance(self.movement_controller, PatrolMovementController):
-            self.movement_controller.patrol_mode = value
+            ctrl: PatrolMovementController = self.movement_controller
+            ctrl.patrol_mode = value

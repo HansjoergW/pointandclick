@@ -2,7 +2,14 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-from pacframework.core.navigation.geometry import BoundingBox, Point, Polygon
+from pacframework.core.components.drawable import drawable_registry
+from pacframework.core.components.movement import movement_registry
+from pacframework.core.json.registry_deserializer import create_registry_validator
+from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.scene.drawings import (
+    DrawingBaseModel,
+    PerspectiveScalingModel,
+)
 
 
 class EntranceModel(BaseModel):
@@ -51,16 +58,6 @@ class PlayerSceneModel(BaseModel):
     )
 
 
-class DrawingBaseModel(BaseModel):
-    """Base class for all drawings/animations in the scenery."""
-
-    id: str | None = Field(default=None, description="Unique identifier for the drawing / entity.")
-    visible_if: str | None = Field(
-        default=None, description="Optional Ink variable condition (e.g. '!has_ring') for drawing visibility."
-    )
-    model_config = {"populate_by_name": True}
-
-
 class PatrolPathModel(BaseModel):
     """Path configuration for patrolling entity movement."""
 
@@ -68,96 +65,14 @@ class PatrolPathModel(BaseModel):
     mode: Literal["pingpong", "loop"] = Field(default="pingpong", description="Patrol path completion behavior.")
 
 
-class StaticImageDrawingModel(DrawingBaseModel):
-    """Static image scenery object drawing."""
-
-    draw_type: Literal["static_img_object"] = Field(default="static_img_object", alias="type")
-    image: str = Field(description="Relative path to the image resource.")
-    drawbox: BoundingBox = Field(description="Bounding box coordinates to draw the image inside.")
-    ground_offset: int = Field(default=0, description="Y-offset added to determine the sort depth.")
-
-
-class PatrolMovementConfigModel(BaseModel):
-    """Configuration for patrol movement pattern."""
-
-    movement_type: Literal["patrol"] = Field(default="patrol", alias="type")
-    waypoints: list[Point] = Field(description="Coordinates defining the patrol path.")
-    mode: Literal["pingpong", "loop"] = Field(default="pingpong", description="Patrol path completion behavior.")
-    model_config = {"populate_by_name": True}
-
-
-class EllipseMovementConfigModel(BaseModel):
-    """Configuration for elliptical movement pattern."""
-
-    movement_type: Literal["ellipse"] = Field(default="ellipse", alias="type")
-    center: Point = Field(description="Center coordinate of the ellipse.")
-    radius_x: float = Field(description="Radius along the X axis.")
-    radius_y: float = Field(description="Radius along the Y axis.")
-    render_y_offset: float = Field(default=0.0, description="Visual render offset added to drawing Y coordinate.")
-    render_y_offset_random: float = Field(
-        default=0.0, ge=0.0, description="Maximum vertical random variation band in pixels."
-    )
-    y_random_max: float = Field(default=0.0, ge=0.0, description="Deprecated alias for render_y_offset_random.")
-    model_config = {"populate_by_name": True}
-
-    @property
-    def effective_random_max(self) -> float:
-        """Return render_y_offset_random if set, otherwise fallback to y_random_max."""
-        return self.render_y_offset_random if self.render_y_offset_random > 0.0 else self.y_random_max
-
-
-class StationaryMovementConfigModel(BaseModel):
-    """Configuration for stationary/fixed position entities playing looped actions."""
-
-    movement_type: Literal["stationary"] = Field(default="stationary", alias="type")
-    position: Point = Field(description="Fixed coordinate where the entity is placed.")
-    action: str = Field(default="run", description="Animation action name to play/loop.")
-    fps: float | None = Field(default=None, description="Optional custom playback frame rate.")
-    model_config = {"populate_by_name": True}
-
-
 MovementConfigModel = Annotated[
-    PatrolMovementConfigModel | EllipseMovementConfigModel | StationaryMovementConfigModel,
-    Field(discriminator="movement_type"),
+    BaseModel,
+    create_registry_validator(movement_registry, discriminator_key="type"),
 ]
 
-
-class PerspectiveScalingModel(BaseModel):
-    """Configuration for perspective/dynamic scaling of a character based on Y position."""
-
-    y_near: float = Field(description="Y coordinate at the near plane.")
-    scale_near: float = Field(description="Scale factor at the near plane.")
-    y_far: float = Field(description="Y coordinate at the far plane.")
-    scale_far: float = Field(description="Scale factor at the far plane.")
-
-
-class MovingCharacterDrawingModel(DrawingBaseModel):
-    """Character/Sprite scenery object that moves using a configured movement pattern."""
-
-    draw_type: Literal["moving_character"] = Field(default="moving_character", alias="type")
-    image: str = Field(description="Relative path to the character spritesheet png or json.")
-    scale: float = Field(default=1.5, description="Visual scale factor of the character.")
-    speed: float = Field(default=100.0, description="Movement speed in pixels per second.")
-    movement: MovementConfigModel = Field(description="Movement configuration pattern.")
-    ground_offset: int = Field(default=-10, description="Visual Y draw offset for character sorting.")
-    draw_shadow: bool = Field(default=True, description="Whether to render a drop shadow.")
-    render_y_offset: float = Field(default=0.0, description="Visual render offset added to drawing Y coordinate.")
-    perspective_scaling: PerspectiveScalingModel | None = Field(
-        default=None, description="Optional configuration for dynamic/perspective scaling."
-    )
-
-    @property
-    def effective_render_y_offset(self) -> float:
-        """Return movement render_y_offset if configured (> 0.0), else character-level render_y_offset."""
-        movement_offset = getattr(self.movement, "render_y_offset", 0.0)
-        if movement_offset != 0.0:
-            return float(movement_offset)
-        return float(self.render_y_offset)
-
-
 DrawingModel = Annotated[
-    StaticImageDrawingModel | MovingCharacterDrawingModel,
-    Field(discriminator="draw_type"),
+    DrawingBaseModel,
+    create_registry_validator(drawable_registry, discriminator_key="type"),
 ]
 
 
@@ -238,3 +153,23 @@ class SceneModel(BaseModel):
         default_factory=dict, description="Dictionary of named cutscenes."
     )
     initial_cutscene: str | None = Field(default=None, description="Optional cutscene ID to play upon entering scene.")
+
+
+__all__ = [
+    "CutsceneStepFaceEntity",
+    "CutsceneStepModel",
+    "CutsceneStepPauseEntity",
+    "CutsceneStepResumeEntity",
+    "CutsceneStepStartDialog",
+    "CutsceneStepWalkTo",
+    "DrawingBaseModel",
+    "DrawingModel",
+    "EntranceModel",
+    "HotspotModel",
+    "MovementConfigModel",
+    "PatrolPathModel",
+    "PerspectiveScalingModel",
+    "PlayerSceneModel",
+    "SceneModel",
+    "SceneryModel",
+]

@@ -1,0 +1,61 @@
+from typing import TYPE_CHECKING, Literal
+
+from pydantic import BaseModel, Field
+
+from pacframework.core.components.movement import movement_registry
+from pacframework.core.navigation.controllers.base import MovementController
+from pacframework.core.navigation.geometry import Point
+
+if TYPE_CHECKING:
+    from pacframework.core.scene.entities import MovingEntity
+
+
+class StationaryMovementConfig(BaseModel):
+    """Configuration for stationary/fixed position entities playing looped actions."""
+
+    movement_type: Literal["stationary"] = Field(default="stationary", alias="type")
+    position: Point = Field(description="Fixed coordinate where the entity is placed.")
+    action: str = Field(default="run", description="Animation action name to play/loop.")
+    fps: float | None = Field(default=None, description="Optional custom playback frame rate.")
+    model_config = {"populate_by_name": True}
+
+
+@movement_registry.register("stationary", config_model=StationaryMovementConfig)
+class StationaryMovementController(MovementController):
+    """Movement controller for fixed-position entities that loop an animation."""
+
+    config_model = StationaryMovementConfig
+
+    def __init__(self, position: Point, action: str = "run", fps: float | None = None) -> None:
+        self.position = position
+        self.action = action
+        self.fps = fps
+
+    @classmethod
+    def create_component(cls, config: StationaryMovementConfig, **kwargs: object) -> "StationaryMovementController":
+        """Factory method to instantiate controller from config."""
+        return cls(position=config.position, action=config.action, fps=config.fps)
+
+    def update(self, delta_time: float, entity: "MovingEntity") -> None:
+        if entity.paused:
+            return
+
+        entity.anim_time += delta_time
+        entity.x = float(self.position.x)
+        entity.y = float(self.position.y)
+        if self.fps is not None:
+            entity.walk_fps = self.fps
+        entity.current_action = self.action
+
+    @property
+    def is_moving(self) -> bool:
+        return False
+
+    @property
+    def waypoints(self) -> list[Point]:
+        return [self.position]
+
+    @waypoints.setter
+    def waypoints(self, value: list[Point]) -> None:
+        if value:
+            self.position = value[0]

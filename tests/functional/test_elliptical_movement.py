@@ -1,11 +1,13 @@
 import math
 
-from pacframework.core.json.models import (
-    MovingCharacterDrawingModel,
+from pacframework.core.navigation.controllers.ellipse import (
+    EllipseMovementController,
 )
 from pacframework.core.navigation.geometry import Point
-from pacframework.core.navigation.movement_controller import EllipseMovementController
 from pacframework.core.scene.entities import MovingEntity
+from pacframework.rendering.drawables.moving_character import (
+    MovingCharacterDrawingModel,
+)
 
 
 def test_ellipse_movement_controller_math():

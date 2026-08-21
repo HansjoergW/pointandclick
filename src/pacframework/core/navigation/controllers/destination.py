@@ -1,0 +1,102 @@
+import math
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Literal
+
+from pydantic import BaseModel, Field
+
+from pacframework.core.components.movement import movement_registry
+from pacframework.core.navigation.controllers.base import MovementController
+from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.pathfinding import find_path
+
+if TYPE_CHECKING:
+    from pacframework.core.scene.entities import MovingEntity
+
+
+class DestinationMovementConfig(BaseModel):
+    """Configuration for destination movement controller."""
+
+    movement_type: Literal["destination"] = Field(default="destination", alias="type")
+    target: Point | None = Field(default=None, description="Optional initial target coordinate.")
+    model_config = {"populate_by_name": True}
+
+
+@movement_registry.register("destination", config_model=DestinationMovementConfig)
+class DestinationMovementController(MovementController):
+    """Controller that moves the entity to a specific destination coordinate."""
+
+    config_model = DestinationMovementConfig
+
+    def __init__(self, target: Point | None = None) -> None:
+        self._waypoints: list[Point] = [target] if target is not None else []
+        self.on_arrival: Callable[[], None] | None = None
+
+    @classmethod
+    def create_component(cls, config: DestinationMovementConfig, **kwargs: object) -> "DestinationMovementController":
+        """Factory method to instantiate controller from config."""
+        return cls(target=config.target)
+
+    @property
+    def waypoints(self) -> list[Point]:
+        return self._waypoints
+
+    @waypoints.setter
+    def waypoints(self, value: list[Point]) -> None:
+        self._waypoints = value
+
+    @property
+    def is_moving(self) -> bool:
+        return len(self._waypoints) > 0
+
+    def set_destination(
+        self,
+        entity: "MovingEntity",
+        target: Point,
+        walkbox: Polygon | None = None,
+        on_arrival: Callable[[], None] | None = None,
+    ) -> None:
+        """Compute path to target and start movement."""
+        self.on_arrival = on_arrival
+        start_pt = Point(x=int(entity.x), y=int(entity.y))
+        path = find_path(start_pt, target, walkbox)
+        if len(path) > 1 and path[0].x == start_pt.x and path[0].y == start_pt.y:
+            self._waypoints = path[1:]
+        else:
+            self._waypoints = path
+        entity.anim_time = 0.0
+
+    def update(self, delta_time: float, entity: "MovingEntity") -> None:
+        if entity.paused:
+            return
+
+        entity.anim_time += delta_time
+
+        if not self._waypoints:
+            return
+
+        target_pt = self._waypoints[0]
+        target_x, target_y = float(target_pt.x), float(target_pt.y)
+        dx = target_x - entity.x
+        dy = target_y - entity.y
+        distance = math.hypot(dx, dy)
+
+        if distance > 0:
+            entity.facing_angle = math.atan2(dy, dx)
+
+        scale_ratio = getattr(entity, "current_scale", entity.scale) / entity.scale
+        move_step = entity.speed * scale_ratio * delta_time
+
+        if distance <= move_step:
+            entity.x = target_x
+            entity.y = target_y
+            self._waypoints.pop(0)
+            if not self._waypoints:
+                entity.anim_time = 0.0
+                if self.on_arrival:
+                    callback = self.on_arrival
+                    self.on_arrival = None
+                    callback()
+                entity.on_destination_reached()
+        else:
+            entity.x += (dx / distance) * move_step
+            entity.y += (dy / distance) * move_step

@@ -33,7 +33,7 @@ Sonst:
 - Nebel in der Gasse -> leicht transparent, bewegend
 - Yaml anstatt json?
 - Spielstand speichern
-- cutscenes
+- cutscenes 2.0
    - man müsste "den Flow" flexiler definieren können. also dinge, die parallel und squentiell ablaufen müssen/können.
    - cutscene_runner vielleicht besser als state maschine, anstatt if-else konstrukt.
 - scrolling scenes sollten möglich sein, das könnte das ganze noch etwas interessanter machen und ganze Rätsel in einer einzigen Szene ermöglichen

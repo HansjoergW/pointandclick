@@ -1,7 +1,10 @@
 import math
 
-from pacframework.core.json.models import MovingCharacterDrawingModel, PerspectiveScalingModel
+from pacframework.core.scene.drawings import PerspectiveScalingModel
 from pacframework.core.scene.entities import MovingEntity
+from pacframework.rendering.drawables.moving_character import (
+    MovingCharacterDrawingModel,
+)
 
 
 def test_perspective_scaling_interpolation():
@@ -35,9 +38,10 @@ def test_perspective_scaling_speed_modification():
 
     # At Y=80.0, scale is 0.5. Since scale=1.0, scale_ratio is 0.5.
     # A movement controller should scale the update step.
-    # Let's test that DestinationMovementController uses scale_ratio.
+    from pacframework.core.navigation.controllers.destination import (
+        DestinationMovementController,
+    )
     from pacframework.core.navigation.geometry import Point
-    from pacframework.core.navigation.movement_controller import DestinationMovementController
 
     controller = DestinationMovementController()
     entity.movement_controller = controller

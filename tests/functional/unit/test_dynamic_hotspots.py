@@ -1,20 +1,22 @@
 from pacframework.core.json.models import (
     HotspotModel,
-    MovingCharacterDrawingModel,
-    PatrolMovementConfigModel,
     PlayerSceneModel,
     SceneModel,
     SceneryModel,
 )
+from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.scene.entities import SceneryCharacter
 from pacframework.core.scene.scene_manager import SceneManager
+from pacframework.rendering.drawables.moving_character import (
+    MovingCharacterDrawingModel,
+)
 
 
 def test_dynamic_hotspot_movement():
     # 1. Setup a mock SceneModel
     waypoints = [Point(x=390, y=80), Point(x=230, y=80)]
-    movement = PatrolMovementConfigModel(type="patrol", waypoints=waypoints, mode="pingpong")
+    movement = PatrolMovementConfig(type="patrol", waypoints=waypoints, mode="pingpong")
 
     drawing = MovingCharacterDrawingModel(
         id="old_man",
@@ -95,7 +97,7 @@ def test_dynamic_hotspot_movement():
 def test_dynamic_hotspot_default_bounding_box():
     # Setup a mock SceneModel with hotspot having no polygon
     waypoints = [Point(x=100, y=100)]
-    movement = PatrolMovementConfigModel(type="patrol", waypoints=waypoints, mode="pingpong")
+    movement = PatrolMovementConfig(type="patrol", waypoints=waypoints, mode="pingpong")
     drawing = MovingCharacterDrawingModel(
         id="character_id",
         type="moving_character",

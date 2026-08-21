@@ -62,7 +62,9 @@ def test_framework_internal_dependencies() -> None:
             if is_core:
                 # Rule ARC-LAY-005: core must not import rendering/presentation (except protocols & renderers)
                 allowed_nav_anim = relative_path.parts[1] == "navigation" and "rendering.animation" in imp
-                allowed_scene_renderer = relative_path.parts[1] == "scene" and "rendering.renderers" in imp
+                allowed_scene_renderer = relative_path.parts[1] == "scene" and (
+                    "rendering.entity_renderer" in imp or "rendering.renderers" in imp
+                )
                 if not (allowed_nav_anim or allowed_scene_renderer):
                     assert "rendering" not in imp and "presentation" not in imp, (
                         f"Architecture violation: core file '{relative_path}' "

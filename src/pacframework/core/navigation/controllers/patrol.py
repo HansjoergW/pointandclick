@@ -1,0 +1,118 @@
+import math
+from typing import TYPE_CHECKING, Literal
+
+from pydantic import BaseModel, Field
+
+from pacframework.core.components.movement import movement_registry
+from pacframework.core.navigation.controllers.base import MovementController
+from pacframework.core.navigation.geometry import Point
+
+if TYPE_CHECKING:
+    from pacframework.core.scene.entities import MovingEntity
+
+
+class PatrolMovementConfig(BaseModel):
+    """Configuration for patrol movement pattern."""
+
+    movement_type: Literal["patrol"] = Field(default="patrol", alias="type")
+    waypoints: list[Point] = Field(description="Coordinates defining the patrol path.")
+    mode: Literal["pingpong", "loop"] = Field(default="pingpong", description="Patrol path completion behavior.")
+    model_config = {"populate_by_name": True}
+
+
+@movement_registry.register("patrol", config_model=PatrolMovementConfig)
+class PatrolMovementController(MovementController):
+    """Controller that moves the entity along a patrol path (pingpong or loop)."""
+
+    config_model = PatrolMovementConfig
+
+    def __init__(
+        self,
+        patrol_path: list[Point],
+        patrol_mode: Literal["pingpong", "loop"] = "pingpong",
+    ) -> None:
+        self.patrol_path: list[Point] = patrol_path
+        self.patrol_mode: Literal["pingpong", "loop"] = patrol_mode
+        self._current_patrol_idx: int = 0
+        self._direction: int = 1  # 1 for forward, -1 for backward
+        self._waypoints: list[Point] = []
+
+        # Start patrol immediately
+        self._set_next_patrol_waypoint()
+
+    @classmethod
+    def create_component(cls, config: PatrolMovementConfig, **kwargs: object) -> "PatrolMovementController":
+        """Factory method to instantiate controller from config."""
+        return cls(patrol_path=config.waypoints, patrol_mode=config.mode)
+
+    @property
+    def waypoints(self) -> list[Point]:
+        return self._waypoints
+
+    @waypoints.setter
+    def waypoints(self, value: list[Point]) -> None:
+        self._waypoints = value
+
+    @property
+    def is_moving(self) -> bool:
+        return len(self._waypoints) > 0
+
+    def _set_next_patrol_waypoint(self) -> None:
+        if not self.patrol_path:
+            return
+
+        target = self.patrol_path[self._current_patrol_idx]
+        self._waypoints = [target]
+
+    def update(self, delta_time: float, entity: "MovingEntity") -> None:
+        if entity.paused:
+            return
+
+        entity.anim_time += delta_time
+
+        if not self._waypoints:
+            return
+
+        target_pt = self._waypoints[0]
+        target_x, target_y = float(target_pt.x), float(target_pt.y)
+        dx = target_x - entity.x
+        dy = target_y - entity.y
+        distance = math.hypot(dx, dy)
+
+        if distance > 0:
+            entity.facing_angle = math.atan2(dy, dx)
+
+        scale_ratio = getattr(entity, "current_scale", entity.scale) / entity.scale
+        move_step = entity.speed * scale_ratio * delta_time
+
+        if distance <= move_step:
+            entity.x = target_x
+            entity.y = target_y
+            self._waypoints.pop(0)
+            if not self._waypoints:
+                entity.anim_time = 0.0
+                # Advance patrol logic
+                self._advance_patrol()
+                self._set_next_patrol_waypoint()
+                entity.on_destination_reached()
+        else:
+            entity.x += (dx / distance) * move_step
+            entity.y += (dy / distance) * move_step
+
+    def _advance_patrol(self) -> None:
+        n = len(self.patrol_path)
+        if n <= 1:
+            return
+
+        if self.patrol_mode == "loop":
+            self._current_patrol_idx = (self._current_patrol_idx + 1) % n
+        else:  # pingpong
+            next_idx = self._current_patrol_idx + self._direction
+            if next_idx >= n:
+                self._direction = -1
+                self._current_patrol_idx = n - 2
+            elif next_idx < 0:
+                self._direction = 1
+                self._current_patrol_idx = 1
+            else:
+                self._current_patrol_idx = next_idx
