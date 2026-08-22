@@ -9,7 +9,7 @@ from pydantic import Field
 from pacframework.core.components.drawable import drawable_registry
 from pacframework.core.navigation.geometry import BoundingBox
 from pacframework.core.scene.drawings import DrawingBaseModel
-from pacframework.core.scene.entities import Entity
+from pacframework.core.scene.entities import StaticSceneryEntity
 from pacframework.rendering.drawables.base import BaseDrawable
 from pacframework.rendering.static_image_renderer import StaticImageRenderer
 
@@ -29,7 +29,7 @@ class StaticImageDrawingModel(DrawingBaseModel):
 class StaticImageDrawable(BaseDrawable):
     """Drawable adapter for StaticImageDrawingModel.
 
-    Implements the Drawable protocol and holds an Entity for scene registration and spatial state.
+    Implements the Drawable protocol and holds a StaticSceneryEntity for scene registration and spatial state.
     """
 
     config_model = StaticImageDrawingModel
@@ -41,7 +41,7 @@ class StaticImageDrawable(BaseDrawable):
         self._texture: arcade.Texture | None = None
 
         width = float(self.model.drawbox.top_right.x - self.model.drawbox.bottom_left.x)
-        self.entity: Entity = Entity(
+        self.entity: StaticSceneryEntity = StaticSceneryEntity(
             x=float(self.model.drawbox.bottom_left.x) + width / 2.0,
             y=float(self.model.drawbox.bottom_left.y),
             ground_offset=float(self.model.ground_offset),

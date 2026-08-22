@@ -1,0 +1,159 @@
+"""Moving image scenery object drawing model and drawable adapter."""
+
+import logging
+from typing import Any, Literal
+
+import arcade
+from pydantic import Field, field_validator
+
+from pacframework.core.components.drawable import drawable_registry
+from pacframework.core.components.movement import movement_registry
+from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.scene.drawings import (
+    DrawingBaseModel,
+    PerspectiveScalingModel,
+)
+from pacframework.core.scene.entities import MovingEntity
+from pacframework.rendering.drawables.base import BaseDrawable
+from pacframework.rendering.static_image_renderer import StaticImageRenderer
+
+logger = logging.getLogger(__name__)
+
+
+class MovingImageDrawingModel(DrawingBaseModel):
+    """Moving image scenery object that moves along a configured movement pattern using a static texture."""
+
+    draw_type: Literal["moving_image"] = Field(default="moving_image", alias="type")
+    image: str = Field(description="Relative path to the image resource.")
+    width: float = Field(default=32.0, description="Width of the drawn image in pixels.")
+    height: float = Field(default=32.0, description="Height of the drawn image in pixels.")
+    scale: float = Field(default=1.0, description="Visual scale factor of the image.")
+    speed: float = Field(default=100.0, description="Movement speed in pixels per second.")
+    movement: Any = Field(description="Movement configuration pattern.")
+    ground_offset: int = Field(default=0, description="Visual Y draw offset for sorting.")
+    draw_shadow: bool = Field(default=False, description="Whether to render a drop shadow.")
+    render_y_offset: float = Field(default=0.0, description="Visual render offset added to drawing Y coordinate.")
+    perspective_scaling: PerspectiveScalingModel | None = Field(
+        default=None, description="Optional configuration for dynamic/perspective scaling."
+    )
+
+    @field_validator("movement", mode="before")
+    @classmethod
+    def validate_movement(cls, v: Any) -> Any:
+        """Parse movement dictionary into registered config model."""
+        if isinstance(v, dict):
+            return movement_registry.parse_config(v, discriminator_key="type")
+        return v
+
+    @property
+    def effective_render_y_offset(self) -> float:
+        """Return movement render_y_offset if configured (> 0.0), else drawing-level render_y_offset."""
+        movement_offset = getattr(self.movement, "render_y_offset", 0.0)
+        if movement_offset != 0.0:
+            return float(movement_offset)
+        return float(self.render_y_offset)
+
+
+@drawable_registry.register("moving_image", config_model=MovingImageDrawingModel)
+class MovingImageDrawable(BaseDrawable):
+    """Drawable and updater wrapper for MovingImageDrawingModel.
+
+    Manages an active MovingEntity driven by a MovementController and renders a texture via StaticImageRenderer.
+    """
+
+    config_model = MovingImageDrawingModel
+
+    def __init__(self, model: MovingImageDrawingModel, scene_manager: Any = None) -> None:
+        self.model: MovingImageDrawingModel = model
+        self.scene_manager: Any = scene_manager
+        self.entity: MovingEntity | None = None
+        self._texture: arcade.Texture | None = None
+
+    @classmethod
+    def create_component(
+        cls, config: MovingImageDrawingModel, scene_manager: Any = None, **kwargs: object
+    ) -> "MovingImageDrawable":
+        """Factory method to instantiate drawable from config."""
+        return cls(model=config, scene_manager=scene_manager)
+
+    def _ensure_entity(self) -> None:
+        if self.entity is not None:
+            return
+
+        movement_model = self.model.movement
+        if isinstance(movement_model, dict):
+            movement_model = movement_registry.parse_config(movement_model)
+            self.model.movement = movement_model
+
+        controller = movement_registry.create(
+            movement_model,
+            render_y_offset=self.model.effective_render_y_offset,
+        )
+
+        # Determine spawn start position
+        waypoints = getattr(movement_model, "waypoints", None)
+        center = getattr(movement_model, "center", None)
+        radius_x = getattr(movement_model, "radius_x", None)
+        position = getattr(movement_model, "position", None)
+
+        if waypoints:
+            start_x = float(waypoints[0].x)
+            start_y = float(waypoints[0].y)
+        elif center is not None and radius_x is not None:
+            start_x = float(center.x) + float(radius_x)
+            start_y = float(center.y)
+        elif position is not None:
+            start_x = float(position.x)
+            start_y = float(position.y)
+        else:
+            start_x, start_y = 0.0, 0.0
+
+        self.entity = MovingEntity(
+            x=start_x,
+            y=start_y,
+            speed=self.model.speed,
+            scale=self.model.scale,
+            ground_offset=self.model.ground_offset,
+            animator=None,
+            draw_shadow=self.model.draw_shadow,
+            render_y_offset=self.model.effective_render_y_offset,
+            perspective_scaling=getattr(self.model, "perspective_scaling", None),
+            movement_controller=controller,
+        )
+        if self.model.id and self.scene_manager:
+            self.scene_manager.register_entity(self.model.id, self.entity)
+
+    def update(self, delta_time: float) -> None:
+        """Advance moving image entity movement."""
+        self._ensure_entity()
+        if self.entity:
+            self.entity.update(delta_time)
+
+    def get_ground_pivot(self) -> int:
+        self._ensure_entity()
+        if self.entity:
+            return self.entity.get_ground_pivot()
+        return 0
+
+    def draw(self) -> None:
+        self._ensure_entity()
+        if not self.entity:
+            return
+
+        if not self._texture:
+            try:
+                self._texture = arcade.load_texture(self.model.image)
+            except Exception as e:
+                logger.debug("Failed to load texture for %s: %s", self.model.image, e)
+                return
+
+        current_scale = getattr(self.entity, "current_scale", self.entity.scale)
+        width = self.model.width * current_scale
+        height = self.model.height * current_scale
+        render_y = self.entity.y + self.entity.render_y_offset
+
+        drawbox = BoundingBox(
+            bottom_left=Point(x=int(self.entity.x - width / 2.0), y=int(render_y)),
+            top_right=Point(x=int(self.entity.x + width / 2.0), y=int(render_y + height)),
+        )
+        StaticImageRenderer.draw_texture(self._texture, drawbox)

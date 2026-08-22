@@ -69,6 +69,44 @@
               },
               {
                 "if": {
+                  "properties": { "type": { "const": "moving_image" } }
+                },
+                "then": {
+                  "required": ["image", "movement"],
+                  "properties": {
+                    "image": { "type": "string" },
+                    "width": { "type": "number" },
+                    "height": { "type": "number" },
+                    "scale": { "type": "number" },
+                    "speed": { "type": "number" },
+                    "ground_offset": { "type": "integer" },
+                    "draw_shadow": { "type": "boolean" },
+                    "render_y_offset": { "type": "number" },
+                    "perspective_scaling": {
+                      "type": ["object", "null"],
+                      "required": ["y_near", "scale_near", "y_far", "scale_far"],
+                      "properties": {
+                        "y_near": { "type": "number" },
+                        "scale_near": { "type": "number" },
+                        "y_far": { "type": "number" },
+                        "scale_far": { "type": "number" }
+                      }
+                    },
+                    "movement": {
+                      "type": "object",
+                      "required": ["type"],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": ["patrol", "ellipse", "stationary"]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
                   "properties": { "type": { "const": "animated_sprite" } }
                 },
                 "then": {

@@ -78,12 +78,32 @@ class Entity:
 
     def get_ground_pivot(self) -> int:
         """Get the Y coordinate of the entity's ground pivot point for sorting."""
-        return int(self.y + self.ground_offset)
+        return round(self.y + self.ground_offset)
 
     def set_position(self, x: float, y: float) -> None:
         """Set position directly."""
         self.x = x
         self.y = y
+
+
+class StaticSceneryEntity(Entity):
+    """Represents an unmoving static scenery object anchored in scene coordinates."""
+
+    def __init__(
+        self,
+        x: float,
+        y: float,
+        scale: float = 1.0,
+        radius: float = 16.0,
+        ground_offset: float = 0.0,
+    ) -> None:
+        super().__init__(
+            x=x,
+            y=y,
+            scale=scale,
+            radius=radius,
+            ground_offset=ground_offset,
+        )
 
 
 class MovingEntity(Entity):

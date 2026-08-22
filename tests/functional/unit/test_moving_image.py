@@ -1,0 +1,67 @@
+"""Functional tests for MovingImageDrawable."""
+
+from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
+from pacframework.core.navigation.geometry import Point
+from pacframework.core.scene.entities import MovingEntity, StaticSceneryEntity
+from pacframework.rendering.drawables.moving_image import (
+    MovingImageDrawable,
+    MovingImageDrawingModel,
+)
+from pacframework.rendering.drawables.static_image import (
+    StaticImageDrawable,
+    StaticImageDrawingModel,
+)
+
+
+def test_static_image_drawable_has_static_scenery_entity():
+    """Verify StaticImageDrawable instantiates and holds a StaticSceneryEntity."""
+    from pacframework.core.navigation.geometry import BoundingBox
+
+    model = StaticImageDrawingModel(
+        type="static_img_object",
+        image="assets/objects/lantern.png",
+        drawbox=BoundingBox(bottom_left=Point(x=100, y=50), top_right=Point(x=120, y=90)),
+        ground_offset=5,
+    )
+    drawable = StaticImageDrawable(model)
+    assert isinstance(drawable.entity, StaticSceneryEntity)
+    assert drawable.entity.x == 110.0
+    assert drawable.entity.y == 50.0
+    assert drawable.get_ground_pivot() == 55
+
+
+def test_moving_image_drawable_movement_and_rendering():
+    """Verify MovingImageDrawable creates MovingEntity and updates position according to movement controller."""
+    model = MovingImageDrawingModel(
+        id="cloud_1",
+        type="moving_image",
+        image="assets/objects/lantern.png",
+        width=40.0,
+        height=30.0,
+        speed=50.0,
+        ground_offset=10,
+        movement=PatrolMovementConfig(
+            type="patrol",
+            waypoints=[Point(x=100, y=200), Point(x=300, y=200)],
+            mode="loop",
+        ),
+    )
+
+    drawable = MovingImageDrawable(model)
+    drawable._ensure_entity()
+
+    assert drawable.entity is not None
+    assert isinstance(drawable.entity, MovingEntity)
+    assert drawable.entity.x == 100.0
+    assert drawable.entity.y == 200.0
+    assert drawable.get_ground_pivot() == 210
+
+    # Advance movement: first tick arrives at spawn waypoint, next updates along patrol path
+    drawable.update(0.1)
+    assert drawable.entity.waypoints == [Point(x=300, y=200)]
+    drawable.update(1.0)
+    assert drawable.entity.x == 150.0
+    assert drawable.entity.y == 200.0
+
+    # Headless draw invocation
+    drawable.draw()

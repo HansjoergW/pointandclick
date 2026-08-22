@@ -1,7 +1,7 @@
 # TASK-062: Refactoring - Naming and Structure
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
@@ -26,24 +26,28 @@ Refactor and clarify the naming and structure of drawing models, renderers, and 
 1. `MovingCharacterDrawingModel` -> `AnimatedSpriteDrawingModel`
 2. `BaseDrawableRenderer` -> `BaseDrawable`
 3. `AnimatedSpriteRenderer` -> `AnimatedSpriteDrawable` (uses `EntitySpriteRenderer.draw_entity` directly)
-4. `StaticImageSceneryRenderer` -> `StaticImageDrawable` (uses `StaticImageRenderer.draw_texture` directly and holds `Entity`)
+4. `StaticImageSceneryRenderer` -> `StaticImageDrawable` (uses `StaticImageRenderer.draw_texture` directly and holds `StaticSceneryEntity`)
 5. Direct use of `MovingEntity` for all scenery/NPC/animated objects (eliminate redundant `DynamicSceneryEntity`).
-6. `PlayerCharacter` -> `PlayerCharacterEntity` (only specialized entity with destination/arrival hooks).
-7. Introduction of `PlayerDrawable`, `EntitySpriteRenderer`, and `StaticImageRenderer`.
-8. JSON Scene discriminator: `"type": "animated_sprite"` (no legacy aliases kept).
+6. Introduction of `StaticSceneryEntity(Entity)` for stationary scene objects.
+7. Introduction of `MovingImageDrawingModel` and `MovingImageDrawable` for moving texture objects.
+8. `PlayerCharacter` -> `PlayerCharacterEntity` (only specialized entity with destination/arrival hooks).
+9. Introduction of `PlayerDrawable`, `EntitySpriteRenderer`, and `StaticImageRenderer`.
+10. JSON Scene discriminators: `"animated_sprite"`, `"static_img_object"`, `"moving_image"`.
 
 ### 2. Functional & Technical Acceptance Criteria
 - [x] Rename `MovingCharacterDrawingModel` to `AnimatedSpriteDrawingModel`.
 - [x] Rename `BaseDrawableRenderer` to `BaseDrawable`.
 - [x] Rename `AnimatedSpriteRenderer` to `AnimatedSpriteDrawable`.
-- [x] Rename `StaticImageSceneryRenderer` to `StaticImageDrawable` and associate with spatial `Entity`.
+- [x] Rename `StaticImageSceneryRenderer` to `StaticImageDrawable` and associate with spatial `StaticSceneryEntity`.
+- [x] Create `StaticSceneryEntity` as explicit Entity subclass for stationary objects.
+- [x] Create `MovingImageDrawingModel` and `MovingImageDrawable` for texture objects driven by movement controllers.
 - [x] Create stateless `StaticImageRenderer` for static texture draw calls.
 - [x] Create stateless `EntitySpriteRenderer` as the single source of truth for Arcade entity rendering.
 - [x] Create `PlayerDrawable` and cache `self.player_drawable: PlayerDrawable` in `SceneSection`.
 - [x] Eliminate redundant `DynamicSceneryEntity` and use `MovingEntity(..., movement_controller=...)` directly.
 - [x] Rename `PlayerCharacter` to `PlayerCharacterEntity` in `entities.py`.
 - [x] Eliminate obsolete `MovingEntityRenderer` class.
-- [x] Migrate all JSON scene files (`room_street.json`, `room_alley.json`) and schema (`scene.schema.json`) to `"animated_sprite"`.
+- [x] Migrate all JSON scene files (`room_street.json`, `room_alley.json`) and schema (`scene.schema.json`) to `"animated_sprite"` and `"moving_image"`.
 - [x] Update all test files under `tests/functional/` to use `MovingEntity`, `PlayerCharacterEntity`, `PlayerDrawable`, `StaticImageDrawable`, and `AnimatedSpriteDrawable` directly.
 - [x] Remove old alias file `moving_character.py`.
 - [x] All QA suite checks pass (`poetry run python run_qa.py`).
@@ -52,10 +56,12 @@ Refactor and clarify the naming and structure of drawing models, renderers, and 
 - **Data Model Changes:**
   - `AnimatedSpriteDrawingModel` registered with type discriminator `"animated_sprite"`.
   - `StaticImageDrawingModel` registered with type discriminator `"static_img_object"`.
+  - `MovingImageDrawingModel` registered with type discriminator `"moving_image"`.
 - **Interface & API Changes:**
   - `BaseDrawable` inherits from `Drawable`.
   - `AnimatedSpriteDrawable` inherits from `BaseDrawable` and manages `MovingEntity`.
-  - `StaticImageDrawable` inherits from `BaseDrawable` and holds `Entity`.
+  - `MovingImageDrawable` inherits from `BaseDrawable` and manages `MovingEntity`.
+  - `StaticImageDrawable` inherits from `BaseDrawable` and holds `StaticSceneryEntity`.
   - `PlayerDrawable` wraps `PlayerCharacterEntity` and fulfills `Drawable` (`draw()`, `get_ground_pivot()`).
   - `EntitySpriteRenderer` provides static/class methods (`draw_entity`, `get_current_direction`).
   - `StaticImageRenderer` provides static method `draw_texture(texture, drawbox)`.
@@ -81,6 +87,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 - [x] **Component: Rendering & Drawables**
   - [NEW] [animated_sprite.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/animated_sprite.py) (Defines `AnimatedSpriteDrawingModel` & `AnimatedSpriteDrawable`)
   - [NEW] [static_image.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/static_image.py) (Defines `StaticImageDrawingModel` & `StaticImageDrawable`)
+  - [NEW] [moving_image.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/moving_image.py) (Defines `MovingImageDrawingModel` & `MovingImageDrawable`)
   - [NEW] [player.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/player.py) (Defines `PlayerDrawable`)
   - [NEW] [base.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/base.py) (Defines `BaseDrawable`)
   - [NEW] [entity_sprite_renderer.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/entity_sprite_renderer.py) (Stateless Arcade entity rendering service)
@@ -89,7 +96,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [DELETE] `entity_renderer.py`
   - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/__init__.py)
 - [x] **Component: Entities & Core**
-  - [MODIFY] [entities.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py) (Cleaned `MovingEntity` and `PlayerCharacterEntity`, eliminated `DynamicSceneryEntity`)
+  - [MODIFY] [entities.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py) (Defined `StaticSceneryEntity`, `MovingEntity`, and `PlayerCharacterEntity`)
   - [MODIFY] [scene_section.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_section.py) (Unified `PlayerDrawable` integration into `on_draw`)
   - [MODIFY] [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/game/views/gameplay_view.py)
 - [x] **Component: Data & Schema**
@@ -97,6 +104,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [room_street.json](file:///c:/ieu/projects/pointAndClick/assets/data/scenes/room_street.json)
   - [MODIFY] [room_alley.json](file:///c:/ieu/projects/pointAndClick/assets/data/scenes/room_alley.json)
 - [x] **Component: Functional Tests**
+  - [NEW] [test_moving_image.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_moving_image.py)
   - [MODIFY] [test_stationary_movement.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_stationary_movement.py)
   - [MODIFY] [test_npc_movement.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_npc_movement.py)
   - [MODIFY] [test_dynamic_hotspots.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_dynamic_hotspots.py)
@@ -113,7 +121,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [registry.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/registry.md)
 
 ### 3. Execution Log / Notes
-- Full decoupled sprite and static rendering architecture with stateless `EntitySpriteRenderer`, `StaticImageRenderer`, and consistent `Drawable` pipeline (`PlayerDrawable`, `AnimatedSpriteDrawable`, `StaticImageDrawable`).
+- Full decoupled sprite and static rendering architecture with stateless `EntitySpriteRenderer`, `StaticImageRenderer`, and consistent `Drawable` pipeline (`PlayerDrawable`, `AnimatedSpriteDrawable`, `MovingImageDrawable`, `StaticImageDrawable`).
 - Formatted and verified with Ruff, Pyright, and Pytest.
 
 ---
@@ -151,6 +159,6 @@ To be filled out continuously by the executing Agent / Developer during implemen
 <!--
 Steps to execute when closing the task.
 -->
-- [ ] Zip the conversation log folder to `TASK-062-logs.zip` and place it in the same directory as this file.
-- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
-- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+- [x] Zip the conversation log folder to `TASK-062-logs.zip` and place it in the same directory as this file.
+- [x] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [x] Commit the completed task markdown file and the zipped logs archive to version control.
