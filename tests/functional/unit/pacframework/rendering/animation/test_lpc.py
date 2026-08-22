@@ -10,11 +10,11 @@ from pacframework.rendering.animation import (
     AnimationAction,
     AnimationDirection,
     LPCAction,
-    LPCSpriteSheet,
     SpriteSheetAnimationProvider,
 )
+from pacframework.rendering.animation.lpc import LPCSpriteSheet
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[6]
 TEST_SHEET_PATH = PROJECT_ROOT / "tests" / "resources" / "player_sheet.png"
 
 

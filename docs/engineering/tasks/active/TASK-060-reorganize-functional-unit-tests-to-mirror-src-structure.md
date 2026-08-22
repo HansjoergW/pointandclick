@@ -21,38 +21,49 @@
 Reorganize all functional unit tests located directly under `tests/functional/` and within `tests/functional/unit/` so that the directory tree under `tests/functional/unit/` strictly mirrors the source tree under `src/pacframework/` and `src/game/`. Each source module will have a dedicated unit test file named `test_<module_name>.py` in the corresponding directory path, making tests easy to locate and maintain. In addition, define test structure engineering guidelines and automated compliance tests to prevent test layout regressions.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [x] Create test structure guideline in `docs/engineering/guidelines/code/test_structure_guideline.md` (`CDE-TST-001`, `CDE-TST-002`).
+- [x] Create test structure guideline in `docs/engineering/guidelines/code/test_structure_guideline.md` (`CDE-TST-001`, `CDE-TST-002`, `CDE-TST-003`, `CDE-TST-004`).
 - [x] Implement compliance tests in `tests/compliance/code/test_test_structure.py` verifying mirrored unit tests and no loose tests in `tests/functional/`.
-- [ ] No test files remain loose directly under `tests/functional/` (e.g. `test_render_y_offset.py`, `test_perspective_scaling.py`, `test_movement_controllers.py`, `test_elliptical_movement.py`, `test_player_perspective_scaling.py`, `test_component_registry_extensibility.py`).
-- [ ] All unit tests reside under `tests/functional/unit/pacframework/...` reflecting the exact hierarchy of `src/pacframework/`.
-- [ ] Large monolithic test files (such as `test_gameplay.py`) are split up into their respective targeted unit test files:
-  - `tests/functional/unit/pacframework/core/scene/test_scene_manager.py` (scene loading, z-order, layer drawing, debug mode)
-  - `tests/functional/unit/pacframework/core/scene/test_inventory.py` (items, add/remove, selection)
-  - `tests/functional/unit/pacframework/core/scene/test_entities.py` (player character, scenery character, scale/offset behavior)
-  - `tests/functional/unit/pacframework/core/scene/test_scene_section.py` (section drawing, layer ordering, mouse event handling)
-  - `tests/functional/unit/pacframework/core/navigation/test_pathfinding.py` (clamp point, find path)
-  - `tests/functional/unit/pacframework/core/narrative/test_ink_runner.py` (story loading, knots, events, variables)
-  - `tests/functional/presentation/ui/test_dialog_ui.py` (dialog display, click/advance)
-  - `tests/functional/presentation/ui/test_menu_ui.py` (menu buttons)
-  - `tests/functional/presentation/ui/test_inventory_ui.py` (inventory UI, hover, selection)
-  - `tests/functional/integration/test_gameplay_loop.py` (end-to-end MVP gameplay loop test: door unlock, item use, hotspot click flow)
-- [ ] Controller unit tests mirror `src/pacframework/core/navigation/controllers/`:
+- [x] No test files remain loose directly under `tests/functional/`.
+- [x] All unit tests reside under `tests/functional/unit/pacframework/...` reflecting the exact hierarchy of `src/pacframework/`.
+- [x] Large monolithic test files (`test_gameplay.py`, `test_conditional_drawings_and_hotspots.py`, `test_movement_controllers.py`) are split up into their respective targeted unit test files:
+  - `tests/functional/unit/pacframework/core/scene/test_scene_manager.py`
+  - `tests/functional/unit/pacframework/core/scene/test_scene_manager_conditions.py`
+  - `tests/functional/unit/pacframework/core/scene/test_scene_manager_dynamic_hotspots.py`
+  - `tests/functional/unit/pacframework/core/scene/test_inventory.py`
+  - `tests/functional/unit/pacframework/core/scene/test_entities.py`
+  - `tests/functional/unit/pacframework/core/scene/test_entities_perspective_scaling.py`
+  - `tests/functional/unit/pacframework/core/scene/test_entities_render_y_offset.py`
+  - `tests/functional/unit/pacframework/core/scene/test_scene_section.py`
+  - `tests/functional/unit/pacframework/core/scene/test_drawings_perspective_scaling.py`
+  - `tests/functional/unit/pacframework/core/navigation/test_geometry.py`
+  - `tests/functional/unit/pacframework/core/navigation/test_pathfinding.py`
+  - `tests/functional/unit/pacframework/core/narrative/test_cutscene_runner.py`
+  - `tests/functional/unit/pacframework/core/narrative/test_ink_runner.py`
+  - `tests/functional/unit/pacframework/presentation/ui/test_dialog_ui.py`
+  - `tests/functional/unit/pacframework/presentation/ui/test_menu_ui.py`
+  - `tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py`
+  - `tests/functional/unit/game/views/test_gameplay_view.py`
+  - `tests/functional/integration/test_gameplay_loop.py`
+- [x] Controller unit tests mirror `src/pacframework/core/navigation/controllers/`:
   - `tests/functional/unit/pacframework/core/navigation/controllers/test_base.py`
   - `tests/functional/unit/pacframework/core/navigation/controllers/test_destination.py`
   - `tests/functional/unit/pacframework/core/navigation/controllers/test_ellipse.py`
   - `tests/functional/unit/pacframework/core/navigation/controllers/test_patrol.py`
   - `tests/functional/unit/pacframework/core/navigation/controllers/test_stationary.py`
-- [ ] Component registry tests mirror `src/pacframework/core/components/`:
+- [x] Component registry tests mirror `src/pacframework/core/components/`:
   - `tests/functional/unit/pacframework/core/components/test_registry.py`
   - `tests/functional/unit/pacframework/core/components/test_movement.py`
   - `tests/functional/unit/pacframework/core/components/test_drawable.py`
-- [ ] Rendering unit tests mirror `src/pacframework/rendering/`:
+- [x] Rendering unit tests mirror `src/pacframework/rendering/`:
+  - `tests/functional/unit/pacframework/rendering/drawables/test_base.py`
+  - `tests/functional/unit/pacframework/rendering/drawables/test_player.py`
   - `tests/functional/unit/pacframework/rendering/drawables/test_static_image.py`
-  - `tests/functional/unit/pacframework/rendering/drawables/test_moving_character.py`
+  - `tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py`
   - `tests/functional/unit/pacframework/rendering/animation/test_lpc.py`
   - `tests/functional/unit/pacframework/rendering/animation/test_manifest.py`
-  - `tests/functional/unit/pacframework/rendering/test_entity_renderer.py`
-- [ ] `run_qa.py` passes 100% (Ruff format, Ruff lint, Pyright type check, Pytest coverage >= 90%).
+  - `tests/functional/unit/pacframework/rendering/test_entity_sprite_renderer.py`
+  - `tests/functional/unit/pacframework/rendering/test_static_image_renderer.py`
+- [x] `run_qa.py` passes 100% (Ruff format, Ruff lint, Pyright type check, Pytest coverage >= 90%).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Target Hierarchy:**
@@ -68,6 +79,9 @@ Reorganize all functional unit tests located directly under `tests/functional/` 
   │   ├── integration/
   │   │   └── test_gameplay_loop.py
   │   └── unit/
+  │       ├── game/
+  │       │   └── views/
+  │       │       └── test_gameplay_view.py
   │       └── pacframework/
   │           ├── core/
   │           │   ├── components/
@@ -75,9 +89,9 @@ Reorganize all functional unit tests located directly under `tests/functional/` 
   │           │   │   ├── test_movement.py
   │           │   │   └── test_registry.py
   │           │   ├── json/
+  │           │   │   ├── test_loader.py
   │           │   │   └── test_models.py
   │           │   ├── narrative/
-  │           │   │   ├── test_condition_evaluator.py
   │           │   │   ├── test_cutscene_runner.py
   │           │   │   └── test_ink_runner.py
   │           │   ├── navigation/
@@ -90,26 +104,31 @@ Reorganize all functional unit tests located directly under `tests/functional/` 
   │           │   │   ├── test_geometry.py
   │           │   │   └── test_pathfinding.py
   │           │   └── scene/
-  │           │       ├── test_drawings.py
+  │           │       ├── test_drawings_perspective_scaling.py
   │           │       ├── test_entities.py
+  │           │       ├── test_entities_perspective_scaling.py
+  │           │       ├── test_entities_render_y_offset.py
   │           │       ├── test_inventory.py
   │           │       ├── test_scene_manager.py
+  │           │       ├── test_scene_manager_conditions.py
+  │           │       ├── test_scene_manager_dynamic_hotspots.py
   │           │       └── test_scene_section.py
   │           ├── presentation/
   │           │   └── ui/
   │           │       ├── test_dialog_ui.py
-  │           │       ├── test_hover_bar.py
   │           │       ├── test_inventory_ui.py
-  │           │       ├── test_menu_ui.py
-  │           │       └── test_toast_ui.py
+  │           │       └── test_menu_ui.py
   │           └── rendering/
   │               ├── animation/
   │               │   ├── test_lpc.py
   │               │   └── test_manifest.py
   │               ├── drawables/
-  │               │   ├── test_moving_character.py
+  │               │   ├── test_base.py
+  │               │   ├── test_moving_image.py
+  │               │   ├── test_player.py
   │               │   └── test_static_image.py
-  │               └── test_entity_renderer.py
+  │               ├── test_entity_sprite_renderer.py
+  │               └── test_static_image_renderer.py
   ```
 
 ---
@@ -117,9 +136,9 @@ Reorganize all functional unit tests located directly under `tests/functional/` 
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [x] Defined test structure guideline (`CDE-TST-001`, `CDE-TST-002`) in `docs/engineering/guidelines/code/test_structure_guideline.md`.
+- [x] Defined test structure guideline (`CDE-TST-001`, `CDE-TST-002`, `CDE-TST-003`, `CDE-TST-004`) in `docs/engineering/guidelines/code/test_structure_guideline.md`.
 - [x] Added automated compliance checks in `tests/compliance/code/test_test_structure.py`.
-- [ ] Refactor existing functional tests into the mirrored directory structure.
+- [x] Refactored existing functional tests into the mirrored directory structure.
 
 ### 2. Implementation Checklist & Files Changed
 
@@ -130,20 +149,23 @@ Reorganize all functional unit tests located directly under `tests/functional/` 
 - [NEW] [test_test_structure.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/code/test_test_structure.py)
 
 #### Test Code Changes
-- [ ] Migrate & split test modules into mirrored `tests/functional/unit/pacframework/...` structure.
-- [ ] Place multi-component flow tests into `tests/functional/integration/test_gameplay_loop.py`.
+- [x] Migrated all unit test modules into mirrored `tests/functional/unit/pacframework/...` and `tests/functional/unit/game/...` structures.
+- [x] Placed multi-component flow tests into `tests/functional/integration/test_gameplay_loop.py`.
 
 ### 3. Execution Log / Notes
-- Created `test_structure_guideline.md` defining `CDE-TST-001` and `CDE-TST-002`.
-- Created `tests/compliance/code/test_test_structure.py`. Running compliance tests confirmed that both checks fail as expected with the current unorganized test structure.
+- Created `test_structure_guideline.md` defining `CDE-TST-001` to `CDE-TST-004`.
+- Created `tests/compliance/code/test_test_structure.py`.
+- Reorganized and split all loose and monolithic tests into dedicated module-level unit tests.
+- Re-ran full verification via `run_qa.py`: 110 tests passed, Ruff formatting passed, Ruff linting passed, Pyright passed, coverage >= 90%.
 
 ---
 
 ## III. QA (Quality Gate & Verification)
 
 ### 1. Automated Verification Checks
-- [ ] Ruff formatting: `poetry run ruff format --check src/ tests/`
-- [ ] Ruff linting: `poetry run ruff check src/ tests/`
-- [ ] Pyright type checking: `poetry run pyright src/ tests/`
-- [ ] Pytest execution: `poetry run python run_qa.py` (Coverage >= 90%)
+- [x] Ruff formatting: `poetry run ruff format --check src/ tests/` (PASSED)
+- [x] Ruff linting: `poetry run ruff check src/ tests/` (PASSED)
+- [x] Pyright type checking: `poetry run pyright src/ tests/` (PASSED)
+- [x] Pytest execution: `poetry run python run_qa.py` (110 passed, 100% QA pass)
+
 

@@ -1,6 +1,7 @@
 """Compliance tests for functional and unit test directory and file structure."""
 
 from pathlib import Path
+
 import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
@@ -31,9 +32,7 @@ def test_unit_tests_mirror_source_structure() -> None:
             continue
 
         if not test_file.name.startswith("test_"):
-            violations.append(
-                f"Unit test file '{test_file.relative_to(UNIT_TESTS_DIR)}' does not start with 'test_'."
-            )
+            violations.append(f"Unit test file '{test_file.relative_to(UNIT_TESTS_DIR)}' does not start with 'test_'.")
             continue
 
         rel_to_unit = test_file.relative_to(UNIT_TESTS_DIR)
@@ -45,9 +44,9 @@ def test_unit_tests_mirror_source_structure() -> None:
         candidate_src_dir = SRC_DIR / rel_to_unit.parent
 
         matched = False
-        if (candidate_src_dir / f"{stem_without_test}.py").exists():
-            matched = True
-        elif (candidate_src_dir / stem_without_test / "__init__.py").exists():
+        if (candidate_src_dir / f"{stem_without_test}.py").exists() or (
+            candidate_src_dir / stem_without_test / "__init__.py"
+        ).exists():
             matched = True
         else:
             # Check for subcase: test_<modulename>_<subcase>.py
@@ -63,12 +62,11 @@ def test_unit_tests_mirror_source_structure() -> None:
 
         if not matched:
             violations.append(
-                f"Unit test '{rel_to_unit}' has no matching source module (or package) under '{candidate_src_dir.relative_to(PROJECT_ROOT)}'"
+                f"Unit test '{rel_to_unit}' has no matching source module (or package) "
+                f"under '{candidate_src_dir.relative_to(PROJECT_ROOT)}'"
             )
 
-    assert not violations, (
-        "Unit tests do not strictly mirror source directory structure:\n" + "\n".join(violations)
-    )
+    assert not violations, "Unit tests do not strictly mirror source directory structure:\n" + "\n".join(violations)
 
 
 @pytest.mark.compliance("CDE-TST-003-C-01")
@@ -135,17 +133,13 @@ def test_unit_tests_import_target_module() -> None:
 
         imports = _get_imports_from_file(test_file)
         imported_target = any(
-            any(imp == cand or imp.startswith(f"{cand}.") for cand in candidate_targets)
-            for imp in imports
+            any(imp == cand or imp.startswith(f"{cand}.") for cand in candidate_targets) for imp in imports
         )
 
         if not imported_target:
             violations.append(
-                f"Unit test '{rel_to_unit}' does not import its expected target module (expected one of: {candidate_targets})"
+                f"Unit test '{rel_to_unit}' does not import its expected target module "
+                f"(expected one of: {candidate_targets})"
             )
 
-    assert not violations, (
-        "Unit tests must import their target module under test:\n" + "\n".join(violations)
-    )
-
-
+    assert not violations, "Unit tests must import their target module under test:\n" + "\n".join(violations)

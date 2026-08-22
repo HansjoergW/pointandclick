@@ -9,11 +9,11 @@ from pacframework.exceptions import ActionNotAvailable
 from pacframework.rendering.animation import (
     AnimationAction,
     AnimationDirection,
-    ManifestSpriteSheet,
     SpriteSheetAnimationProvider,
 )
+from pacframework.rendering.animation.manifest import ManifestSpriteSheet
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[6]
 RAT_MANIFEST_PATH = PROJECT_ROOT / "assets" / "sprites" / "animals" / "rat.json"
 
 

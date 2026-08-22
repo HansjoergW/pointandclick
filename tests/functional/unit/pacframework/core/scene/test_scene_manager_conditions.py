@@ -7,7 +7,7 @@ from pacframework.core.scene.inventory import Inventory
 from pacframework.core.scene.scene_manager import SceneManager, evaluate_condition
 from pacframework.core.scene.scene_section import SceneSection
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[6]
 SCENES_PATH = PROJECT_ROOT / "assets" / "data" / "scenes"
 ASSETS_PATH = PROJECT_ROOT / "assets"
 ITEMS_FILE = PROJECT_ROOT / "assets" / "data" / "items.json"

@@ -1,0 +1,32 @@
+from pydantic import BaseModel
+
+from pacframework.core.components.movement import movement_registry, register_movement
+from pacframework.core.navigation.controllers.base import MovementController
+from pacframework.core.navigation.geometry import Point
+from pacframework.core.scene.entities import MovingEntity
+
+
+class DummyMovementConfig(BaseModel):
+    speed: float = 10.0
+
+
+class DummyMovementController(MovementController):
+    def update(self, delta_time: float, entity: MovingEntity) -> None:
+        pass
+
+    @property
+    def is_moving(self) -> bool:
+        return False
+
+    @property
+    def waypoints(self) -> list[Point]:
+        return []
+
+
+def test_register_movement():
+    @register_movement("test_dummy_move", config_model=DummyMovementConfig)
+    class DummyMove(DummyMovementController):
+        pass
+
+    assert movement_registry.has("test_dummy_move")
+    assert movement_registry.get_config_model("test_dummy_move") == DummyMovementConfig

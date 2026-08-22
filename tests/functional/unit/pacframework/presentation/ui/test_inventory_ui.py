@@ -1,0 +1,86 @@
+from pathlib import Path
+
+import arcade
+
+from pacframework.core.scene.inventory import Inventory
+from pacframework.presentation.ui.inventory_ui import InventoryUI
+
+PROJECT_ROOT = Path(__file__).resolve().parents[6]
+ITEMS_FILE = PROJECT_ROOT / "assets" / "data" / "items.json"
+
+
+class TestInventoryUI:
+    """Tests for the InventoryUI bar overlay."""
+
+    def test_item_selection(self):
+        inv = Inventory(ITEMS_FILE)
+        inv.add_item("key")
+        inv_ui = InventoryUI(inv)
+
+        assert inv_ui.get_selected_item() is None
+        inv_ui.select_item("key")
+        assert inv_ui.get_selected_item() == "key"
+
+        inv_ui.select_item(None)
+        assert inv_ui.get_selected_item() is None
+
+    def test_click_selection_and_toggle(self):
+        inv = Inventory(ITEMS_FILE)
+        inv.add_item("key")
+        inv_ui = InventoryUI(inv)
+        inv_ui.enabled = True
+
+        # Click inside slot 1 (start_x=90, width=110 -> x=130, y=20)
+        inv_ui.on_mouse_press(130, 20, 1, 0)
+        assert inv_ui.get_selected_item() == "key"
+
+        # Toggle deselect on clicking same slot
+        inv_ui.on_mouse_press(130, 20, 1, 0)
+        assert inv_ui.get_selected_item() is None
+
+    def test_right_click_deselect(self):
+        inv = Inventory(ITEMS_FILE)
+        inv.add_item("key")
+        inv_ui = InventoryUI(inv)
+        inv_ui.enabled = True
+        inv_ui.select_item("key")
+
+        # Right click anywhere deselects
+        inv_ui.on_mouse_press(130, 20, arcade.MOUSE_BUTTON_RIGHT, 0)
+        assert inv_ui.get_selected_item() is None
+
+    def test_draw_headless(self):
+        inv = Inventory(ITEMS_FILE)
+        inv.add_item("key")
+        inv_ui = InventoryUI(inv)
+        inv_ui.enabled = True
+        inv_ui.draw(640, 360)
+        inv_ui.select_item("key")
+        inv_ui.draw(640, 360)
+
+    def test_hover_and_tooltip(self):
+        inv = Inventory(ITEMS_FILE)
+        inv.add_item("key")
+        inv_ui = InventoryUI(inv)
+        inv_ui.enabled = True
+
+        assert inv_ui.hovered_item_id is None
+
+        # Hover over the first slot (x=130, y=20)
+        inv_ui.on_mouse_motion(130, 20, 0, 0)
+        assert inv_ui.hovered_item_id == "key"
+        assert inv_ui.mouse_x == 130
+        assert inv_ui.mouse_y == 20
+
+        # Hover outside slots (x=20, y=20)
+        inv_ui.on_mouse_motion(20, 20, 0, 0)
+        assert inv_ui.hovered_item_id is None
+
+        # Hover over slot again
+        inv_ui.on_mouse_motion(130, 20, 0, 0)
+        assert inv_ui.hovered_item_id == "key"
+
+        # Move mouse high (y=50) -> tooltip should clear when drawing
+        inv_ui.on_mouse_motion(130, 50, 0, 0)
+        inv_ui.draw(640, 360)
+        assert inv_ui.hovered_item_id is None

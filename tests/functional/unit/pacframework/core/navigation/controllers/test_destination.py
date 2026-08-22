@@ -1,23 +1,7 @@
 from pacframework.core.navigation.controllers.base import StaticMovementController
-from pacframework.core.navigation.controllers.destination import (
-    DestinationMovementController,
-)
-from pacframework.core.navigation.controllers.patrol import (
-    PatrolMovementController,
-)
+from pacframework.core.navigation.controllers.destination import DestinationMovementController
 from pacframework.core.navigation.geometry import Point, Polygon
-from pacframework.core.scene.entities import MovingEntity, PlayerCharacterEntity
-
-
-def test_static_movement_controller():
-    entity = MovingEntity(x=10.0, y=20.0)
-    assert isinstance(entity.movement_controller, StaticMovementController)
-    assert not entity.is_moving
-    assert entity.waypoints == []
-
-    entity.update(0.1)
-    assert entity.x == 10.0
-    assert entity.y == 20.0
+from pacframework.core.scene.entities import PlayerCharacterEntity
 
 
 def test_destination_movement_controller():
@@ -45,29 +29,6 @@ def test_destination_movement_controller():
     assert player.x == 110.0
     assert arrival_called
     assert not player.is_moving
-
-
-def test_patrol_movement_controller():
-    waypoints = [Point(x=10.0, y=10.0), Point(x=110.0, y=10.0)]
-    controller = PatrolMovementController(waypoints, patrol_mode="pingpong")
-    npc = MovingEntity(x=10.0, y=10.0, speed=100.0, movement_controller=controller)
-    assert isinstance(npc.movement_controller, PatrolMovementController)
-
-    assert npc.is_moving
-    assert npc.waypoints == [Point(x=10.0, y=10.0)]
-
-    # Initial update reaches first waypoint (since it spawns there)
-    npc.update(0.1)
-    assert npc.waypoints == [Point(x=110.0, y=10.0)]
-
-    # Update moves towards (110, 10)
-    npc.update(0.5)
-    assert npc.x == 60.0
-
-    npc.update(0.5)
-    assert npc.x == 110.0
-    # Reaches waypoint, switches to pingpong next waypoint (10, 10)
-    assert npc.waypoints == [Point(x=10.0, y=10.0)]
 
 
 def test_swapping_controllers():

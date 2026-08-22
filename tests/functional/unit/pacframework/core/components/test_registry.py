@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from pacframework.core.components.drawable import drawable_registry
 from pacframework.core.components.movement import movement_registry
+from pacframework.core.components.registry import ComponentRegistry
 from pacframework.core.navigation.controllers.base import MovementController
 from pacframework.core.navigation.geometry import Drawable, Point
 from pacframework.core.scene.drawings import DrawingBaseModel
@@ -115,3 +116,10 @@ def test_drawable_registry_dynamic_registration():
     assert renderer.get_ground_pivot() == 0
     renderer.draw()
     assert renderer.drawn is True
+
+
+def test_component_registry_generic():
+    """Verify ComponentRegistry generic instantiation and registration."""
+    reg: ComponentRegistry[BaseModel, object] = ComponentRegistry(name="test_registry")
+    assert reg.name == "test_registry"
+    assert reg.list_types() == []
