@@ -97,7 +97,7 @@ classDiagram
         +on_mouse_press(x, y, button, modifiers)
     }
 
-    class PlayerCharacter {
+    class PlayerCharacterEntity {
         +float x
         +float y
         +float speed
@@ -106,10 +106,14 @@ classDiagram
         +update(delta_time)
     }
 
-    class MovingEntityRenderer {
-        +MovingEntity entity
+    class PlayerDrawable {
+        +PlayerCharacterEntity player
         +get_ground_pivot()
         +draw()
+    }
+
+    class EntitySpriteRenderer {
+        +draw_entity(entity)
     }
 
     class SceneManager {
@@ -141,12 +145,12 @@ classDiagram
     GameplayView --> SceneSection : registers in SectionManager
     GameplayView --> DialogUI : registers modal Section
     GameplayView --> InventoryUI : registers top bar Section
-    GameplayView --> PlayerCharacter : owns avatar state
+    GameplayView --> PlayerCharacterEntity : owns avatar state
     InventoryUI --> Inventory : reads item database
     SceneSection --> SceneManager : queries scene state
-    SceneSection --> MovingEntityRenderer : wraps & draws player/NPCs
-    MovingEntityRenderer --> PlayerCharacter : renders player avatar
-    PlayerCharacter --> Pathfinding : calculates path waypoints
+    SceneSection --> PlayerDrawable : draws player via Z-ordered Drawable pipeline
+    PlayerDrawable --> EntitySpriteRenderer : uses to render avatar
+    PlayerCharacterEntity --> Pathfinding : calculates path waypoints
     SceneManager --> SceneLoader : delegates loading
     DialogUI ..> arcade_Section : inherits (modal=True)
     InventoryUI ..> arcade_Section : inherits

@@ -13,7 +13,7 @@ from pacframework.core.scene.drawings import (
 )
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.rendering.drawables.base import BaseDrawableRenderer
-from pacframework.rendering.entity_renderer import MovingEntityRenderer
+from pacframework.rendering.entity_sprite_renderer import EntitySpriteRenderer
 
 logger = logging.getLogger(__name__)
 
@@ -63,7 +63,6 @@ class AnimatedSpriteRenderer(BaseDrawableRenderer):
         self.model: AnimatedSpriteDrawingModel = model
         self.scene_manager: Any = scene_manager
         self.entity: MovingEntity | None = None
-        self._renderer: MovingEntityRenderer | None = None
 
     @classmethod
     def create_component(
@@ -131,7 +130,6 @@ class AnimatedSpriteRenderer(BaseDrawableRenderer):
             perspective_scaling=getattr(self.model, "perspective_scaling", None),
             movement_controller=controller,
         )
-        self._renderer = MovingEntityRenderer(self.entity)
         if self.model.id and self.scene_manager:
             self.scene_manager.register_entity(self.model.id, self.entity)
 
@@ -149,5 +147,5 @@ class AnimatedSpriteRenderer(BaseDrawableRenderer):
 
     def draw(self) -> None:
         self._ensure_entity()
-        if self._renderer:
-            self._renderer.draw()
+        if self.entity:
+            EntitySpriteRenderer.draw_entity(self.entity)

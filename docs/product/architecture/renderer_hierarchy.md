@@ -4,9 +4,11 @@
 
 In `pacframework`, visual objects and interactive scene actors follow a clean separation of concerns:
 
-1. **Entities (`src/pacframework/core/scene/entities.py`):** Pure runtime game-state and logic models (spatial coordinates, movement state, kinematics, path targets). They are framework-agnostic regarding specific rendering APIs.
-2. **Drawables / Scenery Components (`src/pacframework/rendering/drawables/`):** JSON-configurable scene objects registered in the `drawable_registry`. Each drawable pairs a declarative Pydantic configuration model with a lifecycle adapter class (`BaseDrawableRenderer`).
-3. **Primitive/Dedicated Renderers (`src/pacframework/rendering/`):** Dedicated rendering engines (such as `MovingEntityRenderer`) that translate logical entities and animation states into concrete visual draw calls in Arcade.
+1. **Entities (`src/pacframework/core/scene/entities.py`):** Pure runtime game-state and kinematics models (spatial coordinates, movement state, kinematics, path targets). They are framework-agnostic regarding specific rendering APIs.
+2. **Drawables (`src/pacframework/rendering/drawables/`):** Unified visual units implementing the `Drawable` protocol (`get_ground_pivot()`, `draw()`) participating in the Z-ordered scene rendering pass.
+   - **`PlayerDrawable`:** Bridges the global player avatar (`PlayerCharacterEntity`) into the `Drawable` pipeline.
+   - **`AnimatedSpriteRenderer` / Scenery Drawables:** JSON-configured scene objects registered in the `drawable_registry` that manage local entities and movement controllers.
+3. **Drawing Engine (`EntitySpriteRenderer` in `src/pacframework/rendering/`):** A dedicated, stateless drawing service that translates logical `MovingEntity` instances and their animation state into concrete Arcade draw calls (shadows, LPC/manifest animations, direction mapping, vector fallbacks).
 
 ---
 
@@ -57,6 +59,7 @@ classDiagram
     }
 
     Drawable <|.. BaseDrawableRenderer
+    Drawable <|.. PlayerDrawable
 
     %% Concrete Drawable Adaptors
     class StaticImageSceneryRenderer {
@@ -69,8 +72,13 @@ classDiagram
     class AnimatedSpriteRenderer {
         +AnimatedSpriteDrawingModel model
         +MovingEntity entity
-        +MovingEntityRenderer _renderer
         +update(delta_time)
+        +draw()
+        +get_ground_pivot() int
+    }
+
+    class PlayerDrawable {
+        +PlayerCharacterEntity player
         +draw()
         +get_ground_pivot() int
     }
@@ -78,18 +86,17 @@ classDiagram
     BaseDrawableRenderer <|-- StaticImageSceneryRenderer
     BaseDrawableRenderer <|-- AnimatedSpriteRenderer
 
-    %% Dedicated Concrete Renderer
-    class MovingEntityRenderer {
-        +MovingEntity entity
-        +get_current_direction() AnimationDirection
-        +draw()
-        +get_ground_pivot() int
+    %% Dedicated Stateless Drawing Service
+    class EntitySpriteRenderer {
+        <<Service>>
+        +get_current_direction(entity) AnimationDirection
+        +draw_entity(entity)
     }
 
-    Drawable <|.. MovingEntityRenderer
-    AnimatedSpriteRenderer *-- MovingEntityRenderer : delegates draw
-    AnimatedSpriteRenderer *-- MovingEntity : owns entity instance
-    MovingEntityRenderer o-- MovingEntity : renders
+    AnimatedSpriteRenderer ..> EntitySpriteRenderer : uses to draw
+    PlayerDrawable ..> EntitySpriteRenderer : uses to draw
+    AnimatedSpriteRenderer *-- MovingEntity : owns
+    PlayerDrawable o-- PlayerCharacterEntity : wraps
 ```
 
 ---
@@ -104,56 +111,59 @@ classDiagram
 
 ### 3.2 Drawables & Scenery System (`pacframework.rendering.drawables`)
 
-Drawables are the units instantiated by the scene loader from scene JSON definitions:
+Drawables are the units rendered during the Z-ordered pass:
 
-- **Configuration Model (`DrawingBaseModel`):** Pydantic model parsed from scene JSON (e.g. `StaticImageDrawingModel`, `AnimatedSpriteDrawingModel`).
-- **Drawable Lifecycle Adapter (`BaseDrawableRenderer`):** Implements `Drawable` (`draw()`, `get_ground_pivot()`) plus lifecycle hooks (`update(delta_time)`).
-
-#### Static Objects vs. Dynamic Animated Sprites:
-- **`StaticImageSceneryRenderer`:** A lightweight self-contained renderer. It loads an image texture and draws it directly within a configured `BoundingBox`.
-- **`AnimatedSpriteRenderer`:** A **composition wrapper / bridge**. It instantiates and manages the lifecycle of:
-  1. A `MovementController` (from `movement_registry`).
-  2. A `MovingEntity` (runtime state, kinematics, and controller).
-  3. A `MovingEntityRenderer` (to delegate sprite/shadow rendering).
+- **`PlayerDrawable` (`drawables.player`):** Wraps `PlayerCharacterEntity` and provides `get_ground_pivot()` and `draw()`.
+- **`StaticImageSceneryRenderer` (`drawables.static_image`):** Self-contained renderer for static decorative images.
+- **`AnimatedSpriteRenderer` (`drawables.animated_sprite`):** Manages a dynamic scenery object (`MovingEntity` + `MovementController`) loaded from scene JSON.
 
 ---
 
-## 4. Why `AnimatedSpriteRenderer` uses `MovingEntityRenderer` (Composition vs. Duplication)
+## 4. Unified Scene Rendering Pipeline
 
 ```mermaid
 graph TD
-    subgraph Scene_Layer ["Scene & Section Pass"]
-        SceneSection["SceneSection (Z-Order Loop)"]
+    subgraph Scene_Layer ["Scene Rendering Pass (SceneSection)"]
+        SceneSection["SceneSection (Sorted Z-Order Loop)"]
     end
 
-    subgraph Player_Subsystem ["Player Rendering"]
-        PlayerEntity["PlayerCharacterEntity (Entity)"]
-        PlayerRenderer["MovingEntityRenderer"]
+    subgraph Drawables_Layer ["Drawables Pipeline (Uniform List)"]
+        PlayerDraw["PlayerDrawable"]
+        SceneryDraw["AnimatedSpriteRenderer"]
+        StaticDraw["StaticImageSceneryRenderer"]
     end
 
-    subgraph Scenery_Subsystem ["Scenery NPC / Props (Drawable Registry)"]
-        SceneryDrawable["AnimatedSpriteRenderer (Drawable Adapter)"]
-        SceneryEntity["MovingEntity (Entity)"]
-        DelegatedRenderer["MovingEntityRenderer (Internal Helper)"]
+    subgraph Entities_State ["Logical State"]
+        PlayerEntity["PlayerCharacterEntity"]
+        SceneryEntity["MovingEntity"]
     end
 
-    SceneSection -->|draws player| PlayerRenderer
-    PlayerRenderer -->|reads state & spritesheet| PlayerEntity
+    subgraph Drawing_Engine ["Stateless Drawing Engine"]
+        SpriteRenderer["EntitySpriteRenderer (Arcade Draw Calls)"]
+    end
 
-    SceneSection -->|draws scenery objects| SceneryDrawable
-    SceneryDrawable -->|update logic| SceneryEntity
-    SceneryDrawable -->|delegates draw| DelegatedRenderer
-    DelegatedRenderer -->|reads state & spritesheet| SceneryEntity
+    SceneSection -->|renders all| PlayerDraw
+    SceneSection -->|renders all| SceneryDraw
+    SceneSection -->|renders all| StaticDraw
+
+    PlayerDraw -->|delegates draw| SpriteRenderer
+    PlayerDraw -.->|reads state| PlayerEntity
+
+    SceneryDraw -->|delegates draw| SpriteRenderer
+    SceneryDraw -.->|reads state| SceneryEntity
+
+    SpriteRenderer -->|draws textures & shadows| Screen["Arcade Screen"]
+    StaticDraw -->|draws static texture| Screen
 ```
 
 ### Key Design Benefits:
-1. **Single Source of Truth for Sprite Drawing:** `MovingEntityRenderer` contains all sprite animation and facing logic:
-   - Calculating 4-way facing direction from `facing_angle` (North, South, East, West).
-   - Animating walk / wait / custom actions via `SpriteSheetAnimator` (LPC or Manifest spritesheets).
-   - Drawing elliptical drop shadows scaled with perspective.
-   - Vector fallback rendering when no spritesheet is available.
-2. **Reuse across Player and Scenery:** Both `PlayerCharacterEntity` (in `GameplayView`) and `MovingEntity` (inside `AnimatedSpriteRenderer`) share the exact same visual representation and animation rules without duplicating code.
-3. **Uniform Scene Drawing Interface:** `SceneSection` iterates over all objects implementing the `Drawable` protocol (`get_ground_pivot()`, `draw()`) and draws them in sorted Z-order.
+1. **Zero Duplication:** `EntitySpriteRenderer` is the single source of truth for rendering any `MovingEntity` (player or NPC):
+   - 4-way facing direction calculation.
+   - Spritesheet animation (walk, idle, wait, custom actions).
+   - Dynamic perspective drop shadows.
+   - Vector fallbacks.
+2. **Unified `Drawable` Collection:** `SceneSection.on_draw()` treats the player and all scenery objects identically as items implementing `Drawable`.
+3. **No Double-Wrapping / Over-Engineering:** `AnimatedSpriteRenderer` does not instantiate another wrapper renderer; it simply invokes `EntitySpriteRenderer.draw_entity(self.entity)`.
 
 ---
 
@@ -163,23 +173,23 @@ graph TD
 sequenceDiagram
     autonumber
     participant SceneSec as SceneSection
+    participant PDr as PlayerDrawable
     participant ASR as AnimatedSpriteRenderer
     participant ME as MovingEntity
-    participant Ctrl as MovementController
-    participant MER as MovingEntityRenderer
+    participant ESR as EntitySpriteRenderer
 
-    Note over SceneSec,MER: 1. Update Loop (every frame)
+    Note over SceneSec,ESR: 1. Update Loop (every frame)
     SceneSec->>ASR: update(delta_time)
     ASR->>ME: update(delta_time)
-    ME->>Ctrl: update(delta_time, entity=ME)
-    Note over Ctrl,ME: Controller updates position (x, y), angle, and animation state
+    Note over ME: MovementController updates position, facing angle & anim_time
 
-    Note over SceneSec,MER: 2. Render Pass (sorted by get_ground_pivot)
+    Note over SceneSec,ESR: 2. Render Pass (sorted by get_ground_pivot)
+    SceneSec->>PDr: get_ground_pivot()
     SceneSec->>ASR: get_ground_pivot()
-    ASR->>ME: get_ground_pivot()
-    ME-->>SceneSec: returns Y coordinate
+    Note over SceneSec: Sorts all drawables by pivot Y descending
+    SceneSec->>PDr: draw()
+    PDr->>ESR: draw_entity(player)
     SceneSec->>ASR: draw()
-    ASR->>MER: draw()
-    MER->>ME: reads (x, y), current_scale, animator, facing_angle
-    MER->>MER: renders shadow & active texture frame via arcade
+    ASR->>ESR: draw_entity(entity)
+    Note over ESR: Performs Arcade draw calls for shadow & sprite frame
 ```

@@ -24,18 +24,22 @@ No modifications allowed during implementation without moving the task back to U
 ### 1. Goal
 Refactor and clarify the naming and structure of drawing models, renderers, and scene entities across `pacframework`, tests, and scene data definitions:
 1. `MovingCharacterDrawingModel` -> `AnimatedSpriteDrawingModel`
-2. `MovingCharacterRenderer` -> `AnimatedSpriteRenderer`
+2. `MovingCharacterRenderer` -> `AnimatedSpriteRenderer` (now uses `EntitySpriteRenderer.draw_entity` directly)
 3. Direct use of `MovingEntity` for all scenery/NPC/animated objects (eliminate redundant `DynamicSceneryEntity`).
 4. `PlayerCharacter` -> `PlayerCharacterEntity` (only specialized entity with destination/arrival hooks).
-5. JSON Scene discriminator: `"type": "animated_sprite"` (no legacy aliases kept).
+5. Introduction of `PlayerDrawable` and stateless `EntitySpriteRenderer`.
+6. JSON Scene discriminator: `"type": "animated_sprite"` (no legacy aliases kept).
 
 ### 2. Functional & Technical Acceptance Criteria
 - [x] Rename `MovingCharacterDrawingModel` to `AnimatedSpriteDrawingModel`.
 - [x] Rename `MovingCharacterRenderer` to `AnimatedSpriteRenderer`.
 - [x] Eliminate redundant `DynamicSceneryEntity` and use `MovingEntity(..., movement_controller=...)` directly.
 - [x] Rename `PlayerCharacter` to `PlayerCharacterEntity` in `entities.py`.
+- [x] Create stateless `EntitySpriteRenderer` as the single source of truth for Arcade entity rendering.
+- [x] Create `PlayerDrawable` and cache `self.player_drawable: PlayerDrawable` in `SceneSection`.
+- [x] Eliminate obsolete `MovingEntityRenderer` class.
 - [x] Migrate all JSON scene files (`room_street.json`, `room_alley.json`) and schema (`scene.schema.json`) to `"animated_sprite"`.
-- [x] Update all test files under `tests/functional/` to use `MovingEntity` and `PlayerCharacterEntity` directly.
+- [x] Update all test files under `tests/functional/` to use `MovingEntity`, `PlayerCharacterEntity`, and `PlayerDrawable` directly.
 - [x] Remove old alias file `moving_character.py`.
 - [x] All QA suite checks pass (`poetry run python run_qa.py`).
 
@@ -46,9 +50,11 @@ Refactor and clarify the naming and structure of drawing models, renderers, and 
   - `MovingEntity` accepts optional `movement_controller` directly in `__init__`.
   - `PlayerCharacterEntity` inherits from `MovingEntity`.
   - `AnimatedSpriteRenderer` inherits from `BaseDrawableRenderer` and manages `MovingEntity`.
+  - `PlayerDrawable` wraps `PlayerCharacterEntity` and fulfills `Drawable` (`draw()`, `get_ground_pivot()`).
+  - `EntitySpriteRenderer` provides static/class methods (`draw_entity`, `get_current_direction`).
 - **Design Decisions & Patterns:**
   - **No Backwards Compatibility Policy:** As the framework has not had an official public release yet, we strictly avoid backwards-compatibility shims, legacy alias modules, or compatibility comments. All changes are executed as clean, breaking refactorings across code, schemas, scene data, and tests directly.
-  - Documented in [renderer_hierarchy.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/renderer_hierarchy.md) and [registry.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/registry.md).
+  - Documented in [renderer_hierarchy.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/renderer_hierarchy.md), [module_dependencies.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/module_dependencies.md), and [registry.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/registry.md).
 - **ADR Reference:** None.
 
 ---
@@ -67,11 +73,14 @@ To be filled out continuously by the executing Agent / Developer during implemen
 #### Source Code Changes
 - [x] **Component: Rendering & Drawables**
   - [NEW] [animated_sprite.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/animated_sprite.py) (Defines `AnimatedSpriteDrawingModel` & `AnimatedSpriteRenderer`)
+  - [NEW] [player.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/player.py) (Defines `PlayerDrawable`)
+  - [NEW] [entity_sprite_renderer.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/entity_sprite_renderer.py) (Stateless Arcade entity rendering service)
   - [DELETE] `moving_character.py`
+  - [DELETE] `entity_renderer.py`
   - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/__init__.py)
 - [x] **Component: Entities & Core**
-  - [MODIFY] [entities.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py) (Renamed to `DynamicSceneryEntity` and `PlayerCharacterEntity`)
-  - [MODIFY] [scene_section.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_section.py)
+  - [MODIFY] [entities.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py) (Cleaned `MovingEntity` and `PlayerCharacterEntity`, eliminated `DynamicSceneryEntity`)
+  - [MODIFY] [scene_section.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_section.py) (Unified `PlayerDrawable` integration into `on_draw`)
   - [MODIFY] [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/game/views/gameplay_view.py)
 - [x] **Component: Data & Schema**
   - [MODIFY] [scene.schema.json](file:///c:/ieu/projects/pointAndClick/data/schemas/scene.schema.json)
@@ -90,10 +99,11 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [MODIFY] [test_gameplay.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_gameplay.py)
 - [x] **Component: Documentation**
   - [MODIFY] [renderer_hierarchy.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/renderer_hierarchy.md)
+  - [MODIFY] [module_dependencies.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/module_dependencies.md)
   - [MODIFY] [registry.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/registry.md)
 
 ### 3. Execution Log / Notes
-- Complete clean refactoring without alias compatibility layers.
+- Full decoupled sprite rendering architecture with stateless `EntitySpriteRenderer` and consistent `Drawable` pipeline (`PlayerDrawable`, `AnimatedSpriteRenderer`, `StaticImageSceneryRenderer`).
 - Formatted and verified with Ruff, Pyright, and Pytest.
 
 ---

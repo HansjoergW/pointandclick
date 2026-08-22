@@ -29,15 +29,7 @@ next steps:
 
 ArchitekturFragen:
 
-- Es ist verwirrend, das MovingCharacterRenderer ein MovingEntityRenderer besitzt und beide implementieren Drawables.
-- Warum hat MovingCharacterRenderer 2 KompositionsAttribute, eines auf SceneryCharacter und eines auf MovingEntityRenderer und MovingEntityRenderer rendert aber ein MovingEntity?
-- Wie wird dann der PlayerCharacter gerendert? -> über MovingEntityRenderer
-=> es ist ok, dass die Logik in einer Klasse gekapselt ist, die von AnimatesSpriteRenderer und für PlayerCharacter verwendet wird,
-   aber das Drawing selbst sollte nicht über Delegation an diese Klasse erfolgen. 
-   Sie sollte auch nicht Drawable implementierne, sondern einfach nur die Logik kapseln.
-
-Frage ist auch noch, warum ist der Player kein drawable? warum wird beim Zeichnen der Szene dieser speziell behandelt.
-
+- ist naming von BaseDrawableRenderer und AnimatedSpriteRenderer korrekt -> eher nur Drawable als Renderer?
 
 - Warum hat StaticSceneryRenderer keine Referenz auf eine Entity?
 

@@ -1,38 +1,23 @@
-"""Renderer wrapper for MovingEntity."""
+"""Sprite renderer utility for entities in the scene."""
 
 import logging
 import math
 
 import arcade
 
-from pacframework.core.navigation.geometry import Drawable
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.rendering.animation import AnimationAction, AnimationDirection
 
 logger = logging.getLogger(__name__)
 
 
-class MovingEntityRenderer(Drawable):
-    """Renderer wrapper for MovingEntity.
+class EntitySpriteRenderer:
+    """Renders MovingEntity instances (shadow, directional animations, vector fallbacks)."""
 
-    Implements the Drawable protocol.
-    """
-
-    def __init__(self, entity: MovingEntity) -> None:
-        """Initialize the renderer with a MovingEntity.
-
-        Args:
-            entity: The MovingEntity to render.
-        """
-        self.entity: MovingEntity = entity
-
-    def get_ground_pivot(self) -> int:
-        """Get the Y coordinate of the entity's ground pivot point."""
-        return self.entity.get_ground_pivot()
-
-    def get_current_direction(self) -> AnimationDirection:
+    @staticmethod
+    def get_current_direction(entity: MovingEntity) -> AnimationDirection:
         """Calculate the current facing direction based on the entity's facing_angle."""
-        angle_deg = math.degrees(self.entity.facing_angle) % 360.0
+        angle_deg = math.degrees(entity.facing_angle) % 360.0
         if 45.0 <= angle_deg < 135.0:
             return AnimationDirection.NORTH
         elif 135.0 <= angle_deg < 225.0:
@@ -42,9 +27,9 @@ class MovingEntityRenderer(Drawable):
         else:
             return AnimationDirection.EAST
 
-    def draw(self) -> None:
+    @classmethod
+    def draw_entity(cls, entity: MovingEntity) -> None:
         """Render character shadow and sprite or fallback vector shapes."""
-        entity = self.entity
         try:
             current_scale = getattr(entity, "current_scale", entity.scale)
             scale_factor = (current_scale / entity.scale) if entity.scale > 0 else 1.0
@@ -67,7 +52,7 @@ class MovingEntityRenderer(Drawable):
                 if hasattr(entity.animator, "frame_height") and entity.animator.frame_height > 0:
                     entity.frame_height = entity.animator.frame_height
 
-                direction = self.get_current_direction()
+                direction = cls.get_current_direction(entity)
                 if getattr(entity, "current_action", None):
                     try:
                         textures = entity.animator.get_animation_textures(entity.current_action, direction)

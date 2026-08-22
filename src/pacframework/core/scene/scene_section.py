@@ -9,7 +9,7 @@ from pacframework.core.json.models import HotspotModel
 from pacframework.core.navigation.geometry import Drawable, Point, Polygon
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
-from pacframework.rendering.entity_renderer import MovingEntityRenderer
+from pacframework.rendering.drawables.player import PlayerDrawable
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +44,7 @@ class SceneSection(arcade.Section):
 
         self.scene_manager: SceneManager = scene_manager
         self.player: PlayerCharacterEntity | None = player
+        self.player_drawable: PlayerDrawable | None = PlayerDrawable(player) if player else None
         if player:
             self.scene_manager.register_entity("player", player)
         self.on_hotspot_action: Callable[[HotspotModel, str | None], None] | None = None
@@ -213,8 +214,8 @@ class SceneSection(arcade.Section):
         from pacframework.core.scene.scene_manager import evaluate_condition
 
         drawables: list[Drawable] = []
-        if self.player:
-            drawables.append(MovingEntityRenderer(self.player))
+        if self.player_drawable:
+            drawables.append(self.player_drawable)
 
         for model, renderer in self._scenery_renderers:
             if evaluate_condition(model.visible_if, self.scene_manager.condition_evaluator):
