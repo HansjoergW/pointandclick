@@ -16,11 +16,7 @@ next steps:
 
 - Spiel sollte wirklich praktisch nur konfigurativ definiert werdne können. noch zu viel Logik im Game Code.
 
-- Die Tests für Game und Framework sind noch vermischt. Man sollte das sauber trennen.
-  - [ok] Regeln sind definiert
-  - [ok] Organisation der Unit Tests
-  - vollständigkeit der unit tests
-  - organisation der integrationstest. soll auch der struktur des codes folgen, aber etwas flexibler sein
+
 
 - Pfadfinder sollte "Objekte, die im Weg sind" beachten. z.B. ich kann nicht von hinten nach vorne durch eine Lampe hindurchlaufen.
   d.h., auf der Grundlinie, muss es so etwas wie einen blockierenden bereich geben, der nicht begehbar ist.

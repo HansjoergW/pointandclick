@@ -7,10 +7,10 @@ from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.core.scene.scene_section import SceneSection
 
-PROJECT_ROOT = Path(__file__).resolve().parents[6]
-SCENES_PATH = PROJECT_ROOT / "assets" / "data" / "scenes"
-ASSETS_PATH = PROJECT_ROOT / "assets"
-STORY_PATH = PROJECT_ROOT / "assets" / "story" / "main_story.json"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
+ASSETS_PATH = TEST_RESOURCES_DIR
+STORY_PATH = TEST_RESOURCES_DIR / "story" / "main_story.json"
 
 
 def test_dynamic_hotspot_and_scenery_condition_flow():

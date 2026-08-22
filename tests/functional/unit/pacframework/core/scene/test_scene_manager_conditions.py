@@ -7,11 +7,11 @@ from pacframework.core.scene.inventory import Inventory
 from pacframework.core.scene.scene_manager import SceneManager, evaluate_condition
 from pacframework.core.scene.scene_section import SceneSection
 
-PROJECT_ROOT = Path(__file__).resolve().parents[6]
-SCENES_PATH = PROJECT_ROOT / "assets" / "data" / "scenes"
-ASSETS_PATH = PROJECT_ROOT / "assets"
-ITEMS_FILE = PROJECT_ROOT / "assets" / "data" / "items.json"
-STORY_FILE = PROJECT_ROOT / "assets" / "story" / "main_story.json"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
+ASSETS_PATH = TEST_RESOURCES_DIR
+ITEMS_FILE = TEST_RESOURCES_DIR / "data" / "items.json"
+STORY_FILE = TEST_RESOURCES_DIR / "story" / "main_story.json"
 
 
 def test_evaluate_condition_logic():

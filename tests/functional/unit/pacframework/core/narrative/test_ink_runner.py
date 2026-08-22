@@ -5,8 +5,8 @@ import pytest
 from pacframework.core.narrative.ink_runner import InkRunner, parse_ink_events
 from pacframework.exceptions import InkEvaluationError
 
-PROJECT_ROOT = Path(__file__).resolve().parents[6]
-STORY_FILE = PROJECT_ROOT / "assets" / "story" / "main_story.json"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+STORY_FILE = TEST_RESOURCES_DIR / "story" / "main_story.json"
 
 
 class TestInkRunner:
@@ -35,7 +35,7 @@ class TestInkRunner:
 
     def test_load_story_not_found(self):
         with pytest.raises(InkEvaluationError):
-            InkRunner(PROJECT_ROOT / "assets" / "story" / "non_existent.json")
+            InkRunner(TEST_RESOURCES_DIR / "story" / "non_existent.json")
 
     def test_evaluate_knot(self):
         runner = InkRunner(STORY_FILE)

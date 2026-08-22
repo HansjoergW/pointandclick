@@ -200,3 +200,29 @@ def test_integration_tests_scenario_documentation() -> None:
                     )
 
     assert not violations, "Integration test scenario documentation violations:\n" + "\n".join(violations)
+
+
+@pytest.mark.compliance("CDE-TST-007-C-01")
+def test_functional_tests_resource_isolation() -> None:
+    """Verifies that functional tests (unit/integration) do not directly reference production 'assets/' or 'data/'."""
+    violations: list[str] = []
+
+    for test_file in FUNCTIONAL_TESTS_DIR.rglob("test_*.py"):
+        rel_path = test_file.relative_to(FUNCTIONAL_TESTS_DIR)
+        with open(test_file, encoding="utf-8") as f:
+            content = f.read()
+
+        # Check for hardcoded references to project root 'assets' or 'data'
+        lines = content.splitlines()
+        for idx, line in enumerate(lines, start=1):
+            stripped = line.strip()
+            if stripped.startswith("#"):
+                continue
+
+            if 'PROJECT_ROOT / "assets"' in line or 'PROJECT_ROOT / "data"' in line:
+                violations.append(
+                    f"{rel_path}:{idx} references production directory directly: '{stripped}'. "
+                    "Use 'tests/resources/' or mock fixtures instead."
+                )
+
+    assert not violations, "Functional tests must isolate test resources in tests/resources/:\n" + "\n".join(violations)

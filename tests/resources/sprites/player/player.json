@@ -1,0 +1,50 @@
+{
+  "sprite_id": "player",
+  "image": "assets/sprites/player/player_sheet.png",
+  "frame_size": {
+    "width": 64,
+    "height": 64
+  },
+  "animations": {
+    "idle_north": {
+      "frames": [0],
+      "fps": 1.0,
+      "loop": true
+    },
+    "walk_north": {
+      "frames": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+      "fps": 10.0,
+      "loop": true
+    },
+    "idle_west": {
+      "frames": [9],
+      "fps": 1.0,
+      "loop": true
+    },
+    "walk_west": {
+      "frames": [9, 10, 11, 12, 13, 14, 15, 16, 17],
+      "fps": 10.0,
+      "loop": true
+    },
+    "idle_south": {
+      "frames": [18],
+      "fps": 1.0,
+      "loop": true
+    },
+    "walk_south": {
+      "frames": [18, 19, 20, 21, 22, 23, 24, 25, 26],
+      "fps": 10.0,
+      "loop": true
+    },
+    "idle_east": {
+      "frames": [27],
+      "fps": 1.0,
+      "loop": true
+    },
+    "walk_east": {
+      "frames": [27, 28, 29, 30, 31, 32, 33, 34, 35],
+      "fps": 10.0,
+      "loop": true
+    }
+  }
+}

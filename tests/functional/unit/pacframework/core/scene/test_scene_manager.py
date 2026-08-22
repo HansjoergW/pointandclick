@@ -3,9 +3,9 @@ from unittest.mock import Mock
 
 from pacframework.core.scene.scene_manager import SceneManager
 
-PROJECT_ROOT = Path(__file__).resolve().parents[6]
-SCENES_PATH = PROJECT_ROOT / "assets" / "data" / "scenes"
-ASSETS_PATH = PROJECT_ROOT / "assets"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
+ASSETS_PATH = TEST_RESOURCES_DIR
 
 
 class TestSceneManager:

@@ -80,10 +80,12 @@ class SceneSection(arcade.Section):
         bg_rel_path = scene.scenery.background_image
         if bg_rel_path:
             p = Path(bg_rel_path)
-            if p.parts and p.parts[0] == self.scene_manager.assets_path.name:
-                bg_path = self.scene_manager.assets_path / Path(*p.parts[1:])
-            else:
-                bg_path = self.scene_manager.assets_path / p
+            # Try direct relative path or strip leading component (e.g. 'assets/')
+            candidates = [self.scene_manager.assets_path / p]
+            if len(p.parts) > 1:
+                candidates.append(self.scene_manager.assets_path / Path(*p.parts[1:]))
+
+            bg_path = next((c for c in candidates if c.exists()), candidates[0])
             self._background_texture = arcade.load_texture(bg_path) if bg_path.exists() else None
         else:
             self._background_texture = None
@@ -92,10 +94,11 @@ class SceneSection(arcade.Section):
         fg_rel_path = scene.scenery.foreground_image
         if fg_rel_path:
             p = Path(fg_rel_path)
-            if p.parts and p.parts[0] == self.scene_manager.assets_path.name:
-                fg_path = self.scene_manager.assets_path / Path(*p.parts[1:])
-            else:
-                fg_path = self.scene_manager.assets_path / p
+            candidates = [self.scene_manager.assets_path / p]
+            if len(p.parts) > 1:
+                candidates.append(self.scene_manager.assets_path / Path(*p.parts[1:]))
+
+            fg_path = next((c for c in candidates if c.exists()), candidates[0])
             self._foreground_texture = arcade.load_texture(fg_path) if fg_path.exists() else None
         else:
             self._foreground_texture = None

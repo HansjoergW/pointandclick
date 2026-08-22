@@ -8,8 +8,8 @@ from pacframework.rendering.animation.provider import AnimationDirection
 from pacframework.rendering.drawables.player import PlayerDrawable
 from pacframework.rendering.entity_sprite_renderer import EntitySpriteRenderer
 
-PROJECT_ROOT = Path(__file__).resolve().parents[6]
-SHEET_PATH = PROJECT_ROOT / "assets" / "sprites" / "player" / "player_sheet.png"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+SHEET_PATH = TEST_RESOURCES_DIR / "sprites" / "player" / "player_sheet.png"
 
 
 class TestPlayerCharacterEntity:

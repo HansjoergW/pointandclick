@@ -8,9 +8,9 @@ from pacframework.core.scene.scene_section import SceneSection
 from pacframework.rendering.drawables.player import PlayerDrawable
 from pacframework.rendering.drawables.static_image import StaticImageDrawable, StaticImageDrawingModel
 
-PROJECT_ROOT = Path(__file__).resolve().parents[6]
-SCENES_PATH = PROJECT_ROOT / "assets" / "data" / "scenes"
-ASSETS_PATH = PROJECT_ROOT / "assets"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
+ASSETS_PATH = TEST_RESOURCES_DIR
 
 
 class TestSceneSection:

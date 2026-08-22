@@ -1,0 +1,32 @@
+{
+  "id": "room_inside",
+  "scenery": {
+    "background_image": "assets/backgrounds/taverne.png",
+    "foreground_image": null,
+    "drawings": []
+  },
+  "player": {
+    "start_point": [320, 90],
+    "walkbox": [
+      [40, 30], [600, 30], [600, 150], [40, 150]
+    ],
+    "initial_action": "wait",
+    "entrances": {
+      "room_street": {
+        "position": [80, 90],
+        "direction": "right"
+      }
+    }
+  },
+  "hotspots": [
+    {
+      "id": "exit_to_street",
+      "name": "Hinaus zur Straße",
+      "polygon": [[0, 60], [40, 60], [40, 150], [0, 150]],
+      "walk_to": [48, 105],
+      "actions": {
+        "walk": "change_scene:room_street"
+      }
+    }
+  ]
+}

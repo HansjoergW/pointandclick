@@ -13,8 +13,8 @@ from pacframework.rendering.animation import (
 )
 from pacframework.rendering.animation.manifest import ManifestSpriteSheet
 
-PROJECT_ROOT = Path(__file__).resolve().parents[6]
-RAT_MANIFEST_PATH = PROJECT_ROOT / "assets" / "sprites" / "animals" / "rat.json"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+RAT_MANIFEST_PATH = TEST_RESOURCES_DIR / "sprites" / "animals" / "rat.json"
 
 
 def test_manifest_spritesheet_parsing() -> None:
@@ -63,6 +63,6 @@ def test_manifest_spritesheet_invalid_action() -> None:
 
 def test_manifest_spritesheet_not_found() -> None:
     """Verifies that ManifestSpriteSheet raises FileNotFoundError if path is invalid."""
-    sheet = ManifestSpriteSheet(PROJECT_ROOT / "assets" / "sprites" / "animals" / "non_existent.json")
+    sheet = ManifestSpriteSheet(TEST_RESOURCES_DIR / "sprites" / "animals" / "non_existent.json")
     with pytest.raises(FileNotFoundError):
         sheet.get_animation_textures(AnimationAction.WALK, AnimationDirection.NORTH)

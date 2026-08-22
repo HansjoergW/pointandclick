@@ -14,8 +14,8 @@ from pacframework.rendering.animation import (
 )
 from pacframework.rendering.animation.lpc import LPCSpriteSheet
 
-PROJECT_ROOT = Path(__file__).resolve().parents[6]
-TEST_SHEET_PATH = PROJECT_ROOT / "tests" / "resources" / "player_sheet.png"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+TEST_SHEET_PATH = TEST_RESOURCES_DIR / "sprites" / "player" / "player_sheet.png"
 
 
 def test_lpc_spritesheet_parsing() -> None:
@@ -97,6 +97,6 @@ def test_lpc_spritesheet_invalid_arguments() -> None:
 
 def test_lpc_spritesheet_not_found() -> None:
     """Verifies that LPCSpriteSheet raises FileNotFoundError if path is invalid."""
-    sheet = LPCSpriteSheet(PROJECT_ROOT / "tests" / "resources" / "non_existent.png")
+    sheet = LPCSpriteSheet(TEST_RESOURCES_DIR / "sprites" / "player" / "non_existent.png")
     with pytest.raises(FileNotFoundError):
         sheet.get_animation_textures(LPCAction.WALK, AnimationDirection.NORTH)

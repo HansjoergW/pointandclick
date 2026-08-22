@@ -2,8 +2,8 @@ from pathlib import Path
 
 from pacframework.core.scene.inventory import Inventory
 
-PROJECT_ROOT = Path(__file__).resolve().parents[6]
-ITEMS_FILE = PROJECT_ROOT / "assets" / "data" / "items.json"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+ITEMS_FILE = TEST_RESOURCES_DIR / "data" / "items.json"
 
 
 class TestInventory:

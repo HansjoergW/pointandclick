@@ -196,4 +196,33 @@ def test_scene_transition_flow():
 
 ---
 
+## CDE-TST-007 Test Resource Isolation
+**Description:** All data, configurations, scene JSONs, stories, or image assets used by functional unit and integration tests must reside inside `tests/resources/` (or be created via pytest fixtures / mocks). Functional tests under `tests/functional/` must not directly reference production assets from `assets/` or production data from `data/`.
+
+### Examples
+#### Good
+> [!TIP]
+> Tests reference test fixtures located under `tests/resources/`.
+```python
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "resources"
+SCENES_PATH = TEST_RESOURCES_DIR / "scenes"
+ITEMS_FILE = TEST_RESOURCES_DIR / "items.json"
+```
+
+#### Bad
+> [!WARNING]
+> Functional tests directly referencing production assets directory.
+```python
+PROJECT_ROOT = Path(__file__).resolve().parents[6]
+SCENES_PATH = PROJECT_ROOT / "assets" / "data" / "scenes"  # VIOLATION
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-007-C-01 | Verify that no functional test files under `tests/functional/` directly reference production `assets/` or `data/` directories. | Test | `tests/compliance/code/test_test_structure.py::test_functional_tests_resource_isolation` |
+
+---
+
+
 
