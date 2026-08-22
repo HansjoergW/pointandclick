@@ -1,7 +1,7 @@
 # TASK-060: Reorganize Functional Unit Tests to Mirror Source Structure
 
 ## metadata
-- **Status:** ACTIVE
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
@@ -11,7 +11,8 @@
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `22b4e0e5-d87a-4408-bd2e-fc6a524d268b`
   - **Design & Thought Log:** [TASK-060-thoughts.md](../../../scratch/TASK-060-thoughts.md) (Optional)
-  - **Execution Logs Archive:** [TASK-060-logs.zip](./TASK-060-logs.zip) (Created during archiving)
+  - **Execution Logs Archive:** [TASK-060-logs.zip](./TASK-060-logs.zip)
+
 
 ---
 
@@ -156,12 +157,16 @@ Reorganize all functional unit tests located directly under `tests/functional/` 
 - [x] Expanded tests for `menu_ui.py`, `scene_section.py`, `gameplay_view.py`, `registry.py`, `ink_runner.py`, `inventory_ui.py`, and `entity_sprite_renderer.py`.
 
 ### 3. Execution Log / Notes
-- Created `test_structure_guideline.md` defining `CDE-TST-001` to `CDE-TST-005`.
-- Created `tests/compliance/code/test_test_structure.py`.
+- Created `test_structure_guideline.md` defining `CDE-TST-001` to `CDE-TST-007`.
+- Created `tests/compliance/code/test_test_structure.py` with 7 compliance checks.
 - Reorganized and split all loose and monolithic tests into dedicated module-level unit tests.
 - Configured automated coverage threshold measurement in `pyproject.toml` and `run_qa.py` (each module >= 80%, total > 90%).
 - Implemented and expanded unit tests across the codebase.
-- Re-ran full verification via `run_qa.py`: 137 tests passed, Ruff formatting passed, Ruff linting passed, Pyright passed, all modules >= 80% coverage, total coverage 91.20%.
+- Reorganized integration tests under `tests/functional/integration/game/` and `tests/functional/integration/pacframework/`.
+- Implemented framework integration tests covering scenes, dynamic hotspots, cutscenes, pathfinding, and component pipelines.
+- Enforced structured Scenario docstring template for all integration tests (`CDE-TST-006`).
+- Isolated all test resources under `tests/resources/` (`CDE-TST-007`).
+- Re-ran full verification via `run_qa.py`: 144 tests passed, Ruff formatting passed, Ruff linting passed, Pyright passed, all modules >= 80% coverage, total coverage 91.29%.
 
 ---
 
@@ -171,8 +176,13 @@ Reorganize all functional unit tests located directly under `tests/functional/` 
 - [x] Ruff formatting: `poetry run ruff format --check src/ tests/` (PASSED)
 - [x] Ruff linting: `poetry run ruff check src/ tests/` (PASSED)
 - [x] Pyright type checking: `poetry run pyright src/` (PASSED)
-- [x] Pytest execution: `poetry run pytest tests/ -v` (137 passed)
-- [x] Coverage Thresholds (Per-Module >= 80%, Total > 90%): PASSED (Total: 91.20%, all modules >= 80%)
+- [x] Pytest execution: `poetry run pytest tests/ -v` (144 passed)
+- [x] Coverage Thresholds (Per-Module >= 80%, Total > 90%): PASSED (Total: 91.29%, all modules >= 80%)
+
+### 2. Manual & Exploratory Verification
+- [x] Structure strictly matches `src/pacframework/` and `src/game/`.
+- [x] Test resource isolation verified (`tests/resources/`).
+
 
 
 
