@@ -71,19 +71,39 @@ def test_unit_tests_mirror_source_structure() -> None:
 
 @pytest.mark.compliance("CDE-TST-003-C-01")
 def test_integration_tests_naming_and_scope() -> None:
-    """Verifies that tests in tests/functional/integration/ follow test naming conventions."""
+    """Verifies that integration tests reside under 'game/' or 'pacframework/' and follow test naming rules."""
     integration_dir = FUNCTIONAL_TESTS_DIR / "integration"
     if not integration_dir.exists():
         return
 
     violations: list[str] = []
-    for test_file in integration_dir.glob("*.py"):
+
+    # 1. No loose test files directly in integration/ root
+    loose_tests = [p.name for p in integration_dir.glob("*.py") if p.name != "__init__.py"]
+    if loose_tests:
+        violations.append(
+            f"Loose integration tests found directly in '{integration_dir.relative_to(PROJECT_ROOT)}': {loose_tests}. "
+            "Integration tests must be organized under top-level 'game/' or 'pacframework/' subdirectories."
+        )
+
+    # 2. All files in subdirectories must start with 'game/' or 'pacframework/' and test files start with 'test_'
+    allowed_roots = {"game", "pacframework"}
+    for test_file in integration_dir.rglob("*.py"):
         if test_file.name == "__init__.py":
             continue
-        if not test_file.name.startswith("test_"):
-            violations.append(f"Integration test '{test_file.name}' does not start with 'test_'.")
 
-    assert not violations, "Integration test naming violations:\n" + "\n".join(violations)
+        rel_path = test_file.relative_to(integration_dir)
+        top_folder = rel_path.parts[0] if rel_path.parts else ""
+
+        if top_folder not in allowed_roots:
+            violations.append(
+                f"Integration test '{rel_path}' is not located inside a valid top-level root package {allowed_roots}."
+            )
+
+        if not test_file.name.startswith("test_"):
+            violations.append(f"Integration test file '{rel_path}' does not start with 'test_'.")
+
+    assert not violations, "Integration test organization violations:\n" + "\n".join(violations)
 
 
 def _get_imports_from_file(file_path: Path) -> list[str]:

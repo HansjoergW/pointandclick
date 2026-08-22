@@ -61,31 +61,33 @@ tests/functional/test_perspective_scaling.py
 
 ---
 
-## CDE-TST-003 Scope Boundary between Unit and Integration Tests
-**Description:** Tests targeting a single isolated module must reside in `tests/functional/unit/` mirroring the source path. Multi-component workflows, cross-layer interactions, or complete feature flows with no 1:1 source module mapping must reside in `tests/functional/integration/`.
+## CDE-TST-003 Hierarchical Organization of Integration Tests
+**Description:** Integration tests under `tests/functional/integration/` must be categorized according to the main subsystem or feature under test. The top-level directory must strictly match the root source package (`game/` or `pacframework/`). Subdirectories within the root package must align with the primary module or component area being tested (e.g. `tests/functional/integration/game/views/test_gameplay_loop.py` or `tests/functional/integration/pacframework/core/scene/test_scene_transition_flow.py`). Loose test files directly in `tests/functional/integration/` are prohibited.
 
 ### Examples
 #### Good
 > [!TIP]
-> Single module behavior in unit, multi-component flow in integration.
+> Integration tests structured under `game/` or `pacframework/` based on the primary module under test.
 ```text
-tests/functional/unit/pacframework/core/scene/test_inventory.py
-tests/functional/integration/test_gameplay_loop.py
+tests/functional/integration/game/views/test_gameplay_loop.py
+tests/functional/integration/pacframework/core/narrative/test_cutscene_dialog_flow.py
 ```
 
 #### Bad
 > [!WARNING]
-> Multi-component orchestration placed in unit test folder without matching module.
+> Integration tests placed directly in integration root or missing the mandatory top-level root package (`game` or `pacframework`).
 ```text
-tests/functional/unit/test_door_unlock_puzzle_flow.py
+tests/functional/integration/test_gameplay_loop.py
+tests/functional/integration/views/test_gameplay_loop.py
 ```
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-TST-003-C-01 | Verify integration tests reside in `tests/functional/integration/` and follow `test_<flow_or_feature>.py`. | Test | `tests/compliance/code/test_test_structure.py::test_integration_tests_naming_and_scope` |
+| CDE-TST-003-C-01 | Verify integration tests reside under `game/` or `pacframework/` subdirectories and follow `test_*.py`. | Test | `tests/compliance/code/test_test_structure.py::test_integration_tests_naming_and_scope` |
 
 ---
+
 
 ## CDE-TST-004 Target Module Import Isolation in Unit Tests
 **Description:** A unit test in `tests/functional/unit/` must import and test its dedicated target module (or its direct dependencies/data models). It must not import unrelated high-level presentation or game-layer orchestrators unless that is the module under test.
