@@ -145,3 +145,55 @@ TOTAL: 83.0% (<= 90%)
 
 ---
 
+## CDE-TST-006 Mandatory Scenario Documentation for Integration Tests
+**Description:** Every integration test function under `tests/functional/integration/` must include a structured docstring defining the explicit integration scenario. The docstring must document:
+- **Scenario:** High-level description of what user flow or subsystem interaction is being tested.
+- **Components:** The primary interacting classes or modules involved.
+- **Given / Initial State:** Preconditions, loaded scene, inventory state, or active flags.
+- **When / Actions:** Sequence of operations, clicks, updates, or transitions executed.
+- **Then / Expected Outcome:** Verifiable state assertions, dispatched events, or UI results.
+
+### Examples
+#### Good
+> [!TIP]
+> Structured docstring following the Scenario template.
+```python
+def test_scene_transition_flow():
+    """Scenario: Scene transition triggered via entrance definitions.
+
+    Components:
+        - SceneManager
+        - SceneSection
+        - PlayerCharacterEntity
+
+    Given:
+        - Active scene 'room_street' with player located at start_point.
+        - Scene 'room_inside' registered with entrance 'room_street'.
+
+    When:
+        - Scene transition is triggered to 'room_inside' via entrance 'room_street'.
+
+    Then:
+        - Current scene is 'room_inside'.
+        - Player position matches the entrance coordinates.
+        - Old scene scenery and entities are cleanly unloaded.
+    """
+```
+
+#### Bad
+> [!WARNING]
+> Integration test without docstring or missing scenario/components breakdown.
+```python
+def test_scene_transition_flow():
+    # Just a comment or one-liner
+    sm = SceneManager(...)
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-006-C-01 | Verify that all integration test functions define a structured docstring with Scenario, Components, Given, When, and Then sections. | Test | `tests/compliance/code/test_test_structure.py::test_integration_tests_scenario_documentation` |
+
+---
+
+

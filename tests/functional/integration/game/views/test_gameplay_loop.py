@@ -4,6 +4,27 @@ from game.views.gameplay_view import GameplayView
 
 
 def test_hotspot_click_triggers_walk_and_action():
+    """Scenario: Clicking an NPC hotspot walks character to entity and triggers dialogue cutscene.
+
+    Components:
+        - GameplayView
+        - SceneManager
+        - SceneSection
+        - DialogUI
+        - CutsceneRunner
+
+    Given:
+        - GameplayView loaded with scene 'room_street'.
+        - Old man NPC moving in street.
+
+    When:
+        - Player clicks on the old man NPC hotspot.
+        - Simulation updates until player arrives at NPC.
+
+    Then:
+        - DialogUI activates modal dialogue.
+        - Dialogue text contains instructions regarding the alley and key.
+    """
     win = arcade.Window(640, 360, visible=False)
     view = GameplayView()
     win.show_view(view)
@@ -31,6 +52,26 @@ def test_hotspot_click_triggers_walk_and_action():
 
 
 def test_wrong_item_on_door():
+    """Scenario: Using an incorrect item on a locked door hotspot displays refusal dialogue.
+
+    Components:
+        - GameplayView
+        - InventoryUI
+        - SceneSection
+        - DialogUI
+
+    Given:
+        - GameplayView loaded with 'room_street'.
+        - Inventory item 'small_key' selected in InventoryUI.
+
+    When:
+        - Player clicks the locked door hotspot with 'small_key' selected.
+        - Simulation advances until interaction executes.
+
+    Then:
+        - DialogUI displays message indicating the key does not fit.
+        - Selected item is deselected.
+    """
     win = arcade.Window(640, 360, visible=False)
     view = GameplayView()
     win.show_view(view)
@@ -54,6 +95,26 @@ def test_wrong_item_on_door():
 
 
 def test_correct_item_on_door():
+    """Scenario: Using the correct brass key on the locked door unlocks it.
+
+    Components:
+        - GameplayView
+        - Inventory
+        - InventoryUI
+        - SceneSection
+        - InkRunner
+
+    Given:
+        - Item 'key' added to inventory and selected in UI.
+
+    When:
+        - Player clicks on the tavern door hotspot.
+        - Simulation updates until unlock action executes.
+
+    Then:
+        - Dialog indicates lock clicks open.
+        - Story flag for unlocked door is set in Ink state.
+    """
     win = arcade.Window(640, 360, visible=False)
     view = GameplayView()
     win.show_view(view)
@@ -77,6 +138,24 @@ def test_correct_item_on_door():
 
 
 def test_normal_click_locked_door_does_not_open():
+    """Scenario: Interacting with locked door without key leaves door locked.
+
+    Components:
+        - GameplayView
+        - SceneSection
+        - DialogUI
+        - SceneManager
+
+    Given:
+        - Tavern door locked in 'room_street'.
+
+    When:
+        - Player walks up and interacts with door without item selected.
+
+    Then:
+        - Dialog informs player the door is locked.
+        - Scene remains 'room_street'.
+    """
     win = arcade.Window(640, 360, visible=False)
     view = GameplayView()
     win.show_view(view)
@@ -99,6 +178,26 @@ def test_normal_click_locked_door_does_not_open():
 
 
 def test_full_mvp_game_loop():
+    """Scenario: Complete MVP puzzle playthrough from talk to exit tavern.
+
+    Components:
+        - GameplayView
+        - SceneManager
+        - Inventory
+        - CutsceneRunner
+        - InkRunner
+
+    Given:
+        - Clean starting state in 'room_street'.
+
+    When:
+        - Player talks to Old Man -> enters Alley -> retrieves key -> returns to Street.
+        - Unlocks door -> enters Tavern -> exits back to Street.
+
+
+    Then:
+        - All scene transitions, item additions, and cutscenes resolve in sequence successfully.
+    """
     win = arcade.Window(640, 360, visible=False)
     view = GameplayView()
     win.show_view(view)

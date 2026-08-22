@@ -163,3 +163,40 @@ def test_unit_tests_import_target_module() -> None:
             )
 
     assert not violations, "Unit tests must import their target module under test:\n" + "\n".join(violations)
+
+
+@pytest.mark.compliance("CDE-TST-006-C-01")
+def test_integration_tests_scenario_documentation() -> None:
+    """Verifies that all integration tests define a structured docstring matching the Scenario template."""
+    import ast
+
+    integration_dir = FUNCTIONAL_TESTS_DIR / "integration"
+    if not integration_dir.exists():
+        return
+
+    required_sections = ["Scenario:", "Components:", "Given:", "When:", "Then:"]
+    violations: list[str] = []
+
+    for test_file in integration_dir.rglob("test_*.py"):
+        rel_path = test_file.relative_to(integration_dir)
+        with open(test_file, encoding="utf-8") as f:
+            try:
+                tree = ast.parse(f.read(), filename=str(test_file))
+            except SyntaxError as e:
+                violations.append(f"Syntax error parsing '{rel_path}': {e}")
+                continue
+
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"):
+                docstring = ast.get_docstring(node)
+                if not docstring:
+                    violations.append(f"Integration test '{rel_path}::{node.name}' has no docstring.")
+                    continue
+
+                missing_sections = [sec for sec in required_sections if sec not in docstring]
+                if missing_sections:
+                    violations.append(
+                        f"Integration test '{rel_path}::{node.name}' docstring missing section(s): {missing_sections}"
+                    )
+
+    assert not violations, "Integration test scenario documentation violations:\n" + "\n".join(violations)

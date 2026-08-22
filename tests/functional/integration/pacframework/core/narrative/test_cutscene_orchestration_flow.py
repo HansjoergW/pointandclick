@@ -1,0 +1,101 @@
+"""Integration tests for Cutscene orchestration with entity movements, dialogues, and story flags."""
+
+from pathlib import Path
+
+from pacframework.core.json.models import (
+    CutsceneStepModel,
+    CutsceneStepStartDialog,
+    CutsceneStepWalkTo,
+    Point,
+)
+from pacframework.core.narrative.cutscene_runner import CutsceneRunner
+from pacframework.core.narrative.ink_runner import InkRunner
+from pacframework.core.scene.entities import PlayerCharacterEntity
+from pacframework.core.scene.scene_manager import SceneManager
+from pacframework.presentation.ui.dialog_ui import DialogUI
+
+PROJECT_ROOT = Path(__file__).resolve().parents[6]
+SCENES_PATH = PROJECT_ROOT / "assets" / "data" / "scenes"
+ASSETS_PATH = PROJECT_ROOT / "assets"
+STORY_PATH = PROJECT_ROOT / "assets" / "story" / "main_story.json"
+
+
+def test_cutscene_orchestration_flow():
+    """Scenario: Multi-step cutscene moves entity, executes ink knot dialogue, and updates story state.
+
+    Components:
+        - CutsceneRunner
+        - InkRunner
+        - DialogUI
+        - SceneManager
+        - PlayerCharacterEntity
+        - MovingEntity
+
+    Given:
+        - CutsceneRunner loaded with custom script defining walk and dialog steps.
+        - SceneManager with player and NPC entities.
+
+    When:
+        - Cutscene is started.
+        - Simulation loop steps forward through move arrival and dialogue advancement.
+
+    Then:
+        - NPC moves to destination coordinates.
+        - DialogUI displays the scripted speaker and text lines.
+        - Cutscene completes and clears active state.
+    """
+    ink_runner = InkRunner(STORY_PATH)
+    dialog_ui = DialogUI()
+    sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+    npc = PlayerCharacterEntity(x=200.0, y=50.0, speed=100.0)
+    sm.register_entity("guide_npc", npc)
+
+    # EntityResolver adapter
+    class SimpleResolver:
+        def get_entity(self, entity_id: str):
+            return sm.get_entity(entity_id)
+
+        def get_walkbox(self):
+            return None
+
+    dialog_triggered = []
+
+    def trigger_dialog(dialog_payload: str, speaker: str | None):
+        if dialog_payload.startswith("ink:"):
+            knot = dialog_payload[4:]
+            text, _events = ink_runner.evaluate_knot(knot)
+            dialog_ui.show_dialog(text, speaker=speaker)
+            dialog_triggered.append((text, speaker))
+        else:
+            dialog_ui.show_dialog(dialog_payload, speaker=speaker)
+            dialog_triggered.append((dialog_payload, speaker))
+
+    runner = CutsceneRunner(
+        entity_resolver=SimpleResolver(),
+        dialog_trigger_fn=trigger_dialog,
+        is_dialog_active_fn=lambda: dialog_ui.active,
+    )
+
+    steps: list[CutsceneStepModel] = [
+        CutsceneStepWalkTo(action="walk_to", entity_id="guide_npc", position=Point(x=250, y=50)),
+        CutsceneStepStartDialog(action="start_dialog", speaker="Guide", dialog="ink:npc_talk"),
+    ]
+
+    # 1. Start cutscene
+    runner.start_cutscene("test_intro", steps)
+    assert runner.is_active() is True
+    assert npc.is_moving is True
+
+    # 2. Advance movement to arrival
+    npc.update(1.0)  # distance is 50px, speed is 100px/s -> arrives in 0.5s and invokes arrival callback
+    assert npc.x == 250.0
+
+    # 3. Next step: Dialogue triggered
+    assert dialog_ui.active is True
+    assert dialog_ui.speaker == "Guide"
+    assert "Alter Mann" in dialog_ui.text or "Gasse" in dialog_ui.text
+
+    # 4. Advance dialogue closing
+    dialog_ui.active = False
+    runner.update(0.1)
+    assert runner.is_active() is False
