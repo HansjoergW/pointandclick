@@ -22,17 +22,9 @@ next steps:
   d.h., auf der Grundlinie, muss es so etwas wie einen blockierenden bereich geben, der nicht begehbar ist.
   oder definieren wir das über die Walkbox?
 
-- "Scenery" Objekte -> braucht das auch eine Registry?
-  jetzt haben wir drawable, movingcontroller ->  was genau ist die Abstraktion von Scenery..Objekten.
+- stimmen die "Registries", die wir aktuell haben mit der neuen Architektur überein, fehlt etwas?
 
 - angelegte neue Tasks anschauen.
-
-ArchitekturFragen:
-
-- ist naming von BaseDrawableRenderer und AnimatedSpriteRenderer korrekt -> eher nur Drawable als Renderer?
-
-- Warum hat StaticSceneryRenderer keine Referenz auf eine Entity?
-
 
 
 
