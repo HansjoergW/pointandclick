@@ -5,7 +5,7 @@ from pacframework.core.navigation.controllers.stationary import (
     StationaryMovementController,
 )
 from pacframework.core.navigation.geometry import Point
-from pacframework.core.scene.entities import DynamicSceneryEntity, MovingEntity
+from pacframework.core.scene.entities import MovingEntity
 from pacframework.rendering.drawables.animated_sprite import (
     AnimatedSpriteDrawingModel,
     AnimatedSpriteRenderer,
@@ -75,15 +75,15 @@ def test_animated_sprite_renderer_with_stationary_movement():
         ),
     )
     renderer = AnimatedSpriteRenderer(drawing_model)
-    renderer._ensure_character()
+    renderer._ensure_entity()
 
-    assert renderer.character is not None
-    assert isinstance(renderer.character, DynamicSceneryEntity)
-    assert renderer.character.x == 410.0
-    assert renderer.character.y == 360.0
-    assert renderer.character.draw_shadow is False
-    assert isinstance(renderer.character.movement_controller, StationaryMovementController)
+    assert renderer.entity is not None
+    assert isinstance(renderer.entity, MovingEntity)
+    assert renderer.entity.x == 410.0
+    assert renderer.entity.y == 360.0
+    assert renderer.entity.draw_shadow is False
+    assert isinstance(renderer.entity.movement_controller, StationaryMovementController)
 
     renderer.update(0.2)
-    assert renderer.character.anim_time == 0.2
-    assert renderer.character.current_action == "run"
+    assert renderer.entity.anim_time == 0.2
+    assert renderer.entity.current_action == "run"

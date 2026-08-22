@@ -4,9 +4,9 @@ from pacframework.core.json.models import (
     SceneModel,
     SceneryModel,
 )
-from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
+from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig, PatrolMovementController
 from pacframework.core.navigation.geometry import Point, Polygon
-from pacframework.core.scene.entities import DynamicSceneryEntity
+from pacframework.core.scene.entities import MovingEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.rendering.drawables.animated_sprite import (
     AnimatedSpriteDrawingModel,
@@ -53,15 +53,14 @@ def test_dynamic_hotspot_movement():
     sm = SceneManager(scenes_path="assets/data/scenes", assets_path="assets")
     sm.current_scene = scene_model
 
-    # Instantiate the active DynamicSceneryEntity and register it
-    character = DynamicSceneryEntity(
+    # Instantiate the active MovingEntity and register it
+    character = MovingEntity(
         x=390.0,
         y=80.0,
-        patrol_path=waypoints,
-        patrol_mode="pingpong",
         speed=50.0,
         scale=1.5,
         ground_offset=-10,
+        movement_controller=PatrolMovementController(waypoints, patrol_mode="pingpong"),
     )
     sm.register_entity("old_man", character)
 
@@ -131,15 +130,14 @@ def test_dynamic_hotspot_default_bounding_box():
     sm = SceneManager(scenes_path="assets/data/scenes", assets_path="assets")
     sm.current_scene = scene_model
 
-    character = DynamicSceneryEntity(
+    character = MovingEntity(
         x=100.0,
         y=100.0,
-        patrol_path=waypoints,
-        patrol_mode="pingpong",
         speed=50.0,
         scale=1.5,
         ground_offset=-10,
         radius=16.0,  # default radius
+        movement_controller=PatrolMovementController(waypoints, patrol_mode="pingpong"),
     )
     sm.register_entity("character_id", character)
 

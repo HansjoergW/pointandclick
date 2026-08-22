@@ -38,14 +38,8 @@ classDiagram
         +set_destination(target, walkbox, on_arrival)
     }
 
-    class DynamicSceneryEntity {
-        +list patrol_path
-        +str patrol_mode
-    }
-
     Entity <|-- MovingEntity
     MovingEntity <|-- PlayerCharacterEntity
-    MovingEntity <|-- DynamicSceneryEntity
 
     %% Protocol / Interface
     class Drawable {
@@ -74,7 +68,7 @@ classDiagram
 
     class AnimatedSpriteRenderer {
         +AnimatedSpriteDrawingModel model
-        +DynamicSceneryEntity character
+        +MovingEntity entity
         +MovingEntityRenderer _renderer
         +update(delta_time)
         +draw()
@@ -94,7 +88,7 @@ classDiagram
 
     Drawable <|.. MovingEntityRenderer
     AnimatedSpriteRenderer *-- MovingEntityRenderer : delegates draw
-    AnimatedSpriteRenderer *-- DynamicSceneryEntity : owns entity instance
+    AnimatedSpriteRenderer *-- MovingEntity : owns entity instance
     MovingEntityRenderer o-- MovingEntity : renders
 ```
 
@@ -105,9 +99,8 @@ classDiagram
 ### 3.1 Entities Layer (`pacframework.core.scene.entities`)
 
 - **`Entity`**: The base class for all positioned objects in the scene. Holds `(x, y)`, `scale`, `ground_offset` (for Z-sorting), and `render_y_offset`.
-- **`MovingEntity`**: Extends `Entity` with kinematics: `speed`, `facing_angle`, `is_moving`, dynamic perspective scaling, and a pluggable `MovementController` (`DestinationMovementController`, `PatrolMovementController`, `StationaryMovementController`, etc.).
-- **`PlayerCharacterEntity`**: Specialized `MovingEntity` representing the player avatar, controlled by user input and pathfinding.
-- **`DynamicSceneryEntity`**: Autonomous `MovingEntity` representing NPCs, creatures, or animated props.
+- **`MovingEntity`**: Extends `Entity` with kinematics: `speed`, `facing_angle`, `is_moving`, dynamic perspective scaling, and a pluggable `MovementController` (`DestinationMovementController`, `PatrolMovementController`, `StationaryMovementController`, `EllipseMovementController`, etc.). Serves as the entity for all dynamic scenery objects, NPCs, creatures, and animated props.
+- **`PlayerCharacterEntity`**: Specialized `MovingEntity` representing the player avatar, adding player-specific movement commands (`set_destination`) and arrival callbacks.
 
 ### 3.2 Drawables & Scenery System (`pacframework.rendering.drawables`)
 
@@ -120,7 +113,7 @@ Drawables are the units instantiated by the scene loader from scene JSON definit
 - **`StaticImageSceneryRenderer`:** A lightweight self-contained renderer. It loads an image texture and draws it directly within a configured `BoundingBox`.
 - **`AnimatedSpriteRenderer`:** A **composition wrapper / bridge**. It instantiates and manages the lifecycle of:
   1. A `MovementController` (from `movement_registry`).
-  2. A `DynamicSceneryEntity` (runtime state and kinematics).
+  2. A `MovingEntity` (runtime state, kinematics, and controller).
   3. A `MovingEntityRenderer` (to delegate sprite/shadow rendering).
 
 ---
@@ -140,7 +133,7 @@ graph TD
 
     subgraph Scenery_Subsystem ["Scenery NPC / Props (Drawable Registry)"]
         SceneryDrawable["AnimatedSpriteRenderer (Drawable Adapter)"]
-        SceneryEntity["DynamicSceneryEntity (Entity)"]
+        SceneryEntity["MovingEntity (Entity)"]
         DelegatedRenderer["MovingEntityRenderer (Internal Helper)"]
     end
 
@@ -154,12 +147,12 @@ graph TD
 ```
 
 ### Key Design Benefits:
-1. **Single Source of Truth for Character & Sprite Drawing:** `MovingEntityRenderer` contains all sprite animation and facing logic:
+1. **Single Source of Truth for Sprite Drawing:** `MovingEntityRenderer` contains all sprite animation and facing logic:
    - Calculating 4-way facing direction from `facing_angle` (North, South, East, West).
    - Animating walk / wait / custom actions via `SpriteSheetAnimator` (LPC or Manifest spritesheets).
    - Drawing elliptical drop shadows scaled with perspective.
    - Vector fallback rendering when no spritesheet is available.
-2. **Reuse across Player and Scenery:** Both `PlayerCharacterEntity` (in `GameplayView`) and `DynamicSceneryEntity` (inside `AnimatedSpriteRenderer`) share the exact same visual representation and animation rules without duplicating code.
+2. **Reuse across Player and Scenery:** Both `PlayerCharacterEntity` (in `GameplayView`) and `MovingEntity` (inside `AnimatedSpriteRenderer`) share the exact same visual representation and animation rules without duplicating code.
 3. **Uniform Scene Drawing Interface:** `SceneSection` iterates over all objects implementing the `Drawable` protocol (`get_ground_pivot()`, `draw()`) and draws them in sorted Z-order.
 
 ---
@@ -171,22 +164,22 @@ sequenceDiagram
     autonumber
     participant SceneSec as SceneSection
     participant ASR as AnimatedSpriteRenderer
-    participant DSE as DynamicSceneryEntity
+    participant ME as MovingEntity
     participant Ctrl as MovementController
     participant MER as MovingEntityRenderer
 
     Note over SceneSec,MER: 1. Update Loop (every frame)
     SceneSec->>ASR: update(delta_time)
-    ASR->>DSE: update(delta_time)
-    DSE->>Ctrl: update(delta_time, entity=DSE)
-    Note over Ctrl,DSE: Controller updates position (x, y), angle, and animation state
+    ASR->>ME: update(delta_time)
+    ME->>Ctrl: update(delta_time, entity=ME)
+    Note over Ctrl,ME: Controller updates position (x, y), angle, and animation state
 
     Note over SceneSec,MER: 2. Render Pass (sorted by get_ground_pivot)
     SceneSec->>ASR: get_ground_pivot()
-    ASR->>DSE: get_ground_pivot()
-    DSE-->>SceneSec: returns Y coordinate
+    ASR->>ME: get_ground_pivot()
+    ME-->>SceneSec: returns Y coordinate
     SceneSec->>ASR: draw()
     ASR->>MER: draw()
-    MER->>DSE: reads (x, y), current_scale, animator, facing_angle
+    MER->>ME: reads (x, y), current_scale, animator, facing_angle
     MER->>MER: renders shadow & active texture frame via arcade
 ```

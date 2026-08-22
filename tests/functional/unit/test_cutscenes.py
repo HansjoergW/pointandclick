@@ -11,7 +11,8 @@ from pacframework.core.json.models import (
     Point,
 )
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
-from pacframework.core.scene.entities import DynamicSceneryEntity, PlayerCharacterEntity
+from pacframework.core.navigation.controllers.patrol import PatrolMovementController
+from pacframework.core.scene.entities import MovingEntity, PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 
 
@@ -23,7 +24,11 @@ def test_cutscene_runner_step_execution():
     scene_manager.load_scene("room_street")
 
     player = PlayerCharacterEntity(x=540.0, y=50.0)
-    npc = DynamicSceneryEntity(x=300.0, y=80.0, patrol_path=[Point(x=300, y=80), Point(x=200, y=80)])
+    npc = MovingEntity(
+        x=300.0,
+        y=80.0,
+        movement_controller=PatrolMovementController([Point(x=300, y=80), Point(x=200, y=80)], patrol_mode="pingpong"),
+    )
     scene_manager.register_entity("player", player)
     scene_manager.register_entity("old_man", npc)
 

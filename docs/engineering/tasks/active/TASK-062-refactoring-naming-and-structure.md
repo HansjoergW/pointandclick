@@ -25,17 +25,17 @@ No modifications allowed during implementation without moving the task back to U
 Refactor and clarify the naming and structure of drawing models, renderers, and scene entities across `pacframework`, tests, and scene data definitions:
 1. `MovingCharacterDrawingModel` -> `AnimatedSpriteDrawingModel`
 2. `MovingCharacterRenderer` -> `AnimatedSpriteRenderer`
-3. `SceneryCharacter` -> `DynamicSceneryEntity`
-4. `PlayerCharacter` -> `PlayerCharacterEntity`
+3. Direct use of `MovingEntity` for all scenery/NPC/animated objects (eliminate redundant `DynamicSceneryEntity`).
+4. `PlayerCharacter` -> `PlayerCharacterEntity` (only specialized entity with destination/arrival hooks).
 5. JSON Scene discriminator: `"type": "animated_sprite"` (no legacy aliases kept).
 
 ### 2. Functional & Technical Acceptance Criteria
 - [x] Rename `MovingCharacterDrawingModel` to `AnimatedSpriteDrawingModel`.
 - [x] Rename `MovingCharacterRenderer` to `AnimatedSpriteRenderer`.
-- [x] Rename `SceneryCharacter` to `DynamicSceneryEntity` in `entities.py`.
+- [x] Eliminate redundant `DynamicSceneryEntity` and use `MovingEntity(..., movement_controller=...)` directly.
 - [x] Rename `PlayerCharacter` to `PlayerCharacterEntity` in `entities.py`.
 - [x] Migrate all JSON scene files (`room_street.json`, `room_alley.json`) and schema (`scene.schema.json`) to `"animated_sprite"`.
-- [x] Update all test files under `tests/functional/` to the new classes directly.
+- [x] Update all test files under `tests/functional/` to use `MovingEntity` and `PlayerCharacterEntity` directly.
 - [x] Remove old alias file `moving_character.py`.
 - [x] All QA suite checks pass (`poetry run python run_qa.py`).
 
@@ -43,9 +43,9 @@ Refactor and clarify the naming and structure of drawing models, renderers, and 
 - **Data Model Changes:**
   - `AnimatedSpriteDrawingModel` registered with type discriminator `"animated_sprite"`.
 - **Interface & API Changes:**
-  - `DynamicSceneryEntity` inherits from `MovingEntity`.
+  - `MovingEntity` accepts optional `movement_controller` directly in `__init__`.
   - `PlayerCharacterEntity` inherits from `MovingEntity`.
-  - `AnimatedSpriteRenderer` inherits from `BaseDrawableRenderer`.
+  - `AnimatedSpriteRenderer` inherits from `BaseDrawableRenderer` and manages `MovingEntity`.
 - **Design Decisions & Patterns:**
   - **No Backwards Compatibility Policy:** As the framework has not had an official public release yet, we strictly avoid backwards-compatibility shims, legacy alias modules, or compatibility comments. All changes are executed as clean, breaking refactorings across code, schemas, scene data, and tests directly.
   - Documented in [renderer_hierarchy.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/renderer_hierarchy.md) and [registry.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/registry.md).

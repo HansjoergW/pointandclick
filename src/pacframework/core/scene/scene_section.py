@@ -106,7 +106,7 @@ class SceneSection(arcade.Section):
         for d in scene.scenery.drawings:
             try:
                 renderer = drawable_registry.create(d, scene_manager=self.scene_manager)
-                ensure_fn = getattr(renderer, "_ensure_character", None)
+                ensure_fn = getattr(renderer, "_ensure_entity", getattr(renderer, "_ensure_character", None))
                 if callable(ensure_fn):
                     ensure_fn()
                 self._scenery_renderers.append((d, renderer))

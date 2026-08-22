@@ -6,7 +6,7 @@ Provides abstractions for both player and scenery character movement and drawing
 import logging
 import math
 from collections.abc import Callable
-from typing import Any, Literal, Protocol
+from typing import Any, Protocol
 
 from pacframework.core.navigation.controllers.base import (
     MovementController,
@@ -14,9 +14,6 @@ from pacframework.core.navigation.controllers.base import (
 )
 from pacframework.core.navigation.controllers.destination import (
     DestinationMovementController,
-)
-from pacframework.core.navigation.controllers.patrol import (
-    PatrolMovementController,
 )
 from pacframework.core.navigation.geometry import Point, Polygon
 
@@ -90,7 +87,7 @@ class Entity:
 
 
 class MovingEntity(Entity):
-    """Abstract base class for entities that move along waypoints with animated textures."""
+    """Base class for entities that move along waypoints with animated textures and controllers."""
 
     def __init__(
         self,
@@ -104,11 +101,12 @@ class MovingEntity(Entity):
         draw_shadow: bool = True,
         render_y_offset: float = 0.0,
         perspective_scaling: Any = None,
+        movement_controller: MovementController | None = None,
     ) -> None:
         super().__init__(x=x, y=y, scale=scale, radius=radius, ground_offset=ground_offset)
         self.speed: float = speed
         self.animator: SpriteSheetAnimator | None = animator
-        self.movement_controller: MovementController = StaticMovementController()
+        self.movement_controller: MovementController = movement_controller or StaticMovementController()
         self.facing_angle: float = 0.0  # Angle in radians
         self.draw_shadow: bool = draw_shadow
         self.render_y_offset: float = render_y_offset
@@ -182,8 +180,8 @@ class MovingEntity(Entity):
 
     @property
     def is_moving(self) -> bool:
-        """Check if entity is currently moving."""
-        return self.movement_controller.is_moving and not self.paused
+        """Check if entity is currently in motion according to its controller."""
+        return self.movement_controller.is_moving
 
     def set_position(self, x: float, y: float) -> None:
         """Set position directly and clear active movement."""
@@ -191,7 +189,10 @@ class MovingEntity(Entity):
         self.waypoints.clear()
 
     def update(self, delta_time: float) -> None:
-        """Update entity position and advance animation clock."""
+        """Advance entity movement and animation via its active movement controller."""
+        if self.paused:
+            return
+
         self.movement_controller.update(delta_time, self)
 
     def on_destination_reached(self) -> None:
@@ -224,8 +225,8 @@ class PlayerCharacterEntity(MovingEntity):
             animator=animator,
             render_y_offset=render_y_offset,
             perspective_scaling=perspective_scaling,
+            movement_controller=DestinationMovementController(),
         )
-        self.movement_controller = DestinationMovementController()
 
     @property
     def on_arrival(self) -> Callable[[], None] | None:
@@ -260,66 +261,3 @@ class PlayerCharacterEntity(MovingEntity):
                 "set_destination called on PlayerCharacterEntity with non-destination controller: %s",
                 type(self.movement_controller),
             )
-
-
-class DynamicSceneryEntity(MovingEntity):
-    """Dynamic Scenery Entity (NPC, creature, or animated prop) that patrols along a predefined list of waypoints."""
-
-    def __init__(
-        self,
-        x: float,
-        y: float,
-        patrol_path: list[Point],
-        patrol_mode: Literal["pingpong", "loop"] = "pingpong",
-        speed: float = 100.0,
-        scale: float = 1.5,
-        radius: float = 16.0,
-        ground_offset: float = -10.0,
-        animator: SpriteSheetAnimator | None = None,
-        draw_shadow: bool = True,
-        render_y_offset: float = 0.0,
-        perspective_scaling: Any = None,
-    ) -> None:
-        super().__init__(
-            x=x,
-            y=y,
-            speed=speed,
-            scale=scale,
-            radius=radius,
-            ground_offset=ground_offset,
-            animator=animator,
-            draw_shadow=draw_shadow,
-            render_y_offset=render_y_offset,
-            perspective_scaling=perspective_scaling,
-        )
-        self.movement_controller = PatrolMovementController(patrol_path, patrol_mode)
-
-    @property
-    def patrol_path(self) -> list[Point]:
-        """Expose patrol path from the active patrol controller."""
-        if isinstance(self.movement_controller, PatrolMovementController):
-            ctrl: PatrolMovementController = self.movement_controller
-            return ctrl.patrol_path
-        return []
-
-    @patrol_path.setter
-    def patrol_path(self, value: list[Point]) -> None:
-        """Set patrol path on the active patrol controller."""
-        if isinstance(self.movement_controller, PatrolMovementController):
-            ctrl: PatrolMovementController = self.movement_controller
-            ctrl.patrol_path = value
-
-    @property
-    def patrol_mode(self) -> str:
-        """Expose patrol mode from the active patrol controller."""
-        if isinstance(self.movement_controller, PatrolMovementController):
-            ctrl: PatrolMovementController = self.movement_controller
-            return ctrl.patrol_mode
-        return "pingpong"
-
-    @patrol_mode.setter
-    def patrol_mode(self, value: Literal["pingpong", "loop"]) -> None:
-        """Set patrol mode on the active patrol controller."""
-        if isinstance(self.movement_controller, PatrolMovementController):
-            ctrl: PatrolMovementController = self.movement_controller
-            ctrl.patrol_mode = value

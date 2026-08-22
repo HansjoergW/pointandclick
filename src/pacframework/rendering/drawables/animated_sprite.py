@@ -7,12 +7,11 @@ from pydantic import Field, field_validator
 
 from pacframework.core.components.drawable import drawable_registry
 from pacframework.core.components.movement import movement_registry
-from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.scene.drawings import (
     DrawingBaseModel,
     PerspectiveScalingModel,
 )
-from pacframework.core.scene.entities import DynamicSceneryEntity
+from pacframework.core.scene.entities import MovingEntity
 from pacframework.rendering.drawables.base import BaseDrawableRenderer
 from pacframework.rendering.entity_renderer import MovingEntityRenderer
 
@@ -63,7 +62,7 @@ class AnimatedSpriteRenderer(BaseDrawableRenderer):
     def __init__(self, model: AnimatedSpriteDrawingModel, scene_manager: Any = None) -> None:
         self.model: AnimatedSpriteDrawingModel = model
         self.scene_manager: Any = scene_manager
-        self.character: DynamicSceneryEntity | None = None
+        self.entity: MovingEntity | None = None
         self._renderer: MovingEntityRenderer | None = None
 
     @classmethod
@@ -73,8 +72,8 @@ class AnimatedSpriteRenderer(BaseDrawableRenderer):
         """Factory method to instantiate renderer from config."""
         return cls(model=config, scene_manager=scene_manager)
 
-    def _ensure_character(self) -> None:
-        if self.character is not None:
+    def _ensure_entity(self) -> None:
+        if self.entity is not None:
             return
 
         movement_model = self.model.movement
@@ -120,14 +119,9 @@ class AnimatedSpriteRenderer(BaseDrawableRenderer):
         except Exception as e:
             logger.debug("Failed to load animator for %s: %s", self.model.image, e)
 
-        patrol_path = movement_model.waypoints if isinstance(movement_model, PatrolMovementConfig) else []
-        patrol_mode = movement_model.mode if isinstance(movement_model, PatrolMovementConfig) else "pingpong"
-
-        self.character = DynamicSceneryEntity(
+        self.entity = MovingEntity(
             x=start_x,
             y=start_y,
-            patrol_path=patrol_path,
-            patrol_mode=patrol_mode,
             speed=self.model.speed,
             scale=self.model.scale,
             ground_offset=self.model.ground_offset,
@@ -135,25 +129,25 @@ class AnimatedSpriteRenderer(BaseDrawableRenderer):
             draw_shadow=self.model.draw_shadow,
             render_y_offset=self.model.effective_render_y_offset,
             perspective_scaling=getattr(self.model, "perspective_scaling", None),
+            movement_controller=controller,
         )
-        self.character.movement_controller = controller
-        self._renderer = MovingEntityRenderer(self.character)
+        self._renderer = MovingEntityRenderer(self.entity)
         if self.model.id and self.scene_manager:
-            self.scene_manager.register_entity(self.model.id, self.character)
+            self.scene_manager.register_entity(self.model.id, self.entity)
 
     def update(self, delta_time: float) -> None:
         """Advance NPC/scenery movement and animation."""
-        self._ensure_character()
-        if self.character:
-            self.character.update(delta_time)
+        self._ensure_entity()
+        if self.entity:
+            self.entity.update(delta_time)
 
     def get_ground_pivot(self) -> int:
-        self._ensure_character()
-        if self.character:
-            return self.character.get_ground_pivot()
+        self._ensure_entity()
+        if self.entity:
+            return self.entity.get_ground_pivot()
         return 0
 
     def draw(self) -> None:
-        self._ensure_character()
+        self._ensure_entity()
         if self._renderer:
             self._renderer.draw()
