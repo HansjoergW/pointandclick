@@ -6,7 +6,7 @@ from pacframework.core.navigation.controllers.patrol import (
     PatrolMovementController,
 )
 from pacframework.core.navigation.geometry import Point, Polygon
-from pacframework.core.scene.entities import MovingEntity, PlayerCharacter, SceneryCharacter
+from pacframework.core.scene.entities import DynamicSceneryEntity, MovingEntity, PlayerCharacterEntity
 
 
 def test_static_movement_controller():
@@ -21,7 +21,7 @@ def test_static_movement_controller():
 
 
 def test_destination_movement_controller():
-    player = PlayerCharacter(x=10.0, y=10.0, speed=100.0)
+    player = PlayerCharacterEntity(x=10.0, y=10.0, speed=100.0)
     assert isinstance(player.movement_controller, DestinationMovementController)
 
     arrival_called = False
@@ -49,7 +49,7 @@ def test_destination_movement_controller():
 
 def test_patrol_movement_controller():
     waypoints = [Point(x=10.0, y=10.0), Point(x=110.0, y=10.0)]
-    npc = SceneryCharacter(x=10.0, y=10.0, patrol_path=waypoints, patrol_mode="pingpong", speed=100.0)
+    npc = DynamicSceneryEntity(x=10.0, y=10.0, patrol_path=waypoints, patrol_mode="pingpong", speed=100.0)
     assert isinstance(npc.movement_controller, PatrolMovementController)
 
     assert npc.is_moving
@@ -70,7 +70,7 @@ def test_patrol_movement_controller():
 
 
 def test_swapping_controllers():
-    player = PlayerCharacter(x=10.0, y=10.0, speed=100.0)
+    player = PlayerCharacterEntity(x=10.0, y=10.0, speed=100.0)
     assert isinstance(player.movement_controller, DestinationMovementController)
 
     # Move player

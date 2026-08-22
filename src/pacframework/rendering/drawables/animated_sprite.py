@@ -1,4 +1,4 @@
-"""Moving character drawing model and renderer."""
+"""Animated sprite drawing model and renderer."""
 
 import logging
 from typing import Any, Literal
@@ -12,19 +12,19 @@ from pacframework.core.scene.drawings import (
     DrawingBaseModel,
     PerspectiveScalingModel,
 )
-from pacframework.core.scene.entities import SceneryCharacter
+from pacframework.core.scene.entities import DynamicSceneryEntity
 from pacframework.rendering.drawables.base import BaseDrawableRenderer
 from pacframework.rendering.entity_renderer import MovingEntityRenderer
 
 logger = logging.getLogger(__name__)
 
 
-class MovingCharacterDrawingModel(DrawingBaseModel):
-    """Character/Sprite scenery object that moves using a configured movement pattern."""
+class AnimatedSpriteDrawingModel(DrawingBaseModel):
+    """Animated sprite scenery object that moves or animates using a configured movement pattern."""
 
-    draw_type: Literal["moving_character"] = Field(default="moving_character", alias="type")
+    draw_type: Literal["animated_sprite"] = Field(default="animated_sprite", alias="type")
     image: str = Field(description="Relative path to the character spritesheet png or json.")
-    scale: float = Field(default=1.5, description="Visual scale factor of the character.")
+    scale: float = Field(default=1.5, description="Visual scale factor of the character/sprite.")
     speed: float = Field(default=100.0, description="Movement speed in pixels per second.")
     movement: Any = Field(description="Movement configuration pattern.")
     ground_offset: int = Field(default=-10, description="Visual Y draw offset for character sorting.")
@@ -51,25 +51,25 @@ class MovingCharacterDrawingModel(DrawingBaseModel):
         return float(self.render_y_offset)
 
 
-@drawable_registry.register("moving_character", config_model=MovingCharacterDrawingModel)
-class MovingCharacterRenderer(BaseDrawableRenderer):
-    """Renderer and updater wrapper for MovingCharacterDrawingModel.
+@drawable_registry.register("animated_sprite", config_model=AnimatedSpriteDrawingModel)
+class AnimatedSpriteRenderer(BaseDrawableRenderer):
+    """Renderer and updater wrapper for AnimatedSpriteDrawingModel.
 
     Implements both Drawable and exposes update.
     """
 
-    config_model = MovingCharacterDrawingModel
+    config_model = AnimatedSpriteDrawingModel
 
-    def __init__(self, model: MovingCharacterDrawingModel, scene_manager: Any = None) -> None:
-        self.model: MovingCharacterDrawingModel = model
+    def __init__(self, model: AnimatedSpriteDrawingModel, scene_manager: Any = None) -> None:
+        self.model: AnimatedSpriteDrawingModel = model
         self.scene_manager: Any = scene_manager
-        self.character: SceneryCharacter | None = None
+        self.character: DynamicSceneryEntity | None = None
         self._renderer: MovingEntityRenderer | None = None
 
     @classmethod
     def create_component(
-        cls, config: MovingCharacterDrawingModel, scene_manager: Any = None, **kwargs: object
-    ) -> "MovingCharacterRenderer":
+        cls, config: AnimatedSpriteDrawingModel, scene_manager: Any = None, **kwargs: object
+    ) -> "AnimatedSpriteRenderer":
         """Factory method to instantiate renderer from config."""
         return cls(model=config, scene_manager=scene_manager)
 
@@ -123,7 +123,7 @@ class MovingCharacterRenderer(BaseDrawableRenderer):
         patrol_path = movement_model.waypoints if isinstance(movement_model, PatrolMovementConfig) else []
         patrol_mode = movement_model.mode if isinstance(movement_model, PatrolMovementConfig) else "pingpong"
 
-        self.character = SceneryCharacter(
+        self.character = DynamicSceneryEntity(
             x=start_x,
             y=start_y,
             patrol_path=patrol_path,
@@ -142,7 +142,7 @@ class MovingCharacterRenderer(BaseDrawableRenderer):
             self.scene_manager.register_entity(self.model.id, self.character)
 
     def update(self, delta_time: float) -> None:
-        """Advance NPC movement and animation."""
+        """Advance NPC/scenery movement and animation."""
         self._ensure_character()
         if self.character:
             self.character.update(delta_time)

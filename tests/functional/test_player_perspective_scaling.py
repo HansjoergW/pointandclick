@@ -2,14 +2,14 @@ import math
 
 from pacframework.core.json.models import PlayerSceneModel
 from pacframework.core.scene.drawings import PerspectiveScalingModel
-from pacframework.core.scene.entities import PlayerCharacter
+from pacframework.core.scene.entities import PlayerCharacterEntity
 
 
 def test_player_perspective_scaling_interpolation():
-    """Test that PlayerCharacter correctly computes current_scale via linear interpolation."""
+    """Test that PlayerCharacterEntity correctly computes current_scale via linear interpolation."""
     ps = PerspectiveScalingModel(y_near=40.0, scale_near=1.5, y_far=110.0, scale_far=0.3)
 
-    player = PlayerCharacter(x=100.0, y=40.0, scale=1.5, perspective_scaling=ps)
+    player = PlayerCharacterEntity(x=100.0, y=40.0, scale=1.5, perspective_scaling=ps)
 
     # At y_near, scale must equal scale_near
     assert math.isclose(player.current_scale, 1.5)
@@ -33,7 +33,7 @@ def test_player_perspective_scaling_interpolation():
 
 def test_player_no_perspective_scaling_uses_base_scale():
     """Without perspective_scaling configured, current_scale returns the base scale."""
-    player = PlayerCharacter(x=100.0, y=60.0, scale=1.5)
+    player = PlayerCharacterEntity(x=100.0, y=60.0, scale=1.5)
     assert math.isclose(player.current_scale, 1.5)
 
     player.y = 200.0
@@ -49,7 +49,7 @@ def test_player_perspective_scaling_speed_ratio():
 
     # At y_far=80, scale_far=0.5 => scale_ratio = 0.5 / 1.0 = 0.5
     ps = PerspectiveScalingModel(y_near=40.0, scale_near=1.0, y_far=80.0, scale_far=0.5)
-    player = PlayerCharacter(x=100.0, y=80.0, scale=1.0, perspective_scaling=ps)
+    player = PlayerCharacterEntity(x=100.0, y=80.0, scale=1.0, perspective_scaling=ps)
 
     controller = DestinationMovementController()
     player.movement_controller = controller
@@ -97,7 +97,7 @@ def test_player_perspective_scaling_shadow_scaling():
     from pacframework.rendering.entity_renderer import MovingEntityRenderer
 
     ps = PerspectiveScalingModel(y_near=40.0, scale_near=1.0, y_far=80.0, scale_far=0.5)
-    player = PlayerCharacter(x=100.0, y=80.0, scale=1.0, radius=20.0, perspective_scaling=ps)
+    player = PlayerCharacterEntity(x=100.0, y=80.0, scale=1.0, radius=20.0, perspective_scaling=ps)
     renderer = MovingEntityRenderer(player)
 
     # Calling draw headless should execute without error

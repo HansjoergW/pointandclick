@@ -1,0 +1,136 @@
+# TASK-062: Refactoring - Naming and Structure
+
+## metadata
+- **Status:** IN_PROGRESS
+- **Task Type:** REFACTORING
+- **References:** 
+  - Requirement: None
+  - Bug Report: None
+  - ADR (Architecture Decision Record): None
+  - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
+- **Traceability & History (For Analysis):**
+  - **Conversation ID:** `84e19d74-c5f3-411f-abe7-1aa07939d3e4`
+  - **Design & Thought Log:** [TASK-062-thoughts.md](../../../scratch/TASK-062-thoughts.md)
+  - **Execution Logs Archive:** [TASK-062-logs.zip](./TASK-062-logs.zip)
+
+---
+
+## I. WHAT (Definition & Scope)
+<!--
+To be filled out during the task planning phase and frozen after review. 
+No modifications allowed during implementation without moving the task back to UNDER_REVIEW.
+-->
+
+### 1. Goal
+Refactor and clarify the naming and structure of drawing models, renderers, and scene entities across `pacframework`, tests, and scene data definitions:
+1. `MovingCharacterDrawingModel` -> `AnimatedSpriteDrawingModel`
+2. `MovingCharacterRenderer` -> `AnimatedSpriteRenderer`
+3. `SceneryCharacter` -> `DynamicSceneryEntity`
+4. `PlayerCharacter` -> `PlayerCharacterEntity`
+5. JSON Scene discriminator: `"type": "animated_sprite"` (no legacy aliases kept).
+
+### 2. Functional & Technical Acceptance Criteria
+- [x] Rename `MovingCharacterDrawingModel` to `AnimatedSpriteDrawingModel`.
+- [x] Rename `MovingCharacterRenderer` to `AnimatedSpriteRenderer`.
+- [x] Rename `SceneryCharacter` to `DynamicSceneryEntity` in `entities.py`.
+- [x] Rename `PlayerCharacter` to `PlayerCharacterEntity` in `entities.py`.
+- [x] Migrate all JSON scene files (`room_street.json`, `room_alley.json`) and schema (`scene.schema.json`) to `"animated_sprite"`.
+- [x] Update all test files under `tests/functional/` to the new classes directly.
+- [x] Remove old alias file `moving_character.py`.
+- [x] All QA suite checks pass (`poetry run python run_qa.py`).
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+- **Data Model Changes:**
+  - `AnimatedSpriteDrawingModel` registered with type discriminator `"animated_sprite"`.
+- **Interface & API Changes:**
+  - `DynamicSceneryEntity` inherits from `MovingEntity`.
+  - `PlayerCharacterEntity` inherits from `MovingEntity`.
+  - `AnimatedSpriteRenderer` inherits from `BaseDrawableRenderer`.
+- **Design Decisions & Patterns:**
+  - **No Backwards Compatibility Policy:** As the framework has not had an official public release yet, we strictly avoid backwards-compatibility shims, legacy alias modules, or compatibility comments. All changes are executed as clean, breaking refactorings across code, schemas, scene data, and tests directly.
+  - Documented in [renderer_hierarchy.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/renderer_hierarchy.md) and [registry.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/registry.md).
+- **ADR Reference:** None.
+
+---
+
+## II. HOW (Implementation Log)
+<!--
+To be filled out continuously by the executing Agent / Developer during implementation.
+-->
+
+### 1. Architectural Alignment
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
+
+### 2. Implementation Checklist & Files Changed
+
+#### Source Code Changes
+- [x] **Component: Rendering & Drawables**
+  - [NEW] [animated_sprite.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/animated_sprite.py) (Defines `AnimatedSpriteDrawingModel` & `AnimatedSpriteRenderer`)
+  - [DELETE] `moving_character.py`
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/__init__.py)
+- [x] **Component: Entities & Core**
+  - [MODIFY] [entities.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/entities.py) (Renamed to `DynamicSceneryEntity` and `PlayerCharacterEntity`)
+  - [MODIFY] [scene_section.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_section.py)
+  - [MODIFY] [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/game/views/gameplay_view.py)
+- [x] **Component: Data & Schema**
+  - [MODIFY] [scene.schema.json](file:///c:/ieu/projects/pointAndClick/data/schemas/scene.schema.json)
+  - [MODIFY] [room_street.json](file:///c:/ieu/projects/pointAndClick/assets/data/scenes/room_street.json)
+  - [MODIFY] [room_alley.json](file:///c:/ieu/projects/pointAndClick/assets/data/scenes/room_alley.json)
+- [x] **Component: Functional Tests**
+  - [MODIFY] [test_stationary_movement.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_stationary_movement.py)
+  - [MODIFY] [test_npc_movement.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_npc_movement.py)
+  - [MODIFY] [test_dynamic_hotspots.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_dynamic_hotspots.py)
+  - [MODIFY] [test_render_y_offset.py](file:///c:/ieu/projects/pointAndClick/tests/functional/test_render_y_offset.py)
+  - [MODIFY] [test_perspective_scaling.py](file:///c:/ieu/projects/pointAndClick/tests/functional/test_perspective_scaling.py)
+  - [MODIFY] [test_elliptical_movement.py](file:///c:/ieu/projects/pointAndClick/tests/functional/test_elliptical_movement.py)
+  - [MODIFY] [test_cutscenes.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_cutscenes.py)
+  - [MODIFY] [test_movement_controllers.py](file:///c:/ieu/projects/pointAndClick/tests/functional/test_movement_controllers.py)
+  - [MODIFY] [test_player_perspective_scaling.py](file:///c:/ieu/projects/pointAndClick/tests/functional/test_player_perspective_scaling.py)
+  - [MODIFY] [test_gameplay.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_gameplay.py)
+- [x] **Component: Documentation**
+  - [MODIFY] [renderer_hierarchy.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/renderer_hierarchy.md)
+  - [MODIFY] [registry.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/registry.md)
+
+### 3. Execution Log / Notes
+- Complete clean refactoring without alias compatibility layers.
+- Formatted and verified with Ruff, Pyright, and Pytest.
+
+---
+
+## III. QA (Validation & Quality Gate)
+
+### 1. Automated Verification
+- [x] **Ruff Format:** `poetry run ruff format --check src/ tests/` (PASSED)
+- [x] **Ruff Lint:** `poetry run ruff check src/ tests/` (PASSED)
+- [x] **Pyright Type Check:** `poetry run pyright src/` (PASSED, 0 errors)
+- [x] **Pytest + Coverage:** `poetry run pytest tests/ -v --tb=short` (PASSED, 91 passed)
+- [x] **Full QA Suite:** `poetry run python run_qa.py` (ALL PASSED)
+
+### 2. Compliance Check
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets threshold requirements.
+
+### 3. Test & Verification Output
+```
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check
+  [PASS]  Ruff Lint Check
+  [PASS]  Pyright Type Check
+  [PASS]  Pytest + Coverage
+========================================================================
+  All checks passed!
+========================================================================
+```
+
+---
+
+## IV. Post-Implementation & Archiving
+<!--
+Steps to execute when closing the task.
+-->
+- [ ] Zip the conversation log folder to `TASK-062-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.

@@ -5,10 +5,10 @@ from pacframework.core.navigation.controllers.stationary import (
     StationaryMovementController,
 )
 from pacframework.core.navigation.geometry import Point
-from pacframework.core.scene.entities import MovingEntity, SceneryCharacter
-from pacframework.rendering.drawables.moving_character import (
-    MovingCharacterDrawingModel,
-    MovingCharacterRenderer,
+from pacframework.core.scene.entities import DynamicSceneryEntity, MovingEntity
+from pacframework.rendering.drawables.animated_sprite import (
+    AnimatedSpriteDrawingModel,
+    AnimatedSpriteRenderer,
 )
 
 
@@ -24,9 +24,9 @@ def test_stationary_movement_config_model_parsing():
     assert model.action == "run"
     assert model.fps is None
 
-    drawing_model = MovingCharacterDrawingModel(
+    drawing_model = AnimatedSpriteDrawingModel(
         id="smoke",
-        type="moving_character",
+        type="animated_sprite",
         image="assets/sprites/objects/smoke.json",
         scale=1.0,
         draw_shadow=False,
@@ -60,11 +60,11 @@ def test_stationary_movement_controller_behavior():
     assert entity.is_moving is False
 
 
-def test_moving_character_renderer_with_stationary_movement():
-    """Verify MovingCharacterRenderer initializes StationaryMovementController and scenery entity."""
-    drawing_model = MovingCharacterDrawingModel(
+def test_animated_sprite_renderer_with_stationary_movement():
+    """Verify AnimatedSpriteRenderer initializes StationaryMovementController and scenery entity."""
+    drawing_model = AnimatedSpriteDrawingModel(
         id="chimney_smoke",
-        type="moving_character",
+        type="animated_sprite",
         image="assets/sprites/objects/smoke.json",
         scale=1.0,
         draw_shadow=False,
@@ -74,11 +74,11 @@ def test_moving_character_renderer_with_stationary_movement():
             action="run",
         ),
     )
-    renderer = MovingCharacterRenderer(drawing_model)
+    renderer = AnimatedSpriteRenderer(drawing_model)
     renderer._ensure_character()
 
     assert renderer.character is not None
-    assert isinstance(renderer.character, SceneryCharacter)
+    assert isinstance(renderer.character, DynamicSceneryEntity)
     assert renderer.character.x == 410.0
     assert renderer.character.y == 360.0
     assert renderer.character.draw_shadow is False

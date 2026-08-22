@@ -9,7 +9,7 @@ import arcade
 from pacframework.core.json.models import HotspotModel
 from pacframework.core.narrative.ink_runner import InkRunner
 from pacframework.core.navigation.geometry import Updatable
-from pacframework.core.scene.entities import PlayerCharacter
+from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.inventory import Inventory
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.core.scene.scene_section import SceneSection
@@ -35,7 +35,7 @@ class GameplayView(arcade.View):
         scene_manager: SceneManager | None = None,
         dialog_ui: DialogUI | None = None,
         inventory: Inventory | None = None,
-        player: PlayerCharacter | None = None,
+        player: PlayerCharacterEntity | None = None,
         ink_runner: InkRunner | None = None,
         menu_ui: MenuUI | None = None,
     ) -> None:
@@ -45,7 +45,7 @@ class GameplayView(arcade.View):
             scene_manager: SceneManager instance.
             dialog_ui: DialogUI instance.
             inventory: Inventory instance.
-            player: PlayerCharacter instance.
+            player: PlayerCharacterEntity instance.
             ink_runner: InkRunner instance.
             menu_ui: MenuUI instance.
         """
@@ -65,7 +65,7 @@ class GameplayView(arcade.View):
         animator = LPCSpriteSheet(sheet_path)
         self.dialog_ui: DialogUI = dialog_ui or DialogUI(box_height=90, margin=10, screen_width=640)
         self.inventory: Inventory = inventory or Inventory(items_file)
-        self.player: PlayerCharacter = player or PlayerCharacter(x=160.0, y=90.0, animator=animator)
+        self.player: PlayerCharacterEntity = player or PlayerCharacterEntity(x=160.0, y=90.0, animator=animator)
         # Create UI sections & SceneSection for 640x360 resolution
         self.menu_ui: MenuUI = menu_ui or MenuUI(bar_height=35, screen_width=640, screen_height=360)
         self.inventory_ui: InventoryUI = InventoryUI(self.inventory, 45, 110, 640, 360)

@@ -1,16 +1,16 @@
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.navigation.geometry import Point
-from pacframework.core.scene.entities import SceneryCharacter
-from pacframework.rendering.drawables.moving_character import (
-    MovingCharacterDrawingModel,
+from pacframework.core.scene.entities import DynamicSceneryEntity
+from pacframework.rendering.drawables.animated_sprite import (
+    AnimatedSpriteDrawingModel,
 )
 
 
 def test_patrol_path_parsing():
     waypoints = [Point(x=100, y=50), Point(x=200, y=50)]
     movement = PatrolMovementConfig(type="patrol", waypoints=waypoints, mode="pingpong")
-    drawing = MovingCharacterDrawingModel(
-        type="moving_character",
+    drawing = AnimatedSpriteDrawingModel(
+        type="animated_sprite",
         image="assets/sprites/old_man/old_man_sheet.png",
         movement=movement,
         speed=100.0,
@@ -22,8 +22,8 @@ def test_patrol_path_parsing():
     assert drawing.draw_shadow is True
 
     # Test drawing shadow false
-    drawing_no_shadow = MovingCharacterDrawingModel(
-        type="moving_character",
+    drawing_no_shadow = AnimatedSpriteDrawingModel(
+        type="animated_sprite",
         image="assets/sprites/old_man/old_man_sheet.png",
         movement=movement,
         speed=100.0,
@@ -32,9 +32,9 @@ def test_patrol_path_parsing():
     assert drawing_no_shadow.draw_shadow is False
 
 
-def test_scenery_character_patrol_pingpong():
+def test_dynamic_scenery_entity_patrol_pingpong():
     patrol_path = [Point(x=100, y=50), Point(x=200, y=50)]
-    char = SceneryCharacter(
+    char = DynamicSceneryEntity(
         x=100.0,
         y=50.0,
         patrol_path=patrol_path,
@@ -58,9 +58,9 @@ def test_scenery_character_patrol_pingpong():
     assert char.waypoints == [Point(x=100, y=50)]
 
 
-def test_scenery_character_patrol_loop():
+def test_dynamic_scenery_entity_patrol_loop():
     patrol_path = [Point(x=100, y=50), Point(x=200, y=50)]
-    char = SceneryCharacter(
+    char = DynamicSceneryEntity(
         x=100.0,
         y=50.0,
         patrol_path=patrol_path,

@@ -24,7 +24,7 @@
       },
       {
         "id": "old_man",
-        "type": "moving_character",
+        "type": "animated_sprite",
         "image": "assets/sprites/old_man/old_man_sheet.png",
         "scale": 1.5,
         "speed": 50.0,
@@ -40,7 +40,7 @@
       },
       {
         "id": "bat",
-        "type": "moving_character",
+        "type": "animated_sprite",
         "image": "assets/sprites/animals/bat.json",
         "scale": 0.7,
         "speed": 60.0,
@@ -57,7 +57,7 @@
       },
       {
         "id": "rat",
-        "type": "moving_character",
+        "type": "animated_sprite",
         "image": "assets/sprites/animals/rat.json",
         "scale": 0.8,
         "speed": 20.0,
@@ -80,7 +80,7 @@
       },
       {
         "id": "chimney_smoke",
-        "type": "moving_character",
+        "type": "animated_sprite",
         "image": "assets/sprites/objects/smoke.json",
         "scale": 1.5,
         "speed": 0.0,
@@ -95,7 +95,7 @@
       },
       {
         "id": "chimney_smoke",
-        "type": "moving_character",
+        "type": "animated_sprite",
         "image": "assets/sprites/objects/smoke.json",
         "scale": 1.5,
         "speed": 0.0,
@@ -110,7 +110,7 @@
       },
       {
         "id": "gem_ring",
-        "type": "moving_character",
+        "type": "animated_sprite",
         "image": "assets/sprites/objects/ring.json",
         "visible_if": "!has_gem_ring",
         "scale": 0.1,

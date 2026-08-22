@@ -6,10 +6,10 @@ from pacframework.core.json.models import (
 )
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.navigation.geometry import Point, Polygon
-from pacframework.core.scene.entities import SceneryCharacter
+from pacframework.core.scene.entities import DynamicSceneryEntity
 from pacframework.core.scene.scene_manager import SceneManager
-from pacframework.rendering.drawables.moving_character import (
-    MovingCharacterDrawingModel,
+from pacframework.rendering.drawables.animated_sprite import (
+    AnimatedSpriteDrawingModel,
 )
 
 
@@ -18,9 +18,9 @@ def test_dynamic_hotspot_movement():
     waypoints = [Point(x=390, y=80), Point(x=230, y=80)]
     movement = PatrolMovementConfig(type="patrol", waypoints=waypoints, mode="pingpong")
 
-    drawing = MovingCharacterDrawingModel(
+    drawing = AnimatedSpriteDrawingModel(
         id="old_man",
-        type="moving_character",
+        type="animated_sprite",
         image="assets/sprites/old_man/old_man_sheet.png",
         scale=1.5,
         speed=50.0,
@@ -53,8 +53,8 @@ def test_dynamic_hotspot_movement():
     sm = SceneManager(scenes_path="assets/data/scenes", assets_path="assets")
     sm.current_scene = scene_model
 
-    # Instantiate the active SceneryCharacter and register it
-    character = SceneryCharacter(
+    # Instantiate the active DynamicSceneryEntity and register it
+    character = DynamicSceneryEntity(
         x=390.0,
         y=80.0,
         patrol_path=waypoints,
@@ -98,9 +98,9 @@ def test_dynamic_hotspot_default_bounding_box():
     # Setup a mock SceneModel with hotspot having no polygon
     waypoints = [Point(x=100, y=100)]
     movement = PatrolMovementConfig(type="patrol", waypoints=waypoints, mode="pingpong")
-    drawing = MovingCharacterDrawingModel(
+    drawing = AnimatedSpriteDrawingModel(
         id="character_id",
-        type="moving_character",
+        type="animated_sprite",
         image="assets/sprites/old_man/old_man_sheet.png",
         scale=1.5,
         speed=50.0,
@@ -131,7 +131,7 @@ def test_dynamic_hotspot_default_bounding_box():
     sm = SceneManager(scenes_path="assets/data/scenes", assets_path="assets")
     sm.current_scene = scene_model
 
-    character = SceneryCharacter(
+    character = DynamicSceneryEntity(
         x=100.0,
         y=100.0,
         patrol_path=waypoints,

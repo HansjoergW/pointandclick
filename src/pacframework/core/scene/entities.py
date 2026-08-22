@@ -199,7 +199,7 @@ class MovingEntity(Entity):
         pass
 
 
-class PlayerCharacter(MovingEntity):
+class PlayerCharacterEntity(MovingEntity):
     """Represents the player avatar in the Point & Click scene."""
 
     def __init__(
@@ -257,12 +257,13 @@ class PlayerCharacter(MovingEntity):
             ctrl.set_destination(self, target, walkbox, on_arrival)
         else:
             logger.warning(
-                "set_destination called on PlayerCharacter but active controller is not DestinationMovementController."
+                "set_destination called on PlayerCharacterEntity with non-destination controller: %s",
+                type(self.movement_controller),
             )
 
 
-class SceneryCharacter(MovingEntity):
-    """NPC Scenery Character that patrols along a predefined list of waypoints."""
+class DynamicSceneryEntity(MovingEntity):
+    """Dynamic Scenery Entity (NPC, creature, or animated prop) that patrols along a predefined list of waypoints."""
 
     def __init__(
         self,

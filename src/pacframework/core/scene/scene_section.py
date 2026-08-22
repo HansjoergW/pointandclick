@@ -7,7 +7,7 @@ import arcade
 
 from pacframework.core.json.models import HotspotModel
 from pacframework.core.navigation.geometry import Drawable, Point, Polygon
-from pacframework.core.scene.entities import PlayerCharacter
+from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.rendering.entity_renderer import MovingEntityRenderer
 
@@ -20,7 +20,7 @@ class SceneSection(arcade.Section):
     def __init__(
         self,
         scene_manager: SceneManager,
-        player: PlayerCharacter | None = None,
+        player: PlayerCharacterEntity | None = None,
         width: int = 800,
         height: int = 600,
     ) -> None:
@@ -28,7 +28,7 @@ class SceneSection(arcade.Section):
 
         Args:
             scene_manager: SceneManager instance.
-            player: PlayerCharacter instance.
+            player: PlayerCharacterEntity instance.
             width: Viewport width.
             height: Viewport height.
         """
@@ -43,7 +43,7 @@ class SceneSection(arcade.Section):
             self._enabled = True
 
         self.scene_manager: SceneManager = scene_manager
-        self.player: PlayerCharacter | None = player
+        self.player: PlayerCharacterEntity | None = player
         if player:
             self.scene_manager.register_entity("player", player)
         self.on_hotspot_action: Callable[[HotspotModel, str | None], None] | None = None

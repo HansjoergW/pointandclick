@@ -1,6 +1,6 @@
 from pacframework.core.scene.entities import MovingEntity
-from pacframework.rendering.drawables.moving_character import (
-    MovingCharacterDrawingModel,
+from pacframework.rendering.drawables.animated_sprite import (
+    AnimatedSpriteDrawingModel,
 )
 
 
@@ -16,7 +16,7 @@ def test_render_y_offset_sorting_decoupling():
 def test_parsing_render_y_offset():
     data = {
         "id": "bat",
-        "type": "moving_character",
+        "type": "animated_sprite",
         "image": "assets/sprites/animals/bat.json",
         "scale": 1.0,
         "speed": 80.0,
@@ -25,5 +25,5 @@ def test_parsing_render_y_offset():
         "movement": {"type": "ellipse", "center": [260, 65], "radius_x": 35, "radius_y": 8},
     }
 
-    model = MovingCharacterDrawingModel(**data)
+    model = AnimatedSpriteDrawingModel(**data)
     assert model.render_y_offset == 120.0

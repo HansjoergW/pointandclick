@@ -2,8 +2,8 @@ import math
 
 from pacframework.core.scene.drawings import PerspectiveScalingModel
 from pacframework.core.scene.entities import MovingEntity
-from pacframework.rendering.drawables.moving_character import (
-    MovingCharacterDrawingModel,
+from pacframework.rendering.drawables.animated_sprite import (
+    AnimatedSpriteDrawingModel,
 )
 
 
@@ -57,7 +57,7 @@ def test_perspective_scaling_speed_modification():
 def test_parsing_perspective_scaling_config():
     data = {
         "id": "rat",
-        "type": "moving_character",
+        "type": "animated_sprite",
         "image": "assets/sprites/animals/rat.json",
         "scale": 1.0,
         "speed": 40.0,
@@ -67,7 +67,7 @@ def test_parsing_perspective_scaling_config():
         "movement": {"type": "patrol", "waypoints": [[70, 70], [60, 40]], "mode": "pingpong"},
     }
 
-    model = MovingCharacterDrawingModel(**data)
+    model = AnimatedSpriteDrawingModel(**data)
     assert model.perspective_scaling is not None
     assert model.perspective_scaling.y_near == 40.0
     assert model.perspective_scaling.scale_far == 0.4

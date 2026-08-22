@@ -5,8 +5,8 @@ from pacframework.core.navigation.controllers.ellipse import (
 )
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.entities import MovingEntity
-from pacframework.rendering.drawables.moving_character import (
-    MovingCharacterDrawingModel,
+from pacframework.rendering.drawables.animated_sprite import (
+    AnimatedSpriteDrawingModel,
 )
 
 
@@ -39,7 +39,7 @@ def test_parsing_generalized_character_json():
     # Test Ellipse movement parsing
     data_ellipse = {
         "id": "bat",
-        "type": "moving_character",
+        "type": "animated_sprite",
         "image": "assets/sprites/animals/bat.json",
         "scale": 1.0,
         "speed": 80.0,
@@ -55,8 +55,8 @@ def test_parsing_generalized_character_json():
         },
     }
 
-    model = MovingCharacterDrawingModel(**data_ellipse)
-    assert model.draw_type == "moving_character"
+    model = AnimatedSpriteDrawingModel(**data_ellipse)
+    assert model.draw_type == "animated_sprite"
     assert model.movement.movement_type == "ellipse"
     assert model.movement.center.x == 400
     assert model.movement.radius_x == 120.0
@@ -67,7 +67,7 @@ def test_parsing_generalized_character_json():
     # Test Patrol movement parsing
     data_patrol = {
         "id": "old_man",
-        "type": "moving_character",
+        "type": "animated_sprite",
         "image": "assets/sprites/old_man/old_man_sheet.png",
         "scale": 1.5,
         "speed": 50.0,
@@ -75,8 +75,8 @@ def test_parsing_generalized_character_json():
         "movement": {"type": "patrol", "waypoints": [[390, 80], [230, 80]], "mode": "pingpong"},
     }
 
-    model_patrol = MovingCharacterDrawingModel(**data_patrol)
-    assert model_patrol.draw_type == "moving_character"
+    model_patrol = AnimatedSpriteDrawingModel(**data_patrol)
+    assert model_patrol.draw_type == "animated_sprite"
     assert model_patrol.movement.movement_type == "patrol"
     assert len(model_patrol.movement.waypoints) == 2
     assert model_patrol.movement.mode == "pingpong"

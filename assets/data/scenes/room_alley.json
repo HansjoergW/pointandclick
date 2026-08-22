@@ -6,7 +6,7 @@
     "drawings": [
       {
         "id": "rat",
-        "type": "moving_character",
+        "type": "animated_sprite",
         "image": "assets/sprites/animals/rat.json",
         "scale": 0.5,
         "speed": 40.0,

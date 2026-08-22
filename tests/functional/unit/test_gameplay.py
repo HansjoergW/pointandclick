@@ -15,7 +15,7 @@ import pytest
 from pacframework.core.narrative.ink_runner import InkRunner, parse_ink_events
 from pacframework.core.navigation import clamp_point_to_walkbox, find_path
 from pacframework.core.navigation.geometry import Point, Polygon
-from pacframework.core.scene.entities import PlayerCharacter
+from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.inventory import Inventory
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.core.scene.scene_section import SceneSection
@@ -66,7 +66,7 @@ class TestSceneManager:
         assert renderer.get_ground_pivot() == 65
 
         # Test character ground pivot and protocol compliance
-        player = PlayerCharacter(x=100, y=150)
+        player = PlayerCharacterEntity(x=100, y=150)
         renderer = MovingEntityRenderer(player)
         assert isinstance(renderer, Drawable)
         assert renderer.get_ground_pivot() == 140
@@ -79,7 +79,7 @@ class TestSceneManager:
         from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
-        player = PlayerCharacter(x=100, y=100)  # ground_pivot = 100 - 10 = 90
+        player = PlayerCharacterEntity(x=100, y=100)  # ground_pivot = 100 - 10 = 90
 
         # SceneSection instantiation
         section = SceneSection(sm, player)
@@ -142,9 +142,9 @@ class TestSceneManager:
                     calls.append("lantern")
 
             def spy_player_draw(self):
-                from pacframework.core.scene.entities import PlayerCharacter
+                from pacframework.core.scene.entities import PlayerCharacterEntity
 
-                if isinstance(self.entity, PlayerCharacter):
+                if isinstance(self.entity, PlayerCharacterEntity):
                     calls.append("player")
                 else:
                     calls.append("lantern")
@@ -209,7 +209,7 @@ class TestSceneManager:
 
     def test_load_scene_textures(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
-        player = PlayerCharacter(x=100, y=100)
+        player = PlayerCharacterEntity(x=100, y=100)
         section = SceneSection(sm, player)
 
         # Trigger texture loading on load
@@ -221,7 +221,7 @@ class TestSceneManager:
 
     def test_draw_scene_layers(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
-        player = PlayerCharacter(x=100, y=100)
+        player = PlayerCharacterEntity(x=100, y=100)
         section = SceneSection(sm, player)
         sm.load_scene("room_street")
         section.draw_background(640, 360)
@@ -229,7 +229,7 @@ class TestSceneManager:
 
     def test_debug_mode_toggle(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
-        player = PlayerCharacter(x=100, y=100)
+        player = PlayerCharacterEntity(x=100, y=100)
         section = SceneSection(sm, player)
         assert section.debug_mode is False
         section.debug_mode = True
@@ -237,7 +237,7 @@ class TestSceneManager:
 
     def test_draw_debug(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
-        player = PlayerCharacter(x=100, y=100)
+        player = PlayerCharacterEntity(x=100, y=100)
         section = SceneSection(sm, player)
         sm.load_scene("room_street")
         # Draw with debug_mode disabled
@@ -453,16 +453,16 @@ class TestInventoryUI:
         assert inv_ui.hovered_item_id is None
 
 
-class TestPlayerCharacter:
-    """Tests for PlayerCharacter movement and pathfinding integration."""
+class TestPlayerCharacterEntity:
+    """Tests for PlayerCharacterEntity movement and pathfinding integration."""
 
     def test_initial_position_and_state(self):
-        player = PlayerCharacter(x=100.0, y=200.0, speed=100.0)
+        player = PlayerCharacterEntity(x=100.0, y=200.0, speed=100.0)
         assert player.position == (100.0, 200.0)
         assert player.is_moving is False
 
     def test_movement_and_on_arrival_callback(self):
-        player = PlayerCharacter(x=0.0, y=0.0, speed=100.0)
+        player = PlayerCharacterEntity(x=0.0, y=0.0, speed=100.0)
         arrived = False
 
         def callback():
@@ -478,7 +478,7 @@ class TestPlayerCharacter:
     def test_get_current_direction(self):
         import math
 
-        player = PlayerCharacter()
+        player = PlayerCharacterEntity()
         renderer = MovingEntityRenderer(player)
 
         # Test East (approx 0 degrees)
@@ -515,7 +515,7 @@ class TestPlayerCharacter:
 
     def test_draw_headless(self):
         animator = LPCSpriteSheet(SHEET_PATH)
-        player = PlayerCharacter(x=150.0, y=150.0, animator=animator)
+        player = PlayerCharacterEntity(x=150.0, y=150.0, animator=animator)
         renderer = MovingEntityRenderer(player)
         renderer.draw()
 

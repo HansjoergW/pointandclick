@@ -22,7 +22,25 @@ next steps:
   d.h., auf der Grundlinie, muss es so etwas wie einen blockierenden bereich geben, der nicht begehbar ist.
   oder definieren wir das über die Walkbox?
 
-- Code müssen wir noch auf "if-else-Kette" prüfen. und versuchen dinge generischer, eher "Plugin" artig zu gestalten.
+- "Scenery" Objekte -> braucht das auch eine Registry?
+  jetzt haben wir drawable, movingcontroller ->  was genau ist die Abstraktion von Scenery..Objekten.
+
+- angelegte neue Tasks anschauen.
+
+ArchitekturFragen:
+- ist MovingCharacterRenderer der richtige Name -> ist es nicht ein MovingObjectRenderer?
+
+- Ist SceneryCharacter der richtige Name? Wäre ja eher ein SceneryObject?
+
+- Es ist verwirrend, das MovingCharacterRenderer ein MovingEntityRenderer besitzt und beide implementieren Drawables.
+
+- ist patrol_path und patrol_mode in Scenery Character überhaupt notwendig? Ist das nicht der movementController, der das maanged?
+
+- Warum hat MovingCharacterRenderer 2 KompositionsAttribute, eines auf SceneryCharacter und eines auf MovingEntityRenderer und MovingEntityRenderer rendert aber ein MovingEntity?
+
+- Wie wird dann der PlayerCharacter gerendert? -> über MovingEntityRenderer
+
+- Warum hat StaticSceneryRenderer keine Referenz auf eine Entity?
 
 
 
