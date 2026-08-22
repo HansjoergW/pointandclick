@@ -24,3 +24,40 @@ def test_get_current_direction_angles():
     # South (270 deg)
     entity.facing_angle = math.radians(270.0)
     assert EntitySpriteRenderer.get_current_direction(entity) == AnimationDirection.SOUTH
+
+
+def test_draw_entity_vector_fallback():
+    entity = MovingEntity(x=100.0, y=150.0)
+    entity.draw_shadow = True
+    # Should execute vector fallback without raising
+    EntitySpriteRenderer.draw_entity(entity)
+
+
+def test_draw_entity_with_animator():
+    from unittest.mock import MagicMock, patch
+
+    entity = MovingEntity(x=100.0, y=150.0)
+    mock_animator = MagicMock()
+    mock_animator.frame_width = 32
+    mock_animator.frame_height = 32
+    mock_texture = MagicMock()
+    mock_animator.get_animation_textures.return_value = [mock_texture]
+    mock_animator.get_idle_texture.return_value = mock_texture
+    entity.animator = mock_animator
+
+    with patch("arcade.draw_texture_rect") as mock_draw:
+        # 1. Custom action
+        entity.current_action = "attack"
+        EntitySpriteRenderer.draw_entity(entity)
+        assert mock_draw.called
+
+        # 2. Moving
+        entity.current_action = None
+        mock_controller = MagicMock()
+        mock_controller.is_moving = True
+        entity.movement_controller = mock_controller
+        EntitySpriteRenderer.draw_entity(entity)
+
+        # 3. Idle / Wait
+        mock_controller.is_moving = False
+        EntitySpriteRenderer.draw_entity(entity)

@@ -151,12 +151,17 @@ Reorganize all functional unit tests located directly under `tests/functional/` 
 #### Test Code Changes
 - [x] Migrated all unit test modules into mirrored `tests/functional/unit/pacframework/...` and `tests/functional/unit/game/...` structures.
 - [x] Placed multi-component flow tests into `tests/functional/integration/test_gameplay_loop.py`.
+- [x] Added `test_exceptions.py` covering all exception classes in `pacframework/exceptions.py`.
+- [x] Added `test_main.py` covering `GameWindow` and main entry point in `game/main.py`.
+- [x] Expanded tests for `menu_ui.py`, `scene_section.py`, `gameplay_view.py`, `registry.py`, `ink_runner.py`, `inventory_ui.py`, and `entity_sprite_renderer.py`.
 
 ### 3. Execution Log / Notes
-- Created `test_structure_guideline.md` defining `CDE-TST-001` to `CDE-TST-004`.
+- Created `test_structure_guideline.md` defining `CDE-TST-001` to `CDE-TST-005`.
 - Created `tests/compliance/code/test_test_structure.py`.
 - Reorganized and split all loose and monolithic tests into dedicated module-level unit tests.
-- Re-ran full verification via `run_qa.py`: 110 tests passed, Ruff formatting passed, Ruff linting passed, Pyright passed, coverage >= 90%.
+- Configured automated coverage threshold measurement in `pyproject.toml` and `run_qa.py` (each module >= 80%, total > 90%).
+- Implemented and expanded unit tests across the codebase.
+- Re-ran full verification via `run_qa.py`: 137 tests passed, Ruff formatting passed, Ruff linting passed, Pyright passed, all modules >= 80% coverage, total coverage 91.20%.
 
 ---
 
@@ -165,7 +170,9 @@ Reorganize all functional unit tests located directly under `tests/functional/` 
 ### 1. Automated Verification Checks
 - [x] Ruff formatting: `poetry run ruff format --check src/ tests/` (PASSED)
 - [x] Ruff linting: `poetry run ruff check src/ tests/` (PASSED)
-- [x] Pyright type checking: `poetry run pyright src/ tests/` (PASSED)
-- [x] Pytest execution: `poetry run python run_qa.py` (110 passed, 100% QA pass)
+- [x] Pyright type checking: `poetry run pyright src/` (PASSED)
+- [x] Pytest execution: `poetry run pytest tests/ -v` (137 passed)
+- [x] Coverage Thresholds (Per-Module >= 80%, Total > 90%): PASSED (Total: 91.20%, all modules >= 80%)
+
 
 

@@ -123,3 +123,44 @@ def test_component_registry_generic():
     reg: ComponentRegistry[BaseModel, object] = ComponentRegistry(name="test_registry")
     assert reg.name == "test_registry"
     assert reg.list_types() == []
+
+    # 1. Direct call registration without decorator
+    reg.register("direct_type", config_model=CustomBounceMovementConfig, factory=lambda cfg, **kw: "direct_instance")
+    assert reg.has("direct_type")
+    assert reg.get_config_model("direct_type") is CustomBounceMovementConfig
+
+    # 2. Unknown registration lookup raises KeyError
+    import pytest
+
+    with pytest.raises(KeyError, match="Unknown component type 'non_existent'"):
+        reg.get_registration("non_existent")
+
+    # 3. Decorator without config_model raises ValueError
+    with pytest.raises(ValueError, match="No config_model specified"):
+
+        @reg.register("bad_type")
+        class BadComponent:
+            pass
+
+    # 4. Decorator with invalid factory callable raises ValueError
+    with pytest.raises(ValueError, match="No valid factory"):
+        reg.register("bad_obj", config_model=CustomBounceMovementConfig)(12345)  # type: ignore[reportArgumentType]
+
+    # 5. create matching by config class instance when type attribute is absent
+    class BareConfig(BaseModel):
+        num: int
+
+    reg.register("bare", config_model=BareConfig, factory=lambda cfg, **kw: f"val_{cfg.num}")
+    created = reg.create(BareConfig(num=42))
+    assert created == "val_42"
+
+    # 6. create with unknown config raises ValueError
+    class UnregisteredConfig(BaseModel):
+        pass
+
+    with pytest.raises(ValueError, match="No component factory found"):
+        reg.create(UnregisteredConfig())
+
+    # 7. parse_config with missing or invalid type key raises ValueError
+    with pytest.raises(ValueError, match="Missing or invalid type key"):
+        reg.parse_config({"invalid_key": "val"})

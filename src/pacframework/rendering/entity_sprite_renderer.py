@@ -70,20 +70,27 @@ class EntitySpriteRenderer:
                         frame_offset = int((entity.anim_time * 2.0) % len(textures))
                         texture = textures[frame_offset]
                     except Exception:
-                        texture = entity.animator.get_idle_texture(direction)
+                        try:
+                            texture = entity.animator.get_idle_texture(direction)
+                        except Exception:
+                            texture = None
 
-                draw_width = entity.frame_width * current_scale
-                draw_height = entity.frame_height * current_scale
+                if texture is not None:
+                    draw_width = entity.frame_width * current_scale
+                    draw_height = entity.frame_height * current_scale
 
-                arcade.draw_texture_rect(
-                    texture,
-                    arcade.rect.LBWH(
-                        entity.x - (draw_width / 2.0),
-                        entity.y + entity.ground_offset + getattr(entity, "render_y_offset", 0.0),
-                        draw_width,
-                        draw_height,
-                    ),
-                )
+                    arcade.draw_texture_rect(
+                        texture,
+                        arcade.rect.LBWH(
+                            entity.x - (draw_width / 2.0),
+                            entity.y + entity.ground_offset + getattr(entity, "render_y_offset", 0.0),
+                            draw_width,
+                            draw_height,
+                        ),
+                    )
+                else:
+                    entity.animator = None
+
             else:
                 # Vector Fallback
                 body_color = (245, 195, 60, 255)

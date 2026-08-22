@@ -116,3 +116,44 @@ class TestSceneSection:
         section.draw_debug()
         section.debug_mode = True
         section.draw_debug()
+
+    def test_mouse_press_hotspot_and_walkable(self):
+        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        player = PlayerCharacterEntity(x=100, y=50)
+        section = SceneSection(sm, player)
+        sm.load_scene("room_street")
+
+        action_records = []
+        section.on_hotspot_action = lambda hotspot, item: action_records.append((hotspot.id, item))
+
+        # Click on door hotspot (polygon [480..544, 70..190]) -> (x=500, y=100)
+        section.on_mouse_press(500, 100, 1, 0)
+        assert player.is_moving is True or len(action_records) > 0
+
+        # Click on walkable space without hotspot (x=100, y=50)
+        section.on_mouse_press(100, 50, 1, 0)
+        assert player.is_moving is True
+
+    def test_key_press_debug_toggle(self):
+        import arcade
+
+        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        player = PlayerCharacterEntity(x=100, y=100)
+        section = SceneSection(sm, player)
+
+        assert section.debug_mode is False
+        section.on_key_press(arcade.key.F3, 0)
+        assert section.debug_mode is True
+        section.on_key_press(arcade.key.D, 0)
+        assert section.debug_mode is False
+
+    def test_draw_debug_with_entity_hotspots(self):
+        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        player = PlayerCharacterEntity(x=100, y=50)
+        section = SceneSection(sm, player)
+        sm.load_scene("room_street")
+        section.debug_mode = True
+
+        # Render debug with entities present (room_street has old_man and gem_ring hotspots attached to entities)
+        section._update_scene_assets()
+        section.draw_debug()

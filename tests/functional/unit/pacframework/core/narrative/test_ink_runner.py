@@ -56,3 +56,37 @@ class TestInkRunner:
         assert len(events) == 1
         assert events[0] == ("ADD_ITEM", "key")
         assert runner.get_variable("has_key") is True
+
+    def test_load_story_string(self):
+        runner = InkRunner()
+        assert runner.story is None
+        # Load from valid JSON string read from STORY_FILE
+        json_content = STORY_FILE.read_text(encoding="utf-8")
+        runner.load_story_string(json_content)
+        assert runner.story is not None
+
+    def test_load_story_string_invalid(self):
+        runner = InkRunner()
+        with pytest.raises(InkEvaluationError, match="Failed to load story from string"):
+            runner.load_story_string("not-a-valid-ink-json")
+
+    def test_uninitialized_runner_raises(self):
+        empty_runner = InkRunner()
+        with pytest.raises(InkEvaluationError, match="No story loaded"):
+            empty_runner.evaluate_knot("some_knot")
+
+        with pytest.raises(InkEvaluationError, match="No story loaded"):
+            empty_runner.get_variable("has_key")
+
+        with pytest.raises(InkEvaluationError, match="No story loaded"):
+            empty_runner.set_variable("has_key", True)
+
+    def test_evaluate_invalid_knot(self):
+        runner = InkRunner(STORY_FILE)
+        with pytest.raises(InkEvaluationError):
+            runner.evaluate_knot("invalid_non_existent_knot_xyz")
+
+    def test_invalid_variable_access(self):
+        runner = InkRunner(STORY_FILE)
+        with pytest.raises(InkEvaluationError, match="Failed to get variable"):
+            runner.get_variable("non_existent_variable_xyz")

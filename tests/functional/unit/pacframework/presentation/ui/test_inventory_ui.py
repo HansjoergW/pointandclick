@@ -84,3 +84,28 @@ class TestInventoryUI:
         inv_ui.on_mouse_motion(130, 50, 0, 0)
         inv_ui.draw(640, 360)
         assert inv_ui.hovered_item_id is None
+
+    def test_draw_with_active_tooltip_and_clamps(self):
+        inv = Inventory(ITEMS_FILE)
+        inv.add_item("key")
+        inv_ui = InventoryUI(inv)
+        inv_ui.enabled = True
+
+        # Left edge clamp
+        inv_ui.hovered_item_id = "key"
+        inv_ui.mouse_x = 10
+        inv_ui.mouse_y = 20
+        inv_ui.draw(640, 360)
+
+        # Right edge clamp
+        inv_ui.hovered_item_id = "key"
+        inv_ui.mouse_x = 635
+        inv_ui.mouse_y = 20
+        inv_ui.draw(640, 360)
+
+        # on_draw delegate
+        inv_ui.on_draw()
+
+        # Disabled draw
+        inv_ui.enabled = False
+        inv_ui.draw(640, 360)
