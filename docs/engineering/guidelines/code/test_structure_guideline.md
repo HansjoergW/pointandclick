@@ -60,3 +60,57 @@ tests/functional/test_perspective_scaling.py
 | CDE-TST-002-C-01 | Verify that no `test_*.py` files exist directly in `tests/functional/`. | Test | `tests/compliance/code/test_test_structure.py::test_no_loose_tests_in_functional_root` |
 
 ---
+
+## CDE-TST-003 Scope Boundary between Unit and Integration Tests
+**Description:** Tests targeting a single isolated module must reside in `tests/functional/unit/` mirroring the source path. Multi-component workflows, cross-layer interactions, or complete feature flows with no 1:1 source module mapping must reside in `tests/functional/integration/`.
+
+### Examples
+#### Good
+> [!TIP]
+> Single module behavior in unit, multi-component flow in integration.
+```text
+tests/functional/unit/pacframework/core/scene/test_inventory.py
+tests/functional/integration/test_gameplay_loop.py
+```
+
+#### Bad
+> [!WARNING]
+> Multi-component orchestration placed in unit test folder without matching module.
+```text
+tests/functional/unit/test_door_unlock_puzzle_flow.py
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-003-C-01 | Verify integration tests reside in `tests/functional/integration/` and follow `test_<flow_or_feature>.py`. | Test | `tests/compliance/code/test_test_structure.py::test_integration_tests_naming_and_scope` |
+
+---
+
+## CDE-TST-004 Target Module Import Isolation in Unit Tests
+**Description:** A unit test in `tests/functional/unit/` must import and test its dedicated target module (or its direct dependencies/data models). It must not import unrelated high-level presentation or game-layer orchestrators unless that is the module under test.
+
+### Examples
+#### Good
+> [!TIP]
+> Unit test imports its corresponding module under test.
+```python
+# In tests/functional/unit/pacframework/core/scene/test_scene_manager.py
+from pacframework.core.scene.scene_manager import SceneManager
+```
+
+#### Bad
+> [!WARNING]
+> Unit test for a core module imports unrelated game main loop or UI components.
+```python
+# In tests/functional/unit/pacframework/core/scene/test_inventory.py
+from game.main import PointAndClickGame  # ERROR: should be an integration test
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-004-C-01 | Verify that unit tests import their corresponding target source module. | Test | `tests/compliance/code/test_test_structure.py::test_unit_tests_import_target_module` |
+
+---
+

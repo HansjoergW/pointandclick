@@ -70,3 +70,82 @@ def test_unit_tests_mirror_source_structure() -> None:
         "Unit tests do not strictly mirror source directory structure:\n" + "\n".join(violations)
     )
 
+
+@pytest.mark.compliance("CDE-TST-003-C-01")
+def test_integration_tests_naming_and_scope() -> None:
+    """Verifies that tests in tests/functional/integration/ follow test naming conventions."""
+    integration_dir = FUNCTIONAL_TESTS_DIR / "integration"
+    if not integration_dir.exists():
+        return
+
+    violations: list[str] = []
+    for test_file in integration_dir.glob("*.py"):
+        if test_file.name == "__init__.py":
+            continue
+        if not test_file.name.startswith("test_"):
+            violations.append(f"Integration test '{test_file.name}' does not start with 'test_'.")
+
+    assert not violations, "Integration test naming violations:\n" + "\n".join(violations)
+
+
+def _get_imports_from_file(file_path: Path) -> list[str]:
+    """Statically parse a Python file and return all imported module names."""
+    import ast
+
+    imports: list[str] = []
+    with open(file_path, encoding="utf-8") as f:
+        try:
+            tree = ast.parse(f.read(), filename=str(file_path))
+        except SyntaxError:
+            return []
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                imports.append(alias.name)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imports.append(node.module)
+
+    return imports
+
+
+@pytest.mark.compliance("CDE-TST-004-C-01")
+def test_unit_tests_import_target_module() -> None:
+    """Verifies that each unit test in tests/functional/unit/ imports its corresponding target module."""
+    if not UNIT_TESTS_DIR.exists():
+        return
+
+    violations: list[str] = []
+
+    for test_file in UNIT_TESTS_DIR.rglob("test_*.py"):
+        rel_to_unit = test_file.relative_to(UNIT_TESTS_DIR)
+        stem_without_test = test_file.stem[5:]
+
+        # Derive expected candidate import prefixes
+        # e.g. pacframework.core.scene.scene_manager
+        parent_module_prefix = ".".join(rel_to_unit.parent.parts)
+        exact_target = f"{parent_module_prefix}.{stem_without_test}" if parent_module_prefix else stem_without_test
+
+        candidate_targets = [exact_target]
+        parts = stem_without_test.split("_")
+        for i in range(len(parts) - 1, 0, -1):
+            base_name = "_".join(parts[:i])
+            sub_target = f"{parent_module_prefix}.{base_name}" if parent_module_prefix else base_name
+            candidate_targets.append(sub_target)
+
+        imports = _get_imports_from_file(test_file)
+        imported_target = any(
+            any(imp == cand or imp.startswith(f"{cand}.") for cand in candidate_targets)
+            for imp in imports
+        )
+
+        if not imported_target:
+            violations.append(
+                f"Unit test '{rel_to_unit}' does not import its expected target module (expected one of: {candidate_targets})"
+            )
+
+    assert not violations, (
+        "Unit tests must import their target module under test:\n" + "\n".join(violations)
+    )
+
+
