@@ -7,8 +7,8 @@ from pacframework.core.navigation.controllers.stationary import (
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.rendering.drawables.animated_sprite import (
+    AnimatedSpriteDrawable,
     AnimatedSpriteDrawingModel,
-    AnimatedSpriteRenderer,
 )
 
 
@@ -60,8 +60,8 @@ def test_stationary_movement_controller_behavior():
     assert entity.is_moving is False
 
 
-def test_animated_sprite_renderer_with_stationary_movement():
-    """Verify AnimatedSpriteRenderer initializes StationaryMovementController and scenery entity."""
+def test_animated_sprite_drawable_with_stationary_movement():
+    """Verify AnimatedSpriteDrawable initializes StationaryMovementController and scenery entity."""
     drawing_model = AnimatedSpriteDrawingModel(
         id="chimney_smoke",
         type="animated_sprite",
@@ -74,16 +74,16 @@ def test_animated_sprite_renderer_with_stationary_movement():
             action="run",
         ),
     )
-    renderer = AnimatedSpriteRenderer(drawing_model)
-    renderer._ensure_entity()
+    drawable = AnimatedSpriteDrawable(drawing_model)
+    drawable._ensure_entity()
 
-    assert renderer.entity is not None
-    assert isinstance(renderer.entity, MovingEntity)
-    assert renderer.entity.x == 410.0
-    assert renderer.entity.y == 360.0
-    assert renderer.entity.draw_shadow is False
-    assert isinstance(renderer.entity.movement_controller, StationaryMovementController)
+    assert drawable.entity is not None
+    assert isinstance(drawable.entity, MovingEntity)
+    assert drawable.entity.x == 410.0
+    assert drawable.entity.y == 360.0
+    assert drawable.entity.draw_shadow is False
+    assert isinstance(drawable.entity.movement_controller, StationaryMovementController)
 
-    renderer.update(0.2)
-    assert renderer.entity.anim_time == 0.2
-    assert renderer.entity.current_action == "run"
+    drawable.update(0.2)
+    assert drawable.entity.anim_time == 0.2
+    assert drawable.entity.current_action == "run"

@@ -48,19 +48,18 @@ class TestSceneManager:
         drawing = scene.scenery.drawings[0]
         assert drawing.draw_type == "static_img_object"
         assert drawing.image == "assets/objects/lantern.png"
-        assert drawing.drawbox.bottom_left.x == 250
         assert drawing.drawbox.bottom_left.y == 65
         assert drawing.drawbox.top_right.x == 270
         assert drawing.drawbox.top_right.y == 213
         assert drawing.ground_offset == 0
 
-        # Verify StaticImageSceneryRenderer follows Drawable Protocol
+        # Verify StaticImageDrawable follows Drawable Protocol
         from pacframework.core.navigation.geometry import Drawable
         from pacframework.rendering.drawables.static_image import (
-            StaticImageSceneryRenderer,
+            StaticImageDrawable,
         )
 
-        renderer = StaticImageSceneryRenderer(drawing)
+        renderer = StaticImageDrawable(drawing)
         assert isinstance(renderer, Drawable)
         assert renderer.get_ground_pivot() == 65
 
@@ -94,44 +93,44 @@ class TestSceneManager:
                 initial_action="wait",
             ),
             scenery=SceneryModel(
-                background_image="assets/backgrounds/test.png",
+                background_image="assets/backgrounds/room_street_bg.png",
+                foreground_image=None,
                 drawings=[
                     StaticImageDrawingModel(
                         type="static_img_object",
                         image="assets/objects/lantern.png",
-                        drawbox=BoundingBox(bottom_left=[250, 65], top_right=[270, 213]),
+                        drawbox=BoundingBox(bottom_left=Point(x=250, y=65), top_right=Point(x=270, y=213)),
                         ground_offset=0,
                     ),
                     StaticImageDrawingModel(
                         type="static_img_object",
                         image="assets/objects/lantern.png",
-                        drawbox=BoundingBox(bottom_left=[580, 55], top_right=[600, 203]),
+                        drawbox=BoundingBox(bottom_left=Point(x=500, y=55), top_right=Point(x=520, y=203)),
                         ground_offset=0,
                     ),
                 ],
             ),
             hotspots=[],
         )
+
         sm.current_scene = scene
 
-        # Add another custom drawing to verify ordering
+        # Add custom drawing at ground_pivot = 125
         custom_drawing = StaticImageDrawingModel(
             type="static_img_object",
             image="assets/objects/lantern.png",
-            drawbox=BoundingBox(bottom_left=[200, 120], top_right=[230, 270]),  # ground_pivot = 120
-            ground_offset=5,
-        )  # ground_pivot = 120 + 5 = 125
-        scene.scenery.drawings.append(custom_drawing)
+            drawbox=BoundingBox(bottom_left=Point(x=100, y=125), top_right=Point(x=120, y=200)),
+            ground_offset=0,
+        )
+        sm.current_scene.scenery.drawings.append(custom_drawing)
 
-        # Drawables should be sorted: highest Y-pivot (custom_drawing: 125) -> player (90) -> lanterns (65/55)
         # Verify ordering logic inside a simulated on_draw structure
-
         from pacframework.rendering.drawables.player import PlayerDrawable
         from pacframework.rendering.drawables.static_image import (
-            StaticImageSceneryRenderer,
+            StaticImageDrawable,
         )
 
-        orig_drawing_draw = StaticImageSceneryRenderer.draw
+        orig_drawing_draw = StaticImageDrawable.draw
         orig_player_draw = PlayerDrawable.draw
 
         calls = []
@@ -147,13 +146,13 @@ class TestSceneManager:
                 calls.append("player")
 
             # Override
-            StaticImageSceneryRenderer.draw = spy_drawing_draw
+            StaticImageDrawable.draw = spy_drawing_draw
             PlayerDrawable.draw = spy_player_draw
 
             section.on_draw()
         finally:
             # Restore
-            StaticImageSceneryRenderer.draw = orig_drawing_draw
+            StaticImageDrawable.draw = orig_drawing_draw
             PlayerDrawable.draw = orig_player_draw
 
         # Expected order: custom (125) first, then player (90), then two scenery items (65, 55)

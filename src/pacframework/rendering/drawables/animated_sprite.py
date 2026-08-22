@@ -1,4 +1,4 @@
-"""Animated sprite drawing model and renderer."""
+"""Animated sprite scenery object drawing model and drawable adapter."""
 
 import logging
 from typing import Any, Literal
@@ -12,7 +12,7 @@ from pacframework.core.scene.drawings import (
     PerspectiveScalingModel,
 )
 from pacframework.core.scene.entities import MovingEntity
-from pacframework.rendering.drawables.base import BaseDrawableRenderer
+from pacframework.rendering.drawables.base import BaseDrawable
 from pacframework.rendering.entity_sprite_renderer import EntitySpriteRenderer
 
 logger = logging.getLogger(__name__)
@@ -51,10 +51,10 @@ class AnimatedSpriteDrawingModel(DrawingBaseModel):
 
 
 @drawable_registry.register("animated_sprite", config_model=AnimatedSpriteDrawingModel)
-class AnimatedSpriteRenderer(BaseDrawableRenderer):
-    """Renderer and updater wrapper for AnimatedSpriteDrawingModel.
+class AnimatedSpriteDrawable(BaseDrawable):
+    """Drawable and updater wrapper for AnimatedSpriteDrawingModel.
 
-    Implements both Drawable and exposes update.
+    Implements the Drawable protocol and manages an active MovingEntity with its MovementController.
     """
 
     config_model = AnimatedSpriteDrawingModel
@@ -67,8 +67,8 @@ class AnimatedSpriteRenderer(BaseDrawableRenderer):
     @classmethod
     def create_component(
         cls, config: AnimatedSpriteDrawingModel, scene_manager: Any = None, **kwargs: object
-    ) -> "AnimatedSpriteRenderer":
-        """Factory method to instantiate renderer from config."""
+    ) -> "AnimatedSpriteDrawable":
+        """Factory method to instantiate drawable from config."""
         return cls(model=config, scene_manager=scene_manager)
 
     def _ensure_entity(self) -> None:

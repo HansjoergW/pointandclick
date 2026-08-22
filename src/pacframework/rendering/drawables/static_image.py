@@ -1,8 +1,7 @@
-"""Static image scenery object drawing model and renderer."""
+"""Static image scenery object drawing model and drawable adapter."""
 
-import contextlib
 import logging
-from typing import Literal
+from typing import Any, Literal
 
 import arcade
 from pydantic import Field
@@ -10,7 +9,9 @@ from pydantic import Field
 from pacframework.core.components.drawable import drawable_registry
 from pacframework.core.navigation.geometry import BoundingBox
 from pacframework.core.scene.drawings import DrawingBaseModel
-from pacframework.rendering.drawables.base import BaseDrawableRenderer
+from pacframework.core.scene.entities import Entity
+from pacframework.rendering.drawables.base import BaseDrawable
+from pacframework.rendering.static_image_renderer import StaticImageRenderer
 
 logger = logging.getLogger(__name__)
 
@@ -25,30 +26,42 @@ class StaticImageDrawingModel(DrawingBaseModel):
 
 
 @drawable_registry.register("static_img_object", config_model=StaticImageDrawingModel)
-class StaticImageSceneryRenderer(BaseDrawableRenderer):
-    """Renderer wrapper for StaticImageDrawingModel.
+class StaticImageDrawable(BaseDrawable):
+    """Drawable adapter for StaticImageDrawingModel.
 
-    Implements the Drawable protocol.
+    Implements the Drawable protocol and holds an Entity for scene registration and spatial state.
     """
 
     config_model = StaticImageDrawingModel
 
-    def __init__(self, model: StaticImageDrawingModel, **kwargs: object) -> None:
-        """Initialize the renderer with its data model."""
+    def __init__(self, model: StaticImageDrawingModel, scene_manager: Any = None, **kwargs: object) -> None:
+        """Initialize the drawable with its data model and scene entity."""
         self.model: StaticImageDrawingModel = model
+        self.scene_manager: Any = scene_manager
         self._texture: arcade.Texture | None = None
 
+        width = float(self.model.drawbox.top_right.x - self.model.drawbox.bottom_left.x)
+        self.entity: Entity = Entity(
+            x=float(self.model.drawbox.bottom_left.x) + width / 2.0,
+            y=float(self.model.drawbox.bottom_left.y),
+            ground_offset=float(self.model.ground_offset),
+        )
+        if self.model.id and self.scene_manager:
+            self.scene_manager.register_entity(self.model.id, self.entity)
+
     @classmethod
-    def create_component(cls, config: StaticImageDrawingModel, **kwargs: object) -> "StaticImageSceneryRenderer":
-        """Factory method to instantiate renderer from config."""
-        return cls(model=config)
+    def create_component(
+        cls, config: StaticImageDrawingModel, scene_manager: Any = None, **kwargs: object
+    ) -> "StaticImageDrawable":
+        """Factory method to instantiate drawable from config."""
+        return cls(model=config, scene_manager=scene_manager)
 
     def get_ground_pivot(self) -> int:
         """Get the Y coordinate of the drawing's bottom anchor point plus ground offset."""
-        return self.model.drawbox.bottom_left.y + self.model.ground_offset
+        return self.entity.get_ground_pivot()
 
     def draw(self) -> None:
-        """Render the static image drawing inside its BoundingBox using arcade."""
+        """Render the static image drawing inside its BoundingBox using StaticImageRenderer."""
         if not self._texture:
             try:
                 self._texture = arcade.load_texture(self.model.image)
@@ -56,12 +69,4 @@ class StaticImageSceneryRenderer(BaseDrawableRenderer):
                 logger.debug("Failed to load texture for %s: %s", self.model.image, e)
                 return
 
-        if self._texture:
-            width = self.model.drawbox.top_right.x - self.model.drawbox.bottom_left.x
-            height = self.model.drawbox.top_right.y - self.model.drawbox.bottom_left.y
-            cx = self.model.drawbox.bottom_left.x + width / 2.0
-            cy = self.model.drawbox.bottom_left.y + height / 2.0
-            rect = arcade.rect.XYWH(cx, cy, width, height)
-
-            with contextlib.suppress(RuntimeError):
-                arcade.draw_texture_rect(self._texture, rect)
+        StaticImageRenderer.draw_texture(self._texture, self.model.drawbox)

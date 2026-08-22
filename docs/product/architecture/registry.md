@@ -147,8 +147,8 @@ class BaseDrawableRenderer(ABC):
 ```
 
 #### Built-In Drawable Types:
-- `"static_img_object"`: Draws a static image texture at a fixed coordinate (`StaticImageSceneryRenderer`).
-- `"animated_sprite"`: Draws an animated sprite/character driven by an assigned `movement_registry` controller (`AnimatedSpriteRenderer`).
+- `"static_img_object"`: Draws a static image texture at a fixed coordinate (`StaticImageDrawable`).
+- `"animated_sprite"`: Draws an animated sprite/character driven by an assigned `movement_registry` controller (`AnimatedSpriteDrawable`).
 
 ---
 
