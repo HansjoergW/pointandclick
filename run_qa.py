@@ -12,9 +12,11 @@ Usage:
     poetry run python run_qa.py
 """
 
+import json
 import subprocess
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass
@@ -44,13 +46,77 @@ def run_check(name: str, command: list[str]) -> CheckResult:
     print(SEPARATOR)
     print(f"  Command: {' '.join(command)}\n")
 
-    result = subprocess.run(command, cwd=".")  # noqa: S603
+    result = subprocess.run(command, cwd=".")
     passed = result.returncode == 0
 
     status = "PASSED" if passed else "FAILED"
     print(f"\n  -> {name}: {status}")
 
     return CheckResult(name=name, passed=passed, return_code=result.returncode)
+
+
+def check_coverage_thresholds(
+    json_report_path: Path, min_module_cov: float = 80.0, min_total_cov: float = 90.0
+) -> CheckResult:
+    """Validate coverage data against per-module and total thresholds.
+
+    Args:
+        json_report_path: Path to coverage.json file.
+        min_module_cov: Minimum required coverage percentage for each module.
+        min_total_cov: Minimum required total coverage percentage.
+
+    Returns:
+        CheckResult indicating whether all coverage thresholds were satisfied.
+    """
+    name = f"Coverage Thresholds (Per-Module >= {min_module_cov:.0f}%, Total > {min_total_cov:.0f}%)"
+    print(f"\n{SEPARATOR}")
+    print(f"  {name}")
+    print(SEPARATOR)
+
+    if not json_report_path.exists():
+        print(f"  [FAIL] Coverage report file not found: {json_report_path}")
+        return CheckResult(name=name, passed=False, return_code=1)
+
+    with open(json_report_path, encoding="utf-8") as f:
+        data = json.load(f)
+
+    files_data = data.get("files", {})
+    module_failures: list[str] = []
+    total_statements = 0
+    total_covered = 0
+
+    for file_path, info in sorted(files_data.items()):
+        summary = info.get("summary", {})
+        num_stmts = summary.get("num_statements", 0)
+        covered_stmts = summary.get("covered_lines", 0)
+        pct = summary.get("percent_covered", 0.0)
+
+        total_statements += num_stmts
+        total_covered += covered_stmts
+
+        if num_stmts > 0 and pct < min_module_cov:
+            module_failures.append(f"{file_path}: {pct:.1f}% (< {min_module_cov:.0f}%)")
+
+    total_pct = (total_covered / total_statements * 100.0) if total_statements > 0 else 0.0
+    passed = True
+
+    print(f"  Total Coverage: {total_pct:.2f}% (Target: > {min_total_cov:.0f}%)")
+
+    if total_pct <= min_total_cov:
+        passed = False
+        print(f"  [FAIL] Total coverage {total_pct:.2f}% is not above threshold {min_total_cov:.0f}%.")
+
+    if module_failures:
+        passed = False
+        print(f"  [FAIL] {len(module_failures)} module(s) below {min_module_cov:.0f}% threshold:")
+        for fail in module_failures:
+            print(f"         - {fail}")
+    else:
+        print(f"  [PASS] All modules meet or exceed {min_module_cov:.0f}% coverage.")
+
+    status = "PASSED" if passed else "FAILED"
+    print(f"\n  -> {name}: {status}")
+    return CheckResult(name=name, passed=passed, return_code=0 if passed else 1)
 
 
 def main() -> None:
@@ -63,12 +129,18 @@ def main() -> None:
         ("Ruff Format Check", [sys.executable, "-m", "ruff", "format", "--check", "src/", "tests/"]),
         ("Ruff Lint Check", [sys.executable, "-m", "ruff", "check", "src/", "tests/"]),
         ("Pyright Type Check", [sys.executable, "-m", "pyright", "src/"]),
-        ("Pytest + Coverage", [sys.executable, "-m", "pytest", "tests/", "-v", "--tb=short"]),
+        ("Pytest Execution", [sys.executable, "-m", "pytest", "tests/", "-v", "--tb=short"]),
     ]
 
     results: list[CheckResult] = []
     for name, command in checks:
         results.append(run_check(name, command))
+
+    # Evaluate coverage metrics from generated coverage.json
+    cov_result = check_coverage_thresholds(
+        json_report_path=Path("coverage.json"), min_module_cov=80.0, min_total_cov=90.0
+    )
+    results.append(cov_result)
 
     # --- Summary ---
     print(f"\n\n{SEPARATOR}")
@@ -90,6 +162,9 @@ def main() -> None:
         print(f"  {len(failed)} check(s) failed: {', '.join(failed)}")
     print(SEPARATOR)
     print()
+
+    if not all_passed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

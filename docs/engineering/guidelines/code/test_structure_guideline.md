@@ -114,3 +114,32 @@ from game.main import PointAndClickGame  # ERROR: should be an integration test
 
 ---
 
+## CDE-TST-005 Test Coverage Thresholds
+
+**Description:** Code coverage is measured across all Python modules under `src/`. Each non-empty source module must achieve at least 80% statement coverage, and the overall codebase coverage must be strictly greater than 90%.
+
+### Examples
+#### Good
+> [!TIP]
+> All modules maintain >= 80% coverage and total codebase coverage exceeds 90%.
+```text
+src/pacframework/core/scene/scene_manager.py: 91%
+src/pacframework/core/navigation/pathfinding.py: 97%
+TOTAL: 92.4% (> 90%)
+```
+
+#### Bad
+> [!WARNING]
+> Individual modules falling below 80% or overall project coverage below 90%.
+```text
+src/pacframework/presentation/ui/menu_ui.py: 58% (< 80%)
+TOTAL: 83.0% (<= 90%)
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-005-C-01 | Verify via QA runner that every module has >= 80% coverage and total coverage is > 90%. | Tool | `run_qa.py::check_coverage_thresholds` |
+
+---
+

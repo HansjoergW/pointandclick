@@ -31,3 +31,7 @@ localtools/
 !localtools/README.md
 
 keys.env
+
+# coverage
+.coverage
+coverage.json
