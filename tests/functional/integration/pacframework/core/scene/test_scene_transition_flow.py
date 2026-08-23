@@ -21,50 +21,50 @@ def test_scene_transition_flow():
 
     Given:
         - SceneManager initialized with valid scenes path and assets path.
-        - Scene 'room_street' loaded with active player and entities.
+        - Scene 'scene_primary' loaded with active player and entities.
 
     When:
-        - Player enters 'room_alley' via entrance 'room_street'.
+        - Player enters 'scene_secondary' via entrance 'scene_primary'.
         - SceneSection updates its asset and entity cache.
 
     Then:
-        - Current scene ID is 'room_alley'.
-        - Player spawn position matches the configured entrance 'room_street' in 'room_alley'.
+        - Current scene ID is 'scene_secondary'.
+        - Player spawn position matches the configured entrance 'scene_primary' in 'scene_secondary'.
         - Scene entities are cleaned and re-registered for the new scene.
     """
     sm = SceneManager(SCENES_PATH, ASSETS_PATH)
     player = PlayerCharacterEntity(x=100.0, y=50.0)
     section = SceneSection(sm, player)
 
-    # 1. Initial scene: room_street
-    scene_street = sm.load_scene("room_street")
+    # 1. Initial scene: scene_primary
+    scene_primary = sm.load_scene("scene_primary")
     section._update_scene_assets()
 
     assert sm.current_scene is not None
-    assert sm.current_scene.id == "room_street"
-    assert sm.get_entity("old_man") is not None
+    assert sm.current_scene.id == "scene_primary"
+    assert sm.get_entity("npc_character") is not None
 
-    # 2. Transition to room_alley with entrance "room_street"
-    scene_alley = sm.load_scene("room_alley")
-    entrance = scene_alley.player.entrances["room_street"]
+    # 2. Transition to scene_secondary with entrance "scene_primary"
+    scene_secondary = sm.load_scene("scene_secondary")
+    entrance = scene_secondary.player.entrances["scene_primary"]
     player.x = float(entrance.position.x)
     player.y = float(entrance.position.y)
     section._update_scene_assets()
 
-    assert sm.current_scene.id == "room_alley"
+    assert sm.current_scene.id == "scene_secondary"
     assert player.x == 520.0
     assert player.y == 75.0
-    # old_man from street is no longer registered in alley
-    assert sm.get_entity("old_man") is None
+    # npc_character from primary scene is no longer registered in secondary scene
+    assert sm.get_entity("npc_character") is None
 
-    # 3. Transition back to room_street via entrance "room_alley"
-    scene_street = sm.load_scene("room_street")
-    entrance_street = scene_street.player.entrances["room_alley"]
-    player.x = float(entrance_street.position.x)
-    player.y = float(entrance_street.position.y)
+    # 3. Transition back to scene_primary via entrance "scene_secondary"
+    scene_primary = sm.load_scene("scene_primary")
+    entrance_primary = scene_primary.player.entrances["scene_secondary"]
+    player.x = float(entrance_primary.position.x)
+    player.y = float(entrance_primary.position.y)
     section._update_scene_assets()
 
-    assert sm.current_scene.id == "room_street"
+    assert sm.current_scene.id == "scene_primary"
     assert player.x == 64.0
     assert player.y == 75.0
-    assert sm.get_entity("old_man") is not None
+    assert sm.get_entity("npc_character") is not None

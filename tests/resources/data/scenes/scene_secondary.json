@@ -1,13 +1,13 @@
 {
-  "id": "room_alley",
+  "id": "scene_secondary",
   "scenery": {
-    "background_image": "assets/backgrounds/seitengasse.png",
+    "background_image": "backgrounds/bg_scene_secondary.png",
     "foreground_image": null,
     "drawings": [
       {
-        "id": "rat",
+        "id": "patrol_secondary",
         "type": "animated_sprite",
-        "image": "assets/sprites/animals/rat.json",
+        "image": "sprites/animated/patrol_sprite.json",
         "scale": 0.5,
         "speed": 40.0,
         "ground_offset": 0,
@@ -33,7 +33,7 @@
     ],
     "initial_action": "wait",
     "entrances": {
-      "room_street": {
+      "scene_primary": {
         "position": [520, 75],
         "direction": "down"
       }
@@ -41,8 +41,8 @@
   },
   "hotspots": [
     {
-      "id": "trash_can",
-      "name": "Mülltonne",
+      "id": "container_box",
+      "name": "Container Box",
       "polygon": [
         [296, 48],
         [350, 48],
@@ -51,13 +51,13 @@
       ],
       "walk_to": [350, 48],
       "actions": {
-        "look": "Eine verbeulte Mülltonne. Es riecht nicht gut.",
+        "look": "A synthetic container box.",
         "use": "ink:search_alley"
       }
     },
     {
-      "id": "exit_to_street",
-      "name": "Zurück zur Straße",
+      "id": "exit_to_primary",
+      "name": "Back to Primary Scene",
       "polygon": [
         [450, 65],
         [550, 65],
@@ -66,7 +66,7 @@
       ],
       "walk_to": [525, 75],
       "actions": {
-        "walk": "change_scene:room_street"
+        "walk": "change_scene:scene_primary"
       }
     }
   ]

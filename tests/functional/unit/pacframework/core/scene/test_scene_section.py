@@ -86,7 +86,7 @@ class TestSceneSection:
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         player = PlayerCharacterEntity(x=100, y=100)
         section = SceneSection(sm, player)
-        sm.load_scene("room_street")
+        sm.load_scene("scene_primary")
         section._update_scene_assets()
 
         assert section._background_texture is not None
@@ -96,7 +96,7 @@ class TestSceneSection:
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         player = PlayerCharacterEntity(x=100, y=100)
         section = SceneSection(sm, player)
-        sm.load_scene("room_street")
+        sm.load_scene("scene_primary")
         section.draw_background(640, 360)
         section.draw_foreground(640, 360)
 
@@ -115,7 +115,7 @@ class TestSceneSection:
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         player = PlayerCharacterEntity(x=100, y=100)
         section = SceneSection(sm, player)
-        sm.load_scene("room_street")
+        sm.load_scene("scene_primary")
         section.draw_debug()
         section.debug_mode = True
         section.draw_debug()
@@ -125,7 +125,7 @@ class TestSceneSection:
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         player = PlayerCharacterEntity(x=100, y=50)
         section = SceneSection(sm, player)
-        sm.load_scene("room_street")
+        sm.load_scene("scene_primary")
 
         action_records = []
         section.on_hotspot_action = lambda hotspot, item: action_records.append((hotspot.id, item))
@@ -158,7 +158,7 @@ class TestSceneSection:
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         player = PlayerCharacterEntity(x=100, y=50)
         section = SceneSection(sm, player)
-        sm.load_scene("room_street")
+        sm.load_scene("scene_primary")
         section.debug_mode = True
 
         # Render debug with entities present (room_street has old_man and gem_ring hotspots attached to entities)

@@ -11,9 +11,9 @@ SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
 
 
 def test_scene_loader_valid_scene():
-    scene = SceneLoader.load_scene(SCENES_PATH, "room_street")
+    scene = SceneLoader.load_scene(SCENES_PATH, "scene_primary")
     assert isinstance(scene, SceneModel)
-    assert scene.id == "room_street"
+    assert scene.id == "scene_primary"
 
 
 def test_scene_loader_not_found():

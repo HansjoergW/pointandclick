@@ -13,15 +13,15 @@ class TestSceneManager:
 
     def test_load_scene(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
-        scene = sm.load_scene("room_street")
-        assert scene.id == "room_street"
+        scene = sm.load_scene("scene_primary")
+        assert scene.id == "scene_primary"
         assert len(scene.hotspots) == 4
 
         # Verify drawings are loaded
         assert len(scene.scenery.drawings) == 8
         drawing = scene.scenery.drawings[0]
         assert drawing.draw_type == "static_img_object"
-        assert drawing.image == "assets/objects/lantern.png"
+        assert drawing.image == "objects/static_box.png"
         assert drawing.drawbox.bottom_left.y == 65
         assert drawing.drawbox.top_right.x == 270
         assert drawing.drawbox.top_right.y == 213
@@ -29,7 +29,7 @@ class TestSceneManager:
 
     def test_point_in_walkbox(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
-        scene = sm.load_scene("room_street")
+        scene = sm.load_scene("scene_primary")
         walkbox = scene.player.walkbox
         cx = sum(p.x for p in walkbox.vertices) / len(walkbox.vertices)
         cy = sum(p.y for p in walkbox.vertices) / len(walkbox.vertices)
@@ -38,26 +38,26 @@ class TestSceneManager:
 
     def test_hotspot_detection(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
-        scene = sm.load_scene("room_street")
+        scene = sm.load_scene("scene_primary")
 
-        mock_old_man = Mock()
-        mock_old_man.x = 390.0
-        mock_old_man.y = 80.0
-        mock_old_man.radius = 16.0
-        sm.register_entity("old_man", mock_old_man)
+        mock_npc = Mock()
+        mock_npc.x = 390.0
+        mock_npc.y = 80.0
+        mock_npc.radius = 16.0
+        sm.register_entity("npc_character", mock_npc)
 
-        old_man_hs = next(hs for hs in scene.hotspots if hs.id == "old_man")
-        if old_man_hs.polygon:
-            poly = old_man_hs.polygon
-            cx = sum(p.x for p in poly.vertices) / len(poly.vertices) + mock_old_man.x
-            cy = sum(p.y for p in poly.vertices) / len(poly.vertices) + mock_old_man.y
+        npc_hs = next(hs for hs in scene.hotspots if hs.id == "npc_character")
+        if npc_hs.polygon:
+            poly = npc_hs.polygon
+            cx = sum(p.x for p in poly.vertices) / len(poly.vertices) + mock_npc.x
+            cy = sum(p.y for p in poly.vertices) / len(poly.vertices) + mock_npc.y
         else:
-            cx = mock_old_man.x
-            cy = mock_old_man.y + mock_old_man.radius * 2.0
+            cx = mock_npc.x
+            cy = mock_npc.y + mock_npc.radius * 2.0
 
         hotspot = sm.get_hotspot_at(cx, cy)
         assert hotspot is not None
-        assert hotspot.id == "old_man"
+        assert hotspot.id == "npc_character"
 
         walkbox = scene.player.walkbox
         w_cx = sum(p.x for p in walkbox.vertices) / len(walkbox.vertices)

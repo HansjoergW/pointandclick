@@ -1,6 +1,6 @@
 {
   "sprite_id": "player",
-  "image": "assets/sprites/player/player_sheet.png",
+  "image": "player_sheet.png",
   "frame_size": {
     "width": 64,
     "height": 64

@@ -27,8 +27,8 @@ def default_config() -> PACGameConfig:
         screen_width=640,
         screen_height=360,
         screen_title="Test Adventure",
-        starting_scene="room_street",
-        initial_items=["small_key"],
+        starting_scene="scene_primary",
+        initial_items=["key_secondary"],
     )
 
 
@@ -37,7 +37,7 @@ def test_mouse_motion_hover_bars(default_config: PACGameConfig):
     win = arcade.Window(640, 360, visible=False)
     view = PACGameplayView(default_config)
     win.show_view(view)
-    view.setup("room_street")
+    view.setup("scene_primary")
 
     # Hover top -> MenuUI shows
     view.on_mouse_motion(320, 350, 0, 0)
@@ -50,7 +50,7 @@ def test_mouse_motion_hover_bars(default_config: PACGameConfig):
     # Hover bottom -> InventoryUI shows
     view.on_mouse_motion(130, 10, 0, 0)
     assert view.inventory_ui.enabled is True
-    assert view.inventory_ui.hovered_item_id == "small_key"
+    assert view.inventory_ui.hovered_item_id == "key_secondary"
 
     # Move mouse up -> InventoryUI hides
     view.on_mouse_motion(320, 100, 0, 0)
@@ -63,7 +63,7 @@ def test_gameplay_view_draw_and_clicks(default_config: PACGameConfig):
     win = arcade.Window(640, 360, visible=False)
     view = PACGameplayView(default_config)
     win.show_view(view)
-    view.setup("room_street")
+    view.setup("scene_primary")
 
     # 1. on_draw with different UI overlays active
     view.inventory_ui.enabled = True
@@ -113,8 +113,8 @@ def test_pac_gameplay_view_with_custom_ui_container(default_config: PACGameConfi
 def test_evaluate_condition_variable(default_config: PACGameConfig):
     """Verify variable evaluation against Ink story and inventory state."""
     view = PACGameplayView(default_config)
-    view.setup("room_street")
+    view.setup("scene_primary")
 
-    # Inventory check fallback: has_small_key
-    assert view.evaluate_condition_variable("has_small_key") is True
+    # Inventory check fallback: has_key_secondary
+    assert view.evaluate_condition_variable("has_key_secondary") is True
     assert view.evaluate_condition_variable("has_non_existent_item") is False

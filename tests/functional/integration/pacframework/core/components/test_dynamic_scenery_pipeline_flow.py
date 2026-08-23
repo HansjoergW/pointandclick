@@ -23,7 +23,7 @@ def test_dynamic_scenery_pipeline_flow():
         - movement_registry
 
     Given:
-        - Valid 'room_street.json' containing multiple dynamic scenery drawings (animated sprites, static images).
+        - Valid 'scene_primary.json' containing multiple dynamic scenery drawings (animated sprites, static images).
 
     When:
         - Scene is loaded and parsed through Pydantic models.
@@ -32,26 +32,26 @@ def test_dynamic_scenery_pipeline_flow():
 
     Then:
         - All registered drawing types are converted into valid Drawable instances.
-        - Dynamic entities (patrolling old_man, rat, bat, smoke) are spawned and registered.
+        - Dynamic entities (npc_character, patrol_entity, ellipse_entity) are spawned and registered.
         - Drawables are sorted in descending ground_pivot order.
     """
-    scene_model = SceneLoader.load_scene(SCENES_PATH, "room_street")
-    assert scene_model.id == "room_street"
+    scene_model = SceneLoader.load_scene(SCENES_PATH, "scene_primary")
+    assert scene_model.id == "scene_primary"
 
     sm = SceneManager(SCENES_PATH, ASSETS_PATH)
     player = PlayerCharacterEntity(x=100.0, y=50.0)
     section = SceneSection(sm, player)
 
-    sm.load_scene("room_street")
+    sm.load_scene("scene_primary")
     section._update_scene_assets()
 
     # Verify scenery renderers were created
     assert len(section._scenery_renderers) > 0
 
     # Verify registered entities exist
-    assert sm.get_entity("old_man") is not None
-    assert sm.get_entity("rat") is not None
-    assert sm.get_entity("bat") is not None
+    assert sm.get_entity("npc_character") is not None
+    assert sm.get_entity("patrol_entity") is not None
+    assert sm.get_entity("ellipse_entity") is not None
 
     # Render frame to verify pipeline execution without exceptions
     section.on_draw()

@@ -18,10 +18,10 @@ from pacframework.core.scene.scene_manager import SceneManager
 
 def test_cutscene_runner_step_execution():
     """Test step execution sequence (pause, face, walk, dialog, resume)."""
-    scenes_path = Path("assets/data/scenes")
-    assets_path = Path("assets")
+    scenes_path = Path(__file__).resolve().parents[5] / "resources" / "data" / "scenes"
+    assets_path = Path(__file__).resolve().parents[5] / "resources"
     scene_manager = SceneManager(scenes_path, assets_path)
-    scene_manager.load_scene("room_street")
+    scene_manager.load_scene("scene_primary")
 
     player = PlayerCharacterEntity(x=540.0, y=50.0)
     npc = MovingEntity(
@@ -30,7 +30,7 @@ def test_cutscene_runner_step_execution():
         movement_controller=PatrolMovementController([Point(x=300, y=80), Point(x=200, y=80)], patrol_mode="pingpong"),
     )
     scene_manager.register_entity("player", player)
-    scene_manager.register_entity("old_man", npc)
+    scene_manager.register_entity("npc_character", npc)
 
     triggered_dialogs = []
     dialog_active = False
@@ -47,18 +47,18 @@ def test_cutscene_runner_step_execution():
     )
 
     steps = [
-        CutsceneStepPauseEntity(action="pause_entity", entity_id="old_man"),
-        CutsceneStepFaceEntity(action="face_entity", entity_id="old_man", direction="right"),
+        CutsceneStepPauseEntity(action="pause_entity", entity_id="npc_character"),
+        CutsceneStepFaceEntity(action="face_entity", entity_id="npc_character", direction="right"),
         CutsceneStepWalkTo(
             action="walk_to",
             entity_id="player",
             target="relative_entity",
-            target_entity_id="old_man",
+            target_entity_id="npc_character",
             offset=Point(x=35, y=0),
         ),
         CutsceneStepFaceEntity(action="face_entity", entity_id="player", direction="left"),
         CutsceneStepStartDialog(action="start_dialog", dialog="ink:npc_talk"),
-        CutsceneStepResumeEntity(action="resume_entity", entity_id="old_man"),
+        CutsceneStepResumeEntity(action="resume_entity", entity_id="npc_character"),
     ]
 
     runner.start_cutscene("test_seq", steps)

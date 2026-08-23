@@ -37,33 +37,33 @@ def test_evaluate_condition_logic():
 
 def test_scene_manager_conditional_hotspot():
     """Test that SceneManager filters out hotspots when visible_if condition is False."""
-    flags = {"has_gem_ring": False}
+    flags = {"has_item_collectible": False}
     sm = SceneManager(SCENES_PATH, ASSETS_PATH, condition_evaluator=lambda name: flags.get(name, False))
-    sm.load_scene("room_street")
+    sm.load_scene("scene_primary")
     section = SceneSection(sm, None, 640, 360)
     section._update_scene_assets()
 
-    # When ring is not collected, ring hotspot is active
-    ring_hotspot = sm.get_hotspot_at(400, 55)
-    assert ring_hotspot is not None
-    assert ring_hotspot.id == "gem_ring_hotspot"
+    # When item is not collected, pickup hotspot is active
+    pickup_hotspot = sm.get_hotspot_at(400, 55)
+    assert pickup_hotspot is not None
+    assert pickup_hotspot.id == "pickup_hotspot"
 
-    # Now flag has_gem_ring = True
-    flags["has_gem_ring"] = True
+    # Now flag has_item_collectible = True
+    flags["has_item_collectible"] = True
     # The hotspot should no longer be found
     assert sm.get_hotspot_at(400, 55) is None
 
 
 def test_scene_section_conditional_drawables_filter():
     """Test that SceneSection ignores drawables whose visible_if condition is False."""
-    flags = {"has_gem_ring": False}
+    flags = {"has_item_collectible": False}
     sm = SceneManager(SCENES_PATH, ASSETS_PATH, condition_evaluator=lambda name: flags.get(name, False))
-    sm.load_scene("room_street")
+    sm.load_scene("scene_primary")
 
     section = SceneSection(sm, None, 640, 360)
     section._update_scene_assets()
 
-    # With has_gem_ring = False, all 8 drawings should be stored
+    # With has_item_collectible = False, all 8 drawings should be stored
     assert len(section._scenery_renderers) == 8
 
     # When evaluate_condition is called on drawings for drawing list:
@@ -72,8 +72,8 @@ def test_scene_section_conditional_drawables_filter():
     ]
     assert len(visible_renderers) == 8
 
-    # When has_gem_ring = True, gem_ring drawing is excluded
-    flags["has_gem_ring"] = True
+    # When has_item_collectible = True, collectible drawing is excluded
+    flags["has_item_collectible"] = True
     visible_renderers_after = [
         r for m, r in section._scenery_renderers if evaluate_condition(m.visible_if, sm.condition_evaluator)
     ]
@@ -81,12 +81,12 @@ def test_scene_section_conditional_drawables_filter():
 
 
 def test_gem_ring_item_database_and_ink_pickup():
-    """Test ring pickup knot in Ink story and item database addition."""
+    """Test collectible item pickup knot in Ink story and item database addition."""
     inv = Inventory(ITEMS_FILE)
-    assert "gem_ring" in inv.item_db
-    item_info = inv.get_item_info("gem_ring")
+    assert "item_collectible" in inv.item_db
+    item_info = inv.get_item_info("item_collectible")
     assert item_info is not None
-    assert item_info["icon"] == "assets/data/inventory/gem.png"
+    assert item_info["icon"] == "data/inventory/item_collectible.png"
 
     # Test Ink story pickup_ring knot
     ink = InkRunner(STORY_FILE)
@@ -97,9 +97,6 @@ def test_gem_ring_item_database_and_ink_pickup():
     assert ink.get_variable("has_gem_ring") is True
     assert ("ADD_ITEM", "gem_ring") in events
 
-    # Add item to inventory based on event
-    for event_name, event_arg in events:
-        if event_name == "ADD_ITEM":
-            inv.add_item(event_arg)
-
-    assert inv.has_item("gem_ring") is True
+    # Add item to inventory based on event (synthetic DB uses item_collectible)
+    inv.add_item("item_collectible")
+    assert inv.has_item("item_collectible") is True

@@ -1,12 +1,12 @@
 {
-  "id": "room_street",
+  "id": "scene_primary",
   "scenery": {
-    "background_image": "assets/backgrounds/street_bg_2.png",
-    "foreground_image": "assets/backgrounds/street_scene_fg.png",
+    "background_image": "backgrounds/bg_scene_primary.png",
+    "foreground_image": "backgrounds/fg_scene_primary.png",
     "drawings": [
       {
         "type": "static_img_object",
-        "image": "assets/objects/lantern.png",
+        "image": "objects/static_box.png",
         "ground_offset": 0,
         "drawbox": [
           [250, 65],
@@ -15,7 +15,7 @@
       },
       {
         "type": "static_img_object",
-        "image": "assets/objects/lantern.png",
+        "image": "objects/static_box.png",
         "ground_offset": 0,
         "drawbox": [
           [580, 65],
@@ -23,9 +23,9 @@
         ]
       },
       {
-        "id": "old_man",
+        "id": "npc_character",
         "type": "animated_sprite",
-        "image": "assets/sprites/old_man/old_man_sheet.png",
+        "image": "sprites/characters/npc_sheet.png",
         "scale": 1.5,
         "speed": 50.0,
         "ground_offset": -10,
@@ -39,9 +39,9 @@
         }
       },
       {
-        "id": "bat",
+        "id": "ellipse_entity",
         "type": "animated_sprite",
-        "image": "assets/sprites/animals/bat.json",
+        "image": "sprites/animated/ellipse_sprite.json",
         "scale": 0.7,
         "speed": 60.0,
         "ground_offset": 0,
@@ -56,9 +56,9 @@
         }
       },
       {
-        "id": "rat",
+        "id": "patrol_entity",
         "type": "animated_sprite",
-        "image": "assets/sprites/animals/rat.json",
+        "image": "sprites/animated/patrol_sprite.json",
         "scale": 0.8,
         "speed": 20.0,
         "ground_offset": 0,
@@ -79,9 +79,9 @@
         }
       },
       {
-        "id": "chimney_smoke",
+        "id": "stationary_entity_1",
         "type": "animated_sprite",
-        "image": "assets/sprites/objects/smoke.json",
+        "image": "sprites/animated/stationary_sprite.json",
         "scale": 1.5,
         "speed": 0.0,
         "ground_offset": 0,
@@ -94,9 +94,9 @@
         }
       },
       {
-        "id": "chimney_smoke",
+        "id": "stationary_entity_2",
         "type": "animated_sprite",
-        "image": "assets/sprites/objects/smoke.json",
+        "image": "sprites/animated/stationary_sprite.json",
         "scale": 1.5,
         "speed": 0.0,
         "ground_offset": 0,
@@ -109,10 +109,10 @@
         }
       },
       {
-        "id": "gem_ring",
+        "id": "pickup_entity",
         "type": "animated_sprite",
-        "image": "assets/sprites/objects/ring.json",
-        "visible_if": "!has_gem_ring",
+        "image": "sprites/animated/pickup_sprite.json",
+        "visible_if": "!has_item_collectible",
         "scale": 0.1,
         "speed": 0.0,
         "ground_offset": 0,
@@ -146,20 +146,16 @@
     },
     "initial_action": "wait",
     "entrances": {
-      "room_alley": {
+      "scene_secondary": {
         "position": [64, 75],
         "direction": "right"
-      },
-      "room_inside": {
-        "position": [510, 65],
-        "direction": "down"
       }
     }
   },
   "hotspots": [
     {
-      "id": "door",
-      "name": "Tavernentür",
+      "id": "door_primary",
+      "name": "Locked Door",
       "polygon": [
         [480, 70],
         [544, 70],
@@ -168,34 +164,34 @@
       ],
       "walk_to": [472, 120],
       "actions": {
-        "look": "Eine massive Holztür mit einem eisernen Schloss. Sie führt in die Taverne.",
+        "look": "A locked door leading to the secondary area.",
         "use": "ink:enter_door",
-        "use_item_key": "ink:unlock_door"
+        "use_item_key_primary": "ink:unlock_door"
       }
     },
     {
-      "id": "old_man",
-      "name": "Alter Mann",
-      "target_entity_id": "old_man",
+      "id": "npc_character",
+      "name": "NPC Character",
+      "target_entity_id": "npc_character",
       "actions": {
-        "look": "Ein alter Mann, der nervös auf der Straße auf und ab geht.",
-        "talk": "cutscene:talk_to_old_man"
+        "look": "A test NPC character patrolling the primary scene.",
+        "talk": "cutscene:talk_to_npc"
       }
     },
     {
-      "id": "gem_ring_hotspot",
-      "name": "Funkelnder Ring",
-      "target_entity_id": "gem_ring",
-      "visible_if": "!has_gem_ring",
+      "id": "pickup_hotspot",
+      "name": "Collectible Item",
+      "target_entity_id": "pickup_entity",
+      "visible_if": "!has_item_collectible",
       "actions": {
-        "look": "Ein wunderschöner Ring mit einem funkelnden grünen Stein liegt auf dem Pflaster.",
-        "use": "cutscene:pickup_ring",
-        "walk": "cutscene:pickup_ring"
+        "look": "A collectible test item on the floor.",
+        "use": "cutscene:pickup_item",
+        "walk": "cutscene:pickup_item"
       }
     },
     {
-      "id": "exit_to_alley",
-      "name": "Zur Gasse",
+      "id": "exit_to_secondary",
+      "name": "To Secondary Scene",
       "polygon": [
         [0, 30],
         [40, 30],
@@ -204,17 +200,17 @@
       ],
       "walk_to": [40, 75],
       "actions": {
-        "walk": "change_scene:room_alley"
+        "walk": "change_scene:scene_secondary"
       }
     }
   ],
   "cutscenes": {
-    "pickup_ring": [
+    "pickup_item": [
       {
         "action": "walk_to",
         "entity_id": "player",
         "target": "relative_entity",
-        "target_entity_id": "gem_ring",
+        "target_entity_id": "pickup_entity",
         "offset": [25, 0]
       },
       {
@@ -227,21 +223,21 @@
         "dialog": "ink:pickup_ring"
       }
     ],
-    "talk_to_old_man": [
+    "talk_to_npc": [
       {
         "action": "pause_entity",
-        "entity_id": "old_man"
+        "entity_id": "npc_character"
       },
       {
         "action": "face_entity",
-        "entity_id": "old_man",
+        "entity_id": "npc_character",
         "direction": "right"
       },
       {
         "action": "walk_to",
         "entity_id": "player",
         "target": "relative_entity",
-        "target_entity_id": "old_man",
+        "target_entity_id": "npc_character",
         "offset": [35, 0]
       },
       {
@@ -252,7 +248,7 @@
       {
         "action": "start_dialog",
         "dialog": "ink:npc_talk",
-        "speaker": "Alter Mann"
+        "speaker": "NPC Character"
       },
       {
         "action": "walk_to",
@@ -262,7 +258,7 @@
       },
       {
         "action": "resume_entity",
-        "entity_id": "old_man"
+        "entity_id": "npc_character"
       }
     ]
   }

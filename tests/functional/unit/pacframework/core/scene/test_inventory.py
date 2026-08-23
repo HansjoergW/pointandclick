@@ -11,23 +11,23 @@ class TestInventory:
 
     def test_add_and_has_item(self):
         inv = Inventory(ITEMS_FILE)
-        assert inv.has_item("key") is False
-        assert inv.add_item("key") is True
-        assert inv.has_item("key") is True
+        assert inv.has_item("key_primary") is False
+        assert inv.add_item("key_primary") is True
+        assert inv.has_item("key_primary") is True
 
     def test_add_duplicate_item(self):
         inv = Inventory(ITEMS_FILE)
-        inv.add_item("key")
-        assert inv.add_item("key") is False
+        inv.add_item("key_primary")
+        assert inv.add_item("key_primary") is False
 
     def test_remove_item(self):
         inv = Inventory(ITEMS_FILE)
-        inv.add_item("key")
-        assert inv.remove_item("key") is True
-        assert inv.has_item("key") is False
+        inv.add_item("key_primary")
+        assert inv.remove_item("key_primary") is True
+        assert inv.has_item("key_primary") is False
 
     def test_item_info(self):
         inv = Inventory(ITEMS_FILE)
-        info = inv.get_item_info("key")
+        info = inv.get_item_info("key_primary")
         assert info is not None
-        assert info["name"] == "Rostiger Schlüssel"
+        assert info["name"] == "Primary Key"
