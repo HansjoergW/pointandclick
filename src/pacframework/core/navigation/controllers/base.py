@@ -1,7 +1,8 @@
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.geometry import Point, Polygon
 
 if TYPE_CHECKING:
     from pacframework.core.scene.entities import MovingEntity
@@ -9,6 +10,9 @@ if TYPE_CHECKING:
 
 class MovementController(ABC):
     """Abstract base class for movement patterns."""
+
+    def __init__(self) -> None:
+        self.on_arrival: Callable[[], None] | None = None
 
     @abstractmethod
     def update(self, delta_time: float, entity: "MovingEntity") -> None:
@@ -32,6 +36,23 @@ class MovementController(ABC):
     def waypoints(self, value: list[Point]) -> None:
         """Set the current list of waypoints."""
         pass
+
+
+@runtime_checkable
+class NavigableMovementController(Protocol):
+    """Protocol for movement controllers capable of navigating to target coordinates."""
+
+    on_arrival: Callable[[], None] | None
+
+    def set_destination(
+        self,
+        entity: "MovingEntity",
+        target: Point,
+        walkbox: Polygon | None = None,
+        on_arrival: Callable[[], None] | None = None,
+    ) -> None:
+        """Compute path to target and begin navigation."""
+        ...
 
 
 class StaticMovementController(MovementController):

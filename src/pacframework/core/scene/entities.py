@@ -10,10 +10,8 @@ from typing import Any, Protocol
 
 from pacframework.core.navigation.controllers.base import (
     MovementController,
+    NavigableMovementController,
     StaticMovementController,
-)
-from pacframework.core.navigation.controllers.destination import (
-    DestinationMovementController,
 )
 from pacframework.core.navigation.geometry import Point, Polygon
 
@@ -174,6 +172,17 @@ class MovingEntity(Entity):
         self.movement_controller.waypoints = value
 
     @property
+    def on_arrival(self) -> Callable[[], None] | None:
+        """Get the on_arrival callback from the active movement controller."""
+        return getattr(self.movement_controller, "on_arrival", None)
+
+    @on_arrival.setter
+    def on_arrival(self, value: Callable[[], None] | None) -> None:
+        """Set the on_arrival callback on the active movement controller."""
+        if hasattr(self.movement_controller, "on_arrival"):
+            self.movement_controller.on_arrival = value
+
+    @property
     def current_direction(self) -> str:
         """Get cardinal direction string derived from facing angle."""
         angle_deg = math.degrees(self.facing_angle) % 360
@@ -207,6 +216,23 @@ class MovingEntity(Entity):
         """Set position directly and clear active movement."""
         super().set_position(x, y)
         self.waypoints.clear()
+        self.on_arrival = None
+
+    def set_destination(
+        self,
+        target: Point,
+        walkbox: Polygon | None = None,
+        on_arrival: Callable[[], None] | None = None,
+    ) -> None:
+        """Navigate to target coordinates using the active controller if navigable."""
+        if isinstance(self.movement_controller, NavigableMovementController):
+            self.movement_controller.set_destination(self, target, walkbox, on_arrival)
+        else:
+            logger.warning(
+                "set_destination called on %s with non-navigable controller: %s",
+                type(self).__name__,
+                type(self.movement_controller).__name__,
+            )
 
     def update(self, delta_time: float) -> None:
         """Advance entity movement and animation via its active movement controller."""
@@ -218,6 +244,20 @@ class MovingEntity(Entity):
     def on_destination_reached(self) -> None:
         """Hook called when final waypoint is reached."""
         pass
+
+
+def _create_default_destination_controller() -> MovementController:
+    """Create default destination movement controller dynamically via registry or fallback."""
+    from pacframework.core.components.movement import movement_registry
+
+    if movement_registry.has("destination"):
+        model_cls = movement_registry.get_config_model("destination")
+        config = model_cls()
+        return movement_registry.create(config)
+
+    from pacframework.core.navigation.controllers.destination import DestinationMovementController
+
+    return DestinationMovementController()
 
 
 class PlayerCharacterEntity(MovingEntity):
@@ -234,7 +274,9 @@ class PlayerCharacterEntity(MovingEntity):
         ground_offset: float = -10.0,
         render_y_offset: float = 0.0,
         perspective_scaling: Any = None,
+        movement_controller: MovementController | None = None,
     ) -> None:
+        resolved_controller = movement_controller or _create_default_destination_controller()
         super().__init__(
             x=x,
             y=y,
@@ -245,39 +287,5 @@ class PlayerCharacterEntity(MovingEntity):
             animator=animator,
             render_y_offset=render_y_offset,
             perspective_scaling=perspective_scaling,
-            movement_controller=DestinationMovementController(),
+            movement_controller=resolved_controller,
         )
-
-    @property
-    def on_arrival(self) -> Callable[[], None] | None:
-        """Get the on_arrival callback from the destination controller."""
-        if isinstance(self.movement_controller, DestinationMovementController):
-            ctrl: DestinationMovementController = self.movement_controller
-            return ctrl.on_arrival
-        return None
-
-    @on_arrival.setter
-    def on_arrival(self, value: Callable[[], None] | None) -> None:
-        """Set the on_arrival callback on the destination controller."""
-        if isinstance(self.movement_controller, DestinationMovementController):
-            ctrl: DestinationMovementController = self.movement_controller
-            ctrl.on_arrival = value
-
-    def set_position(self, x: float, y: float) -> None:
-        super().set_position(x, y)
-        self.on_arrival = None
-
-    def set_destination(
-        self,
-        target: Point,
-        walkbox: Polygon | None = None,
-        on_arrival: Callable[[], None] | None = None,
-    ) -> None:
-        if isinstance(self.movement_controller, DestinationMovementController):
-            ctrl: DestinationMovementController = self.movement_controller
-            ctrl.set_destination(self, target, walkbox, on_arrival)
-        else:
-            logger.warning(
-                "set_destination called on PlayerCharacterEntity with non-destination controller: %s",
-                type(self.movement_controller),
-            )

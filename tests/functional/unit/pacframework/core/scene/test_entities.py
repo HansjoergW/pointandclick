@@ -2,7 +2,7 @@ import math
 from pathlib import Path
 
 from pacframework.core.navigation.geometry import Point
-from pacframework.core.scene.entities import PlayerCharacterEntity
+from pacframework.core.scene.entities import MovingEntity, PlayerCharacterEntity
 from pacframework.rendering.animation.lpc import LPCSpriteSheet
 from pacframework.rendering.animation.provider import AnimationDirection
 from pacframework.rendering.drawables.player import PlayerDrawable
@@ -60,3 +60,33 @@ class TestPlayerCharacterEntity:
         player = PlayerCharacterEntity(x=150.0, y=150.0, animator=animator)
         drawable = PlayerDrawable(player)
         drawable.draw()
+
+
+class TestMovingEntity:
+    """Tests for MovingEntity base capabilities and protocol-based navigation."""
+
+    def test_moving_entity_with_destination_controller(self):
+        from pacframework.core.navigation.controllers.destination import DestinationMovementController
+
+        ctrl = DestinationMovementController()
+        entity = MovingEntity(x=10.0, y=20.0, speed=100.0, movement_controller=ctrl)
+        arrived = False
+
+        def on_arrive():
+            nonlocal arrived
+            arrived = True
+
+        entity.set_destination(Point(x=60, y=20), on_arrival=on_arrive)
+        assert entity.is_moving is True
+        assert entity.on_arrival is on_arrive
+
+        entity.update(0.6)
+        assert entity.x == 60.0
+        assert arrived is True
+        assert entity.is_moving is False
+
+    def test_moving_entity_with_static_controller_ignores_destination(self, caplog):
+        entity = MovingEntity(x=10.0, y=20.0)
+        entity.set_destination(Point(x=100, y=100))
+        assert entity.is_moving is False
+        assert "non-navigable controller" in caplog.text
