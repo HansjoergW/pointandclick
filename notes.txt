@@ -1,8 +1,6 @@
 next steps:
 - Multi-language
 
-- Spiel sollte wirklich praktisch nur konfigurativ definiert werdne können. noch zu viel Logik im Game Code.
-
 - Pfadfinder sollte "Objekte, die im Weg sind" beachten. z.B. ich kann nicht von hinten nach vorne durch eine Lampe hindurchlaufen.
   d.h., auf der Grundlinie, muss es so etwas wie einen blockierenden bereich geben, der nicht begehbar ist.
   oder definieren wir das über die Walkbox?
