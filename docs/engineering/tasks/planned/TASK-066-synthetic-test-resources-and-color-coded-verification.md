@@ -81,10 +81,11 @@ Decouple the functional and visual test suite from real production assets (`asse
 ### 2. Implementation Checklist & Files Changed
 
 #### Source & Resource Code Changes
-- [ ] **Component: Synthetic Asset Pipeline**
+- [ ] **Component: Synthetic Asset Pipeline & Resource Cleanup**
   - [NEW] [generator.py](file:///c:/ieu/projects/pointAndClick/tests/resources/generator.py)
+  - [DELETE] Old copied production assets under `tests/resources/sprites/`, `tests/resources/backgrounds/`, `tests/resources/objects/`
   - [NEW] Synthetic PNG assets under `tests/resources/backgrounds/`, `tests/resources/sprites/`, `tests/resources/objects/`
-  - [MODIFY] `tests/resources/data/` (Scene JSONs)
+  - [MODIFY] `tests/resources/data/` (Scene JSONs updated to reference synthetic assets)
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Component: Test Helpers & Verifiers**
