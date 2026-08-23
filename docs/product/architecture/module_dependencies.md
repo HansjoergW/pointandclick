@@ -55,10 +55,18 @@ classDiagram
 
     class GameplayView {
         +SceneManager scene_manager
-        +DialogUI dialog_ui
+        +DialogUIProtocol dialog_ui
+        +InventoryUIProtocol inventory_ui
+        +MenuUIProtocol menu_ui
         +SceneSection scene_section
         +setup()
         +on_key_press(symbol, modifiers)
+    }
+
+    class UIContainer {
+        +InventoryUIProtocol inventory_ui
+        +DialogUIProtocol dialog_ui
+        +MenuUIProtocol menu_ui
     }
 
     class SceneSection {
@@ -75,7 +83,7 @@ classDiagram
         +draw_debug()
     }
 
-    class DialogUI {
+    class DefaultDialogUI {
         +bool active (enabled)
         +bool modal
         +str speaker
@@ -88,12 +96,20 @@ classDiagram
         +on_key_press(symbol, modifiers)
     }
 
-    class InventoryUI {
+    class DefaultInventoryUI {
         +Inventory inventory
         +str selected_item_id
         +select_item(item_id)
+        +clear_selection()
         +get_selected_item()
         +on_draw()
+        +on_mouse_press(x, y, button, modifiers)
+    }
+
+    class DefaultMenuUI {
+        +list actions
+        +bool enabled
+        +draw()
         +on_mouse_press(x, y, button, modifiers)
     }
 

@@ -13,9 +13,15 @@ from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.inventory import Inventory
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.core.scene.scene_section import SceneSection
-from pacframework.presentation.ui.dialog_ui import DialogUI
-from pacframework.presentation.ui.inventory_ui import InventoryUI
-from pacframework.presentation.ui.menu_ui import MenuUI
+from pacframework.presentation.ui.container import UIContainer
+from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
+from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
+from pacframework.presentation.ui.menu_ui import DefaultMenuUI
+from pacframework.presentation.ui.protocols import (
+    DialogUIProtocol,
+    InventoryUIProtocol,
+    MenuUIProtocol,
+)
 from pacframework.rendering.animation.lpc import LPCSpriteSheet
 
 logger = logging.getLogger(__name__)
@@ -33,21 +39,25 @@ class GameplayView(arcade.View):
     def __init__(
         self,
         scene_manager: SceneManager | None = None,
-        dialog_ui: DialogUI | None = None,
+        dialog_ui: DialogUIProtocol | None = None,
         inventory: Inventory | None = None,
         player: PlayerCharacterEntity | None = None,
         ink_runner: InkRunner | None = None,
-        menu_ui: MenuUI | None = None,
+        menu_ui: MenuUIProtocol | None = None,
+        inventory_ui: InventoryUIProtocol | None = None,
+        ui: UIContainer | None = None,
     ) -> None:
         """Initialize the GameplayView and register its modular sections.
 
         Args:
             scene_manager: SceneManager instance.
-            dialog_ui: DialogUI instance.
+            dialog_ui: DialogUIProtocol instance.
             inventory: Inventory instance.
             player: PlayerCharacterEntity instance.
             ink_runner: InkRunner instance.
-            menu_ui: MenuUI instance.
+            menu_ui: MenuUIProtocol instance.
+            inventory_ui: InventoryUIProtocol instance.
+            ui: Optional UIContainer bundling all UI subsystems.
         """
         super().__init__()
         # Determine asset directories
@@ -63,12 +73,20 @@ class GameplayView(arcade.View):
         if self.scene_manager.condition_evaluator is None:
             self.scene_manager.condition_evaluator = self.evaluate_condition_variable
         animator = LPCSpriteSheet(sheet_path)
-        self.dialog_ui: DialogUI = dialog_ui or DialogUI(box_height=90, margin=10, screen_width=640)
         self.inventory: Inventory = inventory or Inventory(items_file)
         self.player: PlayerCharacterEntity = player or PlayerCharacterEntity(x=160.0, y=90.0, animator=animator)
-        # Create UI sections & SceneSection for 640x360 resolution
-        self.menu_ui: MenuUI = menu_ui or MenuUI(bar_height=35, screen_width=640, screen_height=360)
-        self.inventory_ui: InventoryUI = InventoryUI(self.inventory, 45, 110, 640, 360)
+
+        # Resolve UI subsystems from UIContainer or individual parameters/defaults
+        if ui is not None:
+            self.dialog_ui = ui.dialog_ui
+            self.inventory_ui = ui.inventory_ui
+            self.menu_ui = ui.menu_ui
+        else:
+            self.dialog_ui = dialog_ui or DefaultDialogUI(box_height=90, margin=10, screen_width=640)
+            self.inventory_ui = inventory_ui or DefaultInventoryUI(self.inventory, 45, 110, 640, 360)
+            self.menu_ui = menu_ui or DefaultMenuUI(bar_height=35, screen_width=640, screen_height=360)
+
+        # Create SceneSection for 640x360 resolution
         self.scene_section: SceneSection = SceneSection(self.scene_manager, self.player, 640, 360)
         self.scene_section.on_hotspot_action = self.handle_hotspot_action
         self.scene_section.get_selected_item = self.inventory_ui.get_selected_item
@@ -79,16 +97,19 @@ class GameplayView(arcade.View):
         self.cutscene_runner: CutsceneRunner = CutsceneRunner(
             entity_resolver=self.scene_manager,
             dialog_trigger_fn=self.trigger_dialog_or_knot,
-            is_dialog_active_fn=lambda: self.dialog_ui.active,
+            is_dialog_active_fn=lambda: getattr(self.dialog_ui, "active", getattr(self.dialog_ui, "is_active", False)),
         )
 
         # Register sections with Arcade SectionManager if window context is present
         try:
             self.section_manager: arcade.SectionManager = arcade.SectionManager(self)
             self.section_manager.add_section(self.scene_section)
-            self.section_manager.add_section(self.inventory_ui)
-            self.section_manager.add_section(self.menu_ui)
-            self.section_manager.add_section(self.dialog_ui)
+            if isinstance(self.inventory_ui, arcade.Section):
+                self.section_manager.add_section(self.inventory_ui)
+            if isinstance(self.menu_ui, arcade.Section):
+                self.section_manager.add_section(self.menu_ui)
+            if isinstance(self.dialog_ui, arcade.Section):
+                self.section_manager.add_section(self.dialog_ui)
         except RuntimeError:
             # Headless test mode fallback (no window context active)
             pass

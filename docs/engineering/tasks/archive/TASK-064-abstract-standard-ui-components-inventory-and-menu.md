@@ -1,7 +1,7 @@
 # TASK-064: Abstract Standard UI Components (Inventory & Menu) for Extensibility
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement:
@@ -26,8 +26,8 @@ Abstract standard presentation UI components (such as Inventory, Dialog, and Men
   - `MenuUIProtocol`: Exposes `is_open`, `toggle()`, `draw()`, `on_mouse_press()`, `actions: list[MenuAction]`.
   - `DialogUIProtocol`: Exposes `show_dialog()`, `show_choices()`, `is_active`, `advance()`, `draw()`.
 - [ ] Introduce a declarative `MenuAction` model (`id`, `label`, `callback`, `enabled_if`) replacing hardcoded menu button strings.
-- [ ] Refactor default UI classes (`DefaultInventoryUI`, `DefaultMenuUI`, `DefaultDialogUI`) to provide modular template methods (`draw_background()`, `draw_slot()`, `draw_tooltip()`, `draw_button()`) for easy visual overriding.
-- [ ] Introduce a typed `UIContainer` or `UIContext` grouping UI subsystems to provide clean dependency injection into `GameplayView` without exploding constructor parameter lists.
+- [ ] Refactor default UI classes (`DefaultInventoryUI`, `DefaultMenuUI`, `DefaultDialogUI` / alias `InventoryUI`, `MenuUI`, `DialogUI`) to provide modular template methods (`draw_background()`, `draw_slot()`, `draw_tooltip()`, `draw_button()`) for easy visual overriding.
+- [ ] Introduce a typed `UIContainer` grouping UI subsystems to provide clean dependency injection into `GameplayView` without exploding constructor parameter lists.
 - [ ] Decouple `GameplayView` in `src/game/views/gameplay_view.py` so it accepts `ui: UIContainer | None = None` and individual protocols with sensible fallbacks.
 - [ ] All existing functional, integration, and UI tests pass with 100% compliance.
 - [ ] `run_qa.py` passes all quality gates.
@@ -70,45 +70,60 @@ Abstract standard presentation UI components (such as Inventory, Dialog, and Men
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines (ARC-LAY-004, ARC-LAY-005, ARC-GAM-004).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines (ARC-LAY-004, ARC-LAY-005, ARC-GAM-004).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: UI Protocols & Abstractions (`src/pacframework/presentation/ui/`)**
-  - [NEW/MODIFY] `src/pacframework/presentation/ui/base.py` / protocols
-  - [MODIFY] `src/pacframework/presentation/ui/inventory_ui.py`
-  - [MODIFY] `src/pacframework/presentation/ui/menu_ui.py`
-  - [MODIFY] `src/pacframework/presentation/ui/dialog_ui.py`
-- [ ] **Component: Game View Injection (`src/game/views/gameplay_view.py`)**
-  - [MODIFY] `src/game/views/gameplay_view.py`
+- [x] **Component: UI Protocols & Abstractions (`src/pacframework/presentation/ui/`)**
+  - [NEW] `src/pacframework/presentation/ui/protocols.py` (InventoryUIProtocol, MenuUIProtocol, DialogUIProtocol)
+  - [NEW] `src/pacframework/presentation/ui/models.py` (MenuAction)
+  - [NEW] `src/pacframework/presentation/ui/container.py` (UIContainer)
+  - [MODIFY] `src/pacframework/presentation/ui/inventory_ui.py` (DefaultInventoryUI with draw_background, draw_slot, draw_tooltip hooks)
+  - [MODIFY] `src/pacframework/presentation/ui/menu_ui.py` (DefaultMenuUI with configurable MenuAction and draw_button hook)
+  - [MODIFY] `src/pacframework/presentation/ui/dialog_ui.py` (DefaultDialogUI implementing DialogUIProtocol)
+  - [MODIFY] `src/pacframework/presentation/ui/__init__.py`
+- [x] **Component: Game View Injection (`src/game/views/gameplay_view.py`)**
+  - [MODIFY] `src/game/views/gameplay_view.py` (Supports UIContainer & typed UI protocols via constructor dependency injection)
 
 #### Test Code Changes
-- [ ] **Unit & Integration Tests**
-  - [NEW/MODIFY] `tests/functional/unit/pacframework/presentation/ui/`
+- [x] **Unit & Integration Tests**
+  - [NEW] `tests/functional/unit/pacframework/presentation/ui/test_protocols.py`
   - [MODIFY] `tests/functional/unit/game/views/test_gameplay_view.py`
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- Defined `@runtime_checkable` protocols using property signatures to support both direct class attributes and properties cleanly without Python descriptor conflicts on `arcade.Section` subclasses.
+- Fully verified backwards compatibility across all integration and gameplay loop test suites (150 tests green, 0 regressions).
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Ruff Format & Lint:** `poetry run python -m ruff check src/ tests/`
-- [ ] **Pyright:** `poetry run python -m pyright src/`
-- [ ] **Pytest Execution:** `poetry run python -m pytest tests/ -v`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Ruff Format & Lint:** `poetry run python -m ruff check src/ tests/` (PASSED)
+- [x] **Pyright:** `poetry run python -m pyright src/` (PASSED - 0 errors)
+- [x] **Pytest Execution:** `poetry run python -m pytest tests/ -v` (PASSED - 150 passed)
+- [x] **Full QA Suite:** `poetry run python run_qa.py` (PASSED)
 
 ### 2. Compliance Check
-- [ ] Framework UI abstractions remain decoupled from concrete game assets.
-- [ ] Code coverage meets the threshold requirements (>= 90% total, >= 80% per module).
+- [x] Framework UI abstractions remain decoupled from concrete game assets.
+- [x] Code coverage meets the threshold requirements (>= 90% total, >= 80% per module - 91.37% achieved).
 
 ### 3. Test & Verification Output
-```bash
-# Terminal output will be pasted here upon task execution
+```
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check
+  [PASS]  Ruff Lint Check
+  [PASS]  Pyright Type Check
+  [PASS]  Pytest Execution (150 passed, 125 warnings in 27.98s)
+  [PASS]  Coverage Thresholds (Per-Module >= 80%, Total: 91.37% > 90%)
+  [PASS]  Branch Safety Check (No direct src/tests changes on main)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

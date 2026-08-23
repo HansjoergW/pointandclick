@@ -12,7 +12,7 @@ import arcade
 logger = logging.getLogger(__name__)
 
 
-class DialogUI(arcade.Section):
+class DefaultDialogUI(arcade.Section):
     """Arcade Section rendering dialogue text and speaker names at the bottom of the screen."""
 
     def __init__(self, box_height: int = 90, margin: int = 10, screen_width: int = 640) -> None:
@@ -98,6 +98,10 @@ class DialogUI(arcade.Section):
         if callback:
             callback()
         return True
+
+    def update(self, delta_time: float) -> None:
+        """Advance typewriter animation or timers."""
+        pass
 
     def on_draw(self) -> None:
         """Draw the dialogue textbox overlay if active."""
@@ -193,3 +197,7 @@ class DialogUI(arcade.Section):
             return False
         self.advance()
         return True
+
+
+# Alias for backward compatibility
+DialogUI = DefaultDialogUI

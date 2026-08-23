@@ -1,0 +1,157 @@
+"""Protocols defining UI component interfaces in the presentation layer."""
+
+from typing import Protocol, runtime_checkable
+
+from pacframework.presentation.ui.models import MenuAction
+
+
+@runtime_checkable
+class InventoryUIProtocol(Protocol):
+    """Protocol for inventory presentation overlays."""
+
+    @property
+    def selected_item_id(self) -> str | None:
+        """Currently selected item ID."""
+        ...
+
+    @property
+    def hovered_item_id(self) -> str | None:
+        """Currently hovered item ID."""
+        ...
+
+    @property
+    def enabled(self) -> bool:
+        """Whether the overlay is active/enabled."""
+        ...
+
+    @enabled.setter
+    def enabled(self, value: bool) -> None:
+        """Set enabled status."""
+        ...
+
+    @property
+    def bar_height(self) -> int:
+        """Height of inventory bar in pixels."""
+        ...
+
+    def draw(self, screen_width: int = 640, screen_height: int = 360) -> None:
+        """Render the inventory UI."""
+        ...
+
+    def select_item(self, item_id: str | None) -> None:
+        """Select an item or clear selection."""
+        ...
+
+    def clear_selection(self) -> None:
+        """Deselect currently active inventory item."""
+        ...
+
+    def get_selected_item(self) -> str | None:
+        """Retrieve currently active item ID."""
+        ...
+
+    def on_draw(self) -> None:
+        """Arcade section draw hook."""
+        ...
+
+    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
+        """Handle mouse click events within inventory bounds."""
+        ...
+
+    def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
+        """Handle mouse hover/motion events."""
+        ...
+
+
+@runtime_checkable
+class MenuUIProtocol(Protocol):
+    """Protocol for top menu bar or pause menu overlays."""
+
+    @property
+    def actions(self) -> list[MenuAction]:
+        """List of configurable menu actions."""
+        ...
+
+    @property
+    def enabled(self) -> bool:
+        """Whether the menu bar is active/enabled."""
+        ...
+
+    @enabled.setter
+    def enabled(self, value: bool) -> None:
+        """Set enabled status."""
+        ...
+
+    @property
+    def bar_height(self) -> int:
+        """Height of menu bar in pixels."""
+        ...
+
+    def draw(self, screen_width: int = 640, screen_height: int = 360) -> None:
+        """Render the menu UI."""
+        ...
+
+    def on_draw(self) -> None:
+        """Arcade section draw hook."""
+        ...
+
+    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
+        """Handle mouse click events within menu bounds."""
+        ...
+
+    def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
+        """Handle mouse hover/motion events."""
+        ...
+
+
+@runtime_checkable
+class DialogUIProtocol(Protocol):
+    """Protocol for dialog textbox presentation and typing animations."""
+
+    @property
+    def active(self) -> bool:
+        """Whether dialog is actively being displayed."""
+        ...
+
+    @active.setter
+    def active(self, value: bool) -> None:
+        """Set active status."""
+        ...
+
+    @property
+    def speaker(self) -> str | None:
+        """Speaker name."""
+        ...
+
+    @property
+    def text(self) -> str:
+        """Current dialog text."""
+        ...
+
+    def show_dialog(self, text: str, speaker: str | None = None) -> None:
+        """Display dialog text."""
+        ...
+
+    def advance(self) -> bool:
+        """Advance or dismiss current dialog message."""
+        ...
+
+    def update(self, delta_time: float) -> None:
+        """Advance typewriter animation."""
+        ...
+
+    def draw(self, screen_width: int = 640, screen_height: int = 360) -> None:
+        """Render dialog box and active text."""
+        ...
+
+    def on_draw(self) -> None:
+        """Arcade section draw hook."""
+        ...
+
+    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
+        """Handle mouse click to advance dialog."""
+        ...
+
+    def on_key_press(self, symbol: int, modifiers: int) -> None:
+        """Handle keyboard input to advance dialog."""
+        ...
