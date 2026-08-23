@@ -25,6 +25,9 @@ next steps:
 
 - angelegte neue Tasks anschauen.
 
+- Senior Architekt Review auf Makroebene (ARchitektur, Abhängikeiten, Naming Module und Klassen, ...)
+- Senior Dev Review auf Codeebene (Code selbst, Aufteilung, Naming, Komplexität)
+
 
 Sonst:
 - wie ist die eigentliche Grösse des ganzen? Also Spielbereich, Inventory, Dialoge, Spielfigur?
