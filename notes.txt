@@ -1,21 +1,11 @@
-ink editor testen: was genau macht dieser, wie funktioniert dieser
-
-überlegen, wie so ein dev - scene umgebung aussehen müsste, was man alles in diesem kontext editieren und anpassen können sollte.
--> eine scene hat auch einfluss auf die Grösse der Charakter, das müsste auch getestet werden können.
--> wie definieren wir die Grösse der Umgebung? in ähnlichen Ausschnitten sollte der Charakter immer etwa gleich gross sein
-   und auch der Betrachtungswinkel und damit die Beweungsmöglichkeiten sollten ähnlich sein.
-   man bräuchte eine art "perspektivisches" Frame, mit welchem die Bildgeneratorn gefütter werden können.
-   immer auch schwierig, dass nur ohne "Details" gezeichnet werden soll, so dass man die Detals darüber legen kann.
-
 next steps:
-- Animation im Bild aufgrund Interaktion
-  - z.B. öffnen des Mülleimers
-  - öffnen einer Türe
-
 - Multi-language
 
 - Spiel sollte wirklich praktisch nur konfigurativ definiert werdne können. noch zu viel Logik im Game Code.
 
+- Basis Standard Komponenten wie Inventar und Menü abstrahieren und Basis Implementation im Framework zur Verfügung stellen.
+  -> Das ganze muss aber auch sehr flexibel sei, da es ja auch stark von der IP abhängt, wie die Dialoge, oder das Inventar aussehen.
+  -> man sollte als Programmierer in der Lage sein, diese Komponenten durch eigene zu ersetzen und zu erweitern.
 
 - Pfadfinder sollte "Objekte, die im Weg sind" beachten. z.B. ich kann nicht von hinten nach vorne durch eine Lampe hindurchlaufen.
   d.h., auf der Grundlinie, muss es so etwas wie einen blockierenden bereich geben, der nicht begehbar ist.
@@ -24,27 +14,35 @@ next steps:
 - stimmen die "Registries", die wir aktuell haben mit der neuen Architektur überein, fehlt etwas?
 
 - angelegte neue Tasks anschauen.
-
-- Senior Architekt Review auf Makroebene (ARchitektur, Abhängikeiten, Naming Module und Klassen, ...)
-- Senior Dev Review auf Codeebene (Code selbst, Aufteilung, Naming, Komplexität)
+ - Senior Architekt Review auf Makroebene (ARchitektur, Abhängikeiten, Naming Module und Klassen, ...)
+ - Senior Dev Review auf Codeebene (Code selbst, Aufteilung, Naming, Komplexität)
 
 
 Sonst:
 - wie ist die eigentliche Grösse des ganzen? Also Spielbereich, Inventory, Dialoge, Spielfigur?
-- aktionen werden automatisch ausgelöst, sollte man nicht mögliche actions wählen können?
-- Nebel in der Gasse -> leicht transparent, bewegend
+- scrolling scenes sollten möglich sein, das könnte das ganze noch etwas interessanter machen und ganze Rätsel in einer einzigen Szene ermöglichen
 - Yaml anstatt json?
 - Spielstand speichern
+- aktionen werden automatisch ausgelöst, sollte man nicht mögliche actions wählen können? hoover menü über hotspot?
+- Nebel in der Gasse -> leicht transparent, bewegend
 - cutscenes 2.0
    - man müsste "den Flow" flexiler definieren können. also dinge, die parallel und squentiell ablaufen müssen/können.
    - cutscene_runner vielleicht besser als state maschine, anstatt if-else konstrukt.
-- scrolling scenes sollten möglich sein, das könnte das ganze noch etwas interessanter machen und ganze Rätsel in einer einzigen Szene ermöglichen
 - Animation Türe öffnen
 - scalefactor für player pro szene
 - playergeschwindigkeit bei skalierung passt nicht.
 - Tooltips auf Objekten in der Szene
 - Übergänge von einer Szene zur anderen dauern noch etwas lang, bis diese geladen sind. man müsste aktuell mögliche nachbarszenen bereits bereit halten. das ganze muss flüssig über die bühne gehen.
 - sound
+- ink editor testen: was genau macht dieser, wie funktioniert dieser
+
+- überlegen, wie so ein dev - scene umgebung aussehen müsste, was man alles in diesem kontext editieren und anpassen können sollte.
+  -> eine scene hat auch einfluss auf die Grösse der Charakter, das müsste auch getestet werden können.
+  -> wie definieren wir die Grösse der Umgebung? in ähnlichen Ausschnitten sollte der Charakter immer etwa gleich gross sein
+     und auch der Betrachtungswinkel und damit die Beweungsmöglichkeiten sollten ähnlich sein.
+     man bräuchte eine art "perspektivisches" Frame, mit welchem die Bildgeneratorn gefütter werden können.
+     immer auch schwierig, dass nur ohne "Details" gezeichnet werden soll, so dass man die Detals darüber legen kann.
+- Multiwalkboxen -> je nach walkbox andere Animation -> gehen oder Leiter hoch steigen
 
 
 
