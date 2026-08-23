@@ -10,7 +10,7 @@ import arcade
 
 from game.views.gameplay_view import GameplayView
 from pacframework.core.scene.scene_manager import SceneManager
-from pacframework.presentation.ui.dialog_ui import DialogUI
+from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 
 # Configure application-wide logging
 logging.basicConfig(
@@ -40,7 +40,7 @@ class GameWindow(arcade.Window):
         scenes_path = PROJECT_ROOT / "assets" / "data" / "scenes"
         assets_path = PROJECT_ROOT / "assets"
         self.scene_manager: SceneManager = SceneManager(scenes_path, assets_path)
-        self.dialog_ui: DialogUI = DialogUI()
+        self.dialog_ui: DefaultDialogUI = DefaultDialogUI()
         self.gameplay_view: GameplayView = GameplayView(self.scene_manager, self.dialog_ui)
 
     def update_camera_viewport(self) -> None:

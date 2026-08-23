@@ -1,11 +1,11 @@
-from pacframework.presentation.ui.dialog_ui import DialogUI
+from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 
 
 class TestDialogUI:
     """Tests for the DialogUI overlay."""
 
     def test_show_and_hide_dialog(self):
-        ui = DialogUI()
+        ui = DefaultDialogUI()
         assert ui.active is False
         ui.show_dialog("Hallo Welt!", speaker="Alter Mann")
         assert ui.active is True
@@ -15,7 +15,7 @@ class TestDialogUI:
         assert ui.active is False
 
     def test_advance_callback(self):
-        ui = DialogUI()
+        ui = DefaultDialogUI()
         called = False
 
         def on_advance():
@@ -29,13 +29,13 @@ class TestDialogUI:
         assert ui.advance() is False
 
     def test_handle_click(self):
-        ui = DialogUI()
+        ui = DefaultDialogUI()
         ui.show_dialog("Text")
         assert ui.handle_click(100, 50, 640) is True
         assert ui.active is False
 
     def test_draw_headless(self):
-        ui = DialogUI()
+        ui = DefaultDialogUI()
         ui.draw(640, 360)
         ui.show_dialog("Text", speaker="Test")
         ui.draw(640, 360)

@@ -197,7 +197,3 @@ class DefaultDialogUI(arcade.Section):
             return False
         self.advance()
         return True
-
-
-# Alias for backward compatibility
-DialogUI = DefaultDialogUI

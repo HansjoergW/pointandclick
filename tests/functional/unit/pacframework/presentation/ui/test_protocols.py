@@ -38,7 +38,7 @@ def test_menu_action_customization() -> None:
 
     assert len(menu.actions) == 1
     assert menu.actions[0].id == "restart"
-    assert menu.buttons == ["Restart Game"]
+    assert menu.actions[0].label == "Restart Game"
 
     menu.actions[0].callback()
     assert executed is True

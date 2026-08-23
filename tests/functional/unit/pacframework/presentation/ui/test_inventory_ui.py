@@ -3,19 +3,19 @@ from pathlib import Path
 import arcade
 
 from pacframework.core.scene.inventory import Inventory
-from pacframework.presentation.ui.inventory_ui import InventoryUI
+from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 
 TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
 ITEMS_FILE = TEST_RESOURCES_DIR / "data" / "items.json"
 
 
 class TestInventoryUI:
-    """Tests for the InventoryUI bar overlay."""
+    """Tests for the DefaultInventoryUI bar overlay."""
 
     def test_item_selection(self):
         inv = Inventory(ITEMS_FILE)
         inv.add_item("key")
-        inv_ui = InventoryUI(inv)
+        inv_ui = DefaultInventoryUI(inv)
 
         assert inv_ui.get_selected_item() is None
         inv_ui.select_item("key")
@@ -27,7 +27,7 @@ class TestInventoryUI:
     def test_click_selection_and_toggle(self):
         inv = Inventory(ITEMS_FILE)
         inv.add_item("key")
-        inv_ui = InventoryUI(inv)
+        inv_ui = DefaultInventoryUI(inv)
         inv_ui.enabled = True
 
         # Click inside slot 1 (start_x=90, width=110 -> x=130, y=20)
@@ -41,7 +41,7 @@ class TestInventoryUI:
     def test_right_click_deselect(self):
         inv = Inventory(ITEMS_FILE)
         inv.add_item("key")
-        inv_ui = InventoryUI(inv)
+        inv_ui = DefaultInventoryUI(inv)
         inv_ui.enabled = True
         inv_ui.select_item("key")
 
@@ -52,7 +52,7 @@ class TestInventoryUI:
     def test_draw_headless(self):
         inv = Inventory(ITEMS_FILE)
         inv.add_item("key")
-        inv_ui = InventoryUI(inv)
+        inv_ui = DefaultInventoryUI(inv)
         inv_ui.enabled = True
         inv_ui.draw(640, 360)
         inv_ui.select_item("key")
@@ -61,7 +61,7 @@ class TestInventoryUI:
     def test_hover_and_tooltip(self):
         inv = Inventory(ITEMS_FILE)
         inv.add_item("key")
-        inv_ui = InventoryUI(inv)
+        inv_ui = DefaultInventoryUI(inv)
         inv_ui.enabled = True
 
         assert inv_ui.hovered_item_id is None
@@ -88,7 +88,7 @@ class TestInventoryUI:
     def test_draw_with_active_tooltip_and_clamps(self):
         inv = Inventory(ITEMS_FILE)
         inv.add_item("key")
-        inv_ui = InventoryUI(inv)
+        inv_ui = DefaultInventoryUI(inv)
         inv_ui.enabled = True
 
         # Left edge clamp

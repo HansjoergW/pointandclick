@@ -251,7 +251,3 @@ class DefaultInventoryUI(arcade.Section):
                 self.select_item(clicked_item)
         else:
             self.select_item(None)
-
-
-# Alias for backward compatibility
-InventoryUI = DefaultInventoryUI

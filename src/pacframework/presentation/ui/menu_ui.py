@@ -18,7 +18,7 @@ class DefaultMenuUI(arcade.Section):
 
     def __init__(
         self,
-        actions: Sequence[MenuAction | str] | None = None,
+        actions: Sequence[MenuAction] | None = None,
         bar_height: int = 35,
         screen_width: int = 640,
         screen_height: int = 360,
@@ -26,7 +26,7 @@ class DefaultMenuUI(arcade.Section):
         """Initialize the MenuUI section overlay.
 
         Args:
-            actions: Optional sequence of MenuAction instances or label strings.
+            actions: Optional sequence of MenuAction instances.
             bar_height: Height of the top UI bar in pixels.
             screen_width: Viewport width.
             screen_height: Viewport height.
@@ -50,36 +50,16 @@ class DefaultMenuUI(arcade.Section):
         self.bar_height: int = bar_height
         self.screen_width: int = screen_width
         self.screen_height: int = screen_height
-        self.actions: list[MenuAction] = self._normalize_actions(actions)
-
-    @property
-    def buttons(self) -> list[str]:
-        """Backward compatible property exposing button label strings."""
-        return [act.label for act in self.actions]
-
-    @buttons.setter
-    def buttons(self, value: Sequence[str]) -> None:
-        """Backward compatible setter for button label strings."""
-        self.actions = self._normalize_actions(value)
+        self.actions: list[MenuAction] = list(actions) if actions is not None else self._default_actions()
 
     @classmethod
-    def _normalize_actions(cls, actions: Sequence[MenuAction | str] | None) -> list[MenuAction]:
-        if actions is None:
-            return [
-                MenuAction(id="load", label="Load", callback=lambda: None),
-                MenuAction(id="save", label="Save", callback=lambda: None),
-                MenuAction(id="quit", label="Quit", callback=lambda: arcade.exit()),
-                MenuAction(id="about", label="About", callback=lambda: None),
-            ]
-        normalized: list[MenuAction] = []
-        for act in actions:
-            if isinstance(act, MenuAction):
-                normalized.append(act)
-            else:
-                lbl = str(act)
-                cb = (lambda: arcade.exit()) if lbl == "Quit" else (lambda: None)
-                normalized.append(MenuAction(id=lbl.lower(), label=lbl, callback=cb))
-        return normalized
+    def _default_actions(cls) -> list[MenuAction]:
+        return [
+            MenuAction(id="load", label="Load", callback=lambda: None),
+            MenuAction(id="save", label="Save", callback=lambda: None),
+            MenuAction(id="quit", label="Quit", callback=lambda: arcade.exit()),
+            MenuAction(id="about", label="About", callback=lambda: None),
+        ]
 
     def on_draw(self) -> None:
         """Draw the top menu bar overlay."""
@@ -145,7 +125,3 @@ class DefaultMenuUI(arcade.Section):
             if btn_x <= x <= btn_x + button_width and slot_y <= y <= slot_y + slot_height:
                 logger.info("Triggered menu action: %s (%s)", act.id, act.label)
                 act.callback()
-
-
-# Alias for backward compatibility
-MenuUI = DefaultMenuUI

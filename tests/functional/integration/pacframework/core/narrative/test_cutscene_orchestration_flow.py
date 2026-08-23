@@ -12,7 +12,7 @@ from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.narrative.ink_runner import InkRunner
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
-from pacframework.presentation.ui.dialog_ui import DialogUI
+from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 
 TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
 SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
@@ -26,7 +26,7 @@ def test_cutscene_orchestration_flow():
     Components:
         - CutsceneRunner
         - InkRunner
-        - DialogUI
+        - DefaultDialogUI
         - SceneManager
         - PlayerCharacterEntity
         - MovingEntity
@@ -41,11 +41,11 @@ def test_cutscene_orchestration_flow():
 
     Then:
         - NPC moves to destination coordinates.
-        - DialogUI displays the scripted speaker and text lines.
+        - DefaultDialogUI displays the scripted speaker and text lines.
         - Cutscene completes and clears active state.
     """
     ink_runner = InkRunner(STORY_PATH)
-    dialog_ui = DialogUI()
+    dialog_ui = DefaultDialogUI()
     sm = SceneManager(SCENES_PATH, ASSETS_PATH)
     npc = PlayerCharacterEntity(x=200.0, y=50.0, speed=100.0)
     sm.register_entity("guide_npc", npc)
