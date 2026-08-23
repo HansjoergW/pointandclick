@@ -1,18 +1,31 @@
 # Entity, Drawable, and Renderer Hierarchy
 
-## 1. Overview & Core Concept
+## 1. Overview & Core Architectural Layers
 
-In `pacframework`, visual objects and interactive scene actors follow a clean separation of concerns:
+In `pacframework`, visual scene objects and interactive elements follow a clean 4-tier separation of concerns:
 
-1. **Entities (`src/pacframework/core/scene/entities.py`):** Pure runtime game-state and kinematics models (`Entity`, `StaticSceneryEntity`, `MovingEntity`, `PlayerCharacterEntity`). They manage spatial coordinates, bounding boxes, speed, angles, and waypoints without any dependency on rendering libraries.
-2. **Drawables (`src/pacframework/rendering/drawables/`):** Unified visual scene objects implementing the `Drawable` protocol (`get_ground_pivot()`, `draw()`) participating in the Z-ordered scene rendering pass.
-   - **`PlayerDrawable`:** Wraps the player avatar (`PlayerCharacterEntity`).
-   - **`StaticImageDrawable`:** Wraps a static decorative image (`StaticSceneryEntity` + `BoundingBox`).
-   - **`MovingImageDrawable`:** Wraps a moving static image/texture (`MovingEntity` + `MovementController`).
-   - **`AnimatedSpriteDrawable`:** Wraps a dynamic/animated scenery object (`MovingEntity` + `MovementController` + `SpriteSheetAnimator`).
-3. **Stateless Drawing Engines (`src/pacframework/rendering/`):** Pure rendering utilities executing Arcade draw calls:
-   - **`EntitySpriteRenderer`:** Draws animated sprites (shadows, LPC/manifest animations, direction mapping, vector fallbacks).
-   - **`StaticImageRenderer`:** Draws static image textures within given bounding boxes.
+```mermaid
+graph TD
+    JSON["Scene JSON Configuration"] -->|"Pydantic Deserialization"| Model["<b>1. Model (Data / Config)</b><br/><code>DrawingBaseModel</code>, <code>*DrawingModel</code><br/><i>Stateless data schema & validation</i>"]
+    Model -->|"Factory / Instantiation"| Drawable["<b>3. Drawable (Adapter / Orchestrator)</b><br/><code>Drawable</code>, <code>BaseDrawable</code><br/><i>Holds textures, links Entity & Model, implements draw() & update()</i>"]
+    Drawable -->|"Instantiates & Registers"| Entity["<b>2. Entity (Pure Logic & Kinematics)</b><br/><code>Entity</code>, <code>MovingEntity</code>, <code>PlayerCharacterEntity</code><br/><i>Coordinates (x,y), speed, waypoints, ground pivot (No Arcade/UI dependencies)</i>"]
+    Drawable -->|"Calls with textures & positions"| Renderer["<b>4. Renderer (Stateless Drawing Engine)</b><br/><code>EntitySpriteRenderer</code>, <code>StaticImageRenderer</code><br/><i>Direct Arcade draw calls, GPU batching, shadow rendering</i>"]
+```
+
+### Roles & Interplay
+
+| Layer | Responsibility | Typical Classes | Dependencies |
+|---|---|---|---|
+| **1. Model** (Data / Config) | Defines and validates deserialized JSON data from scene files (paths, offsets, speeds, polygon bounds). Stateless, pure data container. | `StaticImageDrawingModel`, `AnimatedSpriteDrawingModel`, `MovingImageDrawingModel`, `DrawingBaseModel` | Pydantic (`BaseModel`) |
+| **2. Entity** (State & Kinematics) | Manages game-state coordinates `(x, y)`, scale, velocity, waypoints, direction angles, and ground pivot for depth sorting. Completely headless & testable without a window/GPU. | `Entity`, `StaticSceneryEntity`, `MovingEntity`, `PlayerCharacterEntity` | Pure Python, `geometry.py`, movement controllers |
+| **3. Drawable** (Adapter & Lifecycle) | Ties Model and Entity together. Holds visual resources (Arcade textures, animators), controls update tick lifecycle, exposes `get_ground_pivot()` for Z-sorting, and delegates drawing. | `PlayerDrawable`, `StaticImageDrawable`, `AnimatedSpriteDrawable`, `MovingImageDrawable` | `BaseDrawable`, `arcade.Texture`, Entity, Model |
+| **4. Renderer** (Stateless Drawing) | Performs the actual drawing operations (OpenGL / Arcade draw calls). Stateless helper/utility classes taking texture, scale, rotation, and screen coordinates. | `EntitySpriteRenderer`, `StaticImageRenderer` | `arcade`, `arcade.draw_lrbt_rectangle_textured` |
+
+### Typical Flow & Lifecycle
+1. **Loading:** `SceneSection` loads JSON data into **Models** via the `drawable_registry`.
+2. **Setup:** The registry instantiates a **Drawable** for each model, which creates and owns an underlying **Entity** (and registers the entity in `SceneManager` if it has an `id`).
+3. **Update Loop (`update(delta_time)`):** `SceneSection` updates drawables $\rightarrow$ Drawables advance their **Entity** (kinematics, pathfinding, movement controllers).
+4. **Render Loop (`draw()`):** `SceneSection` sorts all **Drawables** by `get_ground_pivot()` (Z-ordering) and calls `drawable.draw()` $\rightarrow$ Drawables fetch current state from their **Entity** and invoke the appropriate **Renderer** to draw to the screen.
 
 ---
 

@@ -119,6 +119,61 @@ def check_coverage_thresholds(
     return CheckResult(name=name, passed=passed, return_code=0 if passed else 1)
 
 
+def check_branch_safety() -> CheckResult:
+    """Verify that no uncommitted changes exist in src/ or tests/ on the main branch.
+
+    Returns:
+        CheckResult indicating whether the branch safety rule passed.
+    """
+    name = "Branch Safety Check (No direct src/tests changes on main)"
+    print(f"\n{SEPARATOR}")
+    print(f"  {name}")
+    print(SEPARATOR)
+
+    # Determine current branch
+    try:
+        branch_proc = subprocess.run(
+            ["git", "branch", "--show-current"],
+            capture_output=True,
+            text=True,
+            check=True,
+            cwd=".",
+        )
+        current_branch = branch_proc.stdout.strip()
+    except Exception as e:
+        print(f"  [WARN] Failed to determine git branch: {e}")
+        return CheckResult(name=name, passed=True, return_code=0)
+
+    # Determine uncommitted changes in src/ or tests/
+    try:
+        status_proc = subprocess.run(
+            ["git", "status", "--porcelain", "src", "tests"],
+            capture_output=True,
+            text=True,
+            check=True,
+            cwd=".",
+        )
+        dirty_files = [line.strip() for line in status_proc.stdout.splitlines() if line.strip()]
+    except Exception as e:
+        print(f"  [WARN] Failed to query git status: {e}")
+        return CheckResult(name=name, passed=True, return_code=0)
+
+    if current_branch == "main" and dirty_files:
+        print(f"  [FAIL] Uncommitted changes detected in src/ or tests/ while on branch '{current_branch}':")
+        for file_line in dirty_files:
+            print(f"         - {file_line}")
+        print("  -> Please create a dedicated feature/fix branch for code changes.")
+        status = "FAILED"
+        passed = False
+    else:
+        print(f"  [PASS] Branch '{current_branch}' satisfies safety rules ({len(dirty_files)} changes in src/tests).")
+        status = "PASSED"
+        passed = True
+
+    print(f"\n  -> {name}: {status}")
+    return CheckResult(name=name, passed=passed, return_code=0 if passed else 1)
+
+
 def main() -> None:
     """Run all QA checks and print a summary."""
     print(f"\n{SEPARATOR}")
@@ -141,6 +196,9 @@ def main() -> None:
         json_report_path=Path("coverage.json"), min_module_cov=80.0, min_total_cov=90.0
     )
     results.append(cov_result)
+
+    # Evaluate branch safety rule (no uncommitted src/tests changes on main)
+    results.append(check_branch_safety())
 
     # --- Summary ---
     print(f"\n\n{SEPARATOR}")

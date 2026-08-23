@@ -165,16 +165,58 @@ def test_framework_has_no_hardcoded_data_paths() -> None:
 
 
 @pytest.mark.compliance("ARC-LAY-004-C-01")
-def test_json_models_have_no_arcade_dependency() -> None:
-    """Verifies that Pydantic models (data schemas) do not import arcade."""
+def test_json_models_and_entities_have_no_arcade_dependency() -> None:
+    """Verifies that Pydantic models (data schemas) and Entity modules do not import arcade."""
     pacframework_dir = SRC_DIR / "pacframework"
 
-    # We check files in pacframework/json/ or any models.py files
+    # We check files in pacframework/core/json/, drawings.py, or entities.py
     for py_file in pacframework_dir.rglob("*.py"):
-        if "json" in py_file.parts or py_file.name == "models.py":
+        if "json" in py_file.parts or py_file.name in ("models.py", "drawings.py", "entities.py"):
             imports = get_imports_from_file(py_file)
             for imp in imports:
                 assert not (imp == "arcade" or imp.startswith("arcade.")), (
                     f"Architecture violation in '{py_file.relative_to(PROJECT_ROOT)}': "
-                    f"Pure data models must not import rendering libraries like '{imp}'."
+                    f"Pure data models and core entities must not import rendering libraries like '{imp}'."
                 )
+
+
+@pytest.mark.compliance("ARC-LAY-004-C-02")
+def test_drawables_implement_protocol_and_delegate_rendering() -> None:
+    """Verifies that concrete Drawables implement the protocol and delegate to Renderers without direct draw calls."""
+    drawables_dir = SRC_DIR / "pacframework" / "rendering" / "drawables"
+
+    for py_file in drawables_dir.glob("*.py"):
+        if py_file.name in ("__init__.py", "base.py"):
+            continue
+
+        with open(py_file, encoding="utf-8") as f:
+            tree = ast.parse(f.read(), filename=str(py_file))
+
+        for node in tree.body:
+            if not isinstance(node, ast.ClassDef):
+                continue
+            if not node.name.endswith("Drawable"):
+                continue
+
+            method_names = {item.name for item in node.body if isinstance(item, ast.FunctionDef)}
+            assert "draw" in method_names, f"Drawable '{node.name}' in '{py_file.name}' missing 'draw()' method."
+            assert "get_ground_pivot" in method_names, (
+                f"Drawable '{node.name}' in '{py_file.name}' missing 'get_ground_pivot()' method."
+            )
+
+            # Check that draw() does not directly call arcade.draw_* functions
+            for item in node.body:
+                if isinstance(item, ast.FunctionDef) and item.name == "draw":
+                    for sub_node in ast.walk(item):
+                        if isinstance(sub_node, ast.Call):
+                            func = sub_node.func
+                            if (
+                                isinstance(func, ast.Attribute)
+                                and isinstance(func.value, ast.Name)
+                                and func.value.id == "arcade"
+                                and func.attr.startswith("draw_")
+                            ):
+                                raise AssertionError(
+                                    f"Architecture violation: '{node.name}.draw()' in '{py_file.name}' directly "
+                                    f"calls 'arcade.{func.attr}'. Drawables must delegate to stateless Renderers."
+                                )

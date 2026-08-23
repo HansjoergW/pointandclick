@@ -93,37 +93,69 @@ class Character:
 
 ---
 
-## ARC-LAY-004 Separation of Data/JSON and Rendering
-**Description:** Pydantic models (data schemas) and JSON parsing modules must be completely decoupled from active UI and graphics rendering libraries like Arcade. They must act as pure data containers.
+## ARC-LAY-004 Separation of Model, Entity, Drawable, and Renderer
+**Description:** Visual scene elements and interactive actors must strictly adhere to the 4-tier separation of concerns:
+1. **Model (`pacframework.core.json`, `pacframework.core.scene.drawings`):** Pure, stateless Pydantic schemas validating deserialized scene JSON. Must never import `arcade` or hold mutable runtime rendering states.
+2. **Entity (`pacframework.core.scene.entities`):** Pure kinematics, spatial bounds, speed, waypoints, and ground pivot logic. Must remain decoupled from graphics/UI libraries and be fully testable headless.
+3. **Drawable (`pacframework.rendering.drawables`):** Adapters implementing the `Drawable` protocol (`get_ground_pivot()`, `draw()`). Binds Model + Entity together, manages textures/animators and update ticks, and delegates draw calls to Renderers.
+4. **Renderer (`pacframework.rendering`):** Pure, stateless drawing utilities executing Arcade/OpenGL draw calls with given textures, coordinates, scales, and matrices. Must never hold game state or kinematics.
 
 ### Examples
 #### Good
 > [!TIP]
-> The Pydantic model is a pure data class without Arcade imports, rendering logic, or texture caching.
+> The Model defines data schemas, the Entity manages kinematics headless, the Drawable orchestrates, and the Renderer executes draw calls statelessly.
 ```python
-# In src/pacframework/core/json/models.py
-class StaticImageDrawingModel(BaseModel):
+# 1. Model: In src/pacframework/core/scene/drawings.py or core/json/models.py
+class StaticImageDrawingModel(DrawingBaseModel):
+    draw_type: Literal["static_img_object"] = "static_img_object"
     image: str
     drawbox: BoundingBox
+    ground_offset: int = 0
+
+# 2. Entity: In src/pacframework/core/scene/entities.py (No Arcade imports)
+class StaticSceneryEntity(Entity):
+    pass
+
+# 3. Drawable: In src/pacframework/rendering/drawables/static_image.py
+class StaticImageDrawable(BaseDrawable):
+    def __init__(self, model: StaticImageDrawingModel, scene_manager=None):
+        self.model = model
+        self.entity = StaticSceneryEntity(x=model.drawbox.bottom_left.x, y=model.drawbox.bottom_left.y)
+        self._texture = None
+
+    def draw(self) -> None:
+        if not self._texture:
+            self._texture = arcade.load_texture(self.model.image)
+        StaticImageRenderer.draw_texture(self._texture, self.model.drawbox)
+
+# 4. Renderer: In src/pacframework/rendering/static_image_renderer.py
+class StaticImageRenderer:
+    @staticmethod
+    def draw_texture(texture: arcade.Texture, box: BoundingBox) -> None:
+        arcade.draw_lrbt_rectangle_textured(box.bottom_left.x, box.top_right.x, box.bottom_left.y, box.top_right.y, texture)
 ```
 
 #### Bad
 > [!WARNING]
-> The Pydantic model imports Arcade and implements rendering/texture caching logic inside its definition.
+> The Pydantic Model or Entity imports Arcade and directly executes rendering and texture management.
 ```python
-# In src/pacframework/core/json/models.py
+# In src/pacframework/core/json/models.py OR src/pacframework/core/scene/entities.py
 import arcade
+
 class StaticImageDrawingModel(BaseModel):
     image: str
     _texture: arcade.Texture | None = None
+
     def draw(self) -> None:
+        # VIOLATION: Model or Entity executing Arcade rendering directly
         arcade.draw_texture_rect(...)
 ```
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| ARC-LAY-004-C-01 | Pydantic model source files must not import `arcade` or contain UI rendering side-effects. | Test | tests/compliance/architecture/test_layers.py::test_json_models_have_no_arcade_dependency |
+| ARC-LAY-004-C-01 | Pydantic model source files (`models.py`, `drawings.py`) and Entity modules (`entities.py`) must not import `arcade` or contain UI rendering side-effects. | Test | tests/compliance/architecture/test_layers.py::test_json_models_and_entities_have_no_arcade_dependency |
+| ARC-LAY-004-C-02 | Concrete Drawables must implement the `Drawable` protocol (`draw()`, `get_ground_pivot()`) and delegate rendering to stateless renderer classes. | Test | tests/compliance/architecture/test_layers.py::test_drawables_implement_protocol_and_delegate_rendering |
 
 ---
 

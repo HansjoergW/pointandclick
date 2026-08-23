@@ -25,13 +25,6 @@ next steps:
 
 - angelegte neue Tasks anschauen.
 
-- Architektur Prinzip mit "Layern"
-  - Model
-  - Drawable
-  - Entity
-  - Rendering
-  sollte noch klar dokumentiert werden und auch als Architektur Guideline Regel festgelegt werden.
-
 
 Sonst:
 - wie ist die eigentliche Grösse des ganzen? Also Spielbereich, Inventory, Dialoge, Spielfigur?
