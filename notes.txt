@@ -3,10 +3,6 @@ next steps:
 
 - Spiel sollte wirklich praktisch nur konfigurativ definiert werdne können. noch zu viel Logik im Game Code.
 
-- Basis Standard Komponenten wie Inventar und Menü abstrahieren und Basis Implementation im Framework zur Verfügung stellen.
-  -> Das ganze muss aber auch sehr flexibel sei, da es ja auch stark von der IP abhängt, wie die Dialoge, oder das Inventar aussehen.
-  -> man sollte als Programmierer in der Lage sein, diese Komponenten durch eigene zu ersetzen und zu erweitern.
-
 - Pfadfinder sollte "Objekte, die im Weg sind" beachten. z.B. ich kann nicht von hinten nach vorne durch eine Lampe hindurchlaufen.
   d.h., auf der Grundlinie, muss es so etwas wie einen blockierenden bereich geben, der nicht begehbar ist.
   oder definieren wir das über die Walkbox?
