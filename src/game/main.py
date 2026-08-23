@@ -1,6 +1,6 @@
 """Point & Click Adventure Engine — Game Application Entry Point
 
-Initializes the Arcade window and launches the initial GameplayView.
+Initializes the Arcade window and launches the initial PACGameplayView.
 """
 
 import logging
@@ -8,9 +8,7 @@ from pathlib import Path
 
 import arcade
 
-from game.views.gameplay_view import GameplayView
-from pacframework.core.scene.scene_manager import SceneManager
-from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
+from pacframework import PACGameConfig, PACGameplayView
 
 # Configure application-wide logging
 logging.basicConfig(
@@ -37,11 +35,21 @@ class GameWindow(arcade.Window):
         super().__init__(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
         arcade.set_background_color(arcade.color.BLACK)
         logger.info("Initializing GameWindow (%dx%d)", SCREEN_WIDTH, SCREEN_HEIGHT)
-        scenes_path = PROJECT_ROOT / "assets" / "data" / "scenes"
+
         assets_path = PROJECT_ROOT / "assets"
-        self.scene_manager: SceneManager = SceneManager(scenes_path, assets_path)
-        self.dialog_ui: DefaultDialogUI = DefaultDialogUI()
-        self.gameplay_view: GameplayView = GameplayView(self.scene_manager, self.dialog_ui)
+        self.game_config = PACGameConfig(
+            assets_dir=assets_path,
+            scenes_dir=assets_path / "data" / "scenes",
+            items_file=assets_path / "data" / "items.json",
+            player_spritesheet=assets_path / "sprites" / "player" / "player_sheet.png",
+            ink_story_file=assets_path / "story" / "main_story.json",
+            screen_width=SCREEN_WIDTH,
+            screen_height=SCREEN_HEIGHT,
+            screen_title=SCREEN_TITLE,
+            starting_scene=STARTING_SCENE,
+            initial_items=["small_key"],
+        )
+        self.gameplay_view: PACGameplayView = PACGameplayView(self.game_config)
 
     def update_camera_viewport(self) -> None:
         """Ensure default camera viewport covers full physical framebuffer for DPI scaling."""
@@ -55,9 +63,9 @@ class GameWindow(arcade.Window):
 
     def setup(self) -> None:
         """Initialize starting view."""
-        logger.info("Setting up starting scene: %s", STARTING_SCENE)
+        logger.info("Setting up starting scene: %s", self.game_config.starting_scene)
         self.update_camera_viewport()
-        self.gameplay_view.setup(STARTING_SCENE)
+        self.gameplay_view.setup(self.game_config.starting_scene)
         self.show_view(self.gameplay_view)
 
 

@@ -8,3 +8,7 @@ import pacframework.core.navigation.controllers.stationary
 import pacframework.rendering.drawables.animated_sprite
 import pacframework.rendering.drawables.moving_image
 import pacframework.rendering.drawables.static_image  # noqa: F401
+from pacframework.core.config import PACGameConfig
+from pacframework.views.pac_gameplay_view import PACGameplayView
+
+__all__ = ["PACGameConfig", "PACGameplayView"]

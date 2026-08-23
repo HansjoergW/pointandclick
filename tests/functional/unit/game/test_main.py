@@ -10,7 +10,7 @@ class TestGameMain:
 
     def test_game_window_headless(self):
         win = GameWindow()
-        assert win.scene_manager is not None
+        assert win.game_config is not None
         assert win.gameplay_view is not None
 
         # Test on_resize

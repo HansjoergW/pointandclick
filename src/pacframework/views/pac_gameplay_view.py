@@ -1,12 +1,13 @@
-"""Gameplay View — Main gameplay state view in Arcade."""
+"""PACGameplayView — Core gameplay orchestration view in the PAC Framework."""
 
 import contextlib
 import logging
-from pathlib import Path
 
 import arcade
 
+from pacframework.core.config import PACGameConfig
 from pacframework.core.json.models import HotspotModel
+from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.narrative.ink_runner import InkRunner
 from pacframework.core.navigation.geometry import Updatable
 from pacframework.core.scene.entities import PlayerCharacterEntity
@@ -26,81 +27,88 @@ from pacframework.rendering.animation.lpc import LPCSpriteSheet
 
 logger = logging.getLogger(__name__)
 
-# Determine assets path via SceneManager after it is created
-# assets_path will be derived from the SceneManager instance
 
-# Path to the project root (three levels up from src/game/views/)
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
-
-
-class GameplayView(arcade.View):
-    """Main Arcade View for the active Point & Click gameplay state."""
+class PACGameplayView(arcade.View):
+    """Generic, configurable Arcade View orchestrating Point & Click adventure gameplay."""
 
     def __init__(
         self,
+        config: PACGameConfig,
         scene_manager: SceneManager | None = None,
-        dialog_ui: DialogUIProtocol | None = None,
         inventory: Inventory | None = None,
         player: PlayerCharacterEntity | None = None,
         ink_runner: InkRunner | None = None,
-        menu_ui: MenuUIProtocol | None = None,
-        inventory_ui: InventoryUIProtocol | None = None,
+        cutscene_runner: CutsceneRunner | None = None,
         ui: UIContainer | None = None,
+        dialog_ui: DialogUIProtocol | None = None,
+        inventory_ui: InventoryUIProtocol | None = None,
+        menu_ui: MenuUIProtocol | None = None,
     ) -> None:
-        """Initialize the GameplayView and register its modular sections.
+        """Initialize the PACGameplayView with configuration and injected or defaulted subsystems.
 
         Args:
-            scene_manager: SceneManager instance.
-            dialog_ui: DialogUIProtocol instance.
-            inventory: Inventory instance.
-            player: PlayerCharacterEntity instance.
-            ink_runner: InkRunner instance.
-            menu_ui: MenuUIProtocol instance.
-            inventory_ui: InventoryUIProtocol instance.
-            ui: Optional UIContainer bundling all UI subsystems.
+            config: PACGameConfig holding paths, resolutions, and defaults.
+            scene_manager: Optional SceneManager instance.
+            inventory: Optional Inventory instance.
+            player: Optional PlayerCharacterEntity instance.
+            ink_runner: Optional InkRunner instance.
+            cutscene_runner: Optional CutsceneRunner instance.
+            ui: Optional UIContainer bundling UI subsystems.
+            dialog_ui: Optional DialogUIProtocol instance.
+            inventory_ui: Optional InventoryUIProtocol instance.
+            menu_ui: Optional MenuUIProtocol instance.
         """
-        super().__init__()
-        # Determine asset directories
-        assets_path = PROJECT_ROOT / "assets"
-        scenes_path = assets_path / "data" / "scenes"
-        items_file = assets_path / "data" / "items.json"
-        sheet_path = assets_path / "sprites" / "player" / "player_sheet.png"
+        try:
+            super().__init__()
+        except RuntimeError:
+            self.window = None  # type: ignore[assignment]
+        self.config: PACGameConfig = config
 
         self.ink_runner: InkRunner = ink_runner or InkRunner()
         self.scene_manager: SceneManager = scene_manager or SceneManager(
-            scenes_path, assets_path, condition_evaluator=self.evaluate_condition_variable
+            config.scenes_dir, config.assets_dir, condition_evaluator=self.evaluate_condition_variable
         )
         if self.scene_manager.condition_evaluator is None:
             self.scene_manager.condition_evaluator = self.evaluate_condition_variable
-        animator = LPCSpriteSheet(sheet_path)
-        self.inventory: Inventory = inventory or Inventory(items_file)
-        self.player: PlayerCharacterEntity = player or PlayerCharacterEntity(x=160.0, y=90.0, animator=animator)
 
-        # Resolve UI subsystems from UIContainer or individual parameters/defaults
+        self.inventory: Inventory = inventory or Inventory(config.items_file)
+
+        if player is not None:
+            self.player = player
+        else:
+            animator = LPCSpriteSheet(config.player_spritesheet)
+            start_x, start_y = config.player_start_position
+            self.player = PlayerCharacterEntity(x=start_x, y=start_y, animator=animator)
+
+        # Resolve UI subsystems
         if ui is not None:
             self.dialog_ui = ui.dialog_ui
             self.inventory_ui = ui.inventory_ui
             self.menu_ui = ui.menu_ui
         else:
-            self.dialog_ui = dialog_ui or DefaultDialogUI(box_height=90, margin=10, screen_width=640)
-            self.inventory_ui = inventory_ui or DefaultInventoryUI(self.inventory, 45, 110, 640, 360)
-            self.menu_ui = menu_ui or DefaultMenuUI(bar_height=35, screen_width=640, screen_height=360)
+            self.dialog_ui = dialog_ui or DefaultDialogUI(box_height=90, margin=10, screen_width=config.screen_width)
+            self.inventory_ui = inventory_ui or DefaultInventoryUI(
+                self.inventory, 45, 110, config.screen_width, config.screen_height
+            )
+            self.menu_ui = menu_ui or DefaultMenuUI(
+                bar_height=35, screen_width=config.screen_width, screen_height=config.screen_height
+            )
 
-        # Create SceneSection for 640x360 resolution
-        self.scene_section: SceneSection = SceneSection(self.scene_manager, self.player, 640, 360)
+        # Create SceneSection with configured resolution
+        self.scene_section: SceneSection = SceneSection(
+            self.scene_manager, self.player, config.screen_width, config.screen_height
+        )
         self.scene_section.on_hotspot_action = self.handle_hotspot_action
         self.scene_section.get_selected_item = self.inventory_ui.get_selected_item
 
         # Initialize CutsceneRunner
-        from pacframework.core.narrative.cutscene_runner import CutsceneRunner
-
-        self.cutscene_runner: CutsceneRunner = CutsceneRunner(
+        self.cutscene_runner: CutsceneRunner = cutscene_runner or CutsceneRunner(
             entity_resolver=self.scene_manager,
             dialog_trigger_fn=self.trigger_dialog_or_knot,
             is_dialog_active_fn=lambda: getattr(self.dialog_ui, "active", getattr(self.dialog_ui, "is_active", False)),
         )
 
-        # Register sections with Arcade SectionManager if window context is present
+        # Register sections with Arcade SectionManager if window context is present (headless safety)
         try:
             self.section_manager: arcade.SectionManager = arcade.SectionManager(self)
             self.section_manager.add_section(self.scene_section)
@@ -111,7 +119,6 @@ class GameplayView(arcade.View):
             if isinstance(self.dialog_ui, arcade.Section):
                 self.section_manager.add_section(self.dialog_ui)
         except RuntimeError:
-            # Headless test mode fallback (no window context active)
             pass
 
     def evaluate_condition_variable(self, var_name: str) -> bool:
@@ -123,12 +130,10 @@ class GameplayView(arcade.View):
         Returns:
             Boolean state of the variable.
         """
-        # Check ink story variable if available
         if self.ink_runner and self.ink_runner.story:
             with contextlib.suppress(Exception):
                 return bool(self.ink_runner.get_variable(var_name))
 
-        # Fallback check against inventory if variable name follows 'has_<item_id>'
         if var_name.startswith("has_") and hasattr(self, "inventory"):
             item_id = var_name[4:]
             return self.inventory.has_item(item_id)
@@ -136,7 +141,12 @@ class GameplayView(arcade.View):
         return False
 
     def trigger_dialog_or_knot(self, dialog_payload: str, speaker_name: str | None = None) -> None:
-        """Helper to trigger dialogue box or Ink knot evaluation."""
+        """Trigger dialogue box or Ink knot evaluation.
+
+        Args:
+            dialog_payload: Text or 'ink:<knot_name>' identifier.
+            speaker_name: Optional name of the speaker.
+        """
         if dialog_payload.startswith("ink:"):
             knot_name = dialog_payload[4:]
             try:
@@ -183,7 +193,8 @@ class GameplayView(arcade.View):
             if scene.player.start_point:
                 self.player.set_position(float(scene.player.start_point.x), float(scene.player.start_point.y))
             else:
-                self.player.set_position(320.0, 90.0)
+                default_x, default_y = self.config.player_start_position
+                self.player.set_position(default_x, default_y)
 
         # Check for initial cutscene
         if scene and scene.initial_cutscene and scene.initial_cutscene in scene.cutscenes:
@@ -196,22 +207,23 @@ class GameplayView(arcade.View):
             self.player.position,
         )
 
-    def setup(self, starting_scene: str = "room_street") -> None:
-        """Initialize starting scene state, inventory items, and load Ink story.
+    def setup(self, starting_scene: str | None = None) -> None:
+        """Initialize starting scene state, initial inventory items, and load Ink story.
 
         Args:
-            starting_scene: Scene ID to load.
+            starting_scene: Optional scene ID to load (defaults to config.starting_scene).
         """
-        self.change_scene(starting_scene)
+        scene_to_load = starting_scene or self.config.starting_scene
+        self.change_scene(scene_to_load)
 
-        # Add starter small key to inventory for wrong-item test case
-        self.inventory.add_item("small_key")
+        # Populate initial inventory items from configuration
+        for item_id in self.config.initial_items:
+            self.inventory.add_item(item_id)
 
-        # Load main Ink story
-        story_file = PROJECT_ROOT / "assets" / "story" / "main_story.json"
-        if story_file.exists() and not self.ink_runner.story:
+        # Load main Ink story from config if specified and not already loaded
+        if self.config.ink_story_file and self.config.ink_story_file.exists() and not self.ink_runner.story:
             try:
-                self.ink_runner.load_story(story_file)
+                self.ink_runner.load_story(self.config.ink_story_file)
             except Exception as e:
                 logger.warning("Could not load Ink story: %s", e)
 
@@ -231,12 +243,9 @@ class GameplayView(arcade.View):
             if use_key in actions:
                 action_payload = str(actions[use_key])
             else:
-                # Fallback response for wrong item usage on hotspot
+                # Unmatched item usage: trigger configured fallback payload
                 self.inventory_ui.clear_selection()
-                fallback_msg = (
-                    "Dieser Schlüssel passt hier nicht." if "key" in selected_item else "Das bringt hier nichts."
-                )
-                self.dialog_ui.show_dialog(fallback_msg, speaker=speaker_name)
+                self.trigger_dialog_or_knot(self.config.fallback_use_item_payload, speaker_name)
                 return
 
             self.inventory_ui.clear_selection()
@@ -271,7 +280,6 @@ class GameplayView(arcade.View):
             target_scene = action_payload[13:]
             self.change_scene(target_scene)
         else:
-            # Plain dialogue description
             self.dialog_ui.show_dialog(action_payload, speaker=speaker_name)
 
     def on_update(self, delta_time: float) -> None:
@@ -284,7 +292,6 @@ class GameplayView(arcade.View):
         if hasattr(self, "cutscene_runner"):
             self.cutscene_runner.update(delta_time)
 
-        # Update scenery renderers that have an update method (like MovingCharacterRenderer)
         if hasattr(self, "scene_section") and self.scene_section:
             for _model, renderer in self.scene_section._scenery_renderers:
                 if isinstance(renderer, Updatable):
@@ -299,23 +306,27 @@ class GameplayView(arcade.View):
             dx: Mouse movement delta X.
             dy: Mouse movement delta Y.
         """
-        # Top menu bar hover: show when Y >= 345, hide when Y < 320
-        if y >= 345:
+        menu_height = getattr(self.menu_ui, "bar_height", 35)
+        top_trigger_y = self.config.screen_height - (menu_height // 2)
+        top_hide_y = self.config.screen_height - menu_height - 5
+
+        inv_height = getattr(self.inventory_ui, "bar_height", 45)
+        bot_trigger_y = inv_height // 3
+        bot_hide_y = inv_height
+
+        if y >= top_trigger_y:
             self.menu_ui.enabled = True
-        elif y < 320:
+        elif y < top_hide_y:
             self.menu_ui.enabled = False
 
-        # Bottom inventory bar hover: show when Y <= 15, hide when Y > 45
-        # Suppress inventory hover if dialogue box is active
         if not self.dialog_ui.active:
-            if y <= 15:
+            if y <= bot_trigger_y:
                 self.inventory_ui.enabled = True
-            elif y > 45:
+            elif y > bot_hide_y:
                 self.inventory_ui.enabled = False
         else:
             self.inventory_ui.enabled = False
 
-        # Dispatch event to inventory UI
         if self.inventory_ui.enabled:
             self.inventory_ui.on_mouse_motion(x, y, dx, dy)
 
@@ -339,17 +350,19 @@ class GameplayView(arcade.View):
             button: Mouse button identifier.
             modifiers: Active modifier keys.
         """
-        # Block inputs during active cutscenes (dialog UI handles its own advances)
         if hasattr(self, "cutscene_runner") and self.cutscene_runner.is_active():
             if self.dialog_ui.active:
                 self.dialog_ui.on_mouse_press(x, y, button, modifiers)
             return
 
+        menu_bar_height = getattr(self.menu_ui, "bar_height", 35)
+        inv_bar_height = getattr(self.inventory_ui, "bar_height", 45)
+
         if self.dialog_ui.active:
             self.dialog_ui.on_mouse_press(x, y, button, modifiers)
-        elif self.menu_ui.enabled and y >= (360 - self.menu_ui.bar_height):
+        elif self.menu_ui.enabled and y >= (self.config.screen_height - menu_bar_height):
             self.menu_ui.on_mouse_press(x, y, button, modifiers)
-        elif self.inventory_ui.enabled and y <= self.inventory_ui.bar_height:
+        elif self.inventory_ui.enabled and y <= inv_bar_height:
             self.inventory_ui.on_mouse_press(x, y, button, modifiers)
         else:
             self.scene_section.on_mouse_press(x, y, button, modifiers)

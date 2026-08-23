@@ -12,6 +12,7 @@ graph TD
     end
 
     subgraph Framework_Layer ["Point & Click Framework (src/pacframework/)"]
+        ViewsMod["views (PACGameplayView)"]
         SceneMod["scene (SceneManager, Inventory, Entities)"]
         UIMod["ui (DialogUI)"]
         NavMod["navigation (Pathfinding, Geometry)"]
@@ -20,16 +21,20 @@ graph TD
         AudioMod["audio (SFX & Music Mixer)"]
         ExceptionsMod["exceptions (Custom Engine Errors)"]
         JsonMod["json (SceneLoader, models)"]
+        CoreConfig["core.config (PACGameConfig)"]
     end
 
     %% Dependencies
-    GameMain --> SceneMod
-    GameMain --> UIMod
-    GameMain --> NarrativeMod
-    GameMain --> AudioMod
-    GameMain --> AnimMod
-    GameMain --> NavMod
-    GameMain --> ExceptionsMod
+    GameMain --> ViewsMod
+    GameMain --> CoreConfig
+    ViewsMod --> SceneMod
+    ViewsMod --> UIMod
+    ViewsMod --> NarrativeMod
+    ViewsMod --> AudioMod
+    ViewsMod --> AnimMod
+    ViewsMod --> NavMod
+    ViewsMod --> ExceptionsMod
+    ViewsMod --> CoreConfig
 
     UIMod --> ExceptionsMod
     SceneMod --> ExceptionsMod

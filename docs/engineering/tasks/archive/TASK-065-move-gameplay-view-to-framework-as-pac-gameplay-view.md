@@ -1,7 +1,7 @@
 # TASK-065: Move and Refactor GameplayView into Framework as Configurable PACGameplayView
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement:
@@ -11,7 +11,7 @@
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `935cedb7-1234-4a31-a8ed-e7c39115a735`
   - **Design & Thought Log:** [TASK-065-thoughts.md](../../../scratch/TASK-065-thoughts.md) (Optional)
-  - **Execution Logs Archive:** [TASK-065-logs.zip](./TASK-065-logs.zip) (Created during archiving)
+  - **Execution Logs Archive:** [TASK-065-logs.zip](./TASK-065-logs.zip)
 
 ---
 
@@ -122,54 +122,72 @@ class PACGameplayView(arcade.View):
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines (ARC-LAY-001, ARC-LAY-002, ARC-LAY-003, ARC-LAY-004, ARC-LAY-005).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines (ARC-LAY-001, ARC-LAY-002, ARC-LAY-003, ARC-LAY-004, ARC-LAY-005).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Configuration (`src/pacframework/core/config.py`)**
+- [x] **Component: Configuration (`src/pacframework/core/config.py`)**
   - [NEW] `src/pacframework/core/config.py` (`PACGameConfig` model and helper resolvers)
-- [ ] **Component: Framework Views (`src/pacframework/views/`)**
+- [x] **Component: Framework Views (`src/pacframework/views/`)**
   - [NEW] `src/pacframework/views/__init__.py`
   - [NEW] `src/pacframework/views/pac_gameplay_view.py` (`PACGameplayView`)
   - [DELETE] `src/game/views/gameplay_view.py`
-- [ ] **Component: Game Bootstrap (`src/game/main.py`)**
+  - [DELETE] `src/game/views/__init__.py`
+- [x] **Component: Game Bootstrap (`src/game/main.py`)**
   - [MODIFY] `src/game/main.py` (instantiate `PACGameConfig` and launch `PACGameplayView`)
-- [ ] **Component: Framework Root Export (`src/pacframework/__init__.py`)**
+- [x] **Component: Framework Root Export (`src/pacframework/__init__.py`)**
   - [MODIFY] `src/pacframework/__init__.py`
-- [ ] **Component: Architecture Documentation**
+- [x] **Component: Narrative Scripting & Assets (`dialogue/main_story.ink`, `assets/story/main_story.json`)**
+  - [MODIFY] `dialogue/main_story.ink` (added `fallback_use_item` knot)
+  - [MODIFY] `assets/story/main_story.json`
+- [x] **Component: Architecture Documentation**
   - [MODIFY] `docs/product/architecture/module_dependencies.md`
 
 #### Test Code Changes
-- [ ] **Unit & Integration Tests**
+- [x] **Unit & Integration Tests**
   - [NEW] `tests/functional/unit/pacframework/core/test_config.py`
   - [NEW] `tests/functional/unit/pacframework/views/test_pac_gameplay_view.py`
   - [MODIFY] `tests/functional/integration/game/views/test_gameplay_loop.py`
   - [MODIFY] `tests/functional/unit/game/test_main.py`
-  - [MODIFY] `tests/compliance/architecture/test_layers.py`
+  - [MODIFY] `tests/functional/unit/pacframework/core/scene/test_scene_section.py`
+  - [MODIFY] `tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py`
   - [DELETE] `tests/functional/unit/game/views/test_gameplay_view.py`
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- Successfully extracted generic Point & Click orchestration logic from `GameplayView` to `PACGameplayView`.
+- Introduced `PACGameConfig` with `initial_items`, dynamic hover boundary resolution, configurable fallbacks, and full headless safety.
+- All functional and compliance checks passing with 92.09% overall coverage.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Ruff Format & Lint:** `poetry run python -m ruff check src/ tests/`
-- [ ] **Pyright:** `poetry run python -m pyright src/`
-- [ ] **Pytest Execution:** `poetry run python -m pytest tests/ -v`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Ruff Format & Lint:** `poetry run python -m ruff check src/ tests/` (PASSED)
+- [x] **Pyright:** `poetry run python -m pyright src/` (PASSED)
+- [x] **Pytest Execution:** `poetry run python -m pytest tests/ -v` (PASSED - 155 passed)
+- [x] **Full QA Suite:** `poetry run python run_qa.py` (PASSED)
 
 ### 2. Compliance Check
-- [ ] Framework codebase contains zero hardcoded project-relative game asset path couplings.
-- [ ] Code coverage meets threshold requirements (>= 90% total, >= 80% per module).
+- [x] Framework codebase contains zero hardcoded project-relative game asset path couplings.
+- [x] Code coverage meets threshold requirements (92.09% total, all modules >= 80%).
 
 ### 3. Test & Verification Output
 ```bash
-# Terminal output will be pasted here upon task execution
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check
+  [PASS]  Ruff Lint Check
+  [PASS]  Pyright Type Check
+  [PASS]  Pytest Execution
+  [PASS]  Coverage Thresholds (Per-Module >= 80%, Total > 90%)
+  [PASS]  Branch Safety Check (No direct src/tests changes on main)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

@@ -109,6 +109,9 @@ class TestSceneSection:
         assert section.debug_mode is True
 
     def test_draw_debug(self):
+        import arcade
+
+        win = arcade.Window(640, 360, visible=False)
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         player = PlayerCharacterEntity(x=100, y=100)
         section = SceneSection(sm, player)
@@ -116,6 +119,7 @@ class TestSceneSection:
         section.draw_debug()
         section.debug_mode = True
         section.draw_debug()
+        win.close()
 
     def test_mouse_press_hotspot_and_walkable(self):
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
@@ -148,6 +152,9 @@ class TestSceneSection:
         assert section.debug_mode is False
 
     def test_draw_debug_with_entity_hotspots(self):
+        import arcade
+
+        win = arcade.Window(640, 360, visible=False)
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)
         player = PlayerCharacterEntity(x=100, y=50)
         section = SceneSection(sm, player)
@@ -157,3 +164,4 @@ class TestSceneSection:
         # Render debug with entities present (room_street has old_man and gem_ring hotspots attached to entities)
         section._update_scene_assets()
         section.draw_debug()
+        win.close()

@@ -74,3 +74,11 @@ VAR door_unlocked = false
     Die Tür ist fest verschlossen. Du benötigst den passenden Schlüssel.
 }
 -> END
+
+// ============================================================
+// Global fallback when an item does not match any hotspot action
+// ============================================================
+=== fallback_use_item ===
+Das bringt hier nichts oder der Gegenstand passt nicht.
+-> END
+

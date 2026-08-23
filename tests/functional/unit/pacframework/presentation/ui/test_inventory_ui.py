@@ -86,6 +86,7 @@ class TestInventoryUI:
         assert inv_ui.hovered_item_id is None
 
     def test_draw_with_active_tooltip_and_clamps(self):
+        win = arcade.Window(640, 360, visible=False)
         inv = Inventory(ITEMS_FILE)
         inv.add_item("key")
         inv_ui = DefaultInventoryUI(inv)
@@ -109,3 +110,4 @@ class TestInventoryUI:
         # Disabled draw
         inv_ui.enabled = False
         inv_ui.draw(640, 360)
+        win.close()
