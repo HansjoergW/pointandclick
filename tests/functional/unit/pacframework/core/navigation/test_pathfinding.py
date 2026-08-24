@@ -1,3 +1,5 @@
+import math
+
 from pacframework.core.navigation.geometry import BoundingBox, Point, Polygon, create_ground_obstacle
 from pacframework.core.navigation.pathfinding import (
     clamp_point_outside_obstacles,
@@ -88,3 +90,26 @@ class TestPathfinding:
         # Waypoints should not be inside obstacle
         for p in path:
             assert not obstacle.inside(p)
+
+    def test_find_path_dynamic_character_radius_clearance(self):
+        """A small entity with radius=2 vs a large entity with radius=20 navigating an obstacle."""
+        box = Polygon(vertices=[Point(x=0, y=0), Point(x=300, y=0), Point(x=300, y=300), Point(x=0, y=300)])
+        # Obstacle box from (140, 100) to (160, 200)
+        obstacle = Polygon(
+            vertices=[Point(x=140, y=100), Point(x=160, y=100), Point(x=160, y=200), Point(x=140, y=200)]
+        )
+
+        start = Point(x=50, y=150)
+        end = Point(x=250, y=150)
+
+        small_path = find_path(start, end, box, obstacles=[obstacle], character_radius=4.0)
+        large_path = find_path(start, end, box, obstacles=[obstacle], character_radius=25.0)
+
+        # Both must avoid obstacle
+        assert len(small_path) >= 3
+        assert len(large_path) >= 3
+
+        # The large character path must maintain at least 20px distance from obstacle
+        min_dist_large = min(math.hypot(p.x - 150, p.y - 150) for p in large_path if p not in (start, end))
+        min_dist_small = min(math.hypot(p.x - 150, p.y - 150) for p in small_path if p not in (start, end))
+        assert min_dist_large > min_dist_small

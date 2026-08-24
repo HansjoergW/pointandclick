@@ -59,7 +59,9 @@ class DestinationMovementController(MovementController):
         """Compute path to target and start movement."""
         self.on_arrival = on_arrival
         start_pt = Point(x=int(entity.x), y=int(entity.y))
-        path = find_path(start_pt, target, walkbox, obstacles)
+        char_scale = float(getattr(entity, "current_scale", entity.scale))
+        char_radius = float(entity.radius) * char_scale
+        path = find_path(start_pt, target, walkbox, obstacles, character_radius=char_radius)
         if len(path) > 1 and path[0].x == start_pt.x and path[0].y == start_pt.y:
             self._waypoints = path[1:]
         else:

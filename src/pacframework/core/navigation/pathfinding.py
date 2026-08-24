@@ -123,6 +123,7 @@ def _is_line_of_sight_clear(
     p2: tuple[float, float],
     walkbox: Polygon | None,
     obstacles: Sequence[Polygon],
+    character_radius: float = 0.0,
 ) -> bool:
     """Determine if a direct straight line between p1 and p2 is walkable."""
     walkbox_verts = [(float(v.x), float(v.y)) for v in walkbox.vertices] if walkbox else []
@@ -137,31 +138,43 @@ def _is_line_of_sight_clear(
                 return False
 
         # Dense sampling along segment to verify it does not exit non-convex walkbox
-        for step in range(1, 10):
-            t = step / 10.0
+        for step in range(1, 20):
+            t = step / 20.0
             sx = p1[0] + t * (p2[0] - p1[0])
             sy = p1[1] + t * (p2[1] - p1[1])
             if not _point_inside_polygon(sx, sy, walkbox_verts):
                 return False
 
-    # Check intersection with any obstacle edges and obstacle containment
+    # Check intersection with any obstacle edges and inflated obstacle containment
+    margin = max(0.0, character_radius)
     for obs in obstacles:
         if not obs.vertices or len(obs.vertices) < 3:
             continue
         obs_verts = [(float(v.x), float(v.y)) for v in obs.vertices]
-        n_obs = len(obs_verts)
+        min_x = min(v[0] for v in obs_verts) - margin
+        max_x = max(v[0] for v in obs_verts) + margin
+        min_y = min(v[1] for v in obs_verts) - margin
+        max_y = max(v[1] for v in obs_verts) + margin
 
-        for i in range(n_obs):
-            o1 = obs_verts[i]
-            o2 = obs_verts[(i + 1) % n_obs]
+        inflated_box = [
+            (min_x, min_y),
+            (max_x, min_y),
+            (max_x, max_y),
+            (min_x, max_y),
+        ]
+
+        n_box = len(inflated_box)
+        for i in range(n_box):
+            o1 = inflated_box[i]
+            o2 = inflated_box[(i + 1) % n_box]
             if _segments_intersect(p1, p2, o1, o2):
                 return False
 
-        for step in range(1, 10):
-            t = step / 10.0
+        for step in range(1, 20):
+            t = step / 20.0
             sx = p1[0] + t * (p2[0] - p1[0])
             sy = p1[1] + t * (p2[1] - p1[1])
-            if _point_inside_polygon(sx, sy, obs_verts):
+            if _point_inside_polygon(sx, sy, inflated_box):
                 return False
 
     return True
@@ -172,7 +185,7 @@ def _generate_nav_nodes(
     end: tuple[float, float],
     walkbox: Polygon | None,
     obstacles: Sequence[Polygon],
-    margin: float = 4.0,
+    margin: float = 12.0,
 ) -> list[tuple[float, float]]:
     """Generate candidate waypoint nodes including start, end, and offset obstacle / walkbox corners."""
     nodes: list[tuple[float, float]] = [start, end]
@@ -183,7 +196,7 @@ def _generate_nav_nodes(
         n = len(wb_verts)
         for i in range(n):
             curr = wb_verts[i]
-            # Add corner itself if inside (e.g. integer snap)
+            # Add corner itself if inside
             nodes.append(curr)
             # Add inward offsets
             for dx in (-margin, 0.0, margin):
@@ -228,6 +241,7 @@ def find_path(
     end: Point,
     walkbox: Polygon | None = None,
     obstacles: Sequence[Polygon] | None = None,
+    character_radius: float = 12.0,
 ) -> list[Point]:
     """Find a walkable path from start to end within the walkbox polygon, navigating around obstacles.
 
@@ -236,6 +250,7 @@ def find_path(
         end: Target position.
         walkbox: Optional walkable area polygon.
         obstacles: Optional sequence of obstacle polygons to avoid.
+        character_radius: Clearance radius of the character for obstacle avoidance.
 
     Returns:
         List of waypoints from start to target.
@@ -257,11 +272,11 @@ def find_path(
     p_end = (float(target.x), float(target.y))
 
     # Fast path: Check direct Line of Sight
-    if _is_line_of_sight_clear(p_start, p_end, walkbox, obs_list):
+    if _is_line_of_sight_clear(p_start, p_end, walkbox, obs_list, character_radius=character_radius):
         return [start, target]
 
     # Build Visibility Graph nodes
-    nodes = _generate_nav_nodes(p_start, p_end, walkbox, obs_list, margin=4.0)
+    nodes = _generate_nav_nodes(p_start, p_end, walkbox, obs_list, margin=character_radius)
 
     # A* Search over visibility graph
     start_idx = 0
@@ -272,7 +287,7 @@ def find_path(
     adj: list[list[tuple[int, float]]] = [[] for _ in range(n_count)]
     for i in range(n_count):
         for j in range(i + 1, n_count):
-            if _is_line_of_sight_clear(nodes[i], nodes[j], walkbox, obs_list):
+            if _is_line_of_sight_clear(nodes[i], nodes[j], walkbox, obs_list, character_radius=character_radius):
                 dist = math.hypot(nodes[i][0] - nodes[j][0], nodes[i][1] - nodes[j][1])
                 adj[i].append((j, dist))
                 adj[j].append((i, dist))
@@ -323,7 +338,9 @@ def find_path(
         # Look ahead as far as possible
         next_p = len(raw_path) - 1
         while next_p > curr_p + 1:
-            if _is_line_of_sight_clear(raw_path[curr_p], raw_path[next_p], walkbox, obs_list):
+            if _is_line_of_sight_clear(
+                raw_path[curr_p], raw_path[next_p], walkbox, obs_list, character_radius=character_radius
+            ):
                 break
             next_p -= 1
         smooth_path.append(raw_path[next_p])
