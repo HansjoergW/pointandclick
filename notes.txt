@@ -1,10 +1,4 @@
 next steps:
-- Multi-language
-
-- Pfadfinder sollte "Objekte, die im Weg sind" beachten. z.B. ich kann nicht von hinten nach vorne durch eine Lampe hindurchlaufen.
-  d.h., auf der Grundlinie, muss es so etwas wie einen blockierenden bereich geben, der nicht begehbar ist.
-  oder definieren wir das über die Walkbox?
-
 - stimmen die "Registries", die wir aktuell haben mit der neuen Architektur überein, fehlt etwas?
 
 - angelegte neue Tasks anschauen.
