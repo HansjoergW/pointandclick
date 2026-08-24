@@ -74,18 +74,25 @@ class BoundingBox(BaseModel):
             return {"bottom_left": data[0], "top_right": data[1]}
         return data
 
-    def to_obstacle_polygon(self, ground_pivot_y: float, depth_y: float = 6.0) -> Polygon:
+    def to_obstacle_polygon(self, ground_pivot_y: float, depth_y: float = 6.0, width: float | None = None) -> Polygon:
         """Create a rectangular obstacle polygon at the ground baseline.
 
         Args:
             ground_pivot_y: Ground pivot Y coordinate.
             depth_y: Total vertical depth (+/- depth_y / 2.0).
+            width: Optional custom width. If None, uses bounding box width.
 
         Returns:
             Polygon representing the obstacle ground footprint.
         """
         half_d = depth_y / 2.0
-        x1, x2 = self.bottom_left.x, self.top_right.x
+        if width is not None:
+            center_x = (self.bottom_left.x + self.top_right.x) / 2.0
+            half_w = width / 2.0
+            x1 = round(center_x - half_w)
+            x2 = round(center_x + half_w)
+        else:
+            x1, x2 = self.bottom_left.x, self.top_right.x
         y1 = round(ground_pivot_y - half_d)
         y2 = round(ground_pivot_y + half_d)
         return Polygon(

@@ -145,36 +145,26 @@ def _is_line_of_sight_clear(
             if not _point_inside_polygon(sx, sy, walkbox_verts):
                 return False
 
-    # Check intersection with any obstacle edges and inflated obstacle containment
-    margin = max(0.0, character_radius)
+    # Check intersection with obstacle boundary edges and obstacle containment
     for obs in obstacles:
         if not obs.vertices or len(obs.vertices) < 3:
             continue
         obs_verts = [(float(v.x), float(v.y)) for v in obs.vertices]
-        min_x = min(v[0] for v in obs_verts) - margin
-        max_x = max(v[0] for v in obs_verts) + margin
-        min_y = min(v[1] for v in obs_verts) - margin
-        max_y = max(v[1] for v in obs_verts) + margin
+        n_obs = len(obs_verts)
 
-        inflated_box = [
-            (min_x, min_y),
-            (max_x, min_y),
-            (max_x, max_y),
-            (min_x, max_y),
-        ]
-
-        n_box = len(inflated_box)
-        for i in range(n_box):
-            o1 = inflated_box[i]
-            o2 = inflated_box[(i + 1) % n_box]
+        # 1. Direct collision with actual physical obstacle footprint edges
+        for i in range(n_obs):
+            o1 = obs_verts[i]
+            o2 = obs_verts[(i + 1) % n_obs]
             if _segments_intersect(p1, p2, o1, o2):
                 return False
 
+        # 2. Segment interior point containment
         for step in range(1, 20):
             t = step / 20.0
             sx = p1[0] + t * (p2[0] - p1[0])
             sy = p1[1] + t * (p2[1] - p1[1])
-            if _point_inside_polygon(sx, sy, inflated_box):
+            if _point_inside_polygon(sx, sy, obs_verts):
                 return False
 
     return True
@@ -223,6 +213,10 @@ def _generate_nav_nodes(
             (max_x, min_y),
             (max_x, max_y),
             (min_x, max_y),
+            (min_x, (min_y + max_y) / 2.0),
+            (max_x, (min_y + max_y) / 2.0),
+            ((min_x + max_x) / 2.0, min_y),
+            ((min_x + max_x) / 2.0, max_y),
         ]:
             if not walkbox or _point_inside_polygon(cx, cy, [(float(v.x), float(v.y)) for v in walkbox.vertices]):
                 nodes.append((cx, cy))

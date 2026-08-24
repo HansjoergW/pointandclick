@@ -220,23 +220,24 @@ class SceneManager:
             entity = self.get_entity(drawing.id) if drawing.id else None
             depth_y = float(getattr(drawing, "obstacle_depth_y", 6.0))
             drawbox = getattr(drawing, "drawbox", None)
+            custom_w = getattr(drawing, "obstacle_width", None)
+            width = float(custom_w) if custom_w is not None else None
 
             if drawbox is not None:
                 ground_offset = float(getattr(drawing, "ground_offset", 0.0))
                 ground_pivot_y = (
                     float(entity.get_ground_pivot()) if entity else float(drawbox.bottom_left.y + ground_offset)
                 )
-                obstacles.append(drawbox.to_obstacle_polygon(ground_pivot_y, depth_y))
+                obstacles.append(drawbox.to_obstacle_polygon(ground_pivot_y, depth_y, width=width))
             elif entity:
                 ground_pivot_y = float(entity.get_ground_pivot())
                 # Use entity width / radius
-                custom_w = getattr(drawing, "obstacle_width", None)
-                width = float(custom_w) if custom_w is not None else float(getattr(entity, "radius", 16.0)) * 2.0
+                ent_width = width if width is not None else float(getattr(entity, "radius", 16.0)) * 2.0
                 obstacles.append(
                     create_ground_obstacle(
                         center_x=float(entity.x),
                         ground_pivot_y=ground_pivot_y,
-                        width=width,
+                        width=ent_width,
                         depth_y=depth_y,
                     )
                 )

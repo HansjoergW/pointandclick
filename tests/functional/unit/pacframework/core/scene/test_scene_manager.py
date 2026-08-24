@@ -63,3 +63,25 @@ class TestSceneManager:
         w_cx = sum(p.x for p in walkbox.vertices) / len(walkbox.vertices)
         w_cy = sum(p.y for p in walkbox.vertices) / len(walkbox.vertices)
         assert sm.get_hotspot_at(w_cx, w_cy) is None
+
+    def test_get_active_obstacles(self):
+        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        scene = sm.load_scene("scene_primary")
+        # Add drawing with blocks_movement
+        scene.scenery.drawings[0].blocks_movement = True
+        obstacles = sm.get_active_obstacles()
+        assert len(obstacles) == 1
+        assert len(obstacles[0].vertices) == 4
+
+        # Drawing with entity
+        mock_entity = Mock()
+        mock_entity.x = 200.0
+        mock_entity.y = 100.0
+        mock_entity.radius = 15.0
+        mock_entity.get_ground_pivot.return_value = 100
+        sm.register_entity("ent_blocker", mock_entity)
+        scene.scenery.drawings[1].id = "ent_blocker"
+        scene.scenery.drawings[1].blocks_movement = True
+        scene.scenery.drawings[1].drawbox = None
+        obstacles2 = sm.get_active_obstacles()
+        assert len(obstacles2) == 2
