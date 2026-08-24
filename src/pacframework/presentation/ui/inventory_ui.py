@@ -10,6 +10,7 @@ from typing import Any
 
 import arcade
 
+from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.scene.inventory import Inventory
 
 logger = logging.getLogger(__name__)
@@ -25,6 +26,7 @@ class DefaultInventoryUI(arcade.Section):
         slot_width: int = 110,
         screen_width: int = 640,
         screen_height: int = 360,
+        loc: LocalizationManager | None = None,
     ) -> None:
         """Initialize the InventoryUI section overlay.
 
@@ -34,6 +36,7 @@ class DefaultInventoryUI(arcade.Section):
             slot_width: Width of each item slot in pixels.
             screen_width: Viewport width.
             screen_height: Viewport height.
+            loc: Optional LocalizationManager instance.
         """
         bottom_y = 0
         try:
@@ -52,6 +55,7 @@ class DefaultInventoryUI(arcade.Section):
             self._enabled = False
 
         self.inventory: Inventory = inventory or Inventory()
+        self.loc: LocalizationManager | None = loc
         self.selected_item_id: str | None = None
         self.hovered_item_id: str | None = None
         self.bar_height: int = bar_height
@@ -99,8 +103,10 @@ class DefaultInventoryUI(arcade.Section):
         bar_rect = arcade.rect.LBWH(0, bar_bottom, screen_width, self.bar_height)
         arcade.draw_rect_filled(bar_rect, (20, 24, 34, 230))
         arcade.draw_line(0, self.bar_height, screen_width, self.bar_height, (80, 90, 110, 255), 2)
+        inv_title = self.loc.t("ui.inventory.title", "INVENTAR") if self.loc else "INVENTAR"
+        inv_label = f"{inv_title.upper()}:"
         arcade.draw_text(
-            "INVENTAR:",
+            inv_label,
             15,
             bar_bottom + (self.bar_height // 2),
             (180, 190, 200, 255),

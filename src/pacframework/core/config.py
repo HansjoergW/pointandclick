@@ -14,6 +14,8 @@ class PACGameConfig:
     items_file: Path
     player_spritesheet: Path
     ink_story_file: Path | None = None
+    i18n_dir: Path | None = None
+    default_language: str = "en"
     screen_width: int = 640
     screen_height: int = 360
     screen_title: str = "Point & Click Adventure"
@@ -47,6 +49,7 @@ class PACGameConfig:
         items_file = resolve_path(data["items_file"])
         player_spritesheet = resolve_path(data["player_spritesheet"])
         ink_story_file = resolve_path(data.get("ink_story_file"))
+        i18n_dir = resolve_path(data.get("i18n_dir"))
 
         if assets_dir is None or scenes_dir is None or items_file is None or player_spritesheet is None:
             msg = "Missing required directory or file path in config data."
@@ -64,6 +67,8 @@ class PACGameConfig:
             items_file=items_file,
             player_spritesheet=player_spritesheet,
             ink_story_file=ink_story_file,
+            i18n_dir=i18n_dir,
+            default_language=str(data.get("default_language", "en")),
             screen_width=int(data.get("screen_width", 640)),
             screen_height=int(data.get("screen_height", 360)),
             screen_title=str(data.get("screen_title", "Point & Click Adventure")),

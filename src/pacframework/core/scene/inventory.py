@@ -12,15 +12,22 @@ import logging
 from pathlib import Path
 from typing import Any
 
+from pacframework.core.i18n.localization_manager import LocalizationManager
+
 logger = logging.getLogger(__name__)
 
 
 class Inventory:
     """Manages the player's inventory."""
 
-    def __init__(self, items_file: Path | str | None = None) -> None:
+    def __init__(
+        self,
+        items_file: Path | str | None = None,
+        loc: LocalizationManager | None = None,
+    ) -> None:
         self.items: list[str] = []
         self.item_db: dict[str, dict[str, Any]] = {}
+        self.loc: LocalizationManager | None = loc
         if items_file is not None:
             self._load_item_database(Path(items_file))
 
@@ -74,7 +81,7 @@ class Inventory:
         return item_id in self.items
 
     def get_item_info(self, item_id: str) -> dict[str, Any] | None:
-        """Get the full item definition.
+        """Get the full item definition with localized name and description.
 
         Args:
             item_id: The item identifier.
@@ -82,4 +89,14 @@ class Inventory:
         Returns:
             The item dict from the database, or None.
         """
-        return self.item_db.get(item_id)
+        raw_info = self.item_db.get(item_id)
+        if raw_info is None:
+            return None
+
+        info = dict(raw_info)
+        if self.loc is not None:
+            raw_name = raw_info.get("name", f"item.{item_id}.name")
+            raw_desc = raw_info.get("description", f"item.{item_id}.description")
+            info["name"] = self.loc.t(raw_name, raw_name)
+            info["description"] = self.loc.t(raw_desc, raw_desc)
+        return info

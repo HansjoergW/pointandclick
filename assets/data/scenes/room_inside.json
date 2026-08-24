@@ -21,7 +21,7 @@
   "hotspots": [
     {
       "id": "exit_to_street",
-      "name": "Hinaus zur Straße",
+      "name": "scene.inside.hotspot.exit_street.name",
       "polygon": [[0, 60], [40, 60], [40, 150], [0, 150]],
       "walk_to": [48, 105],
       "actions": {

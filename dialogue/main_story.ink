@@ -1,6 +1,7 @@
 // Point & Click Adventure — Main Story (MVP: Key Puzzle)
 // Engine: Ink via ink-py
 // All game state flags are managed here, NOT in Python code.
+// All user-facing text is externalized to data/i18n/{lang}/dialogues/main_story.json
 
 VAR knows_key_location = false
 VAR has_key = false
@@ -12,11 +13,11 @@ VAR door_unlocked = false
 // ============================================================
 === pickup_ring ===
 { not has_gem_ring:
-    Du hebst den funkelnden Smaragd-Ring auf. Er strahlt in einem satten Grün.
+    dialogue.pickup_ring.success
     ~ has_gem_ring = true
     # EVENT: ADD_ITEM(gem_ring)
 - else:
-    Hier liegt kein Ring mehr.
+    dialogue.pickup_ring.already_taken
 }
 -> END
 
@@ -25,10 +26,10 @@ VAR door_unlocked = false
 // ============================================================
 === npc_talk ===
 { not knows_key_location:
-    Alter Mann: "Der Schlüssel? Ich habe gesehen, wie er in der Gasse neben der Mülltonne verloren wurde."
+    dialogue.npc_talk.hint
     ~ knows_key_location = true
 - else:
-    Alter Mann: "Hattest du schon Erfolg in der Gasse?"
+    dialogue.npc_talk.repeat
 }
 -> END
 
@@ -37,14 +38,14 @@ VAR door_unlocked = false
 // ============================================================
 === search_alley ===
 { knows_key_location and not has_key:
-    Du durchsuchst die Ecke... Gefunden! Ein rostiger Schlüssel liegt im Dreck.
+    dialogue.search_alley.found
     ~ has_key = true
     # EVENT: ADD_ITEM(key)
 - else:
     { not knows_key_location:
-        Hier ist nichts Interessantes außer Unrat.
+        dialogue.search_alley.nothing
     - else:
-        Du hast hier bereits den Schlüssel gefunden.
+        dialogue.search_alley.already_found
     }
 }
 -> END
@@ -54,11 +55,11 @@ VAR door_unlocked = false
 // ============================================================
 === unlock_door ===
 { not door_unlocked:
-    Das Schloss knackt laut. Die Tür ist offen!
+    dialogue.unlock_door.success
     ~ door_unlocked = true
     # EVENT: CHANGE_SCENE(room_inside)
 - else:
-    Du betrittst die Taverne.
+    dialogue.enter_door.success
     # EVENT: CHANGE_SCENE(room_inside)
 }
 -> END
@@ -68,10 +69,10 @@ VAR door_unlocked = false
 // ============================================================
 === enter_door ===
 { door_unlocked:
-    Du betrittst die Taverne.
+    dialogue.enter_door.success
     # EVENT: CHANGE_SCENE(room_inside)
 - else:
-    Die Tür ist fest verschlossen. Du benötigst den passenden Schlüssel.
+    dialogue.enter_door.locked
 }
 -> END
 
@@ -79,6 +80,7 @@ VAR door_unlocked = false
 // Global fallback when an item does not match any hotspot action
 // ============================================================
 === fallback_use_item ===
-Das bringt hier nichts oder der Gegenstand passt nicht.
+dialogue.fallback_use_item
 -> END
+
 

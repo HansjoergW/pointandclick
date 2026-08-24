@@ -161,7 +161,7 @@
   "hotspots": [
     {
       "id": "door",
-      "name": "Tavernentür",
+      "name": "scene.street.hotspot.door.name",
       "polygon": [
         [480, 70],
         [544, 70],
@@ -170,34 +170,34 @@
       ],
       "walk_to": [472, 120],
       "actions": {
-        "look": "Eine massive Holztür mit einem eisernen Schloss. Sie führt in die Taverne.",
+        "look": "scene.street.hotspot.door.look",
         "use": "ink:enter_door",
         "use_item_key": "ink:unlock_door"
       }
     },
     {
       "id": "old_man",
-      "name": "Alter Mann",
+      "name": "scene.street.hotspot.old_man.name",
       "target_entity_id": "old_man",
       "actions": {
-        "look": "Ein alter Mann, der nervös auf der Straße auf und ab geht.",
+        "look": "scene.street.hotspot.old_man.look",
         "talk": "cutscene:talk_to_old_man"
       }
     },
     {
       "id": "gem_ring_hotspot",
-      "name": "Funkelnder Ring",
+      "name": "scene.street.hotspot.gem_ring.name",
       "target_entity_id": "gem_ring",
       "visible_if": "!has_gem_ring",
       "actions": {
-        "look": "Ein wunderschöner Ring mit einem funkelnden grünen Stein liegt auf dem Pflaster.",
+        "look": "scene.street.hotspot.gem_ring.look",
         "use": "cutscene:pickup_ring",
         "walk": "cutscene:pickup_ring"
       }
     },
     {
       "id": "exit_to_alley",
-      "name": "Zur Gasse",
+      "name": "scene.street.hotspot.exit_alley.name",
       "polygon": [
         [0, 30],
         [40, 30],

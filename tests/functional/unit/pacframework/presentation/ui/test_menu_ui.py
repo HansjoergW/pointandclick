@@ -11,7 +11,7 @@ class TestMenuUI:
         assert menu.enabled is False
         menu.enabled = True
         menu.draw(640, 360)
-        assert len(menu.actions) == 4
+        assert len(menu.actions) == 5
 
     def test_menu_ui_draw_disabled(self):
         menu = DefaultMenuUI()
@@ -38,9 +38,9 @@ class TestMenuUI:
         # Button 0: Load (x=20 to 100, y=330 to 355)
         menu.on_mouse_press(30, 340, 1, 0)
 
-        # Button 2: Quit (idx=2 -> btn_x = 20 + 2 * 95 = 210)
+        # Button 3: Quit (idx=3 -> btn_x = 20 + 3 * 95 = 305)
         with patch("arcade.exit") as mock_exit:
-            menu.on_mouse_press(220, 340, 1, 0)
+            menu.on_mouse_press(310, 340, 1, 0)
             mock_exit.assert_called_once()
 
     def test_menu_ui_mouse_press_miss(self):
@@ -48,3 +48,41 @@ class TestMenuUI:
         menu.enabled = True
         # Miss coordinates
         menu.on_mouse_press(500, 100, 1, 0)
+        menu.on_mouse_motion(100, 100, 0, 0)
+
+    def test_menu_ui_language_toggle_with_loc(self, tmp_path):
+        from pacframework.core.i18n.localization_manager import LocalizationManager
+
+        i18n_dir = tmp_path / "i18n"
+        i18n_dir.mkdir()
+        manifest_data = (
+            '{"default_language": "en", "languages": ['
+            '{"code": "en", "name": "English", "english_name": "English"}, '
+            '{"code": "de", "name": "Deutsch", "english_name": "German"}'
+            "]}"
+        )
+        (i18n_dir / "i18n_manifest.json").write_text(manifest_data, encoding="utf-8")
+        en_dir = i18n_dir / "en"
+        en_dir.mkdir()
+        (en_dir / "ui.json").write_text('{"ui.menu.load": "Load"}', encoding="utf-8")
+        de_dir = i18n_dir / "de"
+        de_dir.mkdir()
+        (de_dir / "ui.json").write_text('{"ui.menu.load": "Laden"}', encoding="utf-8")
+
+        loc = LocalizationManager(i18n_dir, default_language="en")
+        menu = DefaultMenuUI(loc=loc, screen_width=640, screen_height=360)
+        menu.enabled = True
+
+        assert menu.actions[2].id == "language"
+        assert "EN" in menu.actions[2].label
+
+        # Click language toggle button (idx=2 -> btn_x = 20 + 2 * 95 = 210)
+        menu.on_mouse_press(220, 340, 1, 0)
+
+        assert loc.current_language == "de"
+        assert "DE" in menu.actions[2].label
+        assert menu.actions[0].label == "Laden"
+
+        # Toggle without loc
+        empty_menu = DefaultMenuUI(loc=None)
+        empty_menu._toggle_language()

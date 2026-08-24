@@ -37,6 +37,7 @@ class HotspotModel(BaseModel):
         default=None, description="Optional ID of a drawing or character this hotspot is relative to."
     )
     name: str | None = Field(default=None, description="Display name shown to the player on hover.")
+    name_key: str | None = Field(default=None, description="Translation key for the hotspot display name.")
     walk_to: Point | None = Field(default=None, description="Position where the player walks before interacting.")
     actions: dict[str, str] = Field(description="Map of verb -> action string.")
     visible_if: str | None = Field(

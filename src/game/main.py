@@ -43,6 +43,8 @@ class GameWindow(arcade.Window):
             items_file=assets_path / "data" / "items.json",
             player_spritesheet=assets_path / "sprites" / "player" / "player_sheet.png",
             ink_story_file=assets_path / "story" / "main_story.json",
+            i18n_dir=PROJECT_ROOT / "data" / "i18n",
+            default_language="en",
             screen_width=SCREEN_WIDTH,
             screen_height=SCREEN_HEIGHT,
             screen_title=SCREEN_TITLE,

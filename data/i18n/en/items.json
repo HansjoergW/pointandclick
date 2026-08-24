@@ -1,0 +1,8 @@
+{
+  "item.key.name": "Rusty Key",
+  "item.key.description": "An old, rusty key. It looks like it fits a large lock.",
+  "item.small_key.name": "Small Key",
+  "item.small_key.description": "A tiny key. Definitely does not fit large wooden doors.",
+  "item.gem_ring.name": "Emerald Ring",
+  "item.gem_ring.description": "A beautiful ring with a sparkling green emerald."
+}

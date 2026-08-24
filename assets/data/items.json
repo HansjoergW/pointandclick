@@ -2,22 +2,22 @@
   "items": [
     {
       "id": "key",
-      "name": "Rostiger Schlüssel",
-      "description": "Ein alter, rostiger Schlüssel. Er sieht aus, als würde er zu einem großen Schloss passen.",
+      "name": "item.key.name",
+      "description": "item.key.description",
       "icon": "assets/data/inventory/key.png",
       "combinable_with": []
     },
     {
       "id": "small_key",
-      "name": "Kleiner Schlüssel",
-      "description": "Ein winziger Schlüssel. Passt definitiv nicht zu großen Holztüren.",
+      "name": "item.small_key.name",
+      "description": "item.small_key.description",
       "icon": "assets/data/inventory/small_key.png",
       "combinable_with": []
     },
     {
       "id": "gem_ring",
-      "name": "Smaragd-Ring",
-      "description": "Ein wunderschöner Ring mit einem funkelnden grünen Smaragd.",
+      "name": "item.gem_ring.name",
+      "description": "item.gem_ring.description",
       "icon": "assets/data/inventory/gem.png",
       "combinable_with": []
     }

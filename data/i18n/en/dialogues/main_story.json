@@ -1,0 +1,14 @@
+{
+  "dialogue.pickup_ring.success": "You pick up the sparkling emerald ring. It shines in a deep, rich green.",
+  "dialogue.pickup_ring.already_taken": "There is no ring here anymore.",
+  "dialogue.npc.old_man": "Old Man",
+  "dialogue.npc_talk.hint": "Old Man: \"The key? I saw it being lost in the alley next to the trash can.\"",
+  "dialogue.npc_talk.repeat": "Old Man: \"Did you have any luck in the alley yet?\"",
+  "dialogue.search_alley.found": "You search through the corner... Found it! A rusty key lies in the dirt.",
+  "dialogue.search_alley.nothing": "There is nothing interesting here except garbage.",
+  "dialogue.search_alley.already_found": "You already found the key here.",
+  "dialogue.unlock_door.success": "The lock clicks loudly. The door is unlocked!",
+  "dialogue.enter_door.success": "You enter the tavern.",
+  "dialogue.enter_door.locked": "The door is locked tight. You need the matching key.",
+  "dialogue.fallback_use_item": "That doesn't work here or the item doesn't fit."
+}

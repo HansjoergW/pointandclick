@@ -1,0 +1,9 @@
+{
+  "ui.menu.load": "ロード",
+  "ui.menu.save": "セーブ",
+  "ui.menu.quit": "終了",
+  "ui.menu.about": "情報",
+  "ui.menu.language": "言語: 日本語",
+  "ui.dialog.prompt": "[ クリック / スペース ]",
+  "ui.inventory.title": "持ち物"
+}

@@ -1,0 +1,132 @@
+"""Unit tests for LocalizationManager and i18n data models."""
+
+from pathlib import Path
+
+from pacframework.core.i18n.localization_manager import LocalizationManager
+from pacframework.core.i18n.models import I18nManifest, LanguageInfo
+
+
+def test_i18n_manifest_model() -> None:
+    """Test serialization and defaults of I18nManifest model."""
+    manifest = I18nManifest(
+        default_language="en",
+        languages=[
+            LanguageInfo(code="en", name="English", english_name="English"),
+            LanguageInfo(code="de", name="Deutsch", english_name="German"),
+        ],
+    )
+    assert manifest.default_language == "en"
+    assert len(manifest.languages) == 2
+    assert manifest.languages[1].name == "Deutsch"
+
+
+def test_localization_manager_loads_manifest_and_resolves_keys(tmp_path: Path) -> None:
+    """Test that LocalizationManager loads manifest and resolves strings."""
+    i18n_dir = tmp_path / "i18n"
+    i18n_dir.mkdir()
+
+    manifest_json = """{
+      "default_language": "en",
+      "languages": [
+        {"code": "en", "name": "English", "english_name": "English"},
+        {"code": "de", "name": "Deutsch", "english_name": "German"},
+        {"code": "es", "name": "Español", "english_name": "Spanish"},
+        {"code": "ja", "name": "日本語", "english_name": "Japanese"}
+      ]
+    }"""
+    (i18n_dir / "i18n_manifest.json").write_text(manifest_json, encoding="utf-8")
+
+    en_dir = i18n_dir / "en"
+    en_dir.mkdir()
+    (en_dir / "ui.json").write_text('{"ui.inventory.title": "Inventory"}', encoding="utf-8")
+    (en_dir / "items.json").write_text('{"item.key.name": "Rusty Key"}', encoding="utf-8")
+
+    de_dir = i18n_dir / "de"
+    de_dir.mkdir()
+    (de_dir / "ui.json").write_text('{"ui.inventory.title": "Inventar"}', encoding="utf-8")
+    (de_dir / "items.json").write_text('{"item.key.name": "Rostiger Schlüssel"}', encoding="utf-8")
+
+    es_dir = i18n_dir / "es"
+    es_dir.mkdir()
+    (es_dir / "ui.json").write_text('{"ui.inventory.title": "Inventario"}', encoding="utf-8")
+    (es_dir / "items.json").write_text('{"item.key.name": "Llave oxidada"}', encoding="utf-8")
+
+    ja_dir = i18n_dir / "ja"
+    ja_dir.mkdir()
+    (ja_dir / "ui.json").write_text('{"ui.inventory.title": "持ち物"}', encoding="utf-8")
+    (ja_dir / "items.json").write_text('{"item.key.name": "錆びた鍵"}', encoding="utf-8")
+
+    loc = LocalizationManager(i18n_dir, default_language="en")
+
+    # Available languages check
+    languages = loc.get_available_languages()
+    lang_codes = [lang.code for lang in languages]
+    assert "en" in lang_codes
+    assert "de" in lang_codes
+    assert "es" in lang_codes
+    assert "ja" in lang_codes
+
+    # Check EN translations
+    loc.set_language("en")
+    assert loc.t("item.key.name") == "Rusty Key"
+    assert loc.t("ui.inventory.title") == "Inventory"
+
+    # Check DE translations
+    loc.set_language("de")
+    assert loc.t("item.key.name") == "Rostiger Schlüssel"
+    assert loc.t("ui.inventory.title") == "Inventar"
+
+    # Check ES translations
+    loc.set_language("es")
+    assert loc.t("item.key.name") == "Llave oxidada"
+    assert loc.t("ui.inventory.title") == "Inventario"
+
+    # Check JA translations
+    loc.set_language("ja")
+    assert loc.t("item.key.name") == "錆びた鍵"
+    assert loc.t("ui.inventory.title") == "持ち物"
+
+
+def test_localization_manager_fallback(tmp_path: Path) -> None:
+    """Test that missing keys fall back to default language or explicit default."""
+    i18n_dir = tmp_path / "i18n"
+    i18n_dir.mkdir()
+    en_dir = i18n_dir / "en"
+    en_dir.mkdir()
+    (en_dir / "items.json").write_text('{"item.fallback": "Fallback Value"}', encoding="utf-8")
+
+    loc = LocalizationManager(i18n_dir, default_language="en")
+    loc.set_language("ja")
+
+    # Key present in fallback
+    assert loc.t("item.fallback") == "Fallback Value"
+
+    # Non-existent key with default
+    assert loc.t("non.existent.key", "Custom Default") == "Custom Default"
+
+    # Non-existent key without default returns the key itself
+    assert loc.t("non.existent.key") == "non.existent.key"
+
+    # Empty key returns empty string
+    assert loc.t("") == ""
+
+
+def test_localization_manager_listener_callback(tmp_path: Path) -> None:
+    """Test callback notification on language change."""
+    i18n_dir = tmp_path / "i18n"
+    i18n_dir.mkdir()
+
+    loc = LocalizationManager(i18n_dir, default_language="en")
+
+    received_languages: list[str] = []
+
+    def on_lang_change(code: str) -> None:
+        received_languages.append(code)
+
+    loc.add_language_changed_listener(on_lang_change)
+    loc.set_language("de")
+    loc.set_language("es")
+    loc.remove_language_changed_listener(on_lang_change)
+    loc.set_language("ja")
+
+    assert received_languages == ["de", "es"]

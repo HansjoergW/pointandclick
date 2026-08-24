@@ -1,0 +1,14 @@
+{
+  "dialogue.pickup_ring.success": "Du hebst den funkelnden Smaragd-Ring auf. Er strahlt in einem satten Grün.",
+  "dialogue.pickup_ring.already_taken": "Hier liegt kein Ring mehr.",
+  "dialogue.npc.old_man": "Alter Mann",
+  "dialogue.npc_talk.hint": "Alter Mann: \"Der Schlüssel? Ich habe gesehen, wie er in der Gasse neben der Mülltonne verloren wurde.\"",
+  "dialogue.npc_talk.repeat": "Alter Mann: \"Hattest du schon Erfolg in der Gasse?\"",
+  "dialogue.search_alley.found": "Du durchsuchst die Ecke... Gefunden! Ein rostiger Schlüssel liegt im Dreck.",
+  "dialogue.search_alley.nothing": "Hier ist nichts Interessantes außer Unrat.",
+  "dialogue.search_alley.already_found": "Du hast hier bereits den Schlüssel gefunden.",
+  "dialogue.unlock_door.success": "Das Schloss knackt laut. Die Tür ist offen!",
+  "dialogue.enter_door.success": "Du betrittst die Taverne.",
+  "dialogue.enter_door.locked": "Die Tür ist fest verschlossen. Du benötigst den passenden Schlüssel.",
+  "dialogue.fallback_use_item": "Das bringt hier nichts oder der Gegenstand passt nicht."
+}

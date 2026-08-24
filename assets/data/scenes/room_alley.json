@@ -42,7 +42,7 @@
   "hotspots": [
     {
       "id": "trash_can",
-      "name": "Mülltonne",
+      "name": "scene.alley.hotspot.trash_can.name",
       "polygon": [
         [296, 48],
         [350, 48],
@@ -51,13 +51,13 @@
       ],
       "walk_to": [350, 48],
       "actions": {
-        "look": "Eine verbeulte Mülltonne. Es riecht nicht gut.",
+        "look": "scene.alley.hotspot.trash_can.look",
         "use": "ink:search_alley"
       }
     },
     {
       "id": "exit_to_street",
-      "name": "Zurück zur Straße",
+      "name": "scene.alley.hotspot.exit_street.name",
       "polygon": [
         [450, 65],
         [550, 65],

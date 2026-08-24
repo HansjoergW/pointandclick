@@ -8,6 +8,7 @@ from collections.abc import Sequence
 
 import arcade
 
+from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.presentation.ui.models import MenuAction
 
 logger = logging.getLogger(__name__)
@@ -22,6 +23,7 @@ class DefaultMenuUI(arcade.Section):
         bar_height: int = 35,
         screen_width: int = 640,
         screen_height: int = 360,
+        loc: LocalizationManager | None = None,
     ) -> None:
         """Initialize the MenuUI section overlay.
 
@@ -30,6 +32,7 @@ class DefaultMenuUI(arcade.Section):
             bar_height: Height of the top UI bar in pixels.
             screen_width: Viewport width.
             screen_height: Viewport height.
+            loc: Optional LocalizationManager instance.
         """
         top_y = screen_height - bar_height
         try:
@@ -50,15 +53,42 @@ class DefaultMenuUI(arcade.Section):
         self.bar_height: int = bar_height
         self.screen_width: int = screen_width
         self.screen_height: int = screen_height
+        self.loc: LocalizationManager | None = loc
         self.actions: list[MenuAction] = list(actions) if actions is not None else self._default_actions()
+        if self.loc:
+            self.loc.add_language_changed_listener(self._on_language_changed)
 
-    @classmethod
-    def _default_actions(cls) -> list[MenuAction]:
+    def _on_language_changed(self, lang_code: str) -> None:
+        """Update default actions when language is changed."""
+        self.actions = self._default_actions()
+
+    def _toggle_language(self) -> None:
+        """Cycle through available languages in the LocalizationManager."""
+        if not self.loc:
+            return
+        languages = self.loc.get_available_languages()
+        if not languages:
+            return
+        codes = [lang.code for lang in languages]
+        curr_idx = codes.index(self.loc.current_language) if self.loc.current_language in codes else 0
+        next_code = codes[(curr_idx + 1) % len(codes)]
+        self.loc.set_language(next_code)
+
+    def _default_actions(self) -> list[MenuAction]:
+        load_lbl = self.loc.t("ui.menu.load", "Load") if self.loc else "Load"
+        save_lbl = self.loc.t("ui.menu.save", "Save") if self.loc else "Save"
+        quit_lbl = self.loc.t("ui.menu.quit", "Quit") if self.loc else "Quit"
+        about_lbl = self.loc.t("ui.menu.about", "About") if self.loc else "About"
+
+        curr_lang = self.loc.current_language.upper() if self.loc else "EN"
+        lang_lbl = f"Lang: {curr_lang}"
+
         return [
-            MenuAction(id="load", label="Load", callback=lambda: None),
-            MenuAction(id="save", label="Save", callback=lambda: None),
-            MenuAction(id="quit", label="Quit", callback=lambda: arcade.exit()),
-            MenuAction(id="about", label="About", callback=lambda: None),
+            MenuAction(id="load", label=load_lbl, callback=lambda: None),
+            MenuAction(id="save", label=save_lbl, callback=lambda: None),
+            MenuAction(id="language", label=lang_lbl, callback=self._toggle_language),
+            MenuAction(id="quit", label=quit_lbl, callback=lambda: arcade.exit()),
+            MenuAction(id="about", label=about_lbl, callback=lambda: None),
         ]
 
     def on_draw(self) -> None:

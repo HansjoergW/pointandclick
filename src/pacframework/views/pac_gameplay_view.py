@@ -6,6 +6,7 @@ import logging
 import arcade
 
 from pacframework.core.config import PACGameConfig
+from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.json.models import HotspotModel
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.narrative.ink_runner import InkRunner
@@ -39,6 +40,7 @@ class PACGameplayView(arcade.View):
         player: PlayerCharacterEntity | None = None,
         ink_runner: InkRunner | None = None,
         cutscene_runner: CutsceneRunner | None = None,
+        loc: LocalizationManager | None = None,
         ui: UIContainer | None = None,
         dialog_ui: DialogUIProtocol | None = None,
         inventory_ui: InventoryUIProtocol | None = None,
@@ -53,6 +55,7 @@ class PACGameplayView(arcade.View):
             player: Optional PlayerCharacterEntity instance.
             ink_runner: Optional InkRunner instance.
             cutscene_runner: Optional CutsceneRunner instance.
+            loc: Optional LocalizationManager instance.
             ui: Optional UIContainer bundling UI subsystems.
             dialog_ui: Optional DialogUIProtocol instance.
             inventory_ui: Optional InventoryUIProtocol instance.
@@ -64,6 +67,14 @@ class PACGameplayView(arcade.View):
             self.window = None  # type: ignore[assignment]
         self.config: PACGameConfig = config
 
+        # Initialize or assign LocalizationManager
+        if loc is not None:
+            self.loc: LocalizationManager | None = loc
+        elif config.i18n_dir is not None:
+            self.loc = LocalizationManager(config.i18n_dir, default_language=config.default_language)
+        else:
+            self.loc = None
+
         self.ink_runner: InkRunner = ink_runner or InkRunner()
         self.scene_manager: SceneManager = scene_manager or SceneManager(
             config.scenes_dir, config.assets_dir, condition_evaluator=self.evaluate_condition_variable
@@ -71,7 +82,9 @@ class PACGameplayView(arcade.View):
         if self.scene_manager.condition_evaluator is None:
             self.scene_manager.condition_evaluator = self.evaluate_condition_variable
 
-        self.inventory: Inventory = inventory or Inventory(config.items_file)
+        self.inventory: Inventory = inventory or Inventory(config.items_file, loc=self.loc)
+        if self.inventory.loc is None and self.loc is not None:
+            self.inventory.loc = self.loc
 
         if player is not None:
             self.player = player
@@ -86,12 +99,14 @@ class PACGameplayView(arcade.View):
             self.inventory_ui = ui.inventory_ui
             self.menu_ui = ui.menu_ui
         else:
-            self.dialog_ui = dialog_ui or DefaultDialogUI(box_height=90, margin=10, screen_width=config.screen_width)
+            self.dialog_ui = dialog_ui or DefaultDialogUI(
+                box_height=90, margin=10, screen_width=config.screen_width, loc=self.loc
+            )
             self.inventory_ui = inventory_ui or DefaultInventoryUI(
-                self.inventory, 45, 110, config.screen_width, config.screen_height
+                self.inventory, 45, 110, config.screen_width, config.screen_height, loc=self.loc
             )
             self.menu_ui = menu_ui or DefaultMenuUI(
-                bar_height=35, screen_width=config.screen_width, screen_height=config.screen_height
+                bar_height=35, screen_width=config.screen_width, screen_height=config.screen_height, loc=self.loc
             )
 
         # Create SceneSection with configured resolution
@@ -147,12 +162,15 @@ class PACGameplayView(arcade.View):
             dialog_payload: Text or 'ink:<knot_name>' identifier.
             speaker_name: Optional name of the speaker.
         """
+        resolved_speaker = self.loc.t(speaker_name, speaker_name) if self.loc and speaker_name else speaker_name
         if dialog_payload.startswith("ink:"):
             knot_name = dialog_payload[4:]
             try:
                 text_output, events = self.ink_runner.evaluate_knot(knot_name)
                 if text_output and text_output.strip():
-                    self.dialog_ui.show_dialog(text_output.strip(), speaker=speaker_name)
+                    raw_text = text_output.strip()
+                    resolved_text = self.loc.t(raw_text, raw_text) if self.loc else raw_text
+                    self.dialog_ui.show_dialog(resolved_text, speaker=resolved_speaker)
 
                 for event_name, event_arg in events:
                     logger.info("Processing Ink event: %s(%s)", event_name, event_arg)
@@ -165,7 +183,8 @@ class PACGameplayView(arcade.View):
             except Exception as e:
                 logger.error("Failed to evaluate knot '%s': %s", knot_name, e)
         else:
-            self.dialog_ui.show_dialog(dialog_payload, speaker=speaker_name)
+            resolved_text = self.loc.t(dialog_payload, dialog_payload) if self.loc else dialog_payload
+            self.dialog_ui.show_dialog(resolved_text, speaker=resolved_speaker)
 
     def change_scene(self, target_scene: str) -> None:
         """Switch active scene and set player spawn position based on exit/entrance point.
