@@ -201,6 +201,17 @@ class SceneSection(arcade.Section):
                 if hotspot.name:
                     label += f" ({hotspot.name})"
                 arcade.draw_text(label, cx, cy, arcade.color.CYAN, 11, anchor_x="center", anchor_y="center")
+
+            # Draw obstacle outlines (red)
+            for obs in self.scene_manager.get_active_obstacles():
+                if len(obs.vertices) >= 3:
+                    obs_points = [(float(p.x), float(p.y)) for p in obs.vertices]
+                    arcade.draw_polygon_outline(obs_points, arcade.color.RED, 2.0)
+                    obs_cx = sum(p[0] for p in obs_points) / len(obs_points)
+                    obs_cy = sum(p[1] for p in obs_points) / len(obs_points)
+                    arcade.draw_text(
+                        "OBSTACLE", obs_cx, obs_cy, arcade.color.RED, 9, anchor_x="center", anchor_y="center"
+                    )
         except RuntimeError as e:
             logger.debug("Skipping draw_debug (no window context): %s", e)
 
@@ -265,9 +276,10 @@ class SceneSection(arcade.Section):
                 if self.on_hotspot_action:
                     self.on_hotspot_action(hotspot, selected_item)
 
+            obstacles = self.scene_manager.get_active_obstacles()
             if walk_to:
                 self.player.set_destination(
-                    walk_to, walkbox, on_arrival=execute_action
+                    walk_to, walkbox, on_arrival=execute_action, obstacles=obstacles
                 ) if self.player else execute_action()
             else:
                 execute_action()
@@ -276,7 +288,8 @@ class SceneSection(arcade.Section):
             logger.info("Clicked walkable area at (%s, %s)", x, y)
             if self.player:
                 walkbox = self._get_walkbox_data()
-                self.player.set_destination(Point(x=int(x), y=int(y)), walkbox)
+                obstacles = self.scene_manager.get_active_obstacles()
+                self.player.set_destination(Point(x=int(x), y=int(y)), walkbox, obstacles=obstacles)
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:
         """Handle key press in scene section.

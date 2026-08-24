@@ -1,5 +1,5 @@
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, Field
@@ -54,11 +54,12 @@ class DestinationMovementController(MovementController):
         target: Point,
         walkbox: Polygon | None = None,
         on_arrival: Callable[[], None] | None = None,
+        obstacles: Sequence[Polygon] | None = None,
     ) -> None:
         """Compute path to target and start movement."""
         self.on_arrival = on_arrival
         start_pt = Point(x=int(entity.x), y=int(entity.y))
-        path = find_path(start_pt, target, walkbox)
+        path = find_path(start_pt, target, walkbox, obstacles)
         if len(path) > 1 and path[0].x == start_pt.x and path[0].y == start_pt.y:
             self._waypoints = path[1:]
         else:

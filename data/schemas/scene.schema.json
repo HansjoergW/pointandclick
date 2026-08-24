@@ -41,6 +41,18 @@
               "visible_if": {
                 "type": "string",
                 "description": "Optional Ink variable condition determining whether this drawing is active/visible (e.g. '!has_ring')."
+              },
+              "blocks_movement": {
+                "type": "boolean",
+                "description": "Whether this scenery drawing acts as an obstacle blocking pathfinding movement."
+              },
+              "obstacle_depth_y": {
+                "type": "number",
+                "description": "Vertical depth (+/- delta Y) of the obstacle blocking area at the ground pivot line."
+              },
+              "obstacle_width": {
+                "type": "number",
+                "description": "Optional explicit horizontal width of the obstacle blocking area."
               }
             },
             "allOf": [

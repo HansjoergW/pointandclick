@@ -12,7 +12,7 @@ from typing import Any
 
 from pacframework.core.json.loader import SceneLoader
 from pacframework.core.json.models import HotspotModel, SceneModel
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.geometry import Point, Polygon, create_ground_obstacle
 
 logger = logging.getLogger(__name__)
 
@@ -199,8 +199,52 @@ class SceneManager:
                     return hotspot
         return None
 
+    def get_active_obstacles(self) -> list[Polygon]:
+        """Collect all active obstacle polygons from drawings in the current scene.
+
+        Returns:
+            List of Polygon obstacles representing physical blocking areas at ground baselines.
+        """
+        if not self.current_scene:
+            return []
+
+        obstacles: list[Polygon] = []
+        for drawing in self.current_scene.scenery.drawings:
+            if not getattr(drawing, "blocks_movement", False):
+                continue
+
+            if not evaluate_condition(drawing.visible_if, self.condition_evaluator):
+                continue
+
+            # Check if drawing has a registered entity with ground pivot
+            entity = self.get_entity(drawing.id) if drawing.id else None
+            depth_y = float(getattr(drawing, "obstacle_depth_y", 6.0))
+            drawbox = getattr(drawing, "drawbox", None)
+
+            if drawbox is not None:
+                ground_offset = float(getattr(drawing, "ground_offset", 0.0))
+                ground_pivot_y = (
+                    float(entity.get_ground_pivot()) if entity else float(drawbox.bottom_left.y + ground_offset)
+                )
+                obstacles.append(drawbox.to_obstacle_polygon(ground_pivot_y, depth_y))
+            elif entity:
+                ground_pivot_y = float(entity.get_ground_pivot())
+                # Use entity width / radius
+                custom_w = getattr(drawing, "obstacle_width", None)
+                width = float(custom_w) if custom_w is not None else float(getattr(entity, "radius", 16.0)) * 2.0
+                obstacles.append(
+                    create_ground_obstacle(
+                        center_x=float(entity.x),
+                        ground_pivot_y=ground_pivot_y,
+                        width=width,
+                        depth_y=depth_y,
+                    )
+                )
+
+        return obstacles
+
     def is_walkable(self, x: float, y: float) -> bool:
-        """Check if a position is within the walkbox polygon.
+        """Check if a position is within the walkbox polygon and outside any blocking obstacles.
 
         Args:
             x: X coordinate to check.
@@ -211,7 +255,11 @@ class SceneManager:
         """
         if not self.current_scene:
             return False
-        return self.current_scene.player.walkbox.inside(Point(x=int(x), y=int(y)))
+        pt = Point(x=int(x), y=int(y))
+        if not self.current_scene.player.walkbox.inside(pt):
+            return False
+
+        return all(not obs.inside(pt) for obs in self.get_active_obstacles())
 
     def get_walkbox(self) -> Polygon | None:
         """Get current scene walkbox polygon."""

@@ -8,6 +8,7 @@
         "type": "static_img_object",
         "image": "assets/objects/lantern.png",
         "ground_offset": 0,
+        "blocks_movement": true,
         "drawbox": [
           [250, 65],
           [270, 213]
@@ -17,6 +18,7 @@
         "type": "static_img_object",
         "image": "assets/objects/lantern.png",
         "ground_offset": 0,
+        "blocks_movement": true,
         "drawbox": [
           [580, 65],
           [600, 213]

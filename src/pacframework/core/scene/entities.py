@@ -5,7 +5,7 @@ Provides abstractions for both player and scenery character movement and drawing
 
 import logging
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any, Protocol
 
 from pacframework.core.navigation.controllers.base import (
@@ -223,10 +223,11 @@ class MovingEntity(Entity):
         target: Point,
         walkbox: Polygon | None = None,
         on_arrival: Callable[[], None] | None = None,
+        obstacles: Sequence[Polygon] | None = None,
     ) -> None:
         """Navigate to target coordinates using the active controller if navigable."""
         if isinstance(self.movement_controller, NavigableMovementController):
-            self.movement_controller.set_destination(self, target, walkbox, on_arrival)
+            self.movement_controller.set_destination(self, target, walkbox, on_arrival, obstacles=obstacles)
         else:
             logger.warning(
                 "set_destination called on %s with non-navigable controller: %s",

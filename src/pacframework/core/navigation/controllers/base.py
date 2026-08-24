@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from pacframework.core.navigation.geometry import Point, Polygon
@@ -50,6 +50,7 @@ class NavigableMovementController(Protocol):
         target: Point,
         walkbox: Polygon | None = None,
         on_arrival: Callable[[], None] | None = None,
+        obstacles: Sequence[Polygon] | None = None,
     ) -> None:
         """Compute path to target and begin navigation."""
         ...

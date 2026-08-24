@@ -10,6 +10,15 @@ class DrawingBaseModel(BaseModel):
     visible_if: str | None = Field(
         default=None, description="Optional Ink variable condition (e.g. '!has_ring') for drawing visibility."
     )
+    blocks_movement: bool = Field(
+        default=False, description="Whether this scenery drawing acts as a pathfinding obstacle."
+    )
+    obstacle_depth_y: float = Field(
+        default=6.0, description="Vertical depth (+/- depth_y / 2) of the blocking footprint around ground pivot."
+    )
+    obstacle_width: float | None = Field(
+        default=None, description="Optional explicit width of the blocking footprint. Defaults to drawbox/entity width."
+    )
     model_config = {"populate_by_name": True}
 
 

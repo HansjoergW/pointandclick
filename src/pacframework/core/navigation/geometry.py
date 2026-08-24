@@ -38,7 +38,7 @@ class Polygon(BaseModel):
         inside = False
         px, py = point.x, point.y
         p1x, p1y = self.vertices[0].x, self.vertices[0].y
-        for i in range(n + 1):
+        for i in range(1, n + 1):
             p2x, p2y = self.vertices[i % n].x, self.vertices[i % n].y
             if min(p1y, p2y) < py <= max(p1y, p2y) and px <= max(p1x, p2x):
                 if p1y != p2y:
@@ -73,6 +73,57 @@ class BoundingBox(BaseModel):
         if isinstance(data, list) and len(data) == 2:
             return {"bottom_left": data[0], "top_right": data[1]}
         return data
+
+    def to_obstacle_polygon(self, ground_pivot_y: float, depth_y: float = 6.0) -> Polygon:
+        """Create a rectangular obstacle polygon at the ground baseline.
+
+        Args:
+            ground_pivot_y: Ground pivot Y coordinate.
+            depth_y: Total vertical depth (+/- depth_y / 2.0).
+
+        Returns:
+            Polygon representing the obstacle ground footprint.
+        """
+        half_d = depth_y / 2.0
+        x1, x2 = self.bottom_left.x, self.top_right.x
+        y1 = round(ground_pivot_y - half_d)
+        y2 = round(ground_pivot_y + half_d)
+        return Polygon(
+            vertices=[
+                Point(x=x1, y=y1),
+                Point(x=x2, y=y1),
+                Point(x=x2, y=y2),
+                Point(x=x1, y=y2),
+            ]
+        )
+
+
+def create_ground_obstacle(center_x: float, ground_pivot_y: float, width: float, depth_y: float = 6.0) -> Polygon:
+    """Create a rectangular obstacle polygon centered around (center_x, ground_pivot_y).
+
+    Args:
+        center_x: Center X coordinate.
+        ground_pivot_y: Ground baseline Y coordinate.
+        width: Total horizontal width.
+        depth_y: Total vertical depth (+/- depth_y / 2.0).
+
+    Returns:
+        Polygon footprint of the obstacle.
+    """
+    half_w = width / 2.0
+    half_d = depth_y / 2.0
+    x1 = round(center_x - half_w)
+    x2 = round(center_x + half_w)
+    y1 = round(ground_pivot_y - half_d)
+    y2 = round(ground_pivot_y + half_d)
+    return Polygon(
+        vertices=[
+            Point(x=x1, y=y1),
+            Point(x=x2, y=y1),
+            Point(x=x2, y=y2),
+            Point(x=x1, y=y2),
+        ]
+    )
 
 
 @runtime_checkable
