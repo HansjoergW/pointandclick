@@ -23,6 +23,23 @@
           "type": ["string", "null"],
           "description": "Optional relative path to the foreground layer image."
         },
+        "world_bounds": {
+          "type": "object",
+          "description": "Optional explicit dimensions of the world scene (width x height). If omitted, falls back to background image size or virtual resolution.",
+          "required": ["width", "height"],
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Total width of the world scene in virtual pixels."
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Total height of the world scene in virtual pixels."
+            }
+          }
+        },
         "drawings": {
           "type": "array",
           "description": "List of drawings / scenery animations.",

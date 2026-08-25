@@ -165,3 +165,23 @@ class TestSceneSection:
         section._update_scene_assets()
         section.draw_debug()
         win.close()
+
+    def test_draw_background_and_foreground_with_world_bounds(self):
+        import arcade
+
+        from pacframework.core.json.models import WorldBoundsModel
+
+        win = arcade.Window(640, 360, visible=False)
+        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        player = PlayerCharacterEntity(x=100, y=50)
+        section = SceneSection(sm, player)
+        sm.load_scene("scene_primary")
+
+        # Set explicit world bounds on scene
+        if sm.current_scene:
+            sm.current_scene.scenery.world_bounds = WorldBoundsModel(width=3840, height=720)
+
+        section._update_scene_assets()
+        section.draw_background(640, 360)
+        section.draw_foreground(640, 360)
+        win.close()

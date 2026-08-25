@@ -15,6 +15,7 @@ from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.inventory import Inventory
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.core.scene.scene_section import SceneSection
+from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
@@ -119,6 +120,19 @@ class PACGameplayView(arcade.View):
             virtual_width=self.virtual_width,
             virtual_height=self.virtual_height,
         )
+
+        # Initialize CameraController
+        self.camera_controller: CameraController = CameraController(
+            viewport_width=self.virtual_width,
+            viewport_height=self.virtual_height,
+            world_width=self.virtual_width,
+            world_height=self.virtual_height,
+            lerp_speed=5.0,
+            deadzone_width=160.0,
+            deadzone_height=80.0,
+            pixel_snap=True,
+        )
+        self.camera_controller.set_target(self.player)
 
         # Setup Cameras (with graceful fallback for headless testing)
         self.world_camera: arcade.camera.Camera2D | None = None
@@ -262,6 +276,21 @@ class PACGameplayView(arcade.View):
                 default_x, default_y = self.config.player_start_position
                 self.player.set_position(default_x, default_y)
 
+        # Configure CameraController world bounds and snap to spawn
+        if hasattr(self, "camera_controller") and self.camera_controller:
+            if scene.scenery.world_bounds:
+                world_w = float(scene.scenery.world_bounds.width)
+                world_h = float(scene.scenery.world_bounds.height)
+            else:
+                world_w = float(self.virtual_width)
+                world_h = float(self.virtual_height)
+
+            self.camera_controller.set_bounds(world_w, world_h)
+            self.camera_controller.snap_to(self.player.x, self.player.y)
+            cam_x, cam_y = self.camera_controller.get_position()
+            if self.world_camera is not None:
+                self.world_camera.position = (cam_x, cam_y)
+
         # Check for initial cutscene
         if scene and scene.initial_cutscene and scene.initial_cutscene in scene.cutscenes:
             self.cutscene_runner.start_cutscene(scene.initial_cutscene, scene.cutscenes[scene.initial_cutscene])
@@ -358,6 +387,12 @@ class PACGameplayView(arcade.View):
         if hasattr(self, "cutscene_runner"):
             self.cutscene_runner.update(delta_time)
 
+        if hasattr(self, "camera_controller") and self.camera_controller:
+            self.camera_controller.update(delta_time)
+            cam_x, cam_y = self.camera_controller.get_position()
+            if self.world_camera is not None:
+                self.world_camera.position = (cam_x, cam_y)
+
         if hasattr(self, "scene_section") and self.scene_section:
             for _model, renderer in self.scene_section._scenery_renderers:
                 if isinstance(renderer, Updatable):
@@ -371,9 +406,9 @@ class PACGameplayView(arcade.View):
             screen_y: Physical mouse/pointer Y coordinate in window space.
 
         Returns:
-            Tuple of (world_x, world_y) in virtual design resolution coordinates.
+            Tuple of (world_x, world_y) in virtual world coordinates.
         """
-        return ViewportManager.screen_to_virtual(
+        virt_x, virt_y = ViewportManager.screen_to_virtual(
             screen_x,
             screen_y,
             self.viewport_rect,
@@ -381,6 +416,10 @@ class PACGameplayView(arcade.View):
             virtual_height=self.virtual_height,
             clamp=True,
         )
+        if hasattr(self, "camera_controller") and self.camera_controller:
+            offset_x, offset_y = self.camera_controller.get_view_offset()
+            return (virt_x + offset_x, virt_y + offset_y)
+        return (virt_x, virt_y)
 
     def screen_to_gui(self, screen_x: float, screen_y: float) -> tuple[float, float]:
         """Convert physical screen/window pixel coordinates to virtual GUI space coordinates.
@@ -392,7 +431,14 @@ class PACGameplayView(arcade.View):
         Returns:
             Tuple of (gui_x, gui_y) in virtual design resolution coordinates.
         """
-        return self.screen_to_world(screen_x, screen_y)
+        return ViewportManager.screen_to_virtual(
+            screen_x,
+            screen_y,
+            self.viewport_rect,
+            virtual_width=self.virtual_width,
+            virtual_height=self.virtual_height,
+            clamp=True,
+        )
 
     def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
         """Toggle top menu bar and bottom inventory bar visibility based on unprojected mouse coordinates.

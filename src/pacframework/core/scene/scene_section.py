@@ -121,7 +121,15 @@ class SceneSection(arcade.Section):
         """Render the scene background layer."""
         if self._background_texture:
             try:
-                rect = arcade.rect.LBWH(0, 0, screen_width, screen_height)
+                scene = self.scene_manager.current_scene
+                if scene and scene.scenery.world_bounds:
+                    bg_w = scene.scenery.world_bounds.width
+                    bg_h = scene.scenery.world_bounds.height
+                else:
+                    bg_w = screen_width
+                    bg_h = screen_height
+
+                rect = arcade.rect.LBWH(0, 0, bg_w, bg_h)
                 arcade.draw_texture_rect(self._background_texture, rect)
             except RuntimeError as e:
                 logger.debug("Skipping draw_background (no window context): %s", e)
@@ -130,7 +138,15 @@ class SceneSection(arcade.Section):
         """Render the scene foreground layer (on top of player)."""
         if self._foreground_texture:
             try:
-                rect = arcade.rect.LBWH(0, 0, screen_width, screen_height)
+                scene = self.scene_manager.current_scene
+                if scene and scene.scenery.world_bounds:
+                    fg_w = scene.scenery.world_bounds.width
+                    fg_h = scene.scenery.world_bounds.height
+                else:
+                    fg_w = screen_width
+                    fg_h = screen_height
+
+                rect = arcade.rect.LBWH(0, 0, fg_w, fg_h)
                 arcade.draw_texture_rect(self._foreground_texture, rect)
             except RuntimeError as e:
                 logger.debug("Skipping draw_foreground (no window context): %s", e)

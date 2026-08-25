@@ -155,6 +155,10 @@
       "room_inside": {
         "position": [510, 65],
         "direction": "down"
+      },
+      "room_wide_street": {
+        "position": [590, 50],
+        "direction": "left"
       }
     }
   },
@@ -207,6 +211,20 @@
       "walk_to": [40, 75],
       "actions": {
         "walk": "change_scene:room_alley"
+      }
+    },
+    {
+      "id": "exit_to_wide_street",
+      "name": "scene.street.hotspot.exit_wide_street.name",
+      "polygon": [
+        [600, 30],
+        [640, 30],
+        [640, 80],
+        [600, 80]
+      ],
+      "walk_to": [610, 50],
+      "actions": {
+        "walk": "change_scene:room_wide_street"
       }
     }
   ],

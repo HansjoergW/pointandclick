@@ -77,12 +77,23 @@ DrawingModel = Annotated[
 ]
 
 
+class WorldBoundsModel(BaseModel):
+    """Configuration for world boundaries (dimensions) of a scene."""
+
+    width: int = Field(gt=0, description="Total width of the world scene in virtual design pixels.")
+    height: int = Field(gt=0, description="Total height of the world scene in virtual design pixels.")
+
+
 class SceneryModel(BaseModel):
     """Sub-model for graphical and layer components of a scene."""
 
     background_image: str = Field(description="Relative path to the background layer image.")
     foreground_image: str | None = Field(
         default=None, description="Optional relative path to the foreground layer image."
+    )
+    world_bounds: WorldBoundsModel | None = Field(
+        default=None,
+        description="Optional explicit world boundary dimensions (width x height).",
     )
     drawings: list[DrawingModel] = Field(
         default_factory=list, description="List of drawings or animations in the scene."
@@ -173,4 +184,5 @@ __all__ = [
     "PlayerSceneModel",
     "SceneModel",
     "SceneryModel",
+    "WorldBoundsModel",
 ]

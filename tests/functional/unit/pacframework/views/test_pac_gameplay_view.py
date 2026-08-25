@@ -191,3 +191,37 @@ def test_pac_gameplay_view_resize_and_fullscreen(default_config: PACGameConfig):
     view.on_key_press(arcade.key.F11, 0)
 
     win.close()
+
+
+def test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates(default_config: PACGameConfig):
+    """Verify camera controller updates world_camera position and transforms mouse coordinates during scrolling."""
+    win = arcade.Window(640, 360, visible=False)
+    view = PACGameplayView(default_config)
+    win.show_view(view)
+    view._setup_cameras()
+    view.setup("scene_primary")
+
+    # Configure wide world bounds
+    view.camera_controller.set_bounds(1920, 360)
+    view.player.set_position(1000, 180)
+    view.camera_controller.snap_to(1000, 180)
+
+    # Tick update to sync camera
+    view.on_update(0.1)
+
+    assert view.camera_controller.get_position() == (1000.0, 180.0)
+    if view.world_camera is not None:
+        assert view.world_camera.position == (1000.0, 180.0)
+
+    # Unprojection in world space should include camera offset (1000 - 320 = 680)
+    # Screen center (320, 180) -> Virt (320, 180) + Offset (680, 0) = World (1000, 180)
+    wx, wy = view.screen_to_world(320.0, 180.0)
+    assert wx == pytest.approx(1000.0)
+    assert wy == pytest.approx(180.0)
+
+    # GUI coordinates remain unprojected without camera scroll offset
+    gx, gy = view.screen_to_gui(320.0, 180.0)
+    assert gx == pytest.approx(320.0)
+    assert gy == pytest.approx(180.0)
+
+    win.close()
