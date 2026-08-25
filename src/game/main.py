@@ -59,9 +59,11 @@ class GameWindow(arcade.Window):
         self.default_camera.viewport = arcade.rect.LBWH(0, 0, fb_w, fb_h)
 
     def on_resize(self, width: int, height: int) -> None:
-        """Handle window resize events."""
+        """Handle window resize events and forward to active view."""
         super().on_resize(width, height)
         self.update_camera_viewport()
+        if self.current_view and hasattr(self.current_view, "on_resize"):
+            self.current_view.on_resize(width, height)
 
     def setup(self) -> None:
         """Initialize starting view."""

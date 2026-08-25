@@ -16,13 +16,28 @@ class PACGameConfig:
     ink_story_file: Path | None = None
     i18n_dir: Path | None = None
     default_language: str = "en"
-    screen_width: int = 640
-    screen_height: int = 360
+    virtual_width: int = 1280
+    virtual_height: int = 720
+    window_width: int = 1280
+    window_height: int = 720
+    fullscreen: bool = False
+    pixel_perfect_filter: bool = True
+    screen_width: int = 1280
+    screen_height: int = 720
     screen_title: str = "Point & Click Adventure"
     starting_scene: str = "room_street"
     player_start_position: tuple[float, float] = (160.0, 90.0)
     initial_items: list[str] = field(default_factory=list)
     fallback_use_item_payload: str = "ink:fallback_use_item"
+
+    def __post_init__(self) -> None:
+        """Synchronize legacy screen_width / screen_height with virtual_width / virtual_height."""
+        if self.virtual_width == 1280 and self.screen_width != 1280:
+            self.virtual_width = self.screen_width
+            self.window_width = self.screen_width
+        if self.virtual_height == 720 and self.screen_height != 720:
+            self.virtual_height = self.screen_height
+            self.window_height = self.screen_height
 
     @classmethod
     def from_dict(cls, data: dict[str, Any], base_dir: Path | None = None) -> "PACGameConfig":
@@ -61,6 +76,16 @@ class PACGameConfig:
         else:
             player_start_position = (160.0, 90.0)
 
+        # Handle backward compatibility: fallback to screen_width / screen_height if virtual/window not given
+        raw_screen_width = int(data.get("screen_width", 1280))
+        raw_screen_height = int(data.get("screen_height", 720))
+        virtual_width = int(data.get("virtual_width", raw_screen_width))
+        virtual_height = int(data.get("virtual_height", raw_screen_height))
+        window_width = int(data.get("window_width", raw_screen_width))
+        window_height = int(data.get("window_height", raw_screen_height))
+        fullscreen = bool(data.get("fullscreen", False))
+        pixel_perfect_filter = bool(data.get("pixel_perfect_filter", True))
+
         return cls(
             assets_dir=assets_dir,
             scenes_dir=scenes_dir,
@@ -69,8 +94,14 @@ class PACGameConfig:
             ink_story_file=ink_story_file,
             i18n_dir=i18n_dir,
             default_language=str(data.get("default_language", "en")),
-            screen_width=int(data.get("screen_width", 640)),
-            screen_height=int(data.get("screen_height", 360)),
+            virtual_width=virtual_width,
+            virtual_height=virtual_height,
+            window_width=window_width,
+            window_height=window_height,
+            fullscreen=fullscreen,
+            pixel_perfect_filter=pixel_perfect_filter,
+            screen_width=virtual_width,
+            screen_height=virtual_height,
             screen_title=str(data.get("screen_title", "Point & Click Adventure")),
             starting_scene=str(data.get("starting_scene", "room_street")),
             player_start_position=player_start_position,

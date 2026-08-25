@@ -118,3 +118,76 @@ def test_evaluate_condition_variable(default_config: PACGameConfig):
     # Inventory check fallback: has_key_secondary
     assert view.evaluate_condition_variable("has_key_secondary") is True
     assert view.evaluate_condition_variable("has_non_existent_item") is False
+
+
+def test_pac_gameplay_view_camera_setup(default_config: PACGameConfig):
+    """Verify dual camera setup with active window and headless fallback."""
+    # 1. Headless instantiation (no window) -> graceful fallback
+    view_headless = PACGameplayView(default_config)
+    assert view_headless.world_camera is None
+    assert view_headless.gui_camera is None
+    assert view_headless.virtual_width == 640
+    assert view_headless.virtual_height == 360
+
+    # 2. Windowed instantiation -> cameras created with proper viewport
+    win = arcade.Window(1280, 720, visible=False)
+    view_windowed = PACGameplayView(default_config)
+    win.show_view(view_windowed)
+    view_windowed._setup_cameras()
+
+    assert view_windowed.world_camera is not None
+    assert view_windowed.gui_camera is not None
+    assert view_windowed.viewport_rect.width == 1280
+    assert view_windowed.viewport_rect.height == 720
+
+    # Verify on_draw operates cleanly with cameras active
+    view_windowed.setup("scene_primary")
+    view_windowed.on_draw()
+    win.close()
+
+
+def test_pac_gameplay_view_mouse_unprojection(default_config: PACGameConfig):
+    """Verify mouse click and motion unprojection under scaled/letterboxed windows."""
+    # Window with 2x scaling (1280x720) for virtual base (640x360)
+    win = arcade.Window(1280, 720, visible=False)
+    view = PACGameplayView(default_config)
+    win.show_view(view)
+    view._setup_cameras()
+    view.setup("scene_primary")
+
+    # Center click (640, 360 on screen) -> unprojected to (320, 180)
+    wx, wy = view.screen_to_world(640.0, 360.0)
+    assert wx == pytest.approx(320.0)
+    assert wy == pytest.approx(180.0)
+
+    # Hover near top on screen (y = 700) -> virtual y = 350 -> triggers menu
+    view.on_mouse_motion(640, 700, 0, 0)
+    assert view.menu_ui.enabled is True
+
+    # Hover near bottom on screen (y = 20) -> virtual y = 10 -> triggers inventory
+    view.on_mouse_motion(260, 20, 0, 0)
+    assert view.inventory_ui.enabled is True
+    assert view.inventory_ui.hovered_item_id == "key_secondary"
+
+    # Mouse release delegating
+    view.on_mouse_release(640, 360, 1, 0)
+    win.close()
+
+
+def test_pac_gameplay_view_resize_and_fullscreen(default_config: PACGameConfig):
+    """Verify on_resize recalculates viewports and F11 key triggers toggle."""
+    win = arcade.Window(1280, 720, visible=False)
+    view = PACGameplayView(default_config)
+    win.show_view(view)
+    view._setup_cameras()
+
+    # Trigger on_resize
+    view.on_resize(1920, 1080)
+    assert view.viewport_rect is not None
+
+    # Toggle fullscreen via method and key
+    view.toggle_fullscreen()
+    view.set_fullscreen(False)
+    view.on_key_press(arcade.key.F11, 0)
+
+    win.close()

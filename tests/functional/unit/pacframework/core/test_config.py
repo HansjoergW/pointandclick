@@ -75,3 +75,27 @@ def test_pac_game_config_from_dict_missing_required() -> None:
     """Test that missing required paths raise ValueError."""
     with pytest.raises(KeyError):
         PACGameConfig.from_dict({"assets_dir": "assets"})
+
+
+def test_pac_game_config_virtual_and_window_resolution(tmp_path: Path) -> None:
+    """Test virtual_width, virtual_height, window_width, window_height, fullscreen, pixel_perfect_filter."""
+    raw_data = {
+        "assets_dir": "assets",
+        "scenes_dir": "assets/data/scenes",
+        "items_file": "assets/data/items.json",
+        "player_spritesheet": "assets/sprites/player.png",
+        "virtual_width": 1920,
+        "virtual_height": 1080,
+        "window_width": 1280,
+        "window_height": 720,
+        "fullscreen": True,
+        "pixel_perfect_filter": False,
+    }
+
+    config = PACGameConfig.from_dict(raw_data, base_dir=tmp_path)
+    assert config.virtual_width == 1920
+    assert config.virtual_height == 1080
+    assert config.window_width == 1280
+    assert config.window_height == 720
+    assert config.fullscreen is True
+    assert config.pixel_perfect_filter is False

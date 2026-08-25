@@ -24,6 +24,7 @@ from pacframework.presentation.ui.protocols import (
     InventoryUIProtocol,
     MenuUIProtocol,
 )
+from pacframework.presentation.viewport import ViewportManager
 from pacframework.rendering.animation.lpc import LPCSpriteSheet
 
 logger = logging.getLogger(__name__)
@@ -109,9 +110,24 @@ class PACGameplayView(arcade.View):
                 bar_height=35, screen_width=config.screen_width, screen_height=config.screen_height, loc=self.loc
             )
 
+        # Create SceneSection with configured virtual resolution
+        self.virtual_width: int = config.virtual_width
+        self.virtual_height: int = config.virtual_height
+        self.viewport_rect = ViewportManager.compute_letterbox_viewport(
+            window_width=config.window_width,
+            window_height=config.window_height,
+            virtual_width=self.virtual_width,
+            virtual_height=self.virtual_height,
+        )
+
+        # Setup Cameras (with graceful fallback for headless testing)
+        self.world_camera: arcade.camera.Camera2D | None = None
+        self.gui_camera: arcade.camera.Camera2D | None = None
+        self._setup_cameras()
+
         # Create SceneSection with configured resolution
         self.scene_section: SceneSection = SceneSection(
-            self.scene_manager, self.player, config.screen_width, config.screen_height
+            self.scene_manager, self.player, self.virtual_width, self.virtual_height
         )
         self.scene_section.on_hotspot_action = self.handle_hotspot_action
         self.scene_section.get_selected_item = self.inventory_ui.get_selected_item
@@ -135,6 +151,37 @@ class PACGameplayView(arcade.View):
                 self.section_manager.add_section(self.dialog_ui)
         except RuntimeError:
             pass
+
+    def _setup_cameras(self) -> None:
+        """Initialize or update world_camera and gui_camera viewports."""
+        try:
+            if self.window is not None:
+                win_w, win_h = self.window.width, self.window.height
+                self.viewport_rect = ViewportManager.compute_letterbox_viewport(
+                    window_width=win_w,
+                    window_height=win_h,
+                    virtual_width=self.virtual_width,
+                    virtual_height=self.virtual_height,
+                )
+                left = self.viewport_rect.x
+                right = self.viewport_rect.x + self.viewport_rect.width
+                bottom = self.viewport_rect.y
+                top = self.viewport_rect.y + self.viewport_rect.height
+                vp_lrbt = arcade.types.LRBT(left, right, bottom, top)
+
+                self.world_camera = arcade.camera.Camera2D(
+                    viewport=vp_lrbt,
+                    position=(self.virtual_width / 2.0, self.virtual_height / 2.0),
+                    zoom=self.viewport_rect.scale,
+                )
+                self.gui_camera = arcade.camera.Camera2D(
+                    viewport=vp_lrbt,
+                    position=(self.virtual_width / 2.0, self.virtual_height / 2.0),
+                    zoom=self.viewport_rect.scale,
+                )
+        except Exception:
+            self.world_camera = None
+            self.gui_camera = None
 
     def evaluate_condition_variable(self, var_name: str) -> bool:
         """Resolve condition variable against Ink story state or inventory fallback.
@@ -316,43 +363,84 @@ class PACGameplayView(arcade.View):
                 if isinstance(renderer, Updatable):
                     renderer.update(delta_time)
 
-    def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
-        """Toggle top menu bar and bottom inventory bar visibility based on mouse hover coordinates.
+    def screen_to_world(self, screen_x: float, screen_y: float) -> tuple[float, float]:
+        """Convert physical screen/window pixel coordinates to virtual world space coordinates.
 
         Args:
-            x: Current mouse X coordinate.
-            y: Current mouse Y coordinate.
+            screen_x: Physical mouse/pointer X coordinate in window space.
+            screen_y: Physical mouse/pointer Y coordinate in window space.
+
+        Returns:
+            Tuple of (world_x, world_y) in virtual design resolution coordinates.
+        """
+        return ViewportManager.screen_to_virtual(
+            screen_x,
+            screen_y,
+            self.viewport_rect,
+            virtual_width=self.virtual_width,
+            virtual_height=self.virtual_height,
+            clamp=True,
+        )
+
+    def screen_to_gui(self, screen_x: float, screen_y: float) -> tuple[float, float]:
+        """Convert physical screen/window pixel coordinates to virtual GUI space coordinates.
+
+        Args:
+            screen_x: Physical mouse/pointer X coordinate in window space.
+            screen_y: Physical mouse/pointer Y coordinate in window space.
+
+        Returns:
+            Tuple of (gui_x, gui_y) in virtual design resolution coordinates.
+        """
+        return self.screen_to_world(screen_x, screen_y)
+
+    def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
+        """Toggle top menu bar and bottom inventory bar visibility based on unprojected mouse coordinates.
+
+        Args:
+            x: Physical mouse X coordinate.
+            y: Physical mouse Y coordinate.
             dx: Mouse movement delta X.
             dy: Mouse movement delta Y.
         """
+        virt_x, virt_y = self.screen_to_gui(x, y)
+
         menu_height = getattr(self.menu_ui, "bar_height", 35)
-        top_trigger_y = self.config.screen_height - (menu_height // 2)
-        top_hide_y = self.config.screen_height - menu_height - 5
+        top_trigger_y = self.virtual_height - (menu_height // 2)
+        top_hide_y = self.virtual_height - menu_height - 5
 
         inv_height = getattr(self.inventory_ui, "bar_height", 45)
         bot_trigger_y = inv_height // 3
         bot_hide_y = inv_height
 
-        if y >= top_trigger_y:
+        if virt_y >= top_trigger_y:
             self.menu_ui.enabled = True
-        elif y < top_hide_y:
+        elif virt_y < top_hide_y:
             self.menu_ui.enabled = False
 
         if not self.dialog_ui.active:
-            if y <= bot_trigger_y:
+            if virt_y <= bot_trigger_y:
                 self.inventory_ui.enabled = True
-            elif y > bot_hide_y:
+            elif virt_y > bot_hide_y:
                 self.inventory_ui.enabled = False
         else:
             self.inventory_ui.enabled = False
 
         if self.inventory_ui.enabled:
-            self.inventory_ui.on_mouse_motion(x, y, dx, dy)
+            self.inventory_ui.on_mouse_motion(virt_x, virt_y, dx, dy)
 
     def on_draw(self) -> None:
-        """Render the scene and UI overlays."""
+        """Render the scene and UI overlays using dedicated world and GUI cameras."""
         self.clear()
+
+        # 1. Render World with World Camera
+        if self.world_camera is not None:
+            self.world_camera.use()
         self.scene_section.on_draw()
+
+        # 2. Render GUI with GUI Camera
+        if self.gui_camera is not None:
+            self.gui_camera.use()
         if self.inventory_ui.enabled:
             self.inventory_ui.on_draw()
         if self.menu_ui.enabled:
@@ -361,30 +449,69 @@ class PACGameplayView(arcade.View):
             self.dialog_ui.on_draw()
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
-        """Delegate mouse clicks to active section (modal dialogue, menu, inventory, or scene).
+        """Delegate unprojected mouse clicks to active section (modal dialogue, menu, inventory, or scene).
 
         Args:
-            x: Click X coordinate.
-            y: Click Y coordinate.
+            x: Physical click X coordinate.
+            y: Physical click Y coordinate.
             button: Mouse button identifier.
             modifiers: Active modifier keys.
         """
+        virt_x, virt_y = self.screen_to_world(x, y)
+
         if hasattr(self, "cutscene_runner") and self.cutscene_runner.is_active():
             if self.dialog_ui.active:
-                self.dialog_ui.on_mouse_press(x, y, button, modifiers)
+                self.dialog_ui.on_mouse_press(virt_x, virt_y, button, modifiers)
             return
 
         menu_bar_height = getattr(self.menu_ui, "bar_height", 35)
         inv_bar_height = getattr(self.inventory_ui, "bar_height", 45)
 
         if self.dialog_ui.active:
-            self.dialog_ui.on_mouse_press(x, y, button, modifiers)
-        elif self.menu_ui.enabled and y >= (self.config.screen_height - menu_bar_height):
-            self.menu_ui.on_mouse_press(x, y, button, modifiers)
-        elif self.inventory_ui.enabled and y <= inv_bar_height:
-            self.inventory_ui.on_mouse_press(x, y, button, modifiers)
+            self.dialog_ui.on_mouse_press(virt_x, virt_y, button, modifiers)
+        elif self.menu_ui.enabled and virt_y >= (self.virtual_height - menu_bar_height):
+            self.menu_ui.on_mouse_press(virt_x, virt_y, button, modifiers)
+        elif self.inventory_ui.enabled and virt_y <= inv_bar_height:
+            self.inventory_ui.on_mouse_press(virt_x, virt_y, button, modifiers)
         else:
-            self.scene_section.on_mouse_press(x, y, button, modifiers)
+            self.scene_section.on_mouse_press(virt_x, virt_y, button, modifiers)
+
+    def on_mouse_release(self, x: float, y: float, button: int, modifiers: int) -> None:
+        """Delegate unprojected mouse release events.
+
+        Args:
+            x: Physical click X coordinate.
+            y: Physical click Y coordinate.
+            button: Mouse button identifier.
+            modifiers: Active modifier keys.
+        """
+        virt_x, virt_y = self.screen_to_world(x, y)
+        if hasattr(self.scene_section, "on_mouse_release"):
+            self.scene_section.on_mouse_release(round(virt_x), round(virt_y), button, modifiers)
+
+    def on_resize(self, width: int, height: int) -> None:
+        """Handle window resize events by recomputing letterbox viewports and camera properties.
+
+        Args:
+            width: New physical window width in pixels.
+            width: New physical window height in pixels.
+        """
+        self._setup_cameras()
+
+    def toggle_fullscreen(self) -> None:
+        """Toggle fullscreen mode on the active game window."""
+        if self.window is not None:
+            self.set_fullscreen(not self.window.fullscreen)
+
+    def set_fullscreen(self, fullscreen: bool) -> None:
+        """Explicitly enable or disable fullscreen mode.
+
+        Args:
+            fullscreen: True to enable fullscreen, False for windowed.
+        """
+        if self.window is not None:
+            self.window.set_fullscreen(fullscreen)
+            self._setup_cameras()
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:
         """Global key handling and section event delegation.
@@ -393,7 +520,9 @@ class PACGameplayView(arcade.View):
             symbol: Key symbol.
             modifiers: Key modifiers.
         """
-        if symbol == arcade.key.ESCAPE and self.window:
+        if symbol == arcade.key.F11:
+            self.toggle_fullscreen()
+        elif symbol == arcade.key.ESCAPE and self.window:
             self.window.close()
         elif self.dialog_ui.active:
             self.dialog_ui.on_key_press(symbol, modifiers)
