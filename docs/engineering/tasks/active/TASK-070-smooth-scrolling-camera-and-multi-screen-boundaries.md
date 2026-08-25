@@ -37,8 +37,12 @@ Implement smooth camera tracking (lerping / damping) that follows the player or 
 - [ ] **Coordinate Transformations & Mouse Interaction:**
   - `PACGameplayView.screen_to_world` transforms physical screen mouse coordinates into virtual design coordinates and adds the camera world offset, ensuring hotspots and pathfinding destinations remain perfectly accurate during camera scrolling.
   - GUI interactions (dialogues, inventory, top menu) remain locked in GUI viewport coordinates (`screen_to_gui`).
-- [ ] **Scene Transition Alignment:**
+- [ ] **Scene Transition Alignment & Demo Scene:**
   - `PACGameplayView.change_scene` updates camera world bounds and snaps the camera immediately onto the new player spawn location.
+  - **Demo Scene `room_wide_street` (3840x720 / 3 Screens):**
+    - Erstelle Demo-Hintergrundbild (3840x720) mit erkennbaren Orientierungspunkten über 3 Bildschirmbreiten.
+    - Erstelle `assets/data/scenes/room_wide_street.json` mit `world_bounds: { width: 3840, height: 720 }`, durchgehender Walkbox über die gesamte Breite und Rück-Exit nach `room_street`.
+    - Erweitere `room_street.json` um einen rechten Ausgang `exit_to_wide_street` (mit Walkbox-Anbindung), der zu `room_wide_street` führt.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:**
@@ -92,6 +96,10 @@ Implement smooth camera tracking (lerping / damping) that follows the player or 
   - `change_scene()` erweitert um `camera_controller.set_bounds(...)` und `camera_controller.snap_to(spawn_x, spawn_y)`.
 - [ ] **3.3 Koordinatentransformation:** `screen_to_world` in `PACGameplayView` korrigieren (Viewport-Unprojecting + Kamera-Offset).
 - [ ] **3.4 Integrations-Tests:** Anpassen und Erweitern von [test_pac_gameplay_view.py](file:///c:/ieu/projects/pointAndClick/tests/functional/views/test_pac_gameplay_view.py) und [test_scene_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/scene/test_scene_section.py).
+- [ ] **3.5 Demo-Szene & Asset-Integration:**
+  - Erstelle Demo-Background `assets/backgrounds/wide_street_bg.png` (3840x720).
+  - Erstelle `assets/data/scenes/room_wide_street.json` (3840x720, Walkbox, Entrances & Exits).
+  - Ergänze `room_street.json` um den Ausgang nach rechts (`exit_to_wide_street` -> `room_wide_street`).
 
 #### WP 4: QA, Verification & Documentation
 *Ziel*: Vollständige Qualitätssicherung und Synchronisation der Architektur-Dokumentation.
@@ -100,13 +108,16 @@ Implement smooth camera tracking (lerping / damping) that follows the player or 
 
 ### 3. Files Changed Summary
 
-#### Source Code
+#### Source Code & Data
 - [ ] [scene.schema.json](file:///c:/ieu/projects/pointAndClick/data/schemas/scene.schema.json)
 - [ ] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/json/models.py)
 - [ ] [camera_controller.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/camera_controller.py)
 - [ ] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/__init__.py)
 - [ ] [scene_section.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_section.py)
 - [ ] [pac_gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/views/pac_gameplay_view.py)
+- [ ] [room_street.json](file:///c:/ieu/projects/pointAndClick/assets/data/scenes/room_street.json)
+- [ ] [room_wide_street.json](file:///c:/ieu/projects/pointAndClick/assets/data/scenes/room_wide_street.json)
+- [ ] `assets/backgrounds/wide_street_bg.png`
 
 #### Test Code
 - [ ] [test_camera_controller.py](file:///c:/ieu/projects/pointAndClick/tests/functional/presentation/test_camera_controller.py)
