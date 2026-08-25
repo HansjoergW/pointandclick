@@ -6,9 +6,19 @@ next steps:
  - Senior Dev Review auf Codeebene (Code selbst, Aufteilung, Naming, Komplexität)
 
 
-Sonst:
 - wie ist die eigentliche Grösse des ganzen? Also Spielbereich, Inventory, Dialoge, Spielfigur?
+  -> Bildgrösse
+  -> Zoom
+  -> scalefactor für player pro Szene kann ein anderer "Grössenfaktor" für die Objekte und Charaktere notwendig sein
+  
 - scrolling scenes sollten möglich sein, das könnte das ganze noch etwas interessanter machen und ganze Rätsel in einer einzigen Szene ermöglichen
+
+
+
+
+
+Sonst:
+- l18n: sollten die dialog-Übersetzungen pro Szene definiert werden? entweder im selben File oder dann in einzelnen Files
 - Yaml anstatt json?
 - Spielstand speichern
 - aktionen werden automatisch ausgelöst, sollte man nicht mögliche actions wählen können? hoover menü über hotspot?
@@ -17,7 +27,6 @@ Sonst:
    - man müsste "den Flow" flexiler definieren können. also dinge, die parallel und squentiell ablaufen müssen/können.
    - cutscene_runner vielleicht besser als state maschine, anstatt if-else konstrukt.
 - Animation Türe öffnen
-- scalefactor für player pro szene
 - playergeschwindigkeit bei skalierung passt nicht.
 - Tooltips auf Objekten in der Szene
 - Übergänge von einer Szene zur anderen dauern noch etwas lang, bis diese geladen sind. man müsste aktuell mögliche nachbarszenen bereits bereit halten. das ganze muss flüssig über die bühne gehen.
