@@ -13,7 +13,8 @@ next steps:
   
 - scrolling scenes sollten möglich sein, das könnte das ganze noch etwas interessanter machen und ganze Rätsel in einer einzigen Szene ermöglichen
 
-
+- aufteilen der modell klassen in klarere module
+- game config ebenfalls aufteilen, nicht nur eine einzige klasse
 
 
 
