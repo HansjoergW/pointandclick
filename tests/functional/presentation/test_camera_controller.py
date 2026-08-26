@@ -173,3 +173,51 @@ def test_camera_controller_deadzone_vertical_and_clamping_coverage():
     # Target without x, y attributes
     cam.set_target("invalid_target")
     cam.update(0.1)
+
+
+def test_camera_controller_zoom_methods():
+    cam = CameraController(
+        viewport_width=1280,
+        viewport_height=720,
+        world_width=3840,
+        world_height=720,
+    )
+    assert cam.get_zoom() == 1.0
+
+    # Test set_zoom (immediate)
+    cam.set_zoom(1.5)
+    assert cam.get_zoom() == 1.5
+
+    # Test zoom_to with duration
+    cam.zoom_to(2.0, duration=1.0)
+    cam.update(0.5)
+    assert 1.5 < cam.get_zoom() < 2.0
+    cam.update(0.6)
+    assert cam.get_zoom() == 2.0
+
+    # Test reset_zoom
+    cam.reset_zoom(duration=0.5)
+    cam.update(0.6)
+    assert cam.get_zoom() == 1.0
+
+    # Test exponential zoom without duration
+    cam.zoom_to(1.8, duration=0.0, speed=10.0)
+    cam.update(1.0)
+    assert round(cam.get_zoom(), 2) == 1.8
+
+
+def test_camera_controller_zoom_aware_clamping():
+    cam = CameraController(
+        viewport_width=1280,
+        viewport_height=720,
+        world_width=3840,
+        world_height=720,
+    )
+    # At zoom = 2.0, visible width is 1280 / 2.0 = 640. Min center X becomes 320 instead of 640
+    cam.set_zoom(2.0)
+    cam.snap_to(320.0, 360.0)
+    assert cam.get_position() == (320.0, 360.0)
+
+    # Snap beyond zoom-adjusted min allowed (e.g. 100) -> clamped to 320
+    cam.snap_to(100.0, 360.0)
+    assert cam.get_position() == (320.0, 360.0)

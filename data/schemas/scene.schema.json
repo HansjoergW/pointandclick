@@ -328,9 +328,118 @@
       "items": {
         "$ref": "#/$defs/hotspot"
       }
+    },
+    "cutscenes": {
+      "type": "object",
+      "description": "Dictionary of named cutscenes.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/cutscene_step"
+        }
+      }
+    },
+    "initial_cutscene": {
+      "type": ["string", "null"],
+      "description": "Optional cutscene ID to play upon entering scene."
     }
   },
   "$defs": {
+    "cutscene_step": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "pause_entity",
+            "resume_entity",
+            "face_entity",
+            "walk_to",
+            "start_dialog",
+            "camera_zoom",
+            "camera_reset"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "action": { "const": "pause_entity" } } },
+          "then": {
+            "required": ["entity_id"],
+            "properties": { "entity_id": { "type": "string" } }
+          }
+        },
+        {
+          "if": { "properties": { "action": { "const": "resume_entity" } } },
+          "then": {
+            "required": ["entity_id"],
+            "properties": { "entity_id": { "type": "string" } }
+          }
+        },
+        {
+          "if": { "properties": { "action": { "const": "face_entity" } } },
+          "then": {
+            "required": ["entity_id", "direction"],
+            "properties": {
+              "entity_id": { "type": "string" },
+              "direction": { "type": "string", "enum": ["left", "right", "up", "down"] }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "action": { "const": "walk_to" } } },
+          "then": {
+            "properties": {
+              "entity_id": { "type": "string" },
+              "target": { "type": "string", "enum": ["absolute", "relative_entity"] },
+              "position": {
+                "type": "array",
+                "items": { "type": "number" },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "target_entity_id": { "type": "string" },
+              "offset": {
+                "type": "array",
+                "items": { "type": "number" },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "action": { "const": "start_dialog" } } },
+          "then": {
+            "required": ["dialog"],
+            "properties": {
+              "dialog": { "type": "string" },
+              "speaker": { "type": ["string", "null"] }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "action": { "const": "camera_zoom" } } },
+          "then": {
+            "required": ["zoom"],
+            "properties": {
+              "zoom": { "type": "number", "minimum": 0.01 },
+              "duration": { "type": "number", "minimum": 0.0 },
+              "target_entity_id": { "type": ["string", "null"] }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "action": { "const": "camera_reset" } } },
+          "then": {
+            "properties": {
+              "duration": { "type": "number", "minimum": 0.0 }
+            }
+          }
+        }
+      ]
+    },
     "hotspot": {
       "type": "object",
       "required": ["id", "actions"],

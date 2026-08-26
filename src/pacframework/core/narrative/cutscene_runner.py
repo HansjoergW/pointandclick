@@ -5,6 +5,8 @@ from collections.abc import Callable
 from typing import Any, Protocol
 
 from pacframework.core.json.models import (
+    CutsceneStepCameraReset,
+    CutsceneStepCameraZoom,
     CutsceneStepFaceEntity,
     CutsceneStepModel,
     CutsceneStepPauseEntity,
@@ -30,12 +32,29 @@ class EntityResolver(Protocol):
         ...
 
 
+class CameraResolver(Protocol):
+    """Protocol for interacting with camera controller from cutscenes."""
+
+    def zoom_to(self, target_zoom: float, duration: float = 0.0) -> None:
+        """Interpolate camera zoom."""
+        ...
+
+    def reset_zoom(self, duration: float = 0.0) -> None:
+        """Reset camera zoom to 1.0."""
+        ...
+
+    def set_target(self, target: Any | tuple[float, float] | None) -> None:
+        """Set camera tracking focus target."""
+        ...
+
+
 class CutsceneRunner:
     """State machine and interpreter executing a sequence of cutscene steps."""
 
     def __init__(
         self,
         entity_resolver: EntityResolver,
+        camera_resolver: CameraResolver | None = None,
         dialog_trigger_fn: Callable[[str, str | None], None] | None = None,
         is_dialog_active_fn: Callable[[], bool] | None = None,
     ) -> None:
@@ -43,10 +62,12 @@ class CutsceneRunner:
 
         Args:
             entity_resolver: EntityResolver protocol instance.
+            camera_resolver: Optional CameraResolver protocol instance.
             dialog_trigger_fn: Callback to launch a dialogue (or evaluate Ink knot).
             is_dialog_active_fn: Callback to check if dialogue UI is currently open.
         """
         self.entity_resolver: EntityResolver = entity_resolver
+        self.camera_resolver: CameraResolver | None = camera_resolver
         self.dialog_trigger_fn: Callable[[str, str | None], None] | None = dialog_trigger_fn
         self.is_dialog_active_fn: Callable[[], bool] | None = is_dialog_active_fn
 
@@ -156,6 +177,20 @@ class CutsceneRunner:
                 self.dialog_trigger_fn(step.dialog, step.speaker)
             else:
                 self._advance_step()
+
+        elif isinstance(step, CutsceneStepCameraZoom):
+            if self.camera_resolver:
+                if step.target_entity_id:
+                    target_ent = self.entity_resolver.get_entity(step.target_entity_id)
+                    if target_ent:
+                        self.camera_resolver.set_target(target_ent)
+                self.camera_resolver.zoom_to(step.zoom, duration=step.duration)
+            self._advance_step()
+
+        elif isinstance(step, CutsceneStepCameraReset):
+            if self.camera_resolver:
+                self.camera_resolver.reset_zoom(duration=step.duration)
+            self._advance_step()
 
     def _advance_step(self) -> None:
         """Move pointer to next step and trigger it."""

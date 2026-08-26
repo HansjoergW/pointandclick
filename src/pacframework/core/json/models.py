@@ -161,12 +161,30 @@ class CutsceneStepStartDialog(BaseModel):
     speaker: str | None = Field(default=None, description="Optional speaker name for the dialogue.")
 
 
+class CutsceneStepCameraZoom(BaseModel):
+    """Cutscene step to smoothly zoom the camera onto an entity or factor."""
+
+    action: Literal["camera_zoom"]
+    zoom: float = Field(default=1.5, gt=0, description="Target camera zoom level.")
+    duration: float = Field(default=1.0, ge=0, description="Zoom interpolation duration in seconds.")
+    target_entity_id: str | None = Field(default=None, description="Optional entity ID to focus the camera on.")
+
+
+class CutsceneStepCameraReset(BaseModel):
+    """Cutscene step to reset camera zoom back to 1.0."""
+
+    action: Literal["camera_reset"]
+    duration: float = Field(default=0.8, ge=0, description="Reset interpolation duration in seconds.")
+
+
 CutsceneStepModel = Annotated[
     CutsceneStepPauseEntity
     | CutsceneStepResumeEntity
     | CutsceneStepFaceEntity
     | CutsceneStepWalkTo
-    | CutsceneStepStartDialog,
+    | CutsceneStepStartDialog
+    | CutsceneStepCameraZoom
+    | CutsceneStepCameraReset,
     Field(discriminator="action"),
 ]
 
@@ -186,6 +204,8 @@ class SceneModel(BaseModel):
 
 
 __all__ = [
+    "CutsceneStepCameraReset",
+    "CutsceneStepCameraZoom",
     "CutsceneStepFaceEntity",
     "CutsceneStepModel",
     "CutsceneStepPauseEntity",

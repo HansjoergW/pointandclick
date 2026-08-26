@@ -153,6 +153,7 @@ class PACGameplayView(arcade.View):
         # Initialize CutsceneRunner
         self.cutscene_runner: CutsceneRunner = cutscene_runner or CutsceneRunner(
             entity_resolver=self.scene_manager,
+            camera_resolver=self.camera_controller,
             dialog_trigger_fn=self.trigger_dialog_or_knot,
             is_dialog_active_fn=lambda: getattr(self.dialog_ui, "active", getattr(self.dialog_ui, "is_active", False)),
         )
@@ -245,6 +246,20 @@ class PACGameplayView(arcade.View):
                             self.ink_runner.set_variable(f"has_{event_arg}", True)
                     elif event_name == "CHANGE_SCENE":
                         self.change_scene(event_arg)
+                    elif event_name == "CAMERA_ZOOM":
+                        # Format: CAMERA_ZOOM(zoom[, duration[, target_id]])
+                        parts = [p.strip() for p in event_arg.split(",")]
+                        zoom_val = float(parts[0]) if parts and parts[0] else 1.5
+                        dur_val = float(parts[1]) if len(parts) > 1 and parts[1] else 1.0
+                        if len(parts) > 2 and parts[2]:
+                            ent = self.scene_manager.get_entity(parts[2])
+                            if ent:
+                                self.camera_controller.set_target(ent)
+                        self.camera_controller.zoom_to(zoom_val, duration=dur_val)
+                    elif event_name == "CAMERA_RESET":
+                        # Format: CAMERA_RESET([duration])
+                        dur_val = float(event_arg.strip()) if event_arg and event_arg.strip() else 0.8
+                        self.camera_controller.reset_zoom(duration=dur_val)
             except Exception as e:
                 logger.error("Failed to evaluate knot '%s': %s", knot_name, e)
         else:
@@ -396,6 +411,7 @@ class PACGameplayView(arcade.View):
             cam_x, cam_y = self.camera_controller.get_position()
             if self.world_camera is not None:
                 self.world_camera.position = (cam_x, cam_y)
+                self.world_camera.zoom = self.viewport_rect.scale * self.camera_controller.get_zoom()
 
         if hasattr(self, "scene_section") and self.scene_section:
             for _model, renderer in self.scene_section._scenery_renderers:
@@ -421,8 +437,12 @@ class PACGameplayView(arcade.View):
             clamp=True,
         )
         if hasattr(self, "camera_controller") and self.camera_controller:
-            offset_x, offset_y = self.camera_controller.get_view_offset()
-            return (virt_x + offset_x, virt_y + offset_y)
+            cam_x, cam_y = self.camera_controller.get_position()
+            zoom = max(0.1, self.camera_controller.get_zoom())
+            # World coordinate unprojection accounting for zoom centered on camera
+            world_x = cam_x + (virt_x - (self.virtual_width / 2.0)) / zoom
+            world_y = cam_y + (virt_y - (self.virtual_height / 2.0)) / zoom
+            return (world_x, world_y)
         return (virt_x, virt_y)
 
     def screen_to_gui(self, screen_x: float, screen_y: float) -> tuple[float, float]:

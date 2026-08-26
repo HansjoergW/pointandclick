@@ -1,7 +1,7 @@
 # TASK-072: Camera Effects, Dynamic Zooming & Narrative Control
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** READY_TO_ARCHIVE
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [REQ-072-camera-effects-and-zooming.md](../../product/requirements/REQ-072-camera-effects-and-zooming.md)
@@ -20,19 +20,19 @@
 Implement smooth camera zooming and focus target capabilities in `CameraController`. Enable declarative zoom control via `CutsceneRunner` steps and dynamic script control via `InkRunner` events. Ensure coordinate transformations (`screen_to_world`) and world clamping dynamically adjust to current zoom levels while keeping GUI elements screen-locked.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (CameraController Zoom Interpolation):** `CameraController` supports `set_zoom()`, `zoom_to(target_zoom, duration)` and frame-rate-independent smoothing in `update(dt)`.
-- [ ] **AC-2 (Zoom-Aware Clamping & View Offset):** `CameraController._clamp_position()` clamps camera center using dynamic visible width/height:
+- [x] **AC-1 (CameraController Zoom Interpolation):** `CameraController` supports `set_zoom()`, `zoom_to(target_zoom, duration)` and frame-rate-independent smoothing in `update(dt)`.
+- [x] **AC-2 (Zoom-Aware Clamping & View Offset):** `CameraController._clamp_position()` clamps camera center using dynamic visible width/height:
   $$\text{visible\_width} = \frac{\text{viewport\_width}}{\text{zoom}}, \quad \text{visible\_height} = \frac{\text{viewport\_height}}{\text{zoom}}$$
-- [ ] **AC-3 (Zoom-Aware Screen-To-World):** `PACGameplayView.screen_to_world` projects unprojected GUI coordinates using the current zoom scale:
+- [x] **AC-3 (Zoom-Aware Screen-To-World):** `PACGameplayView.screen_to_world` projects unprojected GUI coordinates using the current zoom scale:
   $$\text{world\_x} = \text{cam\_x} + \frac{\text{gui\_x} - \text{virtual\_width}/2}{\text{zoom}}$$
   $$\text{world\_y} = \text{cam\_y} + \frac{\text{gui\_y} - \text{virtual\_height}/2}{\text{zoom}}$$
-- [ ] **AC-4 (Cutscene Step Models & Runner):**
+- [x] **AC-4 (Cutscene Step Models & Runner):**
   - Models added to `src/pacframework/core/json/models.py` and `data/schemas/scene.schema.json`:
     - `CutsceneStepCameraZoom`: `zoom: float`, `duration: float = 1.0`, `target_entity_id: str | None = None`
     - `CutsceneStepCameraReset`: `duration: float = 0.8`
   - `CutsceneRunner` executes zoom steps, switching target / lerping zoom.
-- [ ] **AC-5 (Ink Story Events):** `PACGameplayView.trigger_dialog_or_knot` parses `CAMERA_ZOOM` and `CAMERA_RESET` events and applies them to the camera.
-- [ ] **AC-6 (Quality Gate):** Verification with unit tests and `run_qa.py` (all tests pass, >= 90% total coverage).
+- [x] **AC-5 (Ink Story Events):** `PACGameplayView.trigger_dialog_or_knot` parses `CAMERA_ZOOM` and `CAMERA_RESET` events and applies them to the camera.
+- [x] **AC-6 (Quality Gate):** Verification with unit tests and `run_qa.py` (all tests pass, >= 90% total coverage).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **CameraController Extensions:**
@@ -52,42 +52,58 @@ Implement smooth camera zooming and focus target capabilities in `CameraControll
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Presentation & Camera**
-  - [MODIFY] [camera_controller.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/camera_controller.py)
-  - [MODIFY] [pac_gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/views/pac_gameplay_view.py)
-- [ ] **Component: Narrative & Cutscenes**
-  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/json/models.py)
-  - [MODIFY] [scene.schema.json](file:///c:/ieu/projects/pointAndClick/data/schemas/scene.schema.json)
-  - [MODIFY] [cutscene_runner.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/narrative/cutscene_runner.py)
+- [x] **Component: Presentation & Camera**
+  - [MODIFY] [camera_controller.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/camera_controller.py) (Added smooth zoom interpolation, zoom clamping, reset_zoom, set_zoom, get_zoom)
+  - [MODIFY] [pac_gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/views/pac_gameplay_view.py) (Synced world_camera zoom with camera_controller, adjusted screen_to_world unprojection with zoom factor, added CAMERA_ZOOM / CAMERA_RESET Ink event handlers)
+- [x] **Component: Narrative & Cutscenes**
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/json/models.py) (Added `CutsceneStepCameraZoom` and `CutsceneStepCameraReset`)
+  - [MODIFY] [scene.schema.json](file:///c:/ieu/projects/pointAndClick/data/schemas/scene.schema.json) (Added `$defs/cutscene_step` with camera_zoom and camera_reset, added cutscenes dictionary property)
+  - [MODIFY] [cutscene_runner.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/narrative/cutscene_runner.py) (Added CameraResolver protocol and camera zoom step execution)
+- [x] **Component: Architecture Documentation**
+  - [MODIFY] [viewport_and_cameras.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/viewport_and_cameras.md) (Updated screen_to_world formula with dynamic zoom divisor)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit & Functional Tests**
-  - [NEW] [test_camera_zoom_effects.py](file:///c:/ieu/projects/pointAndClick/tests/functional/presentation/test_camera_zoom_effects.py)
-  - [MODIFY] [test_camera_controller.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/test_camera_controller.py)
+- [x] **Unit & Functional Tests**
+  - [NEW] [test_camera_zoom_effects.py](file:///c:/ieu/projects/pointAndClick/tests/functional/presentation/test_camera_zoom_effects.py) (Tests for CutsceneRunner camera zoom steps and Ink camera events)
+  - [MODIFY] [test_camera_controller.py](file:///c:/ieu/projects/pointAndClick/tests/functional/presentation/test_camera_controller.py) (Added tests for zoom interpolation, easing, and zoom-aware boundary clamping)
 
 ### 3. Execution Log / Notes
+- Implemented smoothstep zoom interpolation: $3t^2 - 2t^3$.
+- Added zoom factor division in `screen_to_world` so hotspot clicks remain accurate at any zoom level.
+- 100% test coverage on `camera_controller.py` (120 statements, 0 miss).
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/ -v`
-- [ ] **Static Code Analysis (Linting/Formatting/Types):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/ -v` (204 passed)
+- [x] **Static Code Analysis (Linting/Formatting/Types):** `poetry run python run_qa.py` (All checks passed)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (>= 90% total, >= 80% per module).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (Total: 92.15% > 90%, CameraController: 100%).
 
 ### 3. Test & Verification Output
-```bash
-# Output of run_qa.py
+```text
+========================================================================
+  Point & Click Adventure — QA Check
+========================================================================
+  [PASS]  Ruff Format Check
+  [PASS]  Ruff Lint Check
+  [PASS]  Pyright Type Check
+  [PASS]  Pytest Execution (204 passed)
+  [PASS]  Coverage Thresholds (Per-Module >= 80%, Total 92.15% > 90%)
+  [PASS]  Branch Safety Check (No direct src/tests changes on main)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

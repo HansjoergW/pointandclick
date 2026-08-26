@@ -122,7 +122,7 @@ Eingabe-Events (`on_mouse_press`, `on_mouse_motion`, `on_mouse_release`) werden 
    $$\text{gui\_y} = \frac{\text{screen\_y} - \text{viewport.y}}{\text{viewport.scale}}$$
 
 2. **World Space (`screen_to_world`)**:
-   $$\text{world\_x} = \text{gui\_x} + \left(\text{cam\_x} - \frac{\text{virtual\_width}}{2}\right)$$
-   $$\text{world\_y} = \text{gui\_y} + \left(\text{cam\_y} - \frac{\text{virtual\_height}}{2}\right)$$
+   $$\text{world\_x} = \text{cam\_x} + \frac{\text{gui\_x} - \frac{\text{virtual\_width}}{2}}{\text{zoom}}$$
+   $$\text{world\_y} = \text{cam\_y} + \frac{\text{gui\_y} - \frac{\text{virtual\_height}}{2}}{\text{zoom}}$$
 
-Dadurch treffen Hotspot-Klicks und Pathfinding-Klickziele auch in mehrfach breiten Scrolling-Szenen immer die exakte Weltposition, während Menüs und Inventar unabhängig vom Kamera-Scrollpunkt reagieren.
+Dadurch treffen Hotspot-Klicks und Pathfinding-Klickziele auch in mehrfach breiten Scrolling-Szenen und bei dynamischen Kamera-Zoomstufen immer die exakte Weltposition, während Menüs und Inventar unabhängig vom Kamera-Zoom scharf und positionsstabil bleiben.
