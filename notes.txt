@@ -4,18 +4,19 @@ next steps:
 - angelegte neue Tasks anschauen.
  - Senior Architekt Review auf Makroebene (ARchitektur, Abhängikeiten, Naming Module und Klassen, ...)
  - Senior Dev Review auf Codeebene (Code selbst, Aufteilung, Naming, Komplexität)
-
+ - Architektur dok überarbeiten und vervollständigen (ADRs), klarer Aufbau
 
 - wie ist die eigentliche Grösse des ganzen? Also Spielbereich, Inventory, Dialoge, Spielfigur?
   -> Bildgrösse
   -> Zoom
   -> scalefactor für player pro Szene kann ein anderer "Grössenfaktor" für die Objekte und Charaktere notwendig sein
   
-- scrolling scenes sollten möglich sein, das könnte das ganze noch etwas interessanter machen und ganze Rätsel in einer einzigen Szene ermöglichen
 
 - aufteilen der modell klassen in klarere module
 - game config ebenfalls aufteilen, nicht nur eine einzige klasse
 
+
+- Mauszeiger mit Aktionen
 
 
 Sonst:
@@ -33,6 +34,7 @@ Sonst:
 - Übergänge von einer Szene zur anderen dauern noch etwas lang, bis diese geladen sind. man müsste aktuell mögliche nachbarszenen bereits bereit halten. das ganze muss flüssig über die bühne gehen.
 - sound
 - ink editor testen: was genau macht dieser, wie funktioniert dieser
+- Szenen editor
 
 - überlegen, wie so ein dev - scene umgebung aussehen müsste, was man alles in diesem kontext editieren und anpassen können sollte.
   -> eine scene hat auch einfluss auf die Grösse der Charakter, das müsste auch getestet werden können.
