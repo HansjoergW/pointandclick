@@ -270,9 +270,19 @@
         "direction": "left"
       },
       {
+        "action": "camera_zoom",
+        "zoom": 1.4,
+        "duration": 0.8,
+        "target_entity_id": "old_man"
+      },
+      {
         "action": "start_dialog",
         "dialog": "ink:npc_talk",
         "speaker": "Alter Mann"
+      },
+      {
+        "action": "camera_reset",
+        "duration": 0.6
       },
       {
         "action": "walk_to",
