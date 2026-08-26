@@ -83,7 +83,7 @@ Entkoppelte Presentation-Komponente für sanfte Kameraführung in Multi-Screen-/
 1. **Clear Framebuffer**: Schwarzer Hintergrund (füllt automatische Letterbox-Balken).
 2. **World Pass**:
    - `self.world_camera.use()`
-   - `self.scene_section.on_draw()` (Hintergrund in voller `world_bounds`-Breite -> Entities/Player mit Depth-Sortierung -> Vordergrund -> Debug Walkboxen).
+   - `self.scene_section.on_draw()` (Parallax-Hintergründe `z_index < 0` mit Parallax-Offset -> Entities/Player mit Depth-Sortierung `z_index == 0` -> Parallax-Vordergründe `z_index > 0` -> Debug Walkboxen).
 3. **GUI Pass**:
    - `self.gui_camera.use()`
    - `self.inventory_ui.on_draw()`, `self.menu_ui.on_draw()`, `self.dialog_ui.on_draw()`.

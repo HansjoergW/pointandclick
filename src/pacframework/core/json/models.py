@@ -84,12 +84,30 @@ class WorldBoundsModel(BaseModel):
     height: int = Field(gt=0, description="Total height of the world scene in virtual design pixels.")
 
 
+class SceneryLayerModel(BaseModel):
+    """Sub-model for parallax and graphic scene layers."""
+
+    id: str = Field(description="Unique layer identifier.")
+    image: str = Field(description="Relative path to layer texture image.")
+    z_index: int = Field(default=-10, description="Depth index (<0 behind gameplay, >0 in front).")
+    scroll_factor_x: float = Field(default=1.0, description="Horizontal scroll factor multiplier.")
+    scroll_factor_y: float = Field(default=1.0, description="Vertical scroll factor multiplier.")
+    repeat_x: bool = Field(default=False, description="Whether to horizontally tile the texture.")
+    repeat_y: bool = Field(default=False, description="Whether to vertically tile the texture.")
+    offset_x: float = Field(default=0.0, description="Base horizontal offset in virtual pixels.")
+    offset_y: float = Field(default=0.0, description="Base vertical offset in virtual pixels.")
+    visible_if: str | None = Field(default=None, description="Optional condition variable controlling visibility.")
+
+
 class SceneryModel(BaseModel):
     """Sub-model for graphical and layer components of a scene."""
 
-    background_image: str = Field(description="Relative path to the background layer image.")
+    background_image: str | None = Field(default=None, description="Relative path to the background layer image.")
     foreground_image: str | None = Field(
         default=None, description="Optional relative path to the foreground layer image."
+    )
+    layers: list[SceneryLayerModel] = Field(
+        default_factory=list, description="List of multi-layer parallax backgrounds/foregrounds."
     )
     world_bounds: WorldBoundsModel | None = Field(
         default=None,
@@ -183,6 +201,7 @@ __all__ = [
     "PerspectiveScalingModel",
     "PlayerSceneModel",
     "SceneModel",
+    "SceneryLayerModel",
     "SceneryModel",
     "WorldBoundsModel",
 ]

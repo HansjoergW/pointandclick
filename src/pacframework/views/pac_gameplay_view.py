@@ -139,9 +139,13 @@ class PACGameplayView(arcade.View):
         self.gui_camera: arcade.camera.Camera2D | None = None
         self._setup_cameras()
 
-        # Create SceneSection with configured resolution
+        # Create SceneSection with configured resolution and camera controller
         self.scene_section: SceneSection = SceneSection(
-            self.scene_manager, self.player, self.virtual_width, self.virtual_height
+            self.scene_manager,
+            self.player,
+            self.virtual_width,
+            self.virtual_height,
+            camera_controller=self.camera_controller,
         )
         self.scene_section.on_hotspot_action = self.handle_hotspot_action
         self.scene_section.get_selected_item = self.inventory_ui.get_selected_item

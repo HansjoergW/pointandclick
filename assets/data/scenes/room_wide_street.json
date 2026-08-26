@@ -1,8 +1,43 @@
 {
   "id": "room_wide_street",
   "scenery": {
-    "background_image": "assets/backgrounds/wide_street_bg.png",
+    "background_image": null,
     "foreground_image": null,
+    "layers": [
+      {
+        "id": "layer_mountains_far",
+        "image": "assets/backgrounds/wide_mountains_bg.png",
+        "z_index": -20,
+        "scroll_factor_x": 0.2,
+        "scroll_factor_y": 0.0,
+        "repeat_x": true,
+        "repeat_y": false,
+        "offset_x": 0,
+        "offset_y": 0
+      },
+      {
+        "id": "layer_buildings_mid",
+        "image": "assets/backgrounds/wide_buildings_mid.png",
+        "z_index": -10,
+        "scroll_factor_x": 0.6,
+        "scroll_factor_y": 0.0,
+        "repeat_x": false,
+        "repeat_y": false,
+        "offset_x": 0,
+        "offset_y": 0
+      },
+      {
+        "id": "layer_promenade_ground",
+        "image": "assets/backgrounds/wide_promenade_fg.png",
+        "z_index": -1,
+        "scroll_factor_x": 1.0,
+        "scroll_factor_y": 1.0,
+        "repeat_x": false,
+        "repeat_y": false,
+        "offset_x": 0,
+        "offset_y": 0
+      }
+    ],
     "world_bounds": {
       "width": 3840,
       "height": 720

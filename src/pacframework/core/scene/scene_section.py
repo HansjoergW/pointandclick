@@ -2,6 +2,7 @@
 
 import logging
 from collections.abc import Callable
+from typing import Any
 
 import arcade
 
@@ -23,6 +24,7 @@ class SceneSection(arcade.Section):
         player: PlayerCharacterEntity | None = None,
         width: int = 800,
         height: int = 600,
+        camera_controller: Any | None = None,
     ) -> None:
         """Initialize SceneSection.
 
@@ -31,6 +33,7 @@ class SceneSection(arcade.Section):
             player: PlayerCharacterEntity instance.
             width: Viewport width.
             height: Viewport height.
+            camera_controller: Optional CameraController instance for parallax calculations.
         """
         try:
             super().__init__(left=0, bottom=0, width=width, height=height)
@@ -44,28 +47,45 @@ class SceneSection(arcade.Section):
 
         self.scene_manager: SceneManager = scene_manager
         self.player: PlayerCharacterEntity | None = player
+        self.camera_controller: Any | None = camera_controller
         self.player_drawable: PlayerDrawable | None = PlayerDrawable(player) if player else None
         if player:
             self.scene_manager.register_entity("player", player)
         self.on_hotspot_action: Callable[[HotspotModel, str | None], None] | None = None
         self.get_selected_item: Callable[[], str | None] | None = None
 
-        from pacframework.core.json.models import DrawingModel
+        from pacframework.core.json.models import DrawingModel, SceneryLayerModel
 
         # Caching structures for rendering
         self._cached_scene_id: str | None = None
         self._background_texture: arcade.Texture | None = None
         self._foreground_texture: arcade.Texture | None = None
+        self._layer_textures: list[tuple[SceneryLayerModel, arcade.Texture]] = []
         self._scenery_renderers: list[tuple[DrawingModel, Drawable]] = []
         self.debug_mode: bool = False
 
+    def _resolve_texture(self, rel_path: str | None) -> arcade.Texture | None:
+        """Resolve a relative image path against assets_path and load Texture."""
+        if not rel_path:
+            return None
+        from pathlib import Path
+
+        p = Path(rel_path)
+        candidates = [self.scene_manager.assets_path / p]
+        if len(p.parts) > 1:
+            candidates.append(self.scene_manager.assets_path / Path(*p.parts[1:]))
+
+        img_path = next((c for c in candidates if c.exists()), candidates[0])
+        return arcade.load_texture(img_path) if img_path.exists() else None
+
     def _update_scene_assets(self) -> None:
-        """Update cached background, foreground textures and scenery renderers for the current scene."""
+        """Update cached background, foreground, parallax layers and scenery renderers for the current scene."""
         scene = self.scene_manager.current_scene
         if not scene:
             self._cached_scene_id = None
             self._background_texture = None
             self._foreground_texture = None
+            self._layer_textures = []
             self._scenery_renderers = []
             return
 
@@ -74,39 +94,20 @@ class SceneSection(arcade.Section):
 
         self._cached_scene_id = scene.id
 
-        # Load background texture
-        from pathlib import Path
+        # Load standard background & foreground textures
+        self._background_texture = self._resolve_texture(scene.scenery.background_image)
+        self._foreground_texture = self._resolve_texture(scene.scenery.foreground_image)
 
-        bg_rel_path = scene.scenery.background_image
-        if bg_rel_path:
-            p = Path(bg_rel_path)
-            # Try direct relative path or strip leading component (e.g. 'assets/')
-            candidates = [self.scene_manager.assets_path / p]
-            if len(p.parts) > 1:
-                candidates.append(self.scene_manager.assets_path / Path(*p.parts[1:]))
-
-            bg_path = next((c for c in candidates if c.exists()), candidates[0])
-            self._background_texture = arcade.load_texture(bg_path) if bg_path.exists() else None
-        else:
-            self._background_texture = None
-
-        # Load foreground texture
-        fg_rel_path = scene.scenery.foreground_image
-        if fg_rel_path:
-            p = Path(fg_rel_path)
-            candidates = [self.scene_manager.assets_path / p]
-            if len(p.parts) > 1:
-                candidates.append(self.scene_manager.assets_path / Path(*p.parts[1:]))
-
-            fg_path = next((c for c in candidates if c.exists()), candidates[0])
-            self._foreground_texture = arcade.load_texture(fg_path) if fg_path.exists() else None
-        else:
-            self._foreground_texture = None
+        # Load multi-layer parallax textures
+        self._layer_textures = []
+        for layer_model in getattr(scene.scenery, "layers", []):
+            tex = self._resolve_texture(layer_model.image)
+            if tex:
+                self._layer_textures.append((layer_model, tex))
 
         from pacframework.core.components.drawable import drawable_registry
-        from pacframework.core.json.models import DrawingModel
 
-        self._scenery_renderers: list[tuple[DrawingModel, Drawable]] = []
+        self._scenery_renderers = []
         for d in scene.scenery.drawings:
             try:
                 renderer = drawable_registry.create(d, scene_manager=self.scene_manager)
@@ -116,6 +117,75 @@ class SceneSection(arcade.Section):
                 self._scenery_renderers.append((d, renderer))
             except Exception as e:
                 logger.error("Failed to create renderer for drawing %s: %s", getattr(d, "id", d), e)
+
+    def draw_layers(self, filter_fn: Callable[[int], bool]) -> None:
+        """Render parallax layers matching the given z-index filter.
+
+        Args:
+            filter_fn: Callable returning True if the layer's z_index should be drawn.
+        """
+        scene = self.scene_manager.current_scene
+        if not scene:
+            return
+
+        from pacframework.core.scene.scene_manager import evaluate_condition
+
+        cam_x, cam_y = (
+            self.camera_controller.get_position()
+            if self.camera_controller and hasattr(self.camera_controller, "get_position")
+            else (self.width / 2.0, self.height / 2.0)
+        )
+
+        # Sort matching layers by z_index ascending
+        matching = [
+            (model, tex)
+            for model, tex in self._layer_textures
+            if filter_fn(model.z_index) and evaluate_condition(model.visible_if, self.scene_manager.condition_evaluator)
+        ]
+        matching.sort(key=lambda item: item[0].z_index)
+
+        for model, texture in matching:
+            try:
+                # Calculate parallax offset
+                offset_x = (cam_x - (self.width / 2.0)) * (1.0 - model.scroll_factor_x) + model.offset_x
+                offset_y = (cam_y - (self.height / 2.0)) * (1.0 - model.scroll_factor_y) + model.offset_y
+
+                # Base position
+                base_w = float(texture.width)
+                base_h = float(texture.height)
+
+                if model.repeat_x and base_w > 0:
+                    # Tile horizontally across the visible camera range
+                    visible_min_x = cam_x - (self.width / 2.0)
+                    visible_max_x = cam_x + (self.width / 2.0)
+
+                    # Determine start tile
+                    start_k = int((visible_min_x - offset_x) // base_w) - 1
+                    end_k = int((visible_max_x - offset_x) // base_w) + 2
+
+                    for k in range(start_k, end_k):
+                        tile_x = offset_x + k * base_w
+                        rect = arcade.rect.LBWH(tile_x, offset_y, base_w, base_h)
+                        arcade.draw_texture_rect(texture, rect)
+                else:
+                    # Single texture draw
+                    # If world_bounds exists and texture has no explicit offset, match world_bounds if appropriate
+                    draw_w = base_w
+                    draw_h = base_h
+                    if (
+                        model.scroll_factor_x == 1.0
+                        and model.scroll_factor_y == 1.0
+                        and scene.scenery.world_bounds
+                        and model.offset_x == 0
+                        and model.offset_y == 0
+                    ):
+                        draw_w = float(scene.scenery.world_bounds.width)
+                        draw_h = float(scene.scenery.world_bounds.height)
+
+                    rect = arcade.rect.LBWH(offset_x, offset_y, draw_w, draw_h)
+                    arcade.draw_texture_rect(texture, rect)
+            except Exception as e:
+                logger.debug("Skipping layer draw (no window context or mock texture): %s", e)
 
     def draw_background(self, screen_width: int, screen_height: int) -> None:
         """Render the scene background layer."""
@@ -232,15 +302,18 @@ class SceneSection(arcade.Section):
             logger.debug("Skipping draw_debug (no window context): %s", e)
 
     def on_draw(self) -> None:
-        """Render background, player character, scenery drawings, foreground, and debug layers."""
+        """Render background layers, gameplay objects, foreground layers, and debug overlays."""
         self._update_scene_assets()
         width_int = int(self.width)
         height_int = int(self.height)
 
-        # 1. Background layer
+        # 1. Negative Z-Index Parallax Layers (z < 0)
+        self.draw_layers(lambda z: z < 0)
+
+        # 2. Standard Background layer (fallback/legacy)
         self.draw_background(width_int, height_int)
 
-        # 2. Gather drawables (player + visible scenery drawings from cache)
+        # 3. Gather gameplay drawables (player + visible scenery drawings from cache)
         from pacframework.core.scene.scene_manager import evaluate_condition
 
         drawables: list[Drawable] = []
@@ -251,15 +324,18 @@ class SceneSection(arcade.Section):
             if evaluate_condition(model.visible_if, self.scene_manager.condition_evaluator):
                 drawables.append(renderer)
 
-        # 3. Sort drawables by ground pivot
+        # Sort drawables by ground pivot
         drawables.sort(key=lambda d: d.get_ground_pivot(), reverse=True)
 
-        # 4. Draw all objects in order
+        # Draw all gameplay objects
         for drawable in drawables:
             drawable.draw()
 
-        # 5. Foreground layer
+        # 4. Standard Foreground layer (fallback/legacy)
         self.draw_foreground(width_int, height_int)
+
+        # 5. Positive Z-Index Parallax Layers (z > 0)
+        self.draw_layers(lambda z: z > 0)
 
         # 6. Debug outlines
         self.draw_debug()
