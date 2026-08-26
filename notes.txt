@@ -35,6 +35,7 @@ Sonst:
 - sound
 - ink editor testen: was genau macht dieser, wie funktioniert dieser
 - Szenen editor
+- jeder parameter mit random anteil
 
 - überlegen, wie so ein dev - scene umgebung aussehen müsste, was man alles in diesem kontext editieren und anpassen können sollte.
   -> eine scene hat auch einfluss auf die Grösse der Charakter, das müsste auch getestet werden können.
