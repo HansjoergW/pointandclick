@@ -1,29 +1,29 @@
 next steps:
-- stimmen die "Registries", die wir aktuell haben mit der neuen Architektur überein, fehlt etwas?
 
 - angelegte neue Tasks anschauen.
  - Senior Architekt Review auf Makroebene (ARchitektur, Abhängikeiten, Naming Module und Klassen, ...)
  - Senior Dev Review auf Codeebene (Code selbst, Aufteilung, Naming, Komplexität)
  - Architektur dok überarbeiten und vervollständigen (ADRs), klarer Aufbau
 
-- wie ist die eigentliche Grösse des ganzen? Also Spielbereich, Inventory, Dialoge, Spielfigur?
-  -> Bildgrösse
-  -> Zoom
-  -> scalefactor für player pro Szene kann ein anderer "Grössenfaktor" für die Objekte und Charaktere notwendig sein
-  
-
 - aufteilen der modell klassen in klarere module
+  - Naming (manchmal ohne Model, Platzierung nicht immer konsistent)
 - game config ebenfalls aufteilen, nicht nur eine einzige klasse
 
 
 - Mauszeiger mit Aktionen
+  - aktionen werden automatisch ausgelöst, sollte man nicht mögliche actions wählen können? hoover menü über hotspot?
+
+- Featureübersicht
+
+- assetdirectory noch klarer trennen, was gehört zum DemoSpiel
+  -> alles in einem eigenen Verzeichnis
 
 
 Sonst:
 - l18n: sollten die dialog-Übersetzungen pro Szene definiert werden? entweder im selben File oder dann in einzelnen Files
+- stimmen die "Registries", die wir aktuell haben mit der neuen Architektur überein, fehlt etwas?
 - Yaml anstatt json?
 - Spielstand speichern
-- aktionen werden automatisch ausgelöst, sollte man nicht mögliche actions wählen können? hoover menü über hotspot?
 - Nebel in der Gasse -> leicht transparent, bewegend
 - cutscenes 2.0
    - man müsste "den Flow" flexiler definieren können. also dinge, die parallel und squentiell ablaufen müssen/können.
