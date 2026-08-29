@@ -6,7 +6,7 @@ from typing import Any
 
 import arcade
 
-from pacframework.core.json.models import HotspotModel
+from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Drawable, Point, Polygon
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
@@ -54,7 +54,7 @@ class SceneSection(arcade.Section):
         self.on_hotspot_action: Callable[[HotspotModel, str | None], None] | None = None
         self.get_selected_item: Callable[[], str | None] | None = None
 
-        from pacframework.core.json.models import DrawingModel, SceneryLayerModel
+        from pacframework.core.scene.models import DrawingModel, SceneryLayerModel
 
         # Caching structures for rendering
         self._cached_scene_id: str | None = None

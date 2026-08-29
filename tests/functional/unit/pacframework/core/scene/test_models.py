@@ -1,8 +1,7 @@
-from pacframework.core.json.models import (
-    HotspotModel,
+from pacframework.core.interactions.models import HotspotModel
+from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.scene.models import (
     PlayerSceneModel,
-    Point,
-    Polygon,
     SceneModel,
     SceneryModel,
     WorldBoundsModel,

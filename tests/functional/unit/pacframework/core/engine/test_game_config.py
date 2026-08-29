@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from pacframework.core.config import PACGameConfig
+from pacframework.core.engine.game_config import PACGameConfig
 
 
 def test_pac_game_config_initialization(tmp_path: Path) -> None:

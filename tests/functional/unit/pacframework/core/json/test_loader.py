@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from pacframework.core.json.loader import SceneLoader
-from pacframework.core.json.models import SceneModel
+from pacframework.core.scene.models import SceneModel
 from pacframework.exceptions import SceneNotFoundError
 
 TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"

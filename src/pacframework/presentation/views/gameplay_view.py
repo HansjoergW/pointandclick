@@ -5,16 +5,15 @@ import logging
 
 import arcade
 
-from pacframework.core.config import PACGameConfig
+from pacframework.core.engine import PACGameConfig
 from pacframework.core.i18n.localization_manager import LocalizationManager
-from pacframework.core.json.models import HotspotModel
+from pacframework.core.interactions.models import HotspotModel
+from pacframework.core.inventory import InventoryManager
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.narrative.ink_runner import InkRunner
 from pacframework.core.navigation.geometry import Updatable
 from pacframework.core.scene.entities import PlayerCharacterEntity
-from pacframework.core.scene.inventory import Inventory
 from pacframework.core.scene.scene_manager import SceneManager
-from pacframework.core.scene.scene_section import SceneSection
 from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
@@ -25,6 +24,7 @@ from pacframework.presentation.ui.protocols import (
     InventoryUIProtocol,
     MenuUIProtocol,
 )
+from pacframework.presentation.ui.scene_section import SceneSection
 from pacframework.presentation.viewport import ViewportManager
 from pacframework.rendering.animation.lpc import LPCSpriteSheet
 
@@ -38,7 +38,7 @@ class PACGameplayView(arcade.View):
         self,
         config: PACGameConfig,
         scene_manager: SceneManager | None = None,
-        inventory: Inventory | None = None,
+        inventory: InventoryManager | None = None,
         player: PlayerCharacterEntity | None = None,
         ink_runner: InkRunner | None = None,
         cutscene_runner: CutsceneRunner | None = None,
@@ -84,7 +84,7 @@ class PACGameplayView(arcade.View):
         if self.scene_manager.condition_evaluator is None:
             self.scene_manager.condition_evaluator = self.evaluate_condition_variable
 
-        self.inventory: Inventory = inventory or Inventory(config.items_file, loc=self.loc)
+        self.inventory: InventoryManager = inventory or InventoryManager(config.items_file, loc=self.loc)
         if self.inventory.loc is None and self.loc is not None:
             self.inventory.loc = self.loc
 

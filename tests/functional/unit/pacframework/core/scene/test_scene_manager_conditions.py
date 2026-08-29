@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
+from pacframework.core.inventory import InventoryManager
 from pacframework.core.narrative.ink_runner import InkRunner
-from pacframework.core.scene.inventory import Inventory
 from pacframework.core.scene.scene_manager import SceneManager, evaluate_condition
-from pacframework.core.scene.scene_section import SceneSection
+from pacframework.presentation.ui.scene_section import SceneSection
 
 TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
 SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
@@ -82,7 +82,7 @@ def test_scene_section_conditional_drawables_filter():
 
 def test_gem_ring_item_database_and_ink_pickup():
     """Test collectible item pickup knot in Ink story and item database addition."""
-    inv = Inventory(ITEMS_FILE)
+    inv = InventoryManager(ITEMS_FILE)
     assert "item_collectible" in inv.item_db
     item_info = inv.get_item_info("item_collectible")
     assert item_info is not None

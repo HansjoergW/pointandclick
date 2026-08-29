@@ -10,9 +10,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.json.loader import SceneLoader
-from pacframework.core.json.models import HotspotModel, SceneModel
 from pacframework.core.navigation.geometry import Point, Polygon, create_ground_obstacle
+from pacframework.core.scene.models import SceneModel
 
 logger = logging.getLogger(__name__)
 

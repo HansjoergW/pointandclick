@@ -17,7 +17,7 @@ from pacframework.core.i18n.localization_manager import LocalizationManager
 logger = logging.getLogger(__name__)
 
 
-class Inventory:
+class InventoryManager:
     """Manages the player's inventory."""
 
     def __init__(

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
-from pacframework.core.scene.scene_section import SceneSection
+from pacframework.presentation.ui.scene_section import SceneSection
 
 TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
 SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"

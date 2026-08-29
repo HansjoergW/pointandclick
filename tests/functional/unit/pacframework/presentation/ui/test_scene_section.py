@@ -1,10 +1,10 @@
 from pathlib import Path
 
-from pacframework.core.json.models import PlayerSceneModel, SceneModel, SceneryModel
 from pacframework.core.navigation.geometry import BoundingBox, Point, Polygon
 from pacframework.core.scene.entities import PlayerCharacterEntity
+from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
 from pacframework.core.scene.scene_manager import SceneManager
-from pacframework.core.scene.scene_section import SceneSection
+from pacframework.presentation.ui.scene_section import SceneSection
 from pacframework.rendering.drawables.player import PlayerDrawable
 from pacframework.rendering.drawables.static_image import StaticImageDrawable, StaticImageDrawingModel
 
@@ -169,7 +169,7 @@ class TestSceneSection:
     def test_draw_background_and_foreground_with_world_bounds(self):
         import arcade
 
-        from pacframework.core.json.models import WorldBoundsModel
+        from pacframework.core.scene.models import WorldBoundsModel
 
         win = arcade.Window(640, 360, visible=False)
         sm = SceneManager(SCENES_PATH, ASSETS_PATH)

@@ -5,14 +5,14 @@ from pathlib import Path
 import arcade
 import pytest
 
-from pacframework.core.config import PACGameConfig
+from pacframework.core.engine import PACGameConfig
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 from pacframework.presentation.ui.menu_ui import DefaultMenuUI
-from pacframework.views.pac_gameplay_view import PACGameplayView
+from pacframework.presentation.views.gameplay_view import PACGameplayView
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
 
 
 @pytest.fixture

@@ -5,18 +5,18 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from pacframework.core.json.models import (
+from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.scene.entities import PlayerCharacterEntity
+from pacframework.core.scene.models import (
     PlayerSceneModel,
     SceneModel,
     SceneryLayerModel,
     SceneryModel,
     WorldBoundsModel,
 )
-from pacframework.core.navigation.geometry import Point, Polygon
-from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
-from pacframework.core.scene.scene_section import SceneSection
 from pacframework.presentation.camera_controller import CameraController
+from pacframework.presentation.ui.scene_section import SceneSection
 
 TEST_RESOURCES_DIR = Path(__file__).resolve().parents[3] / "resources"
 SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"

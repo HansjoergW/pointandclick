@@ -4,7 +4,7 @@ import logging
 from collections.abc import Callable
 from typing import Any, Protocol
 
-from pacframework.core.json.models import (
+from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepCameraReset,
     CutsceneStepCameraZoom,
     CutsceneStepFaceEntity,
@@ -13,6 +13,8 @@ from pacframework.core.json.models import (
     CutsceneStepResumeEntity,
     CutsceneStepStartDialog,
     CutsceneStepWalkTo,
+)
+from pacframework.core.navigation.geometry import (
     Point,
     Polygon,
 )

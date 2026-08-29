@@ -2,7 +2,7 @@ from pathlib import Path
 
 import arcade
 
-from pacframework.core.scene.inventory import Inventory
+from pacframework.core.inventory import InventoryManager
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 
 TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
@@ -13,7 +13,7 @@ class TestInventoryUI:
     """Tests for the DefaultInventoryUI bar overlay."""
 
     def test_item_selection(self):
-        inv = Inventory(ITEMS_FILE)
+        inv = InventoryManager(ITEMS_FILE)
         inv.add_item("key_primary")
         inv_ui = DefaultInventoryUI(inv)
 
@@ -25,7 +25,7 @@ class TestInventoryUI:
         assert inv_ui.get_selected_item() is None
 
     def test_click_selection_and_toggle(self):
-        inv = Inventory(ITEMS_FILE)
+        inv = InventoryManager(ITEMS_FILE)
         inv.add_item("key_primary")
         inv_ui = DefaultInventoryUI(inv)
         inv_ui.enabled = True
@@ -39,7 +39,7 @@ class TestInventoryUI:
         assert inv_ui.get_selected_item() is None
 
     def test_right_click_deselect(self):
-        inv = Inventory(ITEMS_FILE)
+        inv = InventoryManager(ITEMS_FILE)
         inv.add_item("key_primary")
         inv_ui = DefaultInventoryUI(inv)
         inv_ui.enabled = True
@@ -50,7 +50,7 @@ class TestInventoryUI:
         assert inv_ui.get_selected_item() is None
 
     def test_draw_headless(self):
-        inv = Inventory(ITEMS_FILE)
+        inv = InventoryManager(ITEMS_FILE)
         inv.add_item("key_primary")
         inv_ui = DefaultInventoryUI(inv)
         inv_ui.enabled = True
@@ -59,7 +59,7 @@ class TestInventoryUI:
         inv_ui.draw(640, 360)
 
     def test_hover_and_tooltip(self):
-        inv = Inventory(ITEMS_FILE)
+        inv = InventoryManager(ITEMS_FILE)
         inv.add_item("key_primary")
         inv_ui = DefaultInventoryUI(inv)
         inv_ui.enabled = True
@@ -87,7 +87,7 @@ class TestInventoryUI:
 
     def test_draw_with_active_tooltip_and_clamps(self):
         win = arcade.Window(640, 360, visible=False)
-        inv = Inventory(ITEMS_FILE)
+        inv = InventoryManager(ITEMS_FILE)
         inv.add_item("key_primary")
         inv_ui = DefaultInventoryUI(inv)
         inv_ui.enabled = True

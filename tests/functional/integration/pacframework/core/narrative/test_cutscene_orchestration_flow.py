@@ -2,14 +2,14 @@
 
 from pathlib import Path
 
-from pacframework.core.json.models import (
+from pacframework.core.narrative.cutscene_runner import CutsceneRunner
+from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepModel,
     CutsceneStepStartDialog,
     CutsceneStepWalkTo,
-    Point,
 )
-from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.narrative.ink_runner import InkRunner
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI

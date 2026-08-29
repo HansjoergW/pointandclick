@@ -1,12 +1,12 @@
 next steps:
 
 - angelegte neue Tasks anschauen.
- - Senior Architekt Review auf Makroebene (ARchitektur, Abhängikeiten, Naming Module und Klassen, ...)
  - Senior Dev Review auf Codeebene (Code selbst, Aufteilung, Naming, Komplexität)
- - Architektur dok überarbeiten und vervollständigen (ADRs), klarer Aufbau
+   - keine backwards compatibility, Aliases
 
 - aufteilen der modell klassen in klarere module
   - Naming (manchmal ohne Model, Platzierung nicht immer konsistent)
+
 - game config ebenfalls aufteilen, nicht nur eine einzige klasse
 
 

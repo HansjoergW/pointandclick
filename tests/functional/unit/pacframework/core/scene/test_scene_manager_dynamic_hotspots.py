@@ -1,12 +1,12 @@
-from pacframework.core.json.models import (
-    HotspotModel,
+from pacframework.core.interactions.models import HotspotModel
+from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig, PatrolMovementController
+from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.scene.entities import MovingEntity
+from pacframework.core.scene.models import (
     PlayerSceneModel,
     SceneModel,
     SceneryModel,
 )
-from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig, PatrolMovementController
-from pacframework.core.navigation.geometry import Point, Polygon
-from pacframework.core.scene.entities import MovingEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.rendering.drawables.animated_sprite import (
     AnimatedSpriteDrawingModel,

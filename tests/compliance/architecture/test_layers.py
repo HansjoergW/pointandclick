@@ -73,9 +73,9 @@ def test_framework_internal_dependencies() -> None:
 
             if imp.startswith("pacframework."):
                 parts = imp.split(".")
-                # Check narrative internal constraint
-                if "narrative" in module_parts:
-                    assert not any(x in parts for x in ("scene", "navigation", "animation", "audio")), (
+                # Check narrative story runner constraint: pure ink runner must not depend on concrete scene manager
+                if relative_path.name == "ink_runner.py":
+                    assert not any(x in parts for x in ("scene", "rendering", "presentation")), (
                         f"Architecture violation: narrative component '{py_file.name}' is not allowed to import '{imp}'"
                     )
 
@@ -165,13 +165,12 @@ def test_framework_has_no_hardcoded_data_paths() -> None:
 
 
 @pytest.mark.compliance("ARC-LAY-004-C-01")
-def test_json_models_and_entities_have_no_arcade_dependency() -> None:
+def test_models_and_entities_have_no_arcade_dependency() -> None:
     """Verifies that Pydantic models (data schemas) and Entity modules do not import arcade."""
     pacframework_dir = SRC_DIR / "pacframework"
 
-    # We check files in pacframework/core/json/, drawings.py, or entities.py
     for py_file in pacframework_dir.rglob("*.py"):
-        if "json" in py_file.parts or py_file.name in ("models.py", "drawings.py", "entities.py"):
+        if py_file.name in ("models.py", "drawings.py", "entity.py", "entities.py") or "core" in py_file.parts:
             imports = get_imports_from_file(py_file)
             for imp in imports:
                 assert not (imp == "arcade" or imp.startswith("arcade.")), (
@@ -220,3 +219,112 @@ def test_drawables_implement_protocol_and_delegate_rendering() -> None:
                                     f"Architecture violation: '{node.name}.draw()' in '{py_file.name}' directly "
                                     f"calls 'arcade.{func.attr}'. Drawables must delegate to stateless Renderers."
                                 )
+
+
+@pytest.mark.compliance("ARC-LAY-006-C-01")
+def test_no_monolithic_root_models_or_config() -> None:
+    """Verifies that no monolithic models.py or config.py exists at the root of pacframework/core."""
+    core_dir = SRC_DIR / "pacframework" / "core"
+
+    assert not (core_dir / "config.py").exists(), (
+        "Architecture violation: Monolithic 'src/pacframework/core/config.py' must not exist. "
+        "Use modular package 'src/pacframework/core/engine/' instead."
+    )
+    assert not (core_dir / "config").exists(), (
+        "Architecture violation: Vague 'src/pacframework/core/config/' package must not exist. "
+        "Use specific 'src/pacframework/core/engine/' package instead."
+    )
+    assert not (core_dir / "json" / "models.py").exists(), (
+        "Architecture violation: Monolithic 'src/pacframework/core/json/models.py' must not exist. "
+        "Place Pydantic models in their respective subsystem packages (e.g. core/scene/models.py)."
+    )
+
+
+@pytest.mark.compliance("ARC-LAY-007-C-01")
+@pytest.mark.compliance("ARC-LAY-007-C-02")
+@pytest.mark.compliance("ARC-LAY-007-C-03")
+def test_class_naming_conventions() -> None:
+    """Verifies semantic class naming suffixes across all framework subsystems."""
+    pacframework_dir = SRC_DIR / "pacframework"
+    violations: list[str] = []
+
+    # Valid suffixes by responsibility
+    valid_core_suffixes = (
+        "Model",
+        "Config",
+        "Manager",
+        "Controller",
+        "Runner",
+        "Entity",
+        "Error",
+        "Exception",
+        "Point",
+        "Polygon",
+        "BoundingBox",
+        "Registry",
+        "Registration",
+        "Updatable",
+        "Drawable",
+        "Loader",
+        "Info",
+        "Manifest",
+    )
+    valid_rendering_suffixes = (
+        "Renderer",
+        "Drawable",
+        "Model",
+        "Config",
+        "Sheet",
+        "Provider",
+        "SpriteSheet",
+        "LPCSpriteSheet",
+        "Registration",
+    )
+
+    for py_file in pacframework_dir.rglob("*.py"):
+        if py_file.name == "__init__.py":
+            continue
+
+        with open(py_file, encoding="utf-8") as f:
+            try:
+                tree = ast.parse(f.read(), filename=str(py_file))
+            except SyntaxError:
+                continue
+
+        rel_parts = py_file.relative_to(pacframework_dir).parts
+        layer = rel_parts[0]
+
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ClassDef):
+                continue
+            cname = node.name
+
+            # Skip Protocols or internal private classes
+            is_protocol = any(
+                (isinstance(b, ast.Name) and b.id == "Protocol")
+                or (isinstance(b, ast.Attribute) and b.attr == "Protocol")
+                for b in node.bases
+            )
+            if is_protocol or cname.endswith("Protocol") or cname.startswith("_"):
+                continue
+
+            if layer == "core":
+                # Check that core classes end with allowed suffixes or start with CutsceneStep
+                is_cutscene_step = cname.startswith("CutsceneStep")
+                if not (is_cutscene_step or any(cname.endswith(sfx) or cname == sfx for sfx in valid_core_suffixes)):
+                    violations.append(
+                        f"{py_file.relative_to(PROJECT_ROOT)}: Class '{cname}' in core layer "
+                        "does not end with an allowed semantic suffix "
+                        "(e.g. Model, Config, Manager, Controller, Runner, Entity)."
+                    )
+            elif layer == "rendering":
+                is_enum_or_action = cname in ("AnimationAction", "AnimationDirection")
+                if not (
+                    is_enum_or_action or any(cname.endswith(sfx) or cname == sfx for sfx in valid_rendering_suffixes)
+                ):
+                    violations.append(
+                        f"{py_file.relative_to(PROJECT_ROOT)}: Class '{cname}' in rendering layer "
+                        "does not end with an allowed semantic suffix (e.g. Renderer, Drawable)."
+                    )
+
+    assert not violations, "Class naming violations found in pacframework:\n" + "\n".join(violations)

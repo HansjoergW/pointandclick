@@ -1,8 +1,11 @@
-"""Configuration models and factories for the PAC Framework."""
+"""Game configuration and bootstrapping data structures."""
 
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+from pacframework.core.engine.resolution import ResolutionConfig
+from pacframework.core.engine.window import WindowConfig
 
 
 @dataclass
@@ -30,6 +33,23 @@ class PACGameConfig:
     initial_items: list[str] = field(default_factory=list)
     fallback_use_item_payload: str = "ink:fallback_use_item"
 
+    def get_window_config(self) -> WindowConfig:
+        """Extract WindowConfig subset from game configuration."""
+        return WindowConfig(
+            width=self.window_width,
+            height=self.window_height,
+            title=self.screen_title,
+            fullscreen=self.fullscreen,
+        )
+
+    def get_resolution_config(self) -> ResolutionConfig:
+        """Extract ResolutionConfig subset from game configuration."""
+        return ResolutionConfig(
+            virtual_width=self.virtual_width,
+            virtual_height=self.virtual_height,
+            pixel_perfect_filter=self.pixel_perfect_filter,
+        )
+
     def __post_init__(self) -> None:
         """Synchronize legacy screen_width / screen_height with virtual_width / virtual_height."""
         if self.virtual_width == 1280 and self.screen_width != 1280:
@@ -41,15 +61,7 @@ class PACGameConfig:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any], base_dir: Path | None = None) -> "PACGameConfig":
-        """Construct PACGameConfig from a dictionary, resolving relative paths against base_dir.
-
-        Args:
-            data: Dictionary containing configuration fields.
-            base_dir: Optional base directory to resolve relative paths against.
-
-        Returns:
-            Instantiated PACGameConfig.
-        """
+        """Construct PACGameConfig from a dictionary, resolving relative paths against base_dir."""
 
         def resolve_path(val: str | Path | None) -> Path | None:
             if val is None:
@@ -76,7 +88,6 @@ class PACGameConfig:
         else:
             player_start_position = (160.0, 90.0)
 
-        # Handle backward compatibility: fallback to screen_width / screen_height if virtual/window not given
         raw_screen_width = int(data.get("screen_width", 1280))
         raw_screen_height = int(data.get("screen_height", 720))
         virtual_width = int(data.get("virtual_width", raw_screen_width))

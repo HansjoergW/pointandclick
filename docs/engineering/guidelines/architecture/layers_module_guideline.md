@@ -94,9 +94,9 @@ class Character:
 ---
 
 ## ARC-LAY-004 Separation of Model, Entity, Drawable, and Renderer
-**Description:** Visual scene elements and interactive actors must strictly adhere to the 4-tier separation of concerns:
-1. **Model (`pacframework.core.json`, `pacframework.core.scene.drawings`):** Pure, stateless Pydantic schemas validating deserialized scene JSON. Must never import `arcade` or hold mutable runtime rendering states.
-2. **Entity (`pacframework.core.scene.entities`):** Pure kinematics, spatial bounds, speed, waypoints, and ground pivot logic. Must remain decoupled from graphics/UI libraries and be fully testable headless.
+**Description:** Visual scene elements and interactive actors must strictly adhere to the 4-tier separation of concerns and naming taxonomy:
+1. **Model (`pacframework.core.<subsystem>.models`):** Pure, stateless Pydantic schemas validating deserialized JSON data. Must never import `arcade` or hold mutable runtime rendering states.
+2. **Entity (`pacframework.core.<subsystem>.entity`):** Pure kinematics, spatial bounds, speed, waypoints, and ground pivot logic. Must remain decoupled from graphics/UI libraries and be fully testable headless.
 3. **Drawable (`pacframework.rendering.drawables`):** Adapters implementing the `Drawable` protocol (`get_ground_pivot()`, `draw()`). Binds Model + Entity together, manages textures/animators and update ticks, and delegates draw calls to Renderers.
 4. **Renderer (`pacframework.rendering`):** Pure, stateless drawing utilities executing Arcade/OpenGL draw calls with given textures, coordinates, scales, and matrices. Must never hold game state or kinematics.
 
@@ -105,14 +105,14 @@ class Character:
 > [!TIP]
 > The Model defines data schemas, the Entity manages kinematics headless, the Drawable orchestrates, and the Renderer executes draw calls statelessly.
 ```python
-# 1. Model: In src/pacframework/core/scene/drawings.py or core/json/models.py
+# 1. Model: In src/pacframework/rendering/drawables/static_image.py (co-located) or core/scene/models.py
 class StaticImageDrawingModel(DrawingBaseModel):
     draw_type: Literal["static_img_object"] = "static_img_object"
     image: str
     drawbox: BoundingBox
     ground_offset: int = 0
 
-# 2. Entity: In src/pacframework/core/scene/entities.py (No Arcade imports)
+# 2. Entity: In src/pacframework/core/scene/entity.py (No Arcade imports)
 class StaticSceneryEntity(Entity):
     pass
 
@@ -139,7 +139,7 @@ class StaticImageRenderer:
 > [!WARNING]
 > The Pydantic Model or Entity imports Arcade and directly executes rendering and texture management.
 ```python
-# In src/pacframework/core/json/models.py OR src/pacframework/core/scene/entities.py
+# In src/pacframework/core/scene/models.py OR src/pacframework/core/scene/entity.py
 import arcade
 
 class StaticImageDrawingModel(BaseModel):
@@ -154,7 +154,7 @@ class StaticImageDrawingModel(BaseModel):
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| ARC-LAY-004-C-01 | Pydantic model source files (`models.py`, `drawings.py`) and Entity modules (`entities.py`) must not import `arcade` or contain UI rendering side-effects. | Test | tests/compliance/architecture/test_layers.py::test_json_models_and_entities_have_no_arcade_dependency |
+| ARC-LAY-004-C-01 | Pydantic model source files (`models.py`) and Entity modules (`entity.py`) must not import `arcade` or contain UI rendering side-effects. | Test | tests/compliance/architecture/test_layers.py::test_models_and_entities_have_no_arcade_dependency |
 | ARC-LAY-004-C-02 | Concrete Drawables must implement the `Drawable` protocol (`draw()`, `get_ground_pivot()`) and delegate rendering to stateless renderer classes. | Test | tests/compliance/architecture/test_layers.py::test_drawables_implement_protocol_and_delegate_rendering |
 
 ---
@@ -183,6 +183,81 @@ import arcade # ERROR: core must not import arcade
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| ARC-LAY-005-C-01 | Verify no file under `src/pacframework/core/` imports `arcade` or anything from `pacframework/rendering/` or `pacframework/presentation/`. | Test | tests/compliance/architecture/test_layers.py |
+| ARC-LAY-005-C-01 | Verify no file under `src/pacframework/core/` imports `arcade` or anything from `pacframework/rendering/` or `pacframework/presentation/`. | Test | tests/compliance/architecture/test_layers.py::test_framework_internal_dependencies |
+
+---
+
+## ARC-LAY-006 Subsystem Modularization & Prohibition of Monolithic Files
+**Description:** Framework subsystems must follow a modular package layout. Data models, configurations, and controllers must reside within their respective subsystem packages (e.g., `core/scene/`, `core/interactions/`, `core/narrative/cutscenes/`, `core/inventory/`). Central monolithic buckets (such as `core/json/models.py` or a monolithic `config.py`) are strictly prohibited.
+
+### Examples
+#### Good
+> [!TIP]
+> Domain models reside directly inside their specialized subsystem folder.
+```python
+# In src/pacframework/core/interactions/models.py
+class HotspotModel(BaseModel): ...
+
+# In src/pacframework/core/scene/models.py
+class SceneModel(BaseModel): ...
+```
+
+#### Bad
+> [!WARNING]
+> Placing all unrelated models from across the framework into a single monolithic JSON/models file.
+```python
+# In src/pacframework/core/json/models.py (FORBIDDEN)
+class HotspotModel(BaseModel): ...
+class CutsceneStepWalkTo(BaseModel): ...
+class SceneModel(BaseModel): ...
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-006-C-01 | Ensure no monolithic `models.py` or `config.py` exists at the root of `core/json/` or `core/`. | Test | tests/compliance/architecture/test_layers.py::test_no_monolithic_root_models_or_config |
+
+---
+
+## ARC-LAY-007 Semantic Class Naming Suffixes
+**Description:** All classes across the framework must follow semantic role suffixes:
+- `*Model`: Concrete domain data schemas and serializable JSON models (`SceneModel`, `ItemModel`, `AnimatedSpriteDrawingModel`).
+- `*Config`: Parameter profiles and behavioral configuration (`PatrolMovementConfig`, `WindowConfig`, `ResolutionConfig`).
+- `*Manager`: Subsystem-level coordinators and state lifecycles (`SceneManager`, `InventoryManager`, `LocalizationManager`).
+- `*Controller`: Kinematic or dynamic calculators for individual entity instances (`PatrolMovementController`, `CameraController`).
+- `*Runner`: Temporal, narrative, or step sequence players (`InkRunner`, `CutsceneRunner`).
+- `*Entity`: Pure headless physical world bodies (`SceneryEntity`, `PlayerCharacterEntity`).
+- `*Renderer`: Pure, stateless drawing utilities (`StaticImageRenderer`, `SceneRenderer`).
+- `*Drawable`: Scene runtime components binding model + entity to a renderer (`AnimatedSpriteDrawable`, `StaticImageDrawable`).
+- `*Overlay`: Diagnostic or debug visualizations (`WalkboxDebugOverlay`, `HotspotDebugOverlay`).
+- `*Gizmo`: Interactive editor manipulation tools (`PolygonVertexGizmo`).
+
+### Examples
+#### Good
+> [!TIP]
+> Classes use precise role suffixes matching their architectural responsibilities.
+```python
+class PatrolMovementConfig(BaseModel): ...
+class PatrolMovementController(BaseMovementController): ...
+class SceneManager: ...
+class StaticImageRenderer: ...
+```
+
+#### Bad
+> [!WARNING]
+> Ambiguous class naming or mixing config and data models without standard suffixes.
+```python
+class PatrolData: ...            # BAD: Ambiguous suffix
+class SceneHandler: ...         # BAD: Non-standard coordinator suffix
+class StaticImageDrawer: ...    # BAD: Non-standard renderer suffix
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-007-C-01 | Ensure all Pydantic models in `core/` end with `Model` or `Config`. | Test | tests/compliance/architecture/test_layers.py::test_class_naming_conventions |
+| ARC-LAY-007-C-02 | Ensure all coordinators and handlers in `core/` end with `Manager`, `Controller`, or `Runner`. | Test | tests/compliance/architecture/test_layers.py::test_class_naming_conventions |
+| ARC-LAY-007-C-03 | Ensure all renderers and runtime drawables in `rendering/` end with `Renderer` or `Drawable`. | Test | tests/compliance/architecture/test_layers.py::test_class_naming_conventions |
+
 
 

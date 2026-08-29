@@ -1,6 +1,6 @@
 """Unit tests for presentation UI protocols, models, and UIContainer."""
 
-from pacframework.core.scene.inventory import Inventory
+from pacframework.core.inventory import InventoryManager
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
@@ -15,7 +15,7 @@ from pacframework.presentation.ui.protocols import (
 
 def test_ui_protocol_conformance() -> None:
     """Verify that default UI classes implement their corresponding protocols."""
-    inventory = Inventory()
+    inventory = InventoryManager()
     inv_ui = DefaultInventoryUI(inventory)
     menu_ui = DefaultMenuUI()
     dialog_ui = DefaultDialogUI()
@@ -46,7 +46,7 @@ def test_menu_action_customization() -> None:
 
 def test_ui_container_injection() -> None:
     """Verify bundling subsystems in UIContainer."""
-    inv_ui = DefaultInventoryUI(Inventory())
+    inv_ui = DefaultInventoryUI(InventoryManager())
     menu_ui = DefaultMenuUI()
     dialog_ui = DefaultDialogUI()
 

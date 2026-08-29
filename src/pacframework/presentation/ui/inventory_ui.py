@@ -11,7 +11,7 @@ from typing import Any
 import arcade
 
 from pacframework.core.i18n.localization_manager import LocalizationManager
-from pacframework.core.scene.inventory import Inventory
+from pacframework.core.inventory import InventoryManager
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +21,7 @@ class DefaultInventoryUI(arcade.Section):
 
     def __init__(
         self,
-        inventory: Inventory | None = None,
+        inventory: InventoryManager | None = None,
         bar_height: int = 45,
         slot_width: int = 110,
         screen_width: int = 640,
@@ -31,7 +31,7 @@ class DefaultInventoryUI(arcade.Section):
         """Initialize the InventoryUI section overlay.
 
         Args:
-            inventory: Inventory instance to display.
+            inventory: InventoryManager instance to display.
             bar_height: Height of the bottom UI bar in pixels.
             slot_width: Width of each item slot in pixels.
             screen_width: Viewport width.
@@ -47,14 +47,15 @@ class DefaultInventoryUI(arcade.Section):
                 height=bar_height,
                 enabled=False,  # Hidden by default until hovered at bottom
             )
-        except RuntimeError:
+        except Exception:
+            # Fallback for headless test environments without active arcade window
             self._left = 0
             self._bottom = bottom_y
             self._width = screen_width
             self._height = bar_height
             self._enabled = False
 
-        self.inventory: Inventory = inventory or Inventory()
+        self.inventory: InventoryManager = inventory or InventoryManager()
         self.loc: LocalizationManager | None = loc
         self.selected_item_id: str | None = None
         self.hovered_item_id: str | None = None

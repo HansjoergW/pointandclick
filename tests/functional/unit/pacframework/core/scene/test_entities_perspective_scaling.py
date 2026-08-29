@@ -1,8 +1,8 @@
 import math
 
-from pacframework.core.json.models import PlayerSceneModel
 from pacframework.core.scene.drawings import PerspectiveScalingModel
 from pacframework.core.scene.entities import PlayerCharacterEntity
+from pacframework.core.scene.models import PlayerSceneModel
 
 
 def test_player_perspective_scaling_interpolation():

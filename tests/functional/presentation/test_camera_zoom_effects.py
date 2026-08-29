@@ -4,12 +4,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from pacframework.core.json.models import (
+from pacframework.core.narrative.cutscene_runner import CutsceneRunner
+from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepCameraReset,
     CutsceneStepCameraZoom,
     CutsceneStepModel,
 )
-from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.presentation.camera_controller import CameraController
 
 
@@ -87,7 +87,7 @@ class TestCameraZoomEffects:
         assert not runner.is_active()
 
     def test_ink_camera_events_in_gameplay_view(self):
-        from pacframework.views.pac_gameplay_view import PACGameplayView
+        from pacframework.presentation.views.gameplay_view import PACGameplayView
 
         view = PACGameplayView.__new__(PACGameplayView)
         view.loc = None
