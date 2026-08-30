@@ -1,7 +1,7 @@
 # TASK-074: Modular GameConfig Structure with Nested Sub-Configs and Defaults
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: [docs/product/requirements/](file:///c:/ieu/projects/pointAndClick/docs/product/requirements/)
@@ -65,46 +65,61 @@ Refactor `PACGameConfig` from a flat, monolithic list of attributes into structu
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Engine Configuration (`pacframework.core.engine`)**
-  - [NEW] `src/pacframework/core/engine/asset_config.py`
-  - [NEW] `src/pacframework/core/engine/i18n_config.py`
-  - [NEW] `src/pacframework/core/engine/screen_config.py`
-  - [NEW] `src/pacframework/core/engine/gameplay_config.py`
-  - [MODIFY] `src/pacframework/core/engine/game_config.py`
-  - [MODIFY] `src/pacframework/core/engine/__init__.py`
-  - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
-  - [MODIFY] `src/game/main.py`
+- [x] **Component: Engine Configuration (`pacframework.core.engine`)**
+  - [NEW] [asset_config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/asset_config.py)
+  - [NEW] [i18n_config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/i18n_config.py)
+  - [NEW] [gameplay_config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/gameplay_config.py)
+  - [MODIFY] [game_config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py)
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/__init__.py)
+  - [NEW] [game_config.json](file:///c:/ieu/projects/pointAndClick/assets/config/game_config.json)
+  - [MODIFY] [main.py](file:///c:/ieu/projects/pointAndClick/src/game/main.py)
 
 #### Test Code Changes
-- [ ] **Unit & Integration Tests**
-  - [MODIFY] `tests/functional/unit/pacframework/core/engine/test_game_config.py`
-  - [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py`
-  - [MODIFY] `tests/functional/integration/game/views/test_gameplay_loop.py`
+- [x] **Unit & Compliance Tests**
+  - [MODIFY] [test_game_config.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/engine/test_game_config.py)
+  - [MODIFY] [test_layers.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/architecture/test_layers.py)
 
 ### 3. Execution Log / Notes
+- Created `AssetConfig`, `I18nConfig`, `GameplayConfig` as Pydantic models under `pacframework.core.engine`.
+- Reused existing `WindowConfig` and `ResolutionConfig` models.
+- Refactored `PACGameConfig` to composite all modular sub-configurations while providing forwarding properties for seamless backward/forward compatibility.
+- Added `PACGameConfig.from_json` and `PACGameConfig.from_dict` with relative path resolution.
+- Updated `src/game/main.py` to bootstrap from `assets/config/game_config.json`.
+- All 210 tests passed with 92.37% coverage.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/ -v`
-- [ ] **Compliance Tests:** `poetry run pytest tests/compliance/ -v`
-- [ ] **Static Code Analysis (Linting/Formatting/Types):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/ -v --tb=short` -> 210 passed
+- [x] **Compliance Tests:** `poetry run pytest tests/compliance/ -v` -> 17 passed
+- [x] **Static Code Analysis (Linting/Formatting/Types):** `poetry run python run_qa.py` -> All passed
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected (0% UI/Arcade imports in `pacframework.core.engine`).
-- [ ] Test coverage meets framework threshold (> 90% total, >= 80% per module).
+- [x] Layer boundaries are respected (0% UI/Arcade imports in `pacframework.core.engine`).
+- [x] Test coverage meets framework threshold (> 90% total: 92.37%, >= 80% per module).
 
 ### 3. Test & Verification Output
 ```text
-# Output from run_qa.py
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check
+  [PASS]  Ruff Lint Check
+  [PASS]  Pyright Type Check
+  [PASS]  Pytest Execution (210 passed)
+  [PASS]  Coverage Thresholds (Per-Module >= 80%, Total: 92.37% > 90%)
+  [PASS]  Branch Safety Check (No direct src/tests changes on main)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

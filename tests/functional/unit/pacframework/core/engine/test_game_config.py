@@ -1,101 +1,180 @@
-"""Unit tests for PACGameConfig."""
+"""Unit tests for modular PACGameConfig, AssetConfig, I18nConfig, GameplayConfig."""
 
+import json
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
+from pacframework.core.engine.asset_config import AssetConfig
 from pacframework.core.engine.game_config import PACGameConfig
+from pacframework.core.engine.gameplay_config import GameplayConfig
+from pacframework.core.engine.i18n_config import I18nConfig
+from pacframework.core.engine.resolution import ResolutionConfig
+from pacframework.core.engine.window import WindowConfig
 
 
-def test_pac_game_config_initialization(tmp_path: Path) -> None:
-    """Test standard dataclass instantiation."""
+def test_asset_config_defaults(tmp_path: Path) -> None:
+    """Test default path conventions in AssetConfig."""
     assets = tmp_path / "assets"
-    scenes = assets / "data" / "scenes"
-    items = assets / "data" / "items.json"
-    spritesheet = assets / "sprites" / "player.png"
-    story = assets / "story" / "main.json"
+    assets.mkdir()
+    (assets / "data" / "scenes").mkdir(parents=True)
+    (assets / "data" / "items.json").write_text("{}", encoding="utf-8")
+    (assets / "sprites" / "player").mkdir(parents=True)
+    (assets / "sprites" / "player" / "player_sheet.png").write_text("", encoding="utf-8")
+    (assets / "story").mkdir(parents=True)
+    (assets / "story" / "main_story.json").write_text("{}", encoding="utf-8")
 
-    config = PACGameConfig(
-        assets_dir=assets,
-        scenes_dir=scenes,
-        items_file=items,
-        player_spritesheet=spritesheet,
-        ink_story_file=story,
-        screen_width=800,
-        screen_height=450,
-        screen_title="Custom Game",
-        starting_scene="intro_room",
-        player_start_position=(100.0, 50.0),
-        initial_items=["item1", "item2"],
-        fallback_use_item_payload="ink:custom_fallback",
+    asset_cfg = AssetConfig(assets_dir=assets)
+
+    assert asset_cfg.assets_dir == assets.resolve()
+    assert asset_cfg.scenes_dir == (assets / "data" / "scenes").resolve()
+    assert asset_cfg.items_file == (assets / "data" / "items.json").resolve()
+    assert asset_cfg.player_spritesheet == (assets / "sprites" / "player" / "player_sheet.png").resolve()
+    assert asset_cfg.ink_story_file == (assets / "story" / "main_story.json").resolve()
+
+
+def test_asset_config_explicit_overrides(tmp_path: Path) -> None:
+    """Test overriding default relative paths in AssetConfig."""
+    assets = tmp_path / "custom_assets"
+    asset_cfg = AssetConfig.model_validate(
+        {
+            "assets_dir": str(assets),
+            "scenes_dir": "my_scenes",
+            "items_file": "custom_items.json",
+            "player_spritesheet": "hero.png",
+            "ink_story_file": "my_story.json",
+        }
     )
 
-    assert config.assets_dir == assets
-    assert config.scenes_dir == scenes
-    assert config.items_file == items
-    assert config.player_spritesheet == spritesheet
-    assert config.ink_story_file == story
-    assert config.screen_width == 800
-    assert config.screen_height == 450
-    assert config.screen_title == "Custom Game"
-    assert config.starting_scene == "intro_room"
-    assert config.player_start_position == (100.0, 50.0)
-    assert config.initial_items == ["item1", "item2"]
-    assert config.fallback_use_item_payload == "ink:custom_fallback"
+    assert asset_cfg.scenes_dir == (assets / "my_scenes").resolve()
+    assert asset_cfg.items_file == (assets / "custom_items.json").resolve()
+    assert asset_cfg.player_spritesheet == (assets / "hero.png").resolve()
+    assert asset_cfg.ink_story_file == (assets / "my_story.json").resolve()
 
 
-def test_pac_game_config_from_dict_relative(tmp_path: Path) -> None:
-    """Test from_dict with relative path resolution."""
-    raw_data = {
-        "assets_dir": "assets",
-        "scenes_dir": "assets/data/scenes",
-        "items_file": "assets/data/items.json",
-        "player_spritesheet": "assets/sprites/player.png",
-        "ink_story_file": "assets/story/main.json",
-        "screen_width": 640,
-        "screen_height": 360,
-        "starting_scene": "room_street",
-        "player_start_position": [200, 100],
-        "initial_items": ["key"],
+def test_pac_game_config_from_dict_structured(tmp_path: Path) -> None:
+    """Test structured nested dictionary parsing in PACGameConfig."""
+    raw_dict = {
+        "assets": {
+            "assets_dir": "assets",
+        },
+        "window": {
+            "width": 1920,
+            "height": 1080,
+            "title": "Custom Adventure",
+            "fullscreen": True,
+        },
+        "resolution": {
+            "virtual_width": 640,
+            "virtual_height": 360,
+            "pixel_perfect_filter": False,
+        },
+        "i18n": {
+            "i18n_dir": "data/i18n",
+            "default_language": "de",
+        },
+        "gameplay": {
+            "starting_scene": "intro",
+            "player_start_position": [200.0, 100.0],
+            "initial_items": ["map", "coin"],
+            "fallback_use_item_payload": "ink:fallback",
+        },
     }
 
-    config = PACGameConfig.from_dict(raw_data, base_dir=tmp_path)
+    config = PACGameConfig.from_dict(raw_dict, base_dir=tmp_path)
 
     assert config.assets_dir == (tmp_path / "assets").resolve()
-    assert config.scenes_dir == (tmp_path / "assets" / "data" / "scenes").resolve()
-    assert config.items_file == (tmp_path / "assets" / "data" / "items.json").resolve()
-    assert config.player_spritesheet == (tmp_path / "assets" / "sprites" / "player.png").resolve()
-    assert config.ink_story_file == (tmp_path / "assets" / "story" / "main.json").resolve()
+    assert config.window_width == 1920
+    assert config.window_height == 1080
+    assert config.screen_title == "Custom Adventure"
+    assert config.fullscreen is True
+    assert config.virtual_width == 640
+    assert config.virtual_height == 360
+    assert config.pixel_perfect_filter is False
+    assert config.i18n_dir == (tmp_path / "data" / "i18n").resolve()
+    assert config.default_language == "de"
+    assert config.starting_scene == "intro"
     assert config.player_start_position == (200.0, 100.0)
-    assert config.initial_items == ["key"]
-    assert config.fallback_use_item_payload == "ink:fallback_use_item"
+    assert config.initial_items == ["map", "coin"]
+    assert config.fallback_use_item_payload == "ink:fallback"
 
 
-def test_pac_game_config_from_dict_missing_required() -> None:
-    """Test that missing required paths raise ValueError."""
-    with pytest.raises(KeyError):
-        PACGameConfig.from_dict({"assets_dir": "assets"})
+def test_pac_game_config_from_json_file(tmp_path: Path) -> None:
+    """Test loading configuration from a JSON file."""
+    config_file = tmp_path / "game_config.json"
+    json_content = {
+        "assets": {
+            "assets_dir": "game_assets",
+        },
+        "window": {
+            "width": 800,
+            "height": 450,
+            "title": "JSON Adventure",
+        },
+        "gameplay": {
+            "starting_scene": "lobby",
+        },
+    }
+    config_file.write_text(json.dumps(json_content), encoding="utf-8")
+
+    config = PACGameConfig.from_json(config_file)
+    assert config.assets_dir == (tmp_path / "game_assets").resolve()
+    assert config.window_width == 800
+    assert config.window_height == 450
+    assert config.screen_title == "JSON Adventure"
+    assert config.starting_scene == "lobby"
 
 
-def test_pac_game_config_virtual_and_window_resolution(tmp_path: Path) -> None:
-    """Test virtual_width, virtual_height, window_width, window_height, fullscreen, pixel_perfect_filter."""
-    raw_data = {
+def test_pac_game_config_from_json_missing_file() -> None:
+    """Test FileNotFoundError when JSON config does not exist."""
+    with pytest.raises(FileNotFoundError):
+        PACGameConfig.from_json("non_existent_config.json")
+
+
+def test_pac_game_config_flat_dict_compatibility(tmp_path: Path) -> None:
+    """Test backwards-compatibility / convenience flat dict parsing."""
+    raw_flat = {
         "assets_dir": "assets",
         "scenes_dir": "assets/data/scenes",
         "items_file": "assets/data/items.json",
         "player_spritesheet": "assets/sprites/player.png",
-        "virtual_width": 1920,
-        "virtual_height": 1080,
-        "window_width": 1280,
-        "window_height": 720,
-        "fullscreen": True,
-        "pixel_perfect_filter": False,
+        "virtual_width": 1280,
+        "virtual_height": 720,
+        "screen_title": "Flat Title",
+        "starting_scene": "room_street",
     }
 
-    config = PACGameConfig.from_dict(raw_data, base_dir=tmp_path)
-    assert config.virtual_width == 1920
-    assert config.virtual_height == 1080
-    assert config.window_width == 1280
-    assert config.window_height == 720
-    assert config.fullscreen is True
-    assert config.pixel_perfect_filter is False
+    config = PACGameConfig.from_dict(raw_flat, base_dir=tmp_path)
+    assert config.assets_dir == (tmp_path / "assets").resolve()
+    assert config.virtual_width == 1280
+    assert config.screen_title == "Flat Title"
+    assert config.starting_scene == "room_street"
+
+
+def test_pac_game_config_missing_assets_dir() -> None:
+    """Test validation error when assets_dir is omitted."""
+    with pytest.raises(ValidationError):
+        PACGameConfig.model_validate({"assets": {}})
+
+
+def test_pac_game_config_get_sub_configs(tmp_path: Path) -> None:
+    """Test get_window_config and get_resolution_config extractors."""
+    config = PACGameConfig(
+        assets=AssetConfig(assets_dir=tmp_path / "assets"),
+        window=WindowConfig(width=640, height=360, title="SubConfig Test", fullscreen=True),
+        resolution=ResolutionConfig(virtual_width=640, virtual_height=360, pixel_perfect_filter=False),
+        i18n=I18nConfig(default_language="en"),
+        gameplay=GameplayConfig(starting_scene="room_street"),
+    )
+
+    win_cfg = config.get_window_config()
+    assert win_cfg.width == 640
+    assert win_cfg.height == 360
+    assert win_cfg.title == "SubConfig Test"
+    assert win_cfg.fullscreen is True
+
+    res_cfg = config.get_resolution_config()
+    assert res_cfg.virtual_width == 640
+    assert res_cfg.virtual_height == 360
+    assert res_cfg.pixel_perfect_filter is False

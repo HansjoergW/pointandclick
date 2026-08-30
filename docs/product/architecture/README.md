@@ -183,6 +183,7 @@ Detaillierte Beschreibungen der einzelnen Subsysteme befinden sich in dedizierte
 * [Narrative & Cutscenes](subsystems/narrative_and_cutscenes.md)
 * [Viewport & Cameras](subsystems/viewport_and_cameras.md)
 * [UI & Inventory](subsystems/ui_and_inventory.md)
+* [Engine Bootstrapping & Game Assets](subsystems/engine_config_and_assets.md)
 
 ---
 

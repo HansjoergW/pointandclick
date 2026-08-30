@@ -1,121 +1,237 @@
-"""Game configuration and bootstrapping data structures."""
+"""Top-level game configuration model compositing modular sub-configurations."""
 
-from dataclasses import dataclass, field
+import json
 from pathlib import Path
 from typing import Any
 
+from pydantic import BaseModel, Field, model_validator
+
+from pacframework.core.engine.asset_config import AssetConfig
+from pacframework.core.engine.gameplay_config import GameplayConfig
+from pacframework.core.engine.i18n_config import I18nConfig
 from pacframework.core.engine.resolution import ResolutionConfig
 from pacframework.core.engine.window import WindowConfig
 
 
-@dataclass
-class PACGameConfig:
-    """Strongly-typed declarative configuration for Point & Click adventure game execution."""
+class PACGameConfig(BaseModel):
+    """Top-level declarative configuration for Point & Click adventure game execution."""
 
-    assets_dir: Path
-    scenes_dir: Path
-    items_file: Path
-    player_spritesheet: Path
-    ink_story_file: Path | None = None
-    i18n_dir: Path | None = None
-    default_language: str = "en"
-    virtual_width: int = 1280
-    virtual_height: int = 720
-    window_width: int = 1280
-    window_height: int = 720
-    fullscreen: bool = False
-    pixel_perfect_filter: bool = True
-    screen_width: int = 1280
-    screen_height: int = 720
-    screen_title: str = "Point & Click Adventure"
-    starting_scene: str = "room_street"
-    player_start_position: tuple[float, float] = (160.0, 90.0)
-    initial_items: list[str] = field(default_factory=list)
-    fallback_use_item_payload: str = "ink:fallback_use_item"
+    assets: AssetConfig = Field(description="Asset directories and file paths.")
+    window: WindowConfig = Field(default_factory=WindowConfig, description="Window and display settings.")
+    resolution: ResolutionConfig = Field(
+        default_factory=ResolutionConfig, description="Virtual canvas resolution and filtering."
+    )
+    i18n: I18nConfig = Field(default_factory=I18nConfig, description="Internationalization and translation settings.")
+    gameplay: GameplayConfig = Field(
+        default_factory=GameplayConfig, description="Starting scene, initial items and gameplay parameters."
+    )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _adapt_nested_or_flat_dict(cls, data: Any) -> Any:
+        """Allow constructing from flat dictionary or nested dictionary."""
+        if not isinstance(data, dict):
+            return data
+
+        # Check if structured
+        if "assets" in data and isinstance(data["assets"], dict | AssetConfig):
+            return data
+
+        # If flat dictionary provided (backwards compatibility / convenience)
+        assets_data = {
+            "assets_dir": data.get("assets_dir"),
+            "scenes_dir": data.get("scenes_dir"),
+            "items_file": data.get("items_file"),
+            "player_spritesheet": data.get("player_spritesheet"),
+            "ink_story_file": data.get("ink_story_file"),
+        }
+        # Filter None
+        assets_data = {k: v for k, v in assets_data.items() if v is not None}
+
+        window_data = {
+            "width": data.get("window_width", data.get("screen_width", 1280)),
+            "height": data.get("window_height", data.get("screen_height", 720)),
+            "title": data.get("screen_title", "Point & Click Adventure"),
+            "fullscreen": data.get("fullscreen", False),
+        }
+
+        resolution_data = {
+            "virtual_width": data.get("virtual_width", data.get("screen_width", 1280)),
+            "virtual_height": data.get("virtual_height", data.get("screen_height", 720)),
+            "pixel_perfect_filter": data.get("pixel_perfect_filter", True),
+        }
+
+        i18n_data = {
+            "i18n_dir": data.get("i18n_dir"),
+            "default_language": data.get("default_language", "en"),
+            "fallback_language": data.get("fallback_language", "en"),
+        }
+
+        gameplay_data = {
+            "starting_scene": data.get("starting_scene", "room_street"),
+            "player_start_position": data.get("player_start_position", (160.0, 90.0)),
+            "initial_items": data.get("initial_items", []),
+            "fallback_use_item_payload": data.get("fallback_use_item_payload", "ink:fallback_use_item"),
+        }
+
+        return {
+            "assets": assets_data,
+            "window": window_data,
+            "resolution": resolution_data,
+            "i18n": i18n_data,
+            "gameplay": gameplay_data,
+        }
+
+    # Forwarding properties for clean, boilerplate-free access
+    @property
+    def assets_dir(self) -> Path:
+        """Root directory for assets."""
+        return self.assets.assets_dir
+
+    @property
+    def scenes_dir(self) -> Path:
+        """Directory containing scene JSON definitions."""
+        return self.assets.scenes_dir
+
+    @property
+    def items_file(self) -> Path:
+        """JSON file with item database."""
+        return self.assets.items_file
+
+    @property
+    def player_spritesheet(self) -> Path:
+        """Spritesheet PNG for player entity."""
+        return self.assets.player_spritesheet
+
+    @property
+    def ink_story_file(self) -> Path | None:
+        """Optional compiled Ink story JSON file."""
+        return self.assets.ink_story_file
+
+    @property
+    def i18n_dir(self) -> Path | None:
+        """Directory with localization catalogues."""
+        return self.i18n.i18n_dir
+
+    @property
+    def default_language(self) -> str:
+        """Default UI language."""
+        return self.i18n.default_language
+
+    @property
+    def window_width(self) -> int:
+        """OS window width in pixels."""
+        return self.window.width
+
+    @property
+    def window_height(self) -> int:
+        """OS window height in pixels."""
+        return self.window.height
+
+    @property
+    def screen_title(self) -> str:
+        """Window title."""
+        return self.window.title
+
+    @property
+    def fullscreen(self) -> bool:
+        """Whether fullscreen is requested."""
+        return self.window.fullscreen
+
+    @property
+    def virtual_width(self) -> int:
+        """Virtual canvas width in pixels."""
+        return self.resolution.virtual_width
+
+    @property
+    def virtual_height(self) -> int:
+        """Virtual canvas height in pixels."""
+        return self.resolution.virtual_height
+
+    @property
+    def pixel_perfect_filter(self) -> bool:
+        """Whether pixel-perfect filtering is active."""
+        return self.resolution.pixel_perfect_filter
+
+    @property
+    def screen_width(self) -> int:
+        """Convenience alias for virtual_width."""
+        return self.resolution.virtual_width
+
+    @property
+    def screen_height(self) -> int:
+        """Convenience alias for virtual_height."""
+        return self.resolution.virtual_height
+
+    @property
+    def starting_scene(self) -> str:
+        """ID of starting scene."""
+        return self.gameplay.starting_scene
+
+    @property
+    def player_start_position(self) -> tuple[float, float]:
+        """Initial player position in world space."""
+        return self.gameplay.player_start_position
+
+    @property
+    def initial_items(self) -> list[str]:
+        """Initial inventory item identifiers."""
+        return self.gameplay.initial_items
+
+    @property
+    def fallback_use_item_payload(self) -> str:
+        """Fallback action payload for invalid item uses."""
+        return self.gameplay.fallback_use_item_payload
 
     def get_window_config(self) -> WindowConfig:
-        """Extract WindowConfig subset from game configuration."""
-        return WindowConfig(
-            width=self.window_width,
-            height=self.window_height,
-            title=self.screen_title,
-            fullscreen=self.fullscreen,
-        )
+        """Extract WindowConfig subset."""
+        return self.window
 
     def get_resolution_config(self) -> ResolutionConfig:
-        """Extract ResolutionConfig subset from game configuration."""
-        return ResolutionConfig(
-            virtual_width=self.virtual_width,
-            virtual_height=self.virtual_height,
-            pixel_perfect_filter=self.pixel_perfect_filter,
-        )
-
-    def __post_init__(self) -> None:
-        """Synchronize legacy screen_width / screen_height with virtual_width / virtual_height."""
-        if self.virtual_width == 1280 and self.screen_width != 1280:
-            self.virtual_width = self.screen_width
-            self.window_width = self.screen_width
-        if self.virtual_height == 720 and self.screen_height != 720:
-            self.virtual_height = self.screen_height
-            self.window_height = self.screen_height
+        """Extract ResolutionConfig subset."""
+        return self.resolution
 
     @classmethod
     def from_dict(cls, data: dict[str, Any], base_dir: Path | None = None) -> "PACGameConfig":
-        """Construct PACGameConfig from a dictionary, resolving relative paths against base_dir."""
+        """Construct PACGameConfig from dictionary with optional base directory for relative assets_dir."""
+        raw_dict = dict(data)
+        if base_dir is not None:
+            if "assets" in raw_dict and isinstance(raw_dict["assets"], dict):
+                assets_entry = dict(raw_dict["assets"])
+                if "assets_dir" in assets_entry:
+                    p = Path(assets_entry["assets_dir"])
+                    if not p.is_absolute():
+                        assets_entry["assets_dir"] = str((base_dir / p).resolve())
+                raw_dict["assets"] = assets_entry
+            elif "assets_dir" in raw_dict:
+                p = Path(raw_dict["assets_dir"])
+                if not p.is_absolute():
+                    raw_dict["assets_dir"] = str((base_dir / p).resolve())
 
-        def resolve_path(val: str | Path | None) -> Path | None:
-            if val is None:
-                return None
-            p = Path(val)
-            if not p.is_absolute() and base_dir is not None:
-                return (base_dir / p).resolve()
-            return p.resolve()
+            if "i18n" in raw_dict and isinstance(raw_dict["i18n"], dict):
+                i18n_entry = dict(raw_dict["i18n"])
+                if "i18n_dir" in i18n_entry and i18n_entry["i18n_dir"] is not None:
+                    p = Path(i18n_entry["i18n_dir"])
+                    if not p.is_absolute():
+                        i18n_entry["i18n_dir"] = str((base_dir / p).resolve())
+                raw_dict["i18n"] = i18n_entry
+            elif "i18n_dir" in raw_dict and raw_dict["i18n_dir"] is not None:
+                p = Path(raw_dict["i18n_dir"])
+                if not p.is_absolute():
+                    raw_dict["i18n_dir"] = str((base_dir / p).resolve())
 
-        assets_dir = resolve_path(data["assets_dir"])
-        scenes_dir = resolve_path(data["scenes_dir"])
-        items_file = resolve_path(data["items_file"])
-        player_spritesheet = resolve_path(data["player_spritesheet"])
-        ink_story_file = resolve_path(data.get("ink_story_file"))
-        i18n_dir = resolve_path(data.get("i18n_dir"))
+        return cls.model_validate(raw_dict)
 
-        if assets_dir is None or scenes_dir is None or items_file is None or player_spritesheet is None:
-            msg = "Missing required directory or file path in config data."
-            raise ValueError(msg)
+    @classmethod
+    def from_json(cls, path: Path | str, base_dir: Path | None = None) -> "PACGameConfig":
+        """Load PACGameConfig from a JSON file."""
+        config_path = Path(path).resolve()
+        if not config_path.is_file():
+            msg = f"Configuration file not found: {config_path}"
+            raise FileNotFoundError(msg)
 
-        player_start_pos_data = data.get("player_start_position", (160.0, 90.0))
-        if isinstance(player_start_pos_data, list | tuple) and len(player_start_pos_data) == 2:
-            player_start_position = (float(player_start_pos_data[0]), float(player_start_pos_data[1]))
-        else:
-            player_start_position = (160.0, 90.0)
+        effective_base_dir = base_dir or config_path.parent
+        with open(config_path, encoding="utf-8") as f:
+            data = json.load(f)
 
-        raw_screen_width = int(data.get("screen_width", 1280))
-        raw_screen_height = int(data.get("screen_height", 720))
-        virtual_width = int(data.get("virtual_width", raw_screen_width))
-        virtual_height = int(data.get("virtual_height", raw_screen_height))
-        window_width = int(data.get("window_width", raw_screen_width))
-        window_height = int(data.get("window_height", raw_screen_height))
-        fullscreen = bool(data.get("fullscreen", False))
-        pixel_perfect_filter = bool(data.get("pixel_perfect_filter", True))
-
-        return cls(
-            assets_dir=assets_dir,
-            scenes_dir=scenes_dir,
-            items_file=items_file,
-            player_spritesheet=player_spritesheet,
-            ink_story_file=ink_story_file,
-            i18n_dir=i18n_dir,
-            default_language=str(data.get("default_language", "en")),
-            virtual_width=virtual_width,
-            virtual_height=virtual_height,
-            window_width=window_width,
-            window_height=window_height,
-            fullscreen=fullscreen,
-            pixel_perfect_filter=pixel_perfect_filter,
-            screen_width=virtual_width,
-            screen_height=virtual_height,
-            screen_title=str(data.get("screen_title", "Point & Click Adventure")),
-            starting_scene=str(data.get("starting_scene", "room_street")),
-            player_start_position=player_start_position,
-            initial_items=list(data.get("initial_items", [])),
-            fallback_use_item_payload=str(data.get("fallback_use_item_payload", "ink:fallback_use_item")),
-        )
+        return cls.from_dict(data, base_dir=effective_base_dir)

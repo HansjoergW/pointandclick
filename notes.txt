@@ -9,7 +9,7 @@ next steps:
      -> könnte man sogar das game selbst als ganzes auslagern? eventuell sogar mit eigenem .venv?
 
 - game config ebenfalls aufteilen, nicht nur eine einzige klasse
-
+- Logik in gameWindow, was braucht es wirklich noch, wie passt es mit "engine_config_and_assets.md" Dok zusammen?
 
 - Mauszeiger mit Aktionen
   - aktionen werden automatisch ausgelöst, sollte man nicht mögliche actions wählen können? hoover menü über hotspot?
