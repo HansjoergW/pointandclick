@@ -69,10 +69,13 @@ Für jedes mit dem `pacframework` entwickelte Spiel gilt die folgende empfohlene
 │   ├── sprites/                          # Spielfiguren, NPCs & animierte Grafiken
 │   │   ├── player/                       # Spieler-Spritesheet & Manifest
 │   │   │   ├── player_sheet.png          # LPC-Spritesheet oder Frame-Grid
-│   │   │   └── player.json               # Optionales Spritesheet-Manifest
+│   │   │   └── player.json               # LPC-Konfiguration & Spritesheet-Manifest
 │   │   └── npc/                          # NPC-Spritesheets
+│   │       ├── old_man.png
+│   │       └── old_man.json              # LPC-Konfiguration für NPC
 │   │
 │   ├── story/                            # Narrative Drehbücher & Ink-Dateien
+│   │   ├── main_story.ink                # Ink-Drehbuch Quellcode
 │   │   └── main_story.json               # Kompiliertes Ink Story JSON
 │   │
 │   └── audio/                            # Soundeffekte & Musik (geplant)

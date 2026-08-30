@@ -9,12 +9,12 @@ next steps:
      -> alles in einem eigenen Verzeichnis
      -> könnte man sogar das game selbst als ganzes auslagern? eventuell sogar mit eigenem .venv?
 
-- Logik in gameWindow, was braucht es wirklich noch, wie passt es mit "engine_config_and_assets.md" Dok zusammen?
-
 - Mauszeiger mit Aktionen
   - aktionen werden automatisch ausgelöst, sollte man nicht mögliche actions wählen können? hoover menü über hotspot?
 
 - Featureübersicht
+
+- frontmatter für md Files, damit klar ist, was darin enthalten ist.
 
 Sonst:
 - l18n: sollten die dialog-Übersetzungen pro Szene definiert werden? entweder im selben File oder dann in einzelnen Files
