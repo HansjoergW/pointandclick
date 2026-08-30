@@ -120,17 +120,25 @@ def check_coverage_thresholds(
 
 
 def check_branch_safety() -> CheckResult:
-    """Verify that no uncommitted changes exist in src/ or tests/ on the main branch.
+    """Verify single active task and git branch name matching rules.
 
     Returns:
-        CheckResult indicating whether the branch safety rule passed.
+        CheckResult indicating whether the branch and active task safety rules passed.
     """
-    name = "Branch Safety Check (No direct src/tests changes on main)"
+    name = "Branch & Active Task Hygiene Check"
     print(f"\n{SEPARATOR}")
     print(f"  {name}")
     print(SEPARATOR)
 
-    # Determine current branch
+    # 1. Determine active tasks in docs/engineering/tasks/active/
+    active_tasks_dir = Path("docs/engineering/tasks/active")
+    active_tasks = [
+        f
+        for f in active_tasks_dir.glob("*.md")
+        if f.name.startswith("TASK-") and f.name != ".gitkeep"
+    ]
+
+    # 2. Determine current git branch
     try:
         branch_proc = subprocess.run(
             ["git", "branch", "--show-current"],
@@ -144,7 +152,7 @@ def check_branch_safety() -> CheckResult:
         print(f"  [WARN] Failed to determine git branch: {e}")
         return CheckResult(name=name, passed=True, return_code=0)
 
-    # Determine uncommitted changes in src/ or tests/
+    # 3. Determine uncommitted changes in src/ or tests/
     try:
         status_proc = subprocess.run(
             ["git", "status", "--porcelain", "src", "tests"],
@@ -158,20 +166,49 @@ def check_branch_safety() -> CheckResult:
         print(f"  [WARN] Failed to query git status: {e}")
         return CheckResult(name=name, passed=True, return_code=0)
 
-    if current_branch == "main" and dirty_files:
+    # Rule 1: Exactly 0 or 1 active task allowed
+    if len(active_tasks) > 1:
+        print(f"  [FAIL] Multiple active tasks detected in '{active_tasks_dir}':")
+        for t in active_tasks:
+            print(f"         - {t.name}")
+        print("  -> Only one task may be in active status at a time. Please complete or pause previous tasks.")
+        print(f"\n  -> {name}: FAILED")
+        return CheckResult(name=name, passed=False, return_code=1)
+
+    # Rule 2: If an active task exists, branch must match task ID
+    if len(active_tasks) == 1:
+        active_task_file = active_tasks[0]
+        # Extract task ID prefix e.g. "TASK-076" from "TASK-076-slug.md"
+        task_id = active_task_file.stem.split("-")[0] + "-" + active_task_file.stem.split("-")[1]
+        task_id_normalized = task_id.lower()
+
+        if current_branch.lower() == "main":
+            print(f"  [FAIL] Active task '{active_task_file.name}' present while on 'main' branch.")
+            print(f"  -> Please work on a dedicated branch matching '{task_id_normalized}' (e.g. 'feat/{task_id_normalized}-...').")
+            print(f"\n  -> {name}: FAILED")
+            return CheckResult(name=name, passed=False, return_code=1)
+
+        if task_id_normalized not in current_branch.lower():
+            print(f"  [FAIL] Branch mismatch: Current branch '{current_branch}' does not contain active task prefix '{task_id}'.")
+            print(f"  -> Expected branch to include '{task_id_normalized}' (e.g. 'feat/{task_id_normalized}-...').")
+            print(f"\n  -> {name}: FAILED")
+            return CheckResult(name=name, passed=False, return_code=1)
+
+        print(f"  [PASS] Single active task '{active_task_file.name}' matches branch '{current_branch}'.")
+
+    # Rule 3: If no active task and on main, forbid dirty src/tests changes
+    elif current_branch == "main" and dirty_files:
         print(f"  [FAIL] Uncommitted changes detected in src/ or tests/ while on branch '{current_branch}':")
         for file_line in dirty_files:
             print(f"         - {file_line}")
-        print("  -> Please create a dedicated feature/fix branch for code changes.")
-        status = "FAILED"
-        passed = False
+        print("  -> Please create an active task and dedicated feature/fix branch for code changes.")
+        print(f"\n  -> {name}: FAILED")
+        return CheckResult(name=name, passed=False, return_code=1)
     else:
-        print(f"  [PASS] Branch '{current_branch}' satisfies safety rules ({len(dirty_files)} changes in src/tests).")
-        status = "PASSED"
-        passed = True
+        print(f"  [PASS] Branch '{current_branch}' with 0 active tasks satisfies safety rules.")
 
-    print(f"\n  -> {name}: {status}")
-    return CheckResult(name=name, passed=passed, return_code=0 if passed else 1)
+    print(f"\n  -> {name}: PASSED")
+    return CheckResult(name=name, passed=True, return_code=0)
 
 
 def main() -> None:
