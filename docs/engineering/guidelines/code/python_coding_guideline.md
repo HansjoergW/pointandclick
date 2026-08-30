@@ -153,3 +153,42 @@ WIP
 | CDE-PYT-005-C-01 | Inspect git commit history for conventional commit format. | Human |  |
 
 ---
+
+## CDE-PYT-006 Code Complexity and Metrics Limits
+**Description:** Functions and methods must adhere to static complexity and size metrics to ensure LLM readability and safe automated refactoring. Functions exceeding thresholds must be split into dedicated helpers or configuration objects.
+
+### Examples
+#### Good
+> [!TIP]
+> Modular function with bundled config model, early returns, and low complexity.
+```python
+def process_order(data: OrderConfig) -> None:
+    if not data.is_valid:
+        return
+    _apply_discount(data)
+    _persist_order(data)
+```
+
+#### Bad
+> [!WARNING]
+> High complexity with 8+ positional arguments and deep branching.
+```python
+def process_order(item, qty, price, disc, tax, user, addr, pay, notify):
+    if item:
+        if qty > 0:
+            if price > 0:
+                ... # 50+ lines of branching logic
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-006-C-01 | Verify McCabe cyclomatic complexity is <= 12. | Tool | `ruff` (C901, max-complexity = 12) |
+| CDE-PYT-006-C-02 | Verify function argument count is <= 5. | Tool | `ruff` (PLR0913, PLR0917, max-args = 5) |
+| CDE-PYT-006-C-03 | Verify maximum branch count is <= 12. | Tool | `ruff` (PLR0912, max-branches = 12) |
+| CDE-PYT-006-C-04 | Verify maximum statement count is <= 50. | Tool | `ruff` (PLR0915, max-statements = 50) |
+| CDE-PYT-006-C-05 | Verify maximum nested blocks depth is <= 4. | Tool | `ruff` (PLR1702, max-nested-blocks = 4) |
+| CDE-PYT-006-C-06 | Verify `pyproject.toml` configures all required complexity and size limits. | Test | `test_ruff_complexity_and_metrics_configuration` |
+
+---
+

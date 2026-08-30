@@ -55,9 +55,9 @@ Integrate and enforce static code complexity metrics and structure rules tailore
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Guidelines & Documentation**
+- [x] **Component: Guidelines & Documentation**
   - [MODIFY] `docs/engineering/guidelines/code/python_coding_guideline.md`
-- [ ] **Component: Tooling & Config**
+- [x] **Component: Tooling & Config**
   - [MODIFY] `pyproject.toml`
 - [ ] **Component: Framework Refactoring**
   - [MODIFY] `src/pacframework/core/narrative/cutscene_runner.py`
@@ -67,11 +67,39 @@ Integrate and enforce static code complexity metrics and structure rules tailore
   - [MODIFY] `src/game/views/gameplay_view.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Compliance & Functional Tests**
-  - [MODIFY] `tests/compliance/architecture/test_layers.py`
+- [x] **Compliance & Functional Tests**
+  - [NEW] `tests/compliance/code/test_code_complexity.py`
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+
+#### Baseline-Messung (src/)
+Initialer Lauf mit `C901`, `PLR0912`, `PLR0913`, `PLR0915`, `PLR0917` lieferte 44 Verstöße.
+
+| Datei | Funktion / Methode | Regel & Messwert | Ursache / Geplantes Refactoring |
+| :--- | :--- | :--- | :--- |
+| `src/pacframework/core/engine/asset_config.py` | `_resolve_paths` | `C901` (11 > 10) | Geringe Überkomplexität (Loop + Dict Verzweigungen) |
+| `src/pacframework/core/engine/game_config.py` | `from_dict` | `C901` (12 > 10) | Parsen vieler Sub-Configs -> Zerlegen in Sub-Parser |
+| `src/pacframework/core/narrative/cutscene_runner.py` | `_execute_current_step` | `C901` (24 > 10), `PLR0912` (24 > 12), `PLR0915` (62 > 50) | Riesige Match/If-Kette -> Action-Handler Mapping |
+| `src/pacframework/core/navigation/pathfinding.py` | `_is_line_of_sight_clear` | `C901` (12 > 10) | Bounding-Box/Segment-Checks |
+| `src/pacframework/core/navigation/pathfinding.py` | `_generate_nav_nodes` | `C901` (13 > 10) | Polygon-/Grid-Knoten-Generierung |
+| `src/pacframework/core/navigation/pathfinding.py` | `find_path` | `C901` (19 > 10), `PLR0912` (17 > 12), `PLR0915` (56 > 50) | A*-Algorithmus mit Post-Processing -> Auslagern von Path-Smoothing |
+| `src/pacframework/core/navigation/pathfinding.py` | Helper | `PLR0913`/`PLR0917` (6 > 5) | Zu viele Koordinaten-Parameter -> `Point`/`Vector2D` Tupel |
+| `src/pacframework/core/scene/entities.py` | `MovingEntity.__init__` | `PLR0913`/`PLR0917` (11 > 5) | Zu viele Parameter -> Parameter-Objekt / Config |
+| `src/pacframework/core/scene/entities.py` | `StaticEntity.__init__` | `PLR0913`/`PLR0917` (10 > 5) | Zu viele Parameter -> Parameter-Objekt / Config |
+| `src/pacframework/core/scene/scene_manager.py` | `get_hotspot_at` | `C901` (13 > 10), `PLR0912` (16 > 12) | Verzweigte Polygon/BBox Hit-Tests |
+| `src/pacframework/presentation/camera_controller.py` | `__init__` | `PLR0913`/`PLR0917` (8 > 5) | Viewport/Bounds Parameter -> `CameraBounds` Dataclass |
+| `src/pacframework/presentation/camera_controller.py` | `update` | `C901` (13 > 10), `PLR0912` (15 > 12) | Deadzone-, Bounds- & Smoothing-Logik trennen |
+| `src/pacframework/presentation/ui/inventory_ui.py` | `__init__` | `PLR0913`/`PLR0917` (6 > 5) | Config-Parameter bündeln |
+| `src/pacframework/presentation/ui/scene_section.py` | `draw_debug` | `C901` (16 > 10), `PLR0912` (17 > 12), `PLR0915` (56 > 50) | Walkbox-, Hotspot- & Node-Zeichnen in Unterfunktionen |
+| `src/pacframework/presentation/viewport.py` | `screen_to_virtual` | `PLR0913`/`PLR0917` (6 > 5) | Screen/Virtual Koordinaten bündeln |
+| `src/pacframework/presentation/views/gameplay_view.py` | `__init__` | `C901` (12 > 10), `PLR0913`/`PLR0917` (11 > 5), `PLR0912` (14 > 12), `PLR0915` (56 > 50) | Init aufteilen |
+| `src/pacframework/presentation/views/gameplay_view.py` | `trigger_dialog_or_knot` | `C901` (11 > 10) | Ink vs Dialog Box Branching |
+| `src/pacframework/presentation/views/gameplay_view.py` | `handle_hotspot_action` | `C901` (11 > 10), `PLR0912` (14 > 12) | Action-Typ Handler aufteilen |
+| `src/pacframework/rendering/animation/lpc.py` | `_load_textures` | `C901` (11 > 10) | Textur-Slicing vereinfachen |
+| `src/pacframework/rendering/drawables/animated_sprite.py` | `_ensure_entity` | `C901` (11 > 10) | Entity Setup Logik trennen |
+| `src/pacframework/rendering/entity_sprite_renderer.py` | `draw_entity` | `C901` (12 > 10), `PLR0912` (14 > 12), `PLR0915` (54 > 50) | Shadow, Debug & Sprite Draw trennen |
+| `src/pacframework/testing/validators.py` | `validate_i18n_parity` | `C901` (11 > 10) | Key-Vergleich auslagern |
+| `src/pacframework/testing/validators.py` | `validate_ink_knots` | `C901` (11 > 10) | Knot-Suche auslagern |
 
 ---
 

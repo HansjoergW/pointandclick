@@ -46,7 +46,40 @@ quote-style = "double"
 docstring-code-format = true
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+# Note: Preview mode is explicitly enabled solely to enforce PLR1702 (max-nested-blocks),
+# which prevents deeply nested "arrow code" and ensures LLM readability.
+preview = true
+select = [
+    "E",
+    "F",
+    "W",
+    "I",
+    "UP",
+    "B",
+    "SIM",
+    "RUF",
+    "C901",    # McCabe Cyclomatic Complexity
+    "PLR0912", # Too many branches
+    "PLR0913", # Too many arguments
+    "PLR0915", # Too many statements
+    "PLR0917", # Too many positional arguments
+    "PLR1702", # Too many nested blocks (preview rule)
+]
+ignore = [
+    "PLR2004", # Magic values in comparison
+    "RUF002",  # Docstring ambiguous characters
+    "RUF003",  # Comment ambiguous characters
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-positional-args = 5
+max-branches = 12
+max-statements = 50
+max-nested-blocks = 4
 
 [tool.ruff.lint.isort]
 known-first-party = ["pacframework", "game"]
