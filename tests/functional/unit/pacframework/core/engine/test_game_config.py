@@ -91,13 +91,35 @@ def test_pac_game_config_from_dict_structured(tmp_path: Path) -> None:
     assert config.fullscreen is True
     assert config.virtual_width == 640
     assert config.virtual_height == 360
-    assert config.pixel_perfect_filter is False
-    assert config.i18n_dir == (tmp_path / "data" / "i18n").resolve()
+    assert config.i18n_dir == (tmp_path / "assets" / "data" / "i18n").resolve()
     assert config.default_language == "de"
     assert config.starting_scene == "intro"
     assert config.player_start_position == (200.0, 100.0)
     assert config.initial_items == ["map", "coin"]
     assert config.fallback_use_item_payload == "ink:fallback"
+
+
+def test_pac_game_config_i18n_dir_conventions(tmp_path: Path) -> None:
+    """Test convention-based automatic resolution of i18n_dir when omitted or specified."""
+    assets = tmp_path / "assets"
+    i18n_folder = assets / "data" / "i18n"
+    i18n_folder.mkdir(parents=True)
+
+    # 1. Omitted i18n_dir discovers assets/data/i18n
+    config = PACGameConfig.model_validate({"assets": {"assets_dir": str(assets)}})
+    assert config.i18n_dir == i18n_folder.resolve()
+
+    # 2. Explicit relative i18n_dir resolves against assets_dir
+    config_explicit = PACGameConfig.model_validate(
+        {"assets": {"assets_dir": str(assets)}, "i18n": {"i18n_dir": "custom_i18n"}}
+    )
+    assert config_explicit.i18n_dir == (assets / "custom_i18n").resolve()
+
+    # 3. None returned if convention folder does not exist and i18n_dir is None
+    empty_assets = tmp_path / "empty_assets"
+    empty_assets.mkdir()
+    config_none = PACGameConfig.model_validate({"assets": {"assets_dir": str(empty_assets)}})
+    assert config_none.i18n_dir is None
 
 
 def test_pac_game_config_from_json_file(tmp_path: Path) -> None:

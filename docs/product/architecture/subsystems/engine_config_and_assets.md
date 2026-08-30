@@ -125,11 +125,11 @@ Definiert das virtuelle Rendering-Canvas (Internal Resolution) und Letterboxing.
 | `pixel_perfect_filter` | `bool` | `True` | Nearest-Neighbor-Filtering für saubere Pixelgrafiken. |
 
 ### 3.4 `I18nConfig`
-Definiert Lokalisierungseinstellungen und Übersetzungspfade.
+Definiert Lokalisierungseinstellungen und Übersetzungspfade. Relative Pfadangaben werden automatisch gegen `assets_dir` aufgelöst. Wird kein Pfad angegeben (`None`), wird automatisch nach `assets_dir/data/i18n` oder `assets_dir/i18n` gesucht.
 
-| Attribut | Typ | Default | Beschreibung |
+| Attribut | Typ | Default-Konvention (relativ zu `assets_dir`) | Beschreibung |
 | :--- | :--- | :--- | :--- |
-| `i18n_dir` | `Path \| None` | `None` | Verzeichnis mit Sprachdateien (z. B. `data/i18n`). |
+| `i18n_dir` | `Path \| None` | `data/i18n` (oder `i18n`) *(falls vorhanden)* | Verzeichnis mit Sprachdateien und `i18n_manifest.json`. |
 | `default_language` | `str` | `"en"` | Standard-Sprachcode (ISO 639-1). |
 | `fallback_language` | `str` | `"en"` | Fallback bei fehlenden Übersetzungsschlüsseln. |
 

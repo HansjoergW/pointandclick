@@ -35,52 +35,88 @@ class PACGameConfig(BaseModel):
 
         # Check if structured
         if "assets" in data and isinstance(data["assets"], dict | AssetConfig):
-            return data
+            dict_data = dict(data)
+        else:
+            # If flat dictionary provided (backwards compatibility / convenience)
+            assets_data = {
+                "assets_dir": data.get("assets_dir"),
+                "scenes_dir": data.get("scenes_dir"),
+                "items_file": data.get("items_file"),
+                "player_spritesheet": data.get("player_spritesheet"),
+                "ink_story_file": data.get("ink_story_file"),
+            }
+            # Filter None
+            assets_data = {k: v for k, v in assets_data.items() if v is not None}
 
-        # If flat dictionary provided (backwards compatibility / convenience)
-        assets_data = {
-            "assets_dir": data.get("assets_dir"),
-            "scenes_dir": data.get("scenes_dir"),
-            "items_file": data.get("items_file"),
-            "player_spritesheet": data.get("player_spritesheet"),
-            "ink_story_file": data.get("ink_story_file"),
-        }
-        # Filter None
-        assets_data = {k: v for k, v in assets_data.items() if v is not None}
+            window_data = {
+                "width": data.get("window_width", data.get("screen_width", 1280)),
+                "height": data.get("window_height", data.get("screen_height", 720)),
+                "title": data.get("screen_title", "Point & Click Adventure"),
+                "fullscreen": data.get("fullscreen", False),
+            }
 
-        window_data = {
-            "width": data.get("window_width", data.get("screen_width", 1280)),
-            "height": data.get("window_height", data.get("screen_height", 720)),
-            "title": data.get("screen_title", "Point & Click Adventure"),
-            "fullscreen": data.get("fullscreen", False),
-        }
+            resolution_data = {
+                "virtual_width": data.get("virtual_width", data.get("screen_width", 1280)),
+                "virtual_height": data.get("virtual_height", data.get("screen_height", 720)),
+                "pixel_perfect_filter": data.get("pixel_perfect_filter", True),
+            }
 
-        resolution_data = {
-            "virtual_width": data.get("virtual_width", data.get("screen_width", 1280)),
-            "virtual_height": data.get("virtual_height", data.get("screen_height", 720)),
-            "pixel_perfect_filter": data.get("pixel_perfect_filter", True),
-        }
+            i18n_data = {
+                "i18n_dir": data.get("i18n_dir"),
+                "default_language": data.get("default_language", "en"),
+                "fallback_language": data.get("fallback_language", "en"),
+            }
 
-        i18n_data = {
-            "i18n_dir": data.get("i18n_dir"),
-            "default_language": data.get("default_language", "en"),
-            "fallback_language": data.get("fallback_language", "en"),
-        }
+            gameplay_data = {
+                "starting_scene": data.get("starting_scene", "room_street"),
+                "player_start_position": data.get("player_start_position", (160.0, 90.0)),
+                "initial_items": data.get("initial_items", []),
+                "fallback_use_item_payload": data.get("fallback_use_item_payload", "ink:fallback_use_item"),
+            }
 
-        gameplay_data = {
-            "starting_scene": data.get("starting_scene", "room_street"),
-            "player_start_position": data.get("player_start_position", (160.0, 90.0)),
-            "initial_items": data.get("initial_items", []),
-            "fallback_use_item_payload": data.get("fallback_use_item_payload", "ink:fallback_use_item"),
-        }
+            dict_data = {
+                "assets": assets_data,
+                "window": window_data,
+                "resolution": resolution_data,
+                "i18n": i18n_data,
+                "gameplay": gameplay_data,
+            }
 
-        return {
-            "assets": assets_data,
-            "window": window_data,
-            "resolution": resolution_data,
-            "i18n": i18n_data,
-            "gameplay": gameplay_data,
-        }
+        # Resolve i18n_dir relative to assets_dir and apply conventions
+        assets_entry = dict_data.get("assets")
+        assets_dir: Path | None = None
+        if isinstance(assets_entry, AssetConfig):
+            assets_dir = assets_entry.assets_dir
+        elif isinstance(assets_entry, dict) and "assets_dir" in assets_entry:
+            assets_dir = Path(assets_entry["assets_dir"])
+
+        i18n_entry = dict_data.get("i18n")
+        if i18n_entry is None:
+            i18n_entry = {}
+
+        if isinstance(i18n_entry, dict) and assets_dir is not None:
+            raw_i18n_dir = i18n_entry.get("i18n_dir")
+            if raw_i18n_dir is not None:
+                p = Path(raw_i18n_dir)
+                resolved_i18n = p.resolve() if p.is_absolute() else (assets_dir / p).resolve()
+                i18n_entry["i18n_dir"] = resolved_i18n
+            else:
+                # Convention check: data/i18n or i18n inside assets_dir
+                if (assets_dir / "data" / "i18n").is_dir():
+                    i18n_entry["i18n_dir"] = (assets_dir / "data" / "i18n").resolve()
+                elif (assets_dir / "i18n").is_dir():
+                    i18n_entry["i18n_dir"] = (assets_dir / "i18n").resolve()
+            dict_data["i18n"] = i18n_entry
+        elif isinstance(i18n_entry, I18nConfig) and assets_dir is not None:
+            if i18n_entry.i18n_dir is not None and not i18n_entry.i18n_dir.is_absolute():
+                i18n_entry.i18n_dir = (assets_dir / i18n_entry.i18n_dir).resolve()
+            elif i18n_entry.i18n_dir is None:
+                if (assets_dir / "data" / "i18n").is_dir():
+                    i18n_entry.i18n_dir = (assets_dir / "data" / "i18n").resolve()
+                elif (assets_dir / "i18n").is_dir():
+                    i18n_entry.i18n_dir = (assets_dir / "i18n").resolve()
+
+        return dict_data
 
     # Forwarding properties for clean, boilerplate-free access
     @property
@@ -207,18 +243,6 @@ class PACGameConfig(BaseModel):
                 p = Path(raw_dict["assets_dir"])
                 if not p.is_absolute():
                     raw_dict["assets_dir"] = str((base_dir / p).resolve())
-
-            if "i18n" in raw_dict and isinstance(raw_dict["i18n"], dict):
-                i18n_entry = dict(raw_dict["i18n"])
-                if "i18n_dir" in i18n_entry and i18n_entry["i18n_dir"] is not None:
-                    p = Path(i18n_entry["i18n_dir"])
-                    if not p.is_absolute():
-                        i18n_entry["i18n_dir"] = str((base_dir / p).resolve())
-                raw_dict["i18n"] = i18n_entry
-            elif "i18n_dir" in raw_dict and raw_dict["i18n_dir"] is not None:
-                p = Path(raw_dict["i18n_dir"])
-                if not p.is_absolute():
-                    raw_dict["i18n_dir"] = str((base_dir / p).resolve())
 
         return cls.model_validate(raw_dict)
 
