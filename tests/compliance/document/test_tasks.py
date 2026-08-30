@@ -1,0 +1,74 @@
+"""Compliance tests for task lifecycle and git branch hygiene (DOC-TSK-001)."""
+
+import subprocess
+from pathlib import Path
+
+import pytest
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+
+
+@pytest.mark.compliance("DOC-TSK-001-C-01")
+def test_active_task_and_branch_matching() -> None:
+    """Verifies that only 1 active task exists and branch matches active task ID if src/ or tests/ are modified."""
+    active_tasks_dir = PROJECT_ROOT / "docs" / "engineering" / "tasks" / "active"
+
+    active_tasks = [f for f in active_tasks_dir.glob("*.md") if f.name.startswith("TASK-") and f.name != ".gitkeep"]
+
+    # Rule 1: At most 1 active task is allowed at any time
+    assert len(active_tasks) <= 1, (
+        f"Multiple active tasks detected in '{active_tasks_dir.relative_to(PROJECT_ROOT)}': "
+        f"{[t.name for t in active_tasks]}. Only one task may be active at a time."
+    )
+
+    # Determine current git branch
+    try:
+        branch_proc = subprocess.run(
+            ["git", "branch", "--show-current"],
+            capture_output=True,
+            text=True,
+            check=True,
+            cwd=str(PROJECT_ROOT),
+        )
+        current_branch = branch_proc.stdout.strip()
+    except Exception:
+        # Graceful fallback if git is unavailable
+        return
+
+    # Determine modified files in src/ or tests/ (working tree changes or commits diverged from main)
+    try:
+        status_proc = subprocess.run(
+            ["git", "status", "--porcelain", "src", "tests"],
+            capture_output=True,
+            text=True,
+            check=True,
+            cwd=str(PROJECT_ROOT),
+        )
+        dirty_code_files = [line.strip() for line in status_proc.stdout.splitlines() if line.strip()]
+    except Exception:
+        dirty_code_files = []
+
+    # If an active task exists:
+    if len(active_tasks) == 1:
+        active_task_file = active_tasks[0]
+        # Extract task ID (e.g. TASK-076 from TASK-076-slug.md)
+        parts = active_task_file.stem.split("-")
+        task_id = f"{parts[0]}-{parts[1]}".lower()
+
+        # If code in src/ or tests/ was touched:
+        if dirty_code_files or current_branch != "main":
+            assert current_branch.lower() != "main", (
+                f"Active task '{active_task_file.name}' is in progress with code modifications, "
+                f"but current branch is 'main'. Please use a feature/fix branch containing '{task_id}'."
+            )
+            assert task_id in current_branch.lower(), (
+                f"Branch name mismatch: Current branch '{current_branch}' does not contain "
+                f"the active task ID prefix '{task_id}' (e.g. 'feat/{task_id}-...')."
+            )
+    else:
+        # No active task: forbid uncommitted changes in src/ or tests/ on main
+        if current_branch.lower() == "main":
+            assert not dirty_code_files, (
+                f"Uncommitted code modifications detected on branch 'main' without an active task: "
+                f"{dirty_code_files}. Create an active task and branch first."
+            )

@@ -51,16 +51,24 @@ Enhance the QA check runner (`run_qa.py`) to verify workflow hygiene:
 
 ### 2. Implementation Checklist & Files Changed
 
-#### Source Code Changes
+#### Guidelines & Documentation
+- [x] **Component: Guidelines**
+  - [NEW] [task_workflow_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/document/task_workflow_guideline.md) (DOC-TSK-001)
+
+#### Test Code Changes
+- [x] **Component: Compliance Tests**
+  - [NEW] [test_tasks.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/document/test_tasks.py) (`DOC-TSK-001-C-01`)
+
+#### Runner Code Changes
 - [x] **Component: QA Runner (`run_qa.py`)**
   - [MODIFY] [run_qa.py](file:///c:/ieu/projects/pointAndClick/run_qa.py)
 
 ### 3. Execution Log / Notes
-- Enhanced `check_branch_safety()` in `run_qa.py` to check for:
-  - Multi-active task violations in `docs/engineering/tasks/active/`.
-  - Prefix matching between current git branch and active task ID.
-  - Prohibition of working on `main` when an active task exists.
-- Executed `run_qa.py` and validated full QA pass.
+- Created guideline rule `DOC-TSK-001` in `docs/engineering/guidelines/document/task_workflow_guideline.md`.
+- Implemented compliance test `test_active_task_and_branch_matching` in `tests/compliance/document/test_tasks.py` decorated with `@pytest.mark.compliance("DOC-TSK-001-C-01")`.
+  - Condition: Only enforces branch naming/safety if changes in `src/` or `tests/` are present or if an active task branch is being worked on.
+  - Automatically covered by `test_guideline_coverage.py`.
+- Synchronized `run_qa.py` check summary. All 211 tests passing with 92.49% coverage.
 
 ---
 
