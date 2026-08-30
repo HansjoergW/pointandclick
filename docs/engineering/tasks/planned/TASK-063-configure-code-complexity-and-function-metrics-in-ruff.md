@@ -1,13 +1,13 @@
 # TASK-063: Configure Code Complexity and Function Metrics in Ruff
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement:
   - Bug Report:
   - ADR (Architecture Decision Record):
-  - Active Guidelines: [layers_module_guideline.md](../../guidelines/architecture/layers_module_guideline.md)
+  - Active Guidelines: [python_coding_guideline.md](../../guidelines/code/python_coding_guideline.md), [layers_module_guideline.md](../../guidelines/architecture/layers_module_guideline.md)
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `cc4043e3-ad2c-411f-9a2e-3dbf04d2505d`
   - **Design & Thought Log:** [TASK-063-thoughts.md](../../../scratch/TASK-063-thoughts.md) (Optional)
@@ -18,21 +18,29 @@
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Integrate and enforce static code complexity metrics and structure rules (Cyclomatic Complexity, parameter count limits, max branches, max statements per function) via Ruff and the QA check suite (`run_qa.py`). Identify and refactor overly complex methods/constructors across the codebase to ensure long-term maintainability.
+Integrate and enforce static code complexity metrics and structure rules tailored for Agentic Coding / LLMs via Ruff and the QA check suite (`run_qa.py`). The settings are optimized for LLM readability and safe automated code editing (e.g., strict argument limits to prevent hallucinated parameter positions, moderate Cyclomatic Complexity and statement limits to keep methods modular, while explicitly omitting `max-returns` to encourage guard clauses and early exits). Establish a baseline first and refactor identified hotspots.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `pyproject.toml` enables Ruff complexity and metric lint rule sets (`C901`, `PLR0911`, `PLR0912`, `PLR0913`, `PLR0914`, `PLR0915`).
-- [ ] Thresholds for McCabe complexity, maximum arguments, branch counts, and statement limits are defined and documented in `pyproject.toml`.
-- [ ] Complex hotspots identified during initial check (e.g. `cutscene_runner._execute_current_step`, `inventory_ui.draw`, `entity_sprite_renderer.draw_entity`, entity `__init__` parameter lists) are refactored into smaller, focused helper methods or parameter objects.
+- [ ] Baseline analysis completed and documented in the task log.
+- [ ] Formal complexity rules (e.g. `CDE-PYT-006 Code Complexity and Metrics Limits`) added to [`docs/engineering/guidelines/code/python_coding_guideline.md`](../../guidelines/code/python_coding_guideline.md) with verifiable checklist items.
+- [ ] `pyproject.toml` enables LLM-optimized Ruff complexity and metric lint rule sets (`C901`, `PLR0912`, `PLR0913`, `PLR0915`, `PLR0917`).
+- [ ] `PLR0911` (too-many-returns) is explicitly disabled/omitted to support guard clauses and early return patterns.
+- [ ] Concrete thresholds for McCabe complexity, maximum arguments, branch counts, and statement limits are defined and documented in `pyproject.toml`.
+- [ ] Complex hotspots identified during baseline (e.g. `cutscene_runner._execute_current_step`, `pathfinding.py`, `scene_section.draw_debug`, `gameplay_view.py`, entity constructor parameter lists) are refactored into focused helpers, state handlers, or parameter/config models.
 - [ ] The full QA suite (`run_qa.py`) executes cleanly with zero complexity warnings/errors.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Ruff Configuration (`pyproject.toml`):**
-  - Activate `C901` (McCabe complexity) with targeted threshold (e.g. max complexity 10-12).
-  - Activate Pylint Refactor rules (`PLR0911` max-returns, `PLR0912` max-branches, `PLR0913` max-args, `PLR0915` max-statements).
-- **Refactoring Strategy:**
-  - Break long multi-branch functions (e.g. cutscene step execution, draw handlers) into state/handler dictionaries or sub-methods.
-  - Group excessive constructor parameters in entities where appropriate using configuration dataclasses/models.
+  - Activate `C901` (McCabe complexity) with threshold (e.g. `max-complexity = 12` to allow structured dispatchers while keeping methods LLM-parsable).
+  - Activate Pylint Refactor rules:
+    - `PLR0913` / `PLR0917` (`max-args = 5` or `6`) to enforce clean parameter objects / dataclasses.
+    - `PLR0912` (`max-branches = 12` to `14`).
+    - `PLR0915` (`max-statements = 50`).
+  - Explicitly omit `PLR0911` (Max returns) to favor guard clauses.
+- **Baseline & Refactoring Strategy:**
+  - Step 1: Execute initial baseline run across `src/` to collect violation metrics.
+  - Step 2: Refactor long multi-branch functions (e.g. cutscene step execution, debug draw routines) into state/handler dictionaries or sub-methods.
+  - Step 3: Bundle excessive constructor parameters (e.g. in `MovingEntity`, `GameplayView`, `CameraController`) using dataclasses/config models where suitable or keyword-only groupings.
 - **Design Decisions & Patterns:**
   - Preserve all existing public APIs and behavioral contracts.
 
@@ -47,6 +55,8 @@ Integrate and enforce static code complexity metrics and structure rules (Cyclom
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
+- [ ] **Component: Guidelines & Documentation**
+  - [MODIFY] `docs/engineering/guidelines/code/python_coding_guideline.md`
 - [ ] **Component: Tooling & Config**
   - [MODIFY] `pyproject.toml`
 - [ ] **Component: Framework Refactoring**
