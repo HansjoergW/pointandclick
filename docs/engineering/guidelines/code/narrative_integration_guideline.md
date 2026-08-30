@@ -78,4 +78,5 @@ Die Tür knarrt offen.
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-INK-003-C-01 | Ensure all scene JSON action values starting with `ink_knot:` refer to valid knots in the Ink story. | Test | tests/compliance/code/test_ink_knots.py |
+| CDE-INK-003-C-01 | Ensure all scene JSON action values starting with `ink_knot:` refer to valid knots in the Ink story. | Test | demo_game/tests/compliance/test_ink_knots.py |
+

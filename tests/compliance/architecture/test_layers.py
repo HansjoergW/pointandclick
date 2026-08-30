@@ -71,6 +71,25 @@ def test_framework_does_not_import_game() -> None:
             )
 
 
+@pytest.mark.compliance("ARC-LAY-002-C-02")
+def test_framework_tests_do_not_reference_demo_game() -> None:
+    """Verifies that root tests/ do not import or reference demo_game resources."""
+    tests_dir = PROJECT_ROOT / "tests"
+
+    for py_file in tests_dir.rglob("*.py"):
+        # Allow compliance meta-tests that specifically check architecture cleanliness or test coverage across projects
+        if py_file.name in ("test_layers.py", "test_tasks.py", "test_guideline_coverage.py"):
+            continue
+
+        with open(py_file, encoding="utf-8") as f:
+            content = f.read()
+            rel_path = py_file.relative_to(PROJECT_ROOT)
+            assert "demo_game" not in content, (
+                f"Architecture violation: Framework test '{rel_path}' contains literal reference to 'demo_game'. "
+                "Framework tests must only use synthetic test resources in tests/resources/."
+            )
+
+
 @pytest.mark.compliance("ARC-LAY-005-C-01")
 def test_framework_internal_dependencies() -> None:
     """Verifies dependency directions within the framework layers."""

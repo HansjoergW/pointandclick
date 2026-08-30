@@ -30,14 +30,18 @@ def test_guideline_test_coverage() -> None:
 
     assert required_test_ids, "No compliance tests of Type: Test were found in guidelines."
 
-    # 2. Scan compliance test files to see if the IDs are referenced
+    # 2. Scan compliance test files in both framework and demo_game
     found_test_ids: set[str] = set()
-    for py_file in COMPLIANCE_TESTS_DIR.rglob("*.py"):
-        with open(py_file, encoding="utf-8") as f:
-            content = f.read()
-            for check_id in required_test_ids:
-                if check_id in content:
-                    found_test_ids.add(check_id)
+    search_dirs = [COMPLIANCE_TESTS_DIR, PROJECT_ROOT / "demo_game" / "tests" / "compliance"]
+    for search_dir in search_dirs:
+        if not search_dir.exists():
+            continue
+        for py_file in search_dir.rglob("*.py"):
+            with open(py_file, encoding="utf-8") as f:
+                content = f.read()
+                for check_id in required_test_ids:
+                    if check_id in content:
+                        found_test_ids.add(check_id)
 
     # 3. Assert all required tests are implemented
     missing = required_test_ids - found_test_ids

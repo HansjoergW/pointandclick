@@ -35,7 +35,8 @@ prefix: "DOC-AST"
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| DOC-AST-001-C-01 | Verify `data/assets.json` is successfully validated against `data/schemas/asset.schema.json`. | Test | tests/compliance/document/test_asset_catalog.py |
+| DOC-AST-001-C-01 | Verify `assets/data/assets.json` is successfully validated against `data/schemas/asset.schema.json`. | Test | demo_game/tests/compliance/test_asset_catalog.py |
+
 
 ---
 

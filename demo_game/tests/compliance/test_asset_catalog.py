@@ -1,0 +1,19 @@
+"""Compliance tests for demo game asset catalog validation."""
+
+from pathlib import Path
+
+import pytest
+
+from pacframework.testing import validate_asset_catalog
+
+GAME_ROOT = Path(__file__).resolve().parent.parent.parent
+PROJECT_ROOT = GAME_ROOT.parent
+
+
+@pytest.mark.compliance("DOC-AST-001-C-01")
+def test_demo_game_asset_catalog_schema_validation() -> None:
+    """Verifies that the demo game asset database validates against the asset schema."""
+    schema_path = PROJECT_ROOT / "data" / "schemas" / "asset.schema.json"
+    assets_path = GAME_ROOT / "assets" / "data" / "assets.json"
+
+    validate_asset_catalog(assets_path, schema_path)
