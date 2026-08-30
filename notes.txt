@@ -9,7 +9,7 @@ next steps:
      -> alles in einem eigenen Verzeichnis
      -> könnte man sogar das game selbst als ganzes auslagern? eventuell sogar mit eigenem .venv?
 
-- language steuerung funktioniert nicht mehrere
+
 - tests noch nicht wirklich getrennt -> Task erstellt.
 
 
