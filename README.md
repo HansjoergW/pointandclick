@@ -1,43 +1,46 @@
-# Point & Click Adventure Engine
+# PACFramework — Point & Click Adventure Engine
 
-A data-driven Point & Click Adventure engine built with **Python (Arcade)**, **Ink** (narrative scripting), and **JSON** (scene/world definitions).
+A modern, data-driven Point & Click Adventure engine built with **Python (Arcade)**, **Ink** (narrative scripting), and **JSON** (declarative scene/world definitions).
 
-## Architecture
+## Architecture & Project Structure
 
-The system follows a strict separation of concerns optimized for AI/agent workflows:
+The repository cleanly separates the generic reusable engine framework from standalone game projects:
 
-- **Engine** (`src/`) — Python game loop, rendering, pathfinding
-- **Data** (`data/`) — JSON scene definitions, item database, JSON schemas
-- **Narrative** (`dialogue/`) — Ink scripts for dialogue and puzzle logic
-- **Assets** (`assets/`) — Backgrounds, sprites, audio
+- **Framework Engine** (`src/pacframework/`) — Reusable game loop, camera orchestration, viewport letterboxing, UI sections, pathfinding, NPC controllers, LPC sprite animation, and Ink narrative evaluation.
+- **Engine Schemas** (`data/schemas/`) — JSON schemas for validating scene definitions, asset manifests, and sprite manifests.
+- **Engine Tests** (`tests/`) — Compliance, architectural, and functional test suite with synthetic mock assets.
+- **Demo Adventure Game** (`demo_game/`) — A standalone reference point-and-click adventure demonstrating convention-over-configuration game architecture with its own `pyproject.toml`, assets, dialogue scripts, and entry point.
 
-## Setup
+## Framework Engine Setup & QA
 
 ```bash
-# Create virtual environment and install dependencies
+# Install framework dependencies
 poetry install
 
-# Run the game
-poetry run python src/main.py
+# Run the complete QA suite (Format, Lint, Pyright Types, Tests & Coverage)
+poetry run python run_qa.py
 
-# Run tests
-poetry run pytest
+# Run test suite directly
+poetry run pytest tests/ -v
 ```
 
-## MVP — "Key Puzzle" Minigame
+## Running the Demo Game
 
-A 3-screen test scenario:
+```bash
+# Option 1: Run directly from root using poetry
+poetry run python demo_game/src/game/main.py
 
-1. **Street** — Talk to NPC, get hint about key location
-2. **Alley** — Find the key near the trash can
-3. **Inside** — Use the key to unlock the door
+# Option 2: Run from within demo_game folder
+cd demo_game
+poetry run python src/game/main.py
+```
 
 ## Tech Stack
 
 | Component | Tool |
 |---|---|
-| Game Engine | Python + Arcade (OpenGL) |
-| Dialogue | Ink via ink-py |
-| Scene Data | JSON with JSON Schema validation |
-| Asset Pipeline | Aseprite CLI + Python scripts |
-| Audio | pygame.mixer / miniaudio |
+| Engine Framework | Python 3.12+ & Arcade 3.0+ (OpenGL) |
+| Narrative Engine | Ink via `bink` (Ink JSON runner) |
+| Data & Configuration | Pydantic v2 + JSON Schema validation (`jsonschema`) |
+| Asset Pipeline | LPC (Liberated Pixel Cup) Character Generation + Aseprite |
+| Quality Assurance | Ruff (Format & Lint), Pyright (Strict Types), Pytest + Coverage (>90%) |

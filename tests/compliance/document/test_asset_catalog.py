@@ -13,7 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 def test_asset_catalog_schema_validation() -> None:
     """Verifies that the global asset database validates against the asset schema."""
     schema_path = PROJECT_ROOT / "data" / "schemas" / "asset.schema.json"
-    assets_path = PROJECT_ROOT / "data" / "assets.json"
+    assets_path = PROJECT_ROOT / "demo_game" / "assets" / "data" / "assets.json"
 
     assert schema_path.exists(), f"Asset schema not found at: {schema_path}"
     assert assets_path.exists(), f"Asset database not found at: {assets_path}"

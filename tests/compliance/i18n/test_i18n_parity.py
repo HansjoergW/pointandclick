@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
-I18N_DIR = PROJECT_ROOT / "data" / "i18n"
+I18N_DIR = PROJECT_ROOT / "demo_game" / "assets" / "data" / "i18n"
 
 
 def load_all_keys(lang_dir: Path) -> dict[str, str]:

@@ -23,9 +23,9 @@ Bei der Suche und Einbindung neuer Assets verwendet der Agent bevorzugt folgende
 | `audio_incompetech` | Incompetech | CC-BY 4.0 | Hintergrundmusik (BGM) | MP3 | Search URL (incompetech.com/music/) |
 | `audio_fma` | Free Music Archive | CC-BY, CC0 | Ambient Tracks, BGM | MP3, OGG | Search URL (freemusicarchive.org/search) |
 
-## 3. Lokale Projekt-Sprites & Hintergründe
+## 3. Lokale Demo-Spiel Sprites & Hintergründe (`demo_game/assets/`)
 
-| ID | Relativer Pfad | Beschreibung | Frame-Größe | Animationen / Eigenschaften |
+| ID | Relativer Pfad (zu `demo_game/assets/`) | Beschreibung | Frame-Größe | Animationen / Eigenschaften |
 | --- | --- | --- | --- | --- |
 | `player_sprite` | `assets/sprites/player/player_sheet.png` | Spielfigur (8 Frames) | 96x128 px | Idle (0), Walk (1..7) |
 | `player_manifest` | `assets/sprites/player/player.json` | Spritesheet-Manifest | N/A | Metadata & FPS Config |

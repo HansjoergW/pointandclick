@@ -29,6 +29,28 @@ def get_imports_from_file(file_path: Path) -> list[str]:
     return imports
 
 
+@pytest.mark.compliance("ARC-LAY-001-C-02")
+def test_framework_root_cleanliness() -> None:
+    """Verifies that framework root contains only engine code, schemas, and tests with no demo game assets."""
+    # 1. Verify src/ contains ONLY pacframework
+    src_subdirs = [p.name for p in SRC_DIR.iterdir() if p.is_dir() and p.name != "__pycache__"]
+    assert src_subdirs == ["pacframework"], (
+        f"Framework root src/ must only contain 'pacframework', found: {src_subdirs}"
+    )
+
+    # 2. Verify data/ contains ONLY schemas/
+    data_dir = PROJECT_ROOT / "data"
+    if data_dir.exists():
+        data_entries = [p.name for p in data_dir.iterdir() if p.name != "__pycache__"]
+        assert set(data_entries).issubset({"schemas", ".gitkeep"}), (
+            f"Framework root data/ must only contain 'schemas', found: {data_entries}"
+        )
+
+    # 3. Verify root has no dialogue/ or assets/ directories (migrated to demo_game/)
+    assert not (PROJECT_ROOT / "dialogue").exists(), "Found root 'dialogue/' directory; must reside in demo_game/"
+    assert not (PROJECT_ROOT / "assets").exists(), "Found root 'assets/' directory; must reside in demo_game/"
+
+
 @pytest.mark.compliance("ARC-LAY-002-C-01")
 def test_framework_does_not_import_game() -> None:
     """Verifies that framework code does not import from the game application layer."""

@@ -1,0 +1,51 @@
+[project]
+name = "demo-adventure-game"
+version = "0.1.0"
+description = "Demo Adventure Game built on top of PACFramework"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+dependencies = [
+    "pacframework",
+]
+
+[tool.poetry]
+packages = [
+    { include = "game", from = "src" },
+]
+
+[tool.poetry.dependencies]
+pacframework = { path = "../", develop = true }
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.0"
+pytest-cov = ">=5.0"
+ruff = ">=0.11"
+pyright = ">=1.1"
+
+# ---------- pytest ----------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+addopts = "--import-mode=importlib"
+
+# ---------- ruff ----------
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.format]
+quote-style = "double"
+docstring-code-format = true
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["game", "pacframework"]
+
+[build-system]
+requires = ["poetry-core>=2.0"]
+build-backend = "poetry.core.masonry.api"

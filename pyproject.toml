@@ -16,7 +16,6 @@ dependencies = [
 [tool.poetry]
 packages = [
     { include = "pacframework", from = "src" },
-    { include = "game", from = "src" },
 ]
 
 [tool.poetry.group.dev.dependencies]

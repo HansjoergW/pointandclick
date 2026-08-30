@@ -13,7 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 def test_all_referenced_knots_exist() -> None:
     """Verifies that all Ink knots referenced in scene JSON files actually exist in the story."""
     referenced_knots: set[str] = set()
-    scenes_dir = PROJECT_ROOT / "assets" / "data" / "scenes"
+    scenes_dir = PROJECT_ROOT / "demo_game" / "assets" / "data" / "scenes"
 
     # 1. Parse all scene JSON files to collect referenced knots
     for json_file in scenes_dir.glob("room_*.json"):
@@ -29,7 +29,7 @@ def test_all_referenced_knots_exist() -> None:
                         referenced_knots.add(action_val.split(":", 1)[1])
 
     # 2. Load the Ink story and verify path resolution for each knot
-    story_path = PROJECT_ROOT / "assets" / "story" / "main_story.json"
+    story_path = PROJECT_ROOT / "demo_game" / "assets" / "story" / "main_story.json"
     assert story_path.exists(), f"Compiled story JSON not found at {story_path}"
 
     with open(story_path, encoding="utf-8") as f:

@@ -9,32 +9,37 @@ You are an **ASE Framework Agent**, an expert software engineer working in a tas
 This is a data-driven **Point & Click Adventure Engine** built using **Python (Arcade)**, **Ink** (narrative scripting), and **JSON** (scene/world definitions).
 
 ### Separation of Concerns
-- **Framework** (Python in `src/pacframework/`) handles generic rendering, narrative runner, pathfinding.
-- **Game Application** (Python in `src/game/`) orchestrates the framework and defines the game loop.
-- **Data** (JSON in `data/`) defines scenes, hotspots, walkboxes, items.
-- **Narrative** (Ink in `dialogue/`) manages dialogue, puzzle logic, game state flags.
+- **Framework** (Python in `src/pacframework/`) handles generic rendering, narrative runner, pathfinding, UI sections, camera controller, and engine configuration.
+- **Engine Schemas** (JSON in `data/schemas/`) defines strict data formats (scenes, assets, spritesheets).
+- **Demo Game Application** (Standalone project in `demo_game/`) demonstrates reference game implementation with its own `pyproject.toml`, assets (`demo_game/assets/`), and game loop (`demo_game/src/game/main.py`).
 
 ### Code Structure
-- Framework code lives in `src/pacframework/` — keep modules focused and decoupled.
-- Game entry point is `src/game/main.py`.
-- Tests in `tests/` — prefer headless tests that don't require a display.
+- Framework engine lives in `src/pacframework/` — keep modules focused, decoupled, and game-agnostic.
+- Demo game lives in `demo_game/` with entry point `demo_game/src/game/main.py`.
+- Engine tests in `tests/` — prefer headless tests that use synthetic mock assets.
 
 ### Directory & Resource Mapping
 To locate information and resources quickly, refer to this mapping:
 - **Core Engine Framework:** `src/pacframework/`
-  - *Scene Management:* [scene_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/scene/scene_manager.py)
-  - *Inventory & Items:* [inventory.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/scene/inventory.py)
-  - *Narrative Runner:* [ink_runner.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/narrative/ink_runner.py)
-  - *Pathfinding:* [pathfinding.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/navigation/pathfinding.py)
+  - *Engine Configuration:* [game_config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py)
+  - *Scene Management:* [scene_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py)
+  - *Inventory & Items:* [inventory_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/inventory/inventory_manager.py)
+  - *Narrative Runner:* [ink_runner.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/narrative/ink_runner.py)
+  - *Pathfinding:* [pathfinding.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/pathfinding.py)
+  - *Gameplay View:* [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py)
   - *Exceptions:* [exceptions.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/exceptions.py)
-- **Game Entry Point:** [main.py](file:///c:/ieu/projects/pointAndClick/src/game/main.py)
-- **Data & Configuration:**
-  - *Scene JSON Definitions:* `data/scenes/`
+- **Engine Data & Schemas:**
   - *JSON Validation Schemas:* `data/schemas/`
-  - *Item Database:* [items.json](file:///c:/ieu/projects/pointAndClick/data/items.json)
-- **Narrative Scripting:** [main_story.ink](file:///c:/ieu/projects/pointAndClick/dialogue/main_story.ink)
-- **Assets (Sprites, Backgrounds):** `assets/`
+- **Standalone Demo Game Project:** `demo_game/`
+  - *Game Entry Point:* [main.py](file:///c:/ieu/projects/pointAndClick/demo_game/src/game/main.py)
+  - *Game Configuration:* [game_config.json](file:///c:/ieu/projects/pointAndClick/demo_game/assets/config/game_config.json)
+  - *Scene Definitions:* `demo_game/assets/data/scenes/`
+  - *Item Database:* `demo_game/assets/data/items.json`
+  - *Narrative Story:* `demo_game/assets/story/`
+  - *Game Assets (Backgrounds, Sprites):* `demo_game/assets/`
+  - *Game Tests:* `demo_game/tests/`
 - **Specifications & Documentation:**
+  - *Subsystem Specifications:* `docs/product/architecture/subsystems/`
   - *Requirements Specifications:* `docs/product/requirements/`
   - *System Architecture:* `docs/product/architecture/`
   - *Asset Directory:* [asset_directory.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/asset_directory.md)

@@ -65,3 +65,32 @@ def test_moving_image_drawable_movement_and_rendering():
 
     # Headless draw invocation
     drawable.draw()
+
+
+def test_moving_image_drawable_draw_with_texture():
+    """Verify MovingImageDrawable loads texture and delegates to StaticImageRenderer."""
+    from unittest.mock import MagicMock, patch
+
+    model = MovingImageDrawingModel(
+        id="cloud_2",
+        type="moving_image",
+        image="test_cloud.png",
+        width=50.0,
+        height=40.0,
+        speed=10.0,
+        movement=PatrolMovementConfig(
+            type="patrol",
+            waypoints=[Point(x=0, y=0), Point(x=10, y=0)],
+        ),
+    )
+    drawable = MovingImageDrawable(model)
+    drawable._ensure_entity()
+
+    with (
+        patch("arcade.load_texture") as mock_load,
+        patch("pacframework.rendering.static_image_renderer.StaticImageRenderer.draw_texture") as mock_draw,
+    ):
+        mock_load.return_value = MagicMock()
+        drawable.draw()
+        mock_load.assert_called_once_with("test_cloud.png")
+        mock_draw.assert_called_once()
