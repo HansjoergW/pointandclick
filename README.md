@@ -27,10 +27,13 @@ poetry run pytest tests/ -v
 ## Running the Demo Game
 
 ```bash
-# Option 1: Run directly from root using poetry
-poetry run python demo_game/src/game/main.py
+# Option 1: Using the Windows batch launcher from root (uses demo_game environment)
+.\run_game.cmd
 
-# Option 2: Run from within demo_game folder
+# Option 2: Using the PowerShell launcher from root
+.\run_game.ps1
+
+# Option 3: Directly from within the demo_game subfolder
 cd demo_game
 poetry run python src/game/main.py
 ```

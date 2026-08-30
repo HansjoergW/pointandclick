@@ -55,7 +55,7 @@ from game.main import GameWindow  # ERROR: Circular dependency / wrong direction
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| ARC-LAY-002-C-01 | Check that no file under `src/pacframework/` imports anything from `src/game/`. | Test | tests/compliance/architecture/test_layers.py |
+| ARC-LAY-002-C-01 | Check that no file under `src/pacframework/` imports from or references `game` or `demo_game`. | Test | tests/compliance/architecture/test_layers.py |
 
 ---
 

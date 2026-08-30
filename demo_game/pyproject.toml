@@ -6,17 +6,18 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 
-dependencies = [
-    "pacframework",
-]
-
 [tool.poetry]
 packages = [
     { include = "game", from = "src" },
 ]
 
 [tool.poetry.dependencies]
+python = ">=3.12"
 pacframework = { path = "../", develop = true }
+arcade = ">=3.0"
+jsonschema = ">=4.0"
+bink = ">=0.7.1,<0.8.0"
+pydantic = ">=2.13.4,<3.0.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = ">=8.0"

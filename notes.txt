@@ -16,6 +16,8 @@ next steps:
 
 - frontmatter für md Files, damit klar ist, was darin enthalten ist.
 
+- commitet zu schnell. ich muss überprüfen und bestätigen können, dass der Task abgeshclossen ist.
+
 Sonst:
 - l18n: sollten die dialog-Übersetzungen pro Szene definiert werden? entweder im selben File oder dann in einzelnen Files
 - stimmen die "Registries", die wir aktuell haben mit der neuen Architektur überein, fehlt etwas?

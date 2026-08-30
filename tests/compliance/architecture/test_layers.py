@@ -53,14 +53,21 @@ def test_framework_root_cleanliness() -> None:
 
 @pytest.mark.compliance("ARC-LAY-002-C-01")
 def test_framework_does_not_import_game() -> None:
-    """Verifies that framework code does not import from the game application layer."""
+    """Verifies that framework code does not import from or reference demo_game or game layer."""
     pacframework_dir = SRC_DIR / "pacframework"
 
     for py_file in pacframework_dir.rglob("*.py"):
         imports = get_imports_from_file(py_file)
         for imp in imports:
-            assert not (imp == "game" or imp.startswith("game.")), (
+            assert not (imp in ("game", "demo_game") or imp.startswith(("game.", "demo_game."))), (
                 f"Architecture violation: '{py_file.relative_to(PROJECT_ROOT)}' imports from game layer ('{imp}')"
+            )
+
+        with open(py_file, encoding="utf-8") as f:
+            content = f.read()
+            rel_path = py_file.relative_to(PROJECT_ROOT)
+            assert "demo_game" not in content, (
+                f"Architecture violation: '{rel_path}' contains literal reference to 'demo_game'"
             )
 
 

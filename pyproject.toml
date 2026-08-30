@@ -1,5 +1,5 @@
 [project]
-name = "point-and-click"
+name = "pacframework"
 version = "0.1.0"
 description = "A data-driven Point & Click Adventure Engine — Python (Arcade) + Ink + JSON"
 readme = "README.md"

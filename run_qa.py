@@ -126,10 +126,16 @@ def main() -> None:
     print(SEPARATOR)
 
     checks = [
-        ("Ruff Format Check", [sys.executable, "-m", "ruff", "format", "--check", "src/", "tests/"]),
-        ("Ruff Lint Check", [sys.executable, "-m", "ruff", "check", "src/", "tests/"]),
-        ("Pyright Type Check", [sys.executable, "-m", "pyright", "src/"]),
-        ("Pytest Execution", [sys.executable, "-m", "pytest", "tests/", "-v", "--tb=short"]),
+        ("Ruff Format Check (Framework)", [sys.executable, "-m", "ruff", "format", "--check", "src/", "tests/"]),
+        ("Ruff Lint Check (Framework)", [sys.executable, "-m", "ruff", "check", "src/", "tests/"]),
+        ("Pyright Type Check (Framework)", [sys.executable, "-m", "pyright", "src/"]),
+        ("Pytest Execution (Framework)", [sys.executable, "-m", "pytest", "tests/", "-v", "--tb=short"]),
+        (
+            "Ruff Format Check (Demo Game)",
+            [sys.executable, "-m", "ruff", "format", "--check", "demo_game/src/", "demo_game/tests/"],
+        ),
+        ("Ruff Lint Check (Demo Game)", [sys.executable, "-m", "ruff", "check", "demo_game/src/", "demo_game/tests/"]),
+        ("Pytest Execution (Demo Game)", [sys.executable, "-m", "pytest", "demo_game/tests/", "-v", "--tb=short"]),
     ]
 
     results: list[CheckResult] = []
