@@ -3,9 +3,10 @@ next steps:
 - angelegte neue Tasks anschauen.
  - Senior Dev Review auf Codeebene (Code selbst, Aufteilung, Naming, Komplexität)
    - keine backwards compatibility, Aliases
-
-- aufteilen der modell klassen in klarere module
-  - Naming (manchmal ohne Model, Platzierung nicht immer konsistent)
+ - review projekt struktur als ganszes
+   - assetdirectory noch klarer trennen, was gehört zum DemoSpiel
+     -> alles in einem eigenen Verzeichnis
+     -> könnte man sogar das game selbst als ganzes auslagern? eventuell sogar mit eigenem .venv?
 
 - game config ebenfalls aufteilen, nicht nur eine einzige klasse
 
@@ -15,8 +16,6 @@ next steps:
 
 - Featureübersicht
 
-- assetdirectory noch klarer trennen, was gehört zum DemoSpiel
-  -> alles in einem eigenen Verzeichnis
 
 
 Sonst:
