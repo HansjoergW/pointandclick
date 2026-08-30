@@ -51,6 +51,7 @@ class DestinationMovementController(MovementController):
     def set_destination(
         self,
         entity: "MovingEntity",
+        *,
         target: Point,
         walkbox: Polygon | None = None,
         on_arrival: Callable[[], None] | None = None,
@@ -61,14 +62,14 @@ class DestinationMovementController(MovementController):
         start_pt = Point(x=int(entity.x), y=int(entity.y))
         char_scale = float(getattr(entity, "current_scale", entity.scale))
         char_radius = float(entity.radius) * char_scale
-        path = find_path(start_pt, target, walkbox, obstacles, character_radius=char_radius)
+        path = find_path(start_pt, end=target, walkbox=walkbox, obstacles=obstacles, character_radius=char_radius)
         if len(path) > 1 and path[0].x == start_pt.x and path[0].y == start_pt.y:
             self._waypoints = path[1:]
         else:
             self._waypoints = path
         entity.anim_time = 0.0
 
-    def update(self, delta_time: float, entity: "MovingEntity") -> None:
+    def update(self, delta_time: float, *, entity: "MovingEntity") -> None:
         if entity.paused:
             return
 

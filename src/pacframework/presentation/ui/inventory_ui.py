@@ -22,10 +22,10 @@ class DefaultInventoryUI(arcade.Section):
     def __init__(
         self,
         inventory: InventoryManager | None = None,
+        *,
         bar_height: int = 45,
         slot_width: int = 110,
-        screen_width: int = 640,
-        screen_height: int = 360,
+        screen_size: tuple[int, int] = (640, 360),
         loc: LocalizationManager | None = None,
     ) -> None:
         """Initialize the InventoryUI section overlay.
@@ -34,10 +34,10 @@ class DefaultInventoryUI(arcade.Section):
             inventory: InventoryManager instance to display.
             bar_height: Height of the bottom UI bar in pixels.
             slot_width: Width of each item slot in pixels.
-            screen_width: Viewport width.
-            screen_height: Viewport height.
+            screen_size: (width, height) viewport dimensions.
             loc: Optional LocalizationManager instance.
         """
+        screen_width, screen_height = screen_size
         bottom_y = 0
         try:
             super().__init__(
@@ -104,7 +104,7 @@ class DefaultInventoryUI(arcade.Section):
         bar_rect = arcade.rect.LBWH(0, bar_bottom, screen_width, self.bar_height)
         arcade.draw_rect_filled(bar_rect, (20, 24, 34, 230))
         arcade.draw_line(0, self.bar_height, screen_width, self.bar_height, (80, 90, 110, 255), 2)
-        inv_title = self.loc.t("ui.inventory.title", "INVENTAR") if self.loc else "INVENTAR"
+        inv_title = self.loc.t("ui.inventory.title", default="INVENTAR") if self.loc else "INVENTAR"
         inv_label = f"{inv_title.upper()}:"
         arcade.draw_text(
             inv_label,

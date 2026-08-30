@@ -6,6 +6,7 @@ of individual animation frame sequences for all standard actions and directions.
 
 import logging
 from pathlib import Path
+from typing import Any
 
 import arcade
 
@@ -45,6 +46,7 @@ class LPCSpriteSheet:
     def __init__(
         self,
         sheet_path: Path | str,
+        *,
         frame_width: int = 64,
         frame_height: int = 64,
     ) -> None:
@@ -62,6 +64,41 @@ class LPCSpriteSheet:
         self.full_sheet: arcade.Texture | None = None
         self._cache: dict[tuple[LPCAction, int], list[arcade.Texture]] = {}
 
+    def _crop_row_frames(self, row: int, *, frame_count: int) -> list[arcade.Texture]:
+        if self.full_sheet is None:
+            return []
+        y = row * self.frame_height
+        frames: list[arcade.Texture] = []
+        for col in range(frame_count):
+            x = col * self.frame_width
+            tex = self.full_sheet.crop(x, y, self.frame_width, self.frame_height)
+            frames.append(tex)
+        return frames
+
+    def _load_action_frames(self, action: LPCAction, *, config: dict[str, Any]) -> None:
+        start_row = config["start_row"]
+        frame_count = config["frames"]
+
+        if action in (LPCAction.HURT, LPCAction.DIE):
+            self._cache[action, 0] = self._crop_row_frames(start_row, frame_count=frame_count)
+            return
+
+        for dir_idx in range(4):
+            self._cache[action, dir_idx] = self._crop_row_frames(start_row + dir_idx, frame_count=frame_count)
+
+    def _generate_wait_animations(self) -> None:
+        for dir_idx in range(4):
+            cast_frames = self._cache.get((LPCAction.CAST, dir_idx), [])
+            if len(cast_frames) >= 2:
+                self._cache[LPCAction.WAIT, dir_idx] = [
+                    cast_frames[0],
+                    cast_frames[0],
+                    cast_frames[0],
+                    cast_frames[1],
+                ]
+            else:
+                self._cache[LPCAction.WAIT, dir_idx] = cast_frames
+
     def _load_textures(self) -> None:
         """Load and crop all sprite frames from the sheet."""
         if self._textures_loaded:
@@ -72,47 +109,9 @@ class LPCSpriteSheet:
 
         try:
             self.full_sheet = arcade.load_texture(self.sheet_path)
-
-            # Parse each action
             for action, config in ACTION_CONFIG.items():
-                start_row = config["start_row"]
-                frame_count = config["frames"]
-
-                # HURT and DIE share row 20 and do not have direction blocks
-                if action in (LPCAction.HURT, LPCAction.DIE):
-                    y = start_row * self.frame_height
-                    frames = []
-                    for col in range(frame_count):
-                        x = col * self.frame_width
-                        tex = self.full_sheet.crop(x, y, self.frame_width, self.frame_height)
-                        frames.append(tex)
-                    # Cache under direction index 0
-                    self._cache[(action, 0)] = frames
-                else:
-                    # Parse all 4 direction blocks
-                    for dir_idx in range(4):
-                        row = start_row + dir_idx
-                        y = row * self.frame_height
-                        frames = []
-                        for col in range(frame_count):
-                            x = col * self.frame_width
-                            tex = self.full_sheet.crop(x, y, self.frame_width, self.frame_height)
-                            frames.append(tex)
-                        self._cache[(action, dir_idx)] = frames
-
-            # Generate WAIT animation using the first 2 frames of CAST, repeating frame 0 to make it calmer
-            for dir_idx in range(4):
-                cast_frames = self._cache.get((LPCAction.CAST, dir_idx), [])
-                if len(cast_frames) >= 2:
-                    self._cache[(LPCAction.WAIT, dir_idx)] = [
-                        cast_frames[0],
-                        cast_frames[0],
-                        cast_frames[0],
-                        cast_frames[1],
-                    ]
-                else:
-                    self._cache[(LPCAction.WAIT, dir_idx)] = cast_frames
-
+                self._load_action_frames(action, config=config)
+            self._generate_wait_animations()
             self._textures_loaded = True
             logger.info("LPCSpriteSheet: Successfully parsed LPC spritesheet from %s", self.sheet_path)
         except Exception as e:
@@ -120,7 +119,7 @@ class LPCSpriteSheet:
             raise
 
     def get_animation_textures(
-        self, action: AnimationAction, direction: AnimationDirection | None = None
+        self, action: AnimationAction, *, direction: AnimationDirection | None = None
     ) -> list[arcade.Texture]:
         """Retrieve the list of textures for a specific action and direction.
 
@@ -140,7 +139,7 @@ class LPCSpriteSheet:
         if action not in ACTION_CONFIG and action != LPCAction.WAIT:
             raise ActionNotAvailable(
                 action.value,
-                f"LPC spritesheet does not support action '{action}'",
+                message=f"LPC spritesheet does not support action '{action}'",
             )
 
         if action in (LPCAction.HURT, LPCAction.DIE):
@@ -167,10 +166,10 @@ class LPCSpriteSheet:
         Raises:
             ActionNotAvailable: If the walk animation is not supported or empty.
         """
-        walk_textures = self.get_animation_textures(LPCAction.WALK, direction)
+        walk_textures = self.get_animation_textures(LPCAction.WALK, direction=direction)
         if not walk_textures:
             raise ActionNotAvailable(
                 "walk",
-                f"Idle texture unavailable because walk animation is empty on {self.sheet_path}",
+                message=f"Idle texture unavailable because walk animation is empty on {self.sheet_path}",
             )
         return walk_textures[0]

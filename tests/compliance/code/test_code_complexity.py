@@ -1,7 +1,7 @@
 """Compliance tests for Python coding complexity and metrics rules."""
 
-from pathlib import Path
 import tomllib
+from pathlib import Path
 
 import pytest
 
@@ -10,6 +10,7 @@ PYPROJECT_PATH = PROJECT_ROOT / "pyproject.toml"
 
 
 @pytest.mark.compliance(rule="CDE-PYT-006", check="CDE-PYT-006-C-06")
+@pytest.mark.compliance(rule="CDE-PYT-007", check="CDE-PYT-007-C-02")
 def test_ruff_complexity_and_metrics_configuration() -> None:
     """Verifies that pyproject.toml configures Ruff complexity rules and metrics thresholds."""
     assert PYPROJECT_PATH.exists(), f"Missing pyproject.toml at {PYPROJECT_PATH}"
@@ -45,7 +46,7 @@ def test_ruff_complexity_and_metrics_configuration() -> None:
     max_nested_blocks = pylint_config.get("max-nested-blocks")
 
     assert max_args is not None and max_args <= 5, f"Expected max-args <= 5, got {max_args}"
-    assert max_pos_args is not None and max_pos_args <= 5, f"Expected max-positional-args <= 5, got {max_pos_args}"
+    assert max_pos_args is not None and max_pos_args <= 1, f"Expected max-positional-args <= 1, got {max_pos_args}"
     assert max_branches is not None and max_branches <= 12, f"Expected max-branches <= 12, got {max_branches}"
     assert max_statements is not None and max_statements <= 50, f"Expected max-statements <= 50, got {max_statements}"
     assert max_nested_blocks is not None and max_nested_blocks <= 4, (

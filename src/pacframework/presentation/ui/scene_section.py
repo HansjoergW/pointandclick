@@ -1,5 +1,6 @@
 """Scene Section — Manages scene rendering and interaction within an Arcade View."""
 
+import contextlib
 import logging
 from collections.abc import Callable
 from typing import Any
@@ -21,6 +22,7 @@ class SceneSection(arcade.Section):
     def __init__(
         self,
         scene_manager: SceneManager,
+        *,
         player: PlayerCharacterEntity | None = None,
         width: int = 800,
         height: int = 600,
@@ -50,7 +52,7 @@ class SceneSection(arcade.Section):
         self.camera_controller: Any | None = camera_controller
         self.player_drawable: PlayerDrawable | None = PlayerDrawable(player) if player else None
         if player:
-            self.scene_manager.register_entity("player", player)
+            self.scene_manager.register_entity("player", entity=player)
         self.on_hotspot_action: Callable[[HotspotModel, str | None], None] | None = None
         self.get_selected_item: Callable[[], str | None] | None = None
 
@@ -140,7 +142,8 @@ class SceneSection(arcade.Section):
         matching = [
             (model, tex)
             for model, tex in self._layer_textures
-            if filter_fn(model.z_index) and evaluate_condition(model.visible_if, self.scene_manager.condition_evaluator)
+            if filter_fn(model.z_index)
+            and evaluate_condition(model.visible_if, evaluator=self.scene_manager.condition_evaluator)
         ]
         matching.sort(key=lambda item: item[0].z_index)
 
@@ -173,8 +176,8 @@ class SceneSection(arcade.Section):
                     draw_w = base_w
                     draw_h = base_h
                     if (
-                        model.scroll_factor_x == 1.0
-                        and model.scroll_factor_y == 1.0
+                        abs(model.scroll_factor_x - 1.0) < 1e-6
+                        and abs(model.scroll_factor_y - 1.0) < 1e-6
                         and scene.scenery.world_bounds
                         and model.offset_x == 0
                         and model.offset_y == 0
@@ -187,7 +190,7 @@ class SceneSection(arcade.Section):
             except Exception as e:
                 logger.debug("Skipping layer draw (no window context or mock texture): %s", e)
 
-    def draw_background(self, screen_width: int, screen_height: int) -> None:
+    def draw_background(self, screen_width: int, *, screen_height: int) -> None:
         """Render the scene background layer."""
         if self._background_texture:
             try:
@@ -204,7 +207,7 @@ class SceneSection(arcade.Section):
             except RuntimeError as e:
                 logger.debug("Skipping draw_background (no window context): %s", e)
 
-    def draw_foreground(self, screen_width: int, screen_height: int) -> None:
+    def draw_foreground(self, screen_width: int, *, screen_height: int) -> None:
         """Render the scene foreground layer (on top of player)."""
         if self._foreground_texture:
             try:
@@ -221,6 +224,74 @@ class SceneSection(arcade.Section):
             except RuntimeError as e:
                 logger.debug("Skipping draw_foreground (no window context): %s", e)
 
+    def _draw_debug_walkbox(self, walkbox: Any) -> None:
+        if len(walkbox.vertices) < 3:
+            return
+        points = [(float(p.x), float(p.y)) for p in walkbox.vertices]
+        arcade.draw_polygon_outline(points, arcade.color.LIME, 2.0)
+        cx = sum(p[0] for p in points) / len(points)
+        cy = sum(p[1] for p in points) / len(points)
+        arcade.draw_text("WALKBOX", cx, cy, arcade.color.LIME, 12, anchor_x="center", anchor_y="center")
+
+    def _resolve_hotspot_debug_points(self, hotspot: Any) -> list[tuple[float, float]] | None:
+        offset_x, offset_y = 0.0, 0.0
+        entity = None
+        if hotspot.target_entity_id:
+            entity = self.scene_manager.get_entity(hotspot.target_entity_id)
+            if entity:
+                offset_x, offset_y = float(entity.x), float(entity.y)
+
+        if hotspot.polygon and len(hotspot.polygon.vertices) >= 3:
+            return [(float(p.x) + offset_x, float(p.y) + offset_y) for p in hotspot.polygon.vertices]
+
+        if not entity:
+            return None
+
+        bbox = None
+        if hasattr(entity, "get_relative_bounding_box") and callable(entity.get_relative_bounding_box):
+            with contextlib.suppress(Exception):
+                bbox = entity.get_relative_bounding_box()
+
+        if isinstance(bbox, (tuple, list)) and len(bbox) == 4:
+            min_x, min_y, max_x, max_y = bbox
+        else:
+            r = float(getattr(entity, "radius", 16.0))
+            h = r * 4.0
+            min_x, max_x, min_y, max_y = -r, r, 0.0, h
+
+        return [
+            (min_x + offset_x, min_y + offset_y),
+            (max_x + offset_x, min_y + offset_y),
+            (max_x + offset_x, max_y + offset_y),
+            (min_x + offset_x, max_y + offset_y),
+        ]
+
+    def _draw_debug_hotspots(self, hotspots: list[Any]) -> None:
+        from pacframework.core.scene.scene_manager import evaluate_condition
+
+        for hotspot in hotspots:
+            if not evaluate_condition(hotspot.visible_if, evaluator=self.scene_manager.condition_evaluator):
+                continue
+
+            points = self._resolve_hotspot_debug_points(hotspot)
+            if not points:
+                continue
+
+            arcade.draw_polygon_outline(points, arcade.color.CYAN, 2.0)
+            cx = sum(p[0] for p in points) / len(points)
+            cy = sum(p[1] for p in points) / len(points)
+            label = f"{hotspot.id} ({hotspot.name})" if hotspot.name else hotspot.id
+            arcade.draw_text(label, cx, cy, arcade.color.CYAN, 11, anchor_x="center", anchor_y="center")
+
+    def _draw_debug_obstacles(self) -> None:
+        for obs in self.scene_manager.get_active_obstacles():
+            if len(obs.vertices) >= 3:
+                obs_points = [(float(p.x), float(p.y)) for p in obs.vertices]
+                arcade.draw_polygon_outline(obs_points, arcade.color.RED, 2.0)
+                obs_cx = sum(p[0] for p in obs_points) / len(obs_points)
+                obs_cy = sum(p[1] for p in obs_points) / len(obs_points)
+                arcade.draw_text("OBSTACLE", obs_cx, obs_cy, arcade.color.RED, 9, anchor_x="center", anchor_y="center")
+
     def draw_debug(self) -> None:
         """Render debug overlays (walkbox and hotspot outlines)."""
         scene = self.scene_manager.current_scene
@@ -228,76 +299,9 @@ class SceneSection(arcade.Section):
             return
 
         try:
-            # Draw walkbox outline (lime)
-            walkbox = scene.player.walkbox
-            if len(walkbox.vertices) >= 3:
-                points = [(float(p.x), float(p.y)) for p in walkbox.vertices]
-                arcade.draw_polygon_outline(points, arcade.color.LIME, 2.0)
-                cx = sum(p[0] for p in points) / len(points)
-                cy = sum(p[1] for p in points) / len(points)
-                arcade.draw_text("WALKBOX", cx, cy, arcade.color.LIME, 12, anchor_x="center", anchor_y="center")
-
-            # Draw hotspot outlines (cyan)
-            from pacframework.core.scene.scene_manager import evaluate_condition
-
-            for hotspot in scene.hotspots:
-                if not evaluate_condition(hotspot.visible_if, self.scene_manager.condition_evaluator):
-                    continue
-                polygon = hotspot.polygon
-                offset_x = 0.0
-                offset_y = 0.0
-                entity = None
-                if hotspot.target_entity_id:
-                    entity = self.scene_manager.get_entity(hotspot.target_entity_id)
-                    if entity:
-                        offset_x = float(entity.x)
-                        offset_y = float(entity.y)
-
-                if polygon and len(polygon.vertices) >= 3:
-                    points = [(float(p.x) + offset_x, float(p.y) + offset_y) for p in polygon.vertices]
-                elif entity:
-                    # Use dynamic relative bounding box
-                    bbox = None
-                    if hasattr(entity, "get_relative_bounding_box") and callable(entity.get_relative_bounding_box):
-                        try:
-                            bbox = entity.get_relative_bounding_box()
-                        except Exception:
-                            bbox = None
-
-                    if isinstance(bbox, (tuple, list)) and len(bbox) == 4:
-                        min_x, min_y, max_x, max_y = bbox
-                    else:
-                        r = float(getattr(entity, "radius", 16.0))
-                        h = r * 4.0
-                        min_x, max_x, min_y, max_y = -r, r, 0.0, h
-
-                    points = [
-                        (min_x + offset_x, min_y + offset_y),
-                        (max_x + offset_x, min_y + offset_y),
-                        (max_x + offset_x, max_y + offset_y),
-                        (min_x + offset_x, max_y + offset_y),
-                    ]
-                else:
-                    continue
-
-                arcade.draw_polygon_outline(points, arcade.color.CYAN, 2.0)
-                cx = sum(p[0] for p in points) / len(points)
-                cy = sum(p[1] for p in points) / len(points)
-                label = hotspot.id
-                if hotspot.name:
-                    label += f" ({hotspot.name})"
-                arcade.draw_text(label, cx, cy, arcade.color.CYAN, 11, anchor_x="center", anchor_y="center")
-
-            # Draw obstacle outlines (red)
-            for obs in self.scene_manager.get_active_obstacles():
-                if len(obs.vertices) >= 3:
-                    obs_points = [(float(p.x), float(p.y)) for p in obs.vertices]
-                    arcade.draw_polygon_outline(obs_points, arcade.color.RED, 2.0)
-                    obs_cx = sum(p[0] for p in obs_points) / len(obs_points)
-                    obs_cy = sum(p[1] for p in obs_points) / len(obs_points)
-                    arcade.draw_text(
-                        "OBSTACLE", obs_cx, obs_cy, arcade.color.RED, 9, anchor_x="center", anchor_y="center"
-                    )
+            self._draw_debug_walkbox(scene.player.walkbox)
+            self._draw_debug_hotspots(scene.hotspots)
+            self._draw_debug_obstacles()
         except RuntimeError as e:
             logger.debug("Skipping draw_debug (no window context): %s", e)
 
@@ -311,7 +315,7 @@ class SceneSection(arcade.Section):
         self.draw_layers(lambda z: z < 0)
 
         # 2. Standard Background layer (fallback/legacy)
-        self.draw_background(width_int, height_int)
+        self.draw_background(width_int, screen_height=height_int)
 
         # 3. Gather gameplay drawables (player + visible scenery drawings from cache)
         from pacframework.core.scene.scene_manager import evaluate_condition
@@ -321,7 +325,7 @@ class SceneSection(arcade.Section):
             drawables.append(self.player_drawable)
 
         for model, renderer in self._scenery_renderers:
-            if evaluate_condition(model.visible_if, self.scene_manager.condition_evaluator):
+            if evaluate_condition(model.visible_if, evaluator=self.scene_manager.condition_evaluator):
                 drawables.append(renderer)
 
         # Sort drawables by ground pivot
@@ -332,7 +336,7 @@ class SceneSection(arcade.Section):
             drawable.draw()
 
         # 4. Standard Foreground layer (fallback/legacy)
-        self.draw_foreground(width_int, height_int)
+        self.draw_foreground(width_int, screen_height=height_int)
 
         # 5. Positive Z-Index Parallax Layers (z > 0)
         self.draw_layers(lambda z: z > 0)
@@ -347,7 +351,7 @@ class SceneSection(arcade.Section):
         return None
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
-        """Handle mouse click in scene section.
+        """Handle mouse click interactions with scene walkboxes, characters, or hotspots.
 
         Args:
             x: Click X coordinate.
@@ -356,7 +360,7 @@ class SceneSection(arcade.Section):
             modifiers: Active modifier keys.
         """
         self._update_scene_assets()
-        hotspot = self.scene_manager.get_hotspot_at(x, y)
+        hotspot = self.scene_manager.get_hotspot_at(x, y=y)
         if hotspot:
             logger.info("Clicked hotspot: %s (%s)", hotspot.id, hotspot.name)
 
@@ -371,17 +375,17 @@ class SceneSection(arcade.Section):
             obstacles = self.scene_manager.get_active_obstacles()
             if walk_to:
                 self.player.set_destination(
-                    walk_to, walkbox, on_arrival=execute_action, obstacles=obstacles
+                    walk_to, walkbox=walkbox, on_arrival=execute_action, obstacles=obstacles
                 ) if self.player else execute_action()
             else:
                 execute_action()
 
-        elif self.scene_manager.is_walkable(x, y):
+        elif self.scene_manager.is_walkable(x, y=y):
             logger.info("Clicked walkable area at (%s, %s)", x, y)
             if self.player:
                 walkbox = self._get_walkbox_data()
                 obstacles = self.scene_manager.get_active_obstacles()
-                self.player.set_destination(Point(x=int(x), y=int(y)), walkbox, obstacles=obstacles)
+                self.player.set_destination(Point(x=int(x), y=int(y)), walkbox=walkbox, obstacles=obstacles)
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:
         """Handle key press in scene section.

@@ -9,7 +9,7 @@ class SceneLoader:
     """Stateless loader to parse and validate game scenes from JSON definitions."""
 
     @staticmethod
-    def load_scene(scenes_path: Path | str, scene_id: str) -> SceneModel:
+    def load_scene(scenes_path: Path | str, *, scene_id: str) -> SceneModel:
         """Load and validate a SceneModel from the specified directory.
 
         Args:

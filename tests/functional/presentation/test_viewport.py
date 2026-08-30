@@ -68,7 +68,7 @@ class TestViewportManager:
 
     def test_compute_letterbox_invalid_zero_dimensions(self) -> None:
         """Safe fallback on zero or negative dimensions."""
-        vp = ViewportManager.compute_letterbox_viewport(0, 0, 1280, 720)
+        vp = ViewportManager.compute_letterbox_viewport(0, window_height=0, virtual_width=1280, virtual_height=720)
         assert vp.width == 0
         assert vp.height == 0
         assert vp.scale == 1.0
@@ -76,7 +76,7 @@ class TestViewportManager:
     def test_screen_to_virtual_unprojection_exact(self) -> None:
         """Screen coordinate unprojection with 1:1 scale."""
         vp = ViewportRect(x=0, y=0, width=1280, height=720, scale=1.0)
-        vx, vy = ViewportManager.screen_to_virtual(640.0, 360.0, vp, 1280, 720)
+        vx, vy = ViewportManager.screen_to_virtual((640.0, 360.0), viewport=vp, virtual_width=1280, virtual_height=720)
         assert vx == pytest.approx(640.0)
         assert vy == pytest.approx(360.0)
 
@@ -85,22 +85,26 @@ class TestViewportManager:
         vp = ViewportRect(x=320, y=0, width=1920, height=1080, scale=1.5)
 
         # Center of game screen (x = 320 + 960 = 1280, y = 540)
-        vx, vy = ViewportManager.screen_to_virtual(1280.0, 540.0, vp, 1280, 720)
+        vx, vy = ViewportManager.screen_to_virtual((1280.0, 540.0), viewport=vp, virtual_width=1280, virtual_height=720)
         assert vx == pytest.approx(640.0)
         assert vy == pytest.approx(360.0)
 
         # Click inside left black bar (x = 100) -> clamped to 0.0
-        vx_clamped, vy_clamped = ViewportManager.screen_to_virtual(100.0, 540.0, vp, 1280, 720, clamp=True)
+        vx_clamped, vy_clamped = ViewportManager.screen_to_virtual(
+            (100.0, 540.0), viewport=vp, virtual_width=1280, virtual_height=720, clamp=True
+        )
         assert vx_clamped == 0.0
         assert vy_clamped == pytest.approx(360.0)
 
         # Click inside left black bar unclamped -> negative virtual x
-        vx_unclamped, _ = ViewportManager.screen_to_virtual(100.0, 540.0, vp, 1280, 720, clamp=False)
+        vx_unclamped, _ = ViewportManager.screen_to_virtual(
+            (100.0, 540.0), viewport=vp, virtual_width=1280, virtual_height=720, clamp=False
+        )
         assert vx_unclamped == pytest.approx((100.0 - 320.0) / 1.5)
 
     def test_virtual_to_screen_projection(self) -> None:
         """Virtual coordinate to screen projection."""
         vp = ViewportRect(x=320, y=0, width=1920, height=1080, scale=1.5)
-        sx, sy = ViewportManager.virtual_to_screen(640.0, 360.0, vp)
+        sx, sy = ViewportManager.virtual_to_screen((640.0, 360.0), viewport=vp)
         assert sx == pytest.approx(1280.0)
         assert sy == pytest.approx(540.0)

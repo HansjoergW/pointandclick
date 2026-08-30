@@ -32,9 +32,9 @@ def test_scene_transition_flow():
         - Player spawn position matches the configured entrance 'scene_primary' in 'scene_secondary'.
         - Scene entities are cleaned and re-registered for the new scene.
     """
-    sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+    sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
     player = PlayerCharacterEntity(x=100.0, y=50.0)
-    section = SceneSection(sm, player)
+    section = SceneSection(sm, player=player)
 
     # 1. Initial scene: scene_primary
     scene_primary = sm.load_scene("scene_primary")

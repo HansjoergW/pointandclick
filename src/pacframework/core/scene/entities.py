@@ -24,7 +24,7 @@ class SpriteSheetAnimator(Protocol):
     frame_width: int
     frame_height: int
 
-    def get_animation_textures(self, action: Any, direction: Any = None) -> list[Any]:
+    def get_animation_textures(self, action: Any, *, direction: Any = None) -> list[Any]:
         """Retrieve the list of texture frames for a specific action and direction."""
         ...
 
@@ -39,6 +39,7 @@ class Entity:
     def __init__(
         self,
         x: float,
+        *,
         y: float,
         scale: float = 1.0,
         radius: float = 16.0,
@@ -78,7 +79,7 @@ class Entity:
         """Get the Y coordinate of the entity's ground pivot point for sorting."""
         return round(self.y + self.ground_offset)
 
-    def set_position(self, x: float, y: float) -> None:
+    def set_position(self, x: float, *, y: float) -> None:
         """Set position directly."""
         self.x = x
         self.y = y
@@ -90,6 +91,7 @@ class StaticSceneryEntity(Entity):
     def __init__(
         self,
         x: float,
+        *,
         y: float,
         scale: float = 1.0,
         radius: float = 16.0,
@@ -110,6 +112,7 @@ class MovingEntity(Entity):
     def __init__(
         self,
         x: float,
+        *,
         y: float,
         speed: float = 100.0,
         scale: float = 1.5,
@@ -212,22 +215,29 @@ class MovingEntity(Entity):
         """Check if entity is currently in motion according to its controller."""
         return self.movement_controller.is_moving
 
-    def set_position(self, x: float, y: float) -> None:
+    def set_position(self, x: float, *, y: float) -> None:
         """Set position directly and clear active movement."""
-        super().set_position(x, y)
+        super().set_position(x, y=y)
         self.waypoints.clear()
         self.on_arrival = None
 
     def set_destination(
         self,
         target: Point,
+        *,
         walkbox: Polygon | None = None,
         on_arrival: Callable[[], None] | None = None,
         obstacles: Sequence[Polygon] | None = None,
     ) -> None:
         """Navigate to target coordinates using the active controller if navigable."""
         if isinstance(self.movement_controller, NavigableMovementController):
-            self.movement_controller.set_destination(self, target, walkbox, on_arrival, obstacles=obstacles)
+            self.movement_controller.set_destination(
+                self,
+                target=target,
+                walkbox=walkbox,
+                on_arrival=on_arrival,
+                obstacles=obstacles,
+            )
         else:
             logger.warning(
                 "set_destination called on %s with non-navigable controller: %s",
@@ -240,7 +250,7 @@ class MovingEntity(Entity):
         if self.paused:
             return
 
-        self.movement_controller.update(delta_time, self)
+        self.movement_controller.update(delta_time, entity=self)
 
     def on_destination_reached(self) -> None:
         """Hook called when final waypoint is reached."""
@@ -267,6 +277,7 @@ class PlayerCharacterEntity(MovingEntity):
     def __init__(
         self,
         x: float = 200.0,
+        *,
         y: float = 150.0,
         speed: float = 160.0,
         radius: float = 16.0,

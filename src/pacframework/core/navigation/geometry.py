@@ -74,7 +74,13 @@ class BoundingBox(BaseModel):
             return {"bottom_left": data[0], "top_right": data[1]}
         return data
 
-    def to_obstacle_polygon(self, ground_pivot_y: float, depth_y: float = 6.0, width: float | None = None) -> Polygon:
+    def to_obstacle_polygon(
+        self,
+        ground_pivot_y: float,
+        *,
+        depth_y: float = 6.0,
+        width: float | None = None,
+    ) -> Polygon:
         """Create a rectangular obstacle polygon at the ground baseline.
 
         Args:
@@ -105,7 +111,13 @@ class BoundingBox(BaseModel):
         )
 
 
-def create_ground_obstacle(center_x: float, ground_pivot_y: float, width: float, depth_y: float = 6.0) -> Polygon:
+def create_ground_obstacle(
+    center_x: float,
+    *,
+    ground_pivot_y: float,
+    width: float,
+    depth_y: float = 6.0,
+) -> Polygon:
     """Create a rectangular obstacle polygon centered around (center_x, ground_pivot_y).
 
     Args:

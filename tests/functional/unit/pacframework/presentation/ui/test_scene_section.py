@@ -17,9 +17,9 @@ class TestSceneSection:
     """Unit tests for SceneSection."""
 
     def test_z_order_sorting(self):
-        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(x=100, y=100)  # ground_pivot = 100 - 10 = 90
-        section = SceneSection(sm, player)
+        section = SceneSection(sm, player=player)
 
         scene = SceneModel(
             id="mock_street",
@@ -83,9 +83,9 @@ class TestSceneSection:
         assert calls == ["custom", "player", "lantern", "lantern"]
 
     def test_load_scene_textures(self):
-        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(x=100, y=100)
-        section = SceneSection(sm, player)
+        section = SceneSection(sm, player=player)
         sm.load_scene("scene_primary")
         section._update_scene_assets()
 
@@ -93,17 +93,17 @@ class TestSceneSection:
         assert section._foreground_texture is not None
 
     def test_draw_scene_layers(self):
-        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(x=100, y=100)
-        section = SceneSection(sm, player)
+        section = SceneSection(sm, player=player)
         sm.load_scene("scene_primary")
-        section.draw_background(640, 360)
-        section.draw_foreground(640, 360)
+        section.draw_background(640, screen_height=360)
+        section.draw_foreground(640, screen_height=360)
 
     def test_debug_mode_toggle(self):
-        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(x=100, y=100)
-        section = SceneSection(sm, player)
+        section = SceneSection(sm, player=player)
         assert section.debug_mode is False
         section.debug_mode = True
         assert section.debug_mode is True
@@ -112,9 +112,9 @@ class TestSceneSection:
         import arcade
 
         win = arcade.Window(640, 360, visible=False)
-        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(x=100, y=100)
-        section = SceneSection(sm, player)
+        section = SceneSection(sm, player=player)
         sm.load_scene("scene_primary")
         section.draw_debug()
         section.debug_mode = True
@@ -122,42 +122,42 @@ class TestSceneSection:
         win.close()
 
     def test_mouse_press_hotspot_and_walkable(self):
-        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(x=100, y=50)
-        section = SceneSection(sm, player)
+        section = SceneSection(sm, player=player)
         sm.load_scene("scene_primary")
 
         action_records = []
         section.on_hotspot_action = lambda hotspot, item: action_records.append((hotspot.id, item))
 
         # Click on door hotspot (polygon [480..544, 70..190]) -> (x=500, y=100)
-        section.on_mouse_press(500, 100, 1, 0)
+        section.on_mouse_press(500, y=100, button=1, modifiers=0)
         assert player.is_moving is True or len(action_records) > 0
 
         # Click on walkable space without hotspot (x=100, y=50)
-        section.on_mouse_press(100, 50, 1, 0)
+        section.on_mouse_press(100, y=50, button=1, modifiers=0)
         assert player.is_moving is True
 
     def test_key_press_debug_toggle(self):
         import arcade
 
-        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(x=100, y=100)
-        section = SceneSection(sm, player)
+        section = SceneSection(sm, player=player)
 
         assert section.debug_mode is False
-        section.on_key_press(arcade.key.F3, 0)
+        section.on_key_press(arcade.key.F3, modifiers=0)
         assert section.debug_mode is True
-        section.on_key_press(arcade.key.D, 0)
+        section.on_key_press(arcade.key.D, modifiers=0)
         assert section.debug_mode is False
 
     def test_draw_debug_with_entity_hotspots(self):
         import arcade
 
         win = arcade.Window(640, 360, visible=False)
-        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(x=100, y=50)
-        section = SceneSection(sm, player)
+        section = SceneSection(sm, player=player)
         sm.load_scene("scene_primary")
         section.debug_mode = True
 
@@ -172,9 +172,9 @@ class TestSceneSection:
         from pacframework.core.scene.models import WorldBoundsModel
 
         win = arcade.Window(640, 360, visible=False)
-        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(x=100, y=50)
-        section = SceneSection(sm, player)
+        section = SceneSection(sm, player=player)
         sm.load_scene("scene_primary")
 
         # Set explicit world bounds on scene
@@ -182,6 +182,6 @@ class TestSceneSection:
             sm.current_scene.scenery.world_bounds = WorldBoundsModel(width=3840, height=720)
 
         section._update_scene_assets()
-        section.draw_background(640, 360)
-        section.draw_foreground(640, 360)
+        section.draw_background(640, screen_height=360)
+        section.draw_foreground(640, screen_height=360)
         win.close()

@@ -46,9 +46,9 @@ def test_cutscene_orchestration_flow():
     """
     ink_runner = InkRunner(STORY_PATH)
     dialog_ui = DefaultDialogUI()
-    sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+    sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
     npc = PlayerCharacterEntity(x=200.0, y=50.0, speed=100.0)
-    sm.register_entity("guide_npc", npc)
+    sm.register_entity("guide_npc", entity=npc)
 
     # EntityResolver adapter
     class SimpleResolver:
@@ -82,7 +82,7 @@ def test_cutscene_orchestration_flow():
     ]
 
     # 1. Start cutscene
-    runner.start_cutscene("test_intro", steps)
+    runner.start_cutscene("test_intro", steps=steps)
     assert runner.is_active() is True
     assert npc.is_moving is True
 

@@ -19,6 +19,7 @@ class ComponentRegistration[TConfig: BaseModel, TComponent]:
     def __init__(
         self,
         type_name: str,
+        *,
         config_model: type[TConfig],
         factory: FactoryCallable[TComponent],
     ) -> None:
@@ -37,6 +38,7 @@ class ComponentRegistry[TConfig: BaseModel, TComponent]:
     def register(
         self,
         type_name: str,
+        *,
         config_model: type[TConfig] | None = None,
         factory: FactoryCallable[TComponent] | None = None,
     ) -> Any:
@@ -110,7 +112,7 @@ class ComponentRegistry[TConfig: BaseModel, TComponent]:
         registration = self.get_registration(str(type_name))
         return registration.factory(config, **kwargs)
 
-    def parse_config(self, data: dict[str, Any], discriminator_key: str = "type") -> TConfig:
+    def parse_config(self, data: dict[str, Any], *, discriminator_key: str = "type") -> TConfig:
         """Parse raw dict data into the appropriate registered Pydantic config model."""
         type_name = data.get(discriminator_key) or data.get(f"{self.name.lower()}_type")
         if not type_name or str(type_name) not in self._registry:

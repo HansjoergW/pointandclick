@@ -16,6 +16,7 @@ drawable_registry: ComponentRegistry[BaseModel, Drawable] = ComponentRegistry(na
 
 def register_drawable(
     type_name: str,
+    *,
     config_model: type[BaseModel] | None = None,
     factory: DrawableFactory | None = None,
 ) -> Any:

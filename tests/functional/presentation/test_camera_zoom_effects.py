@@ -38,10 +38,8 @@ class TestCameraZoomEffects:
 
     def test_cutscene_step_camera_zoom_and_reset(self):
         cam = CameraController(
-            viewport_width=1280,
-            viewport_height=720,
-            world_width=3840,
-            world_height=720,
+            (1280, 720),
+            world_size=(3840, 720),
         )
         resolver = DummyEntityResolver()
 
@@ -63,7 +61,7 @@ class TestCameraZoomEffects:
             ),
         ]
 
-        runner.start_cutscene("zoom_demo", steps)
+        runner.start_cutscene("zoom_demo", steps=steps)
 
         # Step 1 (camera_zoom) immediately advanced to Step 2 (camera_reset),
         # so camera_resolver received zoom_to(2.0, duration=0.5) then reset_zoom(duration=0.5)
@@ -83,7 +81,7 @@ class TestCameraZoomEffects:
             CutsceneStepCameraZoom(action="camera_zoom", zoom=1.5, duration=0.2),
             CutsceneStepCameraReset(action="camera_reset", duration=0.2),
         ]
-        runner.start_cutscene("no_cam", steps)
+        runner.start_cutscene("no_cam", steps=steps)
         assert not runner.is_active()
 
     def test_ink_camera_events_in_gameplay_view(self):
@@ -97,10 +95,8 @@ class TestCameraZoomEffects:
         view.scene_manager = DummyEntityResolver()
 
         cam = CameraController(
-            viewport_width=1280,
-            viewport_height=720,
-            world_width=3840,
-            world_height=720,
+            (1280, 720),
+            world_size=(3840, 720),
         )
         view.camera_controller = cam
 

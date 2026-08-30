@@ -41,7 +41,7 @@ class AssetConfig(BaseModel):
 
         assets_path = Path(assets_dir_raw)
 
-        def resolve(val: Any, default_relative: Path | None) -> Path | None:
+        def resolve(val: Any, *, default_relative: Path | None = None) -> Path | None:
             if val is not None:
                 p = Path(val)
                 return p if p.is_absolute() else (assets_path / p).resolve()
@@ -57,7 +57,7 @@ class AssetConfig(BaseModel):
             else:
                 resolved_scenes = (assets_path / "data" / "scenes").resolve()
         else:
-            resolved_scenes = resolve(scenes_val, None)
+            resolved_scenes = resolve(scenes_val)
 
         # Resolve items_file (default: data/items.json or items.json)
         items_val = data.get("items_file")
@@ -67,11 +67,11 @@ class AssetConfig(BaseModel):
             else:
                 resolved_items = (assets_path / "data" / "items.json").resolve()
         else:
-            resolved_items = resolve(items_val, None)
+            resolved_items = resolve(items_val)
 
         # Resolve player_spritesheet (default: sprites/player/player_sheet.png)
         spritesheet_val = data.get("player_spritesheet")
-        resolved_spritesheet = resolve(spritesheet_val, Path("sprites/player/player_sheet.png"))
+        resolved_spritesheet = resolve(spritesheet_val, default_relative=Path("sprites/player/player_sheet.png"))
 
         # Resolve ink_story_file (default: story/main_story.json if file exists)
         story_val = data.get("ink_story_file")
@@ -79,7 +79,7 @@ class AssetConfig(BaseModel):
             candidate = (assets_path / "story" / "main_story.json").resolve()
             resolved_story = candidate if candidate.is_file() else None
         else:
-            resolved_story = resolve(story_val, None)
+            resolved_story = resolve(story_val)
 
         return {
             **data,

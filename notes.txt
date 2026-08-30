@@ -3,15 +3,8 @@ next steps:
 - angelegte neue Tasks anschauen.
  - Senior Dev Review auf Codeebene (Code selbst, Aufteilung, Naming, Komplexität)
    - keine backwards compatibility, Aliases
-
- - review projekt struktur als ganszes
-   - assetdirectory noch klarer trennen, was gehört zum DemoSpiel
-     -> alles in einem eigenen Verzeichnis
-     -> könnte man sogar das game selbst als ganzes auslagern? eventuell sogar mit eigenem .venv?
-
-- language steuerung funktioniert nicht mehrere
-- tests noch nicht wirklich getrennt -> Task erstellt.
-
+   - x,y immer als konkreter typ punkt (float, float) / dimension (breite, höhe)
+   - Dokumentation der Methoden
 
 - Mauszeiger mit Aktionen
   - aktionen werden automatisch ausgelöst, sollte man nicht mögliche actions wählen können? hoover menü über hotspot?
@@ -21,6 +14,9 @@ next steps:
 - frontmatter für md Files, damit klar ist, was darin enthalten ist.
 
 - commitet zu schnell. ich muss überprüfen und bestätigen können, dass der Task abgeshclossen ist.
+
+- sollen schemas für json files unter src/? haben alle files ein schema? -> config z.B. / alles was Model ist?
+
 
 Sonst:
 - l18n: sollten die dialog-Übersetzungen pro Szene definiert werden? entweder im selben File oder dann in einzelnen Files

@@ -46,12 +46,12 @@ class TestInkRunner:
     def test_get_and_set_variable(self):
         runner = InkRunner(STORY_FILE)
         assert runner.get_variable("has_key") is False
-        runner.set_variable("has_key", True)
+        runner.set_variable("has_key", value=True)
         assert runner.get_variable("has_key") is True
 
     def test_evaluate_knot_with_event(self):
         runner = InkRunner(STORY_FILE)
-        runner.set_variable("knows_key_location", True)
+        runner.set_variable("knows_key_location", value=True)
         _text, events = runner.evaluate_knot("search_alley")
         assert len(events) == 1
         assert events[0] == ("ADD_ITEM", "key")
@@ -79,7 +79,7 @@ class TestInkRunner:
             empty_runner.get_variable("has_key")
 
         with pytest.raises(InkEvaluationError, match="No story loaded"):
-            empty_runner.set_variable("has_key", True)
+            empty_runner.set_variable("has_key", value=True)
 
     def test_evaluate_invalid_knot(self):
         runner = InkRunner(STORY_FILE)

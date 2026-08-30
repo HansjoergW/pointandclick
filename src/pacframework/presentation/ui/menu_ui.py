@@ -19,6 +19,7 @@ class DefaultMenuUI(arcade.Section):
 
     def __init__(
         self,
+        *,
         actions: Sequence[MenuAction] | None = None,
         bar_height: int = 35,
         screen_width: int = 640,
@@ -75,10 +76,10 @@ class DefaultMenuUI(arcade.Section):
         self.loc.set_language(next_code)
 
     def _default_actions(self) -> list[MenuAction]:
-        load_lbl = self.loc.t("ui.menu.load", "Load") if self.loc else "Load"
-        save_lbl = self.loc.t("ui.menu.save", "Save") if self.loc else "Save"
-        quit_lbl = self.loc.t("ui.menu.quit", "Quit") if self.loc else "Quit"
-        about_lbl = self.loc.t("ui.menu.about", "About") if self.loc else "About"
+        load_lbl = self.loc.t("ui.menu.load", default="Load") if self.loc else "Load"
+        save_lbl = self.loc.t("ui.menu.save", default="Save") if self.loc else "Save"
+        quit_lbl = self.loc.t("ui.menu.quit", default="Quit") if self.loc else "Quit"
+        about_lbl = self.loc.t("ui.menu.about", default="About") if self.loc else "About"
 
         curr_lang = self.loc.current_language.upper() if self.loc else "EN"
         lang_lbl = f"Lang: {curr_lang}"
@@ -93,9 +94,9 @@ class DefaultMenuUI(arcade.Section):
 
     def on_draw(self) -> None:
         """Draw the top menu bar overlay."""
-        self.draw(int(self.width), int(self.bottom + self.height))
+        self.draw(screen_width=int(self.width), screen_height=int(self.bottom + self.height))
 
-    def draw_background(self, screen_width: int, screen_height: int, bar_bottom: int) -> None:
+    def draw_background(self, screen_width: int, *, screen_height: int, bar_bottom: int) -> None:
         """Render the background bar and border."""
         bar_rect = arcade.rect.LBWH(0, bar_bottom, screen_width, self.bar_height)
         arcade.draw_rect_filled(bar_rect, (20, 24, 34, 230))
@@ -114,14 +115,14 @@ class DefaultMenuUI(arcade.Section):
             anchor_y="center",
         )
 
-    def draw(self, screen_width: int = 640, screen_height: int = 360) -> None:
+    def draw(self, *, screen_width: int = 640, screen_height: int = 360) -> None:
         """Render the menu bar graphics and action options."""
         if not self.enabled:
             return
 
         try:
             bar_bottom = screen_height - self.bar_height
-            self.draw_background(screen_width, screen_height, bar_bottom)
+            self.draw_background(screen_width, screen_height=screen_height, bar_bottom=bar_bottom)
 
             start_x = 20
             button_width = 80
@@ -136,8 +137,9 @@ class DefaultMenuUI(arcade.Section):
             logger.debug("Skipping MenuUI draw (no window context): %s", e)
 
     def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
-        """Handle mouse motion in top menu bar."""
-        pass
+        """Handle mouse motion inside top menu bar."""
+        self.mouse_x = x
+        self.mouse_y = y
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
         """Handle click on menu buttons."""

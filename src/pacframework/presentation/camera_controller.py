@@ -8,34 +8,29 @@ class CameraController:
 
     def __init__(
         self,
-        viewport_width: float,
-        viewport_height: float,
-        world_width: float,
-        world_height: float,
+        viewport_size: tuple[float, float],
+        *,
+        world_size: tuple[float, float],
         lerp_speed: float = 5.0,
-        deadzone_width: float = 0.0,
-        deadzone_height: float = 0.0,
+        deadzone: tuple[float, float] = (0.0, 0.0),
         pixel_snap: bool = True,
     ) -> None:
         """Initialize CameraController.
 
         Args:
-            viewport_width: Width of the camera viewport in virtual pixels.
-            viewport_height: Height of the camera viewport in virtual pixels.
-            world_width: Total width of the world scene in virtual pixels.
-            world_height: Total height of the world scene in virtual pixels.
+            viewport_size: (width, height) of the camera viewport in virtual pixels.
+            world_size: (width, height) of the world scene in virtual pixels.
             lerp_speed: Smoothing speed multiplier (> 0; higher = faster tracking).
-            deadzone_width: Horizontal deadzone width around the center where target movement doesn't scroll camera.
-            deadzone_height: Vertical deadzone height around the center.
+            deadzone: (width, height) deadzone around center where target movement doesn't scroll camera.
             pixel_snap: If True, snap returned positions to whole integers to prevent pixel jitter.
         """
-        self.viewport_width = float(viewport_width)
-        self.viewport_height = float(viewport_height)
-        self.world_width = float(world_width)
-        self.world_height = float(world_height)
+        self.viewport_width = float(viewport_size[0])
+        self.viewport_height = float(viewport_size[1])
+        self.world_width = float(world_size[0])
+        self.world_height = float(world_size[1])
         self.lerp_speed = float(lerp_speed)
-        self.deadzone_width = float(deadzone_width)
-        self.deadzone_height = float(deadzone_height)
+        self.deadzone_width = float(deadzone[0])
+        self.deadzone_height = float(deadzone[1])
         self.pixel_snap = bool(pixel_snap)
 
         self._target: Any | tuple[float, float] | None = None
@@ -65,7 +60,7 @@ class CameraController:
         self._zoom_elapsed = 0.0
         self._clamp_position()
 
-    def zoom_to(self, target_zoom: float, duration: float = 0.0, speed: float = 3.0) -> None:
+    def zoom_to(self, target_zoom: float, *, duration: float = 0.0, speed: float = 3.0) -> None:
         """Smoothly interpolate camera zoom towards target_zoom.
 
         Args:
@@ -98,7 +93,7 @@ class CameraController:
         """
         return self._zoom
 
-    def set_bounds(self, world_width: float, world_height: float) -> None:
+    def set_bounds(self, world_width: float, *, world_height: float) -> None:
         """Update world boundary dimensions and re-clamp current camera position.
 
         Args:
@@ -117,7 +112,7 @@ class CameraController:
         """
         self._target = target
 
-    def snap_to(self, x: float, y: float) -> None:
+    def snap_to(self, x: float, *, y: float) -> None:
         """Immediately reposition camera center to given coordinate without smoothing.
 
         Args:
@@ -128,6 +123,63 @@ class CameraController:
         self._pos_y = float(y)
         self._clamp_position()
 
+    def _update_zoom_interpolation(self, dt: float) -> None:
+        import math
+
+        if self._zoom == self._target_zoom:
+            return
+
+        if self._zoom_duration > 0.0:
+            self._zoom_elapsed += dt
+            t = min(1.0, self._zoom_elapsed / self._zoom_duration)
+            ease = t * t * (3.0 - 2.0 * t)
+            self._zoom = self._zoom_start + (self._target_zoom - self._zoom_start) * ease
+            if t >= 1.0:
+                self._zoom = self._target_zoom
+                self._zoom_duration = 0.0
+        else:
+            blend_zoom = 1.0 - math.exp(-self._zoom_speed * dt) if self._zoom_speed > 0.0 else 1.0
+            self._zoom += (self._target_zoom - self._zoom) * blend_zoom
+            if abs(self._zoom - self._target_zoom) < 0.001:
+                self._zoom = self._target_zoom
+
+    def _calculate_deadzone_desired(self, target_pos: tuple[float, float]) -> tuple[float, float]:
+        target_x, target_y = target_pos
+        desired_x, desired_y = self._pos_x, self._pos_y
+
+        half_dz_w = self.deadzone_width / 2.0
+        if half_dz_w > 0.0:
+            if target_x > self._pos_x + half_dz_w:
+                desired_x = target_x - half_dz_w
+            elif target_x < self._pos_x - half_dz_w:
+                desired_x = target_x + half_dz_w
+        else:
+            desired_x = target_x
+
+        half_dz_h = self.deadzone_height / 2.0
+        if half_dz_h > 0.0:
+            if target_y > self._pos_y + half_dz_h:
+                desired_y = target_y - half_dz_h
+            elif target_y < self._pos_y - half_dz_h:
+                desired_y = target_y + half_dz_h
+        else:
+            desired_y = target_y
+
+        return desired_x, desired_y
+
+    def _update_position_tracking(self, dt: float) -> None:
+        import math
+
+        if self._target is None:
+            return
+
+        target_pos = self._resolve_target_pos()
+        desired_x, desired_y = self._calculate_deadzone_desired(target_pos)
+
+        blend_pos = 1.0 - math.exp(-self.lerp_speed * dt) if self.lerp_speed > 0.0 else 1.0
+        self._pos_x += (desired_x - self._pos_x) * blend_pos
+        self._pos_y += (desired_y - self._pos_y) * blend_pos
+
     def update(self, dt: float) -> None:
         """Advance camera smoothing towards target position and zoom level.
 
@@ -137,55 +189,8 @@ class CameraController:
         if dt <= 0.0:
             return
 
-        import math
-
-        # 1. Update Zoom Interpolation
-        if self._zoom != self._target_zoom:
-            if self._zoom_duration > 0.0:
-                self._zoom_elapsed += dt
-                t = min(1.0, self._zoom_elapsed / self._zoom_duration)
-                # Smoothstep easing: 3t^2 - 2t^3
-                ease = t * t * (3.0 - 2.0 * t)
-                self._zoom = self._zoom_start + (self._target_zoom - self._zoom_start) * ease
-                if t >= 1.0:
-                    self._zoom = self._target_zoom
-                    self._zoom_duration = 0.0
-            else:
-                blend_zoom = 1.0 - math.exp(-self._zoom_speed * dt) if self._zoom_speed > 0.0 else 1.0
-                self._zoom += (self._target_zoom - self._zoom) * blend_zoom
-                if abs(self._zoom - self._target_zoom) < 0.001:
-                    self._zoom = self._target_zoom
-
-        # 2. Update Position Tracking
-        if self._target is not None:
-            target_x, target_y = self._resolve_target_pos()
-
-            # Compute desired camera center considering deadzone
-            desired_x = self._pos_x
-            desired_y = self._pos_y
-
-            half_dz_w = self.deadzone_width / 2.0
-            if half_dz_w > 0.0:
-                if target_x > self._pos_x + half_dz_w:
-                    desired_x = target_x - half_dz_w
-                elif target_x < self._pos_x - half_dz_w:
-                    desired_x = target_x + half_dz_w
-            else:
-                desired_x = target_x
-
-            half_dz_h = self.deadzone_height / 2.0
-            if half_dz_h > 0.0:
-                if target_y > self._pos_y + half_dz_h:
-                    desired_y = target_y - half_dz_h
-                elif target_y < self._pos_y - half_dz_h:
-                    desired_y = target_y + half_dz_h
-            else:
-                desired_y = target_y
-
-            blend_pos = 1.0 - math.exp(-self.lerp_speed * dt) if self.lerp_speed > 0.0 else 1.0
-            self._pos_x += (desired_x - self._pos_x) * blend_pos
-            self._pos_y += (desired_y - self._pos_y) * blend_pos
-
+        self._update_zoom_interpolation(dt)
+        self._update_position_tracking(dt)
         self._clamp_position()
 
     def get_position(self) -> tuple[float, float]:

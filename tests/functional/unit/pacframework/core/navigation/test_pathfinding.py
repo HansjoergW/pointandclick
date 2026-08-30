@@ -14,27 +14,27 @@ class TestPathfinding:
     def test_clamp_point_inside(self):
         box = Polygon(vertices=[Point(x=0, y=0), Point(x=200, y=0), Point(x=200, y=200), Point(x=0, y=200)])
         pt = Point(x=100, y=100)
-        clamped = clamp_point_to_walkbox(pt, box)
+        clamped = clamp_point_to_walkbox(pt, walkbox=box)
         assert clamped.x == pt.x
         assert clamped.y == pt.y
 
     def test_clamp_point_outside(self):
         box = Polygon(vertices=[Point(x=0, y=0), Point(x=200, y=0), Point(x=200, y=200), Point(x=0, y=200)])
         pt = Point(x=250, y=100)
-        clamped = clamp_point_to_walkbox(pt, box)
+        clamped = clamp_point_to_walkbox(pt, walkbox=box)
         assert clamped.x == 200
         assert clamped.y == 100
 
     def test_clamp_point_outside_obstacles(self):
         obstacle = create_ground_obstacle(center_x=100, ground_pivot_y=100, width=40, depth_y=20)
         pt_inside = Point(x=100, y=100)
-        clamped = clamp_point_outside_obstacles(pt_inside, [obstacle])
+        clamped = clamp_point_outside_obstacles(pt_inside, obstacles=[obstacle])
         # Clamped point should be outside the obstacle
         assert not obstacle.inside(clamped)
 
     def test_find_path_direct_line_of_sight(self):
         box = Polygon(vertices=[Point(x=0, y=0), Point(x=200, y=0), Point(x=200, y=200), Point(x=0, y=200)])
-        path = find_path(Point(x=10, y=10), Point(x=300, y=50), box)
+        path = find_path(Point(x=10, y=10), end=Point(x=300, y=50), walkbox=box)
         assert len(path) == 2
         assert path[0].x == 10
         assert path[0].y == 10
@@ -63,7 +63,7 @@ class TestPathfinding:
         start = Point(x=20, y=80)
         end = Point(x=80, y=20)
 
-        path = find_path(start, end, l_walkbox)
+        path = find_path(start, end=end, walkbox=l_walkbox)
         assert len(path) >= 3
         # Ensure all waypoints and intermediate segments remain inside the walkbox
         for p in path:
@@ -83,7 +83,7 @@ class TestPathfinding:
         start = Point(x=20, y=100)
         end = Point(x=180, y=100)
 
-        path = find_path(start, end, box, obstacles=[obstacle])
+        path = find_path(start, end=end, walkbox=box, obstacles=[obstacle])
         assert len(path) >= 3
         assert path[0] == start
         assert path[-1] == end
@@ -102,8 +102,8 @@ class TestPathfinding:
         start = Point(x=50, y=150)
         end = Point(x=250, y=150)
 
-        small_path = find_path(start, end, box, obstacles=[obstacle], character_radius=4.0)
-        large_path = find_path(start, end, box, obstacles=[obstacle], character_radius=25.0)
+        small_path = find_path(start, end=end, walkbox=box, obstacles=[obstacle], character_radius=4.0)
+        large_path = find_path(start, end=end, walkbox=box, obstacles=[obstacle], character_radius=25.0)
 
         # Both must avoid obstacle
         assert len(small_path) >= 3

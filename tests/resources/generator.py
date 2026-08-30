@@ -65,10 +65,10 @@ def create_solid_image(
 
 def create_lpc_spritesheet(
     path: Path,
+    *,
     rows: int = LPC_MAX_ROWS,
     cols: int = LPC_MAX_COLS,
-    frame_width: int = LPC_FRAME_WIDTH,
-    frame_height: int = LPC_FRAME_HEIGHT,
+    frame_size: tuple[int, int] = (LPC_FRAME_WIDTH, LPC_FRAME_HEIGHT),
     base_blue: int = CHARACTER_BLUE_PLAYER,
 ) -> None:
     """Generate a standard LPC grid-encoded spritesheet.
@@ -88,6 +88,7 @@ def create_lpc_spritesheet(
         base_blue: Blue channel tint for character identification.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
+    frame_width, frame_height = frame_size
     sheet_w = cols * frame_width
     sheet_h = rows * frame_height
     img = Image.new("RGBA", (sheet_w, sheet_h), COLOR_TRANSPARENT)
@@ -117,25 +118,33 @@ def create_lpc_spritesheet(
     img.save(path, format="PNG")
 
 
+def _fill_frame_cell(
+    img: Image.Image,
+    cell_start: tuple[int, int],
+    frame_dim: tuple[int, int],
+    color: tuple[int, int, int, int],
+) -> None:
+    x_start, y_start = cell_start
+    frame_width, frame_height = frame_dim
+    for x in range(x_start, x_start + frame_width):
+        for y in range(y_start, y_start + frame_height):
+            if x == x_start or x == x_start + frame_width - 1 or y == y_start or y == y_start + frame_height - 1:
+                img.putpixel((x, y), COLOR_MANIFEST_FRAME_BORDER)
+            else:
+                img.putpixel((x, y), color)
+
+
 def create_manifest_spritesheet(
     path: Path,
-    rows: int,
-    cols: int,
+    grid_size: tuple[int, int],
+    *,
     frame_width: int,
     frame_height: int,
     base_color: tuple[int, int, int] = (200, 100, 50),
 ) -> None:
-    """Generate a custom grid spritesheet for manifest-driven animations.
-
-    Args:
-        path: Target PNG path.
-        rows: Number of rows.
-        cols: Number of columns.
-        frame_width: Cell width.
-        frame_height: Cell height.
-        base_color: (R, G, B) base identifier tint.
-    """
+    """Generate a custom grid spritesheet for manifest-driven animations."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    rows, cols = grid_size
     sheet_w = cols * frame_width
     sheet_h = rows * frame_height
     img = Image.new("RGBA", (sheet_w, sheet_h), COLOR_TRANSPARENT)
@@ -144,23 +153,10 @@ def create_manifest_spritesheet(
         for col in range(cols):
             x_start = col * frame_width
             y_start = row * frame_height
-
             r_val = min(255, (base_color[0] + (row + 1) * 12) % 256)
             g_val = min(255, (base_color[1] + (col + 1) * 20) % 256)
-            b_val = base_color[2]
-
-            for x in range(x_start, x_start + frame_width):
-                for y in range(y_start, y_start + frame_height):
-                    # Inner 1-pixel border distinction
-                    if (
-                        x == x_start
-                        or x == x_start + frame_width - 1
-                        or y == y_start
-                        or y == y_start + frame_height - 1
-                    ):
-                        img.putpixel((x, y), COLOR_MANIFEST_FRAME_BORDER)
-                    else:
-                        img.putpixel((x, y), (r_val, g_val, b_val, 255))
+            color = (r_val, g_val, base_color[2], 255)
+            _fill_frame_cell(img, (x_start, y_start), (frame_width, frame_height), color)
 
     img.save(path, format="PNG")
 
@@ -205,32 +201,28 @@ def generate_all_synthetic_test_resources() -> None:
     # 3. Animated Manifest Sprites (Dynamic Scenery, Ellipse, Patrol, Stationary, Pickup)
     create_manifest_spritesheet(
         RESOURCES_DIR / "sprites" / "animated" / "ellipse_sprite.png",
-        rows=4,
-        cols=4,
+        (4, 4),
         frame_width=32,
         frame_height=32,
         base_color=(120, 60, 180),
     )
     create_manifest_spritesheet(
         RESOURCES_DIR / "sprites" / "animated" / "patrol_sprite.png",
-        rows=4,
-        cols=3,
+        (4, 3),
         frame_width=32,
         frame_height=32,
         base_color=(150, 120, 80),
     )
     create_manifest_spritesheet(
         RESOURCES_DIR / "sprites" / "animated" / "stationary_sprite.png",
-        rows=2,
-        cols=4,
+        (2, 4),
         frame_width=16,
         frame_height=16,
         base_color=(100, 100, 100),
     )
     create_manifest_spritesheet(
         RESOURCES_DIR / "sprites" / "animated" / "pickup_sprite.png",
-        rows=1,
-        cols=6,
+        (1, 6),
         frame_width=24,
         frame_height=24,
         base_color=(0, 200, 150),

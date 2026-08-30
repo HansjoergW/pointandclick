@@ -53,7 +53,7 @@ def test_player_perspective_scaling_speed_ratio():
 
     controller = DestinationMovementController()
     player.movement_controller = controller
-    controller.set_destination(player, Point(x=200, y=80))
+    controller.set_destination(player, target=Point(x=200, y=80))
 
     # Speed=160 (default), scale_ratio=0.5, move_step = 160.0 * 0.5 * 0.1 = 8.0
     player.update(0.1)

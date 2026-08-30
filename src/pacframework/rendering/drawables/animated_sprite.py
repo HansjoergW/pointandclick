@@ -45,7 +45,8 @@ class AnimatedSpriteDrawingModel(DrawingBaseModel):
     def effective_render_y_offset(self) -> float:
         """Return movement render_y_offset if configured (> 0.0), else character-level render_y_offset."""
         movement_offset = getattr(self.movement, "render_y_offset", 0.0)
-        if movement_offset != 0.0:
+        # Check if offset is non-zero within floating-point tolerance (epsilon = 1e-6)
+        if abs(movement_offset) > 1e-6:
             return float(movement_offset)
         return float(self.render_y_offset)
 
@@ -59,14 +60,14 @@ class AnimatedSpriteDrawable(BaseDrawable):
 
     config_model = AnimatedSpriteDrawingModel
 
-    def __init__(self, model: AnimatedSpriteDrawingModel, scene_manager: Any = None) -> None:
+    def __init__(self, model: AnimatedSpriteDrawingModel, *, scene_manager: Any = None) -> None:
         self.model: AnimatedSpriteDrawingModel = model
         self.scene_manager: Any = scene_manager
         self.entity: MovingEntity | None = None
 
     @classmethod
     def create_component(
-        cls, config: AnimatedSpriteDrawingModel, scene_manager: Any = None, **kwargs: object
+        cls, config: AnimatedSpriteDrawingModel, *, scene_manager: Any = None, **kwargs: object
     ) -> "AnimatedSpriteDrawable":
         """Factory method to instantiate drawable from config."""
         return cls(model=config, scene_manager=scene_manager)
@@ -139,7 +140,7 @@ class AnimatedSpriteDrawable(BaseDrawable):
             movement_controller=controller,
         )
         if self.model.id and self.scene_manager:
-            self.scene_manager.register_entity(self.model.id, self.entity)
+            self.scene_manager.register_entity(self.model.id, entity=self.entity)
 
     def update(self, delta_time: float) -> None:
         """Advance NPC/scenery movement and animation."""

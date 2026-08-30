@@ -37,7 +37,7 @@ class SpriteSheetAnimationProvider(Protocol):
     frame_height: int
 
     def get_animation_textures(
-        self, action: AnimationAction | str, direction: AnimationDirection | None = None
+        self, action: AnimationAction | str, *, direction: AnimationDirection | None = None
     ) -> list[arcade.Texture]:
         """Retrieve the list of textures for a specific action and direction.
 

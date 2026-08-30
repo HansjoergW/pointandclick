@@ -37,6 +37,7 @@ class PACGameplayView(arcade.View):
     def __init__(
         self,
         config: PACGameConfig,
+        *,
         scene_manager: SceneManager | None = None,
         inventory: InventoryManager | None = None,
         player: PlayerCharacterEntity | None = None,
@@ -48,72 +49,104 @@ class PACGameplayView(arcade.View):
         inventory_ui: InventoryUIProtocol | None = None,
         menu_ui: MenuUIProtocol | None = None,
     ) -> None:
-        """Initialize the PACGameplayView with configuration and injected or defaulted subsystems.
-
-        Args:
-            config: PACGameConfig holding paths, resolutions, and defaults.
-            scene_manager: Optional SceneManager instance.
-            inventory: Optional Inventory instance.
-            player: Optional PlayerCharacterEntity instance.
-            ink_runner: Optional InkRunner instance.
-            cutscene_runner: Optional CutsceneRunner instance.
-            loc: Optional LocalizationManager instance.
-            ui: Optional UIContainer bundling UI subsystems.
-            dialog_ui: Optional DialogUIProtocol instance.
-            inventory_ui: Optional InventoryUIProtocol instance.
-            menu_ui: Optional MenuUIProtocol instance.
-        """
+        """Initialize the PACGameplayView with configuration and injected or defaulted subsystems."""
         try:
             super().__init__()
         except RuntimeError:
             self.window = None  # type: ignore[assignment]
         self.config: PACGameConfig = config
 
-        # Initialize or assign LocalizationManager
+        self.loc = self._init_localization(config, loc)
+        self.ink_runner = ink_runner or InkRunner()
+        self.scene_manager = self._init_scene_manager(config, scene_manager)
+        self.inventory = self._init_inventory(config, inventory)
+        self.player = self._init_player(config, player)
+
+        self._init_ui_subsystems(config, ui, dialog_ui, inventory_ui, menu_ui)
+        self._init_viewports_and_cameras(config, cutscene_runner)
+
+    def _init_localization(
+        self,
+        config: PACGameConfig,
+        loc: LocalizationManager | None,
+    ) -> LocalizationManager | None:
         if loc is not None:
-            self.loc: LocalizationManager | None = loc
-        elif config.i18n_dir is not None:
-            self.loc = LocalizationManager(config.i18n_dir, default_language=config.default_language)
-        else:
-            self.loc = None
+            return loc
+        if config.i18n_dir is not None:
+            return LocalizationManager(config.i18n_dir, default_language=config.default_language)
+        return None
 
-        self.ink_runner: InkRunner = ink_runner or InkRunner()
-        self.scene_manager: SceneManager = scene_manager or SceneManager(
-            config.scenes_dir, config.assets_dir, condition_evaluator=self.evaluate_condition_variable
+    def _init_scene_manager(
+        self,
+        config: PACGameConfig,
+        scene_manager: SceneManager | None,
+    ) -> SceneManager:
+        mgr = scene_manager or SceneManager(
+            config.scenes_dir, assets_path=config.assets_dir, condition_evaluator=self.evaluate_condition_variable
         )
-        if self.scene_manager.condition_evaluator is None:
-            self.scene_manager.condition_evaluator = self.evaluate_condition_variable
+        if mgr.condition_evaluator is None:
+            mgr.condition_evaluator = self.evaluate_condition_variable
+        return mgr
 
-        self.inventory: InventoryManager = inventory or InventoryManager(config.items_file, loc=self.loc)
-        if self.inventory.loc is None and self.loc is not None:
-            self.inventory.loc = self.loc
+    def _init_inventory(
+        self,
+        config: PACGameConfig,
+        inventory: InventoryManager | None,
+    ) -> InventoryManager:
+        inv = inventory or InventoryManager(config.items_file, loc=self.loc)
+        if inv.loc is None and self.loc is not None:
+            inv.loc = self.loc
+        return inv
 
+    def _init_player(
+        self,
+        config: PACGameConfig,
+        player: PlayerCharacterEntity | None,
+    ) -> PlayerCharacterEntity:
         if player is not None:
-            self.player = player
-        else:
-            animator = LPCSpriteSheet(config.player_spritesheet)
-            start_x, start_y = config.player_start_position
-            self.player = PlayerCharacterEntity(x=start_x, y=start_y, animator=animator)
+            return player
+        animator = LPCSpriteSheet(config.player_spritesheet)
+        start_x, start_y = config.player_start_position
+        return PlayerCharacterEntity(x=start_x, y=start_y, animator=animator)
 
-        # Resolve UI subsystems
+    def _init_ui_subsystems(
+        self,
+        config: PACGameConfig,
+        ui: UIContainer | None,
+        dialog_ui: DialogUIProtocol | None,
+        inventory_ui: InventoryUIProtocol | None,
+        menu_ui: MenuUIProtocol | None,
+    ) -> None:
         if ui is not None:
             self.dialog_ui = ui.dialog_ui
             self.inventory_ui = ui.inventory_ui
             self.menu_ui = ui.menu_ui
-        else:
-            self.dialog_ui = dialog_ui or DefaultDialogUI(
-                box_height=90, margin=10, screen_width=config.screen_width, loc=self.loc
-            )
-            self.inventory_ui = inventory_ui or DefaultInventoryUI(
-                self.inventory, 45, 110, config.screen_width, config.screen_height, loc=self.loc
-            )
-            self.menu_ui = menu_ui or DefaultMenuUI(
-                bar_height=35, screen_width=config.screen_width, screen_height=config.screen_height, loc=self.loc
-            )
+            return
 
-        # Create SceneSection with configured virtual resolution
-        self.virtual_width: int = config.virtual_width
-        self.virtual_height: int = config.virtual_height
+        self.dialog_ui = dialog_ui or DefaultDialogUI(
+            box_height=90, margin=10, screen_width=config.screen_width, loc=self.loc
+        )
+        self.inventory_ui = inventory_ui or DefaultInventoryUI(
+            self.inventory,
+            bar_height=45,
+            slot_width=110,
+            screen_size=(config.screen_width, config.screen_height),
+            loc=self.loc,
+        )
+        self.menu_ui = menu_ui or DefaultMenuUI(
+            bar_height=35,
+            screen_width=config.screen_width,
+            screen_height=config.screen_height,
+            loc=self.loc,
+        )
+
+    def _init_viewports_and_cameras(
+        self,
+        config: PACGameConfig,
+        cutscene_runner: CutsceneRunner | None,
+    ) -> None:
+        self.virtual_width = config.virtual_width
+        self.virtual_height = config.virtual_height
         self.viewport_rect = ViewportManager.compute_letterbox_viewport(
             window_width=config.window_width,
             window_height=config.window_height,
@@ -121,46 +154,40 @@ class PACGameplayView(arcade.View):
             virtual_height=self.virtual_height,
         )
 
-        # Initialize CameraController
-        self.camera_controller: CameraController = CameraController(
-            viewport_width=self.virtual_width,
-            viewport_height=self.virtual_height,
-            world_width=self.virtual_width,
-            world_height=self.virtual_height,
+        self.camera_controller = CameraController(
+            (self.virtual_width, self.virtual_height),
+            world_size=(self.virtual_width, self.virtual_height),
             lerp_speed=5.0,
-            deadzone_width=160.0,
-            deadzone_height=80.0,
+            deadzone=(160.0, 80.0),
             pixel_snap=True,
         )
         self.camera_controller.set_target(self.player)
 
-        # Setup Cameras (with graceful fallback for headless testing)
-        self.world_camera: arcade.camera.Camera2D | None = None
-        self.gui_camera: arcade.camera.Camera2D | None = None
+        self.world_camera = None
+        self.gui_camera = None
         self._setup_cameras()
 
-        # Create SceneSection with configured resolution and camera controller
-        self.scene_section: SceneSection = SceneSection(
+        self.scene_section = SceneSection(
             self.scene_manager,
-            self.player,
-            self.virtual_width,
-            self.virtual_height,
+            player=self.player,
+            width=self.virtual_width,
+            height=self.virtual_height,
             camera_controller=self.camera_controller,
         )
         self.scene_section.on_hotspot_action = self.handle_hotspot_action
         self.scene_section.get_selected_item = self.inventory_ui.get_selected_item
 
-        # Initialize CutsceneRunner
-        self.cutscene_runner: CutsceneRunner = cutscene_runner or CutsceneRunner(
+        self.cutscene_runner = cutscene_runner or CutsceneRunner(
             entity_resolver=self.scene_manager,
             camera_resolver=self.camera_controller,
             dialog_trigger_fn=self.trigger_dialog_or_knot,
             is_dialog_active_fn=lambda: getattr(self.dialog_ui, "active", getattr(self.dialog_ui, "is_active", False)),
         )
+        self._register_sections_headless_safe()
 
-        # Register sections with Arcade SectionManager if window context is present (headless safety)
+    def _register_sections_headless_safe(self) -> None:
         try:
-            self.section_manager: arcade.SectionManager = arcade.SectionManager(self)
+            self.section_manager = arcade.SectionManager(self)
             self.section_manager.add_section(self.scene_section)
             if isinstance(self.inventory_ui, arcade.Section):
                 self.section_manager.add_section(self.inventory_ui)
@@ -221,6 +248,40 @@ class PACGameplayView(arcade.View):
 
         return False
 
+    def _handle_ink_event(self, event_name: str, event_arg: str) -> None:
+        logger.info("Processing Ink event: %s(%s)", event_name, event_arg)
+        if event_name == "ADD_ITEM":
+            self.inventory.add_item(event_arg)
+            with contextlib.suppress(Exception):
+                self.ink_runner.set_variable(f"has_{event_arg}", value=True)
+        elif event_name == "CHANGE_SCENE":
+            self.change_scene(event_arg)
+        elif event_name == "CAMERA_ZOOM":
+            parts = [p.strip() for p in event_arg.split(",")]
+            zoom_val = float(parts[0]) if parts and parts[0] else 1.5
+            dur_val = float(parts[1]) if len(parts) > 1 and parts[1] else 1.0
+            if len(parts) > 2 and parts[2]:
+                ent = self.scene_manager.get_entity(parts[2])
+                if ent:
+                    self.camera_controller.set_target(ent)
+            self.camera_controller.zoom_to(zoom_val, duration=dur_val)
+        elif event_name == "CAMERA_RESET":
+            dur_val = float(event_arg.strip()) if event_arg and event_arg.strip() else 0.8
+            self.camera_controller.reset_zoom(duration=dur_val)
+
+    def _evaluate_ink_dialog(self, knot_name: str, speaker_name: str | None) -> None:
+        try:
+            text_output, events = self.ink_runner.evaluate_knot(knot_name)
+            if text_output and text_output.strip():
+                raw_text = text_output.strip()
+                resolved_text = self.loc.t(raw_text, default=raw_text) if self.loc else raw_text
+                self.dialog_ui.show_dialog(resolved_text, speaker=speaker_name)
+
+            for event_name, event_arg in events:
+                self._handle_ink_event(event_name, event_arg)
+        except Exception as e:
+            logger.error("Failed to evaluate knot '%s': %s", knot_name, e)
+
     def trigger_dialog_or_knot(self, dialog_payload: str, speaker_name: str | None = None) -> None:
         """Trigger dialogue box or Ink knot evaluation.
 
@@ -228,42 +289,11 @@ class PACGameplayView(arcade.View):
             dialog_payload: Text or 'ink:<knot_name>' identifier.
             speaker_name: Optional name of the speaker.
         """
-        resolved_speaker = self.loc.t(speaker_name, speaker_name) if self.loc and speaker_name else speaker_name
+        resolved_speaker = self.loc.t(speaker_name, default=speaker_name) if self.loc and speaker_name else speaker_name
         if dialog_payload.startswith("ink:"):
-            knot_name = dialog_payload[4:]
-            try:
-                text_output, events = self.ink_runner.evaluate_knot(knot_name)
-                if text_output and text_output.strip():
-                    raw_text = text_output.strip()
-                    resolved_text = self.loc.t(raw_text, raw_text) if self.loc else raw_text
-                    self.dialog_ui.show_dialog(resolved_text, speaker=resolved_speaker)
-
-                for event_name, event_arg in events:
-                    logger.info("Processing Ink event: %s(%s)", event_name, event_arg)
-                    if event_name == "ADD_ITEM":
-                        self.inventory.add_item(event_arg)
-                        with contextlib.suppress(Exception):
-                            self.ink_runner.set_variable(f"has_{event_arg}", True)
-                    elif event_name == "CHANGE_SCENE":
-                        self.change_scene(event_arg)
-                    elif event_name == "CAMERA_ZOOM":
-                        # Format: CAMERA_ZOOM(zoom[, duration[, target_id]])
-                        parts = [p.strip() for p in event_arg.split(",")]
-                        zoom_val = float(parts[0]) if parts and parts[0] else 1.5
-                        dur_val = float(parts[1]) if len(parts) > 1 and parts[1] else 1.0
-                        if len(parts) > 2 and parts[2]:
-                            ent = self.scene_manager.get_entity(parts[2])
-                            if ent:
-                                self.camera_controller.set_target(ent)
-                        self.camera_controller.zoom_to(zoom_val, duration=dur_val)
-                    elif event_name == "CAMERA_RESET":
-                        # Format: CAMERA_RESET([duration])
-                        dur_val = float(event_arg.strip()) if event_arg and event_arg.strip() else 0.8
-                        self.camera_controller.reset_zoom(duration=dur_val)
-            except Exception as e:
-                logger.error("Failed to evaluate knot '%s': %s", knot_name, e)
+            self._evaluate_ink_dialog(dialog_payload[4:], speaker_name=resolved_speaker)
         else:
-            resolved_text = self.loc.t(dialog_payload, dialog_payload) if self.loc else dialog_payload
+            resolved_text = self.loc.t(dialog_payload, default=dialog_payload) if self.loc else dialog_payload
             self.dialog_ui.show_dialog(resolved_text, speaker=resolved_speaker)
 
     def change_scene(self, target_scene: str) -> None:
@@ -276,24 +306,24 @@ class PACGameplayView(arcade.View):
 
         scene = self.scene_manager.load_scene(target_scene)
         self.player.perspective_scaling = scene.player.perspective_scaling
-        self.scene_manager.register_entity("player", self.player)
+        self.scene_manager.register_entity("player", entity=self.player)
         self.scene_section._update_scene_assets()
 
         # Set player spawn position dynamically based on entrances mapping
         spawned = False
         if previous_scene and scene.player.entrances and previous_scene in scene.player.entrances:
             entrance = scene.player.entrances[previous_scene]
-            self.player.set_position(float(entrance.position.x), float(entrance.position.y))
+            self.player.set_position(float(entrance.position.x), y=float(entrance.position.y))
             if entrance.direction:
                 self.player.current_direction = entrance.direction
             spawned = True
 
         if not spawned:
             if scene.player.start_point:
-                self.player.set_position(float(scene.player.start_point.x), float(scene.player.start_point.y))
+                self.player.set_position(float(scene.player.start_point.x), y=float(scene.player.start_point.y))
             else:
                 default_x, default_y = self.config.player_start_position
-                self.player.set_position(default_x, default_y)
+                self.player.set_position(default_x, y=default_y)
 
         # Configure CameraController world bounds and snap to spawn
         if hasattr(self, "camera_controller") and self.camera_controller:
@@ -304,15 +334,15 @@ class PACGameplayView(arcade.View):
                 world_w = float(self.virtual_width)
                 world_h = float(self.virtual_height)
 
-            self.camera_controller.set_bounds(world_w, world_h)
-            self.camera_controller.snap_to(self.player.x, self.player.y)
+            self.camera_controller.set_bounds(world_w, world_height=world_h)
+            self.camera_controller.snap_to(self.player.x, y=self.player.y)
             cam_x, cam_y = self.camera_controller.get_position()
             if self.world_camera is not None:
                 self.world_camera.position = (cam_x, cam_y)
 
         # Check for initial cutscene
         if scene and scene.initial_cutscene and scene.initial_cutscene in scene.cutscenes:
-            self.cutscene_runner.start_cutscene(scene.initial_cutscene, scene.cutscenes[scene.initial_cutscene])
+            self.cutscene_runner.start_cutscene(scene.initial_cutscene, steps=scene.cutscenes[scene.initial_cutscene])
 
         logger.info(
             "Changed scene from '%s' to '%s'. Player at: %s",
@@ -341,6 +371,50 @@ class PACGameplayView(arcade.View):
             except Exception as e:
                 logger.warning("Could not load Ink story: %s", e)
 
+    def _resolve_hotspot_action_payload(
+        self,
+        hotspot: HotspotModel,
+        selected_item: str | None,
+    ) -> str | None:
+        actions: dict[str, str] = hotspot.actions
+        speaker_name: str | None = hotspot.name
+
+        if selected_item:
+            use_key = f"use_item_{selected_item}"
+            if use_key in actions:
+                payload = str(actions[use_key])
+            else:
+                self.inventory_ui.clear_selection()
+                self.trigger_dialog_or_knot(self.config.fallback_use_item_payload, speaker_name=speaker_name)
+                return None
+            self.inventory_ui.clear_selection()
+            return payload
+
+        for key in ("talk", "use", "look", "walk"):
+            if key in actions:
+                return str(actions[key])
+
+        if actions:
+            return str(next(iter(actions.values())))
+        return None
+
+    def _execute_hotspot_action(self, action_payload: str, speaker_name: str | None) -> None:
+        logger.info("Executing hotspot action payload: %s", action_payload)
+        if action_payload.startswith("cutscene:"):
+            cutscene_id = action_payload[9:]
+            scene = self.scene_manager.current_scene
+            if scene and cutscene_id in scene.cutscenes:
+                self.cutscene_runner.start_cutscene(cutscene_id, steps=scene.cutscenes[cutscene_id])
+            else:
+                logger.warning("Cutscene '%s' referenced by hotspot not found.", cutscene_id)
+        elif action_payload.startswith("ink:"):
+            self.trigger_dialog_or_knot(action_payload, speaker_name=speaker_name)
+        elif action_payload.startswith("change_scene:"):
+            target_scene = action_payload[13:]
+            self.change_scene(target_scene)
+        else:
+            self.dialog_ui.show_dialog(action_payload, speaker=speaker_name)
+
     def handle_hotspot_action(self, hotspot: HotspotModel, selected_item: str | None = None) -> None:
         """Process and execute actions triggered by clicking a scene hotspot.
 
@@ -348,53 +422,9 @@ class PACGameplayView(arcade.View):
             hotspot: HotspotModel payload.
             selected_item: Currently selected item ID, or None.
         """
-        actions: dict[str, str] = hotspot.actions
-        speaker_name: str | None = hotspot.name
-        action_payload: str | None = None
-
-        if selected_item:
-            use_key = f"use_item_{selected_item}"
-            if use_key in actions:
-                action_payload = str(actions[use_key])
-            else:
-                # Unmatched item usage: trigger configured fallback payload
-                self.inventory_ui.clear_selection()
-                self.trigger_dialog_or_knot(self.config.fallback_use_item_payload, speaker_name)
-                return
-
-            self.inventory_ui.clear_selection()
-
-        else:
-            # Determine default action priority when no item is selected
-            for key in ("talk", "use", "look", "walk"):
-                if key in actions:
-                    action_payload = str(actions[key])
-                    break
-
-            if not action_payload and actions:
-                action_payload = str(next(iter(actions.values())))
-
-        if not action_payload:
-            return
-
-        logger.info("Executing hotspot action payload: %s", action_payload)
-
-        if action_payload.startswith("cutscene:"):
-            cutscene_id = action_payload[9:]
-            scene = self.scene_manager.current_scene
-            if scene and cutscene_id in scene.cutscenes:
-                self.cutscene_runner.start_cutscene(cutscene_id, scene.cutscenes[cutscene_id])
-            else:
-                logger.warning("Cutscene '%s' referenced by hotspot not found.", cutscene_id)
-
-        elif action_payload.startswith("ink:"):
-            self.trigger_dialog_or_knot(action_payload, speaker_name)
-
-        elif action_payload.startswith("change_scene:"):
-            target_scene = action_payload[13:]
-            self.change_scene(target_scene)
-        else:
-            self.dialog_ui.show_dialog(action_payload, speaker=speaker_name)
+        payload = self._resolve_hotspot_action_payload(hotspot, selected_item)
+        if payload:
+            self._execute_hotspot_action(payload, hotspot.name)
 
     def on_update(self, delta_time: float) -> None:
         """Update game state, player movement, scenery animations and cutscenes.
@@ -418,7 +448,7 @@ class PACGameplayView(arcade.View):
                 if isinstance(renderer, Updatable):
                     renderer.update(delta_time)
 
-    def screen_to_world(self, screen_x: float, screen_y: float) -> tuple[float, float]:
+    def screen_to_world(self, screen_x: float, *, screen_y: float) -> tuple[float, float]:
         """Convert physical screen/window pixel coordinates to virtual world space coordinates.
 
         Args:
@@ -429,9 +459,8 @@ class PACGameplayView(arcade.View):
             Tuple of (world_x, world_y) in virtual world coordinates.
         """
         virt_x, virt_y = ViewportManager.screen_to_virtual(
-            screen_x,
-            screen_y,
-            self.viewport_rect,
+            (screen_x, screen_y),
+            viewport=self.viewport_rect,
             virtual_width=self.virtual_width,
             virtual_height=self.virtual_height,
             clamp=True,
@@ -445,7 +474,7 @@ class PACGameplayView(arcade.View):
             return (world_x, world_y)
         return (virt_x, virt_y)
 
-    def screen_to_gui(self, screen_x: float, screen_y: float) -> tuple[float, float]:
+    def screen_to_gui(self, screen_x: float, *, screen_y: float) -> tuple[float, float]:
         """Convert physical screen/window pixel coordinates to virtual GUI space coordinates.
 
         Args:
@@ -456,9 +485,8 @@ class PACGameplayView(arcade.View):
             Tuple of (gui_x, gui_y) in virtual design resolution coordinates.
         """
         return ViewportManager.screen_to_virtual(
-            screen_x,
-            screen_y,
-            self.viewport_rect,
+            (screen_x, screen_y),
+            viewport=self.viewport_rect,
             virtual_width=self.virtual_width,
             virtual_height=self.virtual_height,
             clamp=True,
@@ -473,7 +501,7 @@ class PACGameplayView(arcade.View):
             dx: Mouse movement delta X.
             dy: Mouse movement delta Y.
         """
-        virt_x, virt_y = self.screen_to_gui(x, y)
+        virt_x, virt_y = self.screen_to_gui(x, screen_y=y)
 
         menu_height = getattr(self.menu_ui, "bar_height", 35)
         top_trigger_y = self.virtual_height - (menu_height // 2)
@@ -527,7 +555,7 @@ class PACGameplayView(arcade.View):
             button: Mouse button identifier.
             modifiers: Active modifier keys.
         """
-        virt_x, virt_y = self.screen_to_world(x, y)
+        virt_x, virt_y = self.screen_to_world(x, screen_y=y)
 
         if hasattr(self, "cutscene_runner") and self.cutscene_runner.is_active():
             if self.dialog_ui.active:
@@ -555,7 +583,7 @@ class PACGameplayView(arcade.View):
             button: Mouse button identifier.
             modifiers: Active modifier keys.
         """
-        virt_x, virt_y = self.screen_to_world(x, y)
+        virt_x, virt_y = self.screen_to_world(x, screen_y=y)
         if hasattr(self.scene_section, "on_mouse_release"):
             self.scene_section.on_mouse_release(round(virt_x), round(virt_y), button, modifiers)
 
@@ -564,7 +592,7 @@ class PACGameplayView(arcade.View):
 
         Args:
             width: New physical window width in pixels.
-            width: New physical window height in pixels.
+            height: New physical window height in pixels.
         """
         self._setup_cameras()
 
@@ -574,27 +602,25 @@ class PACGameplayView(arcade.View):
             self.set_fullscreen(not self.window.fullscreen)
 
     def set_fullscreen(self, fullscreen: bool) -> None:
-        """Explicitly enable or disable fullscreen mode.
-
-        Args:
-            fullscreen: True to enable fullscreen, False for windowed.
-        """
+        """Explicitly set fullscreen mode."""
         if self.window is not None:
             self.window.set_fullscreen(fullscreen)
             self._setup_cameras()
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:
-        """Global key handling and section event delegation.
+        """Delegate keyboard events (modal dialogue advance, debug toggles, fullscreen shortcut).
 
         Args:
-            symbol: Key symbol.
-            modifiers: Key modifiers.
+            symbol: Key symbol pressed.
+            modifiers: Active modifier keys.
         """
-        if symbol == arcade.key.F11:
-            self.toggle_fullscreen()
-        elif symbol == arcade.key.ESCAPE and self.window:
-            self.window.close()
-        elif self.dialog_ui.active:
+        if self.dialog_ui.active:
             self.dialog_ui.on_key_press(symbol, modifiers)
+            return
+
+        if symbol == arcade.key.F3:
+            self.scene_section.debug_mode = not self.scene_section.debug_mode
+        elif symbol == arcade.key.F11:
+            self.toggle_fullscreen()
         else:
             self.scene_section.on_key_press(symbol, modifiers)

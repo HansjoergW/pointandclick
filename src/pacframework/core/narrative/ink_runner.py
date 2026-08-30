@@ -58,13 +58,13 @@ class InkRunner:
         """
         path = Path(json_file_path)
         if not path.exists():
-            raise InkEvaluationError(str(json_file_path), f"File not found: '{json_file_path}'")
+            raise InkEvaluationError(str(json_file_path), message=f"File not found: '{json_file_path}'")
 
         try:
             self.story = story_from_file(str(path))
             logger.info("Loaded Ink story from: %s", path)
         except Exception as e:
-            raise InkEvaluationError(str(json_file_path), f"Failed to load story: {e}") from e
+            raise InkEvaluationError(str(json_file_path), message=f"Failed to load story: {e}") from e
 
     def load_story_string(self, json_string: str) -> None:
         """Load a compiled Ink story directly from a JSON string.
@@ -79,7 +79,7 @@ class InkRunner:
             self.story = Story(json_string)
             logger.info("Loaded Ink story from JSON string")
         except Exception as e:
-            raise InkEvaluationError("JSON_STRING", f"Failed to load story from string: {e}") from e
+            raise InkEvaluationError("JSON_STRING", message=f"Failed to load story from string: {e}") from e
 
     def evaluate_knot(self, knot_name: str) -> tuple[str, list[tuple[str, str]]]:
         """Evaluate an Ink knot or stitch by name.
@@ -94,7 +94,7 @@ class InkRunner:
             InkEvaluationError: If no story is loaded or evaluation fails.
         """
         if not self.story:
-            raise InkEvaluationError(knot_name, "No story loaded")
+            raise InkEvaluationError(knot_name, message="No story loaded")
 
         try:
             self.story.choose_path_string(knot_name)
@@ -112,7 +112,7 @@ class InkRunner:
             logger.debug("Evaluated knot '%s': %d chars, %d events", knot_name, len(full_text), len(events))
             return full_text, events
         except Exception as e:
-            raise InkEvaluationError(knot_name, str(e)) from e
+            raise InkEvaluationError(knot_name, message=str(e)) from e
 
     def get_variable(self, name: str) -> Any:
         """Get an Ink variable value.
@@ -127,14 +127,14 @@ class InkRunner:
             InkEvaluationError: If no story is loaded or variable access fails.
         """
         if not self.story:
-            raise InkEvaluationError(name, "No story loaded")
+            raise InkEvaluationError(name, message="No story loaded")
 
         try:
             return self.story.get_variable(name)
         except Exception as e:
-            raise InkEvaluationError(name, f"Failed to get variable: {e}") from e
+            raise InkEvaluationError(name, message=f"Failed to get variable: {e}") from e
 
-    def set_variable(self, name: str, value: Any) -> None:
+    def set_variable(self, name: str, *, value: Any) -> None:
         """Set an Ink variable value.
 
         Args:
@@ -145,10 +145,10 @@ class InkRunner:
             InkEvaluationError: If no story is loaded or variable setting fails.
         """
         if not self.story:
-            raise InkEvaluationError(name, "No story loaded")
+            raise InkEvaluationError(name, message="No story loaded")
 
         try:
             self.story.set_variable(name, value)
             logger.debug("Set Ink variable '%s' = %s", name, value)
         except Exception as e:
-            raise InkEvaluationError(name, f"Failed to set variable: {e}") from e
+            raise InkEvaluationError(name, message=f"Failed to set variable: {e}") from e

@@ -15,7 +15,7 @@ class MovementController(ABC):
         self.on_arrival: Callable[[], None] | None = None
 
     @abstractmethod
-    def update(self, delta_time: float, entity: "MovingEntity") -> None:
+    def update(self, delta_time: float, *, entity: "MovingEntity") -> None:
         """Update position, direction, and animation state of the entity."""
         pass
 
@@ -47,6 +47,7 @@ class NavigableMovementController(Protocol):
     def set_destination(
         self,
         entity: "MovingEntity",
+        *,
         target: Point,
         walkbox: Polygon | None = None,
         on_arrival: Callable[[], None] | None = None,
@@ -59,7 +60,7 @@ class NavigableMovementController(Protocol):
 class StaticMovementController(MovementController):
     """Movement controller for static entities."""
 
-    def update(self, delta_time: float, entity: "MovingEntity") -> None:
+    def update(self, delta_time: float, *, entity: "MovingEntity") -> None:
         """No-op update for static entities."""
         pass
 

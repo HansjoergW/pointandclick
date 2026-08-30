@@ -89,7 +89,7 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
             raise
 
     def get_animation_textures(
-        self, action: AnimationAction | str, direction: AnimationDirection | None = None
+        self, action: AnimationAction | str, *, direction: AnimationDirection | None = None
     ) -> list[arcade.Texture]:
         """Retrieve the list of textures for a specific action and direction.
 
@@ -133,7 +133,7 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
 
         raise ActionNotAvailable(
             action_str,
-            f"Sprite manifest {self.manifest_path} does not support action '{action_str}'",
+            message=f"Sprite manifest {self.manifest_path} does not support action '{action_str}'",
         )
 
     def get_idle_texture(self, direction: AnimationDirection = AnimationDirection.SOUTH) -> arcade.Texture:
@@ -152,7 +152,7 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
 
         # Try to resolve idle from WAIT action
         try:
-            wait_textures = self.get_animation_textures(AnimationAction.WAIT, direction)
+            wait_textures = self.get_animation_textures(AnimationAction.WAIT, direction=direction)
             if wait_textures:
                 return wait_textures[0]
         except ActionNotAvailable:
@@ -160,7 +160,7 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
 
         # Try to resolve idle from WALK action
         try:
-            walk_textures = self.get_animation_textures(AnimationAction.WALK, direction)
+            walk_textures = self.get_animation_textures(AnimationAction.WALK, direction=direction)
             if walk_textures:
                 return walk_textures[0]
         except ActionNotAvailable:
@@ -168,5 +168,5 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
 
         raise ActionNotAvailable(
             "idle",
-            f"Idle texture unavailable on {self.manifest_path}",
+            message=f"Idle texture unavailable for direction {direction.value} on {self.manifest_path}",
         )

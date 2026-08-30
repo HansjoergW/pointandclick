@@ -70,6 +70,7 @@ class DefaultDialogUI(arcade.Section):
     def show_dialog(
         self,
         text: str,
+        *,
         speaker: str | None = None,
         on_advance: Callable[[], None] | None = None,
     ) -> None:
@@ -115,9 +116,12 @@ class DefaultDialogUI(arcade.Section):
 
     def on_draw(self) -> None:
         """Draw the dialogue textbox overlay if active."""
-        self.draw(int(self.width + 2 * self.margin), int(self.height + 2 * self.margin))
+        self.draw(
+            screen_width=int(self.width + 2 * self.margin),
+            screen_height=int(self.height + 2 * self.margin),
+        )
 
-    def draw(self, screen_width: int = 640, screen_height: int = 360) -> None:
+    def draw(self, *, screen_width: int = 640, screen_height: int = 360) -> None:
         """Render the dialogue box graphics and text.
 
         Args:
@@ -145,7 +149,7 @@ class DefaultDialogUI(arcade.Section):
             # Draw Speaker Name (if present)
             text_start_y = y + height - 20
             if self.speaker:
-                resolved_speaker = self.loc.t(self.speaker, self.speaker) if self.loc else self.speaker
+                resolved_speaker = self.loc.t(self.speaker, default=self.speaker) if self.loc else self.speaker
                 speaker_text = f"【 {resolved_speaker} 】"
                 speaker_color = (255, 215, 0, 255)
                 arcade.draw_text(
@@ -160,7 +164,7 @@ class DefaultDialogUI(arcade.Section):
 
             # Draw Dialogue Text
             dialogue_color = (240, 240, 240, 255)
-            resolved_text = self.loc.t(self.text, self.text) if self.loc else self.text
+            resolved_text = self.loc.t(self.text, default=self.text) if self.loc else self.text
             arcade.draw_text(
                 resolved_text,
                 x + 12,
@@ -173,7 +177,7 @@ class DefaultDialogUI(arcade.Section):
 
             # Draw prompt hint in bottom right
             default_prompt = "[ Klick / LEERTASTE ]"
-            hint_text = self.loc.t("ui.dialog.prompt", default_prompt) if self.loc else default_prompt
+            hint_text = self.loc.t("ui.dialog.prompt", default=default_prompt) if self.loc else default_prompt
             hint_color = (160, 160, 160, 200)
             arcade.draw_text(
                 hint_text,
@@ -195,7 +199,7 @@ class DefaultDialogUI(arcade.Section):
         if symbol in (arcade.key.SPACE, arcade.key.ENTER):
             self.advance()
 
-    def handle_click(self, x: float, y: float, screen_width: int = 640) -> bool:
+    def handle_click(self, x: float, *, y: float, screen_width: int = 640) -> bool:
         """Handle click event for manual advance trigger.
 
         Args:

@@ -102,7 +102,7 @@ def test_localization_manager_fallback(tmp_path: Path) -> None:
     assert loc.t("item.fallback") == "Fallback Value"
 
     # Non-existent key with default
-    assert loc.t("non.existent.key", "Custom Default") == "Custom Default"
+    assert loc.t("non.existent.key", default="Custom Default") == "Custom Default"
 
     # Non-existent key without default returns the key itself
     assert loc.t("non.existent.key") == "non.existent.key"

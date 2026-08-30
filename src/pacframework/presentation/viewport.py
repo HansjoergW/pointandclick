@@ -20,6 +20,7 @@ class ViewportManager:
     @staticmethod
     def compute_letterbox_viewport(
         window_width: int,
+        *,
         window_height: int,
         virtual_width: int = 1280,
         virtual_height: int = 720,
@@ -59,8 +60,8 @@ class ViewportManager:
 
     @staticmethod
     def screen_to_virtual(
-        screen_x: float,
-        screen_y: float,
+        screen_pos: tuple[float, float],
+        *,
         viewport: ViewportRect,
         virtual_width: int = 1280,
         virtual_height: int = 720,
@@ -69,8 +70,7 @@ class ViewportManager:
         """Transform physical screen/window pixel coordinates to virtual design coordinates.
 
         Args:
-            screen_x: Physical mouse/pointer X coordinate in window space.
-            screen_y: Physical mouse/pointer Y coordinate in window space.
+            screen_pos: Physical mouse/pointer (screen_x, screen_y) in window space.
             viewport: ViewportRect computed for the current window size.
             virtual_width: Virtual design width.
             virtual_height: Virtual design height.
@@ -82,6 +82,7 @@ class ViewportManager:
         if viewport.scale <= 0.0:
             return (0.0, 0.0)
 
+        screen_x, screen_y = screen_pos
         # Unproject relative to viewport offset and scale
         virt_x = (screen_x - viewport.x) / viewport.scale
         virt_y = (screen_y - viewport.y) / viewport.scale
@@ -94,20 +95,20 @@ class ViewportManager:
 
     @staticmethod
     def virtual_to_screen(
-        virtual_x: float,
-        virtual_y: float,
+        virtual_pos: tuple[float, float],
+        *,
         viewport: ViewportRect,
     ) -> tuple[float, float]:
         """Transform virtual design coordinates to physical screen pixel coordinates.
 
         Args:
-            virtual_x: Coordinate X in virtual design space.
-            virtual_y: Coordinate Y in virtual design space.
+            virtual_pos: (virtual_x, virtual_y) tuple in virtual design space.
             viewport: ViewportRect computed for the current window size.
 
         Returns:
             Tuple of (screen_x, screen_y).
         """
+        virtual_x, virtual_y = virtual_pos
         screen_x = viewport.x + (virtual_x * viewport.scale)
         screen_y = viewport.y + (virtual_y * viewport.scale)
         return (screen_x, screen_y)

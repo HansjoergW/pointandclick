@@ -63,10 +63,10 @@ def test_solid_image_and_cutouts(tmp_path: Path):
     create_solid_image(test_img, 100, 100, color=COLOR_FG_PRIMARY, cutouts=[(20, 20, 80, 80)])
 
     # Corner pixel should be opaque foreground color
-    assert_pixel_color(test_img, 0, 0, COLOR_FG_PRIMARY)
+    assert_pixel_color(test_img, (0, 0), COLOR_FG_PRIMARY)
 
     # Center cutout should be fully transparent (Alpha = 0)
-    assert_pixel_color(test_img, 50, 50, COLOR_TRANSPARENT)
+    assert_pixel_color(test_img, (50, 50), COLOR_TRANSPARENT)
 
 
 def test_lpc_color_encoding_and_math_prediction(tmp_path: Path):
@@ -82,8 +82,7 @@ def test_lpc_color_encoding_and_math_prediction(tmp_path: Path):
         test_sheet,
         rows=LPC_MAX_ROWS,
         cols=LPC_MAX_COLS,
-        frame_width=LPC_FRAME_WIDTH,
-        frame_height=LPC_FRAME_HEIGHT,
+        frame_size=(LPC_FRAME_WIDTH, LPC_FRAME_HEIGHT),
         base_blue=CHARACTER_BLUE_PLAYER,
     )
 
@@ -94,19 +93,19 @@ def test_lpc_color_encoding_and_math_prediction(tmp_path: Path):
     y_offset = row * LPC_FRAME_HEIGHT
 
     # Left half: R = (8+1)*10 = 90, G = 0, B = 180, A = 255
-    expected_left = calculate_lpc_expected_color(row, col, cell_x=10, cell_y=10, base_blue=CHARACTER_BLUE_PLAYER)
+    expected_left = calculate_lpc_expected_color((row, col), (10, 10), base_blue=CHARACTER_BLUE_PLAYER)
     assert expected_left == (90, 0, CHARACTER_BLUE_PLAYER, 255)
-    assert_pixel_color(test_sheet, x_offset + 10, y_offset + 10, expected_left)
+    assert_pixel_color(test_sheet, (x_offset + 10, y_offset + 10), expected_left)
 
     # Right half: R = 0, G = (2+1)*15 = 45, B = 180, A = 255
-    expected_right = calculate_lpc_expected_color(row, col, cell_x=45, cell_y=10, base_blue=CHARACTER_BLUE_PLAYER)
+    expected_right = calculate_lpc_expected_color((row, col), (45, 10), base_blue=CHARACTER_BLUE_PLAYER)
     assert expected_right == (0, 45, CHARACTER_BLUE_PLAYER, 255)
-    assert_pixel_color(test_sheet, x_offset + 45, y_offset + 10, expected_right)
+    assert_pixel_color(test_sheet, (x_offset + 45, y_offset + 10), expected_right)
 
     # Pivot anchor at bottom-center (cell_x=32, cell_y=63) -> COLOR_GROUND_PIVOT_ANCHOR
-    expected_pivot = calculate_lpc_expected_color(row, col, cell_x=32, cell_y=63, base_blue=CHARACTER_BLUE_PLAYER)
+    expected_pivot = calculate_lpc_expected_color((row, col), (32, 63), base_blue=CHARACTER_BLUE_PLAYER)
     assert expected_pivot == COLOR_GROUND_PIVOT_ANCHOR
-    assert_pixel_color(test_sheet, x_offset + 32, y_offset + 63, expected_pivot)
+    assert_pixel_color(test_sheet, (x_offset + 32, y_offset + 63), expected_pivot)
 
 
 def test_manifest_spritesheet_generation(tmp_path: Path):
@@ -118,10 +117,10 @@ def test_manifest_spritesheet_generation(tmp_path: Path):
     Then: Outer border pixels are white and interior cell pixels are tinted.
     """
     test_manifest_sheet = tmp_path / "test_manifest.png"
-    create_manifest_spritesheet(test_manifest_sheet, rows=2, cols=2, frame_width=16, frame_height=16)
+    create_manifest_spritesheet(test_manifest_sheet, (2, 2), frame_width=16, frame_height=16)
 
     # Outer border of cell (0,0) is white COLOR_MANIFEST_FRAME_BORDER
-    assert_pixel_color(test_manifest_sheet, 0, 0, COLOR_MANIFEST_FRAME_BORDER)
+    assert_pixel_color(test_manifest_sheet, (0, 0), COLOR_MANIFEST_FRAME_BORDER)
     # Inner content pixel is tinted
     inner_color = get_pixel_color(test_manifest_sheet, 5, 5)
     assert inner_color[3] == 255

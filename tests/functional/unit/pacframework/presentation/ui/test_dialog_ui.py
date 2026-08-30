@@ -31,11 +31,11 @@ class TestDialogUI:
     def test_handle_click(self):
         ui = DefaultDialogUI()
         ui.show_dialog("Text")
-        assert ui.handle_click(100, 50, 640) is True
+        assert ui.handle_click(100, y=50, screen_width=640) is True
         assert ui.active is False
 
     def test_draw_headless(self):
         ui = DefaultDialogUI()
-        ui.draw(640, 360)
+        ui.draw(screen_width=640, screen_height=360)
         ui.show_dialog("Text", speaker="Test")
-        ui.draw(640, 360)
+        ui.draw(screen_width=640, screen_height=360)

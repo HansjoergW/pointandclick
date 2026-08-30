@@ -49,7 +49,8 @@ class MovingImageDrawingModel(DrawingBaseModel):
     def effective_render_y_offset(self) -> float:
         """Return movement render_y_offset if configured (> 0.0), else drawing-level render_y_offset."""
         movement_offset = getattr(self.movement, "render_y_offset", 0.0)
-        if movement_offset != 0.0:
+        # Check if offset is non-zero within floating-point tolerance (epsilon = 1e-6)
+        if abs(movement_offset) > 1e-6:
             return float(movement_offset)
         return float(self.render_y_offset)
 
@@ -63,7 +64,7 @@ class MovingImageDrawable(BaseDrawable):
 
     config_model = MovingImageDrawingModel
 
-    def __init__(self, model: MovingImageDrawingModel, scene_manager: Any = None) -> None:
+    def __init__(self, model: MovingImageDrawingModel, *, scene_manager: Any = None) -> None:
         self.model: MovingImageDrawingModel = model
         self.scene_manager: Any = scene_manager
         self.entity: MovingEntity | None = None
@@ -71,7 +72,7 @@ class MovingImageDrawable(BaseDrawable):
 
     @classmethod
     def create_component(
-        cls, config: MovingImageDrawingModel, scene_manager: Any = None, **kwargs: object
+        cls, config: MovingImageDrawingModel, *, scene_manager: Any = None, **kwargs: object
     ) -> "MovingImageDrawable":
         """Factory method to instantiate drawable from config."""
         return cls(model=config, scene_manager=scene_manager)
@@ -121,7 +122,7 @@ class MovingImageDrawable(BaseDrawable):
             movement_controller=controller,
         )
         if self.model.id and self.scene_manager:
-            self.scene_manager.register_entity(self.model.id, self.entity)
+            self.scene_manager.register_entity(self.model.id, entity=self.entity)
 
     def update(self, delta_time: float) -> None:
         """Advance moving image entity movement."""
@@ -156,4 +157,4 @@ class MovingImageDrawable(BaseDrawable):
             bottom_left=Point(x=int(self.entity.x - width / 2.0), y=int(render_y)),
             top_right=Point(x=int(self.entity.x + width / 2.0), y=int(render_y + height)),
         )
-        StaticImageRenderer.draw_texture(self._texture, drawbox)
+        StaticImageRenderer.draw_texture(self._texture, drawbox=drawbox)

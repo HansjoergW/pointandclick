@@ -20,7 +20,7 @@ class SceneNotFoundError(EngineError):
 class HotspotError(EngineError):
     """Raised when a hotspot definition is invalid or missing."""
 
-    def __init__(self, hotspot_id: str, message: str = "") -> None:
+    def __init__(self, hotspot_id: str, *, message: str = "") -> None:
         self.hotspot_id = hotspot_id
         detail = f": {message}" if message else ""
         super().__init__(f"Hotspot error for '{hotspot_id}'{detail}")
@@ -29,7 +29,7 @@ class HotspotError(EngineError):
 class InkEvaluationError(EngineError):
     """Raised when an Ink knot evaluation fails."""
 
-    def __init__(self, knot_name: str, message: str = "") -> None:
+    def __init__(self, knot_name: str, *, message: str = "") -> None:
         self.knot_name = knot_name
         detail = f": {message}" if message else ""
         super().__init__(f"Ink evaluation error at knot '{knot_name}'{detail}")
@@ -38,7 +38,7 @@ class InkEvaluationError(EngineError):
 class InventoryError(EngineError):
     """Raised when an inventory operation fails."""
 
-    def __init__(self, item_id: str, message: str = "") -> None:
+    def __init__(self, item_id: str, *, message: str = "") -> None:
         self.item_id = item_id
         detail = f": {message}" if message else ""
         super().__init__(f"Inventory error for item '{item_id}'{detail}")
@@ -55,7 +55,7 @@ class AssetNotFoundError(EngineError):
 class SchemaValidationError(EngineError):
     """Raised when a JSON file fails schema validation."""
 
-    def __init__(self, file_path: str, message: str = "") -> None:
+    def __init__(self, file_path: str, *, message: str = "") -> None:
         self.file_path = file_path
         detail = f": {message}" if message else ""
         super().__init__(f"Schema validation failed for '{file_path}'{detail}")
@@ -64,7 +64,7 @@ class SchemaValidationError(EngineError):
 class ActionNotAvailable(EngineError):
     """Raised when an requested animation action is not available for a sprite."""
 
-    def __init__(self, action: str, message: str = "") -> None:
+    def __init__(self, action: str, *, message: str = "") -> None:
         self.action = action
         detail = f": {message}" if message else ""
         super().__init__(f"Action '{action}' is not available{detail}")

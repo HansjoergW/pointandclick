@@ -15,4 +15,4 @@ def test_demo_game_referenced_knots_exist() -> None:
     scenes_dir = GAME_ROOT / "assets" / "data" / "scenes"
     story_path = GAME_ROOT / "assets" / "story" / "main_story.json"
 
-    validate_ink_knots(story_path, scenes_dir)
+    validate_ink_knots(story_path, scenes_dir=scenes_dir)

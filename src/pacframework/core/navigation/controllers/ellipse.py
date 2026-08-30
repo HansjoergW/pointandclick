@@ -41,6 +41,7 @@ class EllipseMovementController(MovementController):
     def __init__(
         self,
         center: Point,
+        *,
         radius_x: float,
         radius_y: float,
         render_y_offset: float = 0.0,
@@ -63,6 +64,7 @@ class EllipseMovementController(MovementController):
     def create_component(
         cls,
         config: EllipseMovementConfig,
+        *,
         render_y_offset: float | None = None,
         **kwargs: object,
     ) -> "EllipseMovementController":
@@ -144,7 +146,7 @@ class EllipseMovementController(MovementController):
             self._current_drift_dir = new_dir
             self._drift_persistence_steps = 1
 
-    def update(self, delta_time: float, entity: "MovingEntity") -> None:
+    def update(self, delta_time: float, *, entity: "MovingEntity") -> None:
         if entity.paused:
             return
 

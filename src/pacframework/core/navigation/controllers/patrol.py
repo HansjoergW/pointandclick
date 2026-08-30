@@ -29,6 +29,7 @@ class PatrolMovementController(MovementController):
     def __init__(
         self,
         patrol_path: list[Point],
+        *,
         patrol_mode: Literal["pingpong", "loop"] = "pingpong",
     ) -> None:
         self.patrol_path: list[Point] = patrol_path
@@ -64,7 +65,7 @@ class PatrolMovementController(MovementController):
         target = self.patrol_path[self._current_patrol_idx]
         self._waypoints = [target]
 
-    def update(self, delta_time: float, entity: "MovingEntity") -> None:
+    def update(self, delta_time: float, *, entity: "MovingEntity") -> None:
         if entity.paused:
             return
 

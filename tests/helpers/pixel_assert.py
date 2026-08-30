@@ -41,9 +41,9 @@ def get_pixel_color(image: Image.Image | Path | str, x: int, y: int) -> tuple[in
 
 def assert_pixel_color(
     image: Image.Image | Path | str,
-    x: int,
-    y: int,
+    point: tuple[int, int],
     expected_color: tuple[int, int, int, int],
+    *,
     tolerance: int = 0,
     debug_export_path: Path | None = None,
 ) -> None:
@@ -60,6 +60,7 @@ def assert_pixel_color(
     Raises:
         AssertionError: If pixel color deviates beyond tolerance.
     """
+    x, y = point
     actual = get_pixel_color(image, x, y)
 
     diff = [abs(a - b) for a, b in zip(actual, expected_color, strict=False)]
@@ -75,10 +76,9 @@ def assert_pixel_color(
 
 
 def calculate_lpc_expected_color(
-    row: int,
-    col: int,
-    cell_x: int,
-    cell_y: int,
+    grid_pos: tuple[int, int],
+    cell_pos: tuple[int, int],
+    *,
     frame_width: int = LPC_FRAME_WIDTH,
     frame_height: int = LPC_FRAME_HEIGHT,
     base_blue: int = CHARACTER_BLUE_PLAYER,
@@ -98,13 +98,14 @@ def calculate_lpc_expected_color(
         Expected (R, G, B, A) color tuple.
     """
     # Check bottom-center anchor
+    row, col = grid_pos
+    cell_x, cell_y = cell_pos
     if cell_x == frame_width // 2 and cell_y == frame_height - 1:
         return COLOR_GROUND_PIVOT_ANCHOR
 
-    r_val = min(255, (row + 1) * LPC_ROW_STEP_MULTIPLIER)
-    g_val = min(255, (col + 1) * LPC_COL_STEP_MULTIPLIER)
-
     if cell_x < frame_width // 2:
+        r_val = min(255, (row + 1) * LPC_ROW_STEP_MULTIPLIER)
         return (r_val, 0, base_blue, 255)
-    else:
-        return (0, g_val, base_blue, 255)
+
+    g_val = min(255, (col + 1) * LPC_COL_STEP_MULTIPLIER)
+    return (0, g_val, base_blue, 255)

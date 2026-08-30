@@ -192,3 +192,34 @@ def process_order(item, qty, price, disc, tax, user, addr, pay, notify):
 
 ---
 
+## CDE-PYT-007 Named and Keyword-Only Arguments
+**Description:** Functions and methods must use keyword-only argument separators (`*`) for parameters beyond the primary target to prevent parameter order hallucinations. Callers must supply parameters by name.
+
+### Examples
+#### Good
+> [!TIP]
+> Keyword-only separator ensures explicit parameter naming at call sites.
+```python
+def configure_entity(entity: Entity, *, speed: float = 100.0, scale: float = 1.0) -> None:
+    ...
+
+configure_entity(player, speed=150.0, scale=1.2)
+```
+
+#### Bad
+> [!WARNING]
+> Positional primitive parameters leading to silent order errors.
+```python
+def configure_entity(entity: Entity, speed: float, scale: float) -> None:
+    ...
+
+configure_entity(player, 1.2, 150.0)  # Inverted speed and scale
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-007-C-01 | Verify functions define at most 1 positional argument via Ruff `max-positional-args = 1`. | Tool | `ruff` (PLR0917, max-positional-args = 1) |
+| CDE-PYT-007-C-02 | Verify `pyproject.toml` sets `max-positional-args = 1`. | Test | `test_ruff_complexity_and_metrics_configuration` |
+
+---

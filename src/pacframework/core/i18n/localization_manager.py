@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 class LocalizationManager:
     """Centralized i18n service resolving translation keys to localized strings."""
 
-    def __init__(self, i18n_dir: Path | str, default_language: str = "en") -> None:
+    def __init__(self, i18n_dir: Path | str, *, default_language: str = "en") -> None:
         """Initialize LocalizationManager with root i18n directory path.
 
         Args:
@@ -61,13 +61,13 @@ class LocalizationManager:
                 with open(json_path, encoding="utf-8") as f:
                     data = json.load(f)
                 if isinstance(data, dict):
-                    self._flatten_json_dict(data, strings)
+                    self._flatten_json_dict(data, target_dict=strings)
             except Exception as e:
                 logger.error("Error reading translation file %s: %s", json_path, e)
 
         return strings
 
-    def _flatten_json_dict(self, data: dict, target_dict: dict[str, str], prefix: str = "") -> None:
+    def _flatten_json_dict(self, data: dict, *, target_dict: dict[str, str], prefix: str = "") -> None:
         """Flatten nested dictionary keys with dot-notation or store leaf strings directly."""
         for key, value in data.items():
             full_key = f"{prefix}.{key}" if prefix else key
@@ -76,7 +76,7 @@ class LocalizationManager:
                 if "text" in value and isinstance(value["text"], str):
                     target_dict[full_key] = value["text"]
                 else:
-                    self._flatten_json_dict(value, target_dict, full_key)
+                    self._flatten_json_dict(value, target_dict=target_dict, prefix=full_key)
             elif isinstance(value, str):
                 target_dict[full_key] = value
 
@@ -85,7 +85,7 @@ class LocalizationManager:
         default_dir = self.i18n_dir / self.default_language
         self._default_strings = self._load_domain_strings_from_dir(default_dir)
 
-    def set_language(self, lang_code: str, notify: bool = True) -> None:
+    def set_language(self, lang_code: str, *, notify: bool = True) -> None:
         """Switch the active language and reload active translation strings.
 
         Args:
@@ -118,7 +118,7 @@ class LocalizationManager:
         if listener in self._listeners:
             self._listeners.remove(listener)
 
-    def t(self, key: str, default: str | None = None) -> str:
+    def t(self, key: str, *, default: str | None = None) -> str:
         """Translate a key into the active language, falling back to default language or key.
 
         Args:

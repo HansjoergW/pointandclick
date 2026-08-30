@@ -23,6 +23,7 @@ class InventoryManager:
     def __init__(
         self,
         items_file: Path | str | None = None,
+        *,
         loc: LocalizationManager | None = None,
     ) -> None:
         self.items: list[str] = []
@@ -97,6 +98,6 @@ class InventoryManager:
         if self.loc is not None:
             raw_name = raw_info.get("name", f"item.{item_id}.name")
             raw_desc = raw_info.get("description", f"item.{item_id}.description")
-            info["name"] = self.loc.t(raw_name, raw_name)
-            info["description"] = self.loc.t(raw_desc, raw_desc)
+            info["name"] = self.loc.t(raw_name, default=raw_name)
+            info["description"] = self.loc.t(raw_desc, default=raw_desc)
         return info

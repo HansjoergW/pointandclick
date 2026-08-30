@@ -26,7 +26,7 @@ class StationaryMovementController(MovementController):
 
     config_model = StationaryMovementConfig
 
-    def __init__(self, position: Point, action: str = "run", fps: float | None = None) -> None:
+    def __init__(self, position: Point, *, action: str = "run", fps: float | None = None) -> None:
         self.position = position
         self.action = action
         self.fps = fps
@@ -36,7 +36,7 @@ class StationaryMovementController(MovementController):
         """Factory method to instantiate controller from config."""
         return cls(position=config.position, action=config.action, fps=config.fps)
 
-    def update(self, delta_time: float, entity: "MovingEntity") -> None:
+    def update(self, delta_time: float, *, entity: "MovingEntity") -> None:
         if entity.paused:
             return
 

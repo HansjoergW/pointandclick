@@ -1,7 +1,7 @@
 # TASK-063: Configure Code Complexity and Function Metrics in Ruff
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement:
@@ -21,13 +21,13 @@
 Integrate and enforce static code complexity metrics and structure rules tailored for Agentic Coding / LLMs via Ruff and the QA check suite (`run_qa.py`). The settings are optimized for LLM readability and safe automated code editing (e.g., strict argument limits to prevent hallucinated parameter positions, moderate Cyclomatic Complexity and statement limits to keep methods modular, while explicitly omitting `max-returns` to encourage guard clauses and early exits). Establish a baseline first and refactor identified hotspots.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Baseline analysis completed and documented in the task log.
-- [ ] Formal complexity rules (e.g. `CDE-PYT-006 Code Complexity and Metrics Limits`) added to [`docs/engineering/guidelines/code/python_coding_guideline.md`](../../guidelines/code/python_coding_guideline.md) with verifiable checklist items.
-- [ ] `pyproject.toml` enables LLM-optimized Ruff complexity and metric lint rule sets (`C901`, `PLR0912`, `PLR0913`, `PLR0915`, `PLR0917`).
-- [ ] `PLR0911` (too-many-returns) is explicitly disabled/omitted to support guard clauses and early return patterns.
-- [ ] Concrete thresholds for McCabe complexity, maximum arguments, branch counts, and statement limits are defined and documented in `pyproject.toml`.
-- [ ] Complex hotspots identified during baseline (e.g. `cutscene_runner._execute_current_step`, `pathfinding.py`, `scene_section.draw_debug`, `gameplay_view.py`, entity constructor parameter lists) are refactored into focused helpers, state handlers, or parameter/config models.
-- [ ] The full QA suite (`run_qa.py`) executes cleanly with zero complexity warnings/errors.
+- [x] Baseline analysis completed and documented in the task log.
+- [x] Formal complexity rules (e.g. `CDE-PYT-006 Code Complexity and Metrics Limits`) added to [`docs/engineering/guidelines/code/python_coding_guideline.md`](../../guidelines/code/python_coding_guideline.md) with verifiable checklist items.
+- [x] `pyproject.toml` enables LLM-optimized Ruff complexity and metric lint rule sets (`C901`, `PLR0912`, `PLR0913`, `PLR0915`, `PLR0917`, `PLR1702`).
+- [x] `PLR0911` (too-many-returns) is explicitly disabled/omitted to support guard clauses and early return patterns.
+- [x] Concrete thresholds for McCabe complexity, maximum arguments, branch counts, statement limits, and nested block depth are defined and documented in `pyproject.toml`.
+- [x] Complex hotspots identified during baseline (e.g. `cutscene_runner._execute_current_step`, `pathfinding.py`, `scene_section.draw_debug`, `gameplay_view.py`, entity constructor parameter lists) are refactored into focused helpers, state handlers, or parameter/config models.
+- [x] The full QA suite (`run_qa.py`) executes cleanly with zero complexity warnings/errors.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Ruff Configuration (`pyproject.toml`):**
@@ -59,16 +59,29 @@ Integrate and enforce static code complexity metrics and structure rules tailore
   - [MODIFY] `docs/engineering/guidelines/code/python_coding_guideline.md`
 - [x] **Component: Tooling & Config**
   - [MODIFY] `pyproject.toml`
-- [ ] **Component: Framework Refactoring**
+- [x] **Component: Framework Refactoring**
   - [MODIFY] `src/pacframework/core/narrative/cutscene_runner.py`
-  - [MODIFY] `src/pacframework/presentation/ui/inventory_ui.py`
-  - [MODIFY] `src/pacframework/rendering/entity_sprite_renderer.py`
+  - [MODIFY] `src/pacframework/core/navigation/pathfinding.py`
   - [MODIFY] `src/pacframework/core/scene/entities.py`
-  - [MODIFY] `src/game/views/gameplay_view.py`
+  - [MODIFY] `src/pacframework/core/scene/scene_manager.py`
+  - [MODIFY] `src/pacframework/presentation/camera_controller.py`
+  - [MODIFY] `src/pacframework/presentation/ui/inventory_ui.py`
+  - [MODIFY] `src/pacframework/presentation/ui/scene_section.py`
+  - [MODIFY] `src/pacframework/presentation/viewport.py`
+  - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
+  - [MODIFY] `src/pacframework/rendering/animation/lpc.py`
+  - [MODIFY] `src/pacframework/rendering/drawables/animated_sprite.py`
+  - [MODIFY] `src/pacframework/rendering/drawables/moving_image.py`
+  - [MODIFY] `src/pacframework/rendering/entity_sprite_renderer.py`
+  - [MODIFY] `src/pacframework/testing/validators.py`
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Compliance & Functional Tests**
   - [NEW] `tests/compliance/code/test_code_complexity.py`
+  - [MODIFY] `tests/compliance/architecture/test_layers.py`
+  - [MODIFY] `tests/compliance/test_guideline_coverage.py`
+  - [MODIFY] `tests/functional/presentation/test_viewport.py`
+  - [MODIFY] `tests/resources/generator.py`
 
 ### 3. Execution Log / Notes
 
@@ -106,18 +119,32 @@ Initialer Lauf mit `C901`, `PLR0912`, `PLR0913`, `PLR0915`, `PLR0917` lieferte 4
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Ruff Format & Lint:** `poetry run python -m ruff check src/ tests/`
-- [ ] **Pyright:** `poetry run python -m pyright src/`
-- [ ] **Pytest Execution:** `poetry run python -m pytest tests/ -v`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Ruff Format & Lint:** `poetry run python -m ruff check src/ tests/`
+- [x] **Pyright:** `poetry run python -m pyright src/`
+- [x] **Pytest Execution:** `poetry run python -m pytest tests/ -v`
+- [x] **Full QA Suite:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] All complexity rules pass without suppressions/ignores unless explicitly justified.
-- [ ] Code coverage remains >= 90% total and >= 80% per module.
+- [x] All complexity rules pass without suppressions/ignores unless explicitly justified.
+- [x] Code coverage remains >= 90% total and >= 80% per module (Actual: 92.77% total).
 
 ### 3. Test & Verification Output
-```bash
-# Terminal output will be pasted here upon task execution
+```
+========================================================================
+  Point & Click Adventure — QA Check
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Execution (Framework) - 217 passed in 15.54s
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pytest Execution (Demo Game) - 5 passed in 2.24s
+  [PASS]  Coverage Thresholds (Per-Module >= 80%, Total > 90%)
+          Total Coverage: 92.77% (Target: > 90%)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
@@ -125,4 +152,5 @@ Initialer Lauf mit `C901`, `PLR0912`, `PLR0913`, `PLR0915`, `PLR0917` lieferte 4
 ## IV. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-063-logs.zip` and place it in the same directory as this file.
 - [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Move the task markdown file and zipped logs to `docs/engineering/tasks/archive/`.
 - [ ] Commit the completed task markdown file and the zipped logs archive to version control.

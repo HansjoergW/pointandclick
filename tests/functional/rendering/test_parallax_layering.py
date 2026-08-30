@@ -61,17 +61,15 @@ class TestParallaxLayering:
 
     def test_scene_section_draw_layers_offset_calculation(self):
         """Test mathematical parallax offset formula evaluation under camera movement."""
-        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(x=1000, y=100)
 
         cam = CameraController(
-            viewport_width=1280,
-            viewport_height=720,
-            world_width=3840,
-            world_height=720,
+            (1280, 720),
+            world_size=(3840, 720),
             pixel_snap=True,
         )
-        cam.snap_to(2000, 360)  # Camera center at (2000, 360)
+        cam.snap_to(2000, y=360)  # Camera center at (2000, 360)
 
         section = SceneSection(
             scene_manager=sm,
@@ -154,14 +152,12 @@ class TestParallaxLayering:
 
     def test_repeat_x_tiling_range_computation(self):
         """Test that horizontal tiling computes appropriate tile ranges."""
-        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+        sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
         cam = CameraController(
-            viewport_width=1280,
-            viewport_height=720,
-            world_width=3840,
-            world_height=720,
+            (1280, 720),
+            world_size=(3840, 720),
         )
-        cam.snap_to(1920, 360)
+        cam.snap_to(1920, y=360)
 
         section = SceneSection(
             scene_manager=sm,
@@ -191,11 +187,11 @@ class TestParallaxLayering:
         import arcade
 
         win = arcade.Window(1280, 720, visible=False)
-        sm = SceneManager(SCENES_PATH, ASSETS_PATH)
-        cam = CameraController(1280, 720, 3840, 720)
+        sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
+        cam = CameraController((1280, 720), world_size=(3840, 720))
         player = PlayerCharacterEntity(x=100, y=50)
 
-        section = SceneSection(sm, player, width=1280, height=720, camera_controller=cam)
+        section = SceneSection(sm, player=player, width=1280, height=720, camera_controller=cam)
 
         layer_bg = SceneryLayerModel(
             id="layer_bg",

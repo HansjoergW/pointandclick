@@ -20,7 +20,7 @@ def test_cutscene_runner_step_execution():
     """Test step execution sequence (pause, face, walk, dialog, resume)."""
     scenes_path = Path(__file__).resolve().parents[5] / "resources" / "data" / "scenes"
     assets_path = Path(__file__).resolve().parents[5] / "resources"
-    scene_manager = SceneManager(scenes_path, assets_path)
+    scene_manager = SceneManager(scenes_path, assets_path=assets_path)
     scene_manager.load_scene("scene_primary")
 
     player = PlayerCharacterEntity(x=540.0, y=50.0)
@@ -29,8 +29,8 @@ def test_cutscene_runner_step_execution():
         y=80.0,
         movement_controller=PatrolMovementController([Point(x=300, y=80), Point(x=200, y=80)], patrol_mode="pingpong"),
     )
-    scene_manager.register_entity("player", player)
-    scene_manager.register_entity("npc_character", npc)
+    scene_manager.register_entity("player", entity=player)
+    scene_manager.register_entity("npc_character", entity=npc)
 
     triggered_dialogs = []
     dialog_active = False
@@ -61,7 +61,7 @@ def test_cutscene_runner_step_execution():
         CutsceneStepResumeEntity(action="resume_entity", entity_id="npc_character"),
     ]
 
-    runner.start_cutscene("test_seq", steps)
+    runner.start_cutscene("test_seq", steps=steps)
 
     assert npc.paused is True
     assert npc.current_direction == "right"

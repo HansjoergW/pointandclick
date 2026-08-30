@@ -35,12 +35,12 @@ def test_dynamic_scenery_pipeline_flow():
         - Dynamic entities (npc_character, patrol_entity, ellipse_entity) are spawned and registered.
         - Drawables are sorted in descending ground_pivot order.
     """
-    scene_model = SceneLoader.load_scene(SCENES_PATH, "scene_primary")
+    scene_model = SceneLoader.load_scene(SCENES_PATH, scene_id="scene_primary")
     assert scene_model.id == "scene_primary"
 
-    sm = SceneManager(SCENES_PATH, ASSETS_PATH)
+    sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
     player = PlayerCharacterEntity(x=100.0, y=50.0)
-    section = SceneSection(sm, player)
+    section = SceneSection(sm, player=player)
 
     sm.load_scene("scene_primary")
     section._update_scene_assets()

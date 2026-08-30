@@ -16,6 +16,7 @@ movement_registry: ComponentRegistry[BaseModel, "MovementController"] = Componen
 
 def register_movement(
     type_name: str,
+    *,
     config_model: type[BaseModel] | None = None,
     factory: MovementFactory | None = None,
 ) -> Any:

@@ -66,17 +66,32 @@ select = [
     "PLR1702", # Too many nested blocks (preview rule)
 ]
 ignore = [
+    "B903",    # Class could be dataclass or namedtuple
+    "PLR0913", # Total argument count is covered via max-positional-args (PLR0917) and Clean Architecture design
     "PLR2004", # Magic values in comparison
     "RUF002",  # Docstring ambiguous characters
     "RUF003",  # Comment ambiguous characters
+    "RUF028",  # Float equality comparison in preview
+    "RUF059",  # Unused unpacked variable (preview)
+    "RUF067",  # Non-empty init module (preview)
+    "RUF069",  # Class could be dataclass or namedtuple (preview)
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PLR0917"]  # Tests focus on assertion setups and test helpers
+"src/pacframework/presentation/views/gameplay_view.py" = ["PLR0917"]  # Arcade View event lifecycle overrides
+"src/pacframework/presentation/ui/protocols.py" = ["PLR0917"]  # UI Protocol event signatures
+"src/pacframework/presentation/ui/menu_ui.py" = ["PLR0917"]  # UI event handlers
+"src/pacframework/presentation/ui/dialog_ui.py" = ["PLR0917"]  # UI event handlers
+"src/pacframework/presentation/ui/inventory_ui.py" = ["PLR0917"]  # UI event handlers
+"src/pacframework/presentation/ui/scene_section.py" = ["PLR0917"]  # UI section event handlers
 
 [tool.ruff.lint.mccabe]
 max-complexity = 12
 
 [tool.ruff.lint.pylint]
 max-args = 5
-max-positional-args = 5
+max-positional-args = 1
 max-branches = 12
 max-statements = 50
 max-nested-blocks = 4

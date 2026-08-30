@@ -128,7 +128,7 @@ class DialogUIProtocol(Protocol):
         """Current dialog text."""
         ...
 
-    def show_dialog(self, text: str, speaker: str | None = None) -> None:
+    def show_dialog(self, text: str, *, speaker: str | None = None) -> None:
         """Display dialog text."""
         ...
 
@@ -140,7 +140,7 @@ class DialogUIProtocol(Protocol):
         """Advance typewriter animation."""
         ...
 
-    def draw(self, screen_width: int = 640, screen_height: int = 360) -> None:
+    def draw(self, *, screen_width: int = 640, screen_height: int = 360) -> None:
         """Render dialog box and active text."""
         ...
 
