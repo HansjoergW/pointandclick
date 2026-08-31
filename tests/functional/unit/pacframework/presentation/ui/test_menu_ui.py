@@ -29,26 +29,26 @@ class TestMenuUI:
         menu = DefaultMenuUI(screen_width=640, screen_height=360)
         menu.enabled = False
         # Clicking while disabled does nothing
-        menu.on_mouse_press(25, y=340, button=1, modifiers=0)
+        menu.on_mouse_press(25, 340, 1, 0)
 
     def test_menu_ui_mouse_press_hit_buttons(self):
         menu = DefaultMenuUI(screen_width=640, screen_height=360)
         menu.enabled = True
 
         # Button 0: Load (x=20 to 100, y=330 to 355)
-        menu.on_mouse_press(30, y=340, button=1, modifiers=0)
+        menu.on_mouse_press(30, 340, 1, 0)
 
         # Button 3: Quit (idx=3 -> btn_x = 20 + 3 * 95 = 305)
         with patch("arcade.exit") as mock_exit:
-            menu.on_mouse_press(310, y=340, button=1, modifiers=0)
+            menu.on_mouse_press(310, 340, 1, 0)
             mock_exit.assert_called_once()
 
     def test_menu_ui_mouse_press_miss(self):
         menu = DefaultMenuUI(screen_width=640, screen_height=360)
         menu.enabled = True
         # Miss coordinates
-        menu.on_mouse_press(500, y=100, button=1, modifiers=0)
-        menu.on_mouse_motion(100, y=100, dx=0, dy=0)
+        menu.on_mouse_press(500, 100, 1, 0)
+        menu.on_mouse_motion(100, 100, 0, 0)
 
     def test_menu_ui_language_toggle_with_loc(self, tmp_path):
         from pacframework.core.i18n.localization_manager import LocalizationManager
@@ -69,7 +69,7 @@ class TestMenuUI:
         de_dir.mkdir()
         (de_dir / "ui.json").write_text('{"ui.menu.load": "Laden"}', encoding="utf-8")
 
-        loc = LocalizationManager(i18n_dir, default_language="en")
+        loc = LocalizationManager(i18n_dir=i18n_dir, default_language="en")
         menu = DefaultMenuUI(loc=loc, screen_width=640, screen_height=360)
         menu.enabled = True
 
@@ -77,7 +77,7 @@ class TestMenuUI:
         assert "EN" in menu.actions[2].label
 
         # Click language toggle button (idx=2 -> btn_x = 20 + 2 * 95 = 210)
-        menu.on_mouse_press(220, y=340, button=1, modifiers=0)
+        menu.on_mouse_press(220, 340, 1, 0)
 
         assert loc.current_language == "de"
         assert "DE" in menu.actions[2].label

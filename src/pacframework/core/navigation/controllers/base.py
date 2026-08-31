@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
-from typing import TYPE_CHECKING, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 from pacframework.core.navigation.geometry import Point, Polygon
 
@@ -15,7 +15,7 @@ class MovementController(ABC):
         self.on_arrival: Callable[[], None] | None = None
 
     @abstractmethod
-    def update(self, delta_time: float, *, entity: "MovingEntity") -> None:
+    def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
         """Update position, direction, and animation state of the entity."""
         pass
 
@@ -46,21 +46,21 @@ class NavigableMovementController(Protocol):
 
     def set_destination(
         self,
-        entity: "MovingEntity",
         *,
+        entity: Any,
         target: Point,
         walkbox: Polygon | None = None,
         on_arrival: Callable[[], None] | None = None,
         obstacles: Sequence[Polygon] | None = None,
     ) -> None:
-        """Compute path to target and begin navigation."""
+        """Calculate and initiate path towards target coordinates."""
         ...
 
 
 class StaticMovementController(MovementController):
     """Movement controller for static entities."""
 
-    def update(self, delta_time: float, *, entity: "MovingEntity") -> None:
+    def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
         """No-op update for static entities."""
         pass
 

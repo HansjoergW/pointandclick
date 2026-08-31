@@ -13,7 +13,7 @@ def test_static_image_drawable():
         drawbox=BoundingBox(bottom_left=Point(x=100, y=50), top_right=Point(x=120, y=90)),
         ground_offset=5,
     )
-    drawable = StaticImageDrawable(model)
+    drawable = StaticImageDrawable(model=model)
     assert isinstance(drawable, Drawable)
     assert isinstance(drawable.entity, StaticSceneryEntity)
     assert drawable.entity.x == 110.0

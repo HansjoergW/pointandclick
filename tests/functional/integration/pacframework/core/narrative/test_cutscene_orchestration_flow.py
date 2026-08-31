@@ -44,31 +44,31 @@ def test_cutscene_orchestration_flow():
         - DefaultDialogUI displays the scripted speaker and text lines.
         - Cutscene completes and clears active state.
     """
-    ink_runner = InkRunner(STORY_PATH)
+    ink_runner = InkRunner(json_file_path=STORY_PATH)
     dialog_ui = DefaultDialogUI()
-    sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
+    sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
     npc = PlayerCharacterEntity(x=200.0, y=50.0, speed=100.0)
-    sm.register_entity("guide_npc", entity=npc)
+    sm.register_entity(entity_id="guide_npc", entity=npc)
 
     # EntityResolver adapter
     class SimpleResolver:
         def get_entity(self, entity_id: str):
-            return sm.get_entity(entity_id)
+            return sm.get_entity(entity_id=entity_id)
 
         def get_walkbox(self):
             return None
 
     dialog_triggered = []
 
-    def trigger_dialog(dialog_payload: str, speaker: str | None):
+    def trigger_dialog(*, dialog_payload: str, speaker_name: str | None = None):
         if dialog_payload.startswith("ink:"):
             knot = dialog_payload[4:]
-            text, _events = ink_runner.evaluate_knot(knot)
-            dialog_ui.show_dialog(text, speaker=speaker)
-            dialog_triggered.append((text, speaker))
+            text, _events = ink_runner.evaluate_knot(knot_name=knot)
+            dialog_ui.show_dialog(text=text, speaker=speaker_name)
+            dialog_triggered.append((text, speaker_name))
         else:
-            dialog_ui.show_dialog(dialog_payload, speaker=speaker)
-            dialog_triggered.append((dialog_payload, speaker))
+            dialog_ui.show_dialog(text=dialog_payload, speaker=speaker_name)
+            dialog_triggered.append((dialog_payload, speaker_name))
 
     runner = CutsceneRunner(
         entity_resolver=SimpleResolver(),
@@ -82,12 +82,12 @@ def test_cutscene_orchestration_flow():
     ]
 
     # 1. Start cutscene
-    runner.start_cutscene("test_intro", steps=steps)
+    runner.start_cutscene(cutscene_id="test_intro", steps=steps)
     assert runner.is_active() is True
     assert npc.is_moving is True
 
     # 2. Advance movement to arrival
-    npc.update(1.0)  # distance is 50px, speed is 100px/s -> arrives in 0.5s and invokes arrival callback
+    npc.update(delta_time=1.0)  # distance is 50px, speed is 100px/s -> arrives in 0.5s and invokes arrival callback
     assert npc.x == 250.0
 
     # 3. Next step: Dialogue triggered
@@ -97,5 +97,5 @@ def test_cutscene_orchestration_flow():
 
     # 4. Advance dialogue closing
     dialog_ui.active = False
-    runner.update(0.1)
+    runner.update(delta_time=0.1)
     assert runner.is_active() is False

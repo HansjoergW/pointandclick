@@ -17,9 +17,9 @@ class DummyDrawable(Drawable):
 
 
 def test_register_drawable():
-    @register_drawable("test_dummy", config_model=DummyConfig)
+    @register_drawable(type_name="test_dummy", config_model=DummyConfig)
     class DummyItem(DummyDrawable):
         pass
 
-    assert drawable_registry.has("test_dummy")
-    assert drawable_registry.get_config_model("test_dummy") == DummyConfig
+    assert drawable_registry.has(type_name="test_dummy")
+    assert drawable_registry.get_config_model(type_name="test_dummy") == DummyConfig

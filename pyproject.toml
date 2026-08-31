@@ -85,6 +85,19 @@ ignore = [
 "src/pacframework/presentation/ui/dialog_ui.py" = ["PLR0917"]  # UI event handlers
 "src/pacframework/presentation/ui/inventory_ui.py" = ["PLR0917"]  # UI event handlers
 "src/pacframework/presentation/ui/scene_section.py" = ["PLR0917"]  # UI section event handlers
+"src/pacframework/core/navigation/geometry.py" = ["PLR0917"]  # Pydantic @model_validator required signatures
+"src/pacframework/core/interactions/models.py" = ["PLR0917"]  # Pydantic @model_validator required signatures
+"src/pacframework/core/engine/game_config.py" = ["PLR0917"]  # Pydantic @model_validator required signatures
+"src/pacframework/core/engine/asset_config.py" = ["PLR0917"]  # Pydantic @model_validator required signatures
+"src/pacframework/core/engine/i18n_config.py" = ["PLR0917"]  # Pydantic @model_validator required signatures
+"src/pacframework/rendering/drawables/animated_sprite.py" = ["PLR0917"]  # Pydantic @field_validator required signatures
+"src/pacframework/rendering/drawables/moving_image.py" = ["PLR0917"]  # Pydantic @field_validator required signatures
+"src/pacframework/core/navigation/controllers/base.py" = ["PLR0917"]  # Python @property.setter signatures (self, value)
+"src/pacframework/core/navigation/controllers/destination.py" = ["PLR0917"]  # Python @property.setter signatures (self, value)
+"src/pacframework/core/navigation/controllers/ellipse.py" = ["PLR0917"]  # Python @property.setter signatures (self, value)
+"src/pacframework/core/navigation/controllers/patrol.py" = ["PLR0917"]  # Python @property.setter signatures (self, value)
+"src/pacframework/core/navigation/controllers/stationary.py" = ["PLR0917"]  # Python @property.setter signatures (self, value)
+"src/pacframework/core/scene/entities.py" = ["PLR0917"]  # Python @property.setter signatures (self, value)
 
 [tool.ruff.lint.mccabe]
 max-complexity = 12

@@ -14,5 +14,5 @@ def test_base_drawable():
     drawable = CustomDrawable()
     assert isinstance(drawable, Drawable)
     assert isinstance(drawable, BaseDrawable)
-    drawable.update(0.1)
+    drawable.update(delta_time=0.1)
     assert drawable.get_ground_pivot() == 10

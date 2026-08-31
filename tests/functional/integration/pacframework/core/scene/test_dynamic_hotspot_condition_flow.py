@@ -34,17 +34,21 @@ def test_dynamic_hotspot_and_scenery_condition_flow():
         - pickup drawing is excluded from active scenery renderers in SceneSection.
     """
     flags = {"has_item_collectible": False}
-    sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH, condition_evaluator=lambda name: flags.get(name, False))
+    sm = SceneManager(
+        scenes_path=SCENES_PATH,
+        assets_path=ASSETS_PATH,
+        condition_evaluator=lambda name: flags.get(name, False),
+    )
     player = PlayerCharacterEntity(x=100.0, y=50.0)
-    section = SceneSection(sm, player=player)
+    section = SceneSection(scene_manager=sm, player=player)
 
-    sm.load_scene("scene_primary")
+    sm.load_scene(scene_id="scene_primary")
     section._update_scene_assets()
 
     # Collectible item is at position [400, 55] with visible_if = "!has_item_collectible"
     # Initial state: has_item_collectible is False
     assert flags["has_item_collectible"] is False
-    pickup_hotspot = sm.get_hotspot_at(400, y=55)
+    pickup_hotspot = sm.get_hotspot_at(x=400, y=55)
     assert pickup_hotspot is not None
     assert pickup_hotspot.id == "pickup_hotspot"
 
@@ -53,5 +57,5 @@ def test_dynamic_hotspot_and_scenery_condition_flow():
     assert flags["has_item_collectible"] is True
 
     # Then: Hotspot is no longer interactable/visible
-    pickup_hotspot_after = sm.get_hotspot_at(400, y=55)
+    pickup_hotspot_after = sm.get_hotspot_at(x=400, y=55)
     assert pickup_hotspot_after is None

@@ -19,8 +19,8 @@ class ViewportManager:
 
     @staticmethod
     def compute_letterbox_viewport(
-        window_width: int,
         *,
+        window_width: int,
         window_height: int,
         virtual_width: int = 1280,
         virtual_height: int = 720,
@@ -60,8 +60,8 @@ class ViewportManager:
 
     @staticmethod
     def screen_to_virtual(
-        screen_pos: tuple[float, float],
         *,
+        screen_pos: tuple[float, float],
         viewport: ViewportRect,
         virtual_width: int = 1280,
         virtual_height: int = 720,
@@ -95,8 +95,8 @@ class ViewportManager:
 
     @staticmethod
     def virtual_to_screen(
-        virtual_pos: tuple[float, float],
         *,
+        virtual_pos: tuple[float, float],
         viewport: ViewportRect,
     ) -> tuple[float, float]:
         """Transform virtual design coordinates to physical screen pixel coordinates.

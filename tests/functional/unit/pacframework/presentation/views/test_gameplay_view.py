@@ -34,77 +34,77 @@ def default_config() -> PACGameConfig:
 
 def test_mouse_motion_hover_bars(default_config: PACGameConfig):
     """Verify hover zones for menu bar and inventory bar dynamically computed."""
-    win = arcade.Window(640, 360, visible=False)
-    view = PACGameplayView(default_config)
-    win.show_view(view)
-    view.setup("scene_primary")
+    win = arcade.Window(width=640, height=360, visible=False)
+    view = PACGameplayView(config=default_config)
+    win.show_view(new_view=view)
+    view.setup(starting_scene="scene_primary")
 
     # Hover top -> MenuUI shows
-    view.on_mouse_motion(320, y=350, dx=0, dy=0)
+    view.on_mouse_motion(320, 350, 0, 0)
     assert view.menu_ui.enabled is True
 
     # Move mouse down -> MenuUI hides
-    view.on_mouse_motion(320, y=200, dx=0, dy=0)
+    view.on_mouse_motion(320, 200, 0, 0)
     assert view.menu_ui.enabled is False
 
     # Hover bottom -> InventoryUI shows
-    view.on_mouse_motion(130, y=10, dx=0, dy=0)
+    view.on_mouse_motion(130, 10, 0, 0)
     assert view.inventory_ui.enabled is True
     assert view.inventory_ui.hovered_item_id == "key_secondary"
 
     # Move mouse up -> InventoryUI hides
-    view.on_mouse_motion(320, y=100, dx=0, dy=0)
+    view.on_mouse_motion(320, 100, 0, 0)
     assert view.inventory_ui.enabled is False
     win.close()
 
 
 def test_gameplay_view_draw_and_clicks(default_config: PACGameConfig):
     """Verify draw calls, click routing and key events."""
-    win = arcade.Window(640, 360, visible=False)
-    view = PACGameplayView(default_config)
-    win.show_view(view)
-    view.setup("scene_primary")
+    win = arcade.Window(width=640, height=360, visible=False)
+    view = PACGameplayView(config=default_config)
+    win.show_view(new_view=view)
+    view.setup(starting_scene="scene_primary")
 
     # 1. on_draw with different UI overlays active
     view.inventory_ui.enabled = True
     view.menu_ui.enabled = True
-    view.dialog_ui.show_dialog("Test dialog")
+    view.dialog_ui.show_dialog(text="Test dialog")
     view.on_draw()
 
     # 2. on_mouse_press during active dialog
-    view.on_mouse_press(320, y=180, button=1, modifiers=0)
+    view.on_mouse_press(320, 180, 1, 0)
 
     # 3. on_mouse_press with menu_ui enabled at top
     view.dialog_ui.active = False
     view.menu_ui.enabled = True
-    view.on_mouse_press(30, y=350, button=1, modifiers=0)
+    view.on_mouse_press(30, 350, 1, 0)
 
     # 4. on_mouse_press with inventory_ui enabled at bottom
     view.inventory_ui.enabled = True
-    view.on_mouse_press(30, y=10, button=1, modifiers=0)
+    view.on_mouse_press(30, 10, 1, 0)
 
     # 5. on_mouse_press in scene area
     view.menu_ui.enabled = False
     view.inventory_ui.enabled = False
-    view.on_mouse_press(320, y=180, button=1, modifiers=0)
+    view.on_mouse_press(320, 180, 1, 0)
 
     # 6. on_key_press delegation
-    view.dialog_ui.show_dialog("Test dialog")
-    view.on_key_press(arcade.key.SPACE, modifiers=0)
+    view.dialog_ui.show_dialog(text="Test dialog")
+    view.on_key_press(arcade.key.SPACE, 0)
 
     view.dialog_ui.active = False
-    view.on_key_press(arcade.key.F3, modifiers=0)
+    view.on_key_press(arcade.key.F3, 0)
     win.close()
 
 
 def test_pac_gameplay_view_with_custom_ui_container(default_config: PACGameConfig):
     """Verify PACGameplayView accepts bundled UIContainer injection."""
     dialog_ui = DefaultDialogUI(box_height=80, margin=8, screen_width=640)
-    inventory_ui = DefaultInventoryUI(None, bar_height=40, slot_width=100, screen_size=(640, 360))
+    inventory_ui = DefaultInventoryUI(inventory=None, bar_height=40, slot_width=100, screen_size=(640, 360))
     menu_ui = DefaultMenuUI(bar_height=30, screen_width=640, screen_height=360)
     ui_container = UIContainer(dialog_ui=dialog_ui, inventory_ui=inventory_ui, menu_ui=menu_ui)
 
-    view = PACGameplayView(default_config, ui=ui_container)
+    view = PACGameplayView(config=default_config, ui=ui_container)
     assert view.dialog_ui is dialog_ui
     assert view.inventory_ui is inventory_ui
     assert view.menu_ui is menu_ui
@@ -112,27 +112,27 @@ def test_pac_gameplay_view_with_custom_ui_container(default_config: PACGameConfi
 
 def test_evaluate_condition_variable(default_config: PACGameConfig):
     """Verify variable evaluation against Ink story and inventory state."""
-    view = PACGameplayView(default_config)
-    view.setup("scene_primary")
+    view = PACGameplayView(config=default_config)
+    view.setup(starting_scene="scene_primary")
 
     # Inventory check fallback: has_key_secondary
-    assert view.evaluate_condition_variable("has_key_secondary") is True
-    assert view.evaluate_condition_variable("has_non_existent_item") is False
+    assert view.evaluate_condition_variable(var_name="has_key_secondary") is True
+    assert view.evaluate_condition_variable(var_name="has_non_existent_item") is False
 
 
 def test_pac_gameplay_view_camera_setup(default_config: PACGameConfig):
     """Verify dual camera setup with active window and headless fallback."""
     # 1. Headless instantiation (no window) -> graceful fallback
-    view_headless = PACGameplayView(default_config)
+    view_headless = PACGameplayView(config=default_config)
     assert view_headless.world_camera is None
     assert view_headless.gui_camera is None
     assert view_headless.virtual_width == 640
     assert view_headless.virtual_height == 360
 
     # 2. Windowed instantiation -> cameras created with proper viewport
-    win = arcade.Window(1280, 720, visible=False)
-    view_windowed = PACGameplayView(default_config)
-    win.show_view(view_windowed)
+    win = arcade.Window(width=1280, height=720, visible=False)
+    view_windowed = PACGameplayView(config=default_config)
+    win.show_view(new_view=view_windowed)
     view_windowed._setup_cameras()
 
     assert view_windowed.world_camera is not None
@@ -141,7 +141,7 @@ def test_pac_gameplay_view_camera_setup(default_config: PACGameConfig):
     assert view_windowed.viewport_rect.height == 720
 
     # Verify on_draw operates cleanly with cameras active
-    view_windowed.setup("scene_primary")
+    view_windowed.setup(starting_scene="scene_primary")
     view_windowed.on_draw()
     win.close()
 
@@ -149,65 +149,65 @@ def test_pac_gameplay_view_camera_setup(default_config: PACGameConfig):
 def test_pac_gameplay_view_mouse_unprojection(default_config: PACGameConfig):
     """Verify mouse click and motion unprojection under scaled/letterboxed windows."""
     # Window with 2x scaling (1280x720) for virtual base (640x360)
-    win = arcade.Window(1280, 720, visible=False)
-    view = PACGameplayView(default_config)
-    win.show_view(view)
+    win = arcade.Window(width=1280, height=720, visible=False)
+    view = PACGameplayView(config=default_config)
+    win.show_view(new_view=view)
     view._setup_cameras()
-    view.setup("scene_primary")
+    view.setup(starting_scene="scene_primary")
 
     # Center click (640, 360 on screen) -> unprojected to (320, 180)
-    wx, wy = view.screen_to_world(640.0, screen_y=360.0)
+    wx, wy = view.screen_to_world(screen_x=640.0, screen_y=360.0)
     assert wx == pytest.approx(320.0)
     assert wy == pytest.approx(180.0)
 
     # Hover near top on screen (y = 700) -> virtual y = 350 -> triggers menu
-    view.on_mouse_motion(640, y=700, dx=0, dy=0)
+    view.on_mouse_motion(640, 700, 0, 0)
     assert view.menu_ui.enabled is True
 
     # Hover near bottom on screen (y = 20) -> virtual y = 10 -> triggers inventory
-    view.on_mouse_motion(260, y=20, dx=0, dy=0)
+    view.on_mouse_motion(260, 20, 0, 0)
     assert view.inventory_ui.enabled is True
     assert view.inventory_ui.hovered_item_id == "key_secondary"
 
     # Mouse release delegating
-    view.on_mouse_release(640, y=360, button=1, modifiers=0)
+    view.on_mouse_release(640, 360, 1, 0)
     win.close()
 
 
 def test_pac_gameplay_view_resize_and_fullscreen(default_config: PACGameConfig):
     """Verify on_resize recalculates viewports and F11 key triggers toggle."""
-    win = arcade.Window(1280, 720, visible=False)
-    view = PACGameplayView(default_config)
-    win.show_view(view)
+    win = arcade.Window(width=1280, height=720, visible=False)
+    view = PACGameplayView(config=default_config)
+    win.show_view(new_view=view)
     view._setup_cameras()
 
     # Trigger on_resize
-    view.on_resize(1920, height=1080)
+    view.on_resize(1920, 1080)
     assert view.viewport_rect is not None
 
     # Toggle fullscreen via method and key
     view.toggle_fullscreen()
-    view.set_fullscreen(False)
-    view.on_key_press(arcade.key.F11, modifiers=0)
+    view.set_fullscreen(fullscreen=False)
+    view.on_key_press(arcade.key.F11, 0)
 
     win.close()
 
 
 def test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates(default_config: PACGameConfig):
     """Verify camera controller updates world_camera position and transforms mouse coordinates during scrolling."""
-    win = arcade.Window(640, 360, visible=False)
-    view = PACGameplayView(default_config)
-    win.show_view(view)
+    win = arcade.Window(width=640, height=360, visible=False)
+    view = PACGameplayView(config=default_config)
+    win.show_view(new_view=view)
     view._setup_cameras()
-    view.setup("scene_primary")
+    view.setup(starting_scene="scene_primary")
 
     # Configure wide world bounds
-    view.camera_controller.set_bounds(1920, world_height=360)
-    view.player.set_position(1000, y=180)
-    view.camera_controller.snap_to(1000, y=180)
+    view.camera_controller.set_bounds(world_width=1920, world_height=360)
+    view.player.set_position(x=1000, y=180)
+    view.camera_controller.snap_to(x=1000, y=180)
 
     # Tick update to sync camera
-    view.on_update(0.1)
+    view.on_update(delta_time=0.1)
 
     assert view.camera_controller.get_position() == (1000.0, 180.0)
     if view.world_camera is not None:
@@ -215,12 +215,12 @@ def test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates(defaul
 
     # Unprojection in world space should include camera offset (1000 - 320 = 680)
     # Screen center (320, 180) -> Virt (320, 180) + Offset (680, 0) = World (1000, 180)
-    wx, wy = view.screen_to_world(320.0, screen_y=180.0)
+    wx, wy = view.screen_to_world(screen_x=320.0, screen_y=180.0)
     assert wx == pytest.approx(1000.0)
     assert wy == pytest.approx(180.0)
 
     # GUI coordinates remain unprojected without camera scroll offset
-    gx, gy = view.screen_to_gui(320.0, screen_y=180.0)
+    gx, gy = view.screen_to_gui(screen_x=320.0, screen_y=180.0)
     assert gx == pytest.approx(320.0)
     assert gy == pytest.approx(180.0)
 

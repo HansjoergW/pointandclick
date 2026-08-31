@@ -11,26 +11,26 @@ def test_get_current_direction_angles():
     # East (0 deg)
 
     entity.facing_angle = 0.0
-    assert EntitySpriteRenderer.get_current_direction(entity) == AnimationDirection.EAST
+    assert EntitySpriteRenderer.get_current_direction(entity=entity) == AnimationDirection.EAST
 
     # North (90 deg)
     entity.facing_angle = math.radians(90.0)
-    assert EntitySpriteRenderer.get_current_direction(entity) == AnimationDirection.NORTH
+    assert EntitySpriteRenderer.get_current_direction(entity=entity) == AnimationDirection.NORTH
 
     # West (180 deg)
     entity.facing_angle = math.radians(180.0)
-    assert EntitySpriteRenderer.get_current_direction(entity) == AnimationDirection.WEST
+    assert EntitySpriteRenderer.get_current_direction(entity=entity) == AnimationDirection.WEST
 
     # South (270 deg)
     entity.facing_angle = math.radians(270.0)
-    assert EntitySpriteRenderer.get_current_direction(entity) == AnimationDirection.SOUTH
+    assert EntitySpriteRenderer.get_current_direction(entity=entity) == AnimationDirection.SOUTH
 
 
 def test_draw_entity_vector_fallback():
     entity = MovingEntity(x=100.0, y=150.0)
     entity.draw_shadow = True
     # Should execute vector fallback without raising
-    EntitySpriteRenderer.draw_entity(entity)
+    EntitySpriteRenderer.draw_entity(entity=entity)
 
 
 def test_draw_entity_with_animator():
@@ -48,7 +48,7 @@ def test_draw_entity_with_animator():
     with patch("arcade.draw_texture_rect") as mock_draw:
         # 1. Custom action
         entity.current_action = "attack"
-        EntitySpriteRenderer.draw_entity(entity)
+        EntitySpriteRenderer.draw_entity(entity=entity)
         assert mock_draw.called
 
         # 2. Moving
@@ -56,8 +56,8 @@ def test_draw_entity_with_animator():
         mock_controller = MagicMock()
         mock_controller.is_moving = True
         entity.movement_controller = mock_controller
-        EntitySpriteRenderer.draw_entity(entity)
+        EntitySpriteRenderer.draw_entity(entity=entity)
 
         # 3. Idle / Wait
         mock_controller.is_moving = False
-        EntitySpriteRenderer.draw_entity(entity)
+        EntitySpriteRenderer.draw_entity(entity=entity)

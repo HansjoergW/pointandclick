@@ -16,7 +16,7 @@ class EntitySpriteRenderer:
     """Renders MovingEntity instances (shadow, directional animations, vector fallbacks)."""
 
     @staticmethod
-    def get_current_direction(entity: MovingEntity) -> AnimationDirection:
+    def get_current_direction(*, entity: MovingEntity) -> AnimationDirection:
         """Calculate the current facing direction based on the entity's facing_angle."""
         angle_deg = math.degrees(entity.facing_angle) % 360.0
         if 45.0 <= angle_deg < 135.0:
@@ -29,7 +29,7 @@ class EntitySpriteRenderer:
             return AnimationDirection.EAST
 
     @staticmethod
-    def _draw_shadow(entity: MovingEntity, *, scale_factor: float) -> None:
+    def _draw_shadow(*, entity: MovingEntity, scale_factor: float) -> None:
         if not entity.draw_shadow:
             return
         shadow_width = entity.radius * 2.2 * scale_factor
@@ -43,36 +43,36 @@ class EntitySpriteRenderer:
         arcade.draw_rect_filled(shadow_rect, (0, 0, 0, 110))
 
     @classmethod
-    def _resolve_current_texture(cls, entity: MovingEntity, *, direction: AnimationDirection) -> Any | None:
+    def _resolve_current_texture(cls, *, entity: MovingEntity, direction: AnimationDirection) -> Any | None:
         animator = entity.animator
         if not animator:
             return None
 
         if getattr(entity, "current_action", None):
             try:
-                textures = animator.get_animation_textures(entity.current_action, direction=direction)
+                textures = animator.get_animation_textures(action=entity.current_action, direction=direction)
             except Exception:
-                textures = animator.get_animation_textures(entity.current_action)
+                textures = animator.get_animation_textures(action=entity.current_action)
             frame_offset = int((entity.anim_time * entity.walk_fps) % len(textures))
             return textures[frame_offset]
 
         if entity.is_moving:
-            textures = animator.get_animation_textures(AnimationAction.WALK, direction=direction)
+            textures = animator.get_animation_textures(action=AnimationAction.WALK, direction=direction)
             frame_offset = int((entity.anim_time * entity.walk_fps) % len(textures))
             return textures[frame_offset]
 
         try:
-            textures = animator.get_animation_textures(AnimationAction.WAIT, direction=direction)
+            textures = animator.get_animation_textures(action=AnimationAction.WAIT, direction=direction)
             frame_offset = int((entity.anim_time * 2.0) % len(textures))
             return textures[frame_offset]
         except Exception:
             try:
-                return animator.get_idle_texture(direction)
+                return animator.get_idle_texture(direction=direction)
             except Exception:
                 return None
 
     @classmethod
-    def _draw_animated_sprite(cls, entity: MovingEntity, *, current_scale: float) -> bool:
+    def _draw_animated_sprite(cls, *, entity: MovingEntity, current_scale: float) -> bool:
         if not entity.animator:
             return False
 
@@ -81,8 +81,8 @@ class EntitySpriteRenderer:
         if hasattr(entity.animator, "frame_height") and entity.animator.frame_height > 0:
             entity.frame_height = entity.animator.frame_height
 
-        direction = cls.get_current_direction(entity)
-        texture = cls._resolve_current_texture(entity, direction=direction)
+        direction = cls.get_current_direction(entity=entity)
+        texture = cls._resolve_current_texture(entity=entity, direction=direction)
         if texture is None:
             entity.animator = None
             return False
@@ -99,7 +99,7 @@ class EntitySpriteRenderer:
         return True
 
     @staticmethod
-    def _draw_vector_fallback(entity: MovingEntity, *, scale_factor: float) -> None:
+    def _draw_vector_fallback(*, entity: MovingEntity, scale_factor: float) -> None:
         body_color = (245, 195, 60, 255)
         scaled_radius = entity.radius * scale_factor
         ry = entity.y + scaled_radius + getattr(entity, "render_y_offset", 0.0)
@@ -111,15 +111,15 @@ class EntitySpriteRenderer:
         arcade.draw_circle_filled(dir_x, dir_y, max(1.0, 4.0 * scale_factor), (30, 30, 30, 255))
 
     @classmethod
-    def draw_entity(cls, entity: MovingEntity) -> None:
+    def draw_entity(cls, *, entity: MovingEntity) -> None:
         """Render character shadow and sprite or fallback vector shapes."""
         try:
             current_scale = getattr(entity, "current_scale", entity.scale)
             scale_factor = (current_scale / entity.scale) if entity.scale > 0 else 1.0
 
-            cls._draw_shadow(entity, scale_factor=scale_factor)
-            drawn = cls._draw_animated_sprite(entity, current_scale=current_scale)
+            cls._draw_shadow(entity=entity, scale_factor=scale_factor)
+            drawn = cls._draw_animated_sprite(entity=entity, current_scale=current_scale)
             if not drawn:
-                cls._draw_vector_fallback(entity, scale_factor=scale_factor)
+                cls._draw_vector_fallback(entity=entity, scale_factor=scale_factor)
         except RuntimeError as e:
             logger.debug("Skipping draw (no window context): %s", e)

@@ -34,11 +34,11 @@ class InventoryUIProtocol(Protocol):
         """Height of inventory bar in pixels."""
         ...
 
-    def draw(self, screen_width: int = 640, screen_height: int = 360) -> None:
+    def draw(self, *, screen_width: int = 640, screen_height: int = 360) -> None:
         """Render the inventory UI."""
         ...
 
-    def select_item(self, item_id: str | None) -> None:
+    def select_item(self, *, item_id: str | None) -> None:
         """Select an item or clear selection."""
         ...
 
@@ -65,7 +65,7 @@ class InventoryUIProtocol(Protocol):
 
 @runtime_checkable
 class MenuUIProtocol(Protocol):
-    """Protocol for top menu bar or pause menu overlays."""
+    """Protocol for top menu bar presentation overlays."""
 
     @property
     def actions(self) -> list[MenuAction]:
@@ -74,7 +74,7 @@ class MenuUIProtocol(Protocol):
 
     @property
     def enabled(self) -> bool:
-        """Whether the menu bar is active/enabled."""
+        """Whether the menu bar overlay is active/enabled."""
         ...
 
     @enabled.setter
@@ -87,8 +87,8 @@ class MenuUIProtocol(Protocol):
         """Height of menu bar in pixels."""
         ...
 
-    def draw(self, screen_width: int = 640, screen_height: int = 360) -> None:
-        """Render the menu UI."""
+    def draw(self, *, screen_width: int = 640, screen_height: int = 360) -> None:
+        """Render the menu bar UI."""
         ...
 
     def on_draw(self) -> None:
@@ -106,11 +106,11 @@ class MenuUIProtocol(Protocol):
 
 @runtime_checkable
 class DialogUIProtocol(Protocol):
-    """Protocol for dialog textbox presentation and typing animations."""
+    """Protocol for dialogue box presentation overlays."""
 
     @property
     def active(self) -> bool:
-        """Whether dialog is actively being displayed."""
+        """Whether dialogue UI is currently displaying text and awaiting interaction."""
         ...
 
     @active.setter
@@ -128,7 +128,7 @@ class DialogUIProtocol(Protocol):
         """Current dialog text."""
         ...
 
-    def show_dialog(self, text: str, *, speaker: str | None = None) -> None:
+    def show_dialog(self, *, text: str, speaker: str | None = None) -> None:
         """Display dialog text."""
         ...
 
@@ -136,7 +136,7 @@ class DialogUIProtocol(Protocol):
         """Advance or dismiss current dialog message."""
         ...
 
-    def update(self, delta_time: float) -> None:
+    def update(self, *, delta_time: float) -> None:
         """Advance typewriter animation."""
         ...
 

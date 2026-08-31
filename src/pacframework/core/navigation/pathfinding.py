@@ -6,8 +6,8 @@ from pacframework.core.navigation.geometry import Point, Polygon
 
 
 def _closest_point_on_segment(
-    pt: tuple[float, float],
     *,
+    pt: tuple[float, float],
     seg_start: tuple[float, float],
     seg_end: tuple[float, float],
 ) -> tuple[float, float]:
@@ -29,7 +29,7 @@ def _closest_point_on_segment(
     return (ax + t * abx, ay + t * aby)
 
 
-def clamp_point_to_walkbox(point: Point, *, walkbox: Polygon) -> Point:
+def clamp_point_to_walkbox(*, point: Point, walkbox: Polygon) -> Point:
     """Clamp a target point to the nearest boundary edge of a walkbox polygon if out of bounds.
 
     Args:
@@ -39,7 +39,7 @@ def clamp_point_to_walkbox(point: Point, *, walkbox: Polygon) -> Point:
     Returns:
         Clamped Point within or on the boundary of the walkbox.
     """
-    if walkbox.inside(point):
+    if walkbox.inside(target_point=point):
         return point
 
     px, py = float(point.x), float(point.y)
@@ -50,7 +50,7 @@ def clamp_point_to_walkbox(point: Point, *, walkbox: Polygon) -> Point:
     for i in range(n):
         ax, ay = float(walkbox.vertices[i].x), float(walkbox.vertices[i].y)
         bx, by = float(walkbox.vertices[(i + 1) % n].x), float(walkbox.vertices[(i + 1) % n].y)
-        cx, cy = _closest_point_on_segment((px, py), seg_start=(ax, ay), seg_end=(bx, by))
+        cx, cy = _closest_point_on_segment(pt=(px, py), seg_start=(ax, ay), seg_end=(bx, by))
         dist_sq = (px - cx) ** 2 + (py - cy) ** 2
         if dist_sq < min_dist_sq:
             min_dist_sq = dist_sq
@@ -59,7 +59,7 @@ def clamp_point_to_walkbox(point: Point, *, walkbox: Polygon) -> Point:
     return Point(x=round(closest_pt[0]), y=round(closest_pt[1]))
 
 
-def clamp_point_outside_obstacles(point: Point, *, obstacles: Sequence[Polygon]) -> Point:
+def clamp_point_outside_obstacles(*, point: Point, obstacles: Sequence[Polygon]) -> Point:
     """Clamp a point to the nearest exterior edge of any obstacle it might be inside.
 
     Args:
@@ -71,7 +71,7 @@ def clamp_point_outside_obstacles(point: Point, *, obstacles: Sequence[Polygon])
     """
     cur_pt = point
     for obs in obstacles:
-        if len(obs.vertices) >= 3 and obs.inside(cur_pt):
+        if len(obs.vertices) >= 3 and obs.inside(target_point=cur_pt):
             px, py = float(cur_pt.x), float(cur_pt.y)
             closest_pt = (px, py)
             min_dist_sq = float("inf")
@@ -79,7 +79,7 @@ def clamp_point_outside_obstacles(point: Point, *, obstacles: Sequence[Polygon])
             for i in range(n):
                 ax, ay = float(obs.vertices[i].x), float(obs.vertices[i].y)
                 bx, by = float(obs.vertices[(i + 1) % n].x), float(obs.vertices[(i + 1) % n].y)
-                cx, cy = _closest_point_on_segment((px, py), seg_start=(ax, ay), seg_end=(bx, by))
+                cx, cy = _closest_point_on_segment(pt=(px, py), seg_start=(ax, ay), seg_end=(bx, by))
                 dist_sq = (px - cx) ** 2 + (py - cy) ** 2
                 if dist_sq < min_dist_sq:
                     min_dist_sq = dist_sq
@@ -89,21 +89,21 @@ def clamp_point_outside_obstacles(point: Point, *, obstacles: Sequence[Polygon])
 
 
 def _segments_intersect(
-    p1: tuple[float, float],
     *,
+    p1: tuple[float, float],
     p2: tuple[float, float],
     p3: tuple[float, float],
     p4: tuple[float, float],
 ) -> bool:
     """Check if line segment p1-p2 strictly intersects line segment p3-p4."""
 
-    def ccw(a: tuple[float, float], *, b: tuple[float, float], c: tuple[float, float]) -> float:
+    def ccw(*, a: tuple[float, float], b: tuple[float, float], c: tuple[float, float]) -> float:
         return (c[1] - a[1]) * (b[0] - a[0]) - (c[0] - a[0]) * (b[1] - a[1])
 
-    d1 = ccw(p3, b=p4, c=p1)
-    d2 = ccw(p3, b=p4, c=p2)
-    d3 = ccw(p1, b=p2, c=p3)
-    d4 = ccw(p1, b=p2, c=p4)
+    d1 = ccw(a=p3, b=p4, c=p1)
+    d2 = ccw(a=p3, b=p4, c=p2)
+    d3 = ccw(a=p1, b=p2, c=p3)
+    d4 = ccw(a=p1, b=p2, c=p4)
 
     # Check if straddling strictly
     return bool(
@@ -112,7 +112,7 @@ def _segments_intersect(
     )
 
 
-def _point_inside_polygon(px: float, *, py: float, vertices: list[tuple[float, float]]) -> bool:
+def _point_inside_polygon(*, px: float, py: float, vertices: list[tuple[float, float]]) -> bool:
     """Ray-casting point-in-polygon check for float coordinates."""
     if len(vertices) < 3:
         return True
@@ -129,8 +129,8 @@ def _point_inside_polygon(px: float, *, py: float, vertices: list[tuple[float, f
 
 
 def _is_line_of_sight_clear(
-    p1: tuple[float, float],
     *,
+    p1: tuple[float, float],
     p2: tuple[float, float],
     walkbox: Polygon | None,
     obstacles: Sequence[Polygon],
@@ -145,7 +145,7 @@ def _is_line_of_sight_clear(
         for i in range(n):
             w1 = walkbox_verts[i]
             w2 = walkbox_verts[(i + 1) % n]
-            if _segments_intersect(p1, p2=p2, p3=w1, p4=w2):
+            if _segments_intersect(p1=p1, p2=p2, p3=w1, p4=w2):
                 return False
 
         # Dense sampling along segment to verify it does not exit non-convex walkbox
@@ -153,7 +153,7 @@ def _is_line_of_sight_clear(
             t = step / 20.0
             sx = p1[0] + t * (p2[0] - p1[0])
             sy = p1[1] + t * (p2[1] - p1[1])
-            if not _point_inside_polygon(sx, py=sy, vertices=walkbox_verts):
+            if not _point_inside_polygon(px=sx, py=sy, vertices=walkbox_verts):
                 return False
 
     # Check intersection with obstacle boundary edges and obstacle containment
@@ -167,7 +167,7 @@ def _is_line_of_sight_clear(
         for i in range(n_obs):
             o1 = obs_verts[i]
             o2 = obs_verts[(i + 1) % n_obs]
-            if _segments_intersect(p1, p2=p2, p3=o1, p4=o2):
+            if _segments_intersect(p1=p1, p2=p2, p3=o1, p4=o2):
                 return False
 
         # 2. Segment interior point containment
@@ -175,13 +175,13 @@ def _is_line_of_sight_clear(
             t = step / 20.0
             sx = p1[0] + t * (p2[0] - p1[0])
             sy = p1[1] + t * (p2[1] - p1[1])
-            if _point_inside_polygon(sx, py=sy, vertices=obs_verts):
+            if _point_inside_polygon(px=sx, py=sy, vertices=obs_verts):
                 return False
 
     return True
 
 
-def _get_walkbox_nav_nodes(walkbox: Polygon, *, margin: float) -> list[tuple[float, float]]:
+def _get_walkbox_nav_nodes(*, walkbox: Polygon, margin: float) -> list[tuple[float, float]]:
     """Generate corner candidate nodes from walkbox polygon with inward offsets."""
     nodes: list[tuple[float, float]] = []
     wb_verts = [(float(v.x), float(v.y)) for v in walkbox.vertices]
@@ -194,14 +194,14 @@ def _get_walkbox_nav_nodes(walkbox: Polygon, *, margin: float) -> list[tuple[flo
             if not (dx == 0 and dy == 0)
         ]
         for cand in offsets:
-            if _point_inside_polygon(cand[0], py=cand[1], vertices=wb_verts):
+            if _point_inside_polygon(px=cand[0], py=cand[1], vertices=wb_verts):
                 nodes.append(cand)
     return nodes
 
 
 def _get_obstacle_nav_nodes(
-    obstacles: Sequence[Polygon],
     *,
+    obstacles: Sequence[Polygon],
     walkbox: Polygon | None,
     margin: float,
 ) -> list[tuple[float, float]]:
@@ -229,14 +229,14 @@ def _get_obstacle_nav_nodes(
             ((min_x + max_x) / 2.0, max_y),
         ]
         for cx, cy in corners:
-            if not wb_verts or _point_inside_polygon(cx, py=cy, vertices=wb_verts):
+            if not wb_verts or _point_inside_polygon(px=cx, py=cy, vertices=wb_verts):
                 nodes.append((cx, cy))
     return nodes
 
 
 def _generate_nav_nodes(
-    start: tuple[float, float],
     *,
+    start: tuple[float, float],
     end: tuple[float, float],
     walkbox: Polygon | None,
     obstacles: Sequence[Polygon],
@@ -246,9 +246,9 @@ def _generate_nav_nodes(
     nodes: list[tuple[float, float]] = [start, end]
 
     if walkbox and len(walkbox.vertices) >= 3:
-        nodes.extend(_get_walkbox_nav_nodes(walkbox, margin=margin))
+        nodes.extend(_get_walkbox_nav_nodes(walkbox=walkbox, margin=margin))
 
-    nodes.extend(_get_obstacle_nav_nodes(obstacles, walkbox=walkbox, margin=margin))
+    nodes.extend(_get_obstacle_nav_nodes(obstacles=obstacles, walkbox=walkbox, margin=margin))
 
     # Remove duplicates
     unique_nodes: list[tuple[float, float]] = []
@@ -260,8 +260,8 @@ def _generate_nav_nodes(
 
 
 def _smooth_path(
-    raw_path: list[tuple[float, float]],
     *,
+    raw_path: list[tuple[float, float]],
     walkbox: Polygon | None,
     obstacles: list[Polygon],
     character_radius: float,
@@ -273,7 +273,7 @@ def _smooth_path(
         next_p = len(raw_path) - 1
         while next_p > curr_p + 1:
             if _is_line_of_sight_clear(
-                raw_path[curr_p],
+                p1=raw_path[curr_p],
                 p2=raw_path[next_p],
                 walkbox=walkbox,
                 obstacles=obstacles,
@@ -288,8 +288,8 @@ def _smooth_path(
 
 
 def _astar_search(
-    nodes: list[tuple[float, float]],
     *,
+    nodes: list[tuple[float, float]],
     walkbox: Polygon | None,
     obstacles: list[Polygon],
     character_radius: float,
@@ -301,16 +301,16 @@ def _astar_search(
     for i in range(n_count):
         for j in range(i + 1, n_count):
             if _is_line_of_sight_clear(
-                nodes[i], p2=nodes[j], walkbox=walkbox, obstacles=obstacles, character_radius=character_radius
+                p1=nodes[i], p2=nodes[j], walkbox=walkbox, obstacles=obstacles, character_radius=character_radius
             ):
                 dist = math.hypot(nodes[i][0] - nodes[j][0], nodes[i][1] - nodes[j][1])
                 adj[i].append((j, dist))
                 adj[j].append((i, dist))
 
-    def heuristic(idx: int) -> float:
+    def heuristic(*, idx: int) -> float:
         return math.hypot(nodes[idx][0] - nodes[end_idx][0], nodes[idx][1] - nodes[end_idx][1])
 
-    open_set: list[tuple[float, float, int]] = [(heuristic(start_idx), 0.0, start_idx)]
+    open_set: list[tuple[float, float, int]] = [(heuristic(idx=start_idx), 0.0, start_idx)]
     g_score: dict[int, float] = {start_idx: 0.0}
     came_from: dict[int, int] = {}
     found = False
@@ -327,7 +327,7 @@ def _astar_search(
             if tentative_g < g_score.get(neighbor, float("inf")):
                 g_score[neighbor] = tentative_g
                 came_from[neighbor] = current
-                heapq.heappush(open_set, (tentative_g + heuristic(neighbor), tentative_g, neighbor))
+                heapq.heappush(open_set, (tentative_g + heuristic(idx=neighbor), tentative_g, neighbor))
 
     if not found:
         return None
@@ -342,8 +342,8 @@ def _astar_search(
 
 
 def find_path(
-    start: Point,
     *,
+    start: Point,
     end: Point,
     walkbox: Polygon | None = None,
     obstacles: Sequence[Polygon] | None = None,
@@ -354,24 +354,24 @@ def find_path(
 
     target = end
     if walkbox and len(walkbox.vertices) >= 3:
-        target = clamp_point_to_walkbox(target, walkbox=walkbox)
+        target = clamp_point_to_walkbox(point=target, walkbox=walkbox)
 
     if obs_list:
-        target = clamp_point_outside_obstacles(target, obstacles=obs_list)
+        target = clamp_point_outside_obstacles(point=target, obstacles=obs_list)
         if walkbox and len(walkbox.vertices) >= 3:
-            target = clamp_point_to_walkbox(target, walkbox=walkbox)
+            target = clamp_point_to_walkbox(point=target, walkbox=walkbox)
 
     p_start = (float(start.x), float(start.y))
     p_end = (float(target.x), float(target.y))
 
     if _is_line_of_sight_clear(
-        p_start, p2=p_end, walkbox=walkbox, obstacles=obs_list, character_radius=character_radius
+        p1=p_start, p2=p_end, walkbox=walkbox, obstacles=obs_list, character_radius=character_radius
     ):
         return [start, target]
 
-    nodes = _generate_nav_nodes(p_start, end=p_end, walkbox=walkbox, obstacles=obs_list, margin=character_radius)
-    raw_path = _astar_search(nodes, walkbox=walkbox, obstacles=obs_list, character_radius=character_radius)
+    nodes = _generate_nav_nodes(start=p_start, end=p_end, walkbox=walkbox, obstacles=obs_list, margin=character_radius)
+    raw_path = _astar_search(nodes=nodes, walkbox=walkbox, obstacles=obs_list, character_radius=character_radius)
     if not raw_path:
         return [start, target]
 
-    return _smooth_path(raw_path, walkbox=walkbox, obstacles=obs_list, character_radius=character_radius)
+    return _smooth_path(raw_path=raw_path, walkbox=walkbox, obstacles=obs_list, character_radius=character_radius)

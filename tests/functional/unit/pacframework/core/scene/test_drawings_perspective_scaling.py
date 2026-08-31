@@ -46,10 +46,10 @@ def test_perspective_scaling_speed_modification():
     controller = DestinationMovementController()
     entity.movement_controller = controller
     # Set destination further away on X axis
-    controller.set_destination(entity, target=Point(x=200, y=80))
+    controller.set_destination(entity=entity, target=Point(x=200, y=80))
 
     # Perform update of 1.0 second. Speed=10.0, scale_ratio=0.5, expected move_step = 10.0 * 0.5 = 5.0 pixels.
-    entity.update(1.0)
+    entity.update(delta_time=1.0)
 
     assert math.isclose(entity.x, 105.0)
 

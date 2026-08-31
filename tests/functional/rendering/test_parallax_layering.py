@@ -61,15 +61,15 @@ class TestParallaxLayering:
 
     def test_scene_section_draw_layers_offset_calculation(self):
         """Test mathematical parallax offset formula evaluation under camera movement."""
-        sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
+        sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(x=1000, y=100)
 
         cam = CameraController(
-            (1280, 720),
+            viewport_size=(1280, 720),
             world_size=(3840, 720),
             pixel_snap=True,
         )
-        cam.snap_to(2000, y=360)  # Camera center at (2000, 360)
+        cam.snap_to(x=2000, y=360)  # Camera center at (2000, 360)
 
         section = SceneSection(
             scene_manager=sm,
@@ -138,8 +138,8 @@ class TestParallaxLayering:
         ]
 
         # Draw negative layers and positive layers
-        section.draw_layers(lambda z: z < 0)
-        section.draw_layers(lambda z: z > 0)
+        section.draw_layers(filter_fn=lambda z: z < 0)
+        section.draw_layers(filter_fn=lambda z: z > 0)
 
         # Expected offset_x calculation:
         # cam_x = 2000, vw/2 = 640 -> delta = 1360
@@ -152,12 +152,12 @@ class TestParallaxLayering:
 
     def test_repeat_x_tiling_range_computation(self):
         """Test that horizontal tiling computes appropriate tile ranges."""
-        sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
+        sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         cam = CameraController(
-            (1280, 720),
+            viewport_size=(1280, 720),
             world_size=(3840, 720),
         )
-        cam.snap_to(1920, y=360)
+        cam.snap_to(x=1920, y=360)
 
         section = SceneSection(
             scene_manager=sm,
@@ -180,18 +180,18 @@ class TestParallaxLayering:
         section._layer_textures = [(layer_repeat, mock_tex)]
 
         # Should execute cleanly without errors in headless mode
-        section.draw_layers(lambda z: z < 0)
+        section.draw_layers(filter_fn=lambda z: z < 0)
 
     def test_scene_section_draw_window_context(self):
         """Test full SceneSection draw methods inside a hidden arcade Window context."""
         import arcade
 
-        win = arcade.Window(1280, 720, visible=False)
-        sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
-        cam = CameraController((1280, 720), world_size=(3840, 720))
+        win = arcade.Window(width=1280, height=720, visible=False)
+        sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
+        cam = CameraController(viewport_size=(1280, 720), world_size=(3840, 720))
         player = PlayerCharacterEntity(x=100, y=50)
 
-        section = SceneSection(sm, player=player, width=1280, height=720, camera_controller=cam)
+        section = SceneSection(scene_manager=sm, player=player, width=1280, height=720, camera_controller=cam)
 
         layer_bg = SceneryLayerModel(
             id="layer_bg",

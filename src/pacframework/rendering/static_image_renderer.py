@@ -14,7 +14,7 @@ class StaticImageRenderer:
     """Renders static image textures inside specified bounding boxes using Arcade."""
 
     @staticmethod
-    def draw_texture(texture: arcade.Texture | None, *, drawbox: BoundingBox) -> None:
+    def draw_texture(*, texture: arcade.Texture | None, drawbox: BoundingBox) -> None:
         """Render a texture within the given bounding box coordinates."""
         if not texture:
             return

@@ -22,17 +22,17 @@ class InventoryManager:
 
     def __init__(
         self,
-        items_file: Path | str | None = None,
         *,
+        items_file: Path | str | None = None,
         loc: LocalizationManager | None = None,
     ) -> None:
         self.items: list[str] = []
         self.item_db: dict[str, dict[str, Any]] = {}
         self.loc: LocalizationManager | None = loc
         if items_file is not None:
-            self._load_item_database(Path(items_file))
+            self._load_item_database(items_file=Path(items_file))
 
-    def _load_item_database(self, items_file: Path) -> None:
+    def _load_item_database(self, *, items_file: Path) -> None:
         """Load item definitions from JSON database file."""
         with open(items_file, encoding="utf-8") as f:
             data: dict[str, Any] = json.load(f)
@@ -40,7 +40,7 @@ class InventoryManager:
             self.item_db[item["id"]] = item
         logger.info("Loaded %d items from database", len(self.item_db))
 
-    def add_item(self, item_id: str) -> bool:
+    def add_item(self, *, item_id: str) -> bool:
         """Add an item to the inventory.
 
         Args:
@@ -55,7 +55,7 @@ class InventoryManager:
             return True
         return False
 
-    def remove_item(self, item_id: str) -> bool:
+    def remove_item(self, *, item_id: str) -> bool:
         """Remove an item from the inventory.
 
         Args:
@@ -70,7 +70,7 @@ class InventoryManager:
             return True
         return False
 
-    def has_item(self, item_id: str) -> bool:
+    def has_item(self, *, item_id: str) -> bool:
         """Check if an item is in the inventory.
 
         Args:
@@ -81,7 +81,7 @@ class InventoryManager:
         """
         return item_id in self.items
 
-    def get_item_info(self, item_id: str) -> dict[str, Any] | None:
+    def get_item_info(self, *, item_id: str) -> dict[str, Any] | None:
         """Get the full item definition with localized name and description.
 
         Args:
@@ -98,6 +98,6 @@ class InventoryManager:
         if self.loc is not None:
             raw_name = raw_info.get("name", f"item.{item_id}.name")
             raw_desc = raw_info.get("description", f"item.{item_id}.description")
-            info["name"] = self.loc.t(raw_name, default=raw_name)
-            info["description"] = self.loc.t(raw_desc, default=raw_desc)
+            info["name"] = self.loc.t(key=raw_name, default=raw_name)
+            info["description"] = self.loc.t(key=raw_desc, default=raw_desc)
         return info

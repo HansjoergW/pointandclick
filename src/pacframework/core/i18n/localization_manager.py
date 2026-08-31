@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 class LocalizationManager:
     """Centralized i18n service resolving translation keys to localized strings."""
 
-    def __init__(self, i18n_dir: Path | str, *, default_language: str = "en") -> None:
+    def __init__(self, *, i18n_dir: Path | str, default_language: str = "en") -> None:
         """Initialize LocalizationManager with root i18n directory path.
 
         Args:
@@ -34,7 +34,7 @@ class LocalizationManager:
 
         self._load_manifest()
         self._load_default_strings()
-        self.set_language(self.current_language, notify=False)
+        self.set_language(lang_code=self.current_language, notify=False)
 
     def _load_manifest(self) -> None:
         """Load manifest file if present, otherwise populate default."""
@@ -50,7 +50,7 @@ class LocalizationManager:
             except Exception as e:
                 logger.warning("Failed to load i18n manifest from %s: %s", manifest_path, e)
 
-    def _load_domain_strings_from_dir(self, lang_dir: Path) -> dict[str, str]:
+    def _load_domain_strings_from_dir(self, *, lang_dir: Path) -> dict[str, str]:
         """Recursively load and flatten all JSON translation files in a language folder."""
         strings: dict[str, str] = {}
         if not lang_dir.exists() or not lang_dir.is_dir():
@@ -61,13 +61,13 @@ class LocalizationManager:
                 with open(json_path, encoding="utf-8") as f:
                     data = json.load(f)
                 if isinstance(data, dict):
-                    self._flatten_json_dict(data, target_dict=strings)
+                    self._flatten_json_dict(data=data, target_dict=strings)
             except Exception as e:
                 logger.error("Error reading translation file %s: %s", json_path, e)
 
         return strings
 
-    def _flatten_json_dict(self, data: dict, *, target_dict: dict[str, str], prefix: str = "") -> None:
+    def _flatten_json_dict(self, *, data: dict, target_dict: dict[str, str], prefix: str = "") -> None:
         """Flatten nested dictionary keys with dot-notation or store leaf strings directly."""
         for key, value in data.items():
             full_key = f"{prefix}.{key}" if prefix else key
@@ -76,16 +76,16 @@ class LocalizationManager:
                 if "text" in value and isinstance(value["text"], str):
                     target_dict[full_key] = value["text"]
                 else:
-                    self._flatten_json_dict(value, target_dict=target_dict, prefix=full_key)
+                    self._flatten_json_dict(data=value, target_dict=target_dict, prefix=full_key)
             elif isinstance(value, str):
                 target_dict[full_key] = value
 
     def _load_default_strings(self) -> None:
         """Load default language strings used for fallback resolution."""
         default_dir = self.i18n_dir / self.default_language
-        self._default_strings = self._load_domain_strings_from_dir(default_dir)
+        self._default_strings = self._load_domain_strings_from_dir(lang_dir=default_dir)
 
-    def set_language(self, lang_code: str, *, notify: bool = True) -> None:
+    def set_language(self, *, lang_code: str, notify: bool = True) -> None:
         """Switch the active language and reload active translation strings.
 
         Args:
@@ -97,7 +97,7 @@ class LocalizationManager:
         if lang_code == self.default_language:
             self._current_strings = self._default_strings
         else:
-            self._current_strings = self._load_domain_strings_from_dir(lang_dir)
+            self._current_strings = self._load_domain_strings_from_dir(lang_dir=lang_dir)
 
         logger.info("Switched language to '%s' (%d active strings)", lang_code, len(self._current_strings))
 
@@ -108,17 +108,17 @@ class LocalizationManager:
                 except Exception as e:
                     logger.error("Error in language change listener: %s", e)
 
-    def add_language_changed_listener(self, listener: Callable[[str], None]) -> None:
+    def add_language_changed_listener(self, *, listener: Callable[[str], None]) -> None:
         """Register a callback invoked when the active language changes."""
         if listener not in self._listeners:
             self._listeners.append(listener)
 
-    def remove_language_changed_listener(self, listener: Callable[[str], None]) -> None:
+    def remove_language_changed_listener(self, *, listener: Callable[[str], None]) -> None:
         """Unregister a language change callback."""
         if listener in self._listeners:
             self._listeners.remove(listener)
 
-    def t(self, key: str, *, default: str | None = None) -> str:
+    def t(self, *, key: str, default: str | None = None) -> str:
         """Translate a key into the active language, falling back to default language or key.
 
         Args:

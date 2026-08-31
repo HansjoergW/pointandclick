@@ -23,7 +23,7 @@ def test_static_image_drawable_has_static_scenery_entity():
         drawbox=BoundingBox(bottom_left=Point(x=100, y=50), top_right=Point(x=120, y=90)),
         ground_offset=5,
     )
-    drawable = StaticImageDrawable(model)
+    drawable = StaticImageDrawable(model=model)
     assert isinstance(drawable.entity, StaticSceneryEntity)
     assert drawable.entity.x == 110.0
     assert drawable.entity.y == 50.0
@@ -47,7 +47,7 @@ def test_moving_image_drawable_movement_and_rendering():
         ),
     )
 
-    drawable = MovingImageDrawable(model)
+    drawable = MovingImageDrawable(model=model)
     drawable._ensure_entity()
 
     assert drawable.entity is not None
@@ -57,9 +57,9 @@ def test_moving_image_drawable_movement_and_rendering():
     assert drawable.get_ground_pivot() == 210
 
     # Advance movement: first tick arrives at spawn waypoint, next updates along patrol path
-    drawable.update(0.1)
+    drawable.update(delta_time=0.1)
     assert drawable.entity.waypoints == [Point(x=300, y=200)]
-    drawable.update(1.0)
+    drawable.update(delta_time=1.0)
     assert drawable.entity.x == 150.0
     assert drawable.entity.y == 200.0
 
@@ -83,7 +83,7 @@ def test_moving_image_drawable_draw_with_texture():
             waypoints=[Point(x=0, y=0), Point(x=10, y=0)],
         ),
     )
-    drawable = MovingImageDrawable(model)
+    drawable = MovingImageDrawable(model=model)
     drawable._ensure_entity()
 
     with (

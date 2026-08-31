@@ -38,7 +38,7 @@ class AnimatedSpriteDrawingModel(DrawingBaseModel):
     def validate_movement(cls, v: Any) -> Any:
         """Parse movement dictionary into registered config model."""
         if isinstance(v, dict):
-            return movement_registry.parse_config(v, discriminator_key="type")
+            return movement_registry.parse_config(raw_dict=v, discriminator_key="type")
         return v
 
     @property
@@ -51,7 +51,7 @@ class AnimatedSpriteDrawingModel(DrawingBaseModel):
         return float(self.render_y_offset)
 
 
-@drawable_registry.register("animated_sprite", config_model=AnimatedSpriteDrawingModel)
+@drawable_registry.register(type_name="animated_sprite", config_model=AnimatedSpriteDrawingModel)
 class AnimatedSpriteDrawable(BaseDrawable):
     """Drawable and updater wrapper for AnimatedSpriteDrawingModel.
 
@@ -60,14 +60,14 @@ class AnimatedSpriteDrawable(BaseDrawable):
 
     config_model = AnimatedSpriteDrawingModel
 
-    def __init__(self, model: AnimatedSpriteDrawingModel, *, scene_manager: Any = None) -> None:
+    def __init__(self, *, model: AnimatedSpriteDrawingModel, scene_manager: Any = None) -> None:
         self.model: AnimatedSpriteDrawingModel = model
         self.scene_manager: Any = scene_manager
         self.entity: MovingEntity | None = None
 
     @classmethod
     def create_component(
-        cls, config: AnimatedSpriteDrawingModel, *, scene_manager: Any = None, **kwargs: object
+        cls, *, config: AnimatedSpriteDrawingModel, scene_manager: Any = None, **kwargs: object
     ) -> "AnimatedSpriteDrawable":
         """Factory method to instantiate drawable from config."""
         return cls(model=config, scene_manager=scene_manager)
@@ -78,12 +78,12 @@ class AnimatedSpriteDrawable(BaseDrawable):
 
         movement_model = self.model.movement
         if isinstance(movement_model, dict):
-            movement_model = movement_registry.parse_config(movement_model)
+            movement_model = movement_registry.parse_config(raw_dict=movement_model)
             self.model.movement = movement_model
 
         # Use movement registry to instantiate controller dynamically
         controller = movement_registry.create(
-            movement_model,
+            config=movement_model,
             render_y_offset=self.model.effective_render_y_offset,
         )
 
@@ -119,11 +119,11 @@ class AnimatedSpriteDrawable(BaseDrawable):
             if image_path.endswith(".json"):
                 from pacframework.rendering.animation.manifest import ManifestSpriteSheet
 
-                animator = ManifestSpriteSheet(raw_path)
+                animator = ManifestSpriteSheet(manifest_path=raw_path)
             else:
                 from pacframework.rendering.animation.lpc import LPCSpriteSheet
 
-                animator = LPCSpriteSheet(raw_path)
+                animator = LPCSpriteSheet(sheet_path=raw_path)
         except Exception as e:
             logger.debug("Failed to load animator for %s: %s", self.model.image, e)
 
@@ -140,13 +140,13 @@ class AnimatedSpriteDrawable(BaseDrawable):
             movement_controller=controller,
         )
         if self.model.id and self.scene_manager:
-            self.scene_manager.register_entity(self.model.id, entity=self.entity)
+            self.scene_manager.register_entity(entity_id=self.model.id, entity=self.entity)
 
-    def update(self, delta_time: float) -> None:
+    def update(self, *, delta_time: float) -> None:
         """Advance NPC/scenery movement and animation."""
         self._ensure_entity()
         if self.entity:
-            self.entity.update(delta_time)
+            self.entity.update(delta_time=delta_time)
 
     def get_ground_pivot(self) -> int:
         self._ensure_entity()
@@ -157,4 +157,4 @@ class AnimatedSpriteDrawable(BaseDrawable):
     def draw(self) -> None:
         self._ensure_entity()
         if self.entity:
-            EntitySpriteRenderer.draw_entity(self.entity)
+            EntitySpriteRenderer.draw_entity(entity=self.entity)

@@ -8,7 +8,7 @@ import jsonschema
 from bink.story import Story
 
 
-def flatten_translation_dict(data: dict[str, Any], *, prefix: str = "") -> dict[str, str]:
+def flatten_translation_dict(*, data: dict[str, Any], prefix: str = "") -> dict[str, str]:
     """Recursively flatten nested translation dictionaries to dot-separated key pairs."""
     keys: dict[str, str] = {}
     for k, v in data.items():
@@ -17,13 +17,13 @@ def flatten_translation_dict(data: dict[str, Any], *, prefix: str = "") -> dict[
             if "text" in v and isinstance(v["text"], str):
                 keys[full_k] = v["text"]
             else:
-                keys.update(flatten_translation_dict(v, prefix=full_k))
+                keys.update(flatten_translation_dict(data=v, prefix=full_k))
         elif isinstance(v, str):
             keys[full_k] = v
     return keys
 
 
-def load_language_keys(lang_dir: Path) -> dict[str, str]:
+def load_language_keys(*, lang_dir: Path) -> dict[str, str]:
     """Recursively collect all translation keys from JSON files in a language directory."""
     keys: dict[str, str] = {}
     if not lang_dir.is_dir():
@@ -36,11 +36,11 @@ def load_language_keys(lang_dir: Path) -> dict[str, str]:
             except json.JSONDecodeError:
                 continue
             if isinstance(data, dict):
-                keys.update(flatten_translation_dict(data))
+                keys.update(flatten_translation_dict(data=data))
     return keys
 
 
-def validate_i18n_parity(i18n_dir: Path, *, default_language: str = "en") -> None:
+def validate_i18n_parity(*, i18n_dir: Path, default_language: str = "en") -> None:
     """Verify that all target language directories contain 100% key parity with the default language."""
     if not i18n_dir.is_dir():
         msg = f"Localization directory not found: {i18n_dir}"
@@ -51,7 +51,7 @@ def validate_i18n_parity(i18n_dir: Path, *, default_language: str = "en") -> Non
         msg = f"Default translation directory not found: {default_dir}"
         raise FileNotFoundError(msg)
 
-    default_keys = set(load_language_keys(default_dir).keys())
+    default_keys = set(load_language_keys(lang_dir=default_dir).keys())
     if not default_keys:
         msg = f"Default language '{default_language}' translation catalogue is empty in {default_dir}"
         raise ValueError(msg)
@@ -79,7 +79,7 @@ def validate_i18n_parity(i18n_dir: Path, *, default_language: str = "en") -> Non
             msg = f"Target language directory missing: {lang_dir}"
             raise FileNotFoundError(msg)
 
-        lang_keys = set(load_language_keys(lang_dir).keys())
+        lang_keys = set(load_language_keys(lang_dir=lang_dir).keys())
         missing = default_keys - lang_keys
         extra = lang_keys - default_keys
 
@@ -91,7 +91,7 @@ def validate_i18n_parity(i18n_dir: Path, *, default_language: str = "en") -> Non
             raise AssertionError(msg)
 
 
-def validate_asset_catalog(assets_json_path: Path, *, schema_path: Path) -> None:
+def validate_asset_catalog(*, assets_json_path: Path, schema_path: Path) -> None:
     """Validate an assets.json database against the asset JSON schema."""
     if not schema_path.is_file():
         msg = f"Asset schema not found at: {schema_path}"
@@ -109,7 +109,7 @@ def validate_asset_catalog(assets_json_path: Path, *, schema_path: Path) -> None
     jsonschema.validate(instance=assets_data, schema=schema)
 
 
-def _extract_knots_from_file(json_file: Path, *, referenced_knots: set[str]) -> None:
+def _extract_knots_from_file(*, json_file: Path, referenced_knots: set[str]) -> None:
     try:
         with open(json_file, encoding="utf-8") as f:
             data = json.load(f)
@@ -125,7 +125,7 @@ def _extract_knots_from_file(json_file: Path, *, referenced_knots: set[str]) -> 
                 referenced_knots.add(action_val.split(":", 1)[1])
 
 
-def validate_ink_knots(story_json_path: Path, *, scenes_dir: Path) -> None:
+def validate_ink_knots(*, story_json_path: Path, scenes_dir: Path) -> None:
     """Validate that all Ink knots referenced in scene JSON files exist in the compiled story."""
     if not story_json_path.is_file():
         msg = f"Compiled story JSON not found at {story_json_path}"
@@ -136,7 +136,7 @@ def validate_ink_knots(story_json_path: Path, *, scenes_dir: Path) -> None:
 
     referenced_knots: set[str] = set()
     for json_file in scenes_dir.glob("*.json"):
-        _extract_knots_from_file(json_file, referenced_knots=referenced_knots)
+        _extract_knots_from_file(json_file=json_file, referenced_knots=referenced_knots)
 
     with open(story_json_path, encoding="utf-8") as f:
         story_content = f.read()

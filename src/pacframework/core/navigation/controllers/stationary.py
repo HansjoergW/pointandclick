@@ -20,23 +20,23 @@ class StationaryMovementConfig(BaseModel):
     model_config = {"populate_by_name": True}
 
 
-@movement_registry.register("stationary", config_model=StationaryMovementConfig)
+@movement_registry.register(type_name="stationary", config_model=StationaryMovementConfig)
 class StationaryMovementController(MovementController):
     """Movement controller for fixed-position entities that loop an animation."""
 
     config_model = StationaryMovementConfig
 
-    def __init__(self, position: Point, *, action: str = "run", fps: float | None = None) -> None:
+    def __init__(self, *, position: Point, action: str = "run", fps: float | None = None) -> None:
         self.position = position
         self.action = action
         self.fps = fps
 
     @classmethod
-    def create_component(cls, config: StationaryMovementConfig, **kwargs: object) -> "StationaryMovementController":
+    def create_component(cls, *, config: StationaryMovementConfig, **kwargs: object) -> "StationaryMovementController":
         """Factory method to instantiate controller from config."""
         return cls(position=config.position, action=config.action, fps=config.fps)
 
-    def update(self, delta_time: float, *, entity: "MovingEntity") -> None:
+    def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
         if entity.paused:
             return
 

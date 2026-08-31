@@ -35,23 +35,23 @@ def test_dynamic_scenery_pipeline_flow():
         - Dynamic entities (npc_character, patrol_entity, ellipse_entity) are spawned and registered.
         - Drawables are sorted in descending ground_pivot order.
     """
-    scene_model = SceneLoader.load_scene(SCENES_PATH, scene_id="scene_primary")
+    scene_model = SceneLoader.load_scene(scenes_path=SCENES_PATH, scene_id="scene_primary")
     assert scene_model.id == "scene_primary"
 
-    sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
+    sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
     player = PlayerCharacterEntity(x=100.0, y=50.0)
-    section = SceneSection(sm, player=player)
+    section = SceneSection(scene_manager=sm, player=player)
 
-    sm.load_scene("scene_primary")
+    sm.load_scene(scene_id="scene_primary")
     section._update_scene_assets()
 
     # Verify scenery renderers were created
     assert len(section._scenery_renderers) > 0
 
     # Verify registered entities exist
-    assert sm.get_entity("npc_character") is not None
-    assert sm.get_entity("patrol_entity") is not None
-    assert sm.get_entity("ellipse_entity") is not None
+    assert sm.get_entity(entity_id="npc_character") is not None
+    assert sm.get_entity(entity_id="patrol_entity") is not None
+    assert sm.get_entity(entity_id="ellipse_entity") is not None
 
     # Render frame to verify pipeline execution without exceptions
     section.on_draw()

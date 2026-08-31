@@ -192,7 +192,7 @@ class PACGameConfig(BaseModel):
         return self.resolution
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any], *, base_dir: Path | None = None) -> "PACGameConfig":
+    def from_dict(cls, *, data: dict[str, Any], base_dir: Path | None = None) -> "PACGameConfig":
         """Construct PACGameConfig from dictionary with optional base directory for relative assets_dir."""
         raw_dict = dict(data)
         if base_dir is not None:
@@ -223,7 +223,7 @@ class PACGameConfig(BaseModel):
         return cls.model_validate(raw_dict)
 
     @classmethod
-    def from_json(cls, path: Path | str, *, base_dir: Path | None = None) -> "PACGameConfig":
+    def from_json(cls, *, path: Path | str, base_dir: Path | None = None) -> "PACGameConfig":
         """Load PACGameConfig from a JSON file."""
         config_path = Path(path).resolve()
         if not config_path.is_file():
@@ -234,4 +234,4 @@ class PACGameConfig(BaseModel):
         with open(config_path, encoding="utf-8") as f:
             data = json.load(f)
 
-        return cls.from_dict(data, base_dir=effective_base_dir)
+        return cls.from_dict(data=data, base_dir=effective_base_dir)

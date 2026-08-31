@@ -20,24 +20,26 @@ def test_cutscene_runner_step_execution():
     """Test step execution sequence (pause, face, walk, dialog, resume)."""
     scenes_path = Path(__file__).resolve().parents[5] / "resources" / "data" / "scenes"
     assets_path = Path(__file__).resolve().parents[5] / "resources"
-    scene_manager = SceneManager(scenes_path, assets_path=assets_path)
-    scene_manager.load_scene("scene_primary")
+    scene_manager = SceneManager(scenes_path=scenes_path, assets_path=assets_path)
+    scene_manager.load_scene(scene_id="scene_primary")
 
     player = PlayerCharacterEntity(x=540.0, y=50.0)
     npc = MovingEntity(
         x=300.0,
         y=80.0,
-        movement_controller=PatrolMovementController([Point(x=300, y=80), Point(x=200, y=80)], patrol_mode="pingpong"),
+        movement_controller=PatrolMovementController(
+            patrol_path=[Point(x=300, y=80), Point(x=200, y=80)], patrol_mode="pingpong"
+        ),
     )
-    scene_manager.register_entity("player", entity=player)
-    scene_manager.register_entity("npc_character", entity=npc)
+    scene_manager.register_entity(entity_id="player", entity=player)
+    scene_manager.register_entity(entity_id="npc_character", entity=npc)
 
     triggered_dialogs = []
     dialog_active = False
 
-    def trigger_dialog(d: str, speaker: str | None = None):
+    def trigger_dialog(*, dialog_payload: str, speaker_name: str | None = None):
         nonlocal dialog_active
-        triggered_dialogs.append(d)
+        triggered_dialogs.append(dialog_payload)
         dialog_active = True
 
     runner = CutsceneRunner(
@@ -61,7 +63,7 @@ def test_cutscene_runner_step_execution():
         CutsceneStepResumeEntity(action="resume_entity", entity_id="npc_character"),
     ]
 
-    runner.start_cutscene("test_seq", steps=steps)
+    runner.start_cutscene(cutscene_id="test_seq", steps=steps)
 
     assert npc.paused is True
     assert npc.current_direction == "right"
@@ -70,17 +72,17 @@ def test_cutscene_runner_step_execution():
     # Simulate player arrival at target position (335, 80)
     player.x = 335.0
     player.y = 80.0
-    player.update(0.1)
+    player.update(delta_time=0.1)
 
     # CutsceneRunner ticks and processes arrival -> turns player left -> triggers dialog
-    runner.update(0.1)
+    runner.update(delta_time=0.1)
     assert player.current_direction == "left"
     assert triggered_dialogs == ["ink:npc_talk"]
     assert runner.waiting_for_dialog is True
 
     # Simulate dialog closing
     dialog_active = False
-    runner.update(0.1)
+    runner.update(delta_time=0.1)
 
     # Cutscene finishes -> resumes NPC
     assert npc.paused is False

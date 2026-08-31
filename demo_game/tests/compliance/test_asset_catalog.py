@@ -16,4 +16,4 @@ def test_demo_game_asset_catalog_schema_validation() -> None:
     schema_path = PROJECT_ROOT / "data" / "schemas" / "asset.schema.json"
     assets_path = GAME_ROOT / "assets" / "data" / "assets.json"
 
-    validate_asset_catalog(assets_path, schema_path=schema_path)
+    validate_asset_catalog(assets_json_path=assets_path, schema_path=schema_path)

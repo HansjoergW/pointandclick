@@ -8,8 +8,8 @@ class CameraController:
 
     def __init__(
         self,
-        viewport_size: tuple[float, float],
         *,
+        viewport_size: tuple[float, float],
         world_size: tuple[float, float],
         lerp_speed: float = 5.0,
         deadzone: tuple[float, float] = (0.0, 0.0),
@@ -48,7 +48,7 @@ class CameraController:
         self._pos_y: float = self.viewport_height / 2.0
         self._clamp_position()
 
-    def set_zoom(self, zoom: float) -> None:
+    def set_zoom(self, *, zoom: float) -> None:
         """Immediately set camera zoom factor without interpolation.
 
         Args:
@@ -60,7 +60,7 @@ class CameraController:
         self._zoom_elapsed = 0.0
         self._clamp_position()
 
-    def zoom_to(self, target_zoom: float, *, duration: float = 0.0, speed: float = 3.0) -> None:
+    def zoom_to(self, *, target_zoom: float, duration: float = 0.0, speed: float = 3.0) -> None:
         """Smoothly interpolate camera zoom towards target_zoom.
 
         Args:
@@ -77,13 +77,13 @@ class CameraController:
             self._zoom_duration = 0.0
             self._zoom_speed = float(speed)
 
-    def reset_zoom(self, duration: float = 0.0) -> None:
+    def reset_zoom(self, *, duration: float = 0.0) -> None:
         """Reset camera zoom back to default 1.0 factor.
 
         Args:
             duration: Optional interpolation duration in seconds.
         """
-        self.zoom_to(1.0, duration=duration)
+        self.zoom_to(target_zoom=1.0, duration=duration)
 
     def get_zoom(self) -> float:
         """Return current camera zoom multiplier.
@@ -93,7 +93,7 @@ class CameraController:
         """
         return self._zoom
 
-    def set_bounds(self, world_width: float, *, world_height: float) -> None:
+    def set_bounds(self, *, world_width: float, world_height: float) -> None:
         """Update world boundary dimensions and re-clamp current camera position.
 
         Args:
@@ -104,7 +104,7 @@ class CameraController:
         self.world_height = float(world_height)
         self._clamp_position()
 
-    def set_target(self, target: Any | tuple[float, float] | None) -> None:
+    def set_target(self, *, target: Any | tuple[float, float] | None) -> None:
         """Set a target entity (having .x, .y attributes) or static (x, y) coordinate tuple to track.
 
         Args:
@@ -112,7 +112,7 @@ class CameraController:
         """
         self._target = target
 
-    def snap_to(self, x: float, *, y: float) -> None:
+    def snap_to(self, *, x: float, y: float) -> None:
         """Immediately reposition camera center to given coordinate without smoothing.
 
         Args:
@@ -123,7 +123,7 @@ class CameraController:
         self._pos_y = float(y)
         self._clamp_position()
 
-    def _update_zoom_interpolation(self, dt: float) -> None:
+    def _update_zoom_interpolation(self, *, dt: float) -> None:
         import math
 
         if self._zoom == self._target_zoom:
@@ -143,7 +143,7 @@ class CameraController:
             if abs(self._zoom - self._target_zoom) < 0.001:
                 self._zoom = self._target_zoom
 
-    def _calculate_deadzone_desired(self, target_pos: tuple[float, float]) -> tuple[float, float]:
+    def _calculate_deadzone_desired(self, *, target_pos: tuple[float, float]) -> tuple[float, float]:
         target_x, target_y = target_pos
         desired_x, desired_y = self._pos_x, self._pos_y
 
@@ -167,20 +167,20 @@ class CameraController:
 
         return desired_x, desired_y
 
-    def _update_position_tracking(self, dt: float) -> None:
+    def _update_position_tracking(self, *, dt: float) -> None:
         import math
 
         if self._target is None:
             return
 
         target_pos = self._resolve_target_pos()
-        desired_x, desired_y = self._calculate_deadzone_desired(target_pos)
+        desired_x, desired_y = self._calculate_deadzone_desired(target_pos=target_pos)
 
         blend_pos = 1.0 - math.exp(-self.lerp_speed * dt) if self.lerp_speed > 0.0 else 1.0
         self._pos_x += (desired_x - self._pos_x) * blend_pos
         self._pos_y += (desired_y - self._pos_y) * blend_pos
 
-    def update(self, dt: float) -> None:
+    def update(self, *, dt: float) -> None:
         """Advance camera smoothing towards target position and zoom level.
 
         Args:
@@ -189,8 +189,8 @@ class CameraController:
         if dt <= 0.0:
             return
 
-        self._update_zoom_interpolation(dt)
-        self._update_position_tracking(dt)
+        self._update_zoom_interpolation(dt=dt)
+        self._update_position_tracking(dt=dt)
         self._clamp_position()
 
     def get_position(self) -> tuple[float, float]:

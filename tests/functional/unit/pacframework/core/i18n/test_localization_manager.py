@@ -56,7 +56,7 @@ def test_localization_manager_loads_manifest_and_resolves_keys(tmp_path: Path) -
     (ja_dir / "ui.json").write_text('{"ui.inventory.title": "持ち物"}', encoding="utf-8")
     (ja_dir / "items.json").write_text('{"item.key.name": "錆びた鍵"}', encoding="utf-8")
 
-    loc = LocalizationManager(i18n_dir, default_language="en")
+    loc = LocalizationManager(i18n_dir=i18n_dir, default_language="en")
 
     # Available languages check
     languages = loc.get_available_languages()
@@ -67,24 +67,24 @@ def test_localization_manager_loads_manifest_and_resolves_keys(tmp_path: Path) -
     assert "ja" in lang_codes
 
     # Check EN translations
-    loc.set_language("en")
-    assert loc.t("item.key.name") == "Rusty Key"
-    assert loc.t("ui.inventory.title") == "Inventory"
+    loc.set_language(lang_code="en")
+    assert loc.t(key="item.key.name") == "Rusty Key"
+    assert loc.t(key="ui.inventory.title") == "Inventory"
 
     # Check DE translations
-    loc.set_language("de")
-    assert loc.t("item.key.name") == "Rostiger Schlüssel"
-    assert loc.t("ui.inventory.title") == "Inventar"
+    loc.set_language(lang_code="de")
+    assert loc.t(key="item.key.name") == "Rostiger Schlüssel"
+    assert loc.t(key="ui.inventory.title") == "Inventar"
 
     # Check ES translations
-    loc.set_language("es")
-    assert loc.t("item.key.name") == "Llave oxidada"
-    assert loc.t("ui.inventory.title") == "Inventario"
+    loc.set_language(lang_code="es")
+    assert loc.t(key="item.key.name") == "Llave oxidada"
+    assert loc.t(key="ui.inventory.title") == "Inventario"
 
     # Check JA translations
-    loc.set_language("ja")
-    assert loc.t("item.key.name") == "錆びた鍵"
-    assert loc.t("ui.inventory.title") == "持ち物"
+    loc.set_language(lang_code="ja")
+    assert loc.t(key="item.key.name") == "錆びた鍵"
+    assert loc.t(key="ui.inventory.title") == "持ち物"
 
 
 def test_localization_manager_fallback(tmp_path: Path) -> None:
@@ -95,20 +95,20 @@ def test_localization_manager_fallback(tmp_path: Path) -> None:
     en_dir.mkdir()
     (en_dir / "items.json").write_text('{"item.fallback": "Fallback Value"}', encoding="utf-8")
 
-    loc = LocalizationManager(i18n_dir, default_language="en")
-    loc.set_language("ja")
+    loc = LocalizationManager(i18n_dir=i18n_dir, default_language="en")
+    loc.set_language(lang_code="ja")
 
     # Key present in fallback
-    assert loc.t("item.fallback") == "Fallback Value"
+    assert loc.t(key="item.fallback") == "Fallback Value"
 
     # Non-existent key with default
-    assert loc.t("non.existent.key", default="Custom Default") == "Custom Default"
+    assert loc.t(key="non.existent.key", default="Custom Default") == "Custom Default"
 
     # Non-existent key without default returns the key itself
-    assert loc.t("non.existent.key") == "non.existent.key"
+    assert loc.t(key="non.existent.key") == "non.existent.key"
 
     # Empty key returns empty string
-    assert loc.t("") == ""
+    assert loc.t(key="") == ""
 
 
 def test_localization_manager_listener_callback(tmp_path: Path) -> None:
@@ -116,17 +116,17 @@ def test_localization_manager_listener_callback(tmp_path: Path) -> None:
     i18n_dir = tmp_path / "i18n"
     i18n_dir.mkdir()
 
-    loc = LocalizationManager(i18n_dir, default_language="en")
+    loc = LocalizationManager(i18n_dir=i18n_dir, default_language="en")
 
     received_languages: list[str] = []
 
     def on_lang_change(code: str) -> None:
         received_languages.append(code)
 
-    loc.add_language_changed_listener(on_lang_change)
-    loc.set_language("de")
-    loc.set_language("es")
-    loc.remove_language_changed_listener(on_lang_change)
-    loc.set_language("ja")
+    loc.add_language_changed_listener(listener=on_lang_change)
+    loc.set_language(lang_code="de")
+    loc.set_language(lang_code="es")
+    loc.remove_language_changed_listener(listener=on_lang_change)
+    loc.set_language(lang_code="ja")
 
     assert received_languages == ["de", "es"]

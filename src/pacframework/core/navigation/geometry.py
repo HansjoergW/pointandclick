@@ -29,14 +29,14 @@ class Polygon(BaseModel):
 
     vertices: list[Point] = Field(description="Vertices defining the polygon")
 
-    def inside(self, point: Point) -> bool:
+    def inside(self, *, target_point: Point) -> bool:
         """Check if point lies within the polygon using ray-casting."""
         if not self.vertices or len(self.vertices) < 3:
             return True
 
         n = len(self.vertices)
         inside = False
-        px, py = point.x, point.y
+        px, py = target_point.x, target_point.y
         p1x, p1y = self.vertices[0].x, self.vertices[0].y
         for i in range(1, n + 1):
             p2x, p2y = self.vertices[i % n].x, self.vertices[i % n].y
@@ -76,8 +76,8 @@ class BoundingBox(BaseModel):
 
     def to_obstacle_polygon(
         self,
-        ground_pivot_y: float,
         *,
+        ground_pivot_y: float,
         depth_y: float = 6.0,
         width: float | None = None,
     ) -> Polygon:
@@ -112,8 +112,8 @@ class BoundingBox(BaseModel):
 
 
 def create_ground_obstacle(
-    center_x: float,
     *,
+    center_x: float,
     ground_pivot_y: float,
     width: float,
     depth_y: float = 6.0,
@@ -162,6 +162,6 @@ class Drawable(Protocol):
 class Updatable(Protocol):
     """Protocol for scene elements that require update ticks."""
 
-    def update(self, delta_time: float) -> None:
+    def update(self, *, delta_time: float) -> None:
         """Advance animation or movement state."""
         ...

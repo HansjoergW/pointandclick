@@ -16,7 +16,7 @@ from pacframework.core.scene.drawings import (
 
 DrawingModel = Annotated[
     DrawingBaseModel,
-    create_registry_validator(drawable_registry, discriminator_key="type"),
+    create_registry_validator(registry=drawable_registry, discriminator_key="type"),
 ]
 
 

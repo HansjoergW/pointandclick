@@ -16,7 +16,7 @@ from pacframework.presentation.ui.protocols import (
 def test_ui_protocol_conformance() -> None:
     """Verify that default UI classes implement their corresponding protocols."""
     inventory = InventoryManager()
-    inv_ui = DefaultInventoryUI(inventory)
+    inv_ui = DefaultInventoryUI(inventory=inventory)
     menu_ui = DefaultMenuUI()
     dialog_ui = DefaultDialogUI()
 
@@ -46,7 +46,7 @@ def test_menu_action_customization() -> None:
 
 def test_ui_container_injection() -> None:
     """Verify bundling subsystems in UIContainer."""
-    inv_ui = DefaultInventoryUI(InventoryManager())
+    inv_ui = DefaultInventoryUI(inventory=InventoryManager())
     menu_ui = DefaultMenuUI()
     dialog_ui = DefaultDialogUI()
 

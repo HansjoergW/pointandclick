@@ -24,9 +24,9 @@ class DummyMovementController(MovementController):
 
 
 def test_register_movement():
-    @register_movement("test_dummy_move", config_model=DummyMovementConfig)
+    @register_movement(type_name="test_dummy_move", config_model=DummyMovementConfig)
     class DummyMove(DummyMovementController):
         pass
 
-    assert movement_registry.has("test_dummy_move")
-    assert movement_registry.get_config_model("test_dummy_move") == DummyMovementConfig
+    assert movement_registry.has(type_name="test_dummy_move")
+    assert movement_registry.get_config_model(type_name="test_dummy_move") == DummyMovementConfig

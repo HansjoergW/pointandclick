@@ -11,11 +11,11 @@ SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
 
 
 def test_scene_loader_valid_scene():
-    scene = SceneLoader.load_scene(SCENES_PATH, scene_id="scene_primary")
+    scene = SceneLoader.load_scene(scenes_path=SCENES_PATH, scene_id="scene_primary")
     assert isinstance(scene, SceneModel)
     assert scene.id == "scene_primary"
 
 
 def test_scene_loader_not_found():
     with pytest.raises(SceneNotFoundError):
-        SceneLoader.load_scene(SCENES_PATH, scene_id="non_existent_scene_xyz")
+        SceneLoader.load_scene(scenes_path=SCENES_PATH, scene_id="non_existent_scene_xyz")

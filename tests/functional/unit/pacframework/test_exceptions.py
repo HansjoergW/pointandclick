@@ -20,58 +20,58 @@ def test_engine_error_hierarchy():
 
 
 def test_scene_not_found_error():
-    exc = SceneNotFoundError("room_street")
+    exc = SceneNotFoundError(scene_id="room_street")
     assert isinstance(exc, EngineError)
     assert exc.scene_id == "room_street"
     assert "Scene not found: 'room_street'" in str(exc)
 
 
 def test_hotspot_error():
-    exc1 = HotspotError("door_1")
+    exc1 = HotspotError(hotspot_id="door_1")
     assert exc1.hotspot_id == "door_1"
     assert str(exc1) == "Hotspot error for 'door_1'"
 
-    exc2 = HotspotError("door_2", message="Missing walk target")
+    exc2 = HotspotError(hotspot_id="door_2", message="Missing walk target")
     assert "Missing walk target" in str(exc2)
 
 
 def test_ink_evaluation_error():
-    exc1 = InkEvaluationError("start_dialog")
+    exc1 = InkEvaluationError(knot_name="start_dialog")
     assert exc1.knot_name == "start_dialog"
     assert str(exc1) == "Ink evaluation error at knot 'start_dialog'"
 
-    exc2 = InkEvaluationError("start_dialog", message="Variable not found")
+    exc2 = InkEvaluationError(knot_name="start_dialog", message="Variable not found")
     assert "Variable not found" in str(exc2)
 
 
 def test_inventory_error():
-    exc1 = InventoryError("key_brass")
+    exc1 = InventoryError(item_id="key_brass")
     assert exc1.item_id == "key_brass"
     assert str(exc1) == "Inventory error for item 'key_brass'"
 
-    exc2 = InventoryError("key_brass", message="Item capacity exceeded")
+    exc2 = InventoryError(item_id="key_brass", message="Item capacity exceeded")
     assert "Item capacity exceeded" in str(exc2)
 
 
 def test_asset_not_found_error():
-    exc = AssetNotFoundError("sprites/player.png")
+    exc = AssetNotFoundError(asset_path="sprites/player.png")
     assert exc.asset_path == "sprites/player.png"
     assert str(exc) == "Asset not found: 'sprites/player.png'"
 
 
 def test_schema_validation_error():
-    exc1 = SchemaValidationError("scenes/street.json")
+    exc1 = SchemaValidationError(file_path="scenes/street.json")
     assert exc1.file_path == "scenes/street.json"
     assert str(exc1) == "Schema validation failed for 'scenes/street.json'"
 
-    exc2 = SchemaValidationError("scenes/street.json", message="Field required: title")
+    exc2 = SchemaValidationError(file_path="scenes/street.json", message="Field required: title")
     assert "Field required: title" in str(exc2)
 
 
 def test_action_not_available_error():
-    exc1 = ActionNotAvailable("cast_spell")
+    exc1 = ActionNotAvailable(action="cast_spell")
     assert exc1.action == "cast_spell"
     assert str(exc1) == "Action 'cast_spell' is not available"
 
-    exc2 = ActionNotAvailable("cast_spell", message="Character has no wand")
+    exc2 = ActionNotAvailable(action="cast_spell", message="Character has no wand")
     assert "Character has no wand" in str(exc2)

@@ -38,7 +38,7 @@ class TestCameraZoomEffects:
 
     def test_cutscene_step_camera_zoom_and_reset(self):
         cam = CameraController(
-            (1280, 720),
+            viewport_size=(1280, 720),
             world_size=(3840, 720),
         )
         resolver = DummyEntityResolver()
@@ -61,13 +61,13 @@ class TestCameraZoomEffects:
             ),
         ]
 
-        runner.start_cutscene("zoom_demo", steps=steps)
+        runner.start_cutscene(cutscene_id="zoom_demo", steps=steps)
 
         # Step 1 (camera_zoom) immediately advanced to Step 2 (camera_reset),
         # so camera_resolver received zoom_to(2.0, duration=0.5) then reset_zoom(duration=0.5)
         assert cam._target == resolver.entities["guard"]
         # Update camera interpolation to complete reset
-        cam.update(0.6)
+        cam.update(dt=0.6)
         assert cam.get_zoom() == 1.0
         assert not runner.is_active()
 
@@ -81,7 +81,7 @@ class TestCameraZoomEffects:
             CutsceneStepCameraZoom(action="camera_zoom", zoom=1.5, duration=0.2),
             CutsceneStepCameraReset(action="camera_reset", duration=0.2),
         ]
-        runner.start_cutscene("no_cam", steps=steps)
+        runner.start_cutscene(cutscene_id="no_cam", steps=steps)
         assert not runner.is_active()
 
     def test_ink_camera_events_in_gameplay_view(self):
@@ -95,7 +95,7 @@ class TestCameraZoomEffects:
         view.scene_manager = DummyEntityResolver()
 
         cam = CameraController(
-            (1280, 720),
+            viewport_size=(1280, 720),
             world_size=(3840, 720),
         )
         view.camera_controller = cam
@@ -106,10 +106,10 @@ class TestCameraZoomEffects:
             [("CAMERA_ZOOM", "1.8, 0.5, guard")],
         )
 
-        view.trigger_dialog_or_knot("ink:look_at_guard")
+        view.trigger_dialog_or_knot(dialog_payload="ink:look_at_guard")
 
-        assert cam._target == view.scene_manager.get_entity("guard")
-        cam.update(0.6)
+        assert cam._target == view.scene_manager.get_entity(entity_id="guard")
+        cam.update(dt=0.6)
         assert cam.get_zoom() == pytest.approx(1.8)
 
         # Mock CAMERA_RESET event
@@ -117,6 +117,6 @@ class TestCameraZoomEffects:
             "All clear.",
             [("CAMERA_RESET", "0.5")],
         )
-        view.trigger_dialog_or_knot("ink:reset_view")
-        cam.update(0.6)
+        view.trigger_dialog_or_knot(dialog_payload="ink:reset_view")
+        cam.update(dt=0.6)
         assert cam.get_zoom() == pytest.approx(1.0)

@@ -27,22 +27,22 @@ class GameWindow(arcade.Window):
     def __init__(self, config_path: Path | None = None) -> None:
         """Initialize the main window with declarative game configuration."""
         config_file = config_path or (PROJECT_ROOT / "assets" / "config" / "game_config.json")
-        self.game_config: PACGameConfig = PACGameConfig.from_json(config_file, base_dir=PROJECT_ROOT)
+        self.game_config: PACGameConfig = PACGameConfig.from_json(path=config_file, base_dir=PROJECT_ROOT)
 
         super().__init__(
-            self.game_config.window_width,
-            self.game_config.window_height,
-            self.game_config.screen_title,
+            width=self.game_config.window_width,
+            height=self.game_config.window_height,
+            title=self.game_config.screen_title,
             fullscreen=self.game_config.fullscreen,
         )
-        arcade.set_background_color(arcade.color.BLACK)
+        arcade.set_background_color(color=arcade.color.BLACK)
         logger.info(
             "Initializing GameWindow (%dx%d, title='%s')",
             self.game_config.window_width,
             self.game_config.window_height,
             self.game_config.screen_title,
         )
-        self.gameplay_view: PACGameplayView = PACGameplayView(self.game_config)
+        self.gameplay_view: PACGameplayView = PACGameplayView(config=self.game_config)
 
     def setup(self) -> None:
         """Initialize and display starting view."""

@@ -53,10 +53,10 @@ def test_player_perspective_scaling_speed_ratio():
 
     controller = DestinationMovementController()
     player.movement_controller = controller
-    controller.set_destination(player, target=Point(x=200, y=80))
+    controller.set_destination(entity=player, target=Point(x=200, y=80))
 
     # Speed=160 (default), scale_ratio=0.5, move_step = 160.0 * 0.5 * 0.1 = 8.0
-    player.update(0.1)
+    player.update(delta_time=0.1)
 
     assert math.isclose(player.x, 108.0)
 
@@ -98,7 +98,7 @@ def test_player_perspective_scaling_shadow_scaling():
 
     ps = PerspectiveScalingModel(y_near=40.0, scale_near=1.0, y_far=80.0, scale_far=0.5)
     player = PlayerCharacterEntity(x=100.0, y=80.0, scale=1.0, radius=20.0, perspective_scaling=ps)
-    drawable = PlayerDrawable(player)
+    drawable = PlayerDrawable(player=player)
 
     # Calling draw headless should execute without error
     drawable.draw()

@@ -9,7 +9,7 @@ class SceneLoader:
     """Stateless loader to parse and validate game scenes from JSON definitions."""
 
     @staticmethod
-    def load_scene(scenes_path: Path | str, *, scene_id: str) -> SceneModel:
+    def load_scene(*, scenes_path: Path | str, scene_id: str) -> SceneModel:
         """Load and validate a SceneModel from the specified directory.
 
         Args:
@@ -24,7 +24,7 @@ class SceneLoader:
         """
         scene_file = Path(scenes_path) / f"{scene_id}.json"
         if not scene_file.exists():
-            raise SceneNotFoundError(scene_id)
+            raise SceneNotFoundError(scene_id=scene_id)
 
         with open(scene_file, encoding="utf-8") as f:
             data = json.load(f)

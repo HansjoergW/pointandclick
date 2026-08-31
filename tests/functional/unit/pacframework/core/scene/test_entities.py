@@ -28,9 +28,9 @@ class TestPlayerCharacterEntity:
             nonlocal arrived
             arrived = True
 
-        player.set_destination(Point(x=50, y=0), on_arrival=callback)
+        player.set_destination(target=Point(x=50, y=0), on_arrival=callback)
         assert arrived is False
-        player.update(0.6)
+        player.update(delta_time=0.6)
         assert player.x == 50.0
         assert arrived is True
 
@@ -39,26 +39,26 @@ class TestPlayerCharacterEntity:
 
         # Test East
         player.facing_angle = 0.0
-        assert EntitySpriteRenderer.get_current_direction(player) == AnimationDirection.EAST
+        assert EntitySpriteRenderer.get_current_direction(entity=player) == AnimationDirection.EAST
         player.facing_angle = math.radians(30.0)
-        assert EntitySpriteRenderer.get_current_direction(player) == AnimationDirection.EAST
+        assert EntitySpriteRenderer.get_current_direction(entity=player) == AnimationDirection.EAST
 
         # Test North
         player.facing_angle = math.radians(90.0)
-        assert EntitySpriteRenderer.get_current_direction(player) == AnimationDirection.NORTH
+        assert EntitySpriteRenderer.get_current_direction(entity=player) == AnimationDirection.NORTH
 
         # Test West
         player.facing_angle = math.radians(180.0)
-        assert EntitySpriteRenderer.get_current_direction(player) == AnimationDirection.WEST
+        assert EntitySpriteRenderer.get_current_direction(entity=player) == AnimationDirection.WEST
 
         # Test South
         player.facing_angle = math.radians(270.0)
-        assert EntitySpriteRenderer.get_current_direction(player) == AnimationDirection.SOUTH
+        assert EntitySpriteRenderer.get_current_direction(entity=player) == AnimationDirection.SOUTH
 
     def test_draw_headless(self):
-        animator = LPCSpriteSheet(SHEET_PATH)
+        animator = LPCSpriteSheet(sheet_path=SHEET_PATH)
         player = PlayerCharacterEntity(x=150.0, y=150.0, animator=animator)
-        drawable = PlayerDrawable(player)
+        drawable = PlayerDrawable(player=player)
         drawable.draw()
 
 
@@ -76,17 +76,17 @@ class TestMovingEntity:
             nonlocal arrived
             arrived = True
 
-        entity.set_destination(Point(x=60, y=20), on_arrival=on_arrive)
+        entity.set_destination(target=Point(x=60, y=20), on_arrival=on_arrive)
         assert entity.is_moving is True
         assert entity.on_arrival is on_arrive
 
-        entity.update(0.6)
+        entity.update(delta_time=0.6)
         assert entity.x == 60.0
         assert arrived is True
         assert entity.is_moving is False
 
     def test_moving_entity_with_static_controller_ignores_destination(self, caplog):
         entity = MovingEntity(x=10.0, y=20.0)
-        entity.set_destination(Point(x=100, y=100))
+        entity.set_destination(target=Point(x=100, y=100))
         assert entity.is_moving is False
         assert "non-navigable controller" in caplog.text

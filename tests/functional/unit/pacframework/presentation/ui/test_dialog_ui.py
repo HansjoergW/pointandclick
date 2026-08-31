@@ -7,7 +7,7 @@ class TestDialogUI:
     def test_show_and_hide_dialog(self):
         ui = DefaultDialogUI()
         assert ui.active is False
-        ui.show_dialog("Hallo Welt!", speaker="Alter Mann")
+        ui.show_dialog(text="Hallo Welt!", speaker="Alter Mann")
         assert ui.active is True
         assert ui.text == "Hallo Welt!"
         assert ui.speaker == "Alter Mann"
@@ -22,7 +22,7 @@ class TestDialogUI:
             nonlocal called
             called = True
 
-        ui.show_dialog("Text", on_advance=on_advance)
+        ui.show_dialog(text="Text", on_advance=on_advance)
         assert ui.advance() is True
         assert called is True
         assert ui.active is False
@@ -30,12 +30,12 @@ class TestDialogUI:
 
     def test_handle_click(self):
         ui = DefaultDialogUI()
-        ui.show_dialog("Text")
-        assert ui.handle_click(100, y=50, screen_width=640) is True
+        ui.show_dialog(text="Text")
+        assert ui.handle_click(x=100, y=50, screen_width=640) is True
         assert ui.active is False
 
     def test_draw_headless(self):
         ui = DefaultDialogUI()
         ui.draw(screen_width=640, screen_height=360)
-        ui.show_dialog("Text", speaker="Test")
+        ui.show_dialog(text="Text", speaker="Test")
         ui.draw(screen_width=640, screen_height=360)

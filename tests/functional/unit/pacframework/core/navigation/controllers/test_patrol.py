@@ -34,7 +34,7 @@ def test_patrol_path_parsing():
 
 def test_moving_entity_patrol_pingpong():
     patrol_path = [Point(x=100, y=50), Point(x=200, y=50)]
-    controller = PatrolMovementController(patrol_path, patrol_mode="pingpong")
+    controller = PatrolMovementController(patrol_path=patrol_path, patrol_mode="pingpong")
     char = MovingEntity(
         x=100.0,
         y=50.0,
@@ -47,12 +47,12 @@ def test_moving_entity_patrol_pingpong():
     assert char.waypoints == [Point(x=100, y=50)]
 
     # Update 0.1 seconds -> reached target since start point matches
-    char.update(0.1)
+    char.update(delta_time=0.1)
     # Reaches 100, 50, then selects next waypoint based on index transition (forward to 200, 50)
     assert char.waypoints == [Point(x=200, y=50)]
 
     # Move to (200, 50)
-    char.update(1.0)  # speed is 100, distance is 100. Should reach it.
+    char.update(delta_time=1.0)  # speed is 100, distance is 100. Should reach it.
     assert char.x == 200.0
     # On reach (200, 50), n=2, index is 1. Pingpong direction reverses: next index = 1 - 1 = 0 (100, 50)
     assert char.waypoints == [Point(x=100, y=50)]
@@ -60,7 +60,7 @@ def test_moving_entity_patrol_pingpong():
 
 def test_moving_entity_patrol_loop():
     patrol_path = [Point(x=100, y=50), Point(x=200, y=50)]
-    controller = PatrolMovementController(patrol_path, patrol_mode="loop")
+    controller = PatrolMovementController(patrol_path=patrol_path, patrol_mode="loop")
     char = MovingEntity(
         x=100.0,
         y=50.0,
@@ -68,9 +68,9 @@ def test_moving_entity_patrol_loop():
         movement_controller=controller,
     )
     assert char.waypoints == [Point(x=100, y=50)]
-    char.update(0.1)
+    char.update(delta_time=0.1)
     assert char.waypoints == [Point(x=200, y=50)]
-    char.update(1.0)
+    char.update(delta_time=1.0)
     assert char.x == 200.0
     # On reach (200, 50) in loop mode: (1 + 1) % 2 = 0 -> (100, 50)
     assert char.waypoints == [Point(x=100, y=50)]

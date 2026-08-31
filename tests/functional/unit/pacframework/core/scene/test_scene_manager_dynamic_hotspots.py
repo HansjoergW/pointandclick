@@ -60,35 +60,35 @@ def test_dynamic_hotspot_movement():
         speed=50.0,
         scale=1.5,
         ground_offset=-10,
-        movement_controller=PatrolMovementController(waypoints, patrol_mode="pingpong"),
+        movement_controller=PatrolMovementController(patrol_path=waypoints, patrol_mode="pingpong"),
     )
-    sm.register_entity("old_man", entity=character)
+    sm.register_entity(entity_id="old_man", entity=character)
 
     # 3. Test Initial State (Character at 390, 80)
     # Check click inside relative hotspot (at entity position 390, 80)
-    assert sm.get_hotspot_at(390, y=80) is not None
-    assert sm.get_hotspot_at(390, y=80).id == "old_man_hotspot"
+    assert sm.get_hotspot_at(x=390, y=80) is not None
+    assert sm.get_hotspot_at(x=390, y=80).id == "old_man_hotspot"
 
     # Check resolved walk_to coordinates
-    resolved_walk = sm.get_resolved_walk_to(hotspot)
+    resolved_walk = sm.get_resolved_walk_to(hotspot=hotspot)
     assert resolved_walk.x == 370  # 390 - 20
     assert resolved_walk.y == 80  # 80 + 0
 
     # Check click outside relative hotspot
-    assert sm.get_hotspot_at(100, y=100) is None
+    assert sm.get_hotspot_at(x=100, y=100) is None
 
     # 4. Move entity to a new position
-    character.set_position(300.0, y=80.0)
+    character.set_position(x=300.0, y=80.0)
 
     # Click at the OLD absolute position (390, 80) should now miss
-    assert sm.get_hotspot_at(390, y=80) is None
+    assert sm.get_hotspot_at(x=390, y=80) is None
 
     # Click at the NEW absolute position (300, 80) should now hit
-    assert sm.get_hotspot_at(300, y=80) is not None
-    assert sm.get_hotspot_at(300, y=80).id == "old_man_hotspot"
+    assert sm.get_hotspot_at(x=300, y=80) is not None
+    assert sm.get_hotspot_at(x=300, y=80).id == "old_man_hotspot"
 
     # Check updated resolved walk_to coordinates
-    resolved_walk = sm.get_resolved_walk_to(hotspot)
+    resolved_walk = sm.get_resolved_walk_to(hotspot=hotspot)
     assert resolved_walk.x == 280  # 300 - 20
     assert resolved_walk.y == 80
 
@@ -137,20 +137,20 @@ def test_dynamic_hotspot_default_bounding_box():
         scale=1.5,
         ground_offset=-10,
         radius=16.0,  # default radius
-        movement_controller=PatrolMovementController(waypoints, patrol_mode="pingpong"),
+        movement_controller=PatrolMovementController(patrol_path=waypoints, patrol_mode="pingpong"),
     )
-    sm.register_entity("character_id", entity=character)
+    sm.register_entity(entity_id="character_id", entity=character)
 
     # Character is at (100, 100), scale=1.5, radius=16.0, ground_offset=-10.
     # Radius scaled: 16.0 * 1.5 = 24.0 -> min_x=-24, max_x=24 -> Absolute X: [76, 124]
     # Height scaled: 24.0 * 4 = 96.0 -> min_y=-10, max_y=86 -> Absolute Y: [90, 186]
 
     # Click at (100, 120) should hit (X: 100 is in [76, 124], Y: 120 is in [90, 186])
-    assert sm.get_hotspot_at(100, y=120) is not None
-    assert sm.get_hotspot_at(100, y=120).id == "talk_hotspot"
+    assert sm.get_hotspot_at(x=100, y=120) is not None
+    assert sm.get_hotspot_at(x=100, y=120).id == "talk_hotspot"
 
     # Click outside bbox: X=130 (outside [76, 124])
-    assert sm.get_hotspot_at(130, y=120) is None
+    assert sm.get_hotspot_at(x=130, y=120) is None
 
     # Click outside bbox: Y=80 (outside [90, 186])
-    assert sm.get_hotspot_at(100, y=80) is None
+    assert sm.get_hotspot_at(x=100, y=80) is None

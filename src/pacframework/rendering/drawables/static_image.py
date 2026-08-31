@@ -25,7 +25,7 @@ class StaticImageDrawingModel(DrawingBaseModel):
     ground_offset: int = Field(default=0, description="Y-offset added to determine the sort depth.")
 
 
-@drawable_registry.register("static_img_object", config_model=StaticImageDrawingModel)
+@drawable_registry.register(type_name="static_img_object", config_model=StaticImageDrawingModel)
 class StaticImageDrawable(BaseDrawable):
     """Drawable adapter for StaticImageDrawingModel.
 
@@ -34,7 +34,7 @@ class StaticImageDrawable(BaseDrawable):
 
     config_model = StaticImageDrawingModel
 
-    def __init__(self, model: StaticImageDrawingModel, *, scene_manager: Any = None, **kwargs: object) -> None:
+    def __init__(self, *, model: StaticImageDrawingModel, scene_manager: Any = None, **kwargs: object) -> None:
         """Initialize the drawable with its data model and scene entity."""
         self.model: StaticImageDrawingModel = model
         self.scene_manager: Any = scene_manager
@@ -47,11 +47,11 @@ class StaticImageDrawable(BaseDrawable):
             ground_offset=float(self.model.ground_offset),
         )
         if self.model.id and self.scene_manager:
-            self.scene_manager.register_entity(self.model.id, entity=self.entity)
+            self.scene_manager.register_entity(entity_id=self.model.id, entity=self.entity)
 
     @classmethod
     def create_component(
-        cls, config: StaticImageDrawingModel, *, scene_manager: Any = None, **kwargs: object
+        cls, *, config: StaticImageDrawingModel, scene_manager: Any = None, **kwargs: object
     ) -> "StaticImageDrawable":
         """Factory method to instantiate drawable from config."""
         return cls(model=config, scene_manager=scene_manager)
@@ -69,4 +69,4 @@ class StaticImageDrawable(BaseDrawable):
                 logger.debug("Failed to load texture for %s: %s", self.model.image, e)
                 return
 
-        StaticImageRenderer.draw_texture(self._texture, drawbox=self.model.drawbox)
+        StaticImageRenderer.draw_texture(texture=self._texture, drawbox=self.model.drawbox)

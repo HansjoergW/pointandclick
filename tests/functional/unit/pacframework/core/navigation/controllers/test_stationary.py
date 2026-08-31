@@ -51,7 +51,7 @@ def test_stationary_movement_controller_behavior():
     assert controller.waypoints == [Point(x=150, y=250)]
 
     # Update advances anim_time and aligns coordinates
-    entity.update(0.5)
+    entity.update(delta_time=0.5)
     assert entity.x == 150.0
     assert entity.y == 250.0
     assert entity.anim_time == 0.5
@@ -74,7 +74,7 @@ def test_animated_sprite_drawable_with_stationary_movement():
             action="run",
         ),
     )
-    drawable = AnimatedSpriteDrawable(drawing_model)
+    drawable = AnimatedSpriteDrawable(model=drawing_model)
     drawable._ensure_entity()
 
     assert drawable.entity is not None
@@ -84,6 +84,6 @@ def test_animated_sprite_drawable_with_stationary_movement():
     assert drawable.entity.draw_shadow is False
     assert isinstance(drawable.entity.movement_controller, StationaryMovementController)
 
-    drawable.update(0.2)
+    drawable.update(delta_time=0.2)
     assert drawable.entity.anim_time == 0.2
     assert drawable.entity.current_action == "run"

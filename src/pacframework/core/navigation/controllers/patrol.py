@@ -20,7 +20,7 @@ class PatrolMovementConfig(BaseModel):
     model_config = {"populate_by_name": True}
 
 
-@movement_registry.register("patrol", config_model=PatrolMovementConfig)
+@movement_registry.register(type_name="patrol", config_model=PatrolMovementConfig)
 class PatrolMovementController(MovementController):
     """Controller that moves the entity along a patrol path (pingpong or loop)."""
 
@@ -28,8 +28,8 @@ class PatrolMovementController(MovementController):
 
     def __init__(
         self,
-        patrol_path: list[Point],
         *,
+        patrol_path: list[Point],
         patrol_mode: Literal["pingpong", "loop"] = "pingpong",
     ) -> None:
         self.patrol_path: list[Point] = patrol_path
@@ -42,7 +42,7 @@ class PatrolMovementController(MovementController):
         self._set_next_patrol_waypoint()
 
     @classmethod
-    def create_component(cls, config: PatrolMovementConfig, **kwargs: object) -> "PatrolMovementController":
+    def create_component(cls, *, config: PatrolMovementConfig, **kwargs: object) -> "PatrolMovementController":
         """Factory method to instantiate controller from config."""
         return cls(patrol_path=config.waypoints, patrol_mode=config.mode)
 
@@ -52,7 +52,7 @@ class PatrolMovementController(MovementController):
 
     @waypoints.setter
     def waypoints(self, value: list[Point]) -> None:
-        self._waypoints = value
+        self._waypoints = list(value)
 
     @property
     def is_moving(self) -> bool:
@@ -65,7 +65,7 @@ class PatrolMovementController(MovementController):
         target = self.patrol_path[self._current_patrol_idx]
         self._waypoints = [target]
 
-    def update(self, delta_time: float, *, entity: "MovingEntity") -> None:
+    def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
         if entity.paused:
             return
 

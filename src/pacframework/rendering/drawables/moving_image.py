@@ -42,7 +42,7 @@ class MovingImageDrawingModel(DrawingBaseModel):
     def validate_movement(cls, v: Any) -> Any:
         """Parse movement dictionary into registered config model."""
         if isinstance(v, dict):
-            return movement_registry.parse_config(v, discriminator_key="type")
+            return movement_registry.parse_config(raw_dict=v, discriminator_key="type")
         return v
 
     @property
@@ -55,7 +55,7 @@ class MovingImageDrawingModel(DrawingBaseModel):
         return float(self.render_y_offset)
 
 
-@drawable_registry.register("moving_image", config_model=MovingImageDrawingModel)
+@drawable_registry.register(type_name="moving_image", config_model=MovingImageDrawingModel)
 class MovingImageDrawable(BaseDrawable):
     """Drawable and updater wrapper for MovingImageDrawingModel.
 
@@ -64,7 +64,7 @@ class MovingImageDrawable(BaseDrawable):
 
     config_model = MovingImageDrawingModel
 
-    def __init__(self, model: MovingImageDrawingModel, *, scene_manager: Any = None) -> None:
+    def __init__(self, *, model: MovingImageDrawingModel, scene_manager: Any = None) -> None:
         self.model: MovingImageDrawingModel = model
         self.scene_manager: Any = scene_manager
         self.entity: MovingEntity | None = None
@@ -72,7 +72,7 @@ class MovingImageDrawable(BaseDrawable):
 
     @classmethod
     def create_component(
-        cls, config: MovingImageDrawingModel, *, scene_manager: Any = None, **kwargs: object
+        cls, *, config: MovingImageDrawingModel, scene_manager: Any = None, **kwargs: object
     ) -> "MovingImageDrawable":
         """Factory method to instantiate drawable from config."""
         return cls(model=config, scene_manager=scene_manager)
@@ -83,11 +83,11 @@ class MovingImageDrawable(BaseDrawable):
 
         movement_model = self.model.movement
         if isinstance(movement_model, dict):
-            movement_model = movement_registry.parse_config(movement_model)
+            movement_model = movement_registry.parse_config(raw_dict=movement_model)
             self.model.movement = movement_model
 
         controller = movement_registry.create(
-            movement_model,
+            config=movement_model,
             render_y_offset=self.model.effective_render_y_offset,
         )
 
@@ -122,13 +122,13 @@ class MovingImageDrawable(BaseDrawable):
             movement_controller=controller,
         )
         if self.model.id and self.scene_manager:
-            self.scene_manager.register_entity(self.model.id, entity=self.entity)
+            self.scene_manager.register_entity(entity_id=self.model.id, entity=self.entity)
 
-    def update(self, delta_time: float) -> None:
+    def update(self, *, delta_time: float) -> None:
         """Advance moving image entity movement."""
         self._ensure_entity()
         if self.entity:
-            self.entity.update(delta_time)
+            self.entity.update(delta_time=delta_time)
 
     def get_ground_pivot(self) -> int:
         self._ensure_entity()
@@ -157,4 +157,4 @@ class MovingImageDrawable(BaseDrawable):
             bottom_left=Point(x=int(self.entity.x - width / 2.0), y=int(render_y)),
             top_right=Point(x=int(self.entity.x + width / 2.0), y=int(render_y + height)),
         )
-        StaticImageRenderer.draw_texture(self._texture, drawbox=drawbox)
+        StaticImageRenderer.draw_texture(texture=self._texture, drawbox=drawbox)

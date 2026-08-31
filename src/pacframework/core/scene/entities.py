@@ -24,11 +24,11 @@ class SpriteSheetAnimator(Protocol):
     frame_width: int
     frame_height: int
 
-    def get_animation_textures(self, action: Any, *, direction: Any = None) -> list[Any]:
+    def get_animation_textures(self, *, action: Any, direction: Any = None) -> list[Any]:
         """Retrieve the list of texture frames for a specific action and direction."""
         ...
 
-    def get_idle_texture(self, direction: Any = None) -> Any:
+    def get_idle_texture(self, *, direction: Any = None) -> Any:
         """Retrieve the idle/standing frame texture."""
         ...
 
@@ -38,8 +38,8 @@ class Entity:
 
     def __init__(
         self,
-        x: float,
         *,
+        x: float,
         y: float,
         scale: float = 1.0,
         radius: float = 16.0,
@@ -56,7 +56,7 @@ class Entity:
         """Get current (x, y) position tuple."""
         return (self.x, self.y)
 
-    def get_relative_bounding_box(self, min_size: float = 16.0) -> tuple[float, float, float, float]:
+    def get_relative_bounding_box(self, *, min_size: float = 16.0) -> tuple[float, float, float, float]:
         """Calculate the relative bounding box (min_x, min_y, max_x, max_y) around the entity anchor.
 
         Args:
@@ -79,7 +79,7 @@ class Entity:
         """Get the Y coordinate of the entity's ground pivot point for sorting."""
         return round(self.y + self.ground_offset)
 
-    def set_position(self, x: float, *, y: float) -> None:
+    def set_position(self, *, x: float, y: float) -> None:
         """Set position directly."""
         self.x = x
         self.y = y
@@ -90,8 +90,8 @@ class StaticSceneryEntity(Entity):
 
     def __init__(
         self,
-        x: float,
         *,
+        x: float,
         y: float,
         scale: float = 1.0,
         radius: float = 16.0,
@@ -111,8 +111,8 @@ class MovingEntity(Entity):
 
     def __init__(
         self,
-        x: float,
         *,
+        x: float,
         y: float,
         speed: float = 100.0,
         scale: float = 1.5,
@@ -141,7 +141,7 @@ class MovingEntity(Entity):
         self.paused: bool = False
         self.current_action: str | None = None
 
-    def get_relative_bounding_box(self, min_size: float = 16.0) -> tuple[float, float, float, float]:
+    def get_relative_bounding_box(self, *, min_size: float = 16.0) -> tuple[float, float, float, float]:
         """Calculate the snug relative bounding box taking perspective/dynamic scale into account."""
         return super().get_relative_bounding_box(min_size=min_size)
 
@@ -215,16 +215,16 @@ class MovingEntity(Entity):
         """Check if entity is currently in motion according to its controller."""
         return self.movement_controller.is_moving
 
-    def set_position(self, x: float, *, y: float) -> None:
+    def set_position(self, *, x: float, y: float) -> None:
         """Set position directly and clear active movement."""
-        super().set_position(x, y=y)
+        super().set_position(x=x, y=y)
         self.waypoints.clear()
         self.on_arrival = None
 
     def set_destination(
         self,
-        target: Point,
         *,
+        target: Point,
         walkbox: Polygon | None = None,
         on_arrival: Callable[[], None] | None = None,
         obstacles: Sequence[Polygon] | None = None,
@@ -232,7 +232,7 @@ class MovingEntity(Entity):
         """Navigate to target coordinates using the active controller if navigable."""
         if isinstance(self.movement_controller, NavigableMovementController):
             self.movement_controller.set_destination(
-                self,
+                entity=self,
                 target=target,
                 walkbox=walkbox,
                 on_arrival=on_arrival,
@@ -245,12 +245,12 @@ class MovingEntity(Entity):
                 type(self.movement_controller).__name__,
             )
 
-    def update(self, delta_time: float) -> None:
+    def update(self, *, delta_time: float) -> None:
         """Advance entity movement and animation via its active movement controller."""
         if self.paused:
             return
 
-        self.movement_controller.update(delta_time, entity=self)
+        self.movement_controller.update(delta_time=delta_time, entity=self)
 
     def on_destination_reached(self) -> None:
         """Hook called when final waypoint is reached."""
@@ -261,10 +261,10 @@ def _create_default_destination_controller() -> MovementController:
     """Create default destination movement controller dynamically via registry or fallback."""
     from pacframework.core.components.movement import movement_registry
 
-    if movement_registry.has("destination"):
-        model_cls = movement_registry.get_config_model("destination")
+    if movement_registry.has(type_name="destination"):
+        model_cls = movement_registry.get_config_model(type_name="destination")
         config = model_cls()
-        return movement_registry.create(config)
+        return movement_registry.create(config=config)
 
     from pacframework.core.navigation.controllers.destination import DestinationMovementController
 
@@ -276,8 +276,8 @@ class PlayerCharacterEntity(MovingEntity):
 
     def __init__(
         self,
-        x: float = 200.0,
         *,
+        x: float = 200.0,
         y: float = 150.0,
         speed: float = 160.0,
         radius: float = 16.0,

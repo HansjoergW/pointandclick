@@ -22,7 +22,7 @@ def test_ellipse_movement_controller_math():
     # Linear speed is 10.0. The perimeter of the ellipse is roughly:
     # 2 * pi * sqrt((50^2 + 30^2)/2) = 2 * pi * sqrt(1700) = 259.0 pixels.
     # In 1.0 second, it should move 10 pixels, which is about 0.038 radians.
-    entity.update(1.0)
+    entity.update(delta_time=1.0)
 
     # Position should have shifted
     assert entity.x != 150.0 or entity.y != 100.0
@@ -101,7 +101,7 @@ def test_ellipse_movement_controller_with_render_y_offset_random():
     max_seen_render_y = float("-inf")
 
     for _ in range(200):
-        entity.update(0.05)
+        entity.update(delta_time=0.05)
 
         # Ground Y must be EXACTLY on the mathematical ellipse (100% stable Z-order sorting!)
         expected_base_y = float(center.y) + 30.0 * math.sin(controller.theta)

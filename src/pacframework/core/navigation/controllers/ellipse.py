@@ -32,7 +32,7 @@ class EllipseMovementConfig(BaseModel):
         return self.render_y_offset_random if self.render_y_offset_random > 0.0 else self.y_random_max
 
 
-@movement_registry.register("ellipse", config_model=EllipseMovementConfig)
+@movement_registry.register(type_name="ellipse", config_model=EllipseMovementConfig)
 class EllipseMovementController(MovementController):
     """Moves the entity along an elliptical orbit path with optional stochastic vertical drift."""
 
@@ -40,8 +40,8 @@ class EllipseMovementController(MovementController):
 
     def __init__(
         self,
-        center: Point,
         *,
+        center: Point,
         radius_x: float,
         radius_y: float,
         render_y_offset: float = 0.0,
@@ -63,8 +63,8 @@ class EllipseMovementController(MovementController):
     @classmethod
     def create_component(
         cls,
-        config: EllipseMovementConfig,
         *,
+        config: EllipseMovementConfig,
         render_y_offset: float | None = None,
         **kwargs: object,
     ) -> "EllipseMovementController":
@@ -84,7 +84,7 @@ class EllipseMovementController(MovementController):
 
     @waypoints.setter
     def waypoints(self, value: list[Point]) -> None:
-        pass
+        self._waypoints = list(value)
 
     @property
     def is_moving(self) -> bool:
@@ -146,7 +146,7 @@ class EllipseMovementController(MovementController):
             self._current_drift_dir = new_dir
             self._drift_persistence_steps = 1
 
-    def update(self, delta_time: float, *, entity: "MovingEntity") -> None:
+    def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
         if entity.paused:
             return
 

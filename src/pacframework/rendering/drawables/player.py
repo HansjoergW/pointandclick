@@ -8,7 +8,7 @@ from pacframework.rendering.entity_sprite_renderer import EntitySpriteRenderer
 class PlayerDrawable(Drawable):
     """Adapter exposing PlayerCharacterEntity as a Drawable for the scene rendering pipeline."""
 
-    def __init__(self, player: PlayerCharacterEntity) -> None:
+    def __init__(self, *, player: PlayerCharacterEntity) -> None:
         self.player: PlayerCharacterEntity = player
 
     def get_ground_pivot(self) -> int:
@@ -17,4 +17,4 @@ class PlayerDrawable(Drawable):
 
     def draw(self) -> None:
         """Render player character using EntitySpriteRenderer."""
-        EntitySpriteRenderer.draw_entity(self.player)
+        EntitySpriteRenderer.draw_entity(entity=self.player)

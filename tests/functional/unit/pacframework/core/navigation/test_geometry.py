@@ -12,8 +12,8 @@ def test_point_parsing_and_tuple():
 
 def test_polygon_inside():
     poly = Polygon(vertices=[Point(x=0, y=0), Point(x=100, y=0), Point(x=100, y=100), Point(x=0, y=100)])
-    assert poly.inside(Point(x=50, y=50)) is True
-    assert poly.inside(Point(x=150, y=50)) is False
+    assert poly.inside(target_point=Point(x=50, y=50)) is True
+    assert poly.inside(target_point=Point(x=150, y=50)) is False
 
 
 def test_bounding_box():

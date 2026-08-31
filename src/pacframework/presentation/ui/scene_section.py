@@ -21,8 +21,8 @@ class SceneSection(arcade.Section):
 
     def __init__(
         self,
-        scene_manager: SceneManager,
         *,
+        scene_manager: SceneManager,
         player: PlayerCharacterEntity | None = None,
         width: int = 800,
         height: int = 600,
@@ -50,9 +50,9 @@ class SceneSection(arcade.Section):
         self.scene_manager: SceneManager = scene_manager
         self.player: PlayerCharacterEntity | None = player
         self.camera_controller: Any | None = camera_controller
-        self.player_drawable: PlayerDrawable | None = PlayerDrawable(player) if player else None
+        self.player_drawable: PlayerDrawable | None = PlayerDrawable(player=player) if player else None
         if player:
-            self.scene_manager.register_entity("player", entity=player)
+            self.scene_manager.register_entity(entity_id="player", entity=player)
         self.on_hotspot_action: Callable[[HotspotModel, str | None], None] | None = None
         self.get_selected_item: Callable[[], str | None] | None = None
 
@@ -66,7 +66,7 @@ class SceneSection(arcade.Section):
         self._scenery_renderers: list[tuple[DrawingModel, Drawable]] = []
         self.debug_mode: bool = False
 
-    def _resolve_texture(self, rel_path: str | None) -> arcade.Texture | None:
+    def _resolve_texture(self, *, rel_path: str | None) -> arcade.Texture | None:
         """Resolve a relative image path against assets_path and load Texture."""
         if not rel_path:
             return None
@@ -97,13 +97,13 @@ class SceneSection(arcade.Section):
         self._cached_scene_id = scene.id
 
         # Load standard background & foreground textures
-        self._background_texture = self._resolve_texture(scene.scenery.background_image)
-        self._foreground_texture = self._resolve_texture(scene.scenery.foreground_image)
+        self._background_texture = self._resolve_texture(rel_path=scene.scenery.background_image)
+        self._foreground_texture = self._resolve_texture(rel_path=scene.scenery.foreground_image)
 
         # Load multi-layer parallax textures
         self._layer_textures = []
         for layer_model in getattr(scene.scenery, "layers", []):
-            tex = self._resolve_texture(layer_model.image)
+            tex = self._resolve_texture(rel_path=layer_model.image)
             if tex:
                 self._layer_textures.append((layer_model, tex))
 
@@ -112,7 +112,7 @@ class SceneSection(arcade.Section):
         self._scenery_renderers = []
         for d in scene.scenery.drawings:
             try:
-                renderer = drawable_registry.create(d, scene_manager=self.scene_manager)
+                renderer = drawable_registry.create(config=d, scene_manager=self.scene_manager)
                 ensure_fn = getattr(renderer, "_ensure_entity", getattr(renderer, "_ensure_character", None))
                 if callable(ensure_fn):
                     ensure_fn()
@@ -120,7 +120,7 @@ class SceneSection(arcade.Section):
             except Exception as e:
                 logger.error("Failed to create renderer for drawing %s: %s", getattr(d, "id", d), e)
 
-    def draw_layers(self, filter_fn: Callable[[int], bool]) -> None:
+    def draw_layers(self, *, filter_fn: Callable[[int], bool]) -> None:
         """Render parallax layers matching the given z-index filter.
 
         Args:
@@ -143,7 +143,7 @@ class SceneSection(arcade.Section):
             (model, tex)
             for model, tex in self._layer_textures
             if filter_fn(model.z_index)
-            and evaluate_condition(model.visible_if, evaluator=self.scene_manager.condition_evaluator)
+            and evaluate_condition(condition=model.visible_if, evaluator=self.scene_manager.condition_evaluator)
         ]
         matching.sort(key=lambda item: item[0].z_index)
 
@@ -190,7 +190,7 @@ class SceneSection(arcade.Section):
             except Exception as e:
                 logger.debug("Skipping layer draw (no window context or mock texture): %s", e)
 
-    def draw_background(self, screen_width: int, *, screen_height: int) -> None:
+    def draw_background(self, *, screen_width: int, screen_height: int) -> None:
         """Render the scene background layer."""
         if self._background_texture:
             try:
@@ -207,7 +207,7 @@ class SceneSection(arcade.Section):
             except RuntimeError as e:
                 logger.debug("Skipping draw_background (no window context): %s", e)
 
-    def draw_foreground(self, screen_width: int, *, screen_height: int) -> None:
+    def draw_foreground(self, *, screen_width: int, screen_height: int) -> None:
         """Render the scene foreground layer (on top of player)."""
         if self._foreground_texture:
             try:
@@ -224,7 +224,7 @@ class SceneSection(arcade.Section):
             except RuntimeError as e:
                 logger.debug("Skipping draw_foreground (no window context): %s", e)
 
-    def _draw_debug_walkbox(self, walkbox: Any) -> None:
+    def _draw_debug_walkbox(self, *, walkbox: Any) -> None:
         if len(walkbox.vertices) < 3:
             return
         points = [(float(p.x), float(p.y)) for p in walkbox.vertices]
@@ -233,11 +233,11 @@ class SceneSection(arcade.Section):
         cy = sum(p[1] for p in points) / len(points)
         arcade.draw_text("WALKBOX", cx, cy, arcade.color.LIME, 12, anchor_x="center", anchor_y="center")
 
-    def _resolve_hotspot_debug_points(self, hotspot: Any) -> list[tuple[float, float]] | None:
+    def _resolve_hotspot_debug_points(self, *, hotspot: Any) -> list[tuple[float, float]] | None:
         offset_x, offset_y = 0.0, 0.0
         entity = None
         if hotspot.target_entity_id:
-            entity = self.scene_manager.get_entity(hotspot.target_entity_id)
+            entity = self.scene_manager.get_entity(entity_id=hotspot.target_entity_id)
             if entity:
                 offset_x, offset_y = float(entity.x), float(entity.y)
 
@@ -266,14 +266,14 @@ class SceneSection(arcade.Section):
             (min_x + offset_x, max_y + offset_y),
         ]
 
-    def _draw_debug_hotspots(self, hotspots: list[Any]) -> None:
+    def _draw_debug_hotspots(self, *, hotspots: list[Any]) -> None:
         from pacframework.core.scene.scene_manager import evaluate_condition
 
         for hotspot in hotspots:
-            if not evaluate_condition(hotspot.visible_if, evaluator=self.scene_manager.condition_evaluator):
+            if not evaluate_condition(condition=hotspot.visible_if, evaluator=self.scene_manager.condition_evaluator):
                 continue
 
-            points = self._resolve_hotspot_debug_points(hotspot)
+            points = self._resolve_hotspot_debug_points(hotspot=hotspot)
             if not points:
                 continue
 
@@ -299,8 +299,8 @@ class SceneSection(arcade.Section):
             return
 
         try:
-            self._draw_debug_walkbox(scene.player.walkbox)
-            self._draw_debug_hotspots(scene.hotspots)
+            self._draw_debug_walkbox(walkbox=scene.player.walkbox)
+            self._draw_debug_hotspots(hotspots=scene.hotspots)
             self._draw_debug_obstacles()
         except RuntimeError as e:
             logger.debug("Skipping draw_debug (no window context): %s", e)
@@ -312,10 +312,10 @@ class SceneSection(arcade.Section):
         height_int = int(self.height)
 
         # 1. Negative Z-Index Parallax Layers (z < 0)
-        self.draw_layers(lambda z: z < 0)
+        self.draw_layers(filter_fn=lambda z: z < 0)
 
         # 2. Standard Background layer (fallback/legacy)
-        self.draw_background(width_int, screen_height=height_int)
+        self.draw_background(screen_width=width_int, screen_height=height_int)
 
         # 3. Gather gameplay drawables (player + visible scenery drawings from cache)
         from pacframework.core.scene.scene_manager import evaluate_condition
@@ -325,7 +325,7 @@ class SceneSection(arcade.Section):
             drawables.append(self.player_drawable)
 
         for model, renderer in self._scenery_renderers:
-            if evaluate_condition(model.visible_if, evaluator=self.scene_manager.condition_evaluator):
+            if evaluate_condition(condition=model.visible_if, evaluator=self.scene_manager.condition_evaluator):
                 drawables.append(renderer)
 
         # Sort drawables by ground pivot
@@ -336,10 +336,10 @@ class SceneSection(arcade.Section):
             drawable.draw()
 
         # 4. Standard Foreground layer (fallback/legacy)
-        self.draw_foreground(width_int, screen_height=height_int)
+        self.draw_foreground(screen_width=width_int, screen_height=height_int)
 
         # 5. Positive Z-Index Parallax Layers (z > 0)
-        self.draw_layers(lambda z: z > 0)
+        self.draw_layers(filter_fn=lambda z: z > 0)
 
         # 6. Debug outlines
         self.draw_debug()
@@ -360,11 +360,11 @@ class SceneSection(arcade.Section):
             modifiers: Active modifier keys.
         """
         self._update_scene_assets()
-        hotspot = self.scene_manager.get_hotspot_at(x, y=y)
+        hotspot = self.scene_manager.get_hotspot_at(x=x, y=y)
         if hotspot:
             logger.info("Clicked hotspot: %s (%s)", hotspot.id, hotspot.name)
 
-            walk_to = self.scene_manager.get_resolved_walk_to(hotspot)
+            walk_to = self.scene_manager.get_resolved_walk_to(hotspot=hotspot)
             walkbox = self._get_walkbox_data()
             selected_item = self.get_selected_item() if self.get_selected_item else None
 
@@ -375,17 +375,17 @@ class SceneSection(arcade.Section):
             obstacles = self.scene_manager.get_active_obstacles()
             if walk_to:
                 self.player.set_destination(
-                    walk_to, walkbox=walkbox, on_arrival=execute_action, obstacles=obstacles
+                    target=walk_to, walkbox=walkbox, on_arrival=execute_action, obstacles=obstacles
                 ) if self.player else execute_action()
             else:
                 execute_action()
 
-        elif self.scene_manager.is_walkable(x, y=y):
+        elif self.scene_manager.is_walkable(x=x, y=y):
             logger.info("Clicked walkable area at (%s, %s)", x, y)
             if self.player:
                 walkbox = self._get_walkbox_data()
                 obstacles = self.scene_manager.get_active_obstacles()
-                self.player.set_destination(Point(x=int(x), y=int(y)), walkbox=walkbox, obstacles=obstacles)
+                self.player.set_destination(target=Point(x=int(x), y=int(y)), walkbox=walkbox, obstacles=obstacles)
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:
         """Handle key press in scene section.

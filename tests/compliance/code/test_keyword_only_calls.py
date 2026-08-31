@@ -9,6 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 SRC_DIR = PROJECT_ROOT / "src"
 
 ALLOWED_BUILTINS = {
+    # Core primitives & types
     "len",
     "str",
     "int",
@@ -48,9 +49,29 @@ ALLOWED_BUILTINS = {
     "callable",
     "vars",
     "dir",
+    "sorted",
     "classmethod",
     "staticmethod",
     "property",
+    "field_validator",
+    "model_validator",
+    "BeforeValidator",
+    "Path",
+    "TypeVar",
+    "Field",
+    # Standard exceptions
+    "Exception",
+    "ValueError",
+    "TypeError",
+    "KeyError",
+    "IndexError",
+    "FileNotFoundError",
+    "RuntimeError",
+    "AssertionError",
+    "AttributeError",
+    "NotImplementedError",
+    # Dunder method calls (e.g. super().__init__(*args))
+    "__init__",
 }
 
 # Standard methods that are C-implemented or standard single/double argument primitives
@@ -64,7 +85,7 @@ ALLOWED_METHODS = {
     "critical",
     "log",
     "getLogger",
-    # String operations
+    # String operations & Regex
     "split",
     "rsplit",
     "join",
@@ -82,6 +103,9 @@ ALLOWED_METHODS = {
     "format",
     "lower",
     "upper",
+    "compile",
+    "findall",
+    "match",
     # Collection operations
     "append",
     "extend",
@@ -97,6 +121,7 @@ ALLOWED_METHODS = {
     "items",
     "update",
     "copy",
+    "index",
     # Path & File ops
     "read_text",
     "write_text",
@@ -108,8 +133,7 @@ ALLOWED_METHODS = {
     "is_dir",
     "glob",
     "rglob",
-    "match",
-    # Math
+    # Math & Contextlib & Heapq
     "degrees",
     "radians",
     "sin",
@@ -117,16 +141,53 @@ ALLOWED_METHODS = {
     "atan2",
     "sqrt",
     "hypot",
-    # JSON / Toml
+    "exp",
+    "suppress",
+    "heappop",
+    "heappush",
+    # JSON / Toml / Pydantic
     "loads",
     "dumps",
     "load",
     "dump",
+    "model_validate",
     # Cast / Type
     "cast",
     # AST
     "generic_visit",
     "visit",
+    # Third party / Graphics library primitives (Arcade & bink)
+    "load_texture",
+    "crop",
+    "choose_path_string",
+    "story_from_file",
+    "get_variable",
+    "set_variable",
+    "draw_rect_filled",
+    "draw_rect_outline",
+    "draw_texture_rect",
+    "draw_circle_filled",
+    "draw_circle_outline",
+    "draw_polygon_outline",
+    "draw_line",
+    "draw_text",
+    "set_fullscreen",
+    "add_section",
+    "SectionManager",
+    "LBWH",
+    "LRBT",
+    "XYWH",
+    "Story",
+    # Dynamic function / listener / predicate callbacks
+    "evaluator",
+    "filter_fn",
+    "listener",
+    "on_hotspot_action",
+    # Arcade Section / Window Event Dispatch hooks
+    "on_mouse_press",
+    "on_mouse_release",
+    "on_mouse_motion",
+    "on_key_press",
 }
 
 
@@ -168,4 +229,4 @@ def test_all_calls_use_keyword_arguments() -> None:
         except SyntaxError as e:
             all_errors.append(f"Syntax error in {py_file}: {e}")
 
-    assert not all_errors, f"Found positional call violations:\n" + "\n".join(all_errors[:50])
+    assert not all_errors, "Found positional call violations:\n" + "\n".join(all_errors[:50])

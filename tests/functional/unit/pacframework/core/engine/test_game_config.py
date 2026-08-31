@@ -82,7 +82,7 @@ def test_pac_game_config_from_dict_structured(tmp_path: Path) -> None:
         },
     }
 
-    config = PACGameConfig.from_dict(raw_dict, base_dir=tmp_path)
+    config = PACGameConfig.from_dict(data=raw_dict, base_dir=tmp_path)
 
     assert config.assets_dir == (tmp_path / "assets").resolve()
     assert config.window_width == 1920
@@ -118,7 +118,7 @@ def test_pac_game_config_from_json_file(tmp_path: Path) -> None:
     }
     config_file.write_text(json.dumps(json_content), encoding="utf-8")
 
-    config = PACGameConfig.from_json(config_file)
+    config = PACGameConfig.from_json(path=config_file)
     assert config.assets_dir == (tmp_path / "game_assets").resolve()
     assert config.window_width == 800
     assert config.window_height == 450
@@ -129,7 +129,7 @@ def test_pac_game_config_from_json_file(tmp_path: Path) -> None:
 def test_pac_game_config_from_json_missing_file() -> None:
     """Test FileNotFoundError when JSON config does not exist."""
     with pytest.raises(FileNotFoundError):
-        PACGameConfig.from_json("non_existent_config.json")
+        PACGameConfig.from_json(path="non_existent_config.json")
 
 
 def test_pac_game_config_flat_dict_compatibility(tmp_path: Path) -> None:
@@ -145,7 +145,7 @@ def test_pac_game_config_flat_dict_compatibility(tmp_path: Path) -> None:
         "starting_scene": "room_street",
     }
 
-    config = PACGameConfig.from_dict(raw_flat, base_dir=tmp_path)
+    config = PACGameConfig.from_dict(data=raw_flat, base_dir=tmp_path)
     assert config.assets_dir == (tmp_path / "assets").resolve()
     assert config.virtual_width == 1280
     assert config.screen_title == "Flat Title"

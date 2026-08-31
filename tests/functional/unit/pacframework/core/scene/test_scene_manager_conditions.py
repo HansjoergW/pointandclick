@@ -17,9 +17,9 @@ STORY_FILE = TEST_RESOURCES_DIR / "story" / "main_story.json"
 def test_evaluate_condition_logic():
     """Test standalone evaluate_condition helper function."""
     # None or empty
-    assert evaluate_condition(None, evaluator=None) is True
-    assert evaluate_condition("", evaluator=None) is True
-    assert evaluate_condition("   ", evaluator=None) is True
+    assert evaluate_condition(condition=None, evaluator=None) is True
+    assert evaluate_condition(condition="", evaluator=None) is True
+    assert evaluate_condition(condition="   ", evaluator=None) is True
 
     # With evaluator
     flags = {"has_ring": False, "has_key": True}
@@ -27,40 +27,48 @@ def test_evaluate_condition_logic():
     def evaluator(name: str) -> bool:
         return flags.get(name, False)
 
-    assert evaluate_condition("has_key", evaluator=evaluator) is True
-    assert evaluate_condition("has_ring", evaluator=evaluator) is False
-    assert evaluate_condition("!has_ring", evaluator=evaluator) is True
-    assert evaluate_condition("!has_key", evaluator=evaluator) is False
-    assert evaluate_condition("not has_ring", evaluator=evaluator) is True
-    assert evaluate_condition("not has_key", evaluator=evaluator) is False
+    assert evaluate_condition(condition="has_key", evaluator=evaluator) is True
+    assert evaluate_condition(condition="has_ring", evaluator=evaluator) is False
+    assert evaluate_condition(condition="!has_ring", evaluator=evaluator) is True
+    assert evaluate_condition(condition="!has_key", evaluator=evaluator) is False
+    assert evaluate_condition(condition="not has_ring", evaluator=evaluator) is True
+    assert evaluate_condition(condition="not has_key", evaluator=evaluator) is False
 
 
 def test_scene_manager_conditional_hotspot():
     """Test that SceneManager filters out hotspots when visible_if condition is False."""
     flags = {"has_item_collectible": False}
-    sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH, condition_evaluator=lambda name: flags.get(name, False))
-    sm.load_scene("scene_primary")
-    section = SceneSection(sm, player=None, width=640, height=360)
+    sm = SceneManager(
+        scenes_path=SCENES_PATH,
+        assets_path=ASSETS_PATH,
+        condition_evaluator=lambda name: flags.get(name, False),
+    )
+    sm.load_scene(scene_id="scene_primary")
+    section = SceneSection(scene_manager=sm, player=None, width=640, height=360)
     section._update_scene_assets()
 
     # When item is not collected, pickup hotspot is active
-    pickup_hotspot = sm.get_hotspot_at(400, y=55)
+    pickup_hotspot = sm.get_hotspot_at(x=400, y=55)
     assert pickup_hotspot is not None
     assert pickup_hotspot.id == "pickup_hotspot"
 
     # Now flag has_item_collectible = True
     flags["has_item_collectible"] = True
     # The hotspot should no longer be found
-    assert sm.get_hotspot_at(400, y=55) is None
+    assert sm.get_hotspot_at(x=400, y=55) is None
 
 
 def test_scene_section_conditional_drawables_filter():
     """Test that SceneSection ignores drawables whose visible_if condition is False."""
     flags = {"has_item_collectible": False}
-    sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH, condition_evaluator=lambda name: flags.get(name, False))
-    sm.load_scene("scene_primary")
+    sm = SceneManager(
+        scenes_path=SCENES_PATH,
+        assets_path=ASSETS_PATH,
+        condition_evaluator=lambda name: flags.get(name, False),
+    )
+    sm.load_scene(scene_id="scene_primary")
 
-    section = SceneSection(sm, player=None, width=640, height=360)
+    section = SceneSection(scene_manager=sm, player=None, width=640, height=360)
     section._update_scene_assets()
 
     # With has_item_collectible = False, all 8 drawings should be stored
@@ -68,35 +76,39 @@ def test_scene_section_conditional_drawables_filter():
 
     # When evaluate_condition is called on drawings for drawing list:
     visible_renderers = [
-        r for m, r in section._scenery_renderers if evaluate_condition(m.visible_if, evaluator=sm.condition_evaluator)
+        r
+        for m, r in section._scenery_renderers
+        if evaluate_condition(condition=m.visible_if, evaluator=sm.condition_evaluator)
     ]
     assert len(visible_renderers) == 8
 
     # When has_item_collectible = True, collectible drawing is excluded
     flags["has_item_collectible"] = True
     visible_renderers_after = [
-        r for m, r in section._scenery_renderers if evaluate_condition(m.visible_if, evaluator=sm.condition_evaluator)
+        r
+        for m, r in section._scenery_renderers
+        if evaluate_condition(condition=m.visible_if, evaluator=sm.condition_evaluator)
     ]
     assert len(visible_renderers_after) == 7
 
 
 def test_gem_ring_item_database_and_ink_pickup():
     """Test collectible item pickup knot in Ink story and item database addition."""
-    inv = InventoryManager(ITEMS_FILE)
+    inv = InventoryManager(items_file=ITEMS_FILE)
     assert "item_collectible" in inv.item_db
-    item_info = inv.get_item_info("item_collectible")
+    item_info = inv.get_item_info(item_id="item_collectible")
     assert item_info is not None
     assert item_info["icon"] == "data/inventory/item_collectible.png"
 
     # Test Ink story pickup_ring knot
-    ink = InkRunner(STORY_FILE)
-    assert ink.get_variable("has_gem_ring") is False
+    ink = InkRunner(json_file_path=STORY_FILE)
+    assert ink.get_variable(var_name="has_gem_ring") is False
 
-    text, events = ink.evaluate_knot("pickup_ring")
+    text, events = ink.evaluate_knot(knot_name="pickup_ring")
     assert "Smaragd-Ring" in text
-    assert ink.get_variable("has_gem_ring") is True
+    assert ink.get_variable(var_name="has_gem_ring") is True
     assert ("ADD_ITEM", "gem_ring") in events
 
     # Add item to inventory based on event (synthetic DB uses item_collectible)
-    inv.add_item("item_collectible")
-    assert inv.has_item("item_collectible") is True
+    inv.add_item(item_id="item_collectible")
+    assert inv.has_item(item_id="item_collectible") is True

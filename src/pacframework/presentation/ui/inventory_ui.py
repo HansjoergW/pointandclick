@@ -21,8 +21,8 @@ class DefaultInventoryUI(arcade.Section):
 
     def __init__(
         self,
-        inventory: InventoryManager | None = None,
         *,
+        inventory: InventoryManager | None = None,
         bar_height: int = 45,
         slot_width: int = 110,
         screen_size: tuple[int, int] = (640, 360),
@@ -65,13 +65,13 @@ class DefaultInventoryUI(arcade.Section):
         self.mouse_x: float = 0.0
         self.mouse_y: float = 0.0
 
-    def select_item(self, item_id: str | None) -> None:
+    def select_item(self, *, item_id: str | None) -> None:
         """Set the currently selected item ID.
 
         Args:
             item_id: The item ID to select, or None to deselect.
         """
-        if item_id is not None and not self.inventory.has_item(item_id):
+        if item_id is not None and not self.inventory.has_item(item_id=item_id):
             logger.warning("Attempted to select item not in inventory: %s", item_id)
             self.selected_item_id = None
             return
@@ -84,7 +84,7 @@ class DefaultInventoryUI(arcade.Section):
 
     def clear_selection(self) -> None:
         """Deselect currently active inventory item."""
-        self.select_item(None)
+        self.select_item(item_id=None)
 
     def get_selected_item(self) -> str | None:
         """Retrieve the currently selected item ID.
@@ -96,15 +96,15 @@ class DefaultInventoryUI(arcade.Section):
 
     def on_draw(self) -> None:
         """Draw the bottom inventory UI bar and item slots."""
-        self.draw(int(self.width), int(self.height))
+        self.draw(screen_width=int(self.width), screen_height=int(self.height))
 
-    def draw_background(self, screen_width: int, screen_height: int) -> None:
+    def draw_background(self, *, screen_width: int, screen_height: int) -> None:
         """Render inventory background bar and label."""
         bar_bottom = 0
         bar_rect = arcade.rect.LBWH(0, bar_bottom, screen_width, self.bar_height)
         arcade.draw_rect_filled(bar_rect, (20, 24, 34, 230))
         arcade.draw_line(0, self.bar_height, screen_width, self.bar_height, (80, 90, 110, 255), 2)
-        inv_title = self.loc.t("ui.inventory.title", default="INVENTAR") if self.loc else "INVENTAR"
+        inv_title = self.loc.t(key="ui.inventory.title", default="INVENTAR") if self.loc else "INVENTAR"
         inv_label = f"{inv_title.upper()}:"
         arcade.draw_text(
             inv_label,
@@ -116,7 +116,7 @@ class DefaultInventoryUI(arcade.Section):
             anchor_y="center",
         )
 
-    def draw_slot(self, item_id: str, rect: arcade.types.Rect, is_selected: bool) -> None:
+    def draw_slot(self, *, item_id: str, rect: arcade.types.Rect, is_selected: bool) -> None:
         """Render an individual item slot and its icon or text."""
         slot_bg = (40, 48, 64, 255) if not is_selected else (60, 70, 95, 255)
         arcade.draw_rect_filled(rect, slot_bg)
@@ -124,10 +124,10 @@ class DefaultInventoryUI(arcade.Section):
         slot_border = (255, 215, 0, 255) if is_selected else (90, 100, 120, 255)
         arcade.draw_rect_outline(rect, slot_border, 2.0 if is_selected else 1.0)
 
-        item_info: dict[str, Any] | None = self.inventory.get_item_info(item_id)
+        item_info: dict[str, Any] | None = self.inventory.get_item_info(item_id=item_id)
         item_name = item_info.get("name", item_id) if item_info else item_id
         icon_path = item_info.get("icon") if item_info else None
-        icon_texture = self._get_cached_texture(icon_path) if icon_path else None
+        icon_texture = self._get_cached_texture(icon_path=icon_path) if icon_path else None
 
         if icon_texture:
             icon_w, icon_h = 32, 32
@@ -147,12 +147,12 @@ class DefaultInventoryUI(arcade.Section):
                 anchor_y="center",
             )
 
-    def draw_tooltip(self, screen_width: int, screen_height: int) -> None:
+    def draw_tooltip(self, *, screen_width: int, screen_height: int) -> None:
         """Render tooltip above cursor for hovered item."""
         if not self.hovered_item_id or not self.enabled:
             return
 
-        hovered_info = self.inventory.get_item_info(self.hovered_item_id)
+        hovered_info = self.inventory.get_item_info(item_id=self.hovered_item_id)
         hovered_name = hovered_info.get("name", self.hovered_item_id) if hovered_info else self.hovered_item_id
 
         tooltip_x = self.mouse_x
@@ -179,7 +179,7 @@ class DefaultInventoryUI(arcade.Section):
             anchor_y="center",
         )
 
-    def _get_cached_texture(self, icon_path: str) -> arcade.Texture | None:
+    def _get_cached_texture(self, *, icon_path: str) -> arcade.Texture | None:
         if icon_path not in self.texture_cache:
             p = Path(icon_path)
             if p.exists():
@@ -189,13 +189,13 @@ class DefaultInventoryUI(arcade.Section):
                     logger.debug("Could not load texture %s: %s", icon_path, e)
         return self.texture_cache.get(icon_path)
 
-    def draw(self, screen_width: int = 640, screen_height: int = 360) -> None:
+    def draw(self, *, screen_width: int = 640, screen_height: int = 360) -> None:
         """Render the inventory bar graphics and item slots."""
         if not self.enabled:
             return
 
         try:
-            self.draw_background(screen_width, screen_height)
+            self.draw_background(screen_width=screen_width, screen_height=screen_height)
 
             start_x = 90
             slot_height = self.bar_height - 10
@@ -207,12 +207,12 @@ class DefaultInventoryUI(arcade.Section):
                     break
 
                 rect = arcade.rect.LBWH(slot_x, slot_y, self.slot_width, slot_height)
-                self.draw_slot(item_id, rect, is_selected=(item_id == self.selected_item_id))
+                self.draw_slot(item_id=item_id, rect=rect, is_selected=(item_id == self.selected_item_id))
 
             if self.mouse_y > self.bar_height:
                 self.hovered_item_id = None
 
-            self.draw_tooltip(screen_width, screen_height)
+            self.draw_tooltip(screen_width=screen_width, screen_height=screen_height)
         except RuntimeError as e:
             logger.debug("Skipping InventoryUI draw (no window context): %s", e)
 
@@ -239,7 +239,7 @@ class DefaultInventoryUI(arcade.Section):
             return
 
         if button == arcade.MOUSE_BUTTON_RIGHT:
-            self.select_item(None)
+            self.select_item(item_id=None)
             return
 
         start_x = 90
@@ -253,8 +253,8 @@ class DefaultInventoryUI(arcade.Section):
 
         if clicked_item:
             if clicked_item == self.selected_item_id:
-                self.select_item(None)
+                self.select_item(item_id=None)
             else:
-                self.select_item(clicked_item)
+                self.select_item(item_id=clicked_item)
         else:
-            self.select_item(None)
+            self.select_item(item_id=None)

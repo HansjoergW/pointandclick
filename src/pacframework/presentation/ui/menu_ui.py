@@ -57,9 +57,9 @@ class DefaultMenuUI(arcade.Section):
         self.loc: LocalizationManager | None = loc
         self.actions: list[MenuAction] = list(actions) if actions is not None else self._default_actions()
         if self.loc:
-            self.loc.add_language_changed_listener(self._on_language_changed)
+            self.loc.add_language_changed_listener(listener=self._on_language_changed)
 
-    def _on_language_changed(self, lang_code: str) -> None:
+    def _on_language_changed(self, lang_code: str = "") -> None:
         """Update default actions when language is changed."""
         self.actions = self._default_actions()
 
@@ -73,13 +73,13 @@ class DefaultMenuUI(arcade.Section):
         codes = [lang.code for lang in languages]
         curr_idx = codes.index(self.loc.current_language) if self.loc.current_language in codes else 0
         next_code = codes[(curr_idx + 1) % len(codes)]
-        self.loc.set_language(next_code)
+        self.loc.set_language(lang_code=next_code)
 
     def _default_actions(self) -> list[MenuAction]:
-        load_lbl = self.loc.t("ui.menu.load", default="Load") if self.loc else "Load"
-        save_lbl = self.loc.t("ui.menu.save", default="Save") if self.loc else "Save"
-        quit_lbl = self.loc.t("ui.menu.quit", default="Quit") if self.loc else "Quit"
-        about_lbl = self.loc.t("ui.menu.about", default="About") if self.loc else "About"
+        load_lbl = self.loc.t(key="ui.menu.load", default="Load") if self.loc else "Load"
+        save_lbl = self.loc.t(key="ui.menu.save", default="Save") if self.loc else "Save"
+        quit_lbl = self.loc.t(key="ui.menu.quit", default="Quit") if self.loc else "Quit"
+        about_lbl = self.loc.t(key="ui.menu.about", default="About") if self.loc else "About"
 
         curr_lang = self.loc.current_language.upper() if self.loc else "EN"
         lang_lbl = f"Lang: {curr_lang}"
@@ -96,13 +96,13 @@ class DefaultMenuUI(arcade.Section):
         """Draw the top menu bar overlay."""
         self.draw(screen_width=int(self.width), screen_height=int(self.bottom + self.height))
 
-    def draw_background(self, screen_width: int, *, screen_height: int, bar_bottom: int) -> None:
+    def draw_background(self, *, screen_width: int, screen_height: int, bar_bottom: int) -> None:
         """Render the background bar and border."""
         bar_rect = arcade.rect.LBWH(0, bar_bottom, screen_width, self.bar_height)
         arcade.draw_rect_filled(bar_rect, (20, 24, 34, 230))
         arcade.draw_line(0, bar_bottom, screen_width, bar_bottom, (80, 90, 110, 255), 2)
 
-    def draw_button(self, action: MenuAction, rect: arcade.types.Rect) -> None:
+    def draw_button(self, *, action: MenuAction, rect: arcade.types.Rect) -> None:
         """Render an individual menu action button."""
         arcade.draw_rect_outline(rect, (90, 100, 120, 255), 1.0)
         arcade.draw_text(
@@ -122,7 +122,7 @@ class DefaultMenuUI(arcade.Section):
 
         try:
             bar_bottom = screen_height - self.bar_height
-            self.draw_background(screen_width, screen_height=screen_height, bar_bottom=bar_bottom)
+            self.draw_background(screen_width=screen_width, screen_height=screen_height, bar_bottom=bar_bottom)
 
             start_x = 20
             button_width = 80
@@ -132,7 +132,7 @@ class DefaultMenuUI(arcade.Section):
             for idx, act in enumerate(self.actions):
                 btn_x = start_x + (idx * (button_width + 15))
                 rect = arcade.rect.LBWH(btn_x, slot_y, button_width, slot_height)
-                self.draw_button(act, rect)
+                self.draw_button(action=act, rect=rect)
         except RuntimeError as e:
             logger.debug("Skipping MenuUI draw (no window context): %s", e)
 

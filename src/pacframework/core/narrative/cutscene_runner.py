@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 class EntityResolver(Protocol):
     """Protocol for resolving entities and walkboxes without importing scene_manager."""
 
-    def get_entity(self, entity_id: str) -> Any | None:
+    def get_entity(self, *, entity_id: str) -> Any | None:
         """Retrieve registered entity by ID."""
         ...
 
@@ -37,7 +37,7 @@ class EntityResolver(Protocol):
 class CameraResolver(Protocol):
     """Protocol for interacting with camera controller from cutscenes."""
 
-    def zoom_to(self, target_zoom: float, *, duration: float = 0.0) -> None:
+    def zoom_to(self, *, target_zoom: float, duration: float = 0.0) -> None:
         """Interpolate camera zoom."""
         ...
 
@@ -45,7 +45,7 @@ class CameraResolver(Protocol):
         """Reset camera zoom to 1.0."""
         ...
 
-    def set_target(self, target: Any | tuple[float, float] | None) -> None:
+    def set_target(self, *, target: Any | tuple[float, float] | None) -> None:
         """Set camera tracking focus target."""
         ...
 
@@ -55,10 +55,10 @@ class CutsceneRunner:
 
     def __init__(
         self,
-        entity_resolver: EntityResolver,
         *,
+        entity_resolver: EntityResolver,
         camera_resolver: CameraResolver | None = None,
-        dialog_trigger_fn: Callable[[str, str | None], None] | None = None,
+        dialog_trigger_fn: Callable[..., None] | None = None,
         is_dialog_active_fn: Callable[[], bool] | None = None,
     ) -> None:
         """Initialize CutsceneRunner.
@@ -71,7 +71,7 @@ class CutsceneRunner:
         """
         self.entity_resolver: EntityResolver = entity_resolver
         self.camera_resolver: CameraResolver | None = camera_resolver
-        self.dialog_trigger_fn: Callable[[str, str | None], None] | None = dialog_trigger_fn
+        self.dialog_trigger_fn: Callable[..., None] | None = dialog_trigger_fn
         self.is_dialog_active_fn: Callable[[], bool] | None = is_dialog_active_fn
 
         self.current_cutscene_id: str | None = None
@@ -88,7 +88,7 @@ class CutsceneRunner:
         """
         return self.current_cutscene_id is not None and 0 <= self.current_step_index < len(self.steps)
 
-    def start_cutscene(self, cutscene_id: str, *, steps: list[CutsceneStepModel]) -> None:
+    def start_cutscene(self, *, cutscene_id: str, steps: list[CutsceneStepModel]) -> None:
         """Start playing a named cutscene sequence.
 
         Args:
@@ -117,45 +117,45 @@ class CutsceneRunner:
         self.waiting_for_arrival_entity_id = None
         self.waiting_for_dialog = False
 
-    def _handle_pause(self, step: CutsceneStepPauseEntity) -> None:
-        entity = self.entity_resolver.get_entity(step.entity_id)
+    def _handle_pause(self, *, step: CutsceneStepPauseEntity) -> None:
+        entity = self.entity_resolver.get_entity(entity_id=step.entity_id)
         if entity and hasattr(entity, "paused"):
             entity.paused = True
         self._advance_step()
 
-    def _handle_resume(self, step: CutsceneStepResumeEntity) -> None:
-        entity = self.entity_resolver.get_entity(step.entity_id)
+    def _handle_resume(self, *, step: CutsceneStepResumeEntity) -> None:
+        entity = self.entity_resolver.get_entity(entity_id=step.entity_id)
         if entity and hasattr(entity, "paused"):
             entity.paused = False
         self._advance_step()
 
-    def _handle_face(self, step: CutsceneStepFaceEntity) -> None:
-        entity = self.entity_resolver.get_entity(step.entity_id)
+    def _handle_face(self, *, step: CutsceneStepFaceEntity) -> None:
+        entity = self.entity_resolver.get_entity(entity_id=step.entity_id)
         if entity and hasattr(entity, "current_direction"):
             entity.current_direction = step.direction
         elif entity and hasattr(entity, "direction"):
             entity.direction = step.direction
         self._advance_step()
 
-    def _resolve_walk_target(self, step: CutsceneStepWalkTo) -> Point | None:
+    def _resolve_walk_target(self, *, step: CutsceneStepWalkTo) -> Point | None:
         if step.target == "absolute":
             return step.position
         if step.target == "relative_entity" and step.target_entity_id:
-            rel_entity = self.entity_resolver.get_entity(step.target_entity_id)
+            rel_entity = self.entity_resolver.get_entity(entity_id=step.target_entity_id)
             if rel_entity:
                 offset_x = step.offset.x if step.offset else 0
                 offset_y = step.offset.y if step.offset else 0
                 return Point(x=int(rel_entity.x + offset_x), y=int(rel_entity.y + offset_y))
         return None
 
-    def _handle_walk_to(self, step: CutsceneStepWalkTo) -> None:
-        entity = self.entity_resolver.get_entity(step.entity_id)
+    def _handle_walk_to(self, *, step: CutsceneStepWalkTo) -> None:
+        entity = self.entity_resolver.get_entity(entity_id=step.entity_id)
         if not entity:
             logger.warning("Cutscene walk_to step target entity '%s' not found.", step.entity_id)
             self._advance_step()
             return
 
-        target_pos = self._resolve_walk_target(step)
+        target_pos = self._resolve_walk_target(step=step)
         if target_pos and hasattr(entity, "set_destination"):
             walkbox = self.entity_resolver.get_walkbox()
 
@@ -164,27 +164,27 @@ class CutsceneRunner:
                 self._advance_step()
 
             self.waiting_for_arrival_entity_id = step.entity_id
-            entity.set_destination(target_pos, walkbox=walkbox, on_arrival=on_arrival)
+            entity.set_destination(target=target_pos, walkbox=walkbox, on_arrival=on_arrival)
         else:
             self._advance_step()
 
-    def _handle_dialog(self, step: CutsceneStepStartDialog) -> None:
+    def _handle_dialog(self, *, step: CutsceneStepStartDialog) -> None:
         if self.dialog_trigger_fn:
             self.waiting_for_dialog = True
-            self.dialog_trigger_fn(step.dialog, step.speaker)
+            self.dialog_trigger_fn(dialog_payload=step.dialog, speaker_name=step.speaker)
         else:
             self._advance_step()
 
-    def _handle_zoom(self, step: CutsceneStepCameraZoom) -> None:
+    def _handle_zoom(self, *, step: CutsceneStepCameraZoom) -> None:
         if self.camera_resolver:
             if step.target_entity_id:
-                target_ent = self.entity_resolver.get_entity(step.target_entity_id)
+                target_ent = self.entity_resolver.get_entity(entity_id=step.target_entity_id)
                 if target_ent:
-                    self.camera_resolver.set_target(target_ent)
-            self.camera_resolver.zoom_to(step.zoom, duration=step.duration)
+                    self.camera_resolver.set_target(target=target_ent)
+            self.camera_resolver.zoom_to(target_zoom=step.zoom, duration=step.duration)
         self._advance_step()
 
-    def _handle_reset_zoom(self, step: CutsceneStepCameraReset) -> None:
+    def _handle_reset_zoom(self, *, step: CutsceneStepCameraReset) -> None:
         if self.camera_resolver:
             self.camera_resolver.reset_zoom(duration=step.duration)
         self._advance_step()
@@ -199,19 +199,19 @@ class CutsceneRunner:
 
         match step:
             case CutsceneStepPauseEntity():
-                self._handle_pause(step)
+                self._handle_pause(step=step)
             case CutsceneStepResumeEntity():
-                self._handle_resume(step)
+                self._handle_resume(step=step)
             case CutsceneStepFaceEntity():
-                self._handle_face(step)
+                self._handle_face(step=step)
             case CutsceneStepWalkTo():
-                self._handle_walk_to(step)
+                self._handle_walk_to(step=step)
             case CutsceneStepStartDialog():
-                self._handle_dialog(step)
+                self._handle_dialog(step=step)
             case CutsceneStepCameraZoom():
-                self._handle_zoom(step)
+                self._handle_zoom(step=step)
             case CutsceneStepCameraReset():
-                self._handle_reset_zoom(step)
+                self._handle_reset_zoom(step=step)
             case _:
                 self._advance_step()
 
@@ -223,7 +223,7 @@ class CutsceneRunner:
         else:
             self.stop_cutscene()
 
-    def update(self, delta_time: float) -> None:
+    def update(self, *, delta_time: float) -> None:
         """Tick cutscene runner wait conditions.
 
         Args:

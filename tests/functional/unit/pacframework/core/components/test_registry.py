@@ -23,21 +23,23 @@ class CustomBounceMovementConfig(BaseModel):
     model_config = {"populate_by_name": True}
 
 
-@movement_registry.register("custom_bounce", config_model=CustomBounceMovementConfig)
+@movement_registry.register(type_name="custom_bounce", config_model=CustomBounceMovementConfig)
 class CustomBounceMovementController(MovementController):
     """Custom movement controller implemented without modifying framework internals."""
 
     config_model = CustomBounceMovementConfig
 
-    def __init__(self, bounce_height: float) -> None:
+    def __init__(self, *, bounce_height: float = 50.0) -> None:
         self.bounce_height = bounce_height
         self._waypoints: list[Point] = []
 
     @classmethod
-    def create_component(cls, config: CustomBounceMovementConfig, **kwargs: object) -> "CustomBounceMovementController":
+    def create_component(
+        cls, *, config: CustomBounceMovementConfig, **kwargs: object
+    ) -> "CustomBounceMovementController":
         return cls(bounce_height=config.bounce_height)
 
-    def update(self, delta_time: float, entity: MovingEntity) -> None:
+    def update(self, *, delta_time: float, entity: MovingEntity) -> None:
         entity.y += 5.0
 
     @property
@@ -49,7 +51,7 @@ class CustomBounceMovementController(MovementController):
         return self._waypoints
 
     @waypoints.setter
-    def waypoints(self, value: list[Point]) -> None:
+    def waypoints(self, *, value: list[Point]) -> None:
         self._waypoints = value
 
 
@@ -63,18 +65,18 @@ class CustomParticleDrawingModel(DrawingBaseModel):
     particle_count: int = Field(default=100)
 
 
-@drawable_registry.register("custom_particles", config_model=CustomParticleDrawingModel)
+@drawable_registry.register(type_name="custom_particles", config_model=CustomParticleDrawingModel)
 class CustomParticleRenderer(Drawable):
     """Custom renderer created without modifying framework internals."""
 
     config_model = CustomParticleDrawingModel
 
-    def __init__(self, model: CustomParticleDrawingModel) -> None:
+    def __init__(self, *, model: CustomParticleDrawingModel) -> None:
         self.model = model
         self.drawn = False
 
     @classmethod
-    def create_component(cls, config: CustomParticleDrawingModel, **kwargs: object) -> "CustomParticleRenderer":
+    def create_component(cls, *, config: CustomParticleDrawingModel, **kwargs: object) -> "CustomParticleRenderer":
         return cls(model=config)
 
     def get_ground_pivot(self) -> int:
@@ -92,11 +94,11 @@ def test_movement_registry_dynamic_registration():
     assert "custom_bounce" in movement_registry.list_types()
 
     raw_json = {"type": "custom_bounce", "bounce_height": 75.0}
-    parsed = movement_registry.parse_config(raw_json)
+    parsed = movement_registry.parse_config(raw_dict=raw_json)
     assert isinstance(parsed, CustomBounceMovementConfig)
     assert parsed.bounce_height == 75.0
 
-    controller = movement_registry.create(parsed)
+    controller = movement_registry.create(config=parsed)
     assert isinstance(controller, CustomBounceMovementController)
     assert controller.bounce_height == 75.0
 
@@ -106,11 +108,11 @@ def test_drawable_registry_dynamic_registration():
     assert "custom_particles" in drawable_registry.list_types()
 
     raw_json = {"type": "custom_particles", "particle_count": 250}
-    parsed = drawable_registry.parse_config(raw_json)
+    parsed = drawable_registry.parse_config(raw_dict=raw_json)
     assert isinstance(parsed, CustomParticleDrawingModel)
     assert parsed.particle_count == 250
 
-    renderer = drawable_registry.create(parsed)
+    renderer = drawable_registry.create(config=parsed)
     assert isinstance(renderer, CustomParticleRenderer)
     assert renderer.model.particle_count == 250
     assert renderer.get_ground_pivot() == 0
@@ -125,33 +127,37 @@ def test_component_registry_generic():
     assert reg.list_types() == []
 
     # 1. Direct call registration without decorator
-    reg.register("direct_type", config_model=CustomBounceMovementConfig, factory=lambda cfg, **kw: "direct_instance")
-    assert reg.has("direct_type")
-    assert reg.get_config_model("direct_type") is CustomBounceMovementConfig
+    reg.register(
+        type_name="direct_type",
+        config_model=CustomBounceMovementConfig,
+        factory=lambda *, config, **kw: "direct_instance",
+    )
+    assert reg.has(type_name="direct_type")
+    assert reg.get_config_model(type_name="direct_type") is CustomBounceMovementConfig
 
     # 2. Unknown registration lookup raises KeyError
     import pytest
 
     with pytest.raises(KeyError, match="Unknown component type 'non_existent'"):
-        reg.get_registration("non_existent")
+        reg.get_registration(type_name="non_existent")
 
     # 3. Decorator without config_model raises ValueError
     with pytest.raises(ValueError, match="No config_model specified"):
 
-        @reg.register("bad_type")
+        @reg.register(type_name="bad_type")
         class BadComponent:
             pass
 
     # 4. Decorator with invalid factory callable raises ValueError
     with pytest.raises(ValueError, match="No valid factory"):
-        reg.register("bad_obj", config_model=CustomBounceMovementConfig)(12345)  # type: ignore[reportArgumentType]
+        reg.register(type_name="bad_obj", config_model=CustomBounceMovementConfig)(12345)  # type: ignore[reportArgumentType]
 
     # 5. create matching by config class instance when type attribute is absent
     class BareConfig(BaseModel):
         num: int
 
-    reg.register("bare", config_model=BareConfig, factory=lambda cfg, **kw: f"val_{cfg.num}")
-    created = reg.create(BareConfig(num=42))
+    reg.register(type_name="bare", config_model=BareConfig, factory=lambda *, config, **kw: f"val_{config.num}")
+    created = reg.create(config=BareConfig(num=42))
     assert created == "val_42"
 
     # 6. create with unknown config raises ValueError
@@ -159,8 +165,8 @@ def test_component_registry_generic():
         pass
 
     with pytest.raises(ValueError, match="No component factory found"):
-        reg.create(UnregisteredConfig())
+        reg.create(config=UnregisteredConfig())
 
     # 7. parse_config with missing or invalid type key raises ValueError
     with pytest.raises(ValueError, match="Missing or invalid type key"):
-        reg.parse_config({"invalid_key": "val"})
+        reg.parse_config(raw_dict={"invalid_key": "val"})

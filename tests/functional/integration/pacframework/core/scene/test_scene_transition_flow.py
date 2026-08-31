@@ -32,20 +32,20 @@ def test_scene_transition_flow():
         - Player spawn position matches the configured entrance 'scene_primary' in 'scene_secondary'.
         - Scene entities are cleaned and re-registered for the new scene.
     """
-    sm = SceneManager(SCENES_PATH, assets_path=ASSETS_PATH)
+    sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
     player = PlayerCharacterEntity(x=100.0, y=50.0)
-    section = SceneSection(sm, player=player)
+    section = SceneSection(scene_manager=sm, player=player)
 
     # 1. Initial scene: scene_primary
-    scene_primary = sm.load_scene("scene_primary")
+    scene_primary = sm.load_scene(scene_id="scene_primary")
     section._update_scene_assets()
 
     assert sm.current_scene is not None
     assert sm.current_scene.id == "scene_primary"
-    assert sm.get_entity("npc_character") is not None
+    assert sm.get_entity(entity_id="npc_character") is not None
 
     # 2. Transition to scene_secondary with entrance "scene_primary"
-    scene_secondary = sm.load_scene("scene_secondary")
+    scene_secondary = sm.load_scene(scene_id="scene_secondary")
     entrance = scene_secondary.player.entrances["scene_primary"]
     player.x = float(entrance.position.x)
     player.y = float(entrance.position.y)
@@ -55,10 +55,10 @@ def test_scene_transition_flow():
     assert player.x == 520.0
     assert player.y == 75.0
     # npc_character from primary scene is no longer registered in secondary scene
-    assert sm.get_entity("npc_character") is None
+    assert sm.get_entity(entity_id="npc_character") is None
 
     # 3. Transition back to scene_primary via entrance "scene_secondary"
-    scene_primary = sm.load_scene("scene_primary")
+    scene_primary = sm.load_scene(scene_id="scene_primary")
     entrance_primary = scene_primary.player.entrances["scene_secondary"]
     player.x = float(entrance_primary.position.x)
     player.y = float(entrance_primary.position.y)
@@ -67,4 +67,4 @@ def test_scene_transition_flow():
     assert sm.current_scene.id == "scene_primary"
     assert player.x == 64.0
     assert player.y == 75.0
-    assert sm.get_entity("npc_character") is not None
+    assert sm.get_entity(entity_id="npc_character") is not None
