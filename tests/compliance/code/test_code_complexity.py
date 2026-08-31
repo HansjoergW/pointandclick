@@ -46,7 +46,7 @@ def test_ruff_complexity_and_metrics_configuration() -> None:
     max_nested_blocks = pylint_config.get("max-nested-blocks")
 
     assert max_args is not None and max_args <= 5, f"Expected max-args <= 5, got {max_args}"
-    assert max_pos_args is not None and max_pos_args <= 1, f"Expected max-positional-args <= 1, got {max_pos_args}"
+    assert max_pos_args is not None and max_pos_args == 0, f"Expected max-positional-args == 0, got {max_pos_args}"
     assert max_branches is not None and max_branches <= 12, f"Expected max-branches <= 12, got {max_branches}"
     assert max_statements is not None and max_statements <= 50, f"Expected max-statements <= 50, got {max_statements}"
     assert max_nested_blocks is not None and max_nested_blocks <= 4, (

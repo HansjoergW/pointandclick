@@ -91,7 +91,7 @@ max-complexity = 12
 
 [tool.ruff.lint.pylint]
 max-args = 5
-max-positional-args = 1
+max-positional-args = 0
 max-branches = 12
 max-statements = 50
 max-nested-blocks = 4

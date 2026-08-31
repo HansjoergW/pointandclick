@@ -184,7 +184,7 @@ def process_order(item, qty, price, disc, tax, user, addr, pay, notify):
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | CDE-PYT-006-C-01 | Verify McCabe cyclomatic complexity is <= 12. | Tool | `ruff` (C901, max-complexity = 12) |
-| CDE-PYT-006-C-02 | Verify function argument count is <= 5. | Tool | `ruff` (PLR0913, PLR0917, max-args = 5) |
+| CDE-PYT-006-C-02 | Verify function argument count is <= 5 and max positional args is 0. | Tool | `ruff` (PLR0913, PLR0917, max-args = 5, max-positional-args = 0) |
 | CDE-PYT-006-C-03 | Verify maximum branch count is <= 12. | Tool | `ruff` (PLR0912, max-branches = 12) |
 | CDE-PYT-006-C-04 | Verify maximum statement count is <= 50. | Tool | `ruff` (PLR0915, max-statements = 50) |
 | CDE-PYT-006-C-05 | Verify maximum nested blocks depth is <= 4. | Tool | `ruff` (PLR1702, max-nested-blocks = 4) |
@@ -193,33 +193,33 @@ def process_order(item, qty, price, disc, tax, user, addr, pay, notify):
 ---
 
 ## CDE-PYT-007 Named and Keyword-Only Arguments
-**Description:** Functions and methods must use keyword-only argument separators (`*`) for parameters beyond the primary target to prevent parameter order hallucinations. Callers must supply parameters by name.
+**Description:** All functions and methods must define their arguments as keyword-only using a leading `*` parameter separator (`max-positional-args = 0`), except for `self`/`cls` and standard dunder methods requiring positional binding. Furthermore, callers across the codebase must supply arguments by name (keyword arguments), verified via AST compliance checking.
 
 ### Examples
 #### Good
 > [!TIP]
-> Keyword-only separator ensures explicit parameter naming at call sites.
+> Function defined with `*` and called with explicit argument keywords.
 ```python
-def configure_entity(entity: Entity, *, speed: float = 100.0, scale: float = 1.0) -> None:
+def configure_scene(*, scene_id: str, background_path: str) -> Scene:
     ...
 
-configure_entity(player, speed=150.0, scale=1.2)
+scene = configure_scene(scene_id="intro", background_path="assets/bg.png")
 ```
 
 #### Bad
 > [!WARNING]
-> Positional primitive parameters leading to silent order errors.
+> Function defined with positional parameters or called positionally.
 ```python
-def configure_entity(entity: Entity, speed: float, scale: float) -> None:
+def configure_scene(scene_id: str, background_path: str) -> Scene:
     ...
 
-configure_entity(player, 1.2, 150.0)  # Inverted speed and scale
+scene = configure_scene("intro", "assets/bg.png")
 ```
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-PYT-007-C-01 | Verify functions define at most 1 positional argument via Ruff `max-positional-args = 1`. | Tool | `ruff` (PLR0917, max-positional-args = 1) |
-| CDE-PYT-007-C-02 | Verify `pyproject.toml` sets `max-positional-args = 1`. | Test | `test_ruff_complexity_and_metrics_configuration` |
+| CDE-PYT-007-C-01 | Ensure functions and methods enforce keyword-only definitions (`*`). | Tool | `ruff` (PLR0917, max-positional-args = 0) |
+| CDE-PYT-007-C-02 | Ensure all call sites use keyword arguments (excluding whitelisted builtins). | Test | `test_all_calls_use_keyword_arguments` |
 
 ---
