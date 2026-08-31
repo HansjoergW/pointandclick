@@ -1,7 +1,7 @@
 # TASK-063: Configure Code Complexity and Function Metrics in Ruff
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement:
@@ -11,7 +11,7 @@
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `cc4043e3-ad2c-411f-9a2e-3dbf04d2505d`
   - **Design & Thought Log:** [TASK-063-thoughts.md](../../../scratch/TASK-063-thoughts.md) (Optional)
-  - **Execution Logs Archive:** [TASK-063-logs.zip](./TASK-063-logs.zip) (Created during archiving)
+  - **Execution Logs Archive:** [TASK-063-logs.zip](./TASK-063-logs.zip)
 
 ---
 
