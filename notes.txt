@@ -2,10 +2,17 @@ next steps:
 
 - angelegte neue Tasks anschauen.
  - Senior Dev Review auf Codeebene (Code selbst, Aufteilung, Naming, Komplexität)
+   -> assessment -> was für Regeln, Konfigs, etc. fehlen auf Code Stufe
+      Wie könnte der Code noch konsistenter werden.
+      1. definieren
+      2. Regeln implementieren / konfigurieren
+      3. Probleme beheben
+
+
    - keine backwards compatibility, Aliases
      oder typisierungen mit alternativen, die mehr in richting backwards compatibility sind.
      zB. Point | tuple[float, float], Dimension | tuple[float, float]
-   - x,y immer als konkreter typ punkt (float, float) / dimension (breite, höhe)
+
 
    - Dokumentation der Methoden
 
