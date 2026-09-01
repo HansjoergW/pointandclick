@@ -18,7 +18,7 @@ next steps:
 - sollen schemas für json files unter src/? haben alle files ein schema? -> config z.B. / alles was Model ist?
 
 - final hand-off guidelines for Agent, after QA check die Run
-  -> Idee, die Meldungen am Schluss sollten sicher berücksichtigt werden.
+  -> Idee, die Meldungen am Schluss sollten sicher berücksichtigt werden, z.B. mach keinen Commit ohne User Feedback
 
 Sonst:
 - l18n: sollten die dialog-Übersetzungen pro Szene definiert werden? entweder im selben File oder dann in einzelnen Files
