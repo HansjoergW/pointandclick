@@ -249,3 +249,32 @@ def move_character(*, x: float, y: float, width: float, height: float) -> None: 
 
 ---
 
+## CDE-PYT-009 No Backwards Compatibility Shims or Legacy Aliases
+**Description:** In an unreleased codebase, code must not contain transitional backwards compatibility shims, top-level renames/aliases (e.g. `OldClass = NewClass` in `__init__.py` or module files), fallback property aliases, or flat-to-nested dictionary legacy adaptors. Every symbol, model, and property must have exactly ONE canonical name.
+
+### Examples
+#### Good
+> [!TIP]
+> Direct export of canonical class name without legacy alias.
+```python
+# In core/inventory/__init__.py
+from pacframework.core.inventory.inventory_manager import InventoryManager
+
+__all__ = ["InventoryManager"]
+```
+
+#### Bad
+> [!WARNING]
+> Alias defined purely for backwards compatibility.
+```python
+# In core/inventory/__init__.py
+from pacframework.core.inventory.inventory_manager import InventoryManager
+
+Inventory = InventoryManager  # Deprecated alias
+__all__ = ["Inventory", "InventoryManager"]
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-009-C-01 | Verify no module-level class/callable alias assignments or backwards compatibility shims exist in `src/`. | Test | `test_no_backwards_compatibility_shims` |

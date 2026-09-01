@@ -132,8 +132,8 @@ def test_pac_game_config_from_json_missing_file() -> None:
         PACGameConfig.from_json(path="non_existent_config.json")
 
 
-def test_pac_game_config_flat_dict_compatibility(tmp_path: Path) -> None:
-    """Test backwards-compatibility / convenience flat dict parsing."""
+def test_pac_game_config_rejects_flat_dict(tmp_path: Path) -> None:
+    """Test that unstructured flat dictionary is rejected and raises ValidationError."""
     raw_flat = {
         "assets_dir": "assets",
         "scenes_dir": "assets/data/scenes",
@@ -145,11 +145,8 @@ def test_pac_game_config_flat_dict_compatibility(tmp_path: Path) -> None:
         "starting_scene": "room_street",
     }
 
-    config = PACGameConfig.from_dict(data=raw_flat, base_dir=tmp_path)
-    assert config.assets_dir == (tmp_path / "assets").resolve()
-    assert config.virtual_width == 1280
-    assert config.screen_title == "Flat Title"
-    assert config.starting_scene == "room_street"
+    with pytest.raises(ValidationError):
+        PACGameConfig.from_dict(data=raw_flat, base_dir=tmp_path)
 
 
 def test_pac_game_config_missing_assets_dir() -> None:

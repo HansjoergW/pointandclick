@@ -131,19 +131,19 @@ class PACGameplayView(arcade.View):
             return
 
         self.dialog_ui = dialog_ui or DefaultDialogUI(
-            box_height=90, margin=10, screen_width=config.screen_width, loc=self.loc
+            box_height=90, margin=10, screen_width=config.virtual_width, loc=self.loc
         )
         self.inventory_ui = inventory_ui or DefaultInventoryUI(
             inventory=self.inventory,
             bar_height=45,
             slot_width=110,
-            screen_size=(config.screen_width, config.screen_height),
+            screen_size=(config.virtual_width, config.virtual_height),
             loc=self.loc,
         )
         self.menu_ui = menu_ui or DefaultMenuUI(
             bar_height=35,
-            screen_width=config.screen_width,
-            screen_height=config.screen_height,
+            screen_width=config.virtual_width,
+            screen_height=config.virtual_height,
             loc=self.loc,
         )
 

@@ -5,7 +5,11 @@ from pathlib import Path
 import arcade
 import pytest
 
-from pacframework.core.engine import PACGameConfig
+from pacframework.core.engine.asset_config import AssetConfig
+from pacframework.core.engine.game_config import PACGameConfig
+from pacframework.core.engine.gameplay_config import GameplayConfig
+from pacframework.core.engine.resolution import ResolutionConfig
+from pacframework.core.engine.window import WindowConfig
 from pacframework.core.navigation.geometry import Dimension, Point
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
@@ -20,16 +24,16 @@ TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
 def default_config() -> PACGameConfig:
     assets_path = TEST_RESOURCES_DIR
     return PACGameConfig(
-        assets_dir=assets_path,
-        scenes_dir=assets_path / "data" / "scenes",
-        items_file=assets_path / "data" / "items.json",
-        player_spritesheet=assets_path / "sprites" / "player" / "player_sheet.png",
-        ink_story_file=assets_path / "story" / "main_story.json",
-        screen_width=640,
-        screen_height=360,
-        screen_title="Test Adventure",
-        starting_scene="scene_primary",
-        initial_items=["key_secondary"],
+        assets=AssetConfig(
+            assets_dir=assets_path,
+            scenes_dir=assets_path / "data" / "scenes",
+            items_file=assets_path / "data" / "items.json",
+            player_spritesheet=assets_path / "sprites" / "player" / "player_sheet.png",
+            ink_story_file=assets_path / "story" / "main_story.json",
+        ),
+        window=WindowConfig(width=640, height=360, title="Test Adventure"),
+        resolution=ResolutionConfig(virtual_width=640, virtual_height=360),
+        gameplay=GameplayConfig(starting_scene="scene_primary", initial_items=["key_secondary"]),
     )
 
 

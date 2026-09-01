@@ -1,0 +1,96 @@
+"""Compliance tests for No Backwards Compatibility Shims or Legacy Aliases (CDE-PYT-009)."""
+
+import ast
+from pathlib import Path
+
+import pytest
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+SRC_DIR = PROJECT_ROOT / "src"
+
+# Known prohibited property or method alias names
+FORBIDDEN_PROPERTY_ALIASES = {
+    "screen_width": "Use 'virtual_width' (or resolution.virtual_width) instead of legacy alias 'screen_width'",
+    "screen_height": "Use 'virtual_height' (or resolution.virtual_height) instead of legacy alias 'screen_height'",
+}
+
+
+class NoBackwardsCompatibilityChecker(ast.NodeVisitor):
+    """AST visitor that checks for backwards-compatibility aliases, renames, and legacy shims."""
+
+    def __init__(self, file_path: Path):
+        self.file_path = file_path
+        self.errors: list[str] = []
+        self.imported_names: set[str] = set()
+
+    def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
+        for alias in node.names:
+            self.imported_names.add(alias.asname or alias.name)
+        self.generic_visit(node)
+
+    def visit_Assign(self, node: ast.Assign) -> None:
+        # Check module-level renames like `Inventory = InventoryManager` or `Foo = Bar`
+        if isinstance(node.value, ast.Name) and node.value.id in self.imported_names:
+            for target in node.targets:
+                if (
+                    isinstance(target, ast.Name)
+                    and target.id != "__all__"
+                    and target.id[0].isupper()
+                    and node.value.id[0].isupper()
+                ):
+                    self.errors.append(
+                        f"{self.file_path}:{node.lineno}: Module-level class alias '{target.id} = {node.value.id}' "
+                        f"is forbidden under CDE-PYT-009 (no backwards compatibility shims)."
+                    )
+        self.generic_visit(node)
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        # Check for forbidden legacy alias property names
+        if node.name in FORBIDDEN_PROPERTY_ALIASES:
+            self.errors.append(
+                f"{self.file_path}:{node.lineno}: Method/property '{node.name}' is forbidden: "
+                f"{FORBIDDEN_PROPERTY_ALIASES[node.name]} (Rule CDE-PYT-009)."
+            )
+        # Check docstring or comments for 'backwards compatibility' / 'backward compatibility'
+        docstring = ast.get_docstring(node)
+        if docstring and (
+            "backwards compatibility" in docstring.lower() or "backward compatibility" in docstring.lower()
+        ):
+            self.errors.append(
+                f"{self.file_path}:{node.lineno}: Function '{node.name}' explicitly mentions backwards compatibility "
+                f"in docstring. Shims must be removed under CDE-PYT-009."
+            )
+        self.generic_visit(node)
+
+    def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        docstring = ast.get_docstring(node)
+        if docstring and (
+            "backwards compatibility" in docstring.lower() or "backward compatibility" in docstring.lower()
+        ):
+            self.errors.append(
+                f"{self.file_path}:{node.lineno}: Class '{node.name}' explicitly mentions backwards compatibility "
+                f"in docstring. Shims must be removed under CDE-PYT-009."
+            )
+        self.generic_visit(node)
+
+
+@pytest.mark.compliance("CDE-PYT-009-C-01")
+def test_no_backwards_compatibility_shims():
+    """Rule CDE-PYT-009: Verify no backwards compatibility shims or legacy aliases exist in src/."""
+    all_errors: list[str] = []
+
+    for python_file in SRC_DIR.rglob("*.py"):
+        try:
+            tree = ast.parse(python_file.read_text(encoding="utf-8"), filename=str(python_file))
+        except SyntaxError as e:
+            all_errors.append(f"{python_file}: SyntaxError: {e}")
+            continue
+
+        checker = NoBackwardsCompatibilityChecker(file_path=python_file)
+        checker.visit(tree)
+        all_errors.extend(checker.errors)
+
+    assert not all_errors, (
+        f"Found {len(all_errors)} backwards compatibility shim violations (Rule CDE-PYT-009):\n"
+        + "\n".join(f"  - {err}" for err in all_errors)
+    )

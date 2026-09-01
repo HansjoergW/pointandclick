@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field
 
 from pacframework.core.engine.asset_config import AssetConfig
 from pacframework.core.engine.gameplay_config import GameplayConfig
@@ -25,62 +25,6 @@ class PACGameConfig(BaseModel):
     gameplay: GameplayConfig = Field(
         default_factory=GameplayConfig, description="Starting scene, initial items and gameplay parameters."
     )
-
-    @model_validator(mode="before")
-    @classmethod
-    def _adapt_nested_or_flat_dict(cls, data: Any) -> Any:
-        """Allow constructing from flat dictionary or nested dictionary."""
-        if not isinstance(data, dict):
-            return data
-
-        # Check if structured
-        if "assets" in data and isinstance(data["assets"], dict | AssetConfig):
-            return data
-
-        # If flat dictionary provided (backwards compatibility / convenience)
-        assets_data = {
-            "assets_dir": data.get("assets_dir"),
-            "scenes_dir": data.get("scenes_dir"),
-            "items_file": data.get("items_file"),
-            "player_spritesheet": data.get("player_spritesheet"),
-            "ink_story_file": data.get("ink_story_file"),
-        }
-        # Filter None
-        assets_data = {k: v for k, v in assets_data.items() if v is not None}
-
-        window_data = {
-            "width": data.get("window_width", data.get("screen_width", 1280)),
-            "height": data.get("window_height", data.get("screen_height", 720)),
-            "title": data.get("screen_title", "Point & Click Adventure"),
-            "fullscreen": data.get("fullscreen", False),
-        }
-
-        resolution_data = {
-            "virtual_width": data.get("virtual_width", data.get("screen_width", 1280)),
-            "virtual_height": data.get("virtual_height", data.get("screen_height", 720)),
-            "pixel_perfect_filter": data.get("pixel_perfect_filter", True),
-        }
-
-        i18n_data = {
-            "i18n_dir": data.get("i18n_dir"),
-            "default_language": data.get("default_language", "en"),
-            "fallback_language": data.get("fallback_language", "en"),
-        }
-
-        gameplay_data = {
-            "starting_scene": data.get("starting_scene", "room_street"),
-            "player_start_position": data.get("player_start_position", (160.0, 90.0)),
-            "initial_items": data.get("initial_items", []),
-            "fallback_use_item_payload": data.get("fallback_use_item_payload", "ink:fallback_use_item"),
-        }
-
-        return {
-            "assets": assets_data,
-            "window": window_data,
-            "resolution": resolution_data,
-            "i18n": i18n_data,
-            "gameplay": gameplay_data,
-        }
 
     # Forwarding properties for clean, boilerplate-free access
     @property
@@ -154,16 +98,6 @@ class PACGameConfig(BaseModel):
         return self.resolution.pixel_perfect_filter
 
     @property
-    def screen_width(self) -> int:
-        """Convenience alias for virtual_width."""
-        return self.resolution.virtual_width
-
-    @property
-    def screen_height(self) -> int:
-        """Convenience alias for virtual_height."""
-        return self.resolution.virtual_height
-
-    @property
     def starting_scene(self) -> str:
         """ID of starting scene."""
         return self.gameplay.starting_scene
@@ -203,10 +137,6 @@ class PACGameConfig(BaseModel):
                     if not p.is_absolute():
                         assets_entry["assets_dir"] = str((base_dir / p).resolve())
                 raw_dict["assets"] = assets_entry
-            elif "assets_dir" in raw_dict:
-                p = Path(raw_dict["assets_dir"])
-                if not p.is_absolute():
-                    raw_dict["assets_dir"] = str((base_dir / p).resolve())
 
             if "i18n" in raw_dict and isinstance(raw_dict["i18n"], dict):
                 i18n_entry = dict(raw_dict["i18n"])
@@ -215,10 +145,6 @@ class PACGameConfig(BaseModel):
                     if not p.is_absolute():
                         i18n_entry["i18n_dir"] = str((base_dir / p).resolve())
                 raw_dict["i18n"] = i18n_entry
-            elif "i18n_dir" in raw_dict and raw_dict["i18n_dir"] is not None:
-                p = Path(raw_dict["i18n_dir"])
-                if not p.is_absolute():
-                    raw_dict["i18n_dir"] = str((base_dir / p).resolve())
 
         return cls.model_validate(raw_dict)
 
