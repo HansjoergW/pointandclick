@@ -13,6 +13,19 @@ class TestGameMain:
         assert win.game_config is not None
         assert win.gameplay_view is not None
 
+        # Verify localization manager is initialized and resolves keys
+        assert win.gameplay_view.loc is not None
+        assert win.gameplay_view.loc.current_language == "en"
+        assert win.gameplay_view.loc.t(key="item.small_key.name") == "Small Key"
+
+        # Verify language switching to German
+        win.gameplay_view.loc.set_language(lang_code="de")
+        assert win.gameplay_view.loc.current_language == "de"
+        assert win.gameplay_view.loc.t(key="item.small_key.name") == "Kleiner Schlüssel"
+
+        # Switch back to default
+        win.gameplay_view.loc.set_language(lang_code="en")
+
         # Test on_resize
         win.on_resize(1280, 720)
         assert win.default_camera.viewport is not None

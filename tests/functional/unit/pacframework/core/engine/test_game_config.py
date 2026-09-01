@@ -92,7 +92,7 @@ def test_pac_game_config_from_dict_structured(tmp_path: Path) -> None:
     assert config.virtual_width == 640
     assert config.virtual_height == 360
     assert config.pixel_perfect_filter is False
-    assert config.i18n_dir == (tmp_path / "data" / "i18n").resolve()
+    assert config.i18n_dir == (tmp_path / "assets" / "data" / "i18n").resolve()
     assert config.default_language == "de"
     assert config.starting_scene == "intro"
     assert config.player_start_position == (200.0, 100.0)

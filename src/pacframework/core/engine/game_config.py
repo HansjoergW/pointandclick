@@ -129,22 +129,30 @@ class PACGameConfig(BaseModel):
     def from_dict(cls, *, data: dict[str, Any], base_dir: Path | None = None) -> "PACGameConfig":
         """Construct PACGameConfig from dictionary with optional base directory for relative assets_dir."""
         raw_dict = dict(data)
-        if base_dir is not None:
-            if "assets" in raw_dict and isinstance(raw_dict["assets"], dict):
-                assets_entry = dict(raw_dict["assets"])
-                if "assets_dir" in assets_entry:
-                    p = Path(assets_entry["assets_dir"])
-                    if not p.is_absolute():
-                        assets_entry["assets_dir"] = str((base_dir / p).resolve())
-                raw_dict["assets"] = assets_entry
+        effective_assets_dir: Path | None = None
 
-            if "i18n" in raw_dict and isinstance(raw_dict["i18n"], dict):
-                i18n_entry = dict(raw_dict["i18n"])
-                if "i18n_dir" in i18n_entry and i18n_entry["i18n_dir"] is not None:
-                    p = Path(i18n_entry["i18n_dir"])
-                    if not p.is_absolute():
-                        i18n_entry["i18n_dir"] = str((base_dir / p).resolve())
-                raw_dict["i18n"] = i18n_entry
+        if "assets" in raw_dict and isinstance(raw_dict["assets"], dict):
+            assets_entry = dict(raw_dict["assets"])
+            if "assets_dir" in assets_entry:
+                p = Path(assets_entry["assets_dir"])
+                if not p.is_absolute() and base_dir is not None:
+                    p = (base_dir / p).resolve()
+                assets_entry["assets_dir"] = str(p)
+                effective_assets_dir = p
+            raw_dict["assets"] = assets_entry
+
+        if "i18n" in raw_dict and isinstance(raw_dict["i18n"], dict):
+            i18n_entry = dict(raw_dict["i18n"])
+            if "i18n_dir" in i18n_entry and i18n_entry["i18n_dir"] is not None:
+                p = Path(i18n_entry["i18n_dir"])
+                if not p.is_absolute():
+                    # Resolve relative to assets_dir if available, else base_dir
+                    if effective_assets_dir is not None:
+                        p = (effective_assets_dir / p).resolve()
+                    elif base_dir is not None:
+                        p = (base_dir / p).resolve()
+                i18n_entry["i18n_dir"] = str(p)
+            raw_dict["i18n"] = i18n_entry
 
         return cls.model_validate(raw_dict)
 
