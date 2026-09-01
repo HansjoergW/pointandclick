@@ -8,12 +8,6 @@ next steps:
       2. Regeln implementieren / konfigurieren
       3. Probleme beheben
 
-
-   - keine backwards compatibility, Aliases
-     oder typisierungen mit alternativen, die mehr in richting backwards compatibility sind.
-     zB. Point | tuple[float, float], Dimension | tuple[float, float]
-
-
    - Dokumentation der Methoden
 
 - Mauszeiger mit Aktionen
