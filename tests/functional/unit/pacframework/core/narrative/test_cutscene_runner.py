@@ -23,10 +23,9 @@ def test_cutscene_runner_step_execution():
     scene_manager = SceneManager(scenes_path=scenes_path, assets_path=assets_path)
     scene_manager.load_scene(scene_id="scene_primary")
 
-    player = PlayerCharacterEntity(x=540.0, y=50.0)
+    player = PlayerCharacterEntity(position=Point(x=540.0, y=50.0))
     npc = MovingEntity(
-        x=300.0,
-        y=80.0,
+        position=Point(x=300.0, y=80.0),
         movement_controller=PatrolMovementController(
             patrol_path=[Point(x=300, y=80), Point(x=200, y=80)], patrol_mode="pingpong"
         ),

@@ -1,12 +1,13 @@
 import math
 
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.rendering.animation import AnimationDirection
 from pacframework.rendering.entity_sprite_renderer import EntitySpriteRenderer
 
 
 def test_get_current_direction_angles():
-    entity = MovingEntity(x=0.0, y=0.0)
+    entity = MovingEntity(position=Point(x=0.0, y=0.0))
 
     # East (0 deg)
 
@@ -27,7 +28,7 @@ def test_get_current_direction_angles():
 
 
 def test_draw_entity_vector_fallback():
-    entity = MovingEntity(x=100.0, y=150.0)
+    entity = MovingEntity(position=Point(x=100.0, y=150.0))
     entity.draw_shadow = True
     # Should execute vector fallback without raising
     EntitySpriteRenderer.draw_entity(entity=entity)
@@ -36,7 +37,7 @@ def test_draw_entity_vector_fallback():
 def test_draw_entity_with_animator():
     from unittest.mock import MagicMock, patch
 
-    entity = MovingEntity(x=100.0, y=150.0)
+    entity = MovingEntity(position=Point(x=100.0, y=150.0))
     mock_animator = MagicMock()
     mock_animator.frame_width = 32
     mock_animator.frame_height = 32

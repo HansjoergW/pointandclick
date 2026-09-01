@@ -1,3 +1,4 @@
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.rendering.drawables.animated_sprite import (
     AnimatedSpriteDrawingModel,
@@ -6,7 +7,7 @@ from pacframework.rendering.drawables.animated_sprite import (
 
 def test_render_y_offset_sorting_decoupling():
     # Instantiate entity with a render_y_offset
-    entity = MovingEntity(x=100.0, y=100.0, speed=10.0, ground_offset=-10.0, render_y_offset=120.0)
+    entity = MovingEntity(position=Point(x=100.0, y=100.0), speed=10.0, ground_offset=-10.0, render_y_offset=120.0)
 
     assert entity.render_y_offset == 120.0
     # Sorting pivot must NOT include render_y_offset (y + ground_offset = 100 - 10 = 90)

@@ -1,3 +1,4 @@
+from pacframework.core.navigation.geometry import Point
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 
 
@@ -31,7 +32,7 @@ class TestDialogUI:
     def test_handle_click(self):
         ui = DefaultDialogUI()
         ui.show_dialog(text="Text")
-        assert ui.handle_click(x=100, y=50, screen_width=640) is True
+        assert ui.handle_click(position=Point(x=100, y=50), screen_width=640) is True
         assert ui.active is False
 
     def test_draw_headless(self):

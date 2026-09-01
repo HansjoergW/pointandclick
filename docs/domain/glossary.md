@@ -54,3 +54,14 @@ This glossary defines the single source of truth for all domain terms used in pr
 - **Synonyms / Forbidden Terms:** Route Finding, Navigation.
 - **Example:** A* pathfinding computes the points the player character must walk through to get around an obstacle in the street.
 
+### Point
+- **Definition:** A 2D coordinate Value Object representing a discrete position `(x, y)` in scene or screen space.
+- **Synonyms / Forbidden Terms:** Coordinate Pair, Pos, Vector2D.
+- **Example:** The player character walks towards the target Point(x=320, y=140).
+
+### Dimension
+- **Definition:** A 2D size Value Object representing the spatial extent `(width, height)` of an entity, viewport, or bounding region.
+- **Synonyms / Forbidden Terms:** Size, Extent, Bounds Size.
+- **Example:** The virtual canvas has a fixed Dimension(width=1920, height=1080).
+
+

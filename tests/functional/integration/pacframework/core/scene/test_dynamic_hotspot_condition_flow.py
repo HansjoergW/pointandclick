@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.ui.scene_section import SceneSection
@@ -39,7 +40,7 @@ def test_dynamic_hotspot_and_scenery_condition_flow():
         assets_path=ASSETS_PATH,
         condition_evaluator=lambda name: flags.get(name, False),
     )
-    player = PlayerCharacterEntity(x=100.0, y=50.0)
+    player = PlayerCharacterEntity(position=Point(x=100.0, y=50.0))
     section = SceneSection(scene_manager=sm, player=player)
 
     sm.load_scene(scene_id="scene_primary")
@@ -48,7 +49,7 @@ def test_dynamic_hotspot_and_scenery_condition_flow():
     # Collectible item is at position [400, 55] with visible_if = "!has_item_collectible"
     # Initial state: has_item_collectible is False
     assert flags["has_item_collectible"] is False
-    pickup_hotspot = sm.get_hotspot_at(x=400, y=55)
+    pickup_hotspot = sm.get_hotspot_at(position=Point(x=400, y=55))
     assert pickup_hotspot is not None
     assert pickup_hotspot.id == "pickup_hotspot"
 
@@ -57,5 +58,5 @@ def test_dynamic_hotspot_and_scenery_condition_flow():
     assert flags["has_item_collectible"] is True
 
     # Then: Hotspot is no longer interactable/visible
-    pickup_hotspot_after = sm.get_hotspot_at(x=400, y=55)
+    pickup_hotspot_after = sm.get_hotspot_at(position=Point(x=400, y=55))
     assert pickup_hotspot_after is None

@@ -18,7 +18,7 @@ class TestSceneSection:
 
     def test_z_order_sorting(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-        player = PlayerCharacterEntity(x=100, y=100)  # ground_pivot = 100 - 10 = 90
+        player = PlayerCharacterEntity(position=Point(x=100, y=100))  # ground_pivot = 100 - 10 = 90
         section = SceneSection(scene_manager=sm, player=player)
 
         scene = SceneModel(
@@ -84,7 +84,7 @@ class TestSceneSection:
 
     def test_load_scene_textures(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-        player = PlayerCharacterEntity(x=100, y=100)
+        player = PlayerCharacterEntity(position=Point(x=100, y=100))
         section = SceneSection(scene_manager=sm, player=player)
         sm.load_scene(scene_id="scene_primary")
         section._update_scene_assets()
@@ -94,7 +94,7 @@ class TestSceneSection:
 
     def test_draw_scene_layers(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-        player = PlayerCharacterEntity(x=100, y=100)
+        player = PlayerCharacterEntity(position=Point(x=100, y=100))
         section = SceneSection(scene_manager=sm, player=player)
         sm.load_scene(scene_id="scene_primary")
         section.draw_background(screen_width=640, screen_height=360)
@@ -102,7 +102,7 @@ class TestSceneSection:
 
     def test_debug_mode_toggle(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-        player = PlayerCharacterEntity(x=100, y=100)
+        player = PlayerCharacterEntity(position=Point(x=100, y=100))
         section = SceneSection(scene_manager=sm, player=player)
         assert section.debug_mode is False
         section.debug_mode = True
@@ -113,7 +113,7 @@ class TestSceneSection:
 
         win = arcade.Window(width=640, height=360, visible=False)
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-        player = PlayerCharacterEntity(x=100, y=100)
+        player = PlayerCharacterEntity(position=Point(x=100, y=100))
         section = SceneSection(scene_manager=sm, player=player)
         sm.load_scene(scene_id="scene_primary")
         section.draw_debug()
@@ -123,7 +123,7 @@ class TestSceneSection:
 
     def test_mouse_press_hotspot_and_walkable(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-        player = PlayerCharacterEntity(x=100, y=50)
+        player = PlayerCharacterEntity(position=Point(x=100, y=50))
         section = SceneSection(scene_manager=sm, player=player)
         sm.load_scene(scene_id="scene_primary")
 
@@ -142,7 +142,7 @@ class TestSceneSection:
         import arcade
 
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-        player = PlayerCharacterEntity(x=100, y=100)
+        player = PlayerCharacterEntity(position=Point(x=100, y=100))
         section = SceneSection(scene_manager=sm, player=player)
 
         assert section.debug_mode is False
@@ -156,7 +156,7 @@ class TestSceneSection:
 
         win = arcade.Window(width=640, height=360, visible=False)
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-        player = PlayerCharacterEntity(x=100, y=50)
+        player = PlayerCharacterEntity(position=Point(x=100, y=50))
         section = SceneSection(scene_manager=sm, player=player)
         sm.load_scene(scene_id="scene_primary")
         section.debug_mode = True
@@ -173,7 +173,7 @@ class TestSceneSection:
 
         win = arcade.Window(width=640, height=360, visible=False)
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-        player = PlayerCharacterEntity(x=100, y=50)
+        player = PlayerCharacterEntity(position=Point(x=100, y=50))
         section = SceneSection(scene_manager=sm, player=player)
         sm.load_scene(scene_id="scene_primary")
 

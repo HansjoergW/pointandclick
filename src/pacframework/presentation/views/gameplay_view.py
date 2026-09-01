@@ -11,7 +11,7 @@ from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.inventory import InventoryManager
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.narrative.ink_runner import InkRunner
-from pacframework.core.navigation.geometry import Updatable
+from pacframework.core.navigation.geometry import Dimension, Point, Updatable
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.camera_controller import CameraController
@@ -113,7 +113,7 @@ class PACGameplayView(arcade.View):
             return player
         animator = LPCSpriteSheet(sheet_path=config.player_spritesheet)
         start_x, start_y = config.player_start_position
-        return PlayerCharacterEntity(x=start_x, y=start_y, animator=animator)
+        return PlayerCharacterEntity(position=Point(x=start_x, y=start_y), animator=animator)
 
     def _init_ui_subsystems(
         self,
@@ -163,10 +163,10 @@ class PACGameplayView(arcade.View):
         )
 
         self.camera_controller = CameraController(
-            viewport_size=(self.virtual_width, self.virtual_height),
-            world_size=(self.virtual_width, self.virtual_height),
+            viewport_size=Dimension(width=self.virtual_width, height=self.virtual_height),
+            world_size=Dimension(width=self.virtual_width, height=self.virtual_height),
             lerp_speed=5.0,
-            deadzone=(160.0, 80.0),
+            deadzone=Dimension(width=160.0, height=80.0),
             pixel_snap=True,
         )
         self.camera_controller.set_target(target=self.player)
@@ -327,32 +327,34 @@ class PACGameplayView(arcade.View):
         spawned = False
         if previous_scene and scene.player.entrances and previous_scene in scene.player.entrances:
             entrance = scene.player.entrances[previous_scene]
-            self.player.set_position(x=float(entrance.position.x), y=float(entrance.position.y))
-            if entrance.direction:
-                self.player.current_direction = entrance.direction
-            spawned = True
+            if entrance:
+                self.player.set_position(position=entrance.position)
+                if entrance.direction:
+                    self.player.current_direction = entrance.direction
+                spawned = True
 
         if not spawned:
             if scene.player.start_point:
-                self.player.set_position(x=float(scene.player.start_point.x), y=float(scene.player.start_point.y))
+                self.player.set_position(position=scene.player.start_point)
             else:
-                default_x, default_y = self.config.player_start_position
-                self.player.set_position(x=default_x, y=default_y)
+                default_pos = Point.model_validate(self.config.player_start_position)
+                self.player.set_position(position=default_pos)
 
         # Configure CameraController world bounds and snap to spawn
         if hasattr(self, "camera_controller") and self.camera_controller:
             if scene.scenery.world_bounds:
-                world_w = float(scene.scenery.world_bounds.width)
-                world_h = float(scene.scenery.world_bounds.height)
+                world_size = Dimension(
+                    width=float(scene.scenery.world_bounds.width),
+                    height=float(scene.scenery.world_bounds.height),
+                )
             else:
-                world_w = float(self.virtual_width)
-                world_h = float(self.virtual_height)
+                world_size = Dimension(width=float(self.virtual_width), height=float(self.virtual_height))
 
-            self.camera_controller.set_bounds(world_width=world_w, world_height=world_h)
-            self.camera_controller.snap_to(x=self.player.x, y=self.player.y)
-            cam_x, cam_y = self.camera_controller.get_position()
+            self.camera_controller.set_bounds(world_size=world_size)
+            self.camera_controller.snap_to(position=self.player.position)
+            cam_pos = self.camera_controller.get_position()
             if self.world_camera is not None:
-                self.world_camera.position = (cam_x, cam_y)
+                self.world_camera.position = (cam_pos.x, cam_pos.y)
 
         # Check for initial cutscene
         if scene and scene.initial_cutscene and scene.initial_cutscene in scene.cutscenes:
@@ -457,9 +459,9 @@ class PACGameplayView(arcade.View):
 
         if hasattr(self, "camera_controller") and self.camera_controller:
             self.camera_controller.update(dt=delta_time)
-            cam_x, cam_y = self.camera_controller.get_position()
+            cam_pos = self.camera_controller.get_position()
             if self.world_camera is not None:
-                self.world_camera.position = (cam_x, cam_y)
+                self.world_camera.position = (cam_pos.x, cam_pos.y)
                 self.world_camera.zoom = self.viewport_rect.scale * self.camera_controller.get_zoom()
 
         if hasattr(self, "scene_section") and self.scene_section:
@@ -485,11 +487,11 @@ class PACGameplayView(arcade.View):
             clamp=True,
         )
         if hasattr(self, "camera_controller") and self.camera_controller:
-            cam_x, cam_y = self.camera_controller.get_position()
+            cam_pos = self.camera_controller.get_position()
             zoom = max(0.1, self.camera_controller.get_zoom())
             # World coordinate unprojection accounting for zoom centered on camera
-            world_x = cam_x + (virt_x - (self.virtual_width / 2.0)) / zoom
-            world_y = cam_y + (virt_y - (self.virtual_height / 2.0)) / zoom
+            world_x = cam_pos.x + (virt_x - (self.virtual_width / 2.0)) / zoom
+            world_y = cam_pos.y + (virt_y - (self.virtual_height / 2.0)) / zoom
             return (world_x, world_y)
         return (virt_x, virt_y)
 

@@ -1,9 +1,10 @@
 from pacframework.core.navigation.controllers.base import StaticMovementController
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.entities import MovingEntity
 
 
 def test_static_movement_controller():
-    entity = MovingEntity(x=10.0, y=20.0)
+    entity = MovingEntity(position=Point(x=10.0, y=20.0))
     assert isinstance(entity.movement_controller, StaticMovementController)
     assert not entity.is_moving
     assert entity.waypoints == []

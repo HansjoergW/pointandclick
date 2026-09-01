@@ -13,7 +13,7 @@ from pacframework.rendering.drawables.animated_sprite import (
 def test_ellipse_movement_controller_math():
     center = Point(x=100, y=100)
     controller = EllipseMovementController(center=center, radius_x=50.0, radius_y=30.0)
-    entity = MovingEntity(x=150.0, y=100.0, speed=10.0)
+    entity = MovingEntity(position=Point(x=150.0, y=100.0), speed=10.0)
     entity.movement_controller = controller
 
     assert entity.x == 150.0
@@ -93,7 +93,7 @@ def test_ellipse_movement_controller_with_render_y_offset_random():
         render_y_offset=base_render_y,
         render_y_offset_random=random_max,
     )
-    entity = MovingEntity(x=250.0, y=200.0, speed=20.0, render_y_offset=base_render_y)
+    entity = MovingEntity(position=Point(x=250.0, y=200.0), speed=20.0, render_y_offset=base_render_y)
     entity.movement_controller = controller
 
     # Simulate multiple frames

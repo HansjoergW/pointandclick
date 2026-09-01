@@ -1,7 +1,6 @@
-"""Integration tests for Scene transition lifecycles, entrances, and entity unloads."""
-
 from pathlib import Path
 
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.ui.scene_section import SceneSection
@@ -33,7 +32,7 @@ def test_scene_transition_flow():
         - Scene entities are cleaned and re-registered for the new scene.
     """
     sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-    player = PlayerCharacterEntity(x=100.0, y=50.0)
+    player = PlayerCharacterEntity(position=Point(x=100.0, y=50.0))
     section = SceneSection(scene_manager=sm, player=player)
 
     # 1. Initial scene: scene_primary

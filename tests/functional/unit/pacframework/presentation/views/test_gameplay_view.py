@@ -6,6 +6,7 @@ import arcade
 import pytest
 
 from pacframework.core.engine import PACGameConfig
+from pacframework.core.navigation.geometry import Dimension, Point
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
@@ -202,14 +203,14 @@ def test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates(defaul
     view.setup(starting_scene="scene_primary")
 
     # Configure wide world bounds
-    view.camera_controller.set_bounds(world_width=1920, world_height=360)
-    view.player.set_position(x=1000, y=180)
-    view.camera_controller.snap_to(x=1000, y=180)
+    view.camera_controller.set_bounds(world_size=Dimension(width=1920, height=360))
+    view.player.set_position(position=Point(x=1000, y=180))
+    view.camera_controller.snap_to(position=Point(x=1000, y=180))
 
     # Tick update to sync camera
     view.on_update(delta_time=0.1)
 
-    assert view.camera_controller.get_position() == (1000.0, 180.0)
+    assert view.camera_controller.get_position() == Point(x=1000.0, y=180.0)
     if view.world_camera is not None:
         assert view.world_camera.position == (1000.0, 180.0)
 

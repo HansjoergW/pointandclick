@@ -40,7 +40,7 @@ def test_navigation_walkbox_arrival_flow():
         ]
     )
 
-    player = PlayerCharacterEntity(x=50.0, y=50.0, speed=100.0)
+    player = PlayerCharacterEntity(position=Point(x=50.0, y=50.0), speed=100.0)
 
     # Calculate path
     target = Point(x=50, y=150)

@@ -315,6 +315,7 @@ def test_class_naming_conventions() -> None:
         "Error",
         "Exception",
         "Point",
+        "Dimension",
         "Polygon",
         "BoundingBox",
         "Registry",

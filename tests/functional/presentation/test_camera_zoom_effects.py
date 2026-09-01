@@ -10,6 +10,7 @@ from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepCameraZoom,
     CutsceneStepModel,
 )
+from pacframework.core.navigation.geometry import Dimension
 from pacframework.presentation.camera_controller import CameraController
 
 
@@ -38,8 +39,8 @@ class TestCameraZoomEffects:
 
     def test_cutscene_step_camera_zoom_and_reset(self):
         cam = CameraController(
-            viewport_size=(1280, 720),
-            world_size=(3840, 720),
+            viewport_size=Dimension(width=1280, height=720),
+            world_size=Dimension(width=3840, height=720),
         )
         resolver = DummyEntityResolver()
 
@@ -95,8 +96,8 @@ class TestCameraZoomEffects:
         view.scene_manager = DummyEntityResolver()
 
         cam = CameraController(
-            viewport_size=(1280, 720),
-            world_size=(3840, 720),
+            viewport_size=Dimension(width=1280, height=720),
+            world_size=Dimension(width=3840, height=720),
         )
         view.camera_controller = cam
 

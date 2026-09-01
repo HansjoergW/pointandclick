@@ -1,8 +1,7 @@
-"""Integration tests for JSON parsing to Dynamic Registries and SceneSection drawing pipeline."""
-
 from pathlib import Path
 
 from pacframework.core.json.loader import SceneLoader
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.ui.scene_section import SceneSection
@@ -39,7 +38,7 @@ def test_dynamic_scenery_pipeline_flow():
     assert scene_model.id == "scene_primary"
 
     sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-    player = PlayerCharacterEntity(x=100.0, y=50.0)
+    player = PlayerCharacterEntity(position=Point(x=100.0, y=50.0))
     section = SceneSection(scene_manager=sm, player=player)
 
     sm.load_scene(scene_id="scene_primary")

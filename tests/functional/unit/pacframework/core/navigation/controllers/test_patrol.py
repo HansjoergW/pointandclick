@@ -36,8 +36,7 @@ def test_moving_entity_patrol_pingpong():
     patrol_path = [Point(x=100, y=50), Point(x=200, y=50)]
     controller = PatrolMovementController(patrol_path=patrol_path, patrol_mode="pingpong")
     char = MovingEntity(
-        x=100.0,
-        y=50.0,
+        position=Point(x=100.0, y=50.0),
         speed=100.0,
         movement_controller=controller,
     )
@@ -62,8 +61,7 @@ def test_moving_entity_patrol_loop():
     patrol_path = [Point(x=100, y=50), Point(x=200, y=50)]
     controller = PatrolMovementController(patrol_path=patrol_path, patrol_mode="loop")
     char = MovingEntity(
-        x=100.0,
-        y=50.0,
+        position=Point(x=100.0, y=50.0),
         speed=100.0,
         movement_controller=controller,
     )

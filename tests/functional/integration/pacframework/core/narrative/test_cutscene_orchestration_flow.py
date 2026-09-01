@@ -47,7 +47,7 @@ def test_cutscene_orchestration_flow():
     ink_runner = InkRunner(json_file_path=STORY_PATH)
     dialog_ui = DefaultDialogUI()
     sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-    npc = PlayerCharacterEntity(x=200.0, y=50.0, speed=100.0)
+    npc = PlayerCharacterEntity(position=Point(x=200.0, y=50.0), speed=100.0)
     sm.register_entity(entity_id="guide_npc", entity=npc)
 
     # EntityResolver adapter

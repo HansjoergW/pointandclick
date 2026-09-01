@@ -7,7 +7,7 @@ import arcade
 from pydantic import Field
 
 from pacframework.core.components.drawable import drawable_registry
-from pacframework.core.navigation.geometry import BoundingBox
+from pacframework.core.navigation.geometry import BoundingBox, Point
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.entities import StaticSceneryEntity
 from pacframework.rendering.drawables.base import BaseDrawable
@@ -42,8 +42,10 @@ class StaticImageDrawable(BaseDrawable):
 
         width = float(self.model.drawbox.top_right.x - self.model.drawbox.bottom_left.x)
         self.entity: StaticSceneryEntity = StaticSceneryEntity(
-            x=float(self.model.drawbox.bottom_left.x) + width / 2.0,
-            y=float(self.model.drawbox.bottom_left.y),
+            position=Point(
+                x=float(self.model.drawbox.bottom_left.x) + width / 2.0,
+                y=float(self.model.drawbox.bottom_left.y),
+            ),
             ground_offset=float(self.model.ground_offset),
         )
         if self.model.id and self.scene_manager:

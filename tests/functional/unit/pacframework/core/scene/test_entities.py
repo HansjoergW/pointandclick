@@ -16,12 +16,12 @@ class TestPlayerCharacterEntity:
     """Tests for PlayerCharacterEntity movement and pathfinding integration."""
 
     def test_initial_position_and_state(self):
-        player = PlayerCharacterEntity(x=100.0, y=200.0, speed=100.0)
-        assert player.position == (100.0, 200.0)
+        player = PlayerCharacterEntity(position=Point(x=100.0, y=200.0), speed=100.0)
+        assert player.position == Point(x=100.0, y=200.0)
         assert player.is_moving is False
 
     def test_movement_and_on_arrival_callback(self):
-        player = PlayerCharacterEntity(x=0.0, y=0.0, speed=100.0)
+        player = PlayerCharacterEntity(position=Point(x=0.0, y=0.0), speed=100.0)
         arrived = False
 
         def callback():
@@ -57,7 +57,7 @@ class TestPlayerCharacterEntity:
 
     def test_draw_headless(self):
         animator = LPCSpriteSheet(sheet_path=SHEET_PATH)
-        player = PlayerCharacterEntity(x=150.0, y=150.0, animator=animator)
+        player = PlayerCharacterEntity(position=Point(x=150.0, y=150.0), animator=animator)
         drawable = PlayerDrawable(player=player)
         drawable.draw()
 
@@ -69,7 +69,7 @@ class TestMovingEntity:
         from pacframework.core.navigation.controllers.destination import DestinationMovementController
 
         ctrl = DestinationMovementController()
-        entity = MovingEntity(x=10.0, y=20.0, speed=100.0, movement_controller=ctrl)
+        entity = MovingEntity(position=Point(x=10.0, y=20.0), speed=100.0, movement_controller=ctrl)
         arrived = False
 
         def on_arrive():
@@ -86,7 +86,7 @@ class TestMovingEntity:
         assert entity.is_moving is False
 
     def test_moving_entity_with_static_controller_ignores_destination(self, caplog):
-        entity = MovingEntity(x=10.0, y=20.0)
+        entity = MovingEntity(position=Point(x=10.0, y=20.0))
         entity.set_destination(target=Point(x=100, y=100))
         assert entity.is_moving is False
         assert "non-navigable controller" in caplog.text

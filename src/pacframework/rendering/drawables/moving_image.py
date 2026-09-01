@@ -98,20 +98,16 @@ class MovingImageDrawable(BaseDrawable):
         position = getattr(movement_model, "position", None)
 
         if waypoints:
-            start_x = float(waypoints[0].x)
-            start_y = float(waypoints[0].y)
+            start_pos = Point(x=float(waypoints[0].x), y=float(waypoints[0].y))
         elif center is not None and radius_x is not None:
-            start_x = float(center.x) + float(radius_x)
-            start_y = float(center.y)
+            start_pos = Point(x=float(center.x) + float(radius_x), y=float(center.y))
         elif position is not None:
-            start_x = float(position.x)
-            start_y = float(position.y)
+            start_pos = Point(x=float(position.x), y=float(position.y))
         else:
-            start_x, start_y = 0.0, 0.0
+            start_pos = Point(x=0.0, y=0.0)
 
         self.entity = MovingEntity(
-            x=start_x,
-            y=start_y,
+            position=start_pos,
             speed=self.model.speed,
             scale=self.model.scale,
             ground_offset=self.model.ground_offset,

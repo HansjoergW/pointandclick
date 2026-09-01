@@ -2,6 +2,8 @@
 
 from typing import Any
 
+from pacframework.core.navigation.geometry import Dimension, Point
+
 
 class CameraController:
     """Calculates smooth camera center tracking and clamps viewports strictly within scene world bounds."""
@@ -9,31 +11,32 @@ class CameraController:
     def __init__(
         self,
         *,
-        viewport_size: tuple[float, float],
-        world_size: tuple[float, float],
+        viewport_size: Dimension,
+        world_size: Dimension,
         lerp_speed: float = 5.0,
-        deadzone: tuple[float, float] = (0.0, 0.0),
+        deadzone: Dimension | None = None,
         pixel_snap: bool = True,
     ) -> None:
         """Initialize CameraController.
 
         Args:
-            viewport_size: (width, height) of the camera viewport in virtual pixels.
-            world_size: (width, height) of the world scene in virtual pixels.
+            viewport_size: Dimension (width, height) of the camera viewport in virtual pixels.
+            world_size: Dimension (width, height) of the world scene in virtual pixels.
             lerp_speed: Smoothing speed multiplier (> 0; higher = faster tracking).
-            deadzone: (width, height) deadzone around center where target movement doesn't scroll camera.
+            deadzone: Dimension (width, height) deadzone around center where target movement doesn't scroll camera.
             pixel_snap: If True, snap returned positions to whole integers to prevent pixel jitter.
         """
-        self.viewport_width = float(viewport_size[0])
-        self.viewport_height = float(viewport_size[1])
-        self.world_width = float(world_size[0])
-        self.world_height = float(world_size[1])
+        dz = deadzone or Dimension(width=0.0, height=0.0)
+        self.viewport_width = float(viewport_size.width)
+        self.viewport_height = float(viewport_size.height)
+        self.world_width = float(world_size.width)
+        self.world_height = float(world_size.height)
         self.lerp_speed = float(lerp_speed)
-        self.deadzone_width = float(deadzone[0])
-        self.deadzone_height = float(deadzone[1])
+        self.deadzone_width = float(dz.width)
+        self.deadzone_height = float(dz.height)
         self.pixel_snap = bool(pixel_snap)
 
-        self._target: Any | tuple[float, float] | None = None
+        self._target: Any | Point | None = None
 
         # Zoom state tracking
         self._zoom: float = 1.0
@@ -93,34 +96,32 @@ class CameraController:
         """
         return self._zoom
 
-    def set_bounds(self, *, world_width: float, world_height: float) -> None:
+    def set_bounds(self, *, world_size: Dimension) -> None:
         """Update world boundary dimensions and re-clamp current camera position.
 
         Args:
-            world_width: Total width of the world scene.
-            world_height: Total height of the world scene.
+            world_size: Dimension representing total dimension of the world scene.
         """
-        self.world_width = float(world_width)
-        self.world_height = float(world_height)
+        self.world_width = float(world_size.width)
+        self.world_height = float(world_size.height)
         self._clamp_position()
 
-    def set_target(self, *, target: Any | tuple[float, float] | None) -> None:
-        """Set a target entity (having .x, .y attributes) or static (x, y) coordinate tuple to track.
+    def set_target(self, *, target: Any | Point | None) -> None:
+        """Set a target entity (having .x, .y or .position attributes) or static Point to track.
 
         Args:
-            target: Entity, (x, y) tuple, or None to clear target.
+            target: Entity, Point, or None to clear target.
         """
         self._target = target
 
-    def snap_to(self, *, x: float, y: float) -> None:
+    def snap_to(self, *, position: Point) -> None:
         """Immediately reposition camera center to given coordinate without smoothing.
 
         Args:
-            x: Target center X coordinate.
-            y: Target center Y coordinate.
+            position: Target center Point coordinate.
         """
-        self._pos_x = float(x)
-        self._pos_y = float(y)
+        self._pos_x = float(position.x)
+        self._pos_y = float(position.y)
         self._clamp_position()
 
     def _update_zoom_interpolation(self, *, dt: float) -> None:
@@ -193,24 +194,24 @@ class CameraController:
         self._update_position_tracking(dt=dt)
         self._clamp_position()
 
-    def get_position(self) -> tuple[float, float]:
-        """Return the current camera center coordinate in world space.
+    def get_position(self) -> Point:
+        """Return the current camera center coordinate in world space as a Point.
 
         Returns:
-            Tuple of (center_x, center_y).
+            Point representing (center_x, center_y).
         """
         if self.pixel_snap:
-            return (round(self._pos_x), round(self._pos_y))
-        return (self._pos_x, self._pos_y)
+            return Point(x=round(self._pos_x), y=round(self._pos_y))
+        return Point(x=self._pos_x, y=self._pos_y)
 
-    def get_view_offset(self) -> tuple[float, float]:
+    def get_view_offset(self) -> Point:
         """Return the offset between virtual design base (0, 0) and the world bottom-left corner visible in camera.
 
         Returns:
-            Tuple of (offset_x, offset_y).
+            Point representing (offset_x, offset_y).
         """
-        cx, cy = self.get_position()
-        return (cx - (self.viewport_width / 2.0), cy - (self.viewport_height / 2.0))
+        c = self.get_position()
+        return Point(x=c.x - (self.viewport_width / 2.0), y=c.y - (self.viewport_height / 2.0))
 
     def _resolve_target_pos(self) -> tuple[float, float]:
         """Extract (x, y) coordinates from the current target."""

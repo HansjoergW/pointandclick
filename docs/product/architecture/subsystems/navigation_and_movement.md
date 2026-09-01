@@ -13,6 +13,7 @@ Das Subsystem ist **100% headless** im `pacframework/core/navigation/` gekapselt
 graph TD
     subgraph CoreGeometry["1. Geometrie & Datenstrukturen"]
         Point["Point (x, y)"]
+        Dimension["Dimension (width, height)"]
         Poly["Polygon (Vertizes, Holes)"]
         BBox["BoundingBox (AABB)"]
     end

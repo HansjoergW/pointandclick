@@ -44,7 +44,7 @@ def test_stationary_movement_controller_behavior():
         action="smoke_loop",
         fps=12.0,
     )
-    entity = MovingEntity(x=0.0, y=0.0)
+    entity = MovingEntity(position=Point(x=0.0, y=0.0))
     entity.movement_controller = controller
 
     assert controller.is_moving is False

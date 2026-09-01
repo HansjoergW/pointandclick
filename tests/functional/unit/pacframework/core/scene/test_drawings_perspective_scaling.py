@@ -1,5 +1,6 @@
 import math
 
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.drawings import PerspectiveScalingModel
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.rendering.drawables.animated_sprite import (
@@ -10,7 +11,7 @@ from pacframework.rendering.drawables.animated_sprite import (
 def test_perspective_scaling_interpolation():
     ps = PerspectiveScalingModel(y_near=40.0, scale_near=1.0, y_far=80.0, scale_far=0.5)
 
-    entity = MovingEntity(x=100.0, y=40.0, speed=10.0, scale=1.0, perspective_scaling=ps)
+    entity = MovingEntity(position=Point(x=100.0, y=40.0), speed=10.0, scale=1.0, perspective_scaling=ps)
 
     # At y_near = 40.0, scale must be exactly scale_near = 1.0
     assert math.isclose(entity.current_scale, 1.0)
@@ -34,14 +35,13 @@ def test_perspective_scaling_interpolation():
 def test_perspective_scaling_speed_modification():
     ps = PerspectiveScalingModel(y_near=40.0, scale_near=1.0, y_far=80.0, scale_far=0.5)
 
-    entity = MovingEntity(x=100.0, y=80.0, speed=10.0, scale=1.0, perspective_scaling=ps)
+    entity = MovingEntity(position=Point(x=100.0, y=80.0), speed=10.0, scale=1.0, perspective_scaling=ps)
 
     # At Y=80.0, scale is 0.5. Since scale=1.0, scale_ratio is 0.5.
     # A movement controller should scale the update step.
     from pacframework.core.navigation.controllers.destination import (
         DestinationMovementController,
     )
-    from pacframework.core.navigation.geometry import Point
 
     controller = DestinationMovementController()
     entity.movement_controller = controller

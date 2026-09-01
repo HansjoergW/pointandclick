@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.geometry import Dimension, Point, Polygon
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.models import (
     PlayerSceneModel,
@@ -62,14 +62,14 @@ class TestParallaxLayering:
     def test_scene_section_draw_layers_offset_calculation(self):
         """Test mathematical parallax offset formula evaluation under camera movement."""
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-        player = PlayerCharacterEntity(x=1000, y=100)
+        player = PlayerCharacterEntity(position=Point(x=1000, y=100))
 
         cam = CameraController(
-            viewport_size=(1280, 720),
-            world_size=(3840, 720),
+            viewport_size=Dimension(width=1280, height=720),
+            world_size=Dimension(width=3840, height=720),
             pixel_snap=True,
         )
-        cam.snap_to(x=2000, y=360)  # Camera center at (2000, 360)
+        cam.snap_to(position=Point(x=2000, y=360))  # Camera center at (2000, 360)
 
         section = SceneSection(
             scene_manager=sm,
@@ -154,10 +154,10 @@ class TestParallaxLayering:
         """Test that horizontal tiling computes appropriate tile ranges."""
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         cam = CameraController(
-            viewport_size=(1280, 720),
-            world_size=(3840, 720),
+            viewport_size=Dimension(width=1280, height=720),
+            world_size=Dimension(width=3840, height=720),
         )
-        cam.snap_to(x=1920, y=360)
+        cam.snap_to(position=Point(x=1920, y=360))
 
         section = SceneSection(
             scene_manager=sm,
@@ -188,8 +188,10 @@ class TestParallaxLayering:
 
         win = arcade.Window(width=1280, height=720, visible=False)
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
-        cam = CameraController(viewport_size=(1280, 720), world_size=(3840, 720))
-        player = PlayerCharacterEntity(x=100, y=50)
+        cam = CameraController(
+            viewport_size=Dimension(width=1280, height=720), world_size=Dimension(width=3840, height=720)
+        )
+        player = PlayerCharacterEntity(position=Point(x=100, y=50))
 
         section = SceneSection(scene_manager=sm, player=player, width=1280, height=720, camera_controller=cam)
 

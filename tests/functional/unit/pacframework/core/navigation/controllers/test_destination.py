@@ -5,7 +5,7 @@ from pacframework.core.scene.entities import PlayerCharacterEntity
 
 
 def test_destination_movement_controller():
-    player = PlayerCharacterEntity(x=10.0, y=10.0, speed=100.0)
+    player = PlayerCharacterEntity(position=Point(x=10.0, y=10.0), speed=100.0)
     assert isinstance(player.movement_controller, DestinationMovementController)
 
     arrival_called = False
@@ -32,7 +32,7 @@ def test_destination_movement_controller():
 
 
 def test_swapping_controllers():
-    player = PlayerCharacterEntity(x=10.0, y=10.0, speed=100.0)
+    player = PlayerCharacterEntity(position=Point(x=10.0, y=10.0), speed=100.0)
     assert isinstance(player.movement_controller, DestinationMovementController)
 
     # Move player

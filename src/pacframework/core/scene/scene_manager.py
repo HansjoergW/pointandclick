@@ -187,12 +187,11 @@ class SceneManager:
             return hotspot.polygon.inside(target_point=rel_pt)
         return self._check_entity_bbox_hit(entity=entity, rel_pt=rel_pt)
 
-    def get_hotspot_at(self, *, x: float, y: float) -> HotspotModel | None:
+    def get_hotspot_at(self, *, position: Point) -> HotspotModel | None:
         """Find a hotspot at the given screen coordinates.
 
         Args:
-            x: X coordinate of the click.
-            y: Y coordinate of the click.
+            position: Point coordinate of the click.
 
         Returns:
             The HotspotModel if found, None otherwise.
@@ -200,23 +199,22 @@ class SceneManager:
         if not self.current_scene:
             return None
 
-        pt = Point(x=int(x), y=int(y))
         for hotspot in self.current_scene.hotspots:
             if not evaluate_condition(condition=hotspot.visible_if, evaluator=self.condition_evaluator):
                 continue
 
             if hotspot.target_entity_id:
-                if self._check_dynamic_hotspot(hotspot=hotspot, x=x, y=y):
+                if self._check_dynamic_hotspot(hotspot=hotspot, x=position.x, y=position.y):
                     logger.debug(
                         "Dynamic Hotspot hit: %s relative to %s at (%s, %s)",
                         hotspot.id,
                         hotspot.target_entity_id,
-                        x,
-                        y,
+                        position.x,
+                        position.y,
                     )
                     return hotspot
-            elif hotspot.polygon and hotspot.polygon.inside(target_point=pt):
-                logger.debug("Hotspot hit: %s at (%s, %s)", hotspot.id, x, y)
+            elif hotspot.polygon and hotspot.polygon.inside(target_point=position):
+                logger.debug("Hotspot hit: %s at (%s, %s)", hotspot.id, position.x, position.y)
                 return hotspot
 
         return None
@@ -268,23 +266,21 @@ class SceneManager:
 
         return obstacles
 
-    def is_walkable(self, *, x: float, y: float) -> bool:
+    def is_walkable(self, *, position: Point) -> bool:
         """Check if a position is within the walkbox polygon and outside any blocking obstacles.
 
         Args:
-            x: X coordinate to check.
-            y: Y coordinate to check.
+            position: Point coordinate to check.
 
         Returns:
             True if the position is walkable.
         """
         if not self.current_scene:
             return False
-        pt = Point(x=int(x), y=int(y))
-        if not self.current_scene.player.walkbox.inside(target_point=pt):
+        if not self.current_scene.player.walkbox.inside(target_point=position):
             return False
 
-        return all(not obs.inside(target_point=pt) for obs in self.get_active_obstacles())
+        return all(not obs.inside(target_point=position) for obs in self.get_active_obstacles())
 
     def get_walkbox(self) -> Polygon | None:
         """Get current scene walkbox polygon."""

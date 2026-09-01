@@ -6,21 +6,87 @@ from pydantic import BaseModel, Field, model_validator
 
 
 class Point(BaseModel):
-    """A 2D coordinate representation with x and y as integers."""
+    """A 2D coordinate representation with x and y coordinates (supporting float and int)."""
 
-    x: int = Field(description="X coordinate")
-    y: int = Field(description="Y coordinate")
+    x: float = Field(default=0.0, description="X coordinate")
+    y: float = Field(default=0.0, description="Y coordinate")
 
-    def to_tuple(self) -> tuple[int, int]:
-        """Convert the Point into a standard 2D integer tuple."""
+    def to_tuple(self) -> tuple[float, float]:
+        """Convert the Point into a 2D float tuple."""
         return (self.x, self.y)
+
+    def to_int_tuple(self) -> tuple[int, int]:
+        """Convert the Point into a 2D integer tuple with rounding."""
+        return (round(self.x), round(self.y))
+
+    def distance_to(self, *, other: "Point") -> float:
+        """Calculate the Euclidean distance between this point and another point."""
+        return ((self.x - other.x) ** 2 + (self.y - other.y) ** 2) ** 0.5
+
+    def lerp(self, *, target: "Point", t: float) -> "Point":
+        """Linearly interpolate between this point and target point by parameter t in [0.0, 1.0]."""
+        return Point(
+            x=self.x + (target.x - self.x) * t,
+            y=self.y + (target.y - self.y) * t,
+        )
+
+    def __add__(self, other: "Point") -> "Point":
+        if isinstance(other, Point):
+            return Point(x=self.x + other.x, y=self.y + other.y)
+        return NotImplemented
+
+    def __sub__(self, other: "Point") -> "Point":
+        if isinstance(other, Point):
+            return Point(x=self.x - other.x, y=self.y - other.y)
+        return NotImplemented
+
+    def scale(self, *, factor: float) -> "Point":
+        """Scale the point coordinates by a scalar factor."""
+        return Point(x=self.x * factor, y=self.y * factor)
 
     @model_validator(mode="before")
     @classmethod
     def validate_before(cls, data: Any) -> Any:
         """Allow parsing lists, tuples, or dicts into Point."""
         if isinstance(data, (list, tuple)) and len(data) == 2:
-            return {"x": int(data[0]), "y": int(data[1])}
+            return {"x": float(data[0]), "y": float(data[1])}
+        return data
+
+
+class Dimension(BaseModel):
+    """A 2D size/extent representation with width and height."""
+
+    width: float = Field(default=0.0, ge=0.0, description="Width extent")
+    height: float = Field(default=0.0, ge=0.0, description="Height extent")
+
+    @property
+    def area(self) -> float:
+        """Calculate the 2D surface area (width * height)."""
+        return self.width * self.height
+
+    @property
+    def aspect_ratio(self) -> float:
+        """Calculate the aspect ratio (width / height). Returns 0.0 if height is 0."""
+        return self.width / self.height if self.height > 0.0 else 0.0
+
+    def to_tuple(self) -> tuple[float, float]:
+        """Convert the Dimension into a 2D float tuple (width, height)."""
+        return (self.width, self.height)
+
+    def to_int_tuple(self) -> tuple[int, int]:
+        """Convert the Dimension into a 2D integer tuple (width, height) with rounding."""
+        return (round(self.width), round(self.height))
+
+    def scale(self, *, factor: float) -> "Dimension":
+        """Scale width and height by a positive scalar factor."""
+        return Dimension(width=self.width * factor, height=self.height * factor)
+
+    @model_validator(mode="before")
+    @classmethod
+    def validate_before(cls, data: Any) -> Any:
+        """Allow parsing lists, tuples, or dicts into Dimension."""
+        if isinstance(data, (list, tuple)) and len(data) == 2:
+            return {"width": float(data[0]), "height": float(data[1])}
         return data
 
 
@@ -66,6 +132,37 @@ class BoundingBox(BaseModel):
     bottom_left: Point = Field(description="Bottom left Point of the bounding box")
     top_right: Point = Field(description="Top right Point of the bounding box")
 
+    @property
+    def width(self) -> float:
+        """Calculate the horizontal width."""
+        return abs(self.top_right.x - self.bottom_left.x)
+
+    @property
+    def height(self) -> float:
+        """Calculate the vertical height."""
+        return abs(self.top_right.y - self.bottom_left.y)
+
+    @property
+    def dimension(self) -> Dimension:
+        """Return the Dimension object of this bounding box."""
+        return Dimension(width=self.width, height=self.height)
+
+    @property
+    def center(self) -> Point:
+        """Calculate the center point of the bounding box."""
+        return Point(
+            x=(self.bottom_left.x + self.top_right.x) / 2.0,
+            y=(self.bottom_left.y + self.top_right.y) / 2.0,
+        )
+
+    def contains(self, *, point: Point) -> bool:
+        """Check if a point is contained within the bounding box."""
+        min_x = min(self.bottom_left.x, self.top_right.x)
+        max_x = max(self.bottom_left.x, self.top_right.x)
+        min_y = min(self.bottom_left.y, self.top_right.y)
+        max_y = max(self.bottom_left.y, self.top_right.y)
+        return min_x <= point.x <= max_x and min_y <= point.y <= max_y
+
     @model_validator(mode="before")
     @classmethod
     def validate_before(cls, data: Any) -> Any:
@@ -98,7 +195,7 @@ class BoundingBox(BaseModel):
             x1 = round(center_x - half_w)
             x2 = round(center_x + half_w)
         else:
-            x1, x2 = self.bottom_left.x, self.top_right.x
+            x1, x2 = round(self.bottom_left.x), round(self.top_right.x)
         y1 = round(ground_pivot_y - half_d)
         y2 = round(ground_pivot_y + half_d)
         return Polygon(

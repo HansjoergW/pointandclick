@@ -1,6 +1,7 @@
 from pathlib import Path
 from unittest.mock import Mock
 
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.scene_manager import SceneManager
 
 TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
@@ -33,8 +34,8 @@ class TestSceneManager:
         walkbox = scene.player.walkbox
         cx = sum(p.x for p in walkbox.vertices) / len(walkbox.vertices)
         cy = sum(p.y for p in walkbox.vertices) / len(walkbox.vertices)
-        assert sm.is_walkable(x=cx, y=cy) is True
-        assert sm.is_walkable(x=cx, y=cy + 300) is False
+        assert sm.is_walkable(position=Point(x=cx, y=cy)) is True
+        assert sm.is_walkable(position=Point(x=cx, y=cy + 300)) is False
 
     def test_hotspot_detection(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
@@ -55,14 +56,14 @@ class TestSceneManager:
             cx = mock_npc.x
             cy = mock_npc.y + mock_npc.radius * 2.0
 
-        hotspot = sm.get_hotspot_at(x=cx, y=cy)
+        hotspot = sm.get_hotspot_at(position=Point(x=cx, y=cy))
         assert hotspot is not None
         assert hotspot.id == "npc_character"
 
         walkbox = scene.player.walkbox
         w_cx = sum(p.x for p in walkbox.vertices) / len(walkbox.vertices)
         w_cy = sum(p.y for p in walkbox.vertices) / len(walkbox.vertices)
-        assert sm.get_hotspot_at(x=w_cx, y=w_cy) is None
+        assert sm.get_hotspot_at(position=Point(x=w_cx, y=w_cy)) is None
 
     def test_get_active_obstacles(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)

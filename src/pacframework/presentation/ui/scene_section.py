@@ -132,11 +132,11 @@ class SceneSection(arcade.Section):
 
         from pacframework.core.scene.scene_manager import evaluate_condition
 
-        cam_x, cam_y = (
-            self.camera_controller.get_position()
-            if self.camera_controller and hasattr(self.camera_controller, "get_position")
-            else (self.width / 2.0, self.height / 2.0)
-        )
+        if self.camera_controller and hasattr(self.camera_controller, "get_position"):
+            cam_pos = self.camera_controller.get_position()
+            cam_x, cam_y = float(cam_pos.x), float(cam_pos.y)
+        else:
+            cam_x, cam_y = (self.width / 2.0, self.height / 2.0)
 
         # Sort matching layers by z_index ascending
         matching = [
@@ -360,7 +360,8 @@ class SceneSection(arcade.Section):
             modifiers: Active modifier keys.
         """
         self._update_scene_assets()
-        hotspot = self.scene_manager.get_hotspot_at(x=x, y=y)
+        click_pos = Point(x=x, y=y)
+        hotspot = self.scene_manager.get_hotspot_at(position=click_pos)
         if hotspot:
             logger.info("Clicked hotspot: %s (%s)", hotspot.id, hotspot.name)
 
@@ -380,12 +381,12 @@ class SceneSection(arcade.Section):
             else:
                 execute_action()
 
-        elif self.scene_manager.is_walkable(x=x, y=y):
+        elif self.scene_manager.is_walkable(position=click_pos):
             logger.info("Clicked walkable area at (%s, %s)", x, y)
             if self.player:
                 walkbox = self._get_walkbox_data()
                 obstacles = self.scene_manager.get_active_obstacles()
-                self.player.set_destination(target=Point(x=int(x), y=int(y)), walkbox=walkbox, obstacles=obstacles)
+                self.player.set_destination(target=click_pos, walkbox=walkbox, obstacles=obstacles)
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:
         """Handle key press in scene section.

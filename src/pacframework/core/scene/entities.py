@@ -39,22 +39,22 @@ class Entity:
     def __init__(
         self,
         *,
-        x: float,
-        y: float,
+        position: Point | None = None,
         scale: float = 1.0,
         radius: float = 16.0,
         ground_offset: float = 0.0,
     ) -> None:
-        self.x: float = x
-        self.y: float = y
+        pos = position or Point(x=0.0, y=0.0)
+        self.x: float = float(pos.x)
+        self.y: float = float(pos.y)
         self.scale: float = scale
         self.radius: float = radius
         self.ground_offset: float = ground_offset
 
     @property
-    def position(self) -> tuple[float, float]:
-        """Get current (x, y) position tuple."""
-        return (self.x, self.y)
+    def position(self) -> Point:
+        """Get current position as Point."""
+        return Point(x=self.x, y=self.y)
 
     def get_relative_bounding_box(self, *, min_size: float = 16.0) -> tuple[float, float, float, float]:
         """Calculate the relative bounding box (min_x, min_y, max_x, max_y) around the entity anchor.
@@ -79,10 +79,10 @@ class Entity:
         """Get the Y coordinate of the entity's ground pivot point for sorting."""
         return round(self.y + self.ground_offset)
 
-    def set_position(self, *, x: float, y: float) -> None:
-        """Set position directly."""
-        self.x = x
-        self.y = y
+    def set_position(self, *, position: Point) -> None:
+        """Set position directly using a Point."""
+        self.x = position.x
+        self.y = position.y
 
 
 class StaticSceneryEntity(Entity):
@@ -91,15 +91,13 @@ class StaticSceneryEntity(Entity):
     def __init__(
         self,
         *,
-        x: float,
-        y: float,
+        position: Point | None = None,
         scale: float = 1.0,
         radius: float = 16.0,
         ground_offset: float = 0.0,
     ) -> None:
         super().__init__(
-            x=x,
-            y=y,
+            position=position,
             scale=scale,
             radius=radius,
             ground_offset=ground_offset,
@@ -112,8 +110,7 @@ class MovingEntity(Entity):
     def __init__(
         self,
         *,
-        x: float,
-        y: float,
+        position: Point | None = None,
         speed: float = 100.0,
         scale: float = 1.5,
         radius: float = 16.0,
@@ -124,7 +121,7 @@ class MovingEntity(Entity):
         perspective_scaling: Any = None,
         movement_controller: MovementController | None = None,
     ) -> None:
-        super().__init__(x=x, y=y, scale=scale, radius=radius, ground_offset=ground_offset)
+        super().__init__(position=position, scale=scale, radius=radius, ground_offset=ground_offset)
         self.speed: float = speed
         self.animator: SpriteSheetAnimator | None = animator
         self.movement_controller: MovementController = movement_controller or StaticMovementController()
@@ -215,9 +212,9 @@ class MovingEntity(Entity):
         """Check if entity is currently in motion according to its controller."""
         return self.movement_controller.is_moving
 
-    def set_position(self, *, x: float, y: float) -> None:
+    def set_position(self, *, position: Point) -> None:
         """Set position directly and clear active movement."""
-        super().set_position(x=x, y=y)
+        super().set_position(position=position)
         self.waypoints.clear()
         self.on_arrival = None
 
@@ -277,8 +274,7 @@ class PlayerCharacterEntity(MovingEntity):
     def __init__(
         self,
         *,
-        x: float = 200.0,
-        y: float = 150.0,
+        position: Point | None = None,
         speed: float = 160.0,
         radius: float = 16.0,
         scale: float = 1.5,
@@ -289,9 +285,9 @@ class PlayerCharacterEntity(MovingEntity):
         movement_controller: MovementController | None = None,
     ) -> None:
         resolved_controller = movement_controller or _create_default_destination_controller()
+        pos = position or Point(x=200.0, y=150.0)
         super().__init__(
-            x=x,
-            y=y,
+            position=pos,
             speed=speed,
             scale=scale,
             radius=radius,

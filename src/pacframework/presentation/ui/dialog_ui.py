@@ -10,6 +10,7 @@ from collections.abc import Callable
 import arcade
 
 from pacframework.core.i18n.localization_manager import LocalizationManager
+from pacframework.core.navigation.geometry import Point
 
 logger = logging.getLogger(__name__)
 
@@ -200,12 +201,11 @@ class DefaultDialogUI(arcade.Section):
         if symbol in (arcade.key.SPACE, arcade.key.ENTER):
             self.advance()
 
-    def handle_click(self, *, x: float, y: float, screen_width: int = 640) -> bool:
+    def handle_click(self, *, position: Point | None = None, screen_width: int = 640) -> bool:
         """Handle click event for manual advance trigger.
 
         Args:
-            x: Click X coordinate.
-            y: Click Y coordinate.
+            position: Click Point coordinate (optional).
             screen_width: Screen width for bounds checking.
 
         Returns:

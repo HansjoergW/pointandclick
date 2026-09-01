@@ -223,3 +223,29 @@ scene = configure_scene("intro", "assets/bg.png")
 | CDE-PYT-007-C-02 | Ensure all call sites use keyword arguments (excluding whitelisted builtins). | Test | `test_all_calls_use_keyword_arguments` |
 
 ---
+
+## CDE-PYT-008 Geometric and Positional Parameter Encapsulation
+**Description:** Functions, methods, and data models must not use loose primitive coordinates (`x: float, y: float`) or size parameters (`width: float, height: float`). They must be encapsulated into structured `Point` or `Dimension` Value Objects.
+
+### Examples
+#### Good
+> [!TIP]
+> Position and size encapsulated as Point and Dimension value objects.
+```python
+def move_character(*, position: Point, viewport_bounds: Dimension) -> None: ...
+```
+
+#### Bad
+> [!WARNING]
+> Loose primitive coordinates and dimension parameters.
+```python
+def move_character(*, x: float, y: float, width: float, height: float) -> None: ...
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-008-C-01 | Ensure public function and method signatures encapsulate 2D positions and sizes into Point and Dimension objects. | Test | `test_geometric_and_positional_parameter_encapsulation` |
+
+---
+

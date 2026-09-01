@@ -55,8 +55,7 @@ def test_dynamic_hotspot_movement():
 
     # Instantiate the active MovingEntity and register it
     character = MovingEntity(
-        x=390.0,
-        y=80.0,
+        position=Point(x=390.0, y=80.0),
         speed=50.0,
         scale=1.5,
         ground_offset=-10,
@@ -66,8 +65,8 @@ def test_dynamic_hotspot_movement():
 
     # 3. Test Initial State (Character at 390, 80)
     # Check click inside relative hotspot (at entity position 390, 80)
-    assert sm.get_hotspot_at(x=390, y=80) is not None
-    assert sm.get_hotspot_at(x=390, y=80).id == "old_man_hotspot"
+    assert sm.get_hotspot_at(position=Point(x=390, y=80)) is not None
+    assert sm.get_hotspot_at(position=Point(x=390, y=80)).id == "old_man_hotspot"
 
     # Check resolved walk_to coordinates
     resolved_walk = sm.get_resolved_walk_to(hotspot=hotspot)
@@ -75,17 +74,17 @@ def test_dynamic_hotspot_movement():
     assert resolved_walk.y == 80  # 80 + 0
 
     # Check click outside relative hotspot
-    assert sm.get_hotspot_at(x=100, y=100) is None
+    assert sm.get_hotspot_at(position=Point(x=100, y=100)) is None
 
     # 4. Move entity to a new position
-    character.set_position(x=300.0, y=80.0)
+    character.set_position(position=Point(x=300.0, y=80.0))
 
     # Click at the OLD absolute position (390, 80) should now miss
-    assert sm.get_hotspot_at(x=390, y=80) is None
+    assert sm.get_hotspot_at(position=Point(x=390, y=80)) is None
 
     # Click at the NEW absolute position (300, 80) should now hit
-    assert sm.get_hotspot_at(x=300, y=80) is not None
-    assert sm.get_hotspot_at(x=300, y=80).id == "old_man_hotspot"
+    assert sm.get_hotspot_at(position=Point(x=300, y=80)) is not None
+    assert sm.get_hotspot_at(position=Point(x=300, y=80)).id == "old_man_hotspot"
 
     # Check updated resolved walk_to coordinates
     resolved_walk = sm.get_resolved_walk_to(hotspot=hotspot)
@@ -131,8 +130,7 @@ def test_dynamic_hotspot_default_bounding_box():
     sm.current_scene = scene_model
 
     character = MovingEntity(
-        x=100.0,
-        y=100.0,
+        position=Point(x=100.0, y=100.0),
         speed=50.0,
         scale=1.5,
         ground_offset=-10,
@@ -146,11 +144,11 @@ def test_dynamic_hotspot_default_bounding_box():
     # Height scaled: 24.0 * 4 = 96.0 -> min_y=-10, max_y=86 -> Absolute Y: [90, 186]
 
     # Click at (100, 120) should hit (X: 100 is in [76, 124], Y: 120 is in [90, 186])
-    assert sm.get_hotspot_at(x=100, y=120) is not None
-    assert sm.get_hotspot_at(x=100, y=120).id == "talk_hotspot"
+    assert sm.get_hotspot_at(position=Point(x=100, y=120)) is not None
+    assert sm.get_hotspot_at(position=Point(x=100, y=120)).id == "talk_hotspot"
 
     # Click outside bbox: X=130 (outside [76, 124])
-    assert sm.get_hotspot_at(x=130, y=120) is None
+    assert sm.get_hotspot_at(position=Point(x=130, y=120)) is None
 
     # Click outside bbox: Y=80 (outside [90, 186])
-    assert sm.get_hotspot_at(x=100, y=80) is None
+    assert sm.get_hotspot_at(position=Point(x=100, y=80)) is None
