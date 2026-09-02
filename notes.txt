@@ -1,14 +1,6 @@
 next steps:
 
 - angelegte neue Tasks anschauen.
- - Senior Dev Review auf Codeebene (Code selbst, Aufteilung, Naming, Komplexität)
-   -> assessment -> was für Regeln, Konfigs, etc. fehlen auf Code Stufe
-      Wie könnte der Code noch konsistenter werden.
-      1. definieren
-      2. Regeln implementieren / konfigurieren
-      3. Probleme beheben
-
-   - Dokumentation der Methoden
 
 - Mauszeiger mit Aktionen
   - aktionen werden automatisch ausgelöst, sollte man nicht mögliche actions wählen können? hoover menü über hotspot?
