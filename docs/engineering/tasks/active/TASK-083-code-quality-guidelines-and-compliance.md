@@ -1,0 +1,127 @@
+# TASK-083: Implement Code Quality Guidelines, Tooling Configurations, Compliance Tests, and Code Standardization
+
+## metadata
+- **Status:** READY_TO_IMPLEMENT
+- **Task Type:** REFACTORING
+- **References:** 
+  - Requirement: None
+  - Bug Report: None
+  - ADR (Architecture Decision Record): None
+  - Assessment Report: [docs/engineering/reports/code_quality_assessment_report.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/reports/code_quality_assessment_report.md)
+  - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
+- **Traceability & History (For Analysis):**
+  - **Conversation ID:** `40ab1372-3d0f-493e-9f12-6c9c136a4d45`
+  - **Design & Thought Log:** [TASK-083-thoughts.md](../../../scratch/TASK-083-thoughts.md)
+  - **Execution Logs Archive:** [TASK-083-logs.zip](./TASK-083-logs.zip)
+
+---
+
+## I. WHAT (Definition & Scope)
+
+### 1. Goal
+Implement the end-to-end code quality enhancement identified in [code_quality_assessment_report.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/reports/code_quality_assessment_report.md) and [notes.txt](file:///c:/ieu/projects/pointAndClick/notes.txt). This encompasses defining new engineering guidelines (`CDE-PYT-010` to `CDE-PYT-015` and `CDE-TST-008`), configuring automated linting and formatting rules across both root and demo game configurations (`pyproject.toml` and `demo_game/pyproject.toml`), implementing automated compliance tests in `tests/compliance/code/`, and refactoring the codebase to resolve all existing violations (exception naming `*Error`, docstring completeness with `Raises:`, pathlib operations, and atomic test assertions).
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] **Engineering Guidelines Extension**:
+  - Add `CDE-PYT-010`: Mandatory Exception Documentation in Docstrings (`Raises:` requirement when exceptions are explicitly raised or forwarded).
+  - Add `CDE-PYT-011`: Strict Exception Naming and Inheritance (`*Error` suffix, mandatory inheritance from `EngineError` or domain base).
+  - Add `CDE-PYT-012`: Explicit Exception Chaining (`raise ... from e`) and Traceback Logging (`logger.exception` / `TRY400`).
+  - Add `CDE-PYT-013`: Abstract Input Collections in Signatures (`Sequence` / `Mapping` over mutable `list` / `dict` for parameter inputs).
+  - Add `CDE-PYT-014`: Idiomatic `pathlib.Path` Operations (use `Path.read_text`, `Path.write_text`, or `Path.open`, forbid builtin `open(...)`).
+  - Add `CDE-PYT-015`: Boolean Flag and Property Naming Consistency (`is_`, `has_`, `can_` prefixes).
+  - Add `CDE-TST-008`: Atomic Pytest Assertions (disallow composite `assert a and b` via `PT018`).
+- [ ] **Linter & Tooling Configuration**:
+  - Update `pyproject.toml` and `demo_game/pyproject.toml` with Ruff rule sets: `N818` (Exception naming), `PTH` (pathlib operations), `TRY` (`TRY003`, `TRY400`, `TRY201`), `PT018` (atomic pytest assertions), and docstring rules.
+  - Maintain clean type checking with Pyright across `src/` and `demo_game/`.
+- [ ] **Compliance Test Suite**:
+  - Implement compliance test files under `tests/compliance/code/`:
+    - `test_docstring_exceptions.py` for `CDE-PYT-010`.
+    - `test_exception_hierarchy_and_naming.py` for `CDE-PYT-011` and `CDE-PYT-012`.
+    - `test_pathlib_usage.py` for `CDE-PYT-014`.
+    - `test_atomic_assertions.py` for `CDE-TST-008`.
+  - Ensure all compliance tests use `@pytest.mark.compliance(rule=..., check=...)` and pass `tests/compliance/test_guideline_coverage.py`.
+- [ ] **Codebase Standardization & Refactoring**:
+  - Rename `ActionNotAvailable` to `ActionNotAvailableError` across `src/pacframework/` and `tests/`.
+  - Replace builtin `open(...)` calls with idiomatic `Path.read_text()` / `Path.write_text()` / `Path.open()` in `src/`, `demo_game/`, and `tests/`.
+  - Add missing docstrings and `Raises:` sections to public APIs in `src/pacframework/`.
+  - Fix composite assertions `assert a and b` into atomic assertions `assert a` and `assert b` across test suites.
+- [ ] **Verification**:
+  - Full QA runner suite passes: `poetry run python run_qa.py`.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+- **Rule Identifiers**:
+  - `CDE-PYT-010`: Mandatory Exception Documentation in Docstrings (`Raises:`)
+  - `CDE-PYT-011`: Strict Exception Naming and Inheritance (`*Error`, `EngineError`)
+  - `CDE-PYT-012`: Explicit Exception Chaining and Traceback Logging
+  - `CDE-PYT-013`: Abstract Input Collections in Signatures
+  - `CDE-PYT-014`: Idiomatic Pathlib Operations
+  - `CDE-PYT-015`: Boolean Flag and Property Naming Consistency
+  - `CDE-TST-008`: Atomic Pytest Assertions
+- **Files to Modify**:
+  - Guidelines: `docs/engineering/guidelines/code/python_coding_guideline.md`, `docs/engineering/guidelines/code/test_structure_guideline.md`
+  - Tooling: `pyproject.toml`, `demo_game/pyproject.toml`
+  - Compliance Tests: `tests/compliance/code/test_docstring_exceptions.py`, `tests/compliance/code/test_exception_hierarchy_and_naming.py`, `tests/compliance/code/test_pathlib_usage.py`, `tests/compliance/code/test_atomic_assertions.py`
+  - Source Code Refactoring: `src/pacframework/exceptions.py`, `src/pacframework/`, `demo_game/`, and `tests/`
+- **Zero Hallucination Boundary**: No architectural changes to game loop, pathfinding algorithms, or scene model schemas. Strictly code hygiene, quality rules, and automated enforcement.
+
+---
+
+## II. HOW (Implementation Log)
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked Guidelines.
+
+### 2. Implementation Checklist & Files Changed
+
+#### Guidelines & Documentation
+- [ ] **Guidelines**
+  - [MODIFY] [python_coding_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md)
+  - [MODIFY] [test_structure_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/test_structure_guideline.md)
+
+#### Tooling & Config
+- [ ] **Configurations**
+  - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml)
+  - [MODIFY] [demo_game/pyproject.toml](file:///c:/ieu/projects/pointAndClick/demo_game/pyproject.toml)
+
+#### Compliance Tests
+- [ ] **Compliance Test Suite**
+  - [NEW] [test_docstring_exceptions.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/code/test_docstring_exceptions.py)
+  - [NEW] [test_exception_hierarchy_and_naming.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/code/test_exception_hierarchy_and_naming.py)
+  - [NEW] [test_pathlib_usage.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/code/test_pathlib_usage.py)
+  - [NEW] [test_atomic_assertions.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/code/test_atomic_assertions.py)
+
+#### Source & Test Refactoring
+- [ ] **Framework Exceptions & References**
+  - [MODIFY] [exceptions.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/exceptions.py)
+- [ ] **Path Operations & Docstrings across Framework**
+- [ ] **Test Assertions Refactoring**
+
+### 3. Execution Log / Notes
+
+---
+
+## III. QA (Validation & Quality Gate)
+
+### 1. Automated Verification
+- [ ] **Ruff Format & Lint:** `poetry run ruff format --check src/ tests/ && poetry run ruff check src/ tests/`
+- [ ] **Pyright Type Check:** `poetry run pyright src/`
+- [ ] **Compliance Tests:** `poetry run pytest tests/compliance/ -v`
+- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] All new rules in `docs/engineering/guidelines/` have corresponding `rule` and `check` items.
+- [ ] Guideline coverage test `tests/compliance/test_guideline_coverage.py` passes.
+- [ ] Framework and Demo Game test coverage exceeds 90%.
+
+### 3. Test & Verification Output
+```bash
+# Terminal output from QA suite
+```
+
+---
+
+## IV. Post-Implementation & Archiving
+- [ ] Zip the conversation log folder to `TASK-083-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.

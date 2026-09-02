@@ -42,7 +42,21 @@ quote-style = "double"
 docstring-code-format = true
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+select = [
+    "E",
+    "F",
+    "W",
+    "I",
+    "UP",
+    "B",
+    "SIM",
+    "RUF",
+    "N818",    # Exception name should end with Error
+    "PTH",     # Pathlib usage instead of os.path / open
+    "TRY201",  # Use raise without exception name in except block
+    "TRY400",  # Use logger.exception instead of logger.error in except block
+    "PT018",   # Composite pytest assertion
+]
 
 [tool.ruff.lint.isort]
 known-first-party = ["game", "pacframework"]

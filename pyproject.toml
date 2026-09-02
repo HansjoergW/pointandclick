@@ -64,6 +64,11 @@ select = [
     "PLR0915", # Too many statements
     "PLR0917", # Too many positional arguments
     "PLR1702", # Too many nested blocks (preview rule)
+    "N818",    # Exception name should end with Error
+    "PTH",     # Pathlib usage instead of os.path / open
+    "TRY201",  # Use raise without exception name in except block
+    "TRY400",  # Use logger.exception instead of logger.error in except block
+    "PT018",   # Composite pytest assertion
 ]
 ignore = [
     "B903",    # Class could be dataclass or namedtuple
@@ -75,6 +80,7 @@ ignore = [
     "RUF059",  # Unused unpacked variable (preview)
     "RUF067",  # Non-empty init module (preview)
     "RUF069",  # Class could be dataclass or namedtuple (preview)
+    "TRY003",  # Descriptive error messages in exceptions are allowed in pacframework
 ]
 
 [tool.ruff.lint.per-file-ignores]

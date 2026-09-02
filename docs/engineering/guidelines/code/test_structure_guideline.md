@@ -224,5 +224,33 @@ SCENES_PATH = PROJECT_ROOT / "assets" / "data" / "scenes"  # VIOLATION
 
 ---
 
+## CDE-TST-008 Atomic Pytest Assertions
+**Description:** Tests must use atomic, single-expression assertions instead of compound assertions (`assert a and b`). This ensures clear, unambiguous failure reporting and immediate fault localization during automated test execution.
+
+### Examples
+#### Good
+> [!TIP]
+> Atomic assertions allow pytest to pinpoint the exact failure.
+```python
+assert result.is_success
+assert result.value == 42
+```
+
+#### Bad
+> [!WARNING]
+> Compound assertion obscures which condition evaluated to False.
+```python
+assert result.is_success and result.value == 42
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-008-C-01 | Verify tests avoid composite `and` assertions via `ruff` PT018 rule. | Tool | `ruff` (PT018) |
+| CDE-TST-008-C-02 | Ensure AST compliance test verifies no composite `and` assertions exist across tests. | Test | `tests/compliance/code/test_atomic_assertions.py::test_no_composite_and_assertions_in_tests` |
+
+
+---
+
 
 

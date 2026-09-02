@@ -278,3 +278,175 @@ __all__ = ["Inventory", "InventoryManager"]
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | CDE-PYT-009-C-01 | Verify no module-level class/callable alias assignments or backwards compatibility shims exist in `src/`. | Test | `test_no_backwards_compatibility_shims` |
+
+---
+
+## CDE-PYT-010 Mandatory Exception Documentation in Docstrings
+**Description:** Every function or method that explicitly raises an exception (or forwards a custom engine/domain error) must document it under a `Raises:` section in its Google-style docstring. This ensures self-documenting APIs and prevents AI agents from guessing error contracts.
+
+### Examples
+#### Good
+> [!TIP]
+> Docstring explicitly lists all raised exceptions and trigger conditions.
+```python
+def load_scene(*, scene_id: str) -> SceneModel:
+    """Load and validate a SceneModel from disk.
+
+    Raises:
+        SceneNotFoundError: If the scene JSON file is missing.
+    """
+```
+
+#### Bad
+> [!WARNING]
+> Function raises exceptions without documenting them in a Raises: section.
+```python
+def load_scene(*, scene_id: str) -> SceneModel:
+    """Load and validate a SceneModel from disk."""
+    if not path.exists():
+        raise SceneNotFoundError(f"Scene {scene_id} missing.")
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-010-C-01 | Verify that functions explicitly raising exceptions document them in a `Raises:` docstring block. | Test | `tests/compliance/code/test_docstring_exceptions.py::test_public_functions_document_raised_exceptions` |
+
+---
+
+## CDE-PYT-011 Strict Exception Naming and Inheritance
+**Description:** All custom exceptions must end with the suffix `Error` (per PEP-8 / N818) and inherit from the base `EngineError` hierarchy in `src/pacframework/exceptions.py`. Custom exceptions must never inherit directly from bare `Exception` without engine categorization.
+
+### Examples
+#### Good
+> [!TIP]
+> Custom error inherits from EngineError and ends with Error suffix.
+```python
+class ActionNotAvailableError(EngineError):
+    """Raised when an action cannot be dispatched in the current state."""
+```
+
+#### Bad
+> [!WARNING]
+> Exception inherits directly from Exception or lacks the Error suffix.
+```python
+class ActionNotAvailable(Exception):
+    """Missing Error suffix and base EngineError inheritance."""
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-011-C-01 | Verify all custom exception classes end with `Error` and subclass `EngineError`. | Test | `tests/compliance/code/test_exception_hierarchy_and_naming.py::test_custom_exceptions_naming_and_inheritance` |
+
+---
+
+## CDE-PYT-012 Explicit Exception Chaining and Traceback Logging
+**Description:** When re-raising or transforming exceptions in an `except` block, explicit exception chaining (`raise NewError(...) from e`) must be used. When catching exceptions without re-raising, use `logger.exception()` or `logger.error(..., exc_info=True)` to preserve root-cause diagnostic context.
+
+### Examples
+#### Good
+> [!TIP]
+> Explicit chaining with from e preserves the original traceback.
+```python
+try:
+    data = json.loads(content)
+except json.JSONDecodeError as e:
+    raise InvalidSceneJsonError(f"Malformed JSON: {e}") from e
+```
+
+#### Bad
+> [!WARNING]
+> Exception re-raised without from e chaining, severing diagnostic history.
+```python
+try:
+    data = json.loads(content)
+except json.JSONDecodeError as e:
+    raise InvalidSceneJsonError(f"Malformed JSON: {e}")
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-012-C-01 | Verify exception re-raising uses explicit `from e` chaining. | Tool | `ruff` (TRY201, B904) |
+| CDE-PYT-012-C-02 | Verify exception logging uses `logger.exception` inside except blocks. | Tool | `ruff` (TRY400) |
+
+---
+
+## CDE-PYT-013 Abstract Input Collections in Signatures
+**Description:** Public functions and methods should accept abstract collection protocols (`Sequence[T]`, `Mapping[K, V]`, `Iterable[T]`) for read-only input parameters instead of concrete mutable types (`list[T]`, `dict[K, V]`). Concrete collection types may be used for mutable return types or internal state.
+
+### Examples
+#### Good
+> [!TIP]
+> Function accepts Sequence protocol allowing lists, tuples, or custom iterables.
+```python
+def set_waypoints(*, points: Sequence[Point]) -> None: ...
+```
+
+#### Bad
+> [!WARNING]
+> Function restricts input strictly to mutable concrete list.
+```python
+def set_waypoints(*, points: list[Point]) -> None: ...
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-013-C-01 | Verify public method signatures favor abstract collection protocols (`Sequence`, `Mapping`). | Agent | Inspect public API collection typings |
+
+---
+
+## CDE-PYT-014 Idiomatic Pathlib Operations
+**Description:** File system path operations must use `pathlib.Path` methods (`Path.read_text()`, `Path.read_bytes()`, `Path.write_text()`, `Path.open()`, `Path.exists()`). The built-in `open(...)` function and raw `os.path` operations are forbidden in production code.
+
+### Examples
+#### Good
+> [!TIP]
+> File read using idiomatic Path.read_text with UTF-8 encoding.
+```python
+content = path.read_text(encoding="utf-8")
+```
+
+#### Bad
+> [!WARNING]
+> Builtin open() function used on path string.
+```python
+with open(path, "r", encoding="utf-8") as f:
+    content = f.read()
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-014-C-01 | Verify codebase uses `pathlib.Path` methods instead of `open()` and `os.path`. | Tool | `ruff` (PTH) |
+| CDE-PYT-014-C-02 | Ensure AST compliance test detects no builtin `open()` calls in `src/`. | Test | `tests/compliance/code/test_pathlib_usage.py::test_no_builtin_open_in_src` |
+
+---
+
+## CDE-PYT-015 Boolean Flag and Property Naming Consistency
+**Description:** Boolean variables, attributes, parameters, and property methods must be prefixed with a boolean qualifier such as `is_`, `has_`, `can_`, or `should_`. Bare nouns or ambiguous flags are prohibited.
+
+### Examples
+#### Good
+> [!TIP]
+> Unambiguous boolean flag naming.
+```python
+is_walkable: bool = True
+has_inventory_item: bool = False
+```
+
+#### Bad
+> [!WARNING]
+> Ambiguous boolean variable name without predicate prefix.
+```python
+walkable: bool = True
+inventory_item: bool = False
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-015-C-01 | Verify boolean attributes and properties use standard predicate prefixes. | Agent | Verify boolean naming across models |
+
