@@ -31,7 +31,7 @@ class CheckResult:
 SEPARATOR = "=" * 72
 
 
-def run_check(name: str, command: list[str]) -> CheckResult:
+def run_check(*, name: str, command: list[str]) -> CheckResult:
     """Run a single QA check and print its output.
 
     Args:
@@ -56,7 +56,7 @@ def run_check(name: str, command: list[str]) -> CheckResult:
 
 
 def check_coverage_thresholds(
-    json_report_path: Path, min_module_cov: float = 80.0, min_total_cov: float = 90.0
+    *, json_report_path: Path, min_module_cov: float = 80.0, min_total_cov: float = 90.0
 ) -> CheckResult:
     """Validate coverage data against per-module and total thresholds.
 
@@ -77,7 +77,7 @@ def check_coverage_thresholds(
         print(f"  [FAIL] Coverage report file not found: {json_report_path}")
         return CheckResult(name=name, passed=False, return_code=1)
 
-    with open(json_report_path, encoding="utf-8") as f:
+    with json_report_path.open(encoding="utf-8") as f:
         data = json.load(f)
 
     files_data = data.get("files", {})
@@ -140,7 +140,7 @@ def main() -> None:
 
     results: list[CheckResult] = []
     for name, command in checks:
-        results.append(run_check(name, command))
+        results.append(run_check(name=name, command=command))
 
     # Evaluate coverage metrics from generated coverage.json
     cov_result = check_coverage_thresholds(
@@ -163,6 +163,12 @@ def main() -> None:
     print(SEPARATOR)
     if all_passed:
         print("  All checks passed!")
+        print(SEPARATOR)
+        print("  AGENT HAND-OFF DIRECTIVE:")
+        print("  - DO NOT commit or push changes automatically.")
+        print("  - DO NOT finalize or archive the task.")
+        print("  - Present test results and changed files to the user for manual review.")
+        print("  - Await explicit user confirmation before proceeding.")
         print(f"{SEPARATOR}\n")
         sys.exit(0)
     else:

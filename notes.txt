@@ -1,7 +1,5 @@
 next steps:
 
-- angelegte neue Tasks anschauen.
-
 - Mauszeiger mit Aktionen
   - aktionen werden automatisch ausgelöst, sollte man nicht mögliche actions wählen können? hoover menü über hotspot?
 
@@ -9,12 +7,7 @@ next steps:
 
 - frontmatter für md Files, damit klar ist, was darin enthalten ist.
 
-- commitet zu schnell. ich muss überprüfen und bestätigen können, dass der Task abgeshclossen ist.
-
 - sollen schemas für json files unter src/? haben alle files ein schema? -> config z.B. / alles was Model ist?
-
-- final hand-off guidelines for Agent, after QA check die Run
-  -> Idee, die Meldungen am Schluss sollten sicher berücksichtigt werden, z.B. mach keinen Commit ohne User Feedback
 
 Sonst:
 - l18n: sollten die dialog-Übersetzungen pro Szene definiert werden? entweder im selben File oder dann in einzelnen Files
