@@ -45,9 +45,25 @@ class ComponentRegistry[TConfig: BaseModel, TComponent]:
         """Register a component type.
 
         Can be used as a direct method or as a class/function decorator.
+
+        Args:
+            type_name: The string identifier for this component type.
+            config_model: Optional Pydantic config model class.
+            factory: Optional factory callable to instantiate the component.
+
+        Returns:
+            None if registered directly, or decorator function if wrapping a class.
+
+        Raises:
+            ValueError: If neither config_model nor factory can be resolved.
         """
 
         def decorator(*, cls_or_func: Any) -> Any:
+            """Inner decorator to register the target class or factory callable.
+
+            Raises:
+                ValueError: If config model or factory cannot be resolved.
+            """
             nonlocal config_model, factory
             resolved_config = config_model or getattr(cls_or_func, "config_model", None)
             if resolved_config is None:
@@ -61,9 +77,7 @@ class ComponentRegistry[TConfig: BaseModel, TComponent]:
             elif callable(cls_or_func):
                 resolved_factory = cls_or_func
             else:
-                raise ValueError(
-                    f"Cannot register '{type_name}' in '{self.name}': No valid factory or callable provided."
-                )
+                raise ValueError(f"Cannot register '{type_name}' in '{self.name}': No valid factory callable found.")
 
             self._registry[type_name] = ComponentRegistration(
                 type_name=type_name,
@@ -86,7 +100,17 @@ class ComponentRegistry[TConfig: BaseModel, TComponent]:
         return lambda target: decorator(cls_or_func=target)
 
     def get_registration(self, *, type_name: str) -> ComponentRegistration[TConfig, TComponent]:
-        """Retrieve component registration by type name."""
+        """Retrieve component registration by type name.
+
+        Args:
+            type_name: The component identifier.
+
+        Returns:
+            The component registration metadata.
+
+        Raises:
+            KeyError: If the type is not registered.
+        """
         if type_name not in self._registry:
             raise KeyError(f"Unknown component type '{type_name}' in registry '{self.name}'.")
         return self._registry[type_name]
@@ -100,7 +124,18 @@ class ComponentRegistry[TConfig: BaseModel, TComponent]:
         return self.get_registration(type_name=type_name).config_model
 
     def create(self, *, config: TConfig, **kwargs: Any) -> TComponent:
-        """Create a runtime component instance from its configuration model."""
+        """Create a runtime component instance from its configuration model.
+
+        Args:
+            config: The validated Pydantic component configuration instance.
+            **kwargs: Additional runtime arguments forwarded to the component factory.
+
+        Returns:
+            The created runtime component instance.
+
+        Raises:
+            ValueError: If no suitable component factory or registration exists for config.
+        """
         # Find registration by config type or type discriminator field
         type_name = getattr(config, "movement_type", getattr(config, "draw_type", None))
         if type_name is None:
@@ -114,7 +149,18 @@ class ComponentRegistry[TConfig: BaseModel, TComponent]:
         return registration.factory(config=config, **kwargs)
 
     def parse_config(self, *, raw_dict: dict[str, Any], discriminator_key: str = "type") -> TConfig:
-        """Parse raw dict data into the appropriate registered Pydantic config model."""
+        """Parse raw dict data into the appropriate registered Pydantic config model.
+
+        Args:
+            raw_dict: Raw dictionary data.
+            discriminator_key: Key name used to look up the registered type.
+
+        Returns:
+            The validated Pydantic model instance.
+
+        Raises:
+            ValueError: If the type identifier is missing or unknown.
+        """
         type_name = raw_dict.get(discriminator_key) or raw_dict.get(f"{self.name.lower()}_type")
         if not type_name or str(type_name) not in self._registry:
             available = list(self._registry.keys())

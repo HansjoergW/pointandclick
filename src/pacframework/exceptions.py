@@ -61,7 +61,7 @@ class SchemaValidationError(EngineError):
         super().__init__(f"Schema validation failed for '{file_path}'{detail}")
 
 
-class ActionNotAvailable(EngineError):
+class ActionNotAvailableError(EngineError):
     """Raised when an requested animation action is not available for a sprite."""
 
     def __init__(self, *, action: str, message: str = "") -> None:

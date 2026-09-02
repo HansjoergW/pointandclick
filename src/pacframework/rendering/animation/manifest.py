@@ -11,7 +11,7 @@ from typing import Any
 
 import arcade
 
-from pacframework.exceptions import ActionNotAvailable
+from pacframework.exceptions import ActionNotAvailableError
 from pacframework.rendering.animation.provider import AnimationAction, AnimationDirection, SpriteSheetAnimationProvider
 
 logger = logging.getLogger(__name__)
@@ -35,7 +35,12 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
         self._cache: dict[str, list[arcade.Texture]] = {}
 
     def _load_textures(self) -> None:
-        """Load and parse the JSON manifest and extract textures."""
+        """Load and parse the JSON manifest and extract textures.
+
+        Raises:
+            FileNotFoundError: If the manifest JSON file or referenced sprite sheet image is missing.
+            ValueError: If a frame definition inside the manifest is invalid.
+        """
         if self._textures_loaded:
             return
 
@@ -43,7 +48,7 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
             raise FileNotFoundError(f"Manifest file not found at: {self.manifest_path}")
 
         try:
-            with open(self.manifest_path, encoding="utf-8") as f:
+            with self.manifest_path.open(encoding="utf-8") as f:
                 data = json.load(f)
 
             # Resolve image path relative to the manifest file's directory
@@ -84,8 +89,8 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
 
             self._textures_loaded = True
             logger.info("ManifestSpriteSheet: Successfully loaded sprite manifest from %s", self.manifest_path)
-        except Exception as e:
-            logger.error("Failed to load manifest sprite sheet: %s", e)
+        except Exception:
+            logger.exception("Failed to load manifest sprite sheet: %s", self.manifest_path)
             raise
 
     def get_animation_textures(
@@ -101,7 +106,7 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
             List of arcade.Texture frames for the requested animation sequence.
 
         Raises:
-            ActionNotAvailable: If the requested action is not supported.
+            ActionNotAvailableError: If the requested action is not supported.
         """
         self._load_textures()
 
@@ -131,7 +136,7 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
             if cand in self._cache:
                 return self._cache[cand]
 
-        raise ActionNotAvailable(
+        raise ActionNotAvailableError(
             action=action_str,
             message=f"Sprite manifest {self.manifest_path} does not support action '{action_str}'",
         )
@@ -146,7 +151,7 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
             An arcade.Texture representing the idle/standing frame.
 
         Raises:
-            ActionNotAvailable: If the idle animation/action is not supported by this sprite.
+            ActionNotAvailableError: If the idle animation/action is not supported by this sprite.
         """
         self._load_textures()
 
@@ -155,7 +160,7 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
             wait_textures = self.get_animation_textures(action=AnimationAction.WAIT, direction=direction)
             if wait_textures:
                 return wait_textures[0]
-        except ActionNotAvailable:
+        except ActionNotAvailableError:
             pass
 
         # Try to resolve idle from WALK action
@@ -163,10 +168,10 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
             walk_textures = self.get_animation_textures(action=AnimationAction.WALK, direction=direction)
             if walk_textures:
                 return walk_textures[0]
-        except ActionNotAvailable:
+        except ActionNotAvailableError:
             pass
 
-        raise ActionNotAvailable(
+        raise ActionNotAvailableError(
             action="idle",
-            message=f"Idle texture unavailable for direction {direction.value} on {self.manifest_path}",
+            message=f"Idle texture unavailable for direction '{direction.value}' on {self.manifest_path}",
         )

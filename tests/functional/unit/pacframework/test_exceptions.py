@@ -1,7 +1,7 @@
 """Tests for custom engine exceptions hierarchy and messages."""
 
 from pacframework.exceptions import (
-    ActionNotAvailable,
+    ActionNotAvailableError,
     AssetNotFoundError,
     EngineError,
     HotspotError,
@@ -69,9 +69,9 @@ def test_schema_validation_error():
 
 
 def test_action_not_available_error():
-    exc1 = ActionNotAvailable(action="cast_spell")
+    exc1 = ActionNotAvailableError(action="cast_spell")
     assert exc1.action == "cast_spell"
     assert str(exc1) == "Action 'cast_spell' is not available"
 
-    exc2 = ActionNotAvailable(action="cast_spell", message="Character has no wand")
+    exc2 = ActionNotAvailableError(action="cast_spell", message="Character has no wand")
     assert "Character has no wand" in str(exc2)

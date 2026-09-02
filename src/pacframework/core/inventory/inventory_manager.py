@@ -34,7 +34,7 @@ class InventoryManager:
 
     def _load_item_database(self, *, items_file: Path) -> None:
         """Load item definitions from JSON database file."""
-        with open(items_file, encoding="utf-8") as f:
+        with items_file.open(encoding="utf-8") as f:
             data: dict[str, Any] = json.load(f)
         for item in data.get("items", []):
             self.item_db[item["id"]] = item

@@ -10,7 +10,7 @@ from typing import Any
 
 import arcade
 
-from pacframework.exceptions import ActionNotAvailable
+from pacframework.exceptions import ActionNotAvailableError
 from pacframework.rendering.animation.provider import AnimationAction, AnimationDirection
 
 logger = logging.getLogger(__name__)
@@ -97,7 +97,11 @@ class LPCSpriteSheet:
                 self._cache[AnimationAction.WAIT, dir_idx] = cast_frames
 
     def _load_textures(self) -> None:
-        """Load and crop all sprite frames from the sheet."""
+        """Load and crop all sprite frames from the sheet.
+
+        Raises:
+            FileNotFoundError: If the spritesheet image file does not exist.
+        """
         if self._textures_loaded:
             return
 
@@ -111,8 +115,8 @@ class LPCSpriteSheet:
             self._generate_wait_animations()
             self._textures_loaded = True
             logger.info("LPCSpriteSheet: Successfully parsed LPC spritesheet from %s", self.sheet_path)
-        except Exception as e:
-            logger.error("Failed to load and parse LPC spritesheet: %s", e)
+        except Exception:
+            logger.exception("Failed to load and parse LPC spritesheet from %s", self.sheet_path)
             raise
 
     def get_animation_textures(
@@ -129,12 +133,12 @@ class LPCSpriteSheet:
             List of arcade.Texture frames for the requested animation sequence.
 
         Raises:
-            ActionNotAvailable: If the requested action is not supported.
+            ActionNotAvailableError: If the requested action is not supported.
         """
         self._load_textures()
 
         if action not in ACTION_CONFIG and action != AnimationAction.WAIT:
-            raise ActionNotAvailable(
+            raise ActionNotAvailableError(
                 action=action.value,
                 message=f"LPC spritesheet does not support action '{action}'",
             )
@@ -161,11 +165,11 @@ class LPCSpriteSheet:
             An arcade.Texture representing the idle/standing frame.
 
         Raises:
-            ActionNotAvailable: If the walk animation is not supported or empty.
+            ActionNotAvailableError: If the walk animation is not supported or empty.
         """
         walk_textures = self.get_animation_textures(action=AnimationAction.WALK, direction=direction)
         if not walk_textures:
-            raise ActionNotAvailable(
+            raise ActionNotAvailableError(
                 action="walk",
                 message=f"Idle texture unavailable because walk animation is empty on {self.sheet_path}",
             )

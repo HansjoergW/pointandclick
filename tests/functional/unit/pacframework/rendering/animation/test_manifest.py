@@ -5,7 +5,7 @@ from pathlib import Path
 import arcade
 import pytest
 
-from pacframework.exceptions import ActionNotAvailable
+from pacframework.exceptions import ActionNotAvailableError
 from pacframework.rendering.animation import (
     AnimationAction,
     AnimationDirection,
@@ -51,13 +51,13 @@ def test_manifest_spritesheet_parsing() -> None:
 
 
 def test_manifest_spritesheet_invalid_action() -> None:
-    """Verifies that unsupported actions raise ActionNotAvailable."""
+    """Verifies that unsupported actions raise ActionNotAvailableError."""
     win = arcade.Window(width=800, height=600, visible=False)
     assert win is not None
 
     sheet = ManifestSpriteSheet(manifest_path=MANIFEST_PATH)
 
-    with pytest.raises(ActionNotAvailable, match="does not support action"):
+    with pytest.raises(ActionNotAvailableError, match="does not support action"):
         sheet.get_animation_textures(action=AnimationAction.CAST, direction=AnimationDirection.NORTH)
 
 

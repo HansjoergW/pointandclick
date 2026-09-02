@@ -30,7 +30,7 @@ def load_language_keys(*, lang_dir: Path) -> dict[str, str]:
         return keys
 
     for json_file in lang_dir.rglob("*.json"):
-        with open(json_file, encoding="utf-8") as f:
+        with json_file.open(encoding="utf-8") as f:
             try:
                 data = json.load(f)
             except json.JSONDecodeError:
@@ -41,7 +41,17 @@ def load_language_keys(*, lang_dir: Path) -> dict[str, str]:
 
 
 def validate_i18n_parity(*, i18n_dir: Path, default_language: str = "en") -> None:
-    """Verify that all target language directories contain 100% key parity with the default language."""
+    """Verify that all target language directories contain 100% key parity with the default language.
+
+    Args:
+        i18n_dir: Directory containing translation catalogs.
+        default_language: The default canonical language code (e.g. 'en').
+
+    Raises:
+        FileNotFoundError: If the i18n directory or language directories are missing.
+        ValueError: If the default translation catalogue is empty.
+        AssertionError: If key parity is violated across languages.
+    """
     if not i18n_dir.is_dir():
         msg = f"Localization directory not found: {i18n_dir}"
         raise FileNotFoundError(msg)
@@ -60,7 +70,7 @@ def validate_i18n_parity(*, i18n_dir: Path, default_language: str = "en") -> Non
     manifest_path = i18n_dir / "i18n_manifest.json"
     target_languages: list[str] = []
     if manifest_path.is_file():
-        with open(manifest_path, encoding="utf-8") as f:
+        with manifest_path.open(encoding="utf-8") as f:
             manifest_data = json.load(f)
         for lang_entry in manifest_data.get("languages", []):
             code = lang_entry.get("code")
@@ -92,7 +102,16 @@ def validate_i18n_parity(*, i18n_dir: Path, default_language: str = "en") -> Non
 
 
 def validate_asset_catalog(*, assets_json_path: Path, schema_path: Path) -> None:
-    """Validate an assets.json database against the asset JSON schema."""
+    """Validate an assets.json database against the asset JSON schema.
+
+    Args:
+        assets_json_path: Path to assets.json.
+        schema_path: Path to asset.schema.json.
+
+    Raises:
+        FileNotFoundError: If the schema file or asset database file does not exist.
+        jsonschema.ValidationError: If the assets.json file fails schema validation.
+    """
     if not schema_path.is_file():
         msg = f"Asset schema not found at: {schema_path}"
         raise FileNotFoundError(msg)
@@ -100,10 +119,10 @@ def validate_asset_catalog(*, assets_json_path: Path, schema_path: Path) -> None
         msg = f"Asset database not found at: {assets_json_path}"
         raise FileNotFoundError(msg)
 
-    with open(schema_path, encoding="utf-8") as f:
+    with schema_path.open(encoding="utf-8") as f:
         schema = json.load(f)
 
-    with open(assets_json_path, encoding="utf-8") as f:
+    with assets_json_path.open(encoding="utf-8") as f:
         assets_data = json.load(f)
 
     jsonschema.validate(instance=assets_data, schema=schema)
@@ -111,7 +130,7 @@ def validate_asset_catalog(*, assets_json_path: Path, schema_path: Path) -> None
 
 def _extract_knots_from_file(*, json_file: Path, referenced_knots: set[str]) -> None:
     try:
-        with open(json_file, encoding="utf-8") as f:
+        with json_file.open(encoding="utf-8") as f:
             data = json.load(f)
     except (json.JSONDecodeError, OSError):
         return
@@ -126,7 +145,16 @@ def _extract_knots_from_file(*, json_file: Path, referenced_knots: set[str]) -> 
 
 
 def validate_ink_knots(*, story_json_path: Path, scenes_dir: Path) -> None:
-    """Validate that all Ink knots referenced in scene JSON files exist in the compiled story."""
+    """Validate that all Ink knots referenced in scene JSON files exist in the compiled story.
+
+    Args:
+        story_json_path: Path to compiled main_story.json.
+        scenes_dir: Directory containing scene JSON definitions.
+
+    Raises:
+        FileNotFoundError: If the compiled story file or scenes directory is missing.
+        AssertionError: If a referenced knot is missing from the compiled story.
+    """
     if not story_json_path.is_file():
         msg = f"Compiled story JSON not found at {story_json_path}"
         raise FileNotFoundError(msg)
@@ -138,9 +166,7 @@ def validate_ink_knots(*, story_json_path: Path, scenes_dir: Path) -> None:
     for json_file in scenes_dir.glob("*.json"):
         _extract_knots_from_file(json_file=json_file, referenced_knots=referenced_knots)
 
-    with open(story_json_path, encoding="utf-8") as f:
-        story_content = f.read()
-
+    story_content = story_json_path.read_text(encoding="utf-8")
     story = Story(story_content)
 
     for knot in referenced_knots:

@@ -13,7 +13,7 @@ CHECK_ID_PATTERN = re.compile(r"([A-Z]{3}-[A-Z]{3,4}-\d{3}-C-\d{2})")
 
 
 def _collect_test_ids_from_md_file(md_file: Path, required_test_ids: set[str]) -> None:
-    with open(md_file, encoding="utf-8") as f:
+    with Path(md_file).open(encoding="utf-8") as f:
         for line in f:
             if "|" not in line:
                 continue
@@ -23,7 +23,7 @@ def _collect_test_ids_from_md_file(md_file: Path, required_test_ids: set[str]) -
 
 
 def _scan_file_for_test_ids(py_file: Path, required_test_ids: set[str], found_test_ids: set[str]) -> None:
-    with open(py_file, encoding="utf-8") as f:
+    with Path(py_file).open(encoding="utf-8") as f:
         content = f.read()
     for check_id in required_test_ids:
         if check_id in content:

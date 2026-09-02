@@ -5,7 +5,7 @@ from pathlib import Path
 import arcade
 import pytest
 
-from pacframework.exceptions import ActionNotAvailable
+from pacframework.exceptions import ActionNotAvailableError
 from pacframework.rendering.animation import (
     AnimationAction,
     AnimationDirection,
@@ -89,8 +89,8 @@ def test_lpc_spritesheet_invalid_arguments() -> None:
     with pytest.raises(ValueError, match="Direction is required"):
         sheet.get_animation_textures(action=AnimationAction.WALK)
 
-    # Unsupported Enum action raises ActionNotAvailable
-    with pytest.raises(ActionNotAvailable, match="does not support action"):
+    # Unsupported Enum action raises ActionNotAvailableError
+    with pytest.raises(ActionNotAvailableError, match="does not support action"):
         sheet.get_animation_textures(action=AnimationAction.ROLL, direction=AnimationDirection.NORTH)
 
 

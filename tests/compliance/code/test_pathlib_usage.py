@@ -37,4 +37,4 @@ def test_no_builtin_open_in_src() -> None:
         visitor.visit(tree)
         all_violations.extend(visitor.violations)
 
-    assert not all_violations, f"Builtin open() calls in src/:\n" + "\n".join(all_violations)
+    assert not all_violations, "Builtin open() calls in src/:\n" + "\n".join(all_violations)

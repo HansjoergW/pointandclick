@@ -46,7 +46,8 @@ class FunctionDocstringVisitor(ast.NodeVisitor):
 
         if "Raises:" not in docstring:
             self.violations.append(
-                f"{self.filepath}:{node.lineno} Function '{node.name}' raises {raised_names} but docstring lacks 'Raises:' section."
+                f"{self.filepath}:{node.lineno} Function '{node.name}' raises {raised_names} "
+                "but docstring lacks 'Raises:' section."
             )
 
 
@@ -65,4 +66,4 @@ def test_public_functions_document_raised_exceptions() -> None:
         visitor.visit(tree)
         all_violations.extend(visitor.violations)
 
-    assert not all_violations, f"Functions missing docstring Raises: documentation:\n" + "\n".join(all_violations)
+    assert not all_violations, "Functions missing docstring Raises: documentation:\n" + "\n".join(all_violations)

@@ -30,7 +30,11 @@ class AssetConfig(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _resolve_paths(cls, data: Any) -> Any:
-        """Resolve all paths relative to assets_dir and apply standard conventions."""
+        """Resolve all paths relative to assets_dir and apply standard conventions.
+
+        Raises:
+            ValueError: If assets_dir is missing from the input data.
+        """
         if not isinstance(data, dict):
             return data
 

@@ -49,7 +49,7 @@ class SpriteSheetAnimationProvider(Protocol):
             List of arcade.Texture frames for the animation sequence.
 
         Raises:
-            ActionNotAvailable: If the requested action is not supported by this sprite.
+            ActionNotAvailableError: If the requested action is not supported by this sprite.
         """
         ...
 
@@ -63,6 +63,6 @@ class SpriteSheetAnimationProvider(Protocol):
             An arcade.Texture representing the idle/standing frame.
 
         Raises:
-            ActionNotAvailable: If the idle animation/action is not supported by this sprite.
+            ActionNotAvailableError: If the idle animation/action is not supported by this sprite.
         """
         ...

@@ -291,8 +291,8 @@ class PACGameplayView(arcade.View):
 
             for event_name, event_arg in events:
                 self._handle_ink_event(event_name=event_name, event_arg=event_arg)
-        except Exception as e:
-            logger.error("Failed to evaluate knot '%s': %s", knot_name, e)
+        except Exception:
+            logger.exception("Failed to evaluate knot '%s'", knot_name)
 
     def trigger_dialog_or_knot(self, *, dialog_payload: str, speaker_name: str | None = None) -> None:
         """Trigger dialogue box or Ink knot evaluation.

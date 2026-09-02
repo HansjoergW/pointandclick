@@ -117,8 +117,8 @@ class SceneSection(arcade.Section):
                 if callable(ensure_fn):
                     ensure_fn()
                 self._scenery_renderers.append((d, renderer))
-            except Exception as e:
-                logger.error("Failed to create renderer for drawing %s: %s", getattr(d, "id", d), e)
+            except Exception:
+                logger.exception("Failed to create renderer for drawing %s", getattr(d, "id", d))
 
     def draw_layers(self, *, filter_fn: Callable[[int], bool]) -> None:
         """Render parallax layers matching the given z-index filter.

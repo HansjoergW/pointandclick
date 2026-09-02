@@ -41,14 +41,14 @@ class LocalizationManager:
         manifest_path = self.i18n_dir / "i18n_manifest.json"
         if manifest_path.exists():
             try:
-                with open(manifest_path, encoding="utf-8") as f:
+                with manifest_path.open(encoding="utf-8") as f:
                     data = json.load(f)
                 self._manifest = I18nManifest.model_validate(data)
                 self.default_language = self._manifest.default_language
                 self.current_language = self.default_language
                 logger.info("Loaded i18n manifest with %d languages", len(self._manifest.languages))
-            except Exception as e:
-                logger.warning("Failed to load i18n manifest from %s: %s", manifest_path, e)
+            except Exception:
+                logger.exception("Failed to load i18n manifest from %s", manifest_path)
 
     def _load_domain_strings_from_dir(self, *, lang_dir: Path) -> dict[str, str]:
         """Recursively load and flatten all JSON translation files in a language folder."""
@@ -58,12 +58,12 @@ class LocalizationManager:
 
         for json_path in sorted(lang_dir.rglob("*.json")):
             try:
-                with open(json_path, encoding="utf-8") as f:
+                with json_path.open(encoding="utf-8") as f:
                     data = json.load(f)
                 if isinstance(data, dict):
                     self._flatten_json_dict(data=data, target_dict=strings)
-            except Exception as e:
-                logger.error("Error reading translation file %s: %s", json_path, e)
+            except Exception:
+                logger.exception("Error reading translation file %s", json_path)
 
         return strings
 
@@ -105,8 +105,8 @@ class LocalizationManager:
             for listener in self._listeners:
                 try:
                     listener(lang_code)
-                except Exception as e:
-                    logger.error("Error in language change listener: %s", e)
+                except Exception:
+                    logger.exception("Error in language change listener for language '%s'", lang_code)
 
     def add_language_changed_listener(self, *, listener: Callable[[str], None]) -> None:
         """Register a callback invoked when the active language changes."""

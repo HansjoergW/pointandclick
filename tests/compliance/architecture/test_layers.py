@@ -13,7 +13,7 @@ SRC_DIR = PROJECT_ROOT / "src"
 def get_imports_from_file(file_path: Path) -> list[str]:
     """Statically parse a Python file and return all imported module names."""
     imports: list[str] = []
-    with open(file_path, encoding="utf-8") as f:
+    with Path(file_path).open(encoding="utf-8") as f:
         try:
             tree = ast.parse(f.read(), filename=str(file_path))
         except SyntaxError:
@@ -59,11 +59,12 @@ def test_framework_does_not_import_game() -> None:
     for py_file in pacframework_dir.rglob("*.py"):
         imports = get_imports_from_file(py_file)
         for imp in imports:
-            assert not (imp in ("game", "demo_game") or imp.startswith(("game.", "demo_game."))), (
+            is_game_import = imp in ("game", "demo_game") or imp.startswith(("game.", "demo_game."))
+            assert not is_game_import, (
                 f"Architecture violation: '{py_file.relative_to(PROJECT_ROOT)}' imports from game layer ('{imp}')"
             )
 
-        with open(py_file, encoding="utf-8") as f:
+        with Path(py_file).open(encoding="utf-8") as f:
             content = f.read()
             rel_path = py_file.relative_to(PROJECT_ROOT)
             assert "demo_game" not in content, (
@@ -81,7 +82,7 @@ def test_framework_tests_do_not_reference_demo_game() -> None:
         if py_file.name in ("test_layers.py", "test_tasks.py", "test_guideline_coverage.py"):
             continue
 
-        with open(py_file, encoding="utf-8") as f:
+        with Path(py_file).open(encoding="utf-8") as f:
             content = f.read()
             rel_path = py_file.relative_to(PROJECT_ROOT)
             assert "demo_game" not in content, (
@@ -114,9 +115,13 @@ def test_framework_internal_dependencies() -> None:
                     "rendering.drawables" in imp or "rendering.entity_sprite_renderer" in imp
                 )
                 if not (allowed_nav_anim or allowed_scene_renderer):
-                    assert "rendering" not in imp and "presentation" not in imp, (
+                    assert "rendering" not in imp, (
                         f"Architecture violation: core file '{relative_path}' "
-                        f"is not allowed to import from rendering/presentation: '{imp}'"
+                        f"is not allowed to import from rendering: '{imp}'"
+                    )
+                    assert "presentation" not in imp, (
+                        f"Architecture violation: core file '{relative_path}' "
+                        f"is not allowed to import from presentation: '{imp}'"
                     )
 
             if imp.startswith("pacframework."):
@@ -202,7 +207,7 @@ def test_framework_has_no_hardcoded_data_paths() -> None:
         if "core" in py_file.parts and "engine" in py_file.parts:
             continue
 
-        with open(py_file, encoding="utf-8") as f:
+        with Path(py_file).open(encoding="utf-8") as f:
             try:
                 tree = ast.parse(f.read(), filename=str(py_file))
             except SyntaxError:
@@ -225,7 +230,8 @@ def test_models_and_entities_have_no_arcade_dependency() -> None:
         if py_file.name in ("models.py", "drawings.py", "entity.py", "entities.py") or "core" in py_file.parts:
             imports = get_imports_from_file(py_file)
             for imp in imports:
-                assert not (imp == "arcade" or imp.startswith("arcade.")), (
+                is_arcade_import = imp == "arcade" or imp.startswith("arcade.")
+                assert not is_arcade_import, (
                     f"Architecture violation in '{py_file.relative_to(PROJECT_ROOT)}': "
                     f"Pure data models and core entities must not import rendering libraries like '{imp}'."
                 )
@@ -269,7 +275,7 @@ def test_drawables_implement_protocol_and_delegate_rendering() -> None:
         if py_file.name in ("__init__.py", "base.py"):
             continue
 
-        with open(py_file, encoding="utf-8") as f:
+        with Path(py_file).open(encoding="utf-8") as f:
             tree = ast.parse(f.read(), filename=str(py_file))
 
         for node in tree.body:
@@ -342,7 +348,7 @@ def test_class_naming_conventions() -> None:
         if py_file.name == "__init__.py":
             continue
 
-        with open(py_file, encoding="utf-8") as f:
+        with Path(py_file).open(encoding="utf-8") as f:
             try:
                 tree = ast.parse(f.read(), filename=str(py_file))
             except SyntaxError:

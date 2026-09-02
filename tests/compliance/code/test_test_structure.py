@@ -111,7 +111,7 @@ def _get_imports_from_file(file_path: Path) -> list[str]:
     import ast
 
     imports: list[str] = []
-    with open(file_path, encoding="utf-8") as f:
+    with Path(file_path).open(encoding="utf-8") as f:
         try:
             tree = ast.parse(f.read(), filename=str(file_path))
         except SyntaxError:
@@ -179,7 +179,7 @@ def test_integration_tests_scenario_documentation() -> None:
 
     for test_file in integration_dir.rglob("test_*.py"):
         rel_path = test_file.relative_to(integration_dir)
-        with open(test_file, encoding="utf-8") as f:
+        with Path(test_file).open(encoding="utf-8") as f:
             try:
                 tree = ast.parse(f.read(), filename=str(test_file))
             except SyntaxError as e:
@@ -209,7 +209,7 @@ def test_functional_tests_resource_isolation() -> None:
 
     for test_file in FUNCTIONAL_TESTS_DIR.rglob("test_*.py"):
         rel_path = test_file.relative_to(FUNCTIONAL_TESTS_DIR)
-        with open(test_file, encoding="utf-8") as f:
+        with Path(test_file).open(encoding="utf-8") as f:
             content = f.read()
 
         # Check for hardcoded references to project root 'assets' or 'data'

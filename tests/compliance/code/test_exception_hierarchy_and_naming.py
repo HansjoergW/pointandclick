@@ -1,6 +1,5 @@
 """Compliance tests for CDE-PYT-011 and CDE-PYT-012."""
 
-import ast
 import importlib
 import inspect
 from pathlib import Path

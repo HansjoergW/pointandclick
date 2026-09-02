@@ -28,7 +28,7 @@ def test_markdown_svg_rules() -> None:
     ]
 
     for md_path in md_files:
-        with open(md_path, encoding="utf-8") as f:
+        with Path(md_path).open(encoding="utf-8") as f:
             content = f.read()
 
         # Rule 1: SVG inside code blocks

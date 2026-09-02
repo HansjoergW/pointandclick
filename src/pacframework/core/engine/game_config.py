@@ -158,14 +158,25 @@ class PACGameConfig(BaseModel):
 
     @classmethod
     def from_json(cls, *, path: Path | str, base_dir: Path | None = None) -> "PACGameConfig":
-        """Load PACGameConfig from a JSON file."""
+        """Load PACGameConfig from a JSON file.
+
+        Args:
+            path: Path to the JSON configuration file.
+            base_dir: Optional base directory to resolve relative paths against.
+
+        Returns:
+            The loaded and validated PACGameConfig instance.
+
+        Raises:
+            FileNotFoundError: If the configuration file does not exist.
+        """
         config_path = Path(path).resolve()
         if not config_path.is_file():
             msg = f"Configuration file not found: {config_path}"
             raise FileNotFoundError(msg)
 
         effective_base_dir = base_dir or config_path.parent
-        with open(config_path, encoding="utf-8") as f:
+        with config_path.open(encoding="utf-8") as f:
             data = json.load(f)
 
         return cls.from_dict(data=data, base_dir=effective_base_dir)

@@ -15,7 +15,7 @@ def test_ruff_complexity_and_metrics_configuration() -> None:
     """Verifies that pyproject.toml configures Ruff complexity rules and metrics thresholds."""
     assert PYPROJECT_PATH.exists(), f"Missing pyproject.toml at {PYPROJECT_PATH}"
 
-    with open(PYPROJECT_PATH, "rb") as f:
+    with Path(PYPROJECT_PATH).open("rb") as f:
         data = tomllib.load(f)
 
     ruff_lint = data.get("tool", {}).get("ruff", {}).get("lint", {})
@@ -33,9 +33,8 @@ def test_ruff_complexity_and_metrics_configuration() -> None:
     # Verify McCabe complexity threshold <= 12
     mccabe_config = ruff_lint.get("mccabe", {})
     max_complexity = mccabe_config.get("max-complexity")
-    assert max_complexity is not None and max_complexity <= 12, (
-        f"Expected max-complexity <= 12 in [tool.ruff.lint.mccabe], got {max_complexity}"
-    )
+    assert max_complexity is not None, "Expected max-complexity setting in [tool.ruff.lint.mccabe]"
+    assert max_complexity <= 12, f"Expected max-complexity <= 12 in [tool.ruff.lint.mccabe], got {max_complexity}"
 
     # Verify Pylint thresholds
     pylint_config = ruff_lint.get("pylint", {})
@@ -45,10 +44,13 @@ def test_ruff_complexity_and_metrics_configuration() -> None:
     max_statements = pylint_config.get("max-statements")
     max_nested_blocks = pylint_config.get("max-nested-blocks")
 
-    assert max_args is not None and max_args <= 5, f"Expected max-args <= 5, got {max_args}"
-    assert max_pos_args is not None and max_pos_args == 0, f"Expected max-positional-args == 0, got {max_pos_args}"
-    assert max_branches is not None and max_branches <= 12, f"Expected max-branches <= 12, got {max_branches}"
-    assert max_statements is not None and max_statements <= 50, f"Expected max-statements <= 50, got {max_statements}"
-    assert max_nested_blocks is not None and max_nested_blocks <= 4, (
-        f"Expected max-nested-blocks <= 4, got {max_nested_blocks}"
-    )
+    assert max_args is not None, "Expected max-args setting"
+    assert max_args <= 5, f"Expected max-args <= 5, got {max_args}"
+    assert max_pos_args is not None, "Expected max-positional-args setting"
+    assert max_pos_args == 0, f"Expected max-positional-args == 0, got {max_pos_args}"
+    assert max_branches is not None, "Expected max-branches setting"
+    assert max_branches <= 12, f"Expected max-branches <= 12, got {max_branches}"
+    assert max_statements is not None, "Expected max-statements setting"
+    assert max_statements <= 50, f"Expected max-statements <= 50, got {max_statements}"
+    assert max_nested_blocks is not None, "Expected max-nested-blocks setting"
+    assert max_nested_blocks <= 4, f"Expected max-nested-blocks <= 4, got {max_nested_blocks}"

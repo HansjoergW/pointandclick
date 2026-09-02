@@ -39,4 +39,4 @@ def test_no_composite_and_assertions_in_tests() -> None:
         visitor.visit(tree)
         all_violations.extend(visitor.violations)
 
-    assert not all_violations, f"Compound assertions in tests/:\n" + "\n".join(all_violations)
+    assert not all_violations, "Compound assertions in tests/:\n" + "\n".join(all_violations)

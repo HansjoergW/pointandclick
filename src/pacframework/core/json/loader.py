@@ -26,6 +26,6 @@ class SceneLoader:
         if not scene_file.exists():
             raise SceneNotFoundError(scene_id=scene_id)
 
-        with open(scene_file, encoding="utf-8") as f:
+        with scene_file.open(encoding="utf-8") as f:
             data = json.load(f)
             return SceneModel.model_validate(data)
