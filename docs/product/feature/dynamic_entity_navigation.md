@@ -1,3 +1,12 @@
+---
+id: PRD-DYNAMIC-ENTITY-NAVIGATION
+title: Dynamic Entity Navigation
+type: prd
+status: approved
+description: Product design and feature specification for Dynamic Entity Navigation.
+tags: [product, feature, design, dynamic, entity, navigation]
+---
+
 # Dynamic Entity Navigation & Arrival Lifecycle
 
 ## 1. Overview & Core Concept

@@ -1,3 +1,14 @@
+---
+id: TASK-081
+title: Eliminate Backwards Compatibility Shims and Enforce No-Shim Policy
+type: task
+status: completed
+task_type: REFACTORING
+description: "As an unreleased framework and engine, `pacframework` must not retain legacy backwards compatibility shims, redundant class/function aliases (e.g. in `__init__.py` or class bodies), legacy fallback wr."
+tags: [task, refactoring, eliminate, backwards, compatibility, shims]
+conversation_id: 1829120d-92bd-448b-a3f0-f6cf06e09f5e
+---
+
 # TASK-081: Eliminate Backwards Compatibility Shims and Enforce No-Shim Policy
 
 ## metadata

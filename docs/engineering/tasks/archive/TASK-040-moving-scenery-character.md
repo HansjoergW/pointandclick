@@ -1,3 +1,14 @@
+---
+id: TASK-040
+title: Implement Moving Scenery Character (Old Man) and Sprite Hierarchy Refactoring
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: Hinzufügen eines sich selbstständig bewegenden Charakters ("Alter Mann") in die Spielszene. Um dies sauber und erweiterbar abzubilden (für zukünftige Animationen wie Flammen, statische oder patrouilli.
+tags: [task, feature_implementation, moving, scenery, character]
+conversation_id: 0187c8d9-05e9-4160-a825-9ddef56ce2b0
+---
+
 # TASK-040: Implement Moving Scenery Character (Old Man) and Sprite Hierarchy Refactoring
 
 ## metadata

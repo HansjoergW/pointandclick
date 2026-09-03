@@ -1,3 +1,14 @@
+---
+id: TASK-042
+title: Refactor Character to Entities and Separate Rendering
+type: task
+status: completed
+task_type: REFACTORING
+description: "Refactor `src/pacframework/core/navigation/character.py` by renaming it to `entities.py` and moving it to `src/pacframework/core/scene/` to better reflect its role in the scene graph. Additionally, se."
+tags: [task, refactoring, refactor, character, entities]
+conversation_id: 18095052-03db-44c7-8bd3-6e7e1fb27a34
+---
+
 # TASK-042: Refactor Character to Entities and Separate Rendering
 
 ## metadata

@@ -1,3 +1,14 @@
+---
+id: TASK-045
+title: Refactor Game-Specific Logic to Pacframework
+type: task
+status: completed
+task_type: REFACTORING
+description: "Refactor gameplay view logic to comply with the `ARC-LAY-001` guideline (Reusable Framework vs. Game Application). Specifically, move hardcoded spawn/transition logic, story variable synchronization (."
+tags: [task, refactoring, refactor, game, logic, framework]
+conversation_id: a0e7cfc5-8ac1-4ea8-bf42-9131623213f4
+---
+
 # TASK-045: Refactor Game-Specific Logic to Pacframework
 
 ## metadata

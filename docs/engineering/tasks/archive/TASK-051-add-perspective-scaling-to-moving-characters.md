@@ -1,3 +1,14 @@
+---
+id: TASK-051
+title: Add Perspective Scaling to Moving Characters
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: Introduce a perspective scaling system for moving scenery characters. This allows entities to dynamically change size based on their Y coordinate (closer = larger, further = smaller) and scale their m.
+tags: [task, feature_implementation, add, perspective, scaling, moving]
+conversation_id: aa293e05-a675-4e7b-87cb-df20e8600c21
+---
+
 # TASK-051: Add Perspective Scaling to Moving Characters
 
 ## metadata

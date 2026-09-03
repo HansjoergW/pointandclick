@@ -1,3 +1,12 @@
+---
+id: ARC-UI-AND-INVENTORY
+title: Ui And Inventory
+type: architecture
+status: approved
+description: Architecture specification for Ui And Inventory.
+tags: [architecture, subsystem, ui, and, inventory]
+---
+
 # Subsystem: UI Containers, Inventory & Menu Overlay
 
 ## 1. Überblick & Motivation

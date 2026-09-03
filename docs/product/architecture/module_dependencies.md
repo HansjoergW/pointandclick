@@ -1,3 +1,12 @@
+---
+id: ARC-MODULE-DEPENDENCIES
+title: Module Dependencies
+type: architecture
+status: approved
+description: Architecture specification for Module Dependencies.
+tags: [architecture, subsystem, module, dependencies]
+---
+
 # Module Structure and Dependencies
 
 This document provides a visual representation of the project's architectural layers, modules, class relationships, and runtime execution loops (Draw & Control loops).

@@ -1,3 +1,14 @@
+---
+id: TASK-050
+title: Add Render Y-Offset for Flying Entities and Orbiting Behavior
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Introduce a decoupled `render_y_offset` (or height) parameter to allow entities (like the bat) to move on a ground-based coordinate system (ensuring accurate Y-sorting/Z-order relative to other scener."
+tags: [task, feature_implementation, add, render, y, offset]
+conversation_id: aa293e05-a675-4e7b-87cb-df20e8600c21
+---
+
 # TASK-050: Add Render Y-Offset for Flying Entities and Orbiting Behavior
 
 ## metadata

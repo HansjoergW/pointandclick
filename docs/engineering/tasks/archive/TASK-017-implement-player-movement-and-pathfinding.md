@@ -1,3 +1,14 @@
+---
+id: TASK-017
+title: Implement Player Character Movement & Pathfinding
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Implement player character movement and pathfinding in `pacframework.navigation`. Create a `Character` / `Player` entity with smooth waypoint navigation, integrate path calculation via `find_path()` o."
+tags: [task, feature_implementation, implement, player, movement, pathfinding]
+conversation_id: c2c29c7e-bca4-4498-b9ce-fb82fde9176a
+---
+
 # TASK-017: Implement Player Character Movement & Pathfinding
 
 ## metadata

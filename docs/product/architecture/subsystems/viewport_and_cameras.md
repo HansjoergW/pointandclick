@@ -1,3 +1,12 @@
+---
+id: ARC-VIEWPORT-AND-CAMERAS
+title: Viewport And Cameras
+type: architecture
+status: approved
+description: Architecture specification for Viewport And Cameras.
+tags: [architecture, subsystem, viewport, and, cameras]
+---
+
 # Subsystem: Viewport, Virtual Resolution & Camera System
 
 ## 1. Überblick & Motivation

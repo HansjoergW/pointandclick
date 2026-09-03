@@ -1,3 +1,14 @@
+---
+id: TASK-036
+title: Implement Z-Order Sorting in SceneSection
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Erweiterung der `SceneSection`, um die in den Szenen-Definitionen deklarierten Scenery-Zeichnungen (`drawings`) zu laden und zusammen mit der Spielfigur (`player`) anhand ihrer Z-Order-Tiefe (`get_gro."
+tags: [task, feature_implementation, implement, z, order, sorting]
+conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
+---
+
 # TASK-036: Implement Z-Order Sorting in SceneSection
 
 ## metadata

@@ -1,3 +1,14 @@
+---
+id: TASK-049
+title: Generalize Moving Characters and Implement Elliptical Movement
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Generalize moving scenery characters from the specific `patrolling_character` type to a general character drawing model that supports different movement configurations (e.g. patrol or elliptical). Imp."
+tags: [task, feature_implementation, generalize, moving, characters, elliptical]
+conversation_id: aa293e05-a675-4e7b-87cb-df20e8600c21
+---
+
 # TASK-049: Generalize Moving Characters and Implement Elliptical Movement
 
 ## metadata

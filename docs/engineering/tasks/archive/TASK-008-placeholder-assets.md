@@ -1,3 +1,14 @@
+---
+id: TASK-008
+title: Provide Background & Foreground Placeholder Assets
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: Generate and place placeholder PNG files (800x600 resolution) for the Street background, Street foreground, Alley background, and Tavern Interior background inside the assets folder.
+tags: [task, feature_implementation, placeholder, assets]
+conversation_id: 782b3da5-0448-4ce2-8b3d-fd541620f490
+---
+
 # TASK-008: Provide Background & Foreground Placeholder Assets
 
 ## metadata

@@ -1,3 +1,14 @@
+---
+id: TASK-004
+title: Rename Framework to pacframework
+type: task
+status: completed
+task_type: REFACTORING
+description: "Rename the root package `src/framework/` to `src/pacframework/`, update all imports in the source code and test files, update configurations in `pyproject.toml` and `pyrightconfig.json`, and ensure al."
+tags: [task, refactoring, rename, framework, pacframework]
+conversation_id: 59f3154d-0a1f-4be4-a2c7-a5d4a0befa1c
+---
+
 # TASK-004: Rename Framework to pacframework
 
 ## metadata

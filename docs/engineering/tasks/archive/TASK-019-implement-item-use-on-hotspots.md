@@ -1,3 +1,14 @@
+---
+id: TASK-019
+title: Implement Item Use on Hotspots
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Implement item-on-hotspot interaction logic in `GameplayView` and `SceneSection`. Add a second starter item `small_key` ("Kleiner Schlüssel") to `data/items.json` to verify wrong-item handling vs corr."
+tags: [task, feature_implementation, implement, item, use, on]
+conversation_id: c2c29c7e-bca4-4498-b9ce-fb82fde9176a
+---
+
 # TASK-019: Implement Item Use on Hotspots
 
 ## metadata

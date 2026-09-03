@@ -1,3 +1,12 @@
+---
+id: DOC-CODE-QUALITY-ASSESSMENT-REPORT
+title: Code Quality Assessment Report
+type: general
+status: approved
+description: Documentation document for Code Quality Assessment Report.
+tags: [documentation, code_quality_assessment_report]
+---
+
 # Code Quality Assessment & Rule Engineering Report
 
 ## Executive Summary

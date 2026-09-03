@@ -1,3 +1,14 @@
+---
+id: TASK-032
+title: Refine Scene Model Structure
+type: task
+status: completed
+task_type: REFACTORING
+description: "Verfeinerung der Pydantic-Modelle für Szenen (`SceneModel`). Das Modell soll in zwei neue Sub-Modelle gegliedert werden: 1. `PlayerSceneModel` (unter dem Node `player`): Beinhaltet `start_point` (bish."
+tags: [task, refactoring, refine, scene, model, structure]
+conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
+---
+
 # TASK-032: Refine Scene Model Structure
 
 ## metadata

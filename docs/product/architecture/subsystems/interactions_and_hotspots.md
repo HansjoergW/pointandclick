@@ -1,3 +1,12 @@
+---
+id: ARC-INTERACTIONS-AND-HOTSPOTS
+title: Interactions And Hotspots
+type: architecture
+status: approved
+description: Architecture specification for Interactions And Hotspots.
+tags: [architecture, subsystem, interactions, and, hotspots]
+---
+
 # Subsystem: Interactions, Hotspots & Action Dispatching
 
 ## 1. Überblick & Motivation

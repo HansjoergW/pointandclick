@@ -1,3 +1,14 @@
+---
+id: TASK-033
+title: Implement Scenery Drawings & BoundingBox
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Einführung der Geometrie-Klasse `BoundingBox` sowie polymorpher `Drawing`-Modelle (mit dem ersten Typ `StaticImageDrawingModel`). Diese Objekte werden unter dem Node `scenery.drawing` in den Szenen-De."
+tags: [task, feature_implementation, implement, scenery, drawings]
+conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
+---
+
 # TASK-033: Implement Scenery Drawings & BoundingBox
 
 ## metadata

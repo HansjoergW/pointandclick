@@ -1,3 +1,14 @@
+---
+id: TASK-074
+title: Modular GameConfig Structure with Nested Sub-Configs and Defaults
+type: task
+status: completed
+task_type: REFACTORING
+description: "Refactor `PACGameConfig` from a flat, monolithic list of attributes into structured, nested Pydantic configuration blocks (`AssetConfig`, `I18nConfig`, `WindowConfig`, `ResolutionConfig`, `GameplayCon."
+tags: [task, refactoring, modular, game, config, structure]
+conversation_id: b40571c3-2939-4373-affe-e89214a06b9c
+---
+
 # TASK-074: Modular GameConfig Structure with Nested Sub-Configs and Defaults
 
 ## metadata

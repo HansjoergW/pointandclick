@@ -1,3 +1,14 @@
+---
+id: TASK-010
+title: Render Background & Foreground Layers
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Implement texture loading and z-ordered background/foreground rendering routines in `SceneManager` and integrate `SceneManager` into `GameWindow` in `src/game/main.py`."
+tags: [task, feature_implementation, render, background, foreground]
+conversation_id: 782b3da5-0448-4ce2-8b3d-fd541620f490
+---
+
 # TASK-010: Render Background & Foreground Layers
 
 ## metadata

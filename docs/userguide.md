@@ -1,3 +1,12 @@
+---
+id: DOC-USERGUIDE
+title: PACFramework Engine User Guide
+type: userguide
+status: approved
+description: Comprehensive developer and creator user guide for building adventure games with PACFramework.
+tags: [userguide, engine, framework, tutorial, architecture]
+---
+
 # User Guide — Point & Click Adventure Engine
 
 This guide explains how the engine's components work together and walks you through the basic steps to create your own point & click adventure game.

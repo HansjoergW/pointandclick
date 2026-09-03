@@ -1,3 +1,14 @@
+---
+id: TASK-065
+title: Move and Refactor GameplayView into Framework as Configurable PACGameplayView
+type: task
+status: completed
+task_type: REFACTORING
+description: "Move the core adventure gameplay view logic from `src/game/views/gameplay_view.py` into the engine framework under `src/pacframework/views/pac_gameplay_view.py`. Introduce a strongly-typed `PACGameCon."
+tags: [task, refactoring, move, gameplay, view, framework]
+conversation_id: 935cedb7-1234-4a31-a8ed-e7c39115a735
+---
+
 # TASK-065: Move and Refactor GameplayView into Framework as Configurable PACGameplayView
 
 ## metadata

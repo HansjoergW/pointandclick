@@ -1,3 +1,14 @@
+---
+id: TASK-058
+title: Fit Character Bounding Box and Perspective Scaling
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Refine `Entity.get_relative_bounding_box()` and `MovingEntity.get_relative_bounding_box()` so that characters have a snug, well-fitting interaction hitbox based on body radius (`radius * current_scale."
+tags: [task, feature_implementation, fit, character, bounding, box]
+conversation_id: 4e12120f-ae47-4934-9ea2-4ad429cea068
+---
+
 # TASK-058: Fit Character Bounding Box and Perspective Scaling
 
 ## metadata

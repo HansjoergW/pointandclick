@@ -1,3 +1,14 @@
+---
+id: TASK-048
+title: JSON Manifest-based Sprites Animation Support
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Implement a flexible sprite sheet animator (`ManifestSpriteSheet` / `SpriteAnimator`) that reads JSON manifests matching `sprite.schema.json` to load and animate non-LPC character spritesheets. Integr."
+tags: [task, feature_implementation, manifest, sprites, animation]
+conversation_id: 067110a5-990f-494d-b1d3-c30502c85bbe
+---
+
 # TASK-048: JSON Manifest-based Sprites Animation Support
 
 ## metadata

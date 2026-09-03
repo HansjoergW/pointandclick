@@ -1,3 +1,14 @@
+---
+id: TASK-052
+title: Fix Perspective Scaling Popping with Linear Scale Interpolation
+type: task
+status: completed
+task_type: BUG_FIX
+description: Fix the abrupt visual shrinking/growing (popping) of characters when crossing perspective boundaries. Replace the steep non-linear 1/Y projection curve with a smooth linear interpolation for scale cal.
+tags: [task, bug_fix, fix, perspective, scaling, pop]
+conversation_id: aa293e05-a675-4e7b-87cb-df20e8600c21
+---
+
 # TASK-052: Fix Perspective Scaling Popping with Linear Scale Interpolation
 
 ## metadata

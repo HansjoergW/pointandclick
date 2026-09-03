@@ -1,3 +1,12 @@
+---
+id: DOC-POINT & CLICK ADVENTURE TOOL ECOSYSTEM
+title: Point & Click Adventure Tool Ecosystem
+type: general
+status: approved
+description: Documentation document for Point & Click Adventure Tool Ecosystem.
+tags: [documentation, Point & Click Adventure Tool Ecosystem]
+---
+
 # Point & Click Adventure Tool Ecosystem
 
 > Quelle: [Gemini Chat](https://gemini.google.com/app/743a016df7a442b8)

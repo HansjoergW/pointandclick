@@ -1,3 +1,12 @@
+---
+id: DOC-PROJECT-CHANGELOG
+title: Project Changelog
+type: general
+status: approved
+description: Documentation document for Project Changelog.
+tags: [documentation, project_changelog]
+---
+
 # Projekt-Entwicklungschronik (Archivierte Tasks)
 
 Diese Übersicht dokumentiert chronologisch aufsteigend die Meilensteine, Features, Refactorings und Fehlerbehebungen des Point & Click Adventure Projekts basierend auf allen archivierten Tasks.

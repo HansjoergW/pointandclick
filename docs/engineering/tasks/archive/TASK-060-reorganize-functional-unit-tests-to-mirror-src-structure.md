@@ -1,3 +1,14 @@
+---
+id: TASK-060
+title: Reorganize Functional Unit Tests to Mirror Source Structure
+type: task
+status: completed
+task_type: REFACTORING
+description: "Reorganize all functional unit tests located directly under `tests/functional/` and within `tests/functional/unit/` so that the directory tree under `tests/functional/unit/` strictly mirrors the sourc."
+tags: [task, refactoring, reorganize, functional, unit, tests]
+conversation_id: 22b4e0e5-d87a-4408-bd2e-fc6a524d268b
+---
+
 # TASK-060: Reorganize Functional Unit Tests to Mirror Source Structure
 
 ## metadata

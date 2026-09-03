@@ -1,3 +1,14 @@
+---
+id: TASK-067
+title: Enhance Pathfinding for Obstacles and Non-Convex Walkboxes
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "The current pathfinding implementation in `find_path` returns a direct straight line `[start, target]` (clamped to the walkbox boundary). This fails in two key scenarios: 1. When navigating non-convex."
+tags: [task, feature_implementation, enhance, pathfinding, obstacles, non]
+conversation_id: e91d8653-55f9-41bd-9e0a-2991d8642265
+---
+
 # TASK-067: Enhance Pathfinding for Obstacles and Non-Convex Walkboxes
 
 ## metadata

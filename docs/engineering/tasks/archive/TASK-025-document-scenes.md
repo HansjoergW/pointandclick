@@ -1,3 +1,14 @@
+---
+id: TASK-025
+title: Document Scene Layouts and Assets (scenes.md)
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Create a specification document `docs/product/design/scenes.md` defining layouts, hotspots, walkboxes, and asset layers for all 3 scenes: Street, Alley, and Tavern Inside. Provide SVG diagrams showing."
+tags: [task, feature_implementation, document, scenes]
+conversation_id: a517cd6d-d0c2-4374-bf6b-7846c6579ad7
+---
+
 # TASK-025: Document Scene Layouts and Assets (scenes.md)
 
 ## metadata

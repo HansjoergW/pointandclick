@@ -1,3 +1,14 @@
+---
+id: TASK-038
+title: Define and apply Player Ground Offset
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Hinzufügen eines einstellbaren Boden-Offsets (Standardwert `-10.0`) für die Spielfigur, damit ihre Tiefe (Sortierung) bei Z-Order genau mit der gezeichneten Textur-Unterkante übereinstimmt."
+tags: [task, feature_implementation, player, ground, offset]
+conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
+---
+
 # TASK-038: Define and apply Player Ground Offset
 
 ## metadata

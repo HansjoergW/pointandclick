@@ -1,3 +1,12 @@
+---
+id: ARC-DRAWABLES-AND-RENDERING
+title: Drawables And Rendering
+type: architecture
+status: approved
+description: Architecture specification for Drawables And Rendering.
+tags: [architecture, subsystem, drawables, and, rendering]
+---
+
 # Subsystem: Drawables, Plugin Registry & Rendering Engine
 
 ## 1. Überblick & Motivation

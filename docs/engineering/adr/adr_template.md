@@ -1,3 +1,12 @@
+---
+id: DOC-ADR-TEMPLATE
+title: Adr Template
+type: general
+status: approved
+description: Documentation document for Adr Template.
+tags: [documentation, adr_template]
+---
+
 # ADR-[ID]: [Title]
 
 ## metadata

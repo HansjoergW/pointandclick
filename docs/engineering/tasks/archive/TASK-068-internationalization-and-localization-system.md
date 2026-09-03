@@ -1,3 +1,14 @@
+---
+id: TASK-068
+title: Internationalization and Localization System (i18n)
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: Implement a modular, data-driven Internationalization (i18n) and Localization subsystem supporting 4 languages (English, German, Spanish, Japanese). All user-facing strings across UI, items, scene hot.
+tags: [task, feature_implementation, internationalization, localization, system]
+conversation_id: bce039e6-a2f1-4424-b412-4c4f035d79bd
+---
+
 # TASK-068: Internationalization and Localization System (i18n)
 
 ## metadata

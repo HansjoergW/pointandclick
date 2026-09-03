@@ -1,3 +1,14 @@
+---
+id: TASK-031
+title: Implement Geometry Classes
+type: task
+status: completed
+task_type: REFACTORING
+description: "Einführung einer dedizierten Geometrie-Komponente (`src/pacframework/navigation/geometry.py`). Ersetzung aller bisherigen Ad-hoc `tuple[int, int]` oder `tuple[float, float]` für Punkte und Listen von."
+tags: [task, refactoring, implement, geometry, classes]
+conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
+---
+
 # TASK-031: Implement Geometry Classes
 
 ## metadata

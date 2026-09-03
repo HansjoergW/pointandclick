@@ -1,3 +1,14 @@
+---
+id: TASK-044
+title: Declarative Action Sequences (Cutscenes)
+type: task
+status: in_progress
+task_type: FEATURE_IMPLEMENTATION
+description: Introduce a declarative framework for Action Sequences (Cutscenes/Interactions) configured in scene JSON files. Instead of immediately evaluating a dialogue knot or moving the player avatar to a hotsp.
+tags: [task, feature_implementation, declarative, action, sequences]
+conversation_id: 8b2b6960-0a38-4c06-b697-16629cffd7bc
+---
+
 # TASK-044: Declarative Action Sequences (Cutscenes)
 
 ## metadata

@@ -1,6 +1,12 @@
 ---
-description: "General Documentation Guidelines"
-prefix: "DOC-GEN"
+id: GDL-GENERAL
+title: General Documentation Guidelines
+type: guideline
+status: approved
+description: General Documentation Guidelines
+tags: [guidelines, engineering, general]
+enforcement: [tool, test, agent]
+prefix: DOC-GEN
 ---
 
 # General Documentation Guidelines
@@ -32,3 +38,38 @@ prefix: "DOC-GEN"
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | DOC-GEN-001-C-01 | Verify all markdown files embed `<svg>` directly (no markdown code blocks around them) and contain no empty lines within the `<svg>` tag boundaries. | Test | tests/compliance/document/test_markdown_svg.py |
+
+---
+
+## DOC-GEN-002 Markdown YAML Frontmatter Standardization
+**Description:** Every Markdown file (`.md`) under `docs/` must start with a valid YAML frontmatter block containing mandatory base metadata (`id`, `title`, `type`, `status`, `description`, `tags`) to ensure token-efficient context discovery, semantic indexing, and automated verification.
+
+### Examples
+#### Good
+> [!TIP]
+> Complete and valid YAML frontmatter with mandatory base keys and optional type extensions.
+```yaml
+---
+id: DOC-GEN-GUIDELINE
+title: General Documentation Guidelines
+type: guideline
+status: approved
+description: Core guidelines for documentation structure, embedding, and frontmatter.
+tags: [documentation, guidelines, frontmatter, svg]
+enforcement: [test, agent]
+---
+```
+
+#### Bad
+> [!WARNING]
+> Missing frontmatter entirely, missing required base fields (like tags or description), or using invalid type/status enums.
+```markdown
+# General Documentation Guidelines
+This file does not have a YAML frontmatter block.
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| DOC-GEN-002-C-01 | Verify all markdown files under docs/ start with valid YAML frontmatter containing mandatory base keys (id, title, type, status, description, tags). | Test | tests/compliance/document/test_docs_frontmatter_compliance.py |
+

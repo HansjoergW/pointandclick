@@ -1,3 +1,12 @@
+---
+id: ARC-README
+title: Readme
+type: architecture
+status: approved
+description: Architecture specification for Readme.
+tags: [architecture, subsystem, readme]
+---
+
 # Engine Architecture Overview & Subsystem Taxonomy
 
 Dieses Dokument bildet den zentralen Einstiegspunkt in die Architektur der Point-and-Click Engine (`pacframework`).

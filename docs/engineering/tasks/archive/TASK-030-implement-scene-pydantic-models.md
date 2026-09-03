@@ -1,3 +1,14 @@
+---
+id: TASK-030
+title: Implement Scene Pydantic Models
+type: task
+status: in_progress
+task_type: FEATURE_IMPLEMENTATION
+description: Die bisherige Scene-JSON-Struktur wird über untypisierte Dicts eingelesen. Ziel ist es, diese Struktur über Pydantic-Klassen sauber zu typisieren und abzubilden. Dadurch wird die Robustheit bei Datenz.
+tags: [task, feature_implementation, implement, scene, pydantic, models]
+conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
+---
+
 # TASK-030: Implement Scene Pydantic Models
 
 ## metadata

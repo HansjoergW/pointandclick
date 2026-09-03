@@ -1,3 +1,14 @@
+---
+id: TASK-000
+title: Initialize ASE Framework
+type: task
+status: completed
+task_type: REFACTORING
+description: Initialize the repository with the Agentic Software Engineering (ASE) Framework folder structures, configuration files, and standard templates.
+tags: [task, refactoring, bootstrap]
+conversation_id: 59f3154d-0a1f-4be4-a2c7-a5d4a0befa1c
+---
+
 # TASK-000: Initialize ASE Framework
 
 ## metadata

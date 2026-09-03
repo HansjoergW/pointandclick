@@ -1,3 +1,14 @@
+---
+id: TASK-077
+title: Decouple Demo Game into Standalone Subfolder with Dedicated Assets & Project Configuration
+type: task
+status: completed
+task_type: REFACTORING
+description: "Decouple the demo game application completely from the core engine repository root by moving all game-specific code, scenes, dialogue, items, and graphic/audio assets into a self-contained `demo_game/."
+tags: [task, refactoring, decouple, demo, game, standalone]
+conversation_id: b40571c3-2939-4373-affe-e89214a06b9c
+---
+
 # TASK-077: Decouple Demo Game into Standalone Subfolder with Dedicated Assets & Project Configuration
 
 ## metadata

@@ -1,3 +1,14 @@
+---
+id: TASK-009
+title: Provide Player Sprite Sheet & Manifest
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Bundle the built-in Arcade open-source player character frames into a single unified 2D walkcycle spritesheet and write a JSON manifest matching `sprite.schema.json`."
+tags: [task, feature_implementation, player, spritesheet]
+conversation_id: 782b3da5-0448-4ce2-8b3d-fd541620f490
+---
+
 # TASK-009: Provide Player Sprite Sheet & Manifest
 
 ## metadata

@@ -1,3 +1,12 @@
+---
+id: ARC-TOOLS
+title: Tools
+type: architecture
+status: approved
+description: Architecture specification for Tools.
+tags: [architecture, subsystem, tools]
+---
+
 # Sprite creation tools
 
 ## LPC (Liberated Pixel Cup)

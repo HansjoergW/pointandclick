@@ -1,3 +1,14 @@
+---
+id: TASK-020
+title: Run Full MVP Game Loop QA
+type: task
+status: completed
+task_type: INTEGRATION_TESTING
+description: Execute full automated QA checks (Ruff Format, Ruff Lint, Pyright Type Check, Pytest unit/integration test suite) and run a full end-to-end headless Pytest integration test covering the entire MVP gam.
+tags: [task, integration_testing, run, full, mvp, game]
+conversation_id: c2c29c7e-bca4-4498-b9ce-fb82fde9176a
+---
+
 # TASK-020: Run Full MVP Game Loop QA
 
 ## metadata

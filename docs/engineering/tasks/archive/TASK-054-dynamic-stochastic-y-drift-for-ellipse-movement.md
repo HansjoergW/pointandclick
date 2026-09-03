@@ -1,3 +1,14 @@
+---
+id: TASK-054
+title: Dynamic Stochastic Y-Drift for Ellipse Movement Controller
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Refactor `render_y_offset` into the `movement` configuration (with backwards-compatible fallback) and add `render_y_offset_random` to `EllipseMovementConfigModel` / `EllipseMovementController`. This e."
+tags: [task, feature_implementation, dynamic, stochastic, y, drift]
+conversation_id: ad18d16f-485c-4b7f-87e6-d287285b69e3
+---
+
 # TASK-054: Dynamic Stochastic Y-Drift for Ellipse Movement Controller
 
 ## metadata

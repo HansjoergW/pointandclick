@@ -1,6 +1,12 @@
 ---
-description: "Guidelines for Architectural Layering and Module Separation"
-prefix: "ARC-LAY"
+id: GDL-LAYERS-MODULE
+title: Guidelines for Architectural Layering and Module Separation
+type: guideline
+status: approved
+description: Guidelines for Architectural Layering and Module Separation
+tags: [guidelines, engineering, layers, module]
+enforcement: [tool, test, agent]
+prefix: ARC-LAY
 ---
 
 # Architectural Layering and Module Separation

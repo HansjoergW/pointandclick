@@ -1,3 +1,14 @@
+---
+id: TASK-043
+title: Dynamic Hotspots Linked to Entities via IDs
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Implement dynamic hotspots that can be linked to core entities (such as player or NPC characters, or interactive scene objects) using a `target_entity_id`. When a hotspot is linked, its interaction po."
+tags: [task, feature_implementation, dynamic, hotspots, linked, entities]
+conversation_id: 18095052-03db-44c7-8bd3-6e7e1fb27a34
+---
+
 # TASK-043: Dynamic Hotspots Linked to Entities via IDs
 
 ## metadata

@@ -1,3 +1,14 @@
+---
+id: TASK-001
+title: Architectural Separation
+type: task
+status: completed
+task_type: REFACTORING
+description: Define architectural layering guidelines for separating the Point & Click framework from the game-specific MVP code, model their relationships visually using a Mermaid diagram, and reorganize the code.
+tags: [task, refactoring, architectural, separation]
+conversation_id: 59f3154d-0a1f-4be4-a2c7-a5d4a0befa1c
+---
+
 # TASK-001: Architectural Separation
 
 ## metadata

@@ -1,3 +1,14 @@
+---
+id: TASK-070
+title: Smooth Scrolling Camera & Multi-Screen Scene Boundaries
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: Implement smooth camera tracking (lerping / damping) that follows the player or a focus target across wide / multi-screen scenes, clamped to scene boundaries so the camera never scrolls beyond the val.
+tags: [task, feature_implementation, smooth, scrolling, camera, multi]
+conversation_id: 2e66bbcd-5e8a-436e-86b0-99e1e905e175
+---
+
 # TASK-070: Smooth Scrolling Camera & Multi-Screen Scene Boundaries
 
 ## metadata

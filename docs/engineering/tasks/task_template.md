@@ -1,3 +1,13 @@
+---
+id: TASK-000
+title: task_template
+type: task
+status: planned
+task_type: FEATURE_IMPLEMENTATION
+description: "Task TASK-000: task_template."
+tags: [task, feature_implementation, template]
+---
+
 # TASK-[ID]: [Title]
 
 ## metadata

@@ -1,3 +1,14 @@
+---
+id: TASK-075
+title: Streamline GameWindow & Encapsulate High-DPI Viewport Logic in Framework
+type: task
+status: completed
+task_type: REFACTORING
+description: "Simplify and streamline `src/game/main.py` (`GameWindow`) so that it contains 0% legacy viewport boilerplate and perfectly matches the minimal reference implementation defined in `docs/product/archite."
+tags: [task, refactoring, streamline, game, main]
+conversation_id: b40571c3-2939-4373-affe-e89214a06b9c
+---
+
 # TASK-075: Streamline GameWindow & Encapsulate High-DPI Viewport Logic in Framework
 
 ## metadata

@@ -1,7 +1,18 @@
+---
+id: TASK-084
+title: Standardize Markdown Frontmatter Across Docs
+type: task
+status: completed
+task_type: REFACTORING
+description: "Introduce a mandatory, minimal YAML frontmatter schema across all Markdown files under `docs/` to enable token-efficient discovery, automated compliance checks, and clear semantic indexing for AI agents."
+tags: [task, refactoring, standardize, markdown, frontmatter]
+conversation_id: 02ba704a-18f5-49ed-baf2-fcebb918bace
+---
+
 # TASK-084: Standardize Markdown Frontmatter Across Docs
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
@@ -25,11 +36,11 @@ No modifications allowed during implementation without moving the task back to U
 Introduce a mandatory, minimal YAML frontmatter schema across all Markdown files under `docs/` to enable token-efficient discovery, automated compliance checks, and clear semantic indexing for AI agents and developers.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] A formalized guideline rule defines the required YAML frontmatter structure for Markdown documents under `docs/` (e.g., `id`, `title`, `type`, `status`, `tags`, `description`).
-- [ ] A dedicated compliance test in `tests/compliance/` verifies that 100% of `.md` files under `docs/` (including all active, planned, permanent docs, and archived tasks) adhere strictly to the frontmatter schema.
-- [ ] An automated migration script converts all archived tasks (`docs/engineering/tasks/archive/*.md`) by extracting existing metadata and adding compliant YAML frontmatter.
-- [ ] All existing markdown files under `docs/` (domain, engineering, product) are updated with compliant frontmatter metadata.
-- [ ] Creation skills (`create-task`, `create-prd`, `create-requirement`, `create-guideline-rule`, etc.) generate matching frontmatter in their templates.
+- [x] A formalized guideline rule defines the required YAML frontmatter structure for Markdown documents under `docs/` (e.g., `id`, `title`, `type`, `status`, `tags`, `description`).
+- [x] A dedicated compliance test in `tests/compliance/` verifies that 100% of `.md` files under `docs/` (including all active, planned, permanent docs, and archived tasks) adhere strictly to the frontmatter schema.
+- [x] An automated migration script converts all archived tasks (`docs/engineering/tasks/archive/*.md`) by extracting existing metadata and adding compliant YAML frontmatter.
+- [x] All existing markdown files under `docs/` (domain, engineering, product) are updated with compliant frontmatter metadata.
+- [x] Creation skills (`create-task`, `create-prd`, `create-requirement`, `create-guideline-rule`, etc.) generate matching frontmatter in their templates.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Frontmatter Architecture: Base Schema + Type Extensions:**
@@ -87,64 +98,76 @@ Introduce a mandatory, minimal YAML frontmatter schema across all Markdown files
 ---
 
 ## II. HOW (Implementation Log)
-<!--
-To be filled out continuously by the executing Agent / Developer during implementation.
--->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Guidelines, Scripts & Compliance
-- [ ] **Guidelines & Tests**
-  - [NEW] `docs/engineering/guidelines/doc_frontmatter_guidelines.md` (or rule in existing guideline)
+- [x] **Guidelines & Tests**
+  - [MODIFY] `docs/engineering/guidelines/document/general_guideline.md` (Added `DOC-GEN-002`)
   - [NEW] `scripts/migrate_docs_frontmatter.py`
-  - [NEW] `tests/compliance/test_docs_frontmatter_compliance.py`
+  - [NEW] `tests/compliance/document/test_docs_frontmatter_compliance.py`
 
 #### Docs Updates & Migration
-- [ ] **Domain & Architecture Docs**
+- [x] **Domain & Architecture Docs**
   - [MODIFY] `docs/domain/*.md`
   - [MODIFY] `docs/product/**/*.md`
   - [MODIFY] `docs/engineering/**/*.md`
   - [MODIFY] `docs/userguide.md`
-- [ ] **Archived Tasks Migration**
-  - [MODIFY] `docs/engineering/tasks/archive/*.md` (All historical tasks)
+- [x] **Archived Tasks Migration**
+  - [MODIFY] `docs/engineering/tasks/archive/*.md` (All 84 historical tasks migrated)
 
 #### Skills & Templates
-- [ ] **Skills**
+- [x] **Skills**
   - [MODIFY] `.agents/skills/create-task/SKILL.md`
   - [MODIFY] `.agents/skills/create-prd/SKILL.md`
   - [MODIFY] `.agents/skills/create-requirement/SKILL.md`
   - [MODIFY] `.agents/skills/create-guideline-rule/SKILL.md`
 
 ### 3. Execution Log / Notes
-*(To be populated during execution)*
+- Defined `DOC-GEN-002` guideline for mandatory YAML frontmatter across all `.md` files under `docs/`.
+- Implemented zero-dependency parser compliance test `tests/compliance/document/test_docs_frontmatter_compliance.py`.
+- Developed `scripts/migrate_docs_frontmatter.py` to auto-migrate all permanent docs and archive tasks.
+- Updated templates in skills (`create-task`, `create-prd`, `create-requirement`, `create-guideline-rule`).
+- Full QA verification suite `run_qa.py` passed with 100% compliance.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
-<!--
-Executed after implementation is complete to demonstrate compliance with quality standards.
--->
 
 ### 1. Automated Verification
-- [ ] **Compliance Tests:** `poetry run pytest tests/compliance/test_docs_frontmatter_compliance.py`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Compliance Tests:** `poetry run pytest tests/compliance/document/test_docs_frontmatter_compliance.py` -> PASSED
+- [x] **Full QA Suite:** `poetry run python run_qa.py` -> PASSED (Format, Lint, Pyright Types, Pytest, Coverage > 90%)
 
 ### 2. Compliance Check
-- [ ] All `.md` files under `docs/` have valid YAML frontmatter.
-- [ ] Compliance tests pass and code quality checks succeed without warnings.
+- [x] All `.md` files under `docs/` have valid YAML frontmatter.
+- [x] Compliance tests pass and code quality checks succeed without warnings.
 
 ### 3. Test & Verification Output
-```bash
-# Output of run_qa.py
+```
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Execution (Framework)
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pytest Execution (Demo Game)
+  [PASS]  Coverage Thresholds (Per-Module >= 80%, Total > 90%): 92.85%
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Post-Implementation & Archiving
-- [ ] Zip the conversation log folder to `TASK-084-logs.zip` and place it in the same directory as this file.
-- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
-- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+- [x] Zip the conversation log folder to `TASK-084-logs.zip` and place it in the same directory as this file.
+- [x] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [x] Commit the completed task markdown file and the zipped logs archive to version control.
+

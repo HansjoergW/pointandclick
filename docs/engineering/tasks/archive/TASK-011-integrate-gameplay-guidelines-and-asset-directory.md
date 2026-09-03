@@ -1,3 +1,14 @@
+---
+id: TASK-011
+title: Integrate Gameplay Guidelines and Asset Directory
+type: task
+status: completed
+task_type: REFACTORING
+description: Integrate new guideline rules for asset cataloging, game architecture, narrative integration, and document the open-source asset directory.
+tags: [task, refactoring, integrate, gameplay, guidelines, asset]
+conversation_id: eec255bc-cb99-4366-86da-39b845bb095f
+---
+
 # TASK-011: Integrate Gameplay Guidelines and Asset Directory
 
 ## metadata

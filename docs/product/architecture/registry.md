@@ -1,3 +1,12 @@
+---
+id: ARC-REGISTRY
+title: Registry
+type: architecture
+status: approved
+description: Architecture specification for Registry.
+tags: [architecture, subsystem, registry]
+---
+
 # Component Registry Architecture & Extensibility
 
 ## 1. Overview & Motivation

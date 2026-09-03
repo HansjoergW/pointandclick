@@ -27,6 +27,21 @@ Leave all other sections (HOW, QA, Archiving) as template placeholders.
 ## Task Template
 
 ````markdown
+---
+id: TASK-[ID]
+title: [Title]
+type: task
+status: planned
+task_type: FEATURE_IMPLEMENTATION | BUG_FIX | REFACTORING
+description: [Brief 1-2 sentence description of the task goal and purpose]
+tags: [task, [slug-keywords]]
+conversation_id: "[Insert Current Conversation ID here]"
+references:
+  requirement: null
+  bug_report: null
+  adr: null
+---
+
 # TASK-[ID]: [Title]
 
 ## metadata

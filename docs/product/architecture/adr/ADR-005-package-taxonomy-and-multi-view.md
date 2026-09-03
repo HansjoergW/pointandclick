@@ -1,3 +1,12 @@
+---
+id: ARC-ADR-005-PACKAGE-TAXONOMY-AND-MULTI-VIEW
+title: Adr-005-Package-Taxonomy-And-Multi-View
+type: architecture
+status: approved
+description: Architecture specification for Adr-005-Package-Taxonomy-And-Multi-View.
+tags: [architecture, subsystem, adr-005-package-taxonomy-and-multi-view]
+---
+
 # ADR-005: Layer-First Package Taxonomy, Subsystem Matrix & Multi-View Architecture
 
 ## Status

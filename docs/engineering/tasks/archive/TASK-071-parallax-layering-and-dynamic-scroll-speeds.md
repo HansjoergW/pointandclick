@@ -1,3 +1,14 @@
+---
+id: TASK-071
+title: Parallax Layering & Dynamic Scroll Speeds
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Implement a multi-layer parallax scrolling architecture in `pacframework`. Support arbitrary background, midground, and foreground layers with individual horizontal/vertical scroll speed factors (`scr."
+tags: [task, feature_implementation, parallax, layering, dynamic, scroll]
+conversation_id: fdc504af-1142-4d4d-8b5a-f36e2606b04f
+---
+
 # TASK-071: Parallax Layering & Dynamic Scroll Speeds
 
 ## metadata

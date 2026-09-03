@@ -1,3 +1,12 @@
+---
+id: ARC-ASSET-DIRECTORY
+title: Asset Directory
+type: architecture
+status: approved
+description: Architecture specification for Asset Directory.
+tags: [architecture, subsystem, asset, directory]
+---
+
 # Open-Source Asset Directory (2D Grafik & Audio)
 
 Bei der Suche und Einbindung neuer Assets verwendet der Agent bevorzugt folgende Indizes:

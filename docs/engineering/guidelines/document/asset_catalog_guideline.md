@@ -1,6 +1,12 @@
 ---
-description: "Guidelines for Asset Cataloging"
-prefix: "DOC-AST"
+id: GDL-ASSET-CATALOG
+title: Guidelines for Asset Cataloging
+type: guideline
+status: approved
+description: Guidelines for Asset Cataloging
+tags: [guidelines, engineering, asset, catalog]
+enforcement: [tool, test, agent]
+prefix: DOC-AST
 ---
 
 # Asset Cataloging Guidelines

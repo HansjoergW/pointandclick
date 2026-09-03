@@ -1,3 +1,14 @@
+---
+id: TASK-037
+title: Rename Scenery drawing to drawings
+type: task
+status: completed
+task_type: REFACTORING
+description: "Refactoring der Szenen-Definitionen zur Verwendung des Plurals `drawings` statt des irreführenden Singulars `drawing` im JSON-Schema, den Pydantic-Modellen, der Z-Order-Rendering-Logik und in den JSON."
+tags: [task, refactoring, rename, drawings]
+conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
+---
+
 # TASK-037: Rename Scenery drawing to drawings
 
 ## metadata

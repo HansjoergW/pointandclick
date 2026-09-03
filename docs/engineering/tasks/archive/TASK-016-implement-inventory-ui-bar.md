@@ -1,3 +1,14 @@
+---
+id: TASK-016
+title: Implement Inventory UI Bar Component
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Implement an Inventory UI Bar component in the framework (`pacframework.ui.inventory_ui`) inheriting from `arcade.Section` to display collected items from the player's `Inventory` state. It renders it."
+tags: [task, feature_implementation, implement, inventory, ui, bar]
+conversation_id: c2c29c7e-bca4-4498-b9ce-fb82fde9176a
+---
+
 # TASK-016: Implement Inventory UI Bar Component
 
 ## metadata

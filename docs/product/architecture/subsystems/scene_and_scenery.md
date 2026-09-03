@@ -1,3 +1,12 @@
+---
+id: ARC-SCENE-AND-SCENERY
+title: Scene And Scenery
+type: architecture
+status: approved
+description: Architecture specification for Scene And Scenery.
+tags: [architecture, subsystem, scene, and, scenery]
+---
+
 # Subsystem: Scene, Scenery & Layer Pipeline
 
 ## 1. Überblick & Motivation

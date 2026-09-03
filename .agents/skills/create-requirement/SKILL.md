@@ -14,8 +14,13 @@ Requirement files must be stored in `doc/product/requirements/` and named using 
 Every Requirement file must start with a YAML frontmatter block:
 ```yaml
 ---
+id: REQ-[TOPIC] # Unique ID derived from topic code (e.g., REQ-REF, REQ-LIM)
+title: "Technical Requirements: [Topic Title]"
+type: requirement
+status: approved
+description: "Technical specifications and requirements for [Topic]"
+tags: [requirement, technical, [topic-keywords]]
 prefix: REQ-[TOPIC] # 3-4 uppercase characters topic code (e.g., REQ-REF, REQ-LIM)
-description: "Technical requirements for [Topic]"
 ---
 ```
 Ensure that the `prefix` is globally unique across all files under `doc/product/requirements/`.

@@ -1,3 +1,14 @@
+---
+id: TASK-012
+title: Asset Catalog Schema and Database
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Define a formal JSON schema for the Asset Catalog and instantiate the global `assets.json` database. Update guidelines to reference this schema explicitly."
+tags: [task, feature_implementation, asset, catalog, schema, database]
+conversation_id: eec255bc-cb99-4366-86da-39b845bb095f
+---
+
 # TASK-012: Asset Catalog Schema and Database
 
 ## metadata

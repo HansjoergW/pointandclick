@@ -1,3 +1,14 @@
+---
+id: TASK-023
+title: Define Art Style, Viewpoint, and Perspective
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: Define the graphic style (e.g. retro pixel art, stylized vector art), viewpoint (e.g. side-on, 2.5D), camera perspective, era, setting, and atmosphere of the game to ensure visual consistency. Provide.
+tags: [task, feature_implementation, define, art, style]
+conversation_id: a517cd6d-d0c2-4374-bf6b-7846c6579ad7
+---
+
 # TASK-023: Define Art Style, Viewpoint, and Perspective
 
 ## metadata

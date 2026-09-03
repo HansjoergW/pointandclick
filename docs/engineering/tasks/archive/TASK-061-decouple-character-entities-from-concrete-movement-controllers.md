@@ -1,3 +1,14 @@
+---
+id: TASK-061
+title: Decouple Character Entities from Concrete Movement Controllers via Registry & Interfaces
+type: task
+status: completed
+task_type: REFACTORING
+description: "Decouple character entity classes (`PlayerCharacterEntity`, `MovingEntity`) in `src/pacframework/core/scene/entities.py` from statically importing and binding to concrete controller implementations (`."
+tags: [task, refactoring, decouple, character, entities, from]
+conversation_id: cc4043e3-ad2c-411f-9a2e-3dbf04d2505d
+---
+
 # TASK-061: Decouple Character Entities from Concrete Movement Controllers via Registry & Interfaces
 
 ## metadata

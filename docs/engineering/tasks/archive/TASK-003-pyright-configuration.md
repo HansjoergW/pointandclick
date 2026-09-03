@@ -1,3 +1,14 @@
+---
+id: TASK-003
+title: Pyright Configuration
+type: task
+status: completed
+task_type: REFACTORING
+description: "Create a standalone `pyrightconfig.json` file to manage type-checking rules. This enables standard checking for `src/` but relaxed basic rules for the `tests/` directory to accommodate pytest fixtures."
+tags: [task, refactoring, pyright, configuration]
+conversation_id: 59f3154d-0a1f-4be4-a2c7-a5d4a0befa1c
+---
+
 # TASK-003: Pyright Configuration
 
 ## metadata

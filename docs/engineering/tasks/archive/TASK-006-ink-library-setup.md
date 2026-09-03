@@ -1,3 +1,14 @@
+---
+id: TASK-006
+title: Ink Parser Library Installation & Setup
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Add the `bink` package to the project dependencies, update the Dialogue Engine description in `tech_stack.md`, and implement a helper script to compile the Ink story from `.ink` to `.json` using `inkl."
+tags: [task, feature_implementation, ink, library, setup]
+conversation_id: 782b3da5-0448-4ce2-8b3d-fd541620f490
+---
+
 # TASK-006: Ink Parser Library Installation & Setup
 
 ## metadata

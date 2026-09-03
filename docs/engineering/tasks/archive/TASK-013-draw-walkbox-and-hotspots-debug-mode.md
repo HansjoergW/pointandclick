@@ -1,3 +1,14 @@
+---
+id: TASK-013
+title: Draw Walkbox and Hotspots (Debug Mode)
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Implement a debug mode toggle key (e.g., `F3` or `D`) in the game window and engine scene manager to visually render walkbox polygon outlines and hotspot polygon outlines. This assists developers with."
+tags: [task, feature_implementation, draw, walkbox, hotspots, debug]
+conversation_id: c2c29c7e-bca4-4498-b9ce-fb82fde9176a
+---
+
 # TASK-013: Draw Walkbox and Hotspots (Debug Mode)
 
 ## metadata

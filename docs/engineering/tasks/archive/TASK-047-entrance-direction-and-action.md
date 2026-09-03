@@ -1,3 +1,14 @@
+---
+id: TASK-047
+title: Implement Entrance Spawn Direction and Action
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: Extend scene entrance configuration so that a scene can define not only the player's spawn position coordinate when transitioning from a specific scene, but also their spawn direction (facing directio.
+tags: [task, feature_implementation, entrance, direction, action]
+conversation_id: a0e7cfc5-8ac1-4ea8-bf42-9131623213f4
+---
+
 # TASK-047: Implement Entrance Spawn Direction and Action
 
 ## metadata

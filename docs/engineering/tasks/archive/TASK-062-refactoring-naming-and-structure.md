@@ -1,3 +1,14 @@
+---
+id: TASK-062
+title: Refactoring - Naming and Structure
+type: task
+status: completed
+task_type: REFACTORING
+description: "Refactor and clarify the naming and structure of drawing models, renderers, and scene entities across `pacframework`, tests, and scene data definitions: 1. `MovingCharacterDrawingModel` -> `AnimatedSp."
+tags: [task, refactoring, naming, structure]
+conversation_id: 84e19d74-c5f3-411f-abe7-1aa07939d3e4
+---
+
 # TASK-062: Refactoring - Naming and Structure
 
 ## metadata

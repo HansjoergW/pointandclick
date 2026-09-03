@@ -1,6 +1,12 @@
 ---
-description: "Guidelines for Task Lifecycle and Git Branch Hygiene"
-prefix: "DOC-TSK"
+id: GDL-TASK-WORKFLOW
+title: Guidelines for Task Lifecycle and Git Branch Hygiene
+type: guideline
+status: approved
+description: Guidelines for Task Lifecycle and Git Branch Hygiene
+tags: [guidelines, engineering, task, workflow]
+enforcement: [tool, test, agent]
+prefix: DOC-TSK
 ---
 
 # Task Lifecycle & Git Branch Hygiene

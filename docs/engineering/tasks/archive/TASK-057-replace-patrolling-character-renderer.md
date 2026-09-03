@@ -1,3 +1,14 @@
+---
+id: TASK-057
+title: Replace PatrollingCharacterRenderer with MovingCharacterRenderer
+type: task
+status: completed
+task_type: REFACTORING
+description: "Remove the legacy `PatrollingCharacterRenderer` and `PatrollingCharacterDrawingModel` (`type: "patrolling_character"`). Standardize all patrolling and scenery character rendering on `MovingCharacterRe."
+tags: [task, refactoring, replace, patrolling, character, renderer]
+conversation_id: 4e12120f-ae47-4934-9ea2-4ad429cea068
+---
+
 # TASK-057: Replace PatrollingCharacterRenderer with MovingCharacterRenderer
 
 ## metadata

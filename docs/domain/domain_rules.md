@@ -1,3 +1,12 @@
+---
+id: DOM-DOMAIN-RULES
+title: Core Domain Rules & Policies
+type: domain
+status: approved
+description: Core business policies, rules, and mathematical formulas of the game domain.
+tags: [domain, rules, policies, walkbox, interaction]
+---
+
 # Domain Rules
 
 This document details the core business policies, rules, and mathematical formulas of the domain. Any changes here require product alignment and user review.

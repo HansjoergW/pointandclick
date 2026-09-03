@@ -1,3 +1,14 @@
+---
+id: TASK-078
+title: Decouple Tests & Introduce Framework Testing Utilities Package
+type: task
+status: completed
+task_type: REFACTORING
+description: "Cleanly decouple test suites so that framework tests under `tests/` have zero dependencies on `demo_game/` assets or specific game implementations. Move game-specific compliance and functional tests (."
+tags: [task, refactoring, decouple, tests, framework, testing]
+conversation_id: 62e7c4fb-687d-4a2e-97f4-b68617153ae2
+---
+
 # TASK-078: Decouple Tests & Introduce Framework Testing Utilities Package
 
 ## metadata

@@ -1,3 +1,14 @@
+---
+id: TASK-026
+title: Integrate 4-Way LPC Player Character Sprites
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Integrate the generated 4-way LPC (Liberated Pixel Cup) player character spritesheet (`player_spritesheet_lpc_1785240936833.png`) into the engine. The player character must dynamically select walk/idl."
+tags: [task, feature_implementation, integrate, 4way, player, sprites]
+conversation_id: 8228a430-331c-49dc-971f-9ae491414995
+---
+
 # TASK-026: Integrate 4-Way LPC Player Character Sprites
 
 ## metadata

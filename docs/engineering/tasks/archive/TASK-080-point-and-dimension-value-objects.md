@@ -1,3 +1,14 @@
+---
+id: TASK-080
+title: Introduce Point and Dimension Value Objects for Coordinates and Sizes
+type: task
+status: completed
+task_type: REFACTORING
+description: "Introduce structured 2D geometric Value Objects (`Point` and `Dimension`) with built-in mathematical helper operations in `pacframework.core.navigation.geometry`. Refactor engine function signatures,."
+tags: [task, refactoring, point, dimension, value, objects]
+conversation_id: 1829120d-92bd-448b-a3f0-f6cf06e09f5e
+---
+
 # TASK-080: Introduce Point and Dimension Value Objects for Coordinates and Sizes
 
 ## metadata

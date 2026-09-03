@@ -1,3 +1,14 @@
+---
+id: TASK-072
+title: Camera Effects, Dynamic Zooming & Narrative Control
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Implement smooth camera zooming and focus target capabilities in `CameraController`. Enable declarative zoom control via `CutsceneRunner` steps and dynamic script control via `InkRunner` events. Ensur."
+tags: [task, feature_implementation, camera, effects, dynamic, zooming]
+conversation_id: fdc504af-1142-4d4d-8b5a-f36e2606b04f
+---
+
 # TASK-072: Camera Effects, Dynamic Zooming & Narrative Control
 
 ## metadata

@@ -1,3 +1,14 @@
+---
+id: TASK-035
+title: Implement Drawable Protocol
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Einführung eines `Drawable`-Protocols zur Abstraktion von Objekten, die gezeichnet werden können und eine z-order-relevante Bodenposition besitzen. Sowohl die Spielfigur (`PlayerCharacter`) als auch Z."
+tags: [task, feature_implementation, implement, drawable, protocol]
+conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
+---
+
 # TASK-035: Implement Drawable Protocol
 
 ## metadata

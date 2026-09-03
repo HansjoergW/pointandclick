@@ -1,3 +1,12 @@
+---
+id: ARC-ENGINE-CONFIG-AND-ASSETS
+title: Engine Config And Assets
+type: architecture
+status: approved
+description: Architecture specification for Engine Config And Assets.
+tags: [architecture, subsystem, engine, config, and, assets]
+---
+
 # Subsystem: Engine Bootstrapping, Configuration & Game Asset Directory Layout
 
 ## 1. Überblick & Philosophie

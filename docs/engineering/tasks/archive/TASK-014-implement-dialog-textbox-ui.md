@@ -1,3 +1,14 @@
+---
+id: TASK-014
+title: Implement Dialog Textbox UI
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Implement a Dialog Textbox UI component in the engine framework (`pacframework.ui.dialog_ui`) to display speaker names, dialogue text, and choice options at the bottom of the screen. The UI connects t."
+tags: [task, feature_implementation, implement, dialog, textbox, ui]
+conversation_id: c2c29c7e-bca4-4498-b9ce-fb82fde9176a
+---
+
 # TASK-014: Implement Dialog Textbox UI
 
 ## metadata

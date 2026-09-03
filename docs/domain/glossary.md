@@ -1,3 +1,12 @@
+---
+id: DOM-GLOSSARY
+title: Domain Glossary (Ubiquitous Language)
+type: domain
+status: approved
+description: Single source of truth for all domain concepts and ubiquitous terms.
+tags: [domain, glossary, ubiquitous-language, terminology]
+---
+
 # Domain Glossary (Ubiquitous Language)
 
 This glossary defines the single source of truth for all domain terms used in product specifications, coding, and interactions. If a term is not defined here, the agent must halt and ask the user for clarification.

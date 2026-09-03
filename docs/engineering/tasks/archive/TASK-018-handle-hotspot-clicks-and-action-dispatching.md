@@ -1,3 +1,14 @@
+---
+id: TASK-018
+title: Handle Hotspot Clicks & Action Dispatching
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Implement hotspot interaction and action dispatching logic in `GameplayView` and `SceneSection`. When a player clicks a hotspot, the character moves to the hotspot's `walk_to` position. Upon arrival,."
+tags: [task, feature_implementation, handle, hotspot, clicks, action]
+conversation_id: c2c29c7e-bca4-4498-b9ce-fb82fde9176a
+---
+
 # TASK-018: Handle Hotspot Clicks & Action Dispatching
 
 ## metadata

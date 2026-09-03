@@ -1,3 +1,14 @@
+---
+id: TASK-055
+title: Stationary Movement Pattern and Animated Scenery Objects
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Support stationary animated scenery objects (e.g. chimney smoke, flickering lanterns, open fires) by introducing a `stationary` movement pattern for `moving_character` entities. This allows fixed-posi."
+tags: [task, feature_implementation, stationary, movement, animated, scenery]
+conversation_id: 7291ac20-934d-491f-98eb-90f79ce4d5cc
+---
+
 # TASK-055: Stationary Movement Pattern and Animated Scenery Objects
 
 ## metadata

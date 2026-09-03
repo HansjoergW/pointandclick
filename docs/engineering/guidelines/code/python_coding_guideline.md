@@ -1,6 +1,12 @@
 ---
-description: "Guidelines for Python Coding"
-prefix: "CDE-PYT"
+id: GDL-PYTHON-CODING
+title: Guidelines for Python Coding
+type: guideline
+status: approved
+description: Guidelines for Python Coding
+tags: [guidelines, engineering, python, coding]
+enforcement: [tool, test, agent]
+prefix: CDE-PYT
 ---
 
 # Python Coding Guidelines

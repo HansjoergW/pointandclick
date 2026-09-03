@@ -1,3 +1,14 @@
+---
+id: TASK-024
+title: Define Era, Setting, and Atmosphere (Task 8.2)
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Document the chosen Steampunk / Victorian Cyber-Noir setting (Option B), the era, and atmosphere details in `docs/product/design/art_style.md`. Update the DALL-E prompt templates to reflect this speci."
+tags: [task, feature_implementation, define, era, setting]
+conversation_id: a517cd6d-d0c2-4374-bf6b-7846c6579ad7
+---
+
 # TASK-024: Define Era, Setting, and Atmosphere (Task 8.2)
 
 ## metadata

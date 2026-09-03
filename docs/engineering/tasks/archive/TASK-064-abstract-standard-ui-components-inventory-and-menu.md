@@ -1,3 +1,14 @@
+---
+id: TASK-064
+title: Abstract Standard UI Components (Inventory & Menu) for Extensibility
+type: task
+status: completed
+task_type: REFACTORING
+description: "Abstract standard presentation UI components (such as Inventory, Dialog, and Menu/Pause overlay) behind clean, extensible protocols and base classes in `pacframework.presentation.ui`. Provide robust d."
+tags: [task, refactoring, abstract, standard, ui, components]
+conversation_id: cc4043e3-ad2c-411f-9a2e-3dbf04d2505d
+---
+
 # TASK-064: Abstract Standard UI Components (Inventory & Menu) for Extensibility
 
 ## metadata

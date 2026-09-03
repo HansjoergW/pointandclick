@@ -1,3 +1,14 @@
+---
+id: TASK-002
+title: Guideline Compliance Workflow
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: Implement a strict, automatable guideline and compliance workflow. This includes adding a meta-compliance coverage test that enforces all guideline checks are backed by tests, an AST-based module depe.
+tags: [task, feature_implementation, guideline, compliance, workflow]
+conversation_id: 59f3154d-0a1f-4be4-a2c7-a5d4a0befa1c
+---
+
 # TASK-002: Guideline Compliance Workflow
 
 ## metadata

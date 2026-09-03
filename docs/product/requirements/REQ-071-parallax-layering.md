@@ -1,3 +1,12 @@
+---
+id: REQ-REQ-071-PARALLAX-LAYERING
+title: Req-071-Parallax-Layering
+type: requirement
+status: approved
+description: Requirements specification for Req-071-Parallax-Layering.
+tags: [requirements, product, req-071-parallax-layering]
+---
+
 # REQ-071: Parallax Layering and Multi-Layer Backgrounds
 
 ## metadata

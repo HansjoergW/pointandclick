@@ -1,3 +1,14 @@
+---
+id: TASK-076
+title: Enforce Single Active Task & Branch Name Matching in QA Suite
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Enhance the QA check runner (`run_qa.py`) to verify workflow hygiene: 1. Exactly **zero or one active task** exists in `docs/engineering/tasks/active/`. If more than 1 task is found, the QA check fail."
+tags: [task, feature_implementation, qa, active, branch, check]
+conversation_id: b40571c3-2939-4373-affe-e89214a06b9c
+---
+
 # TASK-076: Enforce Single Active Task & Branch Name Matching in QA Suite
 
 ## metadata

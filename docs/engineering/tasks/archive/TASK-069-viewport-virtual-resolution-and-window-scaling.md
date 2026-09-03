@@ -1,3 +1,14 @@
+---
+id: TASK-069
+title: Viewport, Virtual Resolution, Window Scaling & Fullscreen
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Implement a configurable virtual base resolution (default: 1280x720) with clean separation between world camera and GUI camera. The engine must support proper aspect ratio preservation (letterboxing/p."
+tags: [task, feature_implementation, viewport, virtual, resolution, window]
+conversation_id: a3ade4c1-1a4d-490c-be25-d031022307e2
+---
+
 # TASK-069: Viewport, Virtual Resolution, Window Scaling & Fullscreen
 
 ## metadata

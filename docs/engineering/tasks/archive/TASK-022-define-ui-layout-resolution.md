@@ -1,3 +1,14 @@
+---
+id: TASK-022
+title: Define UI Layout and Resolution
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: Define the overall screen resolution for the game window (640x360) and structurally establish layouts (positions, sizes, boundaries) for the main game view, the auto-hiding top menu bar UI, the auto-h.
+tags: [task, feature_implementation, define, ui, layout, resolution]
+conversation_id: 6852aeab-d09c-467a-93fa-7e7f776a5934
+---
+
 # TASK-022: Define UI Layout and Resolution
 
 ## metadata

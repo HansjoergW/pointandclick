@@ -1,3 +1,14 @@
+---
+id: TASK-056
+title: Conditional Drawings, Dynamic Ring Pickup and Inventory Integration
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Support conditional visibility for scene drawings and hotspots bound to Ink story variables (`visible_if` condition), implement the animated ring pickup sequence via cutscene, add the ring/gem item to."
+tags: [task, feature_implementation, conditional, drawings, ring, pickup]
+conversation_id: dc9b5f45-91ce-4f64-aa2b-bf569ae16402
+---
+
 # TASK-056: Conditional Drawings, Dynamic Ring Pickup and Inventory Integration
 
 ## metadata

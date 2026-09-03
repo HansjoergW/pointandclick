@@ -1,3 +1,14 @@
+---
+id: TASK-066
+title: Synthetic Test Resources and Color-Coded Frame Verification
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Decouple the functional and visual test suite from real production assets (`assets/`) by introducing a dedicated synthetic test asset generation pipeline and color-coded test resources under `tests/re."
+tags: [task, feature_implementation, synthetic, test, resources, color]
+conversation_id: a89549e1-ed44-4ef5-93ea-b716765850f6
+---
+
 # TASK-066: Synthetic Test Resources and Color-Coded Frame Verification
 
 ## metadata

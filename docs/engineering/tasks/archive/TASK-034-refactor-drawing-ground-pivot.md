@@ -1,3 +1,14 @@
+---
+id: TASK-034
+title: Refactor Drawing Ground Pivot
+type: task
+status: completed
+task_type: REFACTORING
+description: "Entfernung des Feldes `ground_offset` aus der Basisklasse `DrawingBaseModel` (wo es semantisch nicht hingehört). Stattdessen wird eine abstrakte Methode `get_ground_pivot(self) -> int` auf `DrawingBas."
+tags: [task, refactoring, refactor, drawing, ground, pivot]
+conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
+---
+
 # TASK-034: Refactor Drawing Ground Pivot
 
 ## metadata

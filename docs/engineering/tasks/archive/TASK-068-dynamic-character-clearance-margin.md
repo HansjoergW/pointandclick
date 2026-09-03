@@ -1,3 +1,14 @@
+---
+id: TASK-068
+title: Dynamic Character Clearance Margin for Obstacle Avoidance
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: When navigating around obstacles, characters of different physical sizes (e.g. small animals like rats vs. human player characters or large NPCs) require proportional clearance margins to avoid clippi.
+tags: [task, feature_implementation, dynamic, character, clearance, margin]
+conversation_id: e91d8653-55f9-41bd-9e0a-2991d8642265
+---
+
 # TASK-068: Dynamic Character Clearance Margin for Obstacle Avoidance
 
 ## metadata

@@ -1,3 +1,14 @@
+---
+id: TASK-028
+title: Inventory Icons and Tooltips
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: Replace the text representation of items in the inventory slots with 32x32 pixel art icons. Display the item's name as a hover tooltip when the user moves the mouse cursor over an inventory slot.
+tags: [task, feature_implementation, inventory, icons, tooltips]
+conversation_id: 73a5929e-6783-45e5-be14-f1733312b661
+---
+
 # TASK-028: Inventory Icons and Tooltips
 
 ## metadata

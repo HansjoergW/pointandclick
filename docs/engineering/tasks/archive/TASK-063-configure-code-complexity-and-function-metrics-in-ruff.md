@@ -1,3 +1,14 @@
+---
+id: TASK-063
+title: Configure Code Complexity and Function Metrics in Ruff
+type: task
+status: completed
+task_type: REFACTORING
+description: "Integrate and enforce static code complexity metrics and structure rules tailored for Agentic Coding / LLMs via Ruff and the QA check suite (`run_qa.py`). The settings are optimized for LLM readabilit."
+tags: [task, refactoring, configure, code, complexity, function]
+conversation_id: cc4043e3-ad2c-411f-9a2e-3dbf04d2505d
+---
+
 # TASK-063: Configure Code Complexity and Function Metrics in Ruff
 
 ## metadata

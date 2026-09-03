@@ -1,6 +1,12 @@
 ---
-description: "Guidelines for Game Architecture"
-prefix: "ARC-GAM"
+id: GDL-GAME-ARCHITECTURE
+title: Guidelines for Game Architecture
+type: guideline
+status: approved
+description: Guidelines for Game Architecture
+tags: [guidelines, engineering, game, architecture]
+enforcement: [tool, test, agent]
+prefix: ARC-GAM
 ---
 
 # Game Architecture Guidelines

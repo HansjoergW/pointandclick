@@ -14,8 +14,13 @@ PRD group files must be stored in `doc/product/prd/` and named using lowercase, 
 Every PRD file must start with a YAML frontmatter block:
 ```yaml
 ---
+id: PRD-[TOPIC] # Unique ID derived from topic code (e.g., PRD-REF, PRD-LIM)
+title: "PRD: [Topic Title]"
+type: prd
+status: approved
+description: "Business and product requirements for [Topic]"
+tags: [prd, product, [topic-keywords]]
 prefix: PRD-[TOPIC] # 3-4 uppercase characters topic code (e.g., PRD-REF, PRD-LIM)
-description: "Business requirements for [Topic]"
 ---
 ```
 Ensure that the `prefix` is globally unique across all files under `doc/product/prd/`.

@@ -1,3 +1,12 @@
+---
+id: ARC-RENDERER-HIERARCHY
+title: Renderer Hierarchy
+type: architecture
+status: approved
+description: Architecture specification for Renderer Hierarchy.
+tags: [architecture, subsystem, renderer, hierarchy]
+---
+
 # Entity, Drawable, and Renderer Hierarchy
 
 ## 1. Overview & Core Architectural Layers

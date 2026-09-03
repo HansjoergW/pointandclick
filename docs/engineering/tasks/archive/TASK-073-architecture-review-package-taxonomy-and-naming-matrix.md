@@ -1,3 +1,14 @@
+---
+id: TASK-073
+title: Architecture Review, Package Taxonomy & Subsystem Naming Matrix
+type: task
+status: completed
+task_type: REFACTORING
+description: Etablierung einer konsistenten, erweiterbaren und klar gegliederten Architektur- und Package-Taxonomie über alle Subsysteme des Frameworks hinweg. Wir implementieren eine **Layer-First Clean Architect.
+tags: [task, refactoring, architecture, review, package, taxonomy]
+conversation_id: 74fc6987-182e-4e5d-81e1-010c6b80d1b5
+---
+
 # TASK-073: Architecture Review, Package Taxonomy & Subsystem Naming Matrix
 
 ## metadata

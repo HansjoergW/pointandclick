@@ -1,3 +1,14 @@
+---
+id: TASK-027
+title: Define Generic Resource Loading Rule and Test
+type: task
+status: completed
+task_type: REFACTORING
+description: "Add a new architectural rule `ARC-LAY-003` to `layers_module_guideline.md` specifying that resources must be loaded generically via the `game` package and not directly hardcoded inside the `pacframewo."
+tags: [task, refactoring, generic, resource, loading, rule]
+conversation_id: 80a81aac-1549-4c1b-8467-d739f3fc9d06
+---
+
 # TASK-027: Define Generic Resource Loading Rule and Test
 
 ## metadata

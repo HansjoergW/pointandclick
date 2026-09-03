@@ -1,3 +1,12 @@
+---
+id: ARC-TECH-STACK
+title: Tech Stack
+type: architecture
+status: approved
+description: Architecture specification for Tech Stack.
+tags: [architecture, subsystem, tech, stack]
+---
+
 # Technology Stack
 
 This document serves as the single source of truth for all technologies, frameworks, and libraries utilized in the Point & Click Adventure Engine project.

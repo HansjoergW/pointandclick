@@ -1,3 +1,14 @@
+---
+id: TASK-059
+title: Decouple Drawables and MovementControllers via Component Registry Pattern
+type: task
+status: completed
+task_type: REFACTORING
+description: "Decouple `Drawable` rendering and `MovementController` creation in `pacframework` by introducing a component registry pattern. Each component encapsulates both its configuration data model (Pydantic)."
+tags: [task, refactoring, decouple, drawables, movement, controllers]
+conversation_id: 64bba4d3-78f4-4a92-883f-2c2d3376f44f
+---
+
 # TASK-059: Decouple Drawables and MovementControllers via Component Registry Pattern
 
 ## metadata

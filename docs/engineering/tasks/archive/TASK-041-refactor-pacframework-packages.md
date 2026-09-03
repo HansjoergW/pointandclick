@@ -1,3 +1,14 @@
+---
+id: TASK-041
+title: Refactor pacframework package structure
+type: task
+status: completed
+task_type: REFACTORING
+description: "Reorganize the internal layout of `src/pacframework/` to separate core logic, rendering logic, and UI/presentation layers. Additionally, update the architecture guidelines and modify the compliance ch."
+tags: [task, refactoring, refactor, pacframework, packages]
+conversation_id: 3da7bcbb-0de2-48d3-861d-549513a88f36
+---
+
 # TASK-041: Refactor pacframework package structure
 
 ## metadata

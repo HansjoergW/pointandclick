@@ -1,3 +1,14 @@
+---
+id: TASK-007
+title: Implement InkRunner Class
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Implement the `InkRunner` class in `src/pacframework/narrative/ink_runner.py` using `bink` to load compiled Ink story JSON files, evaluate knots/stitches, manage Ink variables, and parse embedded even."
+tags: [task, feature_implementation, ink, runner, implementation]
+conversation_id: 782b3da5-0448-4ce2-8b3d-fd541620f490
+---
+
 # TASK-007: Implement InkRunner Class
 
 ## metadata

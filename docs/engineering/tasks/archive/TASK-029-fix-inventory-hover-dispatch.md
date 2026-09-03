@@ -1,3 +1,14 @@
+---
+id: TASK-029
+title: Fix Inventory Hover Dispatch
+type: task
+status: completed
+task_type: BUG_FIX
+description: "Fix the bug where the hover tooltip in the inventory UI is not displayed. The root cause is that mouse motion events (`on_mouse_motion`) are not delegated/dispatched from the main `GameplayView` to th."
+tags: [task, bug_fix, fix, inventory, hover, dispatch]
+conversation_id: 73a5929e-6783-45e5-be14-f1733312b661
+---
+
 # TASK-029: Fix Inventory Hover Dispatch
 
 ## metadata

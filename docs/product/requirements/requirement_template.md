@@ -1,3 +1,12 @@
+---
+id: REQ-REQUIREMENT-TEMPLATE
+title: Requirement Template
+type: requirement
+status: approved
+description: Requirements specification for Requirement Template.
+tags: [requirements, product, requirement, template]
+---
+
 # REQ-[ID]: [Requirement Title]
 
 ## metadata

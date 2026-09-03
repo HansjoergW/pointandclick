@@ -1,3 +1,14 @@
+---
+id: TASK-048
+title: Decouple Movement Logic into Movement Controller
+type: task
+status: completed
+task_type: REFACTORING
+description: "Decouple the movement logic (kinetics, target-chasing, path-patrolling) from the visual representation of moving entities (Player, NPC scenery characters). By defining a generic `MovementController` i."
+tags: [task, refactoring, decouple, movement, logic, into]
+conversation_id: aa293e05-a675-4e7b-87cb-df20e8600c21
+---
+
 # TASK-048: Decouple Movement Logic into Movement Controller
 
 ## metadata

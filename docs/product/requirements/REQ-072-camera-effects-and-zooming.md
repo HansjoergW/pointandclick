@@ -1,3 +1,12 @@
+---
+id: REQ-REQ-072-CAMERA-EFFECTS-AND-ZOOMING
+title: Req-072-Camera-Effects-And-Zooming
+type: requirement
+status: approved
+description: Requirements specification for Req-072-Camera-Effects-And-Zooming.
+tags: [requirements, product, req-072-camera-effects-and-zooming]
+---
+
 # REQ-072: Dynamic Camera Effects, Zooming & Narrative Control
 
 ## metadata

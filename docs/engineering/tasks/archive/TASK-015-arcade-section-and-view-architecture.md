@@ -1,3 +1,14 @@
+---
+id: TASK-015
+title: Refactor Architecture to Arcade View and Section Standard
+type: task
+status: completed
+task_type: REFACTORING
+description: "Refactor the game architecture to conform to `ARC-GAM-003` by structuring game states into `arcade.View` (`GameplayView`) and UI components into modular `arcade.Section` objects (`SceneSection`, `Dial."
+tags: [task, refactoring, arcade, section, view, architecture]
+conversation_id: c2c29c7e-bca4-4498-b9ce-fb82fde9176a
+---
+
 # TASK-015: Refactor Architecture to Arcade View and Section Standard
 
 ## metadata

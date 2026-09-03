@@ -1,3 +1,12 @@
+---
+id: PRD-LAYOUT
+title: Layout
+type: prd
+status: approved
+description: Product design and feature specification for Layout.
+tags: [product, feature, design, layout]
+---
+
 # Game Screen & UI Layout Specification
 
 This document defines the resolution, layout boundaries, and overlay behavior for the Point & Click Adventure Engine.

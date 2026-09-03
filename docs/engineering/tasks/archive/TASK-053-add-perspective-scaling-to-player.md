@@ -1,3 +1,14 @@
+---
+id: TASK-053
+title: Add Perspective Scaling to Player Character
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Allow the player character to scale dynamically based on the scene's perspective configuration. Add `perspective_scaling` support to the player configuration in both JSON schemas, Pydantic models, and."
+tags: [task, feature_implementation, add, perspective, scaling, player]
+conversation_id: aa293e05-a675-4e7b-87cb-df20e8600c21
+---
+
 # TASK-053: Add Perspective Scaling to Player Character
 
 ## metadata

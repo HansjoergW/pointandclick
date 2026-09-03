@@ -1,3 +1,12 @@
+---
+id: ARC-NARRATIVE-AND-CUTSCENES
+title: Narrative And Cutscenes
+type: architecture
+status: approved
+description: Architecture specification for Narrative And Cutscenes.
+tags: [architecture, subsystem, narrative, and, cutscenes]
+---
+
 # Subsystem: Narrative, Story Runner & Cutscene Sequencer
 
 ## 1. Überblick & Motivation

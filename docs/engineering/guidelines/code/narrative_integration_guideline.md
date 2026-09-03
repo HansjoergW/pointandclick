@@ -1,6 +1,12 @@
 ---
-description: "Guidelines for Narrative Integration"
-prefix: "CDE-INK"
+id: GDL-NARRATIVE-INTEGRATION
+title: Guidelines for Narrative Integration
+type: guideline
+status: approved
+description: Guidelines for Narrative Integration
+tags: [guidelines, engineering, narrative, integration]
+enforcement: [tool, test, agent]
+prefix: CDE-INK
 ---
 
 # Narrative Integration Guidelines

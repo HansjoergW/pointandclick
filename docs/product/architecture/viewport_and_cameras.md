@@ -1,3 +1,12 @@
+---
+id: ARC-VIEWPORT-AND-CAMERAS
+title: Viewport And Cameras
+type: architecture
+status: approved
+description: Architecture specification for Viewport And Cameras.
+tags: [architecture, subsystem, viewport, and, cameras]
+---
+
 # Viewport, Resolution & Camera Architecture
 
 This document describes the design, architecture, and operational mechanics of the viewport scaling, letterboxing/pillarboxing system, and dual-camera pipeline introduced in the PAC Framework.

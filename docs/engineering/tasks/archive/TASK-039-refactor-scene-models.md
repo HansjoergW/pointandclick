@@ -1,3 +1,14 @@
+---
+id: TASK-039
+title: Refactor Scene Models and Rendering Responsibilities
+type: task
+status: completed
+task_type: REFACTORING
+description: "Entkopplung von Datenladung, Gameplay-Zuständen und Rendering im Framework. - Einführung eines zustandslosen `SceneLoader` in `pacframework.json.loader` zum Parsen und Validieren von JSON-Szenen. - `S."
+tags: [task, refactoring, refactor, scene, models]
+conversation_id: 0187c8d9-05e9-4160-a825-9ddef56ce2b0
+---
+
 # TASK-039: Refactor Scene Models and Rendering Responsibilities
 
 ## metadata

@@ -1,3 +1,14 @@
+---
+id: TASK-021
+title: Integrate Player Character Sprite & Animation
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Integrate the animated player sprite sheet `assets/sprites/player/player_sheet.png` and `player.json` into `PlayerCharacter` in `src/pacframework/navigation/character.py`. Render sprite animations for."
+tags: [task, feature_implementation, integrate, player, sprite, animation]
+conversation_id: c2c29c7e-bca4-4498-b9ce-fb82fde9176a
+---
+
 # TASK-021: Integrate Player Character Sprite & Animation
 
 ## metadata

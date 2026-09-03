@@ -1,6 +1,12 @@
 ---
-description: "Guidelines for Functional and Unit Test Structure"
-prefix: "CDE-TST"
+id: GDL-TEST-STRUCTURE
+title: Guidelines for Functional and Unit Test Structure
+type: guideline
+status: approved
+description: Guidelines for Functional and Unit Test Structure
+tags: [guidelines, engineering, test, structure]
+enforcement: [tool, test, agent]
+prefix: CDE-TST
 ---
 
 # Test Structure Guidelines

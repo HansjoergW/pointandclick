@@ -1,3 +1,14 @@
+---
+id: TASK-046
+title: Implement Idle Wait Animation for LPC Sprites
+type: task
+status: completed
+task_type: FEATURE_IMPLEMENTATION
+description: "Add a dedicated `WAIT` action to the animation system so that standing/waiting characters do not just show a static frame but play a subtle "on-the-spot" idle animation (for example, the first two fra."
+tags: [task, feature_implementation, implement, wait, idle, animation]
+conversation_id: a0e7cfc5-8ac1-4ea8-bf42-9131623213f4
+---
+
 # TASK-046: Implement Idle Wait Animation for LPC Sprites
 
 ## metadata

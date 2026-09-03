@@ -90,7 +90,13 @@ Construct or update the rule using the following template.
 - Always include/update the YAML frontmatter:
 ```yaml
 ---
+id: GDL-[FULL-PREFIX]
+title: "Guidelines for [Topic]"
+type: guideline
+status: approved
 description: "Guidelines for [Topic]"
+tags: [guidelines, engineering, [topic-keywords]]
 prefix: "[FULL-PREFIX]"
+enforcement: [tool, test, agent]
 ---
 ```

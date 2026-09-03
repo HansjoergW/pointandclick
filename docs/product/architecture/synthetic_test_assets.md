@@ -1,3 +1,12 @@
+---
+id: ARC-SYNTHETIC-TEST-ASSETS
+title: Synthetic Test Assets
+type: architecture
+status: approved
+description: Architecture specification for Synthetic Test Assets.
+tags: [architecture, subsystem, synthetic, test, assets]
+---
+
 # Synthetic Test Assets & Color-Coded Frame Verification
 
 This document specifies the testing methodology, directory layout, color encoding scheme, and mathematical pixel assertion architecture used to decouple automated tests from production game artwork.

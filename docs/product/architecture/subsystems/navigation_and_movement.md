@@ -1,3 +1,12 @@
+---
+id: ARC-NAVIGATION-AND-MOVEMENT
+title: Navigation And Movement
+type: architecture
+status: approved
+description: Architecture specification for Navigation And Movement.
+tags: [architecture, subsystem, navigation, and, movement]
+---
+
 # Subsystem: Navigation, Geometry & Movement Controllers
 
 ## 1. Überblick & Motivation
