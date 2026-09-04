@@ -7,6 +7,25 @@ description: Architecture specification for Tools.
 tags: [architecture, subsystem, tools]
 ---
 
+# PACFramework CLI Tooling & External Utilities
+
+## PACFramework CLI (`pac`)
+
+The framework provides an integrated, modular Command Line Interface powered by Click.
+
+### Invocations
+```bash
+# Via console script
+pac --help
+pac --version
+pac info
+
+# Via Python module execution
+python -m pacframework.cli --help
+```
+
+---
+
 # Sprite creation tools
 
 ## LPC (Liberated Pixel Cup)

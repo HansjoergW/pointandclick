@@ -16,11 +16,12 @@ This document provides a visual representation of the project's architectural la
 ```mermaid
 graph TD
     %% Layers
-    subgraph Game_Layer ["Game Application Layer (src/game/)"]
+    subgraph Game_Layer ["Game Application Layer (demo_game/src/game/)"]
         GameMain["main.py (GameWindow)"]
     end
 
     subgraph Framework_Layer ["Point & Click Framework (src/pacframework/)"]
+        CLIMod["cli (Click CLI & commands)"]
         ViewsMod["views (PACGameplayView)"]
         SceneMod["scene (SceneManager, Inventory, Entities)"]
         UIMod["ui (DialogUI)"]
@@ -36,6 +37,9 @@ graph TD
     %% Dependencies
     GameMain --> ViewsMod
     GameMain --> CoreConfig
+    CLIMod --> CoreConfig
+    CLIMod --> SceneMod
+    CLIMod --> ViewsMod
     ViewsMod --> SceneMod
     ViewsMod --> UIMod
     ViewsMod --> NarrativeMod
@@ -56,7 +60,7 @@ graph TD
     classDef game fill:#1f77b4,stroke:#fff,stroke-width:2px,color:#fff;
     classDef framework fill:#2ca02c,stroke:#fff,stroke-width:2px,color:#fff;
     class GameMain game;
-    class SceneMod,UIMod,NavMod,NarrativeMod,AnimMod,AudioMod,ExceptionsMod,JsonMod framework;
+    class CLIMod,SceneMod,UIMod,NavMod,NarrativeMod,AnimMod,AudioMod,ExceptionsMod,JsonMod,ViewsMod framework;
 ```
 
 ## 2. Core Classes & Component Connections

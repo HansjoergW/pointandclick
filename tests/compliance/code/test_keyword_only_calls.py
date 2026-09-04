@@ -156,7 +156,7 @@ ALLOWED_METHODS = {
     # AST
     "generic_visit",
     "visit",
-    # Third party / Graphics library primitives (Arcade & bink)
+    # Third party / Graphics / CLI primitives (Arcade, Click, bink)
     "load_texture",
     "crop",
     "choose_path_string",
@@ -178,6 +178,8 @@ ALLOWED_METHODS = {
     "LRBT",
     "XYWH",
     "Story",
+    "echo",
+    "add_command",
     # Dynamic function / listener / predicate callbacks
     "evaluator",
     "filter_fn",

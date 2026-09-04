@@ -9,6 +9,9 @@ next steps:
 - haben alle files ein schema? -> config z.B. / alles was Model ist?
 - Yaml anstatt json?
 
+
+- macht es Sinn, dass vor dem QA Run immer zuerst ein format gemacht wird?
+
 Sonst:
 - l18n: sollten die dialog-Übersetzungen pro Szene definiert werden? entweder im selben File oder dann in einzelnen Files
 - stimmen die "Registries", die wir aktuell haben mit der neuen Architektur überein, fehlt etwas?

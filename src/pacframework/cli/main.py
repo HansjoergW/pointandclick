@@ -1,0 +1,31 @@
+"""Main entry point and root command group for the PACFramework CLI."""
+
+import click
+
+import pacframework
+from pacframework.cli.commands.info import info_cmd
+
+CONTEXT_SETTINGS = {"help_option_names": ["-h", "--help"]}
+
+
+@click.group(
+    name="pac",
+    context_settings=CONTEXT_SETTINGS,
+    help="PACFramework CLI: Developer tooling and utilities for Point & Click adventure games.",
+)
+@click.version_option(
+    version=pacframework.__version__,
+    prog_name="pacframework",
+    message="%(prog)s, version %(version)s",
+)
+def cli() -> None:
+    """Root entry point for the PACFramework CLI."""
+
+
+# Register subcommands
+cli.add_command(info_cmd)
+
+
+def main() -> None:
+    """Invoked by the console script entry point."""
+    cli()

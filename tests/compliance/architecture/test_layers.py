@@ -391,3 +391,24 @@ def test_class_naming_conventions() -> None:
                     )
 
     assert not violations, "Class naming violations found in pacframework:\n" + "\n".join(violations)
+
+
+@pytest.mark.compliance("ARC-LAY-008-C-01")
+def test_no_internal_imports_from_cli() -> None:
+    """Verifies that core, presentation, rendering, and testing do not import from pacframework.cli."""
+    pacframework_dir = SRC_DIR / "pacframework"
+    internal_layers = ["core", "presentation", "rendering", "testing"]
+
+    for layer_name in internal_layers:
+        layer_dir = pacframework_dir / layer_name
+        if not layer_dir.is_dir():
+            continue
+
+        for py_file in layer_dir.rglob("*.py"):
+            imports = get_imports_from_file(py_file)
+            for imp in imports:
+                is_cli_import = imp == "pacframework.cli" or imp.startswith("pacframework.cli.")
+                assert not is_cli_import, (
+                    f"Architecture violation: Internal module '{py_file.relative_to(PROJECT_ROOT)}' "
+                    f"is not allowed to import from CLI interface layer: '{imp}'"
+                )

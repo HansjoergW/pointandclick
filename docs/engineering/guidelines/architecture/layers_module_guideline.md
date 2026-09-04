@@ -264,5 +264,33 @@ class StaticImageDrawer: ...    # BAD: Non-standard renderer suffix
 | ARC-LAY-007-C-02 | Ensure all coordinators and handlers in `core/` end with `Manager`, `Controller`, or `Runner`. | Test | tests/compliance/architecture/test_layers.py::test_class_naming_conventions |
 | ARC-LAY-007-C-03 | Ensure all renderers and runtime drawables in `rendering/` end with `Renderer` or `Drawable`. | Test | tests/compliance/architecture/test_layers.py::test_class_naming_conventions |
 
+---
+
+## ARC-LAY-008 CLI Layer Decoupling
+**Description:** The `pacframework.cli` package acts as an outer tooling and interface boundary. Engine subsystems (`core`, `presentation`, `rendering`, `testing`) must never import from `pacframework.cli`.
+
+### Examples
+#### Good
+> [!TIP]
+> CLI commands import and invoke core models, configurations, or engine runners.
+```python
+# In src/pacframework/cli/commands/info.py
+from pacframework.core.engine import PACGameConfig
+```
+
+#### Bad
+> [!WARNING]
+> Engine internal packages importing from the CLI interface layer.
+```python
+# In src/pacframework/core/scene/scene_manager.py
+from pacframework.cli.main import cli # ERROR: Core depending on CLI
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-008-C-01 | Verify no file under `core/`, `presentation/`, `rendering/`, or `testing/` imports from `pacframework.cli`. | Test | tests/compliance/architecture/test_layers.py::test_no_internal_imports_from_cli |
+
+
 
 

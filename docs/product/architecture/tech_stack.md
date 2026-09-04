@@ -23,7 +23,8 @@ This document serves as the single source of truth for all technologies, framewo
 | **Programming Language** | Python | `>=3.12` | Core programming language for engine, game logic, and scripting. |
 | **Graphics Engine** | Arcade | `>=3.0` | OpenGL-accelerated 2D graphics framework used for window management, drawing, and input. |
 | **Dialogue Engine** | Ink | `bink>=0.7.1` | Narrative scripting language for dialogue flow and puzzle state. |
-| **Data Validation** | jsonschema | `>=4.0` | Validation of scenes, sprites, and inventory JSON files against schemas. |
+| **Data Validation** | Pydantic & jsonschema | `pydantic>=2.13`, `jsonschema>=4.0` | Validation of scenes, sprites, models, and configuration. |
+| **CLI Framework** | Click | `>=8.1` | Command Line Interface framework for framework tools and developer commands (`pac`). |
 
 ---
 

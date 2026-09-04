@@ -11,4 +11,6 @@ import pacframework.rendering.drawables.static_image as _static_image  # ruff: i
 from pacframework.core.engine import PACGameConfig
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
-__all__ = ["PACGameConfig", "PACGameplayView"]
+__version__ = "0.1.0"
+
+__all__ = ["PACGameConfig", "PACGameplayView", "__version__"]
