@@ -12,7 +12,7 @@ prefix: DOC-AST
 # Asset Cataloging Guidelines
 
 ## DOC-AST-001 Asset Catalog Schema Standardization
-**Description:** All project assets must be registered in the central asset catalog database (`data/assets.json`) and validate against the asset JSON schema (`data/schemas/asset.schema.json`). This ensures consistent licensing, tracking, and paths.
+**Description:** All project assets must be registered in the central asset catalog database (`assets/data/assets.json` or `data/assets.json`) and validate against the Pydantic asset catalog model (`AssetCatalogModel`). This ensures consistent licensing, tracking, and paths. JSON schemas can be exported on demand via `pac schema export`.
 
 ### Examples
 #### Good
@@ -41,7 +41,8 @@ prefix: DOC-AST
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| DOC-AST-001-C-01 | Verify `assets/data/assets.json` is successfully validated against `data/schemas/asset.schema.json`. | Test | demo_game/tests/compliance/test_asset_catalog.py |
+| DOC-AST-001-C-01 | Verify `assets/data/assets.json` is successfully validated against `AssetCatalogModel`. | Test | demo_game/tests/compliance/test_asset_catalog.py |
+
 
 
 ---

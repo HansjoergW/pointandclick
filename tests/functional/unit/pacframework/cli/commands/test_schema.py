@@ -1,0 +1,64 @@
+"""Unit and functional tests for 'pac schema export' CLI command."""
+
+import json
+from pathlib import Path
+
+from click.testing import CliRunner
+
+from pacframework.cli.commands.schema import SCHEMA_REGISTRY, schema_group
+
+
+def test_schema_group_help() -> None:
+    """Verify that 'pac schema --help' and '-h' display schema management options."""
+    runner = CliRunner()
+    result = runner.invoke(schema_group, ["--help"])
+    assert result.exit_code == 0
+    assert "Manage and export JSON schemas" in result.output
+    assert "export" in result.output
+
+    result_short = runner.invoke(schema_group, ["-h"])
+    assert result_short.exit_code == 0
+    assert "export" in result_short.output
+
+
+def test_schema_export_all_schemas(tmp_path: Path) -> None:
+    """Verify that 'pac schema export' exports all registered schemas to the specified directory."""
+    runner = CliRunner()
+    out_dir = tmp_path / "schemas"
+    result = runner.invoke(schema_group, ["export", "--out-dir", str(out_dir)])
+
+    assert result.exit_code == 0
+    assert f"Successfully exported {len(SCHEMA_REGISTRY)} schema(s)" in result.output
+
+    for name, (_model_cls, filename, _title) in SCHEMA_REGISTRY.items():
+        schema_file = out_dir / filename
+        assert schema_file.is_file(), f"Expected exported schema file '{filename}' for '{name}'"
+
+        data = json.loads(schema_file.read_text(encoding="utf-8"))
+        assert "$schema" in data
+        assert "$id" in data
+        assert data["$id"] == filename
+        assert "type" in data or "properties" in data or "$defs" in data
+
+
+def test_schema_export_single_schema(tmp_path: Path) -> None:
+    """Verify that 'pac schema export --schema <name>' exports only the requested schema."""
+    runner = CliRunner()
+    out_dir = tmp_path / "single_schema"
+    result = runner.invoke(schema_group, ["export", "-o", str(out_dir), "-s", "scene"])
+
+    assert result.exit_code == 0
+    assert "Exported schema 'scene'" in result.output
+    assert "Successfully exported 1 schema(s)" in result.output
+
+    assert (out_dir / "scene.schema.json").is_file()
+    assert not (out_dir / "inventory.schema.json").exists()
+    assert not (out_dir / "sprite.schema.json").exists()
+
+
+def test_schema_export_invalid_schema_name(tmp_path: Path) -> None:
+    """Verify that exporting an invalid schema name fails with a validation error."""
+    runner = CliRunner()
+    result = runner.invoke(schema_group, ["export", "-s", "non_existent_schema"])
+    assert result.exit_code != 0
+    assert "Invalid value for" in result.output

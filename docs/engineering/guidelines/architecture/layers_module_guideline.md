@@ -12,14 +12,14 @@ prefix: ARC-LAY
 # Architectural Layering and Module Separation
 
 ## ARC-LAY-001 Reusable Framework vs. Game Application
-**Description:** The core point-and-click engine functions must reside in a completely generic `pacframework` package. All game-specific logic, asset configurations, and run scripts must reside in a standalone game project (e.g. `demo_game/`). The framework root contains strictly engine modules, schemas (`data/schemas/`), and tests with synthetic mock assets.
+**Description:** The core point-and-click engine functions must reside in a completely generic `pacframework` package. All game-specific logic, asset configurations, and run scripts must reside in a standalone game project (e.g. `demo_game/`). The framework root contains strictly engine modules and tests with synthetic mock assets (with optional exported schemas in `data/schemas/`).
 
 ### Examples
 #### Good
 > [!TIP]
 > Framework package is 100% self-contained in `src/pacframework/`, while the demo adventure game resides in `demo_game/` with its own `pyproject.toml` and assets.
 ```bash
-# Framework root: src/pacframework/, data/schemas/, tests/
+# Framework root: src/pacframework/, tests/ (optional data/schemas/ for exported schemas)
 # Standalone game: demo_game/assets/, demo_game/src/game/, demo_game/pyproject.toml
 ```
 
@@ -34,7 +34,8 @@ prefix: ARC-LAY
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | ARC-LAY-001-C-01 | Ensure `src/pacframework/` contains no hardcoded references to specific game scenes or story files. | Agent | Check code for hardcoded paths outside generic config loader |
-| ARC-LAY-001-C-02 | Ensure root `src/` and `data/` contain only `pacframework/` and `schemas/` with no game assets in root. | Test | tests/compliance/architecture/test_layers.py |
+| ARC-LAY-001-C-02 | Ensure root `src/` and `data/` contain only `pacframework/` and optionally `schemas/` with no game assets in root. | Test | tests/compliance/architecture/test_layers.py |
+
 
 ---
 

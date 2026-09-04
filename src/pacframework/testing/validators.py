@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-import jsonschema
 from bink.story import Story
 
 
@@ -101,31 +100,30 @@ def validate_i18n_parity(*, i18n_dir: Path, default_language: str = "en") -> Non
             raise AssertionError(msg)
 
 
-def validate_asset_catalog(*, assets_json_path: Path, schema_path: Path) -> None:
-    """Validate an assets.json database against the asset JSON schema.
+def validate_asset_catalog(*, assets_json_path: Path, schema_path: Path | None = None) -> None:
+    """Validate an assets.json database against the asset catalog Pydantic model.
 
     Args:
         assets_json_path: Path to assets.json.
-        schema_path: Path to asset.schema.json.
+        schema_path: Optional path to asset.schema.json (deprecated, kept for compatibility).
 
     Raises:
-        FileNotFoundError: If the schema file or asset database file does not exist.
-        jsonschema.ValidationError: If the assets.json file fails schema validation.
+        FileNotFoundError: If the asset database file does not exist (or provided schema_path does not exist).
+        pydantic.ValidationError: If the assets.json file fails Pydantic schema validation.
     """
-    if not schema_path.is_file():
+    if schema_path is not None and not schema_path.is_file():
         msg = f"Asset schema not found at: {schema_path}"
         raise FileNotFoundError(msg)
     if not assets_json_path.is_file():
         msg = f"Asset database not found at: {assets_json_path}"
         raise FileNotFoundError(msg)
 
-    with schema_path.open(encoding="utf-8") as f:
-        schema = json.load(f)
-
     with assets_json_path.open(encoding="utf-8") as f:
         assets_data = json.load(f)
 
-    jsonschema.validate(instance=assets_data, schema=schema)
+    from pacframework.core.assets.models import AssetCatalogModel
+
+    AssetCatalogModel.model_validate(assets_data)
 
 
 def _extract_knots_from_file(*, json_file: Path, referenced_knots: set[str]) -> None:

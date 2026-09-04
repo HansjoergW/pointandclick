@@ -180,6 +180,8 @@ ALLOWED_METHODS = {
     "Story",
     "echo",
     "add_command",
+    "option",
+    "Choice",
     # Dynamic function / listener / predicate callbacks
     "evaluator",
     "filter_fn",

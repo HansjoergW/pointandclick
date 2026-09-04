@@ -26,6 +26,7 @@ def test_cli_help(help_flag: str) -> None:
     assert result.exit_code == 0
     assert "PACFramework CLI:" in result.output
     assert "info" in result.output
+    assert "schema" in result.output
     assert "-h, --help" in result.output
 
 

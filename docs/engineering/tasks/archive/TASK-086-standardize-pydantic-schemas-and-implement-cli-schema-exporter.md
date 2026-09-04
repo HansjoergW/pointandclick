@@ -2,7 +2,7 @@
 id: TASK-086
 title: Standardize Pydantic Schemas and Implement CLI Schema Exporter
 type: task
-status: ready_to_implement
+status: completed
 task_type: REFACTORING
 description: Establish Pydantic models as Single Source of Truth for all data formats, remove static schema files, and implement 'pac schema export' CLI command for on-demand JSON schema generation.
 tags: [task, refactoring, schemas, pydantic, export, cli, pacframework]
@@ -16,7 +16,7 @@ references:
 # TASK-086: Standardize Pydantic Schemas and Implement CLI Schema Exporter
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
@@ -27,6 +27,7 @@ references:
   - **Conversation ID:** `a2261e9b-904b-4195-90e0-65b3fd0453db`
   - **Design & Thought Log:** [TASK-086-thoughts.md](../../../scratch/TASK-086-thoughts.md) (Optional)
   - **Execution Logs Archive:** [TASK-086-logs.zip](./TASK-086-logs.zip) (Created during archiving)
+
 
 ---
 
@@ -91,22 +92,23 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: pacframework.core**
+- [x] **Component: pacframework.core**
   - [NEW] `src/pacframework/core/assets/models.py` (`AssetItemModel`, `AssetCatalogModel`)
-  - [MODIFY] `src/pacframework/core/inventory/models.py` (`InventoryDatabaseModel`)
+  - [NEW] `src/pacframework/core/assets/__init__.py`
+  - [MODIFY] `src/pacframework/core/inventory/models.py` (`InventoryDatabaseModel`, updated `ItemModel`)
   - [NEW] `src/pacframework/rendering/animation/models.py` (`SpriteManifestModel`, `FrameSizeModel`, `AnimationConfigModel`)
-- [ ] **Component: pacframework.cli**
+- [x] **Component: pacframework.cli**
   - [NEW] `src/pacframework/cli/commands/schema.py` (`pac schema export`)
-  - [MODIFY] `src/pacframework/cli/main.py` (register `schema_group` / `schema_cmd`)
-- [ ] **Component: pacframework.testing**
-  - [MODIFY] `src/pacframework/testing/validators.py` (update `validate_asset_catalog` to use Pydantic)
-- [ ] **Cleanup:**
+  - [MODIFY] `src/pacframework/cli/main.py` (registered `schema_group`)
+- [x] **Component: pacframework.testing**
+  - [MODIFY] `src/pacframework/testing/validators.py` (updated `validate_asset_catalog` to validate via Pydantic `AssetCatalogModel`)
+- [x] **Cleanup:**
   - [DELETE] `data/schemas/asset.schema.json`
   - [DELETE] `data/schemas/i18n.schema.json`
   - [DELETE] `data/schemas/inventory.schema.json`
@@ -114,21 +116,28 @@ To be filled out continuously by the executing Agent / Developer during implemen
   - [DELETE] `data/schemas/sprite.schema.json`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **CLI & Functional Tests:**
+- [x] **CLI & Functional Tests:**
   - [NEW] `tests/functional/unit/pacframework/cli/commands/test_schema.py`
+  - [MODIFY] `tests/functional/unit/pacframework/cli/test_main.py`
   - [MODIFY] `tests/functional/unit/pacframework/testing/test_validators.py`
   - [MODIFY] `demo_game/tests/compliance/test_asset_catalog.py`
   - [MODIFY] `tests/compliance/architecture/test_layers.py`
+  - [MODIFY] `tests/compliance/code/test_keyword_only_calls.py`
 
 #### Documentation & Guidelines
-- [ ] **Guidelines:**
-  - [MODIFY] `docs/engineering/guidelines/document/asset_catalog_guideline.md`
-  - [MODIFY] `docs/engineering/guidelines/architecture/layers_module_guideline.md`
-- [ ] **Product Architecture:**
+- [x] **Guidelines:**
+  - [MODIFY] `docs/engineering/guidelines/document/asset_catalog_guideline.md` (`DOC-AST-001`)
+  - [MODIFY] `docs/engineering/guidelines/architecture/layers_module_guideline.md` (`ARC-LAY-001`)
+- [x] **Product Architecture:**
   - [MODIFY] `docs/product/architecture/subsystems/cli.md`
 
 ### 3. Execution Log / Notes
-*(To be populated during execution)*
+- Standardized all schema definitions across Pydantic models.
+- Removed manually maintained static JSON schemas from `data/schemas/`.
+- Implemented `pac schema export [--out-dir <PATH>] [--schema <NAME>]`.
+- Added support for `--help` / `-h` options in `schema_group`.
+- Refactored `validate_asset_catalog` to validate directly via Pydantic model validation.
+- All 238 framework tests and 6 demo game tests passed with 93.02% coverage.
 
 ---
 
@@ -138,15 +147,28 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Full QA Suite:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries and import rules are respected.
-- [ ] Test coverage meets the framework's >90% threshold.
+- [x] Layer boundaries and import rules are respected.
+- [x] Test coverage meets the framework's >90% threshold (Achieved: 93.02%).
 
 ### 3. Test & Verification Output
-```bash
-# Output will be recorded here upon completion
+```text
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Execution (Framework) - 238 passed
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pytest Execution (Demo Game) - 6 passed
+  [PASS]  Coverage Thresholds (Per-Module >= 80%, Total > 90%): 93.02%
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
@@ -155,6 +177,8 @@ Executed after implementation is complete to demonstrate compliance with quality
 <!--
 Steps to execute when closing the task.
 -->
-- [ ] Zip the conversation log folder to `TASK-086-logs.zip` and place it in the same directory as this file.
-- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
-- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+- [x] Zip the conversation log folder to `TASK-086-logs.zip` and place it in the same directory as this file.
+- [x] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [x] Commit the completed task markdown file and the zipped logs archive to version control.
+
+
