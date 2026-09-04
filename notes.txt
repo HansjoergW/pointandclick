@@ -5,14 +5,13 @@ next steps:
 
 - Featureübersicht
 
-- frontmatter für md Files, damit klar ist, was darin enthalten ist.
-
 - sollen schemas für json files unter src/? haben alle files ein schema? -> config z.B. / alles was Model ist?
+- Yaml anstatt json?
 
 Sonst:
 - l18n: sollten die dialog-Übersetzungen pro Szene definiert werden? entweder im selben File oder dann in einzelnen Files
 - stimmen die "Registries", die wir aktuell haben mit der neuen Architektur überein, fehlt etwas?
-- Yaml anstatt json?
+
 - Spielstand speichern
 - Nebel in der Gasse -> leicht transparent, bewegend
 - cutscenes 2.0

@@ -93,6 +93,7 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 
 - **Prioritize Skills:** Check `.agents/skills/` before performing repetitive, structural, or verification tasks.
 - **Local Skills:**
+  - Always use the `init-session` skill when starting a new session or onboarding into the current project state.
   - Always use the `create-task` skill to initialize new tasks.
   - Always use `create-prd` to create new PRD entries.
   - Always use `create-requirement` to create new requirements.
