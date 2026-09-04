@@ -29,6 +29,7 @@ graph TD
         NarrativeMod["narrative (InkRunner)"]
         AnimMod["animation (Sprite/Sheet Rendering)"]
         AudioMod["audio (SFX & Music Mixer)"]
+        SaveGameMod["savegame (SaveGameManager, models)"]
         ExceptionsMod["exceptions (Custom Engine Errors)"]
         JsonMod["json (SceneLoader, models)"]
         CoreConfig["core.config (PACGameConfig)"]
@@ -46,12 +47,14 @@ graph TD
     ViewsMod --> AudioMod
     ViewsMod --> AnimMod
     ViewsMod --> NavMod
+    ViewsMod --> SaveGameMod
     ViewsMod --> ExceptionsMod
     ViewsMod --> CoreConfig
 
     UIMod --> ExceptionsMod
     SceneMod --> ExceptionsMod
     NarrativeMod --> ExceptionsMod
+    SaveGameMod --> ExceptionsMod
     NavMod --> SceneMod
     AnimMod --> SceneMod
     SceneMod --> JsonMod
