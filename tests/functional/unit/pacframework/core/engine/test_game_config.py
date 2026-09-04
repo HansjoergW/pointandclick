@@ -100,7 +100,7 @@ def test_pac_game_config_from_dict_structured(tmp_path: Path) -> None:
     assert config.fallback_use_item_payload == "ink:fallback"
 
 
-def test_pac_game_config_from_json_file(tmp_path: Path) -> None:
+def test_pac_game_config_from_file_json(tmp_path: Path) -> None:
     """Test loading configuration from a JSON file."""
     config_file = tmp_path / "game_config.json"
     json_content = {
@@ -118,7 +118,7 @@ def test_pac_game_config_from_json_file(tmp_path: Path) -> None:
     }
     config_file.write_text(json.dumps(json_content), encoding="utf-8")
 
-    config = PACGameConfig.from_json(path=config_file)
+    config = PACGameConfig.from_file(path=config_file)
     assert config.assets_dir == (tmp_path / "game_assets").resolve()
     assert config.window_width == 800
     assert config.window_height == 450
@@ -126,10 +126,10 @@ def test_pac_game_config_from_json_file(tmp_path: Path) -> None:
     assert config.starting_scene == "lobby"
 
 
-def test_pac_game_config_from_json_missing_file() -> None:
-    """Test FileNotFoundError when JSON config does not exist."""
+def test_pac_game_config_from_file_missing_file() -> None:
+    """Test FileNotFoundError when config file does not exist."""
     with pytest.raises(FileNotFoundError):
-        PACGameConfig.from_json(path="non_existent_config.json")
+        PACGameConfig.from_file(path="non_existent_config.json")
 
 
 def test_pac_game_config_rejects_flat_dict(tmp_path: Path) -> None:

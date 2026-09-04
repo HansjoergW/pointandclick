@@ -12,8 +12,10 @@ CONFIG_PATH = GAME_ROOT / "assets" / "config" / "game_config.json"
 
 @pytest.mark.compliance("DOC-CFG-001")
 def test_demo_game_config_paths_exist() -> None:
-    """Verify that all paths specified in demo game game_config.json resolve to existing filesystem resources."""
-    config = PACGameConfig.from_json(path=CONFIG_PATH, base_dir=GAME_ROOT)
+    """Verifies that all paths declared in game_config.json exist on disk."""
+    assert CONFIG_PATH.is_file(), f"Game config not found at: {CONFIG_PATH}"
+
+    config = PACGameConfig.from_file(path=CONFIG_PATH, base_dir=GAME_ROOT)
 
     # Assets root
     assert config.assets_dir.is_dir(), f"Configured assets_dir does not exist: {config.assets_dir}"

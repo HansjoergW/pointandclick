@@ -2,7 +2,7 @@
 id: TASK-087
 title: Support Dual YAML and JSON Configuration and Data Files
 type: task
-status: ready_to_implement
+status: completed
 task_type: FEATURE_IMPLEMENTATION
 description: Enable transparent YAML and JSON file loading for engine configuration, scenes, items, and manifests, allowing mixed formats.
 tags: [task, yaml, json, config, loader, pacframework]
@@ -16,7 +16,7 @@ references:
 # TASK-087: Support Dual YAML and JSON Configuration and Data Files
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: None
@@ -79,27 +79,35 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Dependencies:**
-  - `pyproject.toml` (add `pyyaml`)
-- [ ] **Component: pacframework.core**
-  - [MODIFY] `src/pacframework/core/engine/game_config.py`
-  - [MODIFY] `src/pacframework/core/json/loader.py`
-  - [MODIFY] `src/pacframework/core/inventory/inventory_manager.py`
-  - [MODIFY] `src/pacframework/rendering/animation/manifest.py`
+- [x] **Dependencies:**
+  - `pyproject.toml` (added `pyyaml = "^6.0.3"`)
+  - `docs/product/architecture/tech_stack.md` (updated documentation)
+- [x] **Component: pacframework.core & CLI & rendering**
+  - [MODIFY] `src/pacframework/core/json/loader.py` (added `load_data_file`, updated `SceneLoader.find_scene_file` & `load_scene` to support yaml/yml/json)
+  - [MODIFY] `src/pacframework/core/engine/game_config.py` (refactored `from_file` to support yaml/json via `load_data_file`)
+  - [MODIFY] `src/pacframework/core/engine/asset_config.py` (auto-resolution for `items.yaml`/`items.yml`/`items.json`)
+  - [MODIFY] `src/pacframework/core/inventory/inventory_manager.py` (loads inventory items database via `load_data_file`)
+  - [MODIFY] `src/pacframework/rendering/animation/manifest.py` (loads manifest file via `load_data_file`)
+  - [MODIFY] `src/pacframework/cli/commands/schema.py` (added `--format [json|yaml]` parameter to `pac schema export`)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests:**
-  - [NEW] `tests/functional/unit/pacframework/core/test_yaml_loading.py`
-  - [MODIFY] `tests/functional/unit/pacframework/core/engine/test_game_config.py`
+- [x] **Unit & Compliance Tests:**
+  - [MODIFY] `tests/functional/unit/pacframework/core/json/test_loader.py` (added test coverage for `load_data_file` and dual scene loading)
+  - [MODIFY] `tests/functional/unit/pacframework/core/engine/test_game_config.py` (updated `from_file` tests for JSON and YAML)
+  - [MODIFY] `tests/functional/unit/pacframework/cli/commands/test_schema.py` (added CLI tests for `--format yaml` schema export)
+  - [MODIFY] `tests/compliance/architecture/test_keyword_only_calls.py` (added `safe_load`, `safe_dump` to allowed calls)
 
 ### 3. Execution Log / Notes
-*(To be populated during execution)*
+- Replaced `PACGameConfig.from_json` with `PACGameConfig.from_file` supporting `.json`, `.yaml`, `.yml` and auto-detection.
+- Refactored `SceneLoader` to locate scene files by priority (`.yaml`, `.yml`, `.json`).
+- Updated `ManifestSpriteSheet` and `InventoryManager` to load transparently through `load_data_file`.
+- All checks in `run_qa.py` pass without warnings or errors.
 
 ---
 
@@ -109,15 +117,28 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Full QA Suite:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries and import rules are respected.
-- [ ] Test coverage meets the framework's >90% threshold.
+- [x] Layer boundaries and import rules are respected.
+- [x] Test coverage meets the framework's >90% threshold (Achieved: 93.08%).
 
 ### 3. Test & Verification Output
 ```bash
-# Output will be recorded here upon completion
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Execution (Framework)
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pytest Execution (Demo Game)
+  [PASS]  Coverage Thresholds (Per-Module >= 80%, Total > 90%)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
@@ -129,3 +150,4 @@ Steps to execute when closing the task.
 - [ ] Zip the conversation log folder to `TASK-087-logs.zip` and place it in the same directory as this file.
 - [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
 - [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+

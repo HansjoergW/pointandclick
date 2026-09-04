@@ -12,6 +12,7 @@ dependencies = [
     "bink (>=0.7.1,<0.8.0)",
     "pydantic (>=2.13.4,<3.0.0)",
     "click (>=8.1.0,<9.0.0)",
+    "pyyaml (>=6.0.3,<7.0.0)",
 ]
 
 [project.scripts]

@@ -145,11 +145,13 @@ ALLOWED_METHODS = {
     "suppress",
     "heappop",
     "heappush",
-    # JSON / Toml / Pydantic
+    # JSON / YAML / Toml / Pydantic
     "loads",
     "dumps",
     "load",
     "dump",
+    "safe_load",
+    "safe_dump",
     "model_validate",
     # Cast / Type
     "cast",

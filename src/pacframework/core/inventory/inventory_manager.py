@@ -7,7 +7,6 @@ Responsibilities:
 - Provide inventory UI data
 """
 
-import json
 import logging
 from pathlib import Path
 from typing import Any
@@ -33,11 +32,14 @@ class InventoryManager:
             self._load_item_database(items_file=Path(items_file))
 
     def _load_item_database(self, *, items_file: Path) -> None:
-        """Load item definitions from JSON database file."""
-        with items_file.open(encoding="utf-8") as f:
-            data: dict[str, Any] = json.load(f)
-        for item in data.get("items", []):
-            self.item_db[item["id"]] = item
+        """Load item definitions from YAML or JSON database file."""
+        from pacframework.core.inventory.models import InventoryDatabaseModel
+        from pacframework.core.json.loader import load_data_file
+
+        data = load_data_file(path=items_file)
+        model = InventoryDatabaseModel.model_validate(data)
+        for item in model.items:
+            self.item_db[item.id] = item.model_dump()
         logger.info("Loaded %d items from database", len(self.item_db))
 
     def add_item(self, *, item_id: str) -> bool:

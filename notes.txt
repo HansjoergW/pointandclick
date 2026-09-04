@@ -5,12 +5,7 @@ next steps:
 
 - Featureübersicht
 
-- sollen schemas für json files unter src/? 
-- haben alle files ein schema? -> config z.B. / alles was Model ist?
-- Yaml anstatt json?
-
-
-- macht es Sinn, dass vor dem QA Run immer zuerst ein format gemacht wird?
+was ist effizienter für den Agenten um damit zu arbeiten? yaml oder json?
 
 Sonst:
 - l18n: sollten die dialog-Übersetzungen pro Szene definiert werden? entweder im selben File oder dann in einzelnen Files

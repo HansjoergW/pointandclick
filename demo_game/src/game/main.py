@@ -27,7 +27,7 @@ class GameWindow(arcade.Window):
     def __init__(self, config_path: Path | None = None) -> None:
         """Initialize the main window with declarative game configuration."""
         config_file = config_path or (PROJECT_ROOT / "assets" / "config" / "game_config.json")
-        self.game_config: PACGameConfig = PACGameConfig.from_json(path=config_file, base_dir=PROJECT_ROOT)
+        self.game_config: PACGameConfig = PACGameConfig.from_file(path=config_file, base_dir=PROJECT_ROOT)
 
         super().__init__(
             width=self.game_config.window_width,

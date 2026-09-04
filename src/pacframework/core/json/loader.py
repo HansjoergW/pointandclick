@@ -1,31 +1,101 @@
+"""Universal data file loader (JSON & YAML) and SceneLoader."""
+
 import json
 from pathlib import Path
+from typing import Any
+
+import yaml
 
 from pacframework.core.scene.models import SceneModel
 from pacframework.exceptions import SceneNotFoundError
 
 
+def load_data_file(*, path: Path | str) -> dict[str, Any]:
+    """Load and parse a data file supporting both JSON and YAML transparently.
+
+    Args:
+        path: Path to the .json, .yaml, or .yml file.
+
+    Returns:
+        Parsed dictionary payload.
+
+    Raises:
+        FileNotFoundError: If the target file does not exist.
+        ValueError: If file content is not a valid dictionary or has an unsupported format.
+    """
+    target = Path(path).resolve()
+    if not target.is_file():
+        msg = f"Data file not found at: {target}"
+        raise FileNotFoundError(msg)
+
+    suffix = target.suffix.lower()
+    with target.open(encoding="utf-8") as f:
+        if suffix in (".yaml", ".yml"):
+            data = yaml.safe_load(f)
+        elif suffix == ".json":
+            data = json.load(f)
+        else:
+            # Fallback: try JSON then YAML
+            content = f.read()
+            try:
+                data = json.loads(content)
+            except Exception:
+                data = yaml.safe_load(content)
+
+    if not isinstance(data, dict):
+        msg = f"Data file '{target}' must contain a root dictionary, got {type(data).__name__}"
+        raise ValueError(msg)
+
+    return data
+
+
 class SceneLoader:
-    """Stateless loader to parse and validate game scenes from JSON definitions."""
+    """Stateless loader to find, parse, and validate game scenes from JSON or YAML definitions."""
 
     @staticmethod
-    def load_scene(*, scenes_path: Path | str, scene_id: str) -> SceneModel:
-        """Load and validate a SceneModel from the specified directory.
+    def find_scene_file(*, scenes_path: Path | str, scene_id: str) -> Path:
+        """Locate the scene definition file supporting .yaml, .yml, and .json extensions.
 
         Args:
-            scenes_path: Directory path where scene JSON files are located.
+            scenes_path: Directory path where scene files are located.
             scene_id: The scene identifier (e.g. 'room_street').
 
         Returns:
-            The parsed SceneModel.
+            The resolved Path to the scene definition file.
+
+        Raises:
+            SceneNotFoundError: If no matching scene file is found.
+        """
+        dir_path = Path(scenes_path)
+        candidates = [
+            dir_path / f"{scene_id}.yaml",
+            dir_path / f"{scene_id}.yml",
+            dir_path / f"{scene_id}.json",
+        ]
+
+        for candidate in candidates:
+            if candidate.is_file():
+                return candidate
+
+        raise SceneNotFoundError(scene_id=scene_id)
+
+    @classmethod
+    def load_scene(cls, *, scenes_path: Path | str, scene_id: str) -> SceneModel:
+        """Load and validate a SceneModel from the specified directory.
+
+        Args:
+            scenes_path: Directory path where scene files are located.
+            scene_id: The scene identifier (e.g. 'room_street').
+
+        Returns:
+            The parsed and validated SceneModel.
 
         Raises:
             SceneNotFoundError: If the scene file does not exist.
         """
-        scene_file = Path(scenes_path) / f"{scene_id}.json"
-        if not scene_file.exists():
-            raise SceneNotFoundError(scene_id=scene_id)
+        scene_file = cls.find_scene_file(scenes_path=scenes_path, scene_id=scene_id)
+        data = load_data_file(path=scene_file)
+        return SceneModel.model_validate(data)
 
-        with scene_file.open(encoding="utf-8") as f:
-            data = json.load(f)
-            return SceneModel.model_validate(data)
+
+__all__ = ["SceneLoader", "load_data_file"]

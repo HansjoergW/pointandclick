@@ -4,7 +4,6 @@ Provides parsing for sprite sheets defined via a JSON manifest matching sprite.s
 allowing retrieval of individual animation frame sequences for all standard actions and directions.
 """
 
-import json
 import logging
 from pathlib import Path
 from typing import Any
@@ -35,32 +34,32 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
         self._cache: dict[str, list[arcade.Texture]] = {}
 
     def _load_textures(self) -> None:
-        """Load and parse the JSON manifest and extract textures.
+        """Load and parse the YAML or JSON manifest and extract textures.
 
         Raises:
-            FileNotFoundError: If the manifest JSON file or referenced sprite sheet image is missing.
+            FileNotFoundError: If the manifest file or referenced sprite sheet image is missing.
             ValueError: If a frame definition inside the manifest is invalid.
         """
         if self._textures_loaded:
             return
 
-        if not self.manifest_path.exists():
-            raise FileNotFoundError(f"Manifest file not found at: {self.manifest_path}")
+        from pacframework.core.json.loader import load_data_file
+        from pacframework.rendering.animation.models import SpriteManifestModel
 
         try:
-            with self.manifest_path.open(encoding="utf-8") as f:
-                data = json.load(f)
+            raw_data = load_data_file(path=self.manifest_path)
+            manifest = SpriteManifestModel.model_validate(raw_data)
 
             # Resolve image path relative to the manifest file's directory
-            image_rel_path = data["image"]
+            image_rel_path = manifest.image
             image_path = self.manifest_path.parent / image_rel_path
 
             if not image_path.exists():
                 raise FileNotFoundError(f"Sprite sheet image not found at: {image_path}")
 
-            self.frame_width = data["frame_size"]["width"]
-            self.frame_height = data["frame_size"]["height"]
-            self.animations_config = data.get("animations", {})
+            self.frame_width = manifest.frame_size.width
+            self.frame_height = manifest.frame_size.height
+            self.animations_config = {k: v.model_dump() for k, v in manifest.animations.items()}
 
             self.full_sheet = arcade.load_texture(image_path)
             width = self.full_sheet.width

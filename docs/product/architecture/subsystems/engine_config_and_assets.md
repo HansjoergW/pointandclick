@@ -36,12 +36,13 @@ graph TD
         View["PACGameplayView"]
     end
 
-    GC -->|PACGameConfig.from_json| Config
+    GC -->|PACGameConfig.from_file| Config
     Config --> Sub1
     Config --> Sub2
     Config --> Sub3
     Config --> Sub4
     Config --> Sub5
+
 
     Config --> Win
     Config --> View
@@ -190,7 +191,7 @@ Ein Spiel kann vollständig deklarativ ohne Python-Initialisierungs-Boilerplate 
 
 ## 5. Minimaler Game Entry Point (`main.py`)
 
-Dank `PACGameConfig.from_json` reduziert sich die `main.py` einer Spielanwendung auf wenige Zeilen:
+Dank `PACGameConfig.from_file` (unterstützt YAML und JSON) reduziert sich die `main.py` einer Spielanwendung auf wenige Zeilen:
 
 ```python
 """Game Application Entry Point."""
@@ -207,7 +208,8 @@ class GameWindow(arcade.Window):
 
     def __init__(self, config_path: Path | None = None) -> None:
         config_file = config_path or (PROJECT_ROOT / "assets" / "config" / "game_config.json")
-        self.game_config: PACGameConfig = PACGameConfig.from_json(config_file, base_dir=PROJECT_ROOT)
+        self.game_config: PACGameConfig = PACGameConfig.from_file(config_file, base_dir=PROJECT_ROOT)
+
 
         super().__init__(
             self.game_config.window_width,

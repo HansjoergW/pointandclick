@@ -14,6 +14,6 @@ CONFIG_PATH = GAME_ROOT / "assets" / "config" / "game_config.json"
 @pytest.mark.compliance("I18N-PAR-001")
 def test_all_languages_have_key_parity() -> None:
     """Verify that all demo game language files contain 100% parity with default English strings."""
-    config = PACGameConfig.from_json(path=CONFIG_PATH, base_dir=GAME_ROOT)
+    config = PACGameConfig.from_file(path=CONFIG_PATH, base_dir=GAME_ROOT)
     assert config.i18n_dir is not None, "i18n_dir must be configured in game_config.json"
     validate_i18n_parity(i18n_dir=config.i18n_dir, default_language=config.default_language)

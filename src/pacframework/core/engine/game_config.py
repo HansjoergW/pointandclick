@@ -1,6 +1,5 @@
 """Top-level game configuration model compositing modular sub-configurations."""
 
-import json
 from pathlib import Path
 from typing import Any
 
@@ -157,11 +156,11 @@ class PACGameConfig(BaseModel):
         return cls.model_validate(raw_dict)
 
     @classmethod
-    def from_json(cls, *, path: Path | str, base_dir: Path | None = None) -> "PACGameConfig":
-        """Load PACGameConfig from a JSON file.
+    def from_file(cls, *, path: Path | str, base_dir: Path | None = None) -> "PACGameConfig":
+        """Load PACGameConfig from a YAML or JSON configuration file.
 
         Args:
-            path: Path to the JSON configuration file.
+            path: Path to the configuration file (.json, .yaml, .yml).
             base_dir: Optional base directory to resolve relative paths against.
 
         Returns:
@@ -170,13 +169,10 @@ class PACGameConfig(BaseModel):
         Raises:
             FileNotFoundError: If the configuration file does not exist.
         """
-        config_path = Path(path).resolve()
-        if not config_path.is_file():
-            msg = f"Configuration file not found: {config_path}"
-            raise FileNotFoundError(msg)
+        from pacframework.core.json.loader import load_data_file
 
+        config_path = Path(path).resolve()
+        data = load_data_file(path=config_path)
         effective_base_dir = base_dir or config_path.parent
-        with config_path.open(encoding="utf-8") as f:
-            data = json.load(f)
 
         return cls.from_dict(data=data, base_dir=effective_base_dir)

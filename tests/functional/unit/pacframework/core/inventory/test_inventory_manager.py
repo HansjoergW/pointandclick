@@ -31,3 +31,22 @@ class TestInventory:
         info = inv.get_item_info(item_id="key_primary")
         assert info is not None
         assert info["name"] == "Primary Key"
+
+    def test_inventory_from_yaml(self, tmp_path: Path):
+        import yaml
+
+        items_data = {
+            "items": [
+                {
+                    "id": "brass_key",
+                    "name": "Brass Key",
+                    "description": "An old tarnished key.",
+                }
+            ]
+        }
+        yaml_path = tmp_path / "items.yaml"
+        yaml_path.write_text(yaml.safe_dump(items_data), encoding="utf-8")
+
+        inv = InventoryManager(items_file=yaml_path)
+        assert inv.add_item(item_id="brass_key") is True
+        assert inv.has_item(item_id="brass_key") is True
