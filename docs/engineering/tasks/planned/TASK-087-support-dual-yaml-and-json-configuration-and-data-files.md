@@ -2,7 +2,7 @@
 id: TASK-087
 title: Support Dual YAML and JSON Configuration and Data Files
 type: task
-status: planned
+status: ready_to_implement
 task_type: FEATURE_IMPLEMENTATION
 description: Enable transparent YAML and JSON file loading for engine configuration, scenes, items, and manifests, allowing mixed formats.
 tags: [task, yaml, json, config, loader, pacframework]
@@ -16,7 +16,7 @@ references:
 # TASK-087: Support Dual YAML and JSON Configuration and Data Files
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: None
@@ -37,27 +37,39 @@ No modifications allowed during implementation without moving the task back to U
 -->
 
 ### 1. Goal
-Support both YAML (`.yaml`, `.yml`) and JSON (`.json`) formats transparently across the engine for game configuration (`game_config`), scene definitions, item databases, i18n manifests, and sprite manifests. Developers can choose their preferred format per file or mix JSON and YAML files within the same project.
+Support both YAML (`.yaml`, `.yml`) and JSON (`.json`) formats transparently across the entire engine for game configuration (`PACGameConfig`), scene definitions (`SceneLoader`), item databases (`InventoryManager`), i18n manifests, and sprite manifests. Game developers can choose their preferred format per file or mix JSON and YAML files within the same game project.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] PyYAML (or ruamel.yaml) is added as a runtime dependency in `pyproject.toml`.
-- [ ] A generic data loader utility `load_data_dict(path: Path | str)` handles loading both `.json`, `.yaml`, and `.yml` files into Python dictionaries with structured error handling.
-- [ ] `PACGameConfig.from_file(path: Path | str)` replaces/complements `from_json` and automatically loads `.json`, `.yaml`, or `.yml` config files.
-- [ ] `SceneLoader.load_scene(scenes_path, scene_id)` automatically discovers and loads `{scene_id}.yaml`, `{scene_id}.yml`, or `{scene_id}.json`.
-- [ ] `InventoryManager` and sprite manifest loaders support both `.yaml`/`.yml` and `.json` files.
-- [ ] `pac schema export` supports an optional `--format json|yaml` flag (defaulting to JSON).
-- [ ] All existing functional and compliance tests continue to pass (100% QA pass).
-- [ ] Comprehensive unit tests cover loading valid and invalid YAML files alongside JSON files.
+- [ ] `pyyaml>=6.0` is added as a runtime dependency in `pyproject.toml` and documented in `docs/product/architecture/tech_stack.md`.
+- [ ] A generic data loader helper `load_data_file(path: Path | str) -> dict[str, Any]` is implemented in `src/pacframework/core/json/loader.py` that transparently parses `.json` using `json.load()` and `.yaml`/`.yml` using `yaml.safe_load()`.
+- [ ] `PACGameConfig.from_file(path: Path | str, base_dir: Path | None = None)` replaces `from_json` and automatically loads `.yaml`, `.yml`, or `.json` config files.
+- [ ] `AssetConfig` automatically resolves default files (`items.json` or `items.yaml`/`items.yml`, etc.) if not explicitly specified.
+- [ ] `SceneLoader.load_scene(scenes_path, scene_id)` automatically resolves and loads `{scene_id}.yaml`, `{scene_id}.yml`, or `{scene_id}.json` in a deterministic priority order.
+- [ ] `InventoryManager` and `ManifestSpriteSheet` transparently load item databases and sprite manifests in either JSON or YAML format.
+- [ ] `pac schema export` supports an optional `--format [json|yaml]` flag (defaulting to `json`).
+- [ ] Comprehensive functional unit tests cover loading valid and invalid YAML files alongside JSON files.
+- [ ] 100% QA pass (`poetry run python run_qa.py`).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-- **Dependency:** Add `pyyaml>=6.0` to `pyproject.toml` (requires approval).
-- **Core Loader Helper:** `src/pacframework/core/json/loader.py` (or `data_loader.py`):
-  - `load_data_file(path: Path) -> dict[str, Any]` parses `.json` via `json.load()` and `.yaml`/`.yml` via `yaml.safe_load()`.
-  - Dispatches based on file suffix.
-- **Scene Resolution Strategy:**
-  - When loading scene `street`, check in order: `street.json`, `street.yaml`, `street.yml`.
-- **Backward Compatibility:**
-  - Existing `.from_json()` methods remain available as aliases to avoid breaking existing callers.
+- **Dependency:** Add `pyyaml = "^6.0.2"` to `pyproject.toml`.
+- **Data Loading Abstraction:**
+  - `load_data_file(path: Path | str) -> dict[str, Any]`:
+    - Checks file existence (raises `FileNotFoundError` with clear message).
+    - If extension is `.yaml` or `.yml`, parses via `yaml.safe_load()`.
+    - If extension is `.json`, parses via `json.load()`.
+    - Validates that the parsed structure is a `dict` (or raises `ValueError` if top-level YAML is scalar/list).
+- **Scene File Resolution:**
+  - `SceneLoader.find_scene_file(scenes_path: Path, scene_id: str) -> Path`:
+    - Checks candidate paths: `{scene_id}.yaml`, `{scene_id}.yml`, `{scene_id}.json`.
+    - Raises `SceneNotFoundError(scene_id=scene_id)` if none exist.
+- **Config & Items Resolution:**
+  - `AssetConfig` and `InventoryManager` accept path pointing directly to `.yaml`, `.yml`, or `.json`.
+  - If default `items_file` is not configured, checks for `items.yaml`, `items.yml`, then `items.json`.
+- **CLI Schema Exporter:**
+  - Update `export_cmd` in `src/pacframework/cli/commands/schema.py` to accept `--format [json|yaml]`.
+  - When `--format yaml` is selected, writes `.schema.yaml` using `yaml.safe_dump`.
+
+
 
 ---
 
