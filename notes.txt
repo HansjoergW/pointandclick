@@ -5,7 +5,8 @@ next steps:
 
 - Featureübersicht
 
-- sollen schemas für json files unter src/? haben alle files ein schema? -> config z.B. / alles was Model ist?
+- sollen schemas für json files unter src/? 
+- haben alle files ein schema? -> config z.B. / alles was Model ist?
 - Yaml anstatt json?
 
 Sonst:
