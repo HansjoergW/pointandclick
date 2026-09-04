@@ -17,15 +17,23 @@ logger = logging.getLogger(__name__)
 
 
 class ManifestSpriteSheet(SpriteSheetAnimationProvider):
-    """Parser and loader for JSON manifest-defined custom spritesheets."""
+    """Parser and loader for YAML/JSON manifest-defined custom spritesheets."""
 
     def __init__(self, *, manifest_path: Path | str) -> None:
         """Initialize the manifest sprite sheet.
 
         Args:
-            manifest_path: Path to the JSON manifest file.
+            manifest_path: Path to the YAML or JSON manifest file.
         """
-        self.manifest_path = Path(manifest_path)
+        path = Path(manifest_path)
+        if not path.is_file():
+            # Check for alternate extensions (.yaml, .yml, .json)
+            for ext in (".yaml", ".yml", ".json"):
+                candidate = path.with_suffix(ext)
+                if candidate.is_file():
+                    path = candidate
+                    break
+        self.manifest_path = path
         self._textures_loaded = False
         self.full_sheet: arcade.Texture | None = None
         self.frame_width = 0

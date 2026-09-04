@@ -1,0 +1,7 @@
+ui.menu.load: Laden
+ui.menu.save: Speichern
+ui.menu.quit: Beenden
+ui.menu.about: Über
+ui.menu.language: 'Sprache: Deutsch'
+ui.dialog.prompt: '[ Klick / LEERTASTE ]'
+ui.inventory.title: Inventar

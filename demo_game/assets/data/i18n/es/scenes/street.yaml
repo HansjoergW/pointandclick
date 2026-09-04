@@ -1,0 +1,9 @@
+scene.street.hotspot.door.name: Puerta de la taberna
+scene.street.hotspot.door.look: Una puerta de madera maciza con cerradura de hierro.
+  Conduce a la taberna.
+scene.street.hotspot.old_man.name: Anciano
+scene.street.hotspot.old_man.look: Un anciano que camina nervioso por la calle.
+scene.street.hotspot.gem_ring.name: Anillo brillante
+scene.street.hotspot.gem_ring.look: Un hermoso anillo con una piedra verde brillante
+  yace en el pavimento.
+scene.street.hotspot.exit_alley.name: Al callejón

@@ -3,12 +3,12 @@
 Supports modular domain-partitioned JSON files, fallback resolution, and runtime language changes.
 """
 
-import json
 import logging
 from collections.abc import Callable
 from pathlib import Path
 
 from pacframework.core.i18n.models import I18nManifest, LanguageInfo
+from pacframework.core.json.loader import load_data_file
 
 logger = logging.getLogger(__name__)
 
@@ -23,10 +23,9 @@ class LocalizationManager:
             i18n_dir: Directory containing i18n manifest and language directories.
             default_language: Fallback language code if manifest is missing or key is absent.
         """
-        self.i18n_dir: Path = Path(i18n_dir)
+        self.i18n_dir: Path = Path(i18n_dir).resolve()
         self.default_language: str = default_language
         self.current_language: str = default_language
-
         self._manifest: I18nManifest = I18nManifest(default_language=default_language)
         self._default_strings: dict[str, str] = {}
         self._current_strings: dict[str, str] = {}
@@ -37,33 +36,42 @@ class LocalizationManager:
         self.set_language(lang_code=self.current_language, notify=False)
 
     def _load_manifest(self) -> None:
-        """Load manifest file if present, otherwise populate default."""
-        manifest_path = self.i18n_dir / "i18n_manifest.json"
-        if manifest_path.exists():
-            try:
-                with manifest_path.open(encoding="utf-8") as f:
-                    data = json.load(f)
-                self._manifest = I18nManifest.model_validate(data)
-                self.default_language = self._manifest.default_language
-                self.current_language = self.default_language
-                logger.info("Loaded i18n manifest with %d languages", len(self._manifest.languages))
-            except Exception:
-                logger.exception("Failed to load i18n manifest from %s", manifest_path)
+        """Load manifest file (YAML or JSON) if present, otherwise populate default."""
+        for candidate in ("i18n_manifest.yaml", "i18n_manifest.yml", "i18n_manifest.json"):
+            manifest_path = self.i18n_dir / candidate
+            if manifest_path.is_file():
+                try:
+                    data = load_data_file(path=manifest_path)
+                    self._manifest = I18nManifest.model_validate(data)
+                    self.default_language = self._manifest.default_language
+                    self.current_language = self.default_language
+                    logger.info(
+                        "Loaded i18n manifest from %s with %d languages",
+                        manifest_path.name,
+                        len(self._manifest.languages),
+                    )
+                    return
+                except Exception:
+                    logger.exception("Failed to load i18n manifest from %s", manifest_path)
 
     def _load_domain_strings_from_dir(self, *, lang_dir: Path) -> dict[str, str]:
-        """Recursively load and flatten all JSON translation files in a language folder."""
+        """Recursively load and flatten all YAML and JSON translation files in a language folder."""
         strings: dict[str, str] = {}
         if not lang_dir.exists() or not lang_dir.is_dir():
             return strings
 
-        for json_path in sorted(lang_dir.rglob("*.json")):
+        # Load both YAML and JSON files
+        file_paths: list[Path] = []
+        for ext in ("*.yaml", "*.yml", "*.json"):
+            file_paths.extend(lang_dir.rglob(ext))
+
+        for file_path in sorted(file_paths):
             try:
-                with json_path.open(encoding="utf-8") as f:
-                    data = json.load(f)
+                data = load_data_file(path=file_path)
                 if isinstance(data, dict):
                     self._flatten_json_dict(data=data, target_dict=strings)
             except Exception:
-                logger.exception("Error reading translation file %s", json_path)
+                logger.exception("Error reading translation file %s", file_path)
 
         return strings
 

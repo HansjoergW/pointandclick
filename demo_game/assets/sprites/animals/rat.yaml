@@ -1,0 +1,46 @@
+sprite_id: rat
+image: rat.png
+frame_size:
+  width: 32
+  height: 32
+animations:
+  walk_north:
+    frames:
+    - - 0
+      - 0
+    - - 1
+      - 0
+    - - 2
+      - 0
+    fps: 8.0
+    loop: true
+  walk_east:
+    frames:
+    - - 0
+      - 1
+    - - 1
+      - 1
+    - - 2
+      - 1
+    fps: 8.0
+    loop: true
+  walk_south:
+    frames:
+    - - 0
+      - 2
+    - - 1
+      - 2
+    - - 2
+      - 2
+    fps: 8.0
+    loop: true
+  walk_west:
+    frames:
+    - - 0
+      - 3
+    - - 1
+      - 3
+    - - 2
+      - 3
+    fps: 8.0
+    loop: true

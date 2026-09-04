@@ -1,9 +1,0 @@
-{
-  "ui.menu.load": "Cargar",
-  "ui.menu.save": "Guardar",
-  "ui.menu.quit": "Salir",
-  "ui.menu.about": "Acerca de",
-  "ui.menu.language": "Idioma: Español",
-  "ui.dialog.prompt": "[ Clic / ESPACIO ]",
-  "ui.inventory.title": "Inventario"
-}

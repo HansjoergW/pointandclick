@@ -9,7 +9,8 @@ class TestGameMain:
     """Tests for GameWindow initialization, viewport resize, setup and main function."""
 
     def test_game_window_headless(self):
-        win = GameWindow()
+        """Test GameWindow initialization and localization setup in headless mode."""
+        win = GameWindow(visible=False)
         assert win.game_config is not None
         assert win.gameplay_view is not None
 
@@ -35,6 +36,32 @@ class TestGameMain:
         assert win.current_view is not None
         win.close()
 
+    def test_game_full_lifecycle_and_draw_headless(self):
+        """Test full game initialization, update loop, drawing, and scene transitions in headless mode."""
+        win = GameWindow(visible=False)
+        win.setup()
+
+        view = win.gameplay_view
+        assert view is not None
+        assert view.scene_manager.current_scene is not None
+        assert view.scene_manager.current_scene.id == "room_street"
+
+        # Verify scenery renderers and player drawable are initialized
+        assert view.scene_section.player_drawable is not None
+        assert len(view.scene_section._scenery_renderers) > 0
+
+        # Verify scene draws and updates cleanly
+        view.on_update(1.0 / 60.0)
+        view.on_draw()
+
+        # Simulate scene transition to alley and verify drawables
+        view.change_scene(target_scene="room_alley")
+        assert view.scene_manager.current_scene.id == "room_alley"
+        view.on_update(1.0 / 60.0)
+        view.on_draw()
+
+        win.close()
+
     def test_main_function(self):
         with (
             patch("game.main.GameWindow") as mock_win_cls,
@@ -42,7 +69,7 @@ class TestGameMain:
         ):
             mock_win = MagicMock()
             mock_win_cls.return_value = mock_win
-            main()
-            mock_win_cls.assert_called_once()
+            main(visible=False)
+            mock_win_cls.assert_called_once_with(visible=False)
             mock_win.setup.assert_called_once()
             mock_run.assert_called_once()

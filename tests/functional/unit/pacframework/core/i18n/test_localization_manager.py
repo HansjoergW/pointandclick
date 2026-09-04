@@ -130,3 +130,45 @@ def test_localization_manager_listener_callback(tmp_path: Path) -> None:
     loc.set_language(lang_code="ja")
 
     assert received_languages == ["de", "es"]
+
+
+def test_localization_manager_loads_yaml_manifest_and_files(tmp_path: Path) -> None:
+    """Test that LocalizationManager loads YAML manifest and resolves YAML translation strings."""
+    i18n_dir = tmp_path / "i18n"
+    i18n_dir.mkdir()
+
+    manifest_yaml = """default_language: en
+languages:
+  - code: en
+    name: English
+    english_name: English
+  - code: de
+    name: Deutsch
+    english_name: German
+"""
+    (i18n_dir / "i18n_manifest.yaml").write_text(manifest_yaml, encoding="utf-8")
+
+    en_dir = i18n_dir / "en"
+    en_dir.mkdir()
+    (en_dir / "ui.yaml").write_text("ui:\n  inventory:\n    title: Inventory\n", encoding="utf-8")
+    (en_dir / "items.yaml").write_text("item.key.name: Rusty Key\n", encoding="utf-8")
+
+    de_dir = i18n_dir / "de"
+    de_dir.mkdir()
+    (de_dir / "ui.yaml").write_text("ui:\n  inventory:\n    title: Inventar\n", encoding="utf-8")
+    (de_dir / "items.yaml").write_text("item.key.name: Rostiger Schlüssel\n", encoding="utf-8")
+
+    loc = LocalizationManager(i18n_dir=i18n_dir, default_language="en")
+
+    assert loc.default_language == "en"
+    assert len(loc.get_available_languages()) == 2
+
+    # Check EN
+    loc.set_language(lang_code="en")
+    assert loc.t(key="item.key.name") == "Rusty Key"
+    assert loc.t(key="ui.inventory.title") == "Inventory"
+
+    # Check DE
+    loc.set_language(lang_code="de")
+    assert loc.t(key="item.key.name") == "Rostiger Schlüssel"
+    assert loc.t(key="ui.inventory.title") == "Inventar"

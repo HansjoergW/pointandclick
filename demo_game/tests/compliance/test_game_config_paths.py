@@ -7,12 +7,13 @@ import pytest
 from pacframework import PACGameConfig
 
 GAME_ROOT = Path(__file__).resolve().parent.parent.parent
-CONFIG_PATH = GAME_ROOT / "assets" / "config" / "game_config.json"
+YAML_CONFIG = GAME_ROOT / "assets" / "config" / "game_config.yaml"
+CONFIG_PATH = YAML_CONFIG if YAML_CONFIG.is_file() else (GAME_ROOT / "assets" / "config" / "game_config.json")
 
 
 @pytest.mark.compliance("DOC-CFG-001")
 def test_demo_game_config_paths_exist() -> None:
-    """Verifies that all paths declared in game_config.json exist on disk."""
+    """Verifies that all paths declared in game_config exist on disk."""
     assert CONFIG_PATH.is_file(), f"Game config not found at: {CONFIG_PATH}"
 
     config = PACGameConfig.from_file(path=CONFIG_PATH, base_dir=GAME_ROOT)

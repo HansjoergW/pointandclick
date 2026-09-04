@@ -1,0 +1,271 @@
+id: room_street
+scenery:
+  background_image: assets/backgrounds/street_bg_2.png
+  foreground_image: assets/backgrounds/street_scene_fg.png
+  drawings:
+  - type: static_img_object
+    image: assets/objects/lantern.png
+    ground_offset: 0
+    blocks_movement: true
+    drawbox:
+    - - 250
+      - 65
+    - - 270
+      - 213
+  - type: static_img_object
+    image: assets/objects/lantern.png
+    ground_offset: 0
+    blocks_movement: true
+    drawbox:
+    - - 580
+      - 65
+    - - 600
+      - 213
+  - id: old_man
+    type: animated_sprite
+    image: assets/sprites/old_man/old_man_sheet.png
+    scale: 1.5
+    speed: 50.0
+    ground_offset: -10
+    movement:
+      type: patrol
+      waypoints:
+      - - 390
+        - 80
+      - - 230
+        - 80
+      mode: pingpong
+  - id: bat
+    type: animated_sprite
+    image: assets/sprites/animals/bat.yaml
+    scale: 0.7
+    speed: 60.0
+    ground_offset: 0
+    draw_shadow: false
+    movement:
+      type: ellipse
+      center:
+      - 260
+      - 65
+      radius_x: 70
+      radius_y: 10
+      render_y_offset: 110
+      render_y_offset_random: 20.0
+  - id: rat
+    type: animated_sprite
+    image: assets/sprites/animals/rat.yaml
+    scale: 0.8
+    speed: 20.0
+    ground_offset: 0
+    draw_shadow: false
+    perspective_scaling:
+      y_near: 65.0
+      scale_near: 0.6
+      y_far: 110.0
+      scale_far: 0.1
+    movement:
+      type: patrol
+      waypoints:
+      - - 200
+        - 110
+      - - 210
+        - 40
+      mode: pingpong
+  - id: chimney_smoke
+    type: animated_sprite
+    image: assets/sprites/objects/smoke.yaml
+    scale: 1.5
+    speed: 0.0
+    ground_offset: 0
+    draw_shadow: false
+    movement:
+      type: stationary
+      position:
+      - 275
+      - 310
+      action: run
+      fps: 4
+  - id: chimney_smoke
+    type: animated_sprite
+    image: assets/sprites/objects/smoke.yaml
+    scale: 1.5
+    speed: 0.0
+    ground_offset: 0
+    draw_shadow: false
+    movement:
+      type: stationary
+      position:
+      - 290
+      - 310
+      action: run
+      fps: 6
+  - id: gem_ring
+    type: animated_sprite
+    image: assets/sprites/objects/ring.yaml
+    visible_if: '!has_gem_ring'
+    scale: 0.1
+    speed: 0.0
+    ground_offset: 0
+    draw_shadow: false
+    movement:
+      type: stationary
+      position:
+      - 400
+      - 55
+      action: run
+      fps: 6
+player:
+  start_point:
+  - 540
+  - 50
+  walkbox:
+  - - 40
+    - 30
+  - - 620
+    - 30
+  - - 620
+    - 80
+  - - 210
+    - 80
+  - - 210
+    - 115
+  - - 175
+    - 115
+  - - 150
+    - 80
+  - - 40
+    - 80
+  perspective_scaling:
+    y_near: 80.0
+    scale_near: 1.5
+    y_far: 110.0
+    scale_far: 0.7
+  initial_action: wait
+  entrances:
+    room_alley:
+      position:
+      - 64
+      - 75
+      direction: right
+    room_inside:
+      position:
+      - 510
+      - 65
+      direction: down
+    room_wide_street:
+      position:
+      - 590
+      - 50
+      direction: left
+hotspots:
+- id: door
+  name: scene.street.hotspot.door.name
+  polygon:
+  - - 480
+    - 70
+  - - 544
+    - 70
+  - - 544
+    - 190
+  - - 480
+    - 190
+  walk_to:
+  - 472
+  - 120
+  actions:
+    look: scene.street.hotspot.door.look
+    use: ink:enter_door
+    use_item_key: ink:unlock_door
+- id: old_man
+  name: scene.street.hotspot.old_man.name
+  target_entity_id: old_man
+  actions:
+    look: scene.street.hotspot.old_man.look
+    talk: cutscene:talk_to_old_man
+- id: gem_ring_hotspot
+  name: scene.street.hotspot.gem_ring.name
+  target_entity_id: gem_ring
+  visible_if: '!has_gem_ring'
+  actions:
+    look: scene.street.hotspot.gem_ring.look
+    use: cutscene:pickup_ring
+    walk: cutscene:pickup_ring
+- id: exit_to_alley
+  name: scene.street.hotspot.exit_alley.name
+  polygon:
+  - - 0
+    - 30
+  - - 40
+    - 30
+  - - 40
+    - 80
+  - - 0
+    - 80
+  walk_to:
+  - 40
+  - 75
+  actions:
+    walk: change_scene:room_alley
+- id: exit_to_wide_street
+  name: scene.street.hotspot.exit_wide_street.name
+  polygon:
+  - - 600
+    - 30
+  - - 640
+    - 30
+  - - 640
+    - 80
+  - - 600
+    - 80
+  walk_to:
+  - 610
+  - 50
+  actions:
+    walk: change_scene:room_wide_street
+cutscenes:
+  pickup_ring:
+  - action: walk_to
+    entity_id: player
+    target: relative_entity
+    target_entity_id: gem_ring
+    offset:
+    - 25
+    - 0
+  - action: face_entity
+    entity_id: player
+    direction: left
+  - action: start_dialog
+    dialog: ink:pickup_ring
+  talk_to_old_man:
+  - action: pause_entity
+    entity_id: old_man
+  - action: face_entity
+    entity_id: old_man
+    direction: right
+  - action: walk_to
+    entity_id: player
+    target: relative_entity
+    target_entity_id: old_man
+    offset:
+    - 35
+    - 0
+  - action: face_entity
+    entity_id: player
+    direction: left
+  - action: camera_zoom
+    zoom: 1.4
+    duration: 0.8
+    target_entity_id: old_man
+  - action: start_dialog
+    dialog: ink:npc_talk
+    speaker: Alter Mann
+  - action: camera_reset
+    duration: 0.6
+  - action: walk_to
+    entity_id: player
+    target: absolute
+    position:
+    - 440
+    - 50
+  - action: resume_entity
+    entity_id: old_man

@@ -1,0 +1,12 @@
+dialogue.pickup_ring.success: 輝くエメラルドの指輪を拾い上げた。深い緑の輝きを放っている。
+dialogue.pickup_ring.already_taken: ここにはもう指輪はない。
+dialogue.npc.old_man: 老人
+dialogue.npc_talk.hint: '老人: 「鍵かね？ ゴミ箱の隣の路地で落とされたのを見かけたよ。」'
+dialogue.npc_talk.repeat: '老人: 「路地で何か見つかったかね？」'
+dialogue.search_alley.found: 隅を探してみる……あった！ 泥の中に錆びた鍵が落ちている。
+dialogue.search_alley.nothing: ゴミ以外には何も面白いものはなさそうだ。
+dialogue.search_alley.already_found: すでにここで鍵を見つけている。
+dialogue.unlock_door.success: 鍵が大きな音を立てて外れた。扉が開いた！
+dialogue.enter_door.success: 酒場に入った。
+dialogue.enter_door.locked: 扉は固く閉ざされている。合う鍵が必要だ。
+dialogue.fallback_use_item: ここでは効果がないか、アイテムが合いません。
