@@ -110,28 +110,43 @@ def test_validate_i18n_parity_errors(tmp_path: Path) -> None:
 
 
 def test_validate_asset_catalog(tmp_path: Path) -> None:
-    """Test validating asset database against schema and file presence checks."""
+    """Test validating asset database against Pydantic model and file presence checks."""
     # 1. Missing files
     with pytest.raises(FileNotFoundError, match="Asset schema not found"):
         validate_asset_catalog(assets_json_path=tmp_path / "assets.json", schema_path=tmp_path / "schema.json")
 
-    schema = {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "type": "object",
-        "properties": {"assets": {"type": "array"}},
-        "required": ["assets"],
-    }
     schema_path = tmp_path / "asset.schema.json"
-    schema_path.write_text(json.dumps(schema), encoding="utf-8")
+    schema_path.write_text("{}", encoding="utf-8")
 
     with pytest.raises(FileNotFoundError, match="Asset database not found"):
         validate_asset_catalog(assets_json_path=tmp_path / "assets.json", schema_path=schema_path)
 
-    assets = {"assets": [{"id": "bg1", "type": "background"}]}
+    # Valid asset database
+    assets = {
+        "assets": [
+            {
+                "asset_id": "bg1",
+                "source_provider": "local",
+                "file_path": "assets/bg.png",
+                "type": "background",
+                "license": "CC0",
+            }
+        ]
+    }
     assets_path = tmp_path / "assets.json"
     assets_path.write_text(json.dumps(assets), encoding="utf-8")
 
     validate_asset_catalog(assets_json_path=assets_path, schema_path=schema_path)
+    validate_asset_catalog(assets_json_path=assets_path)
+
+    # Invalid payload (missing required field)
+    invalid_assets = {"assets": [{"asset_id": "bg1"}]}
+    invalid_path = tmp_path / "invalid_assets.json"
+    invalid_path.write_text(json.dumps(invalid_assets), encoding="utf-8")
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        validate_asset_catalog(assets_json_path=invalid_path)
 
 
 def test_validate_ink_knots(tmp_path: Path) -> None:
