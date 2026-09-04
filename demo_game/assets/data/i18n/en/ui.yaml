@@ -5,3 +5,9 @@ ui.menu.about: About
 ui.menu.language: 'Language: English'
 ui.dialog.prompt: '[ Click / SPACE ]'
 ui.inventory.title: Inventory
+ui.save_load.title_save: Save Game
+ui.save_load.title_load: Load Game
+ui.save_load.close_hint: '[ESC] Close'
+ui.save_load.empty_slot: '[ Empty ]'
+ui.save_load.overwrite_prompt: '{slot_id} is already occupied!\nOverwrite?'
+ui.save_load.overwrite_options: '[ Y ] Yes, Overwrite        [ N / ESC ] Cancel'

@@ -90,3 +90,23 @@ class TestInkRunner:
         runner = InkRunner(json_file_path=STORY_FILE)
         with pytest.raises(InkEvaluationError, match="Failed to get variable"):
             runner.get_variable(var_name="non_existent_variable_xyz")
+
+    def test_export_and_import_state(self):
+        runner = InkRunner(json_file_path=STORY_FILE)
+        runner.set_variable(var_name="has_key", value=True)
+        saved_state = runner.export_state()
+        assert isinstance(saved_state, str)
+        assert len(saved_state) > 0
+
+        # Create fresh runner and restore state
+        restored_runner = InkRunner(json_file_path=STORY_FILE)
+        assert restored_runner.get_variable(var_name="has_key") is False
+        restored_runner.import_state(state=saved_state)
+        assert restored_runner.get_variable(var_name="has_key") is True
+
+    def test_export_import_uninitialized_raises(self):
+        empty_runner = InkRunner()
+        with pytest.raises(InkEvaluationError, match="No story loaded"):
+            empty_runner.export_state()
+        with pytest.raises(InkEvaluationError, match="No story loaded"):
+            empty_runner.import_state(state="some_state")

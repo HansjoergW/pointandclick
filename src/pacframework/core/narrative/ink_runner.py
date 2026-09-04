@@ -152,3 +152,40 @@ class InkRunner:
             logger.debug("Set Ink variable '%s' = %s", var_name, value)
         except Exception as e:
             raise InkEvaluationError(knot_name=var_name, message=f"Failed to set variable: {e}") from e
+
+    def export_state(self) -> str:
+        """Export current Ink runtime state as a serialized string.
+
+        Returns:
+            Serialized JSON state string of the Ink runtime.
+
+        Raises:
+            InkEvaluationError: If no story is loaded or state export fails.
+        """
+        if not self.story:
+            raise InkEvaluationError(knot_name="STATE_EXPORT", message="No story loaded")
+
+        try:
+            state_str = self.story.save_state()
+            logger.debug("Exported Ink story state (%d chars)", len(state_str))
+            return state_str
+        except Exception as e:
+            raise InkEvaluationError(knot_name="STATE_EXPORT", message=f"Failed to export state: {e}") from e
+
+    def import_state(self, *, state: str) -> None:
+        """Import a previously exported Ink runtime state.
+
+        Args:
+            state: Serialized JSON state string of the Ink runtime.
+
+        Raises:
+            InkEvaluationError: If no story is loaded or state import fails.
+        """
+        if not self.story:
+            raise InkEvaluationError(knot_name="STATE_IMPORT", message="No story loaded")
+
+        try:
+            self.story.load_state(state)
+            logger.debug("Imported Ink story state (%d chars)", len(state))
+        except Exception as e:
+            raise InkEvaluationError(knot_name="STATE_IMPORT", message=f"Failed to import state: {e}") from e

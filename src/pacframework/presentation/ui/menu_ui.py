@@ -4,7 +4,7 @@ Provides a top bar overlay section displaying actions: Load, Save, Quit, About, 
 """
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 import arcade
 
@@ -25,6 +25,8 @@ class DefaultMenuUI(arcade.Section):
         screen_width: int = 640,
         screen_height: int = 360,
         loc: LocalizationManager | None = None,
+        on_save: Callable[[], None] | None = None,
+        on_load: Callable[[], None] | None = None,
     ) -> None:
         """Initialize the MenuUI section overlay.
 
@@ -34,6 +36,8 @@ class DefaultMenuUI(arcade.Section):
             screen_width: Viewport width.
             screen_height: Viewport height.
             loc: Optional LocalizationManager instance.
+            on_save: Optional callback triggered by the Save menu action.
+            on_load: Optional callback triggered by the Load menu action.
         """
         top_y = screen_height - bar_height
         try:
@@ -55,6 +59,8 @@ class DefaultMenuUI(arcade.Section):
         self.screen_width: int = screen_width
         self.screen_height: int = screen_height
         self.loc: LocalizationManager | None = loc
+        self.on_save: Callable[[], None] | None = on_save
+        self.on_load: Callable[[], None] | None = on_load
         self.actions: list[MenuAction] = list(actions) if actions is not None else self._default_actions()
         if self.loc:
             self.loc.add_language_changed_listener(listener=self._on_language_changed)
@@ -85,8 +91,8 @@ class DefaultMenuUI(arcade.Section):
         lang_lbl = f"Lang: {curr_lang}"
 
         return [
-            MenuAction(id="load", label=load_lbl, callback=lambda: None),
-            MenuAction(id="save", label=save_lbl, callback=lambda: None),
+            MenuAction(id="load", label=load_lbl, callback=self.on_load or (lambda: None)),
+            MenuAction(id="save", label=save_lbl, callback=self.on_save or (lambda: None)),
             MenuAction(id="language", label=lang_lbl, callback=self._toggle_language),
             MenuAction(id="quit", label=quit_lbl, callback=lambda: arcade.exit()),
             MenuAction(id="about", label=about_lbl, callback=lambda: None),

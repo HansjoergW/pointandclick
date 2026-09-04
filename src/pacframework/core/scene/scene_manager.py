@@ -70,6 +70,11 @@ class SceneManager:
         self.entities: dict[str, Any] = {}
         self.condition_evaluator: Callable[[str], Any] | None = condition_evaluator
 
+    @property
+    def current_scene_id(self) -> str | None:
+        """Identifier of the currently active scene."""
+        return self.current_scene.id if self.current_scene else None
+
     def load_scene(self, *, scene_id: str) -> SceneModel:
         """Load a scene definition using SceneLoader and set as active.
 

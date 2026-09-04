@@ -230,3 +230,42 @@ def test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates(defaul
     assert gy == pytest.approx(180.0)
 
     win.close()
+
+
+def test_pac_gameplay_view_save_and_load_roundtrip(default_config: PACGameConfig, tmp_path: Path):
+    """Verify PACGameplayView save_game, load_game, and modal dialog integration."""
+    from pacframework.core.savegame import SaveGameManager
+
+    save_mgr = SaveGameManager(save_dir=tmp_path / "view_saves")
+    win = arcade.Window(width=640, height=360, visible=False)
+    view = PACGameplayView(config=default_config, save_manager=save_mgr)
+    win.show_view(new_view=view)
+    view.setup(starting_scene="scene_primary")
+
+    # Modify state: move player, add item, update time
+    view.player.set_position(position=Point(x=350.0, y=120.0))
+    view.player.facing_direction = "up"
+    view.on_update(delta_time=15.0)
+
+    # Save via F5 shortcut
+    view.on_key_press(arcade.key.F5, 0)
+    assert save_mgr.slot_exists(slot_id="quicksave")
+
+    # Change scene & player position
+    view.change_scene(target_scene="scene_secondary", player_pos=Point(x=50.0, y=50.0))
+    assert view.scene_manager.current_scene_id == "scene_secondary"
+
+    # Restore via F9 shortcut
+    view.on_key_press(arcade.key.F9, 0)
+    assert view.scene_manager.current_scene_id == "scene_primary"
+    assert view.player.position.x == 350.0
+    assert view.player.position.y == 120.0
+    assert view.player.facing_direction == "up"
+
+    # Modal dialog open/close
+    view.open_save_dialog()
+    assert view.save_load_dialog.enabled is True
+    view.on_key_press(arcade.key.ESCAPE, 0)
+    assert view.save_load_dialog.enabled is False
+
+    win.close()

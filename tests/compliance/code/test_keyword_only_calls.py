@@ -147,6 +147,15 @@ ALLOWED_METHODS = {
     "suppress",
     "heappop",
     "heappush",
+    # Datetime / Time
+    "now",
+    "strftime",
+    "strptime",
+    # Image / PIL / Bink
+    "resize",
+    "save",
+    "load_state",
+    "save_state",
     # JSON / YAML / Toml / Pydantic
     "loads",
     "dumps",
@@ -196,6 +205,8 @@ ALLOWED_METHODS = {
     "on_mouse_release",
     "on_mouse_motion",
     "on_key_press",
+    "on_save_slot",
+    "on_load_slot",
 }
 
 

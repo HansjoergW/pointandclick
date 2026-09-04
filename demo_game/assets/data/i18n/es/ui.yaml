@@ -5,3 +5,9 @@ ui.menu.about: Acerca de
 ui.menu.language: 'Idioma: Español'
 ui.dialog.prompt: '[ Clic / ESPACIO ]'
 ui.inventory.title: Inventario
+ui.save_load.title_save: Guardar Partida
+ui.save_load.title_load: Cargar Partida
+ui.save_load.close_hint: '[ESC] Cerrar'
+ui.save_load.empty_slot: '[ Vacío ]'
+ui.save_load.overwrite_prompt: '¡{slot_id} ya está ocupado!\n¿Sobrescribir?'
+ui.save_load.overwrite_options: '[ S / Y ] Sí, Sobrescribir        [ N / ESC ] Cancelar'

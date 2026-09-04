@@ -75,3 +75,25 @@ def test_action_not_available_error():
 
     exc2 = ActionNotAvailableError(action="cast_spell", message="Character has no wand")
     assert "Character has no wand" in str(exc2)
+
+
+def test_savegame_errors():
+    from pacframework.exceptions import (
+        SaveGameCorruptedError,
+        SaveGameError,
+        SaveSlotNotFoundError,
+    )
+
+    base_err = SaveGameError(message="disk full")
+    assert isinstance(base_err, EngineError)
+    assert "disk full" in str(base_err)
+
+    corrupt_err = SaveGameCorruptedError(path="saves/slot_01.yaml", message="invalid yaml")
+    assert isinstance(corrupt_err, SaveGameError)
+    assert corrupt_err.path == "saves/slot_01.yaml"
+    assert "Corrupted savegame 'saves/slot_01.yaml': invalid yaml" in str(corrupt_err)
+
+    not_found_err = SaveSlotNotFoundError(slot_id="slot_99")
+    assert isinstance(not_found_err, SaveGameError)
+    assert not_found_err.slot_id == "slot_99"
+    assert "Save slot 'slot_99' not found" in str(not_found_err)

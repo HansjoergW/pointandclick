@@ -2,6 +2,7 @@
 
 import contextlib
 import logging
+from pathlib import Path
 
 import arcade
 
@@ -12,6 +13,7 @@ from pacframework.core.inventory import InventoryManager
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.narrative.ink_runner import InkRunner
 from pacframework.core.navigation.geometry import Dimension, Point, Updatable
+from pacframework.core.savegame import SaveGameData, SaveGameManager, SaveMetadata
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.camera_controller import CameraController
@@ -24,6 +26,7 @@ from pacframework.presentation.ui.protocols import (
     InventoryUIProtocol,
     MenuUIProtocol,
 )
+from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI, SaveLoadMode
 from pacframework.presentation.ui.scene_section import SceneSection
 from pacframework.presentation.viewport import ViewportManager
 from pacframework.rendering.animation.lpc import LPCSpriteSheet
@@ -44,6 +47,7 @@ class PACGameplayView(arcade.View):
         ink_runner: InkRunner | None = None,
         cutscene_runner: CutsceneRunner | None = None,
         loc: LocalizationManager | None = None,
+        save_manager: SaveGameManager | None = None,
         ui: UIContainer | None = None,
         dialog_ui: DialogUIProtocol | None = None,
         inventory_ui: InventoryUIProtocol | None = None,
@@ -61,6 +65,8 @@ class PACGameplayView(arcade.View):
         self.scene_manager = self._init_scene_manager(config=config, scene_manager=scene_manager)
         self.inventory = self._init_inventory(config=config, inventory=inventory)
         self.player = self._init_player(config=config, player=player)
+        self.save_manager = save_manager or SaveGameManager(save_dir=config.save_directory, max_slots=config.max_slots)
+        self.playtime_seconds: float = 0.0
 
         self._init_ui_subsystems(config=config, ui=ui, dialog_ui=dialog_ui, inventory_ui=inventory_ui, menu_ui=menu_ui)
         self._init_viewports_and_cameras(config=config, cutscene_runner=cutscene_runner)
@@ -124,6 +130,18 @@ class PACGameplayView(arcade.View):
         inventory_ui: InventoryUIProtocol | None,
         menu_ui: MenuUIProtocol | None,
     ) -> None:
+        def _handle_dialog_save(slot_id: str) -> None:
+            self.save_game(slot_id=slot_id)
+
+        self.save_load_dialog = SaveLoadModalUI(
+            save_manager=self.save_manager,
+            screen_width=config.virtual_width,
+            screen_height=config.virtual_height,
+            loc=self.loc,
+            on_save_slot=_handle_dialog_save,
+            on_load_slot=lambda slot_id: self.load_game(slot_id=slot_id),
+        )
+
         if ui is not None:
             self.dialog_ui = ui.dialog_ui
             self.inventory_ui = ui.inventory_ui
@@ -145,6 +163,8 @@ class PACGameplayView(arcade.View):
             screen_width=config.virtual_width,
             screen_height=config.virtual_height,
             loc=self.loc,
+            on_save=lambda: self.open_save_dialog(),
+            on_load=lambda: self.open_load_dialog(),
         )
 
     def _init_viewports_and_cameras(
@@ -207,6 +227,8 @@ class PACGameplayView(arcade.View):
                 self.section_manager.add_section(self.menu_ui)
             if isinstance(self.dialog_ui, arcade.Section):
                 self.section_manager.add_section(self.dialog_ui)
+            if isinstance(self.save_load_dialog, arcade.Section):
+                self.section_manager.add_section(self.save_load_dialog)
         except RuntimeError:
             pass
 
@@ -310,11 +332,12 @@ class PACGameplayView(arcade.View):
             resolved_text = self.loc.t(key=dialog_payload, default=dialog_payload) if self.loc else dialog_payload
             self.dialog_ui.show_dialog(text=resolved_text, speaker=resolved_speaker)
 
-    def change_scene(self, *, target_scene: str) -> None:
+    def change_scene(self, *, target_scene: str, player_pos: Point | None = None) -> None:
         """Switch active scene and set player spawn position based on exit/entrance point.
 
         Args:
             target_scene: Target scene ID to load.
+            player_pos: Optional explicit player spawn position override.
         """
         previous_scene = self.scene_manager.current_scene.id if self.scene_manager.current_scene else None
 
@@ -323,9 +346,12 @@ class PACGameplayView(arcade.View):
         self.scene_manager.register_entity(entity_id="player", entity=self.player)
         self.scene_section._update_scene_assets()
 
-        # Set player spawn position dynamically based on entrances mapping
+        # Set player spawn position dynamically based on entrances mapping or explicit player_pos
         spawned = False
-        if previous_scene and scene.player.entrances and previous_scene in scene.player.entrances:
+        if player_pos is not None:
+            self.player.set_position(position=player_pos)
+            spawned = True
+        elif previous_scene and scene.player.entrances and previous_scene in scene.player.entrances:
             entrance = scene.player.entrances[previous_scene]
             if entrance:
                 self.player.set_position(position=entrance.position)
@@ -453,6 +479,7 @@ class PACGameplayView(arcade.View):
         Args:
             delta_time: Elapsed frame time in seconds.
         """
+        self.playtime_seconds += delta_time
         self.player.update(delta_time=delta_time)
         if hasattr(self, "cutscene_runner"):
             self.cutscene_runner.update(delta_time=delta_time)
@@ -566,9 +593,11 @@ class PACGameplayView(arcade.View):
             self.menu_ui.on_draw()
         if self.dialog_ui.active:
             self.dialog_ui.on_draw()
+        if hasattr(self, "save_load_dialog") and self.save_load_dialog.enabled:
+            self.save_load_dialog.on_draw()
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
-        """Delegate unprojected mouse clicks to active section (modal dialogue, menu, inventory, or scene).
+        """Delegate unprojected mouse clicks to active section (modal dialogue, save/load, menu, inventory, or scene).
 
         Args:
             x: Physical click X coordinate.
@@ -577,6 +606,10 @@ class PACGameplayView(arcade.View):
             modifiers: Active modifier keys.
         """
         virt_x, virt_y = self.screen_to_world(screen_x=x, screen_y=y)
+
+        if hasattr(self, "save_load_dialog") and self.save_load_dialog.enabled:
+            self.save_load_dialog.on_mouse_press(virt_x, virt_y, button, modifiers)
+            return
 
         if hasattr(self, "cutscene_runner") and self.cutscene_runner.is_active():
             if self.dialog_ui.active:
@@ -632,18 +665,130 @@ class PACGameplayView(arcade.View):
             self.window.set_fullscreen(fullscreen)
             self._setup_cameras()
 
+    def open_save_dialog(self) -> None:
+        """Open the modal save dialog overlay."""
+        # Capture scene thumbnail before modal overlay becomes visible
+        self._pending_save_thumbnail = self.capture_thumbnail_bytes()
+        if hasattr(self, "save_load_dialog"):
+            self.save_load_dialog.open(mode=SaveLoadMode.SAVE)
+
+    def open_load_dialog(self) -> None:
+        """Open the modal load dialog overlay."""
+        if hasattr(self, "save_load_dialog"):
+            self.save_load_dialog.open(mode=SaveLoadMode.LOAD)
+
+    def capture_thumbnail_bytes(self) -> bytes | None:
+        """Capture and downscale current screen buffer to PNG bytes for save thumbnails.
+
+        Returns:
+            PNG byte string or None if headless/unavailable.
+        """
+        import io
+
+        from PIL import Image
+
+        try:
+            if self.window is not None:
+                # If save dialog is currently visible, temporarily disable it and re-render clean scene
+                modal_was_enabled = hasattr(self, "save_load_dialog") and self.save_load_dialog.enabled
+                if modal_was_enabled:
+                    self.save_load_dialog.enabled = False
+                    self.on_draw()
+
+                img = arcade.get_image()
+
+                if modal_was_enabled:
+                    self.save_load_dialog.enabled = True
+                    self.on_draw()
+
+                thumb = img.resize((320, 180), resample=Image.Resampling.LANCZOS)
+                buf = io.BytesIO()
+                thumb.save(buf, format="PNG")
+                return buf.getvalue()
+        except Exception as e:
+            logger.debug("Could not capture thumbnail: %s", e)
+        return None
+
+    def save_game(self, *, slot_id: str = "quicksave") -> Path:
+        """Serialize and persist current gameplay state to a slot.
+
+        Args:
+            slot_id: Unique slot ID.
+
+        Returns:
+            Path of the written savegame file.
+        """
+        scene_id = self.scene_manager.current_scene_id or self.config.starting_scene
+        scene_title = scene_id
+
+        ink_state = self.ink_runner.export_state() if self.ink_runner and self.ink_runner.story else ""
+        metadata = SaveMetadata(
+            slot_id=slot_id,
+            playtime_seconds=self.playtime_seconds,
+            scene_title=scene_title,
+            scene_id=scene_id,
+        )
+        game_state = SaveGameData(
+            metadata=metadata,
+            scene_id=scene_id,
+            player_position=(self.player.position.x, self.player.position.y),
+            player_facing=self.player.current_direction,
+            inventory=list(self.inventory.items),
+            ink_state=ink_state,
+        )
+        thumbnail = getattr(self, "_pending_save_thumbnail", None) or self.capture_thumbnail_bytes()
+        self._pending_save_thumbnail = None
+        saved_path = self.save_manager.save_slot(slot_id=slot_id, game_state=game_state, thumbnail_data=thumbnail)
+        logger.info("Saved game state to slot '%s' at: %s", slot_id, saved_path)
+        return saved_path
+
+    def load_game(self, *, slot_id: str = "quicksave") -> None:
+        """Load and restore gameplay state from a slot.
+
+        Args:
+            slot_id: Unique slot ID.
+        """
+        state = self.save_manager.load_slot(slot_id=slot_id)
+
+        # 1. Restore Ink narrative state
+        if state.ink_state and self.ink_runner and isinstance(state.ink_state, str):
+            self.ink_runner.import_state(state=state.ink_state)
+
+        # 2. Restore Inventory items
+        self.inventory.set_items(item_ids=state.inventory)
+
+        # 3. Restore Scene and Player
+        self.change_scene(
+            target_scene=state.scene_id,
+            player_pos=Point(x=state.player_position[0], y=state.player_position[1]),
+        )
+        self.player.current_direction = str(state.player_facing)
+        self.playtime_seconds = state.metadata.playtime_seconds
+        logger.info("Restored game state from slot '%s' (scene: %s)", slot_id, state.scene_id)
+
     def on_key_press(self, symbol: int, modifiers: int) -> None:
-        """Delegate keyboard events (modal dialogue advance, debug toggles, fullscreen shortcut).
+        """Delegate keyboard events (modal dialogue advance, save/load shortcuts, debug toggles).
 
         Args:
             symbol: Key symbol pressed.
             modifiers: Active modifier keys.
         """
+        if hasattr(self, "save_load_dialog") and self.save_load_dialog.enabled:
+            self.save_load_dialog.on_key_press(symbol, modifiers)
+            return
+
         if self.dialog_ui.active:
             self.dialog_ui.on_key_press(symbol, modifiers)
             return
 
-        if symbol == arcade.key.F3:
+        if symbol == arcade.key.F5:
+            self.save_game(slot_id="quicksave")
+        elif symbol == arcade.key.F9:
+            try:
+                self.load_game(slot_id="quicksave")
+            except Exception as e:
+                logger.warning("Failed to quickload: %s", e)
+        elif symbol == arcade.key.F3:
             self.scene_section.debug_mode = not self.scene_section.debug_mode
         elif symbol == arcade.key.F11:
             self.toggle_fullscreen()

@@ -5,3 +5,9 @@ ui.menu.about: 情報
 ui.menu.language: '言語: 日本語'
 ui.dialog.prompt: '[ クリック / スペース ]'
 ui.inventory.title: 持ち物
+ui.save_load.title_save: ゲームを保存
+ui.save_load.title_load: ゲームを読み込む
+ui.save_load.close_hint: '[ESC] 閉じる'
+ui.save_load.empty_slot: '[ 空き ]'
+ui.save_load.overwrite_prompt: '{slot_id} は既に使用されています！\n上書きしますか？'
+ui.save_load.overwrite_options: '[ Y ] はい、上書きする        [ N / ESC ] キャンセル'

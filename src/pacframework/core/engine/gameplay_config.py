@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 
 
 class GameplayConfig(BaseModel):
-    """Configuration for starting scene, player initial position and items."""
+    """Configuration for starting scene, player initial position, items, and savegame settings."""
 
     starting_scene: str = Field(default="room_street", description="ID of the starting scene.")
     player_start_position: tuple[float, float] = Field(
@@ -14,3 +14,5 @@ class GameplayConfig(BaseModel):
     fallback_use_item_payload: str = Field(
         default="ink:fallback_use_item", description="Fallback narrative payload for unmatched item interactions."
     )
+    save_directory: str = Field(default="saves", description="Directory path for storing savegame files.")
+    max_slots: int = Field(default=10, description="Maximum number of player savegame slots.")

@@ -5,3 +5,9 @@ ui.menu.about: Über
 ui.menu.language: 'Sprache: Deutsch'
 ui.dialog.prompt: '[ Klick / LEERTASTE ]'
 ui.inventory.title: Inventar
+ui.save_load.title_save: Spiel Speichern
+ui.save_load.title_load: Spiel Laden
+ui.save_load.close_hint: '[ESC] Schließen'
+ui.save_load.empty_slot: '[ Leer ]'
+ui.save_load.overwrite_prompt: '{slot_id} ist bereits belegt!\nÜberschreiben?'
+ui.save_load.overwrite_options: '[ J ] Ja, Überschreiben        [ N / ESC ] Abbrechen'

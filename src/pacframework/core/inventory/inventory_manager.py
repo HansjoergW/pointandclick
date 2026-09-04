@@ -103,3 +103,12 @@ class InventoryManager:
             info["name"] = self.loc.t(key=raw_name, default=raw_name)
             info["description"] = self.loc.t(key=raw_desc, default=raw_desc)
         return info
+
+    def set_items(self, *, item_ids: list[str]) -> None:
+        """Replace current inventory items with a list of item IDs.
+
+        Args:
+            item_ids: List of item identifiers to set in inventory.
+        """
+        self.items = [item_id for item_id in item_ids if item_id in self.item_db or not self.item_db]
+        logger.debug("Set inventory items: %s", self.items)

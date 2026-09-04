@@ -103,8 +103,18 @@ class PACGameConfig(BaseModel):
 
     @property
     def player_start_position(self) -> tuple[float, float]:
-        """Initial player position in world space."""
+        """Initial spawn coordinates for player."""
         return self.gameplay.player_start_position
+
+    @property
+    def save_directory(self) -> Path:
+        """Directory for storing savegame files."""
+        return Path(self.gameplay.save_directory)
+
+    @property
+    def max_slots(self) -> int:
+        """Maximum number of save slots."""
+        return self.gameplay.max_slots
 
     @property
     def initial_items(self) -> list[str]:

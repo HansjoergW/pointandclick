@@ -68,3 +68,28 @@ class ActionNotAvailableError(EngineError):
         self.action = action
         detail = f": {message}" if message else ""
         super().__init__(f"Action '{action}' is not available{detail}")
+
+
+class SaveGameError(EngineError):
+    """Base exception for savegame operations."""
+
+    def __init__(self, *, message: str = "") -> None:
+        self.message = message
+        super().__init__(f"Savegame error: {message}" if message else "Savegame error occurred")
+
+
+class SaveGameCorruptedError(SaveGameError):
+    """Raised when a savegame file is corrupted or fails schema validation."""
+
+    def __init__(self, *, path: str, message: str = "") -> None:
+        self.path = path
+        detail = f": {message}" if message else ""
+        super().__init__(message=f"Corrupted savegame '{path}'{detail}")
+
+
+class SaveSlotNotFoundError(SaveGameError):
+    """Raised when a requested save slot does not exist."""
+
+    def __init__(self, *, slot_id: str) -> None:
+        self.slot_id = slot_id
+        super().__init__(message=f"Save slot '{slot_id}' not found")
