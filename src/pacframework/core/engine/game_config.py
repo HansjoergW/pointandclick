@@ -117,16 +117,32 @@ class PACGameConfig(BaseModel):
         return self.gameplay.fallback_use_item_payload
 
     def get_window_config(self) -> WindowConfig:
-        """Extract WindowConfig subset."""
+        """Extract WindowConfig subset.
+
+        Returns:
+            The WindowConfig instance.
+        """
         return self.window
 
     def get_resolution_config(self) -> ResolutionConfig:
-        """Extract ResolutionConfig subset."""
+        """Extract ResolutionConfig subset.
+
+        Returns:
+            The ResolutionConfig instance.
+        """
         return self.resolution
 
     @classmethod
     def from_dict(cls, *, data: dict[str, Any], base_dir: Path | None = None) -> "PACGameConfig":
-        """Construct PACGameConfig from dictionary with optional base directory for relative assets_dir."""
+        """Construct PACGameConfig from dictionary with optional base directory for relative assets_dir.
+
+        Args:
+            data: Dictionary containing configuration sections (assets, window, gameplay, resolution, i18n).
+            base_dir: Optional base directory to resolve relative paths against.
+
+        Returns:
+            The loaded and validated PACGameConfig instance.
+        """
         raw_dict = dict(data)
         effective_assets_dir: Path | None = None
 

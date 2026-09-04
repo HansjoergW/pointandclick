@@ -68,7 +68,16 @@ class EllipseMovementController(MovementController):
         render_y_offset: float | None = None,
         **kwargs: object,
     ) -> "EllipseMovementController":
-        """Factory method to instantiate controller from config."""
+        """Factory method to instantiate controller from config.
+
+        Args:
+            config: Ellipse movement configuration model.
+            render_y_offset: Optional base render Y offset.
+            **kwargs: Additional keyword arguments.
+
+        Returns:
+            The instantiated EllipseMovementController.
+        """
         effective_offset = config.render_y_offset if render_y_offset is None else render_y_offset
         return cls(
             center=config.center,
@@ -147,6 +156,12 @@ class EllipseMovementController(MovementController):
             self._drift_persistence_steps = 1
 
     def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
+        """Advance entity orbital position and stochastic drift along the ellipse.
+
+        Args:
+            delta_time: Time elapsed in seconds since the last frame.
+            entity: The controlled MovingEntity instance.
+        """
         if entity.paused:
             return
 

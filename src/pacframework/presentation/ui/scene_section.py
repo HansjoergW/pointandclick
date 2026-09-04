@@ -191,7 +191,12 @@ class SceneSection(arcade.Section):
                 logger.debug("Skipping layer draw (no window context or mock texture): %s", e)
 
     def draw_background(self, *, screen_width: int, screen_height: int) -> None:
-        """Render the scene background layer."""
+        """Render the scene background layer.
+
+        Args:
+            screen_width: Width of the render screen.
+            screen_height: Height of the render screen.
+        """
         if self._background_texture:
             try:
                 scene = self.scene_manager.current_scene
@@ -208,7 +213,12 @@ class SceneSection(arcade.Section):
                 logger.debug("Skipping draw_background (no window context): %s", e)
 
     def draw_foreground(self, *, screen_width: int, screen_height: int) -> None:
-        """Render the scene foreground layer (on top of player)."""
+        """Render the scene foreground layer (on top of player).
+
+        Args:
+            screen_width: Width of the render screen.
+            screen_height: Height of the render screen.
+        """
         if self._foreground_texture:
             try:
                 scene = self.scene_manager.current_scene

@@ -20,5 +20,14 @@ def register_drawable(
     config_model: type[BaseModel] | None = None,
     factory: DrawableFactory | None = None,
 ) -> Any:
-    """Register a drawable type in the global drawable_registry."""
+    """Register a drawable type in the global drawable_registry.
+
+    Args:
+        type_name: Unique identifier string for the drawable component type.
+        config_model: Pydantic configuration model class.
+        factory: Optional factory callable to instantiate the drawable.
+
+    Returns:
+        The registered component or decorator function.
+    """
     return drawable_registry.register(type_name=type_name, config_model=config_model, factory=factory)

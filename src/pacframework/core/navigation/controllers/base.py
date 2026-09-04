@@ -16,7 +16,12 @@ class MovementController(ABC):
 
     @abstractmethod
     def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
-        """Update position, direction, and animation state of the entity."""
+        """Update position, direction, and animation state of the entity.
+
+        Args:
+            delta_time: Time elapsed in seconds since the last frame.
+            entity: The MovingEntity being controlled.
+        """
         pass
 
     @property
@@ -53,7 +58,15 @@ class NavigableMovementController(Protocol):
         on_arrival: Callable[[], None] | None = None,
         obstacles: Sequence[Polygon] | None = None,
     ) -> None:
-        """Calculate and initiate path towards target coordinates."""
+        """Calculate and initiate path towards target coordinates.
+
+        Args:
+            entity: The target entity to navigate.
+            target: The destination Point coordinates.
+            walkbox: Optional walkbox constraint.
+            on_arrival: Optional callback invoked upon arrival.
+            obstacles: Optional obstacle polygons to navigate around.
+        """
         ...
 
 
@@ -61,7 +74,12 @@ class StaticMovementController(MovementController):
     """Movement controller for static entities."""
 
     def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
-        """No-op update for static entities."""
+        """No-op update for static entities.
+
+        Args:
+            delta_time: Time elapsed in seconds since the last frame.
+            entity: The MovingEntity instance.
+        """
         pass
 
     @property

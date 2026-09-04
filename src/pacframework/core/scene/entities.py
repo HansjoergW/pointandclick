@@ -25,11 +25,26 @@ class SpriteSheetAnimator(Protocol):
     frame_height: int
 
     def get_animation_textures(self, *, action: Any, direction: Any = None) -> list[Any]:
-        """Retrieve the list of texture frames for a specific action and direction."""
+        """Retrieve the list of texture frames for a specific action and direction.
+
+        Args:
+            action: The animation action identifier.
+            direction: Optional direction identifier.
+
+        Returns:
+            List of texture objects for the frame sequence.
+        """
         ...
 
     def get_idle_texture(self, *, direction: Any = None) -> Any:
-        """Retrieve the idle/standing frame texture."""
+        """Retrieve the idle/standing frame texture.
+
+        Args:
+            direction: Optional direction identifier.
+
+        Returns:
+            The idle texture frame.
+        """
         ...
 
 
@@ -76,11 +91,19 @@ class Entity:
         return (min_x, min_y, max_x, max_y)
 
     def get_ground_pivot(self) -> int:
-        """Get the Y coordinate of the entity's ground pivot point for sorting."""
+        """Get the Y coordinate of the entity's ground pivot point for sorting.
+
+        Returns:
+            The rounded integer Y ground pivot coordinate.
+        """
         return round(self.y + self.ground_offset)
 
     def set_position(self, *, position: Point) -> None:
-        """Set position directly using a Point."""
+        """Set position directly using a Point.
+
+        Args:
+            position: The target Point position.
+        """
         self.x = position.x
         self.y = position.y
 
@@ -139,7 +162,14 @@ class MovingEntity(Entity):
         self.current_action: str | None = None
 
     def get_relative_bounding_box(self, *, min_size: float = 16.0) -> tuple[float, float, float, float]:
-        """Calculate the snug relative bounding box taking perspective/dynamic scale into account."""
+        """Calculate the snug relative bounding box taking perspective/dynamic scale into account.
+
+        Args:
+            min_size: Minimum pixel dimension.
+
+        Returns:
+            Tuple of (min_x, min_y, max_x, max_y) relative coordinates.
+        """
         return super().get_relative_bounding_box(min_size=min_size)
 
     @property
@@ -213,7 +243,11 @@ class MovingEntity(Entity):
         return self.movement_controller.is_moving
 
     def set_position(self, *, position: Point) -> None:
-        """Set position directly and clear active movement."""
+        """Set position directly and clear active movement.
+
+        Args:
+            position: The target Point coordinate.
+        """
         super().set_position(position=position)
         self.waypoints.clear()
         self.on_arrival = None
@@ -226,7 +260,14 @@ class MovingEntity(Entity):
         on_arrival: Callable[[], None] | None = None,
         obstacles: Sequence[Polygon] | None = None,
     ) -> None:
-        """Navigate to target coordinates using the active controller if navigable."""
+        """Navigate to target coordinates using the active controller if navigable.
+
+        Args:
+            target: Destination Point coordinates.
+            walkbox: Optional walkbox constraint.
+            on_arrival: Optional callback invoked upon arrival.
+            obstacles: Optional obstacle polygons to navigate around.
+        """
         if isinstance(self.movement_controller, NavigableMovementController):
             self.movement_controller.set_destination(
                 entity=self,
@@ -243,7 +284,11 @@ class MovingEntity(Entity):
             )
 
     def update(self, *, delta_time: float) -> None:
-        """Advance entity movement and animation via its active movement controller."""
+        """Advance entity movement and animation via its active movement controller.
+
+        Args:
+            delta_time: Time elapsed in seconds since the last frame.
+        """
         if self.paused:
             return
 

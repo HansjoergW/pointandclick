@@ -349,7 +349,18 @@ def find_path(
     obstacles: Sequence[Polygon] | None = None,
     character_radius: float = 12.0,
 ) -> list[Point]:
-    """Find a walkable path from start to end within the walkbox polygon, navigating around obstacles."""
+    """Find a walkable path from start to end within the walkbox polygon, navigating around obstacles.
+
+    Args:
+        start: Starting Point coordinate.
+        end: Desired target Point coordinate.
+        walkbox: Optional walkbox Polygon constraining movement.
+        obstacles: Optional sequence of obstacle Polygons to navigate around.
+        character_radius: Clearance radius around obstacle and walkbox boundaries.
+
+    Returns:
+        List of Point waypoints forming the smoothed path.
+    """
     obs_list = list(obstacles) if obstacles else []
 
     target = end

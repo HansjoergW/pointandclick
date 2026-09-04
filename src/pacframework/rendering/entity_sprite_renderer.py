@@ -17,7 +17,14 @@ class EntitySpriteRenderer:
 
     @staticmethod
     def get_current_direction(*, entity: MovingEntity) -> AnimationDirection:
-        """Calculate the current facing direction based on the entity's facing_angle."""
+        """Calculate the current facing direction based on the entity's facing_angle.
+
+        Args:
+            entity: The moving entity whose facing angle is evaluated.
+
+        Returns:
+            The calculated AnimationDirection (NORTH, WEST, SOUTH, EAST).
+        """
         angle_deg = math.degrees(entity.facing_angle) % 360.0
         if 45.0 <= angle_deg < 135.0:
             return AnimationDirection.NORTH
@@ -112,7 +119,11 @@ class EntitySpriteRenderer:
 
     @classmethod
     def draw_entity(cls, *, entity: MovingEntity) -> None:
-        """Render character shadow and sprite or fallback vector shapes."""
+        """Render character shadow and sprite or fallback vector shapes.
+
+        Args:
+            entity: The moving entity to render.
+        """
         try:
             current_scale = getattr(entity, "current_scale", entity.scale)
             scale_factor = (current_scale / entity.scale) if entity.scale > 0 else 1.0

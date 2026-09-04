@@ -97,13 +97,24 @@ class DefaultMenuUI(arcade.Section):
         self.draw(screen_width=int(self.width), screen_height=int(self.bottom + self.height))
 
     def draw_background(self, *, screen_width: int, screen_height: int, bar_bottom: int) -> None:
-        """Render the background bar and border."""
+        """Render the background bar and border.
+
+        Args:
+            screen_width: Width of the screen.
+            screen_height: Height of the screen.
+            bar_bottom: Bottom Y coordinate of the menu bar.
+        """
         bar_rect = arcade.rect.LBWH(0, bar_bottom, screen_width, self.bar_height)
         arcade.draw_rect_filled(bar_rect, (20, 24, 34, 230))
         arcade.draw_line(0, bar_bottom, screen_width, bar_bottom, (80, 90, 110, 255), 2)
 
     def draw_button(self, *, action: MenuAction, rect: arcade.types.Rect) -> None:
-        """Render an individual menu action button."""
+        """Render an individual menu action button.
+
+        Args:
+            action: The menu action configuration.
+            rect: Rectangular bounds for the button.
+        """
         arcade.draw_rect_outline(rect, (90, 100, 120, 255), 1.0)
         arcade.draw_text(
             action.label,
@@ -116,7 +127,12 @@ class DefaultMenuUI(arcade.Section):
         )
 
     def draw(self, *, screen_width: int = 640, screen_height: int = 360) -> None:
-        """Render the menu bar graphics and action options."""
+        """Render the menu bar graphics and action options.
+
+        Args:
+            screen_width: Width of the render screen.
+            screen_height: Height of the render screen.
+        """
         if not self.enabled:
             return
 
@@ -137,12 +153,26 @@ class DefaultMenuUI(arcade.Section):
             logger.debug("Skipping MenuUI draw (no window context): %s", e)
 
     def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
-        """Handle mouse motion inside top menu bar."""
+        """Handle mouse motion inside top menu bar.
+
+        Args:
+            x: Mouse X coordinate.
+            y: Mouse Y coordinate.
+            dx: Movement delta X.
+            dy: Movement delta Y.
+        """
         self.mouse_x = x
         self.mouse_y = y
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
-        """Handle click on menu buttons."""
+        """Handle click on menu buttons.
+
+        Args:
+            x: Mouse click X coordinate.
+            y: Mouse click Y coordinate.
+            button: Mouse button pressed.
+            modifiers: Active modifier keys.
+        """
         if not self.enabled:
             return
 

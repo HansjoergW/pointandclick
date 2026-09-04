@@ -60,7 +60,13 @@ def schema_group() -> None:
     help="Output format: json or yaml (default: json).",
 )
 def export_cmd(*, out_dir: Path, schema_name: str | None, schema_format: str = "json") -> None:
-    """Export Pydantic models as standard JSON or YAML Schemas."""
+    """Export Pydantic models as standard JSON or YAML Schemas.
+
+    Args:
+        out_dir: Output directory where schema files will be saved.
+        schema_name: Optional single schema identifier to export.
+        schema_format: Output format ('json' or 'yaml').
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
 
     targets: dict[str, tuple[type[BaseModel], str, str]] = {}

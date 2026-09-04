@@ -5,7 +5,6 @@ supporting item selection for interaction with scene hotspots.
 """
 
 import logging
-from pathlib import Path
 from typing import Any
 
 import arcade
@@ -61,7 +60,7 @@ class DefaultInventoryUI(arcade.Section):
         self.hovered_item_id: str | None = None
         self.bar_height: int = bar_height
         self.slot_width: int = slot_width
-        self.texture_cache: dict[str, arcade.Texture] = {}
+        self.texture_cache: dict[str, arcade.Texture | None] = {}
         self.mouse_x: float = 0.0
         self.mouse_y: float = 0.0
 
@@ -99,7 +98,12 @@ class DefaultInventoryUI(arcade.Section):
         self.draw(screen_width=int(self.width), screen_height=int(self.height))
 
     def draw_background(self, *, screen_width: int, screen_height: int) -> None:
-        """Render inventory background bar and label."""
+        """Render inventory background bar and label.
+
+        Args:
+            screen_width: Width of the render screen.
+            screen_height: Height of the render screen.
+        """
         bar_bottom = 0
         bar_rect = arcade.rect.LBWH(0, bar_bottom, screen_width, self.bar_height)
         arcade.draw_rect_filled(bar_rect, (20, 24, 34, 230))
@@ -117,7 +121,13 @@ class DefaultInventoryUI(arcade.Section):
         )
 
     def draw_slot(self, *, item_id: str, rect: arcade.types.Rect, is_selected: bool) -> None:
-        """Render an individual item slot and its icon or text."""
+        """Render an individual item slot and its icon or text.
+
+        Args:
+            item_id: Unique identifier of the inventory item.
+            rect: Rectangular bounds for the slot.
+            is_selected: True if this slot is currently active/selected.
+        """
         slot_bg = (40, 48, 64, 255) if not is_selected else (60, 70, 95, 255)
         arcade.draw_rect_filled(rect, slot_bg)
 
@@ -148,7 +158,12 @@ class DefaultInventoryUI(arcade.Section):
             )
 
     def draw_tooltip(self, *, screen_width: int, screen_height: int) -> None:
-        """Render tooltip above cursor for hovered item."""
+        """Render tooltip above cursor for hovered item.
+
+        Args:
+            screen_width: Width of the render screen.
+            screen_height: Height of the render screen.
+        """
         if not self.hovered_item_id or not self.enabled:
             return
 
@@ -158,39 +173,39 @@ class DefaultInventoryUI(arcade.Section):
         tooltip_x = self.mouse_x
         tooltip_y = self.mouse_y + 20
         box_w = max(80, len(hovered_name) * 7 + 10)
-        box_h = 20
+        box_h = 24
 
-        if tooltip_x - box_w // 2 < 0:
-            tooltip_x = box_w // 2
-        elif tooltip_x + box_w // 2 > screen_width:
-            tooltip_x = screen_width - box_w // 2
+        bg_rect = arcade.rect.LBWH(tooltip_x, tooltip_y, box_w, box_h)
+        arcade.draw_rect_filled(bg_rect, (15, 18, 26, 230))
+        arcade.draw_rect_outline(bg_rect, (200, 180, 100, 255), 1)
 
-        tooltip_rect = arcade.rect.LBWH(tooltip_x - box_w // 2, tooltip_y, box_w, box_h)
-        arcade.draw_rect_filled(tooltip_rect, (30, 35, 45, 240))
-        arcade.draw_rect_outline(tooltip_rect, (150, 160, 180, 255), 1.0)
+        resolved_name = self.loc.t(key=hovered_name, default=hovered_name) if self.loc else hovered_name
         arcade.draw_text(
-            hovered_name,
-            tooltip_x,
+            resolved_name,
+            tooltip_x + (box_w // 2),
             tooltip_y + (box_h // 2),
             (255, 255, 255, 255),
-            font_size=8,
-            bold=True,
+            font_size=9,
             anchor_x="center",
             anchor_y="center",
         )
 
     def _get_cached_texture(self, *, icon_path: str) -> arcade.Texture | None:
         if icon_path not in self.texture_cache:
-            p = Path(icon_path)
-            if p.exists():
-                try:
-                    self.texture_cache[icon_path] = arcade.load_texture(p)
-                except Exception as e:
-                    logger.debug("Could not load texture %s: %s", icon_path, e)
+            try:
+                self.texture_cache[icon_path] = arcade.load_texture(icon_path)
+            except Exception as e:
+                logger.debug("Failed to load icon texture for %s: %s", icon_path, e)
+                self.texture_cache[icon_path] = None
         return self.texture_cache.get(icon_path)
 
     def draw(self, *, screen_width: int = 640, screen_height: int = 360) -> None:
-        """Render the inventory bar graphics and item slots."""
+        """Render the inventory bar graphics and item slots.
+
+        Args:
+            screen_width: Width of the render screen.
+            screen_height: Height of the render screen.
+        """
         if not self.enabled:
             return
 
@@ -217,7 +232,14 @@ class DefaultInventoryUI(arcade.Section):
             logger.debug("Skipping InventoryUI draw (no window context): %s", e)
 
     def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
-        """Handle mouse movement within bottom inventory bar to track hovered item."""
+        """Handle mouse movement within bottom inventory bar to track hovered item.
+
+        Args:
+            x: Screen X coordinate of mouse.
+            y: Screen Y coordinate of mouse.
+            dx: Movement delta X.
+            dy: Movement delta Y.
+        """
         self.mouse_x = x
         self.mouse_y = y
 
@@ -234,7 +256,14 @@ class DefaultInventoryUI(arcade.Section):
                 break
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
-        """Handle mouse click inside bottom inventory bar."""
+        """Handle mouse click inside bottom inventory bar.
+
+        Args:
+            x: Screen X coordinate of click.
+            y: Screen Y coordinate of click.
+            button: Mouse button pressed.
+            modifiers: Active modifier keys.
+        """
         if not self.enabled:
             return
 

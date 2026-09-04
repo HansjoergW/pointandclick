@@ -1,0 +1,159 @@
+"""Compliance test for CDE-PYT-016: Google-Style Docstring Completeness."""
+
+import ast
+from pathlib import Path
+
+import pytest
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+SRC_DIR = PROJECT_ROOT / "src" / "pacframework"
+
+
+class GoogleDocstringCompletenessVisitor(ast.NodeVisitor):
+    """AST visitor to verify Google-style docstring completeness for public functions and methods."""
+
+    def __init__(self, filepath: Path) -> None:
+        self.filepath = filepath
+        self.violations: list[str] = []
+        self._scope_depth: int = 0
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        if self._scope_depth == 0:
+            self._check_function(node)
+        self._scope_depth += 1
+        self.generic_visit(node)
+        self._scope_depth -= 1
+
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
+        if self._scope_depth == 0:
+            self._check_function(node)
+        self._scope_depth += 1
+        self.generic_visit(node)
+        self._scope_depth -= 1
+
+    def _check_function(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
+        if self._should_skip(node=node):
+            return
+
+        docstring = ast.get_docstring(node)
+        if not docstring:
+            self.violations.append(f"{self.filepath}:{node.lineno} Public function '{node.name}' has no docstring.")
+            return
+
+        self._check_args_documentation(node=node, docstring=docstring)
+        self._check_return_documentation(node=node, docstring=docstring)
+
+    def _should_skip(self, *, node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+        # Ignore private / protected functions
+        if node.name.startswith("_") and not (node.name.startswith("__") and node.name.endswith("__")):
+            return True
+
+        # Ignore dunder methods like __repr__, __eq__, __hash__, __str__, __init__
+        if node.name.startswith("__") and node.name.endswith("__"):
+            return True
+
+        # Check for decorators like @property, @*.setter, @abstractmethod, @model_validator, @field_validator
+        decorator_names: set[str] = set()
+        for dec in node.decorator_list:
+            if isinstance(dec, ast.Name):
+                decorator_names.add(dec.id)
+            elif isinstance(dec, ast.Attribute):
+                decorator_names.add(dec.attr)
+            elif isinstance(dec, ast.Call):
+                if isinstance(dec.func, ast.Name):
+                    decorator_names.add(dec.func.id)
+                elif isinstance(dec.func, ast.Attribute):
+                    decorator_names.add(dec.func.attr)
+
+        exempt_decorators = {"property", "setter", "getter", "model_validator", "field_validator"}
+        return bool(exempt_decorators & decorator_names)
+
+    def _check_args_documentation(self, *, node: ast.FunctionDef | ast.AsyncFunctionDef, docstring: str) -> None:
+        non_self_args = [
+            arg.arg
+            for arg in (node.args.posonlyargs + node.args.args + node.args.kwonlyargs)
+            if arg.arg not in {"self", "cls"}
+        ]
+        if node.args.vararg:
+            non_self_args.append(node.args.vararg.arg)
+        if node.args.kwarg:
+            non_self_args.append(node.args.kwarg.arg)
+
+        if not non_self_args:
+            return
+
+        if "Args:" not in docstring:
+            self.violations.append(
+                f"{self.filepath}:{node.lineno} Public function '{node.name}' accepts args {non_self_args} "
+                "but docstring lacks 'Args:' section."
+            )
+            return
+
+        self._validate_documented_args(node=node, docstring=docstring, expected_args=non_self_args)
+
+    def _validate_documented_args(
+        self,
+        *,
+        node: ast.FunctionDef | ast.AsyncFunctionDef,
+        docstring: str,
+        expected_args: list[str],
+    ) -> None:
+        import re
+
+        args_section = docstring.split("Args:", 1)[1]
+        for boundary in ("Returns:", "Raises:", "Yields:", "Examples:", "Note:", "Attributes:"):
+            if boundary in args_section:
+                args_section = args_section.split(boundary, 1)[0]
+
+        documented_args: set[str] = set()
+        for line in args_section.splitlines():
+            match = re.match(r"^\s{4,8}(\*?\*?\w+)\s*(?:\([^)]+\))?:", line)
+            if match:
+                raw_name = match.group(1).lstrip("*")
+                documented_args.add(raw_name)
+
+        expected_set = {arg.lstrip("*") for arg in expected_args}
+        missing_args = expected_set - documented_args
+        extra_args = documented_args - expected_set
+
+        if missing_args:
+            self.violations.append(
+                f"{self.filepath}:{node.lineno} Public function '{node.name}' signature args "
+                f"missing in docstring 'Args:': {sorted(missing_args)}."
+            )
+        if extra_args:
+            self.violations.append(
+                f"{self.filepath}:{node.lineno} Public function '{node.name}' docstring 'Args:' "
+                f"contains non-existent/outdated args: {sorted(extra_args)}."
+            )
+
+    def _check_return_documentation(self, *, node: ast.FunctionDef | ast.AsyncFunctionDef, docstring: str) -> None:
+        has_non_none_return = False
+        if node.returns is not None:
+            is_none_const = isinstance(node.returns, ast.Constant) and node.returns.value is None
+            is_none_name = isinstance(node.returns, ast.Name) and node.returns.id == "None"
+            has_non_none_return = not (is_none_const or is_none_name)
+
+        if has_non_none_return and "Returns:" not in docstring:
+            self.violations.append(
+                f"{self.filepath}:{node.lineno} Public function '{node.name}' returns a value "
+                "but docstring lacks 'Returns:' section."
+            )
+
+
+@pytest.mark.compliance(rule="CDE-PYT-016", check="CDE-PYT-016-C-01")
+def test_public_functions_have_complete_google_docstrings() -> None:
+    """Verifies that public functions document Args: and Returns: in Google docstring format."""
+    all_violations: list[str] = []
+
+    for py_file in SRC_DIR.rglob("*.py"):
+        try:
+            tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+        except SyntaxError:
+            continue
+
+        visitor = GoogleDocstringCompletenessVisitor(filepath=py_file.relative_to(PROJECT_ROOT))
+        visitor.visit(tree)
+        all_violations.extend(visitor.violations)
+
+    assert not all_violations, "Public functions missing complete Google docstrings:\n" + "\n".join(all_violations)

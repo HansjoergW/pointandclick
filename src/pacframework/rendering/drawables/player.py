@@ -12,7 +12,11 @@ class PlayerDrawable(Drawable):
         self.player: PlayerCharacterEntity = player
 
     def get_ground_pivot(self) -> int:
-        """Get the Y coordinate of the player ground pivot point."""
+        """Get the Y coordinate of the player ground pivot point.
+
+        Returns:
+            The Y coordinate integer ground pivot.
+        """
         return self.player.get_ground_pivot()
 
     def draw(self) -> None:

@@ -55,11 +55,24 @@ class StaticImageDrawable(BaseDrawable):
     def create_component(
         cls, *, config: StaticImageDrawingModel, scene_manager: Any = None, **kwargs: object
     ) -> "StaticImageDrawable":
-        """Factory method to instantiate drawable from config."""
+        """Factory method to instantiate drawable from config.
+
+        Args:
+            config: The static image drawing configuration model.
+            scene_manager: Optional scene manager instance.
+            **kwargs: Additional optional keyword arguments.
+
+        Returns:
+            The instantiated StaticImageDrawable component.
+        """
         return cls(model=config, scene_manager=scene_manager)
 
     def get_ground_pivot(self) -> int:
-        """Get the Y coordinate of the drawing's bottom anchor point plus ground offset."""
+        """Get the Y coordinate of the drawing's bottom anchor point plus ground offset.
+
+        Returns:
+            The Y coordinate integer ground pivot.
+        """
         return self.entity.get_ground_pivot()
 
     def draw(self) -> None:

@@ -74,7 +74,16 @@ class MovingImageDrawable(BaseDrawable):
     def create_component(
         cls, *, config: MovingImageDrawingModel, scene_manager: Any = None, **kwargs: object
     ) -> "MovingImageDrawable":
-        """Factory method to instantiate drawable from config."""
+        """Factory method to instantiate drawable from config.
+
+        Args:
+            config: The moving image drawing configuration model.
+            scene_manager: Optional scene manager instance for registering entities.
+            **kwargs: Additional optional keyword arguments.
+
+        Returns:
+            The instantiated MovingImageDrawable component.
+        """
         return cls(model=config, scene_manager=scene_manager)
 
     def _ensure_entity(self) -> None:
@@ -121,18 +130,28 @@ class MovingImageDrawable(BaseDrawable):
             self.scene_manager.register_entity(entity_id=self.model.id, entity=self.entity)
 
     def update(self, *, delta_time: float) -> None:
-        """Advance moving image entity movement."""
+        """Advance moving image entity movement.
+
+        Args:
+            delta_time: Time elapsed in seconds since the last frame.
+        """
         self._ensure_entity()
         if self.entity:
             self.entity.update(delta_time=delta_time)
 
     def get_ground_pivot(self) -> int:
+        """Calculate the ground pivot Y-coordinate for z-sorting.
+
+        Returns:
+            The Y-coordinate of the ground pivot.
+        """
         self._ensure_entity()
         if self.entity:
             return self.entity.get_ground_pivot()
         return 0
 
     def draw(self) -> None:
+        """Render the moving image texture inside its bounding box."""
         self._ensure_entity()
         if not self.entity:
             return

@@ -283,7 +283,11 @@ class SceneManager:
         return all(not obs.inside(target_point=position) for obs in self.get_active_obstacles())
 
     def get_walkbox(self) -> Polygon | None:
-        """Get current scene walkbox polygon."""
+        """Get current scene walkbox polygon.
+
+        Returns:
+            The Polygon walkbox of the current scene or None.
+        """
         if self.current_scene:
             return self.current_scene.player.walkbox
         return None

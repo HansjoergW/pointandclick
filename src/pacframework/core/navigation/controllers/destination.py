@@ -38,7 +38,15 @@ class DestinationMovementController(MovementController):
         config: DestinationMovementConfig,
         **kwargs: object,
     ) -> "DestinationMovementController":
-        """Factory method to instantiate controller from config."""
+        """Factory method to instantiate controller from config.
+
+        Args:
+            config: The destination movement configuration.
+            **kwargs: Additional keyword arguments.
+
+        Returns:
+            The instantiated DestinationMovementController.
+        """
         return cls(target=config.target)
 
     @property
@@ -62,7 +70,15 @@ class DestinationMovementController(MovementController):
         on_arrival: Callable[[], None] | None = None,
         obstacles: Sequence[Polygon] | None = None,
     ) -> None:
-        """Compute path to target and start movement."""
+        """Compute path to target and start movement.
+
+        Args:
+            entity: The controlled MovingEntity.
+            target: Destination coordinates Point.
+            walkbox: Optional walkbox constraint.
+            on_arrival: Optional callback invoked on arrival.
+            obstacles: Optional obstacle polygons to navigate around.
+        """
         self.on_arrival = on_arrival
         start_pt = Point(x=int(entity.x), y=int(entity.y))
         char_scale = float(getattr(entity, "current_scale", entity.scale))
@@ -75,6 +91,12 @@ class DestinationMovementController(MovementController):
         entity.anim_time = 0.0
 
     def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
+        """Advance entity movement along calculated waypoints.
+
+        Args:
+            delta_time: Time elapsed in seconds since the last frame.
+            entity: The controlled MovingEntity instance.
+        """
         if entity.paused:
             return
 

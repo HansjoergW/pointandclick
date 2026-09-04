@@ -116,11 +116,25 @@ class ComponentRegistry[TConfig: BaseModel, TComponent]:
         return self._registry[type_name]
 
     def has(self, *, type_name: str) -> bool:
-        """Check whether a component type is registered."""
+        """Check whether a component type is registered.
+
+        Args:
+            type_name: The component identifier.
+
+        Returns:
+            True if type is registered, False otherwise.
+        """
         return type_name in self._registry
 
     def get_config_model(self, *, type_name: str) -> type[TConfig]:
-        """Get the Pydantic config model class for a registered type."""
+        """Get the Pydantic config model class for a registered type.
+
+        Args:
+            type_name: The component identifier.
+
+        Returns:
+            The Pydantic configuration model class.
+        """
         return self.get_registration(type_name=type_name).config_model
 
     def create(self, *, config: TConfig, **kwargs: Any) -> TComponent:
@@ -172,5 +186,9 @@ class ComponentRegistry[TConfig: BaseModel, TComponent]:
         return model_cls.model_validate(raw_dict)
 
     def list_types(self) -> list[str]:
-        """List all registered type names."""
+        """List all registered type names.
+
+        Returns:
+            A list of all registered string type names.
+        """
         return list(self._registry.keys())

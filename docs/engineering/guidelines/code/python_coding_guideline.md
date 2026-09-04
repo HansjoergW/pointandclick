@@ -456,3 +456,46 @@ inventory_item: bool = False
 | :--- | :--- | :--- | :--- |
 | CDE-PYT-015-C-01 | Verify boolean attributes and properties use standard predicate prefixes. | Agent | Verify boolean naming across models |
 
+---
+
+## CDE-PYT-016 Google-Style Docstring Completeness
+**Description:** All public functions and methods must follow the Google docstring format. Functions taking arguments must document each parameter in an `Args:` section (ensuring exact match with the function signature without missing or obsolete parameters), and functions returning a value must document the return in a `Returns:` section.
+
+### Examples
+#### Good
+> [!TIP]
+> Complete Google docstring documenting all arguments exactly as defined in the signature and the return value.
+```python
+def calculate_area(*, width: float, height: float) -> float:
+    """Calculate the rectangle area.
+
+    Args:
+        width: Width of the rectangle.
+        height: Height of the rectangle.
+
+    Returns:
+        The computed area.
+    """
+    return width * height
+```
+
+#### Bad
+> [!WARNING]
+> Public function lacks Args and Returns sections, or contains outdated/missing parameter names in Args.
+```python
+def calculate_area(*, width: float, height: float) -> float:
+    """Calculate the rectangle area.
+
+    Args:
+        w: Old width parameter.
+    """
+    return width * height
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-016-C-01 | Verify all public functions document `Args:` with exact signature parameters and `Returns:` when returning a value. | Test | `tests/compliance/code/test_docstring_completeness.py::test_public_functions_have_complete_google_docstrings` |
+
+
+

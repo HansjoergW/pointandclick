@@ -35,11 +35,20 @@ class InventoryUIProtocol(Protocol):
         ...
 
     def draw(self, *, screen_width: int = 640, screen_height: int = 360) -> None:
-        """Render the inventory UI."""
+        """Render the inventory UI.
+
+        Args:
+            screen_width: Width of the render screen.
+            screen_height: Height of the render screen.
+        """
         ...
 
     def select_item(self, *, item_id: str | None) -> None:
-        """Select an item or clear selection."""
+        """Select an item or clear selection.
+
+        Args:
+            item_id: Unique identifier of the item or None to clear.
+        """
         ...
 
     def clear_selection(self) -> None:
@@ -47,7 +56,11 @@ class InventoryUIProtocol(Protocol):
         ...
 
     def get_selected_item(self) -> str | None:
-        """Retrieve currently active item ID."""
+        """Retrieve currently active item ID.
+
+        Returns:
+            The selected item ID or None.
+        """
         ...
 
     def on_draw(self) -> None:
@@ -55,11 +68,25 @@ class InventoryUIProtocol(Protocol):
         ...
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
-        """Handle mouse click events within inventory bounds."""
+        """Handle mouse click events within inventory bounds.
+
+        Args:
+            x: Screen X coordinate of click.
+            y: Screen Y coordinate of click.
+            button: Mouse button pressed.
+            modifiers: Active modifier keys.
+        """
         ...
 
     def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
-        """Handle mouse hover/motion events."""
+        """Handle mouse hover/motion events.
+
+        Args:
+            x: Mouse X coordinate.
+            y: Mouse Y coordinate.
+            dx: Movement delta X.
+            dy: Movement delta Y.
+        """
         ...
 
 
@@ -88,7 +115,12 @@ class MenuUIProtocol(Protocol):
         ...
 
     def draw(self, *, screen_width: int = 640, screen_height: int = 360) -> None:
-        """Render the menu bar UI."""
+        """Render the menu bar UI.
+
+        Args:
+            screen_width: Width of the render screen.
+            screen_height: Height of the render screen.
+        """
         ...
 
     def on_draw(self) -> None:
@@ -96,11 +128,25 @@ class MenuUIProtocol(Protocol):
         ...
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
-        """Handle mouse click events within menu bounds."""
+        """Handle mouse click events within menu bounds.
+
+        Args:
+            x: Screen X coordinate of click.
+            y: Screen Y coordinate of click.
+            button: Mouse button pressed.
+            modifiers: Active modifier keys.
+        """
         ...
 
     def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
-        """Handle mouse hover/motion events."""
+        """Handle mouse hover/motion events.
+
+        Args:
+            x: Mouse X coordinate.
+            y: Mouse Y coordinate.
+            dx: Movement delta X.
+            dy: Movement delta Y.
+        """
         ...
 
 
@@ -129,19 +175,37 @@ class DialogUIProtocol(Protocol):
         ...
 
     def show_dialog(self, *, text: str, speaker: str | None = None) -> None:
-        """Display dialog text."""
+        """Display dialog text.
+
+        Args:
+            text: Dialogue line to display.
+            speaker: Optional name or key of the speaker.
+        """
         ...
 
     def advance(self) -> bool:
-        """Advance or dismiss current dialog message."""
+        """Advance or dismiss current dialog message.
+
+        Returns:
+            True if advanced/dismissed successfully.
+        """
         ...
 
     def update(self, *, delta_time: float) -> None:
-        """Advance typewriter animation."""
+        """Advance typewriter animation.
+
+        Args:
+            delta_time: Time elapsed in seconds since the last frame.
+        """
         ...
 
     def draw(self, *, screen_width: int = 640, screen_height: int = 360) -> None:
-        """Render dialog box and active text."""
+        """Render dialog box and active text.
+
+        Args:
+            screen_width: Width of the render screen.
+            screen_height: Height of the render screen.
+        """
         ...
 
     def on_draw(self) -> None:
@@ -149,9 +213,21 @@ class DialogUIProtocol(Protocol):
         ...
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
-        """Handle mouse click to advance dialog."""
+        """Handle mouse click to advance dialog.
+
+        Args:
+            x: Screen X coordinate of click.
+            y: Screen Y coordinate of click.
+            button: Mouse button pressed.
+            modifiers: Active modifier keys.
+        """
         ...
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:
-        """Handle keyboard input to advance dialog."""
+        """Handle keyboard input to advance dialog.
+
+        Args:
+            symbol: Key symbol pressed.
+            modifiers: Active modifier keys.
+        """
         ...

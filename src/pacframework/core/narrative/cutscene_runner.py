@@ -26,11 +26,22 @@ class EntityResolver(Protocol):
     """Protocol for resolving entities and walkboxes without importing scene_manager."""
 
     def get_entity(self, *, entity_id: str) -> Any | None:
-        """Retrieve registered entity by ID."""
+        """Retrieve registered entity by ID.
+
+        Args:
+            entity_id: The unique identifier string of the entity.
+
+        Returns:
+            The resolved entity instance or None if not found.
+        """
         ...
 
     def get_walkbox(self) -> Polygon | None:
-        """Retrieve active scene walkbox."""
+        """Retrieve active scene walkbox.
+
+        Returns:
+            The active scene walkbox polygon or None.
+        """
         ...
 
 
@@ -38,15 +49,28 @@ class CameraResolver(Protocol):
     """Protocol for interacting with camera controller from cutscenes."""
 
     def zoom_to(self, *, target_zoom: float, duration: float = 0.0) -> None:
-        """Interpolate camera zoom."""
+        """Interpolate camera zoom.
+
+        Args:
+            target_zoom: Target zoom magnification factor.
+            duration: Time in seconds for the zoom transition.
+        """
         ...
 
     def reset_zoom(self, *, duration: float = 0.0) -> None:
-        """Reset camera zoom to 1.0."""
+        """Reset camera zoom to 1.0.
+
+        Args:
+            duration: Time in seconds for the zoom reset transition.
+        """
         ...
 
     def set_target(self, *, target: Any | tuple[float, float] | None) -> None:
-        """Set camera tracking focus target."""
+        """Set camera tracking focus target.
+
+        Args:
+            target: Focus target entity or (x, y) coordinate tuple or None.
+        """
         ...
 
 

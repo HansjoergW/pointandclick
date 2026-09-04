@@ -109,12 +109,20 @@ class LocalizationManager:
                     logger.exception("Error in language change listener for language '%s'", lang_code)
 
     def add_language_changed_listener(self, *, listener: Callable[[str], None]) -> None:
-        """Register a callback invoked when the active language changes."""
+        """Register a callback invoked when the active language changes.
+
+        Args:
+            listener: Callable taking the new language code string.
+        """
         if listener not in self._listeners:
             self._listeners.append(listener)
 
     def remove_language_changed_listener(self, *, listener: Callable[[str], None]) -> None:
-        """Unregister a language change callback."""
+        """Unregister a language change callback.
+
+        Args:
+            listener: The listener callable to remove.
+        """
         if listener in self._listeners:
             self._listeners.remove(listener)
 
@@ -146,5 +154,9 @@ class LocalizationManager:
         return key
 
     def get_available_languages(self) -> list[LanguageInfo]:
-        """Return the list of all supported languages from the manifest."""
+        """Return the list of all supported languages from the manifest.
+
+        Returns:
+            List of supported LanguageInfo objects.
+        """
         return list(self._manifest.languages)

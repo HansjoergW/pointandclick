@@ -623,7 +623,11 @@ class PACGameplayView(arcade.View):
             self.set_fullscreen(fullscreen=not self.window.fullscreen)
 
     def set_fullscreen(self, *, fullscreen: bool) -> None:
-        """Explicitly set fullscreen mode."""
+        """Explicitly set fullscreen mode.
+
+        Args:
+            fullscreen: True to enable fullscreen mode, False to disable.
+        """
         if self.window is not None:
             self.window.set_fullscreen(fullscreen)
             self._setup_cameras()

@@ -33,10 +33,24 @@ class StationaryMovementController(MovementController):
 
     @classmethod
     def create_component(cls, *, config: StationaryMovementConfig, **kwargs: object) -> "StationaryMovementController":
-        """Factory method to instantiate controller from config."""
+        """Factory method to instantiate controller from config.
+
+        Args:
+            config: Stationary movement configuration model.
+            **kwargs: Additional keyword arguments.
+
+        Returns:
+            The instantiated StationaryMovementController.
+        """
         return cls(position=config.position, action=config.action, fps=config.fps)
 
     def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
+        """Advance animation timer and lock entity to configured stationary position.
+
+        Args:
+            delta_time: Time elapsed in seconds since the last frame.
+            entity: The controlled MovingEntity instance.
+        """
         if entity.paused:
             return
 

@@ -8,7 +8,15 @@ from pacframework.core.components.registry import ComponentRegistry
 
 
 def create_registry_validator(*, registry: ComponentRegistry[Any, Any], discriminator_key: str = "type") -> Any:
-    """Create a Pydantic BeforeValidator that dispatches parsing to a ComponentRegistry."""
+    """Create a Pydantic BeforeValidator that dispatches parsing to a ComponentRegistry.
+
+    Args:
+        registry: The ComponentRegistry to dispatch parsing to.
+        discriminator_key: Key name used to look up the registered type.
+
+    Returns:
+        Pydantic BeforeValidator instance for field parsing.
+    """
 
     def validator(*, v: Any) -> Any:
         if isinstance(v, BaseModel):

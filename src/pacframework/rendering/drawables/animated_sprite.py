@@ -70,7 +70,16 @@ class AnimatedSpriteDrawable(BaseDrawable):
     def create_component(
         cls, *, config: AnimatedSpriteDrawingModel, scene_manager: Any = None, **kwargs: object
     ) -> "AnimatedSpriteDrawable":
-        """Factory method to instantiate drawable from config."""
+        """Factory method to instantiate drawable from config.
+
+        Args:
+            config: The animated sprite drawing configuration model.
+            scene_manager: Optional scene manager instance for registering entities.
+            **kwargs: Additional optional keyword arguments.
+
+        Returns:
+            The instantiated AnimatedSpriteDrawable component.
+        """
         return cls(model=config, scene_manager=scene_manager)
 
     def _ensure_entity(self) -> None:
@@ -140,18 +149,28 @@ class AnimatedSpriteDrawable(BaseDrawable):
             self.scene_manager.register_entity(entity_id=self.model.id, entity=self.entity)
 
     def update(self, *, delta_time: float) -> None:
-        """Advance NPC/scenery movement and animation."""
+        """Advance NPC/scenery movement and animation.
+
+        Args:
+            delta_time: Time elapsed in seconds since the last frame.
+        """
         self._ensure_entity()
         if self.entity:
             self.entity.update(delta_time=delta_time)
 
     def get_ground_pivot(self) -> int:
+        """Calculate the ground pivot Y-coordinate for z-sorting.
+
+        Returns:
+            The Y-coordinate of the ground pivot.
+        """
         self._ensure_entity()
         if self.entity:
             return self.entity.get_ground_pivot()
         return 0
 
     def draw(self) -> None:
+        """Render the animated sprite entity to the screen."""
         self._ensure_entity()
         if self.entity:
             EntitySpriteRenderer.draw_entity(entity=self.entity)

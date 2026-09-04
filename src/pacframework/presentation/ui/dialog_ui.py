@@ -113,7 +113,11 @@ class DefaultDialogUI(arcade.Section):
         return True
 
     def update(self, *, delta_time: float) -> None:
-        """Advance typewriter animation or timers."""
+        """Advance typewriter animation or timers.
+
+        Args:
+            delta_time: Time elapsed in seconds since the last frame.
+        """
         pass
 
     def on_draw(self) -> None:
@@ -193,11 +197,23 @@ class DefaultDialogUI(arcade.Section):
             logger.debug("Skipping DialogUI draw (no window context): %s", e)
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
-        """Handle mouse press inside modal dialogue section."""
+        """Handle mouse press inside modal dialogue section.
+
+        Args:
+            x: Screen X coordinate of the click.
+            y: Screen Y coordinate of the click.
+            button: Mouse button pressed.
+            modifiers: Active modifier keys.
+        """
         self.advance()
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:
-        """Handle key press inside modal dialogue section."""
+        """Handle key press inside modal dialogue section.
+
+        Args:
+            symbol: Key symbol pressed.
+            modifiers: Active modifier keys.
+        """
         if symbol in (arcade.key.SPACE, arcade.key.ENTER):
             self.advance()
 

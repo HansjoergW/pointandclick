@@ -8,7 +8,15 @@ from bink.story import Story
 
 
 def flatten_translation_dict(*, data: dict[str, Any], prefix: str = "") -> dict[str, str]:
-    """Recursively flatten nested translation dictionaries to dot-separated key pairs."""
+    """Recursively flatten nested translation dictionaries to dot-separated key pairs.
+
+    Args:
+        data: Nested translation dictionary.
+        prefix: Current dot-separated key prefix.
+
+    Returns:
+        Flattened dictionary mapping dotted keys to localized strings.
+    """
     keys: dict[str, str] = {}
     for k, v in data.items():
         full_k = f"{prefix}.{k}" if prefix else k
@@ -23,7 +31,14 @@ def flatten_translation_dict(*, data: dict[str, Any], prefix: str = "") -> dict[
 
 
 def load_language_keys(*, lang_dir: Path) -> dict[str, str]:
-    """Recursively collect all translation keys from JSON files in a language directory."""
+    """Recursively collect all translation keys from JSON files in a language directory.
+
+    Args:
+        lang_dir: Path to the language root directory.
+
+    Returns:
+        Dictionary mapping all collected keys to translation values.
+    """
     keys: dict[str, str] = {}
     if not lang_dir.is_dir():
         return keys

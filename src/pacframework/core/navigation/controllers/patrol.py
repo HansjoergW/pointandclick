@@ -43,7 +43,15 @@ class PatrolMovementController(MovementController):
 
     @classmethod
     def create_component(cls, *, config: PatrolMovementConfig, **kwargs: object) -> "PatrolMovementController":
-        """Factory method to instantiate controller from config."""
+        """Factory method to instantiate controller from config.
+
+        Args:
+            config: Patrol movement configuration model.
+            **kwargs: Additional keyword arguments.
+
+        Returns:
+            The instantiated PatrolMovementController.
+        """
         return cls(patrol_path=config.waypoints, patrol_mode=config.mode)
 
     @property
@@ -66,6 +74,12 @@ class PatrolMovementController(MovementController):
         self._waypoints = [target]
 
     def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
+        """Advance entity along patrol waypoints based on patrol mode.
+
+        Args:
+            delta_time: Time elapsed in seconds since the last frame.
+            entity: The controlled MovingEntity instance.
+        """
         if entity.paused:
             return
 
