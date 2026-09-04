@@ -18,7 +18,7 @@ Durch die modulare Konfigurationsarchitektur (`PACGameConfig`) benötigt ein Spi
 ```mermaid
 graph TD
     subgraph GameProject["Game Project Root (z. B. src/game/ & assets/)"]
-        GC["assets/config/game_config.json<br/>(oder PACGameConfig Code)"]
+        GC["assets/config/game_config.yaml<br/>(oder .json / PACGameConfig Code)"]
         AssetsDir["assets/"]
     end
     
@@ -53,23 +53,24 @@ graph TD
 
 ## 2. Standard-Projekt- und Asset-Verzeichnisstruktur
 
-Für jedes mit dem `pacframework` entwickelte Spiel gilt die folgende empfohlene Verzeichnisstruktur:
+Für jedes mit dem `pacframework` entwickelte Spiel gilt die folgende empfohlene Verzeichnisstruktur (unterstützt `.yaml` und `.json`):
 
 ```text
 <project_root>/
 │
 ├── assets/                               # Haupt-Assetverzeichnis (Assets-Root)
 │   ├── config/                           # Zentrale Spiel-Konfiguration
-│   │   └── game_config.json              # Primäre PACGameConfig Datei
+│   │   └── game_config.yaml              # Primäre PACGameConfig Datei (YAML oder JSON)
 │   │
-│   ├── data/                             # Statische JSON-Spieldaten & Szenen
-│   │   ├── scenes/                       # Szenendefinitionen (*.json nach scene.schema.json)
-│   │   │   ├── room_street.json
-│   │   │   └── room_wide_street.json
-│   │   ├── items.json                    # Item-Katalog & Inventar-Definitionen
-│   │   └── i18n/                         # Übersetzungs-Manifeste (*.json)
-│   │       ├── en.json
-│   │       └── de.json
+│   ├── data/                             # Statische Spieldaten & Szenen
+│   │   ├── scenes/                       # Szenendefinitionen (*.yaml oder *.json)
+│   │   │   ├── room_street.yaml
+│   │   │   └── room_wide_street.yaml
+│   │   ├── items.yaml                    # Item-Katalog & Inventar-Definitionen
+│   │   └── i18n/                         # Übersetzungs-Manifeste & Sprachordner
+│   │       ├── i18n_manifest.yaml
+│   │       ├── en/
+│   │       └── de/
 │   │
 │   ├── backgrounds/                      # Hintergründe, Parallax-Layer & Scenery-PNGs
 │   │   ├── street_bg.png

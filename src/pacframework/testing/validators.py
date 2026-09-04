@@ -1,6 +1,5 @@
 """Reusable testing utilities, validators, and test helpers for point-and-click adventure games."""
 
-import json
 from pathlib import Path
 from typing import Any
 
@@ -31,7 +30,7 @@ def flatten_translation_dict(*, data: dict[str, Any], prefix: str = "") -> dict[
 
 
 def load_language_keys(*, lang_dir: Path) -> dict[str, str]:
-    """Recursively collect all translation keys from JSON files in a language directory.
+    """Recursively collect all translation keys from YAML and JSON files in a language directory.
 
     Args:
         lang_dir: Path to the language root directory.
@@ -43,15 +42,44 @@ def load_language_keys(*, lang_dir: Path) -> dict[str, str]:
     if not lang_dir.is_dir():
         return keys
 
-    for json_file in lang_dir.rglob("*.json"):
-        with json_file.open(encoding="utf-8") as f:
-            try:
-                data = json.load(f)
-            except json.JSONDecodeError:
-                continue
+    from pacframework.core.json.loader import load_data_file
+
+    file_paths: list[Path] = []
+    for ext in ("*.yaml", "*.yml", "*.json"):
+        file_paths.extend(lang_dir.rglob(ext))
+
+    for file_path in sorted(file_paths):
+        try:
+            data = load_data_file(path=file_path)
             if isinstance(data, dict):
                 keys.update(flatten_translation_dict(data=data))
+        except Exception:
+            continue
     return keys
+
+
+def _resolve_target_languages(*, i18n_dir: Path, default_language: str) -> list[str]:
+    """Extract list of target languages from manifest (YAML or JSON) or directory scanning."""
+    from pacframework.core.json.loader import load_data_file
+
+    manifest_data: dict[str, Any] | None = None
+    for candidate in ("i18n_manifest.yaml", "i18n_manifest.yml", "i18n_manifest.json"):
+        manifest_path = i18n_dir / candidate
+        if manifest_path.is_file():
+            manifest_data = load_data_file(path=manifest_path)
+            break
+
+    if manifest_data:
+        languages: list[str] = []
+        for lang_entry in manifest_data.get("languages", []):
+            code = lang_entry.get("code")
+            if code and code != default_language:
+                languages.append(code)
+        return languages
+
+    return [
+        d.name for d in i18n_dir.iterdir() if d.is_dir() and d.name != default_language and not d.name.startswith(".")
+    ]
 
 
 def validate_i18n_parity(*, i18n_dir: Path, default_language: str = "en") -> None:
@@ -80,22 +108,7 @@ def validate_i18n_parity(*, i18n_dir: Path, default_language: str = "en") -> Non
         msg = f"Default language '{default_language}' translation catalogue is empty in {default_dir}"
         raise ValueError(msg)
 
-    # Check against manifest if available, or all subdirectories
-    manifest_path = i18n_dir / "i18n_manifest.json"
-    target_languages: list[str] = []
-    if manifest_path.is_file():
-        with manifest_path.open(encoding="utf-8") as f:
-            manifest_data = json.load(f)
-        for lang_entry in manifest_data.get("languages", []):
-            code = lang_entry.get("code")
-            if code and code != default_language:
-                target_languages.append(code)
-    else:
-        target_languages = [
-            d.name
-            for d in i18n_dir.iterdir()
-            if d.is_dir() and d.name != default_language and not d.name.startswith(".")
-        ]
+    target_languages = _resolve_target_languages(i18n_dir=i18n_dir, default_language=default_language)
 
     for lang in target_languages:
         lang_dir = i18n_dir / lang
@@ -116,15 +129,15 @@ def validate_i18n_parity(*, i18n_dir: Path, default_language: str = "en") -> Non
 
 
 def validate_asset_catalog(*, assets_json_path: Path, schema_path: Path | None = None) -> None:
-    """Validate an assets.json database against the asset catalog Pydantic model.
+    """Validate an assets database (YAML or JSON) against the asset catalog Pydantic model.
 
     Args:
-        assets_json_path: Path to assets.json.
-        schema_path: Optional path to asset.schema.json (deprecated, kept for compatibility).
+        assets_json_path: Path to assets.yaml or assets.json.
+        schema_path: Optional path to schema (deprecated, kept for compatibility).
 
     Raises:
         FileNotFoundError: If the asset database file does not exist (or provided schema_path does not exist).
-        pydantic.ValidationError: If the assets.json file fails Pydantic schema validation.
+        pydantic.ValidationError: If the asset database file fails Pydantic schema validation.
     """
     if schema_path is not None and not schema_path.is_file():
         msg = f"Asset schema not found at: {schema_path}"
@@ -133,19 +146,19 @@ def validate_asset_catalog(*, assets_json_path: Path, schema_path: Path | None =
         msg = f"Asset database not found at: {assets_json_path}"
         raise FileNotFoundError(msg)
 
-    with assets_json_path.open(encoding="utf-8") as f:
-        assets_data = json.load(f)
-
     from pacframework.core.assets.models import AssetCatalogModel
+    from pacframework.core.json.loader import load_data_file
 
+    assets_data = load_data_file(path=assets_json_path)
     AssetCatalogModel.model_validate(assets_data)
 
 
-def _extract_knots_from_file(*, json_file: Path, referenced_knots: set[str]) -> None:
+def _extract_knots_from_file(*, file_path: Path, referenced_knots: set[str]) -> None:
+    from pacframework.core.json.loader import load_data_file
+
     try:
-        with json_file.open(encoding="utf-8") as f:
-            data = json.load(f)
-    except (json.JSONDecodeError, OSError):
+        data = load_data_file(path=file_path)
+    except Exception:
         return
 
     if not isinstance(data, dict):
@@ -158,11 +171,11 @@ def _extract_knots_from_file(*, json_file: Path, referenced_knots: set[str]) -> 
 
 
 def validate_ink_knots(*, story_json_path: Path, scenes_dir: Path) -> None:
-    """Validate that all Ink knots referenced in scene JSON files exist in the compiled story.
+    """Validate that all Ink knots referenced in scene definitions exist in the compiled story.
 
     Args:
         story_json_path: Path to compiled main_story.json.
-        scenes_dir: Directory containing scene JSON definitions.
+        scenes_dir: Directory containing scene YAML/JSON definitions.
 
     Raises:
         FileNotFoundError: If the compiled story file or scenes directory is missing.
@@ -176,8 +189,9 @@ def validate_ink_knots(*, story_json_path: Path, scenes_dir: Path) -> None:
         raise FileNotFoundError(msg)
 
     referenced_knots: set[str] = set()
-    for json_file in scenes_dir.glob("*.json"):
-        _extract_knots_from_file(json_file=json_file, referenced_knots=referenced_knots)
+    for ext in ("*.yaml", "*.yml", "*.json"):
+        for scene_file in scenes_dir.glob(ext):
+            _extract_knots_from_file(file_path=scene_file, referenced_knots=referenced_knots)
 
     story_content = story_json_path.read_text(encoding="utf-8")
     story = Story(story_content)

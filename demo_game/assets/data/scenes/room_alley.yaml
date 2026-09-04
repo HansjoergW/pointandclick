@@ -1,0 +1,74 @@
+id: room_alley
+scenery:
+  background_image: assets/backgrounds/seitengasse.png
+  foreground_image: null
+  drawings:
+  - id: rat
+    type: animated_sprite
+    image: assets/sprites/animals/rat.yaml
+    scale: 0.5
+    speed: 40.0
+    ground_offset: 0
+    draw_shadow: false
+    movement:
+      type: patrol
+      waypoints:
+      - - 200
+        - 30
+      - - 400
+        - 30
+      mode: pingpong
+player:
+  start_point:
+  - 520
+  - 50
+  walkbox:
+  - - 100
+    - 10
+  - - 580
+    - 10
+  - - 550
+    - 65
+  - - 315
+    - 65
+  initial_action: wait
+  entrances:
+    room_street:
+      position:
+      - 520
+      - 75
+      direction: down
+hotspots:
+- id: trash_can
+  name: scene.alley.hotspot.trash_can.name
+  polygon:
+  - - 296
+    - 48
+  - - 350
+    - 48
+  - - 350
+    - 120
+  - - 296
+    - 120
+  walk_to:
+  - 350
+  - 48
+  actions:
+    look: scene.alley.hotspot.trash_can.look
+    use: ink:search_alley
+- id: exit_to_street
+  name: scene.alley.hotspot.exit_street.name
+  polygon:
+  - - 450
+    - 65
+  - - 550
+    - 65
+  - - 550
+    - 90
+  - - 495
+    - 90
+  walk_to:
+  - 525
+  - 75
+  actions:
+    walk: change_scene:room_street

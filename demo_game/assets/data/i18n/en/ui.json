@@ -1,9 +1,0 @@
-{
-  "ui.menu.load": "Load",
-  "ui.menu.save": "Save",
-  "ui.menu.quit": "Quit",
-  "ui.menu.about": "About",
-  "ui.menu.language": "Language: English",
-  "ui.dialog.prompt": "[ Click / SPACE ]",
-  "ui.inventory.title": "Inventory"
-}

@@ -1,0 +1,22 @@
+assets:
+  assets_dir: assets
+window:
+  width: 640
+  height: 360
+  title: Point & Click Adventure
+  fullscreen: false
+resolution:
+  virtual_width: 640
+  virtual_height: 360
+  pixel_perfect_filter: true
+i18n:
+  i18n_dir: data/i18n
+  default_language: en
+gameplay:
+  starting_scene: room_street
+  player_start_position:
+  - 160.0
+  - 90.0
+  initial_items:
+  - small_key
+  fallback_use_item_payload: ink:fallback_use_item

@@ -117,20 +117,24 @@ class AnimatedSpriteDrawable(BaseDrawable):
             from pathlib import Path
 
             raw_path = Path(str(self.model.image))
-            if not raw_path.exists() and self.scene_manager and hasattr(self.scene_manager, "assets_path"):
-                resolved_path = Path(self.scene_manager.assets_path) / raw_path
-                if resolved_path.exists():
-                    raw_path = resolved_path
+            candidates = [raw_path]
+            if self.scene_manager and hasattr(self.scene_manager, "assets_path"):
+                assets_path = Path(self.scene_manager.assets_path)
+                candidates.append(assets_path / raw_path)
+                if len(raw_path.parts) > 1:
+                    candidates.append(assets_path / Path(*raw_path.parts[1:]))
 
-            image_path = str(raw_path)
-            if image_path.endswith(".json"):
+            resolved_path = next((c for c in candidates if c.exists()), raw_path)
+
+            image_path = str(resolved_path).lower()
+            if image_path.endswith((".yaml", ".yml", ".json")):
                 from pacframework.rendering.animation.manifest import ManifestSpriteSheet
 
-                animator = ManifestSpriteSheet(manifest_path=raw_path)
+                animator = ManifestSpriteSheet(manifest_path=resolved_path)
             else:
                 from pacframework.rendering.animation.lpc import LPCSpriteSheet
 
-                animator = LPCSpriteSheet(sheet_path=raw_path)
+                animator = LPCSpriteSheet(sheet_path=resolved_path)
         except Exception as e:
             logger.debug("Failed to load animator for %s: %s", self.model.image, e)
 

@@ -37,7 +37,7 @@ Bei der Suche und Einbindung neuer Assets verwendet der Agent bevorzugt folgende
 | ID | Relativer Pfad (zu `demo_game/assets/`) | Beschreibung | Frame-Größe | Animationen / Eigenschaften |
 | --- | --- | --- | --- | --- |
 | `player_sprite` | `assets/sprites/player/player_sheet.png` | Spielfigur (8 Frames) | 96x128 px | Idle (0), Walk (1..7) |
-| `player_manifest` | `assets/sprites/player/player.json` | Spritesheet-Manifest | N/A | Metadata & FPS Config |
+| `player_manifest` | `assets/sprites/player/player.yaml` | Spritesheet-Manifest | N/A | Metadata & FPS Config |
 | `wide_mountains_bg` | `assets/backgrounds/wide_mountains_bg.png` | Parallax-Hintergrund: Berge & Himmel | 1280x720 px | `repeat_x: true`, `scroll_factor_x: 0.2` |
 | `wide_buildings_mid` | `assets/backgrounds/wide_buildings_mid.png` | Parallax-Midground: Häuser / Skyline | 2560x720 px | `scroll_factor_x: 0.6` |
 | `wide_promenade_fg` | `assets/backgrounds/wide_promenade_fg.png` | Parallax-Gameplay: Promenade & Laternen | 3840x720 px | `scroll_factor_x: 1.0` |

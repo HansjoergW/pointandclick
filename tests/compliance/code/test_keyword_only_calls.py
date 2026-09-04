@@ -133,6 +133,8 @@ ALLOWED_METHODS = {
     "is_dir",
     "glob",
     "rglob",
+    "with_suffix",
+    "with_name",
     # Math & Contextlib & Heapq
     "degrees",
     "radians",

@@ -1,0 +1,15 @@
+dialogue.pickup_ring.success: Recoges el brillante anillo de esmeralda. Brilla con
+  un verde intenso.
+dialogue.pickup_ring.already_taken: Ya no hay ningún anillo aquí.
+dialogue.npc.old_man: Anciano
+dialogue.npc_talk.hint: 'Anciano: "¿La llave? Vi cómo se perdió en el callejón junto
+  al cubo de basura."'
+dialogue.npc_talk.repeat: 'Anciano: "¿Tuviste suerte en el callejón?"'
+dialogue.search_alley.found: Buscas por el rincón... ¡Encontrada! Una llave oxidada
+  yace en la tierra.
+dialogue.search_alley.nothing: No hay nada interesante aquí excepto basura.
+dialogue.search_alley.already_found: Ya encontraste la llave aquí.
+dialogue.unlock_door.success: La cerradura chasquea con fuerza. ¡La puerta está abierta!
+dialogue.enter_door.success: Entras en la taberna.
+dialogue.enter_door.locked: La puerta está bien cerrada. Necesitas la llave correspondiente.
+dialogue.fallback_use_item: Eso no sirve aquí o el objeto no encaja.

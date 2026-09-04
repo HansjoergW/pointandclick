@@ -5,13 +5,15 @@ next steps:
 
 - Featureübersicht
 
-was ist effizienter für den Agenten um damit zu arbeiten? yaml oder json?
+- Spielstand speichern
+
+- sound
+
 
 Sonst:
 - l18n: sollten die dialog-Übersetzungen pro Szene definiert werden? entweder im selben File oder dann in einzelnen Files
 - stimmen die "Registries", die wir aktuell haben mit der neuen Architektur überein, fehlt etwas?
 
-- Spielstand speichern
 - Nebel in der Gasse -> leicht transparent, bewegend
 - cutscenes 2.0
    - man müsste "den Flow" flexiler definieren können. also dinge, die parallel und squentiell ablaufen müssen/können.
@@ -20,7 +22,6 @@ Sonst:
 - playergeschwindigkeit bei skalierung passt nicht.
 - Tooltips auf Objekten in der Szene
 - Übergänge von einer Szene zur anderen dauern noch etwas lang, bis diese geladen sind. man müsste aktuell mögliche nachbarszenen bereits bereit halten. das ganze muss flüssig über die bühne gehen.
-- sound
 - ink editor testen: was genau macht dieser, wie funktioniert dieser
 - Szenen editor
 - jeder parameter mit random anteil
