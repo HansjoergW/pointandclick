@@ -119,8 +119,27 @@ def check_coverage_thresholds(
     return CheckResult(name=name, passed=passed, return_code=0 if passed else 1)
 
 
+def auto_format_codebase() -> None:
+    """Auto-format and auto-fix simple lint issues before running verification."""
+    print(f"\n{SEPARATOR}")
+    print("  Pre-Check: Auto-Formatting & Auto-Fixing (Ruff)")
+    print(SEPARATOR)
+
+    targets = ["src/", "tests/", "demo_game/src/", "demo_game/tests/"]
+    existing_targets = [t for t in targets if Path(t).exists()]
+
+    if existing_targets:
+        print(f"  Formatting targets: {', '.join(existing_targets)}")
+        subprocess.run([sys.executable, "-m", "ruff", "format", *existing_targets], cwd=".")
+        subprocess.run([sys.executable, "-m", "ruff", "check", "--fix", *existing_targets], cwd=".")
+
+
 def main() -> None:
     """Run all QA checks and print a summary."""
+    # Optional: Allow --check-only flag for strict CI environments
+    if "--check-only" not in sys.argv:
+        auto_format_codebase()
+
     print(f"\n{SEPARATOR}")
     print("  Point & Click Adventure — QA Check")
     print(SEPARATOR)
@@ -137,6 +156,7 @@ def main() -> None:
         ("Ruff Lint Check (Demo Game)", [sys.executable, "-m", "ruff", "check", "demo_game/src/", "demo_game/tests/"]),
         ("Pytest Execution (Demo Game)", [sys.executable, "-m", "pytest", "demo_game/tests/", "-v", "--tb=short"]),
     ]
+
 
     results: list[CheckResult] = []
     for name, command in checks:
