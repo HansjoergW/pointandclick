@@ -34,6 +34,4 @@ class SaveGameDataModel(BaseModel):
     )
 
 
-# Type aliases for clean public API
-SaveMetadata = SaveMetadataModel
-SaveGameData = SaveGameDataModel
+__all__ = ["SaveGameDataModel", "SaveMetadataModel"]

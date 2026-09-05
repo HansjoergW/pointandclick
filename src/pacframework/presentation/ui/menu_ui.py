@@ -27,6 +27,7 @@ class DefaultMenuUI(arcade.Section):
         loc: LocalizationManager | None = None,
         on_save: Callable[[], None] | None = None,
         on_load: Callable[[], None] | None = None,
+        on_action_sound: Callable[[], None] | None = None,
     ) -> None:
         """Initialize the MenuUI section overlay.
 
@@ -61,6 +62,7 @@ class DefaultMenuUI(arcade.Section):
         self.loc: LocalizationManager | None = loc
         self.on_save: Callable[[], None] | None = on_save
         self.on_load: Callable[[], None] | None = on_load
+        self.on_action_sound: Callable[[], None] | None = on_action_sound
         self.actions: list[MenuAction] = list(actions) if actions is not None else self._default_actions()
         if self.loc:
             self.loc.add_language_changed_listener(listener=self._on_language_changed)
@@ -71,6 +73,8 @@ class DefaultMenuUI(arcade.Section):
 
     def _toggle_language(self) -> None:
         """Cycle through available languages in the LocalizationManager."""
+        if self.on_action_sound:
+            self.on_action_sound()
         if not self.loc:
             return
         languages = self.loc.get_available_languages()

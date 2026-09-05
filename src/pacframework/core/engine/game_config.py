@@ -6,6 +6,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from pacframework.core.engine.asset_config import AssetConfig
+from pacframework.core.engine.audio_config import AudioConfig
 from pacframework.core.engine.gameplay_config import GameplayConfig
 from pacframework.core.engine.i18n_config import I18nConfig
 from pacframework.core.engine.resolution import ResolutionConfig
@@ -21,6 +22,7 @@ class PACGameConfig(BaseModel):
         default_factory=ResolutionConfig, description="Virtual canvas resolution and filtering."
     )
     i18n: I18nConfig = Field(default_factory=I18nConfig, description="Internationalization and translation settings.")
+    audio: AudioConfig = Field(default_factory=AudioConfig, description="Audio mixer bus volumes and settings.")
     gameplay: GameplayConfig = Field(
         default_factory=GameplayConfig, description="Starting scene, initial items and gameplay parameters."
     )

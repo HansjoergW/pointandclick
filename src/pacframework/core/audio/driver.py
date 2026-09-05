@@ -1,0 +1,155 @@
+"""Audio driver abstraction protocol and headless mock driver for testing."""
+
+import contextlib
+import logging
+from pathlib import Path
+from typing import Any, Protocol
+
+logger = logging.getLogger(__name__)
+
+
+class AudioDriver(Protocol):
+    """Protocol defining the interface for low-level audio playback engines."""
+
+    def play(self, *, file_path: Path, volume: float, loop: bool) -> Any:
+        """Play a sound file and return a low-level playback handle or object.
+
+        Args:
+            file_path: Path to the sound file.
+            volume: Playback volume (0.0 to 1.0).
+            loop: Whether the sound should loop.
+
+        Returns:
+            Handle or player instance for active playback control.
+        """
+        ...
+
+    def stop(self, *, handle: Any) -> None:
+        """Stop an active playback handle.
+
+        Args:
+            handle: Low-level player handle returned by play().
+        """
+        ...
+
+    def set_volume(self, *, handle: Any, volume: float) -> None:
+        """Update volume on an active playback handle.
+
+        Args:
+            handle: Low-level player handle.
+            volume: New volume factor (0.0 to 1.0).
+        """
+        ...
+
+
+class HeadlessAudioDriver:
+    """Headless / Null audio driver for testing environments without sound hardware."""
+
+    def __init__(self) -> None:
+        """Initialize the HeadlessAudioDriver."""
+        self._next_handle_id: int = 1
+        self.active_handles: dict[int, dict[str, Any]] = {}
+        self.played_history: list[dict[str, Any]] = []
+
+    def play(self, *, file_path: Path, volume: float, loop: bool) -> Any:
+        """Record synthetic playback without playing physical audio.
+
+        Args:
+            file_path: Path to sound file.
+            volume: Initial volume.
+            loop: Loop flag.
+
+        Returns:
+            Integer handle identifier.
+        """
+        handle_id = self._next_handle_id
+        self._next_handle_id += 1
+        record = {
+            "handle_id": handle_id,
+            "file_path": file_path,
+            "volume": volume,
+            "loop": loop,
+            "stopped": False,
+        }
+        self.active_handles[handle_id] = record
+        self.played_history.append(record)
+        return handle_id
+
+    def stop(self, *, handle: Any) -> None:
+        """Mark synthetic handle as stopped.
+
+        Args:
+            handle: Integer handle identifier.
+        """
+        if handle in self.active_handles:
+            self.active_handles[handle]["stopped"] = True
+            del self.active_handles[handle]
+
+    def set_volume(self, *, handle: Any, volume: float) -> None:
+        """Update synthetic handle volume.
+
+        Args:
+            handle: Integer handle identifier.
+            volume: New volume level.
+        """
+        if handle in self.active_handles:
+            self.active_handles[handle]["volume"] = volume
+
+
+class ArcadeAudioDriver:
+    """Arcade / Pyglet-backed audio driver for real runtime playback."""
+
+    def __init__(self) -> None:
+        """Initialize the ArcadeAudioDriver."""
+        import importlib
+
+        self._arcade = importlib.import_module(name="arcade")
+        self._cached_sounds: dict[Path, Any] = {}
+
+    def _get_sound(self, *, file_path: Path) -> Any:
+        """Load or retrieve cached Arcade Sound object."""
+        if file_path not in self._cached_sounds:
+            self._cached_sounds[file_path] = self._arcade.load_sound(path=str(file_path))
+        return self._cached_sounds[file_path]
+
+    def play(self, *, file_path: Path, volume: float, loop: bool) -> Any:
+        """Play sound through Arcade audio backend.
+
+        Args:
+            file_path: Path to audio asset.
+            volume: Playback volume (0.0 to 1.0).
+            loop: Whether the sound loops.
+
+        Returns:
+            Arcade/Pyglet player instance or None if playback fails.
+        """
+        try:
+            sound = self._get_sound(file_path=file_path)
+            return self._arcade.play_sound(sound=sound, volume=volume, loop=loop)
+        except Exception as e:
+            logger.warning("Failed to play sound '%s': %s", file_path, e)
+            return None
+
+    def stop(self, *, handle: Any) -> None:
+        """Stop Arcade sound player.
+
+        Args:
+            handle: Player instance.
+        """
+        if handle is not None:
+            with contextlib.suppress(Exception):
+                self._arcade.stop_sound(sound=handle)
+
+    def set_volume(self, *, handle: Any, volume: float) -> None:
+        """Set volume on Arcade sound player.
+
+        Args:
+            handle: Player instance.
+            volume: New volume factor.
+        """
+        if handle is not None:
+            with contextlib.suppress(Exception):
+                handle.volume = volume
+
+
+__all__ = ["ArcadeAudioDriver", "AudioDriver", "HeadlessAudioDriver"]

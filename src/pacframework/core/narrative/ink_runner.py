@@ -20,6 +20,11 @@ logger = logging.getLogger(__name__)
 
 # Regex to match event trigger comments or tags in Ink output
 EVENT_PATTERN = re.compile(r"(?://|#)?\s*EVENT:\s*(\w+)\(([^)]*)\)")
+AUDIO_TAG_PATTERN = re.compile(
+    r"^\s*(play_sound|play_music|stop_music|play_jingle|play_ui|play_ambience|stop_ambience)\s*:\s*(.+)$",
+    re.IGNORECASE,
+)
+AUDIO_TAG_NOARG_PATTERN = re.compile(r"^\s*(stop_music|stop_ambience)\s*$", re.IGNORECASE)
 
 
 def parse_ink_events(*, ink_output: str) -> list[tuple[str, str]]:
@@ -29,6 +34,9 @@ def parse_ink_events(*, ink_output: str) -> list[tuple[str, str]]:
 
         // EVENT: ADD_ITEM(key)
         # EVENT: CHANGE_SCENE(room_inside)
+        # play_sound: door_open
+        # play_music: suspense.ogg
+        # stop_music
 
     Args:
         ink_output: The raw text or tag output from an Ink evaluation.
@@ -36,7 +44,22 @@ def parse_ink_events(*, ink_output: str) -> list[tuple[str, str]]:
     Returns:
         List of (event_name, event_arg) tuples.
     """
-    return EVENT_PATTERN.findall(ink_output)
+    events: list[tuple[str, str]] = EVENT_PATTERN.findall(ink_output)
+
+    # Also parse direct narrative tags like `play_sound: click.ogg` or `stop_music`
+    for line in ink_output.splitlines():
+        line_clean = line.strip().lstrip("#").strip()
+        m = AUDIO_TAG_PATTERN.match(line_clean)
+        if m:
+            cmd = m.group(1).upper()
+            arg = m.group(2).strip()
+            events.append((cmd, arg))
+        else:
+            m_noarg = AUDIO_TAG_NOARG_PATTERN.match(line_clean)
+            if m_noarg:
+                events.append((m_noarg.group(1).upper(), ""))
+
+    return events
 
 
 class InkRunner:

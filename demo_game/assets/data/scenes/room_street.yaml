@@ -1,4 +1,15 @@
 id: room_street
+audio:
+  music:
+    file: assets/audio/music/mystery_theme.wav
+    volume: 0.8
+    loop: true
+    fade_in_sec: 1.0
+  ambience:
+    file: assets/audio/ambience/city_wind.wav
+    volume: 0.5
+    loop: true
+    fade_in_sec: 1.0
 scenery:
   background_image: assets/backgrounds/street_bg_2.png
   foreground_image: assets/backgrounds/street_scene_fg.png

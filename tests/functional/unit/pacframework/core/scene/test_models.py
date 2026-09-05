@@ -39,3 +39,24 @@ def test_world_bounds_model_standalone():
     wb = WorldBoundsModel(width=2560, height=1440)
     assert wb.width == 2560
     assert wb.height == 1440
+
+
+def test_scene_audio_config_parsing():
+    from pacframework.core.scene.models import SceneAudioConfig, SceneAudioTrackModel
+
+    audio_dict = {
+        "music": {
+            "file": "audio/music/main.ogg",
+            "volume": 0.9,
+            "loop": True,
+            "fade_in_sec": 1.5,
+            "fade_out_sec": 1.0,
+        },
+        "ambience": "audio/ambience/rain.ogg",
+    }
+    scene_audio = SceneAudioConfig.model_validate(audio_dict)
+    assert isinstance(scene_audio.music, SceneAudioTrackModel)
+    assert scene_audio.music.file == "audio/music/main.ogg"
+    assert scene_audio.music.volume == 0.9
+    assert scene_audio.music.fade_in_sec == 1.5
+    assert scene_audio.ambience == "audio/ambience/rain.ogg"

@@ -110,3 +110,21 @@ class TestInkRunner:
             empty_runner.export_state()
         with pytest.raises(InkEvaluationError, match="No story loaded"):
             empty_runner.import_state(state="some_state")
+
+    def test_parse_ink_audio_tags(self):
+        text = """
+        Hello Guybrush!
+        # play_sound: sfx/door_creak.ogg
+        # play_music: music/danger.ogg
+        # stop_music
+        # play_jingle: jingles/victory.ogg
+        // EVENT: ADD_ITEM(key)
+        """
+        events = parse_ink_events(ink_output=text)
+        event_dict = dict(events)
+
+        assert event_dict.get("PLAY_SOUND") == "sfx/door_creak.ogg"
+        assert event_dict.get("PLAY_MUSIC") == "music/danger.ogg"
+        assert "STOP_MUSIC" in event_dict
+        assert event_dict.get("PLAY_JINGLE") == "jingles/victory.ogg"
+        assert event_dict.get("ADD_ITEM") == "key"

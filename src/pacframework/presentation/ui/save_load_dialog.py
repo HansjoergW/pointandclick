@@ -12,7 +12,7 @@ from enum import StrEnum
 import arcade
 
 from pacframework.core.i18n.localization_manager import LocalizationManager
-from pacframework.core.savegame.models import SaveMetadata
+from pacframework.core.savegame.models import SaveMetadataModel
 from pacframework.core.savegame.save_manager import SaveGameManager
 
 logger = logging.getLogger(__name__)
@@ -79,7 +79,7 @@ class SaveLoadModalUI(arcade.Section):
         self.mode: SaveLoadMode = SaveLoadMode.SAVE
         self.selected_slot_id: str | None = None
         self.confirm_overwrite_slot_id: str | None = None
-        self.cached_slots: dict[str, SaveMetadata] = {}
+        self.cached_slots: dict[str, SaveMetadataModel] = {}
         self._thumbnail_textures: dict[str, arcade.Texture] = {}
 
     @property

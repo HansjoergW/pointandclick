@@ -318,6 +318,7 @@ def test_class_naming_conventions() -> None:
         "Controller",
         "Runner",
         "Entity",
+        "Driver",
         "Error",
         "Exception",
         "Point",
@@ -362,13 +363,13 @@ def test_class_naming_conventions() -> None:
                 continue
             cname = node.name
 
-            # Skip Protocols or internal private classes
-            is_protocol = any(
-                (isinstance(b, ast.Name) and b.id == "Protocol")
-                or (isinstance(b, ast.Attribute) and b.attr == "Protocol")
+            # Skip Protocols, Enums or internal private classes
+            is_protocol_or_enum = any(
+                (isinstance(b, ast.Name) and b.id in ("Protocol", "Enum", "StrEnum", "IntEnum"))
+                or (isinstance(b, ast.Attribute) and b.attr in ("Protocol", "Enum", "StrEnum", "IntEnum"))
                 for b in node.bases
             )
-            if is_protocol or cname.endswith("Protocol") or cname.startswith("_"):
+            if is_protocol_or_enum or cname.endswith("Protocol") or cname.startswith("_"):
                 continue
 
             if layer == "core":

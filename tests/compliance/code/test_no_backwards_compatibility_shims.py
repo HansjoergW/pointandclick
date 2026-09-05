@@ -22,6 +22,7 @@ class NoBackwardsCompatibilityChecker(ast.NodeVisitor):
         self.file_path = file_path
         self.errors: list[str] = []
         self.imported_names: set[str] = set()
+        self.defined_classes: set[str] = set()
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
         for alias in node.names:
@@ -29,8 +30,10 @@ class NoBackwardsCompatibilityChecker(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_Assign(self, node: ast.Assign) -> None:
-        # Check module-level renames like `Inventory = InventoryManager` or `Foo = Bar`
-        if isinstance(node.value, ast.Name) and node.value.id in self.imported_names:
+        # Check module-level renames like `Inventory = InventoryManager`, `AudioChannelState = AudioChannelStateModel`
+        if isinstance(node.value, ast.Name) and (
+            node.value.id in self.imported_names or node.value.id in self.defined_classes
+        ):
             for target in node.targets:
                 if (
                     isinstance(target, ast.Name)
@@ -63,6 +66,7 @@ class NoBackwardsCompatibilityChecker(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        self.defined_classes.add(node.name)
         docstring = ast.get_docstring(node)
         if docstring and (
             "backwards compatibility" in docstring.lower() or "backward compatibility" in docstring.lower()

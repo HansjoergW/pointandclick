@@ -59,6 +59,7 @@ ALLOWED_BUILTINS = {
     "Path",
     "TypeVar",
     "Field",
+    "AudioBus",
     # Standard exceptions
     "Exception",
     "ValueError",
@@ -85,6 +86,7 @@ ALLOWED_METHODS = {
     "critical",
     "log",
     "getLogger",
+    "group",
     # String operations & Regex
     "split",
     "rsplit",

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from pacframework.core.savegame.models import SaveGameData, SaveMetadata
+from pacframework.core.savegame.models import SaveGameDataModel, SaveMetadataModel
 from pacframework.core.savegame.save_manager import SaveGameManager
 from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI, SaveLoadMode
 
@@ -51,10 +51,10 @@ def test_modal_save_slot_selection_and_overwrite(tmp_path: Path) -> None:
     assert modal.confirm_overwrite_slot_id is None
 
     # Now create real save in slot_01
-    meta = SaveMetadata(slot_id="slot_01", scene_id="street")
+    meta = SaveMetadataModel(slot_id="slot_01", scene_id="street")
     mgr.save_slot(
         slot_id="slot_01",
-        game_state=SaveGameData(
+        game_state=SaveGameDataModel(
             metadata=meta, scene_id="street", player_position=(0, 0), player_facing="down", ink_state=""
         ),
     )
@@ -83,10 +83,10 @@ def test_modal_load_slot_selection(tmp_path: Path) -> None:
         nonlocal loaded_slot
         loaded_slot = slot_id
 
-    meta = SaveMetadata(slot_id="slot_03", scene_id="street")
+    meta = SaveMetadataModel(slot_id="slot_03", scene_id="street")
     mgr.save_slot(
         slot_id="slot_03",
-        game_state=SaveGameData(
+        game_state=SaveGameDataModel(
             metadata=meta, scene_id="street", player_position=(0, 0), player_facing="down", ink_state=""
         ),
     )
@@ -115,10 +115,10 @@ def test_modal_draw_and_input_handling(tmp_path: Path, monkeypatch: pytest.Monke
         nonlocal saved_slot
         saved_slot = slot_id
 
-    meta = SaveMetadata(slot_id="slot_01", scene_id="street", playtime_seconds=125.0)
+    meta = SaveMetadataModel(slot_id="slot_01", scene_id="street", playtime_seconds=125.0)
     mgr.save_slot(
         slot_id="slot_01",
-        game_state=SaveGameData(
+        game_state=SaveGameDataModel(
             metadata=meta, scene_id="street", player_position=(0, 0), player_facing="down", ink_state=""
         ),
         thumbnail_data=b"fake-png",

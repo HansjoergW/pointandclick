@@ -75,13 +75,37 @@ class PlayerSceneModel(BaseModel):
     )
 
 
+class SceneAudioTrackModel(BaseModel):
+    """Sub-model for an audio track (music or ambience) in a scene."""
+
+    file: str = Field(description="Relative path to audio file.")
+    volume: float = Field(default=1.0, ge=0.0, le=1.0, description="Base track volume multiplier.")
+    loop: bool = Field(default=True, description="Whether the track loops.")
+    fade_in_sec: float = Field(default=0.0, ge=0.0, description="Fade-in duration in seconds.")
+    fade_out_sec: float = Field(default=0.0, ge=0.0, description="Fade-out duration in seconds.")
+
+
+class SceneAudioConfig(BaseModel):
+    """Configuration for scene audio tracks."""
+
+    music: SceneAudioTrackModel | str | None = Field(
+        default=None, description="Music track definition or simple path string."
+    )
+    ambience: SceneAudioTrackModel | str | None = Field(
+        default=None, description="Ambience track definition or simple path string."
+    )
+
+
 class SceneModel(BaseModel):
     """Pydantic model representing a full game scene."""
 
     id: str = Field(description="Unique identifier for the scene (e.g. 'room_street').")
     player: PlayerSceneModel = Field(description="Player scene configuration.")
     scenery: SceneryModel = Field(description="Scenery configuration including background/foreground images.")
-    bgm: str | None = Field(default=None, description="Optional relative path to background music file.")
+    bgm: str | None = Field(default=None, description="Optional relative path to background music file (legacy).")
+    audio: SceneAudioConfig | None = Field(
+        default=None, description="Declarative audio configuration (music and ambience)."
+    )
     hotspots: list[HotspotModel] = Field(description="List of interactive areas on the scene.")
     cutscenes: dict[str, list[CutsceneStepModel]] = Field(
         default_factory=dict, description="Dictionary of named cutscenes."
@@ -92,6 +116,8 @@ class SceneModel(BaseModel):
 __all__ = [
     "DrawingModel",
     "PlayerSceneModel",
+    "SceneAudioConfig",
+    "SceneAudioTrackModel",
     "SceneModel",
     "SceneryLayerModel",
     "SceneryModel",

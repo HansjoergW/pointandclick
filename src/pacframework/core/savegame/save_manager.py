@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 
 from pacframework.core.json.loader import load_data_file
-from pacframework.core.savegame.models import SaveGameData, SaveMetadata
+from pacframework.core.savegame.models import SaveGameDataModel, SaveMetadataModel
 from pacframework.exceptions import SaveGameCorruptedError, SaveGameError, SaveSlotNotFoundError
 
 logger = logging.getLogger(__name__)
@@ -86,7 +86,7 @@ class SaveGameManager:
         self,
         *,
         path: Path | str,
-        game_state: SaveGameData,
+        game_state: SaveGameDataModel,
         thumbnail_data: bytes | None = None,
     ) -> Path:
         """Atomically save state to an arbitrary path with optional companion thumbnail.
@@ -143,14 +143,14 @@ class SaveGameManager:
                 tmp_path.unlink(missing_ok=True)
             raise SaveGameError(message=f"Failed to write savegame to '{target_path}': {e}") from e
 
-    def load_from_file(self, *, path: Path | str) -> SaveGameData:
+    def load_from_file(self, *, path: Path | str) -> SaveGameDataModel:
         """Load and validate savegame data from a file.
 
         Args:
             path: Path to the save file.
 
         Returns:
-            Validated SaveGameData instance.
+            Validated SaveGameDataModel instance.
 
         Raises:
             SaveSlotNotFoundError: If the file does not exist.
@@ -162,7 +162,7 @@ class SaveGameManager:
 
         try:
             data = load_data_file(path=target_path)
-            return SaveGameData.model_validate(data)
+            return SaveGameDataModel.model_validate(data)
         except Exception as e:
             raise SaveGameCorruptedError(path=str(target_path), message=str(e)) from e
 
@@ -170,7 +170,7 @@ class SaveGameManager:
         self,
         *,
         slot_id: str,
-        game_state: SaveGameData,
+        game_state: SaveGameDataModel,
         thumbnail_data: bytes | None = None,
         use_yaml: bool = True,
     ) -> Path:
@@ -178,7 +178,7 @@ class SaveGameManager:
 
         Args:
             slot_id: Slot identifier.
-            game_state: SaveGameData instance.
+            game_state: SaveGameDataModel instance.
             thumbnail_data: Optional PNG bytes for thumbnail.
             use_yaml: If True, writes .yaml; otherwise writes .json.
 
@@ -190,14 +190,14 @@ class SaveGameManager:
         target_path = self._get_slot_base_path(slot_id=slot_id).with_suffix(ext)
         return self.save_to_file(path=target_path, game_state=game_state, thumbnail_data=thumbnail_data)
 
-    def load_slot(self, *, slot_id: str) -> SaveGameData:
+    def load_slot(self, *, slot_id: str) -> SaveGameDataModel:
         """Load game state from a specific slot ID.
 
         Args:
             slot_id: Slot identifier.
 
         Returns:
-            Validated SaveGameData instance.
+            Validated SaveGameDataModel instance.
 
         Raises:
             SaveSlotNotFoundError: If slot doesn't exist.
@@ -208,14 +208,14 @@ class SaveGameManager:
             raise SaveSlotNotFoundError(slot_id=slot_id)
         return self.load_from_file(path=slot_file)
 
-    def get_slot_metadata(self, *, slot_id: str) -> SaveMetadata | None:
+    def get_slot_metadata(self, *, slot_id: str) -> SaveMetadataModel | None:
         """Retrieve metadata for a slot without loading full custom state.
 
         Args:
             slot_id: Slot identifier.
 
         Returns:
-            SaveMetadata if slot exists, None otherwise.
+            SaveMetadataModel if slot exists, None otherwise.
         """
         slot_file = self.find_slot_file(slot_id=slot_id)
         if not slot_file:
@@ -227,16 +227,16 @@ class SaveGameManager:
             logger.warning("Failed to load metadata for slot '%s': %s", slot_id, e)
             return None
 
-    def list_slots(self) -> list[SaveMetadata]:
+    def list_slots(self) -> list[SaveMetadataModel]:
         """Discover and list metadata for all existing save slots.
 
         Returns:
-            List of SaveMetadata sorted descending by timestamp.
+            List of SaveMetadataModel sorted descending by timestamp.
         """
         if not self.save_dir.is_dir():
             return []
 
-        results: list[SaveMetadata] = []
+        results: list[SaveMetadataModel] = []
         seen_slot_ids: set[str] = set()
 
         for file_path in self.save_dir.iterdir():

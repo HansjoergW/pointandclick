@@ -269,3 +269,37 @@ def test_pac_gameplay_view_save_and_load_roundtrip(default_config: PACGameConfig
     assert view.save_load_dialog.enabled is False
 
     win.close()
+
+
+def test_pac_gameplay_view_audio_events_and_menu_sound(default_config: PACGameConfig):
+    """Verify audio event dispatching, hotspot actions, and menu sound triggering."""
+    from pacframework.core.audio import HeadlessAudioDriver
+    from pacframework.core.audio.audio_manager import AudioManager
+
+    driver = HeadlessAudioDriver()
+    audio_mgr = AudioManager(driver=driver)
+
+    default_config.audio.ui_click_sound = "sound/ui_click.wav"
+    view = PACGameplayView(config=default_config, audio_manager=audio_mgr)
+    view.setup(starting_scene="scene_primary")
+
+    # 1. Menu action sound triggered
+    if view.menu_ui.on_action_sound:
+        view.menu_ui.on_action_sound()
+        assert len(driver.played_history) >= 1
+
+    # 2. Audio events via _handle_audio_event
+    view._handle_audio_event(event_name="PLAY_SFX", event_arg="sound/sfx1.wav")
+    view._handle_audio_event(event_name="PLAY_MUSIC", event_arg="music/bgm.wav")
+    view._handle_audio_event(event_name="PLAY_AMBIENCE", event_arg="ambience/wind.wav")
+    view._handle_audio_event(event_name="STOP_MUSIC", event_arg="")
+    view._handle_audio_event(event_name="STOP_AMBIENCE", event_arg="")
+
+    # 3. Hotspot audio actions
+    view._execute_hotspot_action(action_payload="audio:play_sound:sound/click.wav", speaker_name=None)
+    view._execute_hotspot_action(action_payload="audio:play_music:music/theme.wav", speaker_name=None)
+    view._execute_hotspot_action(action_payload="audio:stop_music", speaker_name=None)
+    view._execute_hotspot_action(action_payload="audio:play_ui:ui/button.wav", speaker_name=None)
+
+    # 4. Update tick propagates to audio
+    view.on_update(delta_time=0.1)

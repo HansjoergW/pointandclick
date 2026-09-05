@@ -12,6 +12,15 @@ resolution:
 i18n:
   i18n_dir: data/i18n
   default_language: en
+audio:
+  master_volume: 1.0
+  music_volume: 0.7
+  ambience_volume: 0.5
+  sfx_volume: 0.9
+  ui_volume: 0.8
+  voice_volume: 1.0
+  ui_click_sound: audio/ui/click.wav
+  mute: false
 gameplay:
   starting_scene: room_street
   player_start_position:

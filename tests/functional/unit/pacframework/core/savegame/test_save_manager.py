@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from pacframework.core.savegame.models import SaveGameData, SaveMetadata
+from pacframework.core.savegame.models import SaveGameDataModel, SaveMetadataModel
 from pacframework.core.savegame.save_manager import SaveGameManager
 from pacframework.exceptions import SaveGameCorruptedError, SaveSlotNotFoundError
 
@@ -16,16 +16,16 @@ def temp_save_manager(tmp_path: Path) -> SaveGameManager:
     return SaveGameManager(save_dir=tmp_path / "saves", max_slots=10)
 
 
-def create_sample_state(slot_id: str = "slot_01", scene_id: str = "street") -> SaveGameData:
-    """Helper to create a valid SaveGameData instance."""
-    meta = SaveMetadata(
+def create_sample_state(slot_id: str = "slot_01", scene_id: str = "street") -> SaveGameDataModel:
+    """Helper to create a valid SaveGameDataModel instance."""
+    meta = SaveMetadataModel(
         slot_id=slot_id,
         timestamp=datetime.now(UTC),
         playtime_seconds=42.0,
         scene_title="Main Street",
         scene_id=scene_id,
     )
-    return SaveGameData(
+    return SaveGameDataModel(
         metadata=meta,
         scene_id=scene_id,
         player_position=(100.0, 50.0),

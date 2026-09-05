@@ -1,4 +1,15 @@
 id: room_alley
+audio:
+  music:
+    file: assets/audio/music/mystery_theme.wav
+    volume: 0.5
+    loop: true
+    fade_in_sec: 1.0
+  ambience:
+    file: assets/audio/ambience/city_wind.wav
+    volume: 0.7
+    loop: true
+    fade_in_sec: 1.0
 scenery:
   background_image: assets/backgrounds/seitengasse.png
   foreground_image: null

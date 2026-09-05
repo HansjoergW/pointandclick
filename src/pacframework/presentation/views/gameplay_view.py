@@ -3,9 +3,11 @@
 import contextlib
 import logging
 from pathlib import Path
+from typing import Any
 
 import arcade
 
+from pacframework.core.audio import AudioManager
 from pacframework.core.engine import PACGameConfig
 from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.interactions.models import HotspotModel
@@ -13,7 +15,7 @@ from pacframework.core.inventory import InventoryManager
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.narrative.ink_runner import InkRunner
 from pacframework.core.navigation.geometry import Dimension, Point, Updatable
-from pacframework.core.savegame import SaveGameData, SaveGameManager, SaveMetadata
+from pacframework.core.savegame import SaveGameDataModel, SaveGameManager, SaveMetadataModel
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.camera_controller import CameraController
@@ -48,6 +50,7 @@ class PACGameplayView(arcade.View):
         cutscene_runner: CutsceneRunner | None = None,
         loc: LocalizationManager | None = None,
         save_manager: SaveGameManager | None = None,
+        audio_manager: AudioManager | None = None,
         ui: UIContainer | None = None,
         dialog_ui: DialogUIProtocol | None = None,
         inventory_ui: InventoryUIProtocol | None = None,
@@ -66,6 +69,15 @@ class PACGameplayView(arcade.View):
         self.inventory = self._init_inventory(config=config, inventory=inventory)
         self.player = self._init_player(config=config, player=player)
         self.save_manager = save_manager or SaveGameManager(save_dir=config.save_directory, max_slots=config.max_slots)
+        self.audio = audio_manager or AudioManager(
+            master_volume=config.audio.master_volume,
+            music_volume=config.audio.music_volume,
+            ambience_volume=config.audio.ambience_volume,
+            sfx_volume=config.audio.sfx_volume,
+            ui_volume=config.audio.ui_volume,
+            voice_volume=config.audio.voice_volume,
+            muted=config.audio.mute,
+        )
         self.playtime_seconds: float = 0.0
 
         self._init_ui_subsystems(config=config, ui=ui, dialog_ui=dialog_ui, inventory_ui=inventory_ui, menu_ui=menu_ui)
@@ -165,6 +177,11 @@ class PACGameplayView(arcade.View):
             loc=self.loc,
             on_save=lambda: self.open_save_dialog(),
             on_load=lambda: self.open_load_dialog(),
+            on_action_sound=lambda: (
+                self.audio.play_ui(file_path=self._resolve_audio_path(path_str=self.config.audio.ui_click_sound))
+                if hasattr(self, "audio") and self.audio and self.config.audio.ui_click_sound
+                else None
+            ),
         )
 
     def _init_viewports_and_cameras(
@@ -282,6 +299,35 @@ class PACGameplayView(arcade.View):
 
         return False
 
+    def _resolve_audio_path(self, *, path_str: str) -> Path:
+        p = Path(path_str)
+        if p.is_absolute():
+            return p
+        root_name = self.config.assets_dir.name
+        if p.parts and p.parts[0] == root_name:
+            candidate = self.config.assets_dir.parent / p
+            if candidate.exists():
+                return candidate
+        return self.config.assets_dir / p
+
+    def _handle_audio_event(self, *, event_name: str, event_arg: str) -> None:
+        if not hasattr(self, "audio") or not self.audio:
+            return
+        arg_clean = event_arg.strip()
+        resolved = self._resolve_audio_path(path_str=arg_clean)
+        if event_name in ("PLAY_SOUND", "PLAY_SFX"):
+            self.audio.play_sfx(file_path=resolved)
+        elif event_name == "PLAY_MUSIC":
+            self.audio.play_music(file_path=resolved, loop=True, crossfade_sec=1.0)
+        elif event_name == "STOP_MUSIC":
+            self.audio.stop_music(fade_out_sec=1.0)
+        elif event_name in ("PLAY_UI", "PLAY_JINGLE"):
+            self.audio.play_ui(file_path=resolved)
+        elif event_name == "PLAY_AMBIENCE":
+            self.audio.play_ambience(file_path=resolved, loop=True, fade_in_sec=1.0)
+        elif event_name == "STOP_AMBIENCE":
+            self.audio.stop_ambience(fade_out_sec=1.0)
+
     def _handle_ink_event(self, *, event_name: str, event_arg: str) -> None:
         logger.info("Processing Ink event: %s(%s)", event_name, event_arg)
         if event_name == "ADD_ITEM":
@@ -302,6 +348,8 @@ class PACGameplayView(arcade.View):
         elif event_name == "CAMERA_RESET":
             dur_val = float(event_arg.strip()) if event_arg and event_arg.strip() else 0.8
             self.camera_controller.reset_zoom(duration=dur_val)
+        elif event_name.startswith("PLAY_") or event_name.startswith("STOP_"):
+            self._handle_audio_event(event_name=event_name, event_arg=event_arg)
 
     def _evaluate_ink_dialog(self, *, knot_name: str, speaker_name: str | None) -> None:
         try:
@@ -383,6 +431,9 @@ class PACGameplayView(arcade.View):
             if self.world_camera is not None:
                 self.world_camera.position = (cam_pos.x, cam_pos.y)
 
+        # Trigger scene audio tracks
+        self._apply_scene_audio(scene=scene)
+
         # Check for initial cutscene
         if scene and scene.initial_cutscene and scene.initial_cutscene in scene.cutscenes:
             self.cutscene_runner.start_cutscene(
@@ -395,6 +446,47 @@ class PACGameplayView(arcade.View):
             target_scene,
             self.player.position,
         )
+
+    def _apply_scene_audio(self, *, scene: Any) -> None:
+        """Start or crossfade music and ambience configured for the active scene."""
+        if not hasattr(self, "audio") or not self.audio or not scene:
+            return
+
+        # 1. Music (Declarative audio.music or legacy bgm)
+        music_config = getattr(scene.audio, "music", None) if getattr(scene, "audio", None) else None
+        if music_config:
+            if isinstance(music_config, str):
+                music_path = self._resolve_audio_path(path_str=music_config)
+                self.audio.play_music(file_path=music_path, loop=True, crossfade_sec=1.0)
+            else:
+                music_path = self._resolve_audio_path(path_str=music_config.file)
+                self.audio.play_music(
+                    file_path=music_path,
+                    loop=music_config.loop,
+                    volume=music_config.volume,
+                    fade_in_sec=music_config.fade_in_sec,
+                    crossfade_sec=max(music_config.fade_in_sec, 1.0),
+                )
+        elif scene.bgm:
+            music_path = self._resolve_audio_path(path_str=scene.bgm)
+            self.audio.play_music(file_path=music_path, loop=True, crossfade_sec=1.0)
+
+        # 2. Ambience
+        ambience_config = getattr(scene.audio, "ambience", None) if getattr(scene, "audio", None) else None
+        if ambience_config:
+            if isinstance(ambience_config, str):
+                amb_path = self._resolve_audio_path(path_str=ambience_config)
+                self.audio.play_ambience(file_path=amb_path, loop=True, fade_in_sec=1.0)
+            else:
+                amb_path = self._resolve_audio_path(path_str=ambience_config.file)
+                self.audio.play_ambience(
+                    file_path=amb_path,
+                    loop=ambience_config.loop,
+                    volume=ambience_config.volume,
+                    fade_in_sec=ambience_config.fade_in_sec,
+                )
+        else:
+            self.audio.stop_ambience(fade_out_sec=1.0)
 
     def setup(self, *, starting_scene: str | None = None) -> None:
         """Initialize starting scene state, initial inventory items, and load Ink story.
@@ -460,6 +552,21 @@ class PACGameplayView(arcade.View):
         elif action_payload.startswith("change_scene:"):
             target_scene = action_payload[13:]
             self.change_scene(target_scene=target_scene)
+        elif action_payload.startswith("audio:"):
+            # audio:play_sound:path or audio:play_music:path
+            audio_sub = action_payload[6:]
+            if hasattr(self, "audio") and self.audio:
+                if audio_sub.startswith("play_sound:"):
+                    s_path = self.config.assets_dir / audio_sub[11:].strip()
+                    self.audio.play_sfx(file_path=s_path)
+                elif audio_sub.startswith("play_music:"):
+                    m_path = self.config.assets_dir / audio_sub[11:].strip()
+                    self.audio.play_music(file_path=m_path, loop=True, crossfade_sec=1.0)
+                elif audio_sub == "stop_music":
+                    self.audio.stop_music(fade_out_sec=1.0)
+                elif audio_sub.startswith("play_ui:"):
+                    u_path = self.config.assets_dir / audio_sub[8:].strip()
+                    self.audio.play_ui(file_path=u_path)
         else:
             self.dialog_ui.show_dialog(text=action_payload, speaker=speaker_name)
 
@@ -481,6 +588,8 @@ class PACGameplayView(arcade.View):
             delta_time: Elapsed frame time in seconds.
         """
         self.playtime_seconds += delta_time
+        if hasattr(self, "audio") and self.audio:
+            self.audio.update(dt=delta_time)
         self.player.update(delta_time=delta_time)
         if hasattr(self, "cutscene_runner"):
             self.cutscene_runner.update(delta_time=delta_time)
@@ -723,13 +832,13 @@ class PACGameplayView(arcade.View):
         scene_title = scene_id
 
         ink_state = self.ink_runner.export_state() if self.ink_runner and self.ink_runner.story else ""
-        metadata = SaveMetadata(
+        metadata = SaveMetadataModel(
             slot_id=slot_id,
             playtime_seconds=self.playtime_seconds,
             scene_title=scene_title,
             scene_id=scene_id,
         )
-        game_state = SaveGameData(
+        game_state = SaveGameDataModel(
             metadata=metadata,
             scene_id=scene_id,
             player_position=(self.player.position.x, self.player.position.y),
