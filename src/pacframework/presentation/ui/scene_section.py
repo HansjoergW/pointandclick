@@ -91,6 +91,9 @@ class SceneSection(arcade.Section):
             self._scenery_renderers = []
             return
 
+        if self._cached_scene_id == scene.id:
+            return  # Already up to date
+
         self._cached_scene_id = scene.id
 
         # Load standard background & foreground textures

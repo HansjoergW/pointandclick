@@ -107,15 +107,21 @@ class EntitySpriteRenderer:
 
     @staticmethod
     def _draw_vector_fallback(*, entity: MovingEntity, scale_factor: float) -> None:
-        body_color = (245, 195, 60, 255)
         scaled_radius = entity.radius * scale_factor
-        ry = entity.y + scaled_radius + getattr(entity, "render_y_offset", 0.0)
-        arcade.draw_circle_filled(entity.x, ry, scaled_radius, body_color)
-        border_color = (40, 30, 10, 255)
-        arcade.draw_circle_outline(entity.x, ry, scaled_radius, border_color, 2)
-        dir_x = entity.x + math.cos(entity.facing_angle) * (scaled_radius * 0.6)
-        dir_y = ry + math.sin(entity.facing_angle) * (scaled_radius * 0.6)
-        arcade.draw_circle_filled(dir_x, dir_y, max(1.0, 4.0 * scale_factor), (30, 30, 30, 255))
+        cx = entity.x
+        cy = entity.y + scaled_radius + getattr(entity, "render_y_offset", 0.0)
+        cross_color = (255, 255, 255, 255)
+        line_width = max(2.0, 2.0 * scale_factor)
+
+        # Draw white 'X' cross indicating missing/unloaded sprite
+        offset = scaled_radius * 0.75
+        arcade.draw_line(cx - offset, cy - offset, cx + offset, cy + offset, cross_color, line_width)
+        arcade.draw_line(cx - offset, cy + offset, cx + offset, cy - offset, cross_color, line_width)
+
+        # Draw white direction indicator dot
+        dir_x = cx + math.cos(entity.facing_angle) * (scaled_radius * 0.9)
+        dir_y = cy + math.sin(entity.facing_angle) * (scaled_radius * 0.9)
+        arcade.draw_circle_filled(dir_x, dir_y, max(2.0, 3.5 * scale_factor), cross_color)
 
     @classmethod
     def draw_entity(cls, *, entity: MovingEntity) -> None:

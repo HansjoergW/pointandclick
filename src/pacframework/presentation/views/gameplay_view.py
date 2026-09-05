@@ -344,6 +344,7 @@ class PACGameplayView(arcade.View):
         scene = self.scene_manager.load_scene(scene_id=target_scene)
         self.player.perspective_scaling = scene.player.perspective_scaling
         self.scene_manager.register_entity(entity_id="player", entity=self.player)
+        self.scene_section._cached_scene_id = None
         self.scene_section._update_scene_assets()
 
         # Set player spawn position dynamically based on entrances mapping or explicit player_pos

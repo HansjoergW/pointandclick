@@ -8,7 +8,7 @@ next steps:
 - Spielstand speichern
 
 - sound
-
+- gibt es ein ui framework für arcade?
 
 Sonst:
 - l18n: sollten die dialog-Übersetzungen pro Szene definiert werden? entweder im selben File oder dann in einzelnen Files

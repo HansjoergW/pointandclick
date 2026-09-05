@@ -35,3 +35,7 @@ keys.env
 # coverage
 .coverage
 coverage.json
+
+# Local runtime saves
+saves/
+**/saves/
