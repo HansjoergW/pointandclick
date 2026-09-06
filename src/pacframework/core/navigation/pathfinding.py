@@ -128,6 +128,59 @@ def _point_inside_polygon(*, px: float, py: float, vertices: list[tuple[float, f
     return inside
 
 
+def _is_walkbox_los_clear(
+    *,
+    p1: tuple[float, float],
+    p2: tuple[float, float],
+    walkbox_verts: list[tuple[float, float]],
+) -> bool:
+    """Verify segment does not cross walkbox boundaries or exit non-convex walkbox."""
+    if len(walkbox_verts) < 3:
+        return True
+    n = len(walkbox_verts)
+    for i in range(n):
+        w1 = walkbox_verts[i]
+        w2 = walkbox_verts[(i + 1) % n]
+        if _segments_intersect(p1=p1, p2=p2, p3=w1, p4=w2):
+            return False
+
+    for step in range(1, 20):
+        t = step / 20.0
+        sx = p1[0] + t * (p2[0] - p1[0])
+        sy = p1[1] + t * (p2[1] - p1[1])
+        if not _point_inside_polygon(px=sx, py=sy, vertices=walkbox_verts):
+            return False
+    return True
+
+
+def _is_obstacles_los_clear(
+    *,
+    p1: tuple[float, float],
+    p2: tuple[float, float],
+    obstacles: Sequence[Polygon],
+) -> bool:
+    """Verify segment does not collide with or penetrate obstacle polygons."""
+    for obs in obstacles:
+        if not obs.vertices or len(obs.vertices) < 3:
+            continue
+        obs_verts = [(float(v.x), float(v.y)) for v in obs.vertices]
+        n_obs = len(obs_verts)
+
+        for i in range(n_obs):
+            o1 = obs_verts[i]
+            o2 = obs_verts[(i + 1) % n_obs]
+            if _segments_intersect(p1=p1, p2=p2, p3=o1, p4=o2):
+                return False
+
+        for step in range(1, 20):
+            t = step / 20.0
+            sx = p1[0] + t * (p2[0] - p1[0])
+            sy = p1[1] + t * (p2[1] - p1[1])
+            if _point_inside_polygon(px=sx, py=sy, vertices=obs_verts):
+                return False
+    return True
+
+
 def _is_line_of_sight_clear(
     *,
     p1: tuple[float, float],
@@ -139,46 +192,21 @@ def _is_line_of_sight_clear(
     """Determine if a direct straight line between p1 and p2 is walkable."""
     walkbox_verts = [(float(v.x), float(v.y)) for v in walkbox.vertices] if walkbox else []
 
-    # If walkbox exists, check if segment crosses any walkbox boundary edge
-    if walkbox and len(walkbox_verts) >= 3:
-        n = len(walkbox_verts)
-        for i in range(n):
-            w1 = walkbox_verts[i]
-            w2 = walkbox_verts[(i + 1) % n]
-            if _segments_intersect(p1=p1, p2=p2, p3=w1, p4=w2):
-                return False
+    # If points are identical, check if point is inside walkbox and outside obstacles
+    if math.hypot(p1[0] - p2[0], p1[1] - p2[1]) < 0.5:
+        if walkbox_verts and not _point_inside_polygon(px=p1[0], py=p1[1], vertices=walkbox_verts):
+            return False
+        for obs in obstacles:
+            if obs.vertices and len(obs.vertices) >= 3:
+                obs_verts = [(float(v.x), float(v.y)) for v in obs.vertices]
+                if _point_inside_polygon(px=p1[0], py=p1[1], vertices=obs_verts):
+                    return False
+        return True
 
-        # Dense sampling along segment to verify it does not exit non-convex walkbox
-        for step in range(1, 20):
-            t = step / 20.0
-            sx = p1[0] + t * (p2[0] - p1[0])
-            sy = p1[1] + t * (p2[1] - p1[1])
-            if not _point_inside_polygon(px=sx, py=sy, vertices=walkbox_verts):
-                return False
+    if not _is_walkbox_los_clear(p1=p1, p2=p2, walkbox_verts=walkbox_verts):
+        return False
 
-    # Check intersection with obstacle boundary edges and obstacle containment
-    for obs in obstacles:
-        if not obs.vertices or len(obs.vertices) < 3:
-            continue
-        obs_verts = [(float(v.x), float(v.y)) for v in obs.vertices]
-        n_obs = len(obs_verts)
-
-        # 1. Direct collision with actual physical obstacle footprint edges
-        for i in range(n_obs):
-            o1 = obs_verts[i]
-            o2 = obs_verts[(i + 1) % n_obs]
-            if _segments_intersect(p1=p1, p2=p2, p3=o1, p4=o2):
-                return False
-
-        # 2. Segment interior point containment
-        for step in range(1, 20):
-            t = step / 20.0
-            sx = p1[0] + t * (p2[0] - p1[0])
-            sy = p1[1] + t * (p2[1] - p1[1])
-            if _point_inside_polygon(px=sx, py=sy, vertices=obs_verts):
-                return False
-
-    return True
+    return _is_obstacles_los_clear(p1=p1, p2=p2, obstacles=obstacles)
 
 
 def _get_walkbox_nav_nodes(*, walkbox: Polygon, margin: float) -> list[tuple[float, float]]:
@@ -234,6 +262,15 @@ def _get_obstacle_nav_nodes(
     return nodes
 
 
+def _add_unique_nav_node(*, unique_nodes: list[tuple[float, float]], pt: tuple[float, float]) -> int:
+    """Add a point to unique_nodes list if not already present, returning its index."""
+    for idx, u in enumerate(unique_nodes):
+        if math.hypot(pt[0] - u[0], pt[1] - u[1]) < 0.5:
+            return idx
+    unique_nodes.append(pt)
+    return len(unique_nodes) - 1
+
+
 def _generate_nav_nodes(
     *,
     start: tuple[float, float],
@@ -241,22 +278,21 @@ def _generate_nav_nodes(
     walkbox: Polygon | None,
     obstacles: Sequence[Polygon],
     margin: float = 12.0,
-) -> list[tuple[float, float]]:
-    """Generate candidate waypoint nodes including start, end, and offset obstacle / walkbox corners."""
-    nodes: list[tuple[float, float]] = [start, end]
+) -> tuple[list[tuple[float, float]], int, int]:
+    """Generate candidate waypoint nodes and return (nodes, start_idx, end_idx)."""
+    unique_nodes: list[tuple[float, float]] = []
+
+    start_idx = _add_unique_nav_node(unique_nodes=unique_nodes, pt=start)
+    end_idx = _add_unique_nav_node(unique_nodes=unique_nodes, pt=end)
 
     if walkbox and len(walkbox.vertices) >= 3:
-        nodes.extend(_get_walkbox_nav_nodes(walkbox=walkbox, margin=margin))
+        for n in _get_walkbox_nav_nodes(walkbox=walkbox, margin=margin):
+            _add_unique_nav_node(unique_nodes=unique_nodes, pt=n)
 
-    nodes.extend(_get_obstacle_nav_nodes(obstacles=obstacles, walkbox=walkbox, margin=margin))
+    for n in _get_obstacle_nav_nodes(obstacles=obstacles, walkbox=walkbox, margin=margin):
+        _add_unique_nav_node(unique_nodes=unique_nodes, pt=n)
 
-    # Remove duplicates
-    unique_nodes: list[tuple[float, float]] = []
-    for node in nodes:
-        if not any(math.hypot(node[0] - u[0], node[1] - u[1]) < 0.5 for u in unique_nodes):
-            unique_nodes.append(node)
-
-    return unique_nodes
+    return unique_nodes, start_idx, end_idx
 
 
 def _smooth_path(
@@ -287,15 +323,14 @@ def _smooth_path(
     return [Point(x=round(pt[0]), y=round(pt[1])) for pt in smooth]
 
 
-def _astar_search(
+def _build_visibility_graph(
     *,
     nodes: list[tuple[float, float]],
     walkbox: Polygon | None,
     obstacles: list[Polygon],
     character_radius: float,
-) -> list[tuple[float, float]] | None:
-    """Run A* search over visibility graph constructed from candidate nodes."""
-    start_idx, end_idx = 0, 1
+) -> list[list[tuple[int, float]]]:
+    """Construct adjacency list for visibility graph."""
     n_count = len(nodes)
     adj: list[list[tuple[int, float]]] = [[] for _ in range(n_count)]
     for i in range(n_count):
@@ -306,6 +341,36 @@ def _astar_search(
                 dist = math.hypot(nodes[i][0] - nodes[j][0], nodes[i][1] - nodes[j][1])
                 adj[i].append((j, dist))
                 adj[j].append((i, dist))
+    return adj
+
+
+def _reconstruct_path(
+    *, came_from: dict[int, int], end_idx: int, nodes: list[tuple[float, float]]
+) -> list[tuple[float, float]]:
+    """Reconstruct path from came_from mapping."""
+    curr_idx = end_idx
+    path_indices = [curr_idx]
+    while curr_idx in came_from:
+        curr_idx = came_from[curr_idx]
+        path_indices.append(curr_idx)
+    path_indices.reverse()
+    return [nodes[i] for i in path_indices]
+
+
+def _astar_search(
+    *,
+    nodes: list[tuple[float, float]],
+    start_idx: int = 0,
+    end_idx: int = 1,
+    walkbox: Polygon | None,
+    obstacles: list[Polygon],
+    character_radius: float,
+) -> list[tuple[float, float]] | None:
+    """Run A* search over visibility graph constructed from candidate nodes."""
+    if start_idx == end_idx:
+        return [nodes[start_idx]]
+
+    adj = _build_visibility_graph(nodes=nodes, walkbox=walkbox, obstacles=obstacles, character_radius=character_radius)
 
     def heuristic(*, idx: int) -> float:
         return math.hypot(nodes[idx][0] - nodes[end_idx][0], nodes[idx][1] - nodes[end_idx][1])
@@ -329,16 +394,7 @@ def _astar_search(
                 came_from[neighbor] = current
                 heapq.heappush(open_set, (tentative_g + heuristic(idx=neighbor), tentative_g, neighbor))
 
-    if not found:
-        return None
-
-    curr_idx = end_idx
-    path_indices = [curr_idx]
-    while curr_idx in came_from:
-        curr_idx = came_from[curr_idx]
-        path_indices.append(curr_idx)
-    path_indices.reverse()
-    return [nodes[i] for i in path_indices]
+    return _reconstruct_path(came_from=came_from, end_idx=end_idx, nodes=nodes) if found else None
 
 
 def find_path(
@@ -375,13 +431,26 @@ def find_path(
     p_start = (float(start.x), float(start.y))
     p_end = (float(target.x), float(target.y))
 
+    # Fast check: already at destination
+    if math.hypot(p_start[0] - p_end[0], p_start[1] - p_end[1]) < 0.5:
+        return [start]
+
     if _is_line_of_sight_clear(
         p1=p_start, p2=p_end, walkbox=walkbox, obstacles=obs_list, character_radius=character_radius
     ):
         return [start, target]
 
-    nodes = _generate_nav_nodes(start=p_start, end=p_end, walkbox=walkbox, obstacles=obs_list, margin=character_radius)
-    raw_path = _astar_search(nodes=nodes, walkbox=walkbox, obstacles=obs_list, character_radius=character_radius)
+    nodes, start_idx, end_idx = _generate_nav_nodes(
+        start=p_start, end=p_end, walkbox=walkbox, obstacles=obs_list, margin=character_radius
+    )
+    raw_path = _astar_search(
+        nodes=nodes,
+        start_idx=start_idx,
+        end_idx=end_idx,
+        walkbox=walkbox,
+        obstacles=obs_list,
+        character_radius=character_radius,
+    )
     if not raw_path:
         return [start, target]
 

@@ -174,12 +174,19 @@ class DialogUIProtocol(Protocol):
         """Current dialog text."""
         ...
 
-    def show_dialog(self, *, text: str, speaker: str | None = None) -> None:
+    def show_dialog(
+        self,
+        *,
+        text: str,
+        speaker: str | None = None,
+        on_advance: object | None = None,
+    ) -> None:
         """Display dialog text.
 
         Args:
-            text: Dialogue line to display.
-            speaker: Optional name or key of the speaker.
+            text: Message content.
+            speaker: Speaker character name.
+            on_advance: Optional callback invoked when advancing/dismissing dialogue.
         """
         ...
 

@@ -1,3 +1,4 @@
+import logging
 import math
 from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Literal
@@ -11,6 +12,8 @@ from pacframework.core.navigation.pathfinding import find_path
 
 if TYPE_CHECKING:
     from pacframework.core.scene.entities import MovingEntity
+
+logger = logging.getLogger(__name__)
 
 
 class DestinationMovementConfig(BaseModel):
@@ -89,6 +92,15 @@ class DestinationMovementController(MovementController):
         else:
             self._waypoints = path
         entity.anim_time = 0.0
+        logger.info(
+            "Destination set for %s: start=(%s, %s), target=(%s, %s), waypoints=%s",
+            type(entity).__name__,
+            start_pt.x,
+            start_pt.y,
+            target.x,
+            target.y,
+            [(p.x, p.y) for p in self._waypoints],
+        )
 
     def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
         """Advance entity movement along calculated waypoints.
@@ -123,6 +135,12 @@ class DestinationMovementController(MovementController):
             self._waypoints.pop(0)
             if not self._waypoints:
                 entity.anim_time = 0.0
+                logger.info(
+                    "Destination reached for %s at position: (%s, %s)",
+                    type(entity).__name__,
+                    entity.x,
+                    entity.y,
+                )
                 if self.on_arrival:
                     callback = self.on_arrival
                     self.on_arrival = None

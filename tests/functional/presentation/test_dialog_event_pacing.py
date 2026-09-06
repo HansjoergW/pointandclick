@@ -1,0 +1,62 @@
+"""Tests for dialog pacing and deferred scene transitions."""
+
+from pathlib import Path
+from unittest.mock import MagicMock
+
+import pytest
+
+from pacframework.core.engine import AssetConfig, PACGameConfig
+from pacframework.presentation.views.gameplay_view import PACGameplayView
+
+
+class TestDialogEventPacing:
+    """Verify that disruptive narrative events like CHANGE_SCENE are deferred on active dialogue."""
+
+    @pytest.fixture
+    def gameplay_view(self, tmp_path: Path) -> PACGameplayView:
+        config = PACGameConfig(
+            assets=AssetConfig(assets_dir=tmp_path / "assets"),
+        )
+        mock_inv = MagicMock()
+        view = PACGameplayView(config=config, inventory=mock_inv)
+        view.scene_manager = MagicMock()
+        view.ink_runner = MagicMock()
+        view.change_scene = MagicMock()
+        return view
+
+    def test_dialog_with_change_scene_defers_scene_change_until_advance(self, gameplay_view: PACGameplayView) -> None:
+        """When an Ink knot returns text and CHANGE_SCENE, CHANGE_SCENE must only fire on dialog advance."""
+        gameplay_view.ink_runner.evaluate_knot.return_value = (
+            "The lock clicks loudly.",
+            [("CHANGE_SCENE", "room_inside"), ("PLAY_SOUND", "assets/audio/click.wav")],
+        )
+
+        gameplay_view.trigger_dialog_or_knot(dialog_payload="ink:unlock_door")
+
+        # Dialog should be active and showing text
+        assert gameplay_view.dialog_ui.active is True
+        assert gameplay_view.dialog_ui.text == "The lock clicks loudly."
+
+        # Scene change must NOT have executed yet
+        assert gameplay_view.change_scene.call_count == 0
+
+        # Advance / close dialog
+        gameplay_view.dialog_ui.advance()
+
+        # Dialog should now be closed and scene change executed
+        assert gameplay_view.dialog_ui.active is False
+        assert gameplay_view.change_scene.call_count == 1
+        assert gameplay_view.change_scene.call_args.kwargs["target_scene"] == "room_inside"
+
+    def test_knot_with_only_change_scene_executes_immediately(self, gameplay_view: PACGameplayView) -> None:
+        """When an Ink knot returns no text but CHANGE_SCENE, it should execute immediately."""
+        gameplay_view.ink_runner.evaluate_knot.return_value = (
+            "",
+            [("CHANGE_SCENE", "room_inside")],
+        )
+
+        gameplay_view.trigger_dialog_or_knot(dialog_payload="ink:enter_door")
+
+        assert gameplay_view.dialog_ui.active is False
+        assert gameplay_view.change_scene.call_count == 1
+        assert gameplay_view.change_scene.call_args.kwargs["target_scene"] == "room_inside"

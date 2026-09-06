@@ -354,13 +354,32 @@ class PACGameplayView(arcade.View):
     def _evaluate_ink_dialog(self, *, knot_name: str, speaker_name: str | None) -> None:
         try:
             text_output, events = self.ink_runner.evaluate_knot(knot_name=knot_name)
+            immediate_events: list[tuple[str, str]] = []
+            deferred_events: list[tuple[str, str]] = []
+
+            for event_name, event_arg in events:
+                if event_name == "CHANGE_SCENE":
+                    deferred_events.append((event_name, event_arg))
+                else:
+                    immediate_events.append((event_name, event_arg))
+
+            # Process immediate events (audio, item additions, etc.)
+            for event_name, event_arg in immediate_events:
+                self._handle_ink_event(event_name=event_name, event_arg=event_arg)
+
             if text_output and text_output.strip():
                 raw_text = text_output.strip()
                 resolved_text = self.loc.t(key=raw_text, default=raw_text) if self.loc else raw_text
-                self.dialog_ui.show_dialog(text=resolved_text, speaker=speaker_name)
 
-            for event_name, event_arg in events:
-                self._handle_ink_event(event_name=event_name, event_arg=event_arg)
+                def _on_dialog_advance() -> None:
+                    for d_event_name, d_event_arg in deferred_events:
+                        self._handle_ink_event(event_name=d_event_name, event_arg=d_event_arg)
+
+                self.dialog_ui.show_dialog(text=resolved_text, speaker=speaker_name, on_advance=_on_dialog_advance)
+            else:
+                for d_event_name, d_event_arg in deferred_events:
+                    self._handle_ink_event(event_name=d_event_name, event_arg=d_event_arg)
+
         except Exception:
             logger.exception("Failed to evaluate knot '%s'", knot_name)
 
@@ -391,6 +410,8 @@ class PACGameplayView(arcade.View):
 
         scene = self.scene_manager.load_scene(scene_id=target_scene)
         self.player.perspective_scaling = scene.player.perspective_scaling
+        self.player.waypoints.clear()
+        self.player.on_arrival = None
         self.scene_manager.register_entity(entity_id="player", entity=self.player)
         self.scene_section._cached_scene_id = None
         self.scene_section._update_scene_assets()
@@ -715,28 +736,29 @@ class PACGameplayView(arcade.View):
             button: Mouse button identifier.
             modifiers: Active modifier keys.
         """
-        virt_x, virt_y = self.screen_to_world(screen_x=x, screen_y=y)
+        gui_x, gui_y = self.screen_to_gui(screen_x=x, screen_y=y)
+        world_x, world_y = self.screen_to_world(screen_x=x, screen_y=y)
 
         if hasattr(self, "save_load_dialog") and self.save_load_dialog.enabled:
-            self.save_load_dialog.on_mouse_press(virt_x, virt_y, button, modifiers)
+            self.save_load_dialog.on_mouse_press(gui_x, gui_y, button, modifiers)
             return
 
         if hasattr(self, "cutscene_runner") and self.cutscene_runner.is_active():
             if self.dialog_ui.active:
-                self.dialog_ui.on_mouse_press(virt_x, virt_y, button, modifiers)
+                self.dialog_ui.on_mouse_press(gui_x, gui_y, button, modifiers)
             return
 
         menu_bar_height = getattr(self.menu_ui, "bar_height", 35)
         inv_bar_height = getattr(self.inventory_ui, "bar_height", 45)
 
         if self.dialog_ui.active:
-            self.dialog_ui.on_mouse_press(virt_x, virt_y, button, modifiers)
-        elif self.menu_ui.enabled and virt_y >= (self.virtual_height - menu_bar_height):
-            self.menu_ui.on_mouse_press(virt_x, virt_y, button, modifiers)
-        elif self.inventory_ui.enabled and virt_y <= inv_bar_height:
-            self.inventory_ui.on_mouse_press(virt_x, virt_y, button, modifiers)
+            self.dialog_ui.on_mouse_press(gui_x, gui_y, button, modifiers)
+        elif self.menu_ui.enabled and gui_y >= (self.virtual_height - menu_bar_height):
+            self.menu_ui.on_mouse_press(gui_x, gui_y, button, modifiers)
+        elif self.inventory_ui.enabled and gui_y <= inv_bar_height:
+            self.inventory_ui.on_mouse_press(gui_x, gui_y, button, modifiers)
         else:
-            self.scene_section.on_mouse_press(virt_x, virt_y, button, modifiers)
+            self.scene_section.on_mouse_press(world_x, world_y, button, modifiers)
 
     def on_mouse_release(self, x: float, y: float, button: int, modifiers: int) -> None:
         """Delegate unprojected mouse release events.
@@ -747,9 +769,9 @@ class PACGameplayView(arcade.View):
             button: Mouse button identifier.
             modifiers: Active modifier keys.
         """
-        virt_x, virt_y = self.screen_to_world(screen_x=x, screen_y=y)
+        world_x, world_y = self.screen_to_world(screen_x=x, screen_y=y)
         if hasattr(self.scene_section, "on_mouse_release"):
-            self.scene_section.on_mouse_release(round(virt_x), round(virt_y), button, modifiers)
+            self.scene_section.on_mouse_release(round(world_x), round(world_y), button, modifiers)
 
     def on_resize(self, width: int, height: int) -> None:
         """Handle window resize events by recomputing letterbox viewports and camera properties.
