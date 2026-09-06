@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 class GameplayConfig(BaseModel):
     """Configuration for starting scene, player initial position, items, and savegame settings."""
 
-    starting_scene: str = Field(default="room_street", description="ID of the starting scene.")
+    starting_scene: str = Field(default="intro_scene", description="ID of the starting scene.")
     player_start_position: tuple[float, float] = Field(
         default=(160.0, 90.0), description="Initial spawn coordinates (x, y) for player."
     )

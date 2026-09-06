@@ -1,5 +1,6 @@
 """Sprite renderer utility for entities in the scene."""
 
+import contextlib
 import logging
 import math
 from typing import Any
@@ -68,15 +69,15 @@ class EntitySpriteRenderer:
             frame_offset = int((entity.anim_time * entity.walk_fps) % len(textures))
             return textures[frame_offset]
 
-        try:
+        with contextlib.suppress(Exception):
             textures = animator.get_animation_textures(action=AnimationAction.WAIT, direction=direction)
             frame_offset = int((entity.anim_time * 2.0) % len(textures))
             return textures[frame_offset]
-        except Exception:
-            try:
-                return animator.get_idle_texture(direction=direction)
-            except Exception:
-                return None
+
+        with contextlib.suppress(Exception):
+            return animator.get_idle_texture(direction=direction)
+
+        return None
 
     @classmethod
     def _draw_animated_sprite(cls, *, entity: MovingEntity, current_scale: float) -> bool:

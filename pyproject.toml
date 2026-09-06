@@ -28,15 +28,15 @@ pytest = ">=8.0"
 pytest-cov = ">=5.0"
 ruff = ">=0.11"
 pyright = ">=1.1"
-
-# ---------- pytest ----------
 rope = "^1.14.0"
+google-antigravity = "^0.1.16"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = [".", "src"]
 addopts = "--import-mode=importlib --cov=src --cov-report=term-missing --cov-report=json:coverage.json"
 markers = [
     "compliance: marks tests verifying engineering compliance rules",
+    "agent_judge: marks compliance tests that evaluate semantic quality via an AI/SubAgent judge",
 ]
 
 
