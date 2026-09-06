@@ -40,6 +40,7 @@ This document serves as the single source of truth for all technologies, framewo
 | **Test Framework** | pytest | `tests/` | Unit, integration, and compliance test runner. |
 | **Coverage Tool** | pytest-cov | `>=90%` | Test coverage enforcement. |
 | **AST Refactoring Engine** | Rope | `rope>=1.14` | Semantic AST-based Python symbol refactoring and renaming (`scripts/refactor_symbol.py`). |
+| **Agent Judge / SDK** | Google Antigravity | `google-antigravity>=0.1.16` | AI-as-a-Judge test orchestration and SubAgent execution harness. |
 | **QA Script** | run_qa.py | Root | Orchestrator script to run all checks (Ruff, Pyright, pytest + coverage). |
 
 ---

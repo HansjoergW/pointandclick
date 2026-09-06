@@ -33,7 +33,7 @@ prefix: ARC-LAY
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| ARC-LAY-001-C-01 | Ensure `src/pacframework/` contains no hardcoded references to specific game scenes or story files. | Agent | Check code for hardcoded paths outside generic config loader |
+| ARC-LAY-001-C-01 | Ensure `src/pacframework/` contains no hardcoded references to specific game scenes or story files. | Test | tests/compliance/code/test_narrative_rules.py::test_no_hardcoded_game_scenes_or_stories_in_framework |
 | ARC-LAY-001-C-02 | Ensure root `src/` and `data/` contain only `pacframework/` and optionally `schemas/` with no game assets in root. | Test | tests/compliance/architecture/test_layers.py |
 
 

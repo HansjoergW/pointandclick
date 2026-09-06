@@ -32,7 +32,7 @@ self.door_unlocked = True # ERROR: duplicate game state outside Ink
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-INK-001-C-01 | Verify game state flags are checked via the Ink variablesState interface. | Agent | Check python gameplay files for state flags not stored in Ink |
+| CDE-INK-001-C-01 | Verify game state flags are checked via the Ink variablesState interface. | Test | tests/compliance/code/test_narrative_rules.py::test_ink_runner_state_authority |
 
 ---
 
@@ -58,7 +58,7 @@ if clicked_hotspot == "door":
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-INK-002-C-01 | Ensure all hotspot click responses are dynamically parsed from the JSON scene action definitions. | Agent | Verify no hardcoded dialogue or action strings in python interaction handlers |
+| CDE-INK-002-C-01 | Ensure all hotspot click responses are dynamically parsed from the JSON scene action definitions. | Test | tests/compliance/code/test_narrative_rules.py::test_declarative_action_routing |
 
 ---
 

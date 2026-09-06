@@ -99,7 +99,7 @@ def fetch_data():
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | CDE-PYT-003-C-01 | Search for `print(` in `src/` (excluding `d_interface/a_cli/`). | Tool | `ruff` (T201) |
-| CDE-PYT-003-C-02 | Ensure no bare exceptions caught without logging. | Agent | Check for `except Exception` without `logger.error/exception` |
+| CDE-PYT-003-C-02 | Ensure no bare exceptions caught without logging. | Test | `tests/compliance/code/test_python_ast_rules.py::test_no_broad_exceptions_without_logging` |
 
 ---
 
@@ -125,9 +125,9 @@ pip install rich > requirements.txt  # ERROR
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-PYT-004-C-01 | Verify `pyproject.toml` contains a `[tool.poetry]` section. | Agent | Check `pyproject.toml` for `[tool.poetry]` |
-| CDE-PYT-004-C-02 | Verify `poetry.lock` exists in repository root. | Agent | Check file existence |
-| CDE-PYT-004-C-03 | Ensure no `requirements.txt` exists in repository. | Agent | Check file absence |
+| CDE-PYT-004-C-01 | Verify `pyproject.toml` contains a `[tool.poetry]` section. | Test | `tests/compliance/code/test_packaging_compliance.py::test_pyproject_contains_poetry_or_project_section` |
+| CDE-PYT-004-C-02 | Verify `poetry.lock` exists in repository root. | Test | `tests/compliance/code/test_packaging_compliance.py::test_poetry_lock_exists_in_root` |
+| CDE-PYT-004-C-03 | Ensure no `requirements.txt` exists in repository. | Test | `tests/compliance/code/test_packaging_compliance.py::test_requirements_txt_is_absent` |
 
 ---
 
@@ -400,7 +400,7 @@ def set_waypoints(*, points: list[Point]) -> None: ...
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-PYT-013-C-01 | Verify public method signatures favor abstract collection protocols (`Sequence`, `Mapping`). | Agent | Inspect public API collection typings |
+| CDE-PYT-013-C-01 | Verify public method signatures favor abstract collection protocols (`Sequence`, `Mapping`). | Test | `tests/compliance/code/test_python_ast_rules.py::test_public_methods_favor_abstract_collection_protocols` |
 
 ---
 
@@ -454,12 +454,12 @@ inventory_item: bool = False
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-PYT-015-C-01 | Verify boolean attributes and properties use standard predicate prefixes. | Agent | Verify boolean naming across models |
+| CDE-PYT-015-C-01 | Verify boolean attributes and properties use standard predicate prefixes. | Test | `tests/compliance/code/test_python_ast_rules.py::test_boolean_attributes_use_predicate_naming` |
 
 ---
 
 ## CDE-PYT-016 Google-Style Docstring Completeness
-**Description:** All public functions and methods must follow the Google docstring format. Functions taking arguments must document each parameter in an `Args:` section (ensuring exact match with the function signature without missing or obsolete parameters), and functions returning a value must document the return in a `Returns:` section.
+**Description:** All public functions and methods must follow the Google docstring format. Functions taking arguments must document each parameter in an `Args:` section (ensuring exact match with the function signature without missing or obsolete parameters), and functions returning a value must document the return in a `Returns:` section. Semantic quality is enforced via automated AI-as-a-Judge evaluations.
 
 ### Examples
 #### Good
@@ -496,6 +496,7 @@ def calculate_area(*, width: float, height: float) -> float:
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | CDE-PYT-016-C-01 | Verify all public functions document `Args:` with exact signature parameters and `Returns:` when returning a value. | Test | `tests/compliance/code/test_docstring_completeness.py::test_public_functions_have_complete_google_docstrings` |
+| CDE-PYT-016-C-02 | Verify semantic depth and non-tautological explanations in public docstrings via AI SubAgent Judge. | Test | `tests/compliance/code/test_semantic_docstring_judge.py::test_subagent_judge_docstring_semantic_quality` |
 
 ---
 
@@ -520,7 +521,7 @@ poetry run python scripts/refactor_symbol.py --file src/pacframework/core/entity
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-PYT-017-C-01 | Verify AST-based refactoring tooling (`rope`, `scripts/refactor_symbol.py`) is used for symbol renames and validated via Pyright. | Agent | Verify symbol renaming workflows |
+| CDE-PYT-017-C-01 | Verify AST-based refactoring tooling (`rope`, `scripts/refactor_symbol.py`) is used for symbol renames and validated via Pyright. | Test | `tests/compliance/code/test_python_ast_rules.py::test_ast_refactoring_script_is_valid_and_executable` |
 
 
 

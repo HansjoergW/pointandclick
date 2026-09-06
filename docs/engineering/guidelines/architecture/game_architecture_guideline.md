@@ -35,7 +35,7 @@ def on_draw(self) -> None:
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| ARC-GAM-001-C-01 | Ensure no game state updates or gameplay logic resides within `on_draw` methods. | Agent | Verify draw calls contain no mutations or state logic |
+| ARC-GAM-001-C-01 | Ensure no game state updates or gameplay logic resides within `on_draw` methods. | Test | tests/compliance/architecture/test_game_architecture_rules.py::test_on_draw_has_no_state_mutations |
 
 ---
 
@@ -62,7 +62,7 @@ def on_click(self, hotspot):
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| ARC-GAM-002-C-01 | Ensure scene changes verify the player is at the hotspot's walk-to point. | Agent | Verify scene loading calls are preceded by player position checks |
+| ARC-GAM-002-C-01 | Ensure scene changes verify the player is at the hotspot's walk-to point. | Test | tests/compliance/architecture/test_game_architecture_rules.py::test_scene_changes_verify_walk_to_point |
 
 ---
 
@@ -91,7 +91,7 @@ def on_mouse_press(self, x, y, button, modifiers):
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| ARC-GAM-003-C-01 | Verify UI overlays use `arcade.Section` and state screens use `arcade.View`. | Agent | Verify View and Section inheritance for UI components |
+| ARC-GAM-003-C-01 | Verify UI overlays use `arcade.Section` and state screens use `arcade.View`. | Test | tests/compliance/architecture/test_game_architecture_rules.py::test_view_and_section_inheritance |
 
 ---
 
@@ -127,7 +127,7 @@ elif drawing.draw_type == "static_img":
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| ARC-GAM-004-C-01 | Ensure new extensible components register with `ComponentRegistry` rather than adding `if/elif` branches. | Agent | Verify `@registry.register` usage and dynamic creation via `registry.create(...)` |
-| ARC-GAM-004-C-02 | Verify that the component's Pydantic data model and its runtime logic/renderer are co-located in the same module. | Agent | Model and class reside in the same `.py` file |
+| ARC-GAM-004-C-01 | Ensure new extensible components register with `ComponentRegistry` rather than adding `if/elif` branches. | Test | tests/compliance/architecture/test_game_architecture_rules.py::test_component_registry_usage |
+| ARC-GAM-004-C-02 | Verify that the component's Pydantic data model and its runtime logic/renderer are co-located in the same module. | Test | tests/compliance/architecture/test_game_architecture_rules.py::test_component_model_and_logic_colocation |
 
 

@@ -86,12 +86,16 @@ Code-Regeln dürfen nicht nur als Freitext existieren, sondern müssen automatis
 - Verhindert Begriffsverwirrung zwischen Agent und Domänenexperte.
 
 ### 3.4 AI-as-a-Judge & SubAgent Compliance Testing (Evolution von `Type: Agent`)
-- **Problem:** Regeln vom Typ `Agent` verlassen sich auf die manuelle Selbstkontrolle des LLMs während des QA-Gates und sind anfällig für oberflächliche Prüfungen.
-- **Best Practice (3-Stufen-Evaluation):**
-  1. *Stufe 1 (Deterministische Vorfilterung):* AST-Extraktion, Code-Scanning oder File-System-Prüfung filtern gezielt den relevanten Kontext vor (spart Tokens & minimiert Latenz).
-  2. *Stufe 2 (Isolierter SubAgent / SDK Judge):* Ausführung eines fokussierten Subagenten über das Antigravity Python SDK (`google.antigravity`) mit striktem Bewertungs-Prompt im Read-Only-Modus.
-  3. *Stufe 3 (Strukturierte Assertion):* Der SubAgent liefert JSON (`{"compliant": true, "violations": [...]}`), welches direkt per Pytest-Assert verifiziert wird.
-- **Marker:** Semantische LLM-Tests werden mit `@pytest.mark.agent_judge` markiert, um sie bei Bedarf isoliert ausführen zu können.
+- **Problem:** Regeln vom Typ `Agent` verlassen sich auf die manuelle Selbstkontrolle des LLMs während des QA-Gates und sind anfällig für oberflächliche Prüfungen oder Vergessen.
+- **Best Practice (Multi-Tier Evaluation Architecture):**
+  1. *Stufe 1 (Deterministische Vorfilterung):* AST-Extraktion, Code-Scanning oder File-System-Prüfung filtern gezielt den relevanten Kontext vor (spart Tokens, reduziert Latenz und isoliert den Test).
+  2. *Stufe 2 (Orchestrierter AI-Judge Call):*
+     - **Tier 1 (Antigravity Python SDK):** Ausführung über `google.antigravity` (`Agent`, `LocalAgentConfig`) im isolierten Read-Only Modus (IDE-intern).
+     - **Tier 2 (Antigravity CLI Subprocess):** Ausführung über die `agy` CLI (`agy run --non-interactive --prompt ...`), wenn als Binärdatei im Pfad verfügbar.
+     - **Tier 3 (Direkte GenAI API):** Direkter REST/SDK-Aufruf via `google-genai` und `GEMINI_API_KEY` für ultraschnelle, formatgetreue JSON-Evaluierungen in CI/CD.
+     - **Tier 4 (Deterministische Fallback-Engine):** Lokale AST- & Wortanzahl-Heuristiken für Offline-Entwicklung oder Umgebungen ohne Keys.
+  3. *Stufe 3 (Strukturierte JSON Assertion):* Der Judge liefert striktes JSON (`{"compliant": bool, "violations": [...]}`), welches direkt per Pytest-Assert verifiziert wird.
+- **Marker:** Semantische LLM-Tests werden mit `@pytest.mark.agent_judge` annotiert, um sie gezielt oder im QA-Lauf ausführen zu können.
 
 ---
 
