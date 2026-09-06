@@ -30,6 +30,7 @@ ruff = ">=0.11"
 pyright = ">=1.1"
 
 # ---------- pytest ----------
+rope = "^1.14.0"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = [".", "src"]

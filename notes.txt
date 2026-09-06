@@ -17,6 +17,15 @@ next steps:
 - Gibt es keine Möglichkeit, dass Rename Feature der Idee zu verwenden, anstatt X-mal die Tests laufen zu lassen, um dann zu merken,
   dass ein Renaming nich durchgezogen wurde? Generell Refactoring Features der IDE verwenden, als das LLM machen zu lassen?
 
+- ASE Best Practices Liste aus dem Projekt
+ - Beispiele:
+   - run qa script
+   - coverage check in run qa
+   - final hands off anweisungen in run qa
+   - alle docs mit frontmatter
+   - task dokumente mit mandatory guardrails header
+   - refactoring über rope library
+   - ..
 
 Sonst:
 - ink Evennts müssten registrierbar sein und nicht via if elseif else block integriert werden

@@ -180,6 +180,11 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 - All custom exceptions inherit from a base `EngineError` class.
 - Include descriptive error messages with context.
 
+### Semantic Symbol Refactoring
+- **AST-First Refactoring:** Prefer AST-based tooling (`rope`, `scripts/refactor_symbol.py`, or `.agents/skills/refactor-symbol/`) as the default for workspace-wide Python symbol renamings (classes, functions, methods, modules).
+- **Text-Based Fallback:** Manual edits across files should be avoided for symbol renamings unless AST tooling is inapplicable (e.g. non-Python assets, docstring/comment references, or syntax-incompatible scratch states).
+- **Verification Gate:** Always verify refactorings immediately via `poetry run python run_qa.py` (Pyright & Pytest) to catch broken imports or missed references.
+
 ---
 
 ## 7. Git Workflow

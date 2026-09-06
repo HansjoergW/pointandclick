@@ -497,5 +497,31 @@ def calculate_area(*, width: float, height: float) -> float:
 | :--- | :--- | :--- | :--- |
 | CDE-PYT-016-C-01 | Verify all public functions document `Args:` with exact signature parameters and `Returns:` when returning a value. | Test | `tests/compliance/code/test_docstring_completeness.py::test_public_functions_have_complete_google_docstrings` |
 
+---
+
+## CDE-PYT-017 Semantic AST Refactoring Mandate
+**Description:** Renaming Python symbols (classes, functions, methods, variables, modules) across files should be executed using semantic AST-based refactoring tools (Rope / `scripts/refactor_symbol.py` or `.agents/skills/refactor-symbol/`) as the primary approach. Manual text-based find-and-replace across multiple files should be avoided for Python symbols unless AST tooling is inapplicable (e.g. non-Python assets, comments/docstrings, or broken syntax scratch states), and all refactorings must be validated via Pyright.
+
+### Examples
+#### Good
+> [!TIP]
+> Executing symbol renaming via the semantic AST refactoring toolchain as the primary method.
+```bash
+poetry run python scripts/refactor_symbol.py --file src/pacframework/core/entity.py --symbol OldEntity --new-name NewEntity
+```
+
+#### Bad
+> [!WARNING]
+> Blindly using text-based find-and-replace across multiple files for Python symbols without AST analysis.
+```python
+# Unchecked global string replacement across multiple files causing collateral changes
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-017-C-01 | Verify AST-based refactoring tooling (`rope`, `scripts/refactor_symbol.py`) is used for symbol renames and validated via Pyright. | Agent | Verify symbol renaming workflows |
+
+
 
 
