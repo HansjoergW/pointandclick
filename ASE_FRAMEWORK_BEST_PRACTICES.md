@@ -85,6 +85,14 @@ Code-Regeln dürfen nicht nur als Freitext existieren, sondern müssen automatis
 - **Prinzip:** Verbotene Synonyme werden im `glossary.md` explizit als *Forbidden Terms* deklariert (z. B. *Scene* statt *Level/Screen*, *Hotspot* statt *Trigger*).
 - Verhindert Begriffsverwirrung zwischen Agent und Domänenexperte.
 
+### 3.4 AI-as-a-Judge & SubAgent Compliance Testing (Evolution von `Type: Agent`)
+- **Problem:** Regeln vom Typ `Agent` verlassen sich auf die manuelle Selbstkontrolle des LLMs während des QA-Gates und sind anfällig für oberflächliche Prüfungen.
+- **Best Practice (3-Stufen-Evaluation):**
+  1. *Stufe 1 (Deterministische Vorfilterung):* AST-Extraktion, Code-Scanning oder File-System-Prüfung filtern gezielt den relevanten Kontext vor (spart Tokens & minimiert Latenz).
+  2. *Stufe 2 (Isolierter SubAgent / SDK Judge):* Ausführung eines fokussierten Subagenten über das Antigravity Python SDK (`google.antigravity`) mit striktem Bewertungs-Prompt im Read-Only-Modus.
+  3. *Stufe 3 (Strukturierte Assertion):* Der SubAgent liefert JSON (`{"compliant": true, "violations": [...]}`), welches direkt per Pytest-Assert verifiziert wird.
+- **Marker:** Semantische LLM-Tests werden mit `@pytest.mark.agent_judge` markiert, um sie bei Bedarf isoliert ausführen zu können.
+
 ---
 
 ## 4. ⚙️ Code-, Clean Architecture & Refactoring-Standards
