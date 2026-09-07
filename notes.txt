@@ -8,9 +8,6 @@ next steps:
 - Pause Mode -> müsste auch aktiv sein, wenn z.B. Settings, oder Load/Save Dialog aktiviert ist -> läuft im Moment im Hintergrund weiter.
 
 
-- könnte man regeln in form von python-test module definieren? klarere Header mit Beschreibung, gemäss dem guideline doc?
-  Idee: man könnte diese dann zentral als Repository ablegen und so in verschiedene Projekte reinziehen.
-
 
 Sonst:
 - ink Evennts müssten registrierbar sein und nicht via if elseif else block integriert werden
