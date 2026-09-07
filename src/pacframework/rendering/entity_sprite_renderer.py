@@ -7,8 +7,9 @@ from typing import Any
 
 import arcade
 
+from pacframework.core.navigation.geometry import Direction
 from pacframework.core.scene.entities import MovingEntity
-from pacframework.rendering.animation import AnimationAction, AnimationDirection
+from pacframework.rendering.animation import AnimationAction
 
 logger = logging.getLogger(__name__)
 
@@ -17,24 +18,16 @@ class EntitySpriteRenderer:
     """Renders MovingEntity instances (shadow, directional animations, vector fallbacks)."""
 
     @staticmethod
-    def get_current_direction(*, entity: MovingEntity) -> AnimationDirection:
+    def get_current_direction(*, entity: MovingEntity) -> Direction:
         """Calculate the current facing direction based on the entity's facing_angle.
 
         Args:
             entity: The moving entity whose facing angle is evaluated.
 
         Returns:
-            The calculated AnimationDirection (NORTH, WEST, SOUTH, EAST).
+            The calculated Direction (NORTH, WEST, SOUTH, EAST).
         """
-        angle_deg = math.degrees(entity.facing_angle) % 360.0
-        if 45.0 <= angle_deg < 135.0:
-            return AnimationDirection.NORTH
-        elif 135.0 <= angle_deg < 225.0:
-            return AnimationDirection.WEST
-        elif 225.0 <= angle_deg < 315.0:
-            return AnimationDirection.SOUTH
-        else:
-            return AnimationDirection.EAST
+        return Direction.from_radians(angle_rad=entity.facing_angle)
 
     @staticmethod
     def _draw_shadow(*, entity: MovingEntity, scale_factor: float) -> None:
@@ -51,7 +44,7 @@ class EntitySpriteRenderer:
         arcade.draw_rect_filled(shadow_rect, (0, 0, 0, 110))
 
     @classmethod
-    def _resolve_current_texture(cls, *, entity: MovingEntity, direction: AnimationDirection) -> Any | None:
+    def _resolve_current_texture(cls, *, entity: MovingEntity, direction: Direction) -> Any | None:
         animator = entity.animator
         if not animator:
             return None

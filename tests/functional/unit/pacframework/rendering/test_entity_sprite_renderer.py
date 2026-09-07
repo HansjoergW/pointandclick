@@ -1,8 +1,7 @@
 import math
 
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.geometry import Direction, Point
 from pacframework.core.scene.entities import MovingEntity
-from pacframework.rendering.animation import AnimationDirection
 from pacframework.rendering.entity_sprite_renderer import EntitySpriteRenderer
 
 
@@ -10,21 +9,20 @@ def test_get_current_direction_angles():
     entity = MovingEntity(position=Point(x=0.0, y=0.0))
 
     # East (0 deg)
-
     entity.facing_angle = 0.0
-    assert EntitySpriteRenderer.get_current_direction(entity=entity) == AnimationDirection.EAST
+    assert EntitySpriteRenderer.get_current_direction(entity=entity) == Direction.EAST
 
     # North (90 deg)
     entity.facing_angle = math.radians(90.0)
-    assert EntitySpriteRenderer.get_current_direction(entity=entity) == AnimationDirection.NORTH
+    assert EntitySpriteRenderer.get_current_direction(entity=entity) == Direction.NORTH
 
     # West (180 deg)
     entity.facing_angle = math.radians(180.0)
-    assert EntitySpriteRenderer.get_current_direction(entity=entity) == AnimationDirection.WEST
+    assert EntitySpriteRenderer.get_current_direction(entity=entity) == Direction.WEST
 
     # South (270 deg)
     entity.facing_angle = math.radians(270.0)
-    assert EntitySpriteRenderer.get_current_direction(entity=entity) == AnimationDirection.SOUTH
+    assert EntitySpriteRenderer.get_current_direction(entity=entity) == Direction.SOUTH
 
 
 def test_draw_entity_vector_fallback():

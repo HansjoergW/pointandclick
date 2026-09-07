@@ -129,7 +129,7 @@ classDiagram
     %% Dedicated Stateless Drawing Services
     class EntitySpriteRenderer {
         <<Service>>
-        +get_current_direction(entity) AnimationDirection
+        +get_current_direction(entity) Direction
         +draw_entity(entity)
     }
 

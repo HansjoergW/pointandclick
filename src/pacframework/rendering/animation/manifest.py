@@ -10,8 +10,9 @@ from typing import Any
 
 import arcade
 
+from pacframework.core.navigation.geometry import Direction
 from pacframework.exceptions import ActionNotAvailableError
-from pacframework.rendering.animation.provider import AnimationAction, AnimationDirection, SpriteSheetAnimationProvider
+from pacframework.rendering.animation.provider import AnimationAction, SpriteSheetAnimationProvider
 
 logger = logging.getLogger(__name__)
 
@@ -101,13 +102,13 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
             raise
 
     def get_animation_textures(
-        self, *, action: AnimationAction | str, direction: AnimationDirection | None = None
+        self, *, action: AnimationAction | str, direction: Direction | None = None
     ) -> list[arcade.Texture]:
         """Retrieve the list of textures for a specific action and direction.
 
         Args:
             action: The AnimationAction enum value or string action name.
-            direction: Optional AnimationDirection enum value.
+            direction: Optional Direction enum value.
 
         Returns:
             List of arcade.Texture frames for the requested animation sequence.
@@ -148,11 +149,11 @@ class ManifestSpriteSheet(SpriteSheetAnimationProvider):
             message=f"Sprite manifest {self.manifest_path} does not support action '{action_str}'",
         )
 
-    def get_idle_texture(self, *, direction: AnimationDirection = AnimationDirection.SOUTH) -> arcade.Texture:
+    def get_idle_texture(self, *, direction: Direction = Direction.SOUTH) -> arcade.Texture:
         """Retrieve the idle texture for a specific direction.
 
         Args:
-            direction: AnimationDirection enum value. Default SOUTH.
+            direction: Direction enum value. Default SOUTH.
 
         Returns:
             An arcade.Texture representing the idle/standing frame.

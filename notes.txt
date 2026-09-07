@@ -10,11 +10,6 @@ next steps:
 
 
 Sonst:
-- ink Evennts müssten registrierbar sein und nicht via if elseif else block integriert werden
-  - muss erweiterbar sein. 
-  - Events nicht nur mit Tags, sondern auch direkt im Code registrierbar.
-
-- generelle suche nach if-elseif, else strukturen.
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.
   -> default implementierung sollte auf arcade.gui basieren.
@@ -23,9 +18,6 @@ Sonst:
 - stimmen die "Registries", die wir aktuell haben mit der neuen Architektur überein, fehlt etwas?
 
 - Nebel in der Gasse -> leicht transparent, bewegend
-- cutscenes 2.0
-   - man müsste "den Flow" flexiler definieren können. also dinge, die parallel und squentiell ablaufen müssen/können.
-   - cutscene_runner vielleicht besser als state maschine, anstatt if-else konstrukt.
 - Animation Türe öffnen
 - playergeschwindigkeit bei skalierung passt nicht.
 - Tooltips auf Objekten in der Szene
@@ -33,6 +25,7 @@ Sonst:
 - ink editor testen: was genau macht dieser, wie funktioniert dieser
 - Szenen editor
 - jeder parameter mit random anteil
+- Showcase welt, die alle Feauters zeigt
 
 - überlegen, wie so ein dev - scene umgebung aussehen müsste, was man alles in diesem kontext editieren und anpassen können sollte.
   -> eine scene hat auch einfluss auf die Grösse der Charakter, das müsste auch getestet werden können.
@@ -42,53 +35,3 @@ Sonst:
      immer auch schwierig, dass nur ohne "Details" gezeichnet werden soll, so dass man die Detals darüber legen kann.
 - Multiwalkboxen -> je nach walkbox andere Animation -> gehen oder Leiter hoch steigen
 
-
-
-Inputs aus chat:
------------
-
-die walkbox kann ja ein beliebiges polygon sein. 
-Gibt es auch die Möglichkeit verschiedene "walkboxen" zu definieren, und pro walkbox eine andere animation zu haben? die hautp laufrichtung könnte eigentlich immer "nach rechts oder nach links sein" an bestimmten positionen könnte man aber z.B eine Eine Ebene nach hinten laufen, dann wäre die Animation eher, "laufen nach oben", bzw. "laufen nach unten" wenn die figur wieder nach "vorne läuft".
-
-4:40 PM
-
-Das ist ein hervorragender Gedanke und eine klassische Technik für 2.5D Point-&-Click-Adventures (wie etwa Monkey Island oder Baphomets Fluch)!
-
-Wie wir das umsetzen können:
-1. Richtungserkennung durch Bewegungswinkel (ohne mehrere Boxen)
-Aktuell berechnet der Spieler seinen Bewegungswinkel direkt aus der Bewegungsrichtung:
-
-python
-dx = target_x - self.x
-dy = target_y - self.y
-self.facing_angle = math.atan2(dy, dx)
-Wir können diesen Winkel (facing_angle in Radiant) nutzen, um zwischen vier Hauptrichtungen zu unterscheiden, statt nur links/rechts zu spiegeln:
-
-Rechts: Winkel um 0 (bzw. $-45^\circ$ bis $+45^\circ$) $\rightarrow$ Walk-Right-Animation
-Links: Winkel um $\pi$ (bzw. $135^\circ$ bis $225^\circ$) $\rightarrow$ Walk-Left-Animation (oder gespiegelte Rechts-Animation)
-Oben (in die Tiefe gehen): Winkel um $\pi/2$ ($90^\circ$, also $+45^\circ$ bis $+135^\circ$) $\rightarrow$ Walk-Up-Animation (Figur läuft vom Spieler weg)
-Unten (nach vorne kommen): Winkel um $-\pi/2$ ($-90^\circ$, also $-45^\circ$ bis $-135^\circ$) $\rightarrow$ Walk-Down-Animation (Figur läuft auf den Spieler zu)
-Wenn das Spritesheet des Charakters diese 4 Laufrichtungen bereitstellt (z. B. jeweils eine Zeile für Links, Rechts, Oben, Unten), kann PlayerCharacter je nach aktuellem Winkel automatisch die richtige Animationszeile wählen.
-
-2. Skalierung für Tiefenwirkung (Parallax-Skalierung)
-Wenn sich die Spielfigur nach oben (in die Tiefe) bewegt, sollte sie im klassischen Adventure auch kleiner werden. Das können wir direkt an die Y-Koordinate koppeln: $$\text{scale} = \text{base_scale} \cdot \left( \text{min_scale} + (1 - \text{min_scale}) \cdot \frac{y - y_{\text{min}}}{y_{\text{max}} - y_{\text{min}}} \right)$$ Somit schrumpft die Figur stufenlos, je weiter sie nach oben läuft.
-
-3. Verschiedene Walkboxen
-Wir können in der JSON-Datei problemlos eine Liste von benannten walkboxes (statt nur einer einzelnen) erlauben:
-
-json
-"walkboxes": [
-    {
-      "id": "main_street",
-      "polygon": [[100, 50], [700, 50], [700, 150], [100, 150]],
-      "modifier": "normal"
-    },
-    {
-      "id": "stairs_up",
-      "polygon": [[300, 150], [350, 150], [350, 250], [300, 250]],
-      "modifier": "stairs" 
-    }
-  ]
-In der Engine lässt sich dann prüfen: „In welcher Walkbox steht die Spielfigur gerade?“
-
-Befindet sie sich in stairs_up, erzwingen wir beispielsweise eine langsamere Bewegungsgeschwindigkeit oder eine spezielle Treppensteig-Animation.

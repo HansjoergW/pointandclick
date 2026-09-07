@@ -11,7 +11,7 @@ from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepWalkTo,
 )
 from pacframework.core.navigation.controllers.patrol import PatrolMovementController
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.geometry import Direction, Point
 from pacframework.core.scene.entities import MovingEntity, PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 
@@ -23,28 +23,35 @@ def test_cutscene_runner_step_execution():
     scene_manager = SceneManager(scenes_path=scenes_path, assets_path=assets_path)
     scene_manager.load_scene(scene_id="scene_primary")
 
-    player = PlayerCharacterEntity(position=Point(x=540.0, y=50.0))
+    player = PlayerCharacterEntity(position=Point(x=100.0, y=80.0), speed=100.0)
     npc = MovingEntity(
-        position=Point(x=300.0, y=80.0),
+        position=Point(x=350.0, y=80.0),
+        speed=50.0,
         movement_controller=PatrolMovementController(
-            patrol_path=[Point(x=300, y=80), Point(x=200, y=80)], patrol_mode="pingpong"
+            patrol_path=[Point(x=350.0, y=80.0), Point(x=400.0, y=80.0)],
+            patrol_mode="pingpong",
         ),
     )
+    npc.facing_angle = 0.0
+
     scene_manager.register_entity(entity_id="player", entity=player)
     scene_manager.register_entity(entity_id="npc_character", entity=npc)
 
     triggered_dialogs = []
     dialog_active = False
 
-    def trigger_dialog(*, dialog_payload: str, speaker_name: str | None = None):
-        nonlocal dialog_active
+    def start_dialog_cb(*, dialog_payload: str, speaker_name: str | None = None):
         triggered_dialogs.append(dialog_payload)
+        nonlocal dialog_active
         dialog_active = True
+
+    def is_dialog_active_cb() -> bool:
+        return dialog_active
 
     runner = CutsceneRunner(
         entity_resolver=scene_manager,
-        dialog_trigger_fn=trigger_dialog,
-        is_dialog_active_fn=lambda: dialog_active,
+        dialog_trigger_fn=start_dialog_cb,
+        is_dialog_active_fn=is_dialog_active_cb,
     )
 
     steps = [
@@ -55,7 +62,7 @@ def test_cutscene_runner_step_execution():
             entity_id="player",
             target="relative_entity",
             target_entity_id="npc_character",
-            offset=Point(x=35, y=0),
+            offset=Point(x=-15, y=0),
         ),
         CutsceneStepFaceEntity(action="face_entity", entity_id="player", direction="left"),
         CutsceneStepStartDialog(action="start_dialog", dialog="ink:npc_talk"),
@@ -65,17 +72,16 @@ def test_cutscene_runner_step_execution():
     runner.start_cutscene(cutscene_id="test_seq", steps=steps)
 
     assert npc.paused is True
-    assert npc.current_direction == "right"
+    assert npc.current_direction == Direction.EAST
     assert player.is_moving is True
 
     # Simulate player arrival at target position (335, 80)
-    player.x = 335.0
-    player.y = 80.0
-    player.update(delta_time=0.1)
+    while player.is_moving:
+        player.update(delta_time=1.0)
 
     # CutsceneRunner ticks and processes arrival -> turns player left -> triggers dialog
     runner.update(delta_time=0.1)
-    assert player.current_direction == "left"
+    assert player.current_direction == Direction.WEST
     assert triggered_dialogs == ["ink:npc_talk"]
     assert runner.waiting_for_dialog is True
 

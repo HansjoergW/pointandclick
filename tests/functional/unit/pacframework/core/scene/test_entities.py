@@ -1,10 +1,9 @@
 import math
 from pathlib import Path
 
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.geometry import Direction, Point
 from pacframework.core.scene.entities import MovingEntity, PlayerCharacterEntity
 from pacframework.rendering.animation.lpc import LPCSpriteSheet
-from pacframework.rendering.animation.provider import AnimationDirection
 from pacframework.rendering.drawables.player import PlayerDrawable
 from pacframework.rendering.entity_sprite_renderer import EntitySpriteRenderer
 
@@ -39,21 +38,32 @@ class TestPlayerCharacterEntity:
 
         # Test East
         player.facing_angle = 0.0
-        assert EntitySpriteRenderer.get_current_direction(entity=player) == AnimationDirection.EAST
+        assert EntitySpriteRenderer.get_current_direction(entity=player) == Direction.EAST
+        assert player.current_direction == Direction.EAST
         player.facing_angle = math.radians(30.0)
-        assert EntitySpriteRenderer.get_current_direction(entity=player) == AnimationDirection.EAST
+        assert EntitySpriteRenderer.get_current_direction(entity=player) == Direction.EAST
+        assert player.current_direction == Direction.EAST
 
         # Test North
         player.facing_angle = math.radians(90.0)
-        assert EntitySpriteRenderer.get_current_direction(entity=player) == AnimationDirection.NORTH
+        assert EntitySpriteRenderer.get_current_direction(entity=player) == Direction.NORTH
+        assert player.current_direction == Direction.NORTH
 
         # Test West
         player.facing_angle = math.radians(180.0)
-        assert EntitySpriteRenderer.get_current_direction(entity=player) == AnimationDirection.WEST
+        assert EntitySpriteRenderer.get_current_direction(entity=player) == Direction.WEST
+        assert player.current_direction == Direction.WEST
 
         # Test South
         player.facing_angle = math.radians(270.0)
-        assert EntitySpriteRenderer.get_current_direction(entity=player) == AnimationDirection.SOUTH
+        assert EntitySpriteRenderer.get_current_direction(entity=player) == Direction.SOUTH
+        assert player.current_direction == Direction.SOUTH
+
+        # Test setting current_direction
+        player.current_direction = "up"
+        assert player.current_direction == Direction.NORTH
+        player.current_direction = Direction.WEST
+        assert player.current_direction == Direction.WEST
 
     def test_draw_headless(self):
         animator = LPCSpriteSheet(sheet_path=SHEET_PATH)

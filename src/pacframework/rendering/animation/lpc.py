@@ -10,18 +10,19 @@ from typing import Any
 
 import arcade
 
+from pacframework.core.navigation.geometry import Direction
 from pacframework.exceptions import ActionNotAvailableError
-from pacframework.rendering.animation.provider import AnimationAction, AnimationDirection
+from pacframework.rendering.animation.provider import AnimationAction
 
 logger = logging.getLogger(__name__)
 
 
 # Mapping from standard direction names to LPC row indices within an action block
 DIRECTION_ROW_MAP = {
-    AnimationDirection.NORTH: 0,
-    AnimationDirection.WEST: 1,
-    AnimationDirection.SOUTH: 2,
-    AnimationDirection.EAST: 3,
+    Direction.NORTH: 0,
+    Direction.WEST: 1,
+    Direction.SOUTH: 2,
+    Direction.EAST: 3,
 }
 
 
@@ -120,13 +121,13 @@ class LPCSpriteSheet:
             raise
 
     def get_animation_textures(
-        self, *, action: AnimationAction, direction: AnimationDirection | None = None
+        self, *, action: AnimationAction, direction: Direction | None = None
     ) -> list[arcade.Texture]:
         """Retrieve the list of textures for a specific action and direction.
 
         Args:
             action: The AnimationAction enum value.
-            direction: Optional AnimationDirection enum value.
+            direction: Optional Direction enum value.
                 Optional/ignored for single-direction actions like HURT/DIE.
 
         Returns:
@@ -155,11 +156,11 @@ class LPCSpriteSheet:
         dir_idx = DIRECTION_ROW_MAP[direction]
         return self._cache.get((action, dir_idx), [])
 
-    def get_idle_texture(self, *, direction: AnimationDirection = AnimationDirection.SOUTH) -> arcade.Texture:
+    def get_idle_texture(self, *, direction: Direction = Direction.SOUTH) -> arcade.Texture:
         """Retrieve the idle texture (first column of WALK action) for a specific direction.
 
         Args:
-            direction: AnimationDirection enum value. Default SOUTH.
+            direction: Direction enum value. Default SOUTH.
 
         Returns:
             An arcade.Texture representing the idle/standing frame.

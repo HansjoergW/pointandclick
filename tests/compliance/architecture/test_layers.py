@@ -382,7 +382,7 @@ def test_class_naming_conventions() -> None:
                         "(e.g. Model, Config, Manager, Controller, Runner, Entity)."
                     )
             elif layer == "rendering":
-                is_enum_or_action = cname in ("AnimationAction", "AnimationDirection")
+                is_enum_or_action = cname in ("AnimationAction",)
                 if not (
                     is_enum_or_action or any(cname.endswith(sfx) or cname == sfx for sfx in valid_rendering_suffixes)
                 ):

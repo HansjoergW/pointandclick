@@ -4,7 +4,6 @@ Provides abstractions for both player and scenery character movement and drawing
 """
 
 import logging
-import math
 from collections.abc import Callable, Sequence
 from typing import Any, Protocol
 
@@ -13,7 +12,7 @@ from pacframework.core.navigation.controllers.base import (
     NavigableMovementController,
     StaticMovementController,
 )
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.geometry import Direction, Point, Polygon
 
 logger = logging.getLogger(__name__)
 
@@ -213,29 +212,15 @@ class MovingEntity(Entity):
             self.movement_controller.on_arrival = value
 
     @property
-    def current_direction(self) -> str:
-        """Get cardinal direction string derived from facing angle."""
-        angle_deg = math.degrees(self.facing_angle) % 360
-        if 45 <= angle_deg < 135:
-            return "up"
-        elif 135 <= angle_deg < 225:
-            return "left"
-        elif 225 <= angle_deg < 315:
-            return "down"
-        else:
-            return "right"
+    def current_direction(self) -> Direction:
+        """Get cardinal direction enum derived from facing angle."""
+        return Direction.from_radians(angle_rad=self.facing_angle)
 
     @current_direction.setter
-    def current_direction(self, direction: str) -> None:
-        """Set cardinal direction string directly."""
-        angles = {
-            "right": 0.0,
-            "up": math.pi / 2,
-            "left": math.pi,
-            "down": -math.pi / 2,
-        }
-        if direction in angles:
-            self.facing_angle = angles[direction]
+    def current_direction(self, direction: Direction | str) -> None:
+        """Set cardinal direction directly via Direction enum or string alias."""
+        dir_enum = Direction.from_str(value=direction) if isinstance(direction, str) else direction
+        self.facing_angle = dir_enum.to_radians()
 
     @property
     def is_moving(self) -> bool:
