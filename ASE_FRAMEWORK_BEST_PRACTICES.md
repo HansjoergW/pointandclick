@@ -13,13 +13,21 @@ Ein Agent arbeitet autonom, benötigt jedoch **harte, deterministische Grenzen**
 - **Format-First & Pre-Fixing:** Unkritische Style- und Import-Probleme werden vor der eigentlichen Prüfung via `ruff format` und `ruff check --fix` automatisch behoben.
 - **Fail-Safe Report:** Der Runner bricht bei Fehlern nicht sofort ab, sondern führt alle Prüfungen durch und liefert eine zusammenfassende Status-Matrix.
 
-### 1.2 Multi-Level Coverage Enforcement (Per-Module & Total)
-- **Problem:** Eine hohe Gesamt-Coverage (>90%) kann verschleiern, dass neu hinzugefügte Module 0% Abdeckung haben.
-- **Best Practice:** Automatisches Parsen des `coverage.json`-Reports im QA-Runner mit zwei Schwellenwerten:
-  - **Gesamt-Coverage:** z. B. `> 90%`
-  - **Per-Modul-Coverage:** z. B. mindestens `80%` für *jede einzelne Quelldatei*.
+### 1.2 Phasen-getrennte Testausführung (Functional vs. Compliance Tests)
+- **Problem:** Werden funktionale Tests und Compliance-Tests in einem ungetrennten Sammellauf ausgeführt, vermischen sich fachliche Regressionen mit architektonischen Richtlinienprüfungen. Zudem ist der QA-Runner gezwungen, eigene Auswertungslogik (z. B. Coverage-Parsing) vorzuhalten.
+- **Best Practice:** Strikte Zweiphasen-Pipeline im QA-Runner:
+  1. *Phase 1 (Functional Tests):* Ausführung der Unit-, Integrations- und E2E-Tests unter Erzeugung des Code-Coverage-Reports (`coverage.json`).
+  2. *Phase 2 (Compliance Tests):* Ausführung aller Architektur-, Namenskonventions-, AST- und Richtlinien-Prüfungen.
+- **Vorteil:** Entwickler und Agenten können gezielt nur funktionale Tests (`pytest tests/functional/`) für TDD ausführen.
 
-### 1.3 Explizite Agent Hand-Off Directives
+### 1.3 Multi-Level Coverage Enforcement als Compliance-Test (`CDE-TST-005`)
+- **Problem:** Eine hohe Gesamt-Coverage (>90%) kann verschleiern, dass neu hinzugefügte Module 0% Abdeckung haben. Wird dies als Skriptlogik im Runner geprüft, fehlt die Integration in das Pytest-Reporting.
+- **Best Practice:** Validierung von `coverage.json` als formaler `@pytest.mark.compliance`-Test mit zwei Schwellenwerten:
+  - **Gesamt-Coverage:** z. B. `> 90%`
+  - **Per-Modul-Coverage:** mindestens `80%` für *jede einzelne Quelldatei*.
+- **Vorteil:** `run_qa.py` bleibt ein schlanker Orchestrator ohne eigene Test-/Business-Logik.
+
+### 1.4 Explizite Agent Hand-Off Directives
 - **Problem:** LLM-Agenten neigen dazu, nach erfolgreichen Tests eigenmächtig Commits zu erstellen, Branches zu mergen oder Tasks vorzeitig zu schließen.
 - **Best Practice:** Am Ende der Konsolenausgabe des QA-Runners werden **Agent Hand-Off Directives** im Großbuchstaben-Format ausgegeben:
   ```text
@@ -139,7 +147,8 @@ Wiederkehrende Agenten-Aktivitäten werden nicht frei geraten, sondern in vordef
 ASE Framework Best Practices
 ├── 1. Verification & Quality Gates
 │   ├── All-in-One QA Runner (`run_qa.py`)
-│   ├── Multi-Level Coverage (Total & Per-Module)
+│   ├── Phased Test Execution (Functional vs. Compliance)
+│   ├── Multi-Level Coverage Enforcement als Compliance-Test
 │   └── Agent Hand-Off Directives
 ├── 2. Lifecycle & Memory
 │   ├── YAML Frontmatter Standard (`DOC-GEN-002`)
