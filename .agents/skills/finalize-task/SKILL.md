@@ -1,32 +1,53 @@
 ---
 name: finalize-task
-description: Use this skill to archive a completed task. This skill guides the agent to zip the raw conversation log folder, update the task metadata, change status to COMPLETED, and move the task markdown file and zipped logs to the archive folder. Use this skill when all QA checks pass and the task is ready to be closed.
+description: Use this skill to archive a completed task. This skill executes the deterministic archiving script to zip the raw conversation logs, update task metadata, change status to COMPLETED, move the task file to archive/, commit, push, and optionally merge into main. Use this skill when all QA checks pass and the task is ready to be closed.
 ---
 
 # Finalize Task Skill
 
-This skill automates the archiving and closing of a task to guarantee long-term traceability.
+This skill automates the archiving and closing of a task to guarantee deterministic and consistent long-term traceability.
 
-## Prerequisites
-- The task **must** be in status `VALIDATING`.
-- All checkboxes in Section III (QA) must be checked.
-- Section III.3 (Test & Verification Output) must contain the actual terminal output of successful test runs (not the placeholder).
+---
 
-If any of these conditions are not met, do not proceed — inform the user and suggest running the `implement-task` skill to complete verification first.
+## 1. Prerequisites
 
-## Archiving Procedure
+Before running the finalization script, verify that:
+- The task is in status `VALIDATING` or `READY_TO_IMPLEMENT`.
+- All QA checks in Section III (QA Gate) have passed (`poetry run python run_qa.py`).
+- The working tree contains no unrelated uncommitted changes.
 
-### 1. Compress Session Logs
-- Locate the current conversation directory containing the `transcript.jsonl` using the **Conversation ID** from the task metadata.
-- Compress the log folder into a zip file named: `TASK-[ID]-logs.zip` (e.g. `TASK-002-logs.zip`).
-- Place the zip file into the archive folder: `doc/engineering/tasks/archive/`.
+---
 
-### 2. Update Task File Metadata
-- Set the `Status` in the task metadata block to `COMPLETED`.
-- Update the `Execution Logs Archive` link in the metadata section to point relatively to the created zip file (e.g. `./TASK-[ID]-logs.zip`).
+## 2. Archiving Command
 
-### 3. Archive the Task Document
-- Move the task markdown file from `doc/engineering/tasks/planned/TASK-[ID]-[slug].md` to the archive directory: `doc/engineering/tasks/archive/TASK-[ID]-[slug].md`.
+Execute the dedicated finalization script from the repository root:
 
-### 4. Commit to Git
-- Stage and commit both the archived task markdown file and the zipped logs together with a descriptive commit message (e.g. `docs(tasks): archive TASK-[ID] [slug] with session logs`).
+### Standard Finalization (Commit, Push & Merge into Main)
+```bash
+poetry run python .agents/skills/finalize-task/scripts/finalize_task.py TASK-[ID] --merge
+```
+*(Example: `poetry run python .agents/skills/finalize-task/scripts/finalize_task.py TASK-101 --merge`)*
+
+### Branch-Only Finalization (Without Merging into Main)
+```bash
+poetry run python .agents/skills/finalize-task/scripts/finalize_task.py TASK-[ID]
+```
+
+---
+
+## 3. What the Script Automates Atomically
+
+1. **Compress Session Logs:**
+   - Reads `conversation_id` from the task document.
+   - Compresses `.system_generated/logs/` (`transcript.jsonl`, `transcript_full.jsonl`) into `docs/engineering/tasks/archive/TASK-[ID]-logs.zip`.
+2. **Update Task Metadata:**
+   - Changes `status` in frontmatter and markdown body to `COMPLETED`.
+   - Links `TASK-[ID]-logs.zip` in the metadata section.
+3. **Move Document to Archive:**
+   - Moves the markdown file from `docs/engineering/tasks/active/` or `planned/` to `docs/engineering/tasks/archive/`.
+4. **Git Commit & Push:**
+   - Stages the archived markdown file and the zip archive.
+   - Commits with message `docs(tasks): archive TASK-[ID] with session logs`.
+   - Pushes the feature branch to `origin`.
+5. **Git Merge into Main (`--merge` flag):**
+   - Switches to `main`, pulls latest changes, merges feature branch (`--no-ff`), and pushes `main` to `origin`.

@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Automated Task Finalization and Archiving Script.
+
+Usage:
+    poetry run python .agents/skills/finalize-task/scripts/finalize_task.py TASK-100 [--merge] [--no-push]
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+
+def run_git_cmd(cmd_args: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
+    """Execute a git command and return stdout string."""
+    res = subprocess.run(
+        ["git", *cmd_args],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if check and res.returncode != 0:
+        sys.stderr.write(f"Git command failed: git {' '.join(cmd_args)}\nError: {res.stderr}\n")
+        sys.exit(res.returncode)
+    return res
+
+
+def get_current_branch() -> str:
+    """Get the active git branch name."""
+    res = run_git_cmd(["branch", "--show-current"])
+    return res.stdout.strip()
+
+
+def locate_task_file(task_id_str: str) -> tuple[Path, str]:
+    """Find the task file in active or planned directories.
+
+    Returns:
+        tuple of (task_file_path, directory_type) where directory_type is 'active' or 'planned'
+    """
+    normalized_id = task_id_str.upper()
+    if not normalized_id.startswith("TASK-"):
+        normalized_id = f"TASK-{normalized_id}"
+
+    repo_root = Path.cwd()
+    search_dirs = [
+        repo_root / "docs" / "engineering" / "tasks" / "active",
+        repo_root / "docs" / "engineering" / "tasks" / "planned",
+    ]
+
+    for s_dir in search_dirs:
+        if not s_dir.exists():
+            continue
+        for file in s_dir.glob("TASK-*.md"):
+            if file.name.startswith(f"{normalized_id}-") or file.name == f"{normalized_id}.md":
+                return file, s_dir.name
+
+    # Check if already in archive
+    archive_dir = repo_root / "docs" / "engineering" / "tasks" / "archive"
+    if archive_dir.exists():
+        for file in archive_dir.glob("TASK-*.md"):
+            if file.name.startswith(f"{normalized_id}-") or file.name == f"{normalized_id}.md":
+                return file, "archive"
+
+    raise FileNotFoundError(f"Could not find task file for {task_id_str} in active, planned, or archive tasks.")
+
+
+def extract_conversation_id(task_content: str) -> str | None:
+    """Extract conversation_id from frontmatter or task body."""
+    match = re.search(r'conversation_id:\s*["\']?([a-zA-Z0-9\-]+)["\']?', task_content)
+    if match:
+        return match.group(1)
+    match = re.search(r'\*\*Conversation ID:\*\*\s*`([a-zA-Z0-9\-]+)`', task_content)
+    if match:
+        return match.group(1)
+    return None
+
+
+def zip_conversation_logs(*, conversation_id: str, zip_destination: Path) -> bool:
+    """Compress the conversation log directory into a zip archive."""
+    # Find brain logs directory
+    user_home = Path.home()
+    potential_log_dirs = [
+        user_home / ".gemini" / "antigravity-ide" / "brain" / conversation_id / ".system_generated" / "logs",
+        user_home / ".gemini" / "brain" / conversation_id / ".system_generated" / "logs",
+    ]
+
+    log_dir = None
+    for p in potential_log_dirs:
+        if p.exists() and p.is_dir():
+            log_dir = p
+            break
+
+    if not log_dir:
+        print(f"⚠️ Warning: Log directory for conversation_id '{conversation_id}' not found on disk.")
+        return False
+
+    zip_destination.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(zip_destination, "w", zipfile.ZIP_DEFLATED) as zipf:
+        for root, _, files in os.walk(log_dir):
+            for file in files:
+                full_path = os.path.join(root, file)
+                rel_path = os.path.relpath(full_path, log_dir)
+                zipf.write(full_path, rel_path)
+
+    print(f"✅ Zipped logs: {zip_destination} ({zip_destination.stat().st_size} bytes)")
+    return True
+
+
+def update_task_metadata(*, task_content: str, task_id: str) -> str:
+    """Update status to COMPLETED and ensure log link is present."""
+    # 1. Update frontmatter status
+    content = re.sub(
+        r"(status:\s*)(READY_TO_IMPLEMENT|PLANNED|IN_PROGRESS|ACTIVE|VALIDATING|DRAFT)",
+        r"\1COMPLETED",
+        task_content,
+        count=1,
+    )
+
+    # 2. Update markdown body status
+    content = re.sub(
+        r"(\*\*Status:\*\*\s*)(READY_TO_IMPLEMENT|PLANNED|IN_PROGRESS|ACTIVE|VALIDATING|DRAFT)",
+        r"\1COMPLETED",
+        content,
+        count=1,
+    )
+
+    # 3. Ensure Execution Logs Archive is linked
+    zip_name = f"{task_id}-logs.zip"
+    content = re.sub(
+        r"(\*\*Execution Logs Archive:\*\*\s*)(None|\[.*?\]\(.*?\)|`.*?`)",
+        rf"\1[{zip_name}](./{zip_name})",
+        content,
+        count=1,
+    )
+
+    return content
+
+
+def finalize_task(task_arg: str, *, merge_to_main: bool = False, push: bool = True) -> None:
+    """Run complete task archiving process."""
+    repo_root = Path.cwd()
+    task_file, location = locate_task_file(task_arg)
+    print(f"📋 Found task file: {task_file.relative_to(repo_root)} (in {location})")
+
+    # Extract Task ID (e.g. TASK-100)
+    task_id_match = re.search(r"(TASK-\d+)", task_file.name)
+    if not task_id_match:
+        raise ValueError(f"Invalid task filename {task_file.name}, must contain TASK-XXX")
+    task_id = task_id_match.group(1)
+
+    content = task_file.read_text(encoding="utf-8")
+    conv_id = extract_conversation_id(content)
+    archive_dir = repo_root / "docs" / "engineering" / "tasks" / "archive"
+    archive_dir.mkdir(parents=True, exist_ok=True)
+    target_task_file = archive_dir / task_file.name
+    target_zip_file = archive_dir / f"{task_id}-logs.zip"
+
+    # Step 1: Zip conversation logs
+    if conv_id:
+        print(f"📦 Zipping conversation logs for ID {conv_id}...")
+        zip_conversation_logs(conversation_id=conv_id, zip_destination=target_zip_file)
+    else:
+        print("⚠️ Warning: No conversation_id found in task metadata.")
+
+    # Step 2: Update content
+    print("📝 Updating task status to COMPLETED...")
+    updated_content = update_task_metadata(task_content=content, task_id=task_id)
+
+    # Step 3: Move/Write to archive directory
+    print(f"🚚 Moving task file to archive: {target_task_file.relative_to(repo_root)}")
+    if task_file.resolve() != target_task_file.resolve():
+        target_task_file.write_text(updated_content, encoding="utf-8")
+        task_file.unlink()
+    else:
+        target_task_file.write_text(updated_content, encoding="utf-8")
+
+    # Step 4: Git stage & commit
+    initial_branch = get_current_branch()
+    print(f"🌿 Current branch: {initial_branch}")
+
+    print("📌 Staging task files in git...")
+    run_git_cmd(["add", str(target_task_file.relative_to(repo_root))])
+    if target_zip_file.exists():
+        run_git_cmd(["add", str(target_zip_file.relative_to(repo_root))])
+    if task_file.resolve() != target_task_file.resolve():
+        run_git_cmd(["add", "-u", str(task_file.parent.relative_to(repo_root))])
+
+    # Check if there are staged changes
+    status_res = run_git_cmd(["diff", "--cached", "--name-only"])
+    if status_res.stdout.strip():
+        commit_msg = f"docs(tasks): archive {task_id} with session logs"
+        print(f"💾 Committing: {commit_msg}")
+        run_git_cmd(["commit", "-m", commit_msg])
+    else:
+        print("ℹ️ No new changes to commit.")
+
+    # Step 5: Push feature branch
+    if push and initial_branch != "HEAD":
+        print(f"🚀 Pushing branch '{initial_branch}' to origin...")
+        run_git_cmd(["push", "origin", initial_branch])
+
+    # Step 6: Merge to main if requested
+    if merge_to_main:
+        if initial_branch == "main":
+            print("ℹ️ Already on main branch. No branch merge needed.")
+        else:
+            print(f"🔀 Merging branch '{initial_branch}' into main...")
+            run_git_cmd(["checkout", "main"])
+            run_git_cmd(["pull", "origin", "main"])
+            run_git_cmd(["merge", "--no-ff", initial_branch, "-m", f"Merge branch '{initial_branch}' into main"])
+            if push:
+                print("🚀 Pushing updated main to origin...")
+                run_git_cmd(["push", "origin", "main"])
+            print(f"🎉 Successfully merged '{initial_branch}' into main!")
+
+    print(f"\n✨ Task {task_id} finalized and archived successfully!")
+
+
+def main() -> None:
+    """CLI entrypoint."""
+    parser = argparse.ArgumentParser(description="Archive and finalize a task.")
+    parser.add_argument("task_id", help="Task ID (e.g. TASK-100 or 100)")
+    parser.add_argument("--merge", action="store_true", help="Automatically merge branch into main and push")
+    parser.add_argument("--no-push", action="store_true", help="Do not push git changes to remote")
+
+    args = parser.parse_args()
+    finalize_task(
+        args.task_id,
+        merge_to_main=args.merge,
+        push=not args.no_push,
+    )
+
+
+if __name__ == "__main__":
+    main()
