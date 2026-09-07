@@ -15,6 +15,12 @@ from pacframework.core.inventory import InventoryManager
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.narrative.ink_runner import InkRunner
 from pacframework.core.navigation.geometry import Dimension, Point, Updatable
+from pacframework.core.registries.hotspot_action import (
+    HotspotActionRegistry,
+)
+from pacframework.core.registries.hotspot_action import (
+    hotspot_action_registry as hotspot_action_registry_singleton,
+)
 from pacframework.core.registries.ink_event import (
     InkEventRegistry,
 )
@@ -62,6 +68,7 @@ class PACGameplayView(arcade.View):
         inventory_ui: InventoryUIProtocol | None = None,
         menu_ui: MenuUIProtocol | None = None,
         ink_event_registry: InkEventRegistry | None = None,
+        hotspot_action_registry: HotspotActionRegistry | None = None,
     ) -> None:
         """Initialize the PACGameplayView with configuration and injected or defaulted subsystems."""
         try:
@@ -77,6 +84,7 @@ class PACGameplayView(arcade.View):
         self.player = self._init_player(config=config, player=player)
         self.save_manager = save_manager or SaveGameManager(save_dir=config.save_directory, max_slots=config.max_slots)
         self.ink_event_registry = ink_event_registry or ink_event_registry_singleton
+        self.hotspot_action_registry = hotspot_action_registry or hotspot_action_registry_singleton
         self.audio = audio_manager or AudioManager(
             master_volume=config.audio.master_volume,
             music_volume=config.audio.music_volume,
@@ -533,35 +541,11 @@ class PACGameplayView(arcade.View):
 
     def _execute_hotspot_action(self, *, action_payload: str, speaker_name: str | None) -> None:
         logger.info("Executing hotspot action payload: %s", action_payload)
-        if action_payload.startswith("cutscene:"):
-            cutscene_id = action_payload[9:]
-            scene = self.scene_manager.current_scene
-            if scene and cutscene_id in scene.cutscenes:
-                self.cutscene_runner.start_cutscene(cutscene_id=cutscene_id, steps=scene.cutscenes[cutscene_id])
-            else:
-                logger.warning("Cutscene '%s' referenced by hotspot not found.", cutscene_id)
-        elif action_payload.startswith("ink:"):
-            self.trigger_dialog_or_knot(dialog_payload=action_payload, speaker_name=speaker_name)
-        elif action_payload.startswith("change_scene:"):
-            target_scene = action_payload[13:]
-            self.change_scene(target_scene=target_scene)
-        elif action_payload.startswith("audio:"):
-            # audio:play_sound:path or audio:play_music:path
-            audio_sub = action_payload[6:]
-            if hasattr(self, "audio") and self.audio:
-                if audio_sub.startswith("play_sound:"):
-                    s_path = self.config.assets_dir / audio_sub[11:].strip()
-                    self.audio.play_sfx(file_path=s_path)
-                elif audio_sub.startswith("play_music:"):
-                    m_path = self.config.assets_dir / audio_sub[11:].strip()
-                    self.audio.play_music(file_path=m_path, loop=True, crossfade_sec=1.0)
-                elif audio_sub == "stop_music":
-                    self.audio.stop_music(fade_out_sec=1.0)
-                elif audio_sub.startswith("play_ui:"):
-                    u_path = self.config.assets_dir / audio_sub[8:].strip()
-                    self.audio.play_ui(file_path=u_path)
-        else:
-            self.dialog_ui.show_dialog(text=action_payload, speaker=speaker_name)
+        self.hotspot_action_registry.dispatch(
+            action_payload=action_payload,
+            context=self,
+            speaker_name=speaker_name,
+        )
 
     def handle_hotspot_action(self, *, hotspot: HotspotModel, selected_item: str | None = None) -> None:
         """Process and execute actions triggered by clicking a scene hotspot.

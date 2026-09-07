@@ -5,6 +5,13 @@ from pacframework.core.registries.drawable import (
     drawable_registry,
     register_drawable,
 )
+from pacframework.core.registries.hotspot_action import (
+    HotspotActionContext,
+    HotspotActionHandler,
+    HotspotActionRegistry,
+    hotspot_action_registry,
+    register_hotspot_action,
+)
 from pacframework.core.registries.ink_event import (
     InkEventContext,
     InkEventHandler,
@@ -23,14 +30,19 @@ __all__ = [
     "ComponentRegistration",
     "ComponentRegistry",
     "DrawableFactory",
+    "HotspotActionContext",
+    "HotspotActionHandler",
+    "HotspotActionRegistry",
     "InkEventContext",
     "InkEventHandler",
     "InkEventRegistry",
     "MovementFactory",
     "drawable_registry",
+    "hotspot_action_registry",
     "ink_event_registry",
     "movement_registry",
     "register_drawable",
+    "register_hotspot_action",
     "register_ink_event",
     "register_movement",
 ]

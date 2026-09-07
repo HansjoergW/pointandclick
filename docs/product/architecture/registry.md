@@ -82,6 +82,7 @@ The framework offers the following central registries under `pacframework.core.r
 | **Movement Registry** | `movement_registry` | `pacframework.core.registries.movement` | Model: `BaseModel`<br>Interface: `MovementController` |
 | **Drawable Registry** | `drawable_registry` | `pacframework.core.registries.drawable` | Model: `DrawingBaseModel`<br>Interface: `Drawable` (`BaseDrawableRenderer`) |
 | **Ink Narrative Event Registry** | `ink_event_registry` | `pacframework.core.registries.ink_event` | Interface: `InkEventHandler` (`Callable[..., None]`) |
+| **Hotspot Action Registry** | `hotspot_action_registry` | `pacframework.core.registries.hotspot_action` | Interface: `HotspotActionHandler` (`Callable[..., None]`) |
 
 ---
 
@@ -183,6 +184,25 @@ InkEventHandler = Callable[..., None]  # (*, event_arg: str, context: InkEventCo
 
 ---
 
+### 3.4 Hotspot Action Registry (`hotspot_action_registry`)
+
+Dispatches interactive hotspot clicks based on action payload prefixes (e.g. `cutscene:intro`, `ink:dialog_knot`, `change_scene:room_tavern`, `audio:play_sound:...`) or default fallback dialog.
+
+#### Handler Protocol & Context:
+```python
+HotspotActionHandler = Callable[..., None]
+# (*, action_arg: str, full_payload: str, context: HotspotActionContext, speaker_name: str | None = None) -> None
+```
+
+#### Built-In Prefix Handlers:
+- `cutscene:`: Starts a registered scene cutscene via `context.cutscene_runner`.
+- `ink:`: Triggers an Ink dialogue knot or story text via `context.trigger_dialog_or_knot`.
+- `change_scene:`: Switches the active scene via `context.change_scene`.
+- `audio:`: Handles audio actions (`play_sound:path`, `play_music:path`, `stop_music`, `play_ui:path`).
+- *Default Fallback*: Renders un-prefixed raw text as dialog via `context.dialog_ui.show_dialog`.
+
+---
+
 ## 4. Custom Component & Event Implementation Guide (Examples)
 
 ### 4.1 Custom Movement Controller
@@ -238,4 +258,17 @@ from pacframework.core.registries.ink_event import register_ink_event
 def handle_screen_shake(*, event_arg: str, context: object, **kwargs: object) -> None:
     intensity = float(event_arg) if event_arg else 5.0
     # Custom game screen shake logic
+```
+
+### 4.3 Custom Hotspot Action Handler
+```python
+from pacframework.core.registries.hotspot_action import register_hotspot_action
+
+
+# Register custom hotspot prefix handler
+@register_hotspot_action(prefix="teleport:")
+def handle_hotspot_teleport(*, action_arg: str, context: object, **kwargs: object) -> None:
+    coords = [float(c.strip()) for c in action_arg.split(",")]
+    if len(coords) == 2 and hasattr(context, "player"):
+        context.player.position = (coords[0], coords[1])
 ```
