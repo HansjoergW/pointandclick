@@ -31,6 +31,9 @@ pyright = ">=1.1"
 testpaths = ["tests"]
 pythonpath = [".", "src"]
 addopts = "--import-mode=importlib"
+markers = [
+    "compliance: marks tests verifying engineering compliance rules",
+]
 
 # ---------- ruff ----------
 [tool.ruff]

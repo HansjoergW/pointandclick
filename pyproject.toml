@@ -33,7 +33,7 @@ google-antigravity = "^0.1.16"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = [".", "src"]
-addopts = "--import-mode=importlib --cov=src --cov-report=term-missing --cov-report=json:coverage.json"
+addopts = "--import-mode=importlib"
 markers = [
     "compliance: marks tests verifying engineering compliance rules",
     "agent_judge: marks compliance tests that evaluate semantic quality via an AI/SubAgent judge",

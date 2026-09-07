@@ -147,7 +147,7 @@ TOTAL: 83.0% (<= 90%)
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-TST-005-C-01 | Verify via QA runner that every module has >= 80% coverage and total coverage is > 90%. | Tool | `run_qa.py::check_coverage_thresholds` |
+| CDE-TST-005-C-01 | Verify via QA compliance suite that every module has >= 80% coverage and total coverage is > 90%. | Test | `tests/compliance/code/test_coverage_compliance.py::test_coverage_thresholds` |
 
 ---
 
