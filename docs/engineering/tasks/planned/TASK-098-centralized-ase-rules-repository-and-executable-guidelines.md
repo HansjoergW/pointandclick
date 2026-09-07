@@ -57,8 +57,13 @@ Consuming projects select rules/profiles via declarative configuration (e.g., in
   - Define how consuming projects supply their repository structure to generic rules (e.g. `src_dir`, `docs_dir`, `architecture_layers`, `coverage_thresholds`).
 - [ ] **Pytest Discovery & Plugin Mechanism:**
   - Define how `pytest` in consuming projects automatically discovers and executes active rules from the centralized package without boilerplate test files.
+- [ ] **Dual Execution Model (CLI & Pytest Plugin):**
+  - **`pytest-ase` Plugin:** Dynamic discovery and parameterization of compliance tests during the Pytest run (ideal for CI, deep AST validations, and SubAgent AI judges).
+  - **`ase` CLI (`ase check` / `ase check --fix`):** Fast standalone linter for developers/pre-commit with optional auto-fixing for metadata/frontmatter/docstrings.
+- [ ] **Granular Enable / Ignore Configuration:**
+  - Support preset profiles (`presets = [...]`), explicit activations (`enable = [...]`), and explicit exclusions (`ignore = [...]`) in `pyproject.toml`.
 - [ ] **CLI Documentation Synchronizer:**
-  - Specify the CLI command (e.g. `ase-cli sync-guidelines` or `ase generate-docs`) that scans enabled rules and renders synchronized Markdown files under `docs/engineering/guidelines/`.
+  - Specify the CLI command (`ase sync-docs` / `ase generate-docs`) that scans enabled rules and renders synchronized Markdown files under `docs/engineering/guidelines/`.
 - [ ] **Packaging, Versioning & Profiles:**
   - Specify standard rule profiles (e.g. `python-core`, `clean-architecture`, `markdown-docs`, `agent-safety`).
   - Define the dependency model (e.g. `poetry add git+https://github.com/org/ase-rules.git@v1.0.0`).
@@ -96,6 +101,10 @@ class ComplianceRule(Protocol):
         """Execute compliance check and return list of violation messages."""
         ...
         
+    def fix(self, *, context: "ProjectContext") -> list[str]:
+        """Optional auto-fix handler for fixable violations."""
+        ...
+
     def render_markdown(self) -> str:
         """Render standard guideline markdown section."""
         ...
@@ -103,32 +112,59 @@ class ComplianceRule(Protocol):
 
 #### B. Project Configuration in Consuming Repositories (`pyproject.toml`)
 ```toml
-[tool.ase]
-profiles = [
+[tool.ase.rules]
+# 1. Preset Bundles
+presets = [
     "python-strict",
     "clean-architecture",
-    "markdown-frontmatter"
+    "doc-frontmatter"
 ]
-enabled_rules = [
-    "COD-PYT-004",  # Keyword-only arguments
+
+# 2. Granular Inclusions and Exclusions
+enable = [
     "CDE-TST-005",  # Multi-level coverage
+    "COD-PYT-004",  # Keyword-only arguments
     "DOC-GEN-002",  # YAML Frontmatter
 ]
-disabled_rules = []
+ignore = [
+    "DOC-GEN-003",  # Temporarily ignore specific rule
+]
+
+# 3. Rule-specific Thresholds and Options
+[tool.ase.rules.options."CDE-TST-005"]
+min_total_coverage = 90.0
+min_module_coverage = 80.0
 
 [tool.ase.context]
 src_root = "src/pacframework"
 docs_root = "docs"
-min_total_coverage = 90.0
-min_module_coverage = 80.0
 layers = ["core", "presentation", "rendering", "cli"]
 ```
 
-#### C. Two-Way Execution Flow
-1. **Verification Phase (`pytest` / `run_qa.py`):**
-   - The `pytest-ase` plugin reads `[tool.ase]` and dynamically generates parameterized test cases for all enabled rules against the active workspace.
-2. **Documentation Sync Phase (`ase sync-docs`):**
-   - A CLI tool reads all active rule definitions and writes/updates `docs/engineering/guidelines/<category>/<rule_name>.md` to keep documentation 100% in sync with code checks.
+#### C. Hybrid Execution Architecture (Engine + CLI + Pytest Plugin)
+
+```text
+               ┌────────────────────────────────────────┐
+               │        ase-rules Core Engine           │
+               │  (AST-Visitors, Regellogik, Metadaten) │
+               └──────────────────┬─────────────────────┘
+                                  │
+                 ┌────────────────┴────────────────┐
+                 ▼                                 ▼
+       ┌───────────────────┐             ┌───────────────────┐
+       │     ase CLI       │             │    pytest-ase     │
+       │ (ase check / fix) │             │  (Pytest Plugin)  │
+       └───────────────────┘             └───────────────────┘
+```
+
+1. **`pytest-ase` Plugin (Test & CI Pipeline):**
+   - Hook in Pytest collection (`pytest_collection_modifyitems` / dynamic test generator).
+   - Reads `pyproject.toml` and generates test cases marked with `@pytest.mark.compliance`.
+   - Native integration with pytest fixtures, coverage artifacts, and SubAgent AI-judge evaluators.
+2. **`ase` CLI (Developer Feedback & Auto-Fixing):**
+   - `ase check`: Ultra-fast AST/file linter outputting diagnostics in milliseconds.
+   - `ase check --fix`: Auto-remedies simple structural violations (YAML frontmatter, docstring templates).
+   - `ase sync-docs`: Generates `docs/engineering/guidelines/` markdown files directly from rule metadata.
 
 ---
 
