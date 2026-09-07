@@ -41,14 +41,14 @@ references:
 
 ### 1. Goal
 Upgrade the cutscene execution engine from a hardcoded `match step:` sequence to **Cutscenes 2.0**:
-1. **Modular CutsceneStepRegistry:** Decouple step handlers from `CutsceneRunner` using a registry so game projects can define custom actions without modifying engine core.
-2. **Parallel & Sequential Execution Flow:** Support composite steps (e.g., `ParallelGroup` where multiple characters move or camera zooms simultaneously while sound plays).
+1. **Modular CutsceneStepRegistry:** Decouple step handlers from `CutsceneRunner` into `pacframework.core.registries.cutscene` using the central registry architecture so game projects can define custom actions without modifying engine core.
+2. **Parallel & Sequential Execution Flow:** Support composite steps (e.g., `SequentialGroup` and `ParallelGroup` where multiple characters move or camera zooms simultaneously while sound plays).
 3. **State Machine Architecture:** Re-architect `CutsceneRunner` from an ad-hoc index-pointer to a clean State Machine (IDLE, RUNNING_STEPS, WAITING_FOR_ASYNC, PAUSED, COMPLETED).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **`CutsceneStepRegistry`:**
+- [ ] **`CutsceneStepRegistry` in `pacframework.core.registries.cutscene`:**
   - Base handler protocol `StepHandler[TStep]` with `execute(*, step: TStep, context: CutsceneContext) -> None`.
-  - Registration mechanism `register_handler(step_type, handler)`.
+  - Registration mechanism `register_cutscene_step(step_type: str, handler: StepHandler)` and `@register_cutscene_step(...)` decorator.
   - Replaces the 8-case `match step:` in `cutscene_runner.py`.
 - [ ] **Parallel and Sequential Step Flows:**
   - Support `SequentialGroup` and `ParallelGroup` step definitions in scene schemas and runtime models.
@@ -58,9 +58,12 @@ Upgrade the cutscene execution engine from a hardcoded `match step:` sequence to
   - Safe cancel/skip support (`skip_cutscene()` or fast-forward).
 - [ ] **Schema & Asset Compatibility:**
   - Scene schema updated to support composite parallel cutscene blocks while maintaining JSON/YAML validation.
+- [ ] **Architecture Documentation Synchronization:**
+  - Update `docs/product/architecture/registry.md` with `CutsceneStepRegistry` specification and usage examples.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-- **Registry Pattern:** `CutsceneStepRegistry` instantiated in `CutsceneRunner` and pre-populated with standard framework steps (`walk_to`, `pause`, `resume`, `face`, `dialog`, `zoom`, `reset_zoom`).
+- **Registry Location:** `pacframework.core.registries.cutscene` (singleton `cutscene_step_registry` and helper `register_cutscene_step`).
+- **Registry Pattern:** `CutsceneStepRegistry` pre-populated with standard framework steps (`walk_to`, `pause`, `resume`, `face`, `dialog`, `zoom`, `reset_zoom`).
 - **Composite Pattern:** Composite steps implement the same execution interface as atomic steps.
 
 ---

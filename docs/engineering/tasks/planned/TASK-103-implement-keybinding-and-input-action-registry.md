@@ -40,16 +40,21 @@ references:
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Replace hardcoded key checks (`symbol == arcade.key.F5`, `F9`, `F3`, `F11`, `ESCAPE`) in `GameplayView.on_key_press` with a configurable `KeybindingRegistry` mapping logical action IDs (`quick_save`, `quick_load`, `debug_overlay`, `toggle_fullscreen`, `pause_menu`) to key codes and modifiers.
+Replace hardcoded key checks (`symbol == arcade.key.F5`, `F9`, `F3`, `F11`, `ESCAPE`) in `GameplayView.on_key_press` with a configurable `InputActionRegistry` located in `pacframework.core.registries.input` mapping logical action IDs (`quick_save`, `quick_load`, `debug_overlay`, `toggle_fullscreen`, `pause_menu`) to key codes and modifiers.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **`KeybindingRegistry` Core:**
+- [ ] **`InputActionRegistry` in `pacframework.core.registries.input`:**
   - Map logical input action string -> `arcade.key` symbol (with optional modifier mask).
-  - Support registering callbacks or emitting input events.
+  - Support registering callbacks or emitting input events via `register_input_action(...)` and `@register_input_action(...)`.
 - [ ] **Config-Driven Defaults:**
   - Default keybindings specified in `game_config.yaml` under `controls:` or `keybindings:`.
 - [ ] **Clean Decoupling:**
   - Remove direct key comparisons from `GameplayView.on_key_press`.
+- [ ] **Architecture Documentation Synchronization:**
+  - Update `docs/product/architecture/registry.md` with `InputActionRegistry` specification and usage examples.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+- **Registry Location:** `pacframework.core.registries.input` (singleton `input_action_registry` and helper `register_input_action`).
 
 ---
 

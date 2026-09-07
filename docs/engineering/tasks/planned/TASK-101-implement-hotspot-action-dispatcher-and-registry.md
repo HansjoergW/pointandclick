@@ -40,16 +40,22 @@ references:
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Refactor hotspot action execution (`GameplayView._execute_hotspot_action`) from an 8-branch `if-elif` chain into a modular `ActionDispatcher` with prefix handlers (`cutscene:`, `ink:`, `change_scene:`, `audio:`, and default dialog fallback).
+Refactor hotspot action execution (`GameplayView._execute_hotspot_action`) from an 8-branch `if-elif` chain into a modular `HotspotActionRegistry` located in `pacframework.core.registries.hotspot` with prefix handlers (`cutscene:`, `ink:`, `change_scene:`, `audio:`, and default dialog fallback).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **`ActionDispatcher` Core:**
-  - Support registering prefix handlers via `register_prefix(prefix: str, handler: ActionHandler)`.
+- [ ] **`HotspotActionRegistry` in `pacframework.core.registries.hotspot`:**
+  - Support registering prefix handlers via `register_hotspot_action(prefix: str, handler: ActionHandler)` and `@register_hotspot_action(...)` decorator.
   - Fallback handler support for untyped plain dialog text.
 - [ ] **Built-in Handlers:**
   - Modularize `CutsceneActionHandler`, `InkActionHandler`, `SceneTransitionActionHandler`, `AudioActionHandler`.
 - [ ] **Clean Decoupling from `GameplayView`:**
   - Remove all inline `startswith("cutscene:")` string checks from `gameplay_view.py`.
+- [ ] **Architecture Documentation Synchronization:**
+  - Update `docs/product/architecture/registry.md` with `HotspotActionRegistry` specification and usage examples.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+- **Registry Location:** `pacframework.core.registries.hotspot` (singleton `hotspot_action_registry` and helper `register_hotspot_action`).
+- **Handler Signature:** Keyword-only arguments `(*, action_payload: str, context: Any)`.
 
 ---
 
