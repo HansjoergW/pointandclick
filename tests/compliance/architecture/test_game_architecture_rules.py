@@ -86,8 +86,8 @@ def test_ui_components_inherit_section_or_view() -> None:
 @pytest.mark.compliance(rule="ARC-GAM-004", check="ARC-GAM-004-C-01")
 def test_component_registries_exist_and_are_used() -> None:
     """Verifies that component registries exist for dynamic extensibility."""
-    registry_file = SRC_DIR / "core" / "components" / "registry.py"
-    assert registry_file.exists(), "Component registry must exist in core/components/registry.py."
+    registry_file = SRC_DIR / "core" / "registries" / "registry.py"
+    assert registry_file.exists(), "Component registry must exist in core/registries/registry.py."
 
     content = registry_file.read_text(encoding="utf-8")
     assert "class ComponentRegistry" in content, "ComponentRegistry class must be defined."

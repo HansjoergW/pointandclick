@@ -288,12 +288,12 @@ def test_pac_gameplay_view_audio_events_and_menu_sound(default_config: PACGameCo
         view.menu_ui.on_action_sound()
         assert len(driver.played_history) >= 1
 
-    # 2. Audio events via _handle_audio_event
-    view._handle_audio_event(event_name="PLAY_SFX", event_arg="sound/sfx1.wav")
-    view._handle_audio_event(event_name="PLAY_MUSIC", event_arg="music/bgm.wav")
-    view._handle_audio_event(event_name="PLAY_AMBIENCE", event_arg="ambience/wind.wav")
-    view._handle_audio_event(event_name="STOP_MUSIC", event_arg="")
-    view._handle_audio_event(event_name="STOP_AMBIENCE", event_arg="")
+    # 2. Audio events via _handle_ink_event
+    view._handle_ink_event(event_name="PLAY_SFX", event_arg="sound/sfx1.wav")
+    view._handle_ink_event(event_name="PLAY_MUSIC", event_arg="music/bgm.wav")
+    view._handle_ink_event(event_name="PLAY_AMBIENCE", event_arg="ambience/wind.wav")
+    view._handle_ink_event(event_name="STOP_MUSIC", event_arg="")
+    view._handle_ink_event(event_name="STOP_AMBIENCE", event_arg="")
 
     # 3. Hotspot audio actions
     view._execute_hotspot_action(action_payload="audio:play_sound:sound/click.wav", speaker_name=None)

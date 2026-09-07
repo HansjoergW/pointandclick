@@ -1,8 +1,8 @@
 from pydantic import BaseModel
 
-from pacframework.core.components.movement import movement_registry, register_movement
 from pacframework.core.navigation.controllers.base import MovementController
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.registries.movement import movement_registry, register_movement
 from pacframework.core.scene.entities import MovingEntity
 
 
@@ -11,7 +11,7 @@ class DummyMovementConfig(BaseModel):
 
 
 class DummyMovementController(MovementController):
-    def update(self, delta_time: float, entity: MovingEntity) -> None:
+    def update(self, *, delta_time: float, entity: MovingEntity) -> None:
         pass
 
     @property
@@ -21,6 +21,10 @@ class DummyMovementController(MovementController):
     @property
     def waypoints(self) -> list[Point]:
         return []
+
+    @waypoints.setter
+    def waypoints(self, value: list[Point]) -> None:
+        pass
 
 
 def test_register_movement():

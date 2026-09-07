@@ -4,9 +4,9 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, Field
 
-from pacframework.core.components.movement import movement_registry
 from pacframework.core.navigation.controllers.base import MovementController
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.registries.movement import movement_registry
 
 if TYPE_CHECKING:
     from pacframework.core.scene.entities import MovingEntity

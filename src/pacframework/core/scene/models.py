@@ -4,11 +4,11 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field
 
-from pacframework.core.components.drawable import drawable_registry
 from pacframework.core.interactions.models import EntranceModel, HotspotModel
 from pacframework.core.json.registry_deserializer import create_registry_validator
 from pacframework.core.narrative.cutscenes.models import CutsceneStepModel
 from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.registries.drawable import drawable_registry
 from pacframework.core.scene.drawings import (
     DrawingBaseModel,
     PerspectiveScalingModel,

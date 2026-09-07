@@ -5,8 +5,8 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from pacframework.core.components.registry import ComponentRegistry
 from pacframework.core.navigation.geometry import Drawable
+from pacframework.core.registries.registry import ComponentRegistry
 
 DrawableFactory = Callable[..., Drawable]
 

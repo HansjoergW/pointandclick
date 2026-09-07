@@ -3,6 +3,7 @@
 import math
 import struct
 import wave
+from collections.abc import Callable
 from pathlib import Path
 
 
@@ -11,7 +12,7 @@ def generate_wav(
     file_path: Path,
     duration_sec: float,
     sample_rate: int = 22050,
-    generator_fn: Any,  # type: ignore[name-defined]
+    generator_fn: Callable[[float], float],
 ) -> None:
     """Generate a 16-bit mono PCM WAV file using a sample generator function."""
     file_path.parent.mkdir(parents=True, exist_ok=True)

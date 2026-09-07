@@ -3,26 +3,26 @@ id: ARC-REGISTRY
 title: Registry
 type: architecture
 status: approved
-description: Architecture specification for Registry.
+description: Architecture specification for framework registries.
 tags: [architecture, subsystem, registry]
 ---
 
-# Component Registry Architecture & Extensibility
+# Component & Event Registry Architecture & Extensibility
 
 ## 1. Overview & Motivation
 
-The Point & Click Engine framework (`pacframework`) uses the **Component Registry Pattern** to decouple the core game loop and scene loader from concrete component implementations.
+The Point & Click Engine framework (`pacframework`) uses the **Registry Pattern** under `pacframework.core.registries` to decouple the core engine loop, scene loader, and presentation views from concrete component and event implementations.
 
-Instead of hardcoding supported visual elements or movement patterns via `if/elif` branches, the engine provides central component registries. This enables:
-- **Zero-Modification Extensibility:** Game developers and plugins can register custom movement controllers and drawables from `src/game/` without altering engine code in `src/pacframework/`.
-- **Co-Location of Models & Logic:** Each component pairs its JSON schema (Pydantic configuration model) with its runtime execution logic (Controller / Renderer).
-- **Type-Safe Polymorphic Deserialization:** Scene JSON definitions automatically parse into the correct Pydantic model at load time.
+Instead of hardcoding supported visual elements, movement patterns, or narrative story events via `if/elif` branches, the engine provides central registries. This enables:
+- **Zero-Modification Extensibility:** Game developers and plugins can register custom movement controllers, drawables, and narrative events from `src/game/` without altering engine code in `src/pacframework/`.
+- **Co-Location of Models & Logic:** Each component pairs its JSON schema (Pydantic configuration model) with its runtime execution logic (Controller / Renderer / Handler).
+- **Type-Safe Polymorphic Deserialization & Event Dispatching:** Scene JSON definitions and Ink narrative script tags automatically dispatch to the registered handlers at runtime.
 
 ---
 
 ## 2. Core Architecture & Mechanisms
 
-### 2.1 ComponentRegistry Infrastructure (`pacframework.core.components.registry`)
+### 2.1 ComponentRegistry Infrastructure (`pacframework.core.registries.registry`)
 
 The generic `ComponentRegistry[TConfig, TComponent]` manages the mapping between:
 1. **Type Discriminator (`type_name`):** String identifier in JSON data (e.g., `"patrol"`, `"static_img_object"`).
@@ -55,7 +55,7 @@ graph LR
 
 ### 2.2 Registration API
 
-Components can be registered using the `@registry.register` decorator or directly via method call:
+Components and event handlers can be registered using the `@register_*` decorator or directly via method call:
 
 ```python
 # Decorator registration on component class with factory or direct instantiation
@@ -63,8 +63,8 @@ Components can be registered using the `@registry.register` decorator or directl
 class MyMovementController(MovementController):
     ...
 
-# Or explicit method registration
-movement_registry.register(
+# Or explicit helper registration
+register_movement(
     type_name="my_movement",
     config_model=MyMovementConfig,
     factory=MyMovementController.create_component,
@@ -75,12 +75,13 @@ movement_registry.register(
 
 ## 3. Built-In Registries & Interface Contracts
 
-The framework currently offers two core registries:
+The framework offers the following central registries under `pacframework.core.registries`:
 
 | Registry | Global Singleton | Location | Base Model / Interface |
 | :--- | :--- | :--- | :--- |
-| **Movement Registry** | `movement_registry` | `pacframework.core.components.movement` | Model: `BaseModel`<br>Interface: `MovementController` |
-| **Drawable Registry** | `drawable_registry` | `pacframework.core.components.drawable` | Model: `DrawingBaseModel`<br>Interface: `Drawable` (`BaseDrawableRenderer`) |
+| **Movement Registry** | `movement_registry` | `pacframework.core.registries.movement` | Model: `BaseModel`<br>Interface: `MovementController` |
+| **Drawable Registry** | `drawable_registry` | `pacframework.core.registries.drawable` | Model: `DrawingBaseModel`<br>Interface: `Drawable` (`BaseDrawableRenderer`) |
+| **Ink Narrative Event Registry** | `ink_event_registry` | `pacframework.core.registries.ink_event` | Interface: `InkEventHandler` (`Callable[..., None]`) |
 
 ---
 
@@ -94,7 +95,7 @@ Located in `pacframework.core.navigation.controllers.base`:
 ```python
 class MovementController(ABC):
     @abstractmethod
-    def update(self, delta_time: float, entity: "MovingEntity") -> None:
+    def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
         """Update position, direction, and animation state of the entity."""
         ...
 
@@ -140,7 +141,7 @@ class BaseDrawableRenderer(ABC):
         ...
 
     @abstractmethod
-    def update(self, delta_time: float) -> None:
+    def update(self, *, delta_time: float) -> None:
         """Update animations, sprite frames, or controller states."""
         ...
 
@@ -162,16 +163,33 @@ class BaseDrawableRenderer(ABC):
 
 ---
 
-## 4. Custom Component Implementation Guide (Example)
+### 3.3 Ink Narrative Event Registry (`ink_event_registry`)
 
-### 4.1 Custom Movement Controller (Model + Controller Co-Located)
+Dispatches story events and narrative tags from Ink scripts (e.g. `# EVENT: ADD_ITEM(key)` or `# play_sound: click.ogg`) to registered handler callables.
 
-To add a new custom movement controller (e.g. `chase_player`) from game code:
+#### Handler Protocol:
+```python
+InkEventHandler = Callable[..., None]  # (*, event_arg: str, context: InkEventContext) -> None
+```
 
+#### Built-In Event Types:
+- `ADD_ITEM`: Adds an item to the player's inventory and updates Ink state flags (`has_<item_id>`).
+- `CHANGE_SCENE`: Switches the current scene and repositions the player.
+- `CAMERA_ZOOM` / `CAMERA_RESET`: Controls dynamic camera zoom, duration, and target tracking.
+- `PLAY_SOUND` / `PLAY_SFX`: Plays sound effects via `AudioManager`.
+- `PLAY_MUSIC` / `STOP_MUSIC`: Controls background music tracks and crossfading.
+- `PLAY_UI` / `PLAY_JINGLE`: Plays UI audio and short musical stings.
+- `PLAY_AMBIENCE` / `STOP_AMBIENCE`: Controls ambient environmental audio loops.
+
+---
+
+## 4. Custom Component & Event Implementation Guide (Examples)
+
+### 4.1 Custom Movement Controller
 ```python
 from typing import Literal
 from pydantic import BaseModel, Field
-from pacframework.core.components.movement import movement_registry
+from pacframework.core.registries.movement import register_movement
 from pacframework.core.navigation.controllers.base import MovementController
 from pacframework.core.navigation.geometry import Point
 
@@ -184,18 +202,17 @@ class ChasePlayerConfig(BaseModel):
 
 
 # 2. Define Controller logic and register
-@movement_registry.register("chase_player", config_model=ChasePlayerConfig)
+@register_movement(type_name="chase_player", config_model=ChasePlayerConfig)
 class ChasePlayerController(MovementController):
     def __init__(self, chase_speed: float = 120.0) -> None:
         self.chase_speed = chase_speed
         self._waypoints: list[Point] = []
 
     @classmethod
-    def create_component(cls, config: ChasePlayerConfig, **kwargs: object) -> "ChasePlayerController":
+    def create_component(cls, *, config: ChasePlayerConfig, **kwargs: object) -> "ChasePlayerController":
         return cls(chase_speed=config.chase_speed)
 
-    def update(self, delta_time: float, entity: "MovingEntity") -> None:
-        # Custom chase logic targeting player position
+    def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
         ...
 
     @property
@@ -209,38 +226,16 @@ class ChasePlayerController(MovementController):
     @waypoints.setter
     def waypoints(self, value: list[Point]) -> None:
         self._waypoints = value
-### 4.2 Custom Drawable Component (Model + Renderer Co-Located)
-
-To add a new custom visual element (e.g. `particle_emitter`) from game code:
-
-```python
-from typing import Literal
-from pydantic import Field
-from pacframework.core.components.drawable import drawable_registry
-from pacframework.core.scene.drawings import DrawingBaseModel
-from pacframework.rendering.drawables.base import BaseDrawableRenderer
-
-
-# 1. Define Pydantic configuration data model
-class ParticleEmitterDrawingModel(DrawingBaseModel):
-    draw_type: Literal["particle_emitter"] = Field(default="particle_emitter", alias="type")
-    particle_count: int = Field(default=50, description="Number of emitted particles.")
-    emission_rate: float = Field(default=10.0, description="Particles per second.")
-
-
-# 2. Define Renderer / runtime logic in the same module and register
-@drawable_registry.register("particle_emitter", config_model=ParticleEmitterDrawingModel)
-class ParticleEmitterRenderer(BaseDrawableRenderer):
-    def __init__(self, model: ParticleEmitterDrawingModel, **kwargs: object) -> None:
-        self.model = model
-
-    @classmethod
-    def create_component(cls, config: ParticleEmitterDrawingModel, **kwargs: object) -> "ParticleEmitterRenderer":
-        return cls(model=config)
-
-    def draw(self) -> None:
-        # Custom Arcade particle rendering
-        ...
 ```
 
-Scene JSON files can now immediately reference `"type": "chase_player"` or `"type": "particle_emitter"` without modifying any framework source files.
+### 4.2 Custom Ink Narrative Event Handler
+```python
+from pacframework.core.registries.ink_event import register_ink_event
+
+
+# Register custom game-specific narrative event
+@register_ink_event(event_name="SHAKE_SCREEN")
+def handle_screen_shake(*, event_arg: str, context: object, **kwargs: object) -> None:
+    intensity = float(event_arg) if event_arg else 5.0
+    # Custom game screen shake logic
+```

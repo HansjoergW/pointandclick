@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 
-from pacframework.core.components.drawable import drawable_registry, register_drawable
 from pacframework.core.navigation.geometry import Drawable
+from pacframework.core.registries.drawable import drawable_registry, register_drawable
 
 
 class DummyConfig(BaseModel):
@@ -12,8 +12,8 @@ class DummyDrawable(Drawable):
     def draw(self) -> None:
         pass
 
-    def get_ground_pivot(self) -> float:
-        return 0.0
+    def get_ground_pivot(self) -> int:
+        return 0
 
 
 def test_register_drawable():

@@ -39,3 +39,6 @@ coverage.json
 # Local runtime saves
 saves/
 **/saves/
+
+# rope
+.ropeproject

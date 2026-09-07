@@ -4,11 +4,11 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from pacframework.core.components.drawable import drawable_registry
-from pacframework.core.components.movement import movement_registry
-from pacframework.core.components.registry import ComponentRegistry
 from pacframework.core.navigation.controllers.base import MovementController
 from pacframework.core.navigation.geometry import Drawable, Point
+from pacframework.core.registries.drawable import drawable_registry
+from pacframework.core.registries.movement import movement_registry
+from pacframework.core.registries.registry import ComponentRegistry
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.entities import MovingEntity
 
@@ -51,7 +51,7 @@ class CustomBounceMovementController(MovementController):
         return self._waypoints
 
     @waypoints.setter
-    def waypoints(self, *, value: list[Point]) -> None:
+    def waypoints(self, value: list[Point]) -> None:
         self._waypoints = value
 
 

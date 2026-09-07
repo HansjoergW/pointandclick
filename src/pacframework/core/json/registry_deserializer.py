@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import BaseModel, BeforeValidator
 
-from pacframework.core.components.registry import ComponentRegistry
+from pacframework.core.registries.registry import ComponentRegistry
 
 
 def create_registry_validator(*, registry: ComponentRegistry[Any, Any], discriminator_key: str = "type") -> Any:

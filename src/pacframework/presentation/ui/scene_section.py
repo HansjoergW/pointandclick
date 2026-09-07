@@ -107,7 +107,7 @@ class SceneSection(arcade.Section):
             if tex:
                 self._layer_textures.append((layer_model, tex))
 
-        from pacframework.core.components.drawable import drawable_registry
+        from pacframework.core.registries.drawable import drawable_registry
 
         self._scenery_renderers = []
         for d in scene.scenery.drawings:

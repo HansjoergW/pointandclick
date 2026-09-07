@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel
 
-from pacframework.core.components.registry import ComponentRegistry
+from pacframework.core.registries.registry import ComponentRegistry
 
 if TYPE_CHECKING:
     from pacframework.core.navigation.controllers.base import MovementController

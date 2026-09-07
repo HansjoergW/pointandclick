@@ -286,7 +286,7 @@ class MovingEntity(Entity):
 
 def _create_default_destination_controller() -> MovementController:
     """Create default destination movement controller dynamically via registry or fallback."""
-    from pacframework.core.components.movement import movement_registry
+    from pacframework.core.registries.movement import movement_registry
 
     if movement_registry.has(type_name="destination"):
         model_cls = movement_registry.get_config_model(type_name="destination")

@@ -6,8 +6,8 @@ from typing import Any, Literal
 import arcade
 from pydantic import Field
 
-from pacframework.core.components.drawable import drawable_registry
 from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.registries.drawable import drawable_registry
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.entities import StaticSceneryEntity
 from pacframework.rendering.drawables.base import BaseDrawable

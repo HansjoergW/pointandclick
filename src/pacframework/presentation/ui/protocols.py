@@ -1,5 +1,6 @@
 """Protocols defining UI component interfaces in the presentation layer."""
 
+from collections.abc import Callable
 from typing import Protocol, runtime_checkable
 
 from pacframework.presentation.ui.models import MenuAction
@@ -179,7 +180,7 @@ class DialogUIProtocol(Protocol):
         *,
         text: str,
         speaker: str | None = None,
-        on_advance: object | None = None,
+        on_advance: Callable[[], None] | None = None,
     ) -> None:
         """Display dialog text.
 

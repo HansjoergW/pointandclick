@@ -5,9 +5,9 @@ from typing import Any, Literal
 
 from pydantic import Field, field_validator
 
-from pacframework.core.components.drawable import drawable_registry
-from pacframework.core.components.movement import movement_registry
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.registries.drawable import drawable_registry
+from pacframework.core.registries.movement import movement_registry
 from pacframework.core.scene.drawings import (
     DrawingBaseModel,
     PerspectiveScalingModel,

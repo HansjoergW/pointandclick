@@ -15,6 +15,12 @@ from pacframework.core.inventory import InventoryManager
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.narrative.ink_runner import InkRunner
 from pacframework.core.navigation.geometry import Dimension, Point, Updatable
+from pacframework.core.registries.ink_event import (
+    InkEventRegistry,
+)
+from pacframework.core.registries.ink_event import (
+    ink_event_registry as ink_event_registry_singleton,
+)
 from pacframework.core.savegame import SaveGameDataModel, SaveGameManager, SaveMetadataModel
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
@@ -55,6 +61,7 @@ class PACGameplayView(arcade.View):
         dialog_ui: DialogUIProtocol | None = None,
         inventory_ui: InventoryUIProtocol | None = None,
         menu_ui: MenuUIProtocol | None = None,
+        ink_event_registry: InkEventRegistry | None = None,
     ) -> None:
         """Initialize the PACGameplayView with configuration and injected or defaulted subsystems."""
         try:
@@ -69,6 +76,7 @@ class PACGameplayView(arcade.View):
         self.inventory = self._init_inventory(config=config, inventory=inventory)
         self.player = self._init_player(config=config, player=player)
         self.save_manager = save_manager or SaveGameManager(save_dir=config.save_directory, max_slots=config.max_slots)
+        self.ink_event_registry = ink_event_registry or ink_event_registry_singleton
         self.audio = audio_manager or AudioManager(
             master_volume=config.audio.master_volume,
             music_volume=config.audio.music_volume,
@@ -310,46 +318,10 @@ class PACGameplayView(arcade.View):
                 return candidate
         return self.config.assets_dir / p
 
-    def _handle_audio_event(self, *, event_name: str, event_arg: str) -> None:
-        if not hasattr(self, "audio") or not self.audio:
-            return
-        arg_clean = event_arg.strip()
-        resolved = self._resolve_audio_path(path_str=arg_clean)
-        if event_name in ("PLAY_SOUND", "PLAY_SFX"):
-            self.audio.play_sfx(file_path=resolved)
-        elif event_name == "PLAY_MUSIC":
-            self.audio.play_music(file_path=resolved, loop=True, crossfade_sec=1.0)
-        elif event_name == "STOP_MUSIC":
-            self.audio.stop_music(fade_out_sec=1.0)
-        elif event_name in ("PLAY_UI", "PLAY_JINGLE"):
-            self.audio.play_ui(file_path=resolved)
-        elif event_name == "PLAY_AMBIENCE":
-            self.audio.play_ambience(file_path=resolved, loop=True, fade_in_sec=1.0)
-        elif event_name == "STOP_AMBIENCE":
-            self.audio.stop_ambience(fade_out_sec=1.0)
-
     def _handle_ink_event(self, *, event_name: str, event_arg: str) -> None:
-        logger.info("Processing Ink event: %s(%s)", event_name, event_arg)
-        if event_name == "ADD_ITEM":
-            self.inventory.add_item(item_id=event_arg)
-            with contextlib.suppress(Exception):
-                self.ink_runner.set_variable(var_name=f"has_{event_arg}", value=True)
-        elif event_name == "CHANGE_SCENE":
-            self.change_scene(target_scene=event_arg)
-        elif event_name == "CAMERA_ZOOM":
-            parts = [p.strip() for p in event_arg.split(",")]
-            zoom_val = float(parts[0]) if parts and parts[0] else 1.5
-            dur_val = float(parts[1]) if len(parts) > 1 and parts[1] else 1.0
-            if len(parts) > 2 and parts[2]:
-                ent = self.scene_manager.get_entity(entity_id=parts[2])
-                if ent:
-                    self.camera_controller.set_target(target=ent)
-            self.camera_controller.zoom_to(target_zoom=zoom_val, duration=dur_val)
-        elif event_name == "CAMERA_RESET":
-            dur_val = float(event_arg.strip()) if event_arg and event_arg.strip() else 0.8
-            self.camera_controller.reset_zoom(duration=dur_val)
-        elif event_name.startswith("PLAY_") or event_name.startswith("STOP_"):
-            self._handle_audio_event(event_name=event_name, event_arg=event_arg)
+        """Dispatch Ink event to registered event handlers."""
+        registry = getattr(self, "ink_event_registry", None) or ink_event_registry_singleton
+        registry.dispatch(event_name=event_name, event_arg=event_arg, context=self)
 
     def _evaluate_ink_dialog(self, *, knot_name: str, speaker_name: str | None) -> None:
         try:
