@@ -11,8 +11,6 @@ next steps:
 - könnte man regeln in form von python-test module definieren? klarere Header mit Beschreibung, gemäss dem guideline doc?
   Idee: man könnte diese dann zentral als Repository ablegen und so in verschiedene Projekte reinziehen.
 
-- sollten man das ausführen von compliance und functinoal tests trennen? so könnte man z.b. auch coverage als ein compliance tests
-  definieren.
 
 Sonst:
 - ink Evennts müssten registrierbar sein und nicht via if elseif else block integriert werden
