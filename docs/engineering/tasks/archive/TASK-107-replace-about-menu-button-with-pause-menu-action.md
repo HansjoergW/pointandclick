@@ -16,7 +16,7 @@ references:
 # TASK-107: Replace About Menu Button with Gameplay Pause Menu Action and Modal Pause Overlay
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: None
