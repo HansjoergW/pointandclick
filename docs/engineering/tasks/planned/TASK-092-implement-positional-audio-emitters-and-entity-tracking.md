@@ -1,11 +1,11 @@
 ---
 id: TASK-092
-title: Implement Positional Audio Emitters and Entity Proximity Tracking
+title: Implement Positional Audio Emitters, Stereo Panning, and Entity Proximity Tracking
 type: task
-status: planned
+status: ready_to_implement
 task_type: FEATURE_IMPLEMENTATION
-description: Extend the audio subsystem with dynamic positional audio emitters that can attach to static scene coordinates or dynamic/moving entities (e.g. vehicles, characters) with distance attenuation and volume scaling.
-tags: [task, audio, positional-audio, proximity, emitters, pacframework, entities]
+description: Extend the audio subsystem with dynamic positional audio emitters with distance attenuation (linear and smoothstep), stereo panning, entity tracking, and demo_game integration.
+tags: [task, audio, positional-audio, panning, proximity, emitters, pacframework, entities]
 conversation_id: "4027578d-6e8e-46df-a1eb-c8fb5be58ddb"
 references:
   requirement: null
@@ -13,10 +13,10 @@ references:
   adr: null
 ---
 
-# TASK-092: Implement Positional Audio Emitters and Entity Proximity Tracking
+# TASK-092: Implement Positional Audio Emitters, Stereo Panning, and Entity Proximity Tracking
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: None
@@ -32,12 +32,12 @@ references:
 
 ## I. WHAT (Definition & Scope)
 <!--
-To be filled out during the task planning phase and frozen after review. 
+Frozen after review.
 No modifications allowed during implementation without moving the task back to UNDER_REVIEW.
 -->
 
 ### 1. Goal
-Implement a dynamic, proximity-based positional audio emitter system (`AudioEmitter`) in `pacframework`. Audio emitters can either be placed at fixed scene coordinates (e.g. a humming generator, crackling fireplace, splashing fountain) or dynamically attached to moving entities/characters (e.g. a driving car whose radio/engine gets louder as it approaches the player character). As the distance between the listener (the player character) and the emitter changes during gameplay, the effective volume attenuates smoothly based on configurable minimum and maximum hearing radii and roll-off curves.
+Implement a dynamic, proximity-based positional audio emitter system (`AudioEmitter`) in `pacframework`. Audio emitters can either be placed at fixed scene coordinates (e.g. a humming generator, crackling fireplace, splashing fountain, tavern chatter) or dynamically attached to moving entities/characters (e.g. a flying bat, moving car). As the distance between the listener (the player character) and the emitter changes during gameplay, the effective volume attenuates smoothly based on configurable minimum and maximum hearing radii and roll-off curves (`linear`, `smoothstep`, `exponential`). Furthermore, the system dynamically calculates horizontal stereo panning based on the emitter's position relative to the camera viewport center so that sounds smoothly pan between left and right audio channels.
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] **Data Model (`AudioEmitterModel` in `src/pacframework/core/audio/models.py` / `scene/models.py`):**
@@ -50,32 +50,47 @@ Implement a dynamic, proximity-based positional audio emitter system (`AudioEmit
   - `max_distance: float`: Radius in virtual pixels beyond which the sound is attenuated to 0% (inaudible).
   - `volume: float = 1.0`: Base emitter volume.
   - `loop: bool = True`: Whether the positional sound loops continuously.
-  - `attenuation_model: Literal["linear", "exponential"] = "linear"`.
-- [ ] **Runtime Positional Tracking & Attenuation Engine (`AudioManager` / `AudioEmitterController`):**
-  - Update method `update_emitters(listener_position: Point, dt: float)` called in the gameplay view loop.
-  - Dynamic resolution of position: If `target_entity_id` is specified, resolve the current real-time coordinates of the attached moving entity in each frame.
-  - Calculate Euclidean distance $d = \|\text{listener} - \text{emitter}\|$ and interpolate volume factor:
-    - $d \le \text{min\_distance} \implies \text{factor} = 1.0$
-    - $d \ge \text{max\_distance} \implies \text{factor} = 0.0$
-    - $\text{min\_distance} < d < \text{max\_distance} \implies \text{factor} = 1.0 - \frac{d - \text{min\_distance}}{\text{max\_distance} - \text{min\_distance}}$ (for linear).
+  - `enable_panning: bool = True`: Whether horizontal stereo panning is enabled.
+  - `attenuation_model: Literal["linear", "smoothstep", "exponential"] = "smoothstep"`.
+- [ ] **AudioDriver Protocol & Implementations (`set_pan`):**
+  - Extend `AudioDriver` protocol in `src/pacframework/core/audio/driver.py` with `set_pan(*, handle: Any, pan: float) -> None`.
+  - Implement `set_pan` in `ArcadeAudioDriver` (setting `handle.pan = pan`) and `HeadlessAudioDriver` (tracking pan in active handle record).
+- [ ] **Runtime Positional Tracking & Attenuation Engine (`AudioManager` / `AudioEmitter`):**
+  - Update method `update_emitters(listener_position: Point, camera_center_x: float, dt: float)` called in `gameplay_view.py`.
+  - Dynamic coordinate resolution: If `target_entity_id` is set, query real-time coordinates of attached moving entity from `scene_section` / drawings, falling back to static `position`.
+  - Calculate Euclidean distance $d = \|\text{listener} - \text{emitter}\|$.
+  - Calculate normalized distance factor $t = \text{clamp}\left(\frac{d - \text{min\_distance}}{\text{max\_distance} - \text{min\_distance}}, 0.0, 1.0\right)$:
+    - `linear`: $\text{factor} = 1.0 - t$
+    - `smoothstep`: $\text{factor} = 1.0 - (3t^2 - 2t^3)$
+    - `exponential`: $\text{factor} = (1.0 - t)^2$
+  - Calculate stereo panning based on horizontal distance to camera center:
+    - $\text{pan} = \text{clamp}\left(\frac{\text{emitter}_x - \text{camera\_center\_x}}{\text{half\_viewport\_width}}, -1.0, 1.0\right)$
 - [ ] **Declarative Scene Integration (YAML/JSON):**
-  - Support `audio.emitters: list[AudioEmitterModel]` inside scene definitions.
-  - Automatically instantiate and register scene emitters upon scene load, and clean them up upon scene transition.
+  - Support `audio.emitters: list[AudioEmitterModel]` inside scene definitions (`SceneModel.audio.emitters`).
+  - Automatically instantiate and register scene emitters upon scene load, and stop/unregister them upon scene transition.
+- [ ] **Demo Game Reference Showcase (`room_wide_street`):**
+  - Synthesize CC0 sample audio clips via `demo_game/assets/audio/generate_sample_audio.py` (`cheering.wav` for stadium ambience, `bat_chirp.wav` for bat).
+  - Add static audio emitter `stadium_cheering` in the middle of `room_wide_street.yaml` ($x=1920, y=350$) emitting ambient cheering with min/max distance attenuation.
+  - Add animated drawing entity `bat_patrol` using `demo_game/assets/sprites/animals/bat.yaml` flying back and forth across the promenade.
+  - Add dynamic audio emitter `bat_emitter` attached to `target_entity_id: bat_patrol` that dynamically tracks the bat and pans across stereo channels.
 - [ ] **Dynamic Runtime Control & Ink Triggers:**
   - Capability to spawn, start, stop, or re-target emitters via action sequences or Ink story triggers (e.g. `# start_emitter: car_radio`, `# stop_emitter: car_radio`).
 - [ ] **Headless & Automated Testing:**
-  - Comprehensive unit and functional tests in `tests/functional/core/audio/test_positional_audio.py` verifying distance attenuation calculation, entity attachment tracking, and scene lifecycle without requiring audio hardware.
+  - Comprehensive unit and functional tests in `tests/functional/core/audio/test_positional_audio.py` verifying distance attenuation curves (linear & smoothstep), stereo panning, entity attachment tracking, and scene transition cleanup without requiring audio hardware.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:**
-  - `AudioEmitterModel` added to scene and audio models.
+  - `AudioEmitterModel` added to `src/pacframework/core/audio/models.py`.
   - `SceneAudioConfig.emitters: list[AudioEmitterModel] = Field(default_factory=list)`.
 - **Interface & API Changes:**
-  - `AudioManager.register_emitter(emitter: AudioEmitter) -> None`
+  - `AudioDriver.set_pan(*, handle: Any, pan: float) -> None`
+  - `AudioManager.register_emitter(emitter: AudioEmitterModel) -> None`
   - `AudioManager.unregister_emitter(emitter_id: str) -> None`
-  - `AudioManager.update_listener_position(position: Point) -> None`
+  - `AudioManager.update_emitters(listener_position: Point, camera_center_x: float, dt: float) -> None`
 - **Design Decisions & Patterns:**
-  - Emitter coordinates dynamically query `SceneManager.get_entity_position(target_entity_id)` if attached to an entity, otherwise use static `Point`.
+  - **Listener = Player Character Position:** Distance attenuation always calculates Euclidean distance to the player character (`player.x, player.y`), perfectly reflecting physical perception in both static and scrolling scenes.
+  - **Panning Center = Viewport / World Camera Center:** Sound localization in stereo headphones corresponds directly to the visual position on the player's screen.
+  - **AudioDriver Protocol:** Clean abstraction with zero hardware dependencies, fully tested with `HeadlessAudioDriver`.
 
 ---
 
@@ -91,12 +106,18 @@ To be filled out continuously by the executing Agent / Developer during implemen
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Positional Audio**
+- [ ] **Component: Audio Driver & Positional Audio**
   - [NEW] `src/pacframework/core/audio/emitter.py`
+  - [MODIFY] `src/pacframework/core/audio/driver.py`
   - [MODIFY] `src/pacframework/core/audio/audio_manager.py`
   - [MODIFY] `src/pacframework/core/audio/models.py`
   - [MODIFY] `src/pacframework/core/scene/models.py`
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
+- [ ] **Demo Game Showcase & Assets**
+  - [MODIFY] `demo_game/assets/audio/generate_sample_audio.py`
+  - [NEW] `demo_game/assets/audio/ambience/cheering.wav`
+  - [NEW] `demo_game/assets/audio/sfx/bat_chirp.wav`
+  - [MODIFY] `demo_game/assets/data/scenes/room_wide_street.yaml`
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Unit & Functional Tests**
