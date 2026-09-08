@@ -79,6 +79,7 @@ The framework offers the following central registries under `pacframework.core.r
 
 | Registry | Global Singleton | Location | Base Model / Interface |
 | :--- | :--- | :--- | :--- |
+| **Cutscene Step Registry** | `cutscene_step_registry` | `pacframework.core.registries.cutscene` | Model: `CutsceneStepModel`<br>Interface: `StepHandlerFn` / `StepExecutionResultModel` |
 | **Movement Registry** | `movement_registry` | `pacframework.core.registries.movement` | Model: `BaseModel`<br>Interface: `MovementController` |
 | **Drawable Registry** | `drawable_registry` | `pacframework.core.registries.drawable` | Model: `DrawingBaseModel`<br>Interface: `Drawable` (`BaseDrawableRenderer`) |
 | **Ink Narrative Event Registry** | `ink_event_registry` | `pacframework.core.registries.ink_event` | Interface: `InkEventHandler` (`Callable[..., None]`) |
@@ -223,6 +224,31 @@ Handlers receive an `InputActionContext` providing typed access to subsystems (`
 - `quick_load` (Default `F9`): Loads game state from slot `"quicksave"`.
 - `toggle_debug` (Default `F3`): Toggles debug overlay in `scene_section`.
 - `toggle_fullscreen` (Default `F11`): Toggles window fullscreen mode.
+
+---
+
+### 3.6 Cutscene Step Registry (`cutscene_step_registry`)
+
+Dispatches procedural and composite cutscene steps (parallel, sequential, movement, camera, dialog) to modular step handlers.
+Located in `pacframework.core.registries.cutscene`.
+
+#### Protocol & Handler Signature:
+```python
+StepHandlerFn = Callable[..., StepExecutionResultModel]
+# (*, step: TStep, context: CutsceneContext) -> StepExecutionResultModel
+```
+
+`StepExecutionResultModel` indicates immediate completion or provides a `wait_condition: Callable[[], bool]` for asynchronous orchestration.
+
+#### Built-In Step Handlers:
+- `walk_to`: Moves an entity to coordinates or relative to another entity. Automatically pushes a `DestinationMovementController` if necessary.
+- `return_to_origin`: Returns an entity to its pre-cutscene origin position and pops the temporary controller from the entity's controller stack.
+- `pause_entity` / `resume_entity`: Manages temporary movement interruption via `MovingEntity.push_movement_controller` / `pop_movement_controller`.
+- `face_entity`: Orients an entity in a cardinal direction.
+- `camera_zoom` / `camera_reset`: Animates camera zoom in/out with tracking.
+- `start_dialog`: Launches dialogue lines or Ink narrative knots.
+- `parallel`: Executes multiple child steps simultaneously and waits until all complete.
+- `sequential`: Executes multiple child steps in strict order.
 
 ---
 

@@ -248,21 +248,30 @@ cutscenes:
   - action: start_dialog
     dialog: ink:pickup_ring
   talk_to_old_man:
-  - action: pause_entity
-    entity_id: old_man
-  - action: face_entity
-    entity_id: old_man
-    direction: right
-  - action: walk_to
-    entity_id: player
-    target: relative_entity
-    target_entity_id: old_man
-    offset:
-    - 35
-    - 0
-  - action: face_entity
-    entity_id: player
-    direction: left
+  - action: parallel
+    steps:
+    - action: walk_to
+      entity_id: old_man
+      target: absolute
+      position:
+      - 310
+      - 55
+      store_origin: true
+    - action: walk_to
+      entity_id: player
+      target: absolute
+      position:
+      - 345
+      - 55
+      store_origin: true
+  - action: parallel
+    steps:
+    - action: face_entity
+      entity_id: old_man
+      direction: right
+    - action: face_entity
+      entity_id: player
+      direction: left
   - action: camera_zoom
     zoom: 1.4
     duration: 0.8
@@ -272,11 +281,9 @@ cutscenes:
     speaker: Alter Mann
   - action: camera_reset
     duration: 0.6
-  - action: walk_to
-    entity_id: player
-    target: absolute
-    position:
-    - 440
-    - 50
-  - action: resume_entity
-    entity_id: old_man
+  - action: parallel
+    steps:
+    - action: return_to_origin
+      entity_id: old_man
+    - action: return_to_origin
+      entity_id: player
