@@ -22,7 +22,12 @@ class UIElementProtocol(Protocol):
 
     @property
     def is_modal(self) -> bool:
-        """Whether the element is modal (captures input and pauses underlying gameplay)."""
+        """Whether the element is modal (captures input focus exclusively)."""
+        ...
+
+    @property
+    def pauses_gameplay(self) -> bool:
+        """Whether this element pauses background gameplay updates (movement, timers, camera) when visible."""
         ...
 
     def update(self, *, delta_time: float) -> None:

@@ -18,19 +18,22 @@ class TestArcadeGUIElement:
         win.close()
 
     def test_init_and_properties(self) -> None:
-        """Verify priority, visibility, and modal properties."""
-        adapter = ArcadeGUIElement(priority=750, is_modal=True, is_visible=True)
+        """Verify priority, visibility, modal, and pauses_gameplay properties."""
+        adapter = ArcadeGUIElement(priority=750, is_modal=True, is_visible=True, pauses_gameplay=True)
         assert adapter.priority == 750
         assert adapter.is_modal is True
         assert adapter.is_visible is True
+        assert adapter.pauses_gameplay is True
 
         adapter.priority = 800
         adapter.is_modal = False
         adapter.is_visible = False
+        adapter.pauses_gameplay = False
 
         assert adapter.priority == 800
         assert adapter.is_modal is False
         assert adapter.is_visible is False
+        assert adapter.pauses_gameplay is False
 
     def test_widget_addition_and_clear(self) -> None:
         """Verify adding and clearing widgets."""

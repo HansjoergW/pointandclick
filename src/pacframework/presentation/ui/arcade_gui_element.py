@@ -25,6 +25,7 @@ class ArcadeGUIElement(UIElementProtocol):
         priority: int = 100,
         is_modal: bool = False,
         is_visible: bool = True,
+        pauses_gameplay: bool = False,
     ) -> None:
         """Initialize the ArcadeGUIElement adapter.
 
@@ -33,11 +34,13 @@ class ArcadeGUIElement(UIElementProtocol):
             priority: Layer Z-order priority.
             is_modal: Whether this element acts as a modal overlay.
             is_visible: Initial visibility state.
+            pauses_gameplay: Whether this element pauses underlying gameplay updates when visible.
         """
         self._ui_manager = ui_manager or arcade.gui.UIManager()
         self._priority = priority
         self._is_modal = is_modal
         self._is_visible = is_visible
+        self._pauses_gameplay = pauses_gameplay
         if self._is_visible:
             self._ui_manager.enable()
         else:
@@ -81,6 +84,16 @@ class ArcadeGUIElement(UIElementProtocol):
     def is_modal(self, value: bool) -> None:
         """Set modal status."""
         self._is_modal = value
+
+    @property
+    def pauses_gameplay(self) -> bool:
+        """Return whether element pauses gameplay updates."""
+        return self._pauses_gameplay
+
+    @pauses_gameplay.setter
+    def pauses_gameplay(self, value: bool) -> None:
+        """Set whether element pauses gameplay updates."""
+        self._pauses_gameplay = value
 
     def add_widget(self, *, widget: arcade.gui.UIWidget) -> None:
         """Add a widget to the underlying arcade.gui manager.

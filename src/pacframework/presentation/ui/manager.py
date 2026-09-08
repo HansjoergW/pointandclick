@@ -84,6 +84,21 @@ class PriorityUIManager:
         # 2. Check registered elements flagged as modal and visible
         return any(element.is_modal and element.is_visible for element in self._elements)
 
+    def has_gameplay_pausing_modal(self) -> bool:
+        """Return True if any currently active/visible modal element pauses gameplay updates.
+
+        Returns:
+            True if any visible modal element on stack or in registry has pauses_gameplay set to True.
+        """
+        # 1. Active modal on stack flagged as gameplay-pausing
+        if any(getattr(modal, "pauses_gameplay", False) and modal.is_visible for modal in reversed(self._modal_stack)):
+            return True
+        # 2. Check registered visible modal elements flagged as gameplay-pausing
+        return any(
+            getattr(element, "pauses_gameplay", False) and element.is_modal and element.is_visible
+            for element in self._elements
+        )
+
     def get_top_modal(self) -> UIElementProtocol | None:
         """Retrieve top active/visible modal element if present.
 

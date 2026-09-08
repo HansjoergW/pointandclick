@@ -283,3 +283,50 @@ def test_full_mvp_game_loop(game_config: PACGameConfig):
     # 6. Verify door unlock dialog
     assert view.dialog_ui.active is True
     assert "Das Schloss knackt laut" in view.dialog_ui.text
+
+
+def test_camera_zoom_interpolates_during_dialogue(game_config: PACGameConfig):
+    """Scenario: Camera zoom smoothly interpolates during an active dialogue without pausing.
+
+    Components:
+        - PACGameplayView
+        - CameraController
+        - DialogUI
+        - PriorityUIManager
+
+    Given:
+        - PACGameplayView initialized with scene_primary.
+        - Camera controller target zoom set to 1.5 with 1.0s duration.
+
+    When:
+        - Narrative dialogue is displayed (DefaultDialogUI active).
+        - Game update ticks over 1.1 seconds.
+
+    Then:
+        - Camera zoom factor increases progressively and completes at 1.5.
+    """
+    win = arcade.Window(width=640, height=360, visible=False)
+    view = PACGameplayView(config=game_config)
+    win.show_view(new_view=view)
+    view.setup(starting_scene="scene_primary")
+
+    # Start camera zoom
+    view.camera_controller.zoom_to(target_zoom=1.5, duration=1.0)
+    assert view.camera_controller.get_zoom() == 1.0
+
+    # Trigger dialogue
+    view.dialog_ui.show_dialog(text="Sprechender Charakter", speaker="Erzähler")
+    assert view.dialog_ui.active is True
+    assert view.ui_manager.has_active_modal() is True
+    assert view.ui_manager.has_gameplay_pausing_modal() is False
+
+    # Simulate 0.5s of update
+    view.on_update(delta_time=0.5)
+
+    # Zoom should have smoothly interpolated despite dialog being open
+    assert view.camera_controller.get_zoom() > 1.0
+    assert view.camera_controller.get_zoom() < 1.5
+
+    # Finish remaining 0.6s
+    view.on_update(delta_time=0.6)
+    assert view.camera_controller.get_zoom() == 1.5

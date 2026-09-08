@@ -20,6 +20,8 @@ def test_modal_open_close_and_mode(tmp_path: Path) -> None:
 
     modal = SaveLoadModalUI(save_manager=mgr, on_close=on_close)
     assert not modal.is_open
+    assert modal.is_modal is True
+    assert modal.pauses_gameplay is True
 
     modal.open(mode=SaveLoadMode.SAVE)
     assert modal.is_open
