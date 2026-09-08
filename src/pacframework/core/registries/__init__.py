@@ -1,5 +1,17 @@
 """Component system base and registries."""
 
+from pacframework.core.registries.cutscene import (
+    CameraResolver,
+    CutsceneContext,
+    CutsceneState,
+    CutsceneStepRegistry,
+    EntityResolver,
+    StepExecutionResultModel,
+    StepHandlerFn,
+    StepHandlerProtocol,
+    cutscene_step_registry,
+    register_cutscene_step,
+)
 from pacframework.core.registries.drawable import (
     DrawableFactory,
     drawable_registry,
@@ -35,9 +47,14 @@ from pacframework.core.registries.movement import (
 from pacframework.core.registries.registry import ComponentRegistration, ComponentRegistry
 
 __all__ = [
+    "CameraResolver",
     "ComponentRegistration",
     "ComponentRegistry",
+    "CutsceneContext",
+    "CutsceneState",
+    "CutsceneStepRegistry",
     "DrawableFactory",
+    "EntityResolver",
     "HotspotActionContext",
     "HotspotActionHandler",
     "HotspotActionRegistry",
@@ -49,11 +66,16 @@ __all__ = [
     "InputActionRegistry",
     "KeyBinding",
     "MovementFactory",
+    "StepExecutionResultModel",
+    "StepHandlerFn",
+    "StepHandlerProtocol",
+    "cutscene_step_registry",
     "drawable_registry",
     "hotspot_action_registry",
     "ink_event_registry",
     "input_action_registry",
     "movement_registry",
+    "register_cutscene_step",
     "register_drawable",
     "register_hotspot_action",
     "register_ink_event",

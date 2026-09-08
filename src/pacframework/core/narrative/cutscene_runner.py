@@ -2,76 +2,88 @@
 
 import logging
 from collections.abc import Callable
-from typing import Any, Protocol
 
-from pacframework.core.narrative.cutscenes.models import (
-    CutsceneStepCameraReset,
-    CutsceneStepCameraZoom,
-    CutsceneStepFaceEntity,
-    CutsceneStepModel,
-    CutsceneStepPauseEntity,
-    CutsceneStepResumeEntity,
-    CutsceneStepStartDialog,
-    CutsceneStepWalkTo,
-)
-from pacframework.core.navigation.geometry import (
-    Point,
-    Polygon,
+from pacframework.core.narrative.cutscenes.models import CutsceneStepModel
+from pacframework.core.navigation.geometry import Point
+from pacframework.core.registries.cutscene import (
+    CameraResolver,
+    CutsceneContext,
+    CutsceneState,
+    CutsceneStepRegistry,
+    EntityResolver,
+    StepExecutionResultModel,
+    cutscene_step_registry,
 )
 
 logger = logging.getLogger(__name__)
 
 
-class EntityResolver(Protocol):
-    """Protocol for resolving entities and walkboxes without importing scene_manager."""
+class _CutsceneContextImpl:
+    """Internal implementation of CutsceneContext protocol."""
 
-    def get_entity(self, *, entity_id: str) -> Any | None:
-        """Retrieve registered entity by ID.
+    def __init__(
+        self,
+        *,
+        runner: "CutsceneRunner",
+        entity_resolver: EntityResolver,
+        camera_resolver: CameraResolver | None = None,
+        dialog_trigger_fn: Callable[..., None] | None = None,
+        is_dialog_active_fn: Callable[[], bool] | None = None,
+    ) -> None:
+        """Initialize _CutsceneContextImpl.
 
         Args:
-            entity_id: The unique identifier string of the entity.
+            runner: The owner CutsceneRunner instance.
+            entity_resolver: Resolver providing entity lookups and scene walkbox.
+            camera_resolver: Optional camera controller resolver.
+            dialog_trigger_fn: Callback to launch dialogue or evaluate Ink knots.
+            is_dialog_active_fn: Callback checking if dialogue UI is active.
+        """
+        self._runner: CutsceneRunner = runner
+        self._entity_resolver: EntityResolver = entity_resolver
+        self._camera_resolver: CameraResolver | None = camera_resolver
+        self._dialog_trigger_fn: Callable[..., None] | None = dialog_trigger_fn
+        self._is_dialog_active_fn: Callable[[], bool] | None = is_dialog_active_fn
+        self._entity_origins: dict[str, Point] = {}
+
+    @property
+    def entity_resolver(self) -> EntityResolver:
+        """Entity and walkbox resolver."""
+        return self._entity_resolver
+
+    @property
+    def camera_resolver(self) -> CameraResolver | None:
+        """Optional camera controller resolver."""
+        return self._camera_resolver
+
+    @property
+    def entity_origins(self) -> dict[str, Point]:
+        """Stored origin positions for entities prior to cutscene disruption."""
+        return self._entity_origins
+
+    def trigger_dialog(self, *, dialog_payload: str, speaker_name: str | None = None) -> None:
+        """Trigger narrative dialogue or Ink knot.
+
+        Args:
+            dialog_payload: Text or 'ink:knot' string.
+            speaker_name: Optional speaker identifier string.
+        """
+        if self._dialog_trigger_fn:
+            self._dialog_trigger_fn(dialog_payload=dialog_payload, speaker_name=speaker_name)
+
+    def is_dialog_active(self) -> bool:
+        """Check if dialogue UI is currently open.
 
         Returns:
-            The resolved entity instance or None if not found.
+            True if dialogue is currently active, False otherwise.
         """
-        ...
+        if self._is_dialog_active_fn:
+            return self._is_dialog_active_fn()
+        return False
 
-    def get_walkbox(self) -> Polygon | None:
-        """Retrieve active scene walkbox.
-
-        Returns:
-            The active scene walkbox polygon or None.
-        """
-        ...
-
-
-class CameraResolver(Protocol):
-    """Protocol for interacting with camera controller from cutscenes."""
-
-    def zoom_to(self, *, target_zoom: float, duration: float = 0.0) -> None:
-        """Interpolate camera zoom.
-
-        Args:
-            target_zoom: Target zoom magnification factor.
-            duration: Time in seconds for the zoom transition.
-        """
-        ...
-
-    def reset_zoom(self, *, duration: float = 0.0) -> None:
-        """Reset camera zoom to 1.0.
-
-        Args:
-            duration: Time in seconds for the zoom reset transition.
-        """
-        ...
-
-    def set_target(self, *, target: Any | tuple[float, float] | None) -> None:
-        """Set camera tracking focus target.
-
-        Args:
-            target: Focus target entity or (x, y) coordinate tuple or None.
-        """
-        ...
+    def notify_step_finished(self) -> None:
+        """Notify the cutscene runner that an asynchronous step has finished."""
+        self._runner._on_step_notified()
 
 
 class CutsceneRunner:
@@ -84,6 +96,7 @@ class CutsceneRunner:
         camera_resolver: CameraResolver | None = None,
         dialog_trigger_fn: Callable[..., None] | None = None,
         is_dialog_active_fn: Callable[[], bool] | None = None,
+        registry: CutsceneStepRegistry | None = None,
     ) -> None:
         """Initialize CutsceneRunner.
 
@@ -92,17 +105,41 @@ class CutsceneRunner:
             camera_resolver: Optional CameraResolver protocol instance.
             dialog_trigger_fn: Callback to launch a dialogue (or evaluate Ink knot).
             is_dialog_active_fn: Callback to check if dialogue UI is currently open.
+            registry: Optional CutsceneStepRegistry instance (defaults to global singleton).
         """
         self.entity_resolver: EntityResolver = entity_resolver
         self.camera_resolver: CameraResolver | None = camera_resolver
         self.dialog_trigger_fn: Callable[..., None] | None = dialog_trigger_fn
         self.is_dialog_active_fn: Callable[[], bool] | None = is_dialog_active_fn
+        self.registry: CutsceneStepRegistry = registry or cutscene_step_registry
 
         self.current_cutscene_id: str | None = None
         self.steps: list[CutsceneStepModel] = []
         self.current_step_index: int = -1
-        self.waiting_for_arrival_entity_id: str | None = None
-        self.waiting_for_dialog: bool = False
+        self.state: CutsceneState = CutsceneState.IDLE
+        self._current_step_result: StepExecutionResultModel | None = None
+        self._context: _CutsceneContextImpl = _CutsceneContextImpl(
+            runner=self,
+            entity_resolver=self.entity_resolver,
+            camera_resolver=self.camera_resolver,
+            dialog_trigger_fn=self.dialog_trigger_fn,
+            is_dialog_active_fn=self.is_dialog_active_fn,
+        )
+
+    @property
+    def waiting_for_dialog(self) -> bool:
+        """Compatibility property checking if cutscene is waiting for dialogue close."""
+        return self.state == CutsceneState.WAITING_FOR_ASYNC and self.is_dialog_active()
+
+    def is_dialog_active(self) -> bool:
+        """Check if dialogue is active.
+
+        Returns:
+            True if dialogue is open, False otherwise.
+        """
+        if self.is_dialog_active_fn:
+            return self.is_dialog_active_fn()
+        return False
 
     def is_active(self) -> bool:
         """Check if a cutscene is currently playing.
@@ -110,7 +147,7 @@ class CutsceneRunner:
         Returns:
             True if a cutscene sequence is active, False otherwise.
         """
-        return self.current_cutscene_id is not None and 0 <= self.current_step_index < len(self.steps)
+        return self.state in (CutsceneState.RUNNING_STEPS, CutsceneState.WAITING_FOR_ASYNC)
 
     def start_cutscene(self, *, cutscene_id: str, steps: list[CutsceneStepModel]) -> None:
         """Start playing a named cutscene sequence.
@@ -127,8 +164,15 @@ class CutsceneRunner:
         self.current_cutscene_id = cutscene_id
         self.steps = steps
         self.current_step_index = 0
-        self.waiting_for_arrival_entity_id = None
-        self.waiting_for_dialog = False
+        self.state = CutsceneState.RUNNING_STEPS
+        self._current_step_result = None
+        self._context = _CutsceneContextImpl(
+            runner=self,
+            entity_resolver=self.entity_resolver,
+            camera_resolver=self.camera_resolver,
+            dialog_trigger_fn=self.dialog_trigger_fn,
+            is_dialog_active_fn=self.is_dialog_active_fn,
+        )
 
         self._execute_current_step()
 
@@ -138,80 +182,15 @@ class CutsceneRunner:
         self.current_cutscene_id = None
         self.steps = []
         self.current_step_index = -1
-        self.waiting_for_arrival_entity_id = None
-        self.waiting_for_dialog = False
+        self.state = CutsceneState.IDLE
+        self._current_step_result = None
 
-    def _handle_pause(self, *, step: CutsceneStepPauseEntity) -> None:
-        entity = self.entity_resolver.get_entity(entity_id=step.entity_id)
-        if entity and hasattr(entity, "paused"):
-            entity.paused = True
-        self._advance_step()
-
-    def _handle_resume(self, *, step: CutsceneStepResumeEntity) -> None:
-        entity = self.entity_resolver.get_entity(entity_id=step.entity_id)
-        if entity and hasattr(entity, "paused"):
-            entity.paused = False
-        self._advance_step()
-
-    def _handle_face(self, *, step: CutsceneStepFaceEntity) -> None:
-        entity = self.entity_resolver.get_entity(entity_id=step.entity_id)
-        if entity and hasattr(entity, "current_direction"):
-            entity.current_direction = step.direction
-        elif entity and hasattr(entity, "direction"):
-            entity.direction = step.direction
-        self._advance_step()
-
-    def _resolve_walk_target(self, *, step: CutsceneStepWalkTo) -> Point | None:
-        if step.target == "absolute":
-            return step.position
-        if step.target == "relative_entity" and step.target_entity_id:
-            rel_entity = self.entity_resolver.get_entity(entity_id=step.target_entity_id)
-            if rel_entity:
-                offset_x = step.offset.x if step.offset else 0
-                offset_y = step.offset.y if step.offset else 0
-                return Point(x=int(rel_entity.x + offset_x), y=int(rel_entity.y + offset_y))
-        return None
-
-    def _handle_walk_to(self, *, step: CutsceneStepWalkTo) -> None:
-        entity = self.entity_resolver.get_entity(entity_id=step.entity_id)
-        if not entity:
-            logger.warning("Cutscene walk_to step target entity '%s' not found.", step.entity_id)
-            self._advance_step()
+    def skip_cutscene(self) -> None:
+        """Skip remaining cutscene steps and restore entities."""
+        if not self.is_active():
             return
-
-        target_pos = self._resolve_walk_target(step=step)
-        if target_pos and hasattr(entity, "set_destination"):
-            walkbox = self.entity_resolver.get_walkbox()
-
-            def on_arrival() -> None:
-                self.waiting_for_arrival_entity_id = None
-                self._advance_step()
-
-            self.waiting_for_arrival_entity_id = step.entity_id
-            entity.set_destination(target=target_pos, walkbox=walkbox, on_arrival=on_arrival)
-        else:
-            self._advance_step()
-
-    def _handle_dialog(self, *, step: CutsceneStepStartDialog) -> None:
-        if self.dialog_trigger_fn:
-            self.waiting_for_dialog = True
-            self.dialog_trigger_fn(dialog_payload=step.dialog, speaker_name=step.speaker)
-        else:
-            self._advance_step()
-
-    def _handle_zoom(self, *, step: CutsceneStepCameraZoom) -> None:
-        if self.camera_resolver:
-            if step.target_entity_id:
-                target_ent = self.entity_resolver.get_entity(entity_id=step.target_entity_id)
-                if target_ent:
-                    self.camera_resolver.set_target(target=target_ent)
-            self.camera_resolver.zoom_to(target_zoom=step.zoom, duration=step.duration)
-        self._advance_step()
-
-    def _handle_reset_zoom(self, *, step: CutsceneStepCameraReset) -> None:
-        if self.camera_resolver:
-            self.camera_resolver.reset_zoom(duration=step.duration)
-        self._advance_step()
+        logger.info("Skipping active cutscene: %s", self.current_cutscene_id)
+        self.stop_cutscene()
 
     def _execute_current_step(self) -> None:
         """Execute the logic for the current step at self.current_step_index."""
@@ -221,34 +200,37 @@ class CutsceneRunner:
         step = self.steps[self.current_step_index]
         logger.info("Executing cutscene step %d/%d: %s", self.current_step_index + 1, len(self.steps), step.action)
 
-        match step:
-            case CutsceneStepPauseEntity():
-                self._handle_pause(step=step)
-            case CutsceneStepResumeEntity():
-                self._handle_resume(step=step)
-            case CutsceneStepFaceEntity():
-                self._handle_face(step=step)
-            case CutsceneStepWalkTo():
-                self._handle_walk_to(step=step)
-            case CutsceneStepStartDialog():
-                self._handle_dialog(step=step)
-            case CutsceneStepCameraZoom():
-                self._handle_zoom(step=step)
-            case CutsceneStepCameraReset():
-                self._handle_reset_zoom(step=step)
-            case _:
-                self._advance_step()
+        result = self.registry.execute_step(step=step, context=self._context)
+        self._current_step_result = result
+
+        if result.check_finished():
+            self._advance_step()
+        else:
+            self.state = CutsceneState.WAITING_FOR_ASYNC
 
     def _advance_step(self) -> None:
         """Move pointer to next step and trigger it."""
         self.current_step_index += 1
         if self.current_step_index < len(self.steps):
+            self.state = CutsceneState.RUNNING_STEPS
             self._execute_current_step()
         else:
+            self.state = CutsceneState.COMPLETED
             self.stop_cutscene()
 
+    def _on_step_notified(self) -> None:
+        """Callback invoked immediately when an async step notifies completion."""
+        if (
+            self.state == CutsceneState.WAITING_FOR_ASYNC
+            and self._current_step_result
+            and self._current_step_result.check_finished()
+        ):
+            logger.debug("Cutscene step completed via direct notification, advancing.")
+            self._current_step_result = None
+            self._advance_step()
+
     def update(self, *, delta_time: float) -> None:
-        """Tick cutscene runner wait conditions.
+        """Tick cutscene runner wait conditions and state transitions.
 
         Args:
             delta_time: Elapsed frame time in seconds.
@@ -256,10 +238,20 @@ class CutsceneRunner:
         if not self.is_active():
             return
 
-        # Check dialogue close condition
-        if self.waiting_for_dialog:
-            dialog_active = self.is_dialog_active_fn() if self.is_dialog_active_fn else False
-            if not dialog_active:
-                logger.debug("Dialogue closed, advancing cutscene.")
-                self.waiting_for_dialog = False
-                self._advance_step()
+        if (
+            self.state == CutsceneState.WAITING_FOR_ASYNC
+            and self._current_step_result
+            and self._current_step_result.check_finished()
+        ):
+            logger.debug("Cutscene step async wait condition completed, advancing.")
+            self._current_step_result = None
+            self._advance_step()
+
+
+__all__ = [
+    "CameraResolver",
+    "CutsceneContext",
+    "CutsceneRunner",
+    "CutsceneState",
+    "EntityResolver",
+]

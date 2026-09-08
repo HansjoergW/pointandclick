@@ -147,6 +147,7 @@ class MovingEntity(Entity):
         self.speed: float = speed
         self.animator: SpriteSheetAnimator | None = animator
         self.movement_controller: MovementController = movement_controller or StaticMovementController()
+        self._controller_stack: list[MovementController] = []
         self.facing_angle: float = 0.0  # Angle in radians
         self.draw_shadow: bool = draw_shadow
         self.render_y_offset: float = render_y_offset
@@ -225,7 +226,30 @@ class MovingEntity(Entity):
     @property
     def is_moving(self) -> bool:
         """Check if entity is currently in motion according to its controller."""
+        if self.paused:
+            return False
         return self.movement_controller.is_moving
+
+    def push_movement_controller(self, *, controller: MovementController) -> None:
+        """Push current movement controller to stack and activate a new controller.
+
+        Args:
+            controller: The new MovementController instance to activate.
+        """
+        self._controller_stack.append(self.movement_controller)
+        self.movement_controller = controller
+
+    def pop_movement_controller(self) -> MovementController | None:
+        """Restore and return the previously active movement controller from the stack.
+
+        Returns:
+            The restored MovementController, or None if the stack was empty.
+        """
+        if self._controller_stack:
+            restored = self._controller_stack.pop()
+            self.movement_controller = restored
+            return restored
+        return None
 
     def set_position(self, *, position: Point) -> None:
         """Set position directly and clear active movement.

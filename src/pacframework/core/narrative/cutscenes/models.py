@@ -40,6 +40,17 @@ class CutsceneStepWalkTo(BaseModel):
     position: Point | None = Field(default=None, description="Absolute target position.")
     target_entity_id: str | None = Field(default=None, description="Target entity ID for relative movement.")
     offset: Point | None = Field(default=None, description="Relative offset from target entity.")
+    is_origin_stored: bool = Field(
+        default=False, alias="store_origin", description="Whether to record current position as pre-cutscene origin."
+    )
+    model_config = {"populate_by_name": True}
+
+
+class CutsceneStepReturnToOrigin(BaseModel):
+    """Cutscene step to move an entity back to its stored pre-cutscene origin."""
+
+    action: Literal["return_to_origin"]
+    entity_id: str = Field(description="ID of the entity to return to origin.")
 
 
 class CutsceneStepStartDialog(BaseModel):
@@ -57,6 +68,8 @@ class CutsceneStepCameraZoom(BaseModel):
     zoom: float = Field(default=1.5, gt=0, description="Target camera zoom level.")
     duration: float = Field(default=1.0, ge=0, description="Zoom interpolation duration in seconds.")
     target_entity_id: str | None = Field(default=None, description="Optional entity ID to focus the camera on.")
+    should_wait: bool = Field(default=False, alias="wait", description="Whether execution waits until zoom completes.")
+    model_config = {"populate_by_name": True}
 
 
 class CutsceneStepCameraReset(BaseModel):
@@ -64,6 +77,22 @@ class CutsceneStepCameraReset(BaseModel):
 
     action: Literal["camera_reset"]
     duration: float = Field(default=0.8, ge=0, description="Reset interpolation duration in seconds.")
+    should_wait: bool = Field(default=False, alias="wait", description="Whether execution waits until reset completes.")
+    model_config = {"populate_by_name": True}
+
+
+class CutsceneStepParallel(BaseModel):
+    """Cutscene step executing multiple child steps simultaneously."""
+
+    action: Literal["parallel"]
+    steps: list["CutsceneStepModel"] = Field(default_factory=list, description="Child steps to run concurrently.")
+
+
+class CutsceneStepSequential(BaseModel):
+    """Cutscene step executing multiple child steps in sequential order."""
+
+    action: Literal["sequential"]
+    steps: list["CutsceneStepModel"] = Field(default_factory=list, description="Child steps to run sequentially.")
 
 
 CutsceneStepModel = Annotated[
@@ -71,19 +100,29 @@ CutsceneStepModel = Annotated[
     | CutsceneStepResumeEntity
     | CutsceneStepFaceEntity
     | CutsceneStepWalkTo
+    | CutsceneStepReturnToOrigin
     | CutsceneStepStartDialog
     | CutsceneStepCameraZoom
-    | CutsceneStepCameraReset,
+    | CutsceneStepCameraReset
+    | CutsceneStepParallel
+    | CutsceneStepSequential,
     Field(discriminator="action"),
 ]
+
+# Update forward references for recursive composite models
+CutsceneStepParallel.model_rebuild()
+CutsceneStepSequential.model_rebuild()
 
 __all__ = [
     "CutsceneStepCameraReset",
     "CutsceneStepCameraZoom",
     "CutsceneStepFaceEntity",
     "CutsceneStepModel",
+    "CutsceneStepParallel",
     "CutsceneStepPauseEntity",
     "CutsceneStepResumeEntity",
+    "CutsceneStepReturnToOrigin",
+    "CutsceneStepSequential",
     "CutsceneStepStartDialog",
     "CutsceneStepWalkTo",
 ]
