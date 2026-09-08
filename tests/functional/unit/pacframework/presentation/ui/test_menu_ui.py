@@ -39,9 +39,22 @@ class TestMenuUI:
         # Button 0: Load (x=20 to 100, y=330 to 355)
         menu.on_mouse_press(x=30.0, y=340.0, button=1, modifiers=0)
 
-        # Button 3: Quit (idx=3 -> btn_x = 20 + 3 * 95 = 305)
+        # Button 3: Pause (idx=3 -> btn_x = 20 + 3 * 95 = 305)
+        pause_called = False
+
+        def _on_pause():
+            nonlocal pause_called
+            pause_called = True
+
+        menu.on_pause = _on_pause
+        # Re-initialize actions to bind updated on_pause callback
+        menu.actions = menu._default_actions()
+        menu.on_mouse_press(x=310.0, y=340.0, button=1, modifiers=0)
+        assert pause_called is True
+
+        # Button 4: Quit (idx=4 -> btn_x = 20 + 4 * 95 = 400)
         with patch("arcade.exit") as mock_exit:
-            menu.on_mouse_press(x=310.0, y=340.0, button=1, modifiers=0)
+            menu.on_mouse_press(x=410.0, y=340.0, button=1, modifiers=0)
             mock_exit.assert_called_once()
 
     def test_menu_ui_mouse_press_miss(self):

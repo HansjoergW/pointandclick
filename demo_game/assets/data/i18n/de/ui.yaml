@@ -1,9 +1,11 @@
 ui.menu.load: Laden
 ui.menu.save: Speichern
 ui.menu.quit: Beenden
-ui.menu.about: Über
+ui.menu.pause: Pause
 ui.menu.language: 'Sprache: Deutsch'
 ui.dialog.prompt: '[ Klick / LEERTASTE ]'
+ui.pause.title: 'SPIEL PAUSIERT'
+ui.pause.resume_hint: '[ Klick / LEERTASTE / ESC / P zum Fortsetzen ]'
 ui.inventory.title: Inventar
 ui.save_load.title_save: Spiel Speichern
 ui.save_load.title_load: Spiel Laden

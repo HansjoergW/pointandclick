@@ -171,6 +171,10 @@ class InputActionContext(Protocol):
         """Open modal load dialogue."""
         ...
 
+    def toggle_pause(self) -> None:
+        """Toggle modal pause dialogue / gameplay pause."""
+        ...
+
 
 InputActionHandler = Callable[..., None]
 
@@ -400,3 +404,14 @@ def handle_toggle_fullscreen(*, action_name: str, context: InputActionContext) -
         context: Execution context.
     """
     context.toggle_fullscreen()
+
+
+@register_input_action(action_name="toggle_pause", default_binding="P")
+def handle_toggle_pause(*, action_name: str, context: InputActionContext) -> None:
+    """Toggle gameplay pause mode.
+
+    Args:
+        action_name: Action identifier string.
+        context: Execution context.
+    """
+    context.toggle_pause()

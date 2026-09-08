@@ -303,3 +303,37 @@ def test_pac_gameplay_view_audio_events_and_menu_sound(default_config: PACGameCo
 
     # 4. Update tick propagates to audio
     view.on_update(delta_time=0.1)
+
+
+def test_pac_gameplay_view_pause_behavior(default_config: PACGameConfig):
+    """Verify pause dialog modal focus, update suppression, and keyboard toggle."""
+    view = PACGameplayView(config=default_config)
+    view.setup(starting_scene="scene_primary")
+
+    initial_playtime = view.playtime_seconds
+    view.on_update(delta_time=0.5)
+    assert view.playtime_seconds == pytest.approx(initial_playtime + 0.5)
+
+    # 1. Open pause dialog
+    view.open_pause_dialog()
+    assert view.pause_dialog.is_open is True
+    assert view.ui_manager.has_active_modal() is True
+    assert view.ui_manager.has_gameplay_pausing_modal() is True
+
+    # 2. While paused, on_update returns early and does not advance playtime
+    view.on_update(delta_time=1.0)
+    assert view.playtime_seconds == pytest.approx(initial_playtime + 0.5)
+
+    # 3. Toggle pause closes it
+    view.toggle_pause()
+    assert view.pause_dialog.is_open is False
+    assert view.ui_manager.has_gameplay_pausing_modal() is False
+
+    # 4. Keyboard shortcut P toggles pause
+    view.on_key_press(arcade.key.P, 0)
+    assert view.pause_dialog.is_open is True
+    assert view.ui_manager.has_gameplay_pausing_modal() is True
+
+    # Pressing SPACE while modal is active resumes
+    view.on_key_press(arcade.key.SPACE, 0)
+    assert view.pause_dialog.is_open is False

@@ -1,9 +1,11 @@
 ui.menu.load: Load
 ui.menu.save: Save
 ui.menu.quit: Quit
-ui.menu.about: About
+ui.menu.pause: Pause
 ui.menu.language: 'Language: English'
 ui.dialog.prompt: '[ Click / SPACE ]'
+ui.pause.title: 'GAME PAUSED'
+ui.pause.resume_hint: '[ Click / SPACE / ESC / P to Resume ]'
 ui.inventory.title: Inventory
 ui.save_load.title_save: Save Game
 ui.save_load.title_load: Load Game
