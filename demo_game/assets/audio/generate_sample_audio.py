@@ -103,8 +103,32 @@ def main() -> None:
 
     generate_wav(file_path=base_dir / "music/mystery_theme.wav", duration_sec=6.0, generator_fn=music_mystery)
 
+    # 8. Ambience Stadium Cheering (Distant crowd cheering / roar)
+    def ambience_cheering(t: float, dur: float) -> float:
+        crowd1 = math.sin(2.0 * math.pi * 180.0 * t) * 0.15
+        crowd2 = math.sin(2.0 * math.pi * 320.0 * t) * 0.1
+        crowd3 = math.sin(2.0 * math.pi * 480.0 * t + 0.5) * 0.08
+        swell = 0.6 + 0.4 * math.sin(2.0 * math.pi * 0.5 * t)
+        noise = (math.sin(2.0 * math.pi * 750.0 * t) * math.sin(2.0 * math.pi * 12.0 * t)) * 0.05
+        return (crowd1 + crowd2 + crowd3 + noise) * swell
+
+    generate_wav(file_path=base_dir / "ambience/cheering.wav", duration_sec=4.0, generator_fn=ambience_cheering)
+
+    # 9. SFX Bat Chirp (High-pitched flutter & chirping)
+    def sfx_bat_chirp(t: float, dur: float) -> float:
+        # Rapid FM chirp modulation
+        chirp_pulse = math.sin(2.0 * math.pi * 3.0 * t)
+        pulse_env = max(0.0, chirp_pulse) ** 2
+        carrier_freq = 2400.0 + 800.0 * math.sin(2.0 * math.pi * 35.0 * t)
+        tone = math.sin(2.0 * math.pi * carrier_freq * t)
+        wing_flutter = math.sin(2.0 * math.pi * 18.0 * t) * 0.15
+        return (tone * pulse_env * 0.4) + wing_flutter
+
+    generate_wav(file_path=base_dir / "sfx/bat_chirp.wav", duration_sec=2.0, generator_fn=sfx_bat_chirp)
+
     print("All sample audio assets generated successfully in demo_game/assets/audio/")
 
 
 if __name__ == "__main__":
     main()
+

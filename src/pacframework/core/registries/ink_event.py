@@ -277,3 +277,21 @@ def _handle_play_ambience(*, event_arg: str, context: Any, **kwargs: Any) -> Non
 def _handle_stop_ambience(*, event_arg: str, context: Any, **kwargs: Any) -> None:
     if hasattr(context, "audio") and context.audio:
         context.audio.stop_ambience(fade_out_sec=1.0)
+
+
+@register_ink_event(event_name="START_EMITTER")
+def _handle_start_emitter(*, event_arg: str, context: Any, **kwargs: Any) -> None:
+    if hasattr(context, "audio") and context.audio:
+        emitter_id = event_arg.strip()
+        emitter = context.audio.get_emitter(emitter_id=emitter_id)
+        if emitter:
+            emitter.play()
+
+
+@register_ink_event(event_name="STOP_EMITTER")
+def _handle_stop_emitter(*, event_arg: str, context: Any, **kwargs: Any) -> None:
+    if hasattr(context, "audio") and context.audio:
+        emitter_id = event_arg.strip()
+        emitter = context.audio.get_emitter(emitter_id=emitter_id)
+        if emitter:
+            emitter.stop()

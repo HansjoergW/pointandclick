@@ -176,3 +176,78 @@ def test_ink_play_jingle_event_with_ducking(
     audio_manager.update(dt=0.5)
     # Music volume ducked
     assert pytest.approx(audio_driver.active_handles[h]["volume"], abs=0.05) == 0.32
+
+
+def test_scene_emitters_lifecycle_in_gameplay_view(
+    shared_window: arcade.Window,
+    audio_game_config: PACGameConfig,
+    audio_manager: AudioManager,
+    audio_driver: HeadlessAudioDriver,
+) -> None:
+    """Verify scene-level audio emitters are registered, updated, and cleared on scene change."""
+    view = PACGameplayView(config=audio_game_config, audio_manager=audio_manager)
+    shared_window.show_view(new_view=view)
+    view.setup(starting_scene="scene_primary")
+
+    # Manually attach an emitter to scene_primary
+    from pacframework.core.audio.models import AudioEmitterModel
+    from pacframework.core.navigation.geometry import Point
+
+    emitter_model = AudioEmitterModel(
+        id="fountain",
+        file="audio/ambience/fountain.wav",
+        position=Point(x=200.0, y=100.0),
+        min_distance=50.0,
+        max_distance=300.0,
+        volume=1.0,
+    )
+    if view.scene_manager.current_scene:
+        from pacframework.core.scene.models import SceneAudioConfig
+
+        if not view.scene_manager.current_scene.audio:
+            view.scene_manager.current_scene.audio = SceneAudioConfig()
+        view.scene_manager.current_scene.audio.emitters = [emitter_model]
+        view._apply_scene_audio(scene=view.scene_manager.current_scene)
+
+    assert audio_manager.get_emitter(emitter_id="fountain") is not None
+
+    # Update view
+    view.player.set_position(position=Point(x=200.0, y=100.0))
+    view.on_update(delta_time=0.016)
+    emitter = audio_manager.get_emitter(emitter_id="fountain")
+    assert emitter is not None
+    assert emitter.is_playing is True
+
+    # Trigger change scene to scene_secondary -> fountain emitter should be cleared
+    view.change_scene(target_scene="scene_secondary")
+    assert audio_manager.get_emitter(emitter_id="fountain") is None
+
+
+def test_ink_start_stop_emitter_events(
+    shared_window: arcade.Window,
+    audio_game_config: PACGameConfig,
+    audio_manager: AudioManager,
+) -> None:
+    """Verify Ink narrative events START_EMITTER and STOP_EMITTER control playback."""
+    from pacframework.core.audio.models import AudioEmitterModel
+    from pacframework.core.navigation.geometry import Point
+
+    view = PACGameplayView(config=audio_game_config, audio_manager=audio_manager)
+    shared_window.show_view(new_view=view)
+    view.setup(starting_scene="scene_primary")
+
+    emitter_model = AudioEmitterModel(
+        id="radio",
+        file="audio/sfx/radio.wav",
+        position=Point(x=100.0, y=100.0),
+    )
+    emitter = audio_manager.register_emitter(emitter=emitter_model)
+    assert emitter.is_playing is False
+
+    # Dispatch START_EMITTER
+    view._handle_ink_event(event_name="START_EMITTER", event_arg="radio")
+    assert emitter.is_playing is True
+
+    # Dispatch STOP_EMITTER
+    view._handle_ink_event(event_name="STOP_EMITTER", event_arg="radio")
+    assert emitter.is_playing is False

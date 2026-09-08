@@ -4,6 +4,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field
 
+from pacframework.core.audio.models import AudioEmitterModel
 from pacframework.core.interactions.models import EntranceModel, HotspotModel
 from pacframework.core.json.registry_deserializer import create_registry_validator
 from pacframework.core.narrative.cutscenes.models import CutsceneStepModel
@@ -93,6 +94,9 @@ class SceneAudioConfig(BaseModel):
     )
     ambience: SceneAudioTrackModel | str | None = Field(
         default=None, description="Ambience track definition or simple path string."
+    )
+    emitters: list[AudioEmitterModel] = Field(
+        default_factory=list, description="List of declarative positional audio emitters in this scene."
     )
 
 

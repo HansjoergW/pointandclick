@@ -2,11 +2,11 @@
 id: TASK-092
 title: Implement Positional Audio Emitters, Stereo Panning, and Entity Proximity Tracking
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: Extend the audio subsystem with dynamic positional audio emitters with distance attenuation (linear and smoothstep), stereo panning, entity tracking, and demo_game integration.
 tags: [task, audio, positional-audio, panning, proximity, emitters, pacframework, entities]
-conversation_id: "4027578d-6e8e-46df-a1eb-c8fb5be58ddb"
+conversation_id: "0b86e316-ae2b-4093-895d-1ad9f95db61d"
 references:
   requirement: null
   bug_report: null
@@ -16,7 +16,7 @@ references:
 # TASK-092: Implement Positional Audio Emitters, Stereo Panning, and Entity Proximity Tracking
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: None
@@ -100,30 +100,42 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Audio Driver & Positional Audio**
+- [x] **Component: Audio Driver & Positional Audio**
   - [NEW] `src/pacframework/core/audio/emitter.py`
   - [MODIFY] `src/pacframework/core/audio/driver.py`
   - [MODIFY] `src/pacframework/core/audio/audio_manager.py`
   - [MODIFY] `src/pacframework/core/audio/models.py`
+  - [MODIFY] `src/pacframework/core/audio/__init__.py`
   - [MODIFY] `src/pacframework/core/scene/models.py`
+  - [MODIFY] `src/pacframework/core/registries/ink_event.py`
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
-- [ ] **Demo Game Showcase & Assets**
+- [x] **Demo Game Showcase & Assets**
   - [MODIFY] `demo_game/assets/audio/generate_sample_audio.py`
   - [NEW] `demo_game/assets/audio/ambience/cheering.wav`
   - [NEW] `demo_game/assets/audio/sfx/bat_chirp.wav`
   - [MODIFY] `demo_game/assets/data/scenes/room_wide_street.yaml`
+- [x] **Architecture & Feature Specifications**
+  - [MODIFY] `docs/product/architecture/subsystems/audio.md`
+  - [MODIFY] `docs/product/feature/audio.md`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit & Functional Tests**
-  - [NEW] `tests/functional/core/audio/test_positional_audio.py`
+- [x] **Unit & Functional Tests**
+  - [NEW] `tests/functional/unit/pacframework/core/audio/test_emitter.py`
+  - [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view_audio.py`
 
 ### 3. Execution Log / Notes
+- Implemented `AudioEmitterController` managing distance attenuation (`linear`, `smoothstep`, `exponential`) and stereo panning (`calculate_stereo_pan`).
+- Refactored `AudioEmitter` -> `AudioEmitterController` and `AudioEmitterRuntimeState` -> `AudioEmitterStateModel` via AST Refactoring Tool to comply with architectural naming conventions (`ARC-LAY-007`).
+- Implemented `set_pan` on `AudioDriver` protocol, `HeadlessAudioDriver` and `ArcadeAudioDriver`.
+- Integrated declarative scene emitter definitions in `SceneAudioConfig` and registered them dynamically in `PACGameplayView`.
+- Added Ink event handlers `# START_EMITTER` and `# STOP_EMITTER` in `ink_event_registry`.
+- Added stadium cheering ambience and bat patrol chirp sound emitters in `room_wide_street.yaml`.
 
 ---
 
@@ -133,16 +145,31 @@ Executed after implementation is complete to demonstrate compliance with quality
 -->
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/core/audio/test_positional_audio.py`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/core/audio/test_emitter.py`
+- [x] **Full QA Suite:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets threshold (>90%).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets threshold (>90%).
 
 ### 3. Test & Verification Output
 ```bash
-# Will be populated during QA execution
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

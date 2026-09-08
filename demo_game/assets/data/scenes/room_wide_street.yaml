@@ -62,6 +62,47 @@ scenery:
       - 300
       action: run
       fps: 5
+  - id: bat_patrol
+    type: animated_sprite
+    image: assets/sprites/animals/bat.yaml
+    scale: 0.8
+    speed: 120.0
+    ground_offset: 0
+    draw_shadow: false
+    movement:
+      type: patrol
+      mode: pingpong
+      waypoints:
+      - - 200
+        - 260
+      - - 3640
+        - 260
+audio:
+  music: assets/audio/music/mystery_theme.wav
+  ambience: assets/audio/ambience/city_wind.wav
+  emitters:
+  - id: stadium_cheering
+    file: assets/audio/ambience/cheering.wav
+    bus: ambience
+    position:
+    - 1920
+    - 350
+    min_distance: 250.0
+    max_distance: 950.0
+    volume: 0.85
+    loop: true
+    enable_panning: true
+    attenuation_model: smoothstep
+  - id: bat_emitter
+    file: assets/audio/sfx/bat_chirp.wav
+    bus: sfx
+    target_entity_id: bat_patrol
+    min_distance: 120.0
+    max_distance: 650.0
+    volume: 0.75
+    loop: true
+    enable_panning: true
+    attenuation_model: smoothstep
 player:
   start_point:
   - 150
