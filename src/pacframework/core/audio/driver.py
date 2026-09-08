@@ -42,6 +42,15 @@ class AudioDriver(Protocol):
         """
         ...
 
+    def set_pan(self, *, handle: Any, pan: float) -> None:
+        """Update stereo pan on an active playback handle.
+
+        Args:
+            handle: Low-level player handle.
+            pan: Stereo pan factor (-1.0 to 1.0).
+        """
+        ...
+
     def preload_sound(self, *, file_path: Path) -> None:
         """Preload a sound into memory/cache ahead of time.
 
@@ -112,6 +121,16 @@ class HeadlessAudioDriver:
         """
         if handle in self.active_handles:
             self.active_handles[handle]["volume"] = volume
+
+    def set_pan(self, *, handle: Any, pan: float) -> None:
+        """Update synthetic handle stereo pan.
+
+        Args:
+            handle: Integer handle identifier.
+            pan: Stereo pan level (-1.0 to 1.0).
+        """
+        if handle in self.active_handles:
+            self.active_handles[handle]["pan"] = max(-1.0, min(1.0, pan))
 
     def preload_sound(self, *, file_path: Path) -> None:
         """Record preloaded sound in headless driver.
@@ -206,6 +225,18 @@ class ArcadeAudioDriver:
         if handle is not None:
             with contextlib.suppress(Exception):
                 handle.volume = volume
+
+    def set_pan(self, *, handle: Any, pan: float) -> None:
+        """Set stereo pan on Arcade sound player.
+
+        Args:
+            handle: Player instance.
+            pan: Stereo pan factor (-1.0 to 1.0).
+        """
+        if handle is not None:
+            with contextlib.suppress(Exception):
+                clamped_pan = max(-1.0, min(1.0, pan))
+                handle.pan = clamped_pan
 
 
 __all__ = ["ArcadeAudioDriver", "AudioDriver", "HeadlessAudioDriver"]

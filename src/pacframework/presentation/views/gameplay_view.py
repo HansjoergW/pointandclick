@@ -531,6 +531,15 @@ class PACGameplayView(arcade.View):
         else:
             self.audio.stop_ambience(fade_out_sec=1.0)
 
+        # 3. Declarative Positional Emitters
+        self.audio.clear_emitters()
+        emitters_config = getattr(scene.audio, "emitters", []) if getattr(scene, "audio", None) else []
+        for em in emitters_config:
+            # Clone model with resolved audio asset path
+            resolved_file = str(self._resolve_audio_path(path_str=em.file))
+            em_resolved = em.model_copy(update={"file": resolved_file})
+            self.audio.register_emitter(emitter=em_resolved)
+
     def setup(self, *, starting_scene: str | None = None) -> None:
         """Initialize starting scene state, initial inventory items, preload audio, and load Ink story.
 
@@ -660,6 +669,51 @@ class PACGameplayView(arcade.View):
             for _model, renderer in self.scene_section._scenery_renderers:
                 if isinstance(renderer, Updatable):
                     renderer.update(delta_time=delta_time)
+
+        self._update_positional_emitters()
+
+    def _resolve_entity_positions(self) -> dict[str, Point]:
+        """Collect current real-time world positions of active scenery drawings and registered entities."""
+        positions: dict[str, Point] = {}
+        if hasattr(self, "scene_section") and self.scene_section:
+            for model, renderer in self.scene_section._scenery_renderers:
+                drawing_id = getattr(model, "id", None)
+                pos = getattr(renderer, "position", None)
+                if drawing_id and pos is not None:
+                    if isinstance(pos, Point):
+                        positions[drawing_id] = pos
+                    elif isinstance(pos, tuple | list) and len(pos) >= 2:
+                        positions[drawing_id] = Point(x=float(pos[0]), y=float(pos[1]))
+
+        if hasattr(self, "scene_manager") and self.scene_manager:
+            for eid, ent in self.scene_manager.entities.items():
+                pos = getattr(ent, "position", None)
+                if pos is not None:
+                    if isinstance(pos, Point):
+                        positions[eid] = pos
+                    elif isinstance(pos, tuple | list) and len(pos) >= 2:
+                        positions[eid] = Point(x=float(pos[0]), y=float(pos[1]))
+
+        return positions
+
+    def _update_positional_emitters(self) -> None:
+        """Update spatial audio emitters based on listener and camera center."""
+        if not (hasattr(self, "audio") and self.audio and hasattr(self, "player")):
+            return
+
+        cam_center_x = (
+            self.camera_controller.get_position().x
+            if hasattr(self, "camera_controller") and self.camera_controller
+            else (self.virtual_width / 2.0)
+        )
+        entity_positions = self._resolve_entity_positions()
+
+        self.audio.update_emitters(
+            listener_position=self.player.position,
+            camera_center_x=cam_center_x,
+            half_viewport_width=self.virtual_width / 2.0,
+            entity_positions=entity_positions,
+        )
 
     def screen_to_world(self, *, screen_x: float, screen_y: float) -> tuple[float, float]:
         """Convert physical screen/window pixel coordinates to virtual world space coordinates.

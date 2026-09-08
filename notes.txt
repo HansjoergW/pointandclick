@@ -5,6 +5,9 @@ next steps:
 
 - Featureübersicht
 
+- ist gameplay_view langsam etwas gross -> es werden immer wieder dieses file analysiert. eventuell könnte man das besser aufteilen
+  und so dem agenten die analyse erleichtern und beschleunigen
+
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.
@@ -14,7 +17,6 @@ Sonst:
 - l18n: sollten die dialog-Übersetzungen pro Szene definiert werden? entweder im selben File oder dann in einzelnen Files
 
 - doku aus UserSicht, z.B. Beispiele für die verschiedenen Registries oder UI Implementierung
-
 
 
 - Nebel in der Gasse -> leicht transparent, bewegend

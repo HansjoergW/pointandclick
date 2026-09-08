@@ -154,12 +154,64 @@ When stopping playback handles (`ArcadeAudioDriver.stop`):
 
 ---
 
-## 6. Sound Matrix (Demo Game Reference)
+## 6. Positional Audio Emitters & Spatial Attenuation
+
+Positional audio brings scenes to life by anchoring sound sources to specific coordinates or moving characters, calculating physical distance attenuation and stereo channel panning in real time.
+
+### 6.1 Audio Emitter Types
+1. **Static Scene Emitters:** Emitters placed at fixed world coordinates $[x, y]$ (e.g. humming generators, chiming clocks, stadium crowds, crackling campfires).
+2. **Dynamic Entity-Tracking Emitters:** Emitters bound to a scene entity ID via `target_entity_id` (e.g. moving vehicles, patrolling animals, flying bats). The engine queries the entity's real-time world coordinates every frame.
+
+### 6.2 Distance Attenuation Curves
+Volume falloff between `min_distance` (100% volume) and `max_distance` (inaudible / 0% volume) is calculated using normalized distance $t = \frac{d - \text{min}}{\text{max} - \text{min}}$:
+- **`smoothstep` (Default):** Smooth cubic Hermite interpolation ($1 - (3t^2 - 2t^3)$) eliminating abrupt volume cutoffs.
+- **`linear`:** Direct proportional drop ($1 - t$).
+- **`exponential`:** Quadratic steep falloff ($(1 - t)^2$).
+
+### 6.3 Stereo Panning
+Horizontal audio panning (from hard left `-1.0` to hard right `+1.0`) is computed relative to the active camera viewport center. As an emitter moves across the screen or the player scrolls the camera through a wide scene, the audio pans smoothly between stereo channels.
+
+### 6.4 Declarative YAML Definition & Ink Control
+```yaml
+audio:
+  emitters:
+  - id: stadium_cheering
+    file: assets/audio/ambience/cheering.wav
+    bus: ambience
+    position: [1920, 350]
+    min_distance: 250.0
+    max_distance: 950.0
+    volume: 0.85
+    loop: true
+    enable_panning: true
+    attenuation_model: smoothstep
+  - id: bat_emitter
+    file: assets/audio/sfx/bat_chirp.wav
+    bus: sfx
+    target_entity_id: bat_patrol
+    min_distance: 120.0
+    max_distance: 650.0
+    volume: 0.75
+    loop: true
+    enable_panning: true
+    attenuation_model: smoothstep
+```
+
+Runtime control via Ink tags:
+- `# START_EMITTER: <emitter_id>`: Starts playback for the named emitter.
+- `# STOP_EMITTER: <emitter_id>`: Stops playback for the named emitter.
+
+---
+
+## 7. Sound Matrix (Demo Game Reference)
 
 | Audio File | Bus | Trigger | Behavior |
 | :--- | :--- | :--- | :--- |
-| `assets/audio/music/mystery_theme.wav` | `music` | Entered `room_street` / `room_alley` | Looping BGM; volume 0.8 in street, 0.5 in alley. Crossfades / volume adapts. |
-| `assets/audio/ambience/city_wind.wav` | `ambience` | Entered `room_street` / `room_alley` | Looping wind ambience; volume 0.5 in street, 0.7 in alley. |
+| `assets/audio/music/mystery_theme.wav` | `music` | Entered `room_street` / `room_alley` / `room_wide_street` | Looping BGM; volume 0.8 in street, 0.5 in alley. Crossfades / volume adapts. |
+| `assets/audio/ambience/city_wind.wav` | `ambience` | Entered `room_street` / `room_alley` / `room_wide_street` | Looping wind ambience; volume 0.5 in street, 0.7 in alley. |
+| `assets/audio/ambience/cheering.wav` | `ambience` | `room_wide_street` (`stadium_cheering`) | Positional static emitter at $x=1920$ (centre promenade). Attenuates over 250–950px. |
+| `assets/audio/sfx/bat_chirp.wav` | `sfx` | `room_wide_street` (`bat_emitter`) | Positional dynamic emitter tracking flying bat entity. Smoothstep falloff + stereo panning. |
 | `assets/audio/ui/click.wav` | `ui` | Menu buttons, save/load slot select | One-shot UI click (volume 0.8). Preloaded on setup. |
 | `assets/audio/jingles/cannot_do.wav` | `sfx` | Invalid item combination on hotspot | One-shot jingle (amplitude 0.85). Preloaded on setup. |
 | `assets/audio/jingles/puzzle_solved.wav` | `sfx` | Key on locked door / puzzle solved | One-shot victory jingle (amplitude 0.90) + 2.0s music ducking (0.4x). Preloaded on setup. |
+
