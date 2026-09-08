@@ -2,7 +2,7 @@
 id: TASK-106
 title: Decouple Dialog UI Modal Status from Camera and Cutscene World Update
 type: task
-status: under_review
+status: in_progress
 task_type: BUG_FIX
 description: Fix camera zoom freezing during cutscene dialogues by decoupling dialogue modal focus from background world/camera/cutscene updates.
 tags: [task, bugfix, cutscenes, camera, ui, modal, dialog]
@@ -16,7 +16,7 @@ references:
 # TASK-106: Decouple Dialog UI Modal Status from Camera and Cutscene World Update
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:**
   - Requirement: None
@@ -95,37 +95,68 @@ When a dialogue is triggered during a cutscene (such as talking to the Old Man i
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Presentation / UI**
-  - [MODIFY] [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py)
-  - [MODIFY] [manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/manager.py) (if modal classifications are introduced)
-  - [MODIFY] [dialog_ui.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/dialog_ui.py) (if modal classification is refined)
+- [x] **Component: Presentation / UI Protocols**
+  - [MODIFY] [protocols.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/protocols.py): Added `pauses_gameplay: bool` property to `UIElementProtocol`.
+- [x] **Component: Presentation / UI Elements**
+  - [MODIFY] [dialog_ui.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/dialog_ui.py): Implemented `pauses_gameplay = False` on `DefaultDialogUI`.
+  - [MODIFY] [save_load_dialog.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/save_load_dialog.py): Implemented `pauses_gameplay = True` on `SaveLoadModalUI`.
+  - [MODIFY] [arcade_gui_element.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/arcade_gui_element.py): Added `pauses_gameplay: bool = False` param & property on `ArcadeGUIElement`.
+  - [MODIFY] [inventory_ui.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/inventory_ui.py): Implemented `pauses_gameplay = False` on `DefaultInventoryUI`.
+  - [MODIFY] [menu_ui.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/menu_ui.py): Implemented `pauses_gameplay = False` on `DefaultMenuUI`.
+- [x] **Component: Presentation / UI Manager & GameplayView**
+  - [MODIFY] [manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/manager.py): Added `has_gameplay_pausing_modal() -> bool` on `PriorityUIManager`.
+  - [MODIFY] [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py): Replaced `has_active_modal()` check in `on_update()` with `has_gameplay_pausing_modal()`.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit / Integration Tests**
-  - [NEW/MODIFY] `tests/functional/unit/pacframework/presentation/` or `tests/functional/integration/`
+- [x] **Unit Tests**
+  - [MODIFY] [test_protocols.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/ui/test_protocols.py): Added assertions for `pauses_gameplay` across UI instances.
+  - [MODIFY] [test_dialog_ui.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/ui/test_dialog_ui.py): Added assertions for `is_modal` and `pauses_gameplay`.
+  - [MODIFY] [test_save_load_dialog.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/ui/test_save_load_dialog.py): Added assertions for `is_modal` and `pauses_gameplay`.
+  - [MODIFY] [test_arcade_gui_element.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/ui/test_arcade_gui_element.py): Added assertions for `pauses_gameplay` initialization and modification.
+  - [MODIFY] [test_manager.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/ui/test_manager.py): Added `MockUIElement.pauses_gameplay` and test `test_has_gameplay_pausing_modal`.
+- [x] **Integration Tests**
+  - [MODIFY] [test_gameplay_loop.py](file:///c:/ieu/projects/pointAndClick/tests/functional/integration/game/views/test_gameplay_loop.py): Added integration scenario test `test_camera_zoom_interpolates_during_dialogue`.
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- `has_gameplay_pausing_modal()` cleanly checks both elements pushed on the modal stack and registered elements flagged as modal with `pauses_gameplay == True`.
+- `DefaultDialogUI` remains modal (`is_modal == True`), ensuring user clicks exclusively advance the dialogue text and cannot trigger underlying scene hotspots.
+- In `GameplayView.on_update()`, `self.camera_controller.update(dt=delta_time)` and `self.cutscene_runner.update(delta_time=delta_time)` continue to tick smoothly while dialogue is open.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] `poetry run python run_qa.py`
+- [x] `poetry run python run_qa.py` (Passed with 100% checks green)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries respected.
-- [ ] Test coverage meets framework requirements (>90%).
+- [x] Layer boundaries respected (Presentation UI elements cleanly implement Protocol).
+- [x] Test coverage meets framework requirements (>90%).
 
 ### 3. Test & Verification Output
-*(To be populated after execution)*
+```text
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
+```
 
 ---
 

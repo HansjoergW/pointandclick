@@ -8,6 +8,8 @@ class TestDialogUI:
     def test_show_and_hide_dialog(self):
         ui = DefaultDialogUI()
         assert ui.active is False
+        assert ui.is_modal is True
+        assert ui.pauses_gameplay is False
         ui.show_dialog(text="Hallo Welt!", speaker="Alter Mann")
         assert ui.active is True
         assert ui.text == "Hallo Welt!"

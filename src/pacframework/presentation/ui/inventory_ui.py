@@ -118,6 +118,11 @@ class DefaultInventoryUI(InventoryUIProtocol):
         """Whether this UI element is modal (False for inventory bar)."""
         return False
 
+    @property
+    def pauses_gameplay(self) -> bool:
+        """Whether this UI element pauses gameplay (False for inventory bar)."""
+        return False
+
     def select_item(self, *, item_id: str | None) -> None:
         """Set the currently selected item ID.
 

@@ -591,8 +591,8 @@ class PACGameplayView(arcade.View):
         # Always update UI manager
         self.ui_manager.update(delta_time=delta_time)
 
-        # If a modal UI overlay is active (Save/Load dialog, pause dialog, etc.), pause world gameplay
-        if self.ui_manager.has_active_modal():
+        # If a modal UI overlay pauses gameplay (Save/Load dialog, pause dialog, etc.), pause world updates
+        if self.ui_manager.has_gameplay_pausing_modal():
             return
 
         self.playtime_seconds += delta_time

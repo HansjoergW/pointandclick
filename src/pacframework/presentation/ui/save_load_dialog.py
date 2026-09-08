@@ -94,6 +94,11 @@ class SaveLoadModalUI(UIElementProtocol):
         return True
 
     @property
+    def pauses_gameplay(self) -> bool:
+        """Whether this UI element pauses background gameplay (always True for SaveLoadModalUI)."""
+        return True
+
+    @property
     def is_open(self) -> bool:
         """Whether the modal dialog is open and visible."""
         return self.enabled

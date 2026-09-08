@@ -114,6 +114,11 @@ class DefaultMenuUI(MenuUIProtocol):
         """Whether this UI element is modal (False for menu bar)."""
         return False
 
+    @property
+    def pauses_gameplay(self) -> bool:
+        """Whether this UI element pauses gameplay (False for menu bar)."""
+        return False
+
     def _on_language_changed(self, lang_code: str = "") -> None:
         """Update default actions when language is changed."""
         self.actions = self._default_actions()

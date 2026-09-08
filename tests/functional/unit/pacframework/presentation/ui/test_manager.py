@@ -15,10 +15,12 @@ class MockUIElement(UIElementProtocol):
         priority: int = 100,
         is_modal: bool = False,
         is_visible: bool = True,
+        pauses_gameplay: bool = False,
     ) -> None:
         self._priority = priority
         self._is_modal = is_modal
         self._is_visible = is_visible
+        self._pauses_gameplay = pauses_gameplay
         self.draw_count = 0
         self.update_count = 0
         self.mouse_presses: list[tuple[float, float, int, int]] = []
@@ -51,6 +53,14 @@ class MockUIElement(UIElementProtocol):
     @is_modal.setter
     def is_modal(self, value: bool) -> None:
         self._is_modal = value
+
+    @property
+    def pauses_gameplay(self) -> bool:
+        return self._pauses_gameplay
+
+    @pauses_gameplay.setter
+    def pauses_gameplay(self, value: bool) -> None:
+        self._pauses_gameplay = value
 
     def update(self, *, delta_time: float) -> None:
         self.update_count += 1
@@ -199,3 +209,26 @@ class TestPriorityUIManager:
         assert popped is modal_dialog
         modal_dialog.is_visible = False
         assert mgr.has_active_modal() is False
+
+    def test_has_gameplay_pausing_modal(self) -> None:
+        """Verify has_gameplay_pausing_modal distinguishes narrative vs system modals."""
+        mgr = PriorityUIManager()
+        narrative_modal = MockUIElement(priority=500, is_modal=True, is_visible=True, pauses_gameplay=False)
+        system_modal = MockUIElement(priority=1000, is_modal=True, is_visible=True, pauses_gameplay=True)
+
+        mgr.register_element(element=narrative_modal)
+        assert mgr.has_active_modal() is True
+        assert mgr.has_gameplay_pausing_modal() is False
+
+        mgr.push_modal(modal=system_modal)
+        assert mgr.has_active_modal() is True
+        assert mgr.has_gameplay_pausing_modal() is True
+
+        mgr.pop_modal()
+        system_modal.is_visible = False
+        assert mgr.has_active_modal() is True
+        assert mgr.has_gameplay_pausing_modal() is False
+
+        narrative_modal.is_visible = False
+        assert mgr.has_active_modal() is False
+        assert mgr.has_gameplay_pausing_modal() is False

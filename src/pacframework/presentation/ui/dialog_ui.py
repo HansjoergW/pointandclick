@@ -94,6 +94,11 @@ class DefaultDialogUI(DialogUIProtocol):
         return True
 
     @property
+    def pauses_gameplay(self) -> bool:
+        """Whether this UI element pauses background gameplay (False for narrative dialogues)."""
+        return False
+
+    @property
     def active(self) -> bool:
         """Check if dialogue section is active."""
         return self.enabled
@@ -157,8 +162,8 @@ class DefaultDialogUI(DialogUIProtocol):
     def on_draw(self) -> None:
         """Draw the dialogue textbox overlay if active."""
         self.draw(
-            screen_width=int(self.width + 2 * self.margin),
-            screen_height=int(self.height + 2 * self.margin),
+            screen_width=self.width + 2 * self.margin,
+            screen_height=self.height + 2 * self.margin,
         )
 
     def draw(self, *, screen_width: int = 640, screen_height: int = 360) -> None:

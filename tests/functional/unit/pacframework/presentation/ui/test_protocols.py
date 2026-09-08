@@ -24,6 +24,11 @@ def test_ui_protocol_conformance() -> None:
     assert isinstance(menu_ui, MenuUIProtocol)
     assert isinstance(dialog_ui, DialogUIProtocol)
 
+    assert inv_ui.pauses_gameplay is False
+    assert menu_ui.pauses_gameplay is False
+    assert dialog_ui.is_modal is True
+    assert dialog_ui.pauses_gameplay is False
+
 
 def test_menu_action_customization() -> None:
     """Verify custom MenuAction list and execution in DefaultMenuUI."""
