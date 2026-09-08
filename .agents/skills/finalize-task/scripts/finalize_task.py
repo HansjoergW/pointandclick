@@ -15,6 +15,11 @@ import sys
 import zipfile
 from pathlib import Path
 
+# Fix Unicode output issues on Windows terminals
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 
 def run_git_cmd(cmd_args: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
     """Execute a git command and return stdout string."""
