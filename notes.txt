@@ -7,13 +7,20 @@ next steps:
 
 - Pause Mode -> müsste auch aktiv sein, wenn z.B. Settings, oder Load/Save Dialog aktiviert ist -> läuft im Moment im Hintergrund weiter.
 
+- Zoom Effekt bei Gesprächen geht nicht mehr
+- warum imports arcade/pytest imi Editor nicht erkannt?
+
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.
   -> default implementierung sollte auf arcade.gui basieren.
 
+
 - l18n: sollten die dialog-Übersetzungen pro Szene definiert werden? entweder im selben File oder dann in einzelnen Files
-- stimmen die "Registries", die wir aktuell haben mit der neuen Architektur überein, fehlt etwas?
+
+- doku aus UserSicht, z.B. Beispiele für die verschiedenen Registries oder UI Implementierung
+
+
 
 - Nebel in der Gasse -> leicht transparent, bewegend
 - Animation Türe öffnen

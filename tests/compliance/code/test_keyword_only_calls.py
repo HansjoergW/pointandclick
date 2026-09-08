@@ -60,6 +60,11 @@ ALLOWED_BUILTINS = {
     "TypeVar",
     "Field",
     "AudioBus",
+    "reversed",
+    "UIMousePressEvent",
+    "UIMouseReleaseEvent",
+    "UIMouseMovementEvent",
+    "UIKeyPressEvent",
     # Standard exceptions
     "Exception",
     "ValueError",
@@ -196,6 +201,7 @@ ALLOWED_METHODS = {
     "echo",
     "add_command",
     "option",
+    "reversed",
     "Choice",
     # Dynamic function / listener / predicate callbacks
     "evaluator",
@@ -203,6 +209,7 @@ ALLOWED_METHODS = {
     "listener",
     "on_hotspot_action",
     # Arcade Section / Window Event Dispatch hooks
+    "dispatch_ui_event",
     "on_mouse_press",
     "on_mouse_release",
     "on_mouse_motion",

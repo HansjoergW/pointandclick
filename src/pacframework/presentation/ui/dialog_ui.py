@@ -11,12 +11,13 @@ import arcade
 
 from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.navigation.geometry import Point
+from pacframework.presentation.ui.protocols import DialogUIProtocol
 
 logger = logging.getLogger(__name__)
 
 
-class DefaultDialogUI(arcade.Section):
-    """Arcade Section rendering dialogue text and speaker names at the bottom of the screen."""
+class DefaultDialogUI(DialogUIProtocol):
+    """Presentation UI rendering dialogue text and speaker names at the bottom of the screen."""
 
     def __init__(
         self,
@@ -26,7 +27,7 @@ class DefaultDialogUI(arcade.Section):
         screen_width: int = 640,
         loc: LocalizationManager | None = None,
     ) -> None:
-        """Initialize the DialogUI section overlay.
+        """Initialize the DialogUI overlay.
 
         Args:
             box_height: Height of the dialog box overlay in pixels.
@@ -35,29 +36,62 @@ class DefaultDialogUI(arcade.Section):
             loc: Optional LocalizationManager instance.
         """
         width = screen_width - (2 * margin)
-        try:
-            super().__init__(
-                left=margin,
-                bottom=margin,
-                width=width,
-                height=box_height,
-                modal=True,
-                enabled=False,
-            )
-        except RuntimeError:
-            self._left = margin
-            self._bottom = margin
-            self._width = width
-            self._height = box_height
-            self._modal = True
-            self._enabled = False
+        self.width = width
+        self.height = box_height
+        self.enabled = False
 
         self.box_height: int = box_height
         self.margin: int = margin
         self.loc: LocalizationManager | None = loc
-        self.speaker: str | None = None
-        self.text: str = ""
+        self._speaker: str | None = None
+        self._text: str = ""
         self.on_advance: Callable[[], None] | None = None
+        self._priority: int = 500
+
+    @property
+    def speaker(self) -> str | None:
+        """Speaker name."""
+        return self._speaker
+
+    @speaker.setter
+    def speaker(self, value: str | None) -> None:
+        """Set speaker name."""
+        self._speaker = value
+
+    @property
+    def text(self) -> str:
+        """Current dialog text."""
+        return self._text
+
+    @text.setter
+    def text(self, value: str) -> None:
+        """Set dialog text."""
+        self._text = value
+
+    @property
+    def priority(self) -> int:
+        """Return layer priority (default 500 for narrative dialogs)."""
+        return self._priority
+
+    @priority.setter
+    def priority(self, value: int) -> None:
+        """Set layer priority."""
+        self._priority = value
+
+    @property
+    def is_visible(self) -> bool:
+        """Whether the dialogue UI is visible."""
+        return self.enabled
+
+    @is_visible.setter
+    def is_visible(self, value: bool) -> None:
+        """Set visibility status."""
+        self.enabled = value
+
+    @property
+    def is_modal(self) -> bool:
+        """Whether this UI element is modal (always True for DefaultDialogUI)."""
+        return True
 
     @property
     def active(self) -> bool:
@@ -196,7 +230,7 @@ class DefaultDialogUI(arcade.Section):
         except RuntimeError as e:
             logger.debug("Skipping DialogUI draw (no window context): %s", e)
 
-    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
+    def on_mouse_press(self, *, x: float, y: float, button: int, modifiers: int) -> bool:
         """Handle mouse press inside modal dialogue section.
 
         Args:
@@ -204,18 +238,59 @@ class DefaultDialogUI(arcade.Section):
             y: Screen Y coordinate of the click.
             button: Mouse button pressed.
             modifiers: Active modifier keys.
-        """
-        self.advance()
 
-    def on_key_press(self, symbol: int, modifiers: int) -> None:
+        Returns:
+            True if dialogue was active and consumed the click.
+        """
+        if not self.enabled:
+            return False
+        self.advance()
+        return True
+
+    def on_mouse_release(self, *, x: float, y: float, button: int, modifiers: int) -> bool:
+        """Handle mouse release event.
+
+        Args:
+            x: Screen X coordinate.
+            y: Screen Y coordinate.
+            button: Mouse button.
+            modifiers: Active modifier keys.
+
+        Returns:
+            True if modal absorbed the event.
+        """
+        return self.enabled
+
+    def on_mouse_motion(self, *, x: float, y: float, dx: float, dy: float) -> bool:
+        """Handle mouse motion event.
+
+        Args:
+            x: Current mouse X coordinate.
+            y: Current mouse Y coordinate.
+            dx: Movement delta X.
+            dy: Movement delta Y.
+
+        Returns:
+            True if modal absorbed the event.
+        """
+        return self.enabled
+
+    def on_key_press(self, *, symbol: int, modifiers: int) -> bool:
         """Handle key press inside modal dialogue section.
 
         Args:
             symbol: Key symbol pressed.
             modifiers: Active modifier keys.
+
+        Returns:
+            True if key event was handled by dialogue.
         """
+        if not self.enabled:
+            return False
         if symbol in (arcade.key.SPACE, arcade.key.ENTER):
             self.advance()
+            return True
+        return True
 
     def handle_click(self, *, position: Point | None = None, screen_width: int = 640) -> bool:
         """Handle click event for manual advance trigger.

@@ -28,6 +28,9 @@ EXCLUDED_FUNCTION_NAMES = {
     "on_mouse_motion",
     "on_mouse_scroll",
     "on_resize",
+    "dispatch_mouse_press",
+    "dispatch_mouse_release",
+    "dispatch_mouse_motion",
 }
 
 

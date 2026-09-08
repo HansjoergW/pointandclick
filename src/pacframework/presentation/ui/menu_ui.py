@@ -10,12 +10,13 @@ import arcade
 
 from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.presentation.ui.models import MenuAction
+from pacframework.presentation.ui.protocols import MenuUIProtocol
 
 logger = logging.getLogger(__name__)
 
 
-class DefaultMenuUI(arcade.Section):
-    """Arcade Section rendering a top menu bar overlay when hovering near the top."""
+class DefaultMenuUI(MenuUIProtocol):
+    """Presentation UI rendering a top menu bar overlay when hovering near the top."""
 
     def __init__(
         self,
@@ -39,33 +40,79 @@ class DefaultMenuUI(arcade.Section):
             loc: Optional LocalizationManager instance.
             on_save: Optional callback triggered by the Save menu action.
             on_load: Optional callback triggered by the Load menu action.
+            on_action_sound: Optional callback triggered on interactive clicks.
         """
-        top_y = screen_height - bar_height
-        try:
-            super().__init__(
-                left=0,
-                bottom=top_y,
-                width=screen_width,
-                height=bar_height,
-                enabled=False,  # Hidden/disabled by default
-            )
-        except RuntimeError:
-            self._left = 0
-            self._bottom = top_y
-            self._width = screen_width
-            self._height = bar_height
-            self._enabled = False
+        self.width = screen_width
+        self.height = bar_height
+        self.bottom = screen_height - bar_height
+        self._enabled = False
 
-        self.bar_height: int = bar_height
+        self._bar_height: int = bar_height
         self.screen_width: int = screen_width
         self.screen_height: int = screen_height
         self.loc: LocalizationManager | None = loc
         self.on_save: Callable[[], None] | None = on_save
         self.on_load: Callable[[], None] | None = on_load
         self.on_action_sound: Callable[[], None] | None = on_action_sound
-        self.actions: list[MenuAction] = list(actions) if actions is not None else self._default_actions()
+        self._actions: list[MenuAction] = list(actions) if actions is not None else self._default_actions()
+        self._priority: int = 200
         if self.loc:
             self.loc.add_language_changed_listener(listener=self._on_language_changed)
+
+    @property
+    def actions(self) -> list[MenuAction]:
+        """List of configurable menu actions."""
+        return self._actions
+
+    @actions.setter
+    def actions(self, value: Sequence[MenuAction]) -> None:
+        """Set configurable menu actions."""
+        self._actions = list(value)
+
+    @property
+    def bar_height(self) -> int:
+        """Height of menu bar in pixels."""
+        return self._bar_height
+
+    @bar_height.setter
+    def bar_height(self, value: int) -> None:
+        """Set menu bar height."""
+        self._bar_height = value
+
+    @property
+    def priority(self) -> int:
+        """Return layer priority (default 200 for top menu bar)."""
+        return self._priority
+
+    @priority.setter
+    def priority(self, value: int) -> None:
+        """Set layer priority."""
+        self._priority = value
+
+    @property
+    def enabled(self) -> bool:
+        """Whether the menu bar is enabled/visible."""
+        return self._enabled
+
+    @enabled.setter
+    def enabled(self, value: bool) -> None:
+        """Set enabled status."""
+        self._enabled = value
+
+    @property
+    def is_visible(self) -> bool:
+        """Whether the menu bar is visible."""
+        return self._enabled
+
+    @is_visible.setter
+    def is_visible(self, value: bool) -> None:
+        """Set visibility status."""
+        self._enabled = value
+
+    @property
+    def is_modal(self) -> bool:
+        """Whether this UI element is modal (False for menu bar)."""
+        return False
 
     def _on_language_changed(self, lang_code: str = "") -> None:
         """Update default actions when language is changed."""
@@ -162,7 +209,15 @@ class DefaultMenuUI(arcade.Section):
         except RuntimeError as e:
             logger.debug("Skipping MenuUI draw (no window context): %s", e)
 
-    def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
+    def update(self, *, delta_time: float) -> None:
+        """Update menu UI state.
+
+        Args:
+            delta_time: Elapsed frame time in seconds.
+        """
+        pass
+
+    def on_mouse_motion(self, *, x: float, y: float, dx: float, dy: float) -> bool:
         """Handle mouse motion inside top menu bar.
 
         Args:
@@ -170,11 +225,18 @@ class DefaultMenuUI(arcade.Section):
             y: Mouse Y coordinate.
             dx: Movement delta X.
             dy: Movement delta Y.
+
+        Returns:
+            True if mouse is inside the menu bar bounds.
         """
         self.mouse_x = x
         self.mouse_y = y
+        if not self.enabled:
+            return False
+        bar_bottom = self.screen_height - self.bar_height
+        return y >= bar_bottom
 
-    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
+    def on_mouse_press(self, *, x: float, y: float, button: int, modifiers: int) -> bool:
         """Handle click on menu buttons.
 
         Args:
@@ -182,11 +244,17 @@ class DefaultMenuUI(arcade.Section):
             y: Mouse click Y coordinate.
             button: Mouse button pressed.
             modifiers: Active modifier keys.
+
+        Returns:
+            True if click was inside menu bar and handled.
         """
         if not self.enabled:
-            return
+            return False
 
         bar_bottom = self.screen_height - self.bar_height
+        if y < bar_bottom:
+            return False
+
         slot_y = bar_bottom + 5
         slot_height = self.bar_height - 10
         start_x = 20
@@ -197,3 +265,34 @@ class DefaultMenuUI(arcade.Section):
             if btn_x <= x <= btn_x + button_width and slot_y <= y <= slot_y + slot_height:
                 logger.info("Triggered menu action: %s (%s)", act.id, act.label)
                 act.callback()
+                return True
+        return True
+
+    def on_mouse_release(self, *, x: float, y: float, button: int, modifiers: int) -> bool:
+        """Handle mouse release event.
+
+        Args:
+            x: Screen X coordinate.
+            y: Screen Y coordinate.
+            button: Mouse button.
+            modifiers: Active modifier keys.
+
+        Returns:
+            True if within menu bar bounds.
+        """
+        if not self.enabled:
+            return False
+        bar_bottom = self.screen_height - self.bar_height
+        return y >= bar_bottom
+
+    def on_key_press(self, *, symbol: int, modifiers: int) -> bool:
+        """Handle key press event.
+
+        Args:
+            symbol: Pressed keycode.
+            modifiers: Active modifier keys.
+
+        Returns:
+            True if handled.
+        """
+        return False
