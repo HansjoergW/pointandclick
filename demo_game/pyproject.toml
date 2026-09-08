@@ -65,6 +65,12 @@ select = [
 [tool.ruff.lint.isort]
 known-first-party = ["game", "pacframework"]
 
+# ---------- pyright ----------
+[tool.pyright]
+include = ["src", "tests"]
+extraPaths = ["src"]
+typeCheckingMode = "standard"
+
 [build-system]
 requires = ["poetry-core>=2.0"]
 build-backend = "poetry.core.masonry.api"
