@@ -9,6 +9,10 @@
   ],
   "venvPath": ".",
   "venv": ".venv",
+  "extraPaths": [
+    ".",
+    "src"
+  ],
   "typeCheckingMode": "standard",
   "executionEnvironments": [
     {
@@ -16,6 +20,10 @@
     },
     {
       "root": "tests",
+      "extraPaths": [
+        ".",
+        "src"
+      ],
       "reportGeneralTypeIssues": "none",
       "reportPrivateUsage": "none",
       "reportUnusedExpression": "none",
