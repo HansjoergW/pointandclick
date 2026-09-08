@@ -83,6 +83,7 @@ The framework offers the following central registries under `pacframework.core.r
 | **Drawable Registry** | `drawable_registry` | `pacframework.core.registries.drawable` | Model: `DrawingBaseModel`<br>Interface: `Drawable` (`BaseDrawableRenderer`) |
 | **Ink Narrative Event Registry** | `ink_event_registry` | `pacframework.core.registries.ink_event` | Interface: `InkEventHandler` (`Callable[..., None]`) |
 | **Hotspot Action Registry** | `hotspot_action_registry` | `pacframework.core.registries.hotspot_action` | Interface: `HotspotActionHandler` (`Callable[..., None]`) |
+| **Input Action Registry** | `input_action_registry` | `pacframework.core.registries.input` | Model: `KeyBinding`<br>Interface: `InputActionHandler` (`Callable[..., None]`) |
 
 ---
 
@@ -203,6 +204,28 @@ HotspotActionHandler = Callable[..., None]
 
 ---
 
+### 3.5 Input Action Registry (`input_action_registry`)
+
+Maps logical gameplay actions (such as `"quick_save"`, `"quick_load"`, `"toggle_debug"`, `"toggle_fullscreen"`) to physical keyboard shortcuts and executes registered handlers.
+
+#### Required Interface (`InputActionHandler`):
+Located in `pacframework.core.registries.input`:
+
+```python
+InputActionHandler = Callable[..., None]
+```
+
+#### Context Protocol (`InputActionContext`):
+Handlers receive an `InputActionContext` providing typed access to subsystems (`save_game`, `load_game`, `toggle_fullscreen`, `scene_section`, `audio`, etc.).
+
+#### Built-In Default Actions:
+- `quick_save` (Default `F5`): Saves current game state to slot `"quicksave"`.
+- `quick_load` (Default `F9`): Loads game state from slot `"quicksave"`.
+- `toggle_debug` (Default `F3`): Toggles debug overlay in `scene_section`.
+- `toggle_fullscreen` (Default `F11`): Toggles window fullscreen mode.
+
+---
+
 ## 4. Custom Component & Event Implementation Guide (Examples)
 
 ### 4.1 Custom Movement Controller
@@ -272,3 +295,16 @@ def handle_hotspot_teleport(*, action_arg: str, context: object, **kwargs: objec
     if len(coords) == 2 and hasattr(context, "player"):
         context.player.position = (coords[0], coords[1])
 ```
+
+### 4.4 Custom Input Action Handler
+```python
+from pacframework.core.registries.input import InputActionContext, register_input_action
+
+
+# Register custom game shortcut (e.g. quick screenshot or custom UI toggle)
+@register_input_action(action_name="toggle_journal", default_binding="J")
+def handle_toggle_journal(*, action_name: str, context: InputActionContext) -> None:
+    if hasattr(context, "journal_ui"):
+        context.journal_ui.enabled = not context.journal_ui.enabled
+```
+

@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from pacframework.core.engine.asset_config import AssetConfig
 from pacframework.core.engine.audio_config import AudioConfig
+from pacframework.core.engine.controls_config import ControlsConfig
 from pacframework.core.engine.gameplay_config import GameplayConfig
 from pacframework.core.engine.i18n_config import I18nConfig
 from pacframework.core.engine.resolution import ResolutionConfig
@@ -25,6 +26,9 @@ class PACGameConfig(BaseModel):
     audio: AudioConfig = Field(default_factory=AudioConfig, description="Audio mixer bus volumes and settings.")
     gameplay: GameplayConfig = Field(
         default_factory=GameplayConfig, description="Starting scene, initial items and gameplay parameters."
+    )
+    controls: ControlsConfig = Field(
+        default_factory=ControlsConfig, description="Input controls and shortcut keybindings."
     )
 
     # Forwarding properties for clean, boilerplate-free access
