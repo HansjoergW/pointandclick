@@ -16,7 +16,7 @@ references:
 # TASK-106: Decouple Dialog UI Modal Status from Camera and Cutscene World Update
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:**
   - Requirement: None
