@@ -28,6 +28,7 @@ class DefaultMenuUI(MenuUIProtocol):
         loc: LocalizationManager | None = None,
         on_save: Callable[[], None] | None = None,
         on_load: Callable[[], None] | None = None,
+        on_pause: Callable[[], None] | None = None,
         on_action_sound: Callable[[], None] | None = None,
     ) -> None:
         """Initialize the MenuUI section overlay.
@@ -40,6 +41,7 @@ class DefaultMenuUI(MenuUIProtocol):
             loc: Optional LocalizationManager instance.
             on_save: Optional callback triggered by the Save menu action.
             on_load: Optional callback triggered by the Load menu action.
+            on_pause: Optional callback triggered by the Pause menu action.
             on_action_sound: Optional callback triggered on interactive clicks.
         """
         self.width = screen_width
@@ -53,6 +55,7 @@ class DefaultMenuUI(MenuUIProtocol):
         self.loc: LocalizationManager | None = loc
         self.on_save: Callable[[], None] | None = on_save
         self.on_load: Callable[[], None] | None = on_load
+        self.on_pause: Callable[[], None] | None = on_pause
         self.on_action_sound: Callable[[], None] | None = on_action_sound
         self._actions: list[MenuAction] = list(actions) if actions is not None else self._default_actions()
         self._priority: int = 200
@@ -141,7 +144,7 @@ class DefaultMenuUI(MenuUIProtocol):
         load_lbl = self.loc.t(key="ui.menu.load", default="Load") if self.loc else "Load"
         save_lbl = self.loc.t(key="ui.menu.save", default="Save") if self.loc else "Save"
         quit_lbl = self.loc.t(key="ui.menu.quit", default="Quit") if self.loc else "Quit"
-        about_lbl = self.loc.t(key="ui.menu.about", default="About") if self.loc else "About"
+        pause_lbl = self.loc.t(key="ui.menu.pause", default="Pause") if self.loc else "Pause"
 
         curr_lang = self.loc.current_language.upper() if self.loc else "EN"
         lang_lbl = f"Lang: {curr_lang}"
@@ -150,8 +153,8 @@ class DefaultMenuUI(MenuUIProtocol):
             MenuAction(id="load", label=load_lbl, callback=self.on_load or (lambda: None)),
             MenuAction(id="save", label=save_lbl, callback=self.on_save or (lambda: None)),
             MenuAction(id="language", label=lang_lbl, callback=self._toggle_language),
+            MenuAction(id="pause", label=pause_lbl, callback=self.on_pause or (lambda: None)),
             MenuAction(id="quit", label=quit_lbl, callback=lambda: arcade.exit()),
-            MenuAction(id="about", label=about_lbl, callback=lambda: None),
         ]
 
     def on_draw(self) -> None:

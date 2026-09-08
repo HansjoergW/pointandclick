@@ -98,6 +98,7 @@ ignore = [
 "src/pacframework/presentation/ui/menu_ui.py" = ["PLR0917"]  # UI event handlers
 "src/pacframework/presentation/ui/dialog_ui.py" = ["PLR0917"]  # UI event handlers
 "src/pacframework/presentation/ui/inventory_ui.py" = ["PLR0917"]  # UI event handlers
+"src/pacframework/presentation/ui/pause_dialog.py" = ["PLR0917"]  # UI property setters and event handlers
 "src/pacframework/presentation/ui/save_load_dialog.py" = ["PLR0917"]  # UI event handlers
 "src/pacframework/presentation/ui/scene_section.py" = ["PLR0917"]  # UI section event handlers
 "src/pacframework/core/navigation/geometry.py" = ["PLR0917"]  # Pydantic @model_validator required signatures

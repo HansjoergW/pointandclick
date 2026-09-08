@@ -5,9 +5,6 @@ next steps:
 
 - Featureübersicht
 
-- Pause Mode -> müsste auch aktiv sein, wenn z.B. Settings, oder Load/Save Dialog aktiviert ist -> läuft im Moment im Hintergrund weiter.
-
-
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.

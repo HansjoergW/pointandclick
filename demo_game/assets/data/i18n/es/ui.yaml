@@ -1,9 +1,11 @@
 ui.menu.load: Cargar
 ui.menu.save: Guardar
 ui.menu.quit: Salir
-ui.menu.about: Acerca de
+ui.menu.pause: Pausa
 ui.menu.language: 'Idioma: Español'
 ui.dialog.prompt: '[ Clic / ESPACIO ]'
+ui.pause.title: 'JUEGO EN PAUSA'
+ui.pause.resume_hint: '[ Clic / ESPACIO / ESC / P para Continuar ]'
 ui.inventory.title: Inventario
 ui.save_load.title_save: Guardar Partida
 ui.save_load.title_load: Cargar Partida

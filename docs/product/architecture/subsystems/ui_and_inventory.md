@@ -104,5 +104,7 @@ sequenceDiagram
 | **Presentation** | `presentation/ui/container.py` | `UIContainer` | Bündelt alle UI-Sections zur Injektion in Gameplay-Views. |
 | **Presentation** | `presentation/ui/inventory_ui.py` | `DefaultInventoryUI` | Arcade Section für die Inventar-Leiste mit Slots und Tooltips. |
 | **Presentation** | `presentation/ui/menu_ui.py` | `DefaultMenuUI` | Arcade Section für das Top-Menü (Optionen, Pause, Quit). |
+| **Presentation** | `presentation/ui/pause_dialog.py` | `PauseModalUI` | Modales UI-Overlay zum Pausieren des Spielgeschehens. |
+| **Presentation** | `presentation/ui/save_load_dialog.py` | `SaveLoadModalUI` | Modales Overlay zur Savegame-Verwaltung (Speichern/Laden). |
 | **Presentation** | `presentation/ui/dialog_ui.py` | `DefaultDialogUI` | Arcade Section für Textboxen und Verzweigungs-Dialoge. |
 | **Debug** | `debug/ui_overlay.py` | `UILayoutOverlay` | Visualisiert UI-Klickbereiche und Slot-Bounding-Boxen. |

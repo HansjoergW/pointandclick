@@ -42,6 +42,7 @@ from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 from pacframework.presentation.ui.manager import PriorityUIManager
 from pacframework.presentation.ui.menu_ui import DefaultMenuUI
+from pacframework.presentation.ui.pause_dialog import PauseModalUI
 from pacframework.presentation.ui.protocols import (
     DialogUIProtocol,
     InventoryUIProtocol,
@@ -189,6 +190,13 @@ class PACGameplayView(arcade.View):
             on_close=_handle_dialog_close,
         )
 
+        self.pause_dialog = PauseModalUI(
+            screen_width=config.virtual_width,
+            screen_height=config.virtual_height,
+            loc=self.loc,
+            on_close=_handle_dialog_close,
+        )
+
         if ui is not None:
             self.dialog_ui = ui.dialog_ui
             self.inventory_ui = ui.inventory_ui
@@ -211,6 +219,7 @@ class PACGameplayView(arcade.View):
                 loc=self.loc,
                 on_save=lambda: self.open_save_dialog(),
                 on_load=lambda: self.open_load_dialog(),
+                on_pause=lambda: self.toggle_pause(),
                 on_action_sound=lambda: (
                     self.audio.play_ui(file_path=self._resolve_audio_path(path_str=self.config.audio.ui_click_sound))
                     if hasattr(self, "audio") and self.audio and self.config.audio.ui_click_sound
@@ -223,6 +232,7 @@ class PACGameplayView(arcade.View):
         self.ui_manager.register_element(element=self.menu_ui)
         self.ui_manager.register_element(element=self.dialog_ui)
         self.ui_manager.register_element(element=self.save_load_dialog)
+        self.ui_manager.register_element(element=self.pause_dialog)
 
     def _init_viewports_and_cameras(
         self,
@@ -785,6 +795,20 @@ class PACGameplayView(arcade.View):
         if hasattr(self, "save_load_dialog"):
             self.save_load_dialog.open(mode=SaveLoadMode.LOAD)
             self.ui_manager.push_modal(modal=self.save_load_dialog)
+
+    def open_pause_dialog(self) -> None:
+        """Open the modal pause dialog overlay."""
+        if hasattr(self, "pause_dialog"):
+            self.pause_dialog.open()
+            self.ui_manager.push_modal(modal=self.pause_dialog)
+
+    def toggle_pause(self) -> None:
+        """Toggle gameplay pause modal overlay on or off."""
+        if hasattr(self, "pause_dialog"):
+            if self.pause_dialog.is_open:
+                self.pause_dialog.close()
+            else:
+                self.open_pause_dialog()
 
     def capture_thumbnail_bytes(self) -> bytes | None:
         """Capture and downscale current screen buffer to PNG bytes for save thumbnails.

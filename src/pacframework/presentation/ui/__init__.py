@@ -7,6 +7,7 @@ from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 from pacframework.presentation.ui.manager import PriorityUIManager
 from pacframework.presentation.ui.menu_ui import DefaultMenuUI
 from pacframework.presentation.ui.models import MenuAction
+from pacframework.presentation.ui.pause_dialog import PauseModalUI
 from pacframework.presentation.ui.protocols import (
     DialogUIProtocol,
     InventoryUIProtocol,
@@ -24,6 +25,7 @@ __all__ = [
     "InventoryUIProtocol",
     "MenuAction",
     "MenuUIProtocol",
+    "PauseModalUI",
     "PriorityUIManager",
     "SaveLoadModalUI",
     "SaveLoadMode",
