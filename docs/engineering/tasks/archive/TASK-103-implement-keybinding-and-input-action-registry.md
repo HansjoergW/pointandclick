@@ -2,7 +2,7 @@
 id: TASK-103
 title: Implement Keybinding and Input Action Registry
 type: task
-status: IN_PROGRESS
+status: COMPLETED
 task_type: REFACTORING
 description: Decouple keyboard input branching (F5, F9, F3, F11, ESC) from gameplay_view.py into a configurable KeybindingRegistry supporting custom bindings and remapping.
 tags: [task, input, keybindings, registry, shortcuts, refactoring]
@@ -16,7 +16,7 @@ references:
 # TASK-103: Implement Keybinding and Input Action Registry
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement: None
