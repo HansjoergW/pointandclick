@@ -77,7 +77,7 @@ Executed after implementation is complete to demonstrate compliance with quality
 ### 1. Automated Verification
 - [ ] **Unit Tests:** [Description & Command] -> `pytest tests/unit/test_xyz.py`
 - [ ] **Integration Tests:** [Description & Command] -> `pytest tests/integration/test_xyz.py`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run black --check . && poetry run ruff check .`
+- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
 - [ ] Layer boundaries are respected (e.g., no direct DB access from the Interface Layer).

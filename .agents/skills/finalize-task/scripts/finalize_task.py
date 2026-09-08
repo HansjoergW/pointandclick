@@ -165,6 +165,44 @@ def finalize_task(task_arg: str, *, merge_to_main: bool = False, push: bool = Tr
     target_task_file = archive_dir / task_file.name
     target_zip_file = archive_dir / f"{task_id}-logs.zip"
 
+    initial_branch = get_current_branch()
+    print(f"🌿 Current branch: {initial_branch}")
+
+    # Step 0: Check for uncommitted working tree changes (source code, assets, tests)
+    # Exclude the active task file itself from this pre-commit so it can be archived cleanly
+    worktree_status = run_git_cmd(["status", "--porcelain"])
+    uncommitted_lines = [
+        line.strip()
+        for line in worktree_status.stdout.splitlines()
+        if line.strip() and not line.strip().endswith(task_file.name)
+    ]
+
+    if uncommitted_lines:
+        print("📦 Detected uncommitted working tree changes. Committing implementation artifacts...")
+        # Determine commit prefix from task_type or title
+        type_match = re.search(r"task_type:\s*(\w+)", content)
+        task_type_str = type_match.group(1).upper() if type_match else "FEATURE_IMPLEMENTATION"
+        prefix = "feat"
+        if "BUG" in task_type_str:
+            prefix = "fix"
+        elif "REFACTOR" in task_type_str:
+            prefix = "refactor"
+        elif "DOC" in task_type_str:
+            prefix = "docs"
+
+        # Extract title for message
+        title_match = re.search(r"^title:\s*(.+)$", content, re.MULTILINE)
+        task_title = title_match.group(1).strip() if title_match else task_id
+
+        # Stage all changes except the task file
+        run_git_cmd(["add", "-A"])
+        # Unstage task file if it got staged in add -A
+        run_git_cmd(["reset", "HEAD", str(task_file.relative_to(repo_root))])
+
+        feat_commit_msg = f"{prefix}: {task_title}"
+        print(f"💾 Committing implementation: {feat_commit_msg}")
+        run_git_cmd(["commit", "-m", feat_commit_msg])
+
     # Step 1: Zip conversation logs
     if conv_id:
         print(f"📦 Zipping conversation logs for ID {conv_id}...")
@@ -184,25 +222,22 @@ def finalize_task(task_arg: str, *, merge_to_main: bool = False, push: bool = Tr
     else:
         target_task_file.write_text(updated_content, encoding="utf-8")
 
-    # Step 4: Git stage & commit
-    initial_branch = get_current_branch()
-    print(f"🌿 Current branch: {initial_branch}")
-
-    print("📌 Staging task files in git...")
+    # Step 4: Git stage & commit archive
+    print("📌 Staging task archive files in git...")
     run_git_cmd(["add", str(target_task_file.relative_to(repo_root))])
     if target_zip_file.exists():
         run_git_cmd(["add", str(target_zip_file.relative_to(repo_root))])
     if task_file.resolve() != target_task_file.resolve():
         run_git_cmd(["add", "-u", str(task_file.parent.relative_to(repo_root))])
 
-    # Check if there are staged changes
+    # Check if there are staged changes for archiving
     status_res = run_git_cmd(["diff", "--cached", "--name-only"])
     if status_res.stdout.strip():
         commit_msg = f"docs(tasks): archive {task_id} with session logs"
-        print(f"💾 Committing: {commit_msg}")
+        print(f"💾 Committing archive: {commit_msg}")
         run_git_cmd(["commit", "-m", commit_msg])
     else:
-        print("ℹ️ No new changes to commit.")
+        print("ℹ️ No new changes to commit for archive.")
 
     # Step 5: Push feature branch
     if push and initial_branch != "HEAD":

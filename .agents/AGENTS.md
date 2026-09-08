@@ -203,6 +203,7 @@ This workflow is strictly mandatory for any code modifications (except trivial c
   - `chore:` — Build, tooling, config changes
 - Keep commits atomic and focused.
 - **Strict Constraint (No Auto-Commits):** The agent MUST NOT commit or push changes automatically unless explicitly requested by the user. All independent changes made by the agent must be manually reviewed and committed by the user.
+- **Strict Constraint (No Chained Shell Commands):** Do not chain shell commands using operators like `&&` or `;`. Always execute commands individually in separate execution steps for deterministic error handling and PowerShell compatibility.
 
 ---
 

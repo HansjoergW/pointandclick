@@ -36,7 +36,10 @@ poetry run python .agents/skills/finalize-task/scripts/finalize_task.py TASK-[ID
 ---
 
 ## 3. What the Script Automates Atomically
-
+ 
+0. **Commit Implementation Artifacts (Pre-Archive Step):**
+   - Scans the working tree for uncommitted implementation files (source code, tests, configs, documentation).
+   - If uncommitted changes exist, stages them (excluding the task file itself) and creates an atomic Conventional Commit (`feat: <Title>`, `fix: <Title>`, etc.).
 1. **Compress Session Logs:**
    - Reads `conversation_id` from the task document.
    - Compresses `.system_generated/logs/` (`transcript.jsonl`, `transcript_full.jsonl`) into `docs/engineering/tasks/archive/TASK-[ID]-logs.zip`.
@@ -45,7 +48,7 @@ poetry run python .agents/skills/finalize-task/scripts/finalize_task.py TASK-[ID
    - Links `TASK-[ID]-logs.zip` in the metadata section.
 3. **Move Document to Archive:**
    - Moves the markdown file from `docs/engineering/tasks/active/` or `planned/` to `docs/engineering/tasks/archive/`.
-4. **Git Commit & Push:**
+4. **Git Commit & Push (Archive Step):**
    - Stages the archived markdown file and the zip archive.
    - Commits with message `docs(tasks): archive TASK-[ID] with session logs`.
    - Pushes the feature branch to `origin`.

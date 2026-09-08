@@ -49,7 +49,7 @@ Execute the following steps sequentially:
 Verify the essential developer commands:
 - **Full QA Suite:** `poetry run python run_qa.py` (Linter, Formatter, Pyright Typechecker, Pytest with Coverage).
 - **Run Functional Tests:** `poetry run pytest tests/`
-- **Run Demo Game:** `.\run_game.cmd` or `cd demo_game && poetry run python src/game/main.py`
+- **Run Demo Game:** `.\run_game.cmd` or run `poetry run python demo_game/src/game/main.py`
 
 ---
 
