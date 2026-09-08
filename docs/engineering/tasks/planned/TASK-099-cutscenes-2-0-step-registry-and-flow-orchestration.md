@@ -53,6 +53,7 @@ Upgrade the cutscene execution engine from a hardcoded `match step:` sequence to
 - [ ] **Parallel and Sequential Step Flows:**
   - Support `SequentialGroup` and `ParallelGroup` step definitions in scene schemas and runtime models.
   - Parallel steps complete when all child branches report completion.
+  - Support explicit completion/wait flags for async steps (e.g. `camera_zoom` with `wait: true` to block execution until target zoom level is reached).
 - [ ] **State Machine Lifecycle:**
   - Explicit cutscene state transitions (`IDLE` -> `RUNNING` -> `PAUSED` / `WAITING` -> `FINISHED`).
   - Safe cancel/skip support (`skip_cutscene()` or fast-forward).

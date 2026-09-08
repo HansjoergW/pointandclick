@@ -7,8 +7,6 @@ next steps:
 
 - Pause Mode -> müsste auch aktiv sein, wenn z.B. Settings, oder Load/Save Dialog aktiviert ist -> läuft im Moment im Hintergrund weiter.
 
-- Zoom Effekt bei Gesprächen geht nicht mehr
-- warum imports arcade/pytest imi Editor nicht erkannt?
 
 Sonst:
 
