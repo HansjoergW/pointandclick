@@ -20,6 +20,12 @@ audio:
   ui_volume: 0.8
   voice_volume: 1.0
   ui_click_sound: audio/ui/click.wav
+  puzzle_solved_sound: audio/jingles/puzzle_solved.wav
+  action_failed_sound: audio/jingles/cannot_do.wav
+  preload_sounds:
+  - audio/ui/click.wav
+  - audio/jingles/puzzle_solved.wav
+  - audio/jingles/cannot_do.wav
   mute: false
 gameplay:
   starting_scene: room_street

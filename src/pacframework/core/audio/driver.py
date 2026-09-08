@@ -2,6 +2,7 @@
 
 import contextlib
 import logging
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -41,6 +42,22 @@ class AudioDriver(Protocol):
         """
         ...
 
+    def preload_sound(self, *, file_path: Path) -> None:
+        """Preload a sound into memory/cache ahead of time.
+
+        Args:
+            file_path: Path to sound file.
+        """
+        ...
+
+    def preload_sounds(self, *, file_paths: Sequence[Path]) -> None:
+        """Batch preload sounds into memory/cache ahead of time.
+
+        Args:
+            file_paths: Sequence of sound file paths to preload.
+        """
+        ...
+
 
 class HeadlessAudioDriver:
     """Headless / Null audio driver for testing environments without sound hardware."""
@@ -50,6 +67,7 @@ class HeadlessAudioDriver:
         self._next_handle_id: int = 1
         self.active_handles: dict[int, dict[str, Any]] = {}
         self.played_history: list[dict[str, Any]] = []
+        self.preloaded_sounds: list[Path] = []
 
     def play(self, *, file_path: Path, volume: float, loop: bool) -> Any:
         """Record synthetic playback without playing physical audio.
@@ -95,6 +113,23 @@ class HeadlessAudioDriver:
         if handle in self.active_handles:
             self.active_handles[handle]["volume"] = volume
 
+    def preload_sound(self, *, file_path: Path) -> None:
+        """Record preloaded sound in headless driver.
+
+        Args:
+            file_path: Path to sound file.
+        """
+        self.preloaded_sounds.append(file_path)
+
+    def preload_sounds(self, *, file_paths: Sequence[Path]) -> None:
+        """Batch preload sounds in headless driver.
+
+        Args:
+            file_paths: Sequence of sound file paths to preload.
+        """
+        for p in file_paths:
+            self.preload_sound(file_path=p)
+
 
 class ArcadeAudioDriver:
     """Arcade / Pyglet-backed audio driver for real runtime playback."""
@@ -111,6 +146,26 @@ class ArcadeAudioDriver:
         if file_path not in self._cached_sounds:
             self._cached_sounds[file_path] = self._arcade.load_sound(path=str(file_path))
         return self._cached_sounds[file_path]
+
+    def preload_sound(self, *, file_path: Path) -> None:
+        """Preload an Arcade Sound into cache to avoid playback latency and audio buffer glitches.
+
+        Args:
+            file_path: Path to sound file.
+        """
+        try:
+            self._get_sound(file_path=file_path)
+        except Exception as e:
+            logger.warning("Failed to preload sound '%s': %s", file_path, e)
+
+    def preload_sounds(self, *, file_paths: Sequence[Path]) -> None:
+        """Batch preload multiple sound assets into cache.
+
+        Args:
+            file_paths: Sequence of sound file paths to preload.
+        """
+        for p in file_paths:
+            self.preload_sound(file_path=p)
 
     def play(self, *, file_path: Path, volume: float, loop: bool) -> Any:
         """Play sound through Arcade audio backend.
@@ -138,6 +193,7 @@ class ArcadeAudioDriver:
         """
         if handle is not None:
             with contextlib.suppress(Exception):
+                handle.volume = 0.0
                 self._arcade.stop_sound(sound=handle)
 
     def set_volume(self, *, handle: Any, volume: float) -> None:

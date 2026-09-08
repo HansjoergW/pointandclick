@@ -65,16 +65,16 @@ def main() -> None:
         idx = min(len(notes) - 1, int(t / (dur / len(notes))))
         freq = notes[idx]
         local_t = t % (dur / len(notes))
-        env = math.exp(-local_t * 8.0)
-        return (math.sin(2.0 * math.pi * freq * t) + 0.3 * math.sin(4.0 * math.pi * freq * t)) * env * 0.5
+        env = math.exp(-local_t * 6.0)
+        return (math.sin(2.0 * math.pi * freq * t) + 0.3 * math.sin(4.0 * math.pi * freq * t)) * env * 0.9
 
     generate_wav(file_path=base_dir / "jingles/puzzle_solved.wav", duration_sec=0.8, generator_fn=jingle_success)
 
     # 5. Failure / Cannot-Do Jingle (Descending dissonant buzz)
     def jingle_failure(t: float, dur: float) -> float:
         freq = 220.0 - 60.0 * (t / dur)
-        env = math.exp(-t * 5.0)
-        return (math.sin(2.0 * math.pi * freq * t) + 0.5 * math.sin(2.0 * math.pi * (freq * 1.05) * t)) * env * 0.4
+        env = math.exp(-t * 4.0)
+        return (math.sin(2.0 * math.pi * freq * t) + 0.5 * math.sin(2.0 * math.pi * (freq * 1.05) * t)) * env * 0.85
 
     generate_wav(file_path=base_dir / "jingles/cannot_do.wav", duration_sec=0.4, generator_fn=jingle_failure)
 

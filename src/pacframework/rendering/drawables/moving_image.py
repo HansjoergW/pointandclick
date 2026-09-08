@@ -88,6 +88,8 @@ class MovingImageDrawable(BaseDrawable):
 
     def _ensure_entity(self) -> None:
         if self.entity is not None:
+            if self.model.id and self.scene_manager:
+                self.scene_manager.register_entity(entity_id=self.model.id, entity=self.entity)
             return
 
         movement_model = self.model.movement

@@ -13,6 +13,15 @@ class AudioConfig(BaseModel):
     ui_volume: float = Field(default=1.0, ge=0.0, le=1.0, description="UI bus volume multiplier.")
     voice_volume: float = Field(default=1.0, ge=0.0, le=1.0, description="Voice bus volume multiplier.")
     ui_click_sound: str | None = Field(default=None, description="Optional relative path to default UI click sound.")
+    puzzle_solved_sound: str | None = Field(
+        default=None, description="Optional relative path to victory / puzzle solved jingle."
+    )
+    action_failed_sound: str | None = Field(
+        default=None, description="Optional relative path to failure / cannot do jingle."
+    )
+    preload_sounds: list[str] = Field(
+        default_factory=list, description="List of relative sound paths to preload on startup."
+    )
     mute: bool = Field(default=False, description="Global master mute toggle.")
 
 
