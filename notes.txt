@@ -7,6 +7,7 @@ next steps:
 
 - ist gameplay_view langsam etwas gross -> es werden immer wieder dieses file analysiert. eventuell könnte man das besser aufteilen
   und so dem agenten die analyse erleichtern und beschleunigen
+  -> Geplant in TASK-108 (Refactoring in modulare Coordinators: SceneTransition, Audio, SaveLoad, Interaction)
 
 Sonst:
 
