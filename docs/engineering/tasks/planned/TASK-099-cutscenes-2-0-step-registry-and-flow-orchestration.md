@@ -2,11 +2,11 @@
 id: TASK-099
 title: Cutscenes 2.0 - Cutscene Step Registry, Parallel/Sequential Flow Execution and State Machine Architecture
 type: task
-status: planned
+status: ready_to_implement
 task_type: REFACTORING
 description: Modernize the cutscene system into Cutscenes 2.0 with a decoupled CutsceneStepRegistry, state-machine execution flow, and support for parallel/sequential step orchestration.
 tags: [task, cutscenes, registry, state-machine, narrative, refactoring]
-conversation_id: "94e50578-3be3-4a4b-90a4-0ad6f64d07d3"
+conversation_id: "ea90412b-c269-4408-a4b7-9bbcf93bee9d"
 references:
   requirement: null
   bug_report: null
@@ -16,7 +16,7 @@ references:
 # TASK-099: Cutscenes 2.0 - Cutscene Step Registry, Parallel/Sequential Flow Execution and State Machine Architecture
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement: None
@@ -51,9 +51,17 @@ Upgrade the cutscene execution engine from a hardcoded `match step:` sequence to
   - Registration mechanism `register_cutscene_step(step_type: str, handler: StepHandler)` and `@register_cutscene_step(...)` decorator.
   - Replaces the 8-case `match step:` in `cutscene_runner.py`.
 - [ ] **Parallel and Sequential Step Flows:**
-  - Support `SequentialGroup` and `ParallelGroup` step definitions in scene schemas and runtime models.
+  - Support `SequentialGroup` (`action: sequential`) and `ParallelGroup` (`action: parallel`) step definitions in scene schemas and runtime models.
   - Parallel steps complete when all child branches report completion.
   - Support explicit completion/wait flags for async steps (e.g. `camera_zoom` with `wait: true` to block execution until target zoom level is reached).
+  - Support origin preservation / return movement (`store_origin` flag or `return_to_origin` / `restore_origin` step) for moving/patrolling entities interrupted by cutscenes.
+- [ ] **Reference Acceptance Scenario (Street Scene - Old Man Cutscene):**
+  - Update `talk_to_old_man` in `demo_game/assets/data/scenes/room_street.yaml` to demonstrate Cutscenes 2.0 orchestration:
+    1. **Parallel walk:** Old man and player walk simultaneously towards walkbox center (`[310, 55]` and `[345, 55]`), storing their pre-cutscene origins.
+    2. **Parallel face:** Old man faces right, player faces left.
+    3. **Serial action:** Camera zooms onto old man, dialogue triggers (`ink:npc_talk`), camera resets.
+    4. **Parallel return:** Both characters walk back to their respective origin positions.
+    5. **Serial resume:** Old man resumes his normal pingpong patrol movement.
 - [ ] **State Machine Lifecycle:**
   - Explicit cutscene state transitions (`IDLE` -> `RUNNING` -> `PAUSED` / `WAITING` -> `FINISHED`).
   - Safe cancel/skip support (`skip_cutscene()` or fast-forward).
@@ -64,8 +72,9 @@ Upgrade the cutscene execution engine from a hardcoded `match step:` sequence to
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Registry Location:** `pacframework.core.registries.cutscene` (singleton `cutscene_step_registry` and helper `register_cutscene_step`).
-- **Registry Pattern:** `CutsceneStepRegistry` pre-populated with standard framework steps (`walk_to`, `pause`, `resume`, `face`, `dialog`, `zoom`, `reset_zoom`).
-- **Composite Pattern:** Composite steps implement the same execution interface as atomic steps.
+- **Registry Pattern:** `CutsceneStepRegistry` pre-populated with standard framework steps (`walk_to`, `pause`, `resume`, `face`, `dialog`, `zoom`, `reset_zoom`, `parallel`, `sequential`, `return_to_origin`).
+- **Composite Pattern:** Composite steps implement the same execution interface as atomic steps (`execute` returns or manages completion handle).
+- **Origin Tracking Context:** `CutsceneContext` maintains an origin map (`entity_origins: dict[str, Point]`) populated when `store_origin: true` or upon entity movement interruption, enabling deterministic return to prior path/patrol coordinates.
 
 ---
 
