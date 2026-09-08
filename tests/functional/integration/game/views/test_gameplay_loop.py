@@ -58,6 +58,7 @@ def test_hotspot_click_triggers_walk_and_action(game_config: PACGameConfig):
     view.setup(starting_scene="scene_primary")
 
     scene = view.scene_manager.current_scene
+    assert scene is not None
     npc_hs = next(hs for hs in scene.hotspots if hs.id == "npc_character")
     entity = view.scene_manager.get_entity(entity_id="npc_character")
     if npc_hs.polygon:
@@ -107,8 +108,10 @@ def test_wrong_item_on_door(game_config: PACGameConfig):
     assert view.inventory_ui.get_selected_item() == "key_secondary"
 
     scene = view.scene_manager.current_scene
+    assert scene is not None
     door_hs = next(hs for hs in scene.hotspots if hs.id == "door_primary")
     poly = door_hs.polygon
+    assert poly is not None
     cx = sum(p.x for p in poly.vertices) / len(poly.vertices)
     cy = sum(p.y for p in poly.vertices) / len(poly.vertices)
 
@@ -150,8 +153,10 @@ def test_correct_item_on_door(game_config: PACGameConfig):
     view.inventory_ui.select_item(item_id="key_primary")
 
     scene = view.scene_manager.current_scene
+    assert scene is not None
     door_hs = next(hs for hs in scene.hotspots if hs.id == "door_primary")
     poly = door_hs.polygon
+    assert poly is not None
     cx = sum(p.x for p in poly.vertices) / len(poly.vertices)
     cy = sum(p.y for p in poly.vertices) / len(poly.vertices)
 
@@ -190,8 +195,10 @@ def test_normal_click_locked_door_does_not_open(game_config: PACGameConfig):
     view.inventory.add_item(item_id="key_primary")
 
     scene = view.scene_manager.current_scene
+    assert scene is not None
     door_hs = next(hs for hs in scene.hotspots if hs.id == "door_primary")
     poly = door_hs.polygon
+    assert poly is not None
     cx = sum(p.x for p in poly.vertices) / len(poly.vertices)
     cy = sum(p.y for p in poly.vertices) / len(poly.vertices)
 
@@ -200,11 +207,13 @@ def test_normal_click_locked_door_does_not_open(game_config: PACGameConfig):
 
     assert view.dialog_ui.active is True
     assert "fest verschlossen" in view.dialog_ui.text
+    assert view.scene_manager.current_scene is not None
     assert view.scene_manager.current_scene.id == "scene_primary"
 
 
 def _interact_with_npc(view: PACGameplayView) -> None:
     scene = view.scene_manager.current_scene
+    assert scene is not None
     npc_hs = next(hs for hs in scene.hotspots if hs.id == "npc_character")
     entity = view.scene_manager.get_entity(entity_id="npc_character")
     if npc_hs.polygon:
@@ -224,6 +233,7 @@ def _interact_with_npc(view: PACGameplayView) -> None:
 
 def _click_polygon_hotspot(view: PACGameplayView, hotspot_id: str, update_time: float) -> None:
     scene = view.scene_manager.current_scene
+    assert scene is not None
     hs = next(h for h in scene.hotspots if h.id == hotspot_id)
     poly = hs.polygon
     assert poly is not None
@@ -263,6 +273,7 @@ def test_full_mvp_game_loop(game_config: PACGameConfig):
 
     # 2. Walk to Secondary Scene exit
     _click_polygon_hotspot(view=view, hotspot_id="exit_to_secondary", update_time=8.0)
+    assert view.scene_manager.current_scene is not None
     assert view.scene_manager.current_scene.id == "scene_secondary"
 
     # 3. Search container for primary key
@@ -274,6 +285,7 @@ def test_full_mvp_game_loop(game_config: PACGameConfig):
 
     # 4. Return to Primary Scene
     _click_polygon_hotspot(view=view, hotspot_id="exit_to_primary", update_time=4.0)
+    assert view.scene_manager.current_scene is not None
     assert view.scene_manager.current_scene.id == "scene_primary"
 
     # 5. Select primary key in inventory & click door

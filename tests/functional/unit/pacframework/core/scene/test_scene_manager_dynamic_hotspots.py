@@ -65,11 +65,13 @@ def test_dynamic_hotspot_movement():
 
     # 3. Test Initial State (Character at 390, 80)
     # Check click inside relative hotspot (at entity position 390, 80)
-    assert sm.get_hotspot_at(position=Point(x=390, y=80)) is not None
-    assert sm.get_hotspot_at(position=Point(x=390, y=80)).id == "old_man_hotspot"
+    hit_hs = sm.get_hotspot_at(position=Point(x=390, y=80))
+    assert hit_hs is not None
+    assert hit_hs.id == "old_man_hotspot"
 
     # Check resolved walk_to coordinates
     resolved_walk = sm.get_resolved_walk_to(hotspot=hotspot)
+    assert resolved_walk is not None
     assert resolved_walk.x == 370  # 390 - 20
     assert resolved_walk.y == 80  # 80 + 0
 
@@ -83,11 +85,13 @@ def test_dynamic_hotspot_movement():
     assert sm.get_hotspot_at(position=Point(x=390, y=80)) is None
 
     # Click at the NEW absolute position (300, 80) should now hit
-    assert sm.get_hotspot_at(position=Point(x=300, y=80)) is not None
-    assert sm.get_hotspot_at(position=Point(x=300, y=80)).id == "old_man_hotspot"
+    new_hit_hs = sm.get_hotspot_at(position=Point(x=300, y=80))
+    assert new_hit_hs is not None
+    assert new_hit_hs.id == "old_man_hotspot"
 
     # Check updated resolved walk_to coordinates
     resolved_walk = sm.get_resolved_walk_to(hotspot=hotspot)
+    assert resolved_walk is not None
     assert resolved_walk.x == 280  # 300 - 20
     assert resolved_walk.y == 80
 
@@ -144,8 +148,9 @@ def test_dynamic_hotspot_default_bounding_box():
     # Height scaled: 24.0 * 4 = 96.0 -> min_y=-10, max_y=86 -> Absolute Y: [90, 186]
 
     # Click at (100, 120) should hit (X: 100 is in [76, 124], Y: 120 is in [90, 186])
-    assert sm.get_hotspot_at(position=Point(x=100, y=120)) is not None
-    assert sm.get_hotspot_at(position=Point(x=100, y=120)).id == "talk_hotspot"
+    talk_hs = sm.get_hotspot_at(position=Point(x=100, y=120))
+    assert talk_hs is not None
+    assert talk_hs.id == "talk_hotspot"
 
     # Click outside bbox: X=130 (outside [76, 124])
     assert sm.get_hotspot_at(position=Point(x=130, y=120)) is None

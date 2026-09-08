@@ -28,6 +28,7 @@ def test_scene_model_instantiation():
         ],
     )
     assert scene.id == "test_room"
+    assert scene.player.start_point is not None
     assert scene.player.start_point.x == 10
     assert len(scene.hotspots) == 1
     assert scene.scenery.world_bounds is not None

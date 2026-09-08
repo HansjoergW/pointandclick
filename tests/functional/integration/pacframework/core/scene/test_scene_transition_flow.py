@@ -45,11 +45,13 @@ def test_scene_transition_flow():
 
     # 2. Transition to scene_secondary with entrance "scene_primary"
     scene_secondary = sm.load_scene(scene_id="scene_secondary")
+    assert scene_secondary.player.entrances is not None
     entrance = scene_secondary.player.entrances["scene_primary"]
     player.x = float(entrance.position.x)
     player.y = float(entrance.position.y)
     section._update_scene_assets()
 
+    assert sm.current_scene is not None
     assert sm.current_scene.id == "scene_secondary"
     assert player.x == 520.0
     assert player.y == 75.0
@@ -58,11 +60,13 @@ def test_scene_transition_flow():
 
     # 3. Transition back to scene_primary via entrance "scene_secondary"
     scene_primary = sm.load_scene(scene_id="scene_primary")
+    assert scene_primary.player.entrances is not None
     entrance_primary = scene_primary.player.entrances["scene_secondary"]
     player.x = float(entrance_primary.position.x)
     player.y = float(entrance_primary.position.y)
     section._update_scene_assets()
 
+    assert sm.current_scene is not None
     assert sm.current_scene.id == "scene_primary"
     assert player.x == 64.0
     assert player.y == 75.0

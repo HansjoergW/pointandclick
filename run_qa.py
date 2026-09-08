@@ -30,12 +30,24 @@ class CheckResult:
 SEPARATOR = "=" * 72
 
 
-def run_check(*, name: str, command: list[str]) -> CheckResult:
+def get_demo_game_python() -> str:
+    """Resolve Python interpreter for demo_game virtual environment."""
+    demo_venv_win = Path("demo_game") / ".venv" / "Scripts" / "python.exe"
+    demo_venv_unix = Path("demo_game") / ".venv" / "bin" / "python"
+    if demo_venv_win.exists():
+        return str(demo_venv_win.resolve())
+    if demo_venv_unix.exists():
+        return str(demo_venv_unix.resolve())
+    return sys.executable
+
+
+def run_check(*, name: str, command: list[str], cwd: str = ".") -> CheckResult:
     """Run a single QA check and print its output.
 
     Args:
         name: Human-readable name of the check.
         command: Command and arguments to execute.
+        cwd: Working directory for execution (defaults to root ".").
 
     Returns:
         CheckResult with pass/fail status.
@@ -43,9 +55,9 @@ def run_check(*, name: str, command: list[str]) -> CheckResult:
     print(f"\n{SEPARATOR}")
     print(f"  {name}")
     print(SEPARATOR)
-    print(f"  Command: {' '.join(command)}\n")
+    print(f"  Command: {' '.join(command)} (cwd: {cwd})\n")
 
-    result = subprocess.run(command, cwd=".")
+    result = subprocess.run(command, cwd=cwd)
     passed = result.returncode == 0
 
     status = "PASSED" if passed else "FAILED"
@@ -60,13 +72,22 @@ def auto_format_codebase() -> None:
     print("  Pre-Check: Auto-Formatting & Auto-Fixing (Ruff)")
     print(SEPARATOR)
 
-    targets = ["src/", "tests/", "demo_game/src/", "demo_game/tests/"]
-    existing_targets = [t for t in targets if Path(t).exists()]
+    # Framework auto-format in root
+    framework_targets = ["src/", "tests/"]
+    existing_framework = [t for t in framework_targets if Path(t).exists()]
+    if existing_framework:
+        print(f"  Formatting framework targets: {', '.join(existing_framework)}")
+        subprocess.run([sys.executable, "-m", "ruff", "format", *existing_framework], cwd=".")
+        subprocess.run([sys.executable, "-m", "ruff", "check", "--fix", *existing_framework], cwd=".")
 
-    if existing_targets:
-        print(f"  Formatting targets: {', '.join(existing_targets)}")
-        subprocess.run([sys.executable, "-m", "ruff", "format", *existing_targets], cwd=".")
-        subprocess.run([sys.executable, "-m", "ruff", "check", "--fix", *existing_targets], cwd=".")
+    # Demo game auto-format in demo_game/ context
+    demo_python = get_demo_game_python()
+    demo_targets = ["src/", "tests/"]
+    existing_demo = [t for t in demo_targets if (Path("demo_game") / t).exists()]
+    if existing_demo:
+        print(f"  Formatting demo_game targets: {', '.join(existing_demo)}")
+        subprocess.run([demo_python, "-m", "ruff", "format", *existing_demo], cwd="demo_game")
+        subprocess.run([demo_python, "-m", "ruff", "check", "--fix", *existing_demo], cwd="demo_game")
 
 
 def main() -> None:
@@ -79,10 +100,13 @@ def main() -> None:
     print("  Point & Click Adventure — QA Check")
     print(SEPARATOR)
 
-    checks = [
-        ("Ruff Format Check (Framework)", [sys.executable, "-m", "ruff", "format", "--check", "src/", "tests/"]),
-        ("Ruff Lint Check (Framework)", [sys.executable, "-m", "ruff", "check", "src/", "tests/"]),
-        ("Pyright Type Check (Framework)", [sys.executable, "-m", "pyright", "src/"]),
+    demo_python = get_demo_game_python()
+
+    checks: list[tuple[str, list[str], str]] = [
+        # Framework Checks (Root context)
+        ("Ruff Format Check (Framework)", [sys.executable, "-m", "ruff", "format", "--check", "src/", "tests/"], "."),
+        ("Ruff Lint Check (Framework)", [sys.executable, "-m", "ruff", "check", "src/", "tests/"], "."),
+        ("Pyright Type Check (Framework)", [sys.executable, "-m", "pyright"], "."),
         (
             "Pytest Functional (Framework)",
             [
@@ -96,29 +120,44 @@ def main() -> None:
                 "--cov-report=term-missing",
                 "--cov-report=json:coverage.json",
             ],
+            ".",
         ),
         (
             "Pytest Compliance (Framework)",
             [sys.executable, "-m", "pytest", "tests/compliance/", "-v", "--tb=short"],
+            ".",
         ),
+        # Demo Game Checks (Isolated demo_game/ context)
         (
             "Ruff Format Check (Demo Game)",
-            [sys.executable, "-m", "ruff", "format", "--check", "demo_game/src/", "demo_game/tests/"],
+            [demo_python, "-m", "ruff", "format", "--check", "src/", "tests/"],
+            "demo_game",
         ),
-        ("Ruff Lint Check (Demo Game)", [sys.executable, "-m", "ruff", "check", "demo_game/src/", "demo_game/tests/"]),
+        (
+            "Ruff Lint Check (Demo Game)",
+            [demo_python, "-m", "ruff", "check", "src/", "tests/"],
+            "demo_game",
+        ),
+        (
+            "Pyright Type Check (Demo Game)",
+            [demo_python, "-m", "pyright"],
+            "demo_game",
+        ),
         (
             "Pytest Functional (Demo Game)",
-            [sys.executable, "-m", "pytest", "demo_game/tests/test_main.py", "-v", "--tb=short"],
+            [demo_python, "-m", "pytest", "tests/test_main.py", "-v", "--tb=short"],
+            "demo_game",
         ),
         (
             "Pytest Compliance (Demo Game)",
-            [sys.executable, "-m", "pytest", "demo_game/tests/compliance/", "-v", "--tb=short"],
+            [demo_python, "-m", "pytest", "tests/compliance/", "-v", "--tb=short"],
+            "demo_game",
         ),
     ]
 
     results: list[CheckResult] = []
-    for name, command in checks:
-        results.append(run_check(name=name, command=command))
+    for name, command, cwd in checks:
+        results.append(run_check(name=name, command=command, cwd=cwd))
 
     # Print summary table
     print(f"\n{SEPARATOR}")

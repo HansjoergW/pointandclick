@@ -258,5 +258,27 @@ assert result.is_success and result.value == 42
 
 ---
 
+## CDE-TST-009 Test Suite Type Safety & Assertion Narrowing
+**Description:** All test code under `tests/` and `demo_game/tests/` must pass Pyright static type checking in `standard` mode. Tests must apply explicit type guards (e.g. `assert target is not None`) before accessing optional attributes on domain models or engine instances. For protocols and interfaces, tests must employ typed test doubles (fakes or protocol-conforming stubs) rather than untyped dynamic monkeypatches that obscure contract regressions. Suppressions via `# pyright: ignore` or explicit `typing.cast` should only be used when testing deliberate invalid types or runtime error conditions.
 
+### Examples
+#### Good
+> [!TIP]
+> Explicit type guard narrows the optional type and doubles as a clear assertion.
+```python
+assert hotspot.walk_to_point is not None
+assert hotspot.walk_to_point.x == 100
+```
 
+#### Bad
+> [!WARNING]
+> Direct access of optional attributes causing Pyright member-access errors or using untyped mocks that fail protocol compliance.
+```python
+# Optional attribute accessed directly without narrowing
+assert hotspot.walk_to_point.x == 100  # Error: Cannot access member "x" for type "None"
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-009-C-01 | Verify that the full test suite passes Pyright type checking in `standard` mode with 0 errors. | Tool | `poetry run pyright tests/` |
