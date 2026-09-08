@@ -48,6 +48,10 @@ class StaticImageDrawable(BaseDrawable):
             ),
             ground_offset=float(self.model.ground_offset),
         )
+        self._ensure_entity()
+
+    def _ensure_entity(self) -> None:
+        """Register entity in scene manager if an identifier is specified."""
         if self.model.id and self.scene_manager:
             self.scene_manager.register_entity(entity_id=self.model.id, entity=self.entity)
 

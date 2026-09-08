@@ -82,8 +82,37 @@ class AnimatedSpriteDrawable(BaseDrawable):
         """
         return cls(model=config, scene_manager=scene_manager)
 
+    def _load_animator(self) -> Any | None:
+        """Resolve and instantiate the animator (manifest or LPC spritesheet)."""
+        try:
+            from pathlib import Path
+
+            raw_path = Path(str(self.model.image))
+            candidates = [raw_path]
+            if self.scene_manager and hasattr(self.scene_manager, "assets_path"):
+                assets_path = Path(self.scene_manager.assets_path)
+                candidates.append(assets_path / raw_path)
+                if len(raw_path.parts) > 1:
+                    candidates.append(assets_path / Path(*raw_path.parts[1:]))
+
+            resolved_path = next((c for c in candidates if c.exists()), raw_path)
+
+            image_path = str(resolved_path).lower()
+            if image_path.endswith((".yaml", ".yml", ".json")):
+                from pacframework.rendering.animation.manifest import ManifestSpriteSheet
+
+                return ManifestSpriteSheet(manifest_path=resolved_path)
+            from pacframework.rendering.animation.lpc import LPCSpriteSheet
+
+            return LPCSpriteSheet(sheet_path=resolved_path)
+        except Exception as e:
+            logger.debug("Failed to load animator for %s: %s", self.model.image, e)
+            return None
+
     def _ensure_entity(self) -> None:
         if self.entity is not None:
+            if self.model.id and self.scene_manager:
+                self.scene_manager.register_entity(entity_id=self.model.id, entity=self.entity)
             return
 
         movement_model = self.model.movement
@@ -112,31 +141,7 @@ class AnimatedSpriteDrawable(BaseDrawable):
         else:
             start_pos = Point(x=0.0, y=0.0)
 
-        animator = None
-        try:
-            from pathlib import Path
-
-            raw_path = Path(str(self.model.image))
-            candidates = [raw_path]
-            if self.scene_manager and hasattr(self.scene_manager, "assets_path"):
-                assets_path = Path(self.scene_manager.assets_path)
-                candidates.append(assets_path / raw_path)
-                if len(raw_path.parts) > 1:
-                    candidates.append(assets_path / Path(*raw_path.parts[1:]))
-
-            resolved_path = next((c for c in candidates if c.exists()), raw_path)
-
-            image_path = str(resolved_path).lower()
-            if image_path.endswith((".yaml", ".yml", ".json")):
-                from pacframework.rendering.animation.manifest import ManifestSpriteSheet
-
-                animator = ManifestSpriteSheet(manifest_path=resolved_path)
-            else:
-                from pacframework.rendering.animation.lpc import LPCSpriteSheet
-
-                animator = LPCSpriteSheet(sheet_path=resolved_path)
-        except Exception as e:
-            logger.debug("Failed to load animator for %s: %s", self.model.image, e)
+        animator = self._load_animator()
 
         self.entity = MovingEntity(
             position=start_pos,

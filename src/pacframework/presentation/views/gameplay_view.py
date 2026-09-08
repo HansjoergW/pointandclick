@@ -8,6 +8,7 @@ from typing import Any
 import arcade
 
 from pacframework.core.audio import AudioManager
+from pacframework.core.audio.models import AudioBus
 from pacframework.core.engine import PACGameConfig
 from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.interactions.models import HotspotModel
@@ -190,11 +191,16 @@ class PACGameplayView(arcade.View):
             on_close=_handle_dialog_close,
         )
 
+        def _handle_pause_close() -> None:
+            if hasattr(self, "audio") and self.audio:
+                self.audio.set_channel_muted(bus=AudioBus.MASTER, muted=False)
+            _handle_dialog_close()
+
         self.pause_dialog = PauseModalUI(
             screen_width=config.virtual_width,
             screen_height=config.virtual_height,
             loc=self.loc,
-            on_close=_handle_dialog_close,
+            on_close=_handle_pause_close,
         )
 
         if ui is not None:
@@ -505,6 +511,8 @@ class PACGameplayView(arcade.View):
         elif scene.bgm:
             music_path = self._resolve_audio_path(path_str=scene.bgm)
             self.audio.play_music(file_path=music_path, loop=True, crossfade_sec=1.0)
+        else:
+            self.audio.stop_music(fade_out_sec=1.0)
 
         # 2. Ambience
         ambience_config = getattr(scene.audio, "ambience", None) if getattr(scene, "audio", None) else None
@@ -524,11 +532,29 @@ class PACGameplayView(arcade.View):
             self.audio.stop_ambience(fade_out_sec=1.0)
 
     def setup(self, *, starting_scene: str | None = None) -> None:
-        """Initialize starting scene state, initial inventory items, and load Ink story.
+        """Initialize starting scene state, initial inventory items, preload audio, and load Ink story.
 
         Args:
             starting_scene: Optional scene ID to load (defaults to config.starting_scene).
         """
+        # Preload configured sounds in audio driver to prevent buffer crackle and stutter
+        if hasattr(self, "audio") and self.audio and hasattr(self.config, "audio") and self.config.audio:
+            preload_list: list[Path] = []
+            # Preload explicitly configured preload_sounds
+            for snd in self.config.audio.preload_sounds:
+                preload_list.append(self._resolve_audio_path(path_str=snd))
+            # Preload UI click sound if configured
+            if self.config.audio.ui_click_sound:
+                preload_list.append(self._resolve_audio_path(path_str=self.config.audio.ui_click_sound))
+            # Preload jingles if configured
+            if self.config.audio.puzzle_solved_sound:
+                preload_list.append(self._resolve_audio_path(path_str=self.config.audio.puzzle_solved_sound))
+            if self.config.audio.action_failed_sound:
+                preload_list.append(self._resolve_audio_path(path_str=self.config.audio.action_failed_sound))
+
+            if preload_list:
+                self.audio.preload_sounds(file_paths=preload_list)
+
         scene_to_load = starting_scene or self.config.starting_scene
         self.change_scene(target_scene=scene_to_load)
 
@@ -558,6 +584,15 @@ class PACGameplayView(arcade.View):
                 payload = str(actions[use_key])
             else:
                 self.inventory_ui.clear_selection()
+                if (
+                    hasattr(self, "audio")
+                    and self.audio
+                    and hasattr(self.config, "audio")
+                    and self.config.audio
+                    and self.config.audio.action_failed_sound
+                ):
+                    sound_path = self._resolve_audio_path(path_str=self.config.audio.action_failed_sound)
+                    self.audio.play_sfx(file_path=sound_path)
                 self.trigger_dialog_or_knot(
                     dialog_payload=self.config.fallback_use_item_payload, speaker_name=speaker_name
                 )
@@ -601,13 +636,15 @@ class PACGameplayView(arcade.View):
         # Always update UI manager
         self.ui_manager.update(delta_time=delta_time)
 
+        # Update audio state before modal pausing early return to ensure mute/unmute is applied
+        if hasattr(self, "audio") and self.audio:
+            self.audio.update(dt=delta_time)
+
         # If a modal UI overlay pauses gameplay (Save/Load dialog, pause dialog, etc.), pause world updates
         if self.ui_manager.has_gameplay_pausing_modal():
             return
 
         self.playtime_seconds += delta_time
-        if hasattr(self, "audio") and self.audio:
-            self.audio.update(dt=delta_time)
         self.player.update(delta_time=delta_time)
         if hasattr(self, "cutscene_runner"):
             self.cutscene_runner.update(delta_time=delta_time)
@@ -798,6 +835,8 @@ class PACGameplayView(arcade.View):
 
     def open_pause_dialog(self) -> None:
         """Open the modal pause dialog overlay."""
+        if hasattr(self, "audio") and self.audio:
+            self.audio.set_channel_muted(bus=AudioBus.MASTER, muted=True)
         if hasattr(self, "pause_dialog"):
             self.pause_dialog.open()
             self.ui_manager.push_modal(modal=self.pause_dialog)
@@ -881,6 +920,11 @@ class PACGameplayView(arcade.View):
         Args:
             slot_id: Unique slot ID.
         """
+        # 0. Gracefully stop current scene audio before loading to avoid buffer crackle during disk I/O
+        if hasattr(self, "audio") and self.audio:
+            self.audio.stop_music(fade_out_sec=0.0)
+            self.audio.stop_ambience(fade_out_sec=0.0)
+
         state = self.save_manager.load_slot(slot_id=slot_id)
 
         # 1. Restore Ink narrative state

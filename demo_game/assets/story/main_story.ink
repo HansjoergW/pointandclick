@@ -57,6 +57,7 @@ VAR door_unlocked = false
 { not door_unlocked:
     dialogue.unlock_door.success
     ~ door_unlocked = true
+    # EVENT: PLAY_JINGLE(puzzle_solved)
     # EVENT: CHANGE_SCENE(room_inside)
 - else:
     dialogue.enter_door.success

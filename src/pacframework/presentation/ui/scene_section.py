@@ -60,6 +60,7 @@ class SceneSection(arcade.Section):
 
         # Caching structures for rendering
         self._cached_scene_id: str | None = None
+        self._scene_assets_cache: dict[str, dict[str, Any]] = {}
         self._background_texture: arcade.Texture | None = None
         self._foreground_texture: arcade.Texture | None = None
         self._layer_textures: list[tuple[SceneryLayerModel, arcade.Texture]] = []
@@ -73,34 +74,28 @@ class SceneSection(arcade.Section):
         from pathlib import Path
 
         p = Path(rel_path)
-        candidates = [self.scene_manager.assets_path / p]
+        candidates = [
+            p,
+            Path(self.scene_manager.assets_path) / p,
+        ]
         if len(p.parts) > 1:
-            candidates.append(self.scene_manager.assets_path / Path(*p.parts[1:]))
+            candidates.append(Path(self.scene_manager.assets_path) / Path(*p.parts[1:]))
 
         img_path = next((c for c in candidates if c.exists()), candidates[0])
         return arcade.load_texture(img_path) if img_path.exists() else None
 
-    def _update_scene_assets(self) -> None:
-        """Update cached background, foreground, parallax layers and scenery renderers for the current scene."""
-        scene = self.scene_manager.current_scene
-        if not scene:
-            self._cached_scene_id = None
-            self._background_texture = None
-            self._foreground_texture = None
-            self._layer_textures = []
-            self._scenery_renderers = []
-            return
+    def _re_register_cached_entities(self) -> None:
+        """Re-register cached scenery entities into SceneManager on scene reactivation."""
+        for _d, renderer in self._scenery_renderers:
+            ensure_fn = getattr(renderer, "_ensure_entity", getattr(renderer, "_ensure_character", None))
+            if callable(ensure_fn):
+                ensure_fn()
 
-        if self._cached_scene_id == scene.id:
-            return  # Already up to date
-
-        self._cached_scene_id = scene.id
-
-        # Load standard background & foreground textures
+    def _load_new_scene_assets(self, *, scene: Any) -> None:
+        """Load and cache textures and renderers for a newly visited scene."""
         self._background_texture = self._resolve_texture(rel_path=scene.scenery.background_image)
         self._foreground_texture = self._resolve_texture(rel_path=scene.scenery.foreground_image)
 
-        # Load multi-layer parallax textures
         self._layer_textures = []
         for layer_model in getattr(scene.scenery, "layers", []):
             tex = self._resolve_texture(rel_path=layer_model.image)
@@ -119,6 +114,41 @@ class SceneSection(arcade.Section):
                 self._scenery_renderers.append((d, renderer))
             except Exception:
                 logger.exception("Failed to create renderer for drawing %s", getattr(d, "id", d))
+
+        self._scene_assets_cache[scene.id] = {
+            "bg": self._background_texture,
+            "fg": self._foreground_texture,
+            "layers": self._layer_textures,
+            "renderers": self._scenery_renderers,
+        }
+
+    def _update_scene_assets(self) -> None:
+        """Update cached background, foreground, parallax layers and scenery renderers for the current scene."""
+        scene = self.scene_manager.current_scene
+        if not scene:
+            self._cached_scene_id = None
+            self._background_texture = None
+            self._foreground_texture = None
+            self._layer_textures = []
+            self._scenery_renderers = []
+            return
+
+        if self._cached_scene_id == scene.id:
+            self._re_register_cached_entities()
+            return
+
+        self._cached_scene_id = scene.id
+
+        if scene.id in self._scene_assets_cache:
+            cached = self._scene_assets_cache[scene.id]
+            self._background_texture = cached["bg"]
+            self._foreground_texture = cached["fg"]
+            self._layer_textures = cached["layers"]
+            self._scenery_renderers = cached["renderers"]
+            self._re_register_cached_entities()
+            return
+
+        self._load_new_scene_assets(scene=scene)
 
     def draw_layers(self, *, filter_fn: Callable[[int], bool]) -> None:
         """Render parallax layers matching the given z-index filter.

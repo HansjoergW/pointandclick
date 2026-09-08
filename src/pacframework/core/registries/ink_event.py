@@ -241,11 +241,29 @@ def _handle_stop_music(*, event_arg: str, context: Any, **kwargs: Any) -> None:
 
 
 @register_ink_event(event_name="PLAY_UI")
-@register_ink_event(event_name="PLAY_JINGLE")
 def _handle_play_ui(*, event_arg: str, context: Any, **kwargs: Any) -> None:
     if hasattr(context, "audio") and context.audio:
         resolved = _resolve_audio(path_str=event_arg, context=context)
         context.audio.play_ui(file_path=resolved)
+
+
+@register_ink_event(event_name="PLAY_JINGLE")
+def _handle_play_jingle(*, event_arg: str, context: Any, **kwargs: Any) -> None:
+    if hasattr(context, "audio") and context.audio:
+        arg_clean = event_arg.strip()
+        # Allow passing config sound keys or explicit paths
+        sound_path: str = arg_clean
+        if hasattr(context, "config") and hasattr(context.config, "audio") and context.config.audio:
+            if arg_clean in ("puzzle_solved", "victory") and context.config.audio.puzzle_solved_sound:
+                sound_path = context.config.audio.puzzle_solved_sound
+            elif arg_clean in ("cannot_do", "failure", "failed") and context.config.audio.action_failed_sound:
+                sound_path = context.config.audio.action_failed_sound
+
+        resolved = _resolve_audio(path_str=sound_path, context=context)
+        context.audio.play_sfx(file_path=resolved)
+        # Duck background music slightly for 2.0s during the jingle
+        if hasattr(context.audio, "trigger_ducking"):
+            context.audio.trigger_ducking(multiplier=0.4, duration_sec=2.0)
 
 
 @register_ink_event(event_name="PLAY_AMBIENCE")

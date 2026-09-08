@@ -106,6 +106,17 @@ class TestAudioManager:
         assert h1 not in driver.active_handles
         assert pytest.approx(driver.active_handles[h2]["volume"]) == 0.8
 
+    def test_play_music_same_track_adjusts_volume(self, manager: AudioManager, driver: HeadlessAudioDriver) -> None:
+        """Verify playing the same track with a different volume updates base_volume without restart."""
+        manager.play_music(file_path="music1.ogg", loop=True, volume=1.0, fade_in_sec=0.0)
+        assert len(driver.played_history) == 1
+        h1 = manager.current_music.player_handle  # type: ignore[union-attr]
+        assert pytest.approx(driver.active_handles[h1]["volume"]) == 0.8
+
+        manager.play_music(file_path="music1.ogg", loop=True, volume=0.5)
+        assert len(driver.played_history) == 1
+        assert pytest.approx(driver.active_handles[h1]["volume"]) == 0.4  # 0.8 * 0.5
+
     def test_stop_music_with_fade_out(self, manager: AudioManager, driver: HeadlessAudioDriver) -> None:
         """Verify music fade-out stopping behaviour."""
         manager.play_music(file_path="music.ogg", volume=1.0)
@@ -157,4 +168,31 @@ class TestAudioManager:
         manager.set_ducking(ducked=False)
         manager.update(dt=1.0)
         # Restores to full volume 0.8
+        assert pytest.approx(driver.active_handles[h]["volume"]) == 0.8
+
+    def test_preload_sounds(self, manager: AudioManager, driver: HeadlessAudioDriver) -> None:
+        """Verify preloading sounds records paths in driver."""
+        manager.preload_sound(file_path="audio/sfx/test.wav")
+        assert Path("audio/sfx/test.wav") in driver.preloaded_sounds
+
+        manager.preload_sounds(file_paths=["audio/ui/click.wav", Path("audio/jingles/puzzle_solved.wav")])
+        assert Path("audio/ui/click.wav") in driver.preloaded_sounds
+        assert Path("audio/jingles/puzzle_solved.wav") in driver.preloaded_sounds
+
+    def test_trigger_ducking_auto_restores(self, manager: AudioManager, driver: HeadlessAudioDriver) -> None:
+        """Verify trigger_ducking ducks BGM and auto-restores after duration expires."""
+        manager.play_music(file_path="bgm.ogg", volume=1.0)
+        h = manager.current_music.player_handle  # type: ignore[union-attr]
+        assert pytest.approx(driver.active_handles[h]["volume"]) == 0.8
+
+        manager.trigger_ducking(multiplier=0.4, duration_sec=1.5)
+        # Step into ducking
+        manager.update(dt=0.5)
+        # Duck factor is 0.4 -> music volume approaches 0.8 * 0.4 = 0.32
+        assert pytest.approx(driver.active_handles[h]["volume"], abs=0.05) == 0.32
+
+        # Step 1.0s (total 1.5s elapsed, duration expired)
+        manager.update(dt=1.0)
+        # Unducking starts, advance to full restore
+        manager.update(dt=1.0)
         assert pytest.approx(driver.active_handles[h]["volume"]) == 0.8

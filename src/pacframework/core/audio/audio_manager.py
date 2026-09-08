@@ -1,6 +1,7 @@
 """Audio manager orchestrating audio buses, fading, looping, and ducking."""
 
 import logging
+from collections.abc import Sequence
 from pathlib import Path
 
 from pacframework.core.audio.driver import ArcadeAudioDriver, AudioDriver, HeadlessAudioDriver
@@ -62,6 +63,24 @@ class AudioManager:
         self._duck_factor: float = 0.3  # Target multiplier when ducked
         self._duck_speed: float = 2.0  # Speed per second to transition ducking
         self._current_duck_multiplier: float = 1.0
+        self._duck_timer: float = 0.0  # Optional auto-unduck countdown timer
+
+    def preload_sound(self, *, file_path: Path | str) -> None:
+        """Preload a sound asset ahead of time into audio driver cache.
+
+        Args:
+            file_path: Path to sound file.
+        """
+        self.driver.preload_sound(file_path=Path(file_path))
+
+    def preload_sounds(self, *, file_paths: Sequence[Path | str]) -> None:
+        """Batch preload sound assets ahead of time into audio driver cache.
+
+        Args:
+            file_paths: Sequence of sound file paths to preload.
+        """
+        paths = [Path(p) for p in file_paths]
+        self.driver.preload_sounds(file_paths=paths)
 
     def get_channel_state(self, *, bus: AudioBus) -> AudioChannelStateModel:
         """Get the channel state object for a bus.
@@ -128,9 +147,17 @@ class AudioManager:
             crossfade_sec: If existing music is playing, duration to crossfade.
         """
         path = Path(file_path)
+        resolved_path = path.resolve()
 
-        # If already playing this exact track and not fading out, keep it
-        if self.current_music and self.current_music.file_path == path and not self.current_music.stop_on_fade_out:
+        # If already playing this exact track and not fading out, smoothly adjust volume if changed
+        if (
+            self.current_music
+            and self.current_music.file_path.resolve() == resolved_path
+            and not self.current_music.stop_on_fade_out
+        ):
+            if abs(self.current_music.base_volume - volume) > 0.01:
+                self.current_music.base_volume = volume
+                self._update_playing_volumes()
             return
 
         effective_fade = crossfade_sec if crossfade_sec > 0.0 else fade_in_sec
@@ -204,8 +231,15 @@ class AudioManager:
             fade_in_sec: Fade-in duration in seconds.
         """
         path = Path(file_path)
-        is_same = self.current_ambience and self.current_ambience.file_path == path
-        if is_same and not self.current_ambience.stop_on_fade_out:  # type: ignore[union-attr]
+        resolved_path = path.resolve()
+        if (
+            self.current_ambience
+            and self.current_ambience.file_path.resolve() == resolved_path
+            and not self.current_ambience.stop_on_fade_out
+        ):
+            if abs(self.current_ambience.base_volume - volume) > 0.01:
+                self.current_ambience.base_volume = volume
+                self._update_playing_volumes()
             return
 
         if self.current_ambience:
@@ -296,6 +330,19 @@ class AudioManager:
             ducked: True to duck BGM, False to restore normal volume.
         """
         self._is_ducked = ducked
+        if not ducked:
+            self._duck_timer = 0.0
+
+    def trigger_ducking(self, *, multiplier: float = 0.4, duration_sec: float = 2.0) -> None:
+        """Temporarily duck background music for a defined duration.
+
+        Args:
+            multiplier: Target volume multiplier when ducked (0.0 to 1.0).
+            duration_sec: Duration in seconds to stay ducked before auto-restoring.
+        """
+        self._duck_factor = max(0.0, min(1.0, multiplier))
+        self._is_ducked = True
+        self._duck_timer = max(self._duck_timer, duration_sec)
 
     def update(self, *, dt: float) -> None:
         """Per-frame update method to advance fading and ducking animations.
@@ -305,6 +352,13 @@ class AudioManager:
         """
         if dt <= 0.0:
             return
+
+        # Update timed ducking countdown
+        if self._duck_timer > 0.0:
+            self._duck_timer -= dt
+            if self._duck_timer <= 0.0:
+                self._duck_timer = 0.0
+                self._is_ducked = False
 
         # Update ducking factor
         target_duck = self._duck_factor if self._is_ducked else 1.0
