@@ -14,6 +14,7 @@ import arcade
 from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.savegame.models import SaveMetadataModel
 from pacframework.core.savegame.save_manager import SaveGameManager
+from pacframework.presentation.ui.protocols import UIElementProtocol
 
 logger = logging.getLogger(__name__)
 
@@ -25,8 +26,8 @@ class SaveLoadMode(StrEnum):
     LOAD = "load"
 
 
-class SaveLoadModalUI(arcade.Section):
-    """Arcade Section rendering a 10-slot modal overlay for saving and loading games."""
+class SaveLoadModalUI(UIElementProtocol):
+    """Modal overlay UI for saving and loading games across 10 save slots."""
 
     def __init__(
         self,
@@ -39,7 +40,7 @@ class SaveLoadModalUI(arcade.Section):
         on_load_slot: Callable[[str], None] | None = None,
         on_close: Callable[[], None] | None = None,
     ) -> None:
-        """Initialize the SaveLoadModalUI section.
+        """Initialize the SaveLoadModalUI overlay.
 
         Args:
             save_manager: Headless SaveGameManager instance.
@@ -50,23 +51,6 @@ class SaveLoadModalUI(arcade.Section):
             on_load_slot: Callback invoked when a slot load is confirmed.
             on_close: Callback invoked when the modal is closed.
         """
-        try:
-            super().__init__(
-                left=0,
-                bottom=0,
-                width=screen_width,
-                height=screen_height,
-                modal=True,
-                enabled=False,
-            )
-        except RuntimeError:
-            self._left = 0
-            self._bottom = 0
-            self._width = screen_width
-            self._height = screen_height
-            self._modal = True
-            self._enabled = False
-
         self.save_manager = save_manager
         self.screen_width = screen_width
         self.screen_height = screen_height
@@ -81,6 +65,33 @@ class SaveLoadModalUI(arcade.Section):
         self.confirm_overwrite_slot_id: str | None = None
         self.cached_slots: dict[str, SaveMetadataModel] = {}
         self._thumbnail_textures: dict[str, arcade.Texture] = {}
+        self._priority: int = 1000
+        self.enabled: bool = False
+
+    @property
+    def priority(self) -> int:
+        """Return layer priority (default 1000 for modal overlays)."""
+        return self._priority
+
+    @priority.setter
+    def priority(self, value: int) -> None:
+        """Set layer priority."""
+        self._priority = value
+
+    @property
+    def is_visible(self) -> bool:
+        """Whether the modal dialog is open and visible."""
+        return self.enabled
+
+    @is_visible.setter
+    def is_visible(self, value: bool) -> None:
+        """Set visibility status."""
+        self.enabled = value
+
+    @property
+    def is_modal(self) -> bool:
+        """Whether this UI element is modal (always True for SaveLoadModalUI)."""
+        return True
 
     @property
     def is_open(self) -> bool:
@@ -317,7 +328,15 @@ class SaveLoadModalUI(arcade.Section):
             anchor_y="center",
         )
 
-    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
+    def update(self, *, delta_time: float) -> None:
+        """Update modal dialog state over time.
+
+        Args:
+            delta_time: Elapsed frame time in seconds.
+        """
+        pass
+
+    def on_mouse_press(self, *, x: float, y: float, button: int, modifiers: int) -> bool:
         """Handle mouse click on slot tiles or confirmation dialog.
 
         Args:
@@ -325,13 +344,15 @@ class SaveLoadModalUI(arcade.Section):
             y: Click coordinate along the vertical axis.
             button: Identifier of the mouse button pressed.
             modifiers: Modifier bit flags active during the press event.
+
+        Returns:
+            True if click was processed or modal absorbed the event.
         """
         if not self.enabled:
-            return
+            return False
 
         if self.confirm_overwrite_slot_id:
-            # Check click in prompt area (top half = cancel, bottom half = confirm, or just ESC/keys)
-            return
+            return True
 
         # Check clicks on the 10 slot tiles
         for i in range(10):
@@ -339,7 +360,36 @@ class SaveLoadModalUI(arcade.Section):
             if rect.left <= x <= rect.right and rect.bottom <= y <= rect.top:
                 slot_id = self._get_slot_id_from_index(index=i)
                 self._handle_slot_selection(slot_id=slot_id)
-                return
+                return True
+        return True
+
+    def on_mouse_release(self, *, x: float, y: float, button: int, modifiers: int) -> bool:
+        """Handle mouse release event.
+
+        Args:
+            x: Click coordinate along the horizontal axis.
+            y: Click coordinate along the vertical axis.
+            button: Identifier of the mouse button.
+            modifiers: Modifier bit flags active.
+
+        Returns:
+            True if modal absorbed the event.
+        """
+        return self.enabled
+
+    def on_mouse_motion(self, *, x: float, y: float, dx: float, dy: float) -> bool:
+        """Handle mouse motion event.
+
+        Args:
+            x: Current mouse X coordinate.
+            y: Current mouse Y coordinate.
+            dx: Movement delta X.
+            dy: Movement delta Y.
+
+        Returns:
+            True if modal absorbed the event.
+        """
+        return self.enabled
 
     def _handle_slot_selection(self, *, slot_id: str) -> None:
         """Handle selection of a slot ID based on current mode."""
@@ -371,15 +421,18 @@ class SaveLoadModalUI(arcade.Section):
             self.on_load_slot(slot_id)
         self.close()
 
-    def on_key_press(self, symbol: int, modifiers: int) -> None:
+    def on_key_press(self, *, symbol: int, modifiers: int) -> bool:
         """Handle keyboard navigation and shortcuts.
 
         Args:
             symbol: Integer keycode of the pressed key.
             modifiers: Active modifier bit flags.
+
+        Returns:
+            True if key event was handled or modal absorbed the event.
         """
         if not self.enabled:
-            return
+            return False
 
         # Confirm overwrite prompt keys
         if self.confirm_overwrite_slot_id:
@@ -387,8 +440,11 @@ class SaveLoadModalUI(arcade.Section):
                 self._confirm_save(slot_id=self.confirm_overwrite_slot_id)
             elif symbol in (arcade.key.N, arcade.key.ESCAPE):
                 self.confirm_overwrite_slot_id = None
-            return
+            return True
 
         # Normal mode keys
         if symbol == arcade.key.ESCAPE:
             self.close()
+            return True
+
+        return True

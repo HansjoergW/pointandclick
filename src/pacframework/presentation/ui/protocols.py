@@ -7,7 +7,93 @@ from pacframework.presentation.ui.models import MenuAction
 
 
 @runtime_checkable
-class InventoryUIProtocol(Protocol):
+class UIElementProtocol(Protocol):
+    """Unified protocol for presentation UI elements, overlays, and arcade.gui adapters."""
+
+    @property
+    def priority(self) -> int:
+        """Z-Order / Layer priority (higher priority elements are drawn on top and receive input first)."""
+        ...
+
+    @property
+    def is_visible(self) -> bool:
+        """Whether the element is currently visible and should be drawn."""
+        ...
+
+    @property
+    def is_modal(self) -> bool:
+        """Whether the element is modal (captures input and pauses underlying gameplay)."""
+        ...
+
+    def update(self, *, delta_time: float) -> None:
+        """Update element logic over time.
+
+        Args:
+            delta_time: Elapsed frame time in seconds.
+        """
+        ...
+
+    def on_draw(self) -> None:
+        """Draw the element onto the active GUI canvas."""
+        ...
+
+    def on_mouse_press(self, *, x: float, y: float, button: int, modifiers: int) -> bool:
+        """Handle mouse click in virtual GUI coordinates.
+
+        Args:
+            x: Virtual GUI X coordinate.
+            y: Virtual GUI Y coordinate.
+            button: Mouse button identifier.
+            modifiers: Active modifier bit flags.
+
+        Returns:
+            True if event was consumed by this element.
+        """
+        ...
+
+    def on_mouse_release(self, *, x: float, y: float, button: int, modifiers: int) -> bool:
+        """Handle mouse release in virtual GUI coordinates.
+
+        Args:
+            x: Virtual GUI X coordinate.
+            y: Virtual GUI Y coordinate.
+            button: Mouse button identifier.
+            modifiers: Active modifier bit flags.
+
+        Returns:
+            True if event was consumed by this element.
+        """
+        ...
+
+    def on_mouse_motion(self, *, x: float, y: float, dx: float, dy: float) -> bool:
+        """Handle mouse motion in virtual GUI coordinates.
+
+        Args:
+            x: Virtual GUI X coordinate.
+            y: Virtual GUI Y coordinate.
+            dx: Movement delta along horizontal axis.
+            dy: Movement delta along vertical axis.
+
+        Returns:
+            True if event was consumed by this element.
+        """
+        ...
+
+    def on_key_press(self, *, symbol: int, modifiers: int) -> bool:
+        """Handle keyboard press.
+
+        Args:
+            symbol: Pressed key symbol.
+            modifiers: Active modifier bit flags.
+
+        Returns:
+            True if event was consumed by this element.
+        """
+        ...
+
+
+@runtime_checkable
+class InventoryUIProtocol(UIElementProtocol, Protocol):
     """Protocol for inventory presentation overlays."""
 
     @property
@@ -64,35 +150,9 @@ class InventoryUIProtocol(Protocol):
         """
         ...
 
-    def on_draw(self) -> None:
-        """Arcade section draw hook."""
-        ...
-
-    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
-        """Handle mouse click events within inventory bounds.
-
-        Args:
-            x: Screen X coordinate of click.
-            y: Screen Y coordinate of click.
-            button: Mouse button pressed.
-            modifiers: Active modifier keys.
-        """
-        ...
-
-    def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
-        """Handle mouse hover/motion events.
-
-        Args:
-            x: Mouse X coordinate.
-            y: Mouse Y coordinate.
-            dx: Movement delta X.
-            dy: Movement delta Y.
-        """
-        ...
-
 
 @runtime_checkable
-class MenuUIProtocol(Protocol):
+class MenuUIProtocol(UIElementProtocol, Protocol):
     """Protocol for top menu bar presentation overlays."""
 
     @property
@@ -124,35 +184,9 @@ class MenuUIProtocol(Protocol):
         """
         ...
 
-    def on_draw(self) -> None:
-        """Arcade section draw hook."""
-        ...
-
-    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
-        """Handle mouse click events within menu bounds.
-
-        Args:
-            x: Screen X coordinate of click.
-            y: Screen Y coordinate of click.
-            button: Mouse button pressed.
-            modifiers: Active modifier keys.
-        """
-        ...
-
-    def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
-        """Handle mouse hover/motion events.
-
-        Args:
-            x: Mouse X coordinate.
-            y: Mouse Y coordinate.
-            dx: Movement delta X.
-            dy: Movement delta Y.
-        """
-        ...
-
 
 @runtime_checkable
-class DialogUIProtocol(Protocol):
+class DialogUIProtocol(UIElementProtocol, Protocol):
     """Protocol for dialogue box presentation overlays."""
 
     @property
@@ -199,43 +233,11 @@ class DialogUIProtocol(Protocol):
         """
         ...
 
-    def update(self, *, delta_time: float) -> None:
-        """Advance typewriter animation.
-
-        Args:
-            delta_time: Time elapsed in seconds since the last frame.
-        """
-        ...
-
     def draw(self, *, screen_width: int = 640, screen_height: int = 360) -> None:
         """Render dialog box and active text.
 
         Args:
             screen_width: Width of the render screen.
             screen_height: Height of the render screen.
-        """
-        ...
-
-    def on_draw(self) -> None:
-        """Arcade section draw hook."""
-        ...
-
-    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
-        """Handle mouse click to advance dialog.
-
-        Args:
-            x: Screen X coordinate of click.
-            y: Screen Y coordinate of click.
-            button: Mouse button pressed.
-            modifiers: Active modifier keys.
-        """
-        ...
-
-    def on_key_press(self, symbol: int, modifiers: int) -> None:
-        """Handle keyboard input to advance dialog.
-
-        Args:
-            symbol: Key symbol pressed.
-            modifiers: Active modifier keys.
         """
         ...

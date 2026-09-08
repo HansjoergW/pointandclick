@@ -40,6 +40,7 @@ from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
+from pacframework.presentation.ui.manager import PriorityUIManager
 from pacframework.presentation.ui.menu_ui import DefaultMenuUI
 from pacframework.presentation.ui.protocols import (
     DialogUIProtocol,
@@ -70,6 +71,7 @@ class PACGameplayView(arcade.View):
         save_manager: SaveGameManager | None = None,
         audio_manager: AudioManager | None = None,
         ui: UIContainer | None = None,
+        ui_manager: PriorityUIManager | None = None,
         dialog_ui: DialogUIProtocol | None = None,
         inventory_ui: InventoryUIProtocol | None = None,
         menu_ui: MenuUIProtocol | None = None,
@@ -83,6 +85,8 @@ class PACGameplayView(arcade.View):
         except RuntimeError:
             self.window = None  # type: ignore[assignment]
         self.config: PACGameConfig = config
+
+        self.ui_manager = ui_manager or PriorityUIManager()
 
         self.loc = self._init_localization(config=config, loc=loc)
         self.ink_runner = ink_runner or InkRunner()
@@ -171,6 +175,10 @@ class PACGameplayView(arcade.View):
         def _handle_dialog_save(slot_id: str) -> None:
             self.save_game(slot_id=slot_id)
 
+        def _handle_dialog_close() -> None:
+            if self.ui_manager.has_active_modal():
+                self.ui_manager.pop_modal()
+
         self.save_load_dialog = SaveLoadModalUI(
             save_manager=self.save_manager,
             screen_width=config.virtual_width,
@@ -178,37 +186,43 @@ class PACGameplayView(arcade.View):
             loc=self.loc,
             on_save_slot=_handle_dialog_save,
             on_load_slot=lambda slot_id: self.load_game(slot_id=slot_id),
+            on_close=_handle_dialog_close,
         )
 
         if ui is not None:
             self.dialog_ui = ui.dialog_ui
             self.inventory_ui = ui.inventory_ui
             self.menu_ui = ui.menu_ui
-            return
+        else:
+            self.dialog_ui = dialog_ui or DefaultDialogUI(
+                box_height=90, margin=10, screen_width=config.virtual_width, loc=self.loc
+            )
+            self.inventory_ui = inventory_ui or DefaultInventoryUI(
+                inventory=self.inventory,
+                bar_height=45,
+                slot_width=110,
+                screen_size=(config.virtual_width, config.virtual_height),
+                loc=self.loc,
+            )
+            self.menu_ui = menu_ui or DefaultMenuUI(
+                bar_height=35,
+                screen_width=config.virtual_width,
+                screen_height=config.virtual_height,
+                loc=self.loc,
+                on_save=lambda: self.open_save_dialog(),
+                on_load=lambda: self.open_load_dialog(),
+                on_action_sound=lambda: (
+                    self.audio.play_ui(file_path=self._resolve_audio_path(path_str=self.config.audio.ui_click_sound))
+                    if hasattr(self, "audio") and self.audio and self.config.audio.ui_click_sound
+                    else None
+                ),
+            )
 
-        self.dialog_ui = dialog_ui or DefaultDialogUI(
-            box_height=90, margin=10, screen_width=config.virtual_width, loc=self.loc
-        )
-        self.inventory_ui = inventory_ui or DefaultInventoryUI(
-            inventory=self.inventory,
-            bar_height=45,
-            slot_width=110,
-            screen_size=(config.virtual_width, config.virtual_height),
-            loc=self.loc,
-        )
-        self.menu_ui = menu_ui or DefaultMenuUI(
-            bar_height=35,
-            screen_width=config.virtual_width,
-            screen_height=config.virtual_height,
-            loc=self.loc,
-            on_save=lambda: self.open_save_dialog(),
-            on_load=lambda: self.open_load_dialog(),
-            on_action_sound=lambda: (
-                self.audio.play_ui(file_path=self._resolve_audio_path(path_str=self.config.audio.ui_click_sound))
-                if hasattr(self, "audio") and self.audio and self.config.audio.ui_click_sound
-                else None
-            ),
-        )
+        # Register UI elements with PriorityUIManager
+        self.ui_manager.register_element(element=self.inventory_ui)
+        self.ui_manager.register_element(element=self.menu_ui)
+        self.ui_manager.register_element(element=self.dialog_ui)
+        self.ui_manager.register_element(element=self.save_load_dialog)
 
     def _init_viewports_and_cameras(
         self,
@@ -574,6 +588,13 @@ class PACGameplayView(arcade.View):
         Args:
             delta_time: Elapsed frame time in seconds.
         """
+        # Always update UI manager
+        self.ui_manager.update(delta_time=delta_time)
+
+        # If a modal UI overlay is active (Save/Load dialog, pause dialog, etc.), pause world gameplay
+        if self.ui_manager.has_active_modal():
+            return
+
         self.playtime_seconds += delta_time
         if hasattr(self, "audio") and self.audio:
             self.audio.update(dt=delta_time)
@@ -670,7 +691,7 @@ class PACGameplayView(arcade.View):
             self.inventory_ui.enabled = False
 
         if self.inventory_ui.enabled:
-            self.inventory_ui.on_mouse_motion(virt_x, virt_y, dx, dy)
+            self.inventory_ui.on_mouse_motion(x=virt_x, y=virt_y, dx=dx, dy=dy)
 
     def on_draw(self) -> None:
         """Render the scene and UI overlays using dedicated world and GUI cameras."""
@@ -681,20 +702,13 @@ class PACGameplayView(arcade.View):
             self.world_camera.use()
         self.scene_section.on_draw()
 
-        # 2. Render GUI with GUI Camera
+        # 2. Render GUI with GUI Camera via PriorityUIManager
         if self.gui_camera is not None:
             self.gui_camera.use()
-        if self.inventory_ui.enabled:
-            self.inventory_ui.on_draw()
-        if self.menu_ui.enabled:
-            self.menu_ui.on_draw()
-        if self.dialog_ui.active:
-            self.dialog_ui.on_draw()
-        if hasattr(self, "save_load_dialog") and self.save_load_dialog.enabled:
-            self.save_load_dialog.on_draw()
+        self.ui_manager.draw()
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
-        """Delegate unprojected mouse clicks to active section (modal dialogue, save/load, menu, inventory, or scene).
+        """Delegate unprojected mouse clicks to active UI overlay or scene section.
 
         Args:
             x: Physical click X coordinate.
@@ -705,26 +719,16 @@ class PACGameplayView(arcade.View):
         gui_x, gui_y = self.screen_to_gui(screen_x=x, screen_y=y)
         world_x, world_y = self.screen_to_world(screen_x=x, screen_y=y)
 
-        if hasattr(self, "save_load_dialog") and self.save_load_dialog.enabled:
-            self.save_load_dialog.on_mouse_press(gui_x, gui_y, button, modifiers)
+        # 1. Dispatch to PriorityUIManager (Modals, Inventory, Menu, Dialogs)
+        if self.ui_manager.dispatch_mouse_press(x=gui_x, y=gui_y, button=button, modifiers=modifiers):
             return
 
+        # 2. Block scene interaction if a cutscene is active
         if hasattr(self, "cutscene_runner") and self.cutscene_runner.is_active():
-            if self.dialog_ui.active:
-                self.dialog_ui.on_mouse_press(gui_x, gui_y, button, modifiers)
             return
 
-        menu_bar_height = getattr(self.menu_ui, "bar_height", 35)
-        inv_bar_height = getattr(self.inventory_ui, "bar_height", 45)
-
-        if self.dialog_ui.active:
-            self.dialog_ui.on_mouse_press(gui_x, gui_y, button, modifiers)
-        elif self.menu_ui.enabled and gui_y >= (self.virtual_height - menu_bar_height):
-            self.menu_ui.on_mouse_press(gui_x, gui_y, button, modifiers)
-        elif self.inventory_ui.enabled and gui_y <= inv_bar_height:
-            self.inventory_ui.on_mouse_press(gui_x, gui_y, button, modifiers)
-        else:
-            self.scene_section.on_mouse_press(world_x, world_y, button, modifiers)
+        # 3. Dispatch to Scene Section
+        self.scene_section.on_mouse_press(world_x, world_y, button, modifiers)
 
     def on_mouse_release(self, x: float, y: float, button: int, modifiers: int) -> None:
         """Delegate unprojected mouse release events.
@@ -735,7 +739,12 @@ class PACGameplayView(arcade.View):
             button: Mouse button identifier.
             modifiers: Active modifier keys.
         """
+        gui_x, gui_y = self.screen_to_gui(screen_x=x, screen_y=y)
         world_x, world_y = self.screen_to_world(screen_x=x, screen_y=y)
+
+        if self.ui_manager.dispatch_mouse_release(x=gui_x, y=gui_y, button=button, modifiers=modifiers):
+            return
+
         if hasattr(self.scene_section, "on_mouse_release"):
             self.scene_section.on_mouse_release(round(world_x), round(world_y), button, modifiers)
 
@@ -769,11 +778,13 @@ class PACGameplayView(arcade.View):
         self._pending_save_thumbnail = self.capture_thumbnail_bytes()
         if hasattr(self, "save_load_dialog"):
             self.save_load_dialog.open(mode=SaveLoadMode.SAVE)
+            self.ui_manager.push_modal(modal=self.save_load_dialog)
 
     def open_load_dialog(self) -> None:
         """Open the modal load dialog overlay."""
         if hasattr(self, "save_load_dialog"):
             self.save_load_dialog.open(mode=SaveLoadMode.LOAD)
+            self.ui_manager.push_modal(modal=self.save_load_dialog)
 
     def capture_thumbnail_bytes(self) -> bytes | None:
         """Capture and downscale current screen buffer to PNG bytes for save thumbnails.
@@ -871,15 +882,13 @@ class PACGameplayView(arcade.View):
             symbol: Key symbol pressed.
             modifiers: Active modifier keys.
         """
-        if hasattr(self, "save_load_dialog") and self.save_load_dialog.enabled:
-            self.save_load_dialog.on_key_press(symbol, modifiers)
+        # 1. Dispatch to PriorityUIManager (Modal overlays capture and consume key events)
+        if self.ui_manager.dispatch_key_press(symbol=symbol, modifiers=modifiers):
             return
 
-        if self.dialog_ui.active:
-            self.dialog_ui.on_key_press(symbol, modifiers)
-            return
-
+        # 2. Dispatch to Input Action Registry (Shortcuts: quicksave, quickload, toggle_debug, fullscreen)
         if self.input_action_registry.handle_key_press(symbol=symbol, modifiers=modifiers, context=self):
             return
 
+        # 3. Dispatch to Scene Section
         self.scene_section.on_key_press(symbol, modifiers)

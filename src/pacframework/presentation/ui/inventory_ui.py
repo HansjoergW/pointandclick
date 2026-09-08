@@ -11,12 +11,13 @@ import arcade
 
 from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.inventory import InventoryManager
+from pacframework.presentation.ui.protocols import InventoryUIProtocol
 
 logger = logging.getLogger(__name__)
 
 
-class DefaultInventoryUI(arcade.Section):
-    """Arcade Section rendering player inventory items in a bottom bar overlay."""
+class DefaultInventoryUI(InventoryUIProtocol):
+    """Presentation UI rendering player inventory items in a bottom bar overlay."""
 
     def __init__(
         self,
@@ -27,7 +28,7 @@ class DefaultInventoryUI(arcade.Section):
         screen_size: tuple[int, int] = (640, 360),
         loc: LocalizationManager | None = None,
     ) -> None:
-        """Initialize the InventoryUI section overlay.
+        """Initialize the InventoryUI overlay.
 
         Args:
             inventory: InventoryManager instance to display.
@@ -37,32 +38,85 @@ class DefaultInventoryUI(arcade.Section):
             loc: Optional LocalizationManager instance.
         """
         screen_width, screen_height = screen_size
-        bottom_y = 0
-        try:
-            super().__init__(
-                left=0,
-                bottom=bottom_y,
-                width=screen_width,
-                height=bar_height,
-                enabled=False,  # Hidden by default until hovered at bottom
-            )
-        except Exception:
-            # Fallback for headless test environments without active arcade window
-            self._left = 0
-            self._bottom = bottom_y
-            self._width = screen_width
-            self._height = bar_height
-            self._enabled = False
+        self.width = screen_width
+        self.height = bar_height
+        self._enabled = False
 
         self.inventory: InventoryManager = inventory or InventoryManager()
         self.loc: LocalizationManager | None = loc
-        self.selected_item_id: str | None = None
-        self.hovered_item_id: str | None = None
-        self.bar_height: int = bar_height
+        self._selected_item_id: str | None = None
+        self._hovered_item_id: str | None = None
+        self._bar_height: int = bar_height
         self.slot_width: int = slot_width
         self.texture_cache: dict[str, arcade.Texture | None] = {}
         self.mouse_x: float = 0.0
         self.mouse_y: float = 0.0
+        self._priority: int = 100
+
+    @property
+    def selected_item_id(self) -> str | None:
+        """Currently selected item ID."""
+        return self._selected_item_id
+
+    @selected_item_id.setter
+    def selected_item_id(self, value: str | None) -> None:
+        """Set selected item ID."""
+        self._selected_item_id = value
+
+    @property
+    def hovered_item_id(self) -> str | None:
+        """Currently hovered item ID."""
+        return self._hovered_item_id
+
+    @hovered_item_id.setter
+    def hovered_item_id(self, value: str | None) -> None:
+        """Set hovered item ID."""
+        self._hovered_item_id = value
+
+    @property
+    def bar_height(self) -> int:
+        """Height of inventory bar in pixels."""
+        return self._bar_height
+
+    @bar_height.setter
+    def bar_height(self, value: int) -> None:
+        """Set inventory bar height."""
+        self._bar_height = value
+
+    @property
+    def priority(self) -> int:
+        """Return layer priority (default 100 for inventory bar)."""
+        return self._priority
+
+    @priority.setter
+    def priority(self, value: int) -> None:
+        """Set layer priority."""
+        self._priority = value
+
+    @property
+    def enabled(self) -> bool:
+        """Whether the inventory UI bar is enabled/visible."""
+        return self._enabled
+
+    @enabled.setter
+    def enabled(self, value: bool) -> None:
+        """Set enabled status."""
+        self._enabled = value
+
+    @property
+    def is_visible(self) -> bool:
+        """Whether the inventory UI bar is visible."""
+        return self._enabled
+
+    @is_visible.setter
+    def is_visible(self, value: bool) -> None:
+        """Set visibility status."""
+        self._enabled = value
+
+    @property
+    def is_modal(self) -> bool:
+        """Whether this UI element is modal (False for inventory bar)."""
+        return False
 
     def select_item(self, *, item_id: str | None) -> None:
         """Set the currently selected item ID.
@@ -231,7 +285,15 @@ class DefaultInventoryUI(arcade.Section):
         except RuntimeError as e:
             logger.debug("Skipping InventoryUI draw (no window context): %s", e)
 
-    def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
+    def update(self, *, delta_time: float) -> None:
+        """Update inventory UI state.
+
+        Args:
+            delta_time: Elapsed frame time in seconds.
+        """
+        pass
+
+    def on_mouse_motion(self, *, x: float, y: float, dx: float, dy: float) -> bool:
         """Handle mouse movement within bottom inventory bar to track hovered item.
 
         Args:
@@ -239,13 +301,20 @@ class DefaultInventoryUI(arcade.Section):
             y: Screen Y coordinate of mouse.
             dx: Movement delta X.
             dy: Movement delta Y.
+
+        Returns:
+            True if mouse is inside the inventory bar.
         """
         self.mouse_x = x
         self.mouse_y = y
 
+        if not self.enabled:
+            self.hovered_item_id = None
+            return False
+
         if y > self.bar_height or y < 0:
             self.hovered_item_id = None
-            return
+            return False
 
         start_x = 90
         self.hovered_item_id = None
@@ -254,8 +323,9 @@ class DefaultInventoryUI(arcade.Section):
             if slot_x <= x <= slot_x + self.slot_width:
                 self.hovered_item_id = item_id
                 break
+        return True
 
-    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
+    def on_mouse_press(self, *, x: float, y: float, button: int, modifiers: int) -> bool:
         """Handle mouse click inside bottom inventory bar.
 
         Args:
@@ -263,13 +333,16 @@ class DefaultInventoryUI(arcade.Section):
             y: Screen Y coordinate of click.
             button: Mouse button pressed.
             modifiers: Active modifier keys.
+
+        Returns:
+            True if click was inside inventory bar bounds and consumed.
         """
-        if not self.enabled:
-            return
+        if not self.enabled or y > self.bar_height or y < 0:
+            return False
 
         if button == arcade.MOUSE_BUTTON_RIGHT:
             self.select_item(item_id=None)
-            return
+            return True
 
         start_x = 90
         clicked_item: str | None = None
@@ -287,3 +360,30 @@ class DefaultInventoryUI(arcade.Section):
                 self.select_item(item_id=clicked_item)
         else:
             self.select_item(item_id=None)
+        return True
+
+    def on_mouse_release(self, *, x: float, y: float, button: int, modifiers: int) -> bool:
+        """Handle mouse release event.
+
+        Args:
+            x: Screen X coordinate.
+            y: Screen Y coordinate.
+            button: Mouse button.
+            modifiers: Active modifier keys.
+
+        Returns:
+            True if handled inside inventory bar bounds.
+        """
+        return bool(self.enabled and 0 <= y <= self.bar_height)
+
+    def on_key_press(self, *, symbol: int, modifiers: int) -> bool:
+        """Handle key press event.
+
+        Args:
+            symbol: Pressed keycode.
+            modifiers: Active modifier keys.
+
+        Returns:
+            True if handled.
+        """
+        return False
