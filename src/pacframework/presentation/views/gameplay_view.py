@@ -27,6 +27,12 @@ from pacframework.core.registries.ink_event import (
 from pacframework.core.registries.ink_event import (
     ink_event_registry as ink_event_registry_singleton,
 )
+from pacframework.core.registries.input import (
+    InputActionRegistry,
+)
+from pacframework.core.registries.input import (
+    input_action_registry as input_action_registry_singleton,
+)
 from pacframework.core.savegame import SaveGameDataModel, SaveGameManager, SaveMetadataModel
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
@@ -69,6 +75,7 @@ class PACGameplayView(arcade.View):
         menu_ui: MenuUIProtocol | None = None,
         ink_event_registry: InkEventRegistry | None = None,
         hotspot_action_registry: HotspotActionRegistry | None = None,
+        input_action_registry: InputActionRegistry | None = None,
     ) -> None:
         """Initialize the PACGameplayView with configuration and injected or defaulted subsystems."""
         try:
@@ -85,6 +92,9 @@ class PACGameplayView(arcade.View):
         self.save_manager = save_manager or SaveGameManager(save_dir=config.save_directory, max_slots=config.max_slots)
         self.ink_event_registry = ink_event_registry or ink_event_registry_singleton
         self.hotspot_action_registry = hotspot_action_registry or hotspot_action_registry_singleton
+        self.input_action_registry = input_action_registry or input_action_registry_singleton
+        if hasattr(config, "controls") and config.controls and config.controls.keybindings:
+            self.input_action_registry.apply_config(keybindings=config.controls.keybindings)
         self.audio = audio_manager or AudioManager(
             master_volume=config.audio.master_volume,
             music_volume=config.audio.music_volume,
@@ -869,16 +879,7 @@ class PACGameplayView(arcade.View):
             self.dialog_ui.on_key_press(symbol, modifiers)
             return
 
-        if symbol == arcade.key.F5:
-            self.save_game(slot_id="quicksave")
-        elif symbol == arcade.key.F9:
-            try:
-                self.load_game(slot_id="quicksave")
-            except Exception as e:
-                logger.warning("Failed to quickload: %s", e)
-        elif symbol == arcade.key.F3:
-            self.scene_section.debug_mode = not self.scene_section.debug_mode
-        elif symbol == arcade.key.F11:
-            self.toggle_fullscreen()
-        else:
-            self.scene_section.on_key_press(symbol, modifiers)
+        if self.input_action_registry.handle_key_press(symbol=symbol, modifiers=modifiers, context=self):
+            return
+
+        self.scene_section.on_key_press(symbol, modifiers)

@@ -327,6 +327,7 @@ def test_class_naming_conventions() -> None:
         "BoundingBox",
         "Registry",
         "Registration",
+        "Binding",
         "Updatable",
         "Drawable",
         "Loader",
