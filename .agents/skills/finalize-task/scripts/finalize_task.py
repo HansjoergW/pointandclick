@@ -2,7 +2,7 @@
 """Automated Task Finalization and Archiving Script.
 
 Usage:
-    poetry run python .agents/skills/finalize-task/scripts/finalize_task.py TASK-100 [--merge] [--no-push]
+    poetry run python .agents/skills/finalize-task/scripts/finalize_task.py TASK-100 [--no-merge] [--no-push]
 """
 
 from __future__ import annotations
@@ -265,13 +265,17 @@ def main() -> None:
     """CLI entrypoint."""
     parser = argparse.ArgumentParser(description="Archive and finalize a task.")
     parser.add_argument("task_id", help="Task ID (e.g. TASK-100 or 100)")
-    parser.add_argument("--merge", action="store_true", help="Automatically merge branch into main and push")
+    parser.add_argument(
+        "--no-merge",
+        action="store_true",
+        help="Do not merge feature branch into main (default: merge into main)",
+    )
     parser.add_argument("--no-push", action="store_true", help="Do not push git changes to remote")
 
     args = parser.parse_args()
     finalize_task(
         args.task_id,
-        merge_to_main=args.merge,
+        merge_to_main=not args.no_merge,
         push=not args.no_push,
     )
 

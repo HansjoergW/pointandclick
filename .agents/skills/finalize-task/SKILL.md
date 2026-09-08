@@ -22,15 +22,15 @@ Before running the finalization script, verify that:
 
 Execute the dedicated finalization script from the repository root:
 
-### Standard Finalization (Commit, Push & Merge into Main)
+### Standard Finalization (Commit, Push & Merge into Main by Default)
 ```bash
-poetry run python .agents/skills/finalize-task/scripts/finalize_task.py TASK-[ID] --merge
+poetry run python .agents/skills/finalize-task/scripts/finalize_task.py TASK-[ID]
 ```
-*(Example: `poetry run python .agents/skills/finalize-task/scripts/finalize_task.py TASK-101 --merge`)*
+*(Example: `poetry run python .agents/skills/finalize-task/scripts/finalize_task.py TASK-101`)*
 
 ### Branch-Only Finalization (Without Merging into Main)
 ```bash
-poetry run python .agents/skills/finalize-task/scripts/finalize_task.py TASK-[ID]
+poetry run python .agents/skills/finalize-task/scripts/finalize_task.py TASK-[ID] --no-merge
 ```
 
 ---
