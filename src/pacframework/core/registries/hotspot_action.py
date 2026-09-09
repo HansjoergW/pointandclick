@@ -240,7 +240,10 @@ def _handle_ink(*, full_payload: str, context: Any, speaker_name: str | None = N
 
 @register_hotspot_action(prefix="change_scene:")
 def _handle_change_scene(*, action_arg: str, context: Any, **kwargs: Any) -> None:
-    context.change_scene(target_scene=action_arg)
+    if hasattr(context, "scene_coordinator") and context.scene_coordinator:
+        context.scene_coordinator.change_scene(target_scene=action_arg)
+    elif hasattr(context, "change_scene"):
+        context.change_scene(target_scene=action_arg)
 
 
 @register_hotspot_action(prefix="audio:")

@@ -21,18 +21,26 @@ class SaveGameCommand:
         """
         self.slot_id = slot_id
 
-    def execute(self, *, context: CommandContext) -> Path:
-        """Execute save game via save/load coordinator or view fallback.
+    def execute(self, *, context: CommandContext) -> Path | None:
+        """Execute save game via save/load coordinator or event bus.
 
         Args:
             context: Command execution context.
 
         Returns:
-            Path to the saved game file.
+            Path to the saved game file or None if delegated via bus.
+
+        Raises:
+            RuntimeError: If neither save_load_coordinator nor event_bus is available.
         """
         if context.save_load_coordinator is not None:
             return context.save_load_coordinator.save_game(slot_id=self.slot_id)
-        return context.view.save_game(slot_id=self.slot_id)
+        if context.event_bus is not None:
+            from pacframework.presentation.events.events import SaveGameRequestedEvent
+
+            context.event_bus.publish(event=SaveGameRequestedEvent(slot_id=self.slot_id))
+            return None
+        raise RuntimeError("Neither save_load_coordinator nor event_bus available in CommandContext")
 
 
 class LoadGameCommand:
@@ -47,15 +55,22 @@ class LoadGameCommand:
         self.slot_id = slot_id
 
     def execute(self, *, context: CommandContext) -> None:
-        """Execute load game via save/load coordinator or view fallback.
+        """Execute load game via save/load coordinator or event bus.
 
         Args:
             context: Command execution context.
+
+        Raises:
+            RuntimeError: If neither save_load_coordinator nor event_bus is available.
         """
         if context.save_load_coordinator is not None:
             context.save_load_coordinator.load_game(slot_id=self.slot_id)
+        elif context.event_bus is not None:
+            from pacframework.presentation.events.events import LoadGameRequestedEvent
+
+            context.event_bus.publish(event=LoadGameRequestedEvent(slot_id=self.slot_id))
         else:
-            context.view.load_game(slot_id=self.slot_id)
+            raise RuntimeError("Neither save_load_coordinator nor event_bus available in CommandContext")
 
 
 class OpenSaveDialogCommand:
@@ -69,8 +84,10 @@ class OpenSaveDialogCommand:
         """
         if context.save_load_coordinator is not None:
             context.save_load_coordinator.open_save_dialog()
-        else:
-            context.view.open_save_dialog()
+        elif context.event_bus is not None:
+            from pacframework.presentation.events.events import DialogType, OpenDialogRequestedEvent
+
+            context.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.SAVE))
 
 
 class OpenLoadDialogCommand:
@@ -84,8 +101,10 @@ class OpenLoadDialogCommand:
         """
         if context.save_load_coordinator is not None:
             context.save_load_coordinator.open_load_dialog()
-        else:
-            context.view.open_load_dialog()
+        elif context.event_bus is not None:
+            from pacframework.presentation.events.events import DialogType, OpenDialogRequestedEvent
+
+            context.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.LOAD))
 
 
 class CloseModalDialogCommand:

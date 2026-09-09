@@ -11,6 +11,13 @@ from pacframework.core.engine.gameplay_config import GameplayConfig
 from pacframework.core.engine.resolution import ResolutionConfig
 from pacframework.core.engine.window import WindowConfig
 from pacframework.core.navigation.geometry import Dimension, Point
+from pacframework.presentation.events.events import (
+    DialogType,
+    OpenDialogRequestedEvent,
+    SceneChangeRequestedEvent,
+    ToggleFullscreenRequestedEvent,
+    TogglePauseRequestedEvent,
+)
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
@@ -190,9 +197,9 @@ def test_pac_gameplay_view_resize_and_fullscreen(default_config: PACGameConfig):
     view.on_resize(1920, 1080)
     assert view.viewport_rect is not None
 
-    # Toggle fullscreen via method and key
-    view.toggle_fullscreen()
-    view.set_fullscreen(fullscreen=False)
+    # Toggle fullscreen via event bus and key
+    view.event_bus.publish(event=ToggleFullscreenRequestedEvent())
+    win.set_fullscreen(fullscreen=False)
     view.on_key_press(arcade.key.F11, 0)
 
     win.close()
@@ -251,8 +258,10 @@ def test_pac_gameplay_view_save_and_load_roundtrip(default_config: PACGameConfig
     view.on_key_press(arcade.key.F5, 0)
     assert save_mgr.slot_exists(slot_id="quicksave")
 
-    # Change scene & player position
-    view.change_scene(target_scene="scene_secondary", player_pos=Point(x=50.0, y=50.0))
+    # Change scene & player position via EventBus
+    view.event_bus.publish(
+        event=SceneChangeRequestedEvent(target_scene="scene_secondary", player_pos=Point(x=50.0, y=50.0))
+    )
     assert view.scene_manager.current_scene_id == "scene_secondary"
 
     # Restore via F9 shortcut
@@ -262,8 +271,8 @@ def test_pac_gameplay_view_save_and_load_roundtrip(default_config: PACGameConfig
     assert view.player.position.y == 120.0
     assert view.player.facing_direction == "up"
 
-    # Modal dialog open/close
-    view.open_save_dialog()
+    # Modal dialog open/close via event bus
+    view.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.SAVE))
     assert view.save_load_dialog.enabled is True
     view.on_key_press(arcade.key.ESCAPE, 0)
     assert view.save_load_dialog.enabled is False
@@ -314,8 +323,13 @@ def test_pac_gameplay_view_pause_behavior(default_config: PACGameConfig):
     view.on_update(delta_time=0.5)
     assert view.playtime_seconds == pytest.approx(initial_playtime + 0.5)
 
-    # 1. Open pause dialog
-    view.open_pause_dialog()
+    # 1. Open pause dialog via EventBus
+    from pacframework.presentation.events.events import (
+        DialogType,
+        OpenDialogRequestedEvent,
+    )
+
+    view.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.PAUSE))
     assert view.pause_dialog.is_open is True
     assert view.ui_manager.has_active_modal() is True
     assert view.ui_manager.has_gameplay_pausing_modal() is True
@@ -324,8 +338,8 @@ def test_pac_gameplay_view_pause_behavior(default_config: PACGameConfig):
     view.on_update(delta_time=1.0)
     assert view.playtime_seconds == pytest.approx(initial_playtime + 0.5)
 
-    # 3. Toggle pause closes it
-    view.toggle_pause()
+    # 3. Toggle pause closes it via EventBus
+    view.event_bus.publish(event=TogglePauseRequestedEvent())
     assert view.pause_dialog.is_open is False
     assert view.ui_manager.has_gameplay_pausing_modal() is False
 

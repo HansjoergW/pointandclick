@@ -11,6 +11,16 @@ from PIL import Image
 
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.savegame.models import SaveGameDataModel, SaveMetadataModel
+from pacframework.presentation.events import (
+    DialogType,
+    EventBus,
+    GameLoadedEvent,
+    GameSavedEvent,
+    LoadGameRequestedEvent,
+    OpenDialogRequestedEvent,
+    SaveGameRequestedEvent,
+    SceneChangeRequestedEvent,
+)
 from pacframework.presentation.ui.save_load_dialog import SaveLoadMode
 
 if TYPE_CHECKING:
@@ -24,14 +34,42 @@ logger = logging.getLogger(__name__)
 class SaveLoadCoordinator:
     """Orchestrates gameplay state saving, loading, screenshot capturing and dialogs."""
 
-    def __init__(self, *, view: PACGameplayView) -> None:
+    def __init__(self, *, view: PACGameplayView, event_bus: EventBus | None = None) -> None:
         """Initialize SaveLoadCoordinator.
 
         Args:
             view: The parent PACGameplayView instance.
+            event_bus: Optional EventBus for decoupled pub/sub.
         """
         self.view = view
+        self.event_bus = event_bus
         self._pending_save_thumbnail: bytes | None = None
+
+        if self.event_bus is not None:
+            self.event_bus.subscribe(
+                event_type=SaveGameRequestedEvent,
+                handler=self._handle_save_game_request,
+            )
+            self.event_bus.subscribe(
+                event_type=LoadGameRequestedEvent,
+                handler=self._handle_load_game_request,
+            )
+            self.event_bus.subscribe(
+                event_type=OpenDialogRequestedEvent,
+                handler=self._handle_open_dialog_request,
+            )
+
+    def _handle_save_game_request(self, *, event: SaveGameRequestedEvent) -> None:
+        self.save_game(slot_id=event.slot_id)
+
+    def _handle_load_game_request(self, *, event: LoadGameRequestedEvent) -> None:
+        self.load_game(slot_id=event.slot_id)
+
+    def _handle_open_dialog_request(self, *, event: OpenDialogRequestedEvent) -> None:
+        if event.dialog_type == DialogType.SAVE:
+            self.open_save_dialog()
+        elif event.dialog_type == DialogType.LOAD:
+            self.open_load_dialog()
 
     def capture_thumbnail_bytes(self) -> bytes | None:
         """Capture and downscale current screen buffer to PNG bytes for save thumbnails.
@@ -108,6 +146,10 @@ class SaveLoadCoordinator:
         self._pending_save_thumbnail = None
         saved_path = view.save_manager.save_slot(slot_id=slot_id, game_state=game_state, thumbnail_data=thumbnail)
         logger.info("Saved game state to slot '%s' at: %s", slot_id, saved_path)
+
+        if self.event_bus is not None:
+            self.event_bus.publish(event=GameSavedEvent(slot_id=slot_id, filepath=saved_path))
+
         return saved_path
 
     def load_game(self, *, slot_id: str = "quicksave") -> None:
@@ -131,11 +173,24 @@ class SaveLoadCoordinator:
         # 2. Restore Inventory items
         view.inventory.set_items(item_ids=state.inventory)
 
-        # 3. Restore Scene and Player
-        view.change_scene(
-            target_scene=state.scene_id,
-            player_pos=Point(x=state.player_position[0], y=state.player_position[1]),
-        )
+        # 3. Restore Scene and Player via EventBus or scene coordinator directly
+        spawn_pos = Point(x=state.player_position[0], y=state.player_position[1])
+        if self.event_bus is not None:
+            self.event_bus.publish(
+                event=SceneChangeRequestedEvent(
+                    target_scene=state.scene_id,
+                    player_pos=spawn_pos,
+                )
+            )
+        else:
+            view.scene_coordinator.change_scene(
+                target_scene=state.scene_id,
+                player_pos=spawn_pos,
+            )
+
         view.player.current_direction = str(state.player_facing)
         view.playtime_seconds = state.metadata.playtime_seconds
         logger.info("Restored game state from slot '%s' (scene: %s)", slot_id, state.scene_id)
+
+        if self.event_bus is not None:
+            self.event_bus.publish(event=GameLoadedEvent(slot_id=slot_id))

@@ -23,20 +23,30 @@ class ChangeSceneCommand:
         self.player_pos = player_pos
 
     def execute(self, *, context: CommandContext) -> Any:
-        """Execute scene change via scene coordinator or view fallback.
+        """Execute scene change via scene coordinator or event bus.
 
         Args:
             context: Command execution context.
 
         Returns:
             Result of scene transition.
+
+        Raises:
+            RuntimeError: If neither scene_coordinator nor event_bus is available.
         """
         if context.scene_coordinator is not None:
             return context.scene_coordinator.change_scene(
                 target_scene=self.target_scene,
                 player_pos=self.player_pos,
             )
-        return context.view.change_scene(
-            target_scene=self.target_scene,
-            player_pos=self.player_pos,
-        )
+        if context.event_bus is not None:
+            from pacframework.presentation.events.events import SceneChangeRequestedEvent
+
+            context.event_bus.publish(
+                event=SceneChangeRequestedEvent(
+                    target_scene=self.target_scene,
+                    player_pos=self.player_pos,
+                )
+            )
+            return None
+        raise RuntimeError("Neither scene_coordinator nor event_bus available in CommandContext")

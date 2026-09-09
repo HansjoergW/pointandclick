@@ -16,6 +16,7 @@ from pacframework.core.engine.resolution import ResolutionConfig
 from pacframework.core.engine.window import WindowConfig
 from pacframework.core.navigation.geometry import Polygon
 from pacframework.core.scene.models import HotspotModel
+from pacframework.presentation.events.events import SceneChangeRequestedEvent
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
@@ -111,7 +112,9 @@ def test_gameplay_view_scene_transition_stops_music_if_unconfigured(
     assert audio_manager.current_music is not None
 
     # Transition to scene_secondary which has no music configured
-    view.change_scene(target_scene="scene_secondary")
+    from pacframework.presentation.events.events import SceneChangeRequestedEvent
+
+    view.event_bus.publish(event=SceneChangeRequestedEvent(target_scene="scene_secondary"))
 
     # Music should be set to fading out or stopped
     assert audio_manager.current_music is None
@@ -141,7 +144,7 @@ def test_gameplay_view_fallback_item_plays_failure_sound(
     )
 
     # Use incompatible item key_secondary
-    view.handle_hotspot_action(hotspot=hotspot, selected_item="key_secondary")
+    view.interaction_coordinator.handle_hotspot_action(hotspot=hotspot, selected_item="key_secondary")
 
     # Verify failure sound was played
     played_files = [rec["file_path"].name for rec in audio_driver.played_history]
@@ -207,7 +210,7 @@ def test_scene_emitters_lifecycle_in_gameplay_view(
         if not view.scene_manager.current_scene.audio:
             view.scene_manager.current_scene.audio = SceneAudioConfig()
         view.scene_manager.current_scene.audio.emitters = [emitter_model]
-        view._apply_scene_audio(scene=view.scene_manager.current_scene)
+        view.audio_coordinator.apply_scene_audio(scene=view.scene_manager.current_scene)
 
     assert audio_manager.get_emitter(emitter_id="fountain") is not None
 
@@ -219,7 +222,7 @@ def test_scene_emitters_lifecycle_in_gameplay_view(
     assert emitter.is_playing is True
 
     # Trigger change scene to scene_secondary -> fountain emitter should be cleared
-    view.change_scene(target_scene="scene_secondary")
+    view.event_bus.publish(event=SceneChangeRequestedEvent(target_scene="scene_secondary"))
     assert audio_manager.get_emitter(emitter_id="fountain") is None
 
 

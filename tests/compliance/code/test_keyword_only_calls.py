@@ -207,6 +207,7 @@ ALLOWED_METHODS = {
     "evaluator",
     "filter_fn",
     "listener",
+    "handler",
     "on_hotspot_action",
     # Arcade Section / Window Event Dispatch hooks
     "dispatch_ui_event",

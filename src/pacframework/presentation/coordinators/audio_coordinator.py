@@ -5,7 +5,9 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any
 
+from pacframework.core.audio.models import AudioBus
 from pacframework.core.navigation.geometry import Point
+from pacframework.presentation.events import EventBus, PauseStateChangedEvent
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -18,13 +20,27 @@ logger = logging.getLogger(__name__)
 class GameplayAudioCoordinator:
     """Orchestrates scene music, ambience loops, sfx preloading and real-time spatial emitters."""
 
-    def __init__(self, *, view: PACGameplayView) -> None:
+    def __init__(self, *, view: PACGameplayView, event_bus: EventBus | None = None) -> None:
         """Initialize GameplayAudioCoordinator.
 
         Args:
             view: The parent PACGameplayView instance.
+            event_bus: Optional EventBus for decoupled pub/sub.
         """
         self.view = view
+        self.event_bus = event_bus
+
+        if self.event_bus is not None:
+            self.event_bus.subscribe(
+                event_type=PauseStateChangedEvent,
+                handler=self._handle_pause_state_changed,
+            )
+
+    def _handle_pause_state_changed(self, *, event: PauseStateChangedEvent) -> None:
+        """Mute or unmute master audio bus upon pause state change."""
+        view = self.view
+        if hasattr(view, "audio") and view.audio:
+            view.audio.set_channel_muted(bus=AudioBus.MASTER, muted=event.is_paused)
 
     def preload_audio(self) -> None:
         """Preload configured sounds into the audio driver to avoid buffer crackle or stutter."""

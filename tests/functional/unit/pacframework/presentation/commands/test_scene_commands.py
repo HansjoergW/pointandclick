@@ -21,14 +21,12 @@ def test_change_scene_command_delegates_to_coordinator() -> None:
     )
 
 
-def test_change_scene_command_fallback_to_view() -> None:
+def test_change_scene_command_delegates_to_event_bus() -> None:
     mock_view = MagicMock()
-    ctx = CommandContext(view=mock_view, scene_coordinator=None)
+    mock_bus = MagicMock()
+    ctx = CommandContext(view=mock_view, scene_coordinator=None, event_bus=mock_bus)
 
     cmd = ChangeSceneCommand(target_scene="street", player_pos=Point(x=10.0, y=20.0))
     cmd.execute(context=ctx)
 
-    mock_view.change_scene.assert_called_once_with(
-        target_scene="street",
-        player_pos=Point(x=10.0, y=20.0),
-    )
+    mock_bus.publish.assert_called_once()

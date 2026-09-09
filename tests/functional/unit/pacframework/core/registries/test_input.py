@@ -143,6 +143,8 @@ class TestInputActionRegistry:
         assert input_action_registry.has(action_name="toggle_fullscreen")
 
         mock_context = MagicMock()
+        mock_context.event_bus = None
+        mock_context.save_load_coordinator = None
         mock_context.scene_section.debug_mode = False
 
         # Test default handlers execute context methods

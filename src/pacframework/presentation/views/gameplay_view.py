@@ -8,10 +8,8 @@ from typing import Any
 import arcade
 
 from pacframework.core.audio import AudioManager
-from pacframework.core.audio.models import AudioBus
 from pacframework.core.engine import PACGameConfig
 from pacframework.core.i18n.localization_manager import LocalizationManager
-from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.inventory import InventoryManager
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.narrative.ink_runner import InkRunner
@@ -40,17 +38,22 @@ from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.commands.base import CommandContext
 from pacframework.presentation.commands.dispatcher import CommandDispatcher
-from pacframework.presentation.commands.gameplay_control_commands import (
-    TogglePauseCommand,
-)
-from pacframework.presentation.commands.save_load_commands import (
-    OpenLoadDialogCommand,
-    OpenSaveDialogCommand,
-)
 from pacframework.presentation.coordinators.audio_coordinator import GameplayAudioCoordinator
 from pacframework.presentation.coordinators.interaction_coordinator import InteractionCoordinator
 from pacframework.presentation.coordinators.save_load_coordinator import SaveLoadCoordinator
 from pacframework.presentation.coordinators.scene_coordinator import SceneTransitionCoordinator
+from pacframework.presentation.events import (
+    DialogType,
+    EventBus,
+    LoadGameRequestedEvent,
+    OpenDialogRequestedEvent,
+    PauseStateChangedEvent,
+    QuitGameRequestedEvent,
+    SaveGameRequestedEvent,
+    SceneChangeRequestedEvent,
+    ToggleFullscreenRequestedEvent,
+    TogglePauseRequestedEvent,
+)
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
@@ -77,6 +80,7 @@ class PACGameplayView(arcade.View):
         self,
         *,
         config: PACGameConfig,
+        event_bus: EventBus | None = None,
         scene_manager: SceneManager | None = None,
         inventory: InventoryManager | None = None,
         player: PlayerCharacterEntity | None = None,
@@ -101,6 +105,7 @@ class PACGameplayView(arcade.View):
             self.window = None  # type: ignore[assignment]
         self.config: PACGameConfig = config
 
+        self.event_bus: EventBus = event_bus or EventBus()
         self.ui_manager = ui_manager or PriorityUIManager()
 
         self.loc = self._init_localization(config=config, loc=loc)
@@ -111,7 +116,9 @@ class PACGameplayView(arcade.View):
         self.save_manager = save_manager or SaveGameManager(save_dir=config.save_directory, max_slots=config.max_slots)
         self.ink_event_registry = ink_event_registry or ink_event_registry_singleton
         self.hotspot_action_registry = hotspot_action_registry or hotspot_action_registry_singleton
-        self.input_action_registry = input_action_registry or input_action_registry_singleton
+        self.input_action_registry = (
+            input_action_registry if input_action_registry is not None else input_action_registry_singleton.copy()
+        )
         if hasattr(config, "controls") and config.controls and config.controls.keybindings:
             self.input_action_registry.apply_config(keybindings=config.controls.keybindings)
         self.audio = audio_manager or AudioManager(
@@ -125,11 +132,11 @@ class PACGameplayView(arcade.View):
         )
         self.playtime_seconds: float = 0.0
 
-        # Initialize focused presentation coordinators
-        self.scene_coordinator = SceneTransitionCoordinator(view=self)
-        self.audio_coordinator = GameplayAudioCoordinator(view=self)
-        self.save_load_coordinator = SaveLoadCoordinator(view=self)
-        self.interaction_coordinator = InteractionCoordinator(view=self)
+        # Initialize focused presentation coordinators wired to EventBus
+        self.scene_coordinator = SceneTransitionCoordinator(view=self, event_bus=self.event_bus)
+        self.audio_coordinator = GameplayAudioCoordinator(view=self, event_bus=self.event_bus)
+        self.save_load_coordinator = SaveLoadCoordinator(view=self, event_bus=self.event_bus)
+        self.interaction_coordinator = InteractionCoordinator(view=self, event_bus=self.event_bus)
 
         # Initialize presentation command infrastructure
         self.command_context = CommandContext(
@@ -138,11 +145,13 @@ class PACGameplayView(arcade.View):
             audio_coordinator=self.audio_coordinator,
             save_load_coordinator=self.save_load_coordinator,
             interaction_coordinator=self.interaction_coordinator,
+            event_bus=self.event_bus,
         )
         self.command_dispatcher = CommandDispatcher(context=self.command_context)
 
         self._init_ui_subsystems(config=config, ui=ui, dialog_ui=dialog_ui, inventory_ui=inventory_ui, menu_ui=menu_ui)
         self._init_viewports_and_cameras(config=config, cutscene_runner=cutscene_runner)
+        self._subscribe_event_bus()
 
     def _init_localization(
         self,
@@ -203,9 +212,6 @@ class PACGameplayView(arcade.View):
         inventory_ui: InventoryUIProtocol | None,
         menu_ui: MenuUIProtocol | None,
     ) -> None:
-        def _handle_dialog_save(slot_id: str) -> None:
-            self.save_game(slot_id=slot_id)
-
         def _handle_dialog_close() -> None:
             if self.ui_manager.has_active_modal():
                 self.ui_manager.pop_modal()
@@ -215,14 +221,13 @@ class PACGameplayView(arcade.View):
             screen_width=config.virtual_width,
             screen_height=config.virtual_height,
             loc=self.loc,
-            on_save_slot=_handle_dialog_save,
-            on_load_slot=lambda slot_id: self.load_game(slot_id=slot_id),
+            on_save_slot=lambda slot_id: self.event_bus.publish(event=SaveGameRequestedEvent(slot_id=slot_id)),
+            on_load_slot=lambda slot_id: self.event_bus.publish(event=LoadGameRequestedEvent(slot_id=slot_id)),
             on_close=_handle_dialog_close,
         )
 
         def _handle_pause_close() -> None:
-            if hasattr(self, "audio") and self.audio:
-                self.audio.set_channel_muted(bus=AudioBus.MASTER, muted=False)
+            self.event_bus.publish(event=PauseStateChangedEvent(is_paused=False))
             _handle_dialog_close()
 
         self.pause_dialog = PauseModalUI(
@@ -252,9 +257,9 @@ class PACGameplayView(arcade.View):
                 screen_width=config.virtual_width,
                 screen_height=config.virtual_height,
                 loc=self.loc,
-                on_save=lambda: self.command_dispatcher.dispatch(command=OpenSaveDialogCommand()),
-                on_load=lambda: self.command_dispatcher.dispatch(command=OpenLoadDialogCommand()),
-                on_pause=lambda: self.command_dispatcher.dispatch(command=TogglePauseCommand()),
+                on_save=lambda: self.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.SAVE)),
+                on_load=lambda: self.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.LOAD)),
+                on_pause=lambda: self.event_bus.publish(event=TogglePauseRequestedEvent()),
                 on_action_sound=lambda: (
                     self.audio.play_ui(file_path=self._resolve_audio_path(path_str=self.config.audio.ui_click_sound))
                     if hasattr(self, "audio") and self.audio and self.config.audio.ui_click_sound
@@ -304,8 +309,8 @@ class PACGameplayView(arcade.View):
             height=self.virtual_height,
             camera_controller=self.camera_controller,
         )
-        self.scene_section.on_hotspot_action = lambda hotspot, item=None: self.handle_hotspot_action(
-            hotspot=hotspot, selected_item=item
+        self.scene_section.on_hotspot_action = lambda hotspot, item=None: (
+            self.interaction_coordinator.handle_hotspot_action(hotspot=hotspot, selected_item=item)
         )
         self.scene_section.get_selected_item = self.inventory_ui.get_selected_item
 
@@ -364,6 +369,74 @@ class PACGameplayView(arcade.View):
         except Exception:
             self.world_camera = None
             self.gui_camera = None
+
+    def _subscribe_event_bus(self) -> None:
+        """Register view-lifecycle event handlers on the central EventBus."""
+        self.event_bus.subscribe(
+            event_type=TogglePauseRequestedEvent,
+            handler=self._handle_toggle_pause,
+        )
+        self.event_bus.subscribe(
+            event_type=ToggleFullscreenRequestedEvent,
+            handler=self._handle_toggle_fullscreen,
+        )
+        self.event_bus.subscribe(
+            event_type=QuitGameRequestedEvent,
+            handler=self._handle_quit_game,
+        )
+        self.event_bus.subscribe(
+            event_type=OpenDialogRequestedEvent,
+            handler=self._handle_open_dialog,
+        )
+
+        # Wire input action shortcuts to publish events via EventBus
+        self.input_action_registry.register(
+            action_name="toggle_pause",
+            handler=lambda *, action_name, context: self.event_bus.publish(event=TogglePauseRequestedEvent()),
+            default_binding="P",
+        )
+        self.input_action_registry.register(
+            action_name="toggle_fullscreen",
+            handler=lambda *, action_name, context: self.event_bus.publish(event=ToggleFullscreenRequestedEvent()),
+            default_binding="F11",
+        )
+        self.input_action_registry.register(
+            action_name="quick_save",
+            handler=lambda *, action_name, context: self.event_bus.publish(
+                event=SaveGameRequestedEvent(slot_id="quicksave")
+            ),
+            default_binding="F5",
+        )
+        self.input_action_registry.register(
+            action_name="quick_load",
+            handler=lambda *, action_name, context: self.event_bus.publish(
+                event=LoadGameRequestedEvent(slot_id="quicksave")
+            ),
+            default_binding="F9",
+        )
+
+    def _handle_toggle_pause(self, event: TogglePauseRequestedEvent) -> None:
+        if hasattr(self, "pause_dialog"):
+            if self.pause_dialog.is_open:
+                self.pause_dialog.close()
+                self.event_bus.publish(event=PauseStateChangedEvent(is_paused=False))
+            else:
+                self.pause_dialog.open()
+                self.ui_manager.push_modal(modal=self.pause_dialog)
+                self.event_bus.publish(event=PauseStateChangedEvent(is_paused=True))
+
+    def _handle_toggle_fullscreen(self, event: ToggleFullscreenRequestedEvent) -> None:
+        if self.window is not None:
+            self.window.set_fullscreen(not self.window.fullscreen)
+            self._setup_cameras()
+
+    def _handle_quit_game(self, event: QuitGameRequestedEvent) -> None:
+        if self.window is not None:
+            self.window.close()
+
+    def _handle_open_dialog(self, event: OpenDialogRequestedEvent) -> None:
+        if event.dialog_type == DialogType.PAUSE:
+            self._handle_toggle_pause(event=TogglePauseRequestedEvent())
 
     def evaluate_condition_variable(self, *, var_name: str) -> bool:
         """Resolve condition variable against Ink story state or inventory fallback.
@@ -448,18 +521,13 @@ class PACGameplayView(arcade.View):
             resolved_text = self.loc.t(key=dialog_payload, default=dialog_payload) if self.loc else dialog_payload
             self.dialog_ui.show_dialog(text=resolved_text, speaker=resolved_speaker)
 
-    def change_scene(self, *, target_scene: str, player_pos: Point | None = None) -> None:
-        """Switch active scene and set player spawn position based on exit/entrance point.
+    def _resolve_hotspot_action_payload(self, *, hotspot: Any, selected_item: str | None = None) -> str | None:
+        """Resolve hotspot action payload via InteractionCoordinator."""
+        return self.interaction_coordinator.resolve_hotspot_action_payload(hotspot=hotspot, selected_item=selected_item)
 
-        Args:
-            target_scene: Target scene ID to load.
-            player_pos: Optional explicit player spawn position override.
-        """
-        self.scene_coordinator.change_scene(target_scene=target_scene, player_pos=player_pos)
-
-    def _apply_scene_audio(self, *, scene: Any) -> None:
-        """Start or crossfade music and ambience configured for the active scene."""
-        self.audio_coordinator.apply_scene_audio(scene=scene)
+    def _execute_hotspot_action(self, *, action_payload: str, speaker_name: str | None = None) -> None:
+        """Execute resolved hotspot action via InteractionCoordinator."""
+        self.interaction_coordinator.execute_hotspot_action(action_payload=action_payload, speaker_name=speaker_name)
 
     def setup(self, *, starting_scene: str | None = None) -> None:
         """Initialize starting scene state, initial inventory items, preload audio, and load Ink story.
@@ -470,7 +538,7 @@ class PACGameplayView(arcade.View):
         self.audio_coordinator.preload_audio()
 
         scene_to_load = starting_scene or self.config.starting_scene
-        self.change_scene(target_scene=scene_to_load)
+        self.event_bus.publish(event=SceneChangeRequestedEvent(target_scene=scene_to_load))
 
         # Populate initial inventory items from configuration
         for item_id in self.config.initial_items:
@@ -482,26 +550,6 @@ class PACGameplayView(arcade.View):
                 self.ink_runner.load_story(file_path=self.config.ink_story_file)
             except Exception as e:
                 logger.warning("Could not load Ink story: %s", e)
-
-    def _resolve_hotspot_action_payload(
-        self,
-        *,
-        hotspot: HotspotModel,
-        selected_item: str | None,
-    ) -> str | None:
-        return self.interaction_coordinator.resolve_hotspot_action_payload(hotspot=hotspot, selected_item=selected_item)
-
-    def _execute_hotspot_action(self, *, action_payload: str, speaker_name: str | None) -> None:
-        self.interaction_coordinator.execute_hotspot_action(action_payload=action_payload, speaker_name=speaker_name)
-
-    def handle_hotspot_action(self, *, hotspot: HotspotModel, selected_item: str | None = None) -> None:
-        """Process and execute actions triggered by clicking a scene hotspot.
-
-        Args:
-            hotspot: HotspotModel payload.
-            selected_item: Currently selected item ID, or None.
-        """
-        self.interaction_coordinator.handle_hotspot_action(hotspot=hotspot, selected_item=selected_item)
 
     def on_update(self, delta_time: float) -> None:
         """Update game state, player movement, scenery animations and cutscenes.
@@ -536,14 +584,6 @@ class PACGameplayView(arcade.View):
             for _model, renderer in self.scene_section._scenery_renderers:
                 if isinstance(renderer, Updatable):
                     renderer.update(delta_time=delta_time)
-        self._update_positional_emitters()
-
-    def _resolve_entity_positions(self) -> dict[str, Point]:
-        """Collect current real-time world positions of active scenery drawings and registered entities."""
-        return self.audio_coordinator.resolve_entity_positions()
-
-    def _update_positional_emitters(self) -> None:
-        """Update spatial audio emitters based on listener and camera center."""
         self.audio_coordinator.update_positional_emitters()
 
     def screen_to_world(self, *, screen_x: float, screen_y: float) -> tuple[float, float]:
@@ -566,7 +606,6 @@ class PACGameplayView(arcade.View):
         if hasattr(self, "camera_controller") and self.camera_controller:
             cam_pos = self.camera_controller.get_position()
             zoom = max(0.1, self.camera_controller.get_zoom())
-            # World coordinate unprojection accounting for zoom centered on camera
             world_x = cam_pos.x + (virt_x - (self.virtual_width / 2.0)) / zoom
             world_y = cam_pos.y + (virt_y - (self.virtual_height / 2.0)) / zoom
             return (world_x, world_y)
@@ -688,72 +727,6 @@ class PACGameplayView(arcade.View):
             height: New physical window height in pixels.
         """
         self._setup_cameras()
-
-    def toggle_fullscreen(self) -> None:
-        """Toggle fullscreen mode on the active game window."""
-        if self.window is not None:
-            self.set_fullscreen(fullscreen=not self.window.fullscreen)
-
-    def set_fullscreen(self, *, fullscreen: bool) -> None:
-        """Explicitly set fullscreen mode.
-
-        Args:
-            fullscreen: True to enable fullscreen mode, False to disable.
-        """
-        if self.window is not None:
-            self.window.set_fullscreen(fullscreen)
-            self._setup_cameras()
-
-    def open_save_dialog(self) -> None:
-        """Open the modal save dialog overlay."""
-        self.save_load_coordinator.open_save_dialog()
-
-    def open_load_dialog(self) -> None:
-        """Open the modal load dialog overlay."""
-        self.save_load_coordinator.open_load_dialog()
-
-    def open_pause_dialog(self) -> None:
-        """Open the modal pause dialog overlay."""
-        if hasattr(self, "audio") and self.audio:
-            self.audio.set_channel_muted(bus=AudioBus.MASTER, muted=True)
-        if hasattr(self, "pause_dialog"):
-            self.pause_dialog.open()
-            self.ui_manager.push_modal(modal=self.pause_dialog)
-
-    def toggle_pause(self) -> None:
-        """Toggle gameplay pause modal overlay on or off."""
-        if hasattr(self, "pause_dialog"):
-            if self.pause_dialog.is_open:
-                self.pause_dialog.close()
-            else:
-                self.open_pause_dialog()
-
-    def capture_thumbnail_bytes(self) -> bytes | None:
-        """Capture and downscale current screen buffer to PNG bytes for save thumbnails.
-
-        Returns:
-            PNG byte string or None if headless/unavailable.
-        """
-        return self.save_load_coordinator.capture_thumbnail_bytes()
-
-    def save_game(self, *, slot_id: str = "quicksave") -> Path:
-        """Serialize and persist current gameplay state to a slot.
-
-        Args:
-            slot_id: Unique slot ID.
-
-        Returns:
-            Path of the written savegame file.
-        """
-        return self.save_load_coordinator.save_game(slot_id=slot_id)
-
-    def load_game(self, *, slot_id: str = "quicksave") -> None:
-        """Load and restore gameplay state from a slot.
-
-        Args:
-            slot_id: Unique slot ID.
-        """
-        self.save_load_coordinator.load_game(slot_id=slot_id)
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:
         """Delegate keyboard events (modal dialogue advance, save/load shortcuts, debug toggles).

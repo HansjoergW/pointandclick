@@ -1,8 +1,9 @@
 ---
 id: ARC-ADR-007-EVENT-BUS-AND-RADICAL-VIEW-DECOUPLING
-title: ADR-007: Event Registry (EventBus) Architecture & Radical PACGameplayView Decoupling
-type: adr
-status: proposed
+title: "ADR-007: Event Registry (EventBus) Architecture & Radical PACGameplayView Decoupling"
+type: architecture
+status: approved
+description: Architectural Decision Record establishing strongly-typed EventBus pub/sub registry and radical decoupling of PACGameplayView.
 date: 2026-09-09
 tags: [adr, architecture, presentation, event-bus, event-registry, decoupling, gameplay-view, extensibility]
 ---
