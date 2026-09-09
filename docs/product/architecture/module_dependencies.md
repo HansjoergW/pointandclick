@@ -22,7 +22,9 @@ graph TD
 
     subgraph Framework_Layer ["Point & Click Framework (src/pacframework/)"]
         CLIMod["cli (Click CLI & commands)"]
-        ViewsMod["views (PACGameplayView)"]
+        ViewsMod["presentation.views (PACGameplayView)"]
+        CoordMod["presentation.coordinators (Scene, Audio, SaveLoad, Interaction)"]
+        CmdMod["presentation.commands (GameCommands & Dispatcher)"]
         SceneMod["scene (SceneManager, Inventory, Entities)"]
         UIMod["ui (DialogUI)"]
         NavMod["navigation (Pathfinding, Geometry)"]
@@ -41,15 +43,17 @@ graph TD
     CLIMod --> CoreConfig
     CLIMod --> SceneMod
     CLIMod --> ViewsMod
-    ViewsMod --> SceneMod
+    ViewsMod --> CoordMod
+    ViewsMod --> CmdMod
     ViewsMod --> UIMod
-    ViewsMod --> NarrativeMod
-    ViewsMod --> AudioMod
-    ViewsMod --> AnimMod
-    ViewsMod --> NavMod
-    ViewsMod --> SaveGameMod
     ViewsMod --> ExceptionsMod
     ViewsMod --> CoreConfig
+    CmdMod --> CoordMod
+    CoordMod --> SceneMod
+    CoordMod --> NarrativeMod
+    CoordMod --> AudioMod
+    CoordMod --> SaveGameMod
+    CoordMod --> ExceptionsMod
 
     UIMod --> ExceptionsMod
     SceneMod --> ExceptionsMod
@@ -63,7 +67,7 @@ graph TD
     classDef game fill:#1f77b4,stroke:#fff,stroke-width:2px,color:#fff;
     classDef framework fill:#2ca02c,stroke:#fff,stroke-width:2px,color:#fff;
     class GameMain game;
-    class CLIMod,SceneMod,UIMod,NavMod,NarrativeMod,AnimMod,AudioMod,ExceptionsMod,JsonMod,ViewsMod framework;
+    class CLIMod,SceneMod,UIMod,NavMod,NarrativeMod,AnimMod,AudioMod,ExceptionsMod,JsonMod,ViewsMod,CoordMod,CmdMod framework;
 ```
 
 ## 2. Core Classes & Component Connections

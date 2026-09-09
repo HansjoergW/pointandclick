@@ -2,7 +2,7 @@
 id: TASK-108
 title: Refactor PACGameplayView into Focused Coordinators for Agent-Driven Development
 type: task
-status: planned
+status: ready_to_implement
 task_type: REFACTORING
 description: Refactor the monolithic PACGameplayView (1000+ lines) into focused, decoupled presentation coordinators (SceneCoordinator, AudioCoordinator, SaveLoadCoordinator, InteractionCoordinator) to optimize token efficiency and agent comprehension.
 tags: [task, refactoring, gameplay-view, presentation, modularization, architecture]
@@ -10,18 +10,21 @@ conversation_id: "0b86e316-ae2b-4093-895d-1ad9f95db61d"
 references:
   requirement: null
   bug_report: null
-  adr: null
+  adr: ARC-ADR-006-PRESENTATION-COORDINATORS-AND-COMMANDS
 ---
 
 # TASK-108: Refactor PACGameplayView into Focused Coordinators for Agent-Driven Development
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: null
   - Bug Report: null
-  - ADR (Architecture Decision Record): null
+  - ADR (Architecture Decision Record): [docs/product/architecture/adr/ADR-006-presentation-coordinators-and-commands.md](../../../product/architecture/adr/ADR-006-presentation-coordinators-and-commands.md)
+  - Architecture Specifications:
+    - [docs/product/architecture/module_dependencies.md](../../../product/architecture/module_dependencies.md)
+    - [docs/product/architecture/subsystems/gui.md](../../../product/architecture/subsystems/gui.md)
   - Active Guidelines: [doc/engineering/guidelines/architecture/layers_module_guideline.md](../../../engineering/guidelines/architecture/layers_module_guideline.md)
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `0b86e316-ae2b-4093-895d-1ad9f95db61d`
@@ -51,11 +54,19 @@ The goal is to refactor `PACGameplayView` into focused, highly cohesive coordina
   - `GameplayAudioCoordinator`: Manages scene audio synchronization (music crossfade, ambience loop, emitter registration, real-time spatial emitter updates relative to listener/camera).
   - `SaveLoadCoordinator`: Manages thumbnail capture, state serialization/deserialization, and save/load dialog lifecycle.
   - `InteractionCoordinator`: Manages hotspot action payload resolution, item-use fallback, and dispatch to `HotspotActionRegistry`.
+- [ ] **Game Command Pattern Infrastructure:**
+  - Implements `GameCommand` (Protocol), `CommandContext`, and `CommandDispatcher` in `src/pacframework/presentation/commands/`.
+  - Implements core presentation commands (`SaveGameCommand`, `LoadGameCommand`, `TogglePauseCommand`, `QuitGameCommand`, `ChangeSceneCommand`).
+  - Decouples UI triggering mechanisms from concrete view internals.
 - [ ] **File Size & Token Efficiency:** `gameplay_view.py` must shrink significantly (targeting < 350 lines). Each new coordinator module must stay strictly under 250 lines.
-- [ ] **Strict Architectural Compliance:** All new coordinator classes must reside in `src/pacframework/presentation/coordinators/`, follow layer rules (`ARC-LAY`), and use clear semantic naming.
+- [ ] **Strict Architectural Compliance:** All new coordinator classes must reside in `src/pacframework/presentation/coordinators/`, commands in `src/pacframework/presentation/commands/`, follow layer rules (`ARC-LAY`), and use clear semantic naming.
 - [ ] **Zero Regressions:** The full automated test suite (including headless integration tests and demo game loop) and QA verification gate (`poetry run python run_qa.py`) must pass with 100% success and minimum 90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
+
+#### Architectural Placement Decision (Presentation / View Coordinators)
+- **Layer Classification:** Die Coordinators sind Teil des **Presentation Layers** (`src/pacframework/presentation/coordinators/`).
+- **Rationale:** Sie agieren als View-gebundene Sub-Controller / Orchestratoren des View-Lifecycles (Coordinator-Pattern). Sie vermitteln zwischen Arcade-View-Ereignissen (Screen-/World-Koordinaten, Window-Framebuffers für Screenshots, modale Dialoge, Kamera-Positionen) und den Core-Subsystemen (SceneManager, InkRunner, AudioDriver, InventoryManager). Sie gehören bewusst nicht in den Domain-Core, um Core-Abstraktionen frei von View-/Arcade-Abhängigkeiten zu halten.
 
 #### Module Structure
 Create package `src/pacframework/presentation/coordinators/`:
@@ -77,13 +88,41 @@ Create package `src/pacframework/presentation/coordinators/`:
    - Resolves hotspot action payload (selected item check, fallback dialog & sfx, action key fallback).
    - Dispatches payload to `HotspotActionRegistry`.
 
+#### Command Pattern Integration & Package Placement
+Um vollständige Modularität, Testbarkeit und UI-Unabhängigkeit (z. B. für die zukünftige Migration auf `arcade.gui`, Input-Actions oder Hotkeys) zu gewährleisten, werden UI- und Gameplay-Aktionen als **Commands** gekapselt:
+- **Package:** `src/pacframework/presentation/commands/`
+  - *Begründung:* Die Commands steuern den View-Lebenszyklus und Präsentationsaktionen (`SaveGameCommand`, `LoadGameCommand`, `TogglePauseCommand`, `QuitGameCommand`, `ChangeSceneCommand`). Sie entkoppeln beliebige Trigger (Top-Menü, Hotkeys, künftige `arcade.gui` Buttons, Debug-Konsolen) von der konkreten `PACGameplayView`.
+- **Core Interfaces & Dispatching:**
+  - `base.py`: `GameCommand` (Protocol mit `execute(*, context: CommandContext) -> None`) und `CommandContext` (Data-Container / Facade mit Zugriff auf View und Coordinators).
+  - `dispatcher.py`: `CommandDispatcher` (zum synchronen oder entkoppelten Ausführen von Commands).
+- **Fester Katalog der 8 konkreten Commands:**
+  1. **Szenen- und Welten-Navigation (`scene_commands.py`):**
+     - `ChangeSceneCommand(target_scene: str, player_pos: Point | None = None)` -> Delegiert an `SceneTransitionCoordinator.change_scene(...)`
+  2. **Spielstand & Persistenz (`save_load_commands.py`):**
+     - `SaveGameCommand(slot_id: str = "quicksave")` -> Delegiert an `SaveLoadCoordinator.save_game(slot_id=...)`
+     - `LoadGameCommand(slot_id: str = "quicksave")` -> Delegiert an `SaveLoadCoordinator.load_game(slot_id=...)`
+     - `OpenSaveDialogCommand()` -> Delegiert an `SaveLoadCoordinator.open_save_dialog()`
+     - `OpenLoadDialogCommand()` -> Delegiert an `SaveLoadCoordinator.open_load_dialog()`
+     - `CloseModalDialogCommand()` -> Schließt das aktive modale Fenster vom Modal-Stack
+  3. **Spielsteuerung & Lifecycle (`gameplay_control_commands.py`):**
+     - `TogglePauseCommand()` -> Schaltet Gameplay-Pause und modales Pause-Overlay um
+     - `ToggleFullscreenCommand()` -> Schaltet Vollbildmodus um und aktualisiert Viewports
+     - `QuitGameCommand(confirm: bool = False)` -> Beendet das Spiel / schließt das Fenster
+
 #### Delegation Flow in `PACGameplayView`
-`PACGameplayView` instantiates and holds instances of these coordinators:
+`PACGameplayView` instantiates and holds instances of these coordinators und des Command-Dispatchers:
 - `self.scene_coordinator = SceneTransitionCoordinator(...)`
 - `self.audio_coordinator = GameplayAudioCoordinator(...)`
 - `self.save_load_coordinator = SaveLoadCoordinator(...)`
 - `self.interaction_coordinator = InteractionCoordinator(...)`
-When arcade callbacks or public methods are invoked (`on_update`, `change_scene`, `save_game`, `handle_hotspot_action`), `PACGameplayView` delegates directly to the appropriate coordinator.
+- `self.command_dispatcher = CommandDispatcher(context=CommandContext(view=self, ...))`
+When arcade callbacks or public methods are invoked (`on_update`, `change_scene`, `save_game`, `handle_hotspot_action`, `on_key_press`), `PACGameplayView` delegates directly to the appropriate coordinator or executes a Command via `command_dispatcher`.
+
+#### Synchronization with System Architecture Documentation
+Als Teil der Task-Fertigstellung müssen folgende Dokumente synchronisiert werden:
+- [docs/product/architecture/module_dependencies.md](../../../product/architecture/module_dependencies.md): Ergänzung der neuen Module `presentation.coordinators` und `presentation.commands` im Mermaid-Diagramm und Layer-Katalog.
+- [docs/product/architecture/subsystems/gui.md](../../../product/architecture/subsystems/gui.md): Dokumentation der UI-Entkopplung über das Command-Pattern.
+- [docs/product/architecture/adr/ADR-006-presentation-coordinators-and-commands.md](../../../product/architecture/adr/ADR-006-presentation-coordinators-and-commands.md): Verbindlicher Architekturentscheid.
 
 ---
 
@@ -96,6 +135,13 @@ When arcade callbacks or public methods are invoked (`on_update`, `change_scene`
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
+- [ ] **Component: Presentation Commands**
+  - [NEW] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/commands/__init__.py)
+  - [NEW] [base.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/commands/base.py) (GameCommand Protocol & CommandContext)
+  - [NEW] [dispatcher.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/commands/dispatcher.py) (CommandDispatcher)
+  - [NEW] [scene_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/commands/scene_commands.py) (ChangeSceneCommand)
+  - [NEW] [save_load_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/commands/save_load_commands.py) (SaveGameCommand, LoadGameCommand, OpenSaveDialogCommand, OpenLoadDialogCommand, CloseModalDialogCommand)
+  - [NEW] [gameplay_control_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/commands/gameplay_control_commands.py) (TogglePauseCommand, ToggleFullscreenCommand, QuitGameCommand)
 - [ ] **Component: Presentation Coordinators**
   - [NEW] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/__init__.py)
   - [NEW] [scene_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/scene_coordinator.py)
@@ -107,12 +153,16 @@ When arcade callbacks or public methods are invoked (`on_update`, `change_scene`
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Unit Tests**
+  - [NEW] [test_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/commands/test_commands.py)
   - [NEW] [test_scene_coordinator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py)
   - [NEW] [test_audio_coordinator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/coordinators/test_audio_coordinator.py)
   - [NEW] [test_save_load_coordinator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py)
   - [NEW] [test_interaction_coordinator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py)
 - [ ] **Integration & Smoke Tests**
   - [MODIFY] [test_gameplay_view.py](file:///c:/ieu/projects/pointAndClick/tests/functional/integration/test_gameplay_view.py)
+
+#### Documentation Changes
+- [ ] [MODIFY] [module_dependencies.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/module_dependencies.md) (Add presentation.coordinators and presentation.commands to diagrams and catalog)
 
 ### 3. Execution Log / Notes
 

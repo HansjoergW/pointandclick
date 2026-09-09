@@ -222,3 +222,35 @@ class CustomSettingsDialog:
     def close(self) -> None:
         self.is_visible = False
 ```
+
+---
+
+## 6. UI-Entkopplung via Game Command Pattern (`presentation.commands`)
+
+Um Benutzeroberflächen (`arcade.gui`, Custom Canvas Overlays oder Menüleisten) vollständig von der internen Spiellogik der `PACGameplayView` und ihrer Coordinators zu entkoppeln, verwenden UI-Komponenten das **Command-Muster**:
+
+```mermaid
+graph LR
+    UI["UI Element (Button / Key / Menu)"] -->|"dispatch(command)"| Dispatcher["CommandDispatcher"]
+    Dispatcher -->|"execute(context)"| Command["GameCommand (e.g. SaveGameCommand)"]
+    Command -->|"delegate"| Coord["Coordinator (e.g. SaveLoadCoordinator)"]
+```
+
+### Vorteile für UI-Autoren:
+- **Keine Abhängigkeit zur View:** Ein Save-Button in einem `arcade.gui.UIBoxLayout` muss keine Methoden auf `PACGameplayView` aufrufen, sondern dispatcht lediglich `SaveGameCommand(slot_id="slot_1")`.
+- **Wiederverwendbarkeit:** Dieselbe Aktion (`TogglePauseCommand`, `QuitGameCommand`, `LoadGameCommand`) kann gleichermaßen über ein In-Game-Menü, Hotkeys, die Top-Menüleiste oder Skripte gefeuert werden.
+
+### Fester Katalog der Präsentations-Commands:
+1. **Szenenwechsel:** `ChangeSceneCommand(target_scene: str, player_pos: Point | None = None)`
+2. **Speichern & Laden:**
+   - `SaveGameCommand(slot_id: str = "quicksave")`
+   - `LoadGameCommand(slot_id: str = "quicksave")`
+   - `OpenSaveDialogCommand()`
+   - `OpenLoadDialogCommand()`
+   - `CloseModalDialogCommand()`
+3. **Spielsteuerung:**
+   - `TogglePauseCommand()`
+   - `ToggleFullscreenCommand()`
+   - `QuitGameCommand(confirm: bool = False)`
+
+
