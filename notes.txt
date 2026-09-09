@@ -12,6 +12,8 @@ next steps:
 - yaml - formattierung: stimmt nicht mit editor formattierung überein.
   sollten für x/y Paare nicht explizit x: y: angegeben werden?
 
+- es sind nicht konsequent alle docs auf englisch -> sollte auch noch eine guardrail bekommen.
+
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.

@@ -253,4 +253,11 @@ graph LR
    - `ToggleFullscreenCommand()`
    - `QuitGameCommand(confirm: bool = False)`
 
+---
 
+## 7. Event-gestützte Entkopplung & Erweiterbarkeit (`presentation.events`)
+
+Zusätzlich zu unidirektionalen Commands nutzt das GUI-Subsystem die zentrale **`EventBus`**-Infrastruktur (`pacframework.presentation.events`), um:
+- **UI-Zustandsänderungen zu publizieren:** z. B. `PauseStateChangedEvent(is_paused=True)` informiert den Audio-Coordinator automatisch darüber, den Master-Bus zu muten, ohne dass die View oder der Pause-Dialog direkte Methoden aufrufen müssen.
+- **Benutzer-Hooks zu ermöglichen:** Entwickler können z. B. auf `GameSavedEvent` reagieren, um eigene Benachrichtigungen (Toasts) oder Cloud-Syncs anzustoßen.
+- **Entfernung von View-Middle-Man-Methoden:** Weder UI-Widgets noch Coordinators rufen Weiterleitungsmethoden auf `PACGameplayView` auf. Alle Interaktionen laufen entkoppelt über den `EventBus`.

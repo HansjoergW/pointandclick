@@ -5,6 +5,8 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
+from pacframework.presentation.events import EventBus, HotspotInteractedEvent
+
 if TYPE_CHECKING:
     from pacframework.core.scene.models import HotspotModel
     from pacframework.presentation.views.gameplay_view import PACGameplayView
@@ -15,13 +17,15 @@ logger = logging.getLogger(__name__)
 class InteractionCoordinator:
     """Orchestrates player-hotspot interactions, item applications and action execution."""
 
-    def __init__(self, *, view: PACGameplayView) -> None:
+    def __init__(self, *, view: PACGameplayView, event_bus: EventBus | None = None) -> None:
         """Initialize InteractionCoordinator.
 
         Args:
             view: The parent PACGameplayView instance.
+            event_bus: Optional EventBus for decoupled pub/sub.
         """
         self.view = view
+        self.event_bus = event_bus
 
     def resolve_hotspot_action_payload(
         self,
@@ -98,3 +102,10 @@ class InteractionCoordinator:
         payload = self.resolve_hotspot_action_payload(hotspot=hotspot, selected_item=selected_item)
         if payload:
             self.execute_hotspot_action(action_payload=payload, speaker_name=hotspot.name)
+            if self.event_bus is not None:
+                self.event_bus.publish(
+                    event=HotspotInteractedEvent(
+                        hotspot_id=hotspot.id,
+                        action_name=payload,
+                    )
+                )

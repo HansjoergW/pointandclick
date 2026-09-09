@@ -6,6 +6,11 @@ import logging
 from typing import TYPE_CHECKING, Any
 
 from pacframework.core.navigation.geometry import Dimension, Point
+from pacframework.presentation.events import (
+    EventBus,
+    SceneChangedEvent,
+    SceneChangeRequestedEvent,
+)
 
 if TYPE_CHECKING:
     from pacframework.presentation.views.gameplay_view import PACGameplayView
@@ -16,13 +21,24 @@ logger = logging.getLogger(__name__)
 class SceneTransitionCoordinator:
     """Orchestrates scene loading, player placement, camera bounds and scene start cutscenes."""
 
-    def __init__(self, *, view: PACGameplayView) -> None:
+    def __init__(self, *, view: PACGameplayView, event_bus: EventBus | None = None) -> None:
         """Initialize SceneTransitionCoordinator.
 
         Args:
             view: The parent PACGameplayView instance.
+            event_bus: Optional EventBus for decoupled pub/sub.
         """
         self.view = view
+        self.event_bus = event_bus
+        if self.event_bus is not None:
+            self.event_bus.subscribe(
+                event_type=SceneChangeRequestedEvent,
+                handler=self._handle_scene_change_request,
+            )
+
+    def _handle_scene_change_request(self, *, event: SceneChangeRequestedEvent) -> None:
+        """Handle incoming SceneChangeRequestedEvent from EventBus."""
+        self.change_scene(target_scene=event.target_scene, player_pos=event.player_pos)
 
     def _resolve_spawn_position(
         self,
@@ -98,10 +114,7 @@ class SceneTransitionCoordinator:
         self._configure_camera_bounds_and_target(scene=scene)
 
         # Trigger scene audio tracks
-        if hasattr(view, "audio_coordinator") and view.audio_coordinator is not None:
-            view.audio_coordinator.apply_scene_audio(scene=scene)
-        else:
-            view._apply_scene_audio(scene=scene)
+        view.audio_coordinator.apply_scene_audio(scene=scene)
 
         # Check for initial cutscene
         if scene and scene.initial_cutscene and scene.initial_cutscene in scene.cutscenes:
@@ -115,3 +128,11 @@ class SceneTransitionCoordinator:
             target_scene,
             view.player.position,
         )
+
+        if self.event_bus is not None:
+            self.event_bus.publish(
+                event=SceneChangedEvent(
+                    old_scene_id=previous_scene,
+                    new_scene_id=target_scene,
+                )
+            )

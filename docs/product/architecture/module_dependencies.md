@@ -24,6 +24,7 @@ graph TD
         CLIMod["cli (Click CLI & commands)"]
         ViewsMod["presentation.views (PACGameplayView)"]
         CoordMod["presentation.coordinators (Scene, Audio, SaveLoad, Interaction)"]
+        EventMod["presentation.events (EventBus & Typed Events)"]
         CmdMod["presentation.commands (GameCommands & Dispatcher)"]
         SceneMod["scene (SceneManager, Inventory, Entities)"]
         UIMod["ui (DialogUI)"]
@@ -44,11 +45,12 @@ graph TD
     CLIMod --> SceneMod
     CLIMod --> ViewsMod
     ViewsMod --> CoordMod
-    ViewsMod --> CmdMod
+    ViewsMod --> EventMod
     ViewsMod --> UIMod
     ViewsMod --> ExceptionsMod
     ViewsMod --> CoreConfig
-    CmdMod --> CoordMod
+    CoordMod --> EventMod
+    UIMod --> EventMod
     CoordMod --> SceneMod
     CoordMod --> NarrativeMod
     CoordMod --> AudioMod
@@ -67,7 +69,7 @@ graph TD
     classDef game fill:#1f77b4,stroke:#fff,stroke-width:2px,color:#fff;
     classDef framework fill:#2ca02c,stroke:#fff,stroke-width:2px,color:#fff;
     class GameMain game;
-    class CLIMod,SceneMod,UIMod,NavMod,NarrativeMod,AnimMod,AudioMod,ExceptionsMod,JsonMod,ViewsMod,CoordMod,CmdMod framework;
+    class CLIMod,SceneMod,UIMod,NavMod,NarrativeMod,AnimMod,AudioMod,ExceptionsMod,JsonMod,ViewsMod,CoordMod,CmdMod,EventMod framework;
 ```
 
 ## 2. Core Classes & Component Connections

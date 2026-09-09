@@ -63,7 +63,9 @@ class TestGameMain:
             view.on_draw()
 
             # Simulate scene transition to alley and verify drawables
-            view.change_scene(target_scene="room_alley")
+            from pacframework.presentation.events import SceneChangeRequestedEvent
+
+            view.event_bus.publish(event=SceneChangeRequestedEvent(target_scene="room_alley"))
             assert view.scene_manager.current_scene.id == "room_alley"
             view.on_update(1.0 / 60.0)
             view.on_draw()

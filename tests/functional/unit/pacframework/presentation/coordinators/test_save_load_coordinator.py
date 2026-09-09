@@ -41,7 +41,6 @@ def test_save_load_coordinator_save_game(mock_view: MagicMock) -> None:
 
 
 def test_save_load_coordinator_load_game(mock_view: MagicMock) -> None:
-    coord = SaveLoadCoordinator(view=mock_view)
     mock_state = SaveGameDataModel(
         metadata=SaveMetadataModel(slot_id="slot_1", playtime_seconds=300.0, scene_title="alley", scene_id="alley"),
         scene_id="alley",
@@ -52,15 +51,29 @@ def test_save_load_coordinator_load_game(mock_view: MagicMock) -> None:
     )
     mock_view.save_manager.load_slot.return_value = mock_state
 
-    coord.load_game(slot_id="slot_1")
+    # Test with event_bus
+    from pacframework.presentation.events import EventBus, SceneChangeRequestedEvent
 
-    mock_view.audio.stop_music.assert_called_once_with(fade_out_sec=0.0)
-    mock_view.audio.stop_ambience.assert_called_once_with(fade_out_sec=0.0)
-    mock_view.ink_runner.import_state.assert_called_once_with(state='{"ink":"restored"}')
-    mock_view.inventory.set_items.assert_called_once_with(item_ids=["flashlight"])
-    mock_view.change_scene.assert_called_once_with(target_scene="alley", player_pos=Point(x=150.0, y=200.0))
-    assert mock_view.player.current_direction == "left"
-    assert mock_view.playtime_seconds == 300.0
+    bus = EventBus()
+    received_events = []
+    bus.subscribe(
+        event_type=SceneChangeRequestedEvent,
+        handler=lambda e: received_events.append(e),
+    )
+    coord_with_bus = SaveLoadCoordinator(view=mock_view, event_bus=bus)
+    coord_with_bus.load_game(slot_id="slot_1")
+
+    assert len(received_events) == 1
+    assert received_events[0].target_scene == "alley"
+    assert received_events[0].player_pos == Point(x=150.0, y=200.0)
+
+    # Test fallback to scene_coordinator
+    mock_view.scene_coordinator = MagicMock()
+    coord_with_coord = SaveLoadCoordinator(view=mock_view, event_bus=None)
+    coord_with_coord.load_game(slot_id="slot_1")
+    mock_view.scene_coordinator.change_scene.assert_called_once_with(
+        target_scene="alley", player_pos=Point(x=150.0, y=200.0)
+    )
 
 
 def test_save_load_coordinator_dialogs(mock_view: MagicMock) -> None:

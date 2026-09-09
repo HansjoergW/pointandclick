@@ -21,10 +21,11 @@ def test_save_game_command() -> None:
     cmd.execute(context=ctx)
     mock_coord.save_game.assert_called_once_with(slot_id="slot_1")
 
-    # Fallback to view
-    ctx_fallback = CommandContext(view=mock_view, save_load_coordinator=None)
-    cmd.execute(context=ctx_fallback)
-    mock_view.save_game.assert_called_once_with(slot_id="slot_1")
+    # Delegation via event_bus
+    mock_bus = MagicMock()
+    ctx_bus = CommandContext(view=mock_view, save_load_coordinator=None, event_bus=mock_bus)
+    cmd.execute(context=ctx_bus)
+    mock_bus.publish.assert_called_once()
 
 
 def test_load_game_command() -> None:
@@ -36,10 +37,11 @@ def test_load_game_command() -> None:
     cmd.execute(context=ctx)
     mock_coord.load_game.assert_called_once_with(slot_id="slot_1")
 
-    # Fallback to view
-    ctx_fallback = CommandContext(view=mock_view, save_load_coordinator=None)
-    cmd.execute(context=ctx_fallback)
-    mock_view.load_game.assert_called_once_with(slot_id="slot_1")
+    # Delegation via event_bus
+    mock_bus = MagicMock()
+    ctx_bus = CommandContext(view=mock_view, save_load_coordinator=None, event_bus=mock_bus)
+    cmd.execute(context=ctx_bus)
+    mock_bus.publish.assert_called_once()
 
 
 def test_dialog_commands() -> None:

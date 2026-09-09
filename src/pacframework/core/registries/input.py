@@ -4,6 +4,8 @@ Provides an extensible registry for keyboard shortcuts and input actions,
 decoupling presentation views from hardcoded key symbols and allowing configurable key mappings.
 """
 
+from __future__ import annotations
+
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -65,7 +67,7 @@ class KeyBinding:
     modifiers: int = 0
 
     @classmethod
-    def from_str(cls, *, value: str) -> "KeyBinding":
+    def from_str(cls, *, value: str) -> KeyBinding:
         """Parse a human-readable key specification string into a KeyBinding.
 
         Supported formats:
@@ -140,14 +142,21 @@ class InputActionContext(Protocol):
         """Scene section containing debug_mode toggle."""
         ...
 
-    def save_game(self, *, slot_id: str = "quicksave") -> Any:
+    @property
+    def event_bus(self) -> Any:
+        """Optional EventBus for pub/sub decoupling."""
+        ...
+
+    @property
+    def save_load_coordinator(self) -> Any:
+        """Optional SaveLoadCoordinator instance."""
+        ...
+
+    def save_game(self, *, slot_id: str = "quicksave") -> None:
         """Save gameplay state to a slot.
 
         Args:
             slot_id: Unique slot ID.
-
-        Returns:
-            The saved game state or path.
         """
         ...
 
@@ -191,6 +200,17 @@ class InputActionRegistry:
         self.name = name
         self._handlers: dict[str, InputActionHandler] = {}
         self._bindings: dict[str, KeyBinding] = {}
+
+    def copy(self) -> InputActionRegistry:
+        """Create an isolated shallow copy of this registry.
+
+        Returns:
+            New InputActionRegistry with copied handlers and bindings.
+        """
+        cloned = InputActionRegistry(name=f"{self.name}_copy")
+        cloned._handlers = dict(self._handlers)
+        cloned._bindings = dict(self._bindings)
+        return cloned
 
     def register(
         self,
@@ -366,7 +386,10 @@ def handle_quick_save(*, action_name: str, context: InputActionContext) -> None:
         action_name: Action identifier string.
         context: Execution context.
     """
-    context.save_game(slot_id="quicksave")
+    if hasattr(context, "save_load_coordinator") and context.save_load_coordinator:
+        context.save_load_coordinator.save_game(slot_id="quicksave")
+    elif hasattr(context, "save_game"):
+        context.save_game(slot_id="quicksave")
 
 
 @register_input_action(action_name="quick_load", default_binding="F9")
@@ -378,7 +401,10 @@ def handle_quick_load(*, action_name: str, context: InputActionContext) -> None:
         context: Execution context.
     """
     try:
-        context.load_game(slot_id="quicksave")
+        if hasattr(context, "save_load_coordinator") and context.save_load_coordinator:
+            context.save_load_coordinator.load_game(slot_id="quicksave")
+        elif hasattr(context, "load_game"):
+            context.load_game(slot_id="quicksave")
     except Exception as e:
         logger.warning("Failed to quickload: %s", e)
 
@@ -403,7 +429,8 @@ def handle_toggle_fullscreen(*, action_name: str, context: InputActionContext) -
         action_name: Action identifier string.
         context: Execution context.
     """
-    context.toggle_fullscreen()
+    if hasattr(context, "toggle_fullscreen"):
+        context.toggle_fullscreen()
 
 
 @register_input_action(action_name="toggle_pause", default_binding="P")
@@ -414,4 +441,5 @@ def handle_toggle_pause(*, action_name: str, context: InputActionContext) -> Non
         action_name: Action identifier string.
         context: Execution context.
     """
-    context.toggle_pause()
+    if hasattr(context, "toggle_pause"):
+        context.toggle_pause()

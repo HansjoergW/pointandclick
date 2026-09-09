@@ -12,6 +12,7 @@ class ControlsConfig(BaseModel):
             "quick_load": "F9",
             "toggle_debug": "F3",
             "toggle_fullscreen": "F11",
+            "toggle_pause": "P",
         },
         description="Map of logical action IDs to key names or combinations (e.g., 'F5', 'CTRL+S').",
     )
