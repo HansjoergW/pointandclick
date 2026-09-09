@@ -1,0 +1,100 @@
+"""Coordinator for hotspot action resolution, fallback dialogs and registry dispatching."""
+
+from __future__ import annotations
+
+import logging
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pacframework.core.scene.models import HotspotModel
+    from pacframework.presentation.views.gameplay_view import PACGameplayView
+
+logger = logging.getLogger(__name__)
+
+
+class InteractionCoordinator:
+    """Orchestrates player-hotspot interactions, item applications and action execution."""
+
+    def __init__(self, *, view: PACGameplayView) -> None:
+        """Initialize InteractionCoordinator.
+
+        Args:
+            view: The parent PACGameplayView instance.
+        """
+        self.view = view
+
+    def resolve_hotspot_action_payload(
+        self,
+        *,
+        hotspot: HotspotModel,
+        selected_item: str | None = None,
+    ) -> str | None:
+        """Resolve the action payload string from a hotspot definition based on selection context.
+
+        Args:
+            hotspot: Target HotspotModel.
+            selected_item: Optional ID of the currently selected inventory item.
+
+        Returns:
+            Resolved payload string or None if unhandled/fallback triggered.
+        """
+        view = self.view
+        actions = hotspot.actions
+        speaker_name = hotspot.name
+
+        if selected_item:
+            use_key = f"use_item_{selected_item}"
+            if use_key in actions:
+                payload = str(actions[use_key])
+            else:
+                view.inventory_ui.clear_selection()
+                if (
+                    hasattr(view, "audio")
+                    and view.audio
+                    and hasattr(view.config, "audio")
+                    and view.config.audio
+                    and view.config.audio.action_failed_sound
+                ):
+                    sound_path = view._resolve_audio_path(path_str=view.config.audio.action_failed_sound)
+                    view.audio.play_sfx(file_path=sound_path)
+                view.trigger_dialog_or_knot(
+                    dialog_payload=view.config.fallback_use_item_payload,
+                    speaker_name=speaker_name,
+                )
+                return None
+            view.inventory_ui.clear_selection()
+            return payload
+
+        for key in ("talk", "use", "look", "walk"):
+            if key in actions:
+                return str(actions[key])
+
+        if actions:
+            return str(next(iter(actions.values())))
+        return None
+
+    def execute_hotspot_action(self, *, action_payload: str, speaker_name: str | None) -> None:
+        """Dispatch resolved hotspot action to the registry.
+
+        Args:
+            action_payload: The command string or ink knot to execute.
+            speaker_name: Name of the hotspot or speaker entity.
+        """
+        view = self.view
+        logger.info("Executing hotspot action payload: %s", action_payload)
+        view.hotspot_action_registry.dispatch(
+            action_payload=action_payload,
+            context=view,
+            speaker_name=speaker_name,
+        )
+
+    def handle_hotspot_action(self, *, hotspot: HotspotModel, selected_item: str | None = None) -> None:
+        """Process and execute actions triggered by clicking a scene hotspot.
+
+        Args:
+            hotspot: HotspotModel payload.
+            selected_item: Currently selected item ID, or None.
+        """
+        payload = self.resolve_hotspot_action_payload(hotspot=hotspot, selected_item=selected_item)
+        if payload:
+            self.execute_hotspot_action(action_payload=payload, speaker_name=hotspot.name)
