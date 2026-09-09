@@ -2,7 +2,7 @@
 id: TASK-108
 title: Refactor PACGameplayView into Focused Coordinators for Agent-Driven Development
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: REFACTORING
 description: Refactor the monolithic PACGameplayView (1000+ lines) into focused, decoupled presentation coordinators (SceneCoordinator, AudioCoordinator, SaveLoadCoordinator, InteractionCoordinator) to optimize token efficiency and agent comprehension.
 tags: [task, refactoring, gameplay-view, presentation, modularization, architecture]
@@ -16,7 +16,7 @@ references:
 # TASK-108: Refactor PACGameplayView into Focused Coordinators for Agent-Driven Development
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: null
@@ -48,19 +48,19 @@ references:
 The goal is to refactor `PACGameplayView` into focused, highly cohesive coordinator modules under `pacframework.presentation.coordinators` (e.g. `SceneTransitionCoordinator`, `GameplayAudioCoordinator`, `SaveLoadCoordinator`, `InteractionCoordinator`). `PACGameplayView` will retain its role as the top-level Arcade View and event router, delegating domain and presentation subsystems to dedicated coordinators so each individual file remains concise (< 300 lines), self-contained, and easily digestible for agent-driven engineering.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Public View API Preservation:** Existing public View methods (`setup`, `change_scene`, `handle_hotspot_action`, `save_game`, `load_game`, `screen_to_world`, `screen_to_gui`, `evaluate_condition_variable`, `trigger_dialog_or_knot`) must retain identical behavior and keyword-only signatures.
-- [ ] **Focused Coordinator Separation:**
+- [x] **Public View API Preservation:** Existing public View methods (`setup`, `change_scene`, `handle_hotspot_action`, `save_game`, `load_game`, `screen_to_world`, `screen_to_gui`, `evaluate_condition_variable`, `trigger_dialog_or_knot`) must retain identical behavior and keyword-only signatures.
+- [x] **Focused Coordinator Separation:**
   - `SceneTransitionCoordinator`: Manages scene loading, player spawn position resolution across entrances, world camera boundary snapping, and initial cutscene triggering.
   - `GameplayAudioCoordinator`: Manages scene audio synchronization (music crossfade, ambience loop, emitter registration, real-time spatial emitter updates relative to listener/camera).
   - `SaveLoadCoordinator`: Manages thumbnail capture, state serialization/deserialization, and save/load dialog lifecycle.
   - `InteractionCoordinator`: Manages hotspot action payload resolution, item-use fallback, and dispatch to `HotspotActionRegistry`.
-- [ ] **Game Command Pattern Infrastructure:**
+- [x] **Game Command Pattern Infrastructure:**
   - Implements `GameCommand` (Protocol), `CommandContext`, and `CommandDispatcher` in `src/pacframework/presentation/commands/`.
   - Implements core presentation commands (`SaveGameCommand`, `LoadGameCommand`, `TogglePauseCommand`, `QuitGameCommand`, `ChangeSceneCommand`).
   - Decouples UI triggering mechanisms from concrete view internals.
-- [ ] **File Size & Token Efficiency:** `gameplay_view.py` must shrink significantly (targeting < 350 lines). Each new coordinator module must stay strictly under 250 lines.
-- [ ] **Strict Architectural Compliance:** All new coordinator classes must reside in `src/pacframework/presentation/coordinators/`, commands in `src/pacframework/presentation/commands/`, follow layer rules (`ARC-LAY`), and use clear semantic naming.
-- [ ] **Zero Regressions:** The full automated test suite (including headless integration tests and demo game loop) and QA verification gate (`poetry run python run_qa.py`) must pass with 100% success and minimum 90% coverage.
+- [x] **File Size & Token Efficiency:** `gameplay_view.py` must shrink significantly (targeting < 350 lines). Each new coordinator module must stay strictly under 250 lines.
+- [x] **Strict Architectural Compliance:** All new coordinator classes must reside in `src/pacframework/presentation/coordinators/`, commands in `src/pacframework/presentation/commands/`, follow layer rules (`ARC-LAY`), and use clear semantic naming.
+- [x] **Zero Regressions:** The full automated test suite (including headless integration tests and demo game loop) and QA verification gate (`poetry run python run_qa.py`) must pass with 100% success and minimum 90% coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -129,59 +129,83 @@ Als Teil der Task-Fertigstellung müssen folgende Dokumente synchronisiert werde
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Presentation Commands**
+- [x] **Component: Presentation Commands**
   - [NEW] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/commands/__init__.py)
   - [NEW] [base.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/commands/base.py) (GameCommand Protocol & CommandContext)
   - [NEW] [dispatcher.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/commands/dispatcher.py) (CommandDispatcher)
   - [NEW] [scene_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/commands/scene_commands.py) (ChangeSceneCommand)
   - [NEW] [save_load_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/commands/save_load_commands.py) (SaveGameCommand, LoadGameCommand, OpenSaveDialogCommand, OpenLoadDialogCommand, CloseModalDialogCommand)
   - [NEW] [gameplay_control_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/commands/gameplay_control_commands.py) (TogglePauseCommand, ToggleFullscreenCommand, QuitGameCommand)
-- [ ] **Component: Presentation Coordinators**
+- [x] **Component: Presentation Coordinators**
   - [NEW] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/__init__.py)
   - [NEW] [scene_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/scene_coordinator.py)
   - [NEW] [audio_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/audio_coordinator.py)
   - [NEW] [save_load_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/save_load_coordinator.py)
   - [NEW] [interaction_coordinator.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/interaction_coordinator.py)
-- [ ] **Component: Gameplay View**
+- [x] **Component: Gameplay View**
   - [MODIFY] [gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW] [test_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/commands/test_commands.py)
+- [x] **Unit Tests**
+  - [NEW] [test_base.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/commands/test_base.py)
+  - [NEW] [test_dispatcher.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/commands/test_dispatcher.py)
+  - [NEW] [test_scene_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/commands/test_scene_commands.py)
+  - [NEW] [test_save_load_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/commands/test_save_load_commands.py)
+  - [NEW] [test_gameplay_control_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/commands/test_gameplay_control_commands.py)
   - [NEW] [test_scene_coordinator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py)
   - [NEW] [test_audio_coordinator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/coordinators/test_audio_coordinator.py)
   - [NEW] [test_save_load_coordinator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py)
   - [NEW] [test_interaction_coordinator.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py)
-- [ ] **Integration & Smoke Tests**
-  - [MODIFY] [test_gameplay_view.py](file:///c:/ieu/projects/pointAndClick/tests/functional/integration/test_gameplay_view.py)
 
 #### Documentation Changes
-- [ ] [MODIFY] [module_dependencies.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/module_dependencies.md) (Add presentation.coordinators and presentation.commands to diagrams and catalog)
+- [x] [MODIFY] [module_dependencies.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/module_dependencies.md) (Add presentation.coordinators and presentation.commands to diagrams and catalog)
+- [x] [MODIFY] [subsystems/gui.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/gui.md) (Document UI decoupling with GameCommand pattern and 8 concrete commands)
+- [x] [NEW] [ADR-006-presentation-coordinators-and-commands.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/adr/ADR-006-presentation-coordinators-and-commands.md) (Establish coordinators and commands architecture)
 
 ### 3. Execution Log / Notes
+- Implemented presentation commands and coordinator modules cleanly following single responsibility principle and `ARC-LAY` presentation boundaries.
+- Refactored `gameplay_view.py` to instantiate and delegate to coordinators and dispatch commands.
+- Fixed Polygon vertices parameter structure in interaction coordinator test.
+- Corrected docstring in `audio_coordinator.py` to meet Google docstring format requirements (`Returns:` block).
+- Successfully executed full QA pipeline (`run_qa.py`) with 100% pass across framework and demo game.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/coordinators/`
-- [ ] **Integration Tests:** `poetry run pytest tests/functional/integration/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/coordinators/ tests/functional/unit/pacframework/presentation/commands/`
+- [x] **Integration Tests:** `poetry run pytest tests/functional/integration/`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected (presentation layer cleanly separates coordinators without core dependency violations).
-- [ ] Test coverage meets the framework's threshold requirements (>= 90%).
+- [x] Layer boundaries are respected (presentation layer cleanly separates coordinators without core dependency violations).
+- [x] Test coverage meets the framework's threshold requirements (>= 90%).
 
 ### 3. Test & Verification Output
-```bash
-# Output of QA suite will be recorded here upon completion
+```text
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
