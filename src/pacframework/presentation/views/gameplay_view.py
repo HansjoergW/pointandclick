@@ -468,6 +468,7 @@ class PACGameplayView(arcade.View):
 
             self.camera_controller.set_bounds(world_size=world_size)
             self.camera_controller.snap_to(position=self.player.position)
+            self.camera_controller.set_target(target=self.player)
             cam_pos = self.camera_controller.get_position()
             if self.world_camera is not None:
                 self.world_camera.position = (cam_pos.x, cam_pos.y)

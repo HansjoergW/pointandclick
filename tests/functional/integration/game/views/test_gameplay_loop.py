@@ -342,3 +342,37 @@ def test_camera_zoom_interpolates_during_dialogue(game_config: PACGameConfig):
     # Finish remaining 0.6s
     view.on_update(delta_time=0.6)
     assert view.camera_controller.get_zoom() == 1.5
+
+
+def test_scene_transition_rebinds_camera_target_to_player(game_config: PACGameConfig):
+    """Scenario: Transitioning to a new scene rebinds camera target to player character.
+
+    Components:
+        - PACGameplayView
+        - CameraController
+        - SceneManager
+
+    Given:
+        - PACGameplayView initialized with scene_primary.
+        - CameraController tracking target artificially diverted to an NPC or static object.
+
+    When:
+        - change_scene is executed to load scene_secondary.
+
+    Then:
+        - CameraController tracking target is reset to view.player.
+    """
+    win = arcade.Window(width=640, height=360, visible=False)
+    view = PACGameplayView(config=game_config)
+    win.show_view(new_view=view)
+    view.setup(starting_scene="scene_primary")
+
+    # Artificially divert camera target to another entity (e.g. NPC)
+    view.camera_controller.set_target(target=view.scene_manager.get_entity(entity_id="npc_friend"))
+    assert view.camera_controller._target != view.player
+
+    # Change scene
+    view.change_scene(target_scene="scene_secondary")
+
+    # Camera target must be rebound to the player
+    assert view.camera_controller._target == view.player

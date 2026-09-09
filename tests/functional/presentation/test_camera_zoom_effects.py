@@ -66,7 +66,8 @@ class TestCameraZoomEffects:
 
         # Step 1 (camera_zoom) immediately advanced to Step 2 (camera_reset),
         # so camera_resolver received zoom_to(2.0, duration=0.5) then reset_zoom(duration=0.5)
-        assert cam._target == resolver.entities["guard"]
+        # and restored target to player
+        assert cam._target == resolver.entities["player"]
         # Update camera interpolation to complete reset
         cam.update(dt=0.6)
         assert cam.get_zoom() == 1.0
@@ -95,10 +96,12 @@ class TestCameraZoomEffects:
         view.ink_runner = MagicMock()
         view.scene_manager = DummyEntityResolver()
 
+        view.player = view.scene_manager.get_entity(entity_id="player")
         cam = CameraController(
             viewport_size=Dimension(width=1280, height=720),
             world_size=Dimension(width=3840, height=720),
         )
+        cam.set_target(target=view.player)
         view.camera_controller = cam
 
         # Mock evaluate_knot returning CAMERA_ZOOM event
@@ -121,3 +124,4 @@ class TestCameraZoomEffects:
         view.trigger_dialog_or_knot(dialog_payload="ink:reset_view")
         cam.update(dt=0.6)
         assert cam.get_zoom() == pytest.approx(1.0)
+        assert cam._target == view.player

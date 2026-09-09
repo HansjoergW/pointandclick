@@ -209,6 +209,8 @@ def _handle_camera_zoom(*, event_arg: str, context: Any, **kwargs: Any) -> None:
 @register_ink_event(event_name="CAMERA_RESET")
 def _handle_camera_reset(*, event_arg: str, context: Any, **kwargs: Any) -> None:
     dur_val = float(event_arg.strip()) if event_arg and event_arg.strip() else 0.8
+    if hasattr(context, "player") and context.player and hasattr(context, "camera_controller"):
+        context.camera_controller.set_target(target=context.player)
     context.camera_controller.reset_zoom(duration=dur_val)
 
 
