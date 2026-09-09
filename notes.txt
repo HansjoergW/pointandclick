@@ -9,6 +9,9 @@ next steps:
   und so dem agenten die analyse erleichtern und beschleunigen
   -> Geplant in TASK-108 (Refactoring in modulare Coordinators: SceneTransition, Audio, SaveLoad, Interaction)
 
+- yaml - formattierung: stimmt nicht mit editor formattierung überein.
+  sollten für x/y Paare nicht explizit x: y: angegeben werden?
+
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.

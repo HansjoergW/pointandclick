@@ -245,7 +245,7 @@ def handle_camera_zoom(*, step: CutsceneStepCameraZoom, context: CutsceneContext
 
 @register_cutscene_step(action="camera_reset")
 def handle_camera_reset(*, step: CutsceneStepCameraReset, context: CutsceneContext) -> StepExecutionResultModel:
-    """Reset camera zoom back to 1.0.
+    """Reset camera zoom back to 1.0 and restore tracking to player if available.
 
     Args:
         step: The camera reset cutscene step model.
@@ -256,6 +256,9 @@ def handle_camera_reset(*, step: CutsceneStepCameraReset, context: CutsceneConte
     """
     camera = context.camera_resolver
     if camera:
+        player_ent = context.entity_resolver.get_entity(entity_id="player")
+        if player_ent is not None:
+            camera.set_target(target=player_ent)
         camera.reset_zoom(duration=step.duration)
     return StepExecutionResultModel(is_complete=True)
 

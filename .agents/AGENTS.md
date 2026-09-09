@@ -138,6 +138,7 @@ This workflow is strictly mandatory for any code modifications (except trivial c
   - You MUST halt and ask the USER for clarification immediately.
   - Upon clarification, you must update the domain glossary (`docs/domain/glossary.md`) or domain rules (`docs/domain/domain_rules.md`) first before proceeding with product requirements or code.
 - **Decision Traceability:** Document "why" decisions were made, not just "what" was changed.
+- **Token & Tool Efficiency:** Prevent redundant file inspections whenever possible. When preparing edits with `replace_file_content`, reuse code snippets already loaded in recent conversation context instead of re-inspecting the exact same line ranges repeatedly.
 
 ---
 
