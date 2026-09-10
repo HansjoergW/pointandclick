@@ -22,13 +22,18 @@ graph TD
         AssetsDir["assets/"]
     end
     
-    subgraph PACFramework["PACFramework Core Engine"]
+    subgraph PACFrameworkConfig["PACFramework Configuration"]
         Config["PACGameConfig"]
         Sub1["AssetConfig"]
         Sub2["WindowConfig"]
         Sub3["ResolutionConfig"]
         Sub4["I18nConfig"]
         Sub5["GameplayConfig"]
+    end
+
+    subgraph PACFrameworkBuilder["Engine Bootstrapping & Runtime Context"]
+        Builder["GameEnvironmentBuilder"]
+        Context["GameContext (Core Subsystems)"]
     end
 
     subgraph Runtime["Presentation & Gameplay Loop"]
@@ -43,10 +48,11 @@ graph TD
     Config --> Sub4
     Config --> Sub5
 
-
     Config --> Win
-    Config --> View
-    AssetsDir -->|Auto-Resolved Paths| View
+    Config --> Builder
+    Builder -->|builds & wires| Context
+    Builder -->|builds view & attaches context| View
+    AssetsDir -->|Auto-Resolved Paths| Builder
 ```
 
 ---
@@ -199,7 +205,8 @@ Dank `PACGameConfig.from_file` (unterstützt YAML und JSON) reduziert sich die `
 
 from pathlib import Path
 import arcade
-from pacframework import PACGameConfig, PACGameplayView
+from pacframework.builder.environment_builder import GameEnvironmentBuilder
+from pacframework.core.engine import PACGameConfig
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -211,14 +218,13 @@ class GameWindow(arcade.Window):
         config_file = config_path or (PROJECT_ROOT / "assets" / "config" / "game_config.json")
         self.game_config: PACGameConfig = PACGameConfig.from_file(config_file, base_dir=PROJECT_ROOT)
 
-
         super().__init__(
             self.game_config.window_width,
             self.game_config.window_height,
             self.game_config.screen_title,
             fullscreen=self.game_config.fullscreen,
         )
-        self.gameplay_view = PACGameplayView(self.game_config)
+        self.gameplay_view = GameEnvironmentBuilder.build(config=self.game_config)
 
     def setup(self) -> None:
         self.show_view(self.gameplay_view)

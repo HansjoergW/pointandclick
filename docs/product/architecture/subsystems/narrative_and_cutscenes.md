@@ -86,10 +86,9 @@ sequenceDiagram
 
 ## 3. Schichten-Zuordnung
 
-| Schicht | Modul | Klasse | Verantwortung |
-| :--- | :--- | :--- | :--- |
 | **Core** | `core/narrative/ink_runner.py` | `InkRunner` | Kapselt die Blade-Ink Story-Engine, Variablen und Verzweigungen. |
 | **Core** | `core/narrative/cutscenes/models.py` | `CutsceneModel`, `CutsceneStep*Model` | Pydantic-Schemas für alle Cutscene-Aktionen. |
 | **Core** | `core/narrative/cutscene_runner.py` | `CutsceneRunner` | Zustandsautomat zur synchronen und asynchronen Schrittabarbeitung. |
+| **Presentation** | `presentation/coordinators/narrative_coordinator.py` | `NarrativeCoordinator` | Orchestriert Dialogauswertung, Event-Splitting (immediate vs. deferred `CHANGE_SCENE`) und Textlokalisierung. |
 | **Presentation** | `presentation/ui/dialog_ui.py` | `DefaultDialogUI` | UI-Overlay für Dialogboxen, Textumbrüche und klickbare Antwort-Buttons. |
 | **Editor** | `editor/timeline/` | `CutsceneTimelineView` | (Zukunft) Visueller Sequencer zum Arrangieren von Cutscenes auf einer Zeitachse. |

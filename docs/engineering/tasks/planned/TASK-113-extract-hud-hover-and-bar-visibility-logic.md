@@ -10,7 +10,7 @@ conversation_id: "2e7fe33b-3dc8-4464-9092-e2cb85f97653"
 references:
   requirement: null
   bug_report: null
-  adr: null
+  adr: ARC-ADR-008-GAME-CONTEXT-AND-ENVIRONMENT-BUILDER
 ---
 
 # TASK-113: Extract HUD Hover and Bar Visibility Logic into HUDVisibilityController
@@ -21,7 +21,7 @@ references:
 - **References:** 
   - Requirement: null
   - Bug Report: null
-  - ADR (Architecture Decision Record): null
+  - ADR (Architecture Decision Record): [docs/product/architecture/adr/ADR-008-game-context-and-environment-builder.md](../../../product/architecture/adr/ADR-008-game-context-and-environment-builder.md)
   - Active Guidelines: [docs/engineering/guidelines/architecture/layers_module_guideline.md](../../../engineering/guidelines/architecture/layers_module_guideline.md)
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `2e7fe33b-3dc8-4464-9092-e2cb85f97653`

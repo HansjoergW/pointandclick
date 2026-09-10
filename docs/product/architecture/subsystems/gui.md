@@ -261,3 +261,13 @@ Zusätzlich zu unidirektionalen Commands nutzt das GUI-Subsystem die zentrale **
 - **UI-Zustandsänderungen zu publizieren:** z. B. `PauseStateChangedEvent(is_paused=True)` informiert den Audio-Coordinator automatisch darüber, den Master-Bus zu muten, ohne dass die View oder der Pause-Dialog direkte Methoden aufrufen müssen.
 - **Benutzer-Hooks zu ermöglichen:** Entwickler können z. B. auf `GameSavedEvent` reagieren, um eigene Benachrichtigungen (Toasts) oder Cloud-Syncs anzustoßen.
 - **Entfernung von View-Middle-Man-Methoden:** Weder UI-Widgets noch Coordinators rufen Weiterleitungsmethoden auf `PACGameplayView` auf. Alle Interaktionen laufen entkoppelt über den `EventBus`.
+
+---
+
+## 8. HUD Edge-Hover Steuerung (`HUDVisibilityController`)
+
+Um die Sichtbarkeit temporärer HUD-Leisten (obere Menüleiste, untere Inventarleiste) sauber von der View-Logik zu trennen, kapselt der **`HUDVisibilityController`** (`pacframework.presentation.ui.hud_visibility_controller`) die Koordinaten- und Schwellenwertprüfungen:
+- **Obere Menüleiste (`menu_ui`):** Aktivierung bei Annäherung des Mauszeigers an den oberen Bildschirmrand (`top_trigger_y`), Ausblenden bei Unterschreiten der Hysterese-Kante (`top_hide_y`).
+- **Untere Inventarleiste (`inventory_ui`):** Aktivierung bei Annäherung an den unteren Bildschirmrand (`bot_trigger_y`), Ausblenden bei Überschreiten von `bot_hide_y`.
+- **Dialog-Unterdrückung:** Wenn ein blockierender Dialog aktiv ist (`dialog_ui.active`), wird die Inventarleiste automatisch deaktiviert, um Interaktionskonflikte zu vermeiden.
+

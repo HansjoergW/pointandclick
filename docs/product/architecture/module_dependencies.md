@@ -22,12 +22,15 @@ graph TD
 
     subgraph Framework_Layer ["Point & Click Framework (src/pacframework/)"]
         CLIMod["cli (Click CLI & commands)"]
+        BuilderMod["builder (GameEnvironmentBuilder)"]
+        ContextMod["core.context (GameContext)"]
         ViewsMod["presentation.views (PACGameplayView)"]
-        CoordMod["presentation.coordinators (Scene, Audio, SaveLoad, Interaction)"]
+        CoordMod["presentation.coordinators (Scene, Audio, SaveLoad, Interaction, Narrative)"]
+        HUDCtrlMod["presentation.ui (HUDVisibilityController, Modals, Bars)"]
         EventMod["presentation.events (EventBus & Typed Events)"]
         CmdMod["presentation.commands (GameCommands & Dispatcher)"]
         SceneMod["scene (SceneManager, Inventory, Entities)"]
-        UIMod["ui (DialogUI)"]
+        UIMod["ui (DialogUI, PriorityUIManager)"]
         NavMod["navigation (Pathfinding, Geometry)"]
         NarrativeMod["narrative (InkRunner)"]
         AnimMod["animation (Sprite/Sheet Rendering)"]
@@ -39,12 +42,18 @@ graph TD
     end
 
     %% Dependencies
-    GameMain --> ViewsMod
+    GameMain --> BuilderMod
     GameMain --> CoreConfig
+    BuilderMod --> CoreConfig
+    BuilderMod --> ContextMod
+    BuilderMod --> ViewsMod
+    BuilderMod --> UIMod
     CLIMod --> CoreConfig
     CLIMod --> SceneMod
     CLIMod --> ViewsMod
+    ViewsMod --> ContextMod
     ViewsMod --> CoordMod
+    ViewsMod --> HUDCtrlMod
     ViewsMod --> EventMod
     ViewsMod --> UIMod
     ViewsMod --> ExceptionsMod
