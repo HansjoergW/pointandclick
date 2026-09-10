@@ -5,11 +5,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, Protocol
 
 if TYPE_CHECKING:
+    from pacframework.core.events.bus import EventBus
     from pacframework.presentation.coordinators.audio_coordinator import GameplayAudioCoordinator
     from pacframework.presentation.coordinators.interaction_coordinator import InteractionCoordinator
     from pacframework.presentation.coordinators.save_load_coordinator import SaveLoadCoordinator
     from pacframework.presentation.coordinators.scene_coordinator import SceneTransitionCoordinator
-    from pacframework.presentation.events.bus import EventBus
     from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 

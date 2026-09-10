@@ -1,6 +1,6 @@
 """Unit tests for EventBus publish/subscribe registry."""
 
-from pacframework.presentation.events.bus import EventBus
+from pacframework.core.events.bus import EventBus
 from pacframework.presentation.events.events import (
     SceneChangedEvent,
     SceneChangeRequestedEvent,

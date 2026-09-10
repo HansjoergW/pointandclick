@@ -1,9 +1,8 @@
 """Event system for the pacframework presentation layer.
 
-Exposes EventBus, standard request events, and standard notification events.
+Exposes standard request events and standard notification events.
 """
 
-from pacframework.presentation.events.bus import EventBus
 from pacframework.presentation.events.events import (
     DialogType,
     GameLoadedEvent,
@@ -22,7 +21,6 @@ from pacframework.presentation.events.events import (
 
 __all__ = [
     "DialogType",
-    "EventBus",
     "GameLoadedEvent",
     "GameSavedEvent",
     "HotspotInteractedEvent",

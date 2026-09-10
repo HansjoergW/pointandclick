@@ -7,34 +7,13 @@ from typing import Any
 
 import arcade
 
-from pacframework.core.audio import AudioManager
+from pacframework.core.context import GameContext
 from pacframework.core.engine import PACGameConfig
-from pacframework.core.i18n.localization_manager import LocalizationManager
-from pacframework.core.inventory import InventoryManager
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
-from pacframework.core.narrative.ink_runner import InkRunner
-from pacframework.core.navigation.geometry import Dimension, Point, Updatable
-from pacframework.core.registries.hotspot_action import (
-    HotspotActionRegistry,
-)
-from pacframework.core.registries.hotspot_action import (
-    hotspot_action_registry as hotspot_action_registry_singleton,
-)
-from pacframework.core.registries.ink_event import (
-    InkEventRegistry,
-)
+from pacframework.core.navigation.geometry import Dimension, Updatable
 from pacframework.core.registries.ink_event import (
     ink_event_registry as ink_event_registry_singleton,
 )
-from pacframework.core.registries.input import (
-    InputActionRegistry,
-)
-from pacframework.core.registries.input import (
-    input_action_registry as input_action_registry_singleton,
-)
-from pacframework.core.savegame import SaveGameManager
-from pacframework.core.scene.entities import PlayerCharacterEntity
-from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.commands.base import CommandContext
 from pacframework.presentation.commands.dispatcher import CommandDispatcher
@@ -44,7 +23,6 @@ from pacframework.presentation.coordinators.save_load_coordinator import SaveLoa
 from pacframework.presentation.coordinators.scene_coordinator import SceneTransitionCoordinator
 from pacframework.presentation.events import (
     DialogType,
-    EventBus,
     LoadGameRequestedEvent,
     OpenDialogRequestedEvent,
     PauseStateChangedEvent,
@@ -55,20 +33,11 @@ from pacframework.presentation.events import (
     TogglePauseRequestedEvent,
 )
 from pacframework.presentation.ui.container import UIContainer
-from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
-from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 from pacframework.presentation.ui.manager import PriorityUIManager
-from pacframework.presentation.ui.menu_ui import DefaultMenuUI
 from pacframework.presentation.ui.pause_dialog import PauseModalUI
-from pacframework.presentation.ui.protocols import (
-    DialogUIProtocol,
-    InventoryUIProtocol,
-    MenuUIProtocol,
-)
 from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
 from pacframework.presentation.ui.scene_section import SceneSection
 from pacframework.presentation.viewport import ViewportManager
-from pacframework.rendering.animation.lpc import LPCSpriteSheet
 
 logger = logging.getLogger(__name__)
 
@@ -79,57 +48,51 @@ class PACGameplayView(arcade.View):
     def __init__(
         self,
         *,
-        config: PACGameConfig,
-        event_bus: EventBus | None = None,
-        scene_manager: SceneManager | None = None,
-        inventory: InventoryManager | None = None,
-        player: PlayerCharacterEntity | None = None,
-        ink_runner: InkRunner | None = None,
+        context: GameContext,
+        ui_manager: PriorityUIManager,
+        ui_container: UIContainer,
+        save_load_dialog: SaveLoadModalUI,
+        pause_dialog: PauseModalUI,
         cutscene_runner: CutsceneRunner | None = None,
-        loc: LocalizationManager | None = None,
-        save_manager: SaveGameManager | None = None,
-        audio_manager: AudioManager | None = None,
-        ui: UIContainer | None = None,
-        ui_manager: PriorityUIManager | None = None,
-        dialog_ui: DialogUIProtocol | None = None,
-        inventory_ui: InventoryUIProtocol | None = None,
-        menu_ui: MenuUIProtocol | None = None,
-        ink_event_registry: InkEventRegistry | None = None,
-        hotspot_action_registry: HotspotActionRegistry | None = None,
-        input_action_registry: InputActionRegistry | None = None,
     ) -> None:
-        """Initialize the PACGameplayView with configuration and injected or defaulted subsystems."""
+        """Initialize the PACGameplayView with a GameContext and pre-assembled UI components.
+
+        Args:
+            context: Pre-constructed GameContext holding all core engine subsystems.
+            ui_manager: PriorityUIManager for modal and bar input dispatching.
+            ui_container: Pre-assembled UIContainer holding dialog, inventory, and menu bars.
+            save_load_dialog: SaveLoadModalUI modal dialog instance.
+            pause_dialog: PauseModalUI modal dialog instance.
+            cutscene_runner: Optional CutsceneRunner instance.
+        """
         try:
             super().__init__()
         except RuntimeError:
             self.window = None  # type: ignore[assignment]
-        self.config: PACGameConfig = config
 
-        self.event_bus: EventBus = event_bus or EventBus()
-        self.ui_manager = ui_manager or PriorityUIManager()
+        self.context: GameContext = context
+        self.config: PACGameConfig = context.config
 
-        self.loc = self._init_localization(config=config, loc=loc)
-        self.ink_runner = ink_runner or InkRunner()
-        self.scene_manager = self._init_scene_manager(config=config, scene_manager=scene_manager)
-        self.inventory = self._init_inventory(config=config, inventory=inventory)
-        self.player = self._init_player(config=config, player=player)
-        self.save_manager = save_manager or SaveGameManager(save_dir=config.save_directory, max_slots=config.max_slots)
-        self.ink_event_registry = ink_event_registry or ink_event_registry_singleton
-        self.hotspot_action_registry = hotspot_action_registry or hotspot_action_registry_singleton
-        self.input_action_registry = (
-            input_action_registry if input_action_registry is not None else input_action_registry_singleton.copy()
-        )
-        if hasattr(config, "controls") and config.controls and config.controls.keybindings:
-            self.input_action_registry.apply_config(keybindings=config.controls.keybindings)
-        self.audio = audio_manager or AudioManager(
-            master_volume=config.audio.master_volume,
-            music_volume=config.audio.music_volume,
-            ambience_volume=config.audio.ambience_volume,
-            sfx_volume=config.audio.sfx_volume,
-            ui_volume=config.audio.ui_volume,
-            voice_volume=config.audio.voice_volume,
-            muted=config.audio.mute,
-        )
+        # Subsystem references exposed for presentation/gameplay layer
+        self.event_bus = self.context.event_bus
+        self.scene_manager = self.context.scene_manager
+        self.inventory = self.context.inventory
+        self.player = self.context.player
+        self.audio = self.context.audio
+        self.save_manager = self.context.save_manager
+        self.ink_runner = self.context.ink_runner
+        self.loc = self.context.loc
+        self.ink_event_registry = self.context.ink_event_registry
+        self.hotspot_action_registry = self.context.hotspot_action_registry
+        self.input_action_registry = self.context.input_action_registry
+
+        self.ui_manager = ui_manager
+        self.save_load_dialog = save_load_dialog
+        self.pause_dialog = pause_dialog
+        self.dialog_ui = ui_container.dialog_ui
+        self.inventory_ui = ui_container.inventory_ui
+        self.menu_ui = ui_container.menu_ui
+
         self.playtime_seconds: float = 0.0
 
         # Initialize focused presentation coordinators wired to EventBus
@@ -149,130 +112,8 @@ class PACGameplayView(arcade.View):
         )
         self.command_dispatcher = CommandDispatcher(context=self.command_context)
 
-        self._init_ui_subsystems(config=config, ui=ui, dialog_ui=dialog_ui, inventory_ui=inventory_ui, menu_ui=menu_ui)
-        self._init_viewports_and_cameras(config=config, cutscene_runner=cutscene_runner)
+        self._init_viewports_and_cameras(config=self.config, cutscene_runner=cutscene_runner)
         self._subscribe_event_bus()
-
-    def _init_localization(
-        self,
-        *,
-        config: PACGameConfig,
-        loc: LocalizationManager | None,
-    ) -> LocalizationManager | None:
-        if loc is not None:
-            return loc
-        if config.i18n_dir is not None:
-            return LocalizationManager(i18n_dir=config.i18n_dir, default_language=config.default_language)
-        return None
-
-    def _init_scene_manager(
-        self,
-        *,
-        config: PACGameConfig,
-        scene_manager: SceneManager | None,
-    ) -> SceneManager:
-        mgr = scene_manager or SceneManager(
-            scenes_path=config.scenes_dir,
-            assets_path=config.assets_dir,
-            condition_evaluator=lambda var_name: self.evaluate_condition_variable(var_name=var_name),
-        )
-        if mgr.condition_evaluator is None:
-            mgr.condition_evaluator = lambda var_name: self.evaluate_condition_variable(var_name=var_name)
-        return mgr
-
-    def _init_inventory(
-        self,
-        *,
-        config: PACGameConfig,
-        inventory: InventoryManager | None,
-    ) -> InventoryManager:
-        inv = inventory or InventoryManager(items_file=config.items_file, loc=self.loc)
-        if inv.loc is None and self.loc is not None:
-            inv.loc = self.loc
-        return inv
-
-    def _init_player(
-        self,
-        *,
-        config: PACGameConfig,
-        player: PlayerCharacterEntity | None,
-    ) -> PlayerCharacterEntity:
-        if player is not None:
-            return player
-        animator = LPCSpriteSheet(sheet_path=config.player_spritesheet)
-        start_x, start_y = config.player_start_position
-        return PlayerCharacterEntity(position=Point(x=start_x, y=start_y), animator=animator)
-
-    def _init_ui_subsystems(
-        self,
-        *,
-        config: PACGameConfig,
-        ui: UIContainer | None,
-        dialog_ui: DialogUIProtocol | None,
-        inventory_ui: InventoryUIProtocol | None,
-        menu_ui: MenuUIProtocol | None,
-    ) -> None:
-        def _handle_dialog_close() -> None:
-            if self.ui_manager.has_active_modal():
-                self.ui_manager.pop_modal()
-
-        self.save_load_dialog = SaveLoadModalUI(
-            save_manager=self.save_manager,
-            screen_width=config.virtual_width,
-            screen_height=config.virtual_height,
-            loc=self.loc,
-            on_save_slot=lambda slot_id: self.event_bus.publish(event=SaveGameRequestedEvent(slot_id=slot_id)),
-            on_load_slot=lambda slot_id: self.event_bus.publish(event=LoadGameRequestedEvent(slot_id=slot_id)),
-            on_close=_handle_dialog_close,
-        )
-
-        def _handle_pause_close() -> None:
-            self.event_bus.publish(event=PauseStateChangedEvent(is_paused=False))
-            _handle_dialog_close()
-
-        self.pause_dialog = PauseModalUI(
-            screen_width=config.virtual_width,
-            screen_height=config.virtual_height,
-            loc=self.loc,
-            on_close=_handle_pause_close,
-        )
-
-        if ui is not None:
-            self.dialog_ui = ui.dialog_ui
-            self.inventory_ui = ui.inventory_ui
-            self.menu_ui = ui.menu_ui
-        else:
-            self.dialog_ui = dialog_ui or DefaultDialogUI(
-                box_height=90, margin=10, screen_width=config.virtual_width, loc=self.loc
-            )
-            self.inventory_ui = inventory_ui or DefaultInventoryUI(
-                inventory=self.inventory,
-                bar_height=45,
-                slot_width=110,
-                screen_size=(config.virtual_width, config.virtual_height),
-                loc=self.loc,
-            )
-            self.menu_ui = menu_ui or DefaultMenuUI(
-                bar_height=35,
-                screen_width=config.virtual_width,
-                screen_height=config.virtual_height,
-                loc=self.loc,
-                on_save=lambda: self.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.SAVE)),
-                on_load=lambda: self.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.LOAD)),
-                on_pause=lambda: self.event_bus.publish(event=TogglePauseRequestedEvent()),
-                on_action_sound=lambda: (
-                    self.audio.play_ui(file_path=self._resolve_audio_path(path_str=self.config.audio.ui_click_sound))
-                    if hasattr(self, "audio") and self.audio and self.config.audio.ui_click_sound
-                    else None
-                ),
-            )
-
-        # Register UI elements with PriorityUIManager
-        self.ui_manager.register_element(element=self.inventory_ui)
-        self.ui_manager.register_element(element=self.menu_ui)
-        self.ui_manager.register_element(element=self.dialog_ui)
-        self.ui_manager.register_element(element=self.save_load_dialog)
-        self.ui_manager.register_element(element=self.pause_dialog)
 
     def _init_viewports_and_cameras(
         self,

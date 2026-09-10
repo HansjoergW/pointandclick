@@ -237,6 +237,7 @@ class SceneModel(BaseModel): ...
 - `*Drawable`: Scene runtime components binding model + entity to a renderer (`AnimatedSpriteDrawable`, `StaticImageDrawable`).
 - `*Overlay`: Diagnostic or debug visualizations (`WalkboxDebugOverlay`, `HotspotDebugOverlay`).
 - `*Gizmo`: Interactive editor manipulation tools (`PolygonVertexGizmo`).
+- `*Context`: Runtime containers holding references to active engine subsystems (`GameContext`, `CommandContext`).
 
 ### Examples
 #### Good

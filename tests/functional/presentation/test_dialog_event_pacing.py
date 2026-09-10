@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from pacframework.builder.environment_builder import GameEnvironmentBuilder
 from pacframework.core.engine import AssetConfig, PACGameConfig
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
@@ -18,7 +19,7 @@ class TestDialogEventPacing:
             assets=AssetConfig(assets_dir=tmp_path / "assets"),
         )
         mock_inv = MagicMock()
-        view = PACGameplayView(config=config, inventory=mock_inv)
+        view = GameEnvironmentBuilder.build(config=config, inventory=mock_inv)
         view.scene_manager = MagicMock()
         view.ink_runner = MagicMock()
         view.change_scene = MagicMock()

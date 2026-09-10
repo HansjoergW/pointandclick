@@ -6,8 +6,9 @@ import logging
 from typing import TYPE_CHECKING, Any
 
 from pacframework.core.audio.models import AudioBus
+from pacframework.core.events.bus import EventBus
 from pacframework.core.navigation.geometry import Point
-from pacframework.presentation.events import EventBus, PauseStateChangedEvent
+from pacframework.presentation.events import PauseStateChangedEvent
 
 if TYPE_CHECKING:
     from pathlib import Path

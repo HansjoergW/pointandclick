@@ -3,6 +3,7 @@ from pathlib import Path
 import arcade
 import pytest
 
+from pacframework.builder.environment_builder import GameEnvironmentBuilder
 from pacframework.core.engine.asset_config import AssetConfig
 from pacframework.core.engine.game_config import PACGameConfig
 from pacframework.core.engine.gameplay_config import GameplayConfig
@@ -53,7 +54,7 @@ def test_hotspot_click_triggers_walk_and_action(game_config: PACGameConfig):
         - Dialogue text contains instructions regarding the secondary scene and key.
     """
     win = arcade.Window(width=640, height=360, visible=False)
-    view = PACGameplayView(config=game_config)
+    view = GameEnvironmentBuilder.build(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
@@ -100,7 +101,7 @@ def test_wrong_item_on_door(game_config: PACGameConfig):
         - Selected item is deselected.
     """
     win = arcade.Window(width=640, height=360, visible=False)
-    view = PACGameplayView(config=game_config)
+    view = GameEnvironmentBuilder.build(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
@@ -145,7 +146,7 @@ def test_correct_item_on_door(game_config: PACGameConfig):
         - Story flag for unlocked door is set in Ink state.
     """
     win = arcade.Window(width=640, height=360, visible=False)
-    view = PACGameplayView(config=game_config)
+    view = GameEnvironmentBuilder.build(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
@@ -188,7 +189,7 @@ def test_normal_click_locked_door_does_not_open(game_config: PACGameConfig):
         - Scene remains 'scene_primary'.
     """
     win = arcade.Window(width=640, height=360, visible=False)
-    view = PACGameplayView(config=game_config)
+    view = GameEnvironmentBuilder.build(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
@@ -264,7 +265,7 @@ def test_full_mvp_game_loop(game_config: PACGameConfig):
         - All scene transitions, item additions, and cutscenes resolve in sequence successfully.
     """
     win = arcade.Window(width=640, height=360, visible=False)
-    view = PACGameplayView(config=game_config)
+    view = GameEnvironmentBuilder.build(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
@@ -318,7 +319,7 @@ def test_camera_zoom_interpolates_during_dialogue(game_config: PACGameConfig):
         - Camera zoom factor increases progressively and completes at 1.5.
     """
     win = arcade.Window(width=640, height=360, visible=False)
-    view = PACGameplayView(config=game_config)
+    view = GameEnvironmentBuilder.build(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
@@ -363,7 +364,7 @@ def test_scene_transition_rebinds_camera_target_to_player(game_config: PACGameCo
         - CameraController tracking target is reset to view.player.
     """
     win = arcade.Window(width=640, height=360, visible=False)
-    view = PACGameplayView(config=game_config)
+    view = GameEnvironmentBuilder.build(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
