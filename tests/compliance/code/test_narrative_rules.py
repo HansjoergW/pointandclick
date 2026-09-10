@@ -25,14 +25,16 @@ def test_ink_runner_encapsulates_story_state() -> None:
 @pytest.mark.compliance(rule="CDE-INK-002", check="CDE-INK-002-C-01")
 def test_hotspot_action_resolution_is_declarative() -> None:
     """Verifies that hotspot actions are dynamically dispatched from models without hardcoded dialogs."""
-    gameplay_view_file = SRC_DIR / "presentation" / "views" / "gameplay_view.py"
-    assert gameplay_view_file.exists(), "gameplay_view.py must exist."
+    interaction_coord_file = SRC_DIR / "presentation" / "coordinators" / "interaction_coordinator.py"
+    assert interaction_coord_file.exists(), "interaction_coordinator.py must exist."
 
-    content = gameplay_view_file.read_text(encoding="utf-8")
-    assert "_resolve_hotspot_action_payload" in content, (
-        "Gameplay view must dynamically resolve action payloads from hotspot action maps."
+    content = interaction_coord_file.read_text(encoding="utf-8")
+    assert "resolve_hotspot_action_payload" in content, (
+        "InteractionCoordinator must dynamically resolve action payloads from hotspot action maps."
     )
-    assert "_execute_hotspot_action" in content, "Gameplay view must execute parsed hotspot actions dynamically."
+    assert "execute_hotspot_action" in content, (
+        "InteractionCoordinator must execute parsed hotspot actions dynamically."
+    )
 
 
 def _find_forbidden_literals(node: ast.AST, forbidden_literals: tuple[str, ...]) -> list[str]:

@@ -1,9 +1,7 @@
 """PACGameplayView — Core gameplay orchestration view in the PAC Framework."""
 
-import contextlib
 import logging
 from pathlib import Path
-from typing import Any
 
 import arcade
 
@@ -11,14 +9,12 @@ from pacframework.core.context import GameContext
 from pacframework.core.engine import PACGameConfig
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.navigation.geometry import Dimension, Updatable
-from pacframework.core.registries.ink_event import (
-    ink_event_registry as ink_event_registry_singleton,
-)
 from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.commands.base import CommandContext
 from pacframework.presentation.commands.dispatcher import CommandDispatcher
 from pacframework.presentation.coordinators.audio_coordinator import GameplayAudioCoordinator
 from pacframework.presentation.coordinators.interaction_coordinator import InteractionCoordinator
+from pacframework.presentation.coordinators.narrative_coordinator import NarrativeCoordinator
 from pacframework.presentation.coordinators.save_load_coordinator import SaveLoadCoordinator
 from pacframework.presentation.coordinators.scene_coordinator import SceneTransitionCoordinator
 from pacframework.presentation.events import (
@@ -100,6 +96,7 @@ class PACGameplayView(arcade.View):
         self.audio_coordinator = GameplayAudioCoordinator(view=self, event_bus=self.event_bus)
         self.save_load_coordinator = SaveLoadCoordinator(view=self, event_bus=self.event_bus)
         self.interaction_coordinator = InteractionCoordinator(view=self, event_bus=self.event_bus)
+        self.narrative_coordinator = NarrativeCoordinator(view=self, event_bus=self.event_bus)
 
         # Initialize presentation command infrastructure
         self.command_context = CommandContext(
@@ -108,6 +105,7 @@ class PACGameplayView(arcade.View):
             audio_coordinator=self.audio_coordinator,
             save_load_coordinator=self.save_load_coordinator,
             interaction_coordinator=self.interaction_coordinator,
+            narrative_coordinator=self.narrative_coordinator,
             event_bus=self.event_bus,
         )
         self.command_dispatcher = CommandDispatcher(context=self.command_context)
@@ -158,8 +156,10 @@ class PACGameplayView(arcade.View):
         self.cutscene_runner = cutscene_runner or CutsceneRunner(
             entity_resolver=self.scene_manager,
             camera_resolver=self.camera_controller,
-            dialog_trigger_fn=lambda *, dialog_payload, speaker_name=None: self.trigger_dialog_or_knot(
-                dialog_payload=dialog_payload, speaker_name=speaker_name
+            dialog_trigger_fn=lambda *, dialog_payload, speaker_name=None: (
+                self.narrative_coordinator.trigger_dialog_or_knot(
+                    dialog_payload=dialog_payload, speaker_name=speaker_name
+                )
             ),
             is_dialog_active_fn=lambda: getattr(self.dialog_ui, "active", getattr(self.dialog_ui, "is_active", False)),
         )
@@ -279,25 +279,6 @@ class PACGameplayView(arcade.View):
         if event.dialog_type == DialogType.PAUSE:
             self._handle_toggle_pause(event=TogglePauseRequestedEvent())
 
-    def evaluate_condition_variable(self, *, var_name: str) -> bool:
-        """Resolve condition variable against Ink story state or inventory fallback.
-
-        Args:
-            var_name: Name of the variable (e.g. 'has_ring', 'door_unlocked').
-
-        Returns:
-            Boolean state of the variable.
-        """
-        if self.ink_runner and self.ink_runner.story:
-            with contextlib.suppress(Exception):
-                return bool(self.ink_runner.get_variable(var_name=var_name))
-
-        if var_name.startswith("has_") and hasattr(self, "inventory"):
-            item_id = var_name[4:]
-            return self.inventory.has_item(item_id=item_id)
-
-        return False
-
     def _resolve_audio_path(self, *, path_str: str) -> Path:
         p = Path(path_str)
         if p.is_absolute():
@@ -309,66 +290,17 @@ class PACGameplayView(arcade.View):
                 return candidate
         return self.config.assets_dir / p
 
-    def _handle_ink_event(self, *, event_name: str, event_arg: str) -> None:
-        """Dispatch Ink event to registered event handlers."""
-        registry = getattr(self, "ink_event_registry", None) or ink_event_registry_singleton
-        registry.dispatch(event_name=event_name, event_arg=event_arg, context=self)
-
-    def _evaluate_ink_dialog(self, *, knot_name: str, speaker_name: str | None) -> None:
-        try:
-            text_output, events = self.ink_runner.evaluate_knot(knot_name=knot_name)
-            immediate_events: list[tuple[str, str]] = []
-            deferred_events: list[tuple[str, str]] = []
-
-            for event_name, event_arg in events:
-                if event_name == "CHANGE_SCENE":
-                    deferred_events.append((event_name, event_arg))
-                else:
-                    immediate_events.append((event_name, event_arg))
-
-            # Process immediate events (audio, item additions, etc.)
-            for event_name, event_arg in immediate_events:
-                self._handle_ink_event(event_name=event_name, event_arg=event_arg)
-
-            if text_output and text_output.strip():
-                raw_text = text_output.strip()
-                resolved_text = self.loc.t(key=raw_text, default=raw_text) if self.loc else raw_text
-
-                def _on_dialog_advance() -> None:
-                    for d_event_name, d_event_arg in deferred_events:
-                        self._handle_ink_event(event_name=d_event_name, event_arg=d_event_arg)
-
-                self.dialog_ui.show_dialog(text=resolved_text, speaker=speaker_name, on_advance=_on_dialog_advance)
-            else:
-                for d_event_name, d_event_arg in deferred_events:
-                    self._handle_ink_event(event_name=d_event_name, event_arg=d_event_arg)
-
-        except Exception:
-            logger.exception("Failed to evaluate knot '%s'", knot_name)
-
     def trigger_dialog_or_knot(self, *, dialog_payload: str, speaker_name: str | None = None) -> None:
-        """Trigger dialogue box or Ink knot evaluation.
+        """Trigger dialogue box or Ink knot evaluation via NarrativeCoordinator.
 
         Args:
             dialog_payload: Text or 'ink:<knot_name>' identifier.
             speaker_name: Optional name of the speaker.
         """
-        resolved_speaker = (
-            self.loc.t(key=speaker_name, default=speaker_name) if self.loc and speaker_name else speaker_name
+        self.narrative_coordinator.trigger_dialog_or_knot(
+            dialog_payload=dialog_payload,
+            speaker_name=speaker_name,
         )
-        if dialog_payload.startswith("ink:"):
-            self._evaluate_ink_dialog(knot_name=dialog_payload[4:], speaker_name=resolved_speaker)
-        else:
-            resolved_text = self.loc.t(key=dialog_payload, default=dialog_payload) if self.loc else dialog_payload
-            self.dialog_ui.show_dialog(text=resolved_text, speaker=resolved_speaker)
-
-    def _resolve_hotspot_action_payload(self, *, hotspot: Any, selected_item: str | None = None) -> str | None:
-        """Resolve hotspot action payload via InteractionCoordinator."""
-        return self.interaction_coordinator.resolve_hotspot_action_payload(hotspot=hotspot, selected_item=selected_item)
-
-    def _execute_hotspot_action(self, *, action_payload: str, speaker_name: str | None = None) -> None:
-        """Execute resolved hotspot action via InteractionCoordinator."""
-        self.interaction_coordinator.execute_hotspot_action(action_payload=action_payload, speaker_name=speaker_name)
 
     def setup(self, *, starting_scene: str | None = None) -> None:
         """Initialize starting scene state, initial inventory items, preload audio, and load Ink story.

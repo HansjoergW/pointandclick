@@ -130,8 +130,8 @@ def test_evaluate_condition_variable(default_config: PACGameConfig):
     view.setup(starting_scene="scene_primary")
 
     # Inventory check fallback: has_key_secondary
-    assert view.evaluate_condition_variable(var_name="has_key_secondary") is True
-    assert view.evaluate_condition_variable(var_name="has_non_existent_item") is False
+    assert view.narrative_coordinator.evaluate_condition_variable(var_name="has_key_secondary") is True
+    assert view.narrative_coordinator.evaluate_condition_variable(var_name="has_non_existent_item") is False
 
 
 def test_pac_gameplay_view_camera_setup(default_config: PACGameConfig):
@@ -299,18 +299,22 @@ def test_pac_gameplay_view_audio_events_and_menu_sound(default_config: PACGameCo
         view.menu_ui.on_action_sound()
         assert len(driver.played_history) >= 1
 
-    # 2. Audio events via _handle_ink_event
-    view._handle_ink_event(event_name="PLAY_SFX", event_arg="sound/sfx1.wav")
-    view._handle_ink_event(event_name="PLAY_MUSIC", event_arg="music/bgm.wav")
-    view._handle_ink_event(event_name="PLAY_AMBIENCE", event_arg="ambience/wind.wav")
-    view._handle_ink_event(event_name="STOP_MUSIC", event_arg="")
-    view._handle_ink_event(event_name="STOP_AMBIENCE", event_arg="")
+    # 2. Audio events via narrative_coordinator.handle_ink_event
+    view.narrative_coordinator.handle_ink_event(event_name="PLAY_SFX", event_arg="sound/sfx1.wav")
+    view.narrative_coordinator.handle_ink_event(event_name="PLAY_MUSIC", event_arg="music/bgm.wav")
+    view.narrative_coordinator.handle_ink_event(event_name="PLAY_AMBIENCE", event_arg="ambience/wind.wav")
+    view.narrative_coordinator.handle_ink_event(event_name="STOP_MUSIC", event_arg="")
+    view.narrative_coordinator.handle_ink_event(event_name="STOP_AMBIENCE", event_arg="")
 
     # 3. Hotspot audio actions
-    view._execute_hotspot_action(action_payload="audio:play_sound:sound/click.wav", speaker_name=None)
-    view._execute_hotspot_action(action_payload="audio:play_music:music/theme.wav", speaker_name=None)
-    view._execute_hotspot_action(action_payload="audio:stop_music", speaker_name=None)
-    view._execute_hotspot_action(action_payload="audio:play_ui:ui/button.wav", speaker_name=None)
+    view.interaction_coordinator.execute_hotspot_action(
+        action_payload="audio:play_sound:sound/click.wav", speaker_name=None
+    )
+    view.interaction_coordinator.execute_hotspot_action(
+        action_payload="audio:play_music:music/theme.wav", speaker_name=None
+    )
+    view.interaction_coordinator.execute_hotspot_action(action_payload="audio:stop_music", speaker_name=None)
+    view.interaction_coordinator.execute_hotspot_action(action_payload="audio:play_ui:ui/button.wav", speaker_name=None)
 
     # 4. Update tick propagates to audio
     view.on_update(delta_time=0.1)

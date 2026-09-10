@@ -22,6 +22,17 @@ next steps:
 
 - pause stoppt den sound nicht.
 
+
+- warum benötigt es so etwas       
+        wir machen keine lazy initialisierung
+        wozu getattr call auf self?
+
+        coordinator = getattr(self, "narrative_coordinator", None)
+        if coordinator is not None:
+            return coordinator.evaluate_condition_variable(var_name=var_name)
+        return NarrativeCoordinator(view=self).evaluate_condition_variable(var_name=var_name)
+
+
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.
