@@ -22,6 +22,7 @@ next steps:
 
 - pause stoppt den sound nicht.
 
+- prüfen, ob nicht mehr signale über dne EventBus geschickt werden sollten, um die Komponenten mehr voneinander zu entkoppeln.
 
 Sonst:
 
