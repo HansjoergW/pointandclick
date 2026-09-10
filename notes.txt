@@ -20,6 +20,8 @@ next steps:
 - optimierungskill: analysiert die conversationen von tasks auf mögliches Optimierungspotential,
   z.B. of ein neuer Skill gewisse Dinge klarer machen könnte, oder was auch immer.
 
+- pause stoppt den sound nicht.
+
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.

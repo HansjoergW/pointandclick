@@ -2,7 +2,7 @@
 id: TASK-112
 title: Extract Narrative and Dialogue Orchestration to NarrativeCoordinator
 type: task
-status: planned
+status: ready_to_implement
 task_type: REFACTORING
 description: Extract Ink dialogue evaluation, deferred scene transitions, speaker translation, and dialogue event dispatching from PACGameplayView into a dedicated NarrativeCoordinator.
 tags: [task, refactoring, presentation, coordinators, narrative, dialogue, ink, architecture]
@@ -16,7 +16,7 @@ references:
 # TASK-112: Extract Narrative and Dialogue Orchestration to NarrativeCoordinator
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: null
@@ -40,20 +40,44 @@ references:
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-`PACGameplayView` currently houses dialogue orchestration methods such as `evaluate_condition_variable`, `_handle_ink_event`, `_evaluate_ink_dialog`, and `trigger_dialog_or_knot` (~60-80 lines). In line with the existing coordinator pattern (`SceneTransitionCoordinator`, `GameplayAudioCoordinator`, `SaveLoadCoordinator`, `InteractionCoordinator`), this narrative and dialogue handling should be encapsulated in a dedicated `NarrativeCoordinator` (or `DialogCoordinator`). It leverages the subsystems accessible via `GameContext` / `view`, further streamlining `PACGameplayView` and unifying coordinator responsibilities.
+`PACGameplayView` currently houses dialogue orchestration methods such as `evaluate_condition_variable`, `_handle_ink_event`, `_evaluate_ink_dialog`, and `trigger_dialog_or_knot` (~60-80 lines). In line with the existing coordinator pattern (`SceneTransitionCoordinator`, `GameplayAudioCoordinator`, `SaveLoadCoordinator`, `InteractionCoordinator`), this narrative and dialogue handling should be encapsulated in a dedicated `NarrativeCoordinator`. It leverages the subsystems accessible via `view`, further streamlining `PACGameplayView` and unifying coordinator responsibilities.
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] `NarrativeCoordinator` is implemented in `src/pacframework/presentation/coordinators/narrative_coordinator.py`.
 - [ ] Ink knot evaluation, event splitting (immediate vs. deferred `CHANGE_SCENE`), localized string resolution, and dialogue UI display are moved from `PACGameplayView` to `NarrativeCoordinator`.
-- [ ] `NarrativeCoordinator` subscribes to dialogue/narrative requests or is invoked via `CommandContext` / `EventBus`.
-- [ ] `PACGameplayView` delegates narrative calls to `narrative_coordinator`.
+- [ ] `NarrativeCoordinator` subscribes to `TriggerDialogRequestedEvent` via `EventBus` and is exposed through `CommandContext` as `narrative_coordinator`.
+- [ ] `PACGameplayView` delegates narrative calls (`trigger_dialog_or_knot`, `evaluate_condition_variable`) to `self.narrative_coordinator`.
+- [ ] `CutsceneRunner.dialog_trigger_fn` connects directly to `self.narrative_coordinator.trigger_dialog_or_knot`.
 - [ ] All existing dialog, ink, cutscene, and story tests pass without regressions.
+- [ ] Layer architecture (ARC-LAY) is maintained: `NarrativeCoordinator` resides strictly in the `presentation` layer and respects downward dependency flow.
 - [ ] Pyright type checking and 90%+ code coverage are maintained.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-- **Data Model Changes:** None.
-- **Interface & API Changes:** Introduce `NarrativeCoordinator` accepting `view`, `ink_runner`, `dialog_ui`, `loc`, `event_bus`, etc. Add to `CommandContext` if applicable.
-- **Design Decisions & Patterns:** Coordinator pattern consistent with `SceneTransitionCoordinator` and `GameplayAudioCoordinator`.
+- **Data Model & Events Changes:**
+  - Introduce `TriggerDialogRequestedEvent` in `src/pacframework/presentation/events/events.py`:
+    ```python
+    @dataclass(frozen=True, kw_only=True)
+    class TriggerDialogRequestedEvent:
+        """Request triggering a dialog message or Ink knot evaluation."""
+        dialog_payload: str
+        speaker_name: str | None = None
+    ```
+  - Export `TriggerDialogRequestedEvent` in `src/pacframework/presentation/events/__init__.py`.
+- **Interface & API Changes:**
+  - Introduce `NarrativeCoordinator` in `src/pacframework/presentation/coordinators/narrative_coordinator.py`:
+    ```python
+    class NarrativeCoordinator:
+        def __init__(self, *, view: PACGameplayView, event_bus: EventBus | None = None) -> None: ...
+        def trigger_dialog_or_knot(self, *, dialog_payload: str, speaker_name: str | None = None) -> None: ...
+        def evaluate_ink_dialog(self, *, knot_name: str, speaker_name: str | None = None) -> None: ...
+        def handle_ink_event(self, *, event_name: str, event_arg: str) -> None: ...
+        def evaluate_condition_variable(self, *, var_name: str) -> bool: ...
+    ```
+  - Export `NarrativeCoordinator` in `src/pacframework/presentation/coordinators/__init__.py`.
+  - Add `narrative_coordinator: NarrativeCoordinator | None = None` to `CommandContext` in `src/pacframework/presentation/commands/base.py`.
+- **Design Decisions & Patterns:**
+  - Presentation coordinator pattern consistent with `SceneTransitionCoordinator` and `GameplayAudioCoordinator`.
+  - `PACGameplayView` keeps `trigger_dialog_or_knot` and `evaluate_condition_variable` as thin delegator methods to fulfill the `HotspotActionContext` protocol without breaking core contracts.
 
 ---
 
@@ -61,11 +85,14 @@ references:
 
 ### 1. Architectural Alignment
 - [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [ ] The implementation strictly adheres to the linked Guidelines (especially ARC-LAY).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
+- [ ] **Component: Presentation / Events**
+  - [MODIFY] `src/pacframework/presentation/events/events.py`
+  - [MODIFY] `src/pacframework/presentation/events/__init__.py`
 - [ ] **Component: Presentation / Coordinators**
   - [NEW] `src/pacframework/presentation/coordinators/narrative_coordinator.py`
   - [MODIFY] `src/pacframework/presentation/coordinators/__init__.py`
