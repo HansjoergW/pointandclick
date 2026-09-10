@@ -333,6 +333,8 @@ def test_class_naming_conventions() -> None:
         "Loader",
         "Info",
         "Manifest",
+        "Context",
+        "Bus",
     )
     valid_rendering_suffixes = (
         "Renderer",

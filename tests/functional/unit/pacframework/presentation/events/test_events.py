@@ -3,8 +3,8 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+from pacframework.core.events.bus import EventBus
 from pacframework.core.navigation.geometry import Point
-from pacframework.presentation.events.bus import EventBus
 from pacframework.presentation.events.events import (
     DialogType,
     GameLoadedEvent,

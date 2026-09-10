@@ -8,9 +8,11 @@ import pacframework.core.navigation.controllers.stationary as _stationary  # ruf
 import pacframework.rendering.drawables.animated_sprite as _animated_sprite  # ruff: ignore[unused-import]
 import pacframework.rendering.drawables.moving_image as _moving_image  # ruff: ignore[unused-import]
 import pacframework.rendering.drawables.static_image as _static_image  # ruff: ignore[unused-import]
+from pacframework.builder.environment_builder import GameEnvironmentBuilder
+from pacframework.core.context import GameContext
 from pacframework.core.engine import PACGameConfig
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 __version__ = "0.1.0"
 
-__all__ = ["PACGameConfig", "PACGameplayView", "__version__"]
+__all__ = ["GameContext", "GameEnvironmentBuilder", "PACGameConfig", "PACGameplayView", "__version__"]

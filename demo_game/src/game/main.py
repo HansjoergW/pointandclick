@@ -8,7 +8,7 @@ from pathlib import Path
 
 import arcade
 
-from pacframework import PACGameConfig, PACGameplayView
+from pacframework import GameEnvironmentBuilder, PACGameConfig, PACGameplayView
 
 # Configure application-wide logging
 logging.basicConfig(
@@ -55,7 +55,7 @@ class GameWindow(arcade.Window):
             self.game_config.screen_title,
             visible,
         )
-        self.gameplay_view: PACGameplayView = PACGameplayView(config=self.game_config)
+        self.gameplay_view: PACGameplayView = GameEnvironmentBuilder.build(config=self.game_config)
 
     def setup(self) -> None:
         """Initialize and display starting view."""

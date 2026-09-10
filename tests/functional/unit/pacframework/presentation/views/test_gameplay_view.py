@@ -5,6 +5,7 @@ from pathlib import Path
 import arcade
 import pytest
 
+from pacframework.builder.environment_builder import GameEnvironmentBuilder
 from pacframework.core.engine.asset_config import AssetConfig
 from pacframework.core.engine.game_config import PACGameConfig
 from pacframework.core.engine.gameplay_config import GameplayConfig
@@ -47,7 +48,8 @@ def default_config() -> PACGameConfig:
 def test_mouse_motion_hover_bars(default_config: PACGameConfig):
     """Verify hover zones for menu bar and inventory bar dynamically computed."""
     win = arcade.Window(width=640, height=360, visible=False)
-    view = PACGameplayView(config=default_config)
+    view = GameEnvironmentBuilder.build(config=default_config)
+    assert isinstance(view, PACGameplayView)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
@@ -73,7 +75,7 @@ def test_mouse_motion_hover_bars(default_config: PACGameConfig):
 def test_gameplay_view_draw_and_clicks(default_config: PACGameConfig):
     """Verify draw calls, click routing and key events."""
     win = arcade.Window(width=640, height=360, visible=False)
-    view = PACGameplayView(config=default_config)
+    view = GameEnvironmentBuilder.build(config=default_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
@@ -116,7 +118,7 @@ def test_pac_gameplay_view_with_custom_ui_container(default_config: PACGameConfi
     menu_ui = DefaultMenuUI(bar_height=30, screen_width=640, screen_height=360)
     ui_container = UIContainer(dialog_ui=dialog_ui, inventory_ui=inventory_ui, menu_ui=menu_ui)
 
-    view = PACGameplayView(config=default_config, ui=ui_container)
+    view = GameEnvironmentBuilder.build(config=default_config, ui=ui_container)
     assert view.dialog_ui is dialog_ui
     assert view.inventory_ui is inventory_ui
     assert view.menu_ui is menu_ui
@@ -124,7 +126,7 @@ def test_pac_gameplay_view_with_custom_ui_container(default_config: PACGameConfi
 
 def test_evaluate_condition_variable(default_config: PACGameConfig):
     """Verify variable evaluation against Ink story and inventory state."""
-    view = PACGameplayView(config=default_config)
+    view = GameEnvironmentBuilder.build(config=default_config)
     view.setup(starting_scene="scene_primary")
 
     # Inventory check fallback: has_key_secondary
@@ -135,7 +137,7 @@ def test_evaluate_condition_variable(default_config: PACGameConfig):
 def test_pac_gameplay_view_camera_setup(default_config: PACGameConfig):
     """Verify dual camera setup with active window and headless fallback."""
     # 1. Headless instantiation (no window) -> graceful fallback
-    view_headless = PACGameplayView(config=default_config)
+    view_headless = GameEnvironmentBuilder.build(config=default_config)
     assert view_headless.world_camera is None
     assert view_headless.gui_camera is None
     assert view_headless.virtual_width == 640
@@ -143,7 +145,7 @@ def test_pac_gameplay_view_camera_setup(default_config: PACGameConfig):
 
     # 2. Windowed instantiation -> cameras created with proper viewport
     win = arcade.Window(width=1280, height=720, visible=False)
-    view_windowed = PACGameplayView(config=default_config)
+    view_windowed = GameEnvironmentBuilder.build(config=default_config)
     win.show_view(new_view=view_windowed)
     view_windowed._setup_cameras()
 
@@ -162,7 +164,7 @@ def test_pac_gameplay_view_mouse_unprojection(default_config: PACGameConfig):
     """Verify mouse click and motion unprojection under scaled/letterboxed windows."""
     # Window with 2x scaling (1280x720) for virtual base (640x360)
     win = arcade.Window(width=1280, height=720, visible=False)
-    view = PACGameplayView(config=default_config)
+    view = GameEnvironmentBuilder.build(config=default_config)
     win.show_view(new_view=view)
     view._setup_cameras()
     view.setup(starting_scene="scene_primary")
@@ -189,7 +191,7 @@ def test_pac_gameplay_view_mouse_unprojection(default_config: PACGameConfig):
 def test_pac_gameplay_view_resize_and_fullscreen(default_config: PACGameConfig):
     """Verify on_resize recalculates viewports and F11 key triggers toggle."""
     win = arcade.Window(width=1280, height=720, visible=False)
-    view = PACGameplayView(config=default_config)
+    view = GameEnvironmentBuilder.build(config=default_config)
     win.show_view(new_view=view)
     view._setup_cameras()
 
@@ -208,7 +210,7 @@ def test_pac_gameplay_view_resize_and_fullscreen(default_config: PACGameConfig):
 def test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates(default_config: PACGameConfig):
     """Verify camera controller updates world_camera position and transforms mouse coordinates during scrolling."""
     win = arcade.Window(width=640, height=360, visible=False)
-    view = PACGameplayView(config=default_config)
+    view = GameEnvironmentBuilder.build(config=default_config)
     win.show_view(new_view=view)
     view._setup_cameras()
     view.setup(starting_scene="scene_primary")
@@ -245,7 +247,7 @@ def test_pac_gameplay_view_save_and_load_roundtrip(default_config: PACGameConfig
 
     save_mgr = SaveGameManager(save_dir=tmp_path / "view_saves")
     win = arcade.Window(width=640, height=360, visible=False)
-    view = PACGameplayView(config=default_config, save_manager=save_mgr)
+    view = GameEnvironmentBuilder.build(config=default_config, save_manager=save_mgr)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
@@ -289,7 +291,7 @@ def test_pac_gameplay_view_audio_events_and_menu_sound(default_config: PACGameCo
     audio_mgr = AudioManager(driver=driver)
 
     default_config.audio.ui_click_sound = "sound/ui_click.wav"
-    view = PACGameplayView(config=default_config, audio_manager=audio_mgr)
+    view = GameEnvironmentBuilder.build(config=default_config, audio=audio_mgr)
     view.setup(starting_scene="scene_primary")
 
     # 1. Menu action sound triggered
@@ -316,7 +318,7 @@ def test_pac_gameplay_view_audio_events_and_menu_sound(default_config: PACGameCo
 
 def test_pac_gameplay_view_pause_behavior(default_config: PACGameConfig):
     """Verify pause dialog modal focus, update suppression, and keyboard toggle."""
-    view = PACGameplayView(config=default_config)
+    view = GameEnvironmentBuilder.build(config=default_config)
     view.setup(starting_scene="scene_primary")
 
     initial_playtime = view.playtime_seconds

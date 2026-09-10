@@ -5,9 +5,9 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any
 
+from pacframework.core.events.bus import EventBus
 from pacframework.core.navigation.geometry import Dimension, Point
 from pacframework.presentation.events import (
-    EventBus,
     SceneChangedEvent,
     SceneChangeRequestedEvent,
 )

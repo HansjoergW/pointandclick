@@ -20,6 +20,9 @@ next steps:
 - optimierungskill: analysiert die conversationen von tasks auf mögliches Optimierungspotential,
   z.B. of ein neuer Skill gewisse Dinge klarer machen könnte, oder was auch immer.
 
+- review task: muss auch auf architekturregeln / layers prüfen. Was ist di konsequenz, mnuss etwas 
+  verschoben werden, müssen die layer regeln angepasst werden.
+
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.
