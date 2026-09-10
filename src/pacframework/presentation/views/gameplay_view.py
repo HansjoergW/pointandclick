@@ -7,8 +7,7 @@ import arcade
 
 from pacframework.core.context import GameContext
 from pacframework.core.engine import PACGameConfig
-from pacframework.core.narrative.cutscene_runner import CutsceneRunner
-from pacframework.core.navigation.geometry import Dimension, Updatable
+from pacframework.core.navigation.geometry import Updatable
 from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.commands.base import CommandContext
 from pacframework.presentation.commands.dispatcher import CommandDispatcher
@@ -28,9 +27,10 @@ from pacframework.presentation.events import (
     ToggleFullscreenRequestedEvent,
     TogglePauseRequestedEvent,
 )
-from pacframework.presentation.ui.container import UIContainer
+from pacframework.presentation.ui.hud_visibility_controller import HUDVisibilityController
 from pacframework.presentation.ui.manager import PriorityUIManager
 from pacframework.presentation.ui.pause_dialog import PauseModalUI
+from pacframework.presentation.ui.protocols import DialogUIProtocol
 from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
 from pacframework.presentation.ui.scene_section import SceneSection
 from pacframework.presentation.viewport import ViewportManager
@@ -46,20 +46,16 @@ class PACGameplayView(arcade.View):
         *,
         context: GameContext,
         ui_manager: PriorityUIManager,
-        ui_container: UIContainer,
-        save_load_dialog: SaveLoadModalUI,
-        pause_dialog: PauseModalUI,
-        cutscene_runner: CutsceneRunner | None = None,
+        hud_controller: HUDVisibilityController,
+        camera_controller: CameraController,
     ) -> None:
-        """Initialize the PACGameplayView with a GameContext and pre-assembled UI components.
+        """Initialize the PACGameplayView with a GameContext and PriorityUIManager.
 
         Args:
             context: Pre-constructed GameContext holding all core engine subsystems.
             ui_manager: PriorityUIManager for modal and bar input dispatching.
-            ui_container: Pre-assembled UIContainer holding dialog, inventory, and menu bars.
-            save_load_dialog: SaveLoadModalUI modal dialog instance.
-            pause_dialog: PauseModalUI modal dialog instance.
-            cutscene_runner: Optional CutsceneRunner instance.
+            hud_controller: HUDVisibilityController for edge-hover visibility.
+            camera_controller: CameraController managing world viewport panning and zoom.
         """
         try:
             super().__init__()
@@ -81,22 +77,27 @@ class PACGameplayView(arcade.View):
         self.ink_event_registry = self.context.ink_event_registry
         self.hotspot_action_registry = self.context.hotspot_action_registry
         self.input_action_registry = self.context.input_action_registry
+        self.cutscene_runner = self.context.cutscene_runner
 
         self.ui_manager = ui_manager
-        self.save_load_dialog = save_load_dialog
-        self.pause_dialog = pause_dialog
-        self.dialog_ui = ui_container.dialog_ui
-        self.inventory_ui = ui_container.inventory_ui
-        self.menu_ui = ui_container.menu_ui
-
+        self.hud_controller = hud_controller
+        self.camera_controller = camera_controller
         self.playtime_seconds: float = 0.0
 
         # Initialize focused presentation coordinators wired to EventBus
         self.scene_coordinator = SceneTransitionCoordinator(view=self, event_bus=self.event_bus)
         self.audio_coordinator = GameplayAudioCoordinator(view=self, event_bus=self.event_bus)
-        self.save_load_coordinator = SaveLoadCoordinator(view=self, event_bus=self.event_bus)
+        self.save_load_coordinator = SaveLoadCoordinator(
+            view=self,
+            event_bus=self.event_bus,
+            save_load_dialog=self.ui_manager.get_element_by_type(element_type=SaveLoadModalUI),
+        )
         self.interaction_coordinator = InteractionCoordinator(view=self, event_bus=self.event_bus)
-        self.narrative_coordinator = NarrativeCoordinator(view=self, event_bus=self.event_bus)
+        self.narrative_coordinator = NarrativeCoordinator(
+            view=self,
+            event_bus=self.event_bus,
+            dialog_ui=self.ui_manager.get_element_by_type(element_type=DialogUIProtocol),
+        )
 
         # Initialize presentation command infrastructure
         self.command_context = CommandContext(
@@ -110,14 +111,13 @@ class PACGameplayView(arcade.View):
         )
         self.command_dispatcher = CommandDispatcher(context=self.command_context)
 
-        self._init_viewports_and_cameras(config=self.config, cutscene_runner=cutscene_runner)
+        self._init_viewports_and_cameras(config=self.config)
         self._subscribe_event_bus()
 
     def _init_viewports_and_cameras(
         self,
         *,
         config: PACGameConfig,
-        cutscene_runner: CutsceneRunner | None,
     ) -> None:
         self.virtual_width = config.virtual_width
         self.virtual_height = config.virtual_height
@@ -127,15 +127,6 @@ class PACGameplayView(arcade.View):
             virtual_width=self.virtual_width,
             virtual_height=self.virtual_height,
         )
-
-        self.camera_controller = CameraController(
-            viewport_size=Dimension(width=self.virtual_width, height=self.virtual_height),
-            world_size=Dimension(width=self.virtual_width, height=self.virtual_height),
-            lerp_speed=5.0,
-            deadzone=Dimension(width=160.0, height=80.0),
-            pixel_snap=True,
-        )
-        self.camera_controller.set_target(target=self.player)
 
         self.world_camera = None
         self.gui_camera = None
@@ -147,21 +138,10 @@ class PACGameplayView(arcade.View):
             width=self.virtual_width,
             height=self.virtual_height,
             camera_controller=self.camera_controller,
+            event_bus=self.event_bus,
         )
         self.scene_section.on_hotspot_action = lambda hotspot, item=None: (
             self.interaction_coordinator.handle_hotspot_action(hotspot=hotspot, selected_item=item)
-        )
-        self.scene_section.get_selected_item = self.inventory_ui.get_selected_item
-
-        self.cutscene_runner = cutscene_runner or CutsceneRunner(
-            entity_resolver=self.scene_manager,
-            camera_resolver=self.camera_controller,
-            dialog_trigger_fn=lambda *, dialog_payload, speaker_name=None: (
-                self.narrative_coordinator.trigger_dialog_or_knot(
-                    dialog_payload=dialog_payload, speaker_name=speaker_name
-                )
-            ),
-            is_dialog_active_fn=lambda: getattr(self.dialog_ui, "active", getattr(self.dialog_ui, "is_active", False)),
         )
         self._register_sections_headless_safe()
 
@@ -169,14 +149,6 @@ class PACGameplayView(arcade.View):
         try:
             self.section_manager = arcade.SectionManager(self)
             self.section_manager.add_section(self.scene_section)
-            if isinstance(self.inventory_ui, arcade.Section):
-                self.section_manager.add_section(self.inventory_ui)
-            if isinstance(self.menu_ui, arcade.Section):
-                self.section_manager.add_section(self.menu_ui)
-            if isinstance(self.dialog_ui, arcade.Section):
-                self.section_manager.add_section(self.dialog_ui)
-            if isinstance(self.save_load_dialog, arcade.Section):
-                self.section_manager.add_section(self.save_load_dialog)
         except RuntimeError:
             pass
 
@@ -257,13 +229,14 @@ class PACGameplayView(arcade.View):
         )
 
     def _handle_toggle_pause(self, event: TogglePauseRequestedEvent) -> None:
-        if hasattr(self, "pause_dialog"):
-            if self.pause_dialog.is_open:
-                self.pause_dialog.close()
+        pause_dialog = self.ui_manager.get_element_by_type(element_type=PauseModalUI)
+        if pause_dialog is not None:
+            if pause_dialog.is_open:
+                pause_dialog.close()
                 self.event_bus.publish(event=PauseStateChangedEvent(is_paused=False))
             else:
-                self.pause_dialog.open()
-                self.ui_manager.push_modal(modal=self.pause_dialog)
+                pause_dialog.open()
+                self.ui_manager.push_modal(modal=pause_dialog)
                 self.event_bus.publish(event=PauseStateChangedEvent(is_paused=True))
 
     def _handle_toggle_fullscreen(self, event: ToggleFullscreenRequestedEvent) -> None:
@@ -334,7 +307,7 @@ class PACGameplayView(arcade.View):
         self.ui_manager.update(delta_time=delta_time)
 
         # Update audio state before modal pausing early return to ensure mute/unmute is applied
-        if hasattr(self, "audio") and self.audio:
+        if self.audio is not None:
             self.audio.update(dt=delta_time)
 
         # If a modal UI overlay pauses gameplay (Save/Load dialog, pause dialog, etc.), pause world updates
@@ -343,20 +316,17 @@ class PACGameplayView(arcade.View):
 
         self.playtime_seconds += delta_time
         self.player.update(delta_time=delta_time)
-        if hasattr(self, "cutscene_runner"):
-            self.cutscene_runner.update(delta_time=delta_time)
+        self.cutscene_runner.update(delta_time=delta_time)
 
-        if hasattr(self, "camera_controller") and self.camera_controller:
-            self.camera_controller.update(dt=delta_time)
-            cam_pos = self.camera_controller.get_position()
-            if self.world_camera is not None:
-                self.world_camera.position = (cam_pos.x, cam_pos.y)
-                self.world_camera.zoom = self.viewport_rect.scale * self.camera_controller.get_zoom()
+        self.camera_controller.update(dt=delta_time)
+        cam_pos = self.camera_controller.get_position()
+        if self.world_camera is not None:
+            self.world_camera.position = (cam_pos.x, cam_pos.y)
+            self.world_camera.zoom = self.viewport_rect.scale * self.camera_controller.get_zoom()
 
-        if hasattr(self, "scene_section") and self.scene_section:
-            for _model, renderer in self.scene_section._scenery_renderers:
-                if isinstance(renderer, Updatable):
-                    renderer.update(delta_time=delta_time)
+        for _model, renderer in self.scene_section._scenery_renderers:
+            if isinstance(renderer, Updatable):
+                renderer.update(delta_time=delta_time)
         self.audio_coordinator.update_positional_emitters()
 
     def screen_to_world(self, *, screen_x: float, screen_y: float) -> tuple[float, float]:
@@ -376,13 +346,11 @@ class PACGameplayView(arcade.View):
             virtual_height=self.virtual_height,
             clamp=True,
         )
-        if hasattr(self, "camera_controller") and self.camera_controller:
-            cam_pos = self.camera_controller.get_position()
-            zoom = max(0.1, self.camera_controller.get_zoom())
-            world_x = cam_pos.x + (virt_x - (self.virtual_width / 2.0)) / zoom
-            world_y = cam_pos.y + (virt_y - (self.virtual_height / 2.0)) / zoom
-            return (world_x, world_y)
-        return (virt_x, virt_y)
+        cam_pos = self.camera_controller.get_position()
+        zoom = max(0.1, self.camera_controller.get_zoom())
+        world_x = cam_pos.x + (virt_x - (self.virtual_width / 2.0)) / zoom
+        world_y = cam_pos.y + (virt_y - (self.virtual_height / 2.0)) / zoom
+        return (world_x, world_y)
 
     def screen_to_gui(self, *, screen_x: float, screen_y: float) -> tuple[float, float]:
         """Convert physical screen/window pixel coordinates to virtual GUI space coordinates.
@@ -403,7 +371,7 @@ class PACGameplayView(arcade.View):
         )
 
     def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
-        """Toggle top menu bar and bottom inventory bar visibility based on unprojected mouse coordinates.
+        """Handle mouse motion by updating HUD visibility and dispatching GUI motion events.
 
         Args:
             x: Physical mouse X coordinate.
@@ -412,30 +380,8 @@ class PACGameplayView(arcade.View):
             dy: Mouse movement delta Y.
         """
         virt_x, virt_y = self.screen_to_gui(screen_x=x, screen_y=y)
-
-        menu_height = getattr(self.menu_ui, "bar_height", 35)
-        top_trigger_y = self.virtual_height - (menu_height // 2)
-        top_hide_y = self.virtual_height - menu_height - 5
-
-        inv_height = getattr(self.inventory_ui, "bar_height", 45)
-        bot_trigger_y = inv_height // 3
-        bot_hide_y = inv_height
-
-        if virt_y >= top_trigger_y:
-            self.menu_ui.enabled = True
-        elif virt_y < top_hide_y:
-            self.menu_ui.enabled = False
-
-        if not self.dialog_ui.active:
-            if virt_y <= bot_trigger_y:
-                self.inventory_ui.enabled = True
-            elif virt_y > bot_hide_y:
-                self.inventory_ui.enabled = False
-        else:
-            self.inventory_ui.enabled = False
-
-        if self.inventory_ui.enabled:
-            self.inventory_ui.on_mouse_motion(x=virt_x, y=virt_y, dx=dx, dy=dy)
+        self.hud_controller.on_mouse_motion(virt_x=virt_x, virt_y=virt_y, dx=dx, dy=dy)
+        self.ui_manager.dispatch_mouse_motion(x=virt_x, y=virt_y, dx=dx, dy=dy)
 
     def on_draw(self) -> None:
         """Render the scene and UI overlays using dedicated world and GUI cameras."""
@@ -489,8 +435,7 @@ class PACGameplayView(arcade.View):
         if self.ui_manager.dispatch_mouse_release(x=gui_x, y=gui_y, button=button, modifiers=modifiers):
             return
 
-        if hasattr(self.scene_section, "on_mouse_release"):
-            self.scene_section.on_mouse_release(round(world_x), round(world_y), button, modifiers)
+        self.scene_section.on_mouse_release(round(world_x), round(world_y), button, modifiers)
 
     def on_resize(self, width: int, height: int) -> None:
         """Handle window resize events by recomputing letterbox viewports and camera properties.

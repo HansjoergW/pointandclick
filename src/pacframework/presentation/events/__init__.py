@@ -4,10 +4,12 @@ Exposes standard request events and standard notification events.
 """
 
 from pacframework.presentation.events.events import (
+    ClearSelectedItemRequestedEvent,
     DialogType,
     GameLoadedEvent,
     GameSavedEvent,
     HotspotInteractedEvent,
+    ItemSelectedEvent,
     LoadGameRequestedEvent,
     OpenDialogRequestedEvent,
     PauseStateChangedEvent,
@@ -21,10 +23,12 @@ from pacframework.presentation.events.events import (
 )
 
 __all__ = [
+    "ClearSelectedItemRequestedEvent",
     "DialogType",
     "GameLoadedEvent",
     "GameSavedEvent",
     "HotspotInteractedEvent",
+    "ItemSelectedEvent",
     "LoadGameRequestedEvent",
     "OpenDialogRequestedEvent",
     "PauseStateChangedEvent",

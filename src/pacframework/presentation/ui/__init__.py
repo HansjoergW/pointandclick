@@ -3,6 +3,7 @@
 from pacframework.presentation.ui.arcade_gui_element import ArcadeGUIElement
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
+from pacframework.presentation.ui.hud_visibility_controller import HUDVisibilityController
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 from pacframework.presentation.ui.manager import PriorityUIManager
 from pacframework.presentation.ui.menu_ui import DefaultMenuUI
@@ -22,6 +23,7 @@ __all__ = [
     "DefaultInventoryUI",
     "DefaultMenuUI",
     "DialogUIProtocol",
+    "HUDVisibilityController",
     "InventoryUIProtocol",
     "MenuAction",
     "MenuUIProtocol",

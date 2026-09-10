@@ -116,8 +116,20 @@ class PauseStateChangedEvent:
 
 
 @dataclass(frozen=True, kw_only=True)
+class ClearSelectedItemRequestedEvent:
+    """Request clearing / deselecting active inventory item."""
+
+
+@dataclass(frozen=True, kw_only=True)
 class HotspotInteractedEvent:
     """Emitted when player triggers an interaction on a scene hotspot."""
 
     hotspot_id: str
     action_name: str
+
+
+@dataclass(frozen=True, kw_only=True)
+class ItemSelectedEvent:
+    """Emitted when active inventory item selection changes."""
+
+    item_id: str | None

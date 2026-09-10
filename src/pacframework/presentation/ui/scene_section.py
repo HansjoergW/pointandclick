@@ -7,10 +7,12 @@ from typing import Any
 
 import arcade
 
+from pacframework.core.events.bus import EventBus
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Drawable, Point, Polygon
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
+from pacframework.presentation.events import ItemSelectedEvent
 from pacframework.rendering.drawables.player import PlayerDrawable
 
 logger = logging.getLogger(__name__)
@@ -27,6 +29,7 @@ class SceneSection(arcade.Section):
         width: int = 800,
         height: int = 600,
         camera_controller: Any | None = None,
+        event_bus: EventBus | None = None,
     ) -> None:
         """Initialize SceneSection.
 
@@ -36,6 +39,7 @@ class SceneSection(arcade.Section):
             width: Viewport width.
             height: Viewport height.
             camera_controller: Optional CameraController instance for parallax calculations.
+            event_bus: Optional EventBus instance for reactive item selection.
         """
         try:
             super().__init__(left=0, bottom=0, width=width, height=height)
@@ -50,11 +54,19 @@ class SceneSection(arcade.Section):
         self.scene_manager: SceneManager = scene_manager
         self.player: PlayerCharacterEntity | None = player
         self.camera_controller: Any | None = camera_controller
+        self.event_bus: EventBus | None = event_bus
         self.player_drawable: PlayerDrawable | None = PlayerDrawable(player=player) if player else None
         if player:
             self.scene_manager.register_entity(entity_id="player", entity=player)
         self.on_hotspot_action: Callable[[HotspotModel, str | None], None] | None = None
         self.get_selected_item: Callable[[], str | None] | None = None
+        self.selected_item: str | None = None
+
+        if self.event_bus is not None:
+            self.event_bus.subscribe(
+                event_type=ItemSelectedEvent,
+                handler=self._handle_item_selected,
+            )
 
         from pacframework.core.scene.models import DrawingModel, SceneryLayerModel
 
@@ -390,8 +402,16 @@ class SceneSection(arcade.Section):
             return self.scene_manager.current_scene.player.walkbox
         return None
 
+    def _handle_item_selected(self, *, event: ItemSelectedEvent) -> None:
+        """Update tracked active inventory item selection from EventBus.
+
+        Args:
+            event: ItemSelectedEvent payload.
+        """
+        self.selected_item = event.item_id
+
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
-        """Handle mouse click interactions with scene walkboxes, characters, or hotspots.
+        """Handle click events: hotspot activation or player pathfinding walk.
 
         Args:
             x: Click X coordinate.
@@ -407,7 +427,11 @@ class SceneSection(arcade.Section):
 
             walk_to = self.scene_manager.get_resolved_walk_to(hotspot=hotspot)
             walkbox = self._get_walkbox_data()
-            selected_item = self.get_selected_item() if self.get_selected_item else None
+            selected_item = (
+                self.selected_item
+                if self.selected_item is not None
+                else (self.get_selected_item() if self.get_selected_item else None)
+            )
 
             def execute_action() -> None:
                 if self.on_hotspot_action:

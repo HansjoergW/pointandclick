@@ -91,13 +91,28 @@ classDiagram
     }
 
     class GameplayView {
-        +SceneManager scene_manager
-        +DialogUIProtocol dialog_ui
-        +InventoryUIProtocol inventory_ui
-        +MenuUIProtocol menu_ui
+        +GameContext context
+        +PriorityUIManager ui_manager
+        +HUDVisibilityController hud_controller
         +SceneSection scene_section
+        +CameraController camera_controller
         +setup()
         +on_key_press(symbol, modifiers)
+    }
+
+    class HUDVisibilityController {
+        +MenuUIProtocol menu_ui
+        +InventoryUIProtocol inventory_ui
+        +float top_trigger_y
+        +float bot_trigger_y
+        +on_mouse_motion(virtual_x, virtual_y)
+    }
+
+    class PriorityUIManager {
+        +register_element(element)
+        +dispatch_mouse_press(x, y, button, modifiers)
+        +dispatch_mouse_motion(x, y, dx, dy)
+        +dispatch_key_press(symbol, modifiers)
     }
 
     class UIContainer {
@@ -112,6 +127,7 @@ classDiagram
         +arcade_Texture foreground_texture
         +list scenery_renderers
         +bool debug_mode
+        +str selected_item
         +on_draw()
         +on_mouse_press(x, y, button, modifiers)
         +on_key_press(symbol, modifiers)
@@ -195,19 +211,21 @@ classDiagram
     }
 
     GameWindow --> GameplayView : launches via show_view
-    GameplayView --> SceneSection : registers in SectionManager
-    GameplayView --> DialogUI : registers modal Section
-    GameplayView --> InventoryUI : registers top bar Section
+    GameplayView --> PriorityUIManager : dispatches input and draws UI
+    GameplayView --> HUDVisibilityController : edge-hover visibility
+    GameplayView --> SceneSection : renders world layers
     GameplayView --> PlayerCharacterEntity : owns avatar state
-    InventoryUI --> Inventory : reads item database
+    PriorityUIManager --> DefaultDialogUI : manages
+    PriorityUIManager --> DefaultInventoryUI : manages
+    PriorityUIManager --> DefaultMenuUI : manages
+    HUDVisibilityController --> DefaultMenuUI : toggles visibility
+    HUDVisibilityController --> DefaultInventoryUI : toggles visibility
+    DefaultInventoryUI --> Inventory : reads item database
     SceneSection --> SceneManager : queries scene state
     SceneSection --> PlayerDrawable : draws player via Z-ordered Drawable pipeline
     PlayerDrawable --> EntitySpriteRenderer : uses to render avatar
     PlayerCharacterEntity --> Pathfinding : calculates path waypoints
     SceneManager --> SceneLoader : delegates loading
-    DialogUI ..> arcade_Section : inherits (modal=True)
-    InventoryUI ..> arcade_Section : inherits
-    SceneSection ..> arcade_Section : inherits
 ```
 
 ## 3. Runtime Loops (Draw & Control Flow)

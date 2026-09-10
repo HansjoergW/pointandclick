@@ -26,6 +26,7 @@ from pacframework.presentation.ui.save_load_dialog import SaveLoadMode
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
     from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 logger = logging.getLogger(__name__)
@@ -34,15 +35,23 @@ logger = logging.getLogger(__name__)
 class SaveLoadCoordinator:
     """Orchestrates gameplay state saving, loading, screenshot capturing and dialogs."""
 
-    def __init__(self, *, view: PACGameplayView, event_bus: EventBus | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        view: PACGameplayView,
+        event_bus: EventBus | None = None,
+        save_load_dialog: SaveLoadModalUI | None = None,
+    ) -> None:
         """Initialize SaveLoadCoordinator.
 
         Args:
             view: The parent PACGameplayView instance.
             event_bus: Optional EventBus for decoupled pub/sub.
+            save_load_dialog: Optional SaveLoadModalUI instance.
         """
         self.view = view
         self.event_bus = event_bus
+        self.save_load_dialog = save_load_dialog
         self._pending_save_thumbnail: bytes | None = None
 
         if self.event_bus is not None:
@@ -80,15 +89,15 @@ class SaveLoadCoordinator:
         view = self.view
         try:
             if view.window is not None:
-                modal_was_enabled = hasattr(view, "save_load_dialog") and view.save_load_dialog.enabled
-                if modal_was_enabled:
-                    view.save_load_dialog.enabled = False
+                modal_was_enabled = self.save_load_dialog is not None and self.save_load_dialog.enabled
+                if modal_was_enabled and self.save_load_dialog is not None:
+                    self.save_load_dialog.enabled = False
                     view.on_draw()
 
                 img = arcade.get_image()
 
-                if modal_was_enabled:
-                    view.save_load_dialog.enabled = True
+                if modal_was_enabled and self.save_load_dialog is not None:
+                    self.save_load_dialog.enabled = True
                     view.on_draw()
 
                 thumb = img.resize((320, 180), resample=Image.Resampling.LANCZOS)
@@ -103,16 +112,18 @@ class SaveLoadCoordinator:
         """Open the modal save dialog overlay after capturing a scene thumbnail."""
         view = self.view
         self._pending_save_thumbnail = self.capture_thumbnail_bytes()
-        if hasattr(view, "save_load_dialog"):
-            view.save_load_dialog.open(mode=SaveLoadMode.SAVE)
-            view.ui_manager.push_modal(modal=view.save_load_dialog)
+        dialog = self.save_load_dialog or getattr(view, "save_load_dialog", None)
+        if dialog is not None:
+            dialog.open(mode=SaveLoadMode.SAVE)
+            view.ui_manager.push_modal(modal=dialog)
 
     def open_load_dialog(self) -> None:
         """Open the modal load dialog overlay."""
         view = self.view
-        if hasattr(view, "save_load_dialog"):
-            view.save_load_dialog.open(mode=SaveLoadMode.LOAD)
-            view.ui_manager.push_modal(modal=view.save_load_dialog)
+        dialog = self.save_load_dialog or getattr(view, "save_load_dialog", None)
+        if dialog is not None:
+            dialog.open(mode=SaveLoadMode.LOAD)
+            view.ui_manager.push_modal(modal=dialog)
 
     def save_game(self, *, slot_id: str = "quicksave") -> Path:
         """Serialize and persist current gameplay state to a slot.

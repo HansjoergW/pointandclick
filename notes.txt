@@ -5,10 +5,6 @@ next steps:
 
 - Featureübersicht
 
-- ist gameplay_view langsam etwas gross -> es werden immer wieder dieses file analysiert. eventuell könnte man das besser aufteilen
-  und so dem agenten die analyse erleichtern und beschleunigen
-  -> Geplant in TASK-108 (Refactoring in modulare Coordinators: SceneTransition, Audio, SaveLoad, Interaction)
-
 - yaml - formattierung: stimmt nicht mit editor formattierung überein.
   sollten für x/y Paare nicht explizit x: y: angegeben werden?
 
@@ -23,6 +19,12 @@ next steps:
 - pause stoppt den sound nicht.
 
 - prüfen, ob nicht mehr signale über dne EventBus geschickt werden sollten, um die Komponenten mehr voneinander zu entkoppeln.
+  -> als festes principle verankern: Events, anstatt direkte aufrufe...
+     !Achtung! wir können dann aber nicht mehr immer die Reihenfolge der Aktionen garantieren,
+      auch ist die Frage, wie wir einen "zentralen" Status managen.
+
+
+überprüfen von test_gameplay_view: ist da jetzt eventuell noch etwas viel drinnen?
 
 Sonst:
 
