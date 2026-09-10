@@ -27,14 +27,22 @@ This skill ensures that tasks are fully refined, designed, and frozen before the
   - Expected database/entity changes.
   - Expected interfaces, APIs, and command changes.
   - Design patterns to be used.
-- If a new, wide-reaching pattern is introduced, verify that an ADR (Architecture Decision Record) is created under `doc/engineering/adr/` and linked.
-- If the implementation requires new general rules, update the coding Guidelines (`doc/engineering/guidelines/`) first.
+- If a new, wide-reaching pattern is introduced, verify that an ADR (Architecture Decision Record) is created under `docs/product/architecture/adr/` and linked.
+- If the implementation requires new general rules, update the coding Guidelines (`docs/engineering/guidelines/`) first.
 
-### 4. Present Review Results to User for Approval
-- Summarize all findings (gaps, contradictions, open questions) and present them to the user.
+### 4. Verify Layer Architecture & Module Boundaries (Clean Architecture & ARC-LAY)
+- Explicitly check compliance against architectural layer guidelines (`docs/engineering/guidelines/architecture/layers_module_guideline.md`):
+  - **Layer Allocation:** Are all new/modified classes assigned to the correct layer (`core`, `presentation`, `cli`, or game-specific application code in `demo_game/`)?
+  - **Dependency Flow:** Does dependency direction flow strictly downward? (`core` must never import `presentation` or `cli`; `pacframework` must never import `demo_game`).
+  - **Architectural Consequences:** Evaluate the impact of proposed changes:
+    - Must existing classes, functions, or modules be moved or refactored to prevent layering violations?
+    - Do architectural layer guidelines or automated compliance tests (`tests/compliance/architecture/`) need to be adapted, extended, or created before implementation?
+
+### 5. Present Review Results to User for Approval
+- Summarize all findings (gaps, contradictions, open questions, layering implications) and present them to the user.
 - The user must explicitly approve the task before it can proceed.
 - This step is mandatory — the review phase is collaborative and requires human alignment.
 
-### 5. Finalize Status Transition
-- Once the user approves and all Acceptance Criteria and Design Specs are clarified and frozen, change the metadata status to `READY_TO_IMPLEMENT`.
+### 6. Finalize Status Transition
+- Once the user approves and all Acceptance Criteria, Design Specs, and Layer checks are clarified and frozen, change the metadata status to `READY_TO_IMPLEMENT`.
 - If the review reveals fundamental problems that require a full redefinition, move the task back to `PLANNED`.
