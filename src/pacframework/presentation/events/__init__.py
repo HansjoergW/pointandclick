@@ -17,6 +17,7 @@ from pacframework.presentation.events.events import (
     SceneChangeRequestedEvent,
     ToggleFullscreenRequestedEvent,
     TogglePauseRequestedEvent,
+    TriggerDialogRequestedEvent,
 )
 
 __all__ = [
@@ -33,4 +34,5 @@ __all__ = [
     "SceneChangedEvent",
     "ToggleFullscreenRequestedEvent",
     "TogglePauseRequestedEvent",
+    "TriggerDialogRequestedEvent",
 ]

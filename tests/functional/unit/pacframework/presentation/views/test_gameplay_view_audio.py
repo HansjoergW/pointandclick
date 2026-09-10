@@ -170,7 +170,7 @@ def test_ink_play_jingle_event_with_ducking(
     assert pytest.approx(audio_driver.active_handles[h]["volume"]) == 0.8
 
     # Trigger PLAY_JINGLE event with alias
-    view._handle_ink_event(event_name="PLAY_JINGLE", event_arg="puzzle_solved")
+    view.narrative_coordinator.handle_ink_event(event_name="PLAY_JINGLE", event_arg="puzzle_solved")
 
     # Verify sound played
     played_files = [rec["file_path"].name for rec in audio_driver.played_history]
@@ -250,9 +250,9 @@ def test_ink_start_stop_emitter_events(
     assert emitter.is_playing is False
 
     # Dispatch START_EMITTER
-    view._handle_ink_event(event_name="START_EMITTER", event_arg="radio")
+    view.narrative_coordinator.handle_ink_event(event_name="START_EMITTER", event_arg="radio")
     assert emitter.is_playing is True
 
     # Dispatch STOP_EMITTER
-    view._handle_ink_event(event_name="STOP_EMITTER", event_arg="radio")
+    view.narrative_coordinator.handle_ink_event(event_name="STOP_EMITTER", event_arg="radio")
     assert emitter.is_playing is False

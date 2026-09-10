@@ -2,7 +2,7 @@
 id: TASK-112
 title: Extract Narrative and Dialogue Orchestration to NarrativeCoordinator
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: REFACTORING
 description: Extract Ink dialogue evaluation, deferred scene transitions, speaker translation, and dialogue event dispatching from PACGameplayView into a dedicated NarrativeCoordinator.
 tags: [task, refactoring, presentation, coordinators, narrative, dialogue, ink, architecture]
@@ -16,7 +16,7 @@ references:
 # TASK-112: Extract Narrative and Dialogue Orchestration to NarrativeCoordinator
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: null
@@ -43,14 +43,14 @@ references:
 `PACGameplayView` currently houses dialogue orchestration methods such as `evaluate_condition_variable`, `_handle_ink_event`, `_evaluate_ink_dialog`, and `trigger_dialog_or_knot` (~60-80 lines). In line with the existing coordinator pattern (`SceneTransitionCoordinator`, `GameplayAudioCoordinator`, `SaveLoadCoordinator`, `InteractionCoordinator`), this narrative and dialogue handling should be encapsulated in a dedicated `NarrativeCoordinator`. It leverages the subsystems accessible via `view`, further streamlining `PACGameplayView` and unifying coordinator responsibilities.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `NarrativeCoordinator` is implemented in `src/pacframework/presentation/coordinators/narrative_coordinator.py`.
-- [ ] Ink knot evaluation, event splitting (immediate vs. deferred `CHANGE_SCENE`), localized string resolution, and dialogue UI display are moved from `PACGameplayView` to `NarrativeCoordinator`.
-- [ ] `NarrativeCoordinator` subscribes to `TriggerDialogRequestedEvent` via `EventBus` and is exposed through `CommandContext` as `narrative_coordinator`.
-- [ ] `PACGameplayView` delegates narrative calls (`trigger_dialog_or_knot`, `evaluate_condition_variable`) to `self.narrative_coordinator`.
-- [ ] `CutsceneRunner.dialog_trigger_fn` connects directly to `self.narrative_coordinator.trigger_dialog_or_knot`.
-- [ ] All existing dialog, ink, cutscene, and story tests pass without regressions.
-- [ ] Layer architecture (ARC-LAY) is maintained: `NarrativeCoordinator` resides strictly in the `presentation` layer and respects downward dependency flow.
-- [ ] Pyright type checking and 90%+ code coverage are maintained.
+- [x] `NarrativeCoordinator` is implemented in `src/pacframework/presentation/coordinators/narrative_coordinator.py`.
+- [x] Ink knot evaluation, event splitting (immediate vs. deferred `CHANGE_SCENE`), localized string resolution, and dialogue UI display are moved from `PACGameplayView` to `NarrativeCoordinator`.
+- [x] `NarrativeCoordinator` subscribes to `TriggerDialogRequestedEvent` via `EventBus` and is exposed through `CommandContext` as `narrative_coordinator`.
+- [x] `PACGameplayView` delegates narrative calls (`trigger_dialog_or_knot`, `evaluate_condition_variable`) to `self.narrative_coordinator`.
+- [x] `CutsceneRunner.dialog_trigger_fn` connects directly to `self.narrative_coordinator.trigger_dialog_or_knot`.
+- [x] All existing dialog, ink, cutscene, and story tests pass without regressions.
+- [x] Layer architecture (ARC-LAY) is maintained: `NarrativeCoordinator` resides strictly in the `presentation` layer and respects downward dependency flow.
+- [x] Pyright type checking and 90%+ code coverage are maintained.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model & Events Changes:**
@@ -84,43 +84,65 @@ references:
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines (especially ARC-LAY).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines (especially ARC-LAY).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Presentation / Events**
+- [x] **Component: Presentation / Events**
   - [MODIFY] `src/pacframework/presentation/events/events.py`
   - [MODIFY] `src/pacframework/presentation/events/__init__.py`
-- [ ] **Component: Presentation / Coordinators**
+- [x] **Component: Presentation / Coordinators**
   - [NEW] `src/pacframework/presentation/coordinators/narrative_coordinator.py`
   - [MODIFY] `src/pacframework/presentation/coordinators/__init__.py`
   - [MODIFY] `src/pacframework/presentation/commands/base.py`
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW] `tests/functional/presentation/coordinators/test_narrative_coordinator.py`
-  - [MODIFY] `tests/functional/presentation/views/test_gameplay_view.py`
+- [x] **Unit Tests**
+  - [NEW] `tests/functional/unit/pacframework/presentation/coordinators/test_narrative_coordinator.py`
+  - [MODIFY] `tests/functional/presentation/test_camera_zoom_effects.py`
+  - [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py`
+  - [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view_audio.py`
 
 ### 3. Execution Log / Notes
-- To be filled during implementation.
+- Created `TriggerDialogRequestedEvent` and exported in presentation events.
+- Created `NarrativeCoordinator` encapsulating dialogue display, Ink knot evaluation, immediate vs. deferred event splitting, and condition resolution.
+- Integrated `narrative_coordinator` into `CommandContext`, `PACGameplayView`, and `CutsceneRunner`.
+- Removed lazy coordinator instantiation to ensure strict, deterministic architecture.
+- Updated audio event tests to invoke `view.narrative_coordinator.handle_ink_event`.
+- All QA gates passed cleanly.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] `poetry run python run_qa.py` (Formatting, Ruff Linting, Pyright Type Checking, Pytest Coverage >= 90%).
+- [x] `poetry run python run_qa.py` (Formatting, Ruff Linting, Pyright Type Checking, Pytest Coverage >= 90%).
 
 ### 2. Compliance Check
-- [ ] Zero positional arguments enforced.
-- [ ] Coordinator follows single responsibility principle.
+- [x] Zero positional arguments enforced across all methods.
+- [x] Coordinator follows single responsibility principle and ARC-LAY rules.
 
 ### 3. Test & Verification Output
 ```bash
-# To be filled during QA
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
