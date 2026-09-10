@@ -23,6 +23,8 @@ from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 from pacframework.presentation.ui.menu_ui import DefaultMenuUI
+from pacframework.presentation.ui.pause_dialog import PauseModalUI
+from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
@@ -53,22 +55,27 @@ def test_mouse_motion_hover_bars(default_config: PACGameConfig):
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
+    menu_ui = view.ui_manager.get_element_by_type(element_type=DefaultMenuUI)
+    inventory_ui = view.ui_manager.get_element_by_type(element_type=DefaultInventoryUI)
+    assert menu_ui is not None
+    assert inventory_ui is not None
+
     # Hover top -> MenuUI shows
     view.on_mouse_motion(320, 350, 0, 0)
-    assert view.menu_ui.enabled is True
+    assert menu_ui.enabled is True
 
     # Move mouse down -> MenuUI hides
     view.on_mouse_motion(320, 200, 0, 0)
-    assert view.menu_ui.enabled is False
+    assert menu_ui.enabled is False
 
     # Hover bottom -> InventoryUI shows
     view.on_mouse_motion(130, 10, 0, 0)
-    assert view.inventory_ui.enabled is True
-    assert view.inventory_ui.hovered_item_id == "key_secondary"
+    assert inventory_ui.enabled is True
+    assert inventory_ui.hovered_item_id == "key_secondary"
 
     # Move mouse up -> InventoryUI hides
     view.on_mouse_motion(320, 100, 0, 0)
-    assert view.inventory_ui.enabled is False
+    assert inventory_ui.enabled is False
     win.close()
 
 
@@ -79,34 +86,41 @@ def test_gameplay_view_draw_and_clicks(default_config: PACGameConfig):
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
+    menu_ui = view.ui_manager.get_element_by_type(element_type=DefaultMenuUI)
+    inventory_ui = view.ui_manager.get_element_by_type(element_type=DefaultInventoryUI)
+    dialog_ui = view.ui_manager.get_element_by_type(element_type=DefaultDialogUI)
+    assert menu_ui is not None
+    assert inventory_ui is not None
+    assert dialog_ui is not None
+
     # 1. on_draw with different UI overlays active
-    view.inventory_ui.enabled = True
-    view.menu_ui.enabled = True
-    view.dialog_ui.show_dialog(text="Test dialog")
+    inventory_ui.enabled = True
+    menu_ui.enabled = True
+    dialog_ui.show_dialog(text="Test dialog")
     view.on_draw()
 
     # 2. on_mouse_press during active dialog
     view.on_mouse_press(320, 180, 1, 0)
 
     # 3. on_mouse_press with menu_ui enabled at top
-    view.dialog_ui.active = False
-    view.menu_ui.enabled = True
+    dialog_ui.active = False
+    menu_ui.enabled = True
     view.on_mouse_press(30, 350, 1, 0)
 
     # 4. on_mouse_press with inventory_ui enabled at bottom
-    view.inventory_ui.enabled = True
+    inventory_ui.enabled = True
     view.on_mouse_press(30, 10, 1, 0)
 
     # 5. on_mouse_press in scene area
-    view.menu_ui.enabled = False
-    view.inventory_ui.enabled = False
+    menu_ui.enabled = False
+    inventory_ui.enabled = False
     view.on_mouse_press(320, 180, 1, 0)
 
     # 6. on_key_press delegation
-    view.dialog_ui.show_dialog(text="Test dialog")
+    dialog_ui.show_dialog(text="Test dialog")
     view.on_key_press(arcade.key.SPACE, 0)
 
-    view.dialog_ui.active = False
+    dialog_ui.active = False
     view.on_key_press(arcade.key.F3, 0)
     win.close()
 
@@ -119,9 +133,9 @@ def test_pac_gameplay_view_with_custom_ui_container(default_config: PACGameConfi
     ui_container = UIContainer(dialog_ui=dialog_ui, inventory_ui=inventory_ui, menu_ui=menu_ui)
 
     view = GameEnvironmentBuilder.build(config=default_config, ui=ui_container)
-    assert view.dialog_ui is dialog_ui
-    assert view.inventory_ui is inventory_ui
-    assert view.menu_ui is menu_ui
+    assert view.ui_manager.get_element_by_type(element_type=DefaultDialogUI) is dialog_ui
+    assert view.ui_manager.get_element_by_type(element_type=DefaultInventoryUI) is inventory_ui
+    assert view.ui_manager.get_element_by_type(element_type=DefaultMenuUI) is menu_ui
 
 
 def test_evaluate_condition_variable(default_config: PACGameConfig):
@@ -174,14 +188,19 @@ def test_pac_gameplay_view_mouse_unprojection(default_config: PACGameConfig):
     assert wx == pytest.approx(320.0)
     assert wy == pytest.approx(180.0)
 
+    menu_ui = view.ui_manager.get_element_by_type(element_type=DefaultMenuUI)
+    inventory_ui = view.ui_manager.get_element_by_type(element_type=DefaultInventoryUI)
+    assert menu_ui is not None
+    assert inventory_ui is not None
+
     # Hover near top on screen (y = 700) -> virtual y = 350 -> triggers menu
     view.on_mouse_motion(640, 700, 0, 0)
-    assert view.menu_ui.enabled is True
+    assert menu_ui.enabled is True
 
     # Hover near bottom on screen (y = 20) -> virtual y = 10 -> triggers inventory
     view.on_mouse_motion(260, 20, 0, 0)
-    assert view.inventory_ui.enabled is True
-    assert view.inventory_ui.hovered_item_id == "key_secondary"
+    assert inventory_ui.enabled is True
+    assert inventory_ui.hovered_item_id == "key_secondary"
 
     # Mouse release delegating
     view.on_mouse_release(640, 360, 1, 0)
@@ -274,10 +293,12 @@ def test_pac_gameplay_view_save_and_load_roundtrip(default_config: PACGameConfig
     assert view.player.facing_direction == "up"
 
     # Modal dialog open/close via event bus
+    save_load_dialog = view.ui_manager.get_element_by_type(element_type=SaveLoadModalUI)
+    assert save_load_dialog is not None
     view.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.SAVE))
-    assert view.save_load_dialog.enabled is True
+    assert save_load_dialog.enabled is True
     view.on_key_press(arcade.key.ESCAPE, 0)
-    assert view.save_load_dialog.enabled is False
+    assert save_load_dialog.enabled is False
 
     win.close()
 
@@ -294,9 +315,12 @@ def test_pac_gameplay_view_audio_events_and_menu_sound(default_config: PACGameCo
     view = GameEnvironmentBuilder.build(config=default_config, audio=audio_mgr)
     view.setup(starting_scene="scene_primary")
 
+    menu_ui = view.ui_manager.get_element_by_type(element_type=DefaultMenuUI)
+    assert menu_ui is not None
+
     # 1. Menu action sound triggered
-    if view.menu_ui.on_action_sound:
-        view.menu_ui.on_action_sound()
+    if menu_ui.on_action_sound:
+        menu_ui.on_action_sound()
         assert len(driver.played_history) >= 1
 
     # 2. Audio events via narrative_coordinator.handle_ink_event
@@ -325,6 +349,9 @@ def test_pac_gameplay_view_pause_behavior(default_config: PACGameConfig):
     view = GameEnvironmentBuilder.build(config=default_config)
     view.setup(starting_scene="scene_primary")
 
+    pause_dialog = view.ui_manager.get_element_by_type(element_type=PauseModalUI)
+    assert pause_dialog is not None
+
     initial_playtime = view.playtime_seconds
     view.on_update(delta_time=0.5)
     assert view.playtime_seconds == pytest.approx(initial_playtime + 0.5)
@@ -336,7 +363,7 @@ def test_pac_gameplay_view_pause_behavior(default_config: PACGameConfig):
     )
 
     view.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.PAUSE))
-    assert view.pause_dialog.is_open is True
+    assert pause_dialog.is_open is True
     assert view.ui_manager.has_active_modal() is True
     assert view.ui_manager.has_gameplay_pausing_modal() is True
 
@@ -346,14 +373,14 @@ def test_pac_gameplay_view_pause_behavior(default_config: PACGameConfig):
 
     # 3. Toggle pause closes it via EventBus
     view.event_bus.publish(event=TogglePauseRequestedEvent())
-    assert view.pause_dialog.is_open is False
+    assert pause_dialog.is_open is False
     assert view.ui_manager.has_gameplay_pausing_modal() is False
 
     # 4. Keyboard shortcut P toggles pause
     view.on_key_press(arcade.key.P, 0)
-    assert view.pause_dialog.is_open is True
+    assert pause_dialog.is_open is True
     assert view.ui_manager.has_gameplay_pausing_modal() is True
 
     # Pressing SPACE while modal is active resumes
     view.on_key_press(arcade.key.SPACE, 0)
-    assert view.pause_dialog.is_open is False
+    assert pause_dialog.is_open is False

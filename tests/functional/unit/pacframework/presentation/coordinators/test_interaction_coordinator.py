@@ -4,9 +4,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from pacframework.core.events import EventBus
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.scene.models import HotspotModel
 from pacframework.presentation.coordinators.interaction_coordinator import InteractionCoordinator
+from pacframework.presentation.events.events import ClearSelectedItemRequestedEvent
 
 
 @pytest.fixture
@@ -18,7 +20,8 @@ def mock_view() -> MagicMock:
 
 
 def test_interaction_coordinator_resolves_selected_item_action(mock_view: MagicMock) -> None:
-    coord = InteractionCoordinator(view=mock_view)
+    event_bus = MagicMock(spec=EventBus)
+    coord = InteractionCoordinator(view=mock_view, event_bus=event_bus)
     hotspot = HotspotModel(
         id="door",
         name="Old Door",
@@ -28,11 +31,13 @@ def test_interaction_coordinator_resolves_selected_item_action(mock_view: MagicM
 
     payload = coord.resolve_hotspot_action_payload(hotspot=hotspot, selected_item="brass_key")
     assert payload == "ink:unlock_door"
-    mock_view.inventory_ui.clear_selection.assert_called_once()
+    event_bus.publish.assert_called_once()
+    assert isinstance(event_bus.publish.call_args.kwargs["event"], ClearSelectedItemRequestedEvent)
 
 
 def test_interaction_coordinator_handles_fallback_item_use(mock_view: MagicMock) -> None:
-    coord = InteractionCoordinator(view=mock_view)
+    event_bus = MagicMock(spec=EventBus)
+    coord = InteractionCoordinator(view=mock_view, event_bus=event_bus)
     hotspot = HotspotModel(
         id="door",
         name="Old Door",
@@ -42,7 +47,8 @@ def test_interaction_coordinator_handles_fallback_item_use(mock_view: MagicMock)
 
     payload = coord.resolve_hotspot_action_payload(hotspot=hotspot, selected_item="wrong_key")
     assert payload is None
-    mock_view.inventory_ui.clear_selection.assert_called_once()
+    event_bus.publish.assert_called_once()
+    assert isinstance(event_bus.publish.call_args.kwargs["event"], ClearSelectedItemRequestedEvent)
     mock_view.trigger_dialog_or_knot.assert_called_once_with(
         dialog_payload="That doesn't work here.",
         speaker_name="Old Door",

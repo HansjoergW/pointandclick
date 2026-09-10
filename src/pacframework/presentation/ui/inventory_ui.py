@@ -9,8 +9,10 @@ from typing import Any
 
 import arcade
 
+from pacframework.core.events.bus import EventBus
 from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.inventory import InventoryManager
+from pacframework.presentation.events import ClearSelectedItemRequestedEvent, ItemSelectedEvent
 from pacframework.presentation.ui.protocols import InventoryUIProtocol
 
 logger = logging.getLogger(__name__)
@@ -27,6 +29,7 @@ class DefaultInventoryUI(InventoryUIProtocol):
         slot_width: int = 110,
         screen_size: tuple[int, int] = (640, 360),
         loc: LocalizationManager | None = None,
+        event_bus: EventBus | None = None,
     ) -> None:
         """Initialize the InventoryUI overlay.
 
@@ -36,6 +39,7 @@ class DefaultInventoryUI(InventoryUIProtocol):
             slot_width: Width of each item slot in pixels.
             screen_size: (width, height) viewport dimensions.
             loc: Optional LocalizationManager instance.
+            event_bus: Optional EventBus instance for publishing ItemSelectedEvent.
         """
         screen_width, screen_height = screen_size
         self.width = screen_width
@@ -44,6 +48,7 @@ class DefaultInventoryUI(InventoryUIProtocol):
 
         self.inventory: InventoryManager = inventory or InventoryManager()
         self.loc: LocalizationManager | None = loc
+        self.event_bus: EventBus | None = event_bus
         self._selected_item_id: str | None = None
         self._hovered_item_id: str | None = None
         self._bar_height: int = bar_height
@@ -52,6 +57,12 @@ class DefaultInventoryUI(InventoryUIProtocol):
         self.mouse_x: float = 0.0
         self.mouse_y: float = 0.0
         self._priority: int = 100
+
+        if self.event_bus is not None:
+            self.event_bus.subscribe(
+                event_type=ClearSelectedItemRequestedEvent,
+                handler=lambda event: self.clear_selection(),
+            )
 
     @property
     def selected_item_id(self) -> str | None:
@@ -132,9 +143,14 @@ class DefaultInventoryUI(InventoryUIProtocol):
         if item_id is not None and not self.inventory.has_item(item_id=item_id):
             logger.warning("Attempted to select item not in inventory: %s", item_id)
             self.selected_item_id = None
+            if self.event_bus is not None:
+                self.event_bus.publish(event=ItemSelectedEvent(item_id=None))
             return
 
         self.selected_item_id = item_id
+        if self.event_bus is not None:
+            self.event_bus.publish(event=ItemSelectedEvent(item_id=item_id))
+
         if item_id:
             logger.info("Selected inventory item: %s", item_id)
         else:

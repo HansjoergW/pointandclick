@@ -45,6 +45,7 @@ def test_game_context_initialization(dummy_config: PACGameConfig):
     mock_loc = MagicMock()
     mock_ink_events = MagicMock()
     mock_hotspots = HotspotActionRegistry()
+    mock_cutscene = MagicMock()
     mock_inputs = MagicMock()
     mock_bus = EventBus()
 
@@ -58,6 +59,7 @@ def test_game_context_initialization(dummy_config: PACGameConfig):
         player=mock_player,
         ink_runner=mock_ink,
         loc=mock_loc,
+        cutscene_runner=mock_cutscene,
         ink_event_registry=mock_ink_events,
         hotspot_action_registry=mock_hotspots,
         input_action_registry=mock_inputs,
@@ -72,6 +74,7 @@ def test_game_context_initialization(dummy_config: PACGameConfig):
     assert context.player == mock_player
     assert context.ink_runner == mock_ink
     assert context.loc == mock_loc
+    assert context.cutscene_runner == mock_cutscene
     assert context.ink_event_registry == mock_ink_events
     assert context.hotspot_action_registry == mock_hotspots
     assert context.input_action_registry == mock_inputs

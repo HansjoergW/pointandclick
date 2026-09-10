@@ -9,6 +9,8 @@ from pacframework.core.engine.game_config import PACGameConfig
 from pacframework.core.engine.gameplay_config import GameplayConfig
 from pacframework.core.engine.resolution import ResolutionConfig
 from pacframework.core.engine.window import WindowConfig
+from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
+from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "resources"
@@ -29,6 +31,18 @@ def game_config() -> PACGameConfig:
         resolution=ResolutionConfig(virtual_width=640, virtual_height=360),
         gameplay=GameplayConfig(starting_scene="scene_primary", initial_items=["key_secondary"]),
     )
+
+
+def _get_dialog_ui(view: PACGameplayView) -> DefaultDialogUI:
+    ui = view.ui_manager.get_element_by_type(element_type=DefaultDialogUI)
+    assert ui is not None
+    return ui
+
+
+def _get_inventory_ui(view: PACGameplayView) -> DefaultInventoryUI:
+    ui = view.ui_manager.get_element_by_type(element_type=DefaultInventoryUI)
+    assert ui is not None
+    return ui
 
 
 def test_hotspot_click_triggers_walk_and_action(game_config: PACGameConfig):
@@ -57,6 +71,7 @@ def test_hotspot_click_triggers_walk_and_action(game_config: PACGameConfig):
     view = GameEnvironmentBuilder.build(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
+    dialog_ui = _get_dialog_ui(view=view)
 
     scene = view.scene_manager.current_scene
     assert scene is not None
@@ -74,9 +89,9 @@ def test_hotspot_click_triggers_walk_and_action(game_config: PACGameConfig):
     assert view.player.is_moving is True
 
     view.on_update(delta_time=2.0)
-    assert view.dialog_ui.active is True
-    assert "Gasse" in view.dialog_ui.text
-    assert "Schlüssel" in view.dialog_ui.text
+    assert dialog_ui.active is True
+    assert "Gasse" in dialog_ui.text
+    assert "Schlüssel" in dialog_ui.text
 
 
 def test_wrong_item_on_door(game_config: PACGameConfig):
@@ -104,9 +119,11 @@ def test_wrong_item_on_door(game_config: PACGameConfig):
     view = GameEnvironmentBuilder.build(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
+    inventory_ui = _get_inventory_ui(view=view)
+    dialog_ui = _get_dialog_ui(view=view)
 
-    view.inventory_ui.select_item(item_id="key_secondary")
-    assert view.inventory_ui.get_selected_item() == "key_secondary"
+    inventory_ui.select_item(item_id="key_secondary")
+    assert inventory_ui.get_selected_item() == "key_secondary"
 
     scene = view.scene_manager.current_scene
     assert scene is not None
@@ -119,9 +136,9 @@ def test_wrong_item_on_door(game_config: PACGameConfig):
     view.scene_section.on_mouse_press(cx, cy, 1, 0)
     view.on_update(delta_time=3.0)
 
-    assert view.dialog_ui.active is True
+    assert dialog_ui.active is True
     # The default fallback ink knot or configured payload triggers dialog
-    assert view.inventory_ui.get_selected_item() is None
+    assert inventory_ui.get_selected_item() is None
 
 
 def test_correct_item_on_door(game_config: PACGameConfig):
@@ -149,9 +166,11 @@ def test_correct_item_on_door(game_config: PACGameConfig):
     view = GameEnvironmentBuilder.build(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
+    inventory_ui = _get_inventory_ui(view=view)
+    dialog_ui = _get_dialog_ui(view=view)
 
     view.inventory.add_item(item_id="key_primary")
-    view.inventory_ui.select_item(item_id="key_primary")
+    inventory_ui.select_item(item_id="key_primary")
 
     scene = view.scene_manager.current_scene
     assert scene is not None
@@ -164,9 +183,9 @@ def test_correct_item_on_door(game_config: PACGameConfig):
     view.scene_section.on_mouse_press(cx, cy, 1, 0)
     view.on_update(delta_time=3.0)
 
-    assert view.dialog_ui.active is True
-    assert "Das Schloss knackt laut" in view.dialog_ui.text
-    assert view.inventory_ui.get_selected_item() is None
+    assert dialog_ui.active is True
+    assert "Das Schloss knackt laut" in dialog_ui.text
+    assert inventory_ui.get_selected_item() is None
 
 
 def test_normal_click_locked_door_does_not_open(game_config: PACGameConfig):
@@ -192,6 +211,7 @@ def test_normal_click_locked_door_does_not_open(game_config: PACGameConfig):
     view = GameEnvironmentBuilder.build(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
+    dialog_ui = _get_dialog_ui(view=view)
 
     view.inventory.add_item(item_id="key_primary")
 
@@ -206,8 +226,8 @@ def test_normal_click_locked_door_does_not_open(game_config: PACGameConfig):
     view.scene_section.on_mouse_press(cx, cy, 1, 0)
     view.on_update(delta_time=3.0)
 
-    assert view.dialog_ui.active is True
-    assert "fest verschlossen" in view.dialog_ui.text
+    assert dialog_ui.active is True
+    assert "fest verschlossen" in dialog_ui.text
     assert view.scene_manager.current_scene is not None
     assert view.scene_manager.current_scene.id == "scene_primary"
 
@@ -226,9 +246,10 @@ def _interact_with_npc(view: PACGameplayView) -> None:
         cy = (entity.y + entity.radius * 2.0) if entity else 0.0
     view.scene_section.on_mouse_press(cx, cy, 1, 0)
     view.on_update(delta_time=2.0)
-    assert view.dialog_ui.active is True
-    assert "Gasse" in view.dialog_ui.text
-    view.dialog_ui.hide()
+    dialog_ui = _get_dialog_ui(view=view)
+    assert dialog_ui.active is True
+    assert "Gasse" in dialog_ui.text
+    dialog_ui.hide()
     view.on_update(delta_time=2.0)
 
 
@@ -268,6 +289,8 @@ def test_full_mvp_game_loop(game_config: PACGameConfig):
     view = GameEnvironmentBuilder.build(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
+    dialog_ui = _get_dialog_ui(view=view)
+    inventory_ui = _get_inventory_ui(view=view)
 
     # 1. Talk to NPC
     _interact_with_npc(view=view)
@@ -281,8 +304,8 @@ def test_full_mvp_game_loop(game_config: PACGameConfig):
     _click_polygon_hotspot(view=view, hotspot_id="container_box", update_time=3.0)
     view.inventory.add_item(item_id="key_primary")
     assert view.inventory.has_item(item_id="key_primary") is True
-    assert "Gefunden" in view.dialog_ui.text
-    view.dialog_ui.hide()
+    assert "Gefunden" in dialog_ui.text
+    dialog_ui.hide()
 
     # 4. Return to Primary Scene
     _click_polygon_hotspot(view=view, hotspot_id="exit_to_primary", update_time=4.0)
@@ -290,12 +313,12 @@ def test_full_mvp_game_loop(game_config: PACGameConfig):
     assert view.scene_manager.current_scene.id == "scene_primary"
 
     # 5. Select primary key in inventory & click door
-    view.inventory_ui.select_item(item_id="key_primary")
+    inventory_ui.select_item(item_id="key_primary")
     _click_polygon_hotspot(view=view, hotspot_id="door_primary", update_time=4.0)
 
     # 6. Verify door unlock dialog
-    assert view.dialog_ui.active is True
-    assert "Das Schloss knackt laut" in view.dialog_ui.text
+    assert dialog_ui.active is True
+    assert "Das Schloss knackt laut" in dialog_ui.text
 
 
 def test_camera_zoom_interpolates_during_dialogue(game_config: PACGameConfig):
@@ -322,14 +345,15 @@ def test_camera_zoom_interpolates_during_dialogue(game_config: PACGameConfig):
     view = GameEnvironmentBuilder.build(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
+    dialog_ui = _get_dialog_ui(view=view)
 
     # Start camera zoom
     view.camera_controller.zoom_to(target_zoom=1.5, duration=1.0)
     assert view.camera_controller.get_zoom() == 1.0
 
     # Trigger dialogue
-    view.dialog_ui.show_dialog(text="Sprechender Charakter", speaker="Erzähler")
-    assert view.dialog_ui.active is True
+    dialog_ui.show_dialog(text="Sprechender Charakter", speaker="Erzähler")
+    assert dialog_ui.active is True
     assert view.ui_manager.has_active_modal() is True
     assert view.ui_manager.has_gameplay_pausing_modal() is False
 

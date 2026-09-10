@@ -1,10 +1,13 @@
 """Priority UI Manager — Manages presentation layer UI elements, Z-ordering, and modal focus."""
 
 import logging
+from typing import TypeVar
 
 from pacframework.presentation.ui.protocols import UIElementProtocol
 
 logger = logging.getLogger(__name__)
+
+T = TypeVar("T")
 
 
 class PriorityUIManager:
@@ -35,6 +38,20 @@ class PriorityUIManager:
             self._elements.append(element)
             self._elements.sort(key=lambda el: el.priority)
             logger.debug("Registered UI element %s with priority %d", type(element).__name__, element.priority)
+
+    def get_element_by_type(self, *, element_type: type[T]) -> T | None:
+        """Find the first registered UI element matching the given type.
+
+        Args:
+            element_type: Target class or protocol type.
+
+        Returns:
+            Matching element or None.
+        """
+        for element in self._elements:
+            if isinstance(element, element_type):
+                return element
+        return None
 
     def unregister_element(self, *, element: UIElementProtocol) -> None:
         """Unregister a UI element from the manager.

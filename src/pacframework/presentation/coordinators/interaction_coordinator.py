@@ -6,7 +6,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from pacframework.core.events.bus import EventBus
-from pacframework.presentation.events import HotspotInteractedEvent
+from pacframework.presentation.events import ClearSelectedItemRequestedEvent, HotspotInteractedEvent
 
 if TYPE_CHECKING:
     from pacframework.core.scene.models import HotspotModel
@@ -47,12 +47,16 @@ class InteractionCoordinator:
         actions = hotspot.actions
         speaker_name = hotspot.name
 
+        def _clear_item_selection() -> None:
+            if self.event_bus is not None:
+                self.event_bus.publish(event=ClearSelectedItemRequestedEvent())
+
         if selected_item:
             use_key = f"use_item_{selected_item}"
             if use_key in actions:
                 payload = str(actions[use_key])
             else:
-                view.inventory_ui.clear_selection()
+                _clear_item_selection()
                 if (
                     hasattr(view, "audio")
                     and view.audio
@@ -67,7 +71,7 @@ class InteractionCoordinator:
                     speaker_name=speaker_name,
                 )
                 return None
-            view.inventory_ui.clear_selection()
+            _clear_item_selection()
             return payload
 
         for key in ("talk", "use", "look", "walk"):

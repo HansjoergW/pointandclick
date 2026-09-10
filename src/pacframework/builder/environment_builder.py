@@ -14,7 +14,7 @@ from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.inventory import InventoryManager
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.narrative.ink_runner import InkRunner
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.geometry import Dimension, Point
 from pacframework.core.registries.hotspot_action import (
     HotspotActionRegistry,
 )
@@ -36,6 +36,7 @@ from pacframework.core.registries.input import (
 from pacframework.core.savegame import SaveGameManager
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
+from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.events import (
     DialogType,
     LoadGameRequestedEvent,
@@ -43,9 +44,11 @@ from pacframework.presentation.events import (
     PauseStateChangedEvent,
     SaveGameRequestedEvent,
     TogglePauseRequestedEvent,
+    TriggerDialogRequestedEvent,
 )
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
+from pacframework.presentation.ui.hud_visibility_controller import HUDVisibilityController
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 from pacframework.presentation.ui.manager import PriorityUIManager
 from pacframework.presentation.ui.menu_ui import DefaultMenuUI
@@ -158,6 +161,8 @@ class GameEnvironmentBuilder:
             )
         )
 
+        resolved_cutscene = cutscene_runner or CutsceneRunner(entity_resolver=resolved_scene_mgr)
+
         ctx = GameContext(
             config=config,
             event_bus=bus,
@@ -168,7 +173,7 @@ class GameEnvironmentBuilder:
             save_manager=resolved_save,
             ink_runner=resolved_ink,
             loc=resolved_loc,
-            cutscene_runner=cutscene_runner,
+            cutscene_runner=resolved_cutscene,
             ink_event_registry=resolved_ink_events,
             hotspot_action_registry=resolved_hotspots,
             input_action_registry=resolved_inputs,
@@ -220,12 +225,41 @@ class GameEnvironmentBuilder:
             menu_ui=menu_ui,
         )
 
+        hud_controller = HUDVisibilityController(
+            menu_ui=resolved_ui.menu_ui,
+            inventory_ui=resolved_ui.inventory_ui,
+            is_dialog_active_fn=lambda: bool(getattr(resolved_ui.dialog_ui, "is_visible", False)),
+            virtual_height=config.virtual_height,
+        )
+
+        camera_controller = CameraController(
+            viewport_size=Dimension(width=config.virtual_width, height=config.virtual_height),
+            world_size=Dimension(width=config.virtual_width, height=config.virtual_height),
+            lerp_speed=5.0,
+            deadzone=Dimension(width=160.0, height=80.0),
+            pixel_snap=True,
+        )
+        camera_controller.set_target(target=ctx.player)
+
+        resolved_cutscene_runner = ctx.cutscene_runner
+        if resolved_cutscene_runner.camera_resolver is None:
+            resolved_cutscene_runner.camera_resolver = camera_controller
+        if resolved_cutscene_runner.dialog_trigger_fn is None:
+            resolved_cutscene_runner.dialog_trigger_fn = lambda *, dialog_payload, speaker_name=None: (
+                ctx.event_bus.publish(
+                    event=TriggerDialogRequestedEvent(dialog_payload=dialog_payload, speaker_name=speaker_name)
+                )
+            )
+        if resolved_cutscene_runner.is_dialog_active_fn is None:
+            resolved_cutscene_runner.is_dialog_active_fn = lambda: (
+                bool(getattr(resolved_ui.dialog_ui, "is_visible", False)) or resolved_ui_manager.has_active_modal()
+            )
+
         view = PACGameplayView(
             context=ctx,
             ui_manager=resolved_ui_manager,
-            ui_container=resolved_ui,
-            save_load_dialog=save_load_dialog,
-            pause_dialog=pause_dialog,
+            hud_controller=hud_controller,
+            camera_controller=camera_controller,
         )
         return view
 
@@ -318,6 +352,7 @@ class GameEnvironmentBuilder:
                 slot_width=110,
                 screen_size=(config.virtual_width, config.virtual_height),
                 loc=context.loc,
+                event_bus=context.event_bus,
             )
             resolved_menu_ui = menu_ui or DefaultMenuUI(
                 bar_height=35,

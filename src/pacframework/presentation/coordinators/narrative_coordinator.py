@@ -11,6 +11,7 @@ from pacframework.core.registries.ink_event import ink_event_registry as ink_eve
 from pacframework.presentation.events import TriggerDialogRequestedEvent
 
 if TYPE_CHECKING:
+    from pacframework.presentation.ui.protocols import DialogUIProtocol
     from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 logger = logging.getLogger(__name__)
@@ -19,15 +20,23 @@ logger = logging.getLogger(__name__)
 class NarrativeCoordinator:
     """Orchestrates dialogue knot evaluations, speaker localization, deferred events, and condition queries."""
 
-    def __init__(self, *, view: PACGameplayView, event_bus: EventBus | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        view: PACGameplayView,
+        event_bus: EventBus | None = None,
+        dialog_ui: DialogUIProtocol | None = None,
+    ) -> None:
         """Initialize NarrativeCoordinator.
 
         Args:
             view: The parent PACGameplayView instance.
             event_bus: Optional EventBus for decoupled pub/sub.
+            dialog_ui: Optional direct DialogUIProtocol instance for dialogue display.
         """
         self.view = view
         self.event_bus = event_bus
+        self.dialog_ui = dialog_ui
 
         if self.event_bus is not None:
             self.event_bus.subscribe(
@@ -80,6 +89,7 @@ class NarrativeCoordinator:
             for event_name, event_arg in immediate_events:
                 self.handle_ink_event(event_name=event_name, event_arg=event_arg)
 
+            dialog_widget = self.dialog_ui or getattr(view, "dialog_ui", None)
             if text_output and text_output.strip():
                 raw_text = text_output.strip()
                 resolved_text = view.loc.t(key=raw_text, default=raw_text) if view.loc else raw_text
@@ -88,7 +98,10 @@ class NarrativeCoordinator:
                     for d_event_name, d_event_arg in deferred_events:
                         self.handle_ink_event(event_name=d_event_name, event_arg=d_event_arg)
 
-                view.dialog_ui.show_dialog(text=resolved_text, speaker=speaker_name, on_advance=_on_dialog_advance)
+                if dialog_widget is not None:
+                    dialog_widget.show_dialog(text=resolved_text, speaker=speaker_name, on_advance=_on_dialog_advance)
+                else:
+                    _on_dialog_advance()
             else:
                 for d_event_name, d_event_arg in deferred_events:
                     self.handle_ink_event(event_name=d_event_name, event_arg=d_event_arg)
@@ -111,7 +124,9 @@ class NarrativeCoordinator:
             self.evaluate_ink_dialog(knot_name=dialog_payload[4:], speaker_name=resolved_speaker)
         else:
             resolved_text = view.loc.t(key=dialog_payload, default=dialog_payload) if view.loc else dialog_payload
-            view.dialog_ui.show_dialog(text=resolved_text, speaker=resolved_speaker)
+            dialog_widget = self.dialog_ui or getattr(view, "dialog_ui", None)
+            if dialog_widget is not None:
+                dialog_widget.show_dialog(text=resolved_text, speaker=resolved_speaker)
 
     def evaluate_condition_variable(self, *, var_name: str) -> bool:
         """Resolve condition variable against Ink story state or inventory fallback.

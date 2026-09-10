@@ -40,7 +40,7 @@ class GameContext:
     ink_event_registry: InkEventRegistry
     hotspot_action_registry: HotspotActionRegistry
     input_action_registry: InputActionRegistry
-    cutscene_runner: CutsceneRunner | None = None
+    cutscene_runner: CutsceneRunner
 
     def evaluate_condition_variable(self, *, var_name: str) -> bool:
         """Resolve condition variable against Ink story state or inventory fallback.

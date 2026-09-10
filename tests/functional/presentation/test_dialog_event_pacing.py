@@ -34,18 +34,21 @@ class TestDialogEventPacing:
 
         gameplay_view.trigger_dialog_or_knot(dialog_payload="ink:unlock_door")
 
+        dialog_ui = gameplay_view.narrative_coordinator.dialog_ui
+        assert dialog_ui is not None
+
         # Dialog should be active and showing text
-        assert gameplay_view.dialog_ui.active is True
-        assert gameplay_view.dialog_ui.text == "The lock clicks loudly."
+        assert dialog_ui.active is True
+        assert dialog_ui.text == "The lock clicks loudly."
 
         # Scene change must NOT have executed yet
         assert gameplay_view.change_scene.call_count == 0
 
         # Advance / close dialog
-        gameplay_view.dialog_ui.advance()
+        dialog_ui.advance()
 
         # Dialog should now be closed and scene change executed
-        assert gameplay_view.dialog_ui.active is False
+        assert dialog_ui.active is False
         assert gameplay_view.change_scene.call_count == 1
         assert gameplay_view.change_scene.call_args.kwargs["target_scene"] == "room_inside"
 
@@ -58,6 +61,8 @@ class TestDialogEventPacing:
 
         gameplay_view.trigger_dialog_or_knot(dialog_payload="ink:enter_door")
 
-        assert gameplay_view.dialog_ui.active is False
+        dialog_ui = gameplay_view.narrative_coordinator.dialog_ui
+        assert dialog_ui is not None
+        assert dialog_ui.active is False
         assert gameplay_view.change_scene.call_count == 1
         assert gameplay_view.change_scene.call_args.kwargs["target_scene"] == "room_inside"
