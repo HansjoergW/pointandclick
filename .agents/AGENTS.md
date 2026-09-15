@@ -179,7 +179,10 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 - Define custom exception classes in `src/pacframework/exceptions.py`.
 - Use a hierarchy of engine-specific exceptions (e.g., `SceneNotFoundError`, `InkEvaluationError`).
 - All custom exceptions inherit from a base `EngineError` class.
-- Include descriptive error messages with context.
+### No Defensive Fallbacks (`hasattr`/`getattr`)
+- Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts.
+- Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
 
 ### Semantic Symbol Refactoring
 - **AST-First Refactoring:** Prefer AST-based tooling (`rope`, `scripts/refactor_symbol.py`, or `.agents/skills/refactor-symbol/`) as the default for workspace-wide Python symbol renamings (classes, functions, methods, modules).

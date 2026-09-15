@@ -33,9 +33,11 @@ Ensure your imports do not violate layer isolation:
 - Ensure business failures raise custom domain exceptions defined in `a_business/exceptions.py` (e.g. `PaymentValidationError`).
 - Catch and handle these domain exceptions at the presentation boundary (`d_interface/a_cli/commands.py`), converting them to human-readable console error output.
 
-### Step 4: Strict Typings
+### Step 4: Strict Typings & Canonical Object Contracts
 - Add type annotations (hints) to all function inputs, outputs, and class variables.
-- Run `poetry run mypy src/` to check for type-checking compliance.
+- Never use `hasattr()` or `getattr()` on domain objects, views, or context protocols under `src/`.
+- Ensure objects and test fixtures satisfy canonical type contracts; model optional domain fields as `T | None = None` and check with `if obj.field is not None:`.
+- Run static type checking via Pyright (`poetry run python run_qa.py`) to verify type compliance.
 
 ### Step 5: Synchronize Architecture Diagrams
 - After making any architectural or package structure changes (such as adding imports, modules, or modifying dependencies), you **must** run the diagram generation script:

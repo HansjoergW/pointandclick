@@ -256,34 +256,35 @@ def move_character(*, x: float, y: float, width: float, height: float) -> None: 
 ---
 
 ## CDE-PYT-009 No Backwards Compatibility Shims or Legacy Aliases
-**Description:** In an unreleased codebase, code must not contain transitional backwards compatibility shims, top-level renames/aliases (e.g. `OldClass = NewClass` in `__init__.py` or module files), fallback property aliases, or flat-to-nested dictionary legacy adaptors. Every symbol, model, and property must have exactly ONE canonical name.
+**Description:** In an unreleased codebase, code must not contain transitional backwards compatibility shims, top-level renames/aliases (e.g. `OldClass = NewClass` in `__init__.py` or module files), fallback property aliases, or flat-to-nested dictionary legacy adaptors. Every symbol, model, and property must have exactly ONE canonical name, and production code under `src/` must not use defensive `hasattr()` or `getattr()` calls to accommodate incomplete callers or tests.
 
 ### Examples
 #### Good
 > [!TIP]
-> Direct export of canonical class name without legacy alias.
+> Direct export of canonical class name without legacy alias, and direct attribute access.
 ```python
-# In core/inventory/__init__.py
+# Canonical export and typed attribute access
 from pacframework.core.inventory.inventory_manager import InventoryManager
 
+val = context.audio.is_muted
 __all__ = ["InventoryManager"]
 ```
 
 #### Bad
 > [!WARNING]
-> Alias defined purely for backwards compatibility.
+> Alias defined purely for backwards compatibility, or defensive hasattr/getattr checking.
 ```python
-# In core/inventory/__init__.py
-from pacframework.core.inventory.inventory_manager import InventoryManager
-
 Inventory = InventoryManager  # Deprecated alias
-__all__ = ["Inventory", "InventoryManager"]
+if hasattr(context, "audio") and context.audio:  # Defensive shim
+    val = getattr(context.audio, "is_muted", False)
 ```
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | CDE-PYT-009-C-01 | Verify no module-level class/callable alias assignments or backwards compatibility shims exist in `src/`. | Test | `test_no_backwards_compatibility_shims` |
+| CDE-PYT-009-C-02 | Verify no defensive hasattr() or getattr() calls exist in `src/` to bypass type contracts or support incomplete objects. | Test | `test_no_defensive_hasattr_getattr` |
+| CDE-PYT-009-C-03 | Verify execution context protocols and event/action handlers declare explicit canonical types and no `Any` for domain subsystems. | Test | `test_no_untyped_context_handlers` |
 
 ---
 

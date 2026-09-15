@@ -2,7 +2,7 @@
 id: TASK-117
 title: Eliminate Defensive hasattr/getattr Calls and Enforce Strict Canonical Access
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: REFACTORING
 description: Eliminate unnecessary defensive hasattr and getattr calls in src/, extend rule CDE-PYT-009 with automated compliance checks, and enforce explicit canonical object contracts and properly initialized test fixtures.
 tags: [task, refactoring, code-quality, compliance, clean-code, backwards-compatibility]
@@ -16,7 +16,7 @@ references:
 # TASK-117: Eliminate Defensive hasattr/getattr Calls and Enforce Strict Canonical Access
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: null
@@ -50,16 +50,21 @@ The goal of this task is:
    - In `.agents/skills/implement-python-logic/SKILL.md` (Implementation Step 4: Strict Typings & Object Contracts).
    - In `docs/engineering/guidelines/code/python_coding_guideline.md` (Rule `CDE-PYT-009`, Checkpoint `CDE-PYT-009-C-02`).
 2. Implement automated AST-based compliance checks in `tests/compliance/code/test_no_backwards_compatibility_shims.py` (`CDE-PYT-009-C-02`) to enforce zero `hasattr`/`getattr` calls in production code under `src/`.
-3. Systematically eliminate defensive checks block-by-block across `src/pacframework/`, replacing them with explicit attribute access and typed protocols/dataclasses.
-4. Update unit and functional test fixtures so they construct complete, valid objects conforming to official contracts rather than relying on production code being defensive.
+3. Eliminate `Any` context typing and redundant `if context.subsystem:` guards in registry handlers (`ink_event.py`, `hotspot_action.py`, `input.py`, `cutscene_handlers.py`). Context protocols must specify canonical types for mandatory subsystems (`player`, `camera_controller`, `scene_manager`, etc.) rather than `Any`.
+4. Enforce strict typing on context protocols and handler signatures by establishing an automated compliance check / rule (`CDE-PYT-009-C-03` or dedicated AST test) ensuring no `Any` is used as context parameter or protocol property type.
+5. Systematically eliminate defensive checks block-by-block across `src/pacframework/`, replacing them with explicit attribute access and typed protocols/dataclasses.
+6. Update unit and functional test fixtures so they construct complete, valid objects conforming to official contracts rather than relying on production code being defensive.
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] `.agents/AGENTS.md` is updated with the non-negotiable rule against defensive `hasattr`/`getattr` calls in production code.
 - [ ] `.agents/skills/create-task/SKILL.md` template is updated with the `No Defensive hasattr/getattr Fallbacks` guardrail.
 - [ ] `.agents/skills/implement-python-logic/SKILL.md` is updated with strict object contracts instruction.
-- [ ] Rule `CDE-PYT-009` in `docs/engineering/guidelines/code/python_coding_guideline.md` is updated with checklist item `CDE-PYT-009-C-02` prohibiting defensive `hasattr`/`getattr` calls for attribute existence checks.
+- [ ] Rule `CDE-PYT-009` in `docs/engineering/guidelines/code/python_coding_guideline.md` is updated with checklist items prohibiting defensive `hasattr`/`getattr` calls and prohibiting `Any` in execution context protocols / handler signatures.
 - [ ] Compliance test `tests/compliance/code/test_no_backwards_compatibility_shims.py` verifies via AST that zero forbidden `hasattr` or `getattr` calls exist in `src/`.
-- [ ] **Block 1 (Core Registries & Context Handlers):** Clean up `ink_event.py`, `cutscene_handlers.py`, `hotspot_action.py`, `input.py`, `registry.py`, `events/bus.py`. Ensure contexts (`InkEventContext`, `CutsceneContext`, `HotspotActionContext`) define required contracts and handlers access them directly.
+- [ ] Compliance test verifies via AST that no execution context protocols (`*Context`) or event/action handlers declare `context: Any` or return `Any` properties for domain subsystems.
+- [ ] **Context Protocols & Handler Typing:** Context protocols (`InkEventContext`, `HotspotActionContext`, `InputActionContext`, `CutsceneContext`) define canonical types for all members without blanket `Any`. Handlers accept `context: SpecificContextProtocol` instead of `context: Any`.
+- [ ] **Removal of Redundant Subsystem Checks:** Non-optional subsystems (`player`, `camera_controller`, `scene_manager`, `inventory`, `ink_runner`) are called directly without redundant `if context.player and context.camera_controller:` checks.
+- [ ] **Block 1 (Core Registries & Context Handlers):** Clean up `ink_event.py`, `cutscene_handlers.py`, `hotspot_action.py`, `input.py`, `registry.py`, `events/bus.py`.
 - [ ] **Block 2 (Core Navigation, Scene & Entities):** Clean up `entities.py`, `scene_manager.py`, `controllers/destination.py`, `controllers/ellipse.py`, `controllers/patrol.py`. Explicitly type and access entity attributes (`current_scale`, `render_y_offset`, `movement_controller.on_arrival`, etc.).
 - [ ] **Block 3 (Presentation Layer):** Clean up `audio_coordinator.py`, `interaction_coordinator.py`, `narrative_coordinator.py`, `save_load_coordinator.py`, `scene_coordinator.py`, `hud_visibility_controller.py`, `camera_controller.py`, `commands/gameplay_control_commands.py`, `ui/manager.py`, `ui/scene_section.py`.
 - [ ] **Block 4 (Rendering & Drawables):** Clean up `entity_sprite_renderer.py`, `drawables/animated_sprite.py`, `drawables/moving_image.py`. Rely on `DrawingBaseModel` and `Entity` properties without fallback `getattr`.
@@ -77,7 +82,9 @@ The goal of this task is:
   - Flag any usage in `src/` as a violation.
 - **Refactoring Strategy (Block by Block):**
   1. **Block 1: Registries (`src/pacframework/core/registries/` & `events/`):**
-     - Align `InkEventContext` and handlers: Ensure `context.audio`, `context.camera_controller`, `context.inventory`, `context.scene_manager`, etc., are accessed directly. Handlers for `PLAY_SFX`, `PLAY_MUSIC`, etc. assume `context.audio` is present (or check `if context.audio:` if audio is optionally disabled via config, but not `hasattr`).
+     - Canonical Context Typing: Replace `Any` in `InkEventContext`, `HotspotActionContext`, `InputActionContext`, and `CutsceneContext` with specific types (`PlayerCharacterEntity`, `CameraController`, `SceneManager`, `InventoryManager`, `InkRunner`, `PACGameConfig`, `AudioManager | None`).
+     - Update all handler functions to accept the typed context protocol (`context: InkEventContext`, etc.) instead of `context: Any`.
+     - Remove redundant `if context.player:`, `if context.camera_controller:` checks; call mandatory subsystems directly. Check `if context.audio is not None:` only because audio is a genuinely optional subsystem.
      - Remove `hasattr(entity, "push_movement_controller")` in cutscene handlers; all controllable entities have movement controller management.
      - Cutscene handlers use explicit protocols/methods.
   2. **Block 2: Scene & Navigation (`src/pacframework/core/scene/` & `navigation/`):**
@@ -109,17 +116,17 @@ The goal of this task is:
 - [ ] **Skills:**
   - [MODIFY] `.agents/skills/create-task/SKILL.md` (Add to Task Guardrails template)
   - [MODIFY] `.agents/skills/implement-python-logic/SKILL.md` (Add to Step 4)
-- [ ] **Guideline:** Update `docs/engineering/guidelines/code/python_coding_guideline.md` (add `CDE-PYT-009-C-02`).
-- [ ] **Compliance Test:** Update `tests/compliance/code/test_no_backwards_compatibility_shims.py` to add `hasattr` / `getattr` AST visitor check.
+- [ ] **Guideline:** Update `docs/engineering/guidelines/code/python_coding_guideline.md` (add `CDE-PYT-009-C-02` and `CDE-PYT-009-C-03`).
+- [ ] **Compliance Test:** Update `tests/compliance/code/test_no_backwards_compatibility_shims.py` to add `hasattr` / `getattr` AST visitor check (`CDE-PYT-009-C-02`) and no-Any in context protocols/handlers check (`CDE-PYT-009-C-03`).
 
 #### Phase 2: Block-by-Block Source Code Refactoring
 - [ ] **Block 1: Registries & Events**
-  - [MODIFY] `src/pacframework/core/registries/ink_event.py`
-  - [MODIFY] `src/pacframework/core/registries/cutscene_handlers.py`
-  - [MODIFY] `src/pacframework/core/registries/hotspot_action.py`
-  - [MODIFY] `src/pacframework/core/registries/input.py`
-  - [MODIFY] `src/pacframework/core/registries/registry.py`
-  - [MODIFY] `src/pacframework/core/events/bus.py`
+  - [MODIFY] `src/pacframework/core/registries/ink_event.py` (Typed `InkEventContext`, no `Any`, direct subsystem access)
+  - [MODIFY] `src/pacframework/core/registries/cutscene_handlers.py` (No `hasattr`/`getattr`, typed entity and context)
+  - [MODIFY] `src/pacframework/core/registries/hotspot_action.py` (Typed `HotspotActionContext`, no `Any`, remove redundant checks)
+  - [MODIFY] `src/pacframework/core/registries/input.py` (Typed `InputActionContext`, no `Any`, clean handlers)
+  - [MODIFY] `src/pacframework/core/registries/registry.py` (Strict models, eliminate defensive lookups)
+  - [MODIFY] `src/pacframework/core/events/bus.py` (Remove `getattr(handler, "__name__")`)
 - [ ] **Block 2: Scene & Navigation Models/Controllers**
   - [MODIFY] `src/pacframework/core/scene/entities.py`
   - [MODIFY] `src/pacframework/core/scene/scene_manager.py`
