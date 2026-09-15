@@ -70,6 +70,7 @@ class BooleanPredicateNamingVisitor(ast.NodeVisitor):
     )
     ESTABLISHED_FLAGS: ClassVar[set[str]] = {
         "debug",
+        "debug_mode",
         "active",
         "enabled",
         "visible",

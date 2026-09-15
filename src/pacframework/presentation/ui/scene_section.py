@@ -1,6 +1,5 @@
 """Scene Section — Manages scene rendering and interaction within an Arcade View."""
 
-import contextlib
 import logging
 from collections.abc import Callable
 from typing import Any
@@ -99,9 +98,7 @@ class SceneSection(arcade.Section):
     def _re_register_cached_entities(self) -> None:
         """Re-register cached scenery entities into SceneManager on scene reactivation."""
         for _d, renderer in self._scenery_renderers:
-            ensure_fn = getattr(renderer, "_ensure_entity", getattr(renderer, "_ensure_character", None))
-            if callable(ensure_fn):
-                ensure_fn()
+            renderer.ensure_entity()
 
     def _load_new_scene_assets(self, *, scene: Any) -> None:
         """Load and cache textures and renderers for a newly visited scene."""
@@ -109,7 +106,7 @@ class SceneSection(arcade.Section):
         self._foreground_texture = self._resolve_texture(rel_path=scene.scenery.foreground_image)
 
         self._layer_textures = []
-        for layer_model in getattr(scene.scenery, "layers", []):
+        for layer_model in scene.scenery.layers:
             tex = self._resolve_texture(rel_path=layer_model.image)
             if tex:
                 self._layer_textures.append((layer_model, tex))
@@ -120,12 +117,10 @@ class SceneSection(arcade.Section):
         for d in scene.scenery.drawings:
             try:
                 renderer = drawable_registry.create(config=d, scene_manager=self.scene_manager)
-                ensure_fn = getattr(renderer, "_ensure_entity", getattr(renderer, "_ensure_character", None))
-                if callable(ensure_fn):
-                    ensure_fn()
+                renderer.ensure_entity()
                 self._scenery_renderers.append((d, renderer))
             except Exception:
-                logger.exception("Failed to create renderer for drawing %s", getattr(d, "id", d))
+                logger.exception("Failed to create renderer for drawing %s", d.id or d)
 
         self._scene_assets_cache[scene.id] = {
             "bg": self._background_texture,
@@ -174,7 +169,7 @@ class SceneSection(arcade.Section):
 
         from pacframework.core.scene.scene_manager import evaluate_condition
 
-        if self.camera_controller and hasattr(self.camera_controller, "get_position"):
+        if self.camera_controller is not None:
             cam_pos = self.camera_controller.get_position()
             cam_x, cam_y = float(cam_pos.x), float(cam_pos.y)
         else:
@@ -299,15 +294,18 @@ class SceneSection(arcade.Section):
         if not entity:
             return None
 
-        bbox = None
-        if hasattr(entity, "get_relative_bounding_box") and callable(entity.get_relative_bounding_box):
-            with contextlib.suppress(Exception):
-                bbox = entity.get_relative_bounding_box()
+        from pacframework.core.scene.entities import Entity
+
+        if isinstance(entity, Entity):
+            bbox = entity.get_relative_bounding_box()
+            r = float(entity.radius)
+        else:
+            bbox = None
+            r = 16.0
 
         if isinstance(bbox, (tuple, list)) and len(bbox) == 4:
             min_x, min_y, max_x, max_y = bbox
         else:
-            r = float(getattr(entity, "radius", 16.0))
             h = r * 4.0
             min_x, max_x, min_y, max_y = -r, r, 0.0, h
 

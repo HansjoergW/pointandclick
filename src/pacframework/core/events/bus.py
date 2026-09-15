@@ -55,7 +55,7 @@ class EventBus:
 
         logger.debug(
             "Subscribed handler %s to event %s (priority=%d)",
-            getattr(handler, "__name__", str(handler)),
+            handler,
             event_type.__name__,
             priority,
         )
@@ -122,6 +122,6 @@ class EventBus:
             except Exception:
                 logger.exception(
                     "Error executing handler %s for event %s",
-                    getattr(handler, "__name__", str(handler)),
+                    handler,
                     actual_type.__name__,
                 )

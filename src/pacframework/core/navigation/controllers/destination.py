@@ -84,7 +84,7 @@ class DestinationMovementController(MovementController):
         """
         self.on_arrival = on_arrival
         start_pt = Point(x=int(entity.x), y=int(entity.y))
-        char_scale = float(getattr(entity, "current_scale", entity.scale))
+        char_scale = float(entity.current_scale)
         char_radius = float(entity.radius) * char_scale
         path = find_path(start=start_pt, end=target, walkbox=walkbox, obstacles=obstacles, character_radius=char_radius)
         if len(path) > 1 and path[0].x == start_pt.x and path[0].y == start_pt.y:
@@ -126,7 +126,7 @@ class DestinationMovementController(MovementController):
         if distance > 0:
             entity.facing_angle = math.atan2(dy, dx)
 
-        scale_ratio = getattr(entity, "current_scale", entity.scale) / entity.scale
+        scale_ratio = entity.current_scale / entity.scale
         move_step = entity.speed * scale_ratio * delta_time
 
         if distance <= move_step:

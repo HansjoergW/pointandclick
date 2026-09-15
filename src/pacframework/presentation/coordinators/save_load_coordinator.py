@@ -51,7 +51,7 @@ class SaveLoadCoordinator:
         """
         self.view = view
         self.event_bus = event_bus
-        self.save_load_dialog = save_load_dialog
+        self.save_load_dialog = save_load_dialog if save_load_dialog is not None else view.save_load_dialog
         self._pending_save_thumbnail: bytes | None = None
 
         if self.event_bus is not None:
@@ -112,7 +112,7 @@ class SaveLoadCoordinator:
         """Open the modal save dialog overlay after capturing a scene thumbnail."""
         view = self.view
         self._pending_save_thumbnail = self.capture_thumbnail_bytes()
-        dialog = self.save_load_dialog or getattr(view, "save_load_dialog", None)
+        dialog = self.save_load_dialog
         if dialog is not None:
             dialog.open(mode=SaveLoadMode.SAVE)
             view.ui_manager.push_modal(modal=dialog)
@@ -120,7 +120,7 @@ class SaveLoadCoordinator:
     def open_load_dialog(self) -> None:
         """Open the modal load dialog overlay."""
         view = self.view
-        dialog = self.save_load_dialog or getattr(view, "save_load_dialog", None)
+        dialog = self.save_load_dialog
         if dialog is not None:
             dialog.open(mode=SaveLoadMode.LOAD)
             view.ui_manager.push_modal(modal=dialog)
@@ -171,7 +171,7 @@ class SaveLoadCoordinator:
         """
         view = self.view
         # Gracefully stop current scene audio before loading
-        if hasattr(view, "audio") and view.audio:
+        if view.audio is not None:
             view.audio.stop_music(fade_out_sec=0.0)
             view.audio.stop_ambience(fade_out_sec=0.0)
 

@@ -42,6 +42,10 @@ class MovementController(ABC):
         """Set the current list of waypoints."""
         pass
 
+    def resume_movement(self) -> None:
+        """Resume movement or restore active waypoints if interrupted."""
+        return None
+
 
 @runtime_checkable
 class NavigableMovementController(Protocol):

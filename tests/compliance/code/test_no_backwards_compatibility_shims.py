@@ -98,3 +98,105 @@ def test_no_backwards_compatibility_shims():
         f"Found {len(all_errors)} backwards compatibility shim violations (Rule CDE-PYT-009):\n"
         + "\n".join(f"  - {err}" for err in all_errors)
     )
+
+
+class NoDefensiveAttributeChecker(ast.NodeVisitor):
+    """AST visitor that checks for forbidden hasattr/getattr calls in production code."""
+
+    def __init__(self, file_path: Path):
+        self.file_path = file_path
+        self.errors: list[str] = []
+
+    def visit_Call(self, node: ast.Call) -> None:
+        if isinstance(node.func, ast.Name) and node.func.id in ("hasattr", "getattr"):
+            self.errors.append(
+                f"{self.file_path}:{node.lineno}: Defensive '{node.func.id}()' call is forbidden under "
+                f"Rule CDE-PYT-009-C-02. Rely on explicit class/protocol contracts instead."
+            )
+        self.generic_visit(node)
+
+
+@pytest.mark.compliance("CDE-PYT-009-C-02")
+def test_no_defensive_hasattr_getattr():
+    """Rule CDE-PYT-009-C-02: Verify no defensive hasattr() or getattr() calls exist in src/."""
+    all_errors: list[str] = []
+
+    for python_file in SRC_DIR.rglob("*.py"):
+        try:
+            tree = ast.parse(python_file.read_text(encoding="utf-8"), filename=str(python_file))
+        except SyntaxError as e:
+            all_errors.append(f"{python_file}: SyntaxError: {e}")
+            continue
+
+        checker = NoDefensiveAttributeChecker(file_path=python_file)
+        checker.visit(tree)
+        all_errors.extend(checker.errors)
+
+    assert not all_errors, (
+        f"Found {len(all_errors)} defensive hasattr/getattr violations (Rule CDE-PYT-009-C-02):\n"
+        + "\n".join(f"  - {err}" for err in all_errors)
+    )
+
+
+class NoUntypedContextChecker(ast.NodeVisitor):
+    """AST visitor verifying that context protocols and handler functions do not use `Any`."""
+
+    def __init__(self, file_path: Path):
+        self.file_path = file_path
+        self.errors: list[str] = []
+        self._current_class_name: str | None = None
+
+    def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        prev_class = self._current_class_name
+        self._current_class_name = node.name
+        self.generic_visit(node)
+        self._current_class_name = prev_class
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        # Check context protocol property returns: e.g. class FooContext: def bar(self) -> Any: ...
+        if (
+            self._current_class_name
+            and self._current_class_name.endswith("Context")
+            and (node.returns and self._is_any_annotation(node.returns))
+        ):
+            self.errors.append(
+                f"{self.file_path}:{node.lineno}: Context protocol property '{self._current_class_name}.{node.name}' "
+                "returns 'Any'. Canonical typed subsystem or Optional[T] is required (Rule CDE-PYT-009-C-03)."
+            )
+
+        # Check handler signatures: parameter 'context' must not be annotated as 'Any'
+        for arg in node.args.posonlyargs + node.args.args + node.args.kwonlyargs:
+            if arg.arg == "context" and arg.annotation and self._is_any_annotation(arg.annotation):
+                self.errors.append(
+                    f"{self.file_path}:{node.lineno}: Function '{node.name}' parameter 'context' is typed as 'Any'. "
+                    f"Must use a specific Context protocol (Rule CDE-PYT-009-C-03)."
+                )
+
+        self.generic_visit(node)
+
+    def _is_any_annotation(self, node: ast.AST) -> bool:
+        if isinstance(node, ast.Name) and node.id == "Any":
+            return True
+        return bool(isinstance(node, ast.Attribute) and node.attr == "Any")
+
+
+@pytest.mark.compliance("CDE-PYT-009-C-03")
+def test_no_untyped_context_handlers():
+    """Rule CDE-PYT-009-C-03: Verify context protocols and handler functions do not use `Any`."""
+    all_errors: list[str] = []
+
+    for python_file in SRC_DIR.rglob("*.py"):
+        try:
+            tree = ast.parse(python_file.read_text(encoding="utf-8"), filename=str(python_file))
+        except SyntaxError as e:
+            all_errors.append(f"{python_file}: SyntaxError: {e}")
+            continue
+
+        checker = NoUntypedContextChecker(file_path=python_file)
+        checker.visit(tree)
+        all_errors.extend(checker.errors)
+
+    assert not all_errors, (
+        f"Found {len(all_errors)} untyped context / handler violations (Rule CDE-PYT-009-C-03):\n"
+        + "\n".join(f"  - {err}" for err in all_errors)
+    )

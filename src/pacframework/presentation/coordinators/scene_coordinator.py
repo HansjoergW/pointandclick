@@ -70,7 +70,7 @@ class SceneTransitionCoordinator:
     def _configure_camera_bounds_and_target(self, *, scene: Any) -> None:
         """Configure camera boundaries, snapping and tracking target for active scene."""
         view = self.view
-        if not (hasattr(view, "camera_controller") and view.camera_controller):
+        if view.camera_controller is None:
             return
 
         if scene.scenery.world_bounds:

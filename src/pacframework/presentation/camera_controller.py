@@ -1,8 +1,19 @@
 """CameraController — Presentation layer controller for smooth 2D camera tracking and boundary clamping."""
 
-from typing import Any
+from typing import Any, Protocol, runtime_checkable
 
 from pacframework.core.navigation.geometry import Dimension, Point
+
+
+@runtime_checkable
+class PositionalTarget(Protocol):
+    """Protocol for entities or objects with 2D coordinates tracked by CameraController."""
+
+    @property
+    def x(self) -> float: ...
+
+    @property
+    def y(self) -> float: ...
 
 
 class CameraController:
@@ -217,11 +228,10 @@ class CameraController:
         """Extract (x, y) coordinates from the current target."""
         if isinstance(self._target, (tuple, list)) and len(self._target) >= 2:
             return (float(self._target[0]), float(self._target[1]))
-        if self._target is not None:
-            target_x = getattr(self._target, "x", None)
-            target_y = getattr(self._target, "y", None)
-            if target_x is not None and target_y is not None:
-                return (float(target_x), float(target_y))
+        if isinstance(self._target, Point):
+            return (float(self._target.x), float(self._target.y))
+        if isinstance(self._target, PositionalTarget):
+            return (float(self._target.x), float(self._target.y))
         return (self._pos_x, self._pos_y)
 
     def _clamp_position(self) -> None:

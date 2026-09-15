@@ -35,7 +35,7 @@ def test_gameplay_control_commands_fallback() -> None:
     mock_view.toggle_pause.assert_called_once()
 
     ToggleFullscreenCommand().execute(context=ctx)
-    mock_view.window.set_fullscreen.assert_called_once_with(True)
+    mock_view.toggle_fullscreen.assert_called_once()
 
     QuitGameCommand(confirm=False).execute(context=ctx)
     mock_view.window.close.assert_called_once()

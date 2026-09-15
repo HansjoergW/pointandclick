@@ -30,7 +30,7 @@ class MovingImageDrawingModel(DrawingBaseModel):
     scale: float = Field(default=1.0, description="Visual scale factor of the image.")
     speed: float = Field(default=100.0, description="Movement speed in pixels per second.")
     movement: Any = Field(description="Movement configuration pattern.")
-    ground_offset: int = Field(default=0, description="Visual Y draw offset for sorting.")
+    ground_offset: float = Field(default=0.0, description="Visual Y draw offset for sorting.")
     draw_shadow: bool = Field(default=False, description="Whether to render a drop shadow.")
     render_y_offset: float = Field(default=0.0, description="Visual render offset added to drawing Y coordinate.")
     perspective_scaling: PerspectiveScalingModel | None = Field(
@@ -48,7 +48,11 @@ class MovingImageDrawingModel(DrawingBaseModel):
     @property
     def effective_render_y_offset(self) -> float:
         """Return movement render_y_offset if configured (> 0.0), else drawing-level render_y_offset."""
-        movement_offset = getattr(self.movement, "render_y_offset", 0.0)
+        from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
+
+        movement_offset = (
+            float(self.movement.render_y_offset) if isinstance(self.movement, EllipseMovementConfig) else 0.0
+        )
         # Check if offset is non-zero within floating-point tolerance (epsilon = 1e-6)
         if abs(movement_offset) > 1e-6:
             return float(movement_offset)
@@ -59,7 +63,7 @@ class MovingImageDrawingModel(DrawingBaseModel):
 class MovingImageDrawable(BaseDrawable):
     """Drawable and updater wrapper for MovingImageDrawingModel.
 
-    Manages an active MovingEntity driven by a MovementController and renders a texture via StaticImageRenderer.
+    Implements the Drawable protocol and manages an active MovingEntity with its MovementController.
     """
 
     config_model = MovingImageDrawingModel
@@ -86,7 +90,8 @@ class MovingImageDrawable(BaseDrawable):
         """
         return cls(model=config, scene_manager=scene_manager)
 
-    def _ensure_entity(self) -> None:
+    def ensure_entity(self) -> None:
+        """Instantiate and register MovingEntity in SceneManager."""
         if self.entity is not None:
             if self.model.id and self.scene_manager:
                 self.scene_manager.register_entity(entity_id=self.model.id, entity=self.entity)
@@ -97,23 +102,28 @@ class MovingImageDrawable(BaseDrawable):
             movement_model = movement_registry.parse_config(raw_dict=movement_model)
             self.model.movement = movement_model
 
+        # Use movement registry to instantiate controller dynamically
         controller = movement_registry.create(
             config=movement_model,
             render_y_offset=self.model.effective_render_y_offset,
         )
 
-        # Determine spawn start position
-        waypoints = getattr(movement_model, "waypoints", None)
-        center = getattr(movement_model, "center", None)
-        radius_x = getattr(movement_model, "radius_x", None)
-        position = getattr(movement_model, "position", None)
+        from pacframework.core.navigation.controllers.destination import DestinationMovementConfig
+        from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
+        from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
+        from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
 
-        if waypoints:
-            start_pos = Point(x=float(waypoints[0].x), y=float(waypoints[0].y))
-        elif center is not None and radius_x is not None:
-            start_pos = Point(x=float(center.x) + float(radius_x), y=float(center.y))
-        elif position is not None:
-            start_pos = Point(x=float(position.x), y=float(position.y))
+        # Determine spawn start position
+        if isinstance(movement_model, PatrolMovementConfig) and movement_model.waypoints:
+            start_pos = Point(x=float(movement_model.waypoints[0].x), y=float(movement_model.waypoints[0].y))
+        elif isinstance(movement_model, EllipseMovementConfig):
+            start_pos = Point(
+                x=float(movement_model.center.x) + float(movement_model.radius_x), y=float(movement_model.center.y)
+            )
+        elif isinstance(movement_model, StationaryMovementConfig):
+            start_pos = Point(x=float(movement_model.position.x), y=float(movement_model.position.y))
+        elif isinstance(movement_model, DestinationMovementConfig) and movement_model.target:
+            start_pos = Point(x=float(movement_model.target.x), y=float(movement_model.target.y))
         else:
             start_pos = Point(x=0.0, y=0.0)
 
@@ -125,11 +135,19 @@ class MovingImageDrawable(BaseDrawable):
             animator=None,
             draw_shadow=self.model.draw_shadow,
             render_y_offset=self.model.effective_render_y_offset,
-            perspective_scaling=getattr(self.model, "perspective_scaling", None),
+            perspective_scaling=self.model.perspective_scaling,
             movement_controller=controller,
         )
         if self.model.id and self.scene_manager:
             self.scene_manager.register_entity(entity_id=self.model.id, entity=self.entity)
+
+    def _ensure_entity(self) -> None:
+        self.ensure_entity()
+
+    @property
+    def position(self) -> Point | None:
+        """Return current position of the moving entity."""
+        return self.entity.position if self.entity is not None else None
 
     def update(self, *, delta_time: float) -> None:
         """Advance moving image entity movement.
@@ -137,7 +155,7 @@ class MovingImageDrawable(BaseDrawable):
         Args:
             delta_time: Time elapsed in seconds since the last frame.
         """
-        self._ensure_entity()
+        self.ensure_entity()
         if self.entity:
             self.entity.update(delta_time=delta_time)
 
@@ -147,14 +165,14 @@ class MovingImageDrawable(BaseDrawable):
         Returns:
             The Y-coordinate of the ground pivot.
         """
-        self._ensure_entity()
+        self.ensure_entity()
         if self.entity:
             return self.entity.get_ground_pivot()
         return 0
 
     def draw(self) -> None:
         """Render the moving image texture inside its bounding box."""
-        self._ensure_entity()
+        self.ensure_entity()
         if not self.entity:
             return
 
@@ -165,7 +183,7 @@ class MovingImageDrawable(BaseDrawable):
                 logger.debug("Failed to load texture for %s: %s", self.model.image, e)
                 return
 
-        current_scale = getattr(self.entity, "current_scale", self.entity.scale)
+        current_scale = self.entity.current_scale
         width = self.model.width * current_scale
         height = self.model.height * current_scale
         render_y = self.entity.y + self.entity.render_y_offset

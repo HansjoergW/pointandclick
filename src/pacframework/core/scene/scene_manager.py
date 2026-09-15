@@ -13,6 +13,7 @@ from typing import Any
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.json.loader import SceneLoader
 from pacframework.core.navigation.geometry import Point, Polygon, create_ground_obstacle
+from pacframework.core.scene.entities import Entity
 from pacframework.core.scene.models import SceneModel
 
 logger = logging.getLogger(__name__)
@@ -158,17 +159,10 @@ class SceneManager:
 
     def _check_entity_bbox_hit(self, *, entity: Any, rel_pt: Point) -> bool:
         """Check if relative point falls inside entity bounding box."""
-        bbox = None
-        if hasattr(entity, "get_relative_bounding_box") and callable(entity.get_relative_bounding_box):
-            try:
-                bbox = entity.get_relative_bounding_box()
-            except Exception:
-                bbox = None
-
-        if isinstance(bbox, (tuple, list)) and len(bbox) == 4:
-            min_x, min_y, max_x, max_y = bbox
+        if isinstance(entity, Entity):
+            min_x, min_y, max_x, max_y = entity.get_relative_bounding_box()
         else:
-            r = float(getattr(entity, "radius", 16.0))
+            r = float(entity.radius)
             h = r * 4.0
             min_x, max_x, min_y, max_y = -r, r, 0.0, h
 
@@ -235,7 +229,7 @@ class SceneManager:
 
         obstacles: list[Polygon] = []
         for drawing in self.current_scene.scenery.drawings:
-            if not getattr(drawing, "blocks_movement", False):
+            if not drawing.blocks_movement:
                 continue
 
             if not evaluate_condition(condition=drawing.visible_if, evaluator=self.condition_evaluator):
@@ -243,13 +237,13 @@ class SceneManager:
 
             # Check if drawing has a registered entity with ground pivot
             entity = self.get_entity(entity_id=drawing.id) if drawing.id else None
-            depth_y = float(getattr(drawing, "obstacle_depth_y", 6.0))
-            drawbox = getattr(drawing, "drawbox", None)
-            custom_w = getattr(drawing, "obstacle_width", None)
+            depth_y = float(drawing.obstacle_depth_y)
+            drawbox = drawing.drawbox
+            custom_w = drawing.obstacle_width
             width = float(custom_w) if custom_w is not None else None
 
             if drawbox is not None:
-                ground_offset = float(getattr(drawing, "ground_offset", 0.0))
+                ground_offset = float(drawing.ground_offset)
                 ground_pivot_y = (
                     float(entity.get_ground_pivot()) if entity else float(drawbox.bottom_left.y + ground_offset)
                 )
@@ -259,7 +253,8 @@ class SceneManager:
             elif entity:
                 ground_pivot_y = float(entity.get_ground_pivot())
                 # Use entity width / radius
-                ent_width = width if width is not None else float(getattr(entity, "radius", 16.0)) * 2.0
+                radius = float(entity.radius) if isinstance(entity, Entity) else 16.0
+                ent_width = width if width is not None else radius * 2.0
                 obstacles.append(
                     create_ground_obstacle(
                         center_x=float(entity.x),

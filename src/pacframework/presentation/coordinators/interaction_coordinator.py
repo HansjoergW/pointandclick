@@ -57,13 +57,7 @@ class InteractionCoordinator:
                 payload = str(actions[use_key])
             else:
                 _clear_item_selection()
-                if (
-                    hasattr(view, "audio")
-                    and view.audio
-                    and hasattr(view.config, "audio")
-                    and view.config.audio
-                    and view.config.audio.action_failed_sound
-                ):
+                if view.audio is not None and view.config.audio is not None and view.config.audio.action_failed_sound:
                     sound_path = view._resolve_audio_path(path_str=view.config.audio.action_failed_sound)
                     view.audio.play_sfx(file_path=sound_path)
                 view.trigger_dialog_or_knot(

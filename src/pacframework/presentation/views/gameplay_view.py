@@ -7,7 +7,7 @@ import arcade
 
 from pacframework.core.context import GameContext
 from pacframework.core.engine import PACGameConfig
-from pacframework.core.navigation.geometry import Updatable
+from pacframework.core.navigation.geometry import Point, Updatable
 from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.commands.base import CommandContext
 from pacframework.presentation.commands.dispatcher import CommandDispatcher
@@ -62,6 +62,8 @@ class PACGameplayView(arcade.View):
         except RuntimeError:
             self.window = None  # type: ignore[assignment]
 
+        self._dialog_ui: DialogUIProtocol | None = None
+        self._save_load_dialog: SaveLoadModalUI | None = None
         self.context: GameContext = context
         self.config: PACGameConfig = context.config
 
@@ -262,6 +264,71 @@ class PACGameplayView(arcade.View):
             if candidate.exists():
                 return candidate
         return self.config.assets_dir / p
+
+    def toggle_fullscreen(self) -> None:
+        """Toggle window fullscreen mode."""
+        self._handle_toggle_fullscreen(event=ToggleFullscreenRequestedEvent())
+
+    def toggle_pause(self) -> None:
+        """Toggle gameplay pause mode."""
+        self._handle_toggle_pause(event=TogglePauseRequestedEvent())
+
+    def save_game(self, *, slot_id: str = "quicksave") -> None:
+        """Save gameplay state to a slot via SaveLoadCoordinator.
+
+        Args:
+            slot_id: Unique slot identifier.
+        """
+        self.save_load_coordinator.save_game(slot_id=slot_id)
+
+    def load_game(self, *, slot_id: str = "quicksave") -> None:
+        """Load gameplay state from a slot via SaveLoadCoordinator.
+
+        Args:
+            slot_id: Unique slot identifier.
+        """
+        self.save_load_coordinator.load_game(slot_id=slot_id)
+
+    def open_save_dialog(self) -> None:
+        """Open the save game modal dialog."""
+        self.save_load_coordinator.open_save_dialog()
+
+    def open_load_dialog(self) -> None:
+        """Open the load game modal dialog."""
+        self.save_load_coordinator.open_load_dialog()
+
+    def change_scene(self, *, target_scene: str, player_pos: Point | None = None) -> None:
+        """Switch current scene via SceneTransitionCoordinator.
+
+        Args:
+            target_scene: Identifier of target scene to load.
+            player_pos: Optional override position for the player.
+        """
+        self.scene_coordinator.change_scene(target_scene=target_scene, player_pos=player_pos)
+
+    @property
+    def dialog_ui(self) -> DialogUIProtocol | None:
+        """Return the active dialog UI modal/element."""
+        if self._dialog_ui is not None:
+            return self._dialog_ui
+        return self.ui_manager.get_element_by_type(element_type=DialogUIProtocol)
+
+    @dialog_ui.setter
+    def dialog_ui(self, value: DialogUIProtocol | None) -> None:
+        """Assign dialog UI reference."""
+        self._dialog_ui = value
+
+    @property
+    def save_load_dialog(self) -> SaveLoadModalUI | None:
+        """Return the save/load modal dialog."""
+        if self._save_load_dialog is not None:
+            return self._save_load_dialog
+        return self.ui_manager.get_element_by_type(element_type=SaveLoadModalUI)
+
+    @save_load_dialog.setter
+    def save_load_dialog(self, value: SaveLoadModalUI | None) -> None:
+        """Assign save/load modal dialog reference."""
+        self._save_load_dialog = value
 
     def trigger_dialog_or_knot(self, *, dialog_payload: str, speaker_name: str | None = None) -> None:
         """Trigger dialogue box or Ink knot evaluation via NarrativeCoordinator.

@@ -21,8 +21,11 @@ class StaticImageDrawingModel(DrawingBaseModel):
 
     draw_type: Literal["static_img_object"] = Field(default="static_img_object", alias="type")
     image: str = Field(description="Relative path to the image resource.")
-    drawbox: BoundingBox = Field(description="Bounding box coordinates to draw the image inside.")
-    ground_offset: int = Field(default=0, description="Y-offset added to determine the sort depth.")
+    drawbox: BoundingBox | None = Field(
+        default_factory=lambda: BoundingBox(bottom_left=Point(x=0, y=0), top_right=Point(x=0, y=0)),
+        description="Bounding box coordinates to draw the image inside.",
+    )
+    ground_offset: float = Field(default=0.0, description="Y-offset added to determine the sort depth.")
 
 
 @drawable_registry.register(type_name="static_img_object", config_model=StaticImageDrawingModel)
@@ -40,20 +43,29 @@ class StaticImageDrawable(BaseDrawable):
         self.scene_manager: Any = scene_manager
         self._texture: arcade.Texture | None = None
 
-        width = float(self.model.drawbox.top_right.x - self.model.drawbox.bottom_left.x)
+        drawbox = self.model.drawbox or BoundingBox(bottom_left=Point(x=0, y=0), top_right=Point(x=0, y=0))
+        width = float(drawbox.top_right.x - drawbox.bottom_left.x)
         self.entity: StaticSceneryEntity = StaticSceneryEntity(
             position=Point(
-                x=float(self.model.drawbox.bottom_left.x) + width / 2.0,
-                y=float(self.model.drawbox.bottom_left.y),
+                x=float(drawbox.bottom_left.x) + width / 2.0,
+                y=float(drawbox.bottom_left.y),
             ),
             ground_offset=float(self.model.ground_offset),
         )
-        self._ensure_entity()
+        self.ensure_entity()
 
-    def _ensure_entity(self) -> None:
+    def ensure_entity(self) -> None:
         """Register entity in scene manager if an identifier is specified."""
         if self.model.id and self.scene_manager:
             self.scene_manager.register_entity(entity_id=self.model.id, entity=self.entity)
+
+    def _ensure_entity(self) -> None:
+        self.ensure_entity()
+
+    @property
+    def position(self) -> Point:
+        """Return position of the static scenery entity."""
+        return self.entity.position
 
     @classmethod
     def create_component(
@@ -81,6 +93,8 @@ class StaticImageDrawable(BaseDrawable):
 
     def draw(self) -> None:
         """Render the static image drawing inside its BoundingBox using StaticImageRenderer."""
+        if self.model.drawbox is None:
+            return
         if not self._texture:
             try:
                 self._texture = arcade.load_texture(self.model.image)

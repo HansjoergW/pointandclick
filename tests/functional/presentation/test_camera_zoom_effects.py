@@ -105,6 +105,7 @@ class TestCameraZoomEffects:
         view.camera_controller = cam
         from pacframework.presentation.coordinators.narrative_coordinator import NarrativeCoordinator
 
+        view.ink_event_registry = None
         view.narrative_coordinator = NarrativeCoordinator(view=view)
 
         # Mock evaluate_knot returning CAMERA_ZOOM event

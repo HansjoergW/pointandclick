@@ -423,6 +423,15 @@ class Drawable(Protocol):
         """
         ...
 
+    def ensure_entity(self) -> None:
+        """Ensure the internal entity is instantiated and registered in SceneManager."""
+        ...
+
+    @property
+    def position(self) -> Point | None:
+        """Return position of the drawable or its associated entity."""
+        ...
+
 
 @runtime_checkable
 class Updatable(Protocol):
@@ -433,5 +442,35 @@ class Updatable(Protocol):
 
         Args:
             delta_time: Time elapsed in seconds since the last frame.
+        """
+        ...
+
+
+@runtime_checkable
+class CameraControllerProtocol(Protocol):
+    """Protocol for camera controllers tracking entities and zooming."""
+
+    def set_target(self, *, target: Any) -> None:
+        """Set tracking target.
+
+        Args:
+            target: Tracking target entity, Point, or None.
+        """
+        ...
+
+    def zoom_to(self, *, target_zoom: float, duration: float = 1.0) -> None:
+        """Interpolate zoom factor to target value.
+
+        Args:
+            target_zoom: Desired zoom factor.
+            duration: Transition duration in seconds.
+        """
+        ...
+
+    def reset_zoom(self, *, duration: float = 0.8) -> None:
+        """Reset zoom factor to 1.0.
+
+        Args:
+            duration: Transition duration in seconds.
         """
         ...

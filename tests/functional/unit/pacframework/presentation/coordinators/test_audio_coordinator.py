@@ -6,6 +6,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.scene.entities import Entity
 from pacframework.presentation.coordinators.audio_coordinator import GameplayAudioCoordinator
 
 
@@ -54,7 +55,7 @@ def test_audio_coordinator_apply_scene_audio_with_music_and_ambience(mock_view: 
 def test_audio_coordinator_update_positional_emitters(mock_view: MagicMock) -> None:
     coord = GameplayAudioCoordinator(view=mock_view)
     mock_view.scene_section._scenery_renderers = []
-    mock_view.scene_manager.entities = {"npc": MagicMock(position=Point(x=200.0, y=100.0))}
+    mock_view.scene_manager.entities = {"npc": Entity(position=Point(x=200.0, y=100.0))}
 
     coord.update_positional_emitters()
     mock_view.audio.update_emitters.assert_called_once_with(

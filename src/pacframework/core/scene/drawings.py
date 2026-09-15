@@ -1,6 +1,8 @@
-"""Base drawing data models for scenes and scenery."""
+from __future__ import annotations
 
 from pydantic import BaseModel, Field
+
+from pacframework.core.navigation.geometry import BoundingBox
 
 
 class DrawingBaseModel(BaseModel):
@@ -19,6 +21,10 @@ class DrawingBaseModel(BaseModel):
     obstacle_width: float | None = Field(
         default=None, description="Optional explicit width of the blocking footprint. Defaults to drawbox/entity width."
     )
+    drawbox: BoundingBox | None = Field(
+        default=None, description="Optional bounding box coordinates for static scenery drawings."
+    )
+    ground_offset: float = Field(default=0.0, description="Visual Y draw offset added to determine the sort depth.")
     model_config = {"populate_by_name": True}
 
 

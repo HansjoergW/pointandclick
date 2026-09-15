@@ -25,11 +25,9 @@ class DummyHotspotContext:
         self.scene_mock = MagicMock()
         self.scene_mock.cutscenes = {"intro_seq": ["step1", "step2"]}
         self.scene_manager.current_scene = self.scene_mock
+        self.trigger_dialog_or_knot = MagicMock()
 
     def change_scene(self, *, target_scene: str) -> None:
-        pass
-
-    def trigger_dialog_or_knot(self, *, dialog_payload: str, speaker_name: str | None = None) -> None:
         pass
 
 
@@ -179,7 +177,7 @@ def test_builtin_audio_handlers() -> None:
 
 
 def test_builtin_default_dialog_fallback() -> None:
-    """Verifies built-in default fallback invokes dialog_ui.show_dialog."""
+    """Verifies built-in default fallback invokes trigger_dialog_or_knot."""
     ctx = DummyHotspotContext()
     success = hotspot_action_registry.dispatch(
         action_payload="The door is tightly locked.",
@@ -187,7 +185,7 @@ def test_builtin_default_dialog_fallback() -> None:
         speaker_name="Door",
     )
     assert success is True
-    ctx.dialog_ui.show_dialog.assert_called_once_with(
-        text="The door is tightly locked.",
-        speaker="Door",
+    ctx.trigger_dialog_or_knot.assert_called_once_with(
+        dialog_payload="The door is tightly locked.",
+        speaker_name="Door",
     )

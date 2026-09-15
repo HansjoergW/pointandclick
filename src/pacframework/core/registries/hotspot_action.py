@@ -1,13 +1,14 @@
-"""Hotspot Action Registry and Handlers.
-
-Provides an extensible registry for actions triggered by clicking hotspots
-(e.g., 'cutscene:intro', 'ink:dialogue_knot', 'change_scene:room_tavern',
-'audio:play_sound:...', or default fallback dialogue).
-"""
+from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from typing import Any, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
+
+if TYPE_CHECKING:
+    from pacframework.core.audio.audio_manager import AudioManager
+    from pacframework.core.engine.game_config import PACGameConfig
+    from pacframework.core.narrative.cutscene_runner import CutsceneRunner
+    from pacframework.core.scene.scene_manager import SceneManager
 
 logger = logging.getLogger(__name__)
 
@@ -17,27 +18,22 @@ class HotspotActionContext(Protocol):
     """Context protocol providing handlers access to gameplay subsystems."""
 
     @property
-    def scene_manager(self) -> Any:
+    def scene_manager(self) -> SceneManager:
         """Scene manager instance."""
         ...
 
     @property
-    def cutscene_runner(self) -> Any:
+    def cutscene_runner(self) -> CutsceneRunner:
         """Cutscene runner instance."""
         ...
 
     @property
-    def dialog_ui(self) -> Any:
-        """Dialog UI section instance."""
-        ...
-
-    @property
-    def audio(self) -> Any:
+    def audio(self) -> AudioManager | None:
         """Audio manager instance."""
         ...
 
     @property
-    def config(self) -> Any:
+    def config(self) -> PACGameConfig:
         """Game configuration instance."""
         ...
 
@@ -148,7 +144,7 @@ class HotspotActionRegistry:
         self,
         *,
         action_payload: str,
-        context: Any,
+        context: HotspotActionContext,
         speaker_name: str | None = None,
     ) -> bool:
         """Dispatch a hotspot action payload to the matching prefix handler or default fallback.
@@ -176,12 +172,13 @@ class HotspotActionRegistry:
                         context=context,
                         speaker_name=speaker_name,
                     )
-                except TypeError:
-                    handler(action_arg=action_arg, context=context)
+                except Exception:
+                    logger.exception("Error executing hotspot action '%s'", clean_payload)
                 return True
 
+        # Fallback to default handler if defined
         if self._default_handler is not None:
-            logger.info("Dispatching hotspot action to default fallback handler: %s", clean_payload)
+            logger.info("Dispatching hotspot action to default fallback handler: '%s'", clean_payload)
             try:
                 self._default_handler(
                     full_payload=clean_payload,
@@ -189,16 +186,16 @@ class HotspotActionRegistry:
                     context=context,
                     speaker_name=speaker_name,
                 )
-            except TypeError:
-                self._default_handler(action_arg=clean_payload, context=context)
+            except Exception:
+                logger.exception("Error executing default fallback hotspot action '%s'", clean_payload)
             return True
 
-        logger.warning("No handler or default fallback registered for hotspot payload '%s'", clean_payload)
+        logger.warning("No handler or default fallback found for hotspot action '%s'", clean_payload)
         return False
 
 
-# Global registry singleton
-hotspot_action_registry = HotspotActionRegistry(name="hotspot_action")
+# Global singleton instance
+hotspot_action_registry = HotspotActionRegistry()
 
 
 def register_hotspot_action(
@@ -206,11 +203,11 @@ def register_hotspot_action(
     prefix: str,
     handler: HotspotActionHandler | None = None,
 ) -> Any:
-    """Register a hotspot action handler in the global hotspot_action_registry.
+    """Convenience helper to register an action handler in the global hotspot_action_registry.
 
     Args:
-        prefix: Unique prefix string identifier (e.g. 'cutscene:').
-        handler: Optional handler callable.
+        prefix: Prefix string identifying the action.
+        handler: Optional callable handler.
 
     Returns:
         The registered handler or decorator.
@@ -224,35 +221,34 @@ def register_hotspot_action(
 
 
 @register_hotspot_action(prefix="cutscene:")
-def _handle_cutscene(*, action_arg: str, context: Any, **kwargs: Any) -> None:
+def _handle_cutscene(*, action_arg: str, context: HotspotActionContext, **kwargs: Any) -> None:
     cutscene_id = action_arg
-    scene = context.scene_manager.current_scene if hasattr(context, "scene_manager") else None
-    if scene and cutscene_id in scene.cutscenes:
+    scene = context.scene_manager.current_scene
+    if scene is not None and cutscene_id in scene.cutscenes:
         context.cutscene_runner.start_cutscene(cutscene_id=cutscene_id, steps=scene.cutscenes[cutscene_id])
     else:
         logger.warning("Cutscene '%s' referenced by hotspot not found.", cutscene_id)
 
 
 @register_hotspot_action(prefix="ink:")
-def _handle_ink(*, full_payload: str, context: Any, speaker_name: str | None = None, **kwargs: Any) -> None:
+def _handle_ink(
+    *, full_payload: str, context: HotspotActionContext, speaker_name: str | None = None, **kwargs: Any
+) -> None:
     context.trigger_dialog_or_knot(dialog_payload=full_payload, speaker_name=speaker_name)
 
 
 @register_hotspot_action(prefix="change_scene:")
-def _handle_change_scene(*, action_arg: str, context: Any, **kwargs: Any) -> None:
-    if hasattr(context, "scene_coordinator") and context.scene_coordinator:
-        context.scene_coordinator.change_scene(target_scene=action_arg)
-    elif hasattr(context, "change_scene"):
-        context.change_scene(target_scene=action_arg)
+def _handle_change_scene(*, action_arg: str, context: HotspotActionContext, **kwargs: Any) -> None:
+    context.change_scene(target_scene=action_arg)
 
 
 @register_hotspot_action(prefix="audio:")
-def _handle_audio(*, action_arg: str, context: Any, **kwargs: Any) -> None:
+def _handle_audio(*, action_arg: str, context: HotspotActionContext, **kwargs: Any) -> None:
     # audio_sub can be 'play_sound:path', 'play_music:path', 'stop_music', 'play_ui:path'
-    if not (hasattr(context, "audio") and context.audio):
+    if context.audio is None:
         return
 
-    assets_dir = context.config.assets_dir if hasattr(context, "config") and context.config else None
+    assets_dir = context.config.assets_dir
 
     if action_arg.startswith("play_sound:"):
         rel_path = action_arg[11:].strip()
@@ -273,11 +269,11 @@ def _handle_audio(*, action_arg: str, context: Any, **kwargs: Any) -> None:
 def _default_dialog_fallback(
     *,
     full_payload: str,
-    context: Any,
+    context: HotspotActionContext,
     speaker_name: str | None = None,
     **kwargs: Any,
 ) -> None:
-    context.dialog_ui.show_dialog(text=full_payload, speaker=speaker_name)
+    context.trigger_dialog_or_knot(dialog_payload=full_payload, speaker_name=speaker_name)
 
 
 # Set the default fallback handler on global registry

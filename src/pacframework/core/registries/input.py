@@ -9,7 +9,14 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
+
+if TYPE_CHECKING:
+    from pacframework.core.audio.audio_manager import AudioManager
+    from pacframework.core.engine.game_config import PACGameConfig
+    from pacframework.core.events.bus import EventBus
+    from pacframework.core.inventory.inventory_manager import InventoryManager
+    from pacframework.core.scene.scene_manager import SceneManager
 
 logger = logging.getLogger(__name__)
 
@@ -61,51 +68,45 @@ for _c in "abcdefghijklmnopqrstuvwxyz0123456789":
 
 @dataclass(frozen=True)
 class KeyBinding:
-    """Represents a physical key symbol and optional modifier bitmask."""
+    """Represents a keyboard key symbol plus optional modifier key masks."""
 
     symbol: int
     modifiers: int = 0
 
     @classmethod
     def from_str(cls, *, value: str) -> KeyBinding:
-        """Parse a human-readable key specification string into a KeyBinding.
-
-        Supported formats:
-        - "F5", "F9", "ESCAPE", "SPACE", "A", "1"
-        - "CTRL+S", "SHIFT+F3", "CTRL+ALT+D"
+        """Parse key binding string like 'CTRL+S', 'F5', or 'SHIFT+F3'.
 
         Args:
-            value: Human-readable key binding string.
+            value: The string representation of the key combination.
 
         Returns:
             KeyBinding instance.
 
         Raises:
-            ValueError: If the key name cannot be resolved.
+            ValueError: If the string is empty or contains unrecognized keys.
         """
-        raw_tokens = [tok.strip().lower() for tok in value.split("+") if tok.strip()]
-        if not raw_tokens:
-            raise ValueError(f"Empty key binding string: {value!r}")
+        raw = value.strip().lower()
+        if not raw:
+            raise ValueError("Empty key binding string")
 
+        parts = [p.strip() for p in raw.split("+")]
         mod_mask = 0
         key_symbol: int | None = None
 
-        for token in raw_tokens:
-            if token in ("ctrl", "control"):
+        for part in parts:
+            if part in ("ctrl", "control"):
                 mod_mask |= MOD_CTRL
-            elif token == "shift":
+            elif part == "shift":
                 mod_mask |= MOD_SHIFT
-            elif token in ("alt", "option"):
+            elif part == "alt":
                 mod_mask |= MOD_ALT
             else:
                 if key_symbol is not None:
                     raise ValueError(f"Multiple key symbols specified in binding: {value!r}")
-                if token in _KEY_NAME_MAP:
-                    key_symbol = _KEY_NAME_MAP[token]
-                elif len(token) == 1:
-                    key_symbol = ord(token)
-                else:
-                    raise ValueError(f"Unknown key name {token!r} in binding: {value!r}")
+                if part not in _KEY_NAME_MAP:
+                    raise ValueError(f"Unknown key name in binding: {part!r}")
+                key_symbol = _KEY_NAME_MAP[part]
 
         if key_symbol is None:
             raise ValueError(f"No key symbol specified in binding: {value!r}")
@@ -114,42 +115,44 @@ class KeyBinding:
 
 
 @runtime_checkable
+class DebugToggleableProtocol(Protocol):
+    """Protocol for objects holding a debug_mode boolean attribute."""
+
+    debug_mode: bool
+
+
+@runtime_checkable
 class InputActionContext(Protocol):
     """Context protocol providing input action handlers access to gameplay subsystems."""
 
     @property
-    def scene_manager(self) -> Any:
+    def scene_manager(self) -> SceneManager:
         """Scene manager instance."""
         ...
 
     @property
-    def inventory(self) -> Any:
+    def inventory(self) -> InventoryManager:
         """Inventory manager instance."""
         ...
 
     @property
-    def audio(self) -> Any:
+    def audio(self) -> AudioManager | None:
         """Audio manager instance."""
         ...
 
     @property
-    def config(self) -> Any:
+    def config(self) -> PACGameConfig:
         """Game configuration instance."""
         ...
 
     @property
-    def scene_section(self) -> Any:
+    def scene_section(self) -> DebugToggleableProtocol:
         """Scene section containing debug_mode toggle."""
         ...
 
     @property
-    def event_bus(self) -> Any:
+    def event_bus(self) -> EventBus | None:
         """Optional EventBus for pub/sub decoupling."""
-        ...
-
-    @property
-    def save_load_coordinator(self) -> Any:
-        """Optional SaveLoadCoordinator instance."""
         ...
 
     def save_game(self, *, slot_id: str = "quicksave") -> None:
@@ -294,7 +297,7 @@ class InputActionRegistry:
         """
         return action_name.lower().strip() in self._handlers
 
-    def dispatch(self, *, action_name: str, context: Any) -> bool:
+    def dispatch(self, *, action_name: str, context: InputActionContext) -> bool:
         """Dispatch a registered action by name with the given context.
 
         Args:
@@ -317,7 +320,7 @@ class InputActionRegistry:
             handler(context=context)
         return True
 
-    def handle_key_press(self, *, symbol: int, modifiers: int, context: Any) -> bool:
+    def handle_key_press(self, *, symbol: int, modifiers: int, context: InputActionContext) -> bool:
         """Match key press against registered bindings and execute the corresponding action handler.
 
         Args:
@@ -386,10 +389,7 @@ def handle_quick_save(*, action_name: str, context: InputActionContext) -> None:
         action_name: Action identifier string.
         context: Execution context.
     """
-    if hasattr(context, "save_load_coordinator") and context.save_load_coordinator:
-        context.save_load_coordinator.save_game(slot_id="quicksave")
-    elif hasattr(context, "save_game"):
-        context.save_game(slot_id="quicksave")
+    context.save_game(slot_id="quicksave")
 
 
 @register_input_action(action_name="quick_load", default_binding="F9")
@@ -401,10 +401,7 @@ def handle_quick_load(*, action_name: str, context: InputActionContext) -> None:
         context: Execution context.
     """
     try:
-        if hasattr(context, "save_load_coordinator") and context.save_load_coordinator:
-            context.save_load_coordinator.load_game(slot_id="quicksave")
-        elif hasattr(context, "load_game"):
-            context.load_game(slot_id="quicksave")
+        context.load_game(slot_id="quicksave")
     except Exception as e:
         logger.warning("Failed to quickload: %s", e)
 
@@ -417,8 +414,7 @@ def handle_toggle_debug(*, action_name: str, context: InputActionContext) -> Non
         action_name: Action identifier string.
         context: Execution context.
     """
-    if hasattr(context, "scene_section") and context.scene_section:
-        context.scene_section.debug_mode = not context.scene_section.debug_mode
+    context.scene_section.debug_mode = not context.scene_section.debug_mode
 
 
 @register_input_action(action_name="toggle_fullscreen", default_binding="F11")
@@ -429,8 +425,7 @@ def handle_toggle_fullscreen(*, action_name: str, context: InputActionContext) -
         action_name: Action identifier string.
         context: Execution context.
     """
-    if hasattr(context, "toggle_fullscreen"):
-        context.toggle_fullscreen()
+    context.toggle_fullscreen()
 
 
 @register_input_action(action_name="toggle_pause", default_binding="P")
@@ -441,5 +436,4 @@ def handle_toggle_pause(*, action_name: str, context: InputActionContext) -> Non
         action_name: Action identifier string.
         context: Execution context.
     """
-    if hasattr(context, "toggle_pause"):
-        context.toggle_pause()
+    context.toggle_pause()

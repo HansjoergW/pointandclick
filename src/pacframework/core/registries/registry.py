@@ -65,14 +65,16 @@ class ComponentRegistry[TConfig: BaseModel, TComponent]:
                 ValueError: If config model or factory cannot be resolved.
             """
             nonlocal config_model, factory
-            resolved_config = config_model or getattr(cls_or_func, "config_model", None)
+            resolved_config = config_model
+            if resolved_config is None and isinstance(cls_or_func, type):
+                resolved_config = cls_or_func.__dict__.get("config_model")
             if resolved_config is None:
                 raise ValueError(f"Cannot register '{type_name}' in '{self.name}': No config_model specified.")
 
             # If cls_or_func is a factory class with create_* method or is callable factory
             if factory is not None:
                 resolved_factory = factory
-            elif hasattr(cls_or_func, "create_component"):
+            elif isinstance(cls_or_func, type) and "create_component" in cls_or_func.__dict__:
                 resolved_factory = cls_or_func.create_component
             elif callable(cls_or_func):
                 resolved_factory = cls_or_func
@@ -150,17 +152,12 @@ class ComponentRegistry[TConfig: BaseModel, TComponent]:
         Raises:
             ValueError: If no suitable component factory or registration exists for config.
         """
-        # Find registration by config type or type discriminator field
-        type_name = getattr(config, "movement_type", getattr(config, "draw_type", None))
-        if type_name is None:
-            # Match by config class
-            for reg in self._registry.values():
-                if isinstance(config, reg.config_model):
-                    return reg.factory(config=config, **kwargs)
-            raise ValueError(f"No component factory found for config model: {type(config)}")
+        # Match by registered config class
+        for reg in self._registry.values():
+            if isinstance(config, reg.config_model):
+                return reg.factory(config=config, **kwargs)
 
-        registration = self.get_registration(type_name=str(type_name))
-        return registration.factory(config=config, **kwargs)
+        raise ValueError(f"No component factory found for config model: {type(config)}")
 
     def parse_config(self, *, raw_dict: dict[str, Any], discriminator_key: str = "type") -> TConfig:
         """Parse raw dict data into the appropriate registered Pydantic config model.

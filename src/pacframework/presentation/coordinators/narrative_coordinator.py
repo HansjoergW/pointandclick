@@ -36,7 +36,7 @@ class NarrativeCoordinator:
         """
         self.view = view
         self.event_bus = event_bus
-        self.dialog_ui = dialog_ui
+        self.dialog_ui = dialog_ui if dialog_ui is not None else view.dialog_ui
 
         if self.event_bus is not None:
             self.event_bus.subscribe(
@@ -63,7 +63,7 @@ class NarrativeCoordinator:
             event_arg: Parameter payload passed to the event handler.
         """
         view = self.view
-        registry = getattr(view, "ink_event_registry", None) or ink_event_registry_singleton
+        registry = view.ink_event_registry or ink_event_registry_singleton
         registry.dispatch(event_name=event_name, event_arg=event_arg, context=view)
 
     def evaluate_ink_dialog(self, *, knot_name: str, speaker_name: str | None = None) -> None:
@@ -89,7 +89,7 @@ class NarrativeCoordinator:
             for event_name, event_arg in immediate_events:
                 self.handle_ink_event(event_name=event_name, event_arg=event_arg)
 
-            dialog_widget = self.dialog_ui or getattr(view, "dialog_ui", None)
+            dialog_widget = self.dialog_ui
             if text_output and text_output.strip():
                 raw_text = text_output.strip()
                 resolved_text = view.loc.t(key=raw_text, default=raw_text) if view.loc else raw_text
@@ -124,7 +124,7 @@ class NarrativeCoordinator:
             self.evaluate_ink_dialog(knot_name=dialog_payload[4:], speaker_name=resolved_speaker)
         else:
             resolved_text = view.loc.t(key=dialog_payload, default=dialog_payload) if view.loc else dialog_payload
-            dialog_widget = self.dialog_ui or getattr(view, "dialog_ui", None)
+            dialog_widget = self.dialog_ui
             if dialog_widget is not None:
                 dialog_widget.show_dialog(text=resolved_text, speaker=resolved_speaker)
 
@@ -142,7 +142,7 @@ class NarrativeCoordinator:
             with contextlib.suppress(Exception):
                 return bool(view.ink_runner.get_variable(var_name=var_name))
 
-        if var_name.startswith("has_") and hasattr(view, "inventory") and view.inventory is not None:
+        if var_name.startswith("has_") and view.inventory is not None:
             item_id = var_name[4:]
             return view.inventory.has_item(item_id=item_id)
 

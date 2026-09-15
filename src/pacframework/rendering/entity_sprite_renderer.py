@@ -49,7 +49,7 @@ class EntitySpriteRenderer:
         if not animator:
             return None
 
-        if getattr(entity, "current_action", None):
+        if entity.current_action:
             try:
                 textures = animator.get_animation_textures(action=entity.current_action, direction=direction)
             except Exception:
@@ -77,9 +77,9 @@ class EntitySpriteRenderer:
         if not entity.animator:
             return False
 
-        if hasattr(entity.animator, "frame_width") and entity.animator.frame_width > 0:
+        if entity.animator.frame_width > 0:
             entity.frame_width = entity.animator.frame_width
-        if hasattr(entity.animator, "frame_height") and entity.animator.frame_height > 0:
+        if entity.animator.frame_height > 0:
             entity.frame_height = entity.animator.frame_height
 
         direction = cls.get_current_direction(entity=entity)
@@ -92,7 +92,7 @@ class EntitySpriteRenderer:
         draw_height = entity.frame_height * current_scale
         draw_rect = arcade.rect.LBWH(
             entity.x - (draw_width / 2.0),
-            entity.y + entity.ground_offset + getattr(entity, "render_y_offset", 0.0),
+            entity.y + entity.ground_offset + entity.render_y_offset,
             draw_width,
             draw_height,
         )
@@ -103,7 +103,7 @@ class EntitySpriteRenderer:
     def _draw_vector_fallback(*, entity: MovingEntity, scale_factor: float) -> None:
         scaled_radius = entity.radius * scale_factor
         cx = entity.x
-        cy = entity.y + scaled_radius + getattr(entity, "render_y_offset", 0.0)
+        cy = entity.y + scaled_radius + entity.render_y_offset
         cross_color = (255, 255, 255, 255)
         line_width = max(2.0, 2.0 * scale_factor)
 
@@ -125,7 +125,7 @@ class EntitySpriteRenderer:
             entity: The moving entity to render.
         """
         try:
-            current_scale = getattr(entity, "current_scale", entity.scale)
+            current_scale = entity.current_scale
             scale_factor = (current_scale / entity.scale) if entity.scale > 0 else 1.0
 
             cls._draw_shadow(entity=entity, scale_factor=scale_factor)

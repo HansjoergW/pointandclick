@@ -21,6 +21,7 @@ from pacframework.core.registries.cutscene import (
     cutscene_step_registry,
     register_cutscene_step,
 )
+from pacframework.core.scene.entities import MovingEntity
 
 logger = logging.getLogger(__name__)
 
@@ -39,10 +40,10 @@ def handle_pause_entity(*, step: CutsceneStepPauseEntity, context: CutsceneConte
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
     if entity:
         from pacframework.core.navigation.controllers.base import StaticMovementController
+        from pacframework.core.scene.entities import MovingEntity
 
-        if hasattr(entity, "push_movement_controller"):
+        if isinstance(entity, MovingEntity):
             entity.push_movement_controller(controller=StaticMovementController())
-        if hasattr(entity, "paused"):
             entity.paused = True
     return StepExecutionResultModel(is_complete=True)
 
@@ -59,17 +60,14 @@ def handle_resume_entity(*, step: CutsceneStepResumeEntity, context: CutsceneCon
         StepExecutionResultModel indicating immediate completion.
     """
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
-    if entity:
-        if hasattr(entity, "pop_movement_controller") and getattr(entity, "_controller_stack", None):
-            entity.pop_movement_controller()
-        if hasattr(entity, "paused"):
-            entity.paused = False
+    if isinstance(entity, MovingEntity):
+        entity.pop_movement_controller()
+        entity.paused = False
 
         # If the entity had a destination or patrol interrupted, ensure waypoint is active
-        if hasattr(entity, "movement_controller"):
-            ctrl = entity.movement_controller
-            if hasattr(ctrl, "waypoints") and not ctrl.waypoints and hasattr(ctrl, "_set_next_patrol_waypoint"):
-                ctrl._set_next_patrol_waypoint()
+        ctrl = entity.movement_controller
+        if not ctrl.waypoints:
+            ctrl.resume_movement()
     return StepExecutionResultModel(is_complete=True)
 
 
@@ -85,10 +83,11 @@ def handle_face_entity(*, step: CutsceneStepFaceEntity, context: CutsceneContext
         StepExecutionResultModel indicating immediate completion.
     """
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
-    if entity and hasattr(entity, "current_direction"):
-        entity.current_direction = step.direction
-    elif entity and hasattr(entity, "direction"):
-        entity.direction = step.direction
+    if entity:
+        from pacframework.core.scene.entities import MovingEntity
+
+        if isinstance(entity, MovingEntity):
+            entity.current_direction = step.direction
     return StepExecutionResultModel(is_complete=True)
 
 
@@ -140,16 +139,12 @@ def handle_walk_to(*, step: CutsceneStepWalkTo, context: CutsceneContext) -> Ste
 
     from pacframework.core.navigation.controllers.base import NavigableMovementController
     from pacframework.core.navigation.controllers.destination import DestinationMovementController
+    from pacframework.core.scene.entities import MovingEntity
 
-    # If entity has a non-navigable movement controller (e.g. PatrolMovementController),
-    # push a DestinationMovementController onto the stack.
-    if not isinstance(getattr(entity, "movement_controller", None), NavigableMovementController):
-        if hasattr(entity, "push_movement_controller"):
+    if isinstance(entity, MovingEntity):
+        if not isinstance(entity.movement_controller, NavigableMovementController):
             entity.push_movement_controller(controller=DestinationMovementController())
-        else:
-            entity.movement_controller = DestinationMovementController()
 
-    if hasattr(entity, "set_destination"):
         entity.set_destination(target=target_pos, walkbox=walkbox, on_arrival=on_arrival)
         return StepExecutionResultModel(is_complete=False, wait_condition=lambda: arrived)
 
@@ -177,6 +172,10 @@ def handle_return_to_origin(*, step: CutsceneStepReturnToOrigin, context: Cutsce
         logger.warning("No origin recorded for entity '%s' in cutscene context.", step.entity_id)
         return StepExecutionResultModel(is_complete=True)
 
+    from pacframework.core.navigation.controllers.base import NavigableMovementController
+    from pacframework.core.navigation.controllers.destination import DestinationMovementController
+    from pacframework.core.scene.entities import MovingEntity
+
     walkbox = context.entity_resolver.get_walkbox()
     arrived = False
 
@@ -184,20 +183,14 @@ def handle_return_to_origin(*, step: CutsceneStepReturnToOrigin, context: Cutsce
         nonlocal arrived
         arrived = True
         # If entity has stacked controllers, pop back to restored controller
-        if hasattr(entity, "pop_movement_controller") and getattr(entity, "_controller_stack", None):
+        if isinstance(entity, MovingEntity):
             entity.pop_movement_controller()
         context.notify_step_finished()
 
-    from pacframework.core.navigation.controllers.base import NavigableMovementController
-    from pacframework.core.navigation.controllers.destination import DestinationMovementController
-
-    if not isinstance(getattr(entity, "movement_controller", None), NavigableMovementController):
-        if hasattr(entity, "push_movement_controller"):
+    if isinstance(entity, MovingEntity):
+        if not isinstance(entity.movement_controller, NavigableMovementController):
             entity.push_movement_controller(controller=DestinationMovementController())
-        else:
-            entity.movement_controller = DestinationMovementController()
 
-    if hasattr(entity, "set_destination"):
         entity.set_destination(target=origin, walkbox=walkbox, on_arrival=on_arrival)
         return StepExecutionResultModel(is_complete=False, wait_condition=lambda: arrived)
 

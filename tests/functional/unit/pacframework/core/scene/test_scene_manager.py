@@ -23,6 +23,7 @@ class TestSceneManager:
         drawing = scene.scenery.drawings[0]
         assert drawing.draw_type == "static_img_object"
         assert drawing.image == "objects/static_box.png"
+        assert drawing.drawbox is not None
         assert drawing.drawbox.bottom_left.y == 65
         assert drawing.drawbox.top_right.x == 270
         assert drawing.drawbox.top_right.y == 213
