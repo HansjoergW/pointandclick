@@ -10,7 +10,8 @@ conversation_id: "a0da6474-82af-4c7f-beeb-257d58355714"
 references:
   requirement: null
   bug_report: null
-  adr: null
+  adr: docs/product/architecture/adr/ADR-007-event-bus-and-view-decoupling.md
+  guidelines: docs/engineering/guidelines/code/python_coding_guideline.md
 ---
 
 # TASK-118: Eliminate Defensive hasattr and getattr Calls and Enforce Canonical Access
@@ -21,8 +22,11 @@ references:
 - **References:** 
   - Requirement: null
   - Bug Report: null
-  - ADR (Architecture Decision Record): null
+  - ADR (Architecture Decision Record): [docs/product/architecture/adr/ADR-007-event-bus-and-view-decoupling.md](../../../product/architecture/adr/ADR-007-event-bus-and-view-decoupling.md)
   - Active Guidelines: [docs/engineering/guidelines/code/python_coding_guideline.md](../../../engineering/guidelines/code/python_coding_guideline.md)
+  - Preceding Tasks: 
+    - [docs/engineering/tasks/planned/TASK-115-decouple-hotspot-action-execution-and-context-protocol-from-gameplay-view.md](./TASK-115-decouple-hotspot-action-execution-and-context-protocol-from-gameplay-view.md)
+    - [docs/engineering/tasks/planned/TASK-117-strict-context-typing-and-eliminate-untyped-any.md](./TASK-117-strict-context-typing-and-eliminate-untyped-any.md)
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `a0da6474-82af-4c7f-beeb-257d58355714`
   - **Design & Thought Log:** [TASK-118-thoughts.md](../../../scratch/TASK-118-thoughts.md) (Optional)
@@ -40,8 +44,10 @@ references:
 
 ## I. WHAT (Definition & Scope)
 
-### 1. Goal
-Throughout `src/pacframework/`, defensive dynamic checks using `hasattr(...)` and `getattr(...)` were introduced to allow partially initialized objects or out-of-date test mocks to pass without error. This masks design contract violations, bypasses static type checking, and creates hidden legacy/backwards-compatibility shims inside production code.
+### 1. Goal & Alignment with TASK-115 & TASK-117
+Following **TASK-115** (Event-Driven Action Architecture removing view facades) and **TASK-117** (Strict typing of Context Protocols without `Any`), all runtime context protocols and domain subsystems operate on explicit, static type contracts.
+
+Historically throughout `src/pacframework/`, defensive dynamic checks using `hasattr(...)` and `getattr(...)` were introduced to allow partially initialized objects, view facades, or out-of-date test mocks to pass without error. This masks design contract violations, bypasses static type checking, and creates hidden legacy/backwards-compatibility shims inside production code.
 
 The goal of this task is:
 1. **Governance & Standards:**
@@ -69,8 +75,8 @@ The goal of this task is:
      - `src/pacframework/presentation/coordinators/scene_coordinator.py`
      - `src/pacframework/presentation/ui/manager.py`
      - `src/pacframework/presentation/ui/scene_section.py`
-     - `src/pacframework/presentation/views/gameplay_view.py` (Provide canonical properties `dialog_ui`, `save_load_dialog`, `change_scene`)
      - `src/pacframework/presentation/commands/gameplay_control_commands.py`
+     - Note: In `PACGameplayView`, obsolete duck-typing fallback properties (such as `change_scene` and `dialog_ui` shims) have already been removed in TASK-115.
    - **Block 3: Rendering & Drawables:**
      - `src/pacframework/rendering/drawables/base.py` (Conform to `Drawable`: `ensure_entity()`, `position`)
      - `src/pacframework/rendering/drawables/animated_sprite.py`
@@ -95,6 +101,7 @@ The goal of this task is:
 - [docs/engineering/guidelines/code/python_coding_guideline.md](../../../engineering/guidelines/code/python_coding_guideline.md)
   - `CDE-PYT-009`: No Backwards Compatibility Shims or Legacy Aliases (Checkpoint `CDE-PYT-009-C-02`).
   - `CDE-TST-005`: Test Coverage Thresholds (>=90% total coverage).
+  - `ARC-LAY-009`: Event-Driven Inter-Subsystem Communication.
 
 ---
 

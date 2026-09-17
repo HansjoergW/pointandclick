@@ -4,13 +4,14 @@ title: Enforce Strict Context Typing and Eliminate Untyped Any and False Optiona
 type: task
 status: planned
 task_type: REFACTORING
-description: Ban untyped Any on context protocols and handler functions, enforce exact subsystem types, eliminate false optionality on mandatory context attributes, and add automated compliance verification.
-tags: [task, refactoring, type-safety, compliance, clean-code, context-protocols]
+description: Ban untyped Any on context protocols and handler functions, enforce exact subsystem types and canonical EventBus, eliminate false optionality on mandatory context attributes, and add automated compliance verification.
+tags: [task, refactoring, type-safety, compliance, clean-code, context-protocols, event-bus]
 conversation_id: "a0da6474-82af-4c7f-beeb-257d58355714"
 references:
   requirement: null
   bug_report: null
-  adr: null
+  adr: docs/product/architecture/adr/ADR-007-event-bus-and-view-decoupling.md
+  guidelines: docs/engineering/guidelines/code/python_coding_guideline.md
 ---
 
 # TASK-117: Enforce Strict Context Typing and Eliminate Untyped Any and False Optionality
@@ -21,8 +22,9 @@ references:
 - **References:** 
   - Requirement: null
   - Bug Report: null
-  - ADR (Architecture Decision Record): null
+  - ADR (Architecture Decision Record): [docs/product/architecture/adr/ADR-007-event-bus-and-view-decoupling.md](../../../product/architecture/adr/ADR-007-event-bus-and-view-decoupling.md)
   - Active Guidelines: [docs/engineering/guidelines/code/python_coding_guideline.md](../../../engineering/guidelines/code/python_coding_guideline.md)
+  - Preceding Task: [docs/engineering/tasks/planned/TASK-115-decouple-hotspot-action-execution-and-context-protocol-from-gameplay-view.md](./TASK-115-decouple-hotspot-action-execution-and-context-protocol-from-gameplay-view.md)
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `a0da6474-82af-4c7f-beeb-257d58355714`
   - **Design & Thought Log:** [TASK-117-thoughts.md](../../../scratch/TASK-117-thoughts.md) (Optional)
@@ -30,8 +32,8 @@ references:
 
 ## Mandatory Task Guardrails (Non-Negotiable)
 - 🚫 **No Untyped Contexts or Handlers:** Context protocols (`*Context`) and registration handlers must never use `Any` as parameter or property types when concrete types or canonical protocols are known.
-- 🚫 **No False Optionality:** Mandatory subsystems (e.g. `scene_manager`, `inventory`, `player`, `ink_runner`, `camera_controller`) on context objects must NOT be declared as `Optional[T]` or `T | None` if they are guaranteed to exist during gameplay. Only truly optional services (e.g. `audio: AudioManager | None = None`) may be typed as optional.
-- 🚫 **No Redundant Defensive Checks:** Callers must not guard mandatory context attributes with redundant null-checks (e.g. `if context.player and context.camera_controller:`). Access mandatory attributes directly.
+- 🚫 **No False Optionality:** Mandatory subsystems (e.g. `event_bus`, `scene_manager`, `inventory`, `ink_runner`, `player`) on context objects must NOT be declared as `Optional[T]` or `T | None` if they are guaranteed to exist during gameplay. Only truly optional services (e.g. `audio: AudioManager | None = None`) may be typed as optional.
+- 🚫 **No Redundant Defensive Checks:** Callers must not guard mandatory context attributes with redundant null-checks (e.g. `if context.event_bus and context.scene_manager:`). Access mandatory attributes directly.
 - 🔒 **Zero Positional Arguments Policy:** Public methods, dataclasses, and function definitions must enforce keyword-only arguments (`*`).
 - 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md`.
 - 🧪 **Test-First & QA Gate:** All changes must maintain >=90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
@@ -40,15 +42,10 @@ references:
 
 ## I. WHAT (Definition & Scope)
 
-### 1. Goal
-Throughout the framework registries (such as `ink_event.py`, `hotspot_action.py`, `cutscene_handlers.py`, and `input.py`), handler functions and protocol parameters frequently use `context: Any`. Furthermore, attributes on context protocols were either omitted, left as `Any`, or typed as optional (`T | None`), causing downstream code to write defensive guards like:
-```python
-if context.player and context.camera_controller:
-    context.camera_controller.set_target(context.player)
-```
-even though `player` and `camera_controller` are core, non-optional engine systems.
+### 1. Goal & Alignment with TASK-115
+Following the establishment of the Event-Driven Action Architecture in **TASK-115** (where cross-layer actions publish events on `EventBus`), Core action contexts no longer contain presentation method facades (`change_scene`, `trigger_dialog_or_knot`, `camera_controller`, `scene_section`).
 
-The goal of this task is:
+The goal of TASK-117 is to complete the static type safety of all remaining contexts and handlers:
 1. **Governance & Standards:**
    - Update `.agents/AGENTS.md` to mandate strict typing on context protocols and handler functions.
    - Update `docs/engineering/guidelines/code/python_coding_guideline.md` under rule `CDE-PYT-009` by defining checkpoint `CDE-PYT-009-C-03`:
@@ -57,19 +54,19 @@ The goal of this task is:
    - Implement an AST-based compliance test in `tests/compliance/code/test_no_backwards_compatibility_shims.py` (`@pytest.mark.compliance("CDE-PYT-009-C-03")`) that:
      - Detects any function or property named `context` or within a class ending in `Context` annotated with `Any`.
      - Detects any handler in `src/pacframework/core/registries/` using `context: Any`.
-3. **Refactor Registries & Context Protocols:**
+3. **Refactor Registries & Context Protocols (Strict Core Typings):**
    - **`InkEventContext`** in `src/pacframework/core/registries/ink_event.py`:
-     - Strongly type `inventory`, `ink_runner`, `scene_manager`, `camera_controller`, `player`, and `audio`.
-     - Define `CameraControllerProtocol` in `src/pacframework/core/navigation/geometry.py` to avoid architectural layer boundary violations (Core importing Presentation).
-     - Remove redundant `if context.player and context.camera_controller:` guards in handlers (`CAMERA_ZOOM`, `CAMERA_RESET`).
+     - Strictly type `event_bus: EventBus`, `inventory: InventoryManager`, `ink_runner: InkRunner`, `scene_manager: SceneManager`, `player: CharacterEntity`, and `audio: AudioManager | None = None`.
+     - Note: As established in TASK-115, camera manipulation is performed via `event_bus.publish(CameraZoomRequestedEvent(...))`; no `camera_controller` or presentation shims remain on this protocol.
+     - Handlers (`CAMERA_ZOOM`, `CAMERA_RESET`, `SCENE_CHANGE`, etc.) strictly type `*, context: InkEventContext`.
    - **`HotspotActionContext`** in `src/pacframework/core/registries/hotspot_action.py`:
-     - Strongly type `scene_manager`, `cutscene_runner`, `config`, and `audio`.
-     - Remove unused/deprecated members from the protocol.
+     - Strictly type `event_bus: EventBus`, `scene_manager: SceneManager`, `cutscene_runner: CutsceneRunner`, `config: PACGameConfig`, and `audio: AudioManager | None = None`.
+     - Handlers strictly type `*, context: HotspotActionContext`.
    - **`InputActionContext`** in `src/pacframework/core/registries/input.py`:
-     - Strongly type `scene_manager`, `inventory`, `audio`, `config`, `scene_section`, `event_bus`.
-     - Use `DebugToggleableProtocol` to decouple from presentation `SceneSection`.
+     - Strictly type `event_bus: EventBus`, `scene_manager: SceneManager`, `inventory: InventoryManager`, `audio: AudioManager | None = None`, `config: PACGameConfig`.
+     - Handlers strictly type `*, context: InputActionContext`.
    - **`CutsceneContext`** in `src/pacframework/core/registries/cutscene.py` / `cutscene_handlers.py`:
-     - Strictly type `scene_manager`, `player`, `audio`, `camera_controller`.
+     - Strictly type `scene_manager: SceneManager`, `player: CharacterEntity`, `entity_resolver: EntityResolver`, `audio: AudioManager | None = None`.
 4. **Test Fixture & Mock Alignment:**
    - Ensure all test fixtures in `tests/functional/` and `tests/compliance/` provide fully-typed mock implementations satisfying the non-optional contracts.
 
@@ -79,7 +76,7 @@ The goal of this task is:
 - [ ] Rule `CDE-PYT-009` in `docs/engineering/guidelines/code/python_coding_guideline.md` contains checkpoint `CDE-PYT-009-C-03` banning `Any` on contexts.
 - [ ] Automated AST compliance test `test_no_untyped_context_handlers` in `tests/compliance/code/test_no_backwards_compatibility_shims.py` passes with 0 violations.
 - [ ] All handlers in `ink_event.py`, `hotspot_action.py`, `input.py`, and `cutscene_handlers.py` have concrete, typed context parameters.
-- [ ] Mandatory subsystems on context protocols are non-optional; redundant null-guards are removed.
+- [ ] Mandatory subsystems on context protocols (`event_bus`, `scene_manager`, `inventory`, `player`) are non-optional; redundant null-guards are removed.
 - [ ] Full project verification suite passes (`poetry run python run_qa.py`) with 0 errors and >=90% test coverage.
 
 ---
@@ -89,6 +86,7 @@ The goal of this task is:
   - `CDE-PYT-001`: Strict Type Annotations (Pyright in standard mode).
   - `CDE-PYT-009`: No Backwards Compatibility Shims or Legacy Aliases (Checkpoint `CDE-PYT-009-C-03`).
   - `ARC-LAY-005`: Clean Architecture & Dependency Direction (No Presentation imports into Core).
+  - `ARC-LAY-009`: Event-Driven Inter-Subsystem Communication (from TASK-115).
 
 ---
 
@@ -144,7 +142,7 @@ class UntypedContextHandlerVisitor(ast.NodeVisitor):
 
 ### 1. Architectural Alignment
 - [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [ ] The implementation strictly adheres to the linked Guidelines and builds directly on TASK-115.
 
 ### 2. Implementation Checklist & Files Changed
 
@@ -153,10 +151,9 @@ class UntypedContextHandlerVisitor(ast.NodeVisitor):
 - [ ] Implement `test_no_untyped_context_handlers` in `tests/compliance/code/test_no_backwards_compatibility_shims.py`.
 
 #### Phase 2: Core Protocols & Registries
-- [ ] [MODIFY] `src/pacframework/core/navigation/geometry.py` (Add `CameraControllerProtocol` with Google docstrings).
 - [ ] [MODIFY] `src/pacframework/core/registries/ink_event.py` (Typed `InkEventContext`, eliminate `Any`, remove redundant null guards).
 - [ ] [MODIFY] `src/pacframework/core/registries/hotspot_action.py` (Typed `HotspotActionContext`, eliminate `Any`).
-- [ ] [MODIFY] `src/pacframework/core/registries/input.py` (Typed `InputActionContext`, `DebugToggleableProtocol`).
+- [ ] [MODIFY] `src/pacframework/core/registries/input.py` (Typed `InputActionContext`, eliminate `Any`).
 - [ ] [MODIFY] `src/pacframework/core/registries/cutscene.py` & `cutscene_handlers.py` (Typed `CutsceneContext`).
 
 #### Phase 3: Test Suite Updates
