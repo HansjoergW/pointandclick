@@ -24,6 +24,10 @@ next steps:
       auch ist die Frage, wie wir einen "zentralen" Status managen.
 
 
+- check für isinstance
+
+- stellen wie  "EventBus | None" oder auch AudioManager
+
 überprüfen von test_gameplay_view: ist da jetzt eventuell noch etwas viel drinnen?
 
 Sonst:
