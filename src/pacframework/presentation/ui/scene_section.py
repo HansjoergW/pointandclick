@@ -406,7 +406,6 @@ class SceneSection(arcade.Section):
             return self.scene_manager.current_scene.player.walkbox
         return None
 
-
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
         """Handle click events: hotspot activation or player pathfinding walk.
 

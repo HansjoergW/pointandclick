@@ -194,19 +194,25 @@ While Event-Driven Architecture provides loose coupling and clean layer boundari
 
 #### Work Package 3: Registry Handlers & Context Protocols Refactoring
 *Ziel: Umstellung der Core-Registries und Context-Protokolle auf reines Event-Publishing und Entfernung aller Presentation-Fassaden.*
-- [ ] **Hotspot Action Registry:**
+- [x] **Hotspot Action Registry:**
   - [MODIFY] `src/pacframework/core/registries/hotspot_action.py`:
-    - `HotspotActionContext` um `event_bus: EventBus` erweitern.
-    - `change_scene` und `trigger_dialog_or_knot` aus `HotspotActionContext` entfernen.
-    - Built-in Handler (`scene:`, `ink:`, `msg:`) auf `context.event_bus.publish(...)` umstellen.
-- [ ] **Ink Event Registry:**
+    - `HotspotActionContext` um `event_bus: EventBus` erweitert.
+    - `change_scene`, `trigger_dialog_or_knot` und `dialog_ui` vollständig aus `HotspotActionContext` entfernt.
+    - Built-in Handler (`scene:`, `ink:`, `msg:`, `_default_dialog_fallback`) auf reines `context.event_bus.publish(...)` umgestellt.
+- [x] **Ink Event Registry:**
   - [MODIFY] `src/pacframework/core/registries/ink_event.py`:
-    - `InkEventContext` um `event_bus: EventBus` erweitern.
-    - `camera_controller`, `change_scene` und `_resolve_audio_path` entfernen.
-    - Built-in Handler (`CAMERA_ZOOM`, `CAMERA_RESET`, `SCENE_CHANGE`) auf `context.event_bus.publish(...)` umstellen.
-- [ ] **Input Action Registry:**
+    - `InkEventContext` um `event_bus: EventBus` erweitert.
+    - `camera_controller`, `change_scene` und `_resolve_audio_path` vollständig entfernt.
+    - Built-in Handler (`CAMERA_ZOOM`, `CAMERA_RESET`, `SCENE_CHANGE`) auf reines `context.event_bus.publish(...)` umgestellt.
+    - Audio-Pfadauflösung rein über `context.config.assets_dir` entkoppelt.
+- [x] **Input Action Registry:**
   - [MODIFY] `src/pacframework/core/registries/input.py`:
-    - Debug-Toggle-Handler auf `context.event_bus.publish(ToggleDebugModeRequestedEvent())` umstellen.
+    - `scene_section` aus `InputActionContext` entfernt.
+    - `handle_toggle_debug` publiziert `ToggleDebugModeRequestedEvent()` auf `context.event_bus`.
+- [x] **Registry Unit Tests:**
+  - [MODIFY] `tests/functional/unit/pacframework/core/registries/test_hotspot_action.py`: Tests an den neuen `HotspotActionContext` und Event-Publishing angepasst.
+  - [MODIFY] `tests/functional/unit/pacframework/core/registries/test_ink_event.py`: Tests an den neuen `InkEventContext` und Event-Publishing angepasst.
+  - [MODIFY] `tests/functional/unit/pacframework/core/registries/test_input.py`: Test für Event-Publishing von `ToggleDebugModeRequestedEvent` hinzugefügt.
 
 #### Work Package 4: Presentation Decoupling & View Cleanup
 *Ziel: Bereinigung der View und Interaktions-Koordinatoren von Weiterleitungs-Fassaden.*
@@ -250,6 +256,22 @@ While Event-Driven Architecture provides loose coupling and clean layer boundari
     - `ruff format --check src tests demo_game`: Pass (0 errors).
     - `pyright`: Pass (0 errors).
     - `pytest tests/compliance/architecture/test_layers.py`: 11/11 passed (inkl. `ARC-LAY-010-C-01`).
+    - `pytest tests/functional/`: 374/374 passed.
+- **Work Package 3 umgesetzt:**
+  - `HotspotActionContext`: Presentation-Methoden (`change_scene`, `trigger_dialog_or_knot`) und Properties (`dialog_ui`) entfernt, `event_bus: EventBus` hinzugefügt.
+  - `InkEventContext`: Presentation-Methoden (`change_scene`, `_resolve_audio_path`) und Properties (`camera_controller`) entfernt, `event_bus: EventBus` hinzugefügt. Audio-Auflösung entkoppelt über `config.assets_dir`.
+  - `InputActionContext`: Property `scene_section` entfernt, `event_bus: EventBus | None` hinzugefügt.
+  - Built-in Handler umgestellt:
+    - `_handle_ink`, `_handle_change_scene`, `_default_dialog_fallback` publizieren rein typisierte Events (`TriggerDialogRequestedEvent`, `SceneChangeRequestedEvent`).
+    - `_handle_camera_zoom`, `_handle_camera_reset`, `_handle_change_scene` in `ink_event.py` publizieren `CameraZoomRequestedEvent`, `CameraResetRequestedEvent`, `SceneChangeRequestedEvent`.
+    - `handle_toggle_debug` publiziert `ToggleDebugModeRequestedEvent()`.
+  - Compliance-Test `tests/compliance/architecture/test_event_driven_architecture.py`: **Beide Checks (`ARC-LAY-009-C-01`, `ARC-LAY-009-C-02`) 100% grün**.
+  - Sämtliche betroffenen Registry-Unit-Tests (`test_hotspot_action.py`, `test_ink_event.py`, `test_input.py`) sowie Presentation-Integrationstests (`test_camera_zoom_effects.py`, `test_dialog_event_pacing.py`) aktualisiert und erfolgreich verifiziert.
+  - Vollständige Verifikation:
+    - `ruff check src tests demo_game`: Pass (0 errors).
+    - `ruff format --check src tests demo_game`: Pass (0 errors).
+    - `pyright`: Pass (0 errors).
+    - `pytest tests/compliance/architecture/`: 13/13 passed.
     - `pytest tests/functional/`: 374/374 passed.
 
 ---

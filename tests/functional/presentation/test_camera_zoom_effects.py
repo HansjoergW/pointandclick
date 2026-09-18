@@ -101,11 +101,18 @@ class TestCameraZoomEffects:
             viewport_size=Dimension(width=1280, height=720),
             world_size=Dimension(width=3840, height=720),
         )
-        cam.set_target(target=view.player)
         view.camera_controller = cam
+        from pacframework.core.events import CameraResetRequestedEvent, CameraZoomRequestedEvent
+        from pacframework.core.events.bus import EventBus
         from pacframework.presentation.coordinators.narrative_coordinator import NarrativeCoordinator
 
-        view.narrative_coordinator = NarrativeCoordinator(view=view)
+        event_bus = EventBus()
+        view.event_bus = event_bus
+        view.narrative_coordinator = NarrativeCoordinator(view=view, event_bus=event_bus)
+
+        # Subscribe view camera handlers to event_bus
+        event_bus.subscribe(event_type=CameraZoomRequestedEvent, handler=view._handle_camera_zoom)
+        event_bus.subscribe(event_type=CameraResetRequestedEvent, handler=view._handle_camera_reset)
 
         # Mock evaluate_knot returning CAMERA_ZOOM event
         view.ink_runner.evaluate_knot.return_value = (

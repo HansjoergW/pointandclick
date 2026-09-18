@@ -7,7 +7,12 @@ Provides an extensible registry for actions triggered by clicking hotspots
 
 import logging
 from collections.abc import Callable
-from typing import Any, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
+
+from pacframework.core.events import SceneChangeRequestedEvent, TriggerDialogRequestedEvent
+
+if TYPE_CHECKING:
+    from pacframework.core.events.bus import EventBus
 
 logger = logging.getLogger(__name__)
 
@@ -27,11 +32,6 @@ class HotspotActionContext(Protocol):
         ...
 
     @property
-    def dialog_ui(self) -> Any:
-        """Dialog UI section instance."""
-        ...
-
-    @property
     def audio(self) -> Any:
         """Audio manager instance."""
         ...
@@ -41,21 +41,9 @@ class HotspotActionContext(Protocol):
         """Game configuration instance."""
         ...
 
-    def change_scene(self, *, target_scene: str) -> None:
-        """Switch current scene.
-
-        Args:
-            target_scene: Identifier of target scene to load.
-        """
-        ...
-
-    def trigger_dialog_or_knot(self, *, dialog_payload: str, speaker_name: str | None = None) -> None:
-        """Trigger Ink dialogue knot or text playback.
-
-        Args:
-            dialog_payload: Ink knot or raw text.
-            speaker_name: Optional speaker identifier.
-        """
+    @property
+    def event_bus(self) -> EventBus:
+        """EventBus instance for publishing decoupled request events."""
         ...
 
 
@@ -235,15 +223,12 @@ def _handle_cutscene(*, action_arg: str, context: Any, **kwargs: Any) -> None:
 
 @register_hotspot_action(prefix="ink:")
 def _handle_ink(*, full_payload: str, context: Any, speaker_name: str | None = None, **kwargs: Any) -> None:
-    context.trigger_dialog_or_knot(dialog_payload=full_payload, speaker_name=speaker_name)
+    context.event_bus.publish(event=TriggerDialogRequestedEvent(dialog_payload=full_payload, speaker_name=speaker_name))
 
 
 @register_hotspot_action(prefix="change_scene:")
 def _handle_change_scene(*, action_arg: str, context: Any, **kwargs: Any) -> None:
-    if hasattr(context, "scene_coordinator") and context.scene_coordinator:
-        context.scene_coordinator.change_scene(target_scene=action_arg)
-    elif hasattr(context, "change_scene"):
-        context.change_scene(target_scene=action_arg)
+    context.event_bus.publish(event=SceneChangeRequestedEvent(target_scene=action_arg))
 
 
 @register_hotspot_action(prefix="audio:")
@@ -277,7 +262,7 @@ def _default_dialog_fallback(
     speaker_name: str | None = None,
     **kwargs: Any,
 ) -> None:
-    context.dialog_ui.show_dialog(text=full_payload, speaker=speaker_name)
+    context.event_bus.publish(event=TriggerDialogRequestedEvent(dialog_payload=full_payload, speaker_name=speaker_name))
 
 
 # Set the default fallback handler on global registry

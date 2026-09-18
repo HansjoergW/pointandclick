@@ -15,22 +15,16 @@ class DummyHotspotContext:
     def __init__(self) -> None:
         self.scene_manager = MagicMock()
         self.cutscene_runner = MagicMock()
-        self.dialog_ui = MagicMock()
         self.audio = MagicMock()
         self.config = MagicMock()
         self.config.assets_dir = MagicMock()
         self.config.assets_dir.__truediv__.side_effect = lambda path: f"assets/{path}"
+        self.event_bus = MagicMock()
 
         # Current scene mock
         self.scene_mock = MagicMock()
         self.scene_mock.cutscenes = {"intro_seq": ["step1", "step2"]}
         self.scene_manager.current_scene = self.scene_mock
-
-    def change_scene(self, *, target_scene: str) -> None:
-        pass
-
-    def trigger_dialog_or_knot(self, *, dialog_payload: str, speaker_name: str | None = None) -> None:
-        pass
 
 
 def test_hotspot_action_context_protocol_conformance() -> None:
@@ -124,9 +118,10 @@ def test_builtin_cutscene_handler_not_found() -> None:
 
 
 def test_builtin_ink_handler() -> None:
-    """Verifies built-in ink handler calls trigger_dialog_or_knot."""
+    """Verifies built-in ink handler publishes TriggerDialogRequestedEvent."""
+    from pacframework.core.events import TriggerDialogRequestedEvent
+
     ctx = DummyHotspotContext()
-    ctx.trigger_dialog_or_knot = MagicMock()
 
     success = hotspot_action_registry.dispatch(
         action_payload="ink:tavern_dialogue",
@@ -134,23 +129,26 @@ def test_builtin_ink_handler() -> None:
         speaker_name="OldMan",
     )
     assert success is True
-    ctx.trigger_dialog_or_knot.assert_called_once_with(
-        dialog_payload="ink:tavern_dialogue",
-        speaker_name="OldMan",
+    ctx.event_bus.publish.assert_called_once_with(
+        event=TriggerDialogRequestedEvent(
+            dialog_payload="ink:tavern_dialogue",
+            speaker_name="OldMan",
+        )
     )
 
 
 def test_builtin_change_scene_handler() -> None:
-    """Verifies built-in change_scene handler calls change_scene."""
+    """Verifies built-in change_scene handler publishes SceneChangeRequestedEvent."""
+    from pacframework.core.events import SceneChangeRequestedEvent
+
     ctx = DummyHotspotContext()
-    ctx.change_scene = MagicMock()
 
     success = hotspot_action_registry.dispatch(
         action_payload="change_scene:room_tavern",
         context=ctx,
     )
     assert success is True
-    ctx.change_scene.assert_called_once_with(target_scene="room_tavern")
+    ctx.event_bus.publish.assert_called_once_with(event=SceneChangeRequestedEvent(target_scene="room_tavern"))
 
 
 def test_builtin_audio_handlers() -> None:
@@ -179,7 +177,9 @@ def test_builtin_audio_handlers() -> None:
 
 
 def test_builtin_default_dialog_fallback() -> None:
-    """Verifies built-in default fallback invokes dialog_ui.show_dialog."""
+    """Verifies built-in default fallback publishes TriggerDialogRequestedEvent."""
+    from pacframework.core.events import TriggerDialogRequestedEvent
+
     ctx = DummyHotspotContext()
     success = hotspot_action_registry.dispatch(
         action_payload="The door is tightly locked.",
@@ -187,7 +187,9 @@ def test_builtin_default_dialog_fallback() -> None:
         speaker_name="Door",
     )
     assert success is True
-    ctx.dialog_ui.show_dialog.assert_called_once_with(
-        text="The door is tightly locked.",
-        speaker="Door",
+    ctx.event_bus.publish.assert_called_once_with(
+        event=TriggerDialogRequestedEvent(
+            dialog_payload="The door is tightly locked.",
+            speaker_name="Door",
+        )
     )
