@@ -77,26 +77,26 @@ While Event-Driven Architecture provides loose coupling and clean layer boundari
 ---
 
 ### 3. Functional & Technical Acceptance Criteria
-- [ ] **Architecture Guideline ARC-LAY-009:** Added to `docs/engineering/guidelines/architecture/layers_module_guideline.md` with checkpoints `ARC-LAY-009-C-01` and `ARC-LAY-009-C-02`.
-- [ ] **Automated Compliance Tests:** `tests/compliance/architecture/test_event_driven_architecture.py` passes with 0 violations:
+- [x] **Architecture Guideline ARC-LAY-009:** Added to `docs/engineering/guidelines/architecture/layers_module_guideline.md` with checkpoints `ARC-LAY-009-C-01` and `ARC-LAY-009-C-02`.
+- [x] **Automated Compliance Tests:** `tests/compliance/architecture/test_event_driven_architecture.py` passes with 0 violations:
   - Asserts that core registries do not define presentation method shims (`change_scene`, `trigger_dialog_or_knot`, etc.).
   - Asserts that handlers publish events on `EventBus` rather than calling presentation methods.
-- [ ] **Typed Event Definitions:**
-  - `CameraZoomRequestedEvent`, `CameraResetRequestedEvent`, and `ToggleDebugModeRequestedEvent` added to `pacframework.presentation.events.events` (or core equivalent).
+- [x] **Typed Event Definitions:**
+  - `CameraZoomRequestedEvent`, `CameraResetRequestedEvent`, and `ToggleDebugModeRequestedEvent` added to `pacframework.core.events` (modularisiert in `camera.py`, `system.py`).
   - Existing `SceneChangeRequestedEvent` and `TriggerDialogRequestedEvent` utilized across all registries.
-- [ ] **Registry Handlers Refactored:**
+- [x] **Registry Handlers Refactored:**
   - `HotspotActionRegistry` (in `hotspot_action.py`): Handlers `ink:`, `msg:`, `scene:` publish `TriggerDialogRequestedEvent` and `SceneChangeRequestedEvent` via `event_bus`.
   - `InkEventRegistry` (in `ink_event.py`): Handlers `SCENE_CHANGE`, `CAMERA_ZOOM`, `CAMERA_RESET` publish events via `event_bus`.
   - `InputActionRegistry` (in `input.py`): Debug toggle handler publishes `ToggleDebugModeRequestedEvent`.
-- [ ] **Coordinators Subscribed:**
+- [x] **Coordinators Subscribed:**
   - `SceneTransitionCoordinator` (or `SceneCoordinator`) handles `SceneChangeRequestedEvent`.
   - `NarrativeCoordinator` handles `TriggerDialogRequestedEvent`.
   - `CameraCoordinator` (or `CameraController`) handles `CameraZoomRequestedEvent` and `CameraResetRequestedEvent`.
   - `SceneSection` handles `ToggleDebugModeRequestedEvent`.
-- [ ] **`PACGameplayView` Decoupled:**
+- [x] **`PACGameplayView` Decoupled:**
   - Forwarding methods `trigger_dialog_or_knot` and `change_scene` removed from `PACGameplayView`.
   - Passing `context=view` replaced with canonical action contexts containing `event_bus`.
-- [ ] **Quality Gate:** Full QA suite passes (`poetry run python run_qa.py`) with 0 errors and >=90% test coverage.
+- [x] **Quality Gate:** Full QA suite passes (`poetry run python run_qa.py`) with 0 errors and >=90% test coverage (92.93%).
 
 ---
 
@@ -147,8 +147,8 @@ While Event-Driven Architecture provides loose coupling and clean layer boundari
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines and ADR-007.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines and ADR-007.
 
 ### 2. Work Packages & Implementation Checklist
 
@@ -229,12 +229,12 @@ While Event-Driven Architecture provides loose coupling and clean layer boundari
 
 #### Work Package 5: Test Suite Verification & Quality Gate
 *Ziel: Aktualisierung der bestehenden Unit- und Integrationstests und Durchlaufen aller QA-Gates.*
-- [ ] **Test Fixture & Unit Test Updates:**
-  - [MODIFY] `tests/functional/` Test-Fixtures anpassen: Mock-Kontexte mit echtem/gemocktem `EventBus` ausstatten.
-  - [NEW/MODIFY] Unit-Tests für die Event-Veröffentlichung in `test_hotspot_action.py`, `test_ink_event.py` und `test_input.py`.
-- [ ] **Full QA Verification:**
-  - `poetry run pytest tests/compliance/architecture/test_event_driven_architecture.py` (Pass).
-  - `poetry run python run_qa.py` (Ruff, Pyright, Pytest Coverage >= 90%).
+- [x] **Test Fixture & Unit Test Updates:**
+  - [x] `tests/functional/` Test-Fixtures anpassen: Mock-Kontexte mit echtem/gemocktem `EventBus` ausstatten.
+  - [x] Unit-Tests für die Event-Veröffentlichung in `test_hotspot_action.py`, `test_ink_event.py`, `test_input.py` und `test_interaction_coordinator.py`.
+- [x] **Full QA Verification:**
+  - [x] `poetry run pytest tests/compliance/architecture/test_event_driven_architecture.py` (Pass - 2/2 passed).
+  - [x] `poetry run python run_qa.py` (Ruff, Pyright, Pytest Coverage >= 90% [92.93%]).
 
 ### 3. Execution Log / Notes
 - **Work Package 1 umgesetzt:**
@@ -284,30 +284,48 @@ While Event-Driven Architecture provides loose coupling and clean layer boundari
     - `ruff format --check src tests`: Pass (0 errors).
     - `pyright`: Pass (0 errors).
     - `pytest tests/compliance/`: 51/51 passed.
+- **Work Package 5 umgesetzt:**
+  - Sämtliche Unit- und Integrationstests aktualisiert und synchronisiert.
+  - Vollständiger QA-Lauf (`poetry run python run_qa.py`): Alle Prüfungen bestanden, Test Coverage bei 92.93% (Soll >= 90%).
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Compliance Tests:** `poetry run pytest tests/compliance/architecture/test_event_driven_architecture.py`
-- [ ] **Functional Tests:** `poetry run pytest tests/functional/`
-- [ ] **Static Code Analysis & Full Suite:** `poetry run python run_qa.py`
+- [x] **Compliance Tests:** `poetry run pytest tests/compliance/architecture/test_event_driven_architecture.py` (2/2 passed)
+- [x] **Functional Tests:** `poetry run pytest tests/functional/` (374/374 passed)
+- [x] **Static Code Analysis & Full Suite:** `poetry run python run_qa.py` (All checks passed, 10/10 gates green)
 
 ### 2. Compliance Check
-- [ ] Zero presentation method delegations on Core context protocols (`ARC-LAY-009-C-01`).
-- [ ] Zero untyped event publications; all handlers use strongly-typed event dataclasses (`ARC-LAY-009-C-02`).
-- [ ] Test coverage >= 90%.
+- [x] Zero presentation method delegations on Core context protocols (`ARC-LAY-009-C-01`).
+- [x] Zero untyped event publications; all handlers use strongly-typed event dataclasses (`ARC-LAY-009-C-02`).
+- [x] Test coverage >= 90% (Actual: 92.93%).
 
 ### 3. Test & Verification Output
-```bash
-# Output of QA run
+```text
+========================================================================
+  Point & Click Adventure — QA Check
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework): 374 passed, cov 92.93%
+  [PASS]  Pytest Compliance (Framework): 51 passed
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game): 3 passed
+  [PASS]  Pytest Compliance (Demo Game): 4 passed
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
 
 ## IV. Post-Implementation & Archiving
-- [ ] Verify documentation synchronization across:
+- [x] Verify documentation synchronization across:
   - `docs/product/architecture/registry.md`
   - `docs/product/architecture/adr/ADR-007-event-bus-and-view-decoupling.md`
   - `docs/engineering/guidelines/architecture/layers_module_guideline.md`
