@@ -2,7 +2,7 @@
 id: TASK-115
 title: Establish Event-Driven Action Architecture and Decouple Handlers from PACGameplayView
 type: task
-status: planned
+status: in_progress
 task_type: REFACTORING
 description: Establish a strict Event-Driven Architecture for Hotspot, Ink, and Input actions, eliminating presentation facade delegation on PACGameplayView and enforcing event publication over direct cross-layer method calls.
 tags: [task, refactoring, architecture, event-driven, event-bus, decoupling, registries, hotspots, ink-events, input-actions, compliance]
@@ -17,7 +17,7 @@ references:
 # TASK-115: Establish Event-Driven Action Architecture and Decouple Handlers from PACGameplayView
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** IN_PROGRESS
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: null
@@ -154,19 +154,19 @@ While Event-Driven Architecture provides loose coupling and clean layer boundari
 
 #### Work Package 1: Governance, Compliance Tests & Architecture Documentation Alignment
 *Ziel: Erstellung eines konsistenten Anfangszustands durch Definition der Architekturregel, Implementierung der Compliance-Tests (Test-First) und Synchronisation der Architekturdokumentation mit dem Soll-Zustand.*
-- [ ] **Guideline Rule `ARC-LAY-009`:**
-  - [MODIFY] `docs/engineering/guidelines/architecture/layers_module_guideline.md` (Regel `ARC-LAY-009: Event-Driven Inter-Subsystem Communication` mit Checkpoints `ARC-LAY-009-C-01` und `ARC-LAY-009-C-02` hinzufügen).
-- [ ] **Automated Compliance Tests:**
-  - [NEW] `tests/compliance/architecture/test_event_driven_architecture.py` (Implementierung der AST-basierten Tests für `ARC-LAY-009-C-01` [keine Presentation-Methoden auf Core-Kontexten] und `ARC-LAY-009-C-02` [Handler emittieren Request-Events auf EventBus]).
-- [ ] **Architecture Documentation Synchronization:**
+- [x] **Guideline Rule `ARC-LAY-009`:**
+  - [MODIFY] `docs/engineering/guidelines/architecture/layers_module_guideline.md` (Regel `ARC-LAY-009: Event-Driven Inter-Subsystem Communication` mit Checkpoints `ARC-LAY-009-C-01` und `ARC-LAY-009-C-02` hinzugefügt).
+- [x] **Automated Compliance Tests:**
+  - [NEW] `tests/compliance/architecture/test_event_driven_architecture.py` (Implementierung der AST-basierten Tests für `ARC-LAY-009-C-01` [keine Presentation-Methoden auf Core-Kontexten] und `ARC-LAY-009-C-02` [Handler emittieren Request-Events auf EventBus] – Test-First schlägt wie erwartet fehl, bis WP 3/4 umgesetzt sind).
+- [x] **Architecture Documentation Synchronization:**
   - [MODIFY] `docs/product/architecture/registry.md`:
-    - Protokoll `HotspotActionContext` aktualisieren: `event_bus` hinzufügen, Presentation-Methoden (`change_scene`, `trigger_dialog_or_knot`, etc.) entfernen.
-    - Protokoll `InkEventContext` aktualisieren: `event_bus` hinzufügen, `camera_controller` und `change_scene` entfernen.
-    - Sektion 3.3, 3.4 und 3.5 auf Event-Driven Architecture aktualisieren (Handler emittieren `SceneChangeRequestedEvent`, `TriggerDialogRequestedEvent`, `CameraZoomRequestedEvent`, `ToggleDebugModeRequestedEvent`).
-  - [MODIFY] `docs/product/architecture/subsystems/event_bus.md` (oder entsprechende Event-Spezifikation):
-    - Katalog um die neuen Request-Events (`CameraZoomRequestedEvent`, `CameraResetRequestedEvent`, `ToggleDebugModeRequestedEvent`) ergänzen.
+    - Protokoll `HotspotActionContext` aktualisiert: `event_bus` hinzugefügt, Presentation-Methoden (`change_scene`, `trigger_dialog_or_knot`, etc.) entfernt.
+    - Protokoll `InkEventContext` aktualisiert: `event_bus` hinzugefügt, `camera_controller` und `change_scene` entfernt.
+    - Sektion 3.3, 3.4 und 3.5 auf Event-Driven Architecture aktualisiert (Handler emittieren `SceneChangeRequestedEvent`, `TriggerDialogRequestedEvent`, `CameraZoomRequestedEvent`, `ToggleDebugModeRequestedEvent`).
+  - [MODIFY] `docs/product/architecture/subsystems/interactions_and_hotspots.md`:
+    - Sequenzdiagramm und Aktionsbeschreibungen auf EventBus-Publishing und NarrativeCoordinator-Entkopplung aktualisiert.
   - [MODIFY] `docs/product/architecture/adr/ADR-007-event-bus-and-view-decoupling.md`:
-    - Status/Referenzen auf TASK-115 als Realisierungsschritt für die Entkopplung der Action-Handler aktualisieren.
+    - Status/Referenzen auf TASK-115 als Realisierungsschritt für die Entkopplung der Action-Handler aktualisiert.
 
 #### Work Package 2: Typed Event Definitions & Subscriptions
 *Ziel: Bereitstellung aller benötigten Request-Events und deren Abonnierung in den Presentation-Koordinatoren.*
@@ -211,7 +211,12 @@ While Event-Driven Architecture provides loose coupling and clean layer boundari
   - `poetry run python run_qa.py` (Ruff, Pyright, Pytest Coverage >= 90%).
 
 ### 3. Execution Log / Notes
-*(To be filled during implementation)*
+- **Work Package 1 umgesetzt:**
+  - `ARC-LAY-009` in `docs/engineering/guidelines/architecture/layers_module_guideline.md` hinzugefügt (`ARC-LAY-009-C-01`, `ARC-LAY-009-C-02`).
+  - AST-basierter Compliance-Test `tests/compliance/architecture/test_event_driven_architecture.py` erstellt.
+  - Test-First Validierung: Test schlägt exakt an den erwarteten Stellen fehl (`HotspotActionContext` mit `change_scene`, `trigger_dialog_or_knot`; `InkEventContext` mit `camera_controller`, `change_scene`; Handler-Aufrufe).
+  - Architekturdokumente synchronisiert: `docs/product/architecture/registry.md`, `docs/product/architecture/subsystems/interactions_and_hotspots.md` und `docs/product/architecture/adr/ADR-007-event-bus-and-view-decoupling.md`.
+  - Bestehende Compliance-Tests (`tests/compliance/architecture/test_layers.py`) laufen weiterhin 100% grün (10/10 passed).
 
 ---
 

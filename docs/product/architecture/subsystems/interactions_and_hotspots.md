@@ -57,7 +57,8 @@ sequenceDiagram
     participant SM as SceneManager
     participant PF as Pathfinder
     participant Char as PlayerCharacterEntity
-    participant Ink as InkRunner
+    participant EB as EventBus
+    participant NC as NarrativeCoordinator
 
     Player->>UI: Mausklick auf Hotspot "old_chest"
     UI->>SM: on_hotspot_clicked(hotspot_id)
@@ -69,8 +70,9 @@ sequenceDiagram
         Char-->>SM: Ziel erreicht (on_destination_reached)
     end
     SM->>Char: Drehe Charakter zu hotspot.facing_direction
-    SM->>Ink: Trigger Action: ink:inspect_chest / use_key
-    Ink-->>UI: Zeige Dialog / Führe Story-Knoten aus
+    SM->>EB: Publish TriggerDialogRequestedEvent / SceneChangeRequestedEvent
+    EB-->>NC: NarrativeCoordinator evaluiert Ink/Dialog
+    NC-->>UI: Zeige Dialog / Führe Story-Knoten aus
 ```
 
 ---
@@ -80,11 +82,11 @@ sequenceDiagram
 Hotspots können dynamisch auf Story-Flags aus Ink reagieren:
 - **`visible_if`:** Der Hotspot ist nur sichtbar und anklickbar, wenn eine Story-Bedingung erfüllt ist (z. B. `has_torch == true`).
 - **Kontext-Aktionen (`actions`):**
-  - `look_at`: Reine Beschreibung (z. B. "Eine schwere Eichentruhe.").
+  - `look_at`: Reine Beschreibung (publiziert `TriggerDialogRequestedEvent`).
   - `interact` / `use`: Direkte Interaktion (z. B. Öffnen).
   - `use_item_<item_id>`: Spezifische Reaktion beim Ziehen eines Items auf den Hotspot.
-  - `talk_to`: Startet einen Dialogknoten.
-  - `change_scene`: Führt einen Szenenwechsel über einen Ziel-Entrance aus.
+  - `talk_to`: Startet einen Dialogknoten (publiziert `TriggerDialogRequestedEvent`).
+  - `change_scene`: Führt einen Szenenwechsel über einen Ziel-Entrance aus (publiziert `SceneChangeRequestedEvent`).
 
 ---
 
