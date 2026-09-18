@@ -5,7 +5,12 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
-from pacframework.core.events import ClearSelectedItemRequestedEvent, EventBus, HotspotInteractedEvent
+from pacframework.core.events import (
+    ClearSelectedItemRequestedEvent,
+    EventBus,
+    HotspotInteractedEvent,
+    TriggerDialogRequestedEvent,
+)
 
 if TYPE_CHECKING:
     from pacframework.core.scene.models import HotspotModel
@@ -65,10 +70,18 @@ class InteractionCoordinator:
                 ):
                     sound_path = view._resolve_audio_path(path_str=view.config.audio.action_failed_sound)
                     view.audio.play_sfx(file_path=sound_path)
-                view.trigger_dialog_or_knot(
-                    dialog_payload=view.config.fallback_use_item_payload,
-                    speaker_name=speaker_name,
-                )
+                if self.event_bus is not None:
+                    self.event_bus.publish(
+                        event=TriggerDialogRequestedEvent(
+                            dialog_payload=view.config.fallback_use_item_payload,
+                            speaker_name=speaker_name,
+                        )
+                    )
+                elif hasattr(view, "narrative_coordinator"):
+                    view.narrative_coordinator.trigger_dialog_or_knot(
+                        dialog_payload=view.config.fallback_use_item_payload,
+                        speaker_name=speaker_name,
+                    )
                 return None
             _clear_item_selection()
             return payload
@@ -90,9 +103,10 @@ class InteractionCoordinator:
         """
         view = self.view
         logger.info("Executing hotspot action payload: %s", action_payload)
+        context = getattr(view, "context", view)
         view.hotspot_action_registry.dispatch(
             action_payload=action_payload,
-            context=view,
+            context=context,
             speaker_name=speaker_name,
         )
 

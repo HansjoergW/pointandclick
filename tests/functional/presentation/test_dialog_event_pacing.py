@@ -22,7 +22,6 @@ class TestDialogEventPacing:
         view = GameEnvironmentBuilder.build(config=config, inventory=mock_inv)
         view.scene_manager = MagicMock()
         view.ink_runner = MagicMock()
-        view.change_scene = MagicMock()
         return view
 
     def test_dialog_with_change_scene_defers_scene_change_until_advance(self, gameplay_view: PACGameplayView) -> None:
@@ -33,7 +32,7 @@ class TestDialogEventPacing:
             [("CHANGE_SCENE", "room_inside"), ("PLAY_SOUND", "assets/audio/click.wav")],
         )
 
-        gameplay_view.trigger_dialog_or_knot(dialog_payload="ink:unlock_door")
+        gameplay_view.narrative_coordinator.trigger_dialog_or_knot(dialog_payload="ink:unlock_door")
 
         dialog_ui = gameplay_view.narrative_coordinator.dialog_ui
         assert dialog_ui is not None
@@ -61,7 +60,7 @@ class TestDialogEventPacing:
             [("CHANGE_SCENE", "room_inside")],
         )
 
-        gameplay_view.trigger_dialog_or_knot(dialog_payload="ink:enter_door")
+        gameplay_view.narrative_coordinator.trigger_dialog_or_knot(dialog_payload="ink:enter_door")
 
         dialog_ui = gameplay_view.narrative_coordinator.dialog_ui
         assert dialog_ui is not None

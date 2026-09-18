@@ -4,7 +4,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from pacframework.core.events import ClearSelectedItemRequestedEvent, EventBus
+from pacframework.core.events import (
+    ClearSelectedItemRequestedEvent,
+    EventBus,
+    TriggerDialogRequestedEvent,
+)
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.scene.models import HotspotModel
 from pacframework.presentation.coordinators.interaction_coordinator import InteractionCoordinator
@@ -46,15 +50,20 @@ def test_interaction_coordinator_handles_fallback_item_use(mock_view: MagicMock)
 
     payload = coord.resolve_hotspot_action_payload(hotspot=hotspot, selected_item="wrong_key")
     assert payload is None
-    event_bus.publish.assert_called_once()
-    assert isinstance(event_bus.publish.call_args.kwargs["event"], ClearSelectedItemRequestedEvent)
-    mock_view.trigger_dialog_or_knot.assert_called_once_with(
-        dialog_payload="That doesn't work here.",
-        speaker_name="Old Door",
+    assert event_bus.publish.call_count == 2
+    events_published = [call.kwargs["event"] for call in event_bus.publish.call_args_list]
+    assert any(isinstance(e, ClearSelectedItemRequestedEvent) for e in events_published)
+    assert any(
+        isinstance(e, TriggerDialogRequestedEvent)
+        and e.dialog_payload == "That doesn't work here."
+        and e.speaker_name == "Old Door"
+        for e in events_published
     )
 
 
 def test_interaction_coordinator_execute_and_handle(mock_view: MagicMock) -> None:
+    mock_context = MagicMock()
+    mock_view.context = mock_context
     coord = InteractionCoordinator(view=mock_view)
     hotspot = HotspotModel(
         id="chest",
@@ -66,6 +75,6 @@ def test_interaction_coordinator_execute_and_handle(mock_view: MagicMock) -> Non
     coord.handle_hotspot_action(hotspot=hotspot)
     mock_view.hotspot_action_registry.dispatch.assert_called_once_with(
         action_payload="ink:open_chest",
-        context=mock_view,
+        context=mock_context,
         speaker_name="Treasure Chest",
     )

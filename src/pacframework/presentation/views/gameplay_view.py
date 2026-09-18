@@ -285,18 +285,6 @@ class PACGameplayView(arcade.View):
                 return candidate
         return self.config.assets_dir / p
 
-    def trigger_dialog_or_knot(self, *, dialog_payload: str, speaker_name: str | None = None) -> None:
-        """Trigger dialogue box or Ink knot evaluation via NarrativeCoordinator.
-
-        Args:
-            dialog_payload: Text or 'ink:<knot_name>' identifier.
-            speaker_name: Optional name of the speaker.
-        """
-        self.narrative_coordinator.trigger_dialog_or_knot(
-            dialog_payload=dialog_payload,
-            speaker_name=speaker_name,
-        )
-
     def setup(self, *, starting_scene: str | None = None) -> None:
         """Initialize starting scene state, initial inventory items, preload audio, and load Ink story.
 

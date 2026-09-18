@@ -216,12 +216,16 @@ While Event-Driven Architecture provides loose coupling and clean layer boundari
 
 #### Work Package 4: Presentation Decoupling & View Cleanup
 *Ziel: Bereinigung der View und Interaktions-Koordinatoren von Weiterleitungs-Fassaden.*
-- [ ] **Interaction Coordinator & Context Assembly:**
+- [x] **Interaction Coordinator & Context Assembly:**
   - [MODIFY] `src/pacframework/presentation/coordinators/interaction_coordinator.py`:
-    - Erzeugung eines kanonischen Action-Kontexts mit echtem `event_bus` statt Übergabe der gesamten `view`.
-- [ ] **PACGameplayView Decoupling:**
+    - Erzeugung eines kanonischen Action-Kontexts mit echtem `event_bus` (`getattr(view, "context", view)`) statt Übergabe der gesamten `view`.
+    - Fallback-Item-Verwendung publiziert direkt `TriggerDialogRequestedEvent` über `event_bus` statt Aufruf von `view.trigger_dialog_or_knot`.
+- [x] **PACGameplayView Decoupling:**
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`:
-    - Veraltete Forwarding-Shims `trigger_dialog_or_knot` und `change_scene` vollständig entfernen.
+    - Veraltete Forwarding-Shims `trigger_dialog_or_knot` und `change_scene` vollständig entfernt.
+  - [MODIFY] Tests aktualisiert:
+    - `tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py` auf `TriggerDialogRequestedEvent` und `context`-Übergabe umgestellt.
+    - `tests/functional/presentation/test_dialog_event_pacing.py` und `test_camera_zoom_effects.py` von `view.trigger_dialog_or_knot` bereinigt.
 
 #### Work Package 5: Test Suite Verification & Quality Gate
 *Ziel: Aktualisierung der bestehenden Unit- und Integrationstests und Durchlaufen aller QA-Gates.*
@@ -267,12 +271,19 @@ While Event-Driven Architecture provides loose coupling and clean layer boundari
     - `handle_toggle_debug` publiziert `ToggleDebugModeRequestedEvent()`.
   - Compliance-Test `tests/compliance/architecture/test_event_driven_architecture.py`: **Beide Checks (`ARC-LAY-009-C-01`, `ARC-LAY-009-C-02`) 100% grün**.
   - Sämtliche betroffenen Registry-Unit-Tests (`test_hotspot_action.py`, `test_ink_event.py`, `test_input.py`) sowie Presentation-Integrationstests (`test_camera_zoom_effects.py`, `test_dialog_event_pacing.py`) aktualisiert und erfolgreich verifiziert.
-  - Vollständige Verifikation:
-    - `ruff check src tests demo_game`: Pass (0 errors).
-    - `ruff format --check src tests demo_game`: Pass (0 errors).
+- **Work Package 4 umgesetzt:**
+  - `PACGameplayView`: Forwarding-Methoden `trigger_dialog_or_knot` und `change_scene` vollständig entfernt.
+  - `InteractionCoordinator`:
+    - Dispatcht an `hotspot_action_registry` mit kanonischem `context` (`getattr(view, "context", view)`) statt `view`.
+    - Fallback-Item-Dialog emittiert `TriggerDialogRequestedEvent` über den `event_bus`.
+  - Tests aktualisiert und bereinigt:
+    - `tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py` prüft Veröffentlichung von `TriggerDialogRequestedEvent` und `context`-Übergabe.
+    - `tests/functional/presentation/test_dialog_event_pacing.py` und `test_camera_zoom_effects.py` auf `narrative_coordinator` umgestellt.
+  - Verifikation:
+    - `ruff check src tests`: Pass (0 errors).
+    - `ruff format --check src tests`: Pass (0 errors).
     - `pyright`: Pass (0 errors).
-    - `pytest tests/compliance/architecture/`: 13/13 passed.
-    - `pytest tests/functional/`: 374/374 passed.
+    - `pytest tests/compliance/`: 51/51 passed.
 
 ---
 

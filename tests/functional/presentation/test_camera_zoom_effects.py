@@ -120,7 +120,7 @@ class TestCameraZoomEffects:
             [("CAMERA_ZOOM", "1.8, 0.5, guard")],
         )
 
-        view.trigger_dialog_or_knot(dialog_payload="ink:look_at_guard")
+        view.narrative_coordinator.trigger_dialog_or_knot(dialog_payload="ink:look_at_guard")
 
         assert cam._target == view.scene_manager.get_entity(entity_id="guard")
         cam.update(dt=0.6)
@@ -131,7 +131,7 @@ class TestCameraZoomEffects:
             "All clear.",
             [("CAMERA_RESET", "0.5")],
         )
-        view.trigger_dialog_or_knot(dialog_payload="ink:reset_view")
+        view.narrative_coordinator.trigger_dialog_or_knot(dialog_payload="ink:reset_view")
         cam.update(dt=0.6)
         assert cam.get_zoom() == pytest.approx(1.0)
         assert cam._target == view.player
