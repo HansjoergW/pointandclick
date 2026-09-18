@@ -206,6 +206,8 @@ Handlers receive a `HotspotActionContext` providing access to `event_bus`, `scen
 - `audio:`: Handles audio actions (`play_sound:path`, `play_music:path`, `stop_music`, `play_ui:path`) via `context.audio`.
 - *Default Fallback*: Publishes un-prefixed raw text as `TriggerDialogRequestedEvent` via `context.event_bus`.
 
+> **Hinweis:** Eine vollständige Übersicht aller Events, Sender und Empfänger inklusive Matrix befindet sich in der [EventBus Subsystem Spezifikation](subsystems/event_bus.md).
+
 ---
 
 ### 3.5 Input Action Registry (`input_action_registry`)

@@ -136,6 +136,8 @@ Jedes Subsystem spiegelt sich in den Schichten mit klaren semantischen Rollen wi
 | **[Narrative & Cutscenes](subsystems/narrative_and_cutscenes.md)** | `CutsceneModel`, `CutsceneStep*Model` | `InkRunner`, `CutsceneRunner` | `DialogueSection`, `DialogueBoxView` | `CutsceneTimelineView` |
 | **[Viewport & Cameras](subsystems/viewport_and_cameras.md)** | `CameraConfigModel`, `ViewportConfigModel` | `CameraController`, `ViewportManager` | `CameraRenderer`, Parallax Scroll Layering | `CameraBoundsGizmo`, `ParallaxGuideOverlay` |
 | **[UI & Inventory](subsystems/ui_and_inventory.md)** | `ItemModel`, `InventoryStateModel` | `InventoryManager`, `UIStateManager` | `InventorySection`, `ItemSlotView` | `UILayoutOverlay`, `WidgetBoundsGizmo` |
+| **[Save & Load](subsystems/save_and_load.md)** | `SaveGameData`, `SaveMetadata` | `SaveGameManager` | `SaveLoadCoordinator`, `SaveLoadModalUI` | - |
+| **[EventBus & Messaging](subsystems/event_bus.md)** | `*RequestedEvent`, `*Event` Dataclasses | `EventBus` | Coordinators, View Handlers | - |
 | **Engine Config** | `WindowConfig`, `ResolutionConfig` | `ConfigManager` | - | `ConfigEditorPanel` |
 
 ### 2.1 Semantische Namensregeln & Klassensuffixe

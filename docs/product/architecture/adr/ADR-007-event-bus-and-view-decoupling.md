@@ -102,6 +102,7 @@ class EventBus:
 
 - In **TASK-110**, the central `EventBus` was introduced to decouple coordinators and views.
 - In **TASK-115**, Action Registries (`hotspot_action`, `ink_event`, `input`) were refactored to emit request events (`SceneChangeRequestedEvent`, `TriggerDialogRequestedEvent`, `CameraZoomRequestedEvent`, `ToggleDebugModeRequestedEvent`), completely decoupling action execution from view facades.
+- Detailed Sender/Receiver Matrix and event catalog: see [EventBus Subsystem Documentation](../subsystems/event_bus.md).
 - All pass-through forwarding methods (`save_game`, `load_game`, `capture_thumbnail_bytes`, `open_*_dialog`, `toggle_pause`, `change_scene`, `trigger_dialog_or_knot`) are removed from `PACGameplayView`.
 - UI dialogs, hotkey handlers, and menu buttons receive the `EventBus` and publish the corresponding request events.
 - Coordinators register their handlers on the `EventBus` during initialization and handle request events directly.
