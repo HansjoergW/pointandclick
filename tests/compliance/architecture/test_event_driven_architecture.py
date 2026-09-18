@@ -21,6 +21,21 @@ FORBIDDEN_PRESENTATION_PROPERTIES_ON_CONTEXT = {
 }
 
 
+def _check_context_body(node: ast.ClassDef, py_file: Path, violations: list[str]) -> None:
+    for item in node.body:
+        if isinstance(item, ast.FunctionDef | ast.AsyncFunctionDef):
+            if item.name in FORBIDDEN_PRESENTATION_METHODS_ON_CONTEXT:
+                violations.append(
+                    f"{py_file.relative_to(PROJECT_ROOT)}: Context protocol '{node.name}' "
+                    f"declares forbidden presentation orchestration method '{item.name}'."
+                )
+            if item.name in FORBIDDEN_PRESENTATION_PROPERTIES_ON_CONTEXT:
+                violations.append(
+                    f"{py_file.relative_to(PROJECT_ROOT)}: Context protocol '{node.name}' "
+                    f"declares forbidden presentation property '{item.name}'."
+                )
+
+
 @pytest.mark.compliance(rule="ARC-LAY-009", check="ARC-LAY-009-C-01")
 def test_no_presentation_methods_on_core_contexts() -> None:
     """Verifies that Core action contexts (*Context protocols) do not declare presentation orchestration methods.
@@ -38,23 +53,30 @@ def test_no_presentation_methods_on_core_contexts() -> None:
 
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef) and node.name.endswith("Context"):
-                for item in node.body:
-                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                        if item.name in FORBIDDEN_PRESENTATION_METHODS_ON_CONTEXT:
-                            violations.append(
-                                f"{py_file.relative_to(PROJECT_ROOT)}: Context protocol '{node.name}' "
-                                f"declares forbidden presentation orchestration method '{item.name}'."
-                            )
-                        if item.name in FORBIDDEN_PRESENTATION_PROPERTIES_ON_CONTEXT:
-                            violations.append(
-                                f"{py_file.relative_to(PROJECT_ROOT)}: Context protocol '{node.name}' "
-                                f"declares forbidden presentation property '{item.name}'."
-                            )
+                _check_context_body(node, py_file, violations)
 
     assert not violations, (
         "ARC-LAY-009-C-01 violation: Presentation methods or properties declared on Core Context protocols:\n"
         + "\n".join(violations)
     )
+
+
+def _check_call_node(node: ast.Call, py_file: Path, violations: list[str]) -> None:
+    if not isinstance(node.func, ast.Attribute):
+        return
+
+    if node.func.attr in FORBIDDEN_PRESENTATION_METHODS_ON_CONTEXT:
+        violations.append(
+            f"{py_file.relative_to(PROJECT_ROOT)} (line {node.lineno}): "
+            f"Direct call to forbidden presentation method '{node.func.attr}()'. "
+            f"Action handlers must publish request events on event_bus instead."
+        )
+    if isinstance(node.func.value, ast.Attribute) and node.func.value.attr == "camera_controller":
+        violations.append(
+            f"{py_file.relative_to(PROJECT_ROOT)} (line {node.lineno}): "
+            f"Direct call to camera_controller method '{node.func.attr}()'. "
+            f"Action handlers must publish request events on event_bus instead."
+        )
 
 
 @pytest.mark.compliance(rule="ARC-LAY-009", check="ARC-LAY-009-C-02")
@@ -77,21 +99,7 @@ def test_registry_handlers_publish_events() -> None:
 
         for node in ast.walk(tree):
             if isinstance(node, ast.Call):
-                # Check for context.<forbidden_method>(...) calls
-                if isinstance(node.func, ast.Attribute):
-                    if node.func.attr in FORBIDDEN_PRESENTATION_METHODS_ON_CONTEXT:
-                        violations.append(
-                            f"{py_file.relative_to(PROJECT_ROOT)} (line {node.lineno}): "
-                            f"Direct call to forbidden presentation method '{node.func.attr}()'. "
-                            f"Action handlers must publish request events on event_bus instead."
-                        )
-                    # Check for context.camera_controller.<method>() calls
-                    if isinstance(node.func.value, ast.Attribute) and node.func.value.attr == "camera_controller":
-                        violations.append(
-                            f"{py_file.relative_to(PROJECT_ROOT)} (line {node.lineno}): "
-                            f"Direct call to camera_controller method '{node.func.attr}()'. "
-                            f"Action handlers must publish request events on event_bus instead."
-                        )
+                _check_call_node(node, py_file, violations)
 
     assert not violations, (
         "ARC-LAY-009-C-02 violation: Direct presentation method calls found in registry handlers:\n"

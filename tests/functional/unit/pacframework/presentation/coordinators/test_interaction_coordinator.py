@@ -4,11 +4,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from pacframework.core.events import EventBus
+from pacframework.core.events import ClearSelectedItemRequestedEvent, EventBus
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.scene.models import HotspotModel
 from pacframework.presentation.coordinators.interaction_coordinator import InteractionCoordinator
-from pacframework.presentation.events.events import ClearSelectedItemRequestedEvent
 
 
 @pytest.fixture

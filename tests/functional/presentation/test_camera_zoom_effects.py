@@ -128,3 +128,41 @@ class TestCameraZoomEffects:
         cam.update(dt=0.6)
         assert cam.get_zoom() == pytest.approx(1.0)
         assert cam._target == view.player
+
+    def test_camera_events_via_event_bus(self):
+        from pacframework.core.events import (
+            CameraResetRequestedEvent,
+            CameraZoomRequestedEvent,
+        )
+        from pacframework.core.events.bus import EventBus
+        from pacframework.presentation.views.gameplay_view import PACGameplayView
+
+        event_bus = EventBus()
+        cam = CameraController(
+            viewport_size=Dimension(width=1280, height=720),
+            world_size=Dimension(width=3840, height=720),
+        )
+        resolver = DummyEntityResolver()
+        player = resolver.get_entity(entity_id="player")
+        guard = resolver.get_entity(entity_id="guard")
+        cam.set_target(target=player)
+
+        view = PACGameplayView.__new__(PACGameplayView)
+        view.camera_controller = cam
+        view.scene_manager = resolver
+        view.player = player
+        view.event_bus = event_bus
+        view.input_action_registry = MagicMock()
+        view._subscribe_event_bus()
+
+        # 1. Publish CameraZoomRequestedEvent
+        event_bus.publish(event=CameraZoomRequestedEvent(target_zoom=2.5, duration=0.4, target_entity_id="guard"))
+        assert cam._target == guard
+        cam.update(dt=0.5)
+        assert cam.get_zoom() == pytest.approx(2.5)
+
+        # 2. Publish CameraResetRequestedEvent
+        event_bus.publish(event=CameraResetRequestedEvent(duration=0.3))
+        assert cam._target == player
+        cam.update(dt=0.4)
+        assert cam.get_zoom() == pytest.approx(1.0)

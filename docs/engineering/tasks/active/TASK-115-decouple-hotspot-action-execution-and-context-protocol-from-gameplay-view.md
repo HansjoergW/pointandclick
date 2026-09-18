@@ -169,12 +169,28 @@ While Event-Driven Architecture provides loose coupling and clean layer boundari
     - Status/Referenzen auf TASK-115 als Realisierungsschritt für die Entkopplung der Action-Handler aktualisiert.
 
 #### Work Package 2: Typed Event Definitions & Subscriptions
-*Ziel: Bereitstellung aller benötigten Request-Events und deren Abonnierung in den Presentation-Koordinatoren.*
-- [ ] **Event Definitions:**
-  - [MODIFY] `src/pacframework/presentation/events/events.py` (Definition von `CameraZoomRequestedEvent`, `CameraResetRequestedEvent`, `ToggleDebugModeRequestedEvent` als `@dataclass(frozen=True, kw_only=True)`).
-- [ ] **Coordinator & UI Subscriptions:**
-  - [MODIFY] `src/pacframework/presentation/coordinators/camera_coordinator.py` (Abonnieren von `CameraZoomRequestedEvent` und `CameraResetRequestedEvent` über den `EventBus`).
-  - [MODIFY] `src/pacframework/presentation/ui/scene_section.py` (Abonnieren von `ToggleDebugModeRequestedEvent` zur Umschaltung des Debug-Overlays).
+*Ziel: Bereitstellung aller benötigten Request-Events in modularen Core-Packages und deren Abonnierung in den Presentation-Koordinatoren.*
+- [x] **Core Event Modularization (`src/pacframework/core/events/`):**
+  - [NEW] `src/pacframework/core/events/scene.py` (`SceneChangeRequestedEvent`, `SceneChangedEvent`).
+  - [NEW] `src/pacframework/core/events/camera.py` (`CameraZoomRequestedEvent`, `CameraResetRequestedEvent`).
+  - [NEW] `src/pacframework/core/events/narrative.py` (`TriggerDialogRequestedEvent`).
+  - [NEW] `src/pacframework/core/events/interaction.py` (`HotspotInteractedEvent`).
+  - [NEW] `src/pacframework/core/events/inventory.py` (`ItemSelectedEvent`, `ClearSelectedItemRequestedEvent`).
+  - [NEW] `src/pacframework/core/events/system.py` (`DialogType`, `SaveGameRequestedEvent`, `LoadGameRequestedEvent`, `GameSavedEvent`, `GameLoadedEvent`, `OpenDialogRequestedEvent`, `TogglePauseRequestedEvent`, `PauseStateChangedEvent`, `ToggleFullscreenRequestedEvent`, `ToggleDebugModeRequestedEvent`, `QuitGameRequestedEvent`).
+  - [NEW] `src/pacframework/core/events/bus.py` (`EventBus` pub/sub registry).
+  - [MODIFY] `src/pacframework/core/events/__init__.py` (Zentraler Re-Export aller Core-Events und des `EventBus`).
+  - [DELETE] `src/pacframework/presentation/events/` (`events.py` und `__init__.py` vollständig gelöscht, keine Backwards-Compatibility-Shims).
+  - [MODIFY] `docs/engineering/guidelines/architecture/layers_module_guideline.md` & `tests/compliance/architecture/test_layers.py`:
+    - `*Event` als zulässiges semantisches Core-Suffix in `ARC-LAY-007` ergänzt.
+    - Neue Regel `ARC-LAY-010: Localization of Framework Events in Core` definiert inklusive Compliance-Test `ARC-LAY-010-C-01` (`test_events_reside_exclusively_in_core_events`).
+- [x] **Coordinator & UI Subscriptions:**
+  - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py` (Abonnieren von `CameraZoomRequestedEvent` und `CameraResetRequestedEvent` über den `EventBus` und Delegieren an `self.camera_controller`).
+  - [MODIFY] `src/pacframework/presentation/ui/scene_section.py` (Abonnieren von `ToggleDebugModeRequestedEvent` zur Umschaltung des Debug-Overlays sowie `ItemSelectedEvent`).
+- [x] **Automated Tests for WP2:**
+  - [NEW] Unit-Tests spiegelnd zu den Modulen unter `tests/functional/unit/pacframework/core/events/`: `test_scene.py`, `test_camera.py`, `test_narrative.py`, `test_interaction.py`, `test_inventory.py`, `test_system.py`.
+  - [MODIFY] `tests/functional/presentation/test_camera_zoom_effects.py` (`test_camera_events_via_event_bus` verifiziert Zoom und Reset via EventBus).
+  - [MODIFY] `tests/functional/unit/pacframework/presentation/ui/test_scene_section.py` (`test_toggle_debug_mode_via_event_bus` verifiziert Debug-Umschaltung via EventBus).
+  - [MODIFY] Sämtliche Importe im Framework, Tests und Demo-Game von `pacframework.presentation.events` auf `pacframework.core.events` umgestellt.
 
 #### Work Package 3: Registry Handlers & Context Protocols Refactoring
 *Ziel: Umstellung der Core-Registries und Context-Protokolle auf reines Event-Publishing und Entfernung aller Presentation-Fassaden.*
@@ -217,6 +233,24 @@ While Event-Driven Architecture provides loose coupling and clean layer boundari
   - Test-First Validierung: Test schlägt exakt an den erwarteten Stellen fehl (`HotspotActionContext` mit `change_scene`, `trigger_dialog_or_knot`; `InkEventContext` mit `camera_controller`, `change_scene`; Handler-Aufrufe).
   - Architekturdokumente synchronisiert: `docs/product/architecture/registry.md`, `docs/product/architecture/subsystems/interactions_and_hotspots.md` und `docs/product/architecture/adr/ADR-007-event-bus-and-view-decoupling.md`.
   - Bestehende Compliance-Tests (`tests/compliance/architecture/test_layers.py`) laufen weiterhin 100% grün (10/10 passed).
+- **Work Package 2 umgesetzt:**
+  - Reine Events und EventBus vollständig nach `src/pacframework/core/events/` modularisiert:
+    - `scene.py`, `camera.py`, `narrative.py`, `interaction.py`, `inventory.py`, `system.py`, `bus.py`, `__init__.py`.
+  - Vorgabe "Zero Backwards Compatibility" umgesetzt:
+    - `src/pacframework/presentation/events/` (`events.py` und `__init__.py`) komplett gelöscht.
+    - Sämtliche Imports projektweit auf `pacframework.core.events` aktualisiert.
+  - Architekturrichtlinie `ARC-LAY-010` ("Localization of Framework Events in Core") in `layers_module_guideline.md` eingefügt.
+  - Compliance-Test `ARC-LAY-010-C-01` (`test_events_reside_exclusively_in_core_events`) in `tests/compliance/architecture/test_layers.py` implementiert und verifiziert (verbietet `*Event`-Klassen außerhalb von `core/events/`).
+  - Subskriptionen verdrahtet:
+    - `PACGameplayView`: abonniert `CameraZoomRequestedEvent` und `CameraResetRequestedEvent`.
+    - `SceneSection`: abonniert `ToggleDebugModeRequestedEvent` und `ItemSelectedEvent`.
+  - Unit-Tests unter `tests/functional/unit/pacframework/core/events/` implementiert (`test_scene.py`, `test_camera.py`, `test_narrative.py`, `test_interaction.py`, `test_inventory.py`, `test_system.py`, `test_bus.py`).
+  - Vollständige Verifikation:
+    - `ruff check src tests demo_game`: Pass (0 errors).
+    - `ruff format --check src tests demo_game`: Pass (0 errors).
+    - `pyright`: Pass (0 errors).
+    - `pytest tests/compliance/architecture/test_layers.py`: 11/11 passed (inkl. `ARC-LAY-010-C-01`).
+    - `pytest tests/functional/`: 374/374 passed.
 
 ---
 

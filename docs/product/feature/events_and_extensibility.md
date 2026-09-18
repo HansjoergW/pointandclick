@@ -36,45 +36,42 @@ graph TD
     GameDev["Game Developer Scripts"] -->|publish / subscribe| UserEvents
 ```
 
-### 2.1 Standard Request Events (`pacframework.presentation.events`)
+### 2.1 Standard Request Events (`pacframework.core.events`)
 
 Request events represent an intention to trigger an operation:
 
 | Event Class | Attributes | Target Handler | Description |
 | :--- | :--- | :--- | :--- |
-| `SceneChangeRequestedEvent` | `scene_id: str`, `target_entrance_id: str \| None = None` | `SceneTransitionCoordinator` | Request switching to a new scene. |
+| `SceneChangeRequestedEvent` | `scene_id: str`, `target_entrance_id: str | None = None` | `SceneTransitionCoordinator` | Request switching to a new scene. |
 | `SaveGameRequestedEvent` | `slot_id: str = "quicksave"` | `SaveLoadCoordinator` | Request serializing game state to a save slot. |
 | `LoadGameRequestedEvent` | `slot_id: str = "quicksave"` | `SaveLoadCoordinator` | Request restoring state from a save slot. |
 | `OpenDialogRequestedEvent` | `dialog_type: DialogType` (`SAVE`, `LOAD`, `PAUSE`, `SETTINGS`) | `SaveLoadCoordinator` / UI Manager | Request opening a modal system dialog. |
 | `TogglePauseRequestedEvent` | *(none)* | `PACGameplayView` / UI Manager | Request toggling gameplay pause. |
 | `QuitGameRequestedEvent` | *(none)* | `PACGameplayView` | Request closing the game window. |
 
-### 2.2 Standard Notification Events (`pacframework.presentation.events`)
+### 2.2 Standard Notification Events (`pacframework.core.events`)
 
 Notification events broadcast that an engine action has completed or state has changed:
 
 | Event Class | Attributes | Emitted When | Typical Observers |
 | :--- | :--- | :--- | :--- |
-| `SceneChangedEvent` | `old_scene_id: str \| None`, `new_scene_id: str` | A scene finishes loading and player spawns. | AudioCoordinator (BGM), Camera, HUD, Minimap. |
+| `SceneChangedEvent` | `old_scene_id: str | None`, `new_scene_id: str` | A scene finishes loading and player spawns. | AudioCoordinator (BGM), Camera, HUD, Minimap. |
 | `GameSavedEvent` | `slot_id: str`, `filepath: Path` | Game state persistence is successfully complete. | UI toast notifications, custom user save hooks. |
 | `GameLoadedEvent` | `slot_id: str` | Game state restoration is fully applied. | Custom quest state reset, audio manager reset. |
-| `PauseStateChangedEvent` | `is_paused: bool` | Pause overlay is opened or closed. | AudioCoordinator (mute/unmute master bus), animations. |
-| `HotspotInteractedEvent` | `hotspot_id: str`, `action_name: str` | Player triggers a hotspot interaction. | Narrative journal, achievement tracker. |
 
 ---
 
-## 3. Developer Extensibility Guide
+## 3. Extensibility Examples
 
-### 3.1 Subscribing to Framework Events
-
-Game developers can hook into engine lifecycle events anywhere in their game setup or custom systems:
+### Subscribing to an Engine Event
 
 ```python
-from pacframework.presentation.events import EventBus, GameSavedEvent, SceneChangedEvent
+from pacframework.core.events import EventBus, GameSavedEvent, SceneChangedEvent
+
 
 def on_game_saved(event: GameSavedEvent) -> None:
-    print(f"Game saved to {event.slot_id} at {event.filepath}!")
-    # Example: Sync custom quest state or write cloud save
+    print(f"Game successfully saved to slot: {event.slot_id} at {event.filepath}")
+
 
 def on_scene_changed(event: SceneChangedEvent) -> None:
     print(f"Player entered {event.new_scene_id}")

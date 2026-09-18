@@ -151,6 +151,21 @@ class TestSceneSection:
         section.on_key_press(arcade.key.D, 0)
         assert section.debug_mode is False
 
+    def test_toggle_debug_mode_via_event_bus(self):
+        from pacframework.core.events import ToggleDebugModeRequestedEvent
+        from pacframework.core.events.bus import EventBus
+
+        event_bus = EventBus()
+        sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
+        player = PlayerCharacterEntity(position=Point(x=100, y=50))
+        section = SceneSection(scene_manager=sm, player=player, event_bus=event_bus)
+
+        assert section.debug_mode is False
+        event_bus.publish(event=ToggleDebugModeRequestedEvent())
+        assert section.debug_mode is True
+        event_bus.publish(event=ToggleDebugModeRequestedEvent())
+        assert section.debug_mode is False
+
     def test_draw_debug_with_entity_hotspots(self):
         import arcade
 

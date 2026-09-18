@@ -6,9 +6,9 @@ import contextlib
 import logging
 from typing import TYPE_CHECKING
 
+from pacframework.core.events import TriggerDialogRequestedEvent
 from pacframework.core.events.bus import EventBus
 from pacframework.core.registries.ink_event import ink_event_registry as ink_event_registry_singleton
-from pacframework.presentation.events import TriggerDialogRequestedEvent
 
 if TYPE_CHECKING:
     from pacframework.presentation.ui.protocols import DialogUIProtocol

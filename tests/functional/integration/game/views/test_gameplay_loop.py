@@ -397,7 +397,7 @@ def test_scene_transition_rebinds_camera_target_to_player(game_config: PACGameCo
     assert view.camera_controller._target != view.player
 
     # Change scene
-    from pacframework.presentation.events.events import SceneChangeRequestedEvent
+    from pacframework.core.events import SceneChangeRequestedEvent
 
     view.event_bus.publish(event=SceneChangeRequestedEvent(target_scene="scene_secondary"))
 

@@ -5,12 +5,12 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any
 
-from pacframework.core.events.bus import EventBus
-from pacframework.core.navigation.geometry import Dimension, Point
-from pacframework.presentation.events import (
+from pacframework.core.events import (
     SceneChangedEvent,
     SceneChangeRequestedEvent,
 )
+from pacframework.core.events.bus import EventBus
+from pacframework.core.navigation.geometry import Dimension, Point
 
 if TYPE_CHECKING:
     from pacframework.presentation.views.gameplay_view import PACGameplayView

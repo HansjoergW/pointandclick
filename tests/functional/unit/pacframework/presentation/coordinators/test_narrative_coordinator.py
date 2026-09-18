@@ -4,9 +4,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from pacframework.core.events import TriggerDialogRequestedEvent
 from pacframework.core.events.bus import EventBus
 from pacframework.presentation.coordinators.narrative_coordinator import NarrativeCoordinator
-from pacframework.presentation.events import TriggerDialogRequestedEvent
 
 
 @pytest.fixture

@@ -5,8 +5,7 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
-from pacframework.core.events.bus import EventBus
-from pacframework.presentation.events import ClearSelectedItemRequestedEvent, HotspotInteractedEvent
+from pacframework.core.events import ClearSelectedItemRequestedEvent, EventBus, HotspotInteractedEvent
 
 if TYPE_CHECKING:
     from pacframework.core.scene.models import HotspotModel

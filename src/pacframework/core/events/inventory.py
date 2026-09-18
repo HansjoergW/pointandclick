@@ -1,0 +1,15 @@
+"""Inventory and item event definitions."""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True, kw_only=True)
+class ItemSelectedEvent:
+    """Emitted when active inventory item selection changes."""
+
+    item_id: str | None
+
+
+@dataclass(frozen=True, kw_only=True)
+class ClearSelectedItemRequestedEvent:
+    """Request clearing / deselecting active inventory item."""

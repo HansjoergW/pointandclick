@@ -21,7 +21,7 @@ class TogglePauseCommand:
             context: Command execution context.
         """
         if context.event_bus is not None:
-            from pacframework.presentation.events.events import TogglePauseRequestedEvent
+            from pacframework.core.events import TogglePauseRequestedEvent
 
             context.event_bus.publish(event=TogglePauseRequestedEvent())
         elif hasattr(context.view, "toggle_pause"):
@@ -38,7 +38,7 @@ class ToggleFullscreenCommand:
             context: Command execution context.
         """
         if context.event_bus is not None:
-            from pacframework.presentation.events.events import ToggleFullscreenRequestedEvent
+            from pacframework.core.events import ToggleFullscreenRequestedEvent
 
             context.event_bus.publish(event=ToggleFullscreenRequestedEvent())
         elif getattr(context.view, "window", None) is not None:

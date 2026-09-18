@@ -36,7 +36,7 @@ class SaveGameCommand:
         if context.save_load_coordinator is not None:
             return context.save_load_coordinator.save_game(slot_id=self.slot_id)
         if context.event_bus is not None:
-            from pacframework.presentation.events.events import SaveGameRequestedEvent
+            from pacframework.core.events import SaveGameRequestedEvent
 
             context.event_bus.publish(event=SaveGameRequestedEvent(slot_id=self.slot_id))
             return None
@@ -66,7 +66,7 @@ class LoadGameCommand:
         if context.save_load_coordinator is not None:
             context.save_load_coordinator.load_game(slot_id=self.slot_id)
         elif context.event_bus is not None:
-            from pacframework.presentation.events.events import LoadGameRequestedEvent
+            from pacframework.core.events import LoadGameRequestedEvent
 
             context.event_bus.publish(event=LoadGameRequestedEvent(slot_id=self.slot_id))
         else:
@@ -85,7 +85,7 @@ class OpenSaveDialogCommand:
         if context.save_load_coordinator is not None:
             context.save_load_coordinator.open_save_dialog()
         elif context.event_bus is not None:
-            from pacframework.presentation.events.events import DialogType, OpenDialogRequestedEvent
+            from pacframework.core.events import DialogType, OpenDialogRequestedEvent
 
             context.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.SAVE))
 
@@ -102,7 +102,7 @@ class OpenLoadDialogCommand:
         if context.save_load_coordinator is not None:
             context.save_load_coordinator.open_load_dialog()
         elif context.event_bus is not None:
-            from pacframework.presentation.events.events import DialogType, OpenDialogRequestedEvent
+            from pacframework.core.events import DialogType, OpenDialogRequestedEvent
 
             context.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.LOAD))
 
