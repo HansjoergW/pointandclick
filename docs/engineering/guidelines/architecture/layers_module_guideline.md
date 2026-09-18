@@ -238,6 +238,7 @@ class SceneModel(BaseModel): ...
 - `*Overlay`: Diagnostic or debug visualizations (`WalkboxDebugOverlay`, `HotspotDebugOverlay`).
 - `*Gizmo`: Interactive editor manipulation tools (`PolygonVertexGizmo`).
 - `*Context`: Runtime containers holding references to active engine subsystems (`GameContext`, `CommandContext`).
+- `*Event`: Strongly-typed dataclass instances dispatched across subsystems via EventBus (`SceneChangeRequestedEvent`, `GameSavedEvent`).
 
 ### Examples
 #### Good
@@ -292,6 +293,77 @@ from pacframework.cli.main import cli # ERROR: Core depending on CLI
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | ARC-LAY-008-C-01 | Verify no file under `core/`, `presentation/`, `rendering/`, or `testing/` imports from `pacframework.cli`. | Test | tests/compliance/architecture/test_layers.py::test_no_internal_imports_from_cli |
+
+---
+
+## ARC-LAY-009 Event-Driven Inter-Subsystem Communication
+**Description:** Registry handlers receive a uniform `*Context` providing state queries to core managers, but must initiate cross-subsystem mutations (scene transitions, dialogues, camera moves) exclusively by publishing typed request events on `context.event_bus`. Direct calls to presentation methods or view facades are strictly forbidden.
+
+### Examples
+#### Good
+> [!TIP]
+> Uniform context provides state queries (`scene_manager`), while actions/mutations publish request events on `event_bus`.
+```python
+# In src/pacframework/core/registries/hotspot_action.py
+def _handle_scene_action(*, action_arg: str, context: HotspotActionContext, **kwargs: Any) -> None:
+    if context.scene_manager.current_scene_id == action_arg:
+        return
+    context.event_bus.publish(SceneChangeRequestedEvent(target_scene=action_arg))
+```
+
+#### Bad
+> [!WARNING]
+> Registry handler invoking presentation orchestration methods on context instead of publishing events.
+```python
+# In src/pacframework/core/registries/hotspot_action.py
+def _handle_scene_action(*, action_arg: str, context: HotspotActionContext, **kwargs: Any) -> None:
+    context.change_scene(target_scene=action_arg) # ERROR: Direct presentation method invocation
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-009-C-01 | Core action contexts (*Context) must not declare presentation orchestration methods (e.g. change_scene, trigger_dialog_or_knot). | Test | tests/compliance/architecture/test_event_driven_architecture.py::test_no_presentation_methods_on_core_contexts |
+| ARC-LAY-009-C-02 | Registry action handlers must emit typed request events on event_bus instead of invoking view methods directly. | Test | tests/compliance/architecture/test_event_driven_architecture.py::test_registry_handlers_publish_events |
+
+---
+
+## ARC-LAY-010 Localization of Framework Events in Core
+**Description:** All standard engine and communication events (`*Event` classes) must be defined strictly within the `pacframework.core.events` package (e.g. `core/events/scene.py`, `core/events/camera.py`). Creating `*Event` classes in `presentation/`, `rendering/`, or other outer layers is strictly prohibited. Core events ensure universal availability across all architectural layers without violating Clean Architecture dependency rules (`presentation -> core`).
+
+### Examples
+#### Good
+> [!TIP]
+> Event classes are defined within domain-specific modules in `pacframework.core.events.*`.
+```python
+# In src/pacframework/core/events/camera.py
+from dataclasses import dataclass
+
+@dataclass(frozen=True, kw_only=True)
+class CameraZoomRequestedEvent:
+    target_zoom: float
+    duration: float = 0.5
+    target_entity_id: str | None = None
+```
+
+#### Bad
+> [!WARNING]
+> Defining event classes in presentation or rendering layers prevents core systems from publishing or reacting to them without circular or inverted dependencies.
+```python
+# In src/pacframework/presentation/events/camera_events.py (FORBIDDEN)
+from dataclasses import dataclass
+
+@dataclass(frozen=True, kw_only=True)
+class CameraZoomRequestedEvent: # ERROR: Events must reside in core.events
+    target_zoom: float
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-010-C-01 | All framework `*Event` classes must reside exclusively within `src/pacframework/core/events/`. No `*Event` classes are allowed in `presentation/`, `rendering/`, or `cli/`. | Test | tests/compliance/architecture/test_layers.py::test_events_reside_exclusively_in_core_events |
+
+
 
 
 

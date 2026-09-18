@@ -7,16 +7,9 @@ import arcade
 
 from pacframework.core.context import GameContext
 from pacframework.core.engine import PACGameConfig
-from pacframework.core.navigation.geometry import Updatable
-from pacframework.presentation.camera_controller import CameraController
-from pacframework.presentation.commands.base import CommandContext
-from pacframework.presentation.commands.dispatcher import CommandDispatcher
-from pacframework.presentation.coordinators.audio_coordinator import GameplayAudioCoordinator
-from pacframework.presentation.coordinators.interaction_coordinator import InteractionCoordinator
-from pacframework.presentation.coordinators.narrative_coordinator import NarrativeCoordinator
-from pacframework.presentation.coordinators.save_load_coordinator import SaveLoadCoordinator
-from pacframework.presentation.coordinators.scene_coordinator import SceneTransitionCoordinator
-from pacframework.presentation.events import (
+from pacframework.core.events import (
+    CameraResetRequestedEvent,
+    CameraZoomRequestedEvent,
     DialogType,
     LoadGameRequestedEvent,
     OpenDialogRequestedEvent,
@@ -27,6 +20,15 @@ from pacframework.presentation.events import (
     ToggleFullscreenRequestedEvent,
     TogglePauseRequestedEvent,
 )
+from pacframework.core.navigation.geometry import Updatable
+from pacframework.presentation.camera_controller import CameraController
+from pacframework.presentation.commands.base import CommandContext
+from pacframework.presentation.commands.dispatcher import CommandDispatcher
+from pacframework.presentation.coordinators.audio_coordinator import GameplayAudioCoordinator
+from pacframework.presentation.coordinators.interaction_coordinator import InteractionCoordinator
+from pacframework.presentation.coordinators.narrative_coordinator import NarrativeCoordinator
+from pacframework.presentation.coordinators.save_load_coordinator import SaveLoadCoordinator
+from pacframework.presentation.coordinators.scene_coordinator import SceneTransitionCoordinator
 from pacframework.presentation.ui.hud_visibility_controller import HUDVisibilityController
 from pacframework.presentation.ui.manager import PriorityUIManager
 from pacframework.presentation.ui.pause_dialog import PauseModalUI
@@ -201,6 +203,14 @@ class PACGameplayView(arcade.View):
             event_type=OpenDialogRequestedEvent,
             handler=self._handle_open_dialog,
         )
+        self.event_bus.subscribe(
+            event_type=CameraZoomRequestedEvent,
+            handler=self._handle_camera_zoom,
+        )
+        self.event_bus.subscribe(
+            event_type=CameraResetRequestedEvent,
+            handler=self._handle_camera_reset,
+        )
 
         # Wire input action shortcuts to publish events via EventBus
         self.input_action_registry.register(
@@ -252,6 +262,18 @@ class PACGameplayView(arcade.View):
         if event.dialog_type == DialogType.PAUSE:
             self._handle_toggle_pause(event=TogglePauseRequestedEvent())
 
+    def _handle_camera_zoom(self, event: CameraZoomRequestedEvent) -> None:
+        if event.target_entity_id:
+            ent = self.scene_manager.get_entity(entity_id=event.target_entity_id)
+            if ent:
+                self.camera_controller.set_target(target=ent)
+        self.camera_controller.zoom_to(target_zoom=event.target_zoom, duration=event.duration)
+
+    def _handle_camera_reset(self, event: CameraResetRequestedEvent) -> None:
+        if self.player:
+            self.camera_controller.set_target(target=self.player)
+        self.camera_controller.reset_zoom(duration=event.duration)
+
     def _resolve_audio_path(self, *, path_str: str) -> Path:
         p = Path(path_str)
         if p.is_absolute():
@@ -262,18 +284,6 @@ class PACGameplayView(arcade.View):
             if candidate.exists():
                 return candidate
         return self.config.assets_dir / p
-
-    def trigger_dialog_or_knot(self, *, dialog_payload: str, speaker_name: str | None = None) -> None:
-        """Trigger dialogue box or Ink knot evaluation via NarrativeCoordinator.
-
-        Args:
-            dialog_payload: Text or 'ink:<knot_name>' identifier.
-            speaker_name: Optional name of the speaker.
-        """
-        self.narrative_coordinator.trigger_dialog_or_knot(
-            dialog_payload=dialog_payload,
-            speaker_name=speaker_name,
-        )
 
     def setup(self, *, starting_scene: str | None = None) -> None:
         """Initialize starting scene state, initial inventory items, preload audio, and load Ink story.

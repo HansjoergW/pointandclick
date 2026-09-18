@@ -335,6 +335,7 @@ def test_class_naming_conventions() -> None:
         "Manifest",
         "Context",
         "Bus",
+        "Event",
     )
     valid_rendering_suffixes = (
         "Renderer",
@@ -416,3 +417,31 @@ def test_no_internal_imports_from_cli() -> None:
                     f"Architecture violation: Internal module '{py_file.relative_to(PROJECT_ROOT)}' "
                     f"is not allowed to import from CLI interface layer: '{imp}'"
                 )
+
+
+@pytest.mark.compliance("ARC-LAY-010-C-01")
+def test_events_reside_exclusively_in_core_events() -> None:
+    """Verifies that all framework *Event classes reside strictly under src/pacframework/core/events/."""
+    pacframework_dir = SRC_DIR / "pacframework"
+    core_events_dir = pacframework_dir / "core" / "events"
+    violations: list[str] = []
+
+    for py_file in pacframework_dir.rglob("*.py"):
+        # Allow core/events directory
+        if core_events_dir in py_file.parents or py_file.parent == core_events_dir:
+            continue
+
+        with py_file.open(encoding="utf-8") as f:
+            try:
+                tree = ast.parse(f.read(), filename=str(py_file))
+            except SyntaxError:
+                continue
+
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef) and node.name.endswith("Event") and node.name != "EventBus":
+                violations.append(
+                    f"{py_file.relative_to(PROJECT_ROOT)}: Class '{node.name}' violates ARC-LAY-010-C-01. "
+                    f"All framework event classes must be defined strictly in 'src/pacframework/core/events/'."
+                )
+
+    assert not violations, "Event classes defined outside core/events/:\n" + "\n".join(violations)

@@ -1,0 +1,21 @@
+"""Scene-related event definitions."""
+
+from dataclasses import dataclass
+
+from pacframework.core.navigation.geometry import Point
+
+
+@dataclass(frozen=True, kw_only=True)
+class SceneChangeRequestedEvent:
+    """Request switching to a target scene with optional spawn coordinates."""
+
+    target_scene: str
+    player_pos: Point | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class SceneChangedEvent:
+    """Emitted after a scene finishes loading, assets are updated and player spawns."""
+
+    old_scene_id: str | None
+    new_scene_id: str

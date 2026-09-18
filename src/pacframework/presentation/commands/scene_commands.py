@@ -40,7 +40,7 @@ class ChangeSceneCommand:
                 player_pos=self.player_pos,
             )
         if context.event_bus is not None:
-            from pacframework.presentation.events.events import SceneChangeRequestedEvent
+            from pacframework.core.events import SceneChangeRequestedEvent
 
             context.event_bus.publish(
                 event=SceneChangeRequestedEvent(

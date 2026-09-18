@@ -78,44 +78,55 @@ class TestBuiltinInkEventHandlers:
         context.ink_runner.set_variable.assert_called_once_with(var_name="has_brass_key", value=True)
 
     def test_builtin_change_scene_event(self) -> None:
-        """Verify CHANGE_SCENE built-in handler calls change_scene."""
+        """Verify CHANGE_SCENE built-in handler publishes SceneChangeRequestedEvent."""
+        from pacframework.core.events import SceneChangeRequestedEvent
+
         context = MagicMock()
         ink_event_registry.dispatch(event_name="CHANGE_SCENE", event_arg="tavern_interior", context=context)
-        context.change_scene.assert_called_once_with(target_scene="tavern_interior")
+        context.event_bus.publish.assert_called_once_with(
+            event=SceneChangeRequestedEvent(target_scene="tavern_interior")
+        )
 
     def test_builtin_camera_zoom_and_reset_events(self) -> None:
-        """Verify CAMERA_ZOOM and CAMERA_RESET handlers."""
+        """Verify CAMERA_ZOOM and CAMERA_RESET handlers publish camera request events."""
+        from pacframework.core.events import CameraResetRequestedEvent, CameraZoomRequestedEvent
+
         context = MagicMock()
-        mock_entity = MagicMock()
-        context.scene_manager.get_entity.return_value = mock_entity
 
         ink_event_registry.dispatch(event_name="CAMERA_ZOOM", event_arg="2.0, 1.5, npc_bartender", context=context)
-        context.scene_manager.get_entity.assert_called_once_with(entity_id="npc_bartender")
-        context.camera_controller.set_target.assert_called_once_with(target=mock_entity)
-        context.camera_controller.zoom_to.assert_called_once_with(target_zoom=2.0, duration=1.5)
+        context.event_bus.publish.assert_called_once_with(
+            event=CameraZoomRequestedEvent(target_zoom=2.0, duration=1.5, target_entity_id="npc_bartender")
+        )
 
+        context.event_bus.reset_mock()
         ink_event_registry.dispatch(event_name="CAMERA_RESET", event_arg="0.5", context=context)
-        context.camera_controller.reset_zoom.assert_called_once_with(duration=0.5)
+        context.event_bus.publish.assert_called_once_with(event=CameraResetRequestedEvent(duration=0.5))
 
     def test_builtin_audio_events(self) -> None:
         """Verify audio built-in events (SFX, Music, UI, Ambience)."""
+        from pathlib import Path
+
         context = MagicMock()
-        context._resolve_audio_path.side_effect = lambda *, path_str: f"resolved/{path_str}"
+        context.config.assets_dir = Path("assets")
 
         ink_event_registry.dispatch(event_name="PLAY_SOUND", event_arg="door_open.wav", context=context)
-        context.audio.play_sfx.assert_called_once_with(file_path="resolved/door_open.wav")
+        context.audio.play_sfx.assert_called_once_with(file_path=Path("assets/door_open.wav"))
 
         ink_event_registry.dispatch(event_name="PLAY_MUSIC", event_arg="theme.ogg", context=context)
-        context.audio.play_music.assert_called_once_with(file_path="resolved/theme.ogg", loop=True, crossfade_sec=1.0)
+        context.audio.play_music.assert_called_once_with(
+            file_path=Path("assets/theme.ogg"), loop=True, crossfade_sec=1.0
+        )
 
         ink_event_registry.dispatch(event_name="STOP_MUSIC", event_arg="", context=context)
         context.audio.stop_music.assert_called_once_with(fade_out_sec=1.0)
 
         ink_event_registry.dispatch(event_name="PLAY_UI", event_arg="click.wav", context=context)
-        context.audio.play_ui.assert_called_once_with(file_path="resolved/click.wav")
+        context.audio.play_ui.assert_called_once_with(file_path=Path("assets/click.wav"))
 
         ink_event_registry.dispatch(event_name="PLAY_AMBIENCE", event_arg="rain.ogg", context=context)
-        context.audio.play_ambience.assert_called_once_with(file_path="resolved/rain.ogg", loop=True, fade_in_sec=1.0)
+        context.audio.play_ambience.assert_called_once_with(
+            file_path=Path("assets/rain.ogg"), loop=True, fade_in_sec=1.0
+        )
 
         ink_event_registry.dispatch(event_name="STOP_AMBIENCE", event_arg="", context=context)
         context.audio.stop_ambience.assert_called_once_with(fade_out_sec=1.0)

@@ -7,12 +7,12 @@ from typing import Any
 
 import arcade
 
+from pacframework.core.events import ItemSelectedEvent, ToggleDebugModeRequestedEvent
 from pacframework.core.events.bus import EventBus
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Drawable, Point, Polygon
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
-from pacframework.presentation.events import ItemSelectedEvent
 from pacframework.rendering.drawables.player import PlayerDrawable
 
 logger = logging.getLogger(__name__)
@@ -66,6 +66,10 @@ class SceneSection(arcade.Section):
             self.event_bus.subscribe(
                 event_type=ItemSelectedEvent,
                 handler=self._handle_item_selected,
+            )
+            self.event_bus.subscribe(
+                event_type=ToggleDebugModeRequestedEvent,
+                handler=self._handle_toggle_debug_mode,
             )
 
         from pacframework.core.scene.models import DrawingModel, SceneryLayerModel
@@ -402,14 +406,6 @@ class SceneSection(arcade.Section):
             return self.scene_manager.current_scene.player.walkbox
         return None
 
-    def _handle_item_selected(self, *, event: ItemSelectedEvent) -> None:
-        """Update tracked active inventory item selection from EventBus.
-
-        Args:
-            event: ItemSelectedEvent payload.
-        """
-        self.selected_item = event.item_id
-
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
         """Handle click events: hotspot activation or player pathfinding walk.
 
@@ -461,3 +457,11 @@ class SceneSection(arcade.Section):
         """
         if symbol in (arcade.key.F3, arcade.key.D):
             self.debug_mode = not self.debug_mode
+
+    def _handle_item_selected(self, event: ItemSelectedEvent) -> None:
+        """Handle ItemSelectedEvent from EventBus to track selected inventory item."""
+        self.selected_item = event.item_id
+
+    def _handle_toggle_debug_mode(self, event: ToggleDebugModeRequestedEvent) -> None:
+        """Handle ToggleDebugModeRequestedEvent from EventBus to toggle debug overlay."""
+        self.debug_mode = not self.debug_mode

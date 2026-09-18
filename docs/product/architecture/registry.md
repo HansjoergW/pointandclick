@@ -170,15 +170,16 @@ class BaseDrawableRenderer(ABC):
 
 Dispatches story events and narrative tags from Ink scripts (e.g. `# EVENT: ADD_ITEM(key)` or `# play_sound: click.ogg`) to registered handler callables.
 
-#### Handler Protocol:
+#### Handler Protocol & Context:
 ```python
 InkEventHandler = Callable[..., None]  # (*, event_arg: str, context: InkEventContext) -> None
 ```
+Handlers receive an `InkEventContext` providing typed access to `event_bus`, `inventory`, `ink_runner`, `scene_manager`, `player`, and `audio`. Handlers must never invoke presentation methods directly; all cross-subsystem mutations are published as typed events on `context.event_bus`.
 
 #### Built-In Event Types:
 - `ADD_ITEM`: Adds an item to the player's inventory and updates Ink state flags (`has_<item_id>`).
-- `CHANGE_SCENE`: Switches the current scene and repositions the player.
-- `CAMERA_ZOOM` / `CAMERA_RESET`: Controls dynamic camera zoom, duration, and target tracking.
+- `CHANGE_SCENE`: Publishes `SceneChangeRequestedEvent` via `context.event_bus`.
+- `CAMERA_ZOOM` / `CAMERA_RESET`: Publishes `CameraZoomRequestedEvent` and `CameraResetRequestedEvent` via `context.event_bus`.
 - `PLAY_SOUND` / `PLAY_SFX`: Plays sound effects via `AudioManager`.
 - `PLAY_MUSIC` / `STOP_MUSIC`: Controls background music tracks and crossfading.
 - `PLAY_UI` / `PLAY_JINGLE`: Plays UI audio and short musical stings.
@@ -195,13 +196,15 @@ Dispatches interactive hotspot clicks based on action payload prefixes (e.g. `cu
 HotspotActionHandler = Callable[..., None]
 # (*, action_arg: str, full_payload: str, context: HotspotActionContext, speaker_name: str | None = None) -> None
 ```
+Handlers receive a `HotspotActionContext` providing access to `event_bus`, `scene_manager`, `cutscene_runner`, `audio`, and `config`. In accordance with `ARC-LAY-009`, presentation-layer operations (dialogues, scene transitions) are published as request events.
 
 #### Built-In Prefix Handlers:
 - `cutscene:`: Starts a registered scene cutscene via `context.cutscene_runner`.
-- `ink:`: Triggers an Ink dialogue knot or story text via `context.trigger_dialog_or_knot`.
-- `change_scene:`: Switches the active scene via `context.change_scene`.
-- `audio:`: Handles audio actions (`play_sound:path`, `play_music:path`, `stop_music`, `play_ui:path`).
-- *Default Fallback*: Renders un-prefixed raw text as dialog via `context.dialog_ui.show_dialog`.
+- `ink:`: Publishes `TriggerDialogRequestedEvent` via `context.event_bus`.
+- `change_scene:`: Publishes `SceneChangeRequestedEvent` via `context.event_bus`.
+- `msg:`: Publishes `TriggerDialogRequestedEvent` via `context.event_bus`.
+- `audio:`: Handles audio actions (`play_sound:path`, `play_music:path`, `stop_music`, `play_ui:path`) via `context.audio`.
+- *Default Fallback*: Publishes un-prefixed raw text as `TriggerDialogRequestedEvent` via `context.event_bus`.
 
 ---
 
@@ -217,13 +220,13 @@ InputActionHandler = Callable[..., None]
 ```
 
 #### Context Protocol (`InputActionContext`):
-Handlers receive an `InputActionContext` providing typed access to subsystems (`save_game`, `load_game`, `toggle_fullscreen`, `scene_section`, `audio`, etc.).
+Handlers receive an `InputActionContext` providing typed access to `event_bus`, `save_manager`, `audio`, etc. Presentation actions are published as events on `context.event_bus`.
 
 #### Built-In Default Actions:
-- `quick_save` (Default `F5`): Saves current game state to slot `"quicksave"`.
-- `quick_load` (Default `F9`): Loads game state from slot `"quicksave"`.
-- `toggle_debug` (Default `F3`): Toggles debug overlay in `scene_section`.
-- `toggle_fullscreen` (Default `F11`): Toggles window fullscreen mode.
+- `quick_save` (Default `F5`): Publishes `SaveGameRequestedEvent(slot="quicksave")` on `event_bus`.
+- `quick_load` (Default `F9`): Publishes `LoadGameRequestedEvent(slot="quicksave")` on `event_bus`.
+- `toggle_debug` (Default `F3`): Publishes `ToggleDebugModeRequestedEvent()` on `event_bus`.
+- `toggle_fullscreen` (Default `F11`): Publishes `ToggleFullscreenRequestedEvent()` on `event_bus`.
 
 ---
 

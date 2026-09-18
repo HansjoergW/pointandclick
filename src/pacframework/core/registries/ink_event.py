@@ -7,7 +7,13 @@ Provides an extensible registry for narrative events triggered from Ink story sc
 import contextlib
 import logging
 from collections.abc import Callable
-from typing import Any, Protocol, runtime_checkable
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
+
+from pacframework.core.events import CameraResetRequestedEvent, CameraZoomRequestedEvent, SceneChangeRequestedEvent
+
+if TYPE_CHECKING:
+    from pacframework.core.events.bus import EventBus
 
 logger = logging.getLogger(__name__)
 
@@ -32,33 +38,18 @@ class InkEventContext(Protocol):
         ...
 
     @property
-    def camera_controller(self) -> Any:
-        """Camera controller."""
-        ...
-
-    @property
     def audio(self) -> Any:
         """Optional audio manager."""
         ...
 
-    def change_scene(self, *, target_scene: str, player_pos: Any = None) -> None:
-        """Switch scene and position player.
-
-        Args:
-            target_scene: Identifier of target scene to load.
-            player_pos: Optional override position for the player.
-        """
+    @property
+    def config(self) -> Any:
+        """Game configuration instance."""
         ...
 
-    def _resolve_audio_path(self, *, path_str: str) -> Any:
-        """Resolve audio file path against assets directory.
-
-        Args:
-            path_str: Relative or absolute audio file path string.
-
-        Returns:
-            The resolved Path or audio reference.
-        """
+    @property
+    def event_bus(self) -> EventBus:
+        """EventBus instance for publishing decoupled request events."""
         ...
 
 
@@ -191,7 +182,7 @@ def _handle_add_item(*, event_arg: str, context: Any, **kwargs: Any) -> None:
 
 @register_ink_event(event_name="CHANGE_SCENE")
 def _handle_change_scene(*, event_arg: str, context: Any, **kwargs: Any) -> None:
-    context.change_scene(target_scene=event_arg)
+    context.event_bus.publish(event=SceneChangeRequestedEvent(target_scene=event_arg))
 
 
 @register_ink_event(event_name="CAMERA_ZOOM")
@@ -199,25 +190,39 @@ def _handle_camera_zoom(*, event_arg: str, context: Any, **kwargs: Any) -> None:
     parts = [p.strip() for p in event_arg.split(",")]
     zoom_val = float(parts[0]) if parts and parts[0] else 1.5
     dur_val = float(parts[1]) if len(parts) > 1 and parts[1] else 1.0
-    if len(parts) > 2 and parts[2]:
-        ent = context.scene_manager.get_entity(entity_id=parts[2])
-        if ent:
-            context.camera_controller.set_target(target=ent)
-    context.camera_controller.zoom_to(target_zoom=zoom_val, duration=dur_val)
+    target_ent_id = parts[2] if len(parts) > 2 and parts[2] else None
+
+    context.event_bus.publish(
+        event=CameraZoomRequestedEvent(target_zoom=zoom_val, duration=dur_val, target_entity_id=target_ent_id)
+    )
 
 
 @register_ink_event(event_name="CAMERA_RESET")
 def _handle_camera_reset(*, event_arg: str, context: Any, **kwargs: Any) -> None:
     dur_val = float(event_arg.strip()) if event_arg and event_arg.strip() else 0.8
-    if hasattr(context, "player") and context.player and hasattr(context, "camera_controller"):
-        context.camera_controller.set_target(target=context.player)
-    context.camera_controller.reset_zoom(duration=dur_val)
+    context.event_bus.publish(event=CameraResetRequestedEvent(duration=dur_val))
 
 
 def _resolve_audio(*, path_str: str, context: Any) -> Any:
     arg_clean = path_str.strip()
-    if hasattr(context, "_resolve_audio_path"):
-        return context._resolve_audio_path(path_str=arg_clean)
+    p = Path(arg_clean)
+    if p.is_absolute():
+        return p
+
+    config = getattr(context, "config", None)
+    if config:
+        assets_dir: Path | None = getattr(config, "assets_dir", None)
+        if assets_dir:
+            root_name = assets_dir.name
+            if p.parts and p.parts[0] == root_name:
+                candidate = assets_dir.parent / p
+                if candidate.exists():
+                    return candidate
+            candidate_rel = assets_dir / p
+            if candidate_rel.exists():
+                return candidate_rel
+            return candidate_rel
+
     return arg_clean
 
 

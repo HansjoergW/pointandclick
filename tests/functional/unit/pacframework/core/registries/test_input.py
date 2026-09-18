@@ -160,6 +160,15 @@ class TestInputActionRegistry:
         input_action_registry.dispatch(action_name="toggle_debug", context=mock_context)
         assert mock_context.scene_section.debug_mode is True
 
+        # Test toggle_debug publishes ToggleDebugModeRequestedEvent if event_bus is provided
+        from pacframework.core.events import ToggleDebugModeRequestedEvent
+
+        mock_event_bus = MagicMock()
+        mock_context_with_bus = MagicMock()
+        mock_context_with_bus.event_bus = mock_event_bus
+        input_action_registry.dispatch(action_name="toggle_debug", context=mock_context_with_bus)
+        mock_event_bus.publish.assert_called_once_with(event=ToggleDebugModeRequestedEvent())
+
         # Custom global registration
         @register_input_action(action_name="custom_global_action", default_binding="F1")
         def custom_action(*, action_name: str, context: object) -> None:

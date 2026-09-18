@@ -9,10 +9,10 @@ from typing import Any
 
 import arcade
 
+from pacframework.core.events import ClearSelectedItemRequestedEvent, ItemSelectedEvent
 from pacframework.core.events.bus import EventBus
 from pacframework.core.i18n.localization_manager import LocalizationManager
-from pacframework.core.inventory import InventoryManager
-from pacframework.presentation.events import ClearSelectedItemRequestedEvent, ItemSelectedEvent
+from pacframework.core.inventory.inventory_manager import InventoryManager
 from pacframework.presentation.ui.protocols import InventoryUIProtocol
 
 logger = logging.getLogger(__name__)

@@ -1,5 +1,45 @@
-"""Core events infrastructure."""
+"""Core events package — strongly-typed pub/sub event bus and domain event definitions."""
 
 from pacframework.core.events.bus import EventBus, EventHandlerType
+from pacframework.core.events.camera import CameraResetRequestedEvent, CameraZoomRequestedEvent
+from pacframework.core.events.interaction import HotspotInteractedEvent
+from pacframework.core.events.inventory import ClearSelectedItemRequestedEvent, ItemSelectedEvent
+from pacframework.core.events.narrative import TriggerDialogRequestedEvent
+from pacframework.core.events.scene import SceneChangedEvent, SceneChangeRequestedEvent
+from pacframework.core.events.system import (
+    DialogType,
+    GameLoadedEvent,
+    GameSavedEvent,
+    LoadGameRequestedEvent,
+    OpenDialogRequestedEvent,
+    PauseStateChangedEvent,
+    QuitGameRequestedEvent,
+    SaveGameRequestedEvent,
+    ToggleDebugModeRequestedEvent,
+    ToggleFullscreenRequestedEvent,
+    TogglePauseRequestedEvent,
+)
 
-__all__ = ["EventBus", "EventHandlerType"]
+__all__ = [
+    "CameraResetRequestedEvent",
+    "CameraZoomRequestedEvent",
+    "ClearSelectedItemRequestedEvent",
+    "DialogType",
+    "EventBus",
+    "EventHandlerType",
+    "GameLoadedEvent",
+    "GameSavedEvent",
+    "HotspotInteractedEvent",
+    "ItemSelectedEvent",
+    "LoadGameRequestedEvent",
+    "OpenDialogRequestedEvent",
+    "PauseStateChangedEvent",
+    "QuitGameRequestedEvent",
+    "SaveGameRequestedEvent",
+    "SceneChangeRequestedEvent",
+    "SceneChangedEvent",
+    "ToggleDebugModeRequestedEvent",
+    "ToggleFullscreenRequestedEvent",
+    "TogglePauseRequestedEvent",
+    "TriggerDialogRequestedEvent",
+]

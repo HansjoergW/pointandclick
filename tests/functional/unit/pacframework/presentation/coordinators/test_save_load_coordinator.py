@@ -52,8 +52,7 @@ def test_save_load_coordinator_load_game(mock_view: MagicMock) -> None:
     mock_view.save_manager.load_slot.return_value = mock_state
 
     # Test with event_bus
-    from pacframework.core.events.bus import EventBus
-    from pacframework.presentation.events import SceneChangeRequestedEvent
+    from pacframework.core.events import EventBus, SceneChangeRequestedEvent
 
     bus = EventBus()
     received_events = []

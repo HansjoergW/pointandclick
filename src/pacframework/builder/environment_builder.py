@@ -9,6 +9,15 @@ from typing import TYPE_CHECKING, Any
 from pacframework.core.audio import AudioManager
 from pacframework.core.context import GameContext
 from pacframework.core.engine import PACGameConfig
+from pacframework.core.events import (
+    DialogType,
+    LoadGameRequestedEvent,
+    OpenDialogRequestedEvent,
+    PauseStateChangedEvent,
+    SaveGameRequestedEvent,
+    TogglePauseRequestedEvent,
+    TriggerDialogRequestedEvent,
+)
 from pacframework.core.events.bus import EventBus
 from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.inventory import InventoryManager
@@ -37,15 +46,6 @@ from pacframework.core.savegame import SaveGameManager
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.camera_controller import CameraController
-from pacframework.presentation.events import (
-    DialogType,
-    LoadGameRequestedEvent,
-    OpenDialogRequestedEvent,
-    PauseStateChangedEvent,
-    SaveGameRequestedEvent,
-    TogglePauseRequestedEvent,
-    TriggerDialogRequestedEvent,
-)
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.hud_visibility_controller import HUDVisibilityController

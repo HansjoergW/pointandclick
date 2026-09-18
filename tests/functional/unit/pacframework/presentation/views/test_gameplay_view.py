@@ -11,14 +11,14 @@ from pacframework.core.engine.game_config import PACGameConfig
 from pacframework.core.engine.gameplay_config import GameplayConfig
 from pacframework.core.engine.resolution import ResolutionConfig
 from pacframework.core.engine.window import WindowConfig
-from pacframework.core.navigation.geometry import Dimension, Point
-from pacframework.presentation.events.events import (
+from pacframework.core.events import (
     DialogType,
     OpenDialogRequestedEvent,
     SceneChangeRequestedEvent,
     ToggleFullscreenRequestedEvent,
     TogglePauseRequestedEvent,
 )
+from pacframework.core.navigation.geometry import Dimension, Point
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
@@ -357,7 +357,7 @@ def test_pac_gameplay_view_pause_behavior(default_config: PACGameConfig):
     assert view.playtime_seconds == pytest.approx(initial_playtime + 0.5)
 
     # 1. Open pause dialog via EventBus
-    from pacframework.presentation.events.events import (
+    from pacframework.core.events import (
         DialogType,
         OpenDialogRequestedEvent,
     )

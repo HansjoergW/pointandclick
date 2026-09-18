@@ -9,7 +9,12 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
+
+from pacframework.core.events import ToggleDebugModeRequestedEvent
+
+if TYPE_CHECKING:
+    from pacframework.core.events.bus import EventBus
 
 logger = logging.getLogger(__name__)
 
@@ -138,12 +143,7 @@ class InputActionContext(Protocol):
         ...
 
     @property
-    def scene_section(self) -> Any:
-        """Scene section containing debug_mode toggle."""
-        ...
-
-    @property
-    def event_bus(self) -> Any:
+    def event_bus(self) -> EventBus | None:
         """Optional EventBus for pub/sub decoupling."""
         ...
 
@@ -417,8 +417,12 @@ def handle_toggle_debug(*, action_name: str, context: InputActionContext) -> Non
         action_name: Action identifier string.
         context: Execution context.
     """
-    if hasattr(context, "scene_section") and context.scene_section:
-        context.scene_section.debug_mode = not context.scene_section.debug_mode
+    if hasattr(context, "event_bus") and context.event_bus:
+        context.event_bus.publish(event=ToggleDebugModeRequestedEvent())
+    else:
+        scene_section = getattr(context, "scene_section", None)
+        if scene_section:
+            scene_section.debug_mode = not scene_section.debug_mode
 
 
 @register_input_action(action_name="toggle_fullscreen", default_binding="F11")

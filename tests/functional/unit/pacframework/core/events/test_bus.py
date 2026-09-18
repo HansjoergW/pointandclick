@@ -1,10 +1,10 @@
 """Unit tests for EventBus publish/subscribe registry."""
 
-from pacframework.core.events.bus import EventBus
-from pacframework.presentation.events.events import (
+from pacframework.core.events import (
     SceneChangedEvent,
     SceneChangeRequestedEvent,
 )
+from pacframework.core.events.bus import EventBus
 
 
 def test_event_bus_subscribe_and_publish() -> None:

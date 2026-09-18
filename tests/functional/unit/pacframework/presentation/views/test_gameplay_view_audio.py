@@ -15,9 +15,9 @@ from pacframework.core.engine.game_config import PACGameConfig
 from pacframework.core.engine.gameplay_config import GameplayConfig
 from pacframework.core.engine.resolution import ResolutionConfig
 from pacframework.core.engine.window import WindowConfig
+from pacframework.core.events import SceneChangeRequestedEvent
 from pacframework.core.navigation.geometry import Polygon
 from pacframework.core.scene.models import HotspotModel
-from pacframework.presentation.events.events import SceneChangeRequestedEvent
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
@@ -114,7 +114,7 @@ def test_gameplay_view_scene_transition_stops_music_if_unconfigured(
     assert audio_manager.current_music is not None
 
     # Transition to scene_secondary which has no music configured
-    from pacframework.presentation.events.events import SceneChangeRequestedEvent
+    from pacframework.core.events import SceneChangeRequestedEvent
 
     view.event_bus.publish(event=SceneChangeRequestedEvent(target_scene="scene_secondary"))
 
