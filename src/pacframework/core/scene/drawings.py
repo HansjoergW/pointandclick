@@ -24,8 +24,8 @@ class DrawingBaseModel(BaseModel):
     drawbox: BoundingBox | None = Field(
         default=None, description="Optional bounding box coordinates for static drawings."
     )
-    ground_offset: float = Field(
-        default=0.0, description="Visual Y draw offset added to determine the depth/sorting pivot."
+    ground_offset: int = Field(
+        default=0, description="Visual Y draw offset added to determine the depth/sorting pivot."
     )
     model_config = {"populate_by_name": True}
 
