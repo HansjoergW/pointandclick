@@ -124,8 +124,30 @@ The goal of TASK-117 is to establish complete, strict type safety across all con
 | CDE-PYT-009-C-03 | Verify that context protocols (*Context) and registry handler functions do not use untyped Any or false optionality (| None) on mandatory subsystems. | Test | `tests/compliance/code/test_no_backwards_compatibility_shims.py::test_no_untyped_context_handlers` |
 ```
 
+#### Flexibility & Exception Rules (Non-Rigid Enforcement)
+- **`**kwargs: Any` is Explicitly Permitted:** Registry handlers frequently use `**kwargs: Any` to remain forward-compatible with future event payload extensions without breaking existing signatures. The compliance check only inspects explicit `context` parameters (`arg.arg == "context"`) and ignores `node.args.kwarg` (`**kwargs`).
+- **Selective Optionality Guard:** Only mandatory engine runtime subsystems (`event_bus`, `scene_manager`, `audio`, `inventory`, `config`, `ink_runner`, `player`) are guarded against false optionality (`| None`). Context properties for genuinely optional auxiliary resolvers (e.g. `camera_resolver: CameraResolver | None` for headless execution) remain permitted.
+- **Whitelist Mechanism:** The AST visitor includes an explicit whitelist mapping `ALLOWED_ANY_PROPERTIES = {("ContextClass", "property_name")}` and supports inline suppression via `# compliance: allow-any` or `# noqa: CDE-PYT-009` for justified exceptions.
+
 #### AST Compliance Visitor Pattern
 ```python
+# Whitelist for justified dynamic lookups or external library interoperability
+ALLOWED_ANY_PROPERTIES: set[tuple[str, str]] = {
+    # e.g. ("CutsceneContext", "custom_data"),
+}
+
+# Subsystems guaranteed non-optional at runtime during gameplay
+MANDATORY_NON_OPTIONAL_SUBSYSTEMS: set[str] = {
+    "event_bus",
+    "scene_manager",
+    "audio",
+    "inventory",
+    "config",
+    "ink_runner",
+    "player",
+}
+
+
 class UntypedContextHandlerVisitor(ast.NodeVisitor):
     """AST visitor to detect untyped Any on context parameters and context protocols."""
 
@@ -141,16 +163,22 @@ class UntypedContextHandlerVisitor(ast.NodeVisitor):
         self._current_class_name = prev
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
-        if (
-            self._current_class_name
-            and self._current_class_name.endswith("Context")
-            and (node.returns and self._is_any_annotation(node.returns))
-        ):
-            self.errors.append(
-                f"{self.file_path}:{node.lineno}: Context protocol property '{self._current_class_name}.{node.name}' "
-                f"returns untyped Any. Strict typing is required (CDE-PYT-009-C-03)."
-            )
+        # 1. Check properties inside *Context classes
+        if self._current_class_name and self._current_class_name.endswith("Context"):
+            prop_key = (self._current_class_name, node.name)
+            if prop_key not in ALLOWED_ANY_PROPERTIES:
+                if node.returns and self._is_any_annotation(node.returns):
+                    self.errors.append(
+                        f"{self.file_path}:{node.lineno}: Context protocol property '{self._current_class_name}.{node.name}' "
+                        f"returns untyped Any. Strict typing is required (CDE-PYT-009-C-03)."
+                    )
+                if node.name in MANDATORY_NON_OPTIONAL_SUBSYSTEMS and node.returns and self._is_optional_annotation(node.returns):
+                    self.errors.append(
+                        f"{self.file_path}:{node.lineno}: Mandatory subsystem property '{self._current_class_name}.{node.name}' "
+                        f"must not be Optional/None. Subsystem is guaranteed at runtime (CDE-PYT-009-C-03)."
+                    )
 
+        # 2. Check explicit 'context' parameter on functions/handlers (ignoring **kwargs)
         for arg in node.args.posonlyargs + node.args.args + node.args.kwonlyargs:
             if arg.arg == "context" and arg.annotation and self._is_any_annotation(arg.annotation):
                 self.errors.append(
