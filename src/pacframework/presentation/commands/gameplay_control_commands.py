@@ -20,12 +20,9 @@ class TogglePauseCommand:
         Args:
             context: Command execution context.
         """
-        if context.event_bus is not None:
-            from pacframework.core.events import TogglePauseRequestedEvent
+        from pacframework.core.events import TogglePauseRequestedEvent
 
-            context.event_bus.publish(event=TogglePauseRequestedEvent())
-        elif hasattr(context.view, "toggle_pause"):
-            context.view.toggle_pause()  # type: ignore[attr-defined]
+        context.event_bus.publish(event=TogglePauseRequestedEvent())
 
 
 class ToggleFullscreenCommand:
@@ -37,14 +34,9 @@ class ToggleFullscreenCommand:
         Args:
             context: Command execution context.
         """
-        if context.event_bus is not None:
-            from pacframework.core.events import ToggleFullscreenRequestedEvent
+        from pacframework.core.events import ToggleFullscreenRequestedEvent
 
-            context.event_bus.publish(event=ToggleFullscreenRequestedEvent())
-        elif getattr(context.view, "window", None) is not None:
-            window = context.view.window
-            if window is not None:
-                window.set_fullscreen(not window.fullscreen)
+        context.event_bus.publish(event=ToggleFullscreenRequestedEvent())
 
 
 class QuitGameCommand:

@@ -67,14 +67,6 @@ def test_save_load_coordinator_load_game(mock_view: MagicMock) -> None:
     assert received_events[0].target_scene == "alley"
     assert received_events[0].player_pos == Point(x=150.0, y=200.0)
 
-    # Test fallback to scene_coordinator
-    mock_view.scene_coordinator = MagicMock()
-    coord_with_coord = SaveLoadCoordinator(view=mock_view, event_bus=None)
-    coord_with_coord.load_game(slot_id="slot_1")
-    mock_view.scene_coordinator.change_scene.assert_called_once_with(
-        target_scene="alley", player_pos=Point(x=150.0, y=200.0)
-    )
-
 
 def test_save_load_coordinator_dialogs(mock_view: MagicMock) -> None:
     coord = SaveLoadCoordinator(view=mock_view)

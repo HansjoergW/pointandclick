@@ -77,11 +77,6 @@ class InteractionCoordinator:
                             speaker_name=speaker_name,
                         )
                     )
-                elif hasattr(view, "narrative_coordinator"):
-                    view.narrative_coordinator.trigger_dialog_or_knot(
-                        dialog_payload=view.config.fallback_use_item_payload,
-                        speaker_name=speaker_name,
-                    )
                 return None
             _clear_item_selection()
             return payload

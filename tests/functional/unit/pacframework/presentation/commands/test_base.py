@@ -12,8 +12,11 @@ def test_command_context_initialization() -> None:
     mock_save = MagicMock()
     mock_interact = MagicMock()
 
+    mock_bus = MagicMock()
+
     ctx = CommandContext(
         view=mock_view,
+        event_bus=mock_bus,
         scene_coordinator=mock_scene,
         audio_coordinator=mock_audio,
         save_load_coordinator=mock_save,
@@ -21,6 +24,7 @@ def test_command_context_initialization() -> None:
     )
 
     assert ctx.view is mock_view
+    assert ctx.event_bus is mock_bus
     assert ctx.scene_coordinator is mock_scene
     assert ctx.audio_coordinator is mock_audio
     assert ctx.save_load_coordinator is mock_save

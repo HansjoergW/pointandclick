@@ -363,6 +363,48 @@ class CameraZoomRequestedEvent: # ERROR: Events must reside in core.events
 | :--- | :--- | :--- | :--- |
 | ARC-LAY-010-C-01 | All framework `*Event` classes must reside exclusively within `src/pacframework/core/events/`. No `*Event` classes are allowed in `presentation/`, `rendering/`, or `cli/`. | Test | tests/compliance/architecture/test_layers.py::test_events_reside_exclusively_in_core_events |
 
+---
+
+## ARC-LAY-011 Reactive Encapsulation of Event-Consuming Components
+**Description:** Classes consuming request events (e.g. `SceneTransitionCoordinator`, `SaveLoadCoordinator`, `NarrativeCoordinator`) must not be called directly for state mutations or command execution from outer classes, sibling coordinators, or UI handlers. All state mutations and subsystem requests must strictly be triggered by publishing typed request events via `event_bus.publish(event=...)`. Direct imperative calls bypass the EventBus pub/sub flow, break 1-to-N extensibility, and violate reactive encapsulation.
+
+**Legitimate Exceptions:**
+1. *Instantiation & Dependency Injection:* Factory / Builder instantiating `Coordinator(view=..., event_bus=...)`.
+2. *Gameloop Lifecycle Hooks:* Calling deterministic loop ticks `update(delta_time)` or `draw()` directly from the view.
+3. *Internal Event Handlers:* The coordinator's own event handler methods delegating internally to its private/protected execution logic.
+
+### Examples
+#### Good
+> [!TIP]
+> Mutations are triggered exclusively by publishing typed request events on the EventBus. Coordinators do not expose public imperative bypasses to sibling components.
+```python
+# In src/pacframework/presentation/commands/scene_commands.py
+class ChangeSceneCommand:
+    def execute(self, *, context: CommandContext) -> None:
+        context.event_bus.publish(
+            event=SceneChangeRequestedEvent(
+                target_scene=self.target_scene,
+                player_pos=self.player_pos,
+            )
+        )
+```
+
+#### Bad
+> [!WARNING]
+> Directly invoking mutation methods on a coordinator instance bypasses the EventBus and creates tight coupling.
+```python
+# Direct method call on coordinator (FORBIDDEN)
+class ChangeSceneCommand:
+    def execute(self, *, context: CommandContext) -> None:
+        context.scene_coordinator.change_scene(target_scene=self.target_scene)
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-011-C-01 | No production classes under `src/pacframework/` may invoke coordinator mutation methods (`change_scene`, `save_game`, `load_game`, `trigger_dialog_or_knot`) directly from outside the coordinator class. | Test | tests/compliance/architecture/test_reactive_encapsulation.py::test_no_direct_mutation_calls_on_coordinators |
+| ARC-LAY-011-C-02 | Coordinators must not contain defensive fallback branches that bypass the `event_bus` (e.g. `if self.event_bus is None:`). | Test | tests/compliance/architecture/test_reactive_encapsulation.py::test_no_event_bus_bypass_fallbacks_in_coordinators |
+
 
 
 

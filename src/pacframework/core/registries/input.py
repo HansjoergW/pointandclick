@@ -11,7 +11,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
-from pacframework.core.events import ToggleDebugModeRequestedEvent
+from pacframework.core.events import (
+    LoadGameRequestedEvent,
+    SaveGameRequestedEvent,
+    ToggleDebugModeRequestedEvent,
+    ToggleFullscreenRequestedEvent,
+    TogglePauseRequestedEvent,
+)
 
 if TYPE_CHECKING:
     from pacframework.core.events.bus import EventBus
@@ -143,45 +149,8 @@ class InputActionContext(Protocol):
         ...
 
     @property
-    def event_bus(self) -> EventBus | None:
-        """Optional EventBus for pub/sub decoupling."""
-        ...
-
-    @property
-    def save_load_coordinator(self) -> Any:
-        """Optional SaveLoadCoordinator instance."""
-        ...
-
-    def save_game(self, *, slot_id: str = "quicksave") -> None:
-        """Save gameplay state to a slot.
-
-        Args:
-            slot_id: Unique slot ID.
-        """
-        ...
-
-    def load_game(self, *, slot_id: str = "quicksave") -> None:
-        """Load gameplay state from a slot.
-
-        Args:
-            slot_id: Unique slot ID.
-        """
-        ...
-
-    def toggle_fullscreen(self) -> None:
-        """Toggle window fullscreen mode."""
-        ...
-
-    def open_save_dialog(self) -> None:
-        """Open modal save dialogue."""
-        ...
-
-    def open_load_dialog(self) -> None:
-        """Open modal load dialogue."""
-        ...
-
-    def toggle_pause(self) -> None:
-        """Toggle modal pause dialogue / gameplay pause."""
+    def event_bus(self) -> EventBus:
+        """EventBus instance for publishing decoupled request events."""
         ...
 
 
@@ -386,10 +355,7 @@ def handle_quick_save(*, action_name: str, context: InputActionContext) -> None:
         action_name: Action identifier string.
         context: Execution context.
     """
-    if hasattr(context, "save_load_coordinator") and context.save_load_coordinator:
-        context.save_load_coordinator.save_game(slot_id="quicksave")
-    elif hasattr(context, "save_game"):
-        context.save_game(slot_id="quicksave")
+    context.event_bus.publish(event=SaveGameRequestedEvent(slot_id="quicksave"))
 
 
 @register_input_action(action_name="quick_load", default_binding="F9")
@@ -400,13 +366,7 @@ def handle_quick_load(*, action_name: str, context: InputActionContext) -> None:
         action_name: Action identifier string.
         context: Execution context.
     """
-    try:
-        if hasattr(context, "save_load_coordinator") and context.save_load_coordinator:
-            context.save_load_coordinator.load_game(slot_id="quicksave")
-        elif hasattr(context, "load_game"):
-            context.load_game(slot_id="quicksave")
-    except Exception as e:
-        logger.warning("Failed to quickload: %s", e)
+    context.event_bus.publish(event=LoadGameRequestedEvent(slot_id="quicksave"))
 
 
 @register_input_action(action_name="toggle_debug", default_binding="F3")
@@ -417,12 +377,7 @@ def handle_toggle_debug(*, action_name: str, context: InputActionContext) -> Non
         action_name: Action identifier string.
         context: Execution context.
     """
-    if hasattr(context, "event_bus") and context.event_bus:
-        context.event_bus.publish(event=ToggleDebugModeRequestedEvent())
-    else:
-        scene_section = getattr(context, "scene_section", None)
-        if scene_section:
-            scene_section.debug_mode = not scene_section.debug_mode
+    context.event_bus.publish(event=ToggleDebugModeRequestedEvent())
 
 
 @register_input_action(action_name="toggle_fullscreen", default_binding="F11")
@@ -433,8 +388,7 @@ def handle_toggle_fullscreen(*, action_name: str, context: InputActionContext) -
         action_name: Action identifier string.
         context: Execution context.
     """
-    if hasattr(context, "toggle_fullscreen"):
-        context.toggle_fullscreen()
+    context.event_bus.publish(event=ToggleFullscreenRequestedEvent())
 
 
 @register_input_action(action_name="toggle_pause", default_binding="P")
@@ -445,5 +399,4 @@ def handle_toggle_pause(*, action_name: str, context: InputActionContext) -> Non
         action_name: Action identifier string.
         context: Execution context.
     """
-    if hasattr(context, "toggle_pause"):
-        context.toggle_pause()
+    context.event_bus.publish(event=TogglePauseRequestedEvent())
