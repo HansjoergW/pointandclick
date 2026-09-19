@@ -141,33 +141,35 @@ class TestInputActionRegistry:
         assert input_action_registry.has(action_name="quick_load")
         assert input_action_registry.has(action_name="toggle_debug")
         assert input_action_registry.has(action_name="toggle_fullscreen")
+        assert input_action_registry.has(action_name="toggle_pause")
 
-        mock_context = MagicMock()
-        mock_context.event_bus = None
-        mock_context.save_load_coordinator = None
-        mock_context.scene_section.debug_mode = False
-
-        # Test default handlers execute context methods
-        input_action_registry.dispatch(action_name="quick_save", context=mock_context)
-        mock_context.save_game.assert_called_once_with(slot_id="quicksave")
-
-        input_action_registry.dispatch(action_name="quick_load", context=mock_context)
-        mock_context.load_game.assert_called_once_with(slot_id="quicksave")
-
-        input_action_registry.dispatch(action_name="toggle_fullscreen", context=mock_context)
-        mock_context.toggle_fullscreen.assert_called_once()
-
-        input_action_registry.dispatch(action_name="toggle_debug", context=mock_context)
-        assert mock_context.scene_section.debug_mode is True
-
-        # Test toggle_debug publishes ToggleDebugModeRequestedEvent if event_bus is provided
-        from pacframework.core.events import ToggleDebugModeRequestedEvent
+        from pacframework.core.events import (
+            LoadGameRequestedEvent,
+            SaveGameRequestedEvent,
+            ToggleDebugModeRequestedEvent,
+            ToggleFullscreenRequestedEvent,
+            TogglePauseRequestedEvent,
+        )
 
         mock_event_bus = MagicMock()
-        mock_context_with_bus = MagicMock()
-        mock_context_with_bus.event_bus = mock_event_bus
-        input_action_registry.dispatch(action_name="toggle_debug", context=mock_context_with_bus)
-        mock_event_bus.publish.assert_called_once_with(event=ToggleDebugModeRequestedEvent())
+        mock_context = MagicMock()
+        mock_context.event_bus = mock_event_bus
+
+        # Test default handlers publish request events via event_bus
+        input_action_registry.dispatch(action_name="quick_save", context=mock_context)
+        mock_event_bus.publish.assert_called_with(event=SaveGameRequestedEvent(slot_id="quicksave"))
+
+        input_action_registry.dispatch(action_name="quick_load", context=mock_context)
+        mock_event_bus.publish.assert_called_with(event=LoadGameRequestedEvent(slot_id="quicksave"))
+
+        input_action_registry.dispatch(action_name="toggle_fullscreen", context=mock_context)
+        mock_event_bus.publish.assert_called_with(event=ToggleFullscreenRequestedEvent())
+
+        input_action_registry.dispatch(action_name="toggle_pause", context=mock_context)
+        mock_event_bus.publish.assert_called_with(event=TogglePauseRequestedEvent())
+
+        input_action_registry.dispatch(action_name="toggle_debug", context=mock_context)
+        mock_event_bus.publish.assert_called_with(event=ToggleDebugModeRequestedEvent())
 
         # Custom global registration
         @register_input_action(action_name="custom_global_action", default_binding="F1")

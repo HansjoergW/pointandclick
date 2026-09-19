@@ -184,7 +184,7 @@ class SaveLoadCoordinator:
         # 2. Restore Inventory items
         view.inventory.set_items(item_ids=state.inventory)
 
-        # 3. Restore Scene and Player via EventBus or scene coordinator directly
+        # 3. Restore Scene and Player via EventBus
         spawn_pos = Point(x=state.player_position[0], y=state.player_position[1])
         if self.event_bus is not None:
             self.event_bus.publish(
@@ -192,11 +192,6 @@ class SaveLoadCoordinator:
                     target_scene=state.scene_id,
                     player_pos=spawn_pos,
                 )
-            )
-        else:
-            view.scene_coordinator.change_scene(
-                target_scene=state.scene_id,
-                player_pos=spawn_pos,
             )
 
         view.player.current_direction = str(state.player_facing)
