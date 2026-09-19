@@ -284,6 +284,7 @@ __all__ = ["Inventory", "InventoryManager"]
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | CDE-PYT-009-C-01 | Verify no module-level class/callable alias assignments or backwards compatibility shims exist in `src/`. | Test | `test_no_backwards_compatibility_shims` |
+| CDE-PYT-009-C-03 | Verify that context protocols (*Context) and registry handler functions do not use untyped Any or false optionality (| None) on mandatory subsystems. | Test | `tests/compliance/code/test_no_backwards_compatibility_shims.py::test_no_untyped_context_handlers` |
 
 ---
 

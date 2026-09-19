@@ -11,11 +11,13 @@ from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepModel,
 )
 from pacframework.core.navigation.geometry import Dimension
+from pacframework.core.scene.entities import Entity
 from pacframework.presentation.camera_controller import CameraController
 
 
-class DummyEntity:
+class DummyEntity(Entity):
     def __init__(self, x: float, y: float) -> None:
+        super().__init__()
         self.x = x
         self.y = y
 
@@ -27,7 +29,7 @@ class DummyEntityResolver:
             "guard": DummyEntity(1200, 360),
         }
 
-    def get_entity(self, entity_id: str):
+    def get_entity(self, *, entity_id: str) -> Entity | None:
         return self.entities.get(entity_id)
 
     def get_walkbox(self):
