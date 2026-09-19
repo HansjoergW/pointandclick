@@ -181,6 +181,11 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 - All custom exceptions inherit from a base `EngineError` class.
 - Include descriptive error messages with context.
 
+### Defensive Programming & Object Contracts
+- **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- **Callable Introspections:** Standard Python callable introspection (e.g. `__name__` for logging/debugging) must use explicit typing or standard helper functions rather than masking missing attributes.
+
 ### Semantic Symbol Refactoring
 - **AST-First Refactoring:** Prefer AST-based tooling (`rope`, `scripts/refactor_symbol.py`, or `.agents/skills/refactor-symbol/`) as the default for workspace-wide Python symbol renamings (classes, functions, methods, modules).
 - **Text-Based Fallback:** Manual edits across files should be avoided for symbol renamings unless AST tooling is inapplicable (e.g. non-Python assets, docstring/comment references, or syntax-incompatible scratch states).

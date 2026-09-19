@@ -2,11 +2,11 @@
 id: TASK-118
 title: Eliminate Defensive hasattr and getattr Calls and Enforce Canonical Access
 type: task
-status: planned
+status: active
 task_type: REFACTORING
 description: Eliminate defensive dynamic checks using hasattr and getattr across src/, extend rule CDE-PYT-009 with automated compliance checks, and enforce explicit canonical object contracts.
 tags: [task, refactoring, code-quality, compliance, clean-code, backwards-compatibility]
-conversation_id: "a0da6474-82af-4c7f-beeb-257d58355714"
+conversation_id: "a08546a2-05c9-472c-b856-1d31871ce3e5"
 references:
   requirement: null
   bug_report: null
@@ -17,7 +17,7 @@ references:
 # TASK-118: Eliminate Defensive hasattr and getattr Calls and Enforce Canonical Access
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** IN_PROGRESS
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: null
@@ -66,7 +66,7 @@ The goal of this task is:
      - `src/pacframework/core/navigation/controllers/destination.py`
      - `src/pacframework/core/navigation/controllers/ellipse.py`
      - `src/pacframework/core/navigation/controllers/patrol.py`
-   - **Block 2: Presentation Coordinators & UI:**
+   - **Block 2: Presentation Coordinators, UI & Builders:**
      - `src/pacframework/presentation/camera_controller.py` (Introduce `PositionalTarget` protocol)
      - `src/pacframework/presentation/coordinators/audio_coordinator.py`
      - `src/pacframework/presentation/coordinators/interaction_coordinator.py`
@@ -74,8 +74,10 @@ The goal of this task is:
      - `src/pacframework/presentation/coordinators/save_load_coordinator.py`
      - `src/pacframework/presentation/coordinators/scene_coordinator.py`
      - `src/pacframework/presentation/ui/manager.py`
+     - `src/pacframework/presentation/ui/hud_visibility_controller.py` (Canonical `bar_height` access or UI Protocol)
      - `src/pacframework/presentation/ui/scene_section.py`
      - `src/pacframework/presentation/commands/gameplay_control_commands.py`
+     - `src/pacframework/builder/environment_builder.py` (Canonical access to config fields and dialog UI visibility)
      - Note: In `PACGameplayView`, obsolete duck-typing fallback properties (such as `change_scene` and `dialog_ui` shims) have already been removed in TASK-115.
    - **Block 3: Rendering & Drawables:**
      - `src/pacframework/rendering/drawables/base.py` (Conform to `Drawable`: `ensure_entity()`, `position`)
@@ -84,6 +86,11 @@ The goal of this task is:
      - `src/pacframework/rendering/drawables/player.py`
      - `src/pacframework/rendering/drawables/static_image.py`
      - `src/pacframework/rendering/entity_sprite_renderer.py`
+   - **Block 4: Core Registries & Event Infrastructure:**
+     - `src/pacframework/core/events/bus.py` (Replace `getattr(handler, "__name__")` via callable introspection helper `get_callable_name(handler)`)
+     - `src/pacframework/core/registries/cutscene_handlers.py` (Eliminate dynamic waypoint/patrol duck-typing on controller)
+     - `src/pacframework/core/registries/ink_event.py` (Ensure `AudioSubsystem` has explicit `trigger_ducking()` method, removing `hasattr`)
+     - `src/pacframework/core/registries/registry.py` (Canonical config and factory contract resolution)
 4. **Test Fixtures & Mocks:**
    - Update unit and functional test fixtures to supply complete, canonical objects satisfying canonical protocols.
 
@@ -145,22 +152,28 @@ class DefensiveAttributeAccessVisitor(ast.NodeVisitor):
 ### 2. Implementation Checklist & Files Changed
 
 #### Phase 1: Governance & Compliance Check
-- [ ] Update `.agents/AGENTS.md` with No Defensive Fallbacks rule.
-- [ ] Update `.agents/skills/create-task/SKILL.md` template guardrails.
-- [ ] Update `.agents/skills/implement-python-logic/SKILL.md` step 4.
-- [ ] Update `docs/engineering/guidelines/code/python_coding_guideline.md` with `CDE-PYT-009-C-02`.
-- [ ] Implement `test_no_defensive_hasattr_getattr` in `tests/compliance/code/test_no_backwards_compatibility_shims.py`.
+- [x] Update `.agents/AGENTS.md` with No Defensive Fallbacks rule.
+- [x] Update `.agents/skills/create-task/SKILL.md` template guardrails.
+- [x] Update `.agents/skills/implement-python-logic/SKILL.md` step 4.
+- [x] Update `docs/engineering/guidelines/code/python_coding_guideline.md` with `CDE-PYT-009-C-02`.
+- [x] Implement `test_no_defensive_hasattr_getattr` in `tests/compliance/code/test_no_backwards_compatibility_shims.py`.
 
 #### Phase 2: Source Code Refactoring
 - [ ] Block 1: Scene & Navigation Controllers / Entities
-- [ ] Block 2: Presentation Coordinators & UI
+- [ ] Block 2: Presentation Coordinators, UI & Builders
 - [ ] Block 3: Rendering & Drawables
+- [ ] Block 4: Core Registries & Event Infrastructure
 
 #### Phase 3: Test Fixtures & Quality Gate
 - [ ] Update broken test mocks and fixtures across `tests/functional/`.
 - [ ] Verify `poetry run python run_qa.py` passes completely.
 
 ### 3. Execution Log / Notes
+- **Phase 1 Complete:**
+  - Added non-negotiable guardrail forbidding defensive `hasattr`/`getattr` calls in `.agents/AGENTS.md`, `.agents/skills/create-task/SKILL.md`, and `.agents/skills/implement-python-logic/SKILL.md`.
+  - Added formal guideline checkpoint `CDE-PYT-009-C-02` in `docs/engineering/guidelines/code/python_coding_guideline.md`.
+  - Implemented AST-based compliance test `test_no_defensive_hasattr_getattr` in `tests/compliance/code/test_no_backwards_compatibility_shims.py`.
+  - Verified that `poetry run pytest tests/compliance/code/test_no_backwards_compatibility_shims.py -k test_no_defensive_hasattr_getattr` fails as expected and catches exactly the 94 occurrences across `src/pacframework/`.
 
 ---
 

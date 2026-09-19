@@ -200,3 +200,43 @@ def test_no_untyped_context_handlers():
         f"Found {len(all_errors)} untyped context handler violations (Rule CDE-PYT-009-C-03):\n"
         + "\n".join(f"  - {err}" for err in all_errors)
     )
+
+
+class DefensiveAttributeAccessVisitor(ast.NodeVisitor):
+    """AST visitor to detect hasattr and getattr calls in production code."""
+
+    def __init__(self, file_path: Path):
+        self.file_path = file_path
+        self.errors: list[str] = []
+
+    def visit_Call(self, node: ast.Call) -> None:
+        if isinstance(node.func, ast.Name) and node.func.id in ("hasattr", "getattr"):
+            func_name = node.func.id
+            self.errors.append(
+                f"{self.file_path}:{node.lineno}: Defensive '{func_name}' call is forbidden under CDE-PYT-009-C-02. "
+                "Use canonical attribute access and strict object contracts instead."
+            )
+        self.generic_visit(node)
+
+
+@pytest.mark.compliance("CDE-PYT-009-C-02")
+def test_no_defensive_hasattr_getattr():
+    """Rule CDE-PYT-009-C-02: Verify that production code in src/ does not use hasattr or getattr calls."""
+    all_errors: list[str] = []
+
+    for python_file in SRC_DIR.rglob("*.py"):
+        try:
+            tree = ast.parse(python_file.read_text(encoding="utf-8"), filename=str(python_file))
+        except SyntaxError as e:
+            all_errors.append(f"{python_file}: SyntaxError: {e}")
+            continue
+
+        visitor = DefensiveAttributeAccessVisitor(file_path=python_file)
+        visitor.visit(tree)
+        all_errors.extend(visitor.errors)
+
+    assert not all_errors, (
+        f"Found {len(all_errors)} defensive hasattr/getattr violations in src/ (Rule CDE-PYT-009-C-02):\n"
+        + "\n".join(f"  - {err}" for err in all_errors)
+    )
+
