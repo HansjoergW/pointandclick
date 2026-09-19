@@ -144,7 +144,7 @@ class GameEnvironmentBuilder:
         resolved_inputs = (
             input_action_registry if input_action_registry is not None else input_action_registry_singleton.copy()
         )
-        if hasattr(config, "controls") and config.controls and config.controls.keybindings:
+        if config.controls.keybindings:
             resolved_inputs.apply_config(keybindings=config.controls.keybindings)
 
         resolved_audio = (
@@ -228,7 +228,7 @@ class GameEnvironmentBuilder:
         hud_controller = HUDVisibilityController(
             menu_ui=resolved_ui.menu_ui,
             inventory_ui=resolved_ui.inventory_ui,
-            is_dialog_active_fn=lambda: bool(getattr(resolved_ui.dialog_ui, "is_visible", False)),
+            is_dialog_active_fn=lambda: bool(resolved_ui.dialog_ui.is_visible if resolved_ui.dialog_ui else False),
             virtual_height=config.virtual_height,
         )
 
@@ -252,7 +252,7 @@ class GameEnvironmentBuilder:
             )
         if resolved_cutscene_runner.is_dialog_active_fn is None:
             resolved_cutscene_runner.is_dialog_active_fn = lambda: (
-                bool(getattr(resolved_ui.dialog_ui, "is_visible", False)) or resolved_ui_manager.has_active_modal()
+                bool(resolved_ui.dialog_ui.is_visible if resolved_ui.dialog_ui else False) or resolved_ui_manager.has_active_modal()
             )
 
         view = PACGameplayView(

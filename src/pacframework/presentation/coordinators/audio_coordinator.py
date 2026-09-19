@@ -13,6 +13,7 @@ from pacframework.core.navigation.geometry import Point
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from pacframework.core.scene.models import SceneModel
     from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 logger = logging.getLogger(__name__)
@@ -21,32 +22,31 @@ logger = logging.getLogger(__name__)
 class GameplayAudioCoordinator:
     """Orchestrates scene music, ambience loops, sfx preloading and real-time spatial emitters."""
 
-    def __init__(self, *, view: PACGameplayView, event_bus: EventBus | None = None) -> None:
+    def __init__(self, *, view: PACGameplayView, event_bus: EventBus) -> None:
         """Initialize GameplayAudioCoordinator.
 
         Args:
             view: The parent PACGameplayView instance.
-            event_bus: Optional EventBus for decoupled pub/sub.
+            event_bus: EventBus for decoupled pub/sub.
         """
         self.view = view
         self.event_bus = event_bus
 
-        if self.event_bus is not None:
-            self.event_bus.subscribe(
-                event_type=PauseStateChangedEvent,
-                handler=self._handle_pause_state_changed,
-            )
+        self.event_bus.subscribe(
+            event_type=PauseStateChangedEvent,
+            handler=self._handle_pause_state_changed,
+        )
 
     def _handle_pause_state_changed(self, *, event: PauseStateChangedEvent) -> None:
         """Mute or unmute master audio bus upon pause state change."""
         view = self.view
-        if hasattr(view, "audio") and view.audio:
+        if view.audio is not None:
             view.audio.set_channel_muted(bus=AudioBus.MASTER, muted=event.is_paused)
 
     def preload_audio(self) -> None:
         """Preload configured sounds into the audio driver to avoid buffer crackle or stutter."""
         view = self.view
-        if not (hasattr(view, "audio") and view.audio and hasattr(view.config, "audio") and view.config.audio):
+        if view.audio is None or view.config.audio is None:
             return
 
         preload_list: list[Path] = []
@@ -66,18 +66,18 @@ class GameplayAudioCoordinator:
         if preload_list:
             view.audio.preload_sounds(file_paths=preload_list)
 
-    def apply_scene_audio(self, *, scene: Any) -> None:
+    def apply_scene_audio(self, *, scene: SceneModel | None) -> None:
         """Start or crossfade music and ambience configured for the active scene.
 
         Args:
             scene: The SceneModel containing audio configurations.
         """
         view = self.view
-        if not (hasattr(view, "audio") and view.audio and scene):
+        if view.audio is None or scene is None:
             return
 
         # 1. Music (Declarative audio.music or legacy bgm)
-        music_config = getattr(scene.audio, "music", None) if getattr(scene, "audio", None) else None
+        music_config = scene.audio.music if scene.audio is not None else None
         if music_config:
             if isinstance(music_config, str):
                 music_path = view._resolve_audio_path(path_str=music_config)
@@ -91,14 +91,14 @@ class GameplayAudioCoordinator:
                     fade_in_sec=music_config.fade_in_sec,
                     crossfade_sec=max(music_config.fade_in_sec, 1.0),
                 )
-        elif getattr(scene, "bgm", None):
+        elif scene.bgm:
             music_path = view._resolve_audio_path(path_str=scene.bgm)
             view.audio.play_music(file_path=music_path, loop=True, crossfade_sec=1.0)
         else:
             view.audio.stop_music(fade_out_sec=1.0)
 
         # 2. Ambience
-        ambience_config = getattr(scene.audio, "ambience", None) if getattr(scene, "audio", None) else None
+        ambience_config = scene.audio.ambience if scene.audio is not None else None
         if ambience_config:
             if isinstance(ambience_config, str):
                 amb_path = view._resolve_audio_path(path_str=ambience_config)
@@ -116,7 +116,7 @@ class GameplayAudioCoordinator:
 
         # 3. Declarative Positional Emitters
         view.audio.clear_emitters()
-        emitters_config = getattr(scene.audio, "emitters", []) if getattr(scene, "audio", None) else []
+        emitters_config = scene.audio.emitters if scene.audio is not None else []
         for em in emitters_config:
             resolved_file = str(view._resolve_audio_path(path_str=em.file))
             em_resolved = em.model_copy(update={"file": resolved_file})
@@ -125,12 +125,12 @@ class GameplayAudioCoordinator:
     def update_positional_emitters(self) -> None:
         """Update spatial audio emitters based on listener and camera center."""
         view = self.view
-        if not (hasattr(view, "audio") and view.audio and hasattr(view, "player")):
+        if view.audio is None:
             return
 
         cam_center_x = (
             view.camera_controller.get_position().x
-            if hasattr(view, "camera_controller") and view.camera_controller
+            if view.camera_controller is not None
             else (view.virtual_width / 2.0)
         )
         entity_positions = self.resolve_entity_positions()
@@ -151,23 +151,17 @@ class GameplayAudioCoordinator:
         view = self.view
         positions: dict[str, Point] = {}
 
-        if hasattr(view, "scene_section") and view.scene_section:
+        if view.scene_section is not None:
             for model, renderer in view.scene_section._scenery_renderers:
-                drawing_id = getattr(model, "id", None)
-                pos = getattr(renderer, "position", None)
+                drawing_id = model.id
+                pos = renderer.position
                 if drawing_id and pos is not None:
-                    if isinstance(pos, Point):
-                        positions[drawing_id] = pos
-                    elif isinstance(pos, tuple | list) and len(pos) >= 2:
-                        positions[drawing_id] = Point(x=float(pos[0]), y=float(pos[1]))
+                    positions[drawing_id] = pos
 
-        if hasattr(view, "scene_manager") and view.scene_manager:
+        if view.scene_manager is not None:
             for eid, ent in view.scene_manager.entities.items():
-                pos = getattr(ent, "position", None)
+                pos = ent.position
                 if pos is not None:
-                    if isinstance(pos, Point):
-                        positions[eid] = pos
-                    elif isinstance(pos, tuple | list) and len(pos) >= 2:
-                        positions[eid] = Point(x=float(pos[0]), y=float(pos[1]))
+                    positions[eid] = pos
 
         return positions

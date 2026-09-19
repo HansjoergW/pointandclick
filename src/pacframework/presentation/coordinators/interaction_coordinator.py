@@ -62,10 +62,8 @@ class InteractionCoordinator:
             else:
                 _clear_item_selection()
                 if (
-                    hasattr(view, "audio")
-                    and view.audio
-                    and hasattr(view.config, "audio")
-                    and view.config.audio
+                    view.audio is not None
+                    and view.config.audio is not None
                     and view.config.audio.action_failed_sound
                 ):
                     sound_path = view._resolve_audio_path(path_str=view.config.audio.action_failed_sound)
@@ -98,7 +96,7 @@ class InteractionCoordinator:
         """
         view = self.view
         logger.info("Executing hotspot action payload: %s", action_payload)
-        context = getattr(view, "context", view)
+        context = view.context
         view.hotspot_action_registry.dispatch(
             action_payload=action_payload,
             context=context,

@@ -55,6 +55,15 @@ class StaticImageDrawable(BaseDrawable):
         if self.model.id and self.scene_manager:
             self.scene_manager.register_entity(entity_id=self.model.id, entity=self.entity)
 
+    def ensure_entity(self) -> None:
+        """Register entity in scene manager if an identifier is specified."""
+        self._ensure_entity()
+
+    @property
+    def position(self) -> Point | None:
+        """Return position of the static scenery entity."""
+        return self.entity.position
+
     @classmethod
     def create_component(
         cls, *, config: StaticImageDrawingModel, scene_manager: Any = None, **kwargs: object

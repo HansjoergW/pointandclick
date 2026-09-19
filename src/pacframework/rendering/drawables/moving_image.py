@@ -86,6 +86,15 @@ class MovingImageDrawable(BaseDrawable):
         """
         return cls(model=config, scene_manager=scene_manager)
 
+    def ensure_entity(self) -> None:
+        """Register or synchronize entity in scene manager."""
+        self._ensure_entity()
+
+    @property
+    def position(self) -> Point | None:
+        """Return position of the entity."""
+        return self.entity.position if self.entity else None
+
     def _ensure_entity(self) -> None:
         if self.entity is not None:
             if self.model.id and self.scene_manager:

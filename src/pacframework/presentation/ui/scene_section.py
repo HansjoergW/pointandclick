@@ -11,8 +11,10 @@ from pacframework.core.events import ItemSelectedEvent, ToggleDebugModeRequested
 from pacframework.core.events.bus import EventBus
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Drawable, Point, Polygon
-from pacframework.core.scene.entities import PlayerCharacterEntity
+from pacframework.core.scene.entities import Entity, PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
+from pacframework.presentation.camera_controller import CameraControllerProtocol
+from pacframework.rendering.drawables.base import BaseDrawable
 from pacframework.rendering.drawables.player import PlayerDrawable
 
 logger = logging.getLogger(__name__)
@@ -25,11 +27,11 @@ class SceneSection(arcade.Section):
         self,
         *,
         scene_manager: SceneManager,
-        player: PlayerCharacterEntity | None = None,
+        player: PlayerCharacterEntity,
         width: int = 800,
         height: int = 600,
-        camera_controller: Any | None = None,
-        event_bus: EventBus | None = None,
+        camera_controller: CameraControllerProtocol,
+        event_bus: EventBus,
     ) -> None:
         """Initialize SceneSection.
 
@@ -38,8 +40,8 @@ class SceneSection(arcade.Section):
             player: PlayerCharacterEntity instance.
             width: Viewport width.
             height: Viewport height.
-            camera_controller: Optional CameraController instance for parallax calculations.
-            event_bus: Optional EventBus instance for reactive item selection.
+            camera_controller: CameraController instance for parallax calculations.
+            event_bus: EventBus instance for reactive item selection.
         """
         try:
             super().__init__(left=0, bottom=0, width=width, height=height)
@@ -52,25 +54,23 @@ class SceneSection(arcade.Section):
             self._enabled = True
 
         self.scene_manager: SceneManager = scene_manager
-        self.player: PlayerCharacterEntity | None = player
-        self.camera_controller: Any | None = camera_controller
-        self.event_bus: EventBus | None = event_bus
-        self.player_drawable: PlayerDrawable | None = PlayerDrawable(player=player) if player else None
-        if player:
-            self.scene_manager.register_entity(entity_id="player", entity=player)
+        self.player: PlayerCharacterEntity = player
+        self.camera_controller: CameraControllerProtocol = camera_controller
+        self.event_bus: EventBus = event_bus
+        self.player_drawable: PlayerDrawable = PlayerDrawable(player=player)
+        self.scene_manager.register_entity(entity_id="player", entity=player)
         self.on_hotspot_action: Callable[[HotspotModel, str | None], None] | None = None
         self.get_selected_item: Callable[[], str | None] | None = None
         self.selected_item: str | None = None
 
-        if self.event_bus is not None:
-            self.event_bus.subscribe(
-                event_type=ItemSelectedEvent,
-                handler=self._handle_item_selected,
-            )
-            self.event_bus.subscribe(
-                event_type=ToggleDebugModeRequestedEvent,
-                handler=self._handle_toggle_debug_mode,
-            )
+        self.event_bus.subscribe(
+            event_type=ItemSelectedEvent,
+            handler=self._handle_item_selected,
+        )
+        self.event_bus.subscribe(
+            event_type=ToggleDebugModeRequestedEvent,
+            handler=self._handle_toggle_debug_mode,
+        )
 
         from pacframework.core.scene.models import DrawingModel, SceneryLayerModel
 
@@ -103,9 +103,8 @@ class SceneSection(arcade.Section):
     def _re_register_cached_entities(self) -> None:
         """Re-register cached scenery entities into SceneManager on scene reactivation."""
         for _d, renderer in self._scenery_renderers:
-            ensure_fn = getattr(renderer, "_ensure_entity", getattr(renderer, "_ensure_character", None))
-            if callable(ensure_fn):
-                ensure_fn()
+            if isinstance(renderer, BaseDrawable):
+                renderer.ensure_entity()
 
     def _load_new_scene_assets(self, *, scene: Any) -> None:
         """Load and cache textures and renderers for a newly visited scene."""
@@ -113,7 +112,7 @@ class SceneSection(arcade.Section):
         self._foreground_texture = self._resolve_texture(rel_path=scene.scenery.foreground_image)
 
         self._layer_textures = []
-        for layer_model in getattr(scene.scenery, "layers", []):
+        for layer_model in scene.scenery.layers:
             tex = self._resolve_texture(rel_path=layer_model.image)
             if tex:
                 self._layer_textures.append((layer_model, tex))
@@ -124,12 +123,11 @@ class SceneSection(arcade.Section):
         for d in scene.scenery.drawings:
             try:
                 renderer = drawable_registry.create(config=d, scene_manager=self.scene_manager)
-                ensure_fn = getattr(renderer, "_ensure_entity", getattr(renderer, "_ensure_character", None))
-                if callable(ensure_fn):
-                    ensure_fn()
+                if isinstance(renderer, BaseDrawable):
+                    renderer.ensure_entity()
                 self._scenery_renderers.append((d, renderer))
             except Exception:
-                logger.exception("Failed to create renderer for drawing %s", getattr(d, "id", d))
+                logger.exception("Failed to create renderer for drawing %s", d.id or d)
 
         self._scene_assets_cache[scene.id] = {
             "bg": self._background_texture,
@@ -178,11 +176,8 @@ class SceneSection(arcade.Section):
 
         from pacframework.core.scene.scene_manager import evaluate_condition
 
-        if self.camera_controller and hasattr(self.camera_controller, "get_position"):
-            cam_pos = self.camera_controller.get_position()
-            cam_x, cam_y = float(cam_pos.x), float(cam_pos.y)
-        else:
-            cam_x, cam_y = (self.width / 2.0, self.height / 2.0)
+        cam_pos = self.camera_controller.get_position()
+        cam_x, cam_y = float(cam_pos.x), float(cam_pos.y)
 
         # Sort matching layers by z_index ascending
         matching = [
@@ -303,17 +298,7 @@ class SceneSection(arcade.Section):
         if not entity:
             return None
 
-        bbox = None
-        if hasattr(entity, "get_relative_bounding_box") and callable(entity.get_relative_bounding_box):
-            with contextlib.suppress(Exception):
-                bbox = entity.get_relative_bounding_box()
-
-        if isinstance(bbox, (tuple, list)) and len(bbox) == 4:
-            min_x, min_y, max_x, max_y = bbox
-        else:
-            r = float(getattr(entity, "radius", 16.0))
-            h = r * 4.0
-            min_x, max_x, min_y, max_y = -r, r, 0.0, h
+        min_x, min_y, max_x, max_y = entity.get_relative_bounding_box()
 
         return [
             (min_x + offset_x, min_y + offset_y),
@@ -376,9 +361,7 @@ class SceneSection(arcade.Section):
         # 3. Gather gameplay drawables (player + visible scenery drawings from cache)
         from pacframework.core.scene.scene_manager import evaluate_condition
 
-        drawables: list[Drawable] = []
-        if self.player_drawable:
-            drawables.append(self.player_drawable)
+        drawables: list[Drawable] = [self.player_drawable]
 
         for model, renderer in self._scenery_renderers:
             if evaluate_condition(condition=model.visible_if, evaluator=self.scene_manager.condition_evaluator):
@@ -437,16 +420,15 @@ class SceneSection(arcade.Section):
             if walk_to:
                 self.player.set_destination(
                     target=walk_to, walkbox=walkbox, on_arrival=execute_action, obstacles=obstacles
-                ) if self.player else execute_action()
+                )
             else:
                 execute_action()
 
         elif self.scene_manager.is_walkable(position=click_pos):
             logger.info("Clicked walkable area at (%s, %s)", x, y)
-            if self.player:
-                walkbox = self._get_walkbox_data()
-                obstacles = self.scene_manager.get_active_obstacles()
-                self.player.set_destination(target=click_pos, walkbox=walkbox, obstacles=obstacles)
+            walkbox = self._get_walkbox_data()
+            obstacles = self.scene_manager.get_active_obstacles()
+            self.player.set_destination(target=click_pos, walkbox=walkbox, obstacles=obstacles)
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:
         """Handle key press in scene section.
