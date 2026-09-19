@@ -159,7 +159,7 @@ class DefensiveAttributeAccessVisitor(ast.NodeVisitor):
 - [x] Implement `test_no_defensive_hasattr_getattr` in `tests/compliance/code/test_no_backwards_compatibility_shims.py`.
 
 #### Phase 2: Source Code Refactoring
-- [ ] Block 1: Scene & Navigation Controllers / Entities
+- [x] Block 1: Scene & Navigation Controllers / Entities
 - [ ] Block 2: Presentation Coordinators, UI & Builders
 - [ ] Block 3: Rendering & Drawables
 - [ ] Block 4: Core Registries & Event Infrastructure
@@ -174,6 +174,15 @@ class DefensiveAttributeAccessVisitor(ast.NodeVisitor):
   - Added formal guideline checkpoint `CDE-PYT-009-C-02` in `docs/engineering/guidelines/code/python_coding_guideline.md`.
   - Implemented AST-based compliance test `test_no_defensive_hasattr_getattr` in `tests/compliance/code/test_no_backwards_compatibility_shims.py`.
   - Verified that `poetry run pytest tests/compliance/code/test_no_backwards_compatibility_shims.py -k test_no_defensive_hasattr_getattr` fails as expected and catches exactly the 94 occurrences across `src/pacframework/`.
+- **Phase 2 - Block 1 Complete (Scene & Navigation Controllers / Entities):**
+  - Updated `Entity` base class in `entities.py`: declared `render_y_offset: float = 0.0` and canonical `current_scale` property. Eliminated `getattr` calls in `get_relative_bounding_box()`.
+  - Updated `MovingEntity.on_arrival`: directly delegates to `self.movement_controller.on_arrival` without `hasattr`/`getattr`.
+  - Updated `MovementController`: added abstract/base contract method `resume_movement()`, implemented in `PatrolMovementController`.
+  - Updated `DestinationMovementController`, `EllipseMovementController`, and `PatrolMovementController`: replaced `getattr(entity, "current_scale", ...)` with canonical `entity.current_scale`.
+  - Updated `DrawingBaseModel` in `drawings.py`: added canonical `drawbox` and `ground_offset` fields. Added `enabled` field to `HotspotModel`.
+  - Updated `SceneManager` in `scene_manager.py`: strictly typed `entities` dict to `Entity`, eliminated all `hasattr`/`getattr` calls in `_check_entity_bbox_hit()` and `get_active_obstacles()`.
+  - Updated `test_scene_manager.py` fixture to register canonical `Entity` instance instead of untyped `Mock`. All 56 tests in `core/scene` and `core/navigation` pass.
+  - Remaining violations across `src/` reduced from 94 to 78.
 
 ---
 

@@ -168,7 +168,7 @@ class EllipseMovementController(MovementController):
         entity.anim_time += delta_time
 
         denom = math.sqrt((self.radius_x * math.sin(self.theta)) ** 2 + (self.radius_y * math.cos(self.theta)) ** 2)
-        scale_ratio = getattr(entity, "current_scale", entity.scale) / entity.scale
+        scale_ratio = entity.current_scale / entity.scale
         d_theta = (entity.speed * scale_ratio * delta_time) / denom if denom > 0 else 0.0
 
         self.theta = (self.theta + d_theta) % (2 * math.pi)

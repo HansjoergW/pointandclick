@@ -2,6 +2,7 @@ from pathlib import Path
 from unittest.mock import Mock
 
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.scene.entities import Entity
 from pacframework.core.scene.scene_manager import SceneManager
 
 TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
@@ -41,20 +42,17 @@ class TestSceneManager:
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         scene = sm.load_scene(scene_id="scene_primary")
 
-        mock_npc = Mock()
-        mock_npc.x = 390.0
-        mock_npc.y = 80.0
-        mock_npc.radius = 16.0
-        sm.register_entity(entity_id="npc_character", entity=mock_npc)
+        npc = Entity(position=Point(x=390.0, y=80.0), radius=16.0)
+        sm.register_entity(entity_id="npc_character", entity=npc)
 
         npc_hs = next(hs for hs in scene.hotspots if hs.id == "npc_character")
         if npc_hs.polygon:
             poly = npc_hs.polygon
-            cx = sum(p.x for p in poly.vertices) / len(poly.vertices) + mock_npc.x
-            cy = sum(p.y for p in poly.vertices) / len(poly.vertices) + mock_npc.y
+            cx = sum(p.x for p in poly.vertices) / len(poly.vertices) + npc.x
+            cy = sum(p.y for p in poly.vertices) / len(poly.vertices) + npc.y
         else:
-            cx = mock_npc.x
-            cy = mock_npc.y + mock_npc.radius * 2.0
+            cx = npc.x
+            cy = npc.y + npc.radius * 2.0
 
         hotspot = sm.get_hotspot_at(position=Point(x=cx, y=cy))
         assert hotspot is not None

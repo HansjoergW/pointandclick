@@ -66,6 +66,11 @@ class PatrolMovementController(MovementController):
     def is_moving(self) -> bool:
         return len(self._waypoints) > 0
 
+    def resume_movement(self) -> None:
+        """Resume patrol movement if stopped without waypoints."""
+        if not self._waypoints and self.patrol_path:
+            self._set_next_patrol_waypoint()
+
     def _set_next_patrol_waypoint(self) -> None:
         if not self.patrol_path:
             return
@@ -97,7 +102,7 @@ class PatrolMovementController(MovementController):
         if distance > 0:
             entity.facing_angle = math.atan2(dy, dx)
 
-        scale_ratio = getattr(entity, "current_scale", entity.scale) / entity.scale
+        scale_ratio = entity.current_scale / entity.scale
         move_step = entity.speed * scale_ratio * delta_time
 
         if distance <= move_step:
