@@ -53,9 +53,7 @@ class MovingImageDrawingModel(DrawingBaseModel):
     @property
     def effective_render_y_offset(self) -> float:
         """Return movement render_y_offset if configured (> 0.0), else drawing-level render_y_offset."""
-        movement_offset = (
-            self.movement.render_y_offset if isinstance(self.movement, EllipseMovementConfig) else 0.0
-        )
+        movement_offset = self.movement.render_y_offset if isinstance(self.movement, EllipseMovementConfig) else 0.0
         # Check if offset is non-zero within floating-point tolerance (epsilon = 1e-6)
         if abs(movement_offset) > 1e-6:
             return float(movement_offset)
@@ -109,7 +107,9 @@ class MovingImageDrawable(BaseDrawable):
             first_wp = movement_model.waypoints[0]
             return Point(x=float(first_wp.x), y=float(first_wp.y))
         if isinstance(movement_model, EllipseMovementConfig):
-            return Point(x=float(movement_model.center.x) + float(movement_model.radius_x), y=float(movement_model.center.y))
+            return Point(
+                x=float(movement_model.center.x) + float(movement_model.radius_x), y=float(movement_model.center.y)
+            )
         if isinstance(movement_model, StationaryMovementConfig):
             return Point(x=float(movement_model.position.x), y=float(movement_model.position.y))
         if isinstance(movement_model, DestinationMovementConfig) and movement_model.target is not None:

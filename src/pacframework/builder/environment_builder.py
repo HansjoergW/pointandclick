@@ -252,7 +252,8 @@ class GameEnvironmentBuilder:
             )
         if resolved_cutscene_runner.is_dialog_active_fn is None:
             resolved_cutscene_runner.is_dialog_active_fn = lambda: (
-                bool(resolved_ui.dialog_ui.is_visible if resolved_ui.dialog_ui else False) or resolved_ui_manager.has_active_modal()
+                bool(resolved_ui.dialog_ui.is_visible if resolved_ui.dialog_ui else False)
+                or resolved_ui_manager.has_active_modal()
             )
 
         view = PACGameplayView(

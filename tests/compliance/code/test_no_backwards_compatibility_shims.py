@@ -239,4 +239,3 @@ def test_no_defensive_hasattr_getattr():
         f"Found {len(all_errors)} defensive hasattr/getattr violations in src/ (Rule CDE-PYT-009-C-02):\n"
         + "\n".join(f"  - {err}" for err in all_errors)
     )
-

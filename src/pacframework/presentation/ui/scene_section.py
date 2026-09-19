@@ -1,6 +1,5 @@
 """Scene Section — Manages scene rendering and interaction within an Arcade View."""
 
-import contextlib
 import logging
 from collections.abc import Callable
 from typing import Any
@@ -11,7 +10,7 @@ from pacframework.core.events import ItemSelectedEvent, ToggleDebugModeRequested
 from pacframework.core.events.bus import EventBus
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Drawable, Point, Polygon
-from pacframework.core.scene.entities import Entity, PlayerCharacterEntity
+from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.camera_controller import CameraControllerProtocol
 from pacframework.rendering.drawables.base import BaseDrawable

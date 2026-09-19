@@ -221,7 +221,7 @@ def _resolve_audio(*, path_str: str, context: InkEventContext) -> Any:
         return p
 
     config = context.config
-    assets_dir: Path | None = getattr(config, "assets_dir", None)
+    assets_dir: Path | None = config.assets_dir
     if assets_dir:
         root_name = assets_dir.name
         if p.parts and p.parts[0] == root_name:
@@ -272,8 +272,7 @@ def _handle_play_jingle(*, event_arg: str, context: InkEventContext, **kwargs: A
 
     resolved = _resolve_audio(path_str=sound_path, context=context)
     context.audio.play_sfx(file_path=resolved)
-    if hasattr(context.audio, "trigger_ducking"):
-        context.audio.trigger_ducking(multiplier=0.4, duration_sec=2.0)
+    context.audio.trigger_ducking(multiplier=0.4, duration_sec=2.0)
 
 
 @register_ink_event(event_name="PLAY_AMBIENCE")
