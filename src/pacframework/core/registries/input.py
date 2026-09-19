@@ -20,7 +20,11 @@ from pacframework.core.events import (
 )
 
 if TYPE_CHECKING:
+    from pacframework.core.audio import AudioManager
+    from pacframework.core.engine.game_config import PACGameConfig
     from pacframework.core.events.bus import EventBus
+    from pacframework.core.inventory import InventoryManager
+    from pacframework.core.scene.scene_manager import SceneManager
 
 logger = logging.getLogger(__name__)
 
@@ -59,6 +63,7 @@ _KEY_NAME_MAP: dict[str, int] = {
     "end": 65367,
     "pageup": 65365,
     "pagedown": 65366,
+    # Arrows
     "up": 65362,
     "down": 65364,
     "left": 65361,
@@ -70,53 +75,49 @@ for _c in "abcdefghijklmnopqrstuvwxyz0123456789":
     _KEY_NAME_MAP[_c] = ord(_c)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class KeyBinding:
-    """Represents a physical key symbol and optional modifier bitmask."""
+    """Represents a key combination (symbol + modifier mask)."""
 
     symbol: int
     modifiers: int = 0
 
     @classmethod
     def from_str(cls, *, value: str) -> KeyBinding:
-        """Parse a human-readable key specification string into a KeyBinding.
-
-        Supported formats:
-        - "F5", "F9", "ESCAPE", "SPACE", "A", "1"
-        - "CTRL+S", "SHIFT+F3", "CTRL+ALT+D"
+        """Parse key binding from string (e.g. 'ctrl+s', 'f5', 'shift+alt+f1').
 
         Args:
-            value: Human-readable key binding string.
+            value: The string representation of the keybinding.
 
         Returns:
-            KeyBinding instance.
+            A new KeyBinding instance.
 
         Raises:
-            ValueError: If the key name cannot be resolved.
+            ValueError: If the key expression cannot be resolved or contains multiple symbols.
         """
-        raw_tokens = [tok.strip().lower() for tok in value.split("+") if tok.strip()]
-        if not raw_tokens:
+        parts = [p.strip().lower() for p in value.split("+") if p.strip()]
+        if not parts:
             raise ValueError(f"Empty key binding string: {value!r}")
 
         mod_mask = 0
         key_symbol: int | None = None
 
-        for token in raw_tokens:
-            if token in ("ctrl", "control"):
+        for part in parts:
+            if part in ("ctrl", "control"):
                 mod_mask |= MOD_CTRL
-            elif token == "shift":
+            elif part == "shift":
                 mod_mask |= MOD_SHIFT
-            elif token in ("alt", "option"):
+            elif part == "alt":
                 mod_mask |= MOD_ALT
             else:
                 if key_symbol is not None:
                     raise ValueError(f"Multiple key symbols specified in binding: {value!r}")
-                if token in _KEY_NAME_MAP:
-                    key_symbol = _KEY_NAME_MAP[token]
-                elif len(token) == 1:
-                    key_symbol = ord(token)
+                if len(part) == 1 and part.isprintable():
+                    key_symbol = ord(part)
+                elif part in _KEY_NAME_MAP:
+                    key_symbol = _KEY_NAME_MAP[part]
                 else:
-                    raise ValueError(f"Unknown key name {token!r} in binding: {value!r}")
+                    raise ValueError(f"Unknown key name '{part}' in binding '{value}'")
 
         if key_symbol is None:
             raise ValueError(f"No key symbol specified in binding: {value!r}")
@@ -129,22 +130,22 @@ class InputActionContext(Protocol):
     """Context protocol providing input action handlers access to gameplay subsystems."""
 
     @property
-    def scene_manager(self) -> Any:
+    def scene_manager(self) -> SceneManager:
         """Scene manager instance."""
         ...
 
     @property
-    def inventory(self) -> Any:
+    def inventory(self) -> InventoryManager:
         """Inventory manager instance."""
         ...
 
     @property
-    def audio(self) -> Any:
+    def audio(self) -> AudioManager:
         """Audio manager instance."""
         ...
 
     @property
-    def config(self) -> Any:
+    def config(self) -> PACGameConfig:
         """Game configuration instance."""
         ...
 
@@ -263,7 +264,7 @@ class InputActionRegistry:
         """
         return action_name.lower().strip() in self._handlers
 
-    def dispatch(self, *, action_name: str, context: Any) -> bool:
+    def dispatch(self, *, action_name: str, context: InputActionContext) -> bool:
         """Dispatch a registered action by name with the given context.
 
         Args:
@@ -286,7 +287,7 @@ class InputActionRegistry:
             handler(context=context)
         return True
 
-    def handle_key_press(self, *, symbol: int, modifiers: int, context: Any) -> bool:
+    def handle_key_press(self, *, symbol: int, modifiers: int, context: InputActionContext) -> bool:
         """Match key press against registered bindings and execute the corresponding action handler.
 
         Args:

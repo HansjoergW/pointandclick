@@ -12,7 +12,11 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 from pacframework.core.events import SceneChangeRequestedEvent, TriggerDialogRequestedEvent
 
 if TYPE_CHECKING:
+    from pacframework.core.audio import AudioManager
+    from pacframework.core.engine.game_config import PACGameConfig
     from pacframework.core.events.bus import EventBus
+    from pacframework.core.narrative.cutscene_runner import CutsceneRunner
+    from pacframework.core.scene.scene_manager import SceneManager
 
 logger = logging.getLogger(__name__)
 
@@ -22,22 +26,22 @@ class HotspotActionContext(Protocol):
     """Context protocol providing handlers access to gameplay subsystems."""
 
     @property
-    def scene_manager(self) -> Any:
+    def scene_manager(self) -> SceneManager:
         """Scene manager instance."""
         ...
 
     @property
-    def cutscene_runner(self) -> Any:
+    def cutscene_runner(self) -> CutsceneRunner:
         """Cutscene runner instance."""
         ...
 
     @property
-    def audio(self) -> Any:
+    def audio(self) -> AudioManager:
         """Audio manager instance."""
         ...
 
     @property
-    def config(self) -> Any:
+    def config(self) -> PACGameConfig:
         """Game configuration instance."""
         ...
 
@@ -136,7 +140,7 @@ class HotspotActionRegistry:
         self,
         *,
         action_payload: str,
-        context: Any,
+        context: HotspotActionContext,
         speaker_name: str | None = None,
     ) -> bool:
         """Dispatch a hotspot action payload to the matching prefix handler or default fallback.
@@ -165,23 +169,24 @@ class HotspotActionRegistry:
                         speaker_name=speaker_name,
                     )
                 except TypeError:
+                    # Fallback if handler expects legacy/flexible signature
                     handler(action_arg=action_arg, context=context)
                 return True
 
         if self._default_handler is not None:
-            logger.info("Dispatching hotspot action to default fallback handler: %s", clean_payload)
+            logger.info("No matching prefix for '%s', using default fallback handler", clean_payload)
             try:
                 self._default_handler(
-                    full_payload=clean_payload,
                     action_arg=clean_payload,
+                    full_payload=clean_payload,
                     context=context,
                     speaker_name=speaker_name,
                 )
             except TypeError:
-                self._default_handler(action_arg=clean_payload, context=context)
+                self._default_handler(full_payload=clean_payload, context=context)
             return True
 
-        logger.warning("No handler or default fallback registered for hotspot payload '%s'", clean_payload)
+        logger.warning("No handler matched hotspot action payload: '%s'", action_payload)
         return False
 
 
@@ -212,9 +217,9 @@ def register_hotspot_action(
 
 
 @register_hotspot_action(prefix="cutscene:")
-def _handle_cutscene(*, action_arg: str, context: Any, **kwargs: Any) -> None:
+def _handle_cutscene(*, action_arg: str, context: HotspotActionContext, **kwargs: Any) -> None:
     cutscene_id = action_arg
-    scene = context.scene_manager.current_scene if hasattr(context, "scene_manager") else None
+    scene = context.scene_manager.current_scene
     if scene and cutscene_id in scene.cutscenes:
         context.cutscene_runner.start_cutscene(cutscene_id=cutscene_id, steps=scene.cutscenes[cutscene_id])
     else:
@@ -222,22 +227,21 @@ def _handle_cutscene(*, action_arg: str, context: Any, **kwargs: Any) -> None:
 
 
 @register_hotspot_action(prefix="ink:")
-def _handle_ink(*, full_payload: str, context: Any, speaker_name: str | None = None, **kwargs: Any) -> None:
+def _handle_ink(
+    *, full_payload: str, context: HotspotActionContext, speaker_name: str | None = None, **kwargs: Any
+) -> None:
     context.event_bus.publish(event=TriggerDialogRequestedEvent(dialog_payload=full_payload, speaker_name=speaker_name))
 
 
 @register_hotspot_action(prefix="change_scene:")
-def _handle_change_scene(*, action_arg: str, context: Any, **kwargs: Any) -> None:
+def _handle_change_scene(*, action_arg: str, context: HotspotActionContext, **kwargs: Any) -> None:
     context.event_bus.publish(event=SceneChangeRequestedEvent(target_scene=action_arg))
 
 
 @register_hotspot_action(prefix="audio:")
-def _handle_audio(*, action_arg: str, context: Any, **kwargs: Any) -> None:
+def _handle_audio(*, action_arg: str, context: HotspotActionContext, **kwargs: Any) -> None:
     # audio_sub can be 'play_sound:path', 'play_music:path', 'stop_music', 'play_ui:path'
-    if not (hasattr(context, "audio") and context.audio):
-        return
-
-    assets_dir = context.config.assets_dir if hasattr(context, "config") and context.config else None
+    assets_dir = context.config.assets_dir
 
     if action_arg.startswith("play_sound:"):
         rel_path = action_arg[11:].strip()
@@ -258,7 +262,7 @@ def _handle_audio(*, action_arg: str, context: Any, **kwargs: Any) -> None:
 def _default_dialog_fallback(
     *,
     full_payload: str,
-    context: Any,
+    context: HotspotActionContext,
     speaker_name: str | None = None,
     **kwargs: Any,
 ) -> None:

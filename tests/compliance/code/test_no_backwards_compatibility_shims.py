@@ -98,3 +98,105 @@ def test_no_backwards_compatibility_shims():
         f"Found {len(all_errors)} backwards compatibility shim violations (Rule CDE-PYT-009):\n"
         + "\n".join(f"  - {err}" for err in all_errors)
     )
+
+
+# Whitelist for justified dynamic lookups or external library interoperability
+ALLOWED_ANY_PROPERTIES: set[tuple[str, str]] = set()
+
+# Subsystems guaranteed non-optional at runtime during gameplay
+MANDATORY_NON_OPTIONAL_SUBSYSTEMS: set[str] = {
+    "event_bus",
+    "scene_manager",
+    "audio",
+    "inventory",
+    "config",
+    "ink_runner",
+    "player",
+}
+
+
+class UntypedContextHandlerVisitor(ast.NodeVisitor):
+    """AST visitor to detect untyped Any on context parameters and context protocols (CDE-PYT-009-C-03)."""
+
+    def __init__(self, file_path: Path):
+        self.file_path = file_path
+        self.errors: list[str] = []
+        self._current_class_name: str | None = None
+
+    def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        prev = self._current_class_name
+        self._current_class_name = node.name
+        self.generic_visit(node)
+        self._current_class_name = prev
+
+    def _is_any_annotation(self, node: ast.AST) -> bool:
+        if isinstance(node, ast.Name) and node.id == "Any":
+            return True
+        return bool(isinstance(node, ast.Attribute) and node.attr == "Any")
+
+    def _is_optional_annotation(self, node: ast.AST) -> bool:
+        # Check T | None (ast.BinOp with BitOr)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+            left_none = isinstance(node.left, ast.Constant) and node.left.value is None
+            right_none = isinstance(node.right, ast.Constant) and node.right.value is None
+            if left_none or right_none:
+                return True
+        # Check Optional[T] or Union[T, None]
+        if isinstance(node, ast.Subscript):
+            if isinstance(node.value, ast.Name) and node.value.id in ("Optional", "Union"):
+                return True
+            if isinstance(node.value, ast.Attribute) and node.value.attr in ("Optional", "Union"):
+                return True
+        return False
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        # 1. Check properties inside *Context classes
+        if self._current_class_name and self._current_class_name.endswith("Context"):
+            prop_key = (self._current_class_name, node.name)
+            if prop_key not in ALLOWED_ANY_PROPERTIES:
+                if node.returns and self._is_any_annotation(node.returns):
+                    self.errors.append(
+                        f"{self.file_path}:{node.lineno}: Context protocol property "
+                        f"'{self._current_class_name}.{node.name}' returns untyped Any (CDE-PYT-009-C-03)."
+                    )
+                if (
+                    node.name in MANDATORY_NON_OPTIONAL_SUBSYSTEMS
+                    and node.returns
+                    and self._is_optional_annotation(node.returns)
+                ):
+                    self.errors.append(
+                        f"{self.file_path}:{node.lineno}: Mandatory subsystem property "
+                        f"'{self._current_class_name}.{node.name}' must not be Optional/None (CDE-PYT-009-C-03)."
+                    )
+
+        # 2. Check explicit 'context' parameter on functions/handlers (ignoring **kwargs)
+        for arg in node.args.posonlyargs + node.args.args + node.args.kwonlyargs:
+            if arg.arg == "context" and arg.annotation and self._is_any_annotation(arg.annotation):
+                self.errors.append(
+                    f"{self.file_path}:{arg.lineno}: Function '{node.name}' parameter 'context' is typed as Any. "
+                    f"A concrete type or Context Protocol is required (CDE-PYT-009-C-03)."
+                )
+        self.generic_visit(node)
+
+
+@pytest.mark.compliance("CDE-PYT-009-C-03")
+def test_no_untyped_context_handlers():
+    """Rule CDE-PYT-009-C-03: Verify context protocols and handlers do not use untyped Any or false optionality."""
+    all_errors: list[str] = []
+
+    # Focus checks on pacframework source tree
+    for python_file in SRC_DIR.rglob("*.py"):
+        try:
+            tree = ast.parse(python_file.read_text(encoding="utf-8"), filename=str(python_file))
+        except SyntaxError as e:
+            all_errors.append(f"{python_file}: SyntaxError: {e}")
+            continue
+
+        checker = UntypedContextHandlerVisitor(file_path=python_file)
+        checker.visit(tree)
+        all_errors.extend(checker.errors)
+
+    assert not all_errors, (
+        f"Found {len(all_errors)} untyped context handler violations (Rule CDE-PYT-009-C-03):\n"
+        + "\n".join(f"  - {err}" for err in all_errors)
+    )

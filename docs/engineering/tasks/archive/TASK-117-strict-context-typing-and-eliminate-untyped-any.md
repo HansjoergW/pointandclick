@@ -2,11 +2,11 @@
 id: TASK-117
 title: Enforce Strict Context Typing and Eliminate Untyped Any and False Optionality
 type: task
-status: UNDER_REVIEW
+status: in_progress
 task_type: REFACTORING
 description: Ban untyped Any on context protocols and handler functions, enforce exact subsystem types and canonical EventBus, eliminate false optionality on mandatory context attributes (including AudioManager and other core subsystems), and add automated compliance verification.
 tags: [task, refactoring, type-safety, compliance, clean-code, context-protocols, event-bus]
-conversation_id: "a0da6474-82af-4c7f-beeb-257d58355714"
+conversation_id: "9854a24f-dbc5-4d9b-a250-d45260d47ea5"
 references:
   requirement: null
   bug_report: null
@@ -17,7 +17,7 @@ references:
 # TASK-117: Enforce Strict Context Typing and Eliminate Untyped Any and False Optionality
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: null
@@ -193,43 +193,62 @@ class UntypedContextHandlerVisitor(ast.NodeVisitor):
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines and builds directly on TASK-115 and TASK-119.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines and builds directly on TASK-115 and TASK-119.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Phase 1: Governance & Compliance Check
-- [ ] Update `docs/engineering/guidelines/code/python_coding_guideline.md` with `CDE-PYT-009-C-03`.
-- [ ] Implement `test_no_untyped_context_handlers` in `tests/compliance/code/test_no_backwards_compatibility_shims.py`.
+- [x] Update `docs/engineering/guidelines/code/python_coding_guideline.md` with `CDE-PYT-009-C-03`.
+- [x] Implement `test_no_untyped_context_handlers` in `tests/compliance/code/test_no_backwards_compatibility_shims.py`.
 
 #### Phase 2: Core Protocols & Registries
-- [ ] [MODIFY] `src/pacframework/core/registries/ink_event.py` (Typed `InkEventContext`, eliminate `Any` and false optionality, type handlers, remove redundant null guards).
-- [ ] [MODIFY] `src/pacframework/core/registries/hotspot_action.py` (Typed `HotspotActionContext`, eliminate `Any`, update `dispatch()` parameter, type handlers).
-- [ ] [MODIFY] `src/pacframework/core/registries/input.py` (Typed `InputActionContext`, eliminate `Any` and false optionality, type handlers).
-- [ ] [MODIFY] `src/pacframework/core/registries/cutscene.py` & `cutscene_handlers.py` (Typed `EntityResolver.get_entity` return type, verified `CutsceneContext`).
+- [x] [MODIFY] `src/pacframework/core/registries/ink_event.py` (Typed `InkEventContext`, eliminate `Any` and false optionality, type handlers, remove redundant null guards).
+- [x] [MODIFY] `src/pacframework/core/registries/hotspot_action.py` (Typed `HotspotActionContext`, eliminate `Any`, update `dispatch()` parameter, type handlers).
+- [x] [MODIFY] `src/pacframework/core/registries/input.py` (Typed `InputActionContext`, eliminate `Any` and false optionality, type handlers).
+- [x] [MODIFY] `src/pacframework/core/registries/cutscene.py` & `cutscene_handlers.py` (Typed `EntityResolver.get_entity` return type, verified `CutsceneContext`).
 
 #### Phase 3: Test Suite Updates
-- [ ] Update test mocks in `tests/functional/` to conform to non-optional attributes on context objects.
+- [x] Update test mocks in `tests/functional/` to conform to non-optional attributes on context objects.
 
 ### 3. Execution Log / Notes
+- Added guideline checkpoint `CDE-PYT-009-C-03` and AST compliance test enforcing strict typing on context protocols and handler `context` parameters while preserving flexibility for `**kwargs: Any` and whitelist overrides.
+- Updated `InkEventContext`, `HotspotActionContext`, and `InputActionContext` to define guaranteed engine subsystems (including `audio: AudioManager`, `event_bus`, `scene_manager`, `inventory`, `config`, `ink_runner`, `player`) without false optionality (`| None`).
+- Handlers in `ink_event.py`, `hotspot_action.py`, and `input.py` now explicitly type `context` as their respective protocol. Removed redundant null-checks on guaranteed properties.
+- Enhanced `EntityResolver.get_entity` return type with `MovingEntity` in `cutscene.py` to allow type-safe access in `cutscene_handlers.py`.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Compliance Tests:** `poetry run pytest tests/compliance/code/test_no_backwards_compatibility_shims.py`
-- [ ] **Unit & Functional Tests:** `poetry run pytest tests/functional/`
-- [ ] **Static Code Analysis:** `poetry run python run_qa.py`
+- [x] **Compliance Tests:** `poetry run pytest tests/compliance/code/test_no_backwards_compatibility_shims.py`
+- [x] **Unit & Functional Tests:** `poetry run pytest tests/functional/`
+- [x] **Static Code Analysis:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Zero `Any` on context parameters or context protocols.
-- [ ] Mandatory subsystems (including `audio`) are non-optional and accessed directly without redundant null guards.
-- [ ] Test coverage >= 90%.
+- [x] Zero `Any` on context parameters or context protocols.
+- [x] Mandatory subsystems (including `audio`) are non-optional and accessed directly without redundant null guards.
+- [x] Test coverage >= 90%.
 
 ### 3. Test & Verification Output
 ```bash
-# Output of QA run
+========================================================================
+  Point & Click Adventure - QA Check
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

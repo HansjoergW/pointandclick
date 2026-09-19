@@ -11,6 +11,7 @@ from typing import Any, Protocol, TypeVar, runtime_checkable
 
 from pacframework.core.narrative.cutscenes.models import CutsceneStepModel
 from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.scene.entities import Entity
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +30,7 @@ class CutsceneState(Enum):
 class EntityResolver(Protocol):
     """Protocol for resolving entities and scene walkboxes."""
 
-    def get_entity(self, *, entity_id: str) -> Any | None:
+    def get_entity(self, *, entity_id: str) -> Entity | None:
         """Retrieve registered entity by ID.
 
         Args:
