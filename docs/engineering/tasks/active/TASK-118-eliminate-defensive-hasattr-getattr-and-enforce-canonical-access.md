@@ -158,31 +158,56 @@ class DefensiveAttributeAccessVisitor(ast.NodeVisitor):
 - [x] Update `docs/engineering/guidelines/code/python_coding_guideline.md` with `CDE-PYT-009-C-02`.
 - [x] Implement `test_no_defensive_hasattr_getattr` in `tests/compliance/code/test_no_backwards_compatibility_shims.py`.
 
-#### Phase 2: Source Code Refactoring
-- [x] Block 1: Scene & Navigation Controllers / Entities
-- [ ] Block 2: Presentation Coordinators, UI & Builders
-- [ ] Block 3: Rendering & Drawables
-- [ ] Block 4: Core Registries & Event Infrastructure
+#### Phase 2: Source Code Refactoring (Defensive Attribute Elimination)
+- [x] Block 1: Scene & Navigation Controllers / Entities (Committed: `d5eefe7`)
+- [x] Block 2: Presentation Coordinators, UI & Builders (Committed: `92e3940`)
+- [x] Block 3: Rendering & Drawables (Committed: `9ac2261`)
+- [x] Block 4: Core Registries & Event Infrastructure (Completed: `test_no_defensive_hasattr_getattr` passes with 0 violations)
 
-#### Phase 3: Test Fixtures & Quality Gate
-- [ ] Update broken test mocks and fixtures across `tests/functional/`.
-- [ ] Verify `poetry run python run_qa.py` passes completely.
+#### Phase 3: QA Gate Resolution & Contract Harmonization
+- [ ] **Phase 3 - Sub-Block A: Static Analysis & Code Style Fixes**
+  - [ ] Fix eager string conversions in `src/pacframework/core/events/bus.py` (lines 58, 125).
+  - [ ] Fix empty method in abstract base class `MovementController.resume_movement` in `src/pacframework/core/navigation/controllers/base.py`.
+- [ ] **Phase 3 - Sub-Block B: Data Model Hierarchy Harmonization**
+  - [ ] Harmonize `drawbox` declaration in `StaticImageDrawingModel` (`src/pacframework/rendering/drawables/static_image.py`) with `DrawingBaseModel` to resolve Pyright `reportIncompatibleVariableOverride`.
+  - [ ] Expose `position` property in `Drawable` protocol in `src/pacframework/core/navigation/geometry.py` to satisfy `audio_coordinator.py` position querying.
+- [ ] **Phase 3 - Sub-Block C: Coordinator & View Contract Harmonization**
+  - [ ] Resolve `PACGameplayView.__init__` type assignments for `save_load_dialog` and `dialog_ui` (define clean handling for views where specific dialog UI elements might not be present in `ui_manager`).
+- [ ] **Phase 3 - Sub-Block D: SceneSection & Integration Test Fixture Alignment**
+  - [ ] Update `SceneSection` constructor or provide default instances (`EventBus()`, dummy/noop `CameraController`) for tests calling `SceneSection` without full view setup.
+  - [ ] Fix failing tests in `tests/functional/integration/`, `tests/functional/rendering/test_parallax_layering.py`, and `tests/functional/presentation/test_camera_zoom_effects.py`.
+- [ ] **Phase 3 - Sub-Block E: Final Verification Gate**
+  - [ ] Run full project verification suite (`poetry run python run_qa.py`) with all checks passing (Ruff, Pyright, Pytest coverage >= 90%).
 
 ### 3. Execution Log / Notes
 - **Phase 1 Complete:**
   - Added non-negotiable guardrail forbidding defensive `hasattr`/`getattr` calls in `.agents/AGENTS.md`, `.agents/skills/create-task/SKILL.md`, and `.agents/skills/implement-python-logic/SKILL.md`.
   - Added formal guideline checkpoint `CDE-PYT-009-C-02` in `docs/engineering/guidelines/code/python_coding_guideline.md`.
   - Implemented AST-based compliance test `test_no_defensive_hasattr_getattr` in `tests/compliance/code/test_no_backwards_compatibility_shims.py`.
-  - Verified that `poetry run pytest tests/compliance/code/test_no_backwards_compatibility_shims.py -k test_no_defensive_hasattr_getattr` fails as expected and catches exactly the 94 occurrences across `src/pacframework/`.
+  - Verified that `poetry run pytest tests/compliance/code/test_no_backwards_compatibility_shims.py -k test_no_defensive_hasattr_getattr` caught all 94 occurrences across `src/pacframework/`.
 - **Phase 2 - Block 1 Complete (Scene & Navigation Controllers / Entities):**
   - Updated `Entity` base class in `entities.py`: declared `render_y_offset: float = 0.0` and canonical `current_scale` property. Eliminated `getattr` calls in `get_relative_bounding_box()`.
   - Updated `MovingEntity.on_arrival`: directly delegates to `self.movement_controller.on_arrival` without `hasattr`/`getattr`.
-  - Updated `MovementController`: added abstract/base contract method `resume_movement()`, implemented in `PatrolMovementController`.
+  - Updated `MovementController`: added base contract method `resume_movement()`, implemented in `PatrolMovementController`.
   - Updated `DestinationMovementController`, `EllipseMovementController`, and `PatrolMovementController`: replaced `getattr(entity, "current_scale", ...)` with canonical `entity.current_scale`.
   - Updated `DrawingBaseModel` in `drawings.py`: added canonical `drawbox` and `ground_offset` fields. Added `enabled` field to `HotspotModel`.
   - Updated `SceneManager` in `scene_manager.py`: strictly typed `entities` dict to `Entity`, eliminated all `hasattr`/`getattr` calls in `_check_entity_bbox_hit()` and `get_active_obstacles()`.
-  - Updated `test_scene_manager.py` fixture to register canonical `Entity` instance instead of untyped `Mock`. All 56 tests in `core/scene` and `core/navigation` pass.
-  - Remaining violations across `src/` reduced from 94 to 78.
+  - Updated `test_scene_manager.py` fixture to register canonical `Entity` instance instead of untyped `Mock`.
+- **Phase 2 - Block 2 Complete (Presentation Coordinators, UI & Builders):**
+  - `camera_controller.py`: introduced `PositionalTarget` protocol.
+  - `hud_visibility_controller.py` & `manager.py`: canonical property access.
+  - `scene_coordinator.py`, `audio_coordinator.py`, `narrative_coordinator.py`, `save_load_coordinator.py`: eliminated all 19 `hasattr`/`getattr` calls, established required contracts for `event_bus`.
+  - `scene_section.py`: canonical access to `BaseDrawable.ensure_entity()` and `BaseDrawable.position`.
+- **Phase 2 - Block 3 Complete (Rendering & Drawables):**
+  - `drawings.py`: unified `ground_offset: int = Field(default=0)`.
+  - `entity_sprite_renderer.py`: eliminated 6 `getattr`/`hasattr` calls, directly accessed `current_action`, `frame_width`, `render_y_offset`, `current_scale`.
+  - `animated_sprite.py` & `moving_image.py`: eliminated 14 `getattr`/`hasattr` calls via typed dispatch `_resolve_spawn_position`.
+- **Phase 2 - Block 4 Complete (Core Registries & Event Infrastructure):**
+  - `bus.py`: removed `getattr(handler, "__name__")` calls.
+  - `cutscene_handlers.py`: replaced `hasattr`/`getattr` waypoint duck-typing with canonical `resume_movement()`.
+  - `ink_event.py`: removed `getattr(config, "assets_dir")` and `hasattr(audio, "trigger_ducking")`.
+  - `registry.py`: canonical MRO inspection and registration dispatch without `hasattr`/`getattr`.
+  - Verified: `test_no_defensive_hasattr_getattr` passes with 0 violations across all of `src/`.
 
 ---
 
