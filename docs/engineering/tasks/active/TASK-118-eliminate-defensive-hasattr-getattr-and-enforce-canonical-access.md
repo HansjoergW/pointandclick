@@ -168,9 +168,9 @@ class DefensiveAttributeAccessVisitor(ast.NodeVisitor):
 - [x] **Phase 3 - Sub-Block A: Static Analysis & Code Style Fixes**
   - [x] Fix eager string conversions in `src/pacframework/core/events/bus.py` (lines 58, 125).
   - [x] Fix empty method in abstract base class `MovementController.resume_movement` in `src/pacframework/core/navigation/controllers/base.py`.
-- [ ] **Phase 3 - Sub-Block B: Data Model Hierarchy Harmonization**
-  - [ ] Harmonize `drawbox` declaration in `StaticImageDrawingModel` (`src/pacframework/rendering/drawables/static_image.py`) with `DrawingBaseModel` to resolve Pyright `reportIncompatibleVariableOverride`.
-  - [ ] Expose `position` property in `Drawable` protocol in `src/pacframework/core/navigation/geometry.py` to satisfy `audio_coordinator.py` position querying.
+- [x] **Phase 3 - Sub-Block B: Data Model Hierarchy Harmonization**
+  - [x] Harmonize `drawbox` declaration in `StaticImageDrawingModel` (`src/pacframework/rendering/drawables/static_image.py`) with `DrawingBaseModel` to resolve Pyright `reportIncompatibleVariableOverride`.
+  - [x] Expose `position` property in `Drawable` protocol in `src/pacframework/core/navigation/geometry.py` to satisfy `audio_coordinator.py` position querying.
 - [ ] **Phase 3 - Sub-Block C: Coordinator & View Contract Harmonization**
   - [ ] Resolve `PACGameplayView.__init__` type assignments for `save_load_dialog` and `dialog_ui` (define clean handling for views where specific dialog UI elements might not be present in `ui_manager`).
 - [ ] **Phase 3 - Sub-Block D: SceneSection & Integration Test Fixture Alignment**

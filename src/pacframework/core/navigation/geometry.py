@@ -411,6 +411,11 @@ def create_ground_obstacle(
 class Drawable(Protocol):
     """Protocol for objects that can be drawn and have a depth-sorting pivot on the ground."""
 
+    @property
+    def position(self) -> Point | None:
+        """Get the current position of the drawable or its underlying entity if any."""
+        ...
+
     def draw(self) -> None:
         """Render the object."""
         ...
