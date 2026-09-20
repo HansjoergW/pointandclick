@@ -44,7 +44,7 @@ class MovementController(ABC):
 
     def resume_movement(self) -> None:
         """Resume or advance movement after an interruption (e.g. cutscene)."""
-        pass
+        return None
 
 
 @runtime_checkable

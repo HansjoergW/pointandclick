@@ -165,9 +165,9 @@ class DefensiveAttributeAccessVisitor(ast.NodeVisitor):
 - [x] Block 4: Core Registries & Event Infrastructure (Completed: `test_no_defensive_hasattr_getattr` passes with 0 violations)
 
 #### Phase 3: QA Gate Resolution & Contract Harmonization
-- [ ] **Phase 3 - Sub-Block A: Static Analysis & Code Style Fixes**
-  - [ ] Fix eager string conversions in `src/pacframework/core/events/bus.py` (lines 58, 125).
-  - [ ] Fix empty method in abstract base class `MovementController.resume_movement` in `src/pacframework/core/navigation/controllers/base.py`.
+- [x] **Phase 3 - Sub-Block A: Static Analysis & Code Style Fixes**
+  - [x] Fix eager string conversions in `src/pacframework/core/events/bus.py` (lines 58, 125).
+  - [x] Fix empty method in abstract base class `MovementController.resume_movement` in `src/pacframework/core/navigation/controllers/base.py`.
 - [ ] **Phase 3 - Sub-Block B: Data Model Hierarchy Harmonization**
   - [ ] Harmonize `drawbox` declaration in `StaticImageDrawingModel` (`src/pacframework/rendering/drawables/static_image.py`) with `DrawingBaseModel` to resolve Pyright `reportIncompatibleVariableOverride`.
   - [ ] Expose `position` property in `Drawable` protocol in `src/pacframework/core/navigation/geometry.py` to satisfy `audio_coordinator.py` position querying.
