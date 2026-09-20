@@ -2,7 +2,7 @@
 id: TASK-114
 title: Implement analyze-task-efficiency Skill and Transcript Log Analysis Tooling
 type: task
-status: planned
+status: READY_TO_IMPLEMENT
 task_type: FEATURE_IMPLEMENTATION
 description: Implement a specialized ASE skill and script to audit archived conversation logs (transcript.jsonl in TASK-XXX-logs.zip), detecting redundant file inspections, cognitive bottlenecks, error loops, and optimization potentials for new skills, indices, or model allocations.
 tags: [task, skill, efficiency, token-optimization, transcript-analysis, ase-framework]
@@ -11,18 +11,21 @@ references:
   requirement: null
   bug_report: null
   adr: null
+  guidelines: docs/engineering/guidelines/code/test_structure_guideline.md
 ---
 
 # TASK-114: Implement analyze-task-efficiency Skill and Transcript Log Analysis Tooling
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: null
   - Bug Report: null
   - ADR (Architecture Decision Record): null
-  - Active Guidelines: [docs/engineering/guidelines/architecture/layers_module_guideline.md](../../../engineering/guidelines/architecture/layers_module_guideline.md)
+  - Active Guidelines: 
+    - [docs/engineering/guidelines/code/test_structure_guideline.md](../../../engineering/guidelines/code/test_structure_guideline.md)
+    - [docs/engineering/guidelines/architecture/layers_module_guideline.md](../../../engineering/guidelines/architecture/layers_module_guideline.md)
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `bc50ea56-5cac-4629-b590-525f58ed7e41`
   - **Design & Thought Log:** [TASK-114-thoughts.md](../../../scratch/TASK-114-thoughts.md) (Optional)
@@ -74,6 +77,24 @@ The goal of this task is to create:
 - **Location & Architecture:**
   - Located under `.agents/skills/analyze-task-efficiency/` adhering to the standard ASE skill layout.
   - Independent of framework runtime dependencies (pure standard library: `zipfile`, `json`, `argparse`, `dataclasses`, `pathlib`).
+- **Test Architecture & Categorization:**
+  - Skill tests reside in `tests/skills/` (isolated from engine runtime tests under `tests/functional/` and not counted toward `src/` runtime test coverage).
+  - Guidelines and compliance tests updated to permit `tests/skills/` as a designated test suite.
+  - `run_qa.py` executes skill tests as an isolated step or via `--with-skills` / when skill tests exist, ensuring zero impact on engine `--cov=src` calculations.
+
+### 4. Work Packages
+- **WP1: Guidelines & Test Infrastructure for Skills**
+  - Update `docs/engineering/guidelines/code/test_structure_guideline.md` to define `tests/skills/` for agent skills and developer tooling.
+  - Update `tests/compliance/code/test_test_structure.py` to recognize and enforce `tests/skills/` structure without conflicting with mirrored `src/` unit tests.
+  - Update `run_qa.py` (and pyproject / pytest config if needed) to run `tests/skills/` cleanly without diluting `src/` coverage.
+- **WP2: Core Log Analysis Script**
+  - Implement `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py` using pure standard library (`zipfile`, `json`, `argparse`, `dataclasses`, `pathlib`).
+  - Implement parsing of `transcript.jsonl` from zip archives in memory, metric calculations (turns, tool frequencies, file view counts, retry loops), and heuristic recommendation rules.
+- **WP3: Dedicated Skill Unit Tests**
+  - Implement `tests/skills/test_analyze_task_efficiency.py` covering archive extraction, metric calculations, heuristic thresholds, and CLI arguments with synthetic fixtures.
+- **WP4: Skill Definition & Validation**
+  - Create `.agents/skills/analyze-task-efficiency/SKILL.md` documenting triggering conditions, parameters, and Markdown report layout.
+  - Run verification via `poetry run python run_qa.py` and execute the script against recent archived tasks to validate real-world output.
 
 ---
 
@@ -85,14 +106,20 @@ The goal of this task is to create:
 
 ### 2. Implementation Checklist & Files Changed
 
-#### Source Code Changes
-- [ ] **Component: Agent Skills & Tooling**
-  - [NEW] `.agents/skills/analyze-task-efficiency/SKILL.md`
-  - [NEW] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
+#### Phase 1: Guidelines & Infrastructure
+- [ ] **Guidelines & Compliance Tests**
+  - [MODIFY] `docs/engineering/guidelines/code/test_structure_guideline.md`
+  - [MODIFY] `tests/compliance/code/test_test_structure.py`
+  - [MODIFY] `run_qa.py`
 
-#### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW] `tests/functional/skills/test_analyze_task_efficiency.py`
+#### Phase 2: Skill Source Code Changes
+- [ ] **Component: Agent Skills & Tooling**
+  - [NEW] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
+  - [NEW] `.agents/skills/analyze-task-efficiency/SKILL.md`
+
+#### Phase 3: Test Code Changes
+- [ ] **Skill Tests**
+  - [NEW] `tests/skills/test_analyze_task_efficiency.py`
 
 ### 3. Execution Log / Notes
 *(To be populated during implementation)*
