@@ -171,8 +171,8 @@ class DefensiveAttributeAccessVisitor(ast.NodeVisitor):
 - [x] **Phase 3 - Sub-Block B: Data Model Hierarchy Harmonization**
   - [x] Harmonize `drawbox` declaration in `StaticImageDrawingModel` (`src/pacframework/rendering/drawables/static_image.py`) with `DrawingBaseModel` to resolve Pyright `reportIncompatibleVariableOverride`.
   - [x] Expose `position` property in `Drawable` protocol in `src/pacframework/core/navigation/geometry.py` to satisfy `audio_coordinator.py` position querying.
-- [ ] **Phase 3 - Sub-Block C: Coordinator & View Contract Harmonization**
-  - [ ] Resolve `PACGameplayView.__init__` type assignments for `save_load_dialog` and `dialog_ui` (define clean handling for views where specific dialog UI elements might not be present in `ui_manager`).
+- [x] **Phase 3 - Sub-Block C: Coordinator & View Contract Harmonization**
+  - [x] Resolve `PACGameplayView.__init__` type assignments for `save_load_dialog` and `dialog_ui` (define clean handling for views where specific dialog UI elements might not be present in `ui_manager`).
 - [ ] **Phase 3 - Sub-Block D: SceneSection & Integration Test Fixture Alignment**
   - [ ] Update `SceneSection` constructor or provide default instances (`EventBus()`, dummy/noop `CameraController`) for tests calling `SceneSection` without full view setup.
   - [ ] Fix failing tests in `tests/functional/integration/`, `tests/functional/rendering/test_parallax_layering.py`, and `tests/functional/presentation/test_camera_zoom_effects.py`.

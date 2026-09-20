@@ -92,13 +92,13 @@ class PACGameplayView(arcade.View):
         self.save_load_coordinator = SaveLoadCoordinator(
             view=self,
             event_bus=self.event_bus,
-            save_load_dialog=self.ui_manager.get_element_by_type(element_type=SaveLoadModalUI),
+            save_load_dialog=self.ui_manager.require_element_by_type(element_type=SaveLoadModalUI),
         )
         self.interaction_coordinator = InteractionCoordinator(view=self, event_bus=self.event_bus)
         self.narrative_coordinator = NarrativeCoordinator(
             view=self,
             event_bus=self.event_bus,
-            dialog_ui=self.ui_manager.get_element_by_type(element_type=DialogUIProtocol),
+            dialog_ui=self.ui_manager.require_element_by_type(element_type=DialogUIProtocol),
         )
 
         # Initialize presentation command infrastructure

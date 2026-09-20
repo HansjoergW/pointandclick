@@ -3,6 +3,7 @@
 import logging
 from typing import TypeVar
 
+from pacframework.exceptions import UIComponentNotFoundError
 from pacframework.presentation.ui.protocols import UIElementProtocol
 
 logger = logging.getLogger(__name__)
@@ -52,6 +53,23 @@ class PriorityUIManager:
             if isinstance(element, element_type):
                 return element
         return None
+
+    def require_element_by_type(self, *, element_type: type[T]) -> T:
+        """Find the registered UI element matching the given type or raise an error.
+
+        Args:
+            element_type: Target class or protocol type.
+
+        Returns:
+            The registered matching element.
+
+        Raises:
+            UIComponentNotFoundError: If no matching element is registered.
+        """
+        element = self.get_element_by_type(element_type=element_type)
+        if element is None:
+            raise UIComponentNotFoundError(element_type_name=element_type.__name__)
+        return element
 
     def unregister_element(self, *, element: UIElementProtocol) -> None:
         """Unregister a UI element from the manager.

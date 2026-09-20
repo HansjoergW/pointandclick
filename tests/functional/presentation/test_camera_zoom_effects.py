@@ -110,7 +110,8 @@ class TestCameraZoomEffects:
 
         event_bus = EventBus()
         view.event_bus = event_bus
-        view.narrative_coordinator = NarrativeCoordinator(view=view, event_bus=event_bus)
+        dialog_ui = MagicMock()
+        view.narrative_coordinator = NarrativeCoordinator(view=view, event_bus=event_bus, dialog_ui=dialog_ui)
 
         # Subscribe view camera handlers to event_bus
         event_bus.subscribe(event_type=CameraZoomRequestedEvent, handler=view._handle_camera_zoom)
