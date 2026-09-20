@@ -127,33 +127,48 @@ def main() -> None:
             [sys.executable, "-m", "pytest", "tests/compliance/", "-v", "--tb=short"],
             ".",
         ),
-        # Demo Game Checks (Isolated demo_game/ context)
-        (
-            "Ruff Format Check (Demo Game)",
-            [demo_python, "-m", "ruff", "format", "--check", "src/", "tests/"],
-            "demo_game",
-        ),
-        (
-            "Ruff Lint Check (Demo Game)",
-            [demo_python, "-m", "ruff", "check", "src/", "tests/"],
-            "demo_game",
-        ),
-        (
-            "Pyright Type Check (Demo Game)",
-            [demo_python, "-m", "pyright"],
-            "demo_game",
-        ),
-        (
-            "Pytest Functional (Demo Game)",
-            [demo_python, "-m", "pytest", "tests/test_main.py", "-v", "--tb=short"],
-            "demo_game",
-        ),
-        (
-            "Pytest Compliance (Demo Game)",
-            [demo_python, "-m", "pytest", "tests/compliance/", "-v", "--tb=short"],
-            "demo_game",
-        ),
     ]
+
+    # Skill Tests (Executed independently when tests/skills/ exists)
+    if Path("tests/skills").exists() and any(Path("tests/skills").glob("test_*.py")):
+        checks.append(
+            (
+                "Pytest Agent Skills",
+                [sys.executable, "-m", "pytest", "tests/skills/", "-v", "--tb=short"],
+                ".",
+            )
+        )
+
+    checks.extend(
+        [
+            # Demo Game Checks (Isolated demo_game/ context)
+            (
+                "Ruff Format Check (Demo Game)",
+                [demo_python, "-m", "ruff", "format", "--check", "src/", "tests/"],
+                "demo_game",
+            ),
+            (
+                "Ruff Lint Check (Demo Game)",
+                [demo_python, "-m", "ruff", "check", "src/", "tests/"],
+                "demo_game",
+            ),
+            (
+                "Pyright Type Check (Demo Game)",
+                [demo_python, "-m", "pyright"],
+                "demo_game",
+            ),
+            (
+                "Pytest Functional (Demo Game)",
+                [demo_python, "-m", "pytest", "tests/test_main.py", "-v", "--tb=short"],
+                "demo_game",
+            ),
+            (
+                "Pytest Compliance (Demo Game)",
+                [demo_python, "-m", "pytest", "tests/compliance/", "-v", "--tb=short"],
+                "demo_game",
+            ),
+        ]
+    )
 
     results: list[CheckResult] = []
     for name, command, cwd in checks:

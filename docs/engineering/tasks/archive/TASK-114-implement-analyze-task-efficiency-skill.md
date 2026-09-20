@@ -2,11 +2,11 @@
 id: TASK-114
 title: Implement analyze-task-efficiency Skill and Transcript Log Analysis Tooling
 type: task
-status: READY_TO_IMPLEMENT
+status: active
 task_type: FEATURE_IMPLEMENTATION
 description: Implement a specialized ASE skill and script to audit archived conversation logs (transcript.jsonl in TASK-XXX-logs.zip), detecting redundant file inspections, cognitive bottlenecks, error loops, and optimization potentials for new skills, indices, or model allocations.
 tags: [task, skill, efficiency, token-optimization, transcript-analysis, ase-framework]
-conversation_id: "bc50ea56-5cac-4629-b590-525f58ed7e41"
+conversation_id: "facd0a1b-6e40-45b7-99b2-391a1f7e55d0"
 references:
   requirement: null
   bug_report: null
@@ -17,7 +17,7 @@ references:
 # TASK-114: Implement analyze-task-efficiency Skill and Transcript Log Analysis Tooling
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: null
@@ -27,9 +27,9 @@ references:
     - [docs/engineering/guidelines/code/test_structure_guideline.md](../../../engineering/guidelines/code/test_structure_guideline.md)
     - [docs/engineering/guidelines/architecture/layers_module_guideline.md](../../../engineering/guidelines/architecture/layers_module_guideline.md)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `bc50ea56-5cac-4629-b590-525f58ed7e41`
+  - **Conversation ID:** `facd0a1b-6e40-45b7-99b2-391a1f7e55d0`
   - **Design & Thought Log:** [TASK-114-thoughts.md](../../../scratch/TASK-114-thoughts.md) (Optional)
-  - **Execution Logs Archive:** [TASK-114-preparation-logs.zip](./TASK-114-preparation-logs.zip) (Archived initial design & preparation conversation)
+  - **Execution Logs Archive:** [TASK-114-logs.zip](./TASK-114-logs.zip) (Archived initial design & preparation conversation)
 
 ## Mandatory Task Guardrails (Non-Negotiable)
 - 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
@@ -107,37 +107,66 @@ The goal of this task is to create:
 ### 2. Implementation Checklist & Files Changed
 
 #### Phase 1: Guidelines & Infrastructure
-- [ ] **Guidelines & Compliance Tests**
-  - [MODIFY] `docs/engineering/guidelines/code/test_structure_guideline.md`
-  - [MODIFY] `tests/compliance/code/test_test_structure.py`
-  - [MODIFY] `run_qa.py`
+- [x] **Guidelines & Compliance Tests**
+  - [MODIFY] `docs/engineering/guidelines/code/test_structure_guideline.md` (Added CDE-TST-010 for `tests/skills/`)
+  - [MODIFY] `tests/compliance/code/test_test_structure.py` (Added `test_skill_tests_naming_and_isolation` compliance check)
+  - [MODIFY] `run_qa.py` (Added independent check for `tests/skills/` without affecting `--cov=src`)
 
 #### Phase 2: Skill Source Code Changes
-- [ ] **Component: Agent Skills & Tooling**
+- [x] **Component: Agent Skills & Tooling**
   - [NEW] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
-  - [NEW] `.agents/skills/analyze-task-efficiency/SKILL.md`
+  - [x] `.agents/skills/analyze-task-efficiency/SKILL.md`
 
 #### Phase 3: Test Code Changes
-- [ ] **Skill Tests**
+- [x] **Skill Tests**
   - [NEW] `tests/skills/test_analyze_task_efficiency.py`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 Completed:**
+  - Added engineering rule `CDE-TST-010` to `docs/engineering/guidelines/code/test_structure_guideline.md`.
+  - Added compliance test `test_skill_tests_naming_and_isolation` in `tests/compliance/code/test_test_structure.py`.
+  - Updated `run_qa.py` to conditionally execute `pytest tests/skills/` without mutating or polluting `--cov=src` calculation.
+  - Verified compliance tests pass cleanly (`poetry run pytest tests/compliance/code/test_test_structure.py`).
+- **WP2 & WP3 Completed:**
+  - Implemented `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`:
+    - Reads and parses `transcript.jsonl` directly from zip archives in memory.
+    - Computes step/turn counts, tool frequencies, file view inspection hotspots, orientation calls before first edit, and command failures.
+    - Generates actionable heuristic recommendations.
+    - Supports `--task`, `--recent`, `--all`, `--json`, and `--output-file`.
+  - Implemented `tests/skills/test_analyze_task_efficiency.py` with synthetic fixtures covering parsing, threshold recommendations, corrupt/missing archives, sorting, and CLI runs.
+  - Updated `pyrightconfig.json` and `pyproject.toml` to recognize the new skill script path in type checking.
+  - Formatted and validated against Ruff linter.
+  - Executed full QA suite (`poetry run python run_qa.py`): All checks including `Pytest Agent Skills` passed.
+- **WP4 Completed:**
+  - Created `.agents/skills/analyze-task-efficiency/SKILL.md` with complete trigger documentation, CLI workflow, metrics interpretation, and report structure.
+  - Executed verification run against real historical task archives (`--recent 3`: TASK-119, TASK-118, TASK-117), validating exact extraction of step types, tool distributions, and bottleneck recommendations.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] `poetry run python run_qa.py` (Formatting, Ruff Linting, Pyright Type Checking, Pytest Coverage >= 90%).
+- [x] `poetry run python run_qa.py` (Formatting, Ruff Linting, Pyright Type Checking, Pytest Coverage >= 90%).
 
 ### 2. Compliance Check
-- [ ] Zero positional arguments enforced in public signatures.
-- [ ] Script runs cross-platform without platform-dependent path issues.
+- [x] Zero positional arguments enforced in public signatures.
+- [x] Script runs cross-platform without platform-dependent path issues.
 
 ### 3. Test & Verification Output
 ```bash
-# To be filled during QA
+  SUMMARY
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+  All checks passed!
 ```
 
 ---
