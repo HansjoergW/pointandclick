@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from pacframework.core.events.bus import EventBus
 from pacframework.core.navigation.geometry import Dimension, Point, Polygon
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.models import (
@@ -77,6 +78,7 @@ class TestParallaxLayering:
             width=1280,
             height=720,
             camera_controller=cam,
+            event_bus=EventBus(),
         )
 
         layer_far = SceneryLayerModel(
@@ -157,13 +159,14 @@ class TestParallaxLayering:
             viewport_size=Dimension(width=1280, height=720),
             world_size=Dimension(width=3840, height=720),
         )
-        cam.snap_to(position=Point(x=1920, y=360))
-
+        player = PlayerCharacterEntity(position=Point(x=1000, y=100))
         section = SceneSection(
             scene_manager=sm,
+            player=player,
             width=1280,
             height=720,
             camera_controller=cam,
+            event_bus=EventBus(),
         )
 
         layer_repeat = SceneryLayerModel(
@@ -193,7 +196,14 @@ class TestParallaxLayering:
         )
         player = PlayerCharacterEntity(position=Point(x=100, y=50))
 
-        section = SceneSection(scene_manager=sm, player=player, width=1280, height=720, camera_controller=cam)
+        section = SceneSection(
+            scene_manager=sm,
+            player=player,
+            width=1280,
+            height=720,
+            camera_controller=cam,
+            event_bus=EventBus(),
+        )
 
         layer_bg = SceneryLayerModel(
             id="layer_bg",

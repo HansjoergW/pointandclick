@@ -1,9 +1,11 @@
 from pathlib import Path
 
+from pacframework.core.events.bus import EventBus
 from pacframework.core.json.loader import SceneLoader
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.geometry import Dimension, Point
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
+from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.ui.scene_section import SceneSection
 
 TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
@@ -39,7 +41,17 @@ def test_dynamic_scenery_pipeline_flow():
 
     sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
     player = PlayerCharacterEntity(position=Point(x=100.0, y=50.0))
-    section = SceneSection(scene_manager=sm, player=player)
+    cam = CameraController(
+        viewport_size=Dimension(width=800, height=600),
+        world_size=Dimension(width=800, height=600),
+    )
+    bus = EventBus()
+    section = SceneSection(
+        scene_manager=sm,
+        player=player,
+        camera_controller=cam,
+        event_bus=bus,
+    )
 
     sm.load_scene(scene_id="scene_primary")
     section._update_scene_assets()

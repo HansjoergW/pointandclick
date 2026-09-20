@@ -76,7 +76,7 @@ class ComponentRegistry[TConfig: BaseModel, TComponent]:
             # If cls_or_func is a factory class with create_component method or is callable factory
             if factory is not None:
                 resolved_factory = factory
-            elif "create_component" in cls_or_func.__dict__:
+            elif isinstance(cls_or_func, type) and "create_component" in cls_or_func.__dict__:
                 resolved_factory = cls_or_func.__dict__["create_component"]
                 if isinstance(resolved_factory, classmethod):
                     resolved_factory = cls_or_func.create_component

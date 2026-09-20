@@ -18,7 +18,11 @@ class CameraControllerProtocol(Protocol):
     """Protocol representing a camera controller capable of providing current position."""
 
     def get_position(self) -> Point:
-        """Get the current camera center position in world coordinates."""
+        """Get the current camera center position in world coordinates.
+
+        Returns:
+            Current camera center as a Point in world space.
+        """
         ...
 
 

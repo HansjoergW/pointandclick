@@ -173,9 +173,9 @@ class DefensiveAttributeAccessVisitor(ast.NodeVisitor):
   - [x] Expose `position` property in `Drawable` protocol in `src/pacframework/core/navigation/geometry.py` to satisfy `audio_coordinator.py` position querying.
 - [x] **Phase 3 - Sub-Block C: Coordinator & View Contract Harmonization**
   - [x] Resolve `PACGameplayView.__init__` type assignments for `save_load_dialog` and `dialog_ui` (define clean handling for views where specific dialog UI elements might not be present in `ui_manager`).
-- [ ] **Phase 3 - Sub-Block D: SceneSection & Integration Test Fixture Alignment**
-  - [ ] Update `SceneSection` constructor or provide default instances (`EventBus()`, dummy/noop `CameraController`) for tests calling `SceneSection` without full view setup.
-  - [ ] Fix failing tests in `tests/functional/integration/`, `tests/functional/rendering/test_parallax_layering.py`, and `tests/functional/presentation/test_camera_zoom_effects.py`.
+- [x] **Phase 3 - Sub-Block D: SceneSection & Integration Test Fixture Alignment**
+  - [x] Pass required canonical dependencies (`player`, `camera_controller`, `event_bus`) to `SceneSection` test fixtures across functional and integration tests.
+  - [x] Fix failing tests in `tests/functional/integration/`, `tests/functional/rendering/test_parallax_layering.py`, and `tests/functional/presentation/test_camera_zoom_effects.py`.
 - [ ] **Phase 3 - Sub-Block E: Final Verification Gate**
   - [ ] Run full project verification suite (`poetry run python run_qa.py`) with all checks passing (Ruff, Pyright, Pytest coverage >= 90%).
 
@@ -208,6 +208,19 @@ class DefensiveAttributeAccessVisitor(ast.NodeVisitor):
   - `ink_event.py`: removed `getattr(config, "assets_dir")` and `hasattr(audio, "trigger_ducking")`.
   - `registry.py`: canonical MRO inspection and registration dispatch without `hasattr`/`getattr`.
   - Verified: `test_no_defensive_hasattr_getattr` passes with 0 violations across all of `src/`.
+- **Phase 3 - Sub-Block A, B, C Complete:**
+  - Sub-Block A: Fixed eager string formatting in `bus.py` and `resume_movement` in `base.py`.
+  - Sub-Block B: Harmonized `drawbox` declaration in `StaticImageDrawingModel` and `position` in `Drawable`.
+  - Sub-Block C: Added `UIComponentNotFoundError` and `require_element_by_type` in `PriorityUIManager`.
+- **Phase 3 - Sub-Block D Complete (SceneSection & Integration Test Fixture Alignment):**
+  - Updated `test_scene_manager_conditions.py`, `test_parallax_layering.py`, `test_dynamic_scenery_pipeline_flow.py`, `test_dynamic_hotspot_condition_flow.py`, and `test_scene_transition_flow.py` to instantiate `CameraController` with `Dimension(width=..., height=...)` and pass explicit `player`, `cam`, `event_bus` to `SceneSection`.
+  - Fixed `test_camera_zoom_effects.py` mock view setup to initialize `ink_event_registry = None`.
+  - Protected `registry.py` `create_component` inspection to check `isinstance(cls_or_func, type)` before accessing `__dict__`.
+  - Enforced Point parameter encapsulation on `SceneManager.get_hotspot_at(position=...)`.
+  - Added docstring `Returns:` section to `CameraControllerProtocol.get_position()`.
+  - Converted `_resolve_spawn_position` calls in `animated_sprite.py` and `moving_image.py` to keyword arguments.
+  - Added test coverage for `BaseDrawable.ensure_entity()` and `BaseDrawable.position`.
+  - Verified: Pyright (0 errors), Pytest functional (372 passed), Pytest compliance (55 passed).
 
 ---
 

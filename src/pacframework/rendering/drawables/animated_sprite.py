@@ -124,7 +124,7 @@ class AnimatedSpriteDrawable(BaseDrawable):
         return self.entity.position if self.entity else None
 
     @staticmethod
-    def _resolve_spawn_position(movement_model: Any) -> Point:
+    def _resolve_spawn_position(*, movement_model: Any) -> Point:
         """Extract initial spawn point according to concrete movement configuration type."""
         if isinstance(movement_model, PatrolMovementConfig) and movement_model.waypoints:
             first_wp = movement_model.waypoints[0]
@@ -156,7 +156,7 @@ class AnimatedSpriteDrawable(BaseDrawable):
             render_y_offset=self.model.effective_render_y_offset,
         )
 
-        start_pos = self._resolve_spawn_position(movement_model)
+        start_pos = self._resolve_spawn_position(movement_model=movement_model)
         animator = self._load_animator()
 
         self.entity = MovingEntity(

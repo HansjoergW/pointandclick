@@ -1,9 +1,12 @@
 from pathlib import Path
 
+from pacframework.core.events.bus import EventBus
 from pacframework.core.inventory import InventoryManager
 from pacframework.core.narrative.ink_runner import InkRunner
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.geometry import Dimension, Point
+from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager, evaluate_condition
+from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.ui.scene_section import SceneSection
 
 TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
@@ -43,7 +46,20 @@ def test_scene_manager_conditional_hotspot():
         condition_evaluator=lambda name: flags.get(name, False),
     )
     sm.load_scene(scene_id="scene_primary")
-    section = SceneSection(scene_manager=sm, player=None, width=640, height=360)
+    player = PlayerCharacterEntity()
+    cam = CameraController(
+        viewport_size=Dimension(width=640, height=360),
+        world_size=Dimension(width=640, height=360),
+    )
+    bus = EventBus()
+    section = SceneSection(
+        scene_manager=sm,
+        player=player,
+        width=640,
+        height=360,
+        camera_controller=cam,
+        event_bus=bus,
+    )
     section._update_scene_assets()
 
     # When item is not collected, pickup hotspot is active
@@ -67,7 +83,20 @@ def test_scene_section_conditional_drawables_filter():
     )
     sm.load_scene(scene_id="scene_primary")
 
-    section = SceneSection(scene_manager=sm, player=None, width=640, height=360)
+    player = PlayerCharacterEntity()
+    cam = CameraController(
+        viewport_size=Dimension(width=640, height=360),
+        world_size=Dimension(width=640, height=360),
+    )
+    bus = EventBus()
+    section = SceneSection(
+        scene_manager=sm,
+        player=player,
+        width=640,
+        height=360,
+        camera_controller=cam,
+        event_bus=bus,
+    )
     section._update_scene_assets()
 
     # With has_item_collectible = False, all 8 drawings should be stored

@@ -192,18 +192,14 @@ class SceneManager:
     def get_hotspot_at(
         self,
         *,
-        position: Point | None = None,
-        x: float | None = None,
-        y: float | None = None,
+        position: Point,
     ) -> HotspotModel | None:
         """Find the topmost active hotspot that contains the given coordinates.
 
         Supports both standard static polygon hotspots and dynamic entity-attached hotspots.
 
         Args:
-            position: Optional Point coordinate of the click.
-            x: Optional virtual X coordinate.
-            y: Optional virtual Y coordinate.
+            position: Coordinate Point of the click.
 
         Returns:
             HotspotModel if hit, None otherwise.
@@ -211,12 +207,7 @@ class SceneManager:
         if not self.current_scene:
             return None
 
-        if position is not None:
-            target_point = position
-        elif x is not None and y is not None:
-            target_point = Point(x=x, y=y)
-        else:
-            return None
+        target_point = position
 
         # Iterate in reverse order so topmost (latest defined) hotspots take priority
         for hotspot in reversed(self.current_scene.hotspots):

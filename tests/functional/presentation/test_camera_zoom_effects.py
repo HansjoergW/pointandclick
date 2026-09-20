@@ -96,6 +96,7 @@ class TestCameraZoomEffects:
         view.dialog_ui = MagicMock()
         view.inventory = MagicMock()
         view.ink_runner = MagicMock()
+        view.ink_event_registry = None
         view.scene_manager = DummyEntityResolver()
 
         view.player = view.scene_manager.get_entity(entity_id="player")
