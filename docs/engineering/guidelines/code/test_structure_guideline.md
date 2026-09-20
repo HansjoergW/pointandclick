@@ -282,3 +282,30 @@ assert hotspot.walk_to_point.x == 100  # Error: Cannot access member "x" for typ
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | CDE-TST-009-C-01 | Verify that the full test suite passes Pyright type checking in `standard` mode with 0 errors. | Tool | `poetry run pyright tests/` |
+
+---
+
+## CDE-TST-010 Dedicated Directory Structure for Agent Skill and Tooling Tests
+**Description:** Tests for agent skills, development tooling, and transcript analyzers must reside under `tests/skills/` following `test_<skill_name_or_tool>.py`. They are strictly isolated from engine runtime functional tests under `tests/functional/` and must not be counted against engine runtime code coverage (`src/pacframework/`). Skill tests must use synthetic mock files or temporary directories (`tmp_path`) and must not depend on live mutable workspaces.
+
+### Examples
+#### Good
+> [!TIP]
+> Agent skill tests located directly under `tests/skills/` using synthetic test archives.
+```text
+tests/skills/test_analyze_task_efficiency.py
+tests/skills/test_lpcg_builder.py
+```
+
+#### Bad
+> [!WARNING]
+> Placing skill or agent tooling tests directly inside `tests/functional/unit/` (violating mirrored `src/` layout) or loose in `tests/`.
+```text
+tests/functional/skills/test_analyze_task_efficiency.py
+tests/test_analyze_task_efficiency.py
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-010-C-01 | Verify all test files under `tests/skills/` follow `test_*.py` and isolate skill fixtures from engine resources. | Test | `tests/compliance/code/test_test_structure.py::test_skill_tests_naming_and_isolation` |

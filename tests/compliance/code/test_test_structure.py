@@ -226,3 +226,36 @@ def test_functional_tests_resource_isolation() -> None:
                 )
 
     assert not violations, "Functional tests must isolate test resources in tests/resources/:\n" + "\n".join(violations)
+
+
+@pytest.mark.compliance("CDE-TST-010-C-01")
+def test_skill_tests_naming_and_isolation() -> None:
+    """Verifies that tests under tests/skills/ follow test_*.py naming and do not reference production assets."""
+    skill_tests_dir = PROJECT_ROOT / "tests" / "skills"
+    if not skill_tests_dir.exists():
+        return
+
+    violations: list[str] = []
+    for test_file in skill_tests_dir.rglob("*.py"):
+        if test_file.name == "__init__.py":
+            continue
+
+        if not test_file.name.startswith("test_"):
+            violations.append(f"Skill test file '{test_file.name}' does not start with 'test_'.")
+            continue
+
+        with Path(test_file).open(encoding="utf-8") as f:
+            content = f.read()
+
+        lines = content.splitlines()
+        for idx, line in enumerate(lines, start=1):
+            stripped = line.strip()
+            if stripped.startswith("#"):
+                continue
+            if 'PROJECT_ROOT / "assets"' in line or 'PROJECT_ROOT / "data"' in line:
+                violations.append(
+                    f"{test_file.name}:{idx} directly references production assets/data: '{stripped}'. "
+                    "Use temporary directories (tmp_path) or synthetic fixtures."
+                )
+
+    assert not violations, "Skill test structure and isolation violations:\n" + "\n".join(violations)

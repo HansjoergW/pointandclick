@@ -2,7 +2,7 @@
 id: TASK-114
 title: Implement analyze-task-efficiency Skill and Transcript Log Analysis Tooling
 type: task
-status: READY_TO_IMPLEMENT
+status: active
 task_type: FEATURE_IMPLEMENTATION
 description: Implement a specialized ASE skill and script to audit archived conversation logs (transcript.jsonl in TASK-XXX-logs.zip), detecting redundant file inspections, cognitive bottlenecks, error loops, and optimization potentials for new skills, indices, or model allocations.
 tags: [task, skill, efficiency, token-optimization, transcript-analysis, ase-framework]
@@ -17,7 +17,7 @@ references:
 # TASK-114: Implement analyze-task-efficiency Skill and Transcript Log Analysis Tooling
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** ACTIVE
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: null
@@ -107,10 +107,10 @@ The goal of this task is to create:
 ### 2. Implementation Checklist & Files Changed
 
 #### Phase 1: Guidelines & Infrastructure
-- [ ] **Guidelines & Compliance Tests**
-  - [MODIFY] `docs/engineering/guidelines/code/test_structure_guideline.md`
-  - [MODIFY] `tests/compliance/code/test_test_structure.py`
-  - [MODIFY] `run_qa.py`
+- [x] **Guidelines & Compliance Tests**
+  - [MODIFY] `docs/engineering/guidelines/code/test_structure_guideline.md` (Added CDE-TST-010 for `tests/skills/`)
+  - [MODIFY] `tests/compliance/code/test_test_structure.py` (Added `test_skill_tests_naming_and_isolation` compliance check)
+  - [MODIFY] `run_qa.py` (Added independent check for `tests/skills/` without affecting `--cov=src`)
 
 #### Phase 2: Skill Source Code Changes
 - [ ] **Component: Agent Skills & Tooling**
@@ -122,7 +122,11 @@ The goal of this task is to create:
   - [NEW] `tests/skills/test_analyze_task_efficiency.py`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 Completed:**
+  - Added engineering rule `CDE-TST-010` to `docs/engineering/guidelines/code/test_structure_guideline.md`.
+  - Added compliance test `test_skill_tests_naming_and_isolation` in `tests/compliance/code/test_test_structure.py`.
+  - Updated `run_qa.py` to conditionally execute `pytest tests/skills/` without mutating or polluting `--cov=src` calculation.
+  - Verified compliance tests pass cleanly (`poetry run pytest tests/compliance/code/test_test_structure.py`).
 
 ---
 

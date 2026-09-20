@@ -127,7 +127,21 @@ def main() -> None:
             [sys.executable, "-m", "pytest", "tests/compliance/", "-v", "--tb=short"],
             ".",
         ),
-        # Demo Game Checks (Isolated demo_game/ context)
+    ]
+
+    # Skill Tests (Executed independently when tests/skills/ exists)
+    if Path("tests/skills").exists() and any(Path("tests/skills").glob("test_*.py")):
+        checks.append(
+            (
+                "Pytest Agent Skills",
+                [sys.executable, "-m", "pytest", "tests/skills/", "-v", "--tb=short"],
+                ".",
+            )
+        )
+
+    checks.extend(
+        [
+            # Demo Game Checks (Isolated demo_game/ context)
         (
             "Ruff Format Check (Demo Game)",
             [demo_python, "-m", "ruff", "format", "--check", "src/", "tests/"],
