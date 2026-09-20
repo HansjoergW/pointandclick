@@ -6,6 +6,10 @@ from typing import Any, Literal
 import arcade
 from pydantic import Field, field_validator
 
+from pacframework.core.navigation.controllers.destination import DestinationMovementConfig
+from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
+from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
+from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
 from pacframework.core.navigation.geometry import BoundingBox, Point
 from pacframework.core.registries.drawable import drawable_registry
 from pacframework.core.registries.movement import movement_registry
@@ -14,6 +18,7 @@ from pacframework.core.scene.drawings import (
     PerspectiveScalingModel,
 )
 from pacframework.core.scene.entities import MovingEntity
+from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.rendering.drawables.base import BaseDrawable
 from pacframework.rendering.static_image_renderer import StaticImageRenderer
 
@@ -48,7 +53,7 @@ class MovingImageDrawingModel(DrawingBaseModel):
     @property
     def effective_render_y_offset(self) -> float:
         """Return movement render_y_offset if configured (> 0.0), else drawing-level render_y_offset."""
-        movement_offset = getattr(self.movement, "render_y_offset", 0.0)
+        movement_offset = self.movement.render_y_offset if isinstance(self.movement, EllipseMovementConfig) else 0.0
         # Check if offset is non-zero within floating-point tolerance (epsilon = 1e-6)
         if abs(movement_offset) > 1e-6:
             return float(movement_offset)
@@ -64,9 +69,9 @@ class MovingImageDrawable(BaseDrawable):
 
     config_model = MovingImageDrawingModel
 
-    def __init__(self, *, model: MovingImageDrawingModel, scene_manager: Any = None) -> None:
+    def __init__(self, *, model: MovingImageDrawingModel, scene_manager: SceneManager | None = None) -> None:
         self.model: MovingImageDrawingModel = model
-        self.scene_manager: Any = scene_manager
+        self.scene_manager: SceneManager | None = scene_manager
         self.entity: MovingEntity | None = None
         self._texture: arcade.Texture | None = None
 
@@ -86,6 +91,31 @@ class MovingImageDrawable(BaseDrawable):
         """
         return cls(model=config, scene_manager=scene_manager)
 
+    def ensure_entity(self) -> None:
+        """Register or synchronize entity in scene manager."""
+        self._ensure_entity()
+
+    @property
+    def position(self) -> Point | None:
+        """Return position of the entity."""
+        return self.entity.position if self.entity else None
+
+    @staticmethod
+    def _resolve_spawn_position(*, movement_model: Any) -> Point:
+        """Extract initial spawn point according to concrete movement configuration type."""
+        if isinstance(movement_model, PatrolMovementConfig) and movement_model.waypoints:
+            first_wp = movement_model.waypoints[0]
+            return Point(x=float(first_wp.x), y=float(first_wp.y))
+        if isinstance(movement_model, EllipseMovementConfig):
+            return Point(
+                x=float(movement_model.center.x) + float(movement_model.radius_x), y=float(movement_model.center.y)
+            )
+        if isinstance(movement_model, StationaryMovementConfig):
+            return Point(x=float(movement_model.position.x), y=float(movement_model.position.y))
+        if isinstance(movement_model, DestinationMovementConfig) and movement_model.target is not None:
+            return Point(x=float(movement_model.target.x), y=float(movement_model.target.y))
+        return Point(x=0.0, y=0.0)
+
     def _ensure_entity(self) -> None:
         if self.entity is not None:
             if self.model.id and self.scene_manager:
@@ -102,20 +132,7 @@ class MovingImageDrawable(BaseDrawable):
             render_y_offset=self.model.effective_render_y_offset,
         )
 
-        # Determine spawn start position
-        waypoints = getattr(movement_model, "waypoints", None)
-        center = getattr(movement_model, "center", None)
-        radius_x = getattr(movement_model, "radius_x", None)
-        position = getattr(movement_model, "position", None)
-
-        if waypoints:
-            start_pos = Point(x=float(waypoints[0].x), y=float(waypoints[0].y))
-        elif center is not None and radius_x is not None:
-            start_pos = Point(x=float(center.x) + float(radius_x), y=float(center.y))
-        elif position is not None:
-            start_pos = Point(x=float(position.x), y=float(position.y))
-        else:
-            start_pos = Point(x=0.0, y=0.0)
+        start_pos = self._resolve_spawn_position(movement_model=movement_model)
 
         self.entity = MovingEntity(
             position=start_pos,
@@ -125,7 +142,7 @@ class MovingImageDrawable(BaseDrawable):
             animator=None,
             draw_shadow=self.model.draw_shadow,
             render_y_offset=self.model.effective_render_y_offset,
-            perspective_scaling=getattr(self.model, "perspective_scaling", None),
+            perspective_scaling=self.model.perspective_scaling,
             movement_controller=controller,
         )
         if self.model.id and self.scene_manager:
@@ -165,7 +182,7 @@ class MovingImageDrawable(BaseDrawable):
                 logger.debug("Failed to load texture for %s: %s", self.model.image, e)
                 return
 
-        current_scale = getattr(self.entity, "current_scale", self.entity.scale)
+        current_scale = self.entity.current_scale
         width = self.model.width * current_scale
         height = self.model.height * current_scale
         render_y = self.entity.y + self.entity.render_y_offset

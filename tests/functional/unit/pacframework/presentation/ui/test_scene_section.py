@@ -1,9 +1,11 @@
 from pathlib import Path
 
-from pacframework.core.navigation.geometry import BoundingBox, Point, Polygon
+from pacframework.core.events.bus import EventBus
+from pacframework.core.navigation.geometry import BoundingBox, Dimension, Point, Polygon
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
 from pacframework.core.scene.scene_manager import SceneManager
+from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.ui.scene_section import SceneSection
 from pacframework.rendering.drawables.player import PlayerDrawable
 from pacframework.rendering.drawables.static_image import StaticImageDrawable, StaticImageDrawingModel
@@ -13,13 +15,33 @@ SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
 ASSETS_PATH = TEST_RESOURCES_DIR
 
 
+def _make_scene_section(
+    *,
+    scene_manager: SceneManager,
+    player: PlayerCharacterEntity,
+    camera_controller: CameraController | None = None,
+    event_bus: EventBus | None = None,
+) -> SceneSection:
+    cam = camera_controller or CameraController(
+        viewport_size=Dimension(width=800, height=600),
+        world_size=Dimension(width=800, height=600),
+    )
+    bus = event_bus or EventBus()
+    return SceneSection(
+        scene_manager=scene_manager,
+        player=player,
+        camera_controller=cam,
+        event_bus=bus,
+    )
+
+
 class TestSceneSection:
     """Unit tests for SceneSection."""
 
     def test_z_order_sorting(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(position=Point(x=100, y=100))  # ground_pivot = 100 - 10 = 90
-        section = SceneSection(scene_manager=sm, player=player)
+        section = _make_scene_section(scene_manager=sm, player=player)
 
         scene = SceneModel(
             id="mock_street",
@@ -85,7 +107,7 @@ class TestSceneSection:
     def test_load_scene_textures(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(position=Point(x=100, y=100))
-        section = SceneSection(scene_manager=sm, player=player)
+        section = _make_scene_section(scene_manager=sm, player=player)
         sm.load_scene(scene_id="scene_primary")
         section._update_scene_assets()
 
@@ -95,7 +117,7 @@ class TestSceneSection:
     def test_draw_scene_layers(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(position=Point(x=100, y=100))
-        section = SceneSection(scene_manager=sm, player=player)
+        section = _make_scene_section(scene_manager=sm, player=player)
         sm.load_scene(scene_id="scene_primary")
         section.draw_background(screen_width=640, screen_height=360)
         section.draw_foreground(screen_width=640, screen_height=360)
@@ -103,7 +125,7 @@ class TestSceneSection:
     def test_debug_mode_toggle(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(position=Point(x=100, y=100))
-        section = SceneSection(scene_manager=sm, player=player)
+        section = _make_scene_section(scene_manager=sm, player=player)
         assert section.debug_mode is False
         section.debug_mode = True
         assert section.debug_mode is True
@@ -114,7 +136,7 @@ class TestSceneSection:
         win = arcade.Window(width=640, height=360, visible=False)
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(position=Point(x=100, y=100))
-        section = SceneSection(scene_manager=sm, player=player)
+        section = _make_scene_section(scene_manager=sm, player=player)
         sm.load_scene(scene_id="scene_primary")
         section.draw_debug()
         section.debug_mode = True
@@ -124,7 +146,7 @@ class TestSceneSection:
     def test_mouse_press_hotspot_and_walkable(self):
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(position=Point(x=100, y=50))
-        section = SceneSection(scene_manager=sm, player=player)
+        section = _make_scene_section(scene_manager=sm, player=player)
         sm.load_scene(scene_id="scene_primary")
 
         action_records = []
@@ -143,7 +165,7 @@ class TestSceneSection:
 
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(position=Point(x=100, y=100))
-        section = SceneSection(scene_manager=sm, player=player)
+        section = _make_scene_section(scene_manager=sm, player=player)
 
         assert section.debug_mode is False
         section.on_key_press(arcade.key.F3, 0)
@@ -158,7 +180,7 @@ class TestSceneSection:
         event_bus = EventBus()
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(position=Point(x=100, y=50))
-        section = SceneSection(scene_manager=sm, player=player, event_bus=event_bus)
+        section = _make_scene_section(scene_manager=sm, player=player, event_bus=event_bus)
 
         assert section.debug_mode is False
         event_bus.publish(event=ToggleDebugModeRequestedEvent())
@@ -172,7 +194,7 @@ class TestSceneSection:
         win = arcade.Window(width=640, height=360, visible=False)
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(position=Point(x=100, y=50))
-        section = SceneSection(scene_manager=sm, player=player)
+        section = _make_scene_section(scene_manager=sm, player=player)
         sm.load_scene(scene_id="scene_primary")
         section.debug_mode = True
 
@@ -189,7 +211,7 @@ class TestSceneSection:
         win = arcade.Window(width=640, height=360, visible=False)
         sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
         player = PlayerCharacterEntity(position=Point(x=100, y=50))
-        section = SceneSection(scene_manager=sm, player=player)
+        section = _make_scene_section(scene_manager=sm, player=player)
         sm.load_scene(scene_id="scene_primary")
 
         # Set explicit world bounds on scene

@@ -1,6 +1,6 @@
 """Player character drawable adapter for scene rendering."""
 
-from pacframework.core.navigation.geometry import Drawable
+from pacframework.core.navigation.geometry import Drawable, Point
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.rendering.entity_sprite_renderer import EntitySpriteRenderer
 
@@ -10,6 +10,11 @@ class PlayerDrawable(Drawable):
 
     def __init__(self, *, player: PlayerCharacterEntity) -> None:
         self.player: PlayerCharacterEntity = player
+
+    @property
+    def position(self) -> Point | None:
+        """Get the position of the player character entity."""
+        return self.player.position
 
     def get_ground_pivot(self) -> int:
         """Get the Y coordinate of the player ground pivot point.

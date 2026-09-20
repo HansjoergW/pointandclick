@@ -96,6 +96,7 @@ class TestCameraZoomEffects:
         view.dialog_ui = MagicMock()
         view.inventory = MagicMock()
         view.ink_runner = MagicMock()
+        view.ink_event_registry = None
         view.scene_manager = DummyEntityResolver()
 
         view.player = view.scene_manager.get_entity(entity_id="player")
@@ -110,7 +111,8 @@ class TestCameraZoomEffects:
 
         event_bus = EventBus()
         view.event_bus = event_bus
-        view.narrative_coordinator = NarrativeCoordinator(view=view, event_bus=event_bus)
+        dialog_ui = MagicMock()
+        view.narrative_coordinator = NarrativeCoordinator(view=view, event_bus=event_bus, dialog_ui=dialog_ui)
 
         # Subscribe view camera handlers to event_bus
         event_bus.subscribe(event_type=CameraZoomRequestedEvent, handler=view._handle_camera_zoom)

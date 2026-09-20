@@ -39,34 +39,33 @@ class SaveLoadCoordinator:
         self,
         *,
         view: PACGameplayView,
-        event_bus: EventBus | None = None,
-        save_load_dialog: SaveLoadModalUI | None = None,
+        event_bus: EventBus,
+        save_load_dialog: SaveLoadModalUI,
     ) -> None:
         """Initialize SaveLoadCoordinator.
 
         Args:
             view: The parent PACGameplayView instance.
-            event_bus: Optional EventBus for decoupled pub/sub.
-            save_load_dialog: Optional SaveLoadModalUI instance.
+            event_bus: EventBus for decoupled pub/sub.
+            save_load_dialog: SaveLoadModalUI instance.
         """
         self.view = view
         self.event_bus = event_bus
         self.save_load_dialog = save_load_dialog
         self._pending_save_thumbnail: bytes | None = None
 
-        if self.event_bus is not None:
-            self.event_bus.subscribe(
-                event_type=SaveGameRequestedEvent,
-                handler=self._handle_save_game_request,
-            )
-            self.event_bus.subscribe(
-                event_type=LoadGameRequestedEvent,
-                handler=self._handle_load_game_request,
-            )
-            self.event_bus.subscribe(
-                event_type=OpenDialogRequestedEvent,
-                handler=self._handle_open_dialog_request,
-            )
+        self.event_bus.subscribe(
+            event_type=SaveGameRequestedEvent,
+            handler=self._handle_save_game_request,
+        )
+        self.event_bus.subscribe(
+            event_type=LoadGameRequestedEvent,
+            handler=self._handle_load_game_request,
+        )
+        self.event_bus.subscribe(
+            event_type=OpenDialogRequestedEvent,
+            handler=self._handle_open_dialog_request,
+        )
 
     def _handle_save_game_request(self, *, event: SaveGameRequestedEvent) -> None:
         self.save_game(slot_id=event.slot_id)
@@ -89,14 +88,14 @@ class SaveLoadCoordinator:
         view = self.view
         try:
             if view.window is not None:
-                modal_was_enabled = self.save_load_dialog is not None and self.save_load_dialog.enabled
-                if modal_was_enabled and self.save_load_dialog is not None:
+                modal_was_enabled = self.save_load_dialog.enabled
+                if modal_was_enabled:
                     self.save_load_dialog.enabled = False
                     view.on_draw()
 
                 img = arcade.get_image()
 
-                if modal_was_enabled and self.save_load_dialog is not None:
+                if modal_was_enabled:
                     self.save_load_dialog.enabled = True
                     view.on_draw()
 
@@ -112,18 +111,14 @@ class SaveLoadCoordinator:
         """Open the modal save dialog overlay after capturing a scene thumbnail."""
         view = self.view
         self._pending_save_thumbnail = self.capture_thumbnail_bytes()
-        dialog = self.save_load_dialog or getattr(view, "save_load_dialog", None)
-        if dialog is not None:
-            dialog.open(mode=SaveLoadMode.SAVE)
-            view.ui_manager.push_modal(modal=dialog)
+        self.save_load_dialog.open(mode=SaveLoadMode.SAVE)
+        view.ui_manager.push_modal(modal=self.save_load_dialog)
 
     def open_load_dialog(self) -> None:
         """Open the modal load dialog overlay."""
         view = self.view
-        dialog = self.save_load_dialog or getattr(view, "save_load_dialog", None)
-        if dialog is not None:
-            dialog.open(mode=SaveLoadMode.LOAD)
-            view.ui_manager.push_modal(modal=dialog)
+        self.save_load_dialog.open(mode=SaveLoadMode.LOAD)
+        view.ui_manager.push_modal(modal=self.save_load_dialog)
 
     def save_game(self, *, slot_id: str = "quicksave") -> Path:
         """Serialize and persist current gameplay state to a slot.
@@ -171,7 +166,7 @@ class SaveLoadCoordinator:
         """
         view = self.view
         # Gracefully stop current scene audio before loading
-        if hasattr(view, "audio") and view.audio:
+        if view.audio is not None:
             view.audio.stop_music(fade_out_sec=0.0)
             view.audio.stop_ambience(fade_out_sec=0.0)
 

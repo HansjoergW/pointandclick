@@ -63,11 +63,8 @@ def handle_resume_entity(*, step: CutsceneStepResumeEntity, context: CutsceneCon
             entity.pop_movement_controller()
         entity.paused = False
 
-        # If the entity had a destination or patrol interrupted, ensure waypoint is active
-        ctrl = entity.movement_controller
-        set_patrol = getattr(ctrl, "_set_next_patrol_waypoint", None)
-        if hasattr(ctrl, "waypoints") and not ctrl.waypoints and callable(set_patrol):
-            set_patrol()
+        # If the entity had a destination or patrol interrupted, resume movement
+        entity.movement_controller.resume_movement()
     return StepExecutionResultModel(is_complete=True)
 
 

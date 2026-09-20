@@ -64,6 +64,12 @@ class Entity:
         self.scale: float = scale
         self.radius: float = radius
         self.ground_offset: float = ground_offset
+        self.render_y_offset: float = 0.0
+
+    @property
+    def current_scale(self) -> float:
+        """Get the current visual scale factor of the entity."""
+        return self.scale
 
     @property
     def position(self) -> Point:
@@ -79,12 +85,11 @@ class Entity:
         Returns:
             Tuple of (min_x, min_y, max_x, max_y) relative to entity (x, y).
         """
-        scale = getattr(self, "current_scale", self.scale)
-        r = self.radius * scale
+        r = self.radius * self.current_scale
         h = r * 4.0
         min_x = -max(r, min_size / 2.0)
         max_x = max(r, min_size / 2.0)
-        base_y = self.ground_offset + getattr(self, "render_y_offset", 0.0)
+        base_y = self.ground_offset + self.render_y_offset
         min_y = base_y
         max_y = base_y + max(h, min_size)
         return (min_x, min_y, max_x, max_y)
@@ -204,13 +209,12 @@ class MovingEntity(Entity):
     @property
     def on_arrival(self) -> Callable[[], None] | None:
         """Get the on_arrival callback from the active movement controller."""
-        return getattr(self.movement_controller, "on_arrival", None)
+        return self.movement_controller.on_arrival
 
     @on_arrival.setter
     def on_arrival(self, value: Callable[[], None] | None) -> None:
         """Set the on_arrival callback on the active movement controller."""
-        if hasattr(self.movement_controller, "on_arrival"):
-            self.movement_controller.on_arrival = value
+        self.movement_controller.on_arrival = value
 
     @property
     def current_direction(self) -> Direction:

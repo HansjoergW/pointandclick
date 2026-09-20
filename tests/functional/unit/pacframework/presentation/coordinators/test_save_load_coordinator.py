@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from pacframework.core.events.bus import EventBus
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.savegame.models import SaveGameDataModel, SaveMetadataModel
 from pacframework.presentation.coordinators.save_load_coordinator import SaveLoadCoordinator
@@ -28,7 +29,9 @@ def mock_view() -> MagicMock:
 
 
 def test_save_load_coordinator_save_game(mock_view: MagicMock) -> None:
-    coord = SaveLoadCoordinator(view=mock_view)
+    bus = EventBus()
+    mock_dialog = MagicMock()
+    coord = SaveLoadCoordinator(view=mock_view, event_bus=bus, save_load_dialog=mock_dialog)
     path = coord.save_game(slot_id="slot_1")
 
     assert path == Path("/saves/slot_1.json")
@@ -55,12 +58,13 @@ def test_save_load_coordinator_load_game(mock_view: MagicMock) -> None:
     from pacframework.core.events import EventBus, SceneChangeRequestedEvent
 
     bus = EventBus()
+    mock_dialog = MagicMock()
     received_events = []
     bus.subscribe(
         event_type=SceneChangeRequestedEvent,
         handler=lambda e: received_events.append(e),
     )
-    coord_with_bus = SaveLoadCoordinator(view=mock_view, event_bus=bus)
+    coord_with_bus = SaveLoadCoordinator(view=mock_view, event_bus=bus, save_load_dialog=mock_dialog)
     coord_with_bus.load_game(slot_id="slot_1")
 
     assert len(received_events) == 1
@@ -69,10 +73,12 @@ def test_save_load_coordinator_load_game(mock_view: MagicMock) -> None:
 
 
 def test_save_load_coordinator_dialogs(mock_view: MagicMock) -> None:
-    coord = SaveLoadCoordinator(view=mock_view)
+    bus = EventBus()
+    mock_dialog = MagicMock()
+    coord = SaveLoadCoordinator(view=mock_view, event_bus=bus, save_load_dialog=mock_dialog)
     coord.open_save_dialog()
-    mock_view.save_load_dialog.open.assert_called_once_with(mode=SaveLoadMode.SAVE)
-    mock_view.ui_manager.push_modal.assert_called_with(modal=mock_view.save_load_dialog)
+    mock_dialog.open.assert_called_once_with(mode=SaveLoadMode.SAVE)
+    mock_view.ui_manager.push_modal.assert_called_with(modal=mock_dialog)
 
     coord.open_load_dialog()
-    mock_view.save_load_dialog.open.assert_called_with(mode=SaveLoadMode.LOAD)
+    mock_dialog.open.assert_called_with(mode=SaveLoadMode.LOAD)

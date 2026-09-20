@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from pacframework.core.events.bus import EventBus
 from pacframework.core.navigation.geometry import Point
 from pacframework.presentation.coordinators.audio_coordinator import GameplayAudioCoordinator
 
@@ -22,7 +23,7 @@ def mock_view() -> MagicMock:
 
 
 def test_audio_coordinator_preload_audio(mock_view: MagicMock) -> None:
-    coord = GameplayAudioCoordinator(view=mock_view)
+    coord = GameplayAudioCoordinator(view=mock_view, event_bus=EventBus())
     mock_view.config.audio.preload_sounds = ["snd1.wav"]
     mock_view.config.audio.ui_click_sound = "click.wav"
     mock_view.config.audio.puzzle_solved_sound = None
@@ -35,7 +36,7 @@ def test_audio_coordinator_preload_audio(mock_view: MagicMock) -> None:
 
 
 def test_audio_coordinator_apply_scene_audio_with_music_and_ambience(mock_view: MagicMock) -> None:
-    coord = GameplayAudioCoordinator(view=mock_view)
+    coord = GameplayAudioCoordinator(view=mock_view, event_bus=EventBus())
     mock_scene = MagicMock()
     mock_scene.audio.music = "theme.ogg"
     mock_scene.audio.ambience = "wind.ogg"
@@ -52,7 +53,7 @@ def test_audio_coordinator_apply_scene_audio_with_music_and_ambience(mock_view: 
 
 
 def test_audio_coordinator_update_positional_emitters(mock_view: MagicMock) -> None:
-    coord = GameplayAudioCoordinator(view=mock_view)
+    coord = GameplayAudioCoordinator(view=mock_view, event_bus=EventBus())
     mock_view.scene_section._scenery_renderers = []
     mock_view.scene_manager.entities = {"npc": MagicMock(position=Point(x=200.0, y=100.0))}
 

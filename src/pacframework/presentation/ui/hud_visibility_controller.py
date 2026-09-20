@@ -54,7 +54,7 @@ class HUDVisibilityController:
         """
         # 1. Top Menu Bar Visibility
         if self.menu_ui is not None:
-            menu_height = getattr(self.menu_ui, "bar_height", 35)
+            menu_height = self.menu_ui.bar_height
             top_trigger_y = self.virtual_height - (menu_height // 2)
             top_hide_y = self.virtual_height - menu_height - 5
 
@@ -66,7 +66,7 @@ class HUDVisibilityController:
         # 2. Bottom Inventory Bar Visibility
         if self.inventory_ui is not None:
             if not self.is_dialog_active_fn():
-                inv_height = getattr(self.inventory_ui, "bar_height", 45)
+                inv_height = self.inventory_ui.bar_height
                 bot_trigger_y = inv_height // 3
                 bot_hide_y = inv_height
 

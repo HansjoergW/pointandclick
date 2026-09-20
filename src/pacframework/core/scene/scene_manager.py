@@ -13,6 +13,7 @@ from typing import Any
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.json.loader import SceneLoader
 from pacframework.core.navigation.geometry import Point, Polygon, create_ground_obstacle
+from pacframework.core.scene.entities import Entity
 from pacframework.core.scene.models import SceneModel
 
 logger = logging.getLogger(__name__)
@@ -67,7 +68,7 @@ class SceneManager:
         self.current_scene: SceneModel | None = None
         self.scenes_path: Path = Path(scenes_path)
         self.assets_path: Path = Path(assets_path)
-        self.entities: dict[str, Any] = {}
+        self.entities: dict[str, Entity] = {}
         self.condition_evaluator: Callable[[str], Any] | None = condition_evaluator
 
     @property
@@ -76,7 +77,7 @@ class SceneManager:
         return self.current_scene.id if self.current_scene else None
 
     def load_scene(self, *, scene_id: str) -> SceneModel:
-        """Load a scene definition using SceneLoader and set as active.
+        """Load and activate a scene by identifier.
 
         Args:
             scene_id: The scene identifier (e.g. 'room_street').
@@ -93,7 +94,7 @@ class SceneManager:
         logger.info("Activated scene: %s", scene_id)
         return scene
 
-    def register_entity(self, *, entity_id: str, entity: Any) -> None:
+    def register_entity(self, *, entity_id: str, entity: Entity) -> None:
         """Register an active visual scene entity (character, object, etc.).
 
         Args:
@@ -119,7 +120,7 @@ class SceneManager:
                 return entrance.position
         return fallback_point
 
-    def get_entity(self, *, entity_id: str) -> Any | None:
+    def get_entity(self, *, entity_id: str) -> Entity | None:
         """Retrieve a registered entity.
 
         Args:
@@ -156,25 +157,19 @@ class SceneManager:
 
         return hotspot.walk_to
 
-    def _check_entity_bbox_hit(self, *, entity: Any, rel_pt: Point) -> bool:
+    def _check_entity_bbox_hit(self, *, entity: Entity, rel_pt: Point) -> bool:
         """Check if relative point falls inside entity bounding box."""
-        bbox = None
-        if hasattr(entity, "get_relative_bounding_box") and callable(entity.get_relative_bounding_box):
-            try:
-                bbox = entity.get_relative_bounding_box()
-            except Exception:
-                bbox = None
-
-        if isinstance(bbox, (tuple, list)) and len(bbox) == 4:
-            min_x, min_y, max_x, max_y = bbox
-        else:
-            r = float(getattr(entity, "radius", 16.0))
-            h = r * 4.0
-            min_x, max_x, min_y, max_y = -r, r, 0.0, h
-
+        min_x, min_y, max_x, max_y = entity.get_relative_bounding_box()
         return min_x <= rel_pt.x <= max_x and min_y <= rel_pt.y <= max_y
 
-    def _check_dynamic_hotspot(self, *, hotspot: HotspotModel, x: float, y: float) -> bool:
+    def _check_dynamic_hotspot(
+        self,
+        *,
+        hotspot: HotspotModel,
+        position: Point | None = None,
+        x: float | None = None,
+        y: float | None = None,
+    ) -> bool:
         """Hit-test a dynamic hotspot attached to an entity."""
         if not hotspot.target_entity_id:
             return False
@@ -187,45 +182,55 @@ class SceneManager:
             )
             return False
 
-        rel_pt = Point(x=int(x - entity.x), y=int(y - entity.y))
+        pt_x = position.x if position is not None else (x if x is not None else 0.0)
+        pt_y = position.y if position is not None else (y if y is not None else 0.0)
+        rel_pt = Point(x=pt_x - entity.x, y=pt_y - entity.y)
         if hotspot.polygon:
             return hotspot.polygon.inside(target_point=rel_pt)
         return self._check_entity_bbox_hit(entity=entity, rel_pt=rel_pt)
 
-    def get_hotspot_at(self, *, position: Point) -> HotspotModel | None:
-        """Find a hotspot at the given screen coordinates.
+    def get_hotspot_at(
+        self,
+        *,
+        position: Point,
+    ) -> HotspotModel | None:
+        """Find the topmost active hotspot that contains the given coordinates.
+
+        Supports both standard static polygon hotspots and dynamic entity-attached hotspots.
 
         Args:
-            position: Point coordinate of the click.
+            position: Coordinate Point of the click.
 
         Returns:
-            The HotspotModel if found, None otherwise.
+            HotspotModel if hit, None otherwise.
         """
         if not self.current_scene:
             return None
 
-        for hotspot in self.current_scene.hotspots:
+        target_point = position
+
+        # Iterate in reverse order so topmost (latest defined) hotspots take priority
+        for hotspot in reversed(self.current_scene.hotspots):
+            if not hotspot.enabled:
+                continue
+
             if not evaluate_condition(condition=hotspot.visible_if, evaluator=self.condition_evaluator):
                 continue
 
+            # Dynamic hotspot attached to an entity
             if hotspot.target_entity_id:
-                if self._check_dynamic_hotspot(hotspot=hotspot, x=position.x, y=position.y):
-                    logger.debug(
-                        "Dynamic Hotspot hit: %s relative to %s at (%s, %s)",
-                        hotspot.id,
-                        hotspot.target_entity_id,
-                        position.x,
-                        position.y,
-                    )
+                if self._check_dynamic_hotspot(hotspot=hotspot, position=target_point):
                     return hotspot
-            elif hotspot.polygon and hotspot.polygon.inside(target_point=position):
-                logger.debug("Hotspot hit: %s at (%s, %s)", hotspot.id, position.x, position.y)
+                continue
+
+            # Standard static polygon hotspot
+            if hotspot.polygon and hotspot.polygon.inside(target_point=target_point):
                 return hotspot
 
         return None
 
     def get_active_obstacles(self) -> list[Polygon]:
-        """Collect all active obstacle polygons from drawings in the current scene.
+        """Generate obstacle polygons from blocking scene drawings and scenery objects.
 
         Returns:
             List of Polygon obstacles representing physical blocking areas at ground baselines.
@@ -235,7 +240,7 @@ class SceneManager:
 
         obstacles: list[Polygon] = []
         for drawing in self.current_scene.scenery.drawings:
-            if not getattr(drawing, "blocks_movement", False):
+            if not drawing.blocks_movement:
                 continue
 
             if not evaluate_condition(condition=drawing.visible_if, evaluator=self.condition_evaluator):
@@ -243,13 +248,13 @@ class SceneManager:
 
             # Check if drawing has a registered entity with ground pivot
             entity = self.get_entity(entity_id=drawing.id) if drawing.id else None
-            depth_y = float(getattr(drawing, "obstacle_depth_y", 6.0))
-            drawbox = getattr(drawing, "drawbox", None)
-            custom_w = getattr(drawing, "obstacle_width", None)
+            depth_y = float(drawing.obstacle_depth_y)
+            drawbox = drawing.drawbox
+            custom_w = drawing.obstacle_width
             width = float(custom_w) if custom_w is not None else None
 
             if drawbox is not None:
-                ground_offset = float(getattr(drawing, "ground_offset", 0.0))
+                ground_offset = float(drawing.ground_offset)
                 ground_pivot_y = (
                     float(entity.get_ground_pivot()) if entity else float(drawbox.bottom_left.y + ground_offset)
                 )
@@ -259,7 +264,7 @@ class SceneManager:
             elif entity:
                 ground_pivot_y = float(entity.get_ground_pivot())
                 # Use entity width / radius
-                ent_width = width if width is not None else float(getattr(entity, "radius", 16.0)) * 2.0
+                ent_width = width if width is not None else float(entity.radius) * 2.0
                 obstacles.append(
                     create_ground_obstacle(
                         center_x=float(entity.x),

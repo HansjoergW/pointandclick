@@ -38,6 +38,7 @@ class HotspotModel(BaseModel):
     visible_if: str | None = Field(
         default=None, description="Optional Ink variable condition (e.g. '!has_ring') for hotspot interactivity."
     )
+    enabled: bool = Field(default=True, description="Whether this hotspot is active for interaction.")
 
 
 __all__ = ["EntranceModel", "HotspotModel"]

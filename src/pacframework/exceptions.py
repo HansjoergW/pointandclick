@@ -93,3 +93,11 @@ class SaveSlotNotFoundError(SaveGameError):
     def __init__(self, *, slot_id: str) -> None:
         self.slot_id = slot_id
         super().__init__(message=f"Save slot '{slot_id}' not found")
+
+
+class UIComponentNotFoundError(EngineError):
+    """Raised when a required UI component is not registered in the UI manager."""
+
+    def __init__(self, *, element_type_name: str) -> None:
+        self.element_type_name = element_type_name
+        super().__init__(f"Required UI component not registered in UI manager: '{element_type_name}'")

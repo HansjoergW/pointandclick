@@ -2,6 +2,8 @@
 
 from pydantic import BaseModel, Field
 
+from pacframework.core.navigation.geometry import BoundingBox
+
 
 class DrawingBaseModel(BaseModel):
     """Base class for all drawings/animations in the scenery."""
@@ -18,6 +20,12 @@ class DrawingBaseModel(BaseModel):
     )
     obstacle_width: float | None = Field(
         default=None, description="Optional explicit width of the blocking footprint. Defaults to drawbox/entity width."
+    )
+    drawbox: BoundingBox | None = Field(
+        default=None, description="Optional bounding box coordinates for static drawings."
+    )
+    ground_offset: int = Field(
+        default=0, description="Visual Y draw offset added to determine the depth/sorting pivot."
     )
     model_config = {"populate_by_name": True}
 
