@@ -115,7 +115,7 @@ The goal of this task is to create:
 #### Phase 2: Skill Source Code Changes
 - [x] **Component: Agent Skills & Tooling**
   - [NEW] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
-  - [ ] `.agents/skills/analyze-task-efficiency/SKILL.md`
+  - [x] `.agents/skills/analyze-task-efficiency/SKILL.md`
 
 #### Phase 3: Test Code Changes
 - [x] **Skill Tests**
@@ -137,6 +137,9 @@ The goal of this task is to create:
   - Updated `pyrightconfig.json` and `pyproject.toml` to recognize the new skill script path in type checking.
   - Formatted and validated against Ruff linter.
   - Executed full QA suite (`poetry run python run_qa.py`): All checks including `Pytest Agent Skills` passed.
+- **WP4 Completed:**
+  - Created `.agents/skills/analyze-task-efficiency/SKILL.md` with complete trigger documentation, CLI workflow, metrics interpretation, and report structure.
+  - Executed verification run against real historical task archives (`--recent 3`: TASK-119, TASK-118, TASK-117), validating exact extraction of step types, tool distributions, and bottleneck recommendations.
 
 ---
 
