@@ -21,16 +21,14 @@ from pacframework.core.events import (
     TogglePauseRequestedEvent,
 )
 from pacframework.core.navigation.geometry import Updatable
-from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.commands.base import CommandContext
 from pacframework.presentation.commands.dispatcher import CommandDispatcher
+from pacframework.presentation.context import PresentationContext
 from pacframework.presentation.coordinators.audio_coordinator import GameplayAudioCoordinator
 from pacframework.presentation.coordinators.interaction_coordinator import InteractionCoordinator
 from pacframework.presentation.coordinators.narrative_coordinator import NarrativeCoordinator
 from pacframework.presentation.coordinators.save_load_coordinator import SaveLoadCoordinator
 from pacframework.presentation.coordinators.scene_coordinator import SceneTransitionCoordinator
-from pacframework.presentation.ui.hud_visibility_controller import HUDVisibilityController
-from pacframework.presentation.ui.manager import PriorityUIManager
 from pacframework.presentation.ui.pause_dialog import PauseModalUI
 from pacframework.presentation.ui.protocols import DialogUIProtocol
 from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
@@ -47,17 +45,13 @@ class PACGameplayView(arcade.View):
         self,
         *,
         context: GameContext,
-        ui_manager: PriorityUIManager,
-        hud_controller: HUDVisibilityController,
-        camera_controller: CameraController,
+        presentation: PresentationContext,
     ) -> None:
-        """Initialize the PACGameplayView with a GameContext and PriorityUIManager.
+        """Initialize the PACGameplayView with a GameContext and PresentationContext.
 
         Args:
             context: Pre-constructed GameContext holding all core engine subsystems.
-            ui_manager: PriorityUIManager for modal and bar input dispatching.
-            hud_controller: HUDVisibilityController for edge-hover visibility.
-            camera_controller: CameraController managing world viewport panning and zoom.
+            presentation: Pre-constructed PresentationContext holding presentation-layer dependencies.
         """
         try:
             super().__init__()
@@ -65,6 +59,7 @@ class PACGameplayView(arcade.View):
             self.window = None  # type: ignore[assignment]
 
         self.context: GameContext = context
+        self.presentation: PresentationContext = presentation
         self.config: PACGameConfig = context.config
 
         # Subsystem references exposed for presentation/gameplay layer
@@ -81,9 +76,9 @@ class PACGameplayView(arcade.View):
         self.input_action_registry = self.context.input_action_registry
         self.cutscene_runner = self.context.cutscene_runner
 
-        self.ui_manager = ui_manager
-        self.hud_controller = hud_controller
-        self.camera_controller = camera_controller
+        self.ui_manager = presentation.ui_manager
+        self.hud_controller = presentation.hud_controller
+        self.camera_controller = presentation.camera_controller
         self.playtime_seconds: float = 0.0
 
         # Initialize focused presentation coordinators wired to EventBus

@@ -46,6 +46,7 @@ from pacframework.core.savegame import SaveGameManager
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.camera_controller import CameraController
+from pacframework.presentation.context import PresentationContext
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.hud_visibility_controller import HUDVisibilityController
@@ -256,11 +257,15 @@ class GameEnvironmentBuilder:
                 or resolved_ui_manager.has_active_modal()
             )
 
-        view = PACGameplayView(
-            context=ctx,
+        presentation_ctx = PresentationContext(
             ui_manager=resolved_ui_manager,
             hud_controller=hud_controller,
             camera_controller=camera_controller,
+        )
+
+        view = PACGameplayView(
+            context=ctx,
+            presentation=presentation_ctx,
         )
         return view
 
