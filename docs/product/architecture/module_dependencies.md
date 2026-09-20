@@ -92,12 +92,19 @@ classDiagram
 
     class GameplayView {
         +GameContext context
+        +PresentationContext presentation
         +PriorityUIManager ui_manager
         +HUDVisibilityController hud_controller
         +SceneSection scene_section
         +CameraController camera_controller
         +setup()
         +on_key_press(symbol, modifiers)
+    }
+
+    class PresentationContext {
+        +PriorityUIManager ui_manager
+        +HUDVisibilityController hud_controller
+        +CameraController camera_controller
     }
 
     class HUDVisibilityController {

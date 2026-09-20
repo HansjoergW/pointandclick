@@ -55,20 +55,17 @@ graph TD
 Um Unit-Tests ohne Display zu ermöglichen und UI-Elemente austauschbar zu machen, registriert der `GameEnvironmentBuilder` alle Overlays im `PriorityUIManager`. Die `PACGameplayView` hält keine direkten UI-Referenzen mehr, sondern delegiert die Steuerung an `HUDVisibilityController` und koordinierende EventBus-Handler:
 
 ```python
-# Presentation UI Bundling & HUD Controller
-hud_controller = HUDVisibilityController(
-    menu_ui=menu_ui,
-    inventory_ui=inventory_ui,
-    is_dialog_active_fn=lambda: dialog_ui.is_visible,
-    virtual_height=config.virtual_height,
+# Presentation UI Bundling, HUD Controller & PresentationContext
+presentation = PresentationContext(
+    ui_manager=ui_manager,
+    hud_controller=hud_controller,
+    camera_controller=camera_controller,
 )
 
 # Übergabe an den Spiel-View
 view = PACGameplayView(
     context=context,
-    ui_manager=ui_manager,
-    hud_controller=hud_controller,
-    camera_controller=camera_controller,
+    presentation=presentation,
 )
 ```
 

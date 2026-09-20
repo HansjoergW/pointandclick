@@ -2,11 +2,11 @@
 id: TASK-116
 title: Introduce PresentationContext to Encapsulate Presentation Dependencies for PACGameplayView
 type: task
-status: planned
+status: validating
 task_type: REFACTORING
 description: Encapsulate PriorityUIManager, HUDVisibilityController, and CameraController into a dedicated PresentationContext value container, simplifying PACGameplayView initialization while preserving clean architecture layer boundaries.
 tags: [task, presentation, context, refactoring, gameplay-view, clean-architecture]
-conversation_id: "b0ed1841-101c-4a41-9f03-abe98b31202a"
+conversation_id: "de405001-c358-4cda-afb1-1bf6e5dce009"
 references:
   requirement: null
   bug_report: null
@@ -16,7 +16,7 @@ references:
 # TASK-116: Introduce PresentationContext to Encapsulate Presentation Dependencies for PACGameplayView
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: null
@@ -86,34 +86,55 @@ Because presentation-level classes cannot be moved into `GameContext` without vi
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Presentation Context**
+- [x] **Component: Presentation Context**
   - [NEW] `src/pacframework/presentation/context.py`
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
   - [MODIFY] `src/pacframework/builder/environment_builder.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW] `tests/functional/unit/pacframework/presentation/test_presentation_context.py`
-  - [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py`
+- [x] **Unit Tests**
+  - [NEW] `tests/functional/unit/pacframework/presentation/test_context.py`
   - [MODIFY] `tests/functional/unit/pacframework/builder/test_environment_builder.py`
 
 ### 3. Execution Log / Notes
-*(To be filled during task execution)*
+- Created `PresentationContext` dataclass with `frozen=True, kw_only=True` containing `ui_manager`, `hud_controller`, and `camera_controller`.
+- Updated `PACGameplayView.__init__` to accept `*, context: GameContext, presentation: PresentationContext`.
+- Kept `self.ui_manager`, `self.hud_controller`, and `self.camera_controller` exposed on `PACGameplayView` from `presentation` for compatibility and direct view operations.
+- Updated `GameEnvironmentBuilder.build()` to instantiate `PresentationContext` and pass it to `PACGameplayView`.
+- Added unit test `test_context.py` (mirrors `presentation/context.py`) and updated `test_environment_builder.py`.
+- Updated architecture documentation (`docs/product/architecture/subsystems/ui_and_inventory.md` and `docs/product/architecture/module_dependencies.md`).
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] `poetry run python run_qa.py` (Formatting, Ruff Linting, Pyright Type Checking, Pytest Coverage >= 90%).
+- [x] `poetry run python run_qa.py` (Formatting, Ruff Linting, Pyright Type Checking, Pytest Coverage >= 90%).
 
 ### 2. Compliance Check
-- [ ] Zero positional arguments enforced (`kw_only=True`).
-- [ ] Core layer does not import Presentation layer.
-- [ ] All tests pass.
+- [x] Zero positional arguments enforced (`kw_only=True`).
+- [x] Core layer does not import Presentation layer.
+- [x] All tests pass.
 
 ### 3. Test & Verification Output
-*(To be filled during task execution)*
+```text
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
+```
 
 ---
 

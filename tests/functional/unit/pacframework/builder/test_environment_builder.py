@@ -66,3 +66,7 @@ def test_build_gameplay_view(test_config: PACGameConfig):
     assert view.inventory == view.context.inventory
     assert view.player == view.context.player
     assert view.audio == view.context.audio
+    assert view.presentation is not None
+    assert view.ui_manager is view.presentation.ui_manager
+    assert view.hud_controller is view.presentation.hud_controller
+    assert view.camera_controller is view.presentation.camera_controller
