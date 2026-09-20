@@ -11,7 +11,8 @@
   "venv": ".venv",
   "extraPaths": [
     ".",
-    "src"
+    "src",
+    ".agents/skills/analyze-task-efficiency/scripts"
   ],
   "typeCheckingMode": "standard",
   "executionEnvironments": [
@@ -22,7 +23,8 @@
       "root": "tests",
       "extraPaths": [
         ".",
-        "src"
+        "src",
+        ".agents/skills/analyze-task-efficiency/scripts"
       ],
       "reportGeneralTypeIssues": "none",
       "reportPrivateUsage": "none",

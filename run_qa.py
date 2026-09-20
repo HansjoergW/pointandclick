@@ -142,32 +142,33 @@ def main() -> None:
     checks.extend(
         [
             # Demo Game Checks (Isolated demo_game/ context)
-        (
-            "Ruff Format Check (Demo Game)",
-            [demo_python, "-m", "ruff", "format", "--check", "src/", "tests/"],
-            "demo_game",
-        ),
-        (
-            "Ruff Lint Check (Demo Game)",
-            [demo_python, "-m", "ruff", "check", "src/", "tests/"],
-            "demo_game",
-        ),
-        (
-            "Pyright Type Check (Demo Game)",
-            [demo_python, "-m", "pyright"],
-            "demo_game",
-        ),
-        (
-            "Pytest Functional (Demo Game)",
-            [demo_python, "-m", "pytest", "tests/test_main.py", "-v", "--tb=short"],
-            "demo_game",
-        ),
-        (
-            "Pytest Compliance (Demo Game)",
-            [demo_python, "-m", "pytest", "tests/compliance/", "-v", "--tb=short"],
-            "demo_game",
-        ),
-    ]
+            (
+                "Ruff Format Check (Demo Game)",
+                [demo_python, "-m", "ruff", "format", "--check", "src/", "tests/"],
+                "demo_game",
+            ),
+            (
+                "Ruff Lint Check (Demo Game)",
+                [demo_python, "-m", "ruff", "check", "src/", "tests/"],
+                "demo_game",
+            ),
+            (
+                "Pyright Type Check (Demo Game)",
+                [demo_python, "-m", "pyright"],
+                "demo_game",
+            ),
+            (
+                "Pytest Functional (Demo Game)",
+                [demo_python, "-m", "pytest", "tests/test_main.py", "-v", "--tb=short"],
+                "demo_game",
+            ),
+            (
+                "Pytest Compliance (Demo Game)",
+                [demo_python, "-m", "pytest", "tests/compliance/", "-v", "--tb=short"],
+                "demo_game",
+            ),
+        ]
+    )
 
     results: list[CheckResult] = []
     for name, command, cwd in checks:
