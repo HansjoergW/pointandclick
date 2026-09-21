@@ -112,6 +112,7 @@ The goal of this task is to:
 - **Work Packages:**
   - **WP1: Codebase Index Specification, Generator Script, and Compliance Test**
     - Implement `scripts/update_code_index.py` using standard library (`ast`, `hashlib`, `pathlib`, `json`) to extract docstrings, symbols, and SHA-256 hashes.
+    - Integrate `update_code_index.py` into `run_qa.py` in the pre-check phase (analogous to `auto_format_codebase`), ensuring the index is automatically refreshed before running compliance checks.
     - Generate initial `docs/product/architecture/code_index.json`.
     - Implement `tests/compliance/architecture/test_code_index_sync.py`.
   - **WP2: Module Size Guideline & Enforcement**
@@ -137,7 +138,9 @@ The goal of this task is to:
 - [ ] **Component: Tooling & Architecture Index**
   - [NEW] `scripts/update_code_index.py`
   - [NEW] `docs/product/architecture/code_index.json`
+  - [MODIFY] `run_qa.py` (Pre-check auto-sync of codebase index)
   - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
+
 
 #### Guideline & Skill Changes
 - [ ] **Component: Guidelines & Directives**
