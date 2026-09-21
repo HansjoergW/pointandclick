@@ -55,6 +55,9 @@ python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py
 5. **Failed Commands:**
    - Detects test failures, syntax issues, or typecheck retries. Repeated failures signal missing pre-execution verification or environment assumptions.
 
+6. **AI Model Selection Tracking:**
+   - Detects and reports the AI model configuration used during the task (e.g. Gemini 3.8 Flash, Pro, etc.) to evaluate efficiency and tool usage patterns across different models.
+
 ---
 
 ## 3. Response Structure

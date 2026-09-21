@@ -90,11 +90,22 @@ def auto_format_codebase() -> None:
         subprocess.run([demo_python, "-m", "ruff", "check", "--fix", *existing_demo], cwd="demo_game")
 
 
+def auto_update_code_index() -> None:
+    """Auto-update codebase index (docs/product/architecture/code_index.json) before verification."""
+    print(f"\n{SEPARATOR}")
+    print("  Pre-Check: Auto-Updating Codebase Index")
+    print(SEPARATOR)
+    update_script = Path("scripts") / "update_code_index.py"
+    if update_script.exists():
+        subprocess.run([sys.executable, str(update_script)], cwd=".")
+
+
 def main() -> None:
     """Run all QA checks and print a summary."""
     # Optional: Allow --check-only flag for strict CI environments
     if "--check-only" not in sys.argv:
         auto_format_codebase()
+        auto_update_code_index()
 
     print(f"\n{SEPARATOR}")
     print("  Point & Click Adventure — QA Check")

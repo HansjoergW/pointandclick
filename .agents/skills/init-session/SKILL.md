@@ -31,6 +31,7 @@ Execute the following steps sequentially:
    - **Standalone Demo Game:** Implementation in `demo_game/` with `demo_game/src/game/main.py`.
    - **JSON Schemas:** Validation schemas in `data/schemas/`.
    - **Test Suite:** Engine tests in `tests/` (compliance + functional).
+3. Check `docs/product/architecture/code_index.json` as the canonical reference for all framework modules, layers, and symbols to avoid exploratory file search overhead.
 
 ### Step 2: Check Active, Planned, and Recent Tasks
 1. **Active Tasks:** Inspect `docs/engineering/tasks/active/`.
@@ -62,6 +63,7 @@ After collecting the context, provide a concise, structured status report to the
 
 **Architektur & Basis:**
 - **Framework (`src/pacframework/`):** Python 3.12, Arcade 3.0, Ink (`bink`), Pydantic v2.
+- **Codebase Index:** `docs/product/architecture/code_index.json` (automatisch synchronisiert).
 - **Demo Game (`demo_game/`):** Standalone-Referenzspiel.
 - **Qualitätssicherung:** `poetry run python run_qa.py` (Ruff, Pyright, Pytest >90% Coverage).
 

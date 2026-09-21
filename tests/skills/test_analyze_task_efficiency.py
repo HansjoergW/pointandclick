@@ -31,7 +31,10 @@ def synthetic_transcript_data() -> list[dict[str, object]]:
             "step_index": 0,
             "type": "USER_INPUT",
             "source": "USER_EXPLICIT",
-            "content": "Start task implementation",
+            "content": (
+                "Start task implementation\n<USER_SETTINGS_CHANGE>\nThe user changed setting "
+                "`Model Selection` from None to Gemini 3.8 Flash (Low).\n</USER_SETTINGS_CHANGE>"
+            ),
         },
         {
             "step_index": 1,
@@ -111,6 +114,7 @@ def test_transcript_analyzer_computes_accurate_metrics(synthetic_log_zip: Path) 
     assert report.tool_frequencies.get("replace_file_content") == 1
     assert report.failed_commands_count == 1
     assert report.orientation_tool_calls_before_first_edit == 4
+    assert report.models_used == ["Gemini 3.8 Flash (Low)"]
 
     # Check top inspected files
     assert len(report.top_inspected_files) == 1
@@ -170,6 +174,7 @@ def test_format_report_markdown(synthetic_log_zip: Path) -> None:
     md = format_report_markdown(reports=[report])
     assert "# Task Execution Efficiency & Audit Report" in md
     assert "## TASK-999" in md
+    assert "- **AI Model Selection:** Gemini 3.8 Flash (Low)" in md
     assert "- `view_file`: 4 (80.0%)" in md
     assert "### Top Inspected Files" in md
 

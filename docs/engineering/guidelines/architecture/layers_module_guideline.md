@@ -405,6 +405,33 @@ class ChangeSceneCommand:
 | ARC-LAY-011-C-01 | No production classes under `src/pacframework/` may invoke coordinator mutation methods (`change_scene`, `save_game`, `load_game`, `trigger_dialog_or_knot`) directly from outside the coordinator class. | Test | tests/compliance/architecture/test_reactive_encapsulation.py::test_no_direct_mutation_calls_on_coordinators |
 | ARC-LAY-011-C-02 | Coordinators must not contain defensive fallback branches that bypass the `event_bus` (e.g. `if self.event_bus is None:`). | Test | tests/compliance/architecture/test_reactive_encapsulation.py::test_no_event_bus_bypass_fallbacks_in_coordinators |
 
+---
+
+## ARC-LAY-012 Codebase Index Synchronization
+**Description:** All framework modules under `src/pacframework/` must be cataloged in the machine-readable codebase index (`docs/product/architecture/code_index.json`). Whenever framework modules are added, modified, or deleted, the codebase index must be updated (via `scripts/update_code_index.py` or the pre-check in `run_qa.py`) to maintain 100% hash integrity and prevent architectural drift.
+
+### Examples
+#### Good
+> [!TIP]
+> The codebase index is kept synchronized with all framework modules via deterministic tooling.
+```bash
+poetry run python scripts/update_code_index.py
+poetry run pytest tests/compliance/architecture/test_code_index_sync.py
+```
+
+#### Bad
+> [!WARNING]
+> Adding, modifying, or deleting framework modules without synchronizing `docs/product/architecture/code_index.json`.
+```bash
+# Code modified but code_index.json not updated, causing compliance test failure
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-012-C-01 | Verify `docs/product/architecture/code_index.json` exists and matches disk state and SHA-256 hashes for all framework modules. | Test | tests/compliance/architecture/test_code_index_sync.py |
+
+
 
 
 

@@ -38,11 +38,17 @@ This skill ensures that tasks are fully refined, designed, and frozen before the
     - Must existing classes, functions, or modules be moved or refactored to prevent layering violations?
     - Do architectural layer guidelines or automated compliance tests (`tests/compliance/architecture/`) need to be adapted, extended, or created before implementation?
 
-### 5. Present Review Results to User for Approval
-- Summarize all findings (gaps, contradictions, open questions, layering implications) and present them to the user.
+### 5. Evaluate Task Scope & Structure Work Packages (WP Heuristic)
+- **Task Scope Evaluation:** Assess the breadth of the planned task:
+  - If the task touches multiple architectural layers (e.g. `core` + `presentation` + `cli`) or modifies/creates more than 2–3 modules, structure Section I.3 into sequential Work Packages (`WP1`, `WP2`, `WP3`, ...).
+  - If the task scope is excessively broad or bundles unrelated features/refactorings, recommend splitting it into separate focused tasks.
+- **Target File Specificity:** Ensure Section I.3 lists concrete target file paths rather than vague descriptions, consulting `docs/product/architecture/code_index.json` to eliminate exploratory search overhead during coding.
+
+### 6. Present Review Results to User for Approval
+- Summarize all findings (gaps, contradictions, open questions, layering implications, work packages) and present them to the user.
 - The user must explicitly approve the task before it can proceed.
 - This step is mandatory — the review phase is collaborative and requires human alignment.
 
-### 6. Finalize Status Transition
-- Once the user approves and all Acceptance Criteria, Design Specs, and Layer checks are clarified and frozen, change the metadata status to `READY_TO_IMPLEMENT`.
+### 7. Finalize Status Transition
+- Once the user approves and all Acceptance Criteria, Design Specs, Work Packages, and Layer checks are clarified and frozen, change the metadata status to `READY_TO_IMPLEMENT`.
 - If the review reveals fundamental problems that require a full redefinition, move the task back to `PLANNED`.

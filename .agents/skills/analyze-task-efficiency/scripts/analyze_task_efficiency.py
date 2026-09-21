@@ -34,6 +34,7 @@ class TaskEfficiencyReport:
     top_inspected_files: list[FileInspectionStat]
     failed_commands_count: int
     orientation_tool_calls_before_first_edit: int
+    models_used: list[str] = field(default_factory=list)
     recommendations: list[str] = field(default_factory=list)
 
 
@@ -171,6 +172,7 @@ class TranscriptAnalyzer:
         failed_commands = 0
         first_edit_encountered = False
         orientation_calls = 0
+        models_used: list[str] = []
 
         for line in content.splitlines():
             line_str = line.strip()
@@ -184,6 +186,12 @@ class TranscriptAnalyzer:
 
             total_steps += 1
             step_type = entry.get("type", "")
+
+            raw_text = str(entry.get("content") or "")
+            if "Model Selection" in raw_text:
+                m = re.search(r"Model Selection.*?\bto\s+(.+?)\.\s*(?:[A-Z\n<]|$)", raw_text)
+                if m:
+                    models_used.append(m.group(1).strip())
 
             if step_type == "USER_INPUT":
                 user_turns += 1
@@ -213,6 +221,8 @@ class TranscriptAnalyzer:
 
         total_tools = sum(tool_counter.values())
 
+        unique_models = list(dict.fromkeys(models_used))
+
         recommendations = self._generate_recommendations(
             tool_counter=tool_counter,
             top_files=top_files,
@@ -230,6 +240,7 @@ class TranscriptAnalyzer:
             top_inspected_files=top_files,
             failed_commands_count=failed_commands,
             orientation_tool_calls_before_first_edit=orientation_calls,
+            models_used=unique_models,
             recommendations=recommendations,
         )
 
@@ -373,6 +384,8 @@ def format_report_markdown(*, reports: list[TaskEfficiencyReport]) -> str:
         )
         lines.append(ori_summary)
         lines.append(f"- **Failed Commands:** {rep.failed_commands_count}")
+        if rep.models_used:
+            lines.append(f"- **AI Model Selection:** {', '.join(rep.models_used)}")
         lines.append("")
         lines.append("### Tool Distribution")
         for tool, freq in sorted(rep.tool_frequencies.items(), key=lambda item: item[1], reverse=True):

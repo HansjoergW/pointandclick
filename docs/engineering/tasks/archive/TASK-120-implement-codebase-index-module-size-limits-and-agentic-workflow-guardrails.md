@@ -2,11 +2,11 @@
 id: TASK-120
 title: Implement Codebase Index, Module Size Limits, and Agentic Workflow Guardrails
 type: task
-status: ready_to_implement
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: Implement an automated codebase index with SHA-256 hash-based sync compliance verification, enforce module size limits to prevent god-modules, and introduce agentic workflow guardrails for task scoping, work packages, and targeted testing.
 tags: [task, architecture, code-index, compliance, ruff, guidelines, agentic-efficiency, task-scoping]
-conversation_id: "a4e48218-13dc-4cf4-9b93-068430368ab5"
+conversation_id: "7b36e2e4-e7df-4848-a576-89f9991c5a8e"
 references:
   requirement: null
   bug_report: null
@@ -17,7 +17,7 @@ references:
 # TASK-120: Implement Codebase Index, Module Size Limits, and Agentic Workflow Guardrails
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: null
@@ -29,8 +29,10 @@ references:
   - Preceding Tasks & Reports:
     - [docs/engineering/reports/analyze_tasks_103-119.md](../../../engineering/reports/analyze_tasks_103-119.md)
     - [docs/engineering/tasks/archive/TASK-114-implement-analyze-task-efficiency-skill.md](../../../engineering/tasks/archive/TASK-114-implement-analyze-task-efficiency-skill.md)
+  - Preceding Conversation:
+    - [TASK-120-preparation-logs.zip](../../archive/TASK-120-preparation-logs.zip) (Preparation conversation: `a4e48218-13dc-4cf4-9b93-068430368ab5`)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `a4e48218-13dc-4cf4-9b93-068430368ab5`
+  - **Conversation ID:** `7b36e2e4-e7df-4848-a576-89f9991c5a8e`
   - **Design & Thought Log:** null
   - **Preparation Logs Archive:** [TASK-120-preparation-logs.zip](../../archive/TASK-120-preparation-logs.zip)
   - **Execution Logs Archive:** [TASK-120-logs.zip](./TASK-120-logs.zip) (Created during archiving)
@@ -130,53 +132,77 @@ The goal of this task is to:
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source & Utility Code Changes
-- [ ] **Component: Tooling & Architecture Index**
+- [x] **Component: Tooling & Architecture Index**
   - [NEW] `scripts/update_code_index.py`
   - [NEW] `docs/product/architecture/code_index.json`
   - [MODIFY] `run_qa.py` (Pre-check auto-sync of codebase index)
   - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
 
-
 #### Guideline & Skill Changes
-- [ ] **Component: Guidelines & Directives**
-  - [MODIFY] `docs/engineering/guidelines/code/python_coding_guideline.md`
-  - [MODIFY] `.agents/AGENTS.md`
-  - [MODIFY] `.agents/skills/create-task/SKILL.md`
-  - [MODIFY] `.agents/skills/review-task/SKILL.md`
-  - [MODIFY] `.agents/skills/implement-task/SKILL.md`
-  - [MODIFY] `.agents/skills/analyze-task-efficiency/SKILL.md`
-
+- [x] **Component: Guidelines & Directives**
+  - [MODIFY] `docs/engineering/guidelines/code/python_coding_guideline.md` (Added rule `CDE-PYT-018: Module Size Limit`)
+  - [MODIFY] `docs/engineering/guidelines/architecture/layers_module_guideline.md` (Added rule `ARC-LAY-012: Codebase Index Synchronization`)
+  - [MODIFY] `docs/engineering/tasks/task_template.md` (Target Files & Work Packages in Section I.3)
+  - [MODIFY] `.agents/AGENTS.md` (Targeted Test First policy in Section 2 and 6)
+  - [MODIFY] `.agents/skills/create-task/SKILL.md` (Target Files & Work Packages in Section I.3)
+  - [MODIFY] `.agents/skills/review-task/SKILL.md` (Task Scope & WP heuristic in Step 5)
+  - [MODIFY] `.agents/skills/implement-task/SKILL.md` (Targeted Test First policy in Step 3)
+  - [MODIFY] `.agents/skills/analyze-task-efficiency/SKILL.md` (AI Model Selection metric in Section 2)
 
 #### Test Code Changes
-- [ ] **Compliance Tests**
+- [x] **Compliance Tests**
   - [NEW] `tests/compliance/architecture/test_code_index_sync.py`
   - [NEW] `tests/compliance/code/test_module_size.py`
+  - [MODIFY] `tests/skills/test_analyze_task_efficiency.py` (Unit tests for AI model extraction)
 
 ### 3. Execution Log / Notes
-<!-- To be populated during execution -->
+- Created `scripts/update_code_index.py` using standard library AST parsing to extract exported symbols, docstrings, and SHA-256 hashes with normalized LF line endings.
+- Added automatic pre-check execution to `run_qa.py` to keep `docs/product/architecture/code_index.json` continuously synchronized without manual intervention.
+- Formulated rule `CDE-PYT-018: Module Size Limit` (since CDE-PYT-010 through CDE-PYT-017 were already assigned) with automated compliance test `tests/compliance/code/test_module_size.py` enforcing the 400-line ceiling and recorded baseline whitelist for 8 legacy files.
+- Formulated rule `ARC-LAY-012: Codebase Index Synchronization` with automated compliance test `tests/compliance/architecture/test_code_index_sync.py`.
+- Updated agentic workflow skills (`review-task`, `create-task`, `implement-task`, `AGENTS.md`) to establish the Targeted Test First policy and WP heuristics.
+- Extended `analyze_task_efficiency.py` to parse and report AI model selections from conversation settings changes.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] Targeted test run for index sync: `poetry run pytest tests/compliance/architecture/test_code_index_sync.py`
-- [ ] Targeted test run for module size: `poetry run pytest tests/compliance/code/test_module_size.py`
-- [ ] Static Code Analysis & Full QA: `poetry run python run_qa.py`
+- [x] Targeted test run for index sync: `poetry run pytest tests/compliance/architecture/test_code_index_sync.py`
+- [x] Targeted test run for module size: `poetry run pytest tests/compliance/code/test_module_size.py`
+- [x] Static Code Analysis & Full QA: `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] All `src/` modules indexed and SHA-256 hashes verified.
-- [ ] All modules conform to the line size limit.
-- [ ] All QA checks pass.
+- [x] All `src/` modules indexed and SHA-256 hashes verified (`test_code_index_sync.py`).
+- [x] All modules conform to the line size limit (`test_module_size.py`).
+- [x] All QA checks pass (11 / 11 checks in `run_qa.py`).
 
 ### 3. Test & Verification Output
-<!-- Copy output here during QA -->
+```text
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
+```
 
 ---
 

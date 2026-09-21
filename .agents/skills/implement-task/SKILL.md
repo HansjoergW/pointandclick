@@ -31,9 +31,14 @@ Before writing any code:
 - Ensure every changed source file is backed by a corresponding test file entry.
 - Log any unexpected findings or deviations in Section II.3 (Execution Log / Notes).
 
-### 3. Verify via Quality Gate (Section III: QA)
+### 3. Iterative Verification: Targeted Test First
+- **Targeted Test First Policy:** During iterative coding and debugging, do NOT execute the monolithic `poetry run python run_qa.py` suite repeatedly.
+- Instead, run targeted pytest sub-suites or specific test files (e.g. `poetry run pytest tests/functional/test_specific.py -v`) and targeted lint/type checks (`ruff check`, `pyright`).
+- This minimizes execution time and avoids token waste during iterative fix loops.
+
+### 4. Verify via Quality Gate (Section III: QA)
 - Set the task status to `VALIDATING`.
-- Run the automated tests (`pytest`) and code linters/checkers (`ruff`, `black`).
-- Run the compliance checks to ensure layer boundaries are respected.
+- Run the full project verification suite: `poetry run python run_qa.py` (Linter, Formatter, Pyright Typechecker, Pytest with Coverage).
+- Run the compliance checks to ensure layer boundaries and guidelines are respected.
 - Copy the successful test output directly into Section III.3.
-- If verification fails, set the status back to `IN_PROGRESS`, fix the issues, and re-run.
+- If verification fails, set the status back to `IN_PROGRESS`, fix the issues using targeted testing, and re-run.

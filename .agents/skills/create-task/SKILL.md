@@ -91,6 +91,7 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
 - **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
 - **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
+- **Target Files & Work Packages:** [List concrete target file paths using docs/product/architecture/code_index.json; organize into WP1, WP2, ... if touching multiple subsystems]
 - **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
 
 ---

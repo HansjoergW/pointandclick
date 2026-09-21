@@ -1,0 +1,1233 @@
+{
+  "version": "1.0",
+  "generated_at": "2026-09-21T19:36:56.442847+00:00",
+  "modules": {
+    "src/pacframework/__init__.py": {
+      "summary": "Point & Click Framework Package.",
+      "layer": "core",
+      "hash": "sha256:15cd2c9721a1341ed6686bb5ba83607ea6dc10f33395614c3dcc7d343fa9e94f",
+      "symbols": [
+        "GameContext",
+        "GameEnvironmentBuilder",
+        "PACGameConfig",
+        "PACGameplayView",
+        "__version__"
+      ]
+    },
+    "src/pacframework/builder/environment_builder.py": {
+      "summary": "Environment Builder assembling GameContext, UI components, and PACGameplayView.",
+      "layer": "builder",
+      "hash": "sha256:91be482b009242f74fd668f1502d14e70029be3e30407c87860fc20b95b53a70",
+      "symbols": [
+        "GameEnvironmentBuilder"
+      ]
+    },
+    "src/pacframework/cli/__init__.py": {
+      "summary": "Command line interface package for PACFramework.",
+      "layer": "cli",
+      "hash": "sha256:b037819bb9897f8a98a1ccef98cfb9e331fb18b178ee36c7fa7e59d4d765a071",
+      "symbols": [
+        "cli"
+      ]
+    },
+    "src/pacframework/cli/__main__.py": {
+      "summary": "Executable entry point when invoked via python -m pacframework.cli.",
+      "layer": "cli",
+      "hash": "sha256:7069b7d444e9c73a1d260f67eb4036836589676ae1a964bb88a20f0837922a61",
+      "symbols": []
+    },
+    "src/pacframework/cli/commands/__init__.py": {
+      "summary": "Subcommands package for pacframework CLI.",
+      "layer": "cli",
+      "hash": "sha256:3f7fe70d2a925de3e3019a77a55c212d2040b378c42fa1016f9c1b3c18a3151e",
+      "symbols": []
+    },
+    "src/pacframework/cli/commands/info.py": {
+      "summary": "Information command displaying engine and environment metadata.",
+      "layer": "cli",
+      "hash": "sha256:3f91184814115f4adddf3f425ea7e843127560a6a6d8a5b73f49e4fdc812f1c7",
+      "symbols": [
+        "info_cmd"
+      ]
+    },
+    "src/pacframework/cli/commands/schema.py": {
+      "summary": "",
+      "layer": "cli",
+      "hash": "sha256:570ec8babfd6ff525cdba2ba0896394f7b33e47395da373c30fed1618ad47741",
+      "symbols": [
+        "SCHEMA_REGISTRY",
+        "export_cmd",
+        "schema_group"
+      ]
+    },
+    "src/pacframework/cli/main.py": {
+      "summary": "Main entry point and root command group for the PACFramework CLI.",
+      "layer": "cli",
+      "hash": "sha256:0d4833e2ede5754a0f6c2175ea89fc3c2e68b0bfc99c198e7e7a1c9c08033cd4",
+      "symbols": [
+        "cli",
+        "main"
+      ]
+    },
+    "src/pacframework/core/__init__.py": {
+      "summary": "",
+      "layer": "core",
+      "hash": "sha256:aea526c4692bc92c2cdc09a28aea6a926b2c6805fa9e230e165cf875aa459f29",
+      "symbols": []
+    },
+    "src/pacframework/core/assets/__init__.py": {
+      "summary": "Asset models and database management for pacframework.",
+      "layer": "core",
+      "hash": "sha256:85fdf1b8a9024e48a608db12cf93ade4ca433aff4bd7c8bd02a0f90d3673ff00",
+      "symbols": [
+        "AssetCatalogModel",
+        "AssetItemModel"
+      ]
+    },
+    "src/pacframework/core/assets/models.py": {
+      "summary": "Data models for asset catalog management.",
+      "layer": "core",
+      "hash": "sha256:b2c9ed3775fa34a49eafab73951c641691ff45372157e9d6459b88ff13606950",
+      "symbols": [
+        "AssetCatalogModel",
+        "AssetItemModel"
+      ]
+    },
+    "src/pacframework/core/audio/__init__.py": {
+      "summary": "Audio subsystem package exports.",
+      "layer": "core",
+      "hash": "sha256:614ae95ea9ef1ef5fcfe067d9a3f5df85b36d530849c661ba93e292ad4d886f0",
+      "symbols": [
+        "ActiveTrackModel",
+        "ArcadeAudioDriver",
+        "AttenuationModel",
+        "AudioBus",
+        "AudioChannelStateModel",
+        "AudioDriver",
+        "AudioEmitterController",
+        "AudioEmitterModel",
+        "AudioEmitterStateModel",
+        "AudioManager",
+        "HeadlessAudioDriver",
+        "calculate_attenuation",
+        "calculate_stereo_pan"
+      ]
+    },
+    "src/pacframework/core/audio/audio_manager.py": {
+      "summary": "Audio manager orchestrating audio buses, fading, looping, and ducking.",
+      "layer": "core",
+      "hash": "sha256:25ca41ee8b976db7903461dc4ddad9ea988c441951702228e9c7e4fbb290b8ed",
+      "symbols": [
+        "AudioManager"
+      ]
+    },
+    "src/pacframework/core/audio/driver.py": {
+      "summary": "Audio driver abstraction protocol and headless mock driver for testing.",
+      "layer": "core",
+      "hash": "sha256:7c91f1a79e59b64474fe0fa98a6154f70b1a6410afc4d7c26faeb425904d63b8",
+      "symbols": [
+        "ArcadeAudioDriver",
+        "AudioDriver",
+        "HeadlessAudioDriver"
+      ]
+    },
+    "src/pacframework/core/audio/emitter.py": {
+      "summary": "Positional audio emitter implementation with distance attenuation and stereo panning.",
+      "layer": "core",
+      "hash": "sha256:edf957cda190efb3447b8118f19135de0371eb3d1cc6cea5db8e498c494a4dc6",
+      "symbols": [
+        "AudioEmitterController",
+        "calculate_attenuation",
+        "calculate_stereo_pan"
+      ]
+    },
+    "src/pacframework/core/audio/models.py": {
+      "summary": "Audio subsystem models, channel definitions, and audio state representations.",
+      "layer": "core",
+      "hash": "sha256:ebfdf5af9868ce018b215ac616d2db13a385269fa0c78388d0d48092c379165a",
+      "symbols": [
+        "ActiveTrackModel",
+        "AttenuationModel",
+        "AudioBus",
+        "AudioChannelStateModel",
+        "AudioEmitterModel",
+        "AudioEmitterStateModel"
+      ]
+    },
+    "src/pacframework/core/context.py": {
+      "summary": "Core GameContext runtime container.",
+      "layer": "core",
+      "hash": "sha256:c9ad0cce15be5c08186580623c1949effa58352d83ec16696d80f989e3b8c3ab",
+      "symbols": [
+        "GameContext"
+      ]
+    },
+    "src/pacframework/core/engine/__init__.py": {
+      "summary": "Engine bootstrapping and configuration package.",
+      "layer": "core",
+      "hash": "sha256:9dc498f918d84107b1a22614a25bc4badcd98f0c2faf3be5d7747429f0b66e69",
+      "symbols": [
+        "AssetConfig",
+        "AudioConfig",
+        "ControlsConfig",
+        "GameplayConfig",
+        "I18nConfig",
+        "PACGameConfig",
+        "ResolutionConfig",
+        "WindowConfig"
+      ]
+    },
+    "src/pacframework/core/engine/asset_config.py": {
+      "summary": "Asset path configuration model with automatic relative resolution and default paths.",
+      "layer": "core",
+      "hash": "sha256:ca5c339d34a2caddf25a4a5df33002c94580385cebf599839d08efe661903304",
+      "symbols": [
+        "AssetConfig"
+      ]
+    },
+    "src/pacframework/core/engine/audio_config.py": {
+      "summary": "Configuration models for engine audio buses and volume levels.",
+      "layer": "core",
+      "hash": "sha256:ba459a7e90a1de1b18b5bf851e75fb6d8e795cf88b2f4975f7966e5bb9d1f112",
+      "symbols": [
+        "AudioConfig"
+      ]
+    },
+    "src/pacframework/core/engine/controls_config.py": {
+      "summary": "Input controls and keybindings configuration model.",
+      "layer": "core",
+      "hash": "sha256:a1a4e326ec610fb675d20cd5c1c1866e61df422183435db50387e8f1d9240419",
+      "symbols": [
+        "ControlsConfig"
+      ]
+    },
+    "src/pacframework/core/engine/game_config.py": {
+      "summary": "Top-level game configuration model compositing modular sub-configurations.",
+      "layer": "core",
+      "hash": "sha256:b79ae2d995a6325daa101d1ec0797164dd2dbb8275927be62ad26a82c0ea0edc",
+      "symbols": [
+        "PACGameConfig"
+      ]
+    },
+    "src/pacframework/core/engine/gameplay_config.py": {
+      "summary": "Gameplay rules and initial state configuration model.",
+      "layer": "core",
+      "hash": "sha256:3f343ba57e440c3e15440632faab08fbad9073ab97aff97fff29b548bc82022f",
+      "symbols": [
+        "GameplayConfig"
+      ]
+    },
+    "src/pacframework/core/engine/i18n_config.py": {
+      "summary": "Internationalization configuration model.",
+      "layer": "core",
+      "hash": "sha256:04d7959d02235e49ef82ee6f8126a19d243abcb24427f4e92699893cb04b8fe6",
+      "symbols": [
+        "I18nConfig"
+      ]
+    },
+    "src/pacframework/core/engine/resolution.py": {
+      "summary": "Resolution and aspect ratio configuration model.",
+      "layer": "core",
+      "hash": "sha256:1ee61c1b4fc400cd4f8389476b476bfcf3e6615d7ab67cdf2fcaf4ce6b1b5adb",
+      "symbols": [
+        "ResolutionConfig"
+      ]
+    },
+    "src/pacframework/core/engine/window.py": {
+      "summary": "Window and display configuration model.",
+      "layer": "core",
+      "hash": "sha256:e00cb5bbbb06163d1ad8a76085ddca1ffaed0dfdcc1aea94f3f25f8e681ffb81",
+      "symbols": [
+        "WindowConfig"
+      ]
+    },
+    "src/pacframework/core/events/__init__.py": {
+      "summary": "Core events package — strongly-typed pub/sub event bus and domain event definitions.",
+      "layer": "core",
+      "hash": "sha256:4868940cb393aeaa6ce25f85a94a0b56795f4f52ae61e329db4e271550a8bf0d",
+      "symbols": [
+        "CameraResetRequestedEvent",
+        "CameraZoomRequestedEvent",
+        "ClearSelectedItemRequestedEvent",
+        "DialogType",
+        "EventBus",
+        "EventHandlerType",
+        "GameLoadedEvent",
+        "GameSavedEvent",
+        "HotspotInteractedEvent",
+        "ItemSelectedEvent",
+        "LoadGameRequestedEvent",
+        "OpenDialogRequestedEvent",
+        "PauseStateChangedEvent",
+        "QuitGameRequestedEvent",
+        "SaveGameRequestedEvent",
+        "SceneChangeRequestedEvent",
+        "SceneChangedEvent",
+        "ToggleDebugModeRequestedEvent",
+        "ToggleFullscreenRequestedEvent",
+        "TogglePauseRequestedEvent",
+        "TriggerDialogRequestedEvent"
+      ]
+    },
+    "src/pacframework/core/events/bus.py": {
+      "summary": "Synchronous, strongly-typed publish/subscribe event bus.",
+      "layer": "core",
+      "hash": "sha256:9b3616e5718231eba9865462d7b31bd39890b372106fea19ac91275d3c378462",
+      "symbols": [
+        "EventBus"
+      ]
+    },
+    "src/pacframework/core/events/camera.py": {
+      "summary": "Camera and viewport related event definitions.",
+      "layer": "core",
+      "hash": "sha256:bac0ce945911161d0613b5ff22362f1cfd8202f1466f56810d3743a07f4d1328",
+      "symbols": [
+        "CameraResetRequestedEvent",
+        "CameraZoomRequestedEvent"
+      ]
+    },
+    "src/pacframework/core/events/interaction.py": {
+      "summary": "Interaction and hotspot event definitions.",
+      "layer": "core",
+      "hash": "sha256:2ea4ef5d4eaaeefc6dffcd28fb96d394c526ba959a334c3515a072afb986c073",
+      "symbols": [
+        "HotspotInteractedEvent"
+      ]
+    },
+    "src/pacframework/core/events/inventory.py": {
+      "summary": "Inventory and item event definitions.",
+      "layer": "core",
+      "hash": "sha256:d1d9bd8042c73865393b73633a93c0470df9f05bba0f01037939c2761e66b273",
+      "symbols": [
+        "ClearSelectedItemRequestedEvent",
+        "ItemSelectedEvent"
+      ]
+    },
+    "src/pacframework/core/events/narrative.py": {
+      "summary": "Narrative and dialogue event definitions.",
+      "layer": "core",
+      "hash": "sha256:f4186ce8052f37717622e3da1015721257366dae39beac1a1da1ed97a52b292b",
+      "symbols": [
+        "TriggerDialogRequestedEvent"
+      ]
+    },
+    "src/pacframework/core/events/scene.py": {
+      "summary": "Scene-related event definitions.",
+      "layer": "core",
+      "hash": "sha256:144404a66f99bd4f3457c9257c35f1a45cbae9cecfdeb91545a4f2dd17b80437",
+      "symbols": [
+        "SceneChangeRequestedEvent",
+        "SceneChangedEvent"
+      ]
+    },
+    "src/pacframework/core/events/system.py": {
+      "summary": "System, window, lifecycle and state persistence event definitions.",
+      "layer": "core",
+      "hash": "sha256:f4b87ad3e6c807d8c766ce1909b244f5f22feee27e657686f44e9d166d0de4cd",
+      "symbols": [
+        "DialogType",
+        "GameLoadedEvent",
+        "GameSavedEvent",
+        "LoadGameRequestedEvent",
+        "OpenDialogRequestedEvent",
+        "PauseStateChangedEvent",
+        "QuitGameRequestedEvent",
+        "SaveGameRequestedEvent",
+        "ToggleDebugModeRequestedEvent",
+        "ToggleFullscreenRequestedEvent",
+        "TogglePauseRequestedEvent"
+      ]
+    },
+    "src/pacframework/core/i18n/__init__.py": {
+      "summary": "i18n and localization core package.",
+      "layer": "core",
+      "hash": "sha256:c11f191053cc39f48899474f9c9db348aa289fc1aa328bfcc04b6b33c3377e7a",
+      "symbols": [
+        "I18nManifest",
+        "LanguageInfo",
+        "LocalizationManager"
+      ]
+    },
+    "src/pacframework/core/i18n/localization_manager.py": {
+      "summary": "Localization Manager — Handles loading and resolving translation keys across languages.",
+      "layer": "core",
+      "hash": "sha256:aa60a6a89709a5585d24af732d1f0f5685b7b8d50ce76220162d589a872804db",
+      "symbols": [
+        "LocalizationManager"
+      ]
+    },
+    "src/pacframework/core/i18n/models.py": {
+      "summary": "Data models for Internationalization (i18n) and Localization.",
+      "layer": "core",
+      "hash": "sha256:f5356396f030b559656da62633d5524d18a80712e202c42873989b63390cd7f2",
+      "symbols": [
+        "I18nManifest",
+        "LanguageInfo"
+      ]
+    },
+    "src/pacframework/core/interactions/models.py": {
+      "summary": "Data models for interactions, hotspots, and scene entrances.",
+      "layer": "core",
+      "hash": "sha256:dd7634f4938a3e2f1c82af831083ce73d1fcd078bc75d77aa4a07e512e567b53",
+      "symbols": [
+        "EntranceModel",
+        "HotspotModel"
+      ]
+    },
+    "src/pacframework/core/inventory/__init__.py": {
+      "summary": "Inventory package.",
+      "layer": "core",
+      "hash": "sha256:27b953836e6c56ceb27de8317fe6bb98fb1cceefbcdcb002100048dded22bf24",
+      "symbols": [
+        "InventoryManager",
+        "InventoryStateModel",
+        "ItemModel"
+      ]
+    },
+    "src/pacframework/core/inventory/inventory_manager.py": {
+      "summary": "Inventory — Item management and item-on-hotspot interaction logic.",
+      "layer": "core",
+      "hash": "sha256:d6b1b1ab1d4ec8f12645c05438eb71153d3cad03766307ca445afe72ba046c19",
+      "symbols": [
+        "InventoryManager"
+      ]
+    },
+    "src/pacframework/core/inventory/models.py": {
+      "summary": "Data models for inventory items and player inventory state.",
+      "layer": "core",
+      "hash": "sha256:ec8993bdfbe1ec5ea532962bb1c3c5197a30d331c5e249ad95f3a27e61f5a40d",
+      "symbols": [
+        "InventoryDatabaseModel",
+        "InventoryStateModel",
+        "ItemModel"
+      ]
+    },
+    "src/pacframework/core/json/__init__.py": {
+      "summary": "",
+      "layer": "core",
+      "hash": "sha256:fdb24382f34767535fa689d4b6e7303d5ed435be4023ac8b9f7baea0e01b4400",
+      "symbols": []
+    },
+    "src/pacframework/core/json/loader.py": {
+      "summary": "Universal data file loader (JSON & YAML) and SceneLoader.",
+      "layer": "core",
+      "hash": "sha256:05011b587132354f3fc08f8bc2dbd62c8210f91490f4c025c103bf66c0cd784d",
+      "symbols": [
+        "SceneLoader",
+        "load_data_file"
+      ]
+    },
+    "src/pacframework/core/json/registry_deserializer.py": {
+      "summary": "Dynamic deserializer for polymorphic models registered in ComponentRegistry.",
+      "layer": "core",
+      "hash": "sha256:8fe9bd2a893e6e16f9a22d33e80b56884355ec76cff5f94d9aa554e098aba144",
+      "symbols": [
+        "create_registry_validator"
+      ]
+    },
+    "src/pacframework/core/narrative/__init__.py": {
+      "summary": "",
+      "layer": "core",
+      "hash": "sha256:5a6b73df903b242c1581612b6b575e9e23a9d83cfb691f83b3df8340f490d1ea",
+      "symbols": []
+    },
+    "src/pacframework/core/narrative/cutscene_runner.py": {
+      "summary": "Cutscene Runner — State machine and interpreter for declarative cutscene sequences.",
+      "layer": "core",
+      "hash": "sha256:cc66b5fc24d2ee2de4572e3a80e688da303616a4ba0e835b71e89be64abf8c3a",
+      "symbols": [
+        "CameraResolver",
+        "CutsceneContext",
+        "CutsceneRunner",
+        "CutsceneState",
+        "EntityResolver"
+      ]
+    },
+    "src/pacframework/core/narrative/cutscenes/models.py": {
+      "summary": "Data models for narrative cutscene steps and sequences.",
+      "layer": "core",
+      "hash": "sha256:74b8416dca4a40b3d178d7de3ec2a2f0d296776402d39062cf8fc3a8f917309a",
+      "symbols": [
+        "CutsceneStepCameraReset",
+        "CutsceneStepCameraZoom",
+        "CutsceneStepFaceEntity",
+        "CutsceneStepModel",
+        "CutsceneStepParallel",
+        "CutsceneStepPauseEntity",
+        "CutsceneStepResumeEntity",
+        "CutsceneStepReturnToOrigin",
+        "CutsceneStepSequential",
+        "CutsceneStepStartDialog",
+        "CutsceneStepWalkTo"
+      ]
+    },
+    "src/pacframework/core/narrative/ink_runner.py": {
+      "summary": "Ink Runner — Bridge between the Arcade engine and bink Ink runtime.",
+      "layer": "core",
+      "hash": "sha256:0564e96b99ed2839371ad8914509c16b5f1cb8ea5c67f7b0e242059a49127f41",
+      "symbols": [
+        "InkRunner",
+        "parse_ink_events"
+      ]
+    },
+    "src/pacframework/core/navigation/__init__.py": {
+      "summary": "Navigation Framework package.",
+      "layer": "core",
+      "hash": "sha256:750b5f2d46b63e787a1cbb7196d10013d63fb6f1a3e69111ea2bfec38a2442da",
+      "symbols": [
+        "BoundingBox",
+        "Dimension",
+        "Direction",
+        "Point",
+        "Polygon",
+        "clamp_point_to_walkbox",
+        "find_path"
+      ]
+    },
+    "src/pacframework/core/navigation/controllers/__init__.py": {
+      "summary": "Navigation movement controllers package.",
+      "layer": "core",
+      "hash": "sha256:29c9d6966d387de7ec3574f07881653c7960a51bed51565a6300af1444777835",
+      "symbols": []
+    },
+    "src/pacframework/core/navigation/controllers/base.py": {
+      "summary": "",
+      "layer": "core",
+      "hash": "sha256:9a8e08c35649c8678cc2395ab34b5914a8cae69513e236ce3eb92919d40f6c5d",
+      "symbols": [
+        "MovementController",
+        "NavigableMovementController",
+        "StaticMovementController"
+      ]
+    },
+    "src/pacframework/core/navigation/controllers/destination.py": {
+      "summary": "",
+      "layer": "core",
+      "hash": "sha256:c355b3d93311b168d3055c25660d8f4b50a66455f02ce176cd5ba165ff56f72a",
+      "symbols": [
+        "DestinationMovementConfig",
+        "DestinationMovementController"
+      ]
+    },
+    "src/pacframework/core/navigation/controllers/ellipse.py": {
+      "summary": "",
+      "layer": "core",
+      "hash": "sha256:3578a3fe1706a6b1f757f47f7850a73257343769b80a131d71bafca56e25163b",
+      "symbols": [
+        "EllipseMovementConfig",
+        "EllipseMovementController"
+      ]
+    },
+    "src/pacframework/core/navigation/controllers/patrol.py": {
+      "summary": "",
+      "layer": "core",
+      "hash": "sha256:1cb63caf09f3c7bcc8b82f4b45ff97b09b65d51f4e30eb09b98781b0033bc06b",
+      "symbols": [
+        "PatrolMovementConfig",
+        "PatrolMovementController"
+      ]
+    },
+    "src/pacframework/core/navigation/controllers/stationary.py": {
+      "summary": "",
+      "layer": "core",
+      "hash": "sha256:1abe9d788666afdf7a6566b44b444274795f006419d6ce5abf25ede642f93a91",
+      "symbols": [
+        "StationaryMovementConfig",
+        "StationaryMovementController"
+      ]
+    },
+    "src/pacframework/core/navigation/geometry.py": {
+      "summary": "Geometry classes for point and polygon operations.",
+      "layer": "core",
+      "hash": "sha256:8fb1292ec0b77cd2d4c077f46b4079f0f6c0971be3d6c78d06f930de9123d67d",
+      "symbols": [
+        "BoundingBox",
+        "Dimension",
+        "Direction",
+        "Drawable",
+        "Point",
+        "Polygon",
+        "Updatable",
+        "create_ground_obstacle"
+      ]
+    },
+    "src/pacframework/core/navigation/pathfinding.py": {
+      "summary": "",
+      "layer": "core",
+      "hash": "sha256:95ce635b522818279bd1e62aac290b0548b01a10d1375bc44cad3e099bac1387",
+      "symbols": [
+        "clamp_point_outside_obstacles",
+        "clamp_point_to_walkbox",
+        "find_path"
+      ]
+    },
+    "src/pacframework/core/registries/__init__.py": {
+      "summary": "Component system base and registries.",
+      "layer": "core",
+      "hash": "sha256:4577262dd118ed81a16cdf784ce6f3a9da36b4b955e0b3e7352d185c273a98db",
+      "symbols": [
+        "CameraResolver",
+        "ComponentRegistration",
+        "ComponentRegistry",
+        "CutsceneContext",
+        "CutsceneState",
+        "CutsceneStepRegistry",
+        "DrawableFactory",
+        "EntityResolver",
+        "HotspotActionContext",
+        "HotspotActionHandler",
+        "HotspotActionRegistry",
+        "InkEventContext",
+        "InkEventHandler",
+        "InkEventRegistry",
+        "InputActionContext",
+        "InputActionHandler",
+        "InputActionRegistry",
+        "KeyBinding",
+        "MovementFactory",
+        "StepExecutionResultModel",
+        "StepHandlerFn",
+        "StepHandlerProtocol",
+        "cutscene_step_registry",
+        "drawable_registry",
+        "hotspot_action_registry",
+        "ink_event_registry",
+        "input_action_registry",
+        "movement_registry",
+        "register_cutscene_step",
+        "register_drawable",
+        "register_hotspot_action",
+        "register_ink_event",
+        "register_input_action",
+        "register_movement"
+      ]
+    },
+    "src/pacframework/core/registries/cutscene.py": {
+      "summary": "Cutscene Step Registry, Protocols, and Handlers.",
+      "layer": "core",
+      "hash": "sha256:ede67b42e19168f511f3b2a08a4dbcfcf702d72306616d6c74e36e6f51f97983",
+      "symbols": [
+        "CameraResolver",
+        "CutsceneContext",
+        "CutsceneState",
+        "CutsceneStepRegistry",
+        "EntityResolver",
+        "StepExecutionResultModel",
+        "StepHandlerFn",
+        "StepHandlerProtocol",
+        "cutscene_step_registry",
+        "register_cutscene_step"
+      ]
+    },
+    "src/pacframework/core/registries/cutscene_handlers.py": {
+      "summary": "Built-in cutscene step handlers registered with CutsceneStepRegistry.",
+      "layer": "core",
+      "hash": "sha256:1418146cba1d5244b97fb49228c5f5f8fa693a79e522db006df89b4b6882a37e",
+      "symbols": [
+        "handle_camera_reset",
+        "handle_camera_zoom",
+        "handle_face_entity",
+        "handle_parallel",
+        "handle_pause_entity",
+        "handle_resume_entity",
+        "handle_return_to_origin",
+        "handle_sequential",
+        "handle_start_dialog",
+        "handle_walk_to"
+      ]
+    },
+    "src/pacframework/core/registries/drawable.py": {
+      "summary": "Drawable registry and protocol definitions.",
+      "layer": "core",
+      "hash": "sha256:b657d1516181b2cd38a02c74e206b488b450d1cebad0200c35875785c859d227",
+      "symbols": [
+        "register_drawable"
+      ]
+    },
+    "src/pacframework/core/registries/hotspot_action.py": {
+      "summary": "Hotspot Action Registry and Handlers.",
+      "layer": "core",
+      "hash": "sha256:4dfb1dcd86dc33f307f261d066b502ade5df86f6de52ae037edfc364e46892ed",
+      "symbols": [
+        "HotspotActionContext",
+        "HotspotActionRegistry",
+        "register_hotspot_action"
+      ]
+    },
+    "src/pacframework/core/registries/ink_event.py": {
+      "summary": "Ink Narrative Event Registry and Handlers.",
+      "layer": "core",
+      "hash": "sha256:4841765ce96216cf23cba872e0499e7037355f4f6398b4c5b58662f7e598c31a",
+      "symbols": [
+        "InkEventContext",
+        "InkEventRegistry",
+        "register_ink_event"
+      ]
+    },
+    "src/pacframework/core/registries/input.py": {
+      "summary": "Input Action Registry and Keybinding Management.",
+      "layer": "core",
+      "hash": "sha256:51392c27ce30e5f50643a8f07af7604efcde4013b55f5645e6bc1e5cee7e2b20",
+      "symbols": [
+        "InputActionContext",
+        "InputActionRegistry",
+        "KeyBinding",
+        "handle_quick_load",
+        "handle_quick_save",
+        "handle_toggle_debug",
+        "handle_toggle_fullscreen",
+        "handle_toggle_pause",
+        "register_input_action"
+      ]
+    },
+    "src/pacframework/core/registries/movement.py": {
+      "summary": "",
+      "layer": "core",
+      "hash": "sha256:ac3f57444ac663ea1cb24f4d9341c906569fb01c8cb402faf6a1af154ce80648",
+      "symbols": [
+        "register_movement"
+      ]
+    },
+    "src/pacframework/core/registries/registry.py": {
+      "summary": "Generic component registry infrastructure for extensible framework modules.",
+      "layer": "core",
+      "hash": "sha256:8bb36ddcd328bbcc0b4f57b5bfd01b2f2ca0b739f954ddef0fc929311676785e",
+      "symbols": [
+        "ComponentRegistration",
+        "ComponentRegistry"
+      ]
+    },
+    "src/pacframework/core/savegame/__init__.py": {
+      "summary": "",
+      "layer": "core",
+      "hash": "sha256:a28f439b3116485564716c1c102598a032a4d5cbfd1960cd684f8f3eac5ffcb3",
+      "symbols": [
+        "SaveGameDataModel",
+        "SaveGameManager",
+        "SaveMetadataModel"
+      ]
+    },
+    "src/pacframework/core/savegame/models.py": {
+      "summary": "Savegame data models — Strictly typed representations of save state and metadata.",
+      "layer": "core",
+      "hash": "sha256:23a332411486cb9aa7f8d0ae8889f57744cd284ac1b30dbbd211620b6cf83ada",
+      "symbols": [
+        "SaveGameDataModel",
+        "SaveMetadataModel"
+      ]
+    },
+    "src/pacframework/core/savegame/save_manager.py": {
+      "summary": "Savegame manager — Headless serialization, slot management, and atomic disk persistence.",
+      "layer": "core",
+      "hash": "sha256:5933a6ff7c50958becc6feb624b75f5aebd95e6fb70112a0378516466744f81e",
+      "symbols": [
+        "SaveGameManager"
+      ]
+    },
+    "src/pacframework/core/scene/__init__.py": {
+      "summary": "",
+      "layer": "core",
+      "hash": "sha256:c4852ffe5487fd4ad7d8c5fd3548d82a1afc8bd473ddbaeb538134df86d1ba6d",
+      "symbols": []
+    },
+    "src/pacframework/core/scene/drawings.py": {
+      "summary": "Base drawing data models for scenes and scenery.",
+      "layer": "core",
+      "hash": "sha256:817cdffc728f5ca0c133e9d950722dca8054f55c28961e9b46388563cd704d21",
+      "symbols": [
+        "DrawingBaseModel",
+        "PerspectiveScalingModel"
+      ]
+    },
+    "src/pacframework/core/scene/entities.py": {
+      "summary": "Character classes — Manages positioning, movement, animations, and rendering.",
+      "layer": "core",
+      "hash": "sha256:84c38b74edcb284e39b8f8f29a5988ad7fa5dc765d2d30a7216631d7f812e32f",
+      "symbols": [
+        "Entity",
+        "MovingEntity",
+        "PlayerCharacterEntity",
+        "SpriteSheetAnimator",
+        "StaticSceneryEntity"
+      ]
+    },
+    "src/pacframework/core/scene/models.py": {
+      "summary": "Data models for scenes, scenery layers, and scene world bounds.",
+      "layer": "core",
+      "hash": "sha256:d586f0c21b1631f53606fa7bc1999bab6f80236565280a6a9ed21bffc7aab163",
+      "symbols": [
+        "DrawingModel",
+        "PlayerSceneModel",
+        "SceneAudioConfig",
+        "SceneAudioTrackModel",
+        "SceneModel",
+        "SceneryLayerModel",
+        "SceneryModel",
+        "WorldBoundsModel"
+      ]
+    },
+    "src/pacframework/core/scene/scene_manager.py": {
+      "summary": "Scene Manager — Manages the state of the active gameplay scene.",
+      "layer": "core",
+      "hash": "sha256:12b473f13fe1aa20899ae45943c738ad393b32c4de27890ed52e4405f6b109be",
+      "symbols": [
+        "SceneManager",
+        "evaluate_condition"
+      ]
+    },
+    "src/pacframework/exceptions.py": {
+      "summary": "Engine exceptions — Custom exception hierarchy for the Point & Click engine.",
+      "layer": "core",
+      "hash": "sha256:493e3c46b01a0d18e08bad7dbb97399489aec39aaff6076d7313b22878974c1c",
+      "symbols": [
+        "ActionNotAvailableError",
+        "AssetNotFoundError",
+        "EngineError",
+        "HotspotError",
+        "InkEvaluationError",
+        "InventoryError",
+        "SaveGameCorruptedError",
+        "SaveGameError",
+        "SaveSlotNotFoundError",
+        "SceneNotFoundError",
+        "SchemaValidationError",
+        "UIComponentNotFoundError"
+      ]
+    },
+    "src/pacframework/presentation/__init__.py": {
+      "summary": "Presentation layer package providing UI, Viewport, and Camera management.",
+      "layer": "presentation",
+      "hash": "sha256:32c7bb98cb213d1160efe432637afb33cf238fa5f3bbd3606b6a7f86314a9c6b",
+      "symbols": [
+        "CameraController",
+        "ViewportManager",
+        "ViewportRect"
+      ]
+    },
+    "src/pacframework/presentation/camera_controller.py": {
+      "summary": "CameraController — Presentation layer controller for smooth 2D camera tracking and boundary clamping.",
+      "layer": "presentation",
+      "hash": "sha256:b24bd4ee98b7f52f26a42a82f0a287a3d4d889af13012ca11c49f66ae22cf5b1",
+      "symbols": [
+        "CameraController",
+        "CameraControllerProtocol",
+        "PositionalTarget"
+      ]
+    },
+    "src/pacframework/presentation/commands/__init__.py": {
+      "summary": "Presentation commands package exposing core protocols, dispatcher and built-in commands.",
+      "layer": "presentation",
+      "hash": "sha256:3f5c4d08b63c1e39b74bc5c9906162828ad5c7dca7b2bdf861b298303061b547",
+      "symbols": [
+        "ChangeSceneCommand",
+        "CloseModalDialogCommand",
+        "CommandContext",
+        "CommandDispatcher",
+        "GameCommand",
+        "LoadGameCommand",
+        "OpenLoadDialogCommand",
+        "OpenSaveDialogCommand",
+        "QuitGameCommand",
+        "SaveGameCommand",
+        "ToggleFullscreenCommand",
+        "TogglePauseCommand"
+      ]
+    },
+    "src/pacframework/presentation/commands/base.py": {
+      "summary": "Base protocol, context and interfaces for presentation game commands.",
+      "layer": "presentation",
+      "hash": "sha256:3ff1f8ad0b2836c37efd3bbf68d16a9f175129e56333966380f7e2d87f41bb4e",
+      "symbols": [
+        "CommandContext",
+        "GameCommand"
+      ]
+    },
+    "src/pacframework/presentation/commands/dispatcher.py": {
+      "summary": "Command dispatcher for presentation game commands.",
+      "layer": "presentation",
+      "hash": "sha256:e224d0b91bbb64a2499fbb9ce63f61d3b30c37d69238a09efab43dc1c312f36f",
+      "symbols": [
+        "CommandDispatcher"
+      ]
+    },
+    "src/pacframework/presentation/commands/gameplay_control_commands.py": {
+      "summary": "Gameplay control, pause and lifecycle commands.",
+      "layer": "presentation",
+      "hash": "sha256:f7c8d763912bf5192ce90787ab8e20b03cad6f2a78ddbdc19b0285c648c80d88",
+      "symbols": [
+        "QuitGameCommand",
+        "ToggleFullscreenCommand",
+        "TogglePauseCommand"
+      ]
+    },
+    "src/pacframework/presentation/commands/save_load_commands.py": {
+      "summary": "Save and load commands for presentation persistence.",
+      "layer": "presentation",
+      "hash": "sha256:0534fa5a39cae16d005c0977bbd5d3fda008f8e748b0c62b6d670f047516bdae",
+      "symbols": [
+        "CloseModalDialogCommand",
+        "LoadGameCommand",
+        "OpenLoadDialogCommand",
+        "OpenSaveDialogCommand",
+        "SaveGameCommand"
+      ]
+    },
+    "src/pacframework/presentation/commands/scene_commands.py": {
+      "summary": "Scene navigation commands for presentation layer.",
+      "layer": "presentation",
+      "hash": "sha256:921f2f28deb0f8ad23942cc78299e3ac1d18f1a5ca86e17be60805ca1b1ddf87",
+      "symbols": [
+        "ChangeSceneCommand"
+      ]
+    },
+    "src/pacframework/presentation/context.py": {
+      "summary": "Presentation layer context encapsulating UI and viewport dependencies.",
+      "layer": "presentation",
+      "hash": "sha256:bb2fecf16caf51e0c337066962ca8215ababdae58d8fdefd0dbe4141574e1a6c",
+      "symbols": [
+        "PresentationContext"
+      ]
+    },
+    "src/pacframework/presentation/coordinators/__init__.py": {
+      "summary": "Presentation coordinators package exposing scene, audio, save/load and interaction coordinators.",
+      "layer": "presentation",
+      "hash": "sha256:cd870edef852ce33cdf5bc1da7577323cb27a1680800a2796d98763f06659785",
+      "symbols": [
+        "GameplayAudioCoordinator",
+        "InteractionCoordinator",
+        "NarrativeCoordinator",
+        "SaveLoadCoordinator",
+        "SceneTransitionCoordinator"
+      ]
+    },
+    "src/pacframework/presentation/coordinators/audio_coordinator.py": {
+      "summary": "Coordinator for gameplay audio tracks, crossfading, preloading and spatial audio emitters.",
+      "layer": "presentation",
+      "hash": "sha256:7367770aafc2ba23ebf8a4b49f7bbf3bc296947e7f30de6334d6fb70b94ffbc3",
+      "symbols": [
+        "GameplayAudioCoordinator"
+      ]
+    },
+    "src/pacframework/presentation/coordinators/interaction_coordinator.py": {
+      "summary": "Coordinator for hotspot action resolution, fallback dialogs and registry dispatching.",
+      "layer": "presentation",
+      "hash": "sha256:8b4004d1633766b3b527de1163b6eee1314870ae957850ac73cb4db1fd6bb12c",
+      "symbols": [
+        "InteractionCoordinator"
+      ]
+    },
+    "src/pacframework/presentation/coordinators/narrative_coordinator.py": {
+      "summary": "Coordinator for narrative dialogue execution, Ink evaluation, and story event orchestration.",
+      "layer": "presentation",
+      "hash": "sha256:b2497641532812e2f2f37c52d808c6708a5aa5ba87c229b37b7603acdfe881ef",
+      "symbols": [
+        "NarrativeCoordinator"
+      ]
+    },
+    "src/pacframework/presentation/coordinators/save_load_coordinator.py": {
+      "summary": "Coordinator for save/load state serialization, thumbnails and dialog management.",
+      "layer": "presentation",
+      "hash": "sha256:b709717aaaeb9a1aa5170835959b758849ac9da90f3e6c32b45768aafa2d5660",
+      "symbols": [
+        "SaveLoadCoordinator"
+      ]
+    },
+    "src/pacframework/presentation/coordinators/scene_coordinator.py": {
+      "summary": "Coordinator for scene navigation, entrances, camera bounds and initial cutscenes.",
+      "layer": "presentation",
+      "hash": "sha256:89b555aeb35695330f809b09e6f17359258821a77134e603a3bdbb0e5785b182",
+      "symbols": [
+        "SceneTransitionCoordinator"
+      ]
+    },
+    "src/pacframework/presentation/ui/__init__.py": {
+      "summary": "UI Framework package.",
+      "layer": "presentation",
+      "hash": "sha256:277c3c767d8b4bdda1c902731f1b3baf709e478ea5b4e175d2dbe18b0894f21b",
+      "symbols": [
+        "ArcadeGUIElement",
+        "DefaultDialogUI",
+        "DefaultInventoryUI",
+        "DefaultMenuUI",
+        "DialogUIProtocol",
+        "HUDVisibilityController",
+        "InventoryUIProtocol",
+        "MenuAction",
+        "MenuUIProtocol",
+        "PauseModalUI",
+        "PriorityUIManager",
+        "SaveLoadModalUI",
+        "SaveLoadMode",
+        "UIContainer",
+        "UIElementProtocol"
+      ]
+    },
+    "src/pacframework/presentation/ui/arcade_gui_element.py": {
+      "summary": "Arcade GUI Element Adapter — Adapts arcade.gui.UIManager to UIElementProtocol.",
+      "layer": "presentation",
+      "hash": "sha256:ff318f017ed1f789958266debc4f32d48156c648528b68c12267ada524482fea",
+      "symbols": [
+        "ArcadeGUIElement"
+      ]
+    },
+    "src/pacframework/presentation/ui/container.py": {
+      "summary": "UI Container for grouping presentation layer UI subsystems.",
+      "layer": "presentation",
+      "hash": "sha256:94c7d3036aa42a7ebc5d5af0cc0753dd2efd415bbcea501ffcd64a5cd02da09d",
+      "symbols": [
+        "UIContainer"
+      ]
+    },
+    "src/pacframework/presentation/ui/dialog_ui.py": {
+      "summary": "Dialog Textbox UI — Renders dialog overlays and speaker names.",
+      "layer": "presentation",
+      "hash": "sha256:e305522581516964c7d9e7c4bf21cc0e6e1e476ad658d4066883438100c587ed",
+      "symbols": [
+        "DefaultDialogUI"
+      ]
+    },
+    "src/pacframework/presentation/ui/hud_visibility_controller.py": {
+      "summary": "Controller for HUD bar edge-hover visibility and hysteresis logic.",
+      "layer": "presentation",
+      "hash": "sha256:c5e29912dad73ad718657babde5c0aa1d1c87904071e83b8465ef7f8b7300be9",
+      "symbols": [
+        "HUDVisibilityController"
+      ]
+    },
+    "src/pacframework/presentation/ui/inventory_ui.py": {
+      "summary": "Inventory UI Bar — Renders player inventory items in a bottom screen overlay.",
+      "layer": "presentation",
+      "hash": "sha256:0aa2c6d268000412c1bbfaff31d83501d1075fab9f1744458a9e6bfd9f84e3c1",
+      "symbols": [
+        "DefaultInventoryUI"
+      ]
+    },
+    "src/pacframework/presentation/ui/manager.py": {
+      "summary": "Priority UI Manager — Manages presentation layer UI elements, Z-ordering, and modal focus.",
+      "layer": "presentation",
+      "hash": "sha256:4aca3a093f23f4c9c899d86937a1e8d797316d8c5074c8c11eb8c6ea80a0bf8c",
+      "symbols": [
+        "PriorityUIManager"
+      ]
+    },
+    "src/pacframework/presentation/ui/menu_ui.py": {
+      "summary": "Menu UI Bar — Renders a top menu bar overlay with configurable actions.",
+      "layer": "presentation",
+      "hash": "sha256:7557abbfb72065b528f294748d8ab307cf4a045f58e21785acda511433eed1e7",
+      "symbols": [
+        "DefaultMenuUI"
+      ]
+    },
+    "src/pacframework/presentation/ui/models.py": {
+      "summary": "Declarative models and data structures for presentation UI.",
+      "layer": "presentation",
+      "hash": "sha256:be1a786ae62260fa2b70e5146d1bbfdefb3a3ba95cac68e56138e6cade299a4a",
+      "symbols": [
+        "MenuAction"
+      ]
+    },
+    "src/pacframework/presentation/ui/pause_dialog.py": {
+      "summary": "Pause Modal Dialog UI — Renders a modal pause overlay pausing background gameplay.",
+      "layer": "presentation",
+      "hash": "sha256:497d06a2ae63c57274643f1c6ef9d5ba05e6e68930656b77c1ade10796fb4ad4",
+      "symbols": [
+        "PauseModalUI"
+      ]
+    },
+    "src/pacframework/presentation/ui/protocols.py": {
+      "summary": "Protocols defining UI component interfaces in the presentation layer.",
+      "layer": "presentation",
+      "hash": "sha256:9dfc3605235ef5e9572ceb345f70e121be9755a045d6178689df5d4cfda8b148",
+      "symbols": [
+        "DialogUIProtocol",
+        "InventoryUIProtocol",
+        "MenuUIProtocol",
+        "UIElementProtocol"
+      ]
+    },
+    "src/pacframework/presentation/ui/save_load_dialog.py": {
+      "summary": "Save/Load Modal Dialog UI — Renders a 10-slot save and load modal overlay.",
+      "layer": "presentation",
+      "hash": "sha256:ff4aa0c6510e625f9b5c9ca043525a1c54bbc09dde96279ff71377c0d8409c51",
+      "symbols": [
+        "SaveLoadModalUI",
+        "SaveLoadMode"
+      ]
+    },
+    "src/pacframework/presentation/ui/scene_section.py": {
+      "summary": "Scene Section — Manages scene rendering and interaction within an Arcade View.",
+      "layer": "presentation",
+      "hash": "sha256:1c2fe0c691570fd2bd94907b022dc696de203ba534528b8720046ced60ddb675",
+      "symbols": [
+        "SceneSection"
+      ]
+    },
+    "src/pacframework/presentation/viewport.py": {
+      "summary": "Viewport and resolution scaling utilities for the PAC Framework.",
+      "layer": "presentation",
+      "hash": "sha256:5d365a7409e433dd5224653a14df1f207771eee775fc28c8c5aeb2245103c868",
+      "symbols": [
+        "ViewportManager",
+        "ViewportRect"
+      ]
+    },
+    "src/pacframework/presentation/views/__init__.py": {
+      "summary": "Views package for PAC Framework presentation layer.",
+      "layer": "presentation",
+      "hash": "sha256:6c8022636d92564aa45eaea891611718dbd82038c59e8347a0ae5bd79959207c",
+      "symbols": [
+        "PACGameplayView"
+      ]
+    },
+    "src/pacframework/presentation/views/gameplay_view.py": {
+      "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
+      "layer": "presentation",
+      "hash": "sha256:94d2b6ba32aa2ee3f4d45d54ca129d8f857909fc2db637c7bc9eb644b2afd00c",
+      "symbols": [
+        "PACGameplayView"
+      ]
+    },
+    "src/pacframework/rendering/__init__.py": {
+      "summary": "",
+      "layer": "rendering",
+      "hash": "sha256:26d8df35d88b1f9e8672bd083a275d05d7ccabfc797e2cf0d0ac0757387223c5",
+      "symbols": []
+    },
+    "src/pacframework/rendering/animation/__init__.py": {
+      "summary": "",
+      "layer": "rendering",
+      "hash": "sha256:7a6af00cb035e4f508c38c2268a889293bda5bc33d9d4bbf7d3731efa177330b",
+      "symbols": [
+        "AnimationAction",
+        "Direction",
+        "LPCSpriteSheet",
+        "ManifestSpriteSheet",
+        "SpriteSheetAnimationProvider"
+      ]
+    },
+    "src/pacframework/rendering/animation/lpc.py": {
+      "summary": "LPC Sprite Sheet — Parser and texture supplier for Liberated Pixel Cup layout spritesheets.",
+      "layer": "rendering",
+      "hash": "sha256:e2dd981fb4e657139c2bdad2622ef2af28a831535e8e24bea8d98024a9606316",
+      "symbols": [
+        "LPCSpriteSheet"
+      ]
+    },
+    "src/pacframework/rendering/animation/manifest.py": {
+      "summary": "Manifest-based Sprite Sheet — Parser and texture supplier for custom JSON-defined layout spritesheets.",
+      "layer": "rendering",
+      "hash": "sha256:19127a934fb3259ed94e6ca81ba8fefd81ae688f002e14e900bf5a2ff57deafe",
+      "symbols": [
+        "ManifestSpriteSheet"
+      ]
+    },
+    "src/pacframework/rendering/animation/models.py": {
+      "summary": "Pydantic data models for sprite-sheet animation manifests.",
+      "layer": "rendering",
+      "hash": "sha256:fc66a26ac12a7d8331abc802deaf64ae2a568e899bc0d95268f998547d673973",
+      "symbols": [
+        "AnimationConfigModel",
+        "FrameSizeModel",
+        "SpriteManifestModel"
+      ]
+    },
+    "src/pacframework/rendering/animation/provider.py": {
+      "summary": "Animation Provider — Protocol defining interface for animation suppliers.",
+      "layer": "rendering",
+      "hash": "sha256:fa9c2f28d9b7fbecc6287dab73c3e1ec8b45ace02d20a646e8e4586abe7d6275",
+      "symbols": [
+        "AnimationAction",
+        "SpriteSheetAnimationProvider"
+      ]
+    },
+    "src/pacframework/rendering/drawables/__init__.py": {
+      "summary": "Drawables rendering package.",
+      "layer": "rendering",
+      "hash": "sha256:189132e51e53607b6bd315fe0dbef6160b1756d91320a9519971b0baa6868e3b",
+      "symbols": []
+    },
+    "src/pacframework/rendering/drawables/animated_sprite.py": {
+      "summary": "Animated sprite scenery object drawing model and drawable adapter.",
+      "layer": "rendering",
+      "hash": "sha256:c36f4f365b2c655790f0c10e5e81cff685fc3a43f41695a1444f7a1af8b13117",
+      "symbols": [
+        "AnimatedSpriteDrawable",
+        "AnimatedSpriteDrawingModel"
+      ]
+    },
+    "src/pacframework/rendering/drawables/base.py": {
+      "summary": "Base abstraction for scene drawables.",
+      "layer": "rendering",
+      "hash": "sha256:6ab9d66e9b1858ef9ceb1343a94a1aada97262a128a62b8fb93c4fc87cd9926a",
+      "symbols": [
+        "BaseDrawable"
+      ]
+    },
+    "src/pacframework/rendering/drawables/moving_image.py": {
+      "summary": "Moving image scenery object drawing model and drawable adapter.",
+      "layer": "rendering",
+      "hash": "sha256:d691b11339af44b6d646546484f30a6998be5ccaa2a31d3782c3ab0df23c9c19",
+      "symbols": [
+        "MovingImageDrawable",
+        "MovingImageDrawingModel"
+      ]
+    },
+    "src/pacframework/rendering/drawables/player.py": {
+      "summary": "Player character drawable adapter for scene rendering.",
+      "layer": "rendering",
+      "hash": "sha256:cfb6a257fae8f087106d9d9cc5e7f07963ab5aabaccc9a763f37b8b32b5eb3ec",
+      "symbols": [
+        "PlayerDrawable"
+      ]
+    },
+    "src/pacframework/rendering/drawables/static_image.py": {
+      "summary": "Static image scenery object drawing model and drawable adapter.",
+      "layer": "rendering",
+      "hash": "sha256:5681109df0d58be252c69c10bd42fbf01df2d229ef52df0ea6405b8060bafe7e",
+      "symbols": [
+        "StaticImageDrawable",
+        "StaticImageDrawingModel"
+      ]
+    },
+    "src/pacframework/rendering/entity_sprite_renderer.py": {
+      "summary": "Sprite renderer utility for entities in the scene.",
+      "layer": "rendering",
+      "hash": "sha256:76b25b31ff1c72ca4cc2e87e5c3be5422b0d583f2e50f1aff84e8f589f13776e",
+      "symbols": [
+        "EntitySpriteRenderer"
+      ]
+    },
+    "src/pacframework/rendering/static_image_renderer.py": {
+      "summary": "Renderer utility for static images and scenery objects.",
+      "layer": "rendering",
+      "hash": "sha256:a55a816552415230a3d222f959be6044a40c4d92601e2dfa0a5b5357eb3368b5",
+      "symbols": [
+        "StaticImageRenderer"
+      ]
+    },
+    "src/pacframework/testing/__init__.py": {
+      "summary": "Testing utilities and validation helpers for PACFramework and game implementations.",
+      "layer": "testing",
+      "hash": "sha256:e97cef7c2a5ab0bc06dc379ee6fe45d14efff9b92d1b14b28c6874f1c9ebbf6b",
+      "symbols": [
+        "flatten_translation_dict",
+        "load_language_keys",
+        "validate_asset_catalog",
+        "validate_i18n_parity",
+        "validate_ink_knots"
+      ]
+    },
+    "src/pacframework/testing/validators.py": {
+      "summary": "Reusable testing utilities, validators, and test helpers for point-and-click adventure games.",
+      "layer": "testing",
+      "hash": "sha256:746cf340f6c2e7c0fc3e792c2a02aad536af6dbcdc571aaff72306e5888361d5",
+      "symbols": [
+        "flatten_translation_dict",
+        "load_language_keys",
+        "validate_asset_catalog",
+        "validate_i18n_parity",
+        "validate_ink_knots"
+      ]
+    }
+  }
+}

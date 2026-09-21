@@ -21,6 +21,7 @@ This is a data-driven **Point & Click Adventure Engine** built using **Python (A
 ### Directory & Resource Mapping
 To locate information and resources quickly, refer to this mapping:
 - **Core Engine Framework:** `src/pacframework/`
+  - *Codebase Symbol Index:* [code_index.json](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/code_index.json) (Fast AST symbol, docstring, and layer lookup; ALWAYS consult before exploratory file reading)
   - *Engine Configuration:* [game_config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py)
   - *Scene Management:* [scene_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py)
   - *Inventory & Items:* [inventory_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/inventory/inventory_manager.py)
@@ -79,8 +80,9 @@ This workflow is strictly mandatory for any code modifications (except trivial c
    - **Pre-flight Check:** You must verify the git status before starting. The working directory must be clean (no uncommitted changes). If there are uncommitted changes, halt immediately and ask the user to commit or stash them before you proceed.
 3. **Real-time Logging:**
    - Log all engineering decisions, file changes, and structural modifications in Section 2 (HOW) of the active task document as they occur.
-4. **Post-Implementation Verification (QA Gate):**
-   - Run the full project verification suite: `poetry run python run_qa.py`.
+4. **Targeted Verification & QA Gate:**
+   - **Targeted Test First:** During iterative coding and debugging, run targeted test files or sub-suites (e.g. `poetry run pytest tests/path/to/test.py`) rather than executing the full, monolithic QA suite on every edit.
+   - **Post-Implementation QA Gate:** Once implementation is complete and targeted tests pass, run the full project verification suite: `poetry run python run_qa.py`.
    - Record the exact test results and linting status in Section 3 (QA) of the active task document. Do not complete a task unless all checks pass.
 5. **Documentation Review & Synchronization:**
    - Before archiving the task, evaluate and update the relevant documents under `docs/`:
@@ -167,6 +169,7 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 - **Location**: `tests/` at project root.
 - **Coverage**: Minimum 90% enforced via `pytest-cov`.
 - Prefer headless tests that don't require a display/GPU.
+- **Targeted Verification**: Run focused test files during development (`poetry run pytest tests/path/to/test.py`); execute the full `poetry run python run_qa.py` suite for the final quality gate.
 - Test file naming: `test_<module>.py`.
 - Test class naming: `Test<ClassName>`.
 
