@@ -8,15 +8,6 @@ next steps:
 - yaml - formattierung: stimmt nicht mit editor formattierung überein.
   sollten für x/y Paare nicht explizit x: y: angegeben werden?
 
-- es sind nicht konsequent alle docs auf englisch -> sollte auch noch eine guardrail bekommen.
-
-- hilft es, wenn wir ein INdex File führen, dass die verschiedenen Module und ihre Aufgabe kurz beschreibt?
-  und auch prüfen, via compliance test, ob alle Module in diesem Index vorhanden sind?
-
-- optimierungskill: analysiert die conversationen von tasks auf mögliches Optimierungspotential,
-  z.B. of ein neuer Skill gewisse Dinge klarer machen könnte, oder was auch immer.
-  -> [ERLEDIGT in TASK-114: analyze-task-efficiency]
-
 - pause stoppt den sound nicht.
 
 
