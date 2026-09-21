@@ -102,10 +102,11 @@ The goal of this task is to:
   - **WP2: Module Size Guideline & Enforcement**
     - Add rule `CDE-PYT-010` in `docs/engineering/guidelines/code/python_coding_guideline.md`.
     - Implement `tests/compliance/code/test_module_size.py`.
-  - **WP3: Agent Directives & Skill Guardrail Updates**
+  - **WP3: Agent Directives, Skill Guardrail Updates, and Model Tracking**
     - Update `.agents/skills/review-task/SKILL.md` with Task Sizing and Work Package heuristic.
     - Update `.agents/skills/create-task/SKILL.md` and task template.
     - Update `.agents/skills/implement-task/SKILL.md` and `.agents/AGENTS.md` (Targeted Test First policy).
+    - Extend `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py` to parse and report the AI model used from `<USER_SETTINGS_CHANGE>` tags in conversation logs.
 
 ---
 
@@ -121,6 +122,7 @@ The goal of this task is to:
 - [ ] **Component: Tooling & Architecture Index**
   - [NEW] `scripts/update_code_index.py`
   - [NEW] `docs/product/architecture/code_index.json`
+  - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
 
 #### Guideline & Skill Changes
 - [ ] **Component: Guidelines & Directives**
@@ -129,6 +131,8 @@ The goal of this task is to:
   - [MODIFY] `.agents/skills/create-task/SKILL.md`
   - [MODIFY] `.agents/skills/review-task/SKILL.md`
   - [MODIFY] `.agents/skills/implement-task/SKILL.md`
+  - [MODIFY] `.agents/skills/analyze-task-efficiency/SKILL.md`
+
 
 #### Test Code Changes
 - [ ] **Compliance Tests**

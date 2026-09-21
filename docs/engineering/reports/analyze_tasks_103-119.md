@@ -13,6 +13,10 @@ tags: [documentation, engineering, report, task-efficiency, token-optimization, 
 
 This report analyzes the execution logs (`transcript.jsonl` from `TASK-XXX-logs.zip`) for Tasks 103 through 119 using the ASE skill [analyze-task-efficiency](file:///c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/SKILL.md). The analysis evaluates tool distributions, inspection hotspots, orientation overhead, and command failure loops to derive actionable improvements for future task planning and agent collaboration.
 
+> [!NOTE]
+> **Model Context:** All analyzed tasks in this batch (TASK-103 through TASK-119) were executed exclusively using **Gemini 3.8 Flash (Low)**. The current planning conversation following TASK-119 is the first session utilizing **Gemini 3.8 Flash (Medium)**. Future audits will enable comparative benchmarks between model tiers.
+
+
 ---
 
 ## 1. Metrics Overview: Tasks 103 to 119
