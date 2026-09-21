@@ -2,7 +2,7 @@
 id: TASK-120
 title: Implement Codebase Index, Module Size Limits, and Agentic Workflow Guardrails
 type: task
-status: planned
+status: ready_to_implement
 task_type: FEATURE_IMPLEMENTATION
 description: Implement an automated codebase index with SHA-256 hash-based sync compliance verification, enforce module size limits to prevent god-modules, and introduce agentic workflow guardrails for task scoping, work packages, and targeted testing.
 tags: [task, architecture, code-index, compliance, ruff, guidelines, agentic-efficiency, task-scoping]
@@ -17,7 +17,7 @@ references:
 # TASK-120: Implement Codebase Index, Module Size Limits, and Agentic Workflow Guardrails
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: null
@@ -55,11 +55,12 @@ The empirical analysis in `docs/engineering/reports/analyze_tasks_103-119.md` re
 
 The goal of this task is to:
 - Establish a lightweight, machine-readable codebase index (`docs/product/architecture/code_index.json`) pairing AST symbol extraction with SHA-256 content hashes, an automated sync compliance test (`test_code_index_sync.py`), and a dedicated update utility (`scripts/update_code_index.py`).
-- Define and enforce explicit module size limits (rule `CDE-PYT-010`) in Python coding guidelines backed by automated compliance checks.
+- Define and enforce explicit module size limits (rule `CDE-PYT-010`) in Python coding guidelines backed by automated compliance checks, using a 400-line ceiling with an explicit whitelist for known legacy modules to prevent regression.
 - Formalize agentic workflow guardrails in skills:
   - Extend `review-task` with a task sizing & work package heuristic to recommend splitting or WP structure for larger tasks.
   - Require concrete target file paths in Section I.3 (Design-Freeze) of `create-task`.
   - Enforce a "Targeted Test First" policy in `implement-task` and `.agents/AGENTS.md`.
+  - Extend `analyze-task-efficiency` to log and report AI model selection.
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] **Codebase Indexing:**
@@ -70,12 +71,14 @@ The goal of this task is to:
     - No orphaned entries exist in the index for deleted files.
     - Each module's SHA-256 hash matches the current file system state, failing if code changed without updating the index.
 - [ ] **Module Size & Structure Guardrails:**
-  - A new rule `CDE-PYT-010: Module Size Limit` is added to `docs/engineering/guidelines/code/python_coding_guideline.md` specifying maximum line lengths for implementation files (max 400 lines for standard modules under `src/pacframework/`, with documented exceptions if any).
+  - A new rule `CDE-PYT-010: Module Size Limit` is added to `docs/engineering/guidelines/code/python_coding_guideline.md` specifying a maximum length of 400 lines for modules under `src/pacframework/`.
   - A compliance test `tests/compliance/code/test_module_size.py` enforces this limit across `src/`.
+  - A strict whitelist (`KNOWN_OVERSIZED_LEGACY_MODULES`) is defined in the compliance test for the 8 existing legacy files currently exceeding 400 lines (e.g. `audio_manager.py`, `gameplay_view.py`, `pathfinding.py`, `save_load_dialog.py`, `scene_section.py`, `geometry.py`, `inventory_ui.py`, `input.py`). No new modules may exceed 400 lines, and legacy files may not grow further.
 - [ ] **Workflow & Skill Guardrails:**
   - `.agents/skills/review-task/SKILL.md` includes a dedicated step evaluating task scope and recommending Work Packages (WP1, WP2, ...) for tasks touching multiple subsystems or >2-3 modules.
   - `.agents/skills/create-task/SKILL.md` and task templates encourage concrete file path specifications in Section I.3.
   - `.agents/skills/implement-task/SKILL.md` and `.agents/AGENTS.md` explicitly enforce a "Targeted Test First" policy during development before executing full `run_qa.py`.
+  - `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py` and its skill documentation parse and display model selection metadata.
 - [ ] 100% pass on `poetry run python run_qa.py` with zero regressions and coverage >= 90%.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -94,6 +97,18 @@ The goal of this task is to:
     }
   }
   ```
+- **Legacy Whitelist Policy (Option 2):**
+  - Standard maximum lines: 400 lines.
+  - Whitelist:
+    - `src/pacframework/core/audio/audio_manager.py` (522 lines)
+    - `src/pacframework/presentation/views/gameplay_view.py` (470 lines)
+    - `src/pacframework/core/navigation/pathfinding.py` (457 lines)
+    - `src/pacframework/presentation/ui/save_load_dialog.py` (455 lines)
+    - `src/pacframework/presentation/ui/scene_section.py` (448 lines)
+    - `src/pacframework/core/navigation/geometry.py` (442 lines)
+    - `src/pacframework/presentation/ui/inventory_ui.py` (410 lines)
+    - `src/pacframework/core/registries/input.py` (403 lines)
+  - Whitelisted files must not exceed their recorded baseline length.
 - **Work Packages:**
   - **WP1: Codebase Index Specification, Generator Script, and Compliance Test**
     - Implement `scripts/update_code_index.py` using standard library (`ast`, `hashlib`, `pathlib`, `json`) to extract docstrings, symbols, and SHA-256 hashes.
@@ -101,7 +116,7 @@ The goal of this task is to:
     - Implement `tests/compliance/architecture/test_code_index_sync.py`.
   - **WP2: Module Size Guideline & Enforcement**
     - Add rule `CDE-PYT-010` in `docs/engineering/guidelines/code/python_coding_guideline.md`.
-    - Implement `tests/compliance/code/test_module_size.py`.
+    - Implement `tests/compliance/code/test_module_size.py` with 400-line limit and legacy whitelist.
   - **WP3: Agent Directives, Skill Guardrail Updates, and Model Tracking**
     - Update `.agents/skills/review-task/SKILL.md` with Task Sizing and Work Package heuristic.
     - Update `.agents/skills/create-task/SKILL.md` and task template.
