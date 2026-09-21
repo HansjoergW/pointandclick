@@ -26,6 +26,24 @@ python -m pacframework.cli --help
 
 ---
 
+## Developer Scripts & Codebase Indexing
+
+### Codebase Index Generator (`scripts/update_code_index.py`)
+Generates and verifies `docs/product/architecture/code_index.json`, cataloging all modules under `src/pacframework/` with docstring summaries, architectural layers, exported AST symbols, and SHA-256 content hashes.
+
+```bash
+# Update codebase index
+poetry run python scripts/update_code_index.py
+
+# Check synchronization without updating
+poetry run python scripts/update_code_index.py --check
+```
+
+### AST Symbol Refactoring Tool (`scripts/refactor_symbol.py`)
+Executes safe AST-based symbol renamings across the framework, demo game, and tests without collateral string replacement errors.
+
+---
+
 # Sprite creation tools
 
 ## LPC (Liberated Pixel Cup)

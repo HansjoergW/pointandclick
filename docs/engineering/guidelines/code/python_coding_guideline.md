@@ -525,6 +525,32 @@ poetry run python scripts/refactor_symbol.py --file src/pacframework/core/entity
 | :--- | :--- | :--- | :--- |
 | CDE-PYT-017-C-01 | Verify AST-based refactoring tooling (`rope`, `scripts/refactor_symbol.py`) is used for symbol renames and validated via Pyright. | Test | `tests/compliance/code/test_python_ast_rules.py::test_ast_refactoring_script_is_valid_and_executable` |
 
+---
+
+## CDE-PYT-018 Module Size Limit
+**Description:** Python source modules under `src/` must not exceed 400 lines of code. Large modules impair readability, increase LLM orientation friction, and encourage god-classes. Modules approaching or exceeding this limit must be refactored into cohesive subpackages, coordinators, or helper classes. Pre-existing legacy modules exceeding 400 lines are strictly whitelisted and must not grow further.
+
+### Examples
+#### Good
+> [!TIP]
+> Focused module under 400 lines adhering to single-responsibility principles.
+```python
+# src/pacframework/presentation/coordinators/narrative_coordinator.py (180 lines)
+```
+
+#### Bad
+> [!WARNING]
+> Monolithic god-module exceeding 400 lines mixing multiple responsibilities.
+```python
+# src/pacframework/presentation/views/big_view.py (800+ lines)
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-018-C-01 | Verify no modules under `src/` exceed 400 lines (or exceed their recorded baseline if whitelisted). | Test | `tests/compliance/code/test_module_size.py::test_module_size_limit` |
+
+
 
 
 
