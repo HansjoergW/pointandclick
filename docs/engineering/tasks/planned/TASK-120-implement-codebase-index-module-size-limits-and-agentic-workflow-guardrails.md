@@ -32,6 +32,7 @@ references:
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `a4e48218-13dc-4cf4-9b93-068430368ab5`
   - **Design & Thought Log:** null
+  - **Preparation Logs Archive:** [TASK-120-preparation-logs.zip](../../archive/TASK-120-preparation-logs.zip)
   - **Execution Logs Archive:** [TASK-120-logs.zip](./TASK-120-logs.zip) (Created during archiving)
 
 ## Mandatory Task Guardrails (Non-Negotiable)
