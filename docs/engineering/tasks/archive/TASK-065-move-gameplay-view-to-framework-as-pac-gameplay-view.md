@@ -42,7 +42,7 @@ Move the core adventure gameplay view logic from `src/game/views/gameplay_view.p
 - [ ] Move and refactor `GameplayView` to `src/pacframework/views/pac_gameplay_view.py` as `PACGameplayView`:
   - Eliminate all hardcoded `PROJECT_ROOT` relative paths inside framework code.
   - Eliminate hardcoded starter items (e.g. `small_key`) from `setup()`, populating items strictly from `config.initial_items`.
-  - Eliminate hardcoded UI strings (e.g. "Dieser Schlüssel passt hier nicht."); route unmatched item actions to `config.fallback_use_item_payload` or configurable UI payload.
+  - Eliminate hardcoded UI strings (e.g. `"Dieser Schlüssel passt hier nicht."`); route unmatched item actions to `config.fallback_use_item_payload` or configurable UI payload.
   - Dynamically compute hover and hit zones for UI bars based on `config.screen_height`, `menu_ui.bar_height`, and `inventory_ui.bar_height`.
   - Support full dependency injection: accept optional injected subsystems (`SceneManager`, `Inventory`, `InkRunner`, `CutsceneRunner`, `UIContainer`, `player`) with automatic bootstrapping from `PACGameConfig` when omitted.
   - Preserve headless testability (graceful fallback if Arcade Window context is absent).

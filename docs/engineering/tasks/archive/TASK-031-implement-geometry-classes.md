@@ -4,7 +4,7 @@ title: Implement Geometry Classes
 type: task
 status: completed
 task_type: REFACTORING
-description: "Einführung einer dedizierten Geometrie-Komponente (`src/pacframework/navigation/geometry.py`). Ersetzung aller bisherigen Ad-hoc `tuple[int, int]` oder `tuple[float, float]` für Punkte und Listen von."
+description: Introduce a dedicated geometry component (`src/pacframework/navigation/geometry.py`), replacing ad-hoc `tuple[float, float]` points and polygon vertex lists with explicit `Point` and `Polygon` classes.
 tags: [task, refactoring, implement, geometry, classes]
 conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ---
@@ -26,27 +26,27 @@ conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Einführung einer dedizierten Geometrie-Komponente (`src/pacframework/navigation/geometry.py`). Ersetzung aller bisherigen Ad-hoc `tuple[int, int]` oder `tuple[float, float]` für Punkte und Listen von Punkten für Polygone (wie z. B. in Walkboxen, Hotspot-Polygonen und Positionen) durch Klassen wie `Point` und `Polygon`. Diese Klassen erhalten nützliche geometrische Methoden wie `inside(polygon)`.
+Introduce a dedicated geometry component (`src/pacframework/navigation/geometry.py`). Replace all previous ad-hoc `tuple[int, int]` or `tuple[float, float]` for points and lists of points for polygons (such as in walkboxes, hotspot polygons, and positions) with classes like `Point` and `Polygon`. These classes provide geometric methods such as `inside(polygon)`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Erstellung der Geometrie-Klassen `Point` und `Polygon` in `geometry.py`.
-- [ ] Pydantic-Modelle (`SceneModel`, `HotspotModel`) nutzen `Point` und `Polygon`.
-- [ ] Der SceneManager, die Character-Klassen und das Pathfinding arbeiten mit diesen Geometrie-Objekten.
-- [ ] Die Ray-Casting Polygon-Inklusionsprüfung wird als Methode auf `Polygon` bzw. `Point` implementiert und die alten Helper-Funktionen werden konsolidiert.
-- [ ] Alle Tests werden angepasst und laufen erfolgreich durch.
+- [x] Creation of geometry classes `Point` and `Polygon` in `geometry.py`.
+- [x] Pydantic models (`SceneModel`, `HotspotModel`) use `Point` and `Polygon`.
+- [x] `SceneManager`, character classes, and pathfinding operate with these geometry objects.
+- [x] Ray-casting polygon inclusion check is implemented as a method on `Polygon` or `Point` and legacy helper functions are consolidated.
+- [x] All tests are adapted and pass successfully.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-- **Point Klasse:**
-  - `x`: `int` (oder `float` für flüssige Bewegungen im Player)
-  - `y`: `int` (oder `float`)
-  - Unterstützt Serialisierung/Deserialisierung für Pydantic.
-- **Polygon Klasse:**
+- **Point Class:**
+  - `x`: `int` (or `float` for smooth movements in player)
+  - `y`: `int` (or `float`)
+  - Supports serialization/deserialization for Pydantic.
+- **Polygon Class:**
   - `vertices`: `list[Point]`
-  - `inside(self, point: Point) -> bool`: Prüft, ob ein Punkt im Polygon liegt.
-- **Datenmodelle:**
-  - `walkbox` in `SceneModel` wird zu `Polygon`.
-  - `polygon` in `HotspotModel` wird zu `Polygon`.
-  - `walk_to` und `player_start` werden zu `Point`.
+  - `inside(self, point: Point) -> bool`: Checks whether a point lies within the polygon.
+- **Data Models:**
+  - `walkbox` in `SceneModel` becomes `Polygon`.
+  - `polygon` in `HotspotModel` becomes `Polygon`.
+  - `walk_to` and `player_start` become `Point`.
 
 ---
 

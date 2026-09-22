@@ -4,7 +4,7 @@ title: Refactor Drawing Ground Pivot
 type: task
 status: completed
 task_type: REFACTORING
-description: "Entfernung des Feldes `ground_offset` aus der Basisklasse `DrawingBaseModel` (wo es semantisch nicht hingehört). Stattdessen wird eine abstrakte Methode `get_ground_pivot(self) -> int` auf `DrawingBas."
+description: Remove `ground_offset` from base class `DrawingBaseModel` and declare abstract method `get_ground_pivot(self) -> int`, implemented in `StaticImageDrawingModel`.
 tags: [task, refactoring, refactor, drawing, ground, pivot]
 conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ---
@@ -26,24 +26,24 @@ conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Entfernung des Feldes `ground_offset` aus der Basisklasse `DrawingBaseModel` (wo es semantisch nicht hingehört). Stattdessen wird eine abstrakte Methode `get_ground_pivot(self) -> int` auf `DrawingBaseModel` deklariert. `StaticImageDrawingModel` implementiert diese Methode und berechnet das Y-Boden-Zentrum des Objekts unter Berücksichtigung von `drawbox.bottom_left.y` und dem dort definierten (und behaltenen) `ground_offset`.
+Remove field `ground_offset` from base class `DrawingBaseModel` (where it does not belong semantically). Instead, declare an abstract method `get_ground_pivot(self) -> int` on `DrawingBaseModel`. `StaticImageDrawingModel` implements this method, computing the Y ground pivot of the object taking into account `drawbox.bottom_left.y` and its locally defined `ground_offset`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Abstrakte Methode `get_ground_pivot(self) -> int` in `DrawingBaseModel` hinzufügen.
-- [ ] `ground_offset` aus `DrawingBaseModel` entfernen und in `StaticImageDrawingModel` verschieben.
-- [ ] Implementierung der Y-Koordinaten-Rückgabe (`drawbox.bottom_left.y + ground_offset`) in `StaticImageDrawingModel`.
-- [ ] Unit-Test in `test_gameplay.py` hinzufügen/anpassen, um `get_ground_pivot()` zu verifizieren.
-- [ ] Alle QA-Tests und Linters sind erfolgreich.
+- [x] Add abstract method `get_ground_pivot(self) -> int` to `DrawingBaseModel`.
+- [x] Remove `ground_offset` from `DrawingBaseModel` and relocate to `StaticImageDrawingModel`.
+- [x] Implementation of Y coordinate calculation (`drawbox.bottom_left.y + ground_offset`) in `StaticImageDrawingModel`.
+- [x] Add/adapt unit test in `test_gameplay.py` to verify `get_ground_pivot()`.
+- [x] All QA tests and linters succeed.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **DrawingBaseModel**:
-  - `draw_type: str` (mit type alias)
+  - `draw_type: str` (with type alias)
   - `get_ground_pivot(self) -> int`: `raise NotImplementedError`
 - **StaticImageDrawingModel**:
   - `image: str`
   - `drawbox: BoundingBox`
-  - `ground_offset: int = 0` (für Feinjustierung der Fußposition des Objekts)
-  - `get_ground_pivot(self) -> int`: Gibt `self.drawbox.bottom_left.y + self.ground_offset` zurück.
+  - `ground_offset: int = 0` (for fine adjustment of object ground position)
+  - `get_ground_pivot(self) -> int`: Returns `self.drawbox.bottom_left.y + self.ground_offset`.
 
 ---
 

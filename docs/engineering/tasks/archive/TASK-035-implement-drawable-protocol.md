@@ -4,7 +4,7 @@ title: Implement Drawable Protocol
 type: task
 status: completed
 task_type: FEATURE_IMPLEMENTATION
-description: "Einführung eines `Drawable`-Protocols zur Abstraktion von Objekten, die gezeichnet werden können und eine z-order-relevante Bodenposition besitzen. Sowohl die Spielfigur (`PlayerCharacter`) als auch Z."
+description: Introduce a `Drawable` protocol to abstract objects that can be rendered and possess a z-order-relevant ground pivot position.
 tags: [task, feature_implementation, implement, drawable, protocol]
 conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ---
@@ -26,15 +26,15 @@ conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Einführung eines `Drawable`-Protocols zur Abstraktion von Objekten, die gezeichnet werden können und eine z-order-relevante Bodenposition besitzen. Sowohl die Spielfigur (`PlayerCharacter`) als auch Zeichnungsobjekte (`DrawingBaseModel`) sollen diesem Protocol folgen, indem sie `draw()` und `get_ground_pivot()` implementieren.
+Introduce a `Drawable` protocol to abstract renderable objects that possess a z-order-relevant ground position. Both player characters (`PlayerCharacter`) and scenery drawing objects (`DrawingBaseModel`) conform to this protocol by implementing `draw()` and `get_ground_pivot()`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Definition des `Drawable`-Protocols in einem passenden Modul (z. B. `src/pacframework/navigation/geometry.py` oder direkt in `geometry.py`).
-- [ ] `DrawingBaseModel` deklariert die Methode `draw(self) -> None`.
-- [ ] `StaticImageDrawingModel` implementiert `draw(self) -> None`, um sein Bild via arcade innerhalb der `drawbox` zu zeichnen.
-- [ ] `PlayerCharacter` implementiert die Methode `get_ground_pivot(self) -> int` (Y-Koordinate der Füße der Spielfigur).
-- [ ] Unit-Tests verifizieren die Korrektheit des `Drawable`-Bezugs.
-- [ ] Keine automatischen Commits durch den Agenten.
+- [x] Define `Drawable` protocol in an appropriate module (e.g. `src/pacframework/navigation/geometry.py` or dedicated drawables module).
+- [x] `DrawingBaseModel` declares method `draw(self) -> None`.
+- [x] `StaticImageDrawingModel` implements `draw(self) -> None` to render its image via arcade inside its `drawbox`.
+- [x] `PlayerCharacter` implements `get_ground_pivot(self) -> int` (Y-coordinate of the character's feet).
+- [x] Unit tests verify correct behavior conforming to `Drawable`.
+- [x] No automatic git commits by the agent.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Drawable Protocol**:
@@ -46,9 +46,9 @@ Einführung eines `Drawable`-Protocols zur Abstraktion von Objekten, die gezeich
       def get_ground_pivot(self) -> int: ...
   ```
 - **PlayerCharacter**:
-  - `get_ground_pivot(self) -> int`: Gibt `int(self.y)` zurück (die Füße repräsentieren den Bodenkontakt).
+  - `get_ground_pivot(self) -> int`: Returns `int(self.y)` (feet represent ground contact point).
 - **StaticImageDrawingModel**:
-  - Hält geladene Texturen oder lädt diese bei Bedarf und rendert sie mittels `arcade.draw_texture_rect` über das Koordinaten-Rechteck der `drawbox`.
+  - Holds loaded textures or loads on demand, rendering via `arcade.draw_texture_rect` across `drawbox` coordinate rectangle.
 
 ---
 

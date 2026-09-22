@@ -4,7 +4,7 @@ title: Refine Scene Model Structure
 type: task
 status: completed
 task_type: REFACTORING
-description: "Verfeinerung der Pydantic-Modelle für Szenen (`SceneModel`). Das Modell soll in zwei neue Sub-Modelle gegliedert werden: 1. `PlayerSceneModel` (unter dem Node `player`): Beinhaltet `start_point` (bish."
+description: Refine Pydantic scene models (`SceneModel`) by decomposing into two sub-models `PlayerSceneModel` (player node) and `SceneryModel` (scenery node).
 tags: [task, refactoring, refine, scene, model, structure]
 conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ---
@@ -26,22 +26,22 @@ conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Verfeinerung der Pydantic-Modelle für Szenen (`SceneModel`). Das Modell soll in zwei neue Sub-Modelle gegliedert werden:
-1. `PlayerSceneModel` (unter dem Node `player`): Beinhaltet `start_point` (bisher `player_start`), `walkbox` (bisher direkt auf der Szene) und ein neues Feld `initial_action` (Standardaktion des Spielers beim Szenenstart).
-2. `SceneryModel` (unter dem Node `scenery`): Kapselt `background_image` und `foreground_image` und bereitet ein leeres Feld `drawing` (Liste) für künftige Z-Order-Sortierungen und Animationen vor.
+Refine Pydantic scene models (`SceneModel`). Decompose the model into two new sub-models:
+1. `PlayerSceneModel` (under `player` node): Encapsulates `start_point` (formerly `player_start`), `walkbox` (formerly at scene root), and a new field `initial_action` (default player action on scene load).
+2. `SceneryModel` (under `scenery` node): Encapsulates `background_image` and `foreground_image` and prepares an empty list field `drawing` for future z-order sorting and animations.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] JSON-Schema `data/schemas/scene.schema.json` an das neue Format anpassen.
-- [ ] Alle Szenen-JSON-Dateien (`room_street.json`, `room_alley.json`, `room_inside.json`) auf die neue Struktur migrieren.
-- [ ] Die Pydantic-Modelle (`models.py`) anpassen.
-- [ ] Den `SceneManager`, `SceneSection`, `GameplayView` und alle relevanten Pfade und Tests so umstellen, dass sie auf die verschachtelten Attribute zugreifen (z.B. `scene.player.walkbox` statt `scene.walkbox`).
-- [ ] Alle Tests bestehen (einschließlich JSON-Schema-Validierung der Szenen).
+- [x] Adapt JSON schema `data/schemas/scene.schema.json` to new format.
+- [x] Migrate all scene JSON files (`room_street.json`, `room_alley.json`, `room_inside.json`) to new structure.
+- [x] Update Pydantic models (`models.py`).
+- [x] Adapt `SceneManager`, `SceneSection`, `GameplayView` and all relevant paths/tests to access nested attributes (e.g. `scene.player.walkbox` instead of `scene.walkbox`).
+- [x] All tests pass (including JSON schema validation of scenes).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **PlayerSceneModel**:
   - `start_point`: `Point | None`
   - `walkbox`: `Polygon`
-  - `initial_action`: `str | None` (Standardwert z.B. `"wait"`)
+  - `initial_action`: `str | None` (default value e.g. `"wait"`)
 - **SceneryModel**:
   - `background_image`: `str`
   - `foreground_image`: `str | None`

@@ -57,7 +57,7 @@ Implement a robust, decoupled save and load persistence system in `pacframework`
   - Implement an Arcade modal UI overlay in `src/pacframework/presentation/ui/save_load_dialog.py` displaying 10 interactive slot tiles (2x5 grid or scrollable list).
   - Mode toggle: Supports both `SAVE` mode (Save Game) and `LOAD` mode (Load Game).
   - Slot Tiles: Display thumbnail preview image (or placeholder for empty slots), timestamp, scene title, and playtime text.
-  - Overwrite Warning: In `SAVE` mode, clicking an already occupied slot triggers an in-UI confirmation prompt (*"Slot bereits belegt. Überschreiben? (J/N)"*).
+  - Overwrite Warning: In `SAVE` mode, clicking an already occupied slot triggers an in-UI confirmation prompt (`"Slot bereits belegt. Überschreiben? (J/N)"`).
   - Integration with Top Menu (`DefaultMenuUI`): Clicking "Save" or "Load" in the top bar opens the `SaveLoadModalUI`.
 - [x] **Overwrite Protection & Slot Safety:**
   - Provide safe overwrite detection so UI layers can prompt confirmation when `slot_exists(slot_id)` is true.

@@ -4,7 +4,7 @@ title: Rename Scenery drawing to drawings
 type: task
 status: completed
 task_type: REFACTORING
-description: "Refactoring der Szenen-Definitionen zur Verwendung des Plurals `drawings` statt des irreführenden Singulars `drawing` im JSON-Schema, den Pydantic-Modellen, der Z-Order-Rendering-Logik und in den JSON."
+description: Refactor scene definitions to use the plural `drawings` instead of the singular `drawing` across JSON schema, Pydantic models, z-order rendering logic, and scene files.
 tags: [task, refactoring, rename, drawings]
 conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ---
@@ -26,18 +26,18 @@ conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Refactoring der Szenen-Definitionen zur Verwendung des Plurals `drawings` statt des irreführenden Singulars `drawing` im JSON-Schema, den Pydantic-Modellen, der Z-Order-Rendering-Logik und in den JSON-Dateien selbst.
+Refactor scene definitions to use the plural form `drawings` instead of the misleading singular `drawing` across JSON schema, Pydantic models, z-order rendering logic, and the scene JSON files themselves.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Umbenennung von `drawing` in `drawings` in Pydantic-Modell `SceneryModel`.
-- [ ] Aktualisierung von `scene.schema.json` zur Verwendung von `drawings`.
-- [ ] Migration der Szenen-JSONs (`room_street.json`, `room_alley.json`).
-- [ ] Aktualisierung des Zugriffs in `SceneSection` (`current_scene.scenery.drawings`).
-- [ ] Aktualisierung aller Unittests.
-- [ ] Keine automatischen Commits.
+- [x] Rename `drawing` to `drawings` in Pydantic model `SceneryModel`.
+- [x] Update `scene.schema.json` to use `drawings`.
+- [x] Migrate scene JSON files (`room_street.json`, `room_alley.json`).
+- [x] Update access in `SceneSection` (`current_scene.scenery.drawings`).
+- [x] Update all unit tests.
+- [x] No automatic git commits.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-- Alle Vorkommen der Listen-Eigenschaft unterhalb von `scenery` werden einheitlich von `drawing` zu `drawings` geändert.
+- All occurrences of the list property under `scenery` are changed consistently from `drawing` to `drawings`.
 
 ---
 
