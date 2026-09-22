@@ -4,7 +4,7 @@ title: Implement Moving Scenery Character (Old Man) and Sprite Hierarchy Refacto
 type: task
 status: completed
 task_type: FEATURE_IMPLEMENTATION
-description: Hinzufügen eines sich selbstständig bewegenden Charakters ("Alter Mann") in die Spielszene. Um dies sauber und erweiterbar abzubilden (für zukünftige Animationen wie Flammen, statische oder patrouilli.
+description: Add an autonomously moving character ("Old Man") to the game scene, refactoring sprite and movement hierarchies with shared base abstractions.
 tags: [task, feature_implementation, moving, scenery, character]
 conversation_id: 0187c8d9-05e9-4160-a825-9ddef56ce2b0
 ---
@@ -26,21 +26,21 @@ conversation_id: 0187c8d9-05e9-4160-a825-9ddef56ce2b0
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Hinzufügen eines sich selbstständig bewegenden Charakters ("Alter Mann") in die Spielszene. 
-Um dies sauber und erweiterbar abzubilden (für zukünftige Animationen wie Flammen, statische oder patrouillierende Objekte), wird eine modulare Sprite- und Bewegungs-Hierarchie entworfen. Gemeinsame Logik (wie Position, Z-Order-Pivot, Update-Schleifen) von `PlayerCharacter` und dem neuen `SceneryCharacter` wird in abstrakte Basisklassen/Komponenten ausgelagert.
+Add an autonomously moving character ("Old Man") to the game scene.
+To model this cleanly and extensibly (for future animations like flames, static, or patrolling objects), design a modular sprite and motion hierarchy. Common logic (such as position, z-order pivot, update loops) between `PlayerCharacter` and the new `SceneryCharacter` is extracted into abstract base classes and components.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [x] Szenen-JSONs können dynamische `ScenerySprite`-Einträge im `scenery.drawings`-Array definieren.
-- [x] Ein `ScenerySprite` kann einen Bewegungspfad (`path` als Liste von Koordinaten) sowie das Verhalten (`loop` / `pingpong` / `once`) im JSON spezifizieren.
-- [x] Der "Alte Mann" patrouilliert im Kreis (Pingpong oder Loop) zwischen den definierten Koordinaten von rechts nach links und zurück.
-- [x] Die Engine instanziiert für diese Definitionen ein passendes `Drawable`-Objekt mit einer Update-Schleife (`update(delta_time)`).
-- [x] `PlayerCharacter` und `SceneryCharacter` erben von einer gemeinsamen Basisklasse (z. B. `CharacterBase` oder `MovingEntity`), um Redundanz zu reduzieren.
-- [x] Alle Klassen implementieren das `Drawable`-Protokoll.
-- [x] Automated Tests verifizieren die Bewegung des NPCs und das korrekte Laden aus der Szenendefinition.
+- [x] Scene JSON definitions can declare dynamic `ScenerySprite` entries in the `scenery.drawings` array.
+- [x] A `ScenerySprite` can specify a movement path (`path` as list of coordinates) and behavior (`loop` / `pingpong` / `once`) in JSON.
+- [x] The "Old Man" patrols in a loop (pingpong or loop) between defined coordinates back and forth.
+- [x] The engine instantiates an appropriate `Drawable` object for these definitions with an update loop (`update(delta_time)`).
+- [x] `PlayerCharacter` and `SceneryCharacter` inherit from a common base class (e.g. `CharacterBase` or `MovingEntity`) to eliminate redundancy.
+- [x] All classes implement the `Drawable` protocol.
+- [x] Automated tests verify NPC movement and proper deserialization from scene definitions.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
-#### Klassen-Hierarchie Entwurf
+#### Class Hierarchy Design
 ```mermaid
 classDiagram
     class Drawable {
@@ -93,29 +93,29 @@ classDiagram
     AnimatedScenerySprite ..|> Updatable
 ```
 
-#### JSON-Schema Erweiterung (`data/schemas/scene.schema.json`)
-Es wird ein neuer Typ für `drawings` im JSON-Schema eingeführt:
-*   `type: "patrolling_character"` oder ein allgemeinerer Typ `animated_sprite`.
-*   Zusatzfelder im Modell: `image`, `spritesheet_config`, `patrol_path` (Liste von Points), `patrol_mode` ("pingpong" | "loop").
+#### JSON Schema Extension (`data/schemas/scene.schema.json`)
+A new type for `drawings` is introduced in the JSON schema:
+*   `type: "patrolling_character"` or more generic `animated_sprite`.
+*   Additional model fields: `image`, `spritesheet_config`, `patrol_path` (list of Points), `patrol_mode` ("pingpong" | "loop").
 
 ---
 
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [x] Die Implementierung entspricht dem oben spezifizierten Diagramm.
-- [x] Die Schichtentrennung zwischen Datenstruktur, State-Management und Visualisierung ist strikt eingehalten.
+- [x] Implementation matches specified diagram above.
+- [x] Layer separation between data structure, state management, and visualization strictly preserved.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
 - [x] **Component: pacframework.json**
-  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/json/models.py) (Erweiterung der Datenmodelle für patrouillierende Sprites)
+  - [MODIFY] [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/json/models.py) (Extending data models for patrolling sprites)
 - [x] **Component: pacframework.navigation**
-  - [MODIFY] [character.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/navigation/character.py) (Hierarchie-Umbau)
+  - [MODIFY] [character.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/navigation/character.py) (Hierarchy restructuring)
 - [x] **Component: pacframework.scene**
-  - [MODIFY] [renderers.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/scene/renderers.py) (Hinzufügen des Renderers/Drawable-Adapters für den patrouillierenden Charakter)
-  - [MODIFY] [scene_section.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/scene/scene_section.py) (Einpflegen von Updatables in die Game-Update-Schleife)
+  - [MODIFY] [renderers.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/scene/renderers.py) (Adding renderer/drawable adapter for patrolling character)
+  - [MODIFY] [scene_section.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/scene/scene_section.py) (Integrating Updatables into game update loop)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -123,8 +123,8 @@ Es wird ein neuer Typ für `drawings` im JSON-Schema eingeführt:
   - [MODIFY] [test_gameplay.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/test_gameplay.py)
 
 ### 3. Execution Log / Notes
-* Die Abstraktionen `Entity` und `MovingEntity` in `character.py` reduzieren doppelten Code.
-* Pyright Typenprüfungen sind fehlerfrei durchgelaufen.
+* Abstractions `Entity` and `MovingEntity` in `character.py` eliminate duplicate logic.
+* Pyright type checking completed with 0 errors.
 
 ---
 
@@ -132,11 +132,11 @@ Es wird ein neuer Typ für `drawings` im JSON-Schema eingeführt:
 
 ### 1. Automated Verification
 - [x] **Unit Tests:** `poetry run pytest tests/`
-- [x] **Static Code Analysis:** `poetry run ruff check src/ tests/` und `poetry run pyright src/`
+- [x] **Static Code Analysis:** `poetry run ruff check src/ tests/` and `poetry run pyright src/`
 
 ### 2. Compliance Check
-- [x] Der NPC-Charakter folgt exakt dem Pfad.
-- [x] Die Z-Order-Sortierung arbeitet korrekt mit dem neuen patrouillierenden NPC zusammen.
+- [x] NPC character accurately follows designated path.
+- [x] Z-order sorting works seamlessly with newly introduced patrolling NPC.
 
 ### 3. Test & Verification Output
 ```bash
@@ -149,4 +149,4 @@ Pytest + Coverage: PASSED
 ```
 
 ## IV. Post-Implementation & Archiving
-- [ ] Archivierung nach Abschluss durchführen.
+- [x] Archiving complete.

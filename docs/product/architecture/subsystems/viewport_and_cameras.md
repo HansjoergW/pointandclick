@@ -9,22 +9,22 @@ tags: [architecture, subsystem, viewport, and, cameras]
 
 # Subsystem: Viewport, Virtual Resolution & Camera System
 
-## 1. Überblick & Motivation
+## 1. Overview & Motivation
 
-In modernen 2D Point-and-Click Adventures müssen Entwickler mit **unterschiedlichen Bildschirmauflösungen**, **Seitenverhältnissen** und **Szenengrößen** umgehen. Um pixel-perfekte Grafiken, konsistente UI-Größen und saubere Physik/Maus-Interaktionen zu garantieren, setzt das `pacframework` auf ein **Dreistufiges Koordinaten- und Projektionssystem**:
+In modern 2D Point & Click adventures, developers must handle **differing screen resolutions**, **aspect ratios**, and **scene dimensions**. To guarantee pixel-perfect rendering, consistent UI scaling, and reliable mouse interaction, `pacframework` implements a **three-tier coordinate and projection pipeline**:
 
 ```mermaid
 graph LR
-    subgraph Physical["1. Physical Window Space"]
-        Win[Hardware Screen / Window<br/>z. B. 1920x1080, 2560x1440]
+    subgraph Physical ["1. Physical Window Space"]
+        Win["Hardware Screen / Window<br/>e.g. 1920x1080, 2560x1440"]
     end
     
-    subgraph Virtual["2. Virtual Screen Space (GUI)"]
-        UI[Festes virtuelles Canvas<br/>z. B. 640x360 oder 1280x720<br/>Letterbox / Pillarbox]
+    subgraph Virtual ["2. Virtual Screen Space (GUI)"]
+        UI["Fixed Virtual Canvas<br/>e.g. 640x360 or 1280x720<br/>Letterbox / Pillarbox"]
     end
     
-    subgraph World["3. World Coordinate Space (Scene)"]
-        Scene[Szenen-Weltkoordinaten<br/>Kamera-Ausschnitt, Scrolling, Parallax<br/>z. B. 2000x360 Weltgröße]
+    subgraph World ["3. World Coordinate Space (Scene)"]
+        Scene["Scene World Coordinates<br/>Camera Viewport, Scrolling, Parallax<br/>e.g. 2400x360 Scene Bounds"]
     end
 
     Win -->|ViewportManager.window_to_virtual| UI
@@ -33,73 +33,73 @@ graph LR
 
 ---
 
-## 2. Das Drei-Ebenen-Koordinatensystem im Detail
+## 2. The Three-Tier Coordinate System
 
-### 1. Physischer Fensterraum (`Physical Window Space`)
-* **Definition:** Die tatsächliche Pixelauflösung des OS-Fensters (z. B. 1920×1080 im Vollbild oder 800×600 im skalierten Fenster).
-* **Problem:** Unterschiedliche Monitore haben unterschiedliche Aspect Ratios (16:9, 16:10, 21:9). Ein direktes Zeichnen würde Grafiken verzerren.
-* **Lösung:** `ViewportManager` berechnet einen zentrierten Letterbox-/Pillarbox-Ausschnitt (`ViewportRect`), der das virtuelle Seitenverhältnis exakt bewahrt (schwarze Balken bei abweichendem Verhältnis).
+### 1. Physical Window Space
+* **Definition:** The actual pixel resolution of the operating system window (e.g. 1920×1080 in fullscreen or 800×600 in a scaled window).
+* **Problem:** Varying display aspect ratios (16:9, 16:10, 21:9) distort graphics if rendered directly.
+* **Solution:** `ViewportManager` computes a centered letterbox/pillarbox rectangle (`ViewportRect`) preserving the exact design aspect ratio (black borders absorb aspect discrepancies).
 
-### 2. Virtueller Bildschirmraum (`Virtual Screen Space` / GUI-Ebene)
-* **Definition:** Das feste logische Koordinatensystem für die Darstellung von UI-Elementen (z. B. $640 \times 360$).
-* **Verwendung:**
-  - Menüleisten, Inventarbalken, Dialogboxen und Maus-Cursor.
-  - Diese Elemente bleiben unabhängig von Kamerafahrten immer an festen Bildschirmpositionen.
-  - Die Kamera für diesen Raum ist statisch: Ursprung $(0,0)$ ist immer unten links, $(W, H)$ oben rechts.
+### 2. Virtual Screen Space (GUI Layer)
+* **Definition:** The fixed logical coordinate system for rendering UI overlays (e.g. $1280 \times 720$).
+* **Usage:**
+  - Menu bars, inventory bars, dialogue boxes, and mouse cursors.
+  - Elements remain screen-locked regardless of camera scrolling.
+  - The camera for this space is static: origin $(0,0)$ is bottom-left, $(W, H)$ is top-right.
 
-### 3. Szenen-Weltraum (`World Coordinate Space` / Gameplay-Ebene)
-* **Definition:** Die unbegrenzte (bzw. durch `WorldBoundsModel` beschränkte) Spielwelt.
-* **Verwendung:**
-  - Spielerposition, NPC-Patrouillen, Hotspots, Walkbox-Polygone und Hintergrundgrafiken.
-  - Eine Szene kann viel breiter oder höher sein als der Bildschirm (z. B. $2400 \times 360$ für horizontal scrollende Räume).
-  - Der `CameraController` steuert, welches Rechteck der Spielwelt auf den virtuellen Bildschirm projiziert wird.
+### 3. Scene World Space (Gameplay Layer)
+* **Definition:** The extended world bounded by `WorldBoundsModel`.
+* **Usage:**
+  - Player position, NPC patrols, hotspots, walkbox polygons, and background art.
+  - A scene can be much wider or taller than the display (e.g. $2400 \times 720$ for horizontally scrolling rooms).
+  - The `CameraController` determines which rectangle of the game world is projected onto the virtual display.
 
 ---
 
-## 3. Mathematische Koordinatentransformation (Pipeline)
+## 3. Coordinate Transformation Pipeline
 
-Wenn der Spieler mit der Maus auf den Bildschirm klickt, durchläuft das Ereignis folgende Rückrechnung:
+When a user clicks the display, input coordinates are unprojected through the following pipeline:
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Player as Spieler-Mausklick
+    actor Player as Mouse Click
     participant Win as Arcade Window (Physical: 1920x1080)
     participant VM as ViewportManager
-    participant UI as Virtual Screen (640x360)
+    participant UI as Virtual Screen (1280x720)
     participant Cam as CameraController
-    participant World as World Space (2400x360)
+    participant World as World Space (2400x720)
 
     Player->>Win: on_mouse_press(px, py)
     Win->>VM: window_to_virtual(px, py, viewport_rect)
-    VM-->>UI: vx, vy (Virtuelle GUI-Koordinaten)
-    Note over UI: UI-Klickprüfung (z. B. Inventarslot getroffen?)
-    alt Klick nicht von UI konsumiert
+    VM-->>UI: vx, vy (Virtual GUI Coordinates)
+    Note over UI: UI click check (e.g. inventory slot hit?)
+    alt Click not consumed by UI
         UI->>Cam: unproject / screen_to_world(vx, vy)
-        Cam-->>World: wx, wy (Welt-Koordinaten für Pfadfindung & Hotspots)
-        Note over World: Hotspot-Trefferprüfung & Walk-To Ausführung
+        Cam-->>World: wx, wy (World Coordinates for Pathfinding & Hotspots)
+        Note over World: Hotspot hit test & walk-to dispatch
     end
 ```
 
-### Formeln:
-1. **Window zu Virtual:**
+### Formulas:
+1. **Window to Virtual:**
    $$vx = \frac{px - \text{offset\_x}}{\text{scale}}, \quad vy = \frac{py - \text{offset\_y}}{\text{scale}}$$
-2. **Virtual zu World:**
+2. **Virtual to World:**
    $$wx = vx + (\text{cam\_center\_x} - \frac{\text{viewport\_w}}{2 \cdot \text{zoom}}), \quad wy = vy + (\text{cam\_center\_y} - \frac{\text{viewport\_h}}{2 \cdot \text{zoom}})$$
 
 ---
 
-## 4. Kamera-Tracking, Zoom & Begrenzung (`CameraController`)
+## 4. Camera Tracking, Zoom & Clamping (`CameraController`)
 
-Der `CameraController` berechnet pro Frame (`update(dt)`) die optimale Kameraposition:
+The `CameraController` updates camera placement each frame (`update(dt)`):
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────┐
-│ World Bounds (z. B. 2400 x 360)                                        │
+│ World Bounds (e.g. 2400 x 720)                                         │
 │                                                                        │
 │                    ┌──────────────────────┐                            │
 │                    │ Camera Viewport      │                            │
-│                    │ (640 x 360)          │                            │
+│                    │ (1280 x 720)         │                            │
 │                    │       ┌──────────┐   │                            │
 │                    │       │ Deadzone │   │                            │
 │                    │       │    ★     │   │                            │
@@ -111,44 +111,44 @@ Der `CameraController` berechnet pro Frame (`update(dt)`) die optimale Kamerapos
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Kernfunktionen:
-1. **Smooth Lerp Tracking (Weiche Verfolgung):**
-   - Die Kamera springt nicht abrupt zum Ziel, sondern folgt per linearer Interpolation:
+### Key Capabilities:
+1. **Smooth Lerp Tracking:**
+   - The camera interpolates smoothly toward target coordinates:
      $$\text{pos} = \text{pos} + (\text{target} - \text{pos}) \cdot (1 - e^{-\text{speed} \cdot dt})$$
-2. **Deadzone-Handling:**
-   - Bewegungen des Spielers innerhalb der Deadzone-Box lösen kein Kameraschieben aus. Erst beim Verlassen der Deadzone wird die Kamera sanft nachgeführt.
-3. **World Clamping (Schrankenprüfung):**
-   - Die Kamera kann niemals über den Rand der Szene hinausschauen (keine schwarzen Ränder an den Szenenkanten):
+2. **Deadzone Handling:**
+   - Small movements inside the deadzone box do not shift the camera. Tracking activates only once the player exits the deadzone.
+3. **World Clamping:**
+   - The camera never pans past scene boundaries (preventing black voids):
      $$\text{cam\_min\_x} = \frac{\text{viewport\_w}}{2 \cdot \text{zoom}}, \quad \text{cam\_max\_x} = \text{world\_w} - \frac{\text{viewport\_w}}{2 \cdot \text{zoom}}$$
-4. **Dynamischer Zoom (Cutscenes & Fokus):**
-   - Weiches Ein- und Auszoomen per `set_zoom_target(zoom, duration)` mit automatischer Anpassung der Clamping-Grenzen.
-5. **Pixel-Snapping:**
-   - Bei Pixelart-Spielen rundet der Controller finale Koordinaten auf ganze Integer ab, um Subpixel-Jitter und Texturverzerrungen zu verhindern.
+4. **Dynamic Zooming:**
+   - Smooth zooming via `set_zoom_target(zoom, duration)` automatically adjusts clamping boundaries.
+5. **Pixel Snapping:**
+   - For pixel art titles, coordinates round to nearest integers to prevent subpixel texture shimmering.
 
 ---
 
-## 5. Parallax-Scrolling & Tiefenwirkung
+## 5. Parallax Scrolling & Depth
 
-In mehrschichtigen Szenen (`SceneryLayerModel`) wird der Kamera-Offset mit einem `parallax_factor` multipliziert:
+In multi-layered scenes (`SceneryLayerModel`), the camera offset scales by a `parallax_factor`:
 
 ```mermaid
 graph TD
-    CamPos[CameraController: Cam X = 500] --> BG[Hintergrund / Berge: parallax = 0.2<br/>Layer Scroll = 100px]
-    CamPos --> Mid[Mittelebene / Raum: parallax = 1.0<br/>Layer Scroll = 500px (1:1)]
-    CamPos --> FG[Vordergrund / Säulen: parallax = 1.4<br/>Layer Scroll = 700px (Schneller)]
+    CamPos["CameraController: Cam X = 500"] --> BG["Background / Mountains: parallax = 0.2<br/>Layer Scroll = 100px"]
+    CamPos --> Mid["Midground / Room: parallax = 1.0<br/>Layer Scroll = 500px (1:1)"]
+    CamPos --> FG["Foreground / Pillars: parallax = 1.4<br/>Layer Scroll = 700px (Faster)"]
 ```
 
-* **Faktor $< 1.0$ (Hintergrund):** Bewegt sich langsamer als die Kamera (erzeugt Distanz/Tiefe).
-* **Faktor $= 1.0$ (Hauptebene):** 1:1 Bewegung mit der Spielfläche.
-* **Faktor $> 1.0$ (Vordergrund):** Bewegt sich schneller als die Kamera (Objekte nah am Betrachter).
+* **Factor $< 1.0$ (Background):** Scrolls slower than the camera, creating depth and distance.
+* **Factor $= 1.0$ (Main Playfield):** 1:1 movement with the game world.
+* **Factor $> 1.0$ (Foreground):** Scrolls faster than the camera, simulating elements close to the lens.
 
 ---
 
-## 6. Schichten-Zuordnung der Komponenten
+## 6. Component Layer Mapping
 
-| Schicht | Modul | Klasse | Verantwortung |
+| Layer | Module | Class | Responsibility |
 | :--- | :--- | :--- | :--- |
-| **Core** | `core/config/resolution.py` | `ResolutionConfig` | Pydantic-Konfiguration für Standardauflösungen & Skalierungsmodi. |
-| **Presentation** | `presentation/camera_controller.py` | `CameraController` | Berechnung von Kamera-Mittelpunkt, Zoom, Lerp, Deadzones & Bounds. |
-| **Presentation** | `presentation/viewport.py` | `ViewportManager`, `ViewportRect` | Mathematische Letterbox-/Pillarbox-Berechnung & Fenster-Projektion. |
-| **Presentation** | `presentation/views/gameplay_view.py` | `PACGameplayView` | Orchestriert 2D Arcade-Kameras (World-Camera vs. UI-Camera) & Event-Dispatching. |
+| **Core** | `core/config/resolution.py` | `ResolutionConfig` | Pydantic configuration for standard resolutions and scaling modes. |
+| **Presentation** | `presentation/camera_controller.py` | `CameraController` | Calculates camera center, zoom, smoothing, deadzones, and world bounds. |
+| **Presentation** | `presentation/viewport.py` | `ViewportManager`, `ViewportRect` | Mathematical letterbox/pillarbox calculation and screen projection. |
+| **Presentation** | `presentation/views/gameplay_view.py` | `PACGameplayView` | Orchestrates 2D Arcade cameras (world camera vs. UI camera) and event dispatching. |

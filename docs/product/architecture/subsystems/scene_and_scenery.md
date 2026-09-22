@@ -9,29 +9,29 @@ tags: [architecture, subsystem, scene, and, scenery]
 
 # Subsystem: Scene, Scenery & Layer Pipeline
 
-## 1. Überblick & Motivation
+## 1. Overview & Motivation
 
-Eine Szene in einem Point-and-Click Adventure ist weit mehr als nur ein statisches Hintergrundbild. Sie ist ein **vielschichtiger, interaktiver Raum**, der aus folgenden Komponenten besteht:
-- **Parallaxe-Schichten:** Hintergründe (Berge, Himmel), Spielebene und Vordergründe (Bäume, Türrahmen).
-- **Dynamische Szenerie-Objekte:** Animierte Kamine, flackernde Lampen, wehende Flaggen (`SceneryModel`).
-- **Perspektivische Skalierung:** Charaktere werden automatisch kleiner, wenn sie sich nach hinten (oben im Bild) bewegen (`PerspectiveScalingModel`).
-- **Tiefensortierung (Y-Sorting):** Objekte und Charaktere, die sich weiter vorne befinden (höherer Y-Abstand vom Horizont), verdecken Objekte, die weiter hinten stehen.
+A scene in a Point & Click adventure is far more than a static background image. It represents a **multi-layered, interactive space** comprising several components:
+- **Parallax Layers:** Backgrounds (mountains, sky), main gameplay level, and foreground elements (trees, door frames).
+- **Dynamic Scenery Objects:** Animated fireplaces, flickering lamps, waving banners (`SceneryModel`).
+- **Perspective Scaling:** Characters scale dynamically based on vertical depth (`PerspectiveScalingModel`).
+- **Depth Sorting (Y-Sorting):** Entities positioned farther down the screen (closer to the camera lens) render in front of objects farther up toward the horizon.
 
 ```mermaid
 graph TD
-    subgraph CoreModels["1. Deklarative Pydantic Modelle (core/scene/models.py)"]
+    subgraph CoreModels ["1. Declarative Pydantic Models (core/scene/models.py)"]
         SceneModel["SceneModel (ID, Name, WorldBounds)"]
         SceneryModel["SceneryModel (ID, Position, Layer, Condition)"]
         LayerModel["SceneryLayerModel (Parallax, Z-Index)"]
         PerspModel["PerspectiveScalingModel (Min/Max Scale, Y-Bounds)"]
     end
 
-    subgraph CoreLogic["2. Headless Scene Management (core/scene/scene_manager.py)"]
+    subgraph CoreLogic ["2. Headless Scene Management (core/scene/scene_manager.py)"]
         Manager["SceneManager (State, Transitions, Lifecycle)"]
         Entity["PlayerCharacterEntity / SceneryEntity"]
     end
 
-    subgraph RenderingLayer["3. Grafik & Layer Pipeline (rendering/ & presentation/)"]
+    subgraph RenderingLayer ["3. Graphics & Layer Pipeline (rendering/ & presentation/)"]
         LayerPipeline["Layer-Rendering Pipeline (Parallax + Y-Sort)"]
         SceneSection["SceneSection (Arcade Section)"]
     end
@@ -45,83 +45,83 @@ graph TD
 
 ---
 
-## 2. Die Schichten- und Render-Pipeline
+## 2. Layer & Render Pipeline
 
-Eine Szene wird beim Zeichnen in geordneten Schichten gerendert:
+During each frame, scene layers render in strict sequential order:
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
-│ 1. BACKGROUND LAYER (Parallax Factor < 1.0, z. B. 0.3)      │  -> Berge, Wolken
+│ 1. BACKGROUND LAYER (Parallax Factor < 1.0, e.g. 0.3)       │  -> Mountains, clouds
 ├─────────────────────────────────────────────────────────────┤
-│ 2. SCENERY BACKGROUND (Statische Hintergrund-Objekte)       │  -> Wandregale, Fenster
+│ 2. SCENERY BACKGROUND (Static Background Props)             │  -> Wall shelves, windows
 ├─────────────────────────────────────────────────────────────┤
 │ 3. MAIN GAMEPLAY LAYER (Parallax Factor = 1.0, Y-SORTED)    │
-│    - Statische & animierte Möbel (z. B. Tisch bei Y=100)    │
-│    - Spieler-Charakter (bei Y=120 -> hinter dem Tisch)      │  -> Y-Sorting!
-│    - NPC-Wächter (bei Y=80 -> vor dem Tisch)                │
+│    - Static & animated props (e.g. table at Y=100)          │
+│    - Player character (at Y=120 -> behind table)            │  -> Y-Sorting!
+│    - NPC guard (at Y=80 -> in front of table)               │
 ├─────────────────────────────────────────────────────────────┤
-│ 4. FOREGROUND LAYER (Parallax Factor > 1.0, z. B. 1.3)      │  -> Säulen, hängende Ranken
+│ 4. FOREGROUND LAYER (Parallax Factor > 1.0, e.g. 1.3)       │  -> Columns, hanging vines
 ├─────────────────────────────────────────────────────────────┤
-│ 5. DEBUG / GUI OVERLAY                                      │  -> Walkboxen, UI-Leiste
+│ 5. DEBUG / GUI OVERLAY                                      │  -> Walkboxes, UI bars
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### Y-Sorting (Tiefensortierung)
-Auf der Hauptebene (`Gameplay Layer`) bestimmt der **Ground-Pivot (Fußpunkt)** eines Objekts die Zeichenreihenfolge:
-- Niedrigere Y-Koordinate = Näher an der Kamera = Später gezeichnet (obenauf liegend).
-- Höhere Y-Koordinate = Weiter im Hintergrund = Zuerst gezeichnet.
+### Y-Sorting
+On the gameplay layer, an entity's **ground pivot (foot position)** dictates draw order:
+- Lower Y coordinate = Closer to the camera = Drawn later (on top).
+- Higher Y coordinate = Farther toward the horizon = Drawn earlier (behind).
 
 ---
 
-## 3. Perspektivische Skalierung (`PerspectiveScalingModel`)
+## 3. Perspective Scaling (`PerspectiveScalingModel`)
 
-Um echte Raumtiefe zu simulieren, skaliert das Framework Charaktere abhängig von ihrer Y-Position auf der begehbaren Fläche:
+To convey visual depth across rooms, characters scale smoothly as they traverse the walkable area:
 
 ```mermaid
 graph LR
-    Far["Hinten im Raum: Y = 300<br/>scale = 0.6 (Klein)"]
-    Near["Vorne im Raum: Y = 50<br/>scale = 1.2 (Groß)"]
-    Far -->|Lineare Interpolation / Y-Mapping| Near
+    Far["Deep in room: Y = 300<br/>scale = 0.6 (Small)"]
+    Near["Front of room: Y = 50<br/>scale = 1.2 (Large)"]
+    Far -->|Linear Interpolation / Y-Mapping| Near
 ```
 
-### Berechnungsformel:
+### Scaling Formula:
 $$\text{scale}(y) = \text{min\_scale} + \frac{y - \text{min\_y}}{\text{max\_y} - \text{min\_y}} \cdot (\text{max\_scale} - \text{min\_scale})$$
 
 ---
 
-## 4. Szenen-Lebenszyklus & Übergänge (`SceneManager`)
+## 4. Scene Lifecycle & Transitions (`SceneManager`)
 
-Der `SceneManager` orchestriert das Laden und Entladen von Spielszenen:
+The `SceneManager` handles loading and unloading room data:
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Player as Spieler
+    actor Player as Player
     participant GM as GameplayView
     participant SM as SceneManager
     participant Loader as SceneLoader
     participant Ink as InkRunner
 
-    Player->>GM: Klick auf Ausgang (Entrance: "door_to_hall")
+    Player->>GM: Click entrance (Entrance: "door_to_hall")
     GM->>SM: change_scene("scene_hall", entrance_id="from_courtyard")
     SM->>Loader: load_scene_json("data/scenes/scene_hall.json")
     Loader-->>SM: SceneModel
-    SM->>SM: Entlade alte Drawables & Texturen
-    SM->>SM: Initialisiere neue Scenery, Hotspots & Walkbox
-    SM->>SM: Setze Spieler-Position auf Ziel-Entrance ("from_courtyard")
-    SM->>Ink: Setze Szenen-Flag (e.g. current_scene = "scene_hall")
-    SM-->>GM: Szene aktiv & bereit zum Rendern
+    SM->>SM: Unload old drawables & textures
+    SM->>SM: Initialize new scenery, hotspots & walkbox
+    SM->>SM: Position player at target entrance ("from_courtyard")
+    SM->>Ink: Update narrative flag (e.g. current_scene = "scene_hall")
+    SM-->>GM: Scene active & ready to render
 ```
 
 ---
 
-## 5. Schichten-Zuordnung
+## 5. Layer Mapping
 
-| Schicht | Modul | Klasse | Verantwortung |
+| Layer | Module | Class | Responsibility |
 | :--- | :--- | :--- | :--- |
-| **Core** | `core/scene/models.py` | `SceneModel`, `SceneryModel`, `SceneryLayerModel`, `PerspectiveScalingModel` | Deklarative Datenmodelle für Raumstruktur & Skalierung. |
-| **Core** | `core/scene/entities.py` | `PlayerCharacterEntity`, `MovingEntity`, `Entity` | Headless physische Entitäten (Position, Kinematik, BoundingBox). |
-| **Core** | `core/scene/scene_manager.py` | `SceneManager` | Verwaltung von Szenenwechseln, aktiven Hotspots, Scenery-Zuständen & Lifecycle. |
-| **Rendering** | `rendering/drawables/` | `*Drawable` | Laufzeit-Grafikkomponenten auf den Szenenebenen. |
-| **Presentation** | `presentation/ui/scene_section.py` | `SceneSection` | Arcade UI-Section für die grafische Darstellung und Interaktionserkennung. |
-| **Debug** | `debug/scene_overlay.py` | `SceneDebugOverlay` | Visualisierung von Szenengrenzen, Layer-Offsets und Pivots. |
+| **Core** | `core/scene/models.py` | `SceneModel`, `SceneryModel`, `SceneryLayerModel`, `PerspectiveScalingModel` | Declarative data models for room structure and perspective scaling. |
+| **Core** | `core/scene/entities.py` | `PlayerCharacterEntity`, `MovingEntity`, `Entity` | Headless physical entities (position, kinematics, bounding boxes). |
+| **Core** | `core/scene/scene_manager.py` | `SceneManager` | Lifecycle management for scene transitions, active hotspots, and scenery states. |
+| **Rendering** | `rendering/drawables/` | `*Drawable` | Runtime graphical elements across scene layers. |
+| **Presentation** | `presentation/ui/scene_section.py` | `SceneSection` | Arcade UI Section for rendering scenes and receiving clicks. |
+| **Debug** | `debug/scene_overlay.py` | `SceneDebugOverlay` | Diagnostic rendering for room boundaries, layer offsets, and pivots. |

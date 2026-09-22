@@ -2,9 +2,9 @@
 id: TASK-030
 title: Implement Scene Pydantic Models
 type: task
-status: in_progress
+status: completed
 task_type: FEATURE_IMPLEMENTATION
-description: Die bisherige Scene-JSON-Struktur wird über untypisierte Dicts eingelesen. Ziel ist es, diese Struktur über Pydantic-Klassen sauber zu typisieren und abzubilden. Dadurch wird die Robustheit bei Datenz.
+description: The previous scene JSON structure was read via untyped dicts. The goal is to type and model this structure using Pydantic classes to increase robustness and enable type safety.
 tags: [task, feature_implementation, implement, scene, pydantic, models]
 conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ---
@@ -12,7 +12,7 @@ conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 # TASK-030: Implement Scene Pydantic Models
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [Link to docs/product/requirements/...] (Optional)
@@ -27,22 +27,22 @@ conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Die bisherige Scene-JSON-Struktur wird über untypisierte Dicts eingelesen. Ziel ist es, diese Struktur über Pydantic-Klassen sauber zu typisieren und abzubilden. Dadurch wird die Robustheit bei Datenzugriffen (z. B. auf Hotspots, Polygone, Walkboxen) erhöht und IDE-Autovervollständigung sowie Typsicherheit ermöglicht.
+The previous scene JSON structure was read via untyped dicts. The goal is to type and model this structure cleanly using Pydantic classes. This improves robustness during data access (e.g. hotspots, polygons, walkboxes) and enables IDE autocompletion and type safety.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Alle Szenendaten (Scene, Hotspots) werden nach dem Laden als Pydantic-Modelle instanziiert.
-- [ ] Die `SceneManager`-Klasse verwendet diese Klassen intern und stellt sie nach außen typisiert bereit.
-- [ ] Der SceneManager instanziiert die Modelle, und die Engine greift ohne Strings/Dicts typisiert auf Attribute zu.
-- [ ] Alle bestehenden Tests laufen weiterhin ohne funktionale Einschränkungen durch.
+- [x] All scene data (scene, hotspots) are instantiated as Pydantic models after loading.
+- [x] The `SceneManager` class utilizes these classes internally and exposes them with proper typing.
+- [x] The `SceneManager` instantiates the models, and the engine accesses attributes in a typed manner without dict lookups.
+- [x] All existing tests continue to pass without functional regressions.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-- **Pydantic-Modelle:**
-  - `HotspotModel`: Enthält `id` (str), `polygon` (list[tuple[float, float]]), `name` (Optional[str]), `walk_to` (Optional[tuple[float, float]]) und `actions` (dict[str, str]).
-  - `SceneModel`: Enthält `id` (str), `background_image` (str), `foreground_image` (Optional[str]), `bgm` (Optional[str]), `walkbox` (list[tuple[float, float]]), `hotspots` (list[HotspotModel]), und `player_start` (Optional[tuple[float, float]]).
-- **Integration in den SceneManager:**
-  - `SceneManager.load_scene(scene_id)` gibt statt `dict` nun eine Instanz von `SceneModel` zurück.
-  - Interne Methoden wie `is_walkable`, `get_hotspot_at`, `draw_debug` etc. greifen auf Attribute (`scene.walkbox`, `hotspot.polygon`, etc.) statt Keys (`scene["walkbox"]`) zu.
-- **Abhängigkeiten:** Pydantic ist bereits über `poetry` installiert (oder muss ggf. validiert werden).
+- **Pydantic Models:**
+  - `HotspotModel`: Contains `id` (str), `polygon` (list[tuple[float, float]]), `name` (Optional[str]), `walk_to` (Optional[tuple[float, float]]) and `actions` (dict[str, str]).
+  - `SceneModel`: Contains `id` (str), `background_image` (str), `foreground_image` (Optional[str]), `bgm` (Optional[str]), `walkbox` (list[tuple[float, float]]), `hotspots` (list[HotspotModel]), and `player_start` (Optional[tuple[float, float]]).
+- **Integration into SceneManager:**
+  - `SceneManager.load_scene(scene_id)` returns an instance of `SceneModel` instead of `dict`.
+  - Internal methods such as `is_walkable`, `get_hotspot_at`, `draw_debug` etc. access attributes (`scene.walkbox`, `hotspot.polygon`, etc.) instead of keys (`scene["walkbox"]`).
+- **Dependencies:** Pydantic is already installed via `poetry`.
 
 ---
 

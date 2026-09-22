@@ -51,9 +51,9 @@ Implement smooth camera tracking (lerping / damping) that follows the player or 
 - [x] **Scene Transition Alignment & Demo Scene:**
   - `PACGameplayView.change_scene` updates camera world bounds and snaps the camera immediately onto the new player spawn location.
   - **Demo Scene `room_wide_street` (3840x720 / 3 Screens):**
-    - Erstelle Demo-Hintergrundbild (3840x720) mit erkennbaren Orientierungspunkten über 3 Bildschirmbreiten.
-    - Erstelle `assets/data/scenes/room_wide_street.json` mit `world_bounds: { width: 3840, height: 720 }`, durchgehender Walkbox über die gesamte Breite und Rück-Exit nach `room_street`.
-    - Erweitere `room_street.json` um einen rechten Ausgang `exit_to_wide_street` (mit Walkbox-Anbindung), der zu `room_wide_street` führt.
+    - Create demo background image (3840x720) with distinguishable landmarks across 3 screen widths.
+    - Create `assets/data/scenes/room_wide_street.json` with `world_bounds: { width: 3840, height: 720 }`, continuous walkbox across full width, and return exit to `room_street`.
+    - Extend `room_street.json` with a right exit `exit_to_wide_street` (connected to walkbox) leading to `room_wide_street`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:**
@@ -82,40 +82,40 @@ Implement smooth camera tracking (lerping / damping) that follows the player or 
 ### 2. Work Packages & Implementation Checklist
 
 #### WP 1: Data Model & Schema (World Bounds)
-*Ziel*: Statische Datenbasis für variable Szenenbreiten/-höhen schaffen.
-- [x] **1.1 Schema Update:** Erweitere [scene.schema.json](file:///c:/ieu/projects/pointAndClick/data/schemas/scene.schema.json) um optionales Objekt `world_bounds` (`width: integer, min 1`, `height: integer, min 1`) in `scenery`.
-- [x] **1.2 Python Models:** `WorldBoundsModel` in [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/json/models.py) definieren und in `SceneryModel` integrieren.
-- [x] **1.3 Helper Properties:** `SceneModel` / `SceneManager` um Helper zur Bestimmung der effektiven World Bounds erweitern (Fallback: Textur-Dimensionen bzw. Virtual Design Resolution).
-- [x] **1.4 Unit Tests:** Deserialisierungs- und Schema-Validierungstests für Szenen mit und ohne `world_bounds`.
+*Goal*: Provide static data basis for variable scene widths and heights.
+- [x] **1.1 Schema Update:** Extend [scene.schema.json](file:///c:/ieu/projects/pointAndClick/data/schemas/scene.schema.json) with optional object `world_bounds` (`width: integer, min 1`, `height: integer, min 1`) in `scenery`.
+- [x] **1.2 Python Models:** Define `WorldBoundsModel` in [models.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/json/models.py) and integrate into `SceneryModel`.
+- [x] **1.3 Helper Properties:** Extend `SceneModel` / `SceneManager` with helper to determine effective world bounds (fallback: texture dimensions or virtual design resolution).
+- [x] **1.4 Unit Tests:** Deserialization and schema validation tests for scenes with and without `world_bounds`.
 
 #### WP 2: Core CameraController (Logic & Unit Tests)
-*Ziel*: Reine, entkoppelte Kamera-Mathematik (Damping/Lerp, Deadzone, Bounds Clamping, Pixel-Snapping, Target-/Coord-Tracking) ohne Arcade-Window-Zwang.
-- [x] **2.1 CameraController Implementation:** Erstelle [camera_controller.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/camera_controller.py) mit:
-  - Konfigurierbarem Damping/Lerp-Speed, Deadzone-Box und Pixel-Snapping.
-  - Tracking von Ziel-Entities (`x, y`) oder statischen Zielpunkten.
-  - `snap_to(x, y)` für sofortiges Positionieren ohne Damping.
-  - Striktem Clamping an die definierten World Bounds.
-- [x] **2.2 Presentation Exports:** Exportiere `CameraController` in [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/__init__.py).
-- [x] **2.3 Dedicated Unit Tests:** Implementiere [test_camera_controller.py](file:///c:/ieu/projects/pointAndClick/tests/functional/presentation/test_camera_controller.py) mit vollständiger Testabdeckung (Lerp, Snap, Clamping, Deadzone, Sonderfälle wie world < viewport).
+*Goal*: Pure, decoupled camera mathematics (damping/lerp, deadzone, bounds clamping, pixel snapping, target/coord tracking) without Arcade window dependency.
+- [x] **2.1 CameraController Implementation:** Create [camera_controller.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/camera_controller.py) with:
+  - Configurable damping/lerp speed, deadzone box, and pixel snapping.
+  - Tracking of target entities (`x, y`) or static target points.
+  - `snap_to(x, y)` for immediate positioning without damping.
+  - Strict clamping to defined world bounds.
+- [x] **2.2 Presentation Exports:** Export `CameraController` in [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/__init__.py).
+- [x] **2.3 Dedicated Unit Tests:** Implement [test_camera_controller.py](file:///c:/ieu/projects/pointAndClick/tests/functional/presentation/test_camera_controller.py) with full test coverage (lerp, snap, clamping, deadzone, edge cases like world < viewport).
 
 #### WP 3: Scene Rendering & Gameplay Integration
-*Ziel*: Verknüpfung von `CameraController` mit Arcade `Camera2D`, `SceneSection` Textur-Rendering und Koordinatentransformationen.
-- [x] **3.1 Multi-Screen Scenery Rendering:** [scene_section.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_section.py) anpassen, sodass `draw_background` und `draw_foreground` Texturen in ihrer tatsächlichen Weltgröße rendern.
-- [x] **3.2 CameraController Integration in View:** [pac_gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/views/pac_gameplay_view.py) aktualisieren:
-  - `CameraController` instanziieren und in `on_update(dt)` aktualisieren.
-  - `self.world_camera.position` synchronisieren.
-  - `change_scene()` erweitert um `camera_controller.set_bounds(...)` und `camera_controller.snap_to(spawn_x, spawn_y)`.
-- [x] **3.3 Koordinatentransformation:** `screen_to_world` in `PACGameplayView` korrigieren (Viewport-Unprojecting + Kamera-Offset).
-- [x] **3.4 Integrations-Tests:** Anpassen und Erweitern von [test_pac_gameplay_view.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/views/test_pac_gameplay_view.py) und [test_scene_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/scene/test_scene_section.py).
-- [x] **3.5 Demo-Szene & Asset-Integration:**
-  - Erstelle Demo-Background `assets/backgrounds/wide_street_bg.png` (3840x720).
-  - Erstelle `assets/data/scenes/room_wide_street.json` (3840x720, Walkbox, Entrances & Exits).
-  - Ergänze `room_street.json` um den Ausgang nach rechts (`exit_to_wide_street` -> `room_wide_street`).
+*Goal*: Connect `CameraController` with Arcade `Camera2D`, `SceneSection` texture rendering, and coordinate transformations.
+- [x] **3.1 Multi-Screen Scenery Rendering:** Adapt [scene_section.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_section.py) so `draw_background` and `draw_foreground` render textures at their actual world size.
+- [x] **3.2 CameraController Integration in View:** Update [pac_gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/views/pac_gameplay_view.py):
+  - Instantiate `CameraController` and update in `on_update(dt)`.
+  - Synchronize `self.world_camera.position`.
+  - Extend `change_scene()` with `camera_controller.set_bounds(...)` and `camera_controller.snap_to(spawn_x, spawn_y)`.
+- [x] **3.3 Coordinate Transformation:** Correct `screen_to_world` in `PACGameplayView` (viewport unprojecting + camera offset).
+- [x] **3.4 Integration Tests:** Adapt and extend [test_pac_gameplay_view.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/views/test_pac_gameplay_view.py) and [test_scene_section.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/scene/test_scene_section.py).
+- [x] **3.5 Demo Scene & Asset Integration:**
+  - Create demo background `assets/backgrounds/wide_street_bg.png` (3840x720).
+  - Create `assets/data/scenes/room_wide_street.json` (3840x720, walkbox, entrances & exits).
+  - Extend `room_street.json` with right exit (`exit_to_wide_street` -> `room_wide_street`).
 
 #### WP 4: QA, Verification & Documentation
-*Ziel*: Vollständige Qualitätssicherung und Synchronisation der Architektur-Dokumentation.
-- [x] **4.1 QA Suite:** Ausführen der vollständigen QA-Suite (`poetry run python run_qa.py`) zur Sicherstellung von Formatierung, Linting, Type-Safety und Coverage >= 90%.
-- [x] **4.2 Architekturdokumentation:** Aktualisierung von [viewport_and_cameras.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/viewport_and_cameras.md) (CameraController, World-Bounds-Clamping, Scrolling und Koordinatentransformationen).
+*Goal*: Complete quality assurance and synchronization of architecture documentation.
+- [x] **4.1 QA Suite:** Run full QA suite (`poetry run python run_qa.py`) ensuring formatting, linting, type safety, and coverage >= 90%.
+- [x] **4.2 Architecture Documentation:** Update [viewport_and_cameras.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/viewport_and_cameras.md) (CameraController, world bounds clamping, scrolling, and coordinate transformations).
 
 ### 3. Files Changed Summary
 

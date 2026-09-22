@@ -9,29 +9,29 @@ tags: [architecture, subsystem, ui, and, inventory]
 
 # Subsystem: UI Containers, Inventory & Menu Overlay
 
-## 1. Überblick & Motivation
+## 1. Overview & Motivation
 
-Das **UI & Inventory Subsystem** orchestriert alle statischen Bildschirmelemente, die unabhängig von Kamerafahrten und Szenenwechseln über dem Spielgeschehen liegen:
-- **UIContainer Pattern:** Entkoppelt modale UI-Komponenten (Dialoge, Menüs, Inventar) von der eigentlichen `PACGameplayView`. Jede UI-Komponente implementiert ein klares Protokoll (`*UIProtocol`).
-- **Inventory Management:** Verwaltung von eingesammelten Gegenständen, Tooltip-Beschreibungen und Item-Auswahl (`InventoryManager` + `ItemModel`).
-- **Hover-Triggered Bars:** Menü- und Inventarleisten blenden sich automatisch ein, wenn sich der Mauszeiger an den oberen bzw. unteren Bildschirmrand bewegt.
+The **UI & Inventory Subsystem** orchestrates static on-screen interface elements positioned independently of camera pans and room transitions:
+- **UIContainer Pattern:** Decouples modal UI components (dialogues, menus, inventory) from `PACGameplayView`. Each UI component conforms to a defined interface protocol (`*UIProtocol`).
+- **Inventory Management:** Tracks collected items, tooltip descriptions, and item selection state (`InventoryManager` + `ItemModel`).
+- **Hover-Triggered Bars:** Menu and inventory bars slide into view when the mouse cursor enters the top or bottom viewport trigger margins.
 
 ```mermaid
 graph TD
-    subgraph CoreInventory["1. Headless Inventory Engine (core/inventory/)"]
+    subgraph CoreInventory ["1. Headless Inventory Engine (core/inventory/)"]
         ItemModel["ItemModel (ID, Name, Description, Icon)"]
         StateModel["InventoryStateModel (Collected Items)"]
         Manager["InventoryManager (add_item, has_item, remove_item)"]
     end
 
-    subgraph UIProtocols["2. UI Protocol Interfaces (presentation/ui/protocols.py)"]
+    subgraph UIProtocols ["2. UI Protocol Interfaces (presentation/ui/protocols.py)"]
         Container["UIContainer"]
         InvProto["InventoryUIProtocol"]
         MenuProto["MenuUIProtocol"]
         DialogProto["DialogUIProtocol"]
     end
 
-    subgraph PresentationSections["3. Arcade UI Sections (presentation/ui/)"]
+    subgraph PresentationSections ["3. Arcade UI Sections (presentation/ui/)"]
         InvUI["DefaultInventoryUI (Bottom Bar, Slots, Drag)"]
         MenuUI["DefaultMenuUI (Top Bar, Save/Load, Settings)"]
         DialogUI["DefaultDialogUI (Choice Box, Text)"]
@@ -50,19 +50,19 @@ graph TD
 
 ---
 
-## 2. Der UIContainer & Dependency Injection
+## 2. UIContainer & Dependency Injection
 
-Um Unit-Tests ohne Display zu ermöglichen und UI-Elemente austauschbar zu machen, registriert der `GameEnvironmentBuilder` alle Overlays im `PriorityUIManager`. Die `PACGameplayView` hält keine direkten UI-Referenzen mehr, sondern delegiert die Steuerung an `HUDVisibilityController` und koordinierende EventBus-Handler:
+To enable display-free unit testing and facilitate interchangeable UI implementations, `GameEnvironmentBuilder` registers all overlay panels with the `PriorityUIManager`. `PACGameplayView` holds no direct references to concrete UI components, delegating control to `HUDVisibilityController` and coordinating EventBus handlers:
 
 ```python
-# Presentation UI Bundling, HUD Controller & PresentationContext
+# Presentation UI bundling, HUD Controller & PresentationContext
 presentation = PresentationContext(
     ui_manager=ui_manager,
     hud_controller=hud_controller,
     camera_controller=camera_controller,
 )
 
-# Übergabe an den Spiel-View
+# Injection into gameplay view
 view = PACGameplayView(
     context=context,
     presentation=presentation,
@@ -71,14 +71,14 @@ view = PACGameplayView(
 
 ---
 
-## 3. Hover-Bar Einblendmechanismus & Reaktivität
+## 3. Edge-Hover Mechanism & Reactivity
 
-Die Rand-Hover-Erkennung für das obere Menü und die untere Inventarleiste ist vollständig in den `HUDVisibilityController` ausgelagert. Dieser unterdrückt die Leisten automatisch, sobald ein modaler Dialog aktiv ist.
+Screen edge hover detection for the top menu bar and bottom inventory bar is encapsulated entirely in `HUDVisibilityController`. It suppresses both bars while modal dialogues or options menus are active:
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Player as Spieler-Mausbewegung
+    actor Player as Mouse Movement
     participant View as PACGameplayView
     participant Ctrl as HUDVisibilityController
     participant InvUI as DefaultInventoryUI
@@ -86,43 +86,43 @@ sequenceDiagram
 
     Player->>View: on_mouse_motion(x, y)
     View->>Ctrl: on_mouse_motion(virtual_x, virtual_y)
-    alt Dialog aktiv
+    alt Dialog active
         Ctrl->>MenuUI: enabled = False
         Ctrl->>InvUI: enabled = False
-    else Maus am oberen Bildschirmrand (y >= top_trigger_y)
-        Ctrl->>MenuUI: enabled = True (Leiste fährt ein)
-    else Maus verlässt oberen Rand
-        Ctrl->>MenuUI: enabled = False (Leiste schließt)
+    else Mouse at top screen edge (y >= top_trigger_y)
+        Ctrl->>MenuUI: enabled = True (Menu slides in)
+    else Mouse leaves top edge
+        Ctrl->>MenuUI: enabled = False (Menu closes)
     end
 
-    alt Maus am unteren Bildschirmrand (y <= bot_trigger_y)
-        Ctrl->>InvUI: enabled = True (Inventar öffnet sich)
-    else Maus verlässt unteren Rand
-        Ctrl->>InvUI: enabled = False (Inventar schließt)
+    alt Mouse at bottom screen edge (y <= bot_trigger_y)
+        Ctrl->>InvUI: enabled = True (Inventory opens)
+    else Mouse leaves bottom edge
+        Ctrl->>InvUI: enabled = False (Inventory closes)
     end
 ```
 
-### Event-gesteuerte Item-Auswahl (`ItemSelectedEvent`)
-Die Auswahl und Abwahl von Inventargegenständen erfolgt reaktiv über den `EventBus`:
-- `DefaultInventoryUI` publiziert `ItemSelectedEvent(item_id="...")` bei Klick auf ein Slot-Item.
-- `SceneSection` lauscht auf `ItemSelectedEvent` und speichert die aktuelle Auswahl lokal.
-- `InteractionCoordinator` publiziert `ClearSelectedItemRequestedEvent()`, woraufhin `DefaultInventoryUI` die Auswahl aufhebt.
-- Keine direkte Kopplung (`self.scene_section.get_selected_item = self.inventory_ui.get_selected_item`) in `PACGameplayView`.
+### Event-Driven Item Selection (`ItemSelectedEvent`)
+Selection and deselection of inventory items occur reactively via the `EventBus`:
+- `DefaultInventoryUI` publishes `ItemSelectedEvent(item_id="...")` when clicking an inventory slot item.
+- `SceneSection` subscribes to `ItemSelectedEvent` and tracks active selection state locally.
+- `InteractionCoordinator` publishes `ClearSelectedItemRequestedEvent()`, instructing `DefaultInventoryUI` to clear selection.
+- No direct coupling (`self.scene_section.get_selected_item = self.inventory_ui.get_selected_item`) exists inside `PACGameplayView`.
 
 ---
 
-## 4. Schichten-Zuordnung
+## 4. Layer Mapping
 
-| Schicht | Modul | Klasse | Verantwortung |
+| Layer | Module | Class | Responsibility |
 | :--- | :--- | :--- | :--- |
-| **Core** | `core/inventory/models.py` | `ItemModel`, `InventoryStateModel` | Pydantic-Definition für Gegenstände und Spielerinventar. |
-| **Core** | `core/inventory/inventory_manager.py` | `InventoryManager` | Headless Hinzufügen, Entfernen und Abfragen von Gegenständen. |
-| **Presentation** | `presentation/ui/protocols.py` | `InventoryUIProtocol`, `MenuUIProtocol`, `DialogUIProtocol` | Entkoppelte Interfaces für alle UI-Panels. |
-| **Presentation** | `presentation/ui/container.py` | `UIContainer` | Bündelt alle UI-Sections zur Injektion in Gameplay-Views. |
-| **Presentation** | `presentation/ui/hud_visibility_controller.py` | `HUDVisibilityController` | Steuert das automatische Ein- und Ausblenden von Menü und Inventar bei Rand-Hover. |
-| **Presentation** | `presentation/ui/inventory_ui.py` | `DefaultInventoryUI` | Arcade Section für die Inventar-Leiste mit Slots und Tooltips. |
-| **Presentation** | `presentation/ui/menu_ui.py` | `DefaultMenuUI` | Arcade Section für das Top-Menü (Optionen, Pause, Quit). |
-| **Presentation** | `presentation/ui/pause_dialog.py` | `PauseModalUI` | Modales UI-Overlay zum Pausieren des Spielgeschehens. |
-| **Presentation** | `presentation/ui/save_load_dialog.py` | `SaveLoadModalUI` | Modales Overlay zur Savegame-Verwaltung (Speichern/Laden). |
-| **Presentation** | `presentation/ui/dialog_ui.py` | `DefaultDialogUI` | Arcade Section für Textboxen und Verzweigungs-Dialoge. |
-| **Debug** | `debug/ui_overlay.py` | `UILayoutOverlay` | Visualisiert UI-Klickbereiche und Slot-Bounding-Boxen. |
+| **Core** | `core/inventory/models.py` | `ItemModel`, `InventoryStateModel` | Pydantic definitions for items and player inventory. |
+| **Core** | `core/inventory/inventory_manager.py` | `InventoryManager` | Headless item addition, removal, and queries. |
+| **Presentation** | `presentation/ui/protocols.py` | `InventoryUIProtocol`, `MenuUIProtocol`, `DialogUIProtocol` | Decoupled interfaces for all UI panels. |
+| **Presentation** | `presentation/ui/container.py` | `UIContainer` | Bundles UI sections for injection into gameplay views. |
+| **Presentation** | `presentation/ui/hud_visibility_controller.py` | `HUDVisibilityController` | Controls edge-hover visibility for top menu and bottom inventory bars. |
+| **Presentation** | `presentation/ui/inventory_ui.py` | `DefaultInventoryUI` | Arcade Section for the inventory bar with slots and tooltips. |
+| **Presentation** | `presentation/ui/menu_ui.py` | `DefaultMenuUI` | Arcade Section for the top menu bar (options, pause, quit). |
+| **Presentation** | `presentation/ui/pause_dialog.py` | `PauseModalUI` | Modal UI overlay pausing gameplay. |
+| **Presentation** | `presentation/ui/save_load_dialog.py` | `SaveLoadModalUI` | Modal overlay for savegame management (saving/loading). |
+| **Presentation** | `presentation/ui/dialog_ui.py` | `DefaultDialogUI` | Arcade Section for dialogue textboxes and branching choices. |
+| **Debug** | `debug/ui_overlay.py` | `UILayoutOverlay` | Visualizes UI click targets and slot bounding boxes. |

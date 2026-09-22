@@ -9,28 +9,28 @@ tags: [architecture, subsystem, interactions, and, hotspots]
 
 # Subsystem: Interactions, Hotspots & Action Dispatching
 
-## 1. Überblick & Motivation
+## 1. Overview & Motivation
 
-Das **Interactions & Hotspots Subsystem** ist das Herzstück des Point-and-Click Spielgefühls:
-- **Hotspots:** Interaktive Regionen (z. B. Türen, Truhen, Personen), die mit Maus-Cursor hervorgehoben werden (`HotspotModel`).
-- **Entrances:** Präzise definierte Eintrittspunkte für Szenenwechsel mit Zielposition und Blickrichtung (`EntranceModel`).
-- **Action Dispatching:** Intelligente Ablaufsteuerung: Klickt der Spieler auf einen Hotspot, läuft der Charakter zuerst zum `walk_to_point`, dreht sich in die richtige Richtung (`facing_direction`) und triggert erst dann die Aktion (Dialog, Cutscene, Item-Aufnahme oder Szenenwechsel).
-- **Item-on-Hotspot:** Verwendung von Inventargegenständen auf Objekten der Welt (z. B. "Schlüssel auf verschlossene Tür").
+The **Interactions & Hotspots Subsystem** forms the core of point-and-click gameplay feel:
+- **Hotspots:** Interactive screen regions (e.g. doors, chests, characters) highlighted by mouse hover (`HotspotModel`).
+- **Entrances:** Explicit entry points for scene transitions specifying target coordinates and facing direction (`EntranceModel`).
+- **Action Dispatching:** Coordinated action pipeline: clicking a hotspot causes the character to navigate to the `walk_to_point`, turn to the designated `facing_direction`, and execute the target action (dialogue, cutscene, item pickup, or room change).
+- **Item-on-Hotspot:** Combining inventory items with world objects (e.g. using a key on a locked door).
 
 ```mermaid
 graph TD
-    subgraph CoreModels["1. Deklarative Pydantic Modelle (core/interactions/models.py)"]
+    subgraph CoreModels ["1. Declarative Pydantic Models (core/interactions/models.py)"]
         Hotspot["HotspotModel (Polygon, Actions, Cursor, WalkToPoint)"]
         Entrance["EntranceModel (ID, Position, Direction)"]
     end
 
-    subgraph CoreLogic["2. Headless Interaktions-Logik (core/scene/ & core/interactions/)"]
+    subgraph CoreLogic ["2. Headless Interaction Logic (core/scene/ & core/interactions/)"]
         Detector["Point-In-Polygon Detection"]
         Dispatcher["Action Dispatcher & State Evaluator"]
         Condition["Condition Evaluator (visible_if / active_if)"]
     end
 
-    subgraph PresentationLayer["3. UI & Feedback (presentation/)"]
+    subgraph PresentationLayer ["3. UI & Feedback (presentation/)"]
         Cursor["Context Cursor (Look, Talk, Use, Exit)"]
         Tooltip["Tooltip / Hover Name Banner"]
         SceneSection["SceneSection Input Handler"]
@@ -47,12 +47,12 @@ graph TD
 
 ---
 
-## 2. Der Interaktions-Ablauf (Walk-To & Trigger Pipeline)
+## 2. Interaction Pipeline (Walk-To & Trigger Flow)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Player as Spieler
+    actor Player as Player
     participant UI as SceneSection (Input)
     participant SM as SceneManager
     participant PF as Pathfinder
@@ -60,43 +60,43 @@ sequenceDiagram
     participant EB as EventBus
     participant NC as NarrativeCoordinator
 
-    Player->>UI: Mausklick auf Hotspot "old_chest"
+    Player->>UI: Mouse click on hotspot "old_chest"
     UI->>SM: on_hotspot_clicked(hotspot_id)
-    SM->>SM: Prüfe Bedingungen (visible_if, enabled)
-    alt Hotspot hat walk_to_point
-        SM->>PF: Finde Pfad von Spieler zu hotspot.walk_to_point
-        PF-->>Char: Gehe zum Punkt
-        Note over Char: Charakter läuft zum Ziel...
-        Char-->>SM: Ziel erreicht (on_destination_reached)
+    SM->>SM: Check preconditions (visible_if, enabled)
+    alt Hotspot defines walk_to_point
+        SM->>PF: Find path from player to hotspot.walk_to_point
+        PF-->>Char: Navigate along path
+        Note over Char: Character walks to destination...
+        Char-->>SM: Destination reached (on_destination_reached)
     end
-    SM->>Char: Drehe Charakter zu hotspot.facing_direction
+    SM->>Char: Turn character to hotspot.facing_direction
     SM->>EB: Publish TriggerDialogRequestedEvent / SceneChangeRequestedEvent
-    EB-->>NC: NarrativeCoordinator evaluiert Ink/Dialog
-    NC-->>UI: Zeige Dialog / Führe Story-Knoten aus
+    EB-->>NC: NarrativeCoordinator evaluates Ink dialogue
+    NC-->>UI: Display dialogue / run story knot
 ```
 
 ---
 
-## 3. Dynamische Hotspot-Zustände (`visible_if` & `actions`)
+## 3. Dynamic Hotspot States (`visible_if` & `actions`)
 
-Hotspots können dynamisch auf Story-Flags aus Ink reagieren:
-- **`visible_if`:** Der Hotspot ist nur sichtbar und anklickbar, wenn eine Story-Bedingung erfüllt ist (z. B. `has_torch == true`).
-- **Kontext-Aktionen (`actions`):**
-  - `look_at`: Reine Beschreibung (publiziert `TriggerDialogRequestedEvent`).
-  - `interact` / `use`: Direkte Interaktion (z. B. Öffnen).
-  - `use_item_<item_id>`: Spezifische Reaktion beim Ziehen eines Items auf den Hotspot.
-  - `talk_to`: Startet einen Dialogknoten (publiziert `TriggerDialogRequestedEvent`).
-  - `change_scene`: Führt einen Szenenwechsel über einen Ziel-Entrance aus (publiziert `SceneChangeRequestedEvent`).
+Hotspots react dynamically to narrative state flags:
+- **`visible_if`:** The hotspot is visible and interactive only when its expression evaluates to true (e.g. `has_torch == true`).
+- **Context Actions (`actions`):**
+  - `look_at`: Descriptive dialogue or inspection text (publishes `TriggerDialogRequestedEvent`).
+  - `interact` / `use`: Direct interaction (e.g. opening a container).
+  - `use_item_<item_id>`: Specific reaction when dragging an inventory item onto the hotspot.
+  - `talk_to`: Initiates a dialogue knot (publishes `TriggerDialogRequestedEvent`).
+  - `change_scene`: Executes a room transition via an entrance (publishes `SceneChangeRequestedEvent`).
 
 ---
 
-## 4. Schichten-Zuordnung
+## 4. Layer Mapping
 
-| Schicht | Modul | Klasse | Verantwortung |
+| Layer | Module | Class | Responsibility |
 | :--- | :--- | :--- | :--- |
-| **Core** | `core/interactions/models.py` | `HotspotModel`, `EntranceModel` | Pydantic-Datenschemata für Hotspot-Geometrie, Aktionen und Eintrittspunkte. |
-| **Core** | `core/scene/scene_manager.py` | `SceneManager`, `evaluate_condition` | Auswertung von Klick-Events, Bedingungen und Zuweisung von Aktionen. |
-| **Presentation** | `presentation/ui/scene_section.py` | `SceneSection` | Erkennung von Maus-Hover über Hotspots und Dispatching an den SceneManager. |
-| **Presentation** | `presentation/views/gameplay_view.py` | `PACGameplayView` | Aktualisierung des Kontext-Mauszeigers und der Hover-Beschriftung. |
-| **Debug** | `debug/hotspot_overlay.py` | `HotspotDebugOverlay` | Visualisierung von Hotspot-Polygonen und Walk-To-Punkten. |
-| **Editor** | `editor/gizmos/hotspot_gizmo.py` | `HotspotPolygonGizmo` | Interaktives Ziehen und Editieren von Hotspots im visuellen Szenen-Editor. |
+| **Core** | `core/interactions/models.py` | `HotspotModel`, `EntranceModel` | Pydantic data schemas for hotspot geometry, actions, and entrance targets. |
+| **Core** | `core/scene/scene_manager.py` | `SceneManager`, `evaluate_condition` | Evaluates click events, conditions, and action dispatching. |
+| **Presentation** | `presentation/ui/scene_section.py` | `SceneSection` | Detects mouse hover over hotspots and dispatches to the SceneManager. |
+| **Presentation** | `presentation/views/gameplay_view.py` | `PACGameplayView` | Updates contextual mouse cursor icons and tooltip banners. |
+| **Debug** | `debug/hotspot_overlay.py` | `HotspotDebugOverlay` | Diagnostic rendering of hotspot polygons and walk-to points. |
+| **Editor** | `editor/gizmos/hotspot_gizmo.py` | `HotspotPolygonGizmo` | Interactive dragging and polygon editing for hotspots in scene editors. |

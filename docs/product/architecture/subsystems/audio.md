@@ -9,24 +9,24 @@ tags: [architecture, subsystem, audio, sound, music, ambience, sfx]
 
 # Subsystem: Audio and Sound
 
-## 1. Überblick & Motivation
+## 1. Overview & Motivation
 
-Das **Audio-Subsystem** bietet eine modulare, bus-basierte Sound- und Musik-Engine für `pacframework`:
-- **Bus-/Kanalarchitektur:** 6 unabhängige Mixer-Busse (`master`, `music`, `ambience`, `sfx`, `ui`, `voice`) mit individueller Lautstärke- und Mute-Steuerung.
-- **Headless-Treiber-Abstraktion:** Saubere Entkopplung von `Arcade` / `Pyglet` via `AudioDriver`-Protokoll, wodurch automatisierte Tests (CI/Pytest) ohne Audio-Hardware ausgeführt werden können.
-- **Dynamisches Crossfading & Fading:** Sanftes Ein- und Ausblenden sowie Überblenden bei Musiktiteln und Raum-Atmosphäre.
-- **Audio Ducking:** Automatische Absenkung der Hintergrundmusik bei Sprachausgabe oder wichtigen Audio-Events.
-- **Positionsabhängige Audio-Emitter (`AudioEmitterController`):** Statische und dynamische Emitter mit Entfernungsdämpfung (`linear`, `smoothstep`, `exponential`) bezogen auf die Spielerfigur sowie dynamischem Stereo-Panning bezogen auf die Kamera-Viewport-Mitte.
-- **Deklarative Integration:** Direkte Definition von Musik, Ambiente und positionsbezogenen Emittern in Szenendateien (YAML/JSON) sowie Triggerung über Ink Story Tags (`# START_EMITTER`, `# STOP_EMITTER`) und Aktionssequenzen.
+The **Audio Subsystem** provides a modular, bus-based sound and music engine for `pacframework`:
+- **Bus/Channel Architecture:** 6 independent mixer buses (`master`, `music`, `ambience`, `sfx`, `ui`, `voice`) with individual volume and mute controls.
+- **Headless Driver Abstraction:** Clean decoupling from `Arcade` / `Pyglet` via the `AudioDriver` protocol, enabling automated tests (CI/Pytest) to run without audio hardware.
+- **Dynamic Crossfading & Fading:** Smooth fade-in, fade-out, and crossfading for music tracks and room ambience.
+- **Audio Ducking:** Automatic attenuation of background music during dialogue playback or critical audio events.
+- **Positional Audio Emitters (`AudioEmitterController`):** Static and dynamic emitters with distance attenuation (`linear`, `smoothstep`, `exponential`) relative to the player character, paired with dynamic stereo panning relative to the camera viewport center.
+- **Declarative Integration:** Direct definition of music, ambience, and positional emitters in scene files (YAML/JSON), plus control via Ink story tags (`# START_EMITTER`, `# STOP_EMITTER`) and action sequences.
 
 ```mermaid
 graph TD
-    subgraph PresentationLayer["1. Presentation Layer & Game Loop"]
+    subgraph PresentationLayer ["1. Presentation Layer & Game Loop"]
         GameplayView["PACGameplayView (on_update, scene lifecycle)"]
         UIElements["UI / Dialogs / Menus (Click Sounds)"]
     end
 
-    subgraph CoreAudio["2. Audio Subsystem (core/audio/)"]
+    subgraph CoreAudio ["2. Audio Subsystem (core/audio/)"]
         AudioManager["AudioManager (play_music, play_ambience, play_sfx, update_emitters)"]
         AudioEmitter["AudioEmitterController (attenuation, stereo pan)"]
         AudioDriverProto["AudioDriver Protocol (play, stop, set_volume, set_pan)"]
@@ -35,7 +35,7 @@ graph TD
         AudioModels["Audio Models (AudioBus, ActiveTrack, AudioEmitterModel, AudioEmitterStateModel)"]
     end
 
-    subgraph NarrativeAndScene["3. Declarative Scene & Narrative Engine"]
+    subgraph NarrativeAndScene ["3. Declarative Scene & Narrative Engine"]
         SceneDef["Scene Definition (audio: music, ambience, emitters)"]
         InkRunner["InkRunner (# START_EMITTER, # STOP_EMITTER)"]
         Actions["Action Runner"]
@@ -56,51 +56,51 @@ graph TD
 
 ---
 
-## 2. Modul- und Klassenstruktur
+## 2. Module and Class Structure
 
-Das Subsystem gliedert sich in folgende Module unter `src/pacframework/core/audio/`:
+The subsystem is organized under `src/pacframework/core/audio/`:
 
-```
+```text
 src/pacframework/core/audio/
-├── __init__.py          # Exporte (AudioManager, AudioEmitterController, AudioDriver, etc.)
-├── models.py            # Pydantic-Modelle (AudioBus, ActiveTrack, AudioEmitterModel, AudioEmitterStateModel)
-├── driver.py            # AudioDriver-Protokoll (mit set_pan), ArcadeAudioDriver & HeadlessAudioDriver
-├── emitter.py           # AudioEmitterController mit calculate_attenuation und calculate_stereo_pan
-└── audio_manager.py     # Zentraler AudioManager mit Bus-Mixing, Crossfading, Ducking & Emitter-Management
+├── __init__.py          # Exports (AudioManager, AudioEmitterController, AudioDriver, etc.)
+├── models.py            # Pydantic models (AudioBus, ActiveTrack, AudioEmitterModel, AudioEmitterStateModel)
+├── driver.py            # AudioDriver protocol (with set_pan), ArcadeAudioDriver & HeadlessAudioDriver
+├── emitter.py           # AudioEmitterController with calculate_attenuation and calculate_stereo_pan
+└── audio_manager.py     # Central AudioManager with bus mixing, crossfading, ducking & emitter management
 ```
 
 ---
 
-## 3. Bus-Hierarchie & Lautstärkeberechnung
+## 3. Bus Hierarchy & Volume Calculation
 
-Die effektive Ausgabelautstärke für jeden Kanal berechnet sich hierarchisch:
+Effective volume for each channel is computed hierarchically:
 
 $$\text{Effective Volume} = \text{Master Effective} \times \text{Channel Effective} \times \text{Track Base} \times \text{Fade Factor} \times \text{Duck Multiplier}$$
 
-Für Positional Audio Emitter gilt zusätzlich:
+For positional audio emitters:
 
 $$\text{Emitter Volume} = \text{Master Effective} \times \text{Channel Effective} \times \text{Emitter Base} \times \text{Attenuation Factor}$$
 $$\text{Stereo Pan} = \text{clamp}\left(\frac{\text{Emitter}_x - \text{CameraCenter}_x}{\text{HalfViewportWidth}}, -1.0, 1.0\right)$$
 
-- **Mute:** Ein gemuteter Kanal (`muted = True`) hat immer einen effektiven Faktor von `0.0`.
-- **Ducking:** Wenn Sprachausgabe aktiv ist, wird der `duck_multiplier` für den `MUSIC`-Bus weich auf `0.3` abgesenkt und nach Beendigung wieder auf `1.0` erhöht.
-- **Entfernungsdämpfung:** Emitter berechnen die Distanz zum Spielercharakter. Zwischen `min_distance` und `max_distance` sorgt die `smoothstep`-Kurve ($1 - (3t^2 - 2t^3)$) für einen weichen, natürlichen Lautstärkeabfall.
+- **Mute:** A muted channel (`muted = True`) evaluates to an effective multiplier of `0.0`.
+- **Ducking:** While dialogue voice playback is active, the `duck_multiplier` on the `MUSIC` bus smoothly drops to `0.3`, restoring to `1.0` once dialogue finishes.
+- **Distance Attenuation:** Emitters evaluate euclidean distance to the player character. Between `min_distance` and `max_distance`, the `smoothstep` curve ($1 - (3t^2 - 2t^3)$) yields smooth, natural volume roll-off.
 
 ---
 
-## 4. Positionsabhängige Audio-Emitter (Positional Audio)
+## 4. Positional Audio Emitters
 
-Das Framework unterstützt dynamische räumliche Klangquellen über `AudioEmitterController`:
+The framework supports dynamic spatial audio emitters via `AudioEmitterController`:
 
-### 4.1 Deklarative Szenen-Definition (YAML / JSON)
-Emitter können direkt im `audio`-Block jeder Szene deklariert werden:
+### 4.1 Declarative Scene Definition (YAML / JSON)
+Emitters are declared in the `audio` section of scene files:
 
 ```yaml
 audio:
   music: assets/audio/music/mystery_theme.wav
   ambience: assets/audio/ambience/city_wind.wav
   emitters:
-  # Statischer Emitter an festen Welt-Koordinaten
+  # Static emitter at fixed world coordinates
   - id: stadium_cheering
     file: assets/audio/ambience/cheering.wav
     bus: ambience
@@ -112,7 +112,7 @@ audio:
     enable_panning: true
     attenuation_model: smoothstep
 
-  # Dynamischer Emitter gekoppelt an eine bewegliche Entität
+  # Dynamic emitter tracking a moving entity
   - id: bat_emitter
     file: assets/audio/sfx/bat_chirp.wav
     bus: sfx
@@ -125,18 +125,16 @@ audio:
     attenuation_model: smoothstep
 ```
 
-### 4.2 Dämpfungsmodelle (Attenuation Models)
-- **`smoothstep` (Standard):** Hermite-Interpolation $1 - (3t^2 - 2t^3)$, verhindert abrupte Übergänge an `min_distance` und `max_distance`.
-- **`linear`:** Lineare Dämpfung $1 - t$.
-- **`exponential`:** Quadratischer Abfall $(1 - t)^2$.
+### 4.2 Attenuation Models
+- **`smoothstep` (Default):** Hermite interpolation $1 - (3t^2 - 2t^3)$, avoiding harsh transitions at `min_distance` and `max_distance`.
+- **`linear`:** Linear roll-off $1 - t$.
+- **`exponential`:** Quadratic drop-off $(1 - t)^2$.
 
-### 4.3 Stereo-Panning & Hörer-Positionierung
-- **Hörer:** Die Distanzberechnung erfolgt immer bezogen auf die aktuelle Position der **Spielfigur** (`player.position`).
-- **Panning:** Die Stereoverteilung erfolgt relativ zum **horizontalen Mittelpunkt der Kamera** (`camera_center_x`). Befindet sich der Emitter links vom Bildausschnitt, wandert der Sound nach links; rechts vom Bildausschnitt nach rechts.
+### 4.3 Stereo Panning & Listener Positioning
+- **Listener:** Distance attenuation evaluates relative to the player character's coordinates (`player.position`).
+- **Panning:** Stereo panning evaluates relative to the **horizontal camera center** (`camera_center_x`). An emitter positioned left of center pans left; an emitter right of center pans right.
 
-### 4.4 Story- & Laufzeit-Steuerung (Ink Narrative Tags)
-Emitter können während des Spiels dynamisch über Ink-Tags oder Aktionssequenzen ein- und ausgeschaltet werden:
-- `# START_EMITTER: <emitter_id>` (Startet die Wiedergabe des Emitters)
-- `# STOP_EMITTER: <emitter_id>` (Stoppt die Wiedergabe des Emitters)
-
-
+### 4.4 Narrative & Runtime Control (Ink Tags)
+Emitters can be toggled dynamically at runtime via Ink tags or declarative action lists:
+- `# START_EMITTER: <emitter_id>` (Starts emitter playback)
+- `# STOP_EMITTER: <emitter_id>` (Halts emitter playback)

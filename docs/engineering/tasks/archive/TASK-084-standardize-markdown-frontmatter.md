@@ -74,16 +74,16 @@ Introduce a mandatory, minimal YAML frontmatter schema across all Markdown files
       - `related: list[string]` — List of related document IDs or links.
 
 - **Automated ID Generation Taxonomy:**
-  - **Sequential (`PREFIX-NNN`):** Für Artefakte mit klarem Erstellungs-/Lebenszyklus:
-    - Tasks: `TASK-[0-9]{3}` (z. B. `TASK-084`)
-    - PRDs: `PRD-[0-9]{3}` (z. B. `PRD-001`)
-    - Requirements: `REQ-[0-9]{3}` oder `REQ-[TOPIC]-[0-9]{3}` (z. B. `REQ-001`, `REQ-CAM-001`)
-    - ADRs: `ADR-[0-9]{3}` (z. B. `ADR-001`)
-  - **Deterministisch / Slug-basiert (`PREFIX-[TOPIC]-[SLUG]`):** Für inhaltliche Dokumente & Spezifikationen (abgeleitet aus Pfad & Thema):
-    - Domain: `DOM-GLOS-[SLUG]`, `DOM-RULE-[SLUG]` (z. B. `DOM-GLOS-MAIN`, `DOM-RULE-CORE`)
-    - Architecture: `ARC-[SUBSYSTEM]-[SLUG]` (z. B. `ARC-CAM-CONTROLLER`, `ARC-NAV-PATHFINDING`, `ARC-SYS-OVERVIEW`)
-    - Guidelines: `GDL-[TOPIC]-[SLUG]` (z. B. `GDL-PYT-CODING`, `GDL-DOC-FRONTMATTER`)
-    - Allgemein: `DOC-[SLUG]` (z. B. `DOC-USERGUIDE`)
+  - **Sequential (`PREFIX-NNN`):** For artifacts with a distinct creation and life cycle:
+    - Tasks: `TASK-[0-9]{3}` (e.g. `TASK-084`)
+    - PRDs: `PRD-[0-9]{3}` (e.g. `PRD-001`)
+    - Requirements: `REQ-[0-9]{3}` or `REQ-[TOPIC]-[0-9]{3}` (e.g. `REQ-001`, `REQ-CAM-001`)
+    - ADRs: `ADR-[0-9]{3}` (e.g. `ADR-001`)
+  - **Deterministic / Slug-based (`PREFIX-[TOPIC]-[SLUG]`):** For content documents & specifications (derived from path & topic):
+    - Domain: `DOM-GLOS-[SLUG]`, `DOM-RULE-[SLUG]` (e.g. `DOM-GLOS-MAIN`, `DOM-RULE-CORE`)
+    - Architecture: `ARC-[SUBSYSTEM]-[SLUG]` (e.g. `ARC-CAM-CONTROLLER`, `ARC-NAV-PATHFINDING`, `ARC-SYS-OVERVIEW`)
+    - Guidelines: `GDL-[TOPIC]-[SLUG]` (e.g. `GDL-PYT-CODING`, `GDL-DOC-FRONTMATTER`)
+    - General: `DOC-[SLUG]` (e.g. `DOC-USERGUIDE`)
 
 - **Archived Tasks Migration:**
   - Automated migration via helper script `scripts/migrate_docs_frontmatter.py` to parse `## metadata` and goal statements from `docs/engineering/tasks/archive/*.md` into valid frontmatter with `type: task` and `status: completed`.

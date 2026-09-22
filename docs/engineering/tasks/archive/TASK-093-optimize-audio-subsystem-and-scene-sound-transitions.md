@@ -133,14 +133,14 @@ Address audio playback bugs and quality issues identified in user testing:
 ### 2. Manual Verification Matrix & Testliste
 <!-- Comprehensive manual test checklist for verifying all audio features in-game -->
 
-| ID | Test-Fall | Vorbedingung | Aktion | Erwartetes Ergebnis |
+| ID | Test Case | Precondition | Action | Expected Result |
 |---|---|---|---|---|
-| **MAN-AUD-01** | UI-Click-Sound & Preload | Spiel gestartet | Im Menü oben auf "Language (DE/EN)" oder "Save/Load" klicken | Klares, sofortiges Klick-Geräusch ohne Knistern/Verzögerung (`click.wav` auf `UI`-Bus). |
-| **MAN-AUD-02** | Szenen-Musik & Ambience | Szene `room_street` aktiv | Beobachten | `mystery_theme.wav` (`Music`-Bus) und `city_wind.wav` (`Ambience`-Bus) spielen geloopt und sanft eingefadet. |
-| **MAN-AUD-03** | Scene Transition (Stoppen / Wechsel) | In `room_street` stehen | Durch die Tür in `room_inside` gehen (Taverne) | Musik/Ambience der Straße fadet sauber aus, Tavernenszene bleibt still (oder spielt Tavernen-Sound, falls konfiguriert) ohne hängende Audiokanäle. |
-| **MAN-AUD-04** | Jingle: Action Failed (Cannot Do) | Item im Inventar angewählt | Item (z. B. Ring) auf inkompatiblen Hotspot oder Tür anwenden | `cannot_do.wav` (Jingle) ertönt sofort parallel zur Verweigerungs-Nachricht. |
-| **MAN-AUD-05** | Jingle: Puzzle Solved | Schlüssel im Inventar | Schlüssel auf die Tavernentür anwenden | `puzzle_solved.wav` (Jingle) ertönt, Tür wird entriegelt und Szene wechselt. |
-| **MAN-AUD-06** | Audio Mixer & Ducking / Mute | Spiel läuft | Mute-Flag oder Kanal-Lautstärken anpassen | Entsprechender Bus (Music/SFX/UI/Ambience) wird stummgeschaltet bzw. reguliert. |
+| **MAN-AUD-01** | UI-Click-Sound & Preload | Game started | Click on "Language (DE/EN)" or "Save/Load" in the top menu | Crisp, immediate click sound without crackling/delay (`click.wav` on `UI` bus). |
+| **MAN-AUD-02** | Scene Music & Ambience | Scene `room_street` active | Observe | `mystery_theme.wav` (`Music` bus) and `city_wind.wav` (`Ambience` bus) play looped with a smooth fade-in. |
+| **MAN-AUD-03** | Scene Transition (Stop / Change) | Standing in `room_street` | Walk through the door into `room_inside` (tavern) | Street music/ambience fades out cleanly, tavern scene remains silent (or plays tavern sound if configured) with no hanging audio channels. |
+| **MAN-AUD-04** | Jingle: Action Failed (Cannot Do) | Item selected in inventory | Apply item (e.g. ring) to incompatible hotspot or door | `cannot_do.wav` (jingle) plays immediately alongside the rejection message. |
+| **MAN-AUD-05** | Jingle: Puzzle Solved | Key in inventory | Apply key to tavern door | `puzzle_solved.wav` (jingle) plays, door unlocks, and scene transitions. |
+| **MAN-AUD-06** | Audio Mixer & Ducking / Mute | Game running | Adjust mute flag or channel volumes | Corresponding bus (`Music`/`SFX`/`UI`/`Ambience`) is muted or adjusted accordingly. |
 
 ### 3. Test & Verification Output
 ```text

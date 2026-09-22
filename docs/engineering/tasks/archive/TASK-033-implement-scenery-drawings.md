@@ -4,7 +4,7 @@ title: Implement Scenery Drawings & BoundingBox
 type: task
 status: completed
 task_type: FEATURE_IMPLEMENTATION
-description: "Einführung der Geometrie-Klasse `BoundingBox` sowie polymorpher `Drawing`-Modelle (mit dem ersten Typ `StaticImageDrawingModel`). Diese Objekte werden unter dem Node `scenery.drawing` in den Szenen-De."
+description: Introduce geometry class `BoundingBox` and polymorphic `Drawing` models (starting with `StaticImageDrawingModel`) under `scenery.drawing` in scene definitions.
 tags: [task, feature_implementation, implement, scenery, drawings]
 conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ---
@@ -26,23 +26,23 @@ conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Einführung der Geometrie-Klasse `BoundingBox` sowie polymorpher `Drawing`-Modelle (mit dem ersten Typ `StaticImageDrawingModel`). Diese Objekte werden unter dem Node `scenery.drawing` in den Szenen-Definitionen eingebunden. 
+Introduce the geometry class `BoundingBox` and polymorphic `Drawing` models (starting with `StaticImageDrawingModel`). These objects are embedded under the `scenery.drawing` node in scene definitions.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Erstellung der Geometrieklasse `BoundingBox` (mit `bottom_left: Point` und `top_right: Point`) in `geometry.py`.
-- [ ] Implementierung der Pydantic-Modelle für polymorphe Zeichnungen (`DrawingModel` als Union, `StaticImageDrawingModel` mit `type = "static_img_object"`).
-- [ ] Aktualisierung des JSON-Schemas `scene.schema.json` zur Abdeckung der `static_img_object`-Daten.
-- [ ] Die Szenen-JSONs validieren fehlerfrei gegen das geänderte Schema.
-- [ ] Alle Tests (QA-Gate) laufen erfolgreich durch.
+- [x] Create geometry class `BoundingBox` (with `bottom_left: Point` and `top_right: Point`) in `geometry.py`.
+- [x] Implement Pydantic models for polymorphic drawings (`DrawingModel` as Union, `StaticImageDrawingModel` with `type = "static_img_object"`).
+- [x] Update JSON schema `scene.schema.json` to cover `static_img_object` data.
+- [x] Scene JSON files validate cleanly against the updated schema.
+- [x] All QA gate tests pass.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **BoundingBox**:
   - `bottom_left: Point`
   - `top_right: Point`
-  - Pydantic Core Schema parst Listen von zwei Punkten `[[x1, y1], [x2, y2]]` automatisch.
-- **Drawing Models** (polymorph über Union/Discriminator):
-  - Basisklasse: `DrawingBaseModel` (mit `type: str`, `ground_offset: int = 0`)
-  - Subklasse: `StaticImageDrawingModel` (mit `type: Literal["static_img_object"]`, `image: str`, `drawbox: BoundingBox`)
+  - Pydantic Core Schema automatically parses lists of two points `[[x1, y1], [x2, y2]]`.
+- **Drawing Models** (polymorphic via Union/Discriminator):
+  - Base class: `DrawingBaseModel` (with `type: str`, `ground_offset: int = 0`)
+  - Subclass: `StaticImageDrawingModel` (with `type: Literal["static_img_object"]`, `image: str`, `drawbox: BoundingBox`)
 
 ---
 

@@ -13,40 +13,40 @@ tags: [architecture, presentation, coordinators, commands, gameplay-view, ui-dec
 Approved / In Review (TASK-108)
 
 ## Context
-`PACGameplayView` ([gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py)) fungiert als zentrale Spielansicht im Point-and-Click Adventure Framework. Mit dem fortlaufenden Ausbau von Features (Szenenwechsel mit Eingängen und Kameraschnappung, deklaratives Audio/Spatial-Emitter-Tracking, Speicher- und Lade-Dialoge mit Framebuffer-Screenshots, Hotspot-Aktionsauflösung und Fallback-Handling) ist diese Klasse auf über 1.000 Zeilen angewachsen.
+`PACGameplayView` ([gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py)) acts as the primary game view in the Point & Click Adventure framework. With the continuous addition of features (scene transitions with entrances and camera snapping, declarative audio/spatial emitter tracking, save and load dialogs with framebuffer screenshots, hotspot action resolution, and fallback handling), this class grew past 1,000 lines.
 
-Dies führt zu folgenden architektonischen Herausforderungen:
-1. **Massive View Controller / High Cognitive Load:** Ein einzelnes Modul bündelt verschiedene Orchestrierungslogiken, was die Wartbarkeit erschwert und für KI-basierte Pair-Programming-Agenten zu unnötig hoher Token-Last und Kontext-Truncation führt.
-2. **Kopplung von UI-Triggern an View-Implementierungsdetails:** UI-Komponenten (wie Menü-Buttons oder Hotkeys) rufen Methoden direkt auf der View auf (`gameplay_view.save_game()`, `gameplay_view.show_pause_menu()`).
-3. **Zukünftige UI-Migration (`arcade.gui`):** Um Dialoge (Pause, Speichern/Laden, Inventar) modular durch `arcade.gui`-Widgets oder benutzerdefinierte Overlays austauschen zu können, ohne Gameplay-Logik neu zu implementieren, fehlt eine einheitliche, UI-unabhängige Aktionsabstraktion.
+This introduced several architectural challenges:
+1. **Massive View Controller / High Cognitive Load:** A single module bundled multiple distinct orchestration concerns, harming maintainability and imposing heavy context/token costs on AI pair-programming agents.
+2. **Coupling of UI Triggers to View Implementation Details:** UI components (such as menu buttons or hotkeys) invoked methods directly on the view (`gameplay_view.save_game()`, `gameplay_view.show_pause_menu()`).
+3. **Future UI Migration (`arcade.gui`):** Enabling dialogs (pause, save/load, inventory) to be replaced modularly by `arcade.gui` widgets or custom overlays without reimplementing gameplay logic requires a unified, UI-agnostic action abstraction.
 
 ## Decision
 
-Wir etablieren zwei orthogonale Architekturmuster in der Präsentationsschicht (`src/pacframework/presentation/`):
+We establish two orthogonal architectural patterns in the presentation layer (`src/pacframework/presentation/`):
 
 ### 1. Presentation Coordinators (`src/pacframework/presentation/coordinators/`)
-Wir teilen die monolithische Orchestrierungslogik der `PACGameplayView` in vier spezialisierte, hoch-kohärente **View Coordinators** auf:
+We partition the monolithic orchestration logic of `PACGameplayView` across four specialized, cohesive **View Coordinators**:
 
 - **`SceneTransitionCoordinator` (`scene_coordinator.py`):**
-  - Kapselt `change_scene(target_scene, player_pos)`.
-  - Löst Entrances und Start-Positionen auf.
-  - Setzt Kameraschranken (`camera_bounds`), snappt die Kamera und synchronisiert die Viewports.
-  - Triggert Szenen-Eingangs-Cutscenes oder Ink-Knots.
+  - Encapsulates `change_scene(target_scene, player_pos)`.
+  - Resolves entrances and spawn positions.
+  - Configures camera bounds (`camera_bounds`), snaps the camera, and synchronizes viewports.
+  - Triggers scene entrance cutscenes or Ink knots.
 - **`GameplayAudioCoordinator` (`audio_coordinator.py`):**
-  - Kapselt Preloading von Soundeffekten und Jingles.
-  - Verwaltet Szenen-Audio (Music Crossfade, Ambience Loops, deklarative Emitter-Registrierung).
-  - Führt pro Frame Raumklang-Berechnungen durch (Position von Emittern relativ zur Kamera/Listener-Position).
+  - Encapsulates sound effect and jingle preloading.
+  - Manages scene audio (music crossfade, ambience loops, declarative emitter registration).
+  - Performs per-frame spatial audio calculations (emitter position relative to camera/listener position).
 - **`SaveLoadCoordinator` (`save_load_coordinator.py`):**
-  - Erstellt Screenshots aus dem Arcade-Window/Framebuffer via PIL und assembliert die `SaveGameDataModel`-Struktur.
-  - Delegiert an `SaveGameManager` für Dateizugriffe.
-  - Stellt Szenen, Spielerposition, Inventar und Ink-Variablen beim Laden wieder her.
-  - Verwaltet den Lebenszyklus des modalen Speicher-/Ladedialogs.
+  - Captures screenshots from the Arcade window/framebuffer via PIL and constructs the `SaveGameDataModel` structure.
+  - Delegates persistence to `SaveGameManager`.
+  - Restores scene, player position, inventory, and Ink variables upon loading.
+  - Manages the lifecycle of the modal save/load dialog.
 - **`InteractionCoordinator` (`interaction_coordinator.py`):**
-  - Löst Interaktions-Payloads auf (ausgewähltes Inventar-Item, Standard-Aktionen).
-  - Handhabt Fallbacks (Standard-Dialoge bei inkompatiblen Items, Fehlersounds).
-  - Übergibt die Aktionen an die `HotspotActionRegistry`.
+  - Resolves interaction payloads (selected inventory item, standard actions).
+  - Handles fallbacks (default dialogue on incompatible items, error audio cues).
+  - Forwards actions to the `HotspotActionRegistry`.
 
-`PACGameplayView` instanziiert diese Coordinators und delegiert an sie. Die Coordinators bleiben im Presentation-Layer, da sie Arcade-spezifische Typen (Kamera, Window, Framebuffer, UI-Modals) benötigen, während der Domain-Core (`src/pacframework/core/`) 100% headless bleibt.
+`PACGameplayView` instantiates and delegates to these coordinators. Coordinators reside in the presentation layer because they depend on Arcade-specific types (camera, window, framebuffer, UI modals), while the domain core (`src/pacframework/core/`) remains 100% headless.
 
 ```mermaid
 graph TD
@@ -85,34 +85,33 @@ graph TD
 ---
 
 ### 2. Game Command Pattern (`src/pacframework/presentation/commands/`)
-Um Aktionen vollständig von der UI-Technologie (`arcade.Section`, `arcade.gui`, Hotkeys, Menübars) zu entkoppeln, führen wir das **Command Pattern** ein:
+To decouple user actions completely from specific UI technologies (`arcade.Section`, `arcade.gui`, hotkeys, menu bars), we introduce the **Command Pattern**:
 
 - **`GameCommand` (Protocol in `base.py`):**
   ```python
   class GameCommand(Protocol):
-      def execute(self, *, context: CommandContext) -> None:
-          ...
+      def execute(self, *, context: CommandContext) -> None: ...
   ```
-- **`CommandContext` (Data-Container in `base.py`):**
-  Stellt dem Command die notwendigen Referenzen bereit (z. B. `view`, `scene_coordinator`, `save_load_coordinator`, etc.), ohne dass Trigger-UI-Elemente diese Details kennen müssen.
+- **`CommandContext` (Data container in `base.py`):**
+  Supplies the command with required runtime references (e.g. `view`, `scene_coordinator`, `save_load_coordinator`, etc.) without exposing these internal details to trigger UI elements.
 - **`CommandDispatcher` (`dispatcher.py`):**
-  Nimmt Commands entgegen und führt sie synchron oder entkoppelt aus:
+  Receives commands and executes them synchronously or asynchronously:
   ```python
   dispatcher.dispatch(command=SaveGameCommand(slot=1))
   ```
-- **Fester Katalog der Standard-Commands:**
-  1. **Szenen- und Welten-Navigation (`scene_commands.py`):**
-     - `ChangeSceneCommand(target_scene: str, player_pos: Point | None = None)`: Führt Szenenwechsel aus, setzt Kameraschranken, Spawnpunkt und triggert Eingangs-Cutscenes.
-  2. **Spielstand & Persistenz (`save_load_commands.py`):**
-     - `SaveGameCommand(slot_id: str = "quicksave")`: Erstellt Thumbnail, serialisiert State und persistiert in Slot.
-     - `LoadGameCommand(slot_id: str = "quicksave")`: Lädt State und stellt Szene, Spieler, Inventar und Story-Variablen wieder her.
-     - `OpenSaveDialogCommand()`: Öffnet den modalen Speichern-Dialog.
-     - `OpenLoadDialogCommand()`: Öffnet den modalen Laden-Dialog.
-     - `CloseModalDialogCommand()`: Schließt das aktive modale Fenster (Save/Load, Pause etc.) vom Focus-Stack.
-  3. **Spielsteuerung & Lifecycle (`gameplay_control_commands.py`):**
-     - `TogglePauseCommand()`: Schaltet Pause-Status und modales Pause-Overlay um (inkl. Audio-Mute/Unmute).
-     - `ToggleFullscreenCommand()`: Schaltet Vollbildmodus um und rejustiert Viewports/Kameras.
-     - `QuitGameCommand(confirm: bool = False)`: Schließt das Fenster oder wechselt ins Hauptmenü.
+- **Standard Command Catalog:**
+  1. **Scene and World Navigation (`scene_commands.py`):**
+     - `ChangeSceneCommand(target_scene: str, player_pos: Point | None = None)`: Executes scene transitions, configures camera bounds, spawn point, and triggers entrance cutscenes.
+  2. **Saved Game & Persistence (`save_load_commands.py`):**
+     - `SaveGameCommand(slot_id: str = "quicksave")`: Generates thumbnail, serializes state, and persists to slot.
+     - `LoadGameCommand(slot_id: str = "quicksave")`: Loads state and restores scene, player, inventory, and story variables.
+     - `OpenSaveDialogCommand()`: Displays modal save dialog.
+     - `OpenLoadDialogCommand()`: Displays modal load dialog.
+     - `CloseModalDialogCommand()`: Closes the active modal window from the focus stack.
+  3. **Gameplay Control & Lifecycle (`gameplay_control_commands.py`):**
+     - `TogglePauseCommand()`: Toggles pause state and modal pause overlay (including audio mute/unmute).
+     - `ToggleFullscreenCommand()`: Toggles fullscreen mode and updates viewports/cameras.
+     - `QuitGameCommand(confirm: bool = False)`: Closes the window or returns to the title menu.
 
 ```mermaid
 sequenceDiagram
@@ -126,7 +125,7 @@ sequenceDiagram
     Dispatcher->>Command: execute(context=context)
     Command->>Coord: save_game(slot_id="slot_1")
     Coord->>Core: save_slot(slot_id="slot_1", data=...)
-    Coord-->>UI: Rückmeldung / Modal-Aktualisierung
+    Coord-->>UI: Feedback / Modal update
 ```
 
 ---
@@ -134,11 +133,11 @@ sequenceDiagram
 ## Consequences
 
 ### Positive
-- **Drastische Reduzierung der Dateigröße & Token-Effizienz:** `gameplay_view.py` schrumpft von >1.000 Zeilen auf ca. 300 Zeilen. Jeder Coordinator bleibt kompakt (< 250 Zeilen) und erfüllt das Single Responsibility Principle.
-- **Austauschbare UI (`arcade.gui`-Ready):** Egal ob ein Button aus `arcade.gui.UIFlatButton`, ein Menü-Klick oder ein Tastenkürzel (`ESC`/`P`) ausgelöst wird – das UI erzeugt lediglich einen `GameCommand`.
-- **Hervorragende Testbarkeit:** Coordinators und Commands können isoliert mit Mocks getestet werden, ohne die gesamte `PACGameplayView` instanziieren zu müssen.
-- **Konsistente Schichtentrennung:** Klare Einhaltung von `ARC-LAY` (Core bleibt headless; Presentation kapselt Arcade-Orchestrierung).
+- **Drastic Reduction in File Size & Cognitive Complexity:** `gameplay_view.py` shrinks from >1,000 lines down to ~300 lines. Each coordinator remains compact (< 250 lines) adhering to the Single Responsibility Principle.
+- **Interchangeable UI (`arcade.gui`-Ready):** Triggering an action via `arcade.gui.UIFlatButton`, menu click, or keyboard shortcut (`ESC`/`P`) uniformly produces a `GameCommand`.
+- **High Testability:** Coordinators and commands can be tested in isolation using mocks without instantiating the entire `PACGameplayView`.
+- **Consistent Layer Isolation:** Complies strictly with `ARC-LAY` (Core remains headless; Presentation encapsulates Arcade orchestration).
 
 ### Negative / Trade-offs
-- **Mehr Dateien:** Erhöht die Anzahl an Dateien in `src/pacframework/presentation/` (4 Coordinators + Command-Package).
-- **Indirektion:** Aufrufe laufen über Commands und Coordinators, anstatt direkt als Methoden auf `self` zu liegen. Dieser Trade-off wird jedoch durch die gewonnene Modularität und Wartbarkeit mehr als gerechtfertigt.
+- **Additional Files:** Increases the module count under `src/pacframework/presentation/` (4 coordinators + command package).
+- **Indirection:** Invocations pass through commands and coordinators instead of calling direct methods on `self`. This trade-off is well-justified by the resulting modularity and testability.

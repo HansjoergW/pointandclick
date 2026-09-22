@@ -2,7 +2,7 @@
 id: TASK-121
 title: Enforce English Language Policy Across Documentation and Schemas
 type: task
-status: under_review
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: Establish automated compliance checks and guideline enforcement to ensure all architectural, engineering, and domain documentation under docs/ is written consistently in English.
 tags: [task, documentation, compliance, language-policy, english]
@@ -17,7 +17,7 @@ references:
 # TASK-121: Enforce English Language Policy Across Documentation and Schemas
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: null
@@ -49,8 +49,8 @@ This task introduces:
 3. A comprehensive translation and standardization sweep across all active documentation under `docs/product/`, `docs/domain/`, `docs/engineering/`, and the 14 identified archived tasks under `docs/engineering/tasks/archive/`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Guideline Rule:** `DOC-GEN-003` is documented with examples and checklist in `docs/engineering/guidelines/document/general_guideline.md`.
-- [ ] **Compliance Test:** `tests/compliance/document/test_language_policy.py` is implemented with `@pytest.mark.compliance("DOC-GEN-003-C-01")`:
+- [x] **Guideline Rule:** `DOC-GEN-003` is documented with examples and checklist in `docs/engineering/guidelines/document/general_guideline.md`.
+- [x] **Compliance Test:** `tests/compliance/document/test_language_policy.py` is implemented with `@pytest.mark.compliance("DOC-GEN-003-C-01")`:
   - Scans all `.md` files under `docs/` recursively.
   - Strips fenced code blocks (` ```...``` `) and inline code spans (` `...` `).
   - Uses an unambiguous list of German stopwords (e.g. `nicht`, `oder`, `für`, `werden`, `wird`, `kann`, `muss`, `dieser`, `dieses`, `welche`, `zwischen`, `sowie`, `jedoch`, `durch`, `wurde`, `wurden`, `beim`, `über`).
@@ -77,14 +77,83 @@ This task introduces:
 ---
 
 ## II. HOW (Implementation Log)
-<!-- Populated during implementation -->
+
+### 1. Work Package 1: Guideline & Compliance Test
+- [x] Defined rule `DOC-GEN-003: English Language Policy for Documentation` in `docs/engineering/guidelines/document/general_guideline.md`.
+- [x] Verified meta-compliance via `poetry run pytest tests/compliance/test_guideline_coverage.py` (PASSED).
+- [x] Created compliance test `tests/compliance/document/test_language_policy.py` targeting `DOC-GEN-003-C-01`.
+- [x] Verified failure detection via `poetry run pytest tests/compliance/document/test_language_policy.py` (identifies German prose across non-compliant files).
+
+### 2. Work Package 2: Active Documentation Translation Sweep
+- [x] Translated all active subsystem specifications under `docs/product/architecture/subsystems/` to English:
+  - `audio.md`, `cli.md`, `drawables_and_rendering.md`, `engine_config_and_assets.md`, `event_bus.md`, `gui.md`, `interactions_and_hotspots.md`, `narrative_and_cutscenes.md`, `navigation_and_movement.md`, `save_and_load.md`, `scene_and_scenery.md`, `ui_and_inventory.md`, `viewport_and_cameras.md`.
+- [x] Translated architecture overviews and ADRs:
+  - `docs/product/architecture/README.md`
+  - `docs/product/architecture/viewport_and_cameras.md`
+  - `docs/product/architecture/asset_directory.md`
+  - `docs/product/architecture/registry.md`
+  - `docs/product/architecture/adr/ADR-005-package-taxonomy-and-multi-view.md`
+  - `docs/product/architecture/adr/ADR-006-presentation-coordinators-and-commands.md`
+- [x] Translated general and reporting docs:
+  - `docs/IdeasGathering/Point & Click Adventure Tool Ecosystem.md`
+  - `docs/userguide.md`
+  - `docs/engineering/reports/project_changelog.md`
+- [x] Verified zero active documentation violations via `test_language_policy.py`.
+
+### 3. Work Package 3: Archive Tasks Translation Sweep
+- [x] Translated legacy German text and escaped example phrases across all identified archived tasks in `docs/engineering/tasks/archive/`:
+  - `TASK-030-implement-scene-pydantic-models.md`
+  - `TASK-031-implement-geometry-classes.md`
+  - `TASK-032-refine-scene-model-structure.md`
+  - `TASK-033-implement-scenery-drawings.md`
+  - `TASK-034-refactor-drawing-ground-pivot.md`
+  - `TASK-035-implement-drawable-protocol.md`
+  - `TASK-036-implement-z-order-sorting.md`
+  - `TASK-037-rename-drawings.md`
+  - `TASK-038-player-ground-offset.md`
+  - `TASK-039-refactor-scene-models.md`
+  - `TASK-040-moving-scenery-character.md`
+  - `TASK-065-move-gameplay-view-to-framework-as-pac-gameplay-view.md`
+  - `TASK-070-smooth-scrolling-camera-and-multi-screen-boundaries.md`
+  - `TASK-073-architecture-review-package-taxonomy-and-naming-matrix.md`
+  - `TASK-084-standardize-markdown-frontmatter.md`
+  - `TASK-090-implement-save-and-load-game-state-system.md`
+  - `TASK-093-optimize-audio-subsystem-and-scene-sound-transitions.md`
+  - `TASK-108-refactor-gameplay-view-into-focused-coordinators.md`
+  - `TASK-115-decouple-hotspot-action-execution-and-context-protocol-from-gameplay-view.md`
+- [x] Verified zero violations across all markdown documentation (100% pass on `test_language_policy.py`).
 
 ---
 
 ## III. QA (Validation & Quality Gate)
-<!-- Populated during QA -->
+
+### 1. Automated Verification
+- [x] **Language Compliance Test:** `poetry run pytest tests/compliance/document/test_language_policy.py` (1/1 passed, 0 violations).
+- [x] **Full Compliance Suite:** `poetry run pytest tests/compliance/` (61/61 passed).
+- [x] **Static Code Analysis & Full Verification Gate:** `poetry run python run_qa.py` (All 11 checks passed).
+
+### 2. Test & Verification Output
+```text
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
+```
 
 ---
 
 ## IV. Post-Implementation & Archiving
-<!-- Populated during archiving -->
+- [ ] Finalize task and move to archive via `finalize-task` skill upon user confirmation.

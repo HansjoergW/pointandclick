@@ -4,7 +4,7 @@ title: Implement Z-Order Sorting in SceneSection
 type: task
 status: completed
 task_type: FEATURE_IMPLEMENTATION
-description: "Erweiterung der `SceneSection`, um die in den Szenen-Definitionen deklarierten Scenery-Zeichnungen (`drawings`) zu laden und zusammen mit der Spielfigur (`player`) anhand ihrer Z-Order-Tiefe (`get_gro."
+description: Extend `SceneSection` to collect declared scenery drawings alongside the player entity, sorting them by ground pivot depth (`get_ground_pivot()`) during drawing.
 tags: [task, feature_implementation, implement, z, order, sorting]
 conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ---
@@ -26,23 +26,23 @@ conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Erweiterung der `SceneSection`, um die in den Szenen-Definitionen deklarierten Scenery-Zeichnungen (`drawings`) zu laden und zusammen mit der Spielfigur (`player`) anhand ihrer Z-Order-Tiefe (`get_ground_pivot()`) sortiert darzustellen.
+Extend `SceneSection` to load declared scenery drawings (`drawings`) from scene definitions and render them sorted together with `player` based on their z-order ground depth (`get_ground_pivot()`).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Übergabe/Erfassung der `drawings` (aus `current_scene.scenery.drawing`) in `SceneSection`.
-- [ ] In der `on_draw`-Methode der `SceneSection` werden `player` (falls vorhanden) und `drawings` in einer einzigen Liste zusammengefasst.
-- [ ] Sortierung dieser Liste nach `get_ground_pivot()` absteigend (höchster Y-Wert zuerst, damit weiter entfernte Objekte zuerst gezeichnet und vom Vordergrund überdeckt werden).
-- [ ] Rufen der `draw()` Methode auf allen Elementen in der sortierten Liste.
-- [ ] Unit-Tests zur Prüfung der Z-Order-Sortierreihenfolge.
-- [ ] Keine automatischen Commits.
+- [x] Collection/registration of `drawings` (from `current_scene.scenery.drawing`) in `SceneSection`.
+- [x] In `on_draw` of `SceneSection`, combine `player` (if present) and `drawings` into a single list.
+- [x] Sort this list by `get_ground_pivot()` descending (highest Y value first, so distant objects are drawn first and occluded by nearer foreground objects).
+- [x] Invoke `draw()` on all elements in the sorted list.
+- [x] Unit tests checking z-order sorting order.
+- [x] No automatic commits.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-- **Sortierlogik**:
+- **Sorting Logic**:
   - `drawables: list[Drawable] = []`
-  - Falls `player` vorhanden: Füge `player` hinzu.
-  - Falls eine Szene aktiv ist: Füge alle `scene.scenery.drawing` Objekte hinzu.
-  - Sortiere: `drawables.sort(key=lambda d: d.get_ground_pivot(), reverse=True)`
-  - Zeichne jedes Objekt der Reihe nach.
+  - If `player` is present: append `player`.
+  - If scene is active: append all `scene.scenery.drawing` objects.
+  - Sort: `drawables.sort(key=lambda d: d.get_ground_pivot(), reverse=True)`
+  - Render each object in order.
 
 ---
 

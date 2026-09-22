@@ -9,25 +9,25 @@ tags: [architecture, subsystem, ui, gui, arcade-gui, priority-ui-manager, modal-
 
 # Subsystem: Presentation GUI & Priority UI Manager
 
-## 1. Überblick & Motivation
+## 1. Overview & Motivation
 
-Das **GUI Subsystem** der Presentation-Schicht orchestriert alle visuellen Benutzeroberflächen, HUD-Elemente, Menüleisten und modalen Fenster über dem Spielgeschehen.
+The **GUI Subsystem** in the presentation layer orchestrates all visual interfaces, HUD elements, menu bars, and modal dialogues above the game world.
 
-### Kernziele der Architektur:
-1. **Dual-GUI-Support (Custom Canvas & `arcade.gui`):** 
-   - Entwickler können wahlweise Standard-Widgets aus **`arcade.gui`** (`UIFlatButton`, `UIBoxLayout`, Slider, Eingabefelder etc.) nutzen,
-   - **Eigene Canvas-Renderings** (wie Retro-Pixel-Art Inventare, Sprechblasen, Action-Coins mit direkten Arcade-Draw-Calls) einbinden,
-   - Oder beide Ansätze modular mischen.
-2. **Entkopplung & Priority Layering (Z-Order):**
-   - Benutzeroberflächen registrieren sich über ein einheitliches `UIElementProtocol` mit einer expliziten Priorität (`priority: int`).
-   - Das Rendering und die Event-Propagierung erfolgen deterministisch von der höchsten zur niedrigsten Priorität.
-3. **Modaler Focus Stack & Pause-Modus:**
-   - Modale Dialoge (z. B. Speicher-/Ladedialog, Pause-Menü, Settings oder blockierende Ink-Dialoge) fangen Eingaben ab (`is_modal=True`, `blocks_input=True`).
-   - Unterbrechbare Spielsysteme (Bewegung, Cutscenes, Szenen-Animationen) pausieren automatisch während aktiver Modals (`is_gameplay_paused()`).
+### Architectural Goals:
+1. **Dual GUI Support (Custom Canvas & `arcade.gui`):**
+   - Developers can use standard widgets from **`arcade.gui`** (`UIFlatButton`, `UIBoxLayout`, sliders, text inputs),
+   - Render **custom canvas elements** (retro pixel art inventory bars, speech bubbles, action verb coins using direct Arcade drawing calls),
+   - Or combine both approaches modularly.
+2. **Decoupling & Priority Layering (Z-Order):**
+   - User interfaces register via a unified `UIElementProtocol` with an explicit priority integer (`priority: int`).
+   - Rendering and input event dispatch proceed deterministically from highest to lowest priority.
+3. **Modal Focus Stack & Pause Handling:**
+   - Modal dialogues (e.g. save/load screens, pause menus, settings panels, blocking Ink dialogues) capture input (`is_modal=True`).
+   - Interruptible gameplay systems (movement, cutscenes, room animations) pause automatically while modals are active (`has_active_modal()`).
 
 ---
 
-## 2. Klassenstruktur & Komponenten
+## 2. Class Hierarchy & Architecture
 
 ```mermaid
 classDiagram
@@ -102,27 +102,27 @@ classDiagram
 
 ---
 
-## 3. Standard-Prioritäten (Z-Order Hierarchie)
+## 3. Standard Priority Tiers (Z-Order Hierarchy)
 
-| Ebene / Komponente | Standard-Priorität | Modalität | Beschreibung |
+| Tier / Component | Default Priority | Modality | Description |
 | :--- | :--- | :--- | :--- |
-| **System Modals** (`SaveLoadModalUI`, Confirmation Prompts) | `1000` | Ja (`is_modal=True`) | Höchste Ebene; überdeckt alles, pausiert Spiel. |
-| **Narrative Dialoge** (`DefaultDialogUI`, Choice Prompts) | `500` | Optional / Konfigurierbar | Dialogboxen und Auswahlmöglichkeiten. |
-| **Hover Menüs** (`DefaultMenuUI` Top Bar) | `200` | Nein | Menüleiste am oberen Bildschirmrand. |
-| **Inventar** (`DefaultInventoryUI` Bottom Bar) | `100` | Nein | Inventarleiste am unteren Bildschirmrand. |
-| **HUD / Action Coins** (Verb Coins, Tooltips) | `50` | Nein | Kontextsensitive HUD-Elemente im GUI-Space. |
-| **Gameplay Scene** (`SceneSection`) | `0` | Nein | Basis-Rendering der Spielwelt (wird separat gerendert). |
+| **System Modals** (`SaveLoadModalUI`, Confirmations) | `1000` | Yes (`is_modal=True`) | Topmost tier; renders over all elements, pauses gameplay. |
+| **Narrative Dialogues** (`DefaultDialogUI`, Choice Prompts) | `500` | Configurable | Text dialogue boxes and branching choices. |
+| **Hover Menus** (`DefaultMenuUI` Top Bar) | `200` | No | Edge-hover menu bar along the top screen boundary. |
+| **Inventory** (`DefaultInventoryUI` Bottom Bar) | `100` | No | Edge-hover inventory bar along the bottom screen boundary. |
+| **HUD / Action Coins** (Verb Coins, Tooltips) | `50` | No | Contextual HUD overlays in GUI space. |
+| **Gameplay Scene** (`SceneSection`) | `0` | No | Base game world rendering (drawn separately). |
 
 ---
 
-## 4. Sequenzdiagramme: Event-Routing & Modal Stack
+## 4. Sequence Diagrams: Event Routing & Modal Stack
 
-### 4.1 Input-Dispatching (Maus- & Tastatur-Events)
+### 4.1 Input Dispatching (Mouse & Keyboard Events)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Player as Spieler
+    actor Player as Player
     participant View as PACGameplayView
     participant UIMgr as PriorityUIManager
     participant Modal as SaveLoadModalUI (Prio 1000)
@@ -133,19 +133,19 @@ sequenceDiagram
     View->>View: gui_x, gui_y = screen_to_gui(screen_x, screen_y)
     View->>UIMgr: dispatch_mouse_press(gui_x, gui_y, button, modifiers)
     
-    alt Aktives Modal auf dem Modal Stack
+    alt Active Modal on Modal Stack
         UIMgr->>Modal: on_mouse_press(gui_x, gui_y, button, modifiers)
         Modal-->>UIMgr: True (handled)
-        UIMgr-->>View: True (Event konsumiert)
-        Note over View,Scene: Keine Weitergabe an Inventar oder Szene!
-    else Normales UI Layering (kein Modal)
+        UIMgr-->>View: True (Event consumed)
+        Note over View,Scene: No propagation to inventory or scene!
+    else Normal UI Layering (No Active Modal)
         UIMgr->>InvUI: on_mouse_press(gui_x, gui_y, button, modifiers)
-        alt Klick war im Inventar
+        alt Click was inside inventory
             InvUI-->>UIMgr: True (handled)
             UIMgr-->>View: True
-        else Klick außerhalb des Inventars
+        else Click was outside inventory
             InvUI-->>UIMgr: False (unhandled)
-            UIMgr-->>View: False (UI nicht getroffen)
+            UIMgr-->>View: False (UI not hit)
             View->>View: world_x, world_y = screen_to_world(screen_x, screen_y)
             View->>Scene: on_mouse_press(world_x, world_y)
         end
@@ -154,12 +154,12 @@ sequenceDiagram
 
 ---
 
-### 4.2 Modal Dialog Lifecycle & Gameplay-Pause
+### 4.2 Modal Dialogue Lifecycle & Gameplay Pause
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Player as Spieler (drückt ESC / Menü Save)
+    actor Player as Player (ESC / Menu Save)
     participant View as PACGameplayView
     participant UIMgr as PriorityUIManager
     participant Modal as SaveLoadModalUI
@@ -168,29 +168,30 @@ sequenceDiagram
     View->>UIMgr: push_modal(save_load_modal)
     UIMgr->>Modal: open(mode=SAVE)
     
-    loop Pro Frame (on_update)
+    loop Each Frame (on_update)
         View->>UIMgr: has_active_modal()
-        UIMgr-->>View: True (Pausiere Gameplay)
-        Note over View: Überspringe scene.update(), player.update(), cutscene.update()
+        UIMgr-->>View: True (Pause gameplay)
+        Note over View: Skip scene.update(), player.update(), cutscene.update()
         View->>UIMgr: update(delta_time)
         UIMgr->>Modal: update(delta_time)
     end
 
-    Player->>Modal: Schließen / Speichern bestätigt
+    Player->>Modal: Close / Confirm Save
     Modal->>UIMgr: pop_modal()
     UIMgr-->>View: has_active_modal() == False
-    Note over View: Gameplay läuft normal weiter
+    Note over View: Gameplay resumes
 ```
 
 ---
 
-## 5. Dual-GUI Support (`arcade.gui` Integration)
+## 5. Dual GUI Support (`arcade.gui` Integration)
 
-Für Entwickler, die moderne Formulare, Buttons oder erweiterte Layouts mit `arcade.gui` erstellen möchten, stellt das Framework den `ArcadeGUIElement`-Adapter bereit:
+For interfaces built using `arcade.gui` widgets and layouts, the framework provides the `ArcadeGUIElement` adapter:
 
 ```python
 import arcade.gui
 from pacframework.presentation.ui.protocols import UIElementProtocol
+
 
 class CustomSettingsDialog:
     """Example settings dialog built on arcade.gui wrapped in UIElementProtocol."""
@@ -200,7 +201,7 @@ class CustomSettingsDialog:
         self.is_visible = False
         self.is_modal = True
         self.ui_manager = arcade.gui.UIManager()
-        
+
         # Build layout
         self.layout = arcade.gui.UIBoxLayout()
         button = arcade.gui.UIFlatButton(text="Resume Game", width=200)
@@ -216,7 +217,9 @@ class CustomSettingsDialog:
         if not self.is_visible:
             return False
         # Forward event into arcade.gui widget tree
-        event = arcade.gui.events.UIMousePressEvent(self.ui_manager, x=x, y=y, button=button, modifiers=modifiers)
+        event = arcade.gui.events.UIMousePressEvent(
+            self.ui_manager, x=x, y=y, button=button, modifiers=modifiers
+        )
         return self.ui_manager.dispatch_ui_event(event)
 
     def close(self) -> None:
@@ -225,9 +228,9 @@ class CustomSettingsDialog:
 
 ---
 
-## 6. UI-Entkopplung via Game Command Pattern (`presentation.commands`)
+## 6. UI Decoupling via Game Command Pattern (`presentation.commands`)
 
-Um Benutzeroberflächen (`arcade.gui`, Custom Canvas Overlays oder Menüleisten) vollständig von der internen Spiellogik der `PACGameplayView` und ihrer Coordinators zu entkoppeln, verwenden UI-Komponenten das **Command-Muster**:
+To decouple interface components (`arcade.gui`, custom canvas overlays, menu bars) from `PACGameplayView` internals, UI elements emit commands:
 
 ```mermaid
 graph LR
@@ -236,38 +239,37 @@ graph LR
     Command -->|"delegate"| Coord["Coordinator (e.g. SaveLoadCoordinator)"]
 ```
 
-### Vorteile für UI-Autoren:
-- **Keine Abhängigkeit zur View:** Ein Save-Button in einem `arcade.gui.UIBoxLayout` muss keine Methoden auf `PACGameplayView` aufrufen, sondern dispatcht lediglich `SaveGameCommand(slot_id="slot_1")`.
-- **Wiederverwendbarkeit:** Dieselbe Aktion (`TogglePauseCommand`, `QuitGameCommand`, `LoadGameCommand`) kann gleichermaßen über ein In-Game-Menü, Hotkeys, die Top-Menüleiste oder Skripte gefeuert werden.
+### Benefits for UI Developers:
+- **No View Dependency:** A button in an `arcade.gui.UIBoxLayout` dispatches `SaveGameCommand(slot_id="slot_1")` without inspecting or referencing `PACGameplayView`.
+- **Reusability:** The same command (`TogglePauseCommand`, `QuitGameCommand`, `LoadGameCommand`) fires identically from in-game menus, hotkeys, top menu bars, or scripts.
 
-### Fester Katalog der Präsentations-Commands:
-1. **Szenenwechsel:** `ChangeSceneCommand(target_scene: str, player_pos: Point | None = None)`
-2. **Speichern & Laden:**
+### Presentation Commands Catalog:
+1. **Scene Transitions:** `ChangeSceneCommand(target_scene: str, player_pos: Point | None = None)`
+2. **Saving & Loading:**
    - `SaveGameCommand(slot_id: str = "quicksave")`
    - `LoadGameCommand(slot_id: str = "quicksave")`
    - `OpenSaveDialogCommand()`
    - `OpenLoadDialogCommand()`
    - `CloseModalDialogCommand()`
-3. **Spielsteuerung:**
+3. **Gameplay Lifecycle:**
    - `TogglePauseCommand()`
    - `ToggleFullscreenCommand()`
    - `QuitGameCommand(confirm: bool = False)`
 
 ---
 
-## 7. Event-gestützte Entkopplung & Erweiterbarkeit (`presentation.events`)
+## 7. Event-Driven Decoupling (`core.events`)
 
-Zusätzlich zu unidirektionalen Commands nutzt das GUI-Subsystem die zentrale **`EventBus`**-Infrastruktur (`pacframework.presentation.events`), um:
-- **UI-Zustandsänderungen zu publizieren:** z. B. `PauseStateChangedEvent(is_paused=True)` informiert den Audio-Coordinator automatisch darüber, den Master-Bus zu muten, ohne dass die View oder der Pause-Dialog direkte Methoden aufrufen müssen.
-- **Benutzer-Hooks zu ermöglichen:** Entwickler können z. B. auf `GameSavedEvent` reagieren, um eigene Benachrichtigungen (Toasts) oder Cloud-Syncs anzustoßen.
-- **Entfernung von View-Middle-Man-Methoden:** Weder UI-Widgets noch Coordinators rufen Weiterleitungsmethoden auf `PACGameplayView` auf. Alle Interaktionen laufen entkoppelt über den `EventBus`.
+In addition to unidirectional commands, the GUI subsystem leverages the central `EventBus`:
+- **Publishing State Changes:** e.g. `PauseStateChangedEvent(is_paused=True)` informs the audio coordinator to mute the master bus without tight coupling.
+- **Custom Extensibility Hooks:** Game code can subscribe to events like `GameSavedEvent` to trigger toast notifications or cloud synchronizations.
+- **Elimination of View Middlemen:** UI components and coordinators communicate directly via the typed event bus.
 
 ---
 
-## 8. HUD Edge-Hover Steuerung (`HUDVisibilityController`)
+## 8. HUD Edge-Hover Control (`HUDVisibilityController`)
 
-Um die Sichtbarkeit temporärer HUD-Leisten (obere Menüleiste, untere Inventarleiste) sauber von der View-Logik zu trennen, kapselt der **`HUDVisibilityController`** (`pacframework.presentation.ui.hud_visibility_controller`) die Koordinaten- und Schwellenwertprüfungen:
-- **Obere Menüleiste (`menu_ui`):** Aktivierung bei Annäherung des Mauszeigers an den oberen Bildschirmrand (`top_trigger_y`), Ausblenden bei Unterschreiten der Hysterese-Kante (`top_hide_y`).
-- **Untere Inventarleiste (`inventory_ui`):** Aktivierung bei Annäherung an den unteren Bildschirmrand (`bot_trigger_y`), Ausblenden bei Überschreiten von `bot_hide_y`.
-- **Dialog-Unterdrückung:** Wenn ein blockierender Dialog aktiv ist (`dialog_ui.active`), wird die Inventarleiste automatisch deaktiviert, um Interaktionskonflikte zu vermeiden.
-
+The `HUDVisibilityController` (`pacframework.presentation.ui.hud_visibility_controller`) manages screen-edge hover detection:
+- **Top Menu Bar (`menu_ui`):** Reveals when the cursor reaches `top_trigger_y`; hides when retreating below `top_hide_y`.
+- **Bottom Inventory Bar (`inventory_ui`):** Reveals when approaching `bot_trigger_y`; hides when retreating above `bot_hide_y`.
+- **Dialogue Suppression:** When a dialogue is active (`dialog_ui.active`), the inventory bar suppresses automatically to avoid interaction overlap.

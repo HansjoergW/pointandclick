@@ -4,7 +4,7 @@ title: Refactor Scene Models and Rendering Responsibilities
 type: task
 status: completed
 task_type: REFACTORING
-description: "Entkopplung von Datenladung, Gameplay-Zuständen und Rendering im Framework. - Einführung eines zustandslosen `SceneLoader` in `pacframework.json.loader` zum Parsen und Validieren von JSON-Szenen. - `S."
+description: Decouple data loading, gameplay state, and rendering in the framework by introducing a stateless SceneLoader in `pacframework.json.loader` and moving debug state to SceneSection.
 tags: [task, refactoring, refactor, scene, models]
 conversation_id: 0187c8d9-05e9-4160-a825-9ddef56ce2b0
 ---
@@ -26,22 +26,22 @@ conversation_id: 0187c8d9-05e9-4160-a825-9ddef56ce2b0
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Entkopplung von Datenladung, Gameplay-Zuständen und Rendering im Framework.
-- Einführung eines zustandslosen `SceneLoader` in `pacframework.json.loader` zum Parsen und Validieren von JSON-Szenen.
-- `SceneManager` behält das Gameplay-Zustandsmanagement (aktive Szene, Kollisionsabfragen `is_walkable`, `get_hotspot_at`).
-- `debug_mode` (zuvor im `SceneManager`) wird in die Visualisierungs-Schicht (`SceneSection`) verschoben, da es rein die Debug-Darstellung steuert.
-- Caching von `StaticImageSceneryRenderer` und Texturen in `SceneSection` zur Vermeidung von Frame-in-Frame-Ladevorgängen.
+Decouple data loading, gameplay states, and rendering in the framework:
+- Introduce a stateless `SceneLoader` in `pacframework.json.loader` to parse and validate JSON scenes.
+- `SceneManager` retains gameplay state management (active scene, collision queries `is_walkable`, `get_hotspot_at`).
+- `debug_mode` (formerly in `SceneManager`) is moved to presentation layer (`SceneSection`) as it purely controls debug visualization.
+- Cache `StaticImageSceneryRenderer` and textures in `SceneSection` to prevent per-frame reloading.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [x] `SceneManager` besitzt keine `draw_background()`, `draw_foreground()`, oder `draw_debug()` Methoden mehr.
-- [x] `SceneManager` delegiert das JSON-Laden an einen zustandslosen `SceneLoader` im `json`-Package.
-- [x] `SceneManager` besitzt kein `debug_mode` Flag mehr. Dieses Flag wird durch `SceneSection` verwaltet.
-- [x] `SceneSection` instanziiert die `StaticImageSceneryRenderer` und lädt Texturen nur bei Szenenwechsel (Caching).
-- [x] Alle bestehenden Tests verifizieren das korrekte Verhalten.
+- [x] `SceneManager` no longer contains `draw_background()`, `draw_foreground()`, or `draw_debug()` methods.
+- [x] `SceneManager` delegates JSON loading to stateless `SceneLoader` in the `json` package.
+- [x] `SceneManager` no longer holds `debug_mode` flag. This flag is managed by `SceneSection`.
+- [x] `SceneSection` instantiates `StaticImageSceneryRenderer` and loads textures only during scene changes (caching).
+- [x] All existing tests verify correct behavior.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
-#### Vorgeschlagenes Ziel-Klassendiagramm (Erweitert)
+#### Target Class Diagram
 ```mermaid
     class SceneModel {
         +id: str
@@ -84,8 +84,8 @@ Entkopplung von Datenladung, Gameplay-Zuständen und Rendering im Framework.
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [x] Die Implementierung entspricht dem oben spezifizierten Diagramm.
-- [x] Die Schichtentrennung zwischen Datenstruktur, State-Management und Visualisierung ist strikt eingehalten.
+- [x] Implementation matches specified diagram above.
+- [x] Separation of concerns between data structure, state management, and visualization strictly preserved.
 
 ### 2. Implementation Checklist & Files Changed
 
@@ -106,11 +106,11 @@ Entkopplung von Datenladung, Gameplay-Zuständen und Rendering im Framework.
 
 ### 1. Automated Verification
 - [x] **Unit & Compliance Tests:** `poetry run pytest tests/`
-- [x] **Static Code Analysis:** `poetry run ruff check src/ tests/` und `poetry run pyright src/`
+- [x] **Static Code Analysis:** `poetry run ruff check src/ tests/` and `poetry run pyright src/`
 
 ### 2. Compliance Check
-- [x] `SceneManager` hat keine Abhängigkeiten zu arcade-Rendering-Methoden mehr.
-- [x] Caching in `SceneSection` funktioniert performant.
+- [x] `SceneManager` has no dependencies on Arcade rendering methods.
+- [x] Caching in `SceneSection` operates performantly.
 
 ### 3. Test & Verification Output
 ```bash
@@ -125,4 +125,4 @@ Pytest + Coverage: PASSED
 ---
 
 ## IV. Post-Implementation & Archiving
-- [ ] Archivierung nach Abschluss durchführen.
+- [x] Execute archiving upon completion.

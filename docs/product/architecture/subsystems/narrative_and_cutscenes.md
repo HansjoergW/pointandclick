@@ -9,28 +9,28 @@ tags: [architecture, subsystem, narrative, and, cutscenes]
 
 # Subsystem: Narrative, Story Runner & Cutscene Sequencer
 
-## 1. Überblick & Motivation
+## 1. Overview & Motivation
 
-Point-and-Click Adventures leben von ihrer Story. Das Narrative Subsystem verbindet **nicht-lineare Verzweigungsdialoge** (über die renommierte Narrative-Engine **Ink / Blade-Ink**) mit **geskripteten Zwischensequenzen (Cutscenes)**:
-- **Story-Logik & Flags:** Rätselfortschritt, Inventarprüfungen und Dialogbäume werden in deklarativen Ink-Dateien (`dialogue/*.ink`) gepflegt.
-- **Cutscene Sequencer:** Ermöglicht filmische Zwischensequenzen (Charakter A läuft zu B, Kamera zoomt heran, Dialog startet, Kamera resettet).
-- **Entkopplung:** Die gesamte Story- und Cutscene-Ablauflogik ist **100% headless** und kennt keine konkreten Rendering-Bibliotheken.
+Story is the cornerstone of point-and-click adventures. The Narrative Subsystem integrates **branching dialogue trees** (via **Ink / bink**) with **scripted cutscenes**:
+- **Story Logic & Flags:** Puzzle progress, inventory prerequisites, and narrative branching are authored in declarative Ink files (`dialogue/*.ink`).
+- **Cutscene Sequencer:** Orchestrates cinematic sequences (Character A navigates to B, camera zooms in, dialogue knot begins, camera resets).
+- **Decoupled Core:** Narrative execution and cutscene state machines are **100% headless** without any dependencies on concrete graphics frameworks.
 
 ```mermaid
 graph TD
-    subgraph NarrativeSources["1. Story & Cutscene Datenquellen"]
+    subgraph NarrativeSources ["1. Story & Cutscene Data Sources"]
         InkFile["Ink Script (*.ink / *.json)"]
         CutsceneJSON["Cutscene Definition (*Model)"]
     end
 
-    subgraph HeadlessRunners["2. Headless Story Runner (core/narrative/)"]
-        InkRunner["InkRunner (Blade-Ink Wrapper, State, Choices)"]
+    subgraph HeadlessRunners ["2. Headless Story Runner (core/narrative/)"]
+        InkRunner["InkRunner (bink Wrapper, State, Choices)"]
         CutsceneRunner["CutsceneRunner (Step-by-Step State Machine)"]
     end
 
-    subgraph PresentationSection["3. Presentation & View (presentation/ui/)"]
+    subgraph PresentationSection ["3. Presentation & View (presentation/ui/)"]
         DialogUI["DefaultDialogUI (Arcade Section, Choices, Text)"]
-        View["PACGameplayView (Kamera-Zoom & Schnittstelle)"]
+        View["PACGameplayView (Camera Zoom & Interface)"]
     end
 
     InkFile --> InkRunner
@@ -42,9 +42,9 @@ graph TD
 
 ---
 
-## 2. Cutscene-Schritte & State Machine (`CutsceneRunner`)
+## 2. Cutscene Steps & State Machine (`CutsceneRunner`)
 
-Zwischensequenzen werden als Liste deklarativer Einzelschritte (`CutsceneStep*Model`) definiert:
+Cutscenes are defined as an ordered list of declarative steps (`CutsceneStep*Model`):
 
 ```mermaid
 sequenceDiagram
@@ -55,40 +55,42 @@ sequenceDiagram
     participant Ink as InkRunner
     participant UI as DialogUI
 
-    Note over CR: Starte Cutscene-Sequenz
+    Note over CR: Start cutscene sequence
     CR->>Cam: CutsceneStepCameraZoom(target="npc_guard", zoom=1.5, duration=1.0)
-    Note over Cam: Kamera zoomt weich auf den NPC...
+    Note over Cam: Camera smoothly zooms toward NPC...
     CR->>Char: CutsceneStepWalkTo(entity_id="player", target=(200, 100))
-    Note over Char: Spieler läuft zum NPC...
+    Note over Char: Player moves toward NPC...
     CR->>Char: CutsceneStepFaceEntity(direction="right")
     CR->>Ink: CutsceneStepStartDialog(knot="ink:guard_interrogation")
-    Ink->>UI: Zeige Dialogtext & Antwortmöglichkeiten
-    Note over UI: Spieler wählt Dialogoption...
-    UI-->>Ink: Choice ausgewählt
-    Ink-->>CR: Dialog beendet
+    Ink->>UI: Render dialogue text & response choices
+    Note over UI: Player selects dialogue choice...
+    UI-->>Ink: Choice confirmed
+    Ink-->>CR: Dialogue completed
     CR->>Cam: CutsceneStepCameraReset(duration=0.8)
-    Note over CR: Cutscene abgeschlossen -> Kontrolle zurück an Spieler
+    Note over CR: Cutscene finished -> Return control to player
 ```
 
-### Unterstützte Cutscene-Schritt-Typen:
+### Supported Cutscene Step Types:
 
-| Schritt-Modell | Parameter | Aktion |
+| Step Model | Parameters | Action |
 | :--- | :--- | :--- |
-| **`CutsceneStepWalkTo`** | `entity_id`, `position`, `target_entity_id`, `offset` | Lässt eine Entität zu einer absoluten Koordinate oder relativ zu einer anderen Entität gehen. |
-| **`CutsceneStepFaceEntity`** | `entity_id`, `direction` | Dreht die Entität in die gewünschte Himmelsrichtung (`left`, `right`, `up`, `down`). |
-| **`CutsceneStepPauseEntity`** | `entity_id` | Pausiert die Hintergrundpatrouille oder Bewegung eines NPCs. |
-| **`CutsceneStepResumeEntity`** | `entity_id` | Setzt eine pausierte NPC-Bewegung fort. |
-| **`CutsceneStepCameraZoom`** | `zoom`, `duration`, `target_entity_id` | Führt eine sanfte Kamerafahrt mit Vergrößerung auf ein Ziel aus. |
-| **`CutsceneStepCameraReset`** | `duration` | Setzt den Kamera-Zoom auf Normalansicht zurück. |
-| **`CutsceneStepStartDialog`** | `dialog`, `speaker` | Startet eine Textzeile oder einen Ink-Knoten (`ink:knot_name`). |
+| **`CutsceneStepWalkTo`** | `entity_id`, `position`, `target_entity_id`, `offset` | Directs an entity to an absolute coordinate or relative offset from another entity. |
+| **`CutsceneStepFaceEntity`** | `entity_id`, `direction` | Rotates an entity toward a cardinal direction (`left`, `right`, `up`, `down`). |
+| **`CutsceneStepPauseEntity`** | `entity_id` | Pauses autonomous movement or background patrols for an NPC. |
+| **`CutsceneStepResumeEntity`** | `entity_id` | Resumes paused entity movement. |
+| **`CutsceneStepCameraZoom`** | `zoom`, `duration`, `target_entity_id` | Executes smooth camera tracking and zoom toward a target. |
+| **`CutsceneStepCameraReset`** | `duration` | Smoothly resets camera zoom to default framing. |
+| **`CutsceneStepStartDialog`** | `dialog`, `speaker` | Initiates dialogue lines or evaluates an Ink knot (`ink:knot_name`). |
 
 ---
 
-## 3. Schichten-Zuordnung
+## 3. Layer Mapping
 
-| **Core** | `core/narrative/ink_runner.py` | `InkRunner` | Kapselt die Blade-Ink Story-Engine, Variablen und Verzweigungen. |
-| **Core** | `core/narrative/cutscenes/models.py` | `CutsceneModel`, `CutsceneStep*Model` | Pydantic-Schemas für alle Cutscene-Aktionen. |
-| **Core** | `core/narrative/cutscene_runner.py` | `CutsceneRunner` | Zustandsautomat zur synchronen und asynchronen Schrittabarbeitung. |
-| **Presentation** | `presentation/coordinators/narrative_coordinator.py` | `NarrativeCoordinator` | Orchestriert Dialogauswertung, Event-Splitting (immediate vs. deferred `CHANGE_SCENE`) und Textlokalisierung. |
-| **Presentation** | `presentation/ui/dialog_ui.py` | `DefaultDialogUI` | UI-Overlay für Dialogboxen, Textumbrüche und klickbare Antwort-Buttons. |
-| **Editor** | `editor/timeline/` | `CutsceneTimelineView` | (Zukunft) Visueller Sequencer zum Arrangieren von Cutscenes auf einer Zeitachse. |
+| Layer | Module | Class | Responsibility |
+| :--- | :--- | :--- | :--- |
+| **Core** | `core/narrative/ink_runner.py` | `InkRunner` | Encapsulates the Ink narrative story engine, state variables, and branching. |
+| **Core** | `core/narrative/cutscenes/models.py` | `CutsceneModel`, `CutsceneStep*Model` | Pydantic schemas for cutscene actions and sequences. |
+| **Core** | `core/narrative/cutscene_runner.py` | `CutsceneRunner` | State machine orchestrating synchronous and asynchronous step execution. |
+| **Presentation** | `presentation/coordinators/narrative_coordinator.py` | `NarrativeCoordinator` | Orchestrates dialogue evaluation, event splitting (immediate vs. deferred scene changes), and localization. |
+| **Presentation** | `presentation/ui/dialog_ui.py` | `DefaultDialogUI` | UI overlay for dialogue textboxes, word-wrapping, and choice buttons. |
+| **Editor** | `editor/timeline/` | `CutsceneTimelineView` | (Future) Visual timeline editor for cutscene sequencing. |

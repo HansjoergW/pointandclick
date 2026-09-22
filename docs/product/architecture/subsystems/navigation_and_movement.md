@@ -9,30 +9,30 @@ tags: [architecture, subsystem, navigation, and, movement]
 
 # Subsystem: Navigation, Geometry & Movement Controllers
 
-## 1. Überblick & Motivation
+## 1. Overview & Motivation
 
-In einem Point-and-Click Adventure bewegen sich Charaktere nicht frei durch den 3D-Raum, sondern sind an **begehbare 2D-Flächen (Walkboxen)** gebunden. Hindernisse (Möbel, andere Charaktere) müssen dynamisch umgangen werden, und NPCs benötigen autonome Bewegungsmuster (Patrouillen, Schwebeflüge).
+In a Point & Click adventure, characters do not roam freely across unbounded 3D space; they are constrained to **walkable 2D polygons (walkboxes)**. Static obstacles (furniture, props) must be circumnavigated, and NPCs require autonomous movement behaviors (patrol routes, floating loops).
 
-Das Subsystem ist **100% headless** im `pacframework/core/navigation/` gekapselt und teilt sich in drei Schichten:
-1. **Geometrische Primitive (`geometry.py`):** Mathematische Berechnungen (Point-in-Polygon, Distanzen, Schnittpunkte).
-2. **Pfadfindung (`pathfinding.py`):** Sichtbarkeitsgraph (Visibility Graph) und A*-Suche um nicht-konvexe Polygone und Hindernisse.
-3. **Bewegungssteuerungen (`controllers/`):** Plug-and-Play Controller für Entitäten (Zielbewegung, Patrouillen, Ellipsen-Flug).
+The subsystem is **100% headless** under `pacframework/core/navigation/` and partitioned into three areas:
+1. **Geometric Primitives (`geometry.py`):** Mathematical utilities (point-in-polygon, euclidean distance, line intersection).
+2. **Pathfinding (`pathfinding.py`):** Visibility graph construction and A* search traversing non-convex polygons and avoiding obstacles.
+3. **Movement Controllers (`controllers/`):** Plug-and-play controllers driving entity kinematics (walk-to, patrol routes, elliptical floating).
 
 ```mermaid
 graph TD
-    subgraph CoreGeometry["1. Geometrie & Datenstrukturen"]
+    subgraph CoreGeometry ["1. Geometry & Data Structures"]
         Point["Point (x, y)"]
         Dimension["Dimension (width, height)"]
-        Poly["Polygon (Vertizes, Holes)"]
+        Poly["Polygon (Vertices, Holes)"]
         BBox["BoundingBox (AABB)"]
     end
 
-    subgraph CorePathfinding["2. Pathfinding Engine"]
+    subgraph CorePathfinding ["2. Pathfinding Engine"]
         Solver["Pathfinder (Visibility Graph + A*)"]
         Obs["Obstacle Avoidance (blocks_movement)"]
     end
 
-    subgraph MovementControllers["3. Movement Controllers"]
+    subgraph MovementControllers ["3. Movement Controllers"]
         Base["BaseMovementController"]
         Dest["DestinationMovementController (Walk-To)"]
         Patrol["PatrolMovementController (Waypoints)"]
@@ -50,20 +50,20 @@ graph TD
 
 ---
 
-## 2. Walkboxen & Geometrie-Engine (`geometry.py`)
+## 2. Walkboxes & Geometry Engine (`geometry.py`)
 
-* **Polygon-Repräsentation:** Walkboxen werden als 2D-Polygone mit einer geordneten Liste von Vertizes definiert.
-* **Point-in-Polygon (Ray-Casting):** Prüft effizient, ob sich ein Zielpunkt innerhalb des begehbaren Bereichs befindet.
-* **Closest Point on Perimeter:** Klickt der Spieler außerhalb der Walkbox (z. B. auf eine Wand), projiziert der `Pathfinder` das Ziel automatisch auf den nächstgelegenen erreichbaren Punkt an der Polygon-Kante.
+* **Polygon Representation:** Walkboxes are defined as 2D polygons using an ordered sequence of vertices.
+* **Point-in-Polygon (Ray Casting):** Determines whether target coordinates lie inside the accessible region.
+* **Closest Point on Perimeter:** When a player clicks outside the walkbox (e.g. on a wall), the `Pathfinder` clamps the destination to the closest reachable point along the polygon boundary.
 
 ---
 
-## 3. Pathfinding-Pipeline (`pathfinding.py`)
+## 3. Pathfinding Pipeline (`pathfinding.py`)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Player as Spieler-Klick (Ziel X, Y)
+    actor Player as Player Click (Target X, Y)
     participant Scene as SceneManager
     participant PF as Pathfinder
     participant VisGraph as Visibility Graph
@@ -71,27 +71,27 @@ sequenceDiagram
 
     Player->>Scene: click(target_x, target_y)
     Scene->>PF: find_path(start, target, walkbox, obstacles)
-    Note over PF: 1. Start/Ziel Clamping auf Walkbox
-    PF->>VisGraph: Build Visibility Graph (Sichtlinien zwischen Ecken)
-    Note over VisGraph: Kanten schneiden keine Hindernisse
+    Note over PF: 1. Start/target clamping on walkbox
+    PF->>VisGraph: Build Visibility Graph (line-of-sight between vertices)
+    Note over VisGraph: Edges do not intersect obstacles
     VisGraph-->>PF: Node Graph
-    PF->>PF: A* Search (Heuristik: Euklidische Distanz)
-    PF-->>Scene: Wegpunkt-Liste [P1, P2, P3]
+    PF->>PF: A* Search (Heuristic: Euclidean Distance)
+    PF-->>Scene: Waypoint list [P1, P2, P3]
     Scene->>Entity: set_path([P1, P2, P3])
-    Note over Entity: DestinationMovementController läuft Pfad ab
+    Note over Entity: DestinationMovementController follows path
 ```
 
-### Eigenschaften des Algorithmus:
-1. **Visibility Graph:** Konstruiert ein Kantennetzwerk zwischen Startpunkt, Zielpunkt und allen konvexen Ecken der Walkbox sowie Hindernis-Polygonen.
-2. **Ray-Segment Intersection:** Prüft für jede Verbindungslinie, ob sie eine Wand oder ein statisches Hindernis schneidet.
-3. **A* Path Solver:** Findet den garantiert kürzesten Weg entlang der Sichtlinien.
-4. **String Pulling / Smoothing:** Entfernt redundante Zick-Zack-Wegpunkte, wenn eine direkte Sichtlinie zwischen Start und übernächstem Wegpunkt frei ist.
+### Algorithm Characteristics:
+1. **Visibility Graph:** Builds an edge network connecting start, destination, and all convex vertices of walkbox polygons and obstacle outlines.
+2. **Ray-Segment Intersection:** Tests whether prospective line-of-sight edges cross walls or obstacle edges.
+3. **A* Path Solver:** Computes the shortest path traversing the visibility graph.
+4. **String Pulling / Smoothing:** Eliminates redundant waypoints when a clear line of sight connects non-adjacent nodes.
 
 ---
 
-## 4. Movement Controller Hierarchie (`controllers/`)
+## 4. Movement Controller Hierarchy (`controllers/`)
 
-Alle Bewegungen einer Entität werden durch einen `BaseMovementController` gesteuert, der in jedem Frame (`update(dt)`) die neue Position und Blickrichtung berechnet:
+Entity movement is governed by `BaseMovementController`, which calculates updated position and facing direction each frame (`update(dt)`):
 
 ```mermaid
 classDiagram
@@ -130,26 +130,26 @@ classDiagram
     BaseMovementController <|-- EllipseMovementController
 ```
 
-### Controller-Typen im Detail:
+### Controller Implementations:
 
-| Controller | Konfiguration (`*Config`) | Verhalten & Anwendungsfall |
+| Controller | Configuration (`*Config`) | Behavior & Use Case |
 | :--- | :--- | :--- |
-| **`DestinationMovementController`** | Direkte Parameter (`speed`) | Standard für den Spieler-Charakter. Folgt einer Liste von Wegpunkten aus dem Pathfinding und stoppt am Ziel. |
-| **`PatrolMovementController`** | `PatrolMovementConfig` (Pydantic) | Autonome NPCs. Läuft eine Liste von Wegpunkten ab, unterstützt Verweilzeiten (`wait_time`) pro Punkt und `loop` bzw. `ping_pong` Modi. |
-| **`EllipseMovementController`** | `EllipseMovementConfig` (Pydantic) | Fliegende / schwebende Entitäten (Vögel, Geister, Staubpartikel). Kreist auf einer Ellipse mit konfigurierbarem Zufalls-Drift. |
-| **`StationaryMovementController`** | - | Für statische Entitäten, die sich nicht vom Fleck bewegen, aber auf Interaktionen reagieren können. |
+| **`DestinationMovementController`** | Direct parameters (`speed`) | Default for the player character. Follows waypoints from pathfinding and halts upon reaching destination. |
+| **`PatrolMovementController`** | `PatrolMovementConfig` (Pydantic) | Autonomous NPCs. Follows waypoints sequentially with support for pause intervals (`wait_time`) and `loop`/`ping_pong` cycles. |
+| **`EllipseMovementController`** | `EllipseMovementConfig` (Pydantic) | Floating/flying entities (birds, spirits, dust particles). Traverses elliptical orbits with stochastic drift. |
+| **`StationaryMovementController`** | None | Stationary entities that remain in place but react to interactions. |
 
 ---
 
-## 5. Schichten-Zuordnung
+## 5. Layer Mapping
 
-| Schicht | Modul | Klasse | Verantwortung |
+| Layer | Module | Class | Responsibility |
 | :--- | :--- | :--- | :--- |
-| **Core** | `core/navigation/geometry.py` | `Point`, `Polygon`, `BoundingBox` | Mathematische 2D-Grundlagen & Schnittpunktprüfungen. |
-| **Core** | `core/navigation/pathfinding.py` | `Pathfinder` | Sichtbarkeitsgraph, Hindernisvermeidung & A*-Suche. |
-| **Core** | `core/navigation/controllers/base.py` | `BaseMovementController` | Abstrakte Basis für Kinematik. |
-| **Core** | `core/navigation/controllers/patrol.py` | `PatrolMovementConfig`, `PatrolMovementController` | Wegpunkt-Patrouillen für NPCs. |
-| **Core** | `core/navigation/controllers/ellipse.py` | `EllipseMovementConfig`, `EllipseMovementController` | Orbitale / schwebende Bewegungsmuster. |
-| **Core** | `core/navigation/controllers/destination.py` | `DestinationMovementConfig`, `DestinationMovementController` | Zielgeführtes Gehen. |
-| **Debug** | `debug/walkbox_overlay.py` | `WalkboxDebugOverlay` | Visualisierung von begehbaren Polygonen & Pfaden im laufenden Spiel. |
-| **Editor** | `editor/gizmos/navmesh_gizmo.py` | `NavMeshGizmo` | Interaktiver Vertex-Editor für Walkboxen im Szenen-Editor. |
+| **Core** | `core/navigation/geometry.py` | `Point`, `Polygon`, `BoundingBox` | Mathematical 2D primitives and intersection tests. |
+| **Core** | `core/navigation/pathfinding.py` | `Pathfinder` | Visibility graphs, obstacle avoidance, and A* solver. |
+| **Core** | `core/navigation/controllers/base.py` | `BaseMovementController` | Abstract kinematics foundation. |
+| **Core** | `core/navigation/controllers/patrol.py` | `PatrolMovementConfig`, `PatrolMovementController` | NPC waypoint patrols. |
+| **Core** | `core/navigation/controllers/ellipse.py` | `EllipseMovementConfig`, `EllipseMovementController` | Orbital and floating movement trajectories. |
+| **Core** | `core/navigation/controllers/destination.py` | `DestinationMovementConfig`, `DestinationMovementController` | Destination-directed walking. |
+| **Debug** | `debug/walkbox_overlay.py` | `WalkboxDebugOverlay` | In-game diagnostic visualization of walkable polygons and paths. |
+| **Editor** | `editor/gizmos/navmesh_gizmo.py` | `NavMeshGizmo` | Interactive vertex manipulation for walkboxes in scene editors. |

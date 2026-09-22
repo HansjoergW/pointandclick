@@ -4,7 +4,7 @@ title: Define and apply Player Ground Offset
 type: task
 status: completed
 task_type: FEATURE_IMPLEMENTATION
-description: "Hinzufügen eines einstellbaren Boden-Offsets (Standardwert `-10.0`) für die Spielfigur, damit ihre Tiefe (Sortierung) bei Z-Order genau mit der gezeichneten Textur-Unterkante übereinstimmt."
+description: Add a configurable ground offset (default `-10.0`) for player character so z-order sorting matches texture bottom edge.
 tags: [task, feature_implementation, player, ground, offset]
 conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ---
@@ -26,20 +26,20 @@ conversation_id: a2531bf0-c986-4a37-bba9-2b65b77767b2
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Hinzufügen eines einstellbaren Boden-Offsets (Standardwert `-10.0`) für die Spielfigur, damit ihre Tiefe (Sortierung) bei Z-Order genau mit der gezeichneten Textur-Unterkante übereinstimmt. 
+Add a configurable ground offset (default `-10.0`) for the player character so its z-order sorting depth matches the rendered bottom edge of the sprite texture.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Konstruktor-Parameter `ground_offset: float = -10.0` in `PlayerCharacter.__init__`.
-- [ ] Nutzung dieser Konstante anstelle des hartcodierten `-10.0` in der `draw()` Methode des `PlayerCharacter`.
-- [ ] Berücksichtigung von `ground_offset` in `get_ground_pivot(self) -> int` des `PlayerCharacter` (`int(self.y + self.ground_offset)`).
-- [ ] Anpassung/Ergänzung der Unittests.
-- [ ] Keine automatischen Commits.
+- [x] Constructor parameter `ground_offset: float = -10.0` in `PlayerCharacter.__init__`.
+- [x] Use this property instead of hardcoded `-10.0` in `draw()` method of `PlayerCharacter`.
+- [x] Include `ground_offset` in `get_ground_pivot(self) -> int` of `PlayerCharacter` (`int(self.y + self.ground_offset)`).
+- [x] Adaptation/addition of unit tests.
+- [x] No automatic git commits.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **PlayerCharacter**:
   - `ground_offset: float = -10.0`
-  - `get_ground_pivot(self) -> int`: Gibt `int(self.y + self.ground_offset)` zurück.
-  - `draw()`: Nutzt `self.y + self.ground_offset` statt `self.y - 10.0`.
+  - `get_ground_pivot(self) -> int`: Returns `int(self.y + self.ground_offset)`.
+  - `draw()`: Uses `self.y + self.ground_offset` instead of `self.y - 10.0`.
 
 ---
 
