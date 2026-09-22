@@ -9,29 +9,29 @@ tags: [architecture, subsystem, savegame, persistence, serialization]
 
 # Subsystem: Save & Load Game Persistence
 
-## 1. Überblick & Motivation
+## 1. Overview & Motivation
 
-Das **Save & Load Subsystem** ermöglicht die vollständige Speicherung und Wiederherstellung des Spielzustands in `pacframework`:
-- **Headless Core:** Die Serialisierung, Validierung, Slot-Verwaltung und Dateisystem-Interaktion liegt in `src/pacframework/core/savegame/` und ist 100 % unabhängig von Arcade-Views oder Benutzeroberflächen.
-- **Single Source of Truth:** Story-Flags, Rätselfortschritte und dynamische Sichtbarkeitszustände der Szene werden über den **Ink Story Runtime State** abgebildet.
-- **Flexible Schnittstelle:** Unterstützt freie Dateipfade (`save_to_file` / `load_from_file`), konfigurierbare Slots (`save_slot` / `load_slot`) sowie Quicksave und Autosave.
-- **Robustheit:** Atomares Schreiben via temporäre Zwischendateien schützt vor korrupten Spielständen bei Programmabstürzen.
+The **Save & Load Subsystem** provides complete game state serialization and restoration in `pacframework`:
+- **Headless Core:** Serialization, validation, slot management, and filesystem operations reside under `src/pacframework/core/savegame/`, 100% independent of Arcade views or UI elements.
+- **Single Source of Truth:** Story flags, puzzle progress, and dynamic scene visibility states are driven through the **Ink Story Runtime State**.
+- **Flexible Interface:** Supports custom file paths (`save_to_file` / `load_from_file`), slot IDs (`save_slot` / `load_slot`), quicksaves, and autosaves.
+- **Robustness:** Atomic writing using temporary files prevents corrupted save states on application crashes.
 
 ```mermaid
 graph TD
-    subgraph PresentationLayer["1. Presentation Layer (views / ui / dialogs)"]
+    subgraph PresentationLayer ["1. Presentation Layer (views / ui / dialogs)"]
         SaveDialog["Save/Load Dialog / Menu UI"]
         GameplayView["PACGameplayView (Capture State / Apply State)"]
         ScreenCapture["Screenshot Capturer (320x180 px PNG)"]
     end
 
-    subgraph CoreSaveGame["2. Save & Load Subsystem (core/savegame/)"]
+    subgraph CoreSaveGame ["2. Save & Load Subsystem (core/savegame/)"]
         SaveManager["SaveGameManager (save_slot, load_slot, list_slots)"]
         SaveDataModel["SaveGameData (Pydantic Model)"]
         SaveMetaModel["SaveMetadata (Pydantic Model)"]
     end
 
-    subgraph DomainState["3. Game State & Runtime Engines"]
+    subgraph DomainState ["3. Game State & Runtime Engines"]
         InkRunner["InkRunner (export_state / import_state)"]
         Inventory["InventoryManager (get_items / load_items)"]
         SceneManager["SceneManager (current_scene_id, entities)"]
@@ -53,22 +53,23 @@ graph TD
 
 ---
 
-## 2. Modul- und Klassenstruktur
+## 2. Module & Class Structure
 
-Das Subsystem gliedert sich in folgende Module:
+The subsystem is organized under `src/pacframework/core/savegame/`:
 
-```
+```text
 src/pacframework/core/savegame/
-├── __init__.py          # Öffentliche Exporte (SaveGameManager, SaveGameData, SaveMetadata)
-├── models.py            # Pydantic-Modelle (SaveGameData, SaveMetadata)
-└── save_manager.py      # Headless SaveGameManager mit Slot- & Datei-Operationen
+├── __init__.py          # Public exports (SaveGameManager, SaveGameData, SaveMetadata)
+├── models.py            # Pydantic models (SaveGameData, SaveMetadata)
+└── save_manager.py      # Headless SaveGameManager handling slot & file operations
 ```
 
-### 2.1 Datenmodelle (`models.py`)
+### 2.1 Data Models (`models.py`)
 
 ```python
 class SaveMetadata(BaseModel):
     """Header and display metadata for savegames."""
+
     slot_id: str
     timestamp: datetime
     playtime_seconds: float
@@ -76,8 +77,10 @@ class SaveMetadata(BaseModel):
     scene_id: str
     thumbnail_file: str | None = None
 
+
 class SaveGameData(BaseModel):
     """Complete serialized game state."""
+
     metadata: SaveMetadata
     scene_id: str
     player_position: tuple[float, float]
@@ -87,16 +90,23 @@ class SaveGameData(BaseModel):
     custom_data: dict[str, Any] = Field(default_factory=dict)
 ```
 
-### 2.2 Manager Schnittstelle (`SaveGameManager`)
+### 2.2 Manager Interface (`SaveGameManager`)
 
 ```python
 class SaveGameManager:
     """Manages game state persistence, slots, and atomic disk operations."""
 
-    def __init__(self, *, save_dir: Path | str = "saves", max_slots: int = 10) -> None:
-        ...
+    def __init__(
+        self, *, save_dir: Path | str = "saves", max_slots: int = 10
+    ) -> None: ...
 
-    def save_to_file(self, *, path: Path | str, game_state: SaveGameData, thumbnail_data: bytes | None = None) -> Path:
+    def save_to_file(
+        self,
+        *,
+        path: Path | str,
+        game_state: SaveGameData,
+        thumbnail_data: bytes | None = None,
+    ) -> Path:
         """Atomic write of savegame data and optional companion thumbnail."""
         ...
 
@@ -104,7 +114,13 @@ class SaveGameManager:
         """Load and validate savegame data from a JSON or YAML file."""
         ...
 
-    def save_slot(self, *, slot_id: str, game_state: SaveGameData, thumbnail_data: bytes | None = None) -> Path:
+    def save_slot(
+        self,
+        *,
+        slot_id: str,
+        game_state: SaveGameData,
+        thumbnail_data: bytes | None = None,
+    ) -> Path:
         """Save state to a specific slot ID (e.g. 'slot_01', 'quicksave', 'autosave')."""
         ...
 
@@ -127,7 +143,7 @@ class SaveGameManager:
 
 ---
 
-## 3. Zustandsfluss: Speichern & Laden
+## 3. State Flow: Saving & Loading
 
 ```mermaid
 sequenceDiagram
@@ -140,7 +156,7 @@ sequenceDiagram
 
     %% SAVE FLOW
     rect rgb(240, 248, 255)
-    Note over UI,Disk: Speichervorgang (Save Flow)
+    Note over UI,Disk: Save Flow
     UI->>View: trigger_save(slot_id="slot_01")
     View->>Ink: export_state()
     Ink-->>View: ink_state_dict
@@ -154,7 +170,7 @@ sequenceDiagram
 
     %% LOAD FLOW
     rect rgb(255, 250, 240)
-    Note over UI,Disk: Ladevorgang (Load Flow)
+    Note over UI,Disk: Load Flow
     UI->>SM: load_slot(slot_id="slot_01")
     SM->>Disk: read "slot_01.yaml"
     Disk-->>SM: raw data
@@ -167,8 +183,8 @@ sequenceDiagram
 
 ---
 
-## 4. Richtlinien & Tests
+## 4. Verification & Testing Guidelines
 
-1. **Headless Tests:** Das gesamte Subsystem wird in `tests/functional/core/savegame/` mit synthetischen Spielständen ohne laufendes Display getestet.
-2. **Atomic Writes:** Tests simulieren Schreibvorgänge und prüfen, dass niemals unfertige Save-Dateien im Zielverzeichnis verbleiben.
-3. **Dual Format:** Der Manager unterstützt standardmäßig sowohl YAML (`.yaml`) als auch JSON (`.json`).
+1. **Headless Tests:** The subsystem is verified headlessly under `tests/functional/core/savegame/` using synthetic save states without an active display.
+2. **Atomic Writes:** Tests verify write safety, ensuring partial files never remain in the destination directory on errors.
+3. **Dual Format:** The manager natively supports both YAML (`.yaml`) and JSON (`.json`) representations.

@@ -141,8 +141,8 @@ Add items to `data/items.json`:
   "items": [
     {
       "id": "coin",
-      "name": "Goldmünze",
-      "description": "Eine glänzende Goldmünze mit einem Wappen.",
+      "name": "Gold Coin",
+      "description": "A shiny gold coin stamped with an emblem.",
       "icon": "assets/sprites/items/coin.png",
       "combinable_with": []
     }
@@ -159,11 +159,11 @@ VAR has_coin = false
 
 === bartender_talk ===
 { not has_coin:
-    Wirt: "Willkommen! Ich habe eine Münze für dich."
+    Bartender: "Welcome! I have a coin for you."
     ~ has_coin = true
     // EVENT: ADD_ITEM(coin)
 - else:
-    Wirt: "Schönen Abend noch!"
+    Bartender: "Have a nice evening!"
 }
 -> END
 ```

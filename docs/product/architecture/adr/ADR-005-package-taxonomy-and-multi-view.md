@@ -13,50 +13,50 @@ tags: [architecture, subsystem, adr-005-package-taxonomy-and-multi-view]
 Accepted
 
 ## Context
-Die Architektur des Point-and-Click Engines (`pacframework`) ist im Zuge des schnellen Wachstums punktuell inkonsistent geworden:
-1. Pydantic-Modelle waren teils in einer monolithischen Datei `pacframework/core/json/models.py` konzentriert, teils dezentral verteilt, teils ohne einheitliche Namenskonvention (`*Model` vs. unvollständige Bezeichner).
-2. Die Konfiguration in `core/config.py` bildete einen Monolithen (`GameConfig`), der Fenstergrößen, logische Auflösungen und Debug-Parameter vermischte.
-3. Es fehlte ein klares Raster für die Rollentrennung innerhalb von Subsystemen zwischen Core/Headless-Logik, Grafik-Rendering und Diagnose-/Editor-Visualisierungen.
-4. Zukünftig soll neben der produktiven Spielansicht (Game View) und der Diagnoseansicht (Debug Overlays) ein interaktiver, visueller Szenen-Editor (Editor View mit Manipulations-Gizmos) entstehen, ohne dass Editor- oder Debug-Code die Kernengine belastet.
+The architecture of the Point & Click Engine (`pacframework`) grew rapidly and developed structural inconsistencies:
+1. Pydantic models were partly concentrated in a monolithic file `pacframework/core/json/models.py`, partly scattered across ad-hoc locations, and lacked uniform naming conventions (`*Model` vs. incomplete identifiers).
+2. Configuration in `core/config.py` formed a monolith (`GameConfig`) that mixed window dimensions, logical resolutions, and debug flags.
+3. A clear taxonomic grid was missing to separate core/headless logic, graphics rendering, and diagnostics/editor visual tools across subsystems.
+4. Future tooling requires an interactive visual scene editor (Editor View with manipulation gizmos) in addition to the game runtime and debug overlays, without polluting core engine runtime code with editor dependencies.
 
 ## Decision
-Wir etablieren verbindlich eine **Layer-First Clean Architecture mit gespiegelter Subsystem-Taxonomie**:
+We establish a mandatory **Layer-First Clean Architecture with a mirrored subsystem taxonomy**:
 
-### 1. Die 5 horizontalen Schichten
-- **`pacframework/core/` (Schicht 1 - 100% Headless):**
-  - Reine Domänen-Datenmodelle (Pydantic), mathematische Geometrien, Kinematik, Zustände und Narrative Runner.
-  - **Strikte Schranke:** 0% `arcade`- oder UI-Imports. Vollständig headless auf CI/CD testbar.
-- **`pacframework/rendering/` (Schicht 2 - Grafik & Texturen):**
-  - Zustandlose Arcade/OpenGL-Renderer (`*Renderer`) und Szenen-Komponenten (`*Drawable`).
-- **`pacframework/presentation/` (Schicht 3 - Views & UI):**
-  - `arcade.View` (Spielansichten wie `PacGameplayView`) und `arcade.Section` (UI-Overlays wie Dialogboxen und Inventar).
-- **`pacframework/debug/` (Schicht 4 - Diagnose):**
-  - Passive Overlays (`*Overlay`) zur Darstellung von Walkboxen, Hitboxen, Pivots und Pfaden im Entwicklungsmodus.
-- **`pacframework/editor/` (Schicht 5 - Zukünftiges Tooling):**
-  - Interaktive Gizmos (`*Gizmo`), Inspektoren und dedizierte Editor-Ansichten zur visuellen Bearbeitung von Szenen.
+### 1. The 5 Horizontal Layers
+- **`pacframework/core/` (Layer 1 - 100% Headless):**
+  - Pure domain data models (Pydantic), mathematical geometry, kinematics, state machines, and narrative runners.
+  - **Strict Boundary:** 0% `arcade` or UI imports. Fully testable headlessly in CI/CD.
+- **`pacframework/rendering/` (Layer 2 - Graphics & Textures):**
+  - Stateless Arcade/OpenGL renderers (`*Renderer`) and scene drawables (`*Drawable`).
+- **`pacframework/presentation/` (Layer 3 - Views & UI):**
+  - `arcade.View` (game views like `PacGameplayView`) and `arcade.Section` (UI overlays such as dialogue boxes and inventory bars).
+- **`pacframework/debug/` (Layer 4 - Diagnostics):**
+  - Passive overlays (`*Overlay`) displaying walkboxes, hitboxes, pivots, and path routes during development.
+- **`pacframework/editor/` (Layer 5 - Future Tooling):**
+  - Interactive gizmos (`*Gizmo`), property inspectors, and dedicated editor views for visual scene composition.
 
-### 2. Semantische Namensregeln
-- **`*Model`:** Konkrete Datensätze & Entitäts-Schemas (z. B. `SceneModel`, `HotspotModel`, `ItemModel`).
-- **`*Config`:** Statische Parameterprofile & Verhaltensregeln (z. B. `PatrolMovementConfig`, `WindowConfig`, `ResolutionConfig`).
-- **`*Manager`:** Verwaltet Sammlungen, Subsystem-Lebenszyklus und Szenenzustände (`SceneManager`, `InventoryManager`).
-- **`*Controller`:** Berechnet Kinematik & dynamisches Verhalten einer **einzelnen Instanz** pro Tick (`PatrolMovementController`, `CameraController`).
-- **`*Runner`:** Steuert lineare, temporale oder narrative Abläufe (`InkRunner`, `CutsceneRunner`).
-- **`*Entity`:** Reiner physischer Körper in der Welt (Position, Pivot, BoundingBox) ohne Grafik-Import (`SceneryEntity`).
-- **`*Renderer`:** Zustandlose, reine Grafik-Utility-Klasse (führt Draw-Calls aus).
-- **`*Drawable`:** Laufzeit-Brücke in der Szene (`*DrawingModel` + `*Entity` -> `*Renderer`).
-- **`*Overlay`:** Passive Diagnose-Visualisierung (z. B. `WalkboxDebugOverlay`).
-- **`*Gizmo`:** Interaktives Manipulationswerkzeug für den Editor.
+### 2. Semantic Naming Conventions
+- **`*Model`:** Concrete data records & entity schemas (e.g. `SceneModel`, `HotspotModel`, `ItemModel`).
+- **`*Config`:** Static parameter profiles & behavioral rules (e.g. `PatrolMovementConfig`, `WindowConfig`, `ResolutionConfig`).
+- **`*Manager`:** Manages entity collections, subsystem lifecycle, and scene states (`SceneManager`, `InventoryManager`).
+- **`*Controller`:** Calculates kinematics & dynamic behavior for a **single instance** per tick (`PatrolMovementController`, `CameraController`).
+- **`*Runner`:** Orchestrates linear, temporal, or narrative state progressions (`InkRunner`, `CutsceneRunner`).
+- **`*Entity`:** Pure physical body in the world (position, pivot, bounding box) without graphics imports (`SceneryEntity`).
+- **`*Renderer`:** Stateless, pure graphics utility class executing draw calls.
+- **`*Drawable`:** Runtime bridge in the scene (`*DrawingModel` + `*Entity` -> `*Renderer`).
+- **`*Overlay`:** Passive diagnostic visualization (e.g. `WalkboxDebugOverlay`).
+- **`*Gizmo`:** Interactive manipulation handle for the editor.
 
-### 3. Auflösung von Monolithen
-- `core/json/models.py` wird gelöscht; Modelle ziehen in ihre fachlichen Subsystem-Module (`core/scene/models.py`, `core/interactions/models.py`, `core/narrative/cutscenes/models.py`, `core/inventory/models.py`).
-- `core/config.py` wird in thematische Module unter `core/config/` (`window.py`, `resolution.py`) aufgeteilt.
+### 3. Decommissioning Monoliths
+- `core/json/models.py` is removed; models reside within their functional subsystem modules (`core/scene/models.py`, `core/interactions/models.py`, `core/narrative/cutscenes/models.py`, `core/inventory/models.py`).
+- `core/config.py` is split into specialized modules under `core/config/` (`window.py`, `resolution.py`).
 
 ## Consequences
 ### Positive
-- **100% automatisierte Durchsetzbarkeit:** Ein einziger AST-Compliance-Test garantiert die Schichtengrenzen von `core`.
-- **Hohe Erweiterbarkeit:** Neue Subsysteme fügen sich nahtlos in das gespiegelte Schichtenraster ein.
-- **Editor-Ready:** Editor- und Debug-Visualisierungen konsumieren `core`, ohne Runtime-Code zu verschmutzen.
-- **Klare Namensgebung:** Keine Verwirrung mehr über die Rolle einer Klasse (`Model` vs. `Config`, `Manager` vs. `Controller`).
+- **100% Automated Enforcement:** A single AST compliance test guarantees strict isolation of the `core` layer.
+- **High Extensibility:** New subsystems seamlessly fit into the mirrored layer taxonomy.
+- **Editor-Ready:** Editor and debug tooling consume `core` without contaminating runtime code.
+- **Clear Nomenclature:** Ambiguity between class responsibilities is eliminated.
 
 ### Negative / Trade-offs
-- Bestehende Imports in `game` und `tests` müssen auf die neuen Subsystem-Module migriert werden.
+- Existing imports across `game` and `tests` required systematic migration to new subsystem paths.

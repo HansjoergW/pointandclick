@@ -9,51 +9,51 @@ tags: [architecture, subsystem, readme]
 
 # Engine Architecture Overview & Subsystem Taxonomy
 
-Dieses Dokument bildet den zentralen Einstiegspunkt in die Architektur der Point-and-Click Engine (`pacframework`).
+This document serves as the central entry point into the architecture of the Point & Click Engine (`pacframework`).
 
 ---
 
-## 1. Schichten-Architektur (Layer-First Clean Architecture)
+## 1. Layer-First Clean Architecture
 
-Das Framework ist in 5 strikte horizontale Schichten unterteilt, die Abhängigkeiten ausschließlich nach unten erlauben:
+The framework is organized into 5 strict horizontal layers with downward-only dependency flow:
 
 ```mermaid
 graph TD
-    Game[Game Application: src/game/] --> Presentation[Presentation Layer: pacframework/presentation/]
-    Game --> Rendering[Rendering Layer: pacframework/rendering/]
-    Game --> Core[Core Layer: pacframework/core/ - 100% Headless]
+    Game["Game Application: src/game/"] --> Presentation["Presentation Layer: pacframework/presentation/"]
+    Game --> Rendering["Rendering Layer: pacframework/rendering/"]
+    Game --> Core["Core Layer: pacframework/core/ - 100% Headless"]
     
     Presentation --> Rendering
     Presentation --> Core
     
     Rendering --> Core
     
-    Debug[Debug Layer: pacframework/debug/] --> Core
-    Editor[Editor Layer: pacframework/editor/] --> Core
+    Debug["Debug Layer: pacframework/debug/"] --> Core
+    Editor["Editor Layer: pacframework/editor/"] --> Core
 ```
 
-### Schichten-Definitionen:
-1. **`pacframework/core/` (Schicht 1 - 100% Headless):**
-   - Enthält alle Pydantic-Datenmodelle (`*Model`), Parameterprofile (`*Config`), mathematische Geometrien, Kinematik (`*Entity`) und reine Ablaufsteuerungen (`*Manager`, `*Controller`, `*Runner`).
-   - **Regel:** 0% Importe von `arcade` oder UI-Bibliotheken.
-2. **`pacframework/rendering/` (Schicht 2 - Grafik & Texturen):**
-   - Verwaltet Texturen, Sprites, Animationen und führt Arcade/OpenGL-Draw-Calls aus (`*Renderer`, `*Drawable`).
-3. **`pacframework/presentation/` (Schicht 3 - Views & UI):**
-   - Orchestriert Spielbildschirme (`arcade.View`) und modale Benutzeroberflächen (`arcade.Section`).
-4. **`pacframework/debug/` (Schicht 4 - Diagnose):**
-   - Passive Diagnose-Overlays (`*Overlay`) für Walkboxen, Hitboxen, Pivots und Pfade.
-5. **`pacframework/editor/` (Schicht 5 - Tooling):**
-   - Visuelle Editoren und interaktive Manipulatoren (`*Gizmo`) zur Szenenerstellung.
+### Layer Definitions:
+1. **`pacframework/core/` (Layer 1 - 100% Headless):**
+   - Contains all Pydantic data models (`*Model`), configuration profiles (`*Config`), mathematical geometry, kinematics (`*Entity`), and pure control flows (`*Manager`, `*Controller`, `*Runner`).
+   - **Rule:** 0% imports of `arcade` or UI libraries.
+2. **`pacframework/rendering/` (Layer 2 - Graphics & Textures):**
+   - Manages textures, sprites, animations, and executes Arcade/OpenGL draw calls (`*Renderer`, `*Drawable`).
+3. **`pacframework/presentation/` (Layer 3 - Views & UI):**
+   - Orchestrates game screens (`arcade.View`) and modal user interfaces (`arcade.Section`).
+4. **`pacframework/debug/` (Layer 4 - Diagnostics):**
+   - Passive diagnostic overlays (`*Overlay`) for walkboxes, hitboxes, pivots, and paths.
+5. **`pacframework/editor/` (Layer 5 - Tooling):**
+   - Visual editors and interactive manipulators (`*Gizmo`) for scene creation.
 
-### 1.1 Package- und Modul-Struktur
+### 1.1 Package and Module Structure
 
 ```text
 src/pacframework/
 │
-├── core/                                 # [SCHICHT 1] 100% Headless, Pydantic & Logik (0% Arcade-Imports)
+├── core/                                 # [LAYER 1] 100% Headless, Pydantic & Logic (0% Arcade Imports)
 │   ├── scene/                            # Subsystem: Scene & Scenery State
 │   │   ├── models.py                     # SceneModel, SceneryModel, SceneryLayerModel, PerspectiveScalingModel
-│   │   ├── entity.py                     # SceneryEntity, BaseEntity (Position, Kinematik)
+│   │   ├── entity.py                     # SceneryEntity, BaseEntity (Position, Kinematics)
 │   │   └── manager.py                    # SceneManager (State, Transitions, Layering)
 │   ├── navigation/                       # Subsystem: Navigation & Geometry
 │   │   ├── geometry.py                   # Point, Polygon, BoundingBox
@@ -75,8 +75,8 @@ src/pacframework/
 │   │   ├── models.py                     # ItemModel, InventoryStateModel
 │   │   └── manager.py                    # InventoryManager
 │   ├── viewport/                         # Subsystem: Viewport & Virtual Camera Logic
-│   │   ├── camera_controller.py          # Logische Kameraführung, Bounds, Smooth Lerp
-│   │   └── virtual_resolution.py         # Koordinaten-Transformation (World <-> Virtual Screen)
+│   │   ├── camera_controller.py          # Logical Camera Tracking, Bounds, Smooth Lerp
+│   │   └── virtual_resolution.py         # Coordinate Transformation (World <-> Virtual Screen)
 │   ├── i18n/                             # Subsystem: Internationalization
 │   │   ├── models.py                     # LanguageInfo, I18nManifest
 │   │   └── localization_manager.py       # LocalizationManager
@@ -87,10 +87,10 @@ src/pacframework/
 │   └── components/                       # Core Infrastructure
 │       └── registry.py                   # ComponentRegistry
 │
-├── rendering/                            # [SCHICHT 2] Arcade Graphics, Textures & Drawables
+├── rendering/                            # [LAYER 2] Arcade Graphics, Textures & Drawables
 │   ├── drawables/                        # Extensible Drawable Plugins (Co-Located Model + Logic)
-│   │   ├── registry.py                   # ComponentRegistration für Drawables
-│   │   ├── base.py                       # DrawingBaseModel (Basis) + BaseDrawable
+│   │   ├── registry.py                   # ComponentRegistration for Drawables
+│   │   ├── base.py                       # DrawingBaseModel (Base) + BaseDrawable
 │   │   ├── animated_sprite.py            # AnimatedSpriteDrawingModel + AnimatedSpriteDrawable
 │   │   ├── static_image.py               # StaticImageDrawingModel + StaticImageDrawable
 │   │   └── moving_image.py               # MovingImageDrawingModel + MovingImageDrawable
@@ -102,7 +102,7 @@ src/pacframework/
 │   └── camera/                           # Arcade Camera Binding
 │       └── camera_renderer.py            # Viewport & Arcade Camera Matrix Application
 │
-├── presentation/                         # [SCHICHT 3] Arcade Views, UI Sections & Inputs
+├── presentation/                         # [LAYER 3] Arcade Views, UI Sections & Inputs
 │   ├── views/
 │   │   └── gameplay_view.py              # PACGameplayView (View Orchestration)
 │   └── ui/
@@ -110,28 +110,28 @@ src/pacframework/
 │       ├── inventory_section.py          # Inventory Bar (Arcade.Section)
 │       └── scene_section.py              # Scene Layer & Interaction Section (Arcade.Section)
 │
-├── debug/                                # [SCHICHT 4] Runtime Diagnostics & Overlays
-│   ├── walkbox_overlay.py                # Visualisierung begehbarer Polygone & Hindernisse
-│   ├── hotspot_overlay.py                # Visualisierung von Hotspots & Walk-To-Punkten
-│   └── entity_bounds_overlay.py          # Visualisierung von Hitboxen, Pivots & Footprints
+├── debug/                                # [LAYER 4] Runtime Diagnostics & Overlays
+│   ├── walkbox_overlay.py                # Visualization of Walkable Polygons & Obstacles
+│   ├── hotspot_overlay.py                # Visualization of Hotspots & Walk-To Points
+│   └── entity_bounds_overlay.py          # Visualization of Hitboxes, Pivots & Footprints
 │
-└── editor/                               # [SCHICHT 5] (Zukunft) Visuelles Tooling / GUI
-    ├── gizmos/                           # Interaktive Ziehpunkte für Polygone, Walkboxen & Entrances
-    ├── inspectors/                       # Dynamische Eigenschafts-Inspektoren aus Pydantic Schemas
-    └── scene_editor_view.py              # Eigene Arcade.View für den visuellen Szeneneditor
+└── editor/                               # [LAYER 5] (Future) Visual Tooling / GUI
+    ├── gizmos/                           # Interactive Handles for Polygons, Walkboxes & Entrances
+    ├── inspectors/                       # Dynamic Property Inspectors from Pydantic Schemas
+    └── scene_editor_view.py              # Dedicated Arcade.View for Visual Scene Editor
 ```
 
 ---
 
-## 2. Subsystem-Matrix & Namenskonventionen
+## 2. Subsystem Matrix & Naming Conventions
 
-Jedes Subsystem spiegelt sich in den Schichten mit klaren semantischen Rollen wider:
+Each subsystem is reflected across layers with clear semantic roles:
 
 | Subsystem | Model / Config (`pacframework.core.*`) | Logic / Controller / Entity (`pacframework.core.*`) | Game View & Renderer (`pacframework.rendering.*`, `presentation.*`) | Debug & Editor (`pacframework.debug.*`, `editor.*`) |
 | :--- | :--- | :--- | :--- | :--- |
 | **[Scene & Scenery](subsystems/scene_and_scenery.md)** | `SceneModel`, `SceneryModel`, `SceneryLayerModel`, `PerspectiveScalingModel` | `SceneManager`, `Scene`, `SceneryEntity` | `SceneRenderer`, `LayerRenderer`, `PacGameplayView` | `SceneDebugOverlay`, `SceneEditorView` |
-| **[Drawables & Rendering](subsystems/drawables_and_rendering.md)** | `DrawingBaseModel` (Plugins: `AnimatedSpriteDrawingModel`, `StaticImageDrawingModel`) | Entity Kinematik & State (im Drawable integriert) | `*Drawable`, `*Renderer` | `DrawboxGizmo`, `PivotGizmo` |
-| **[Navigation & Movement](subsystems/navigation_and_movement.md)** | `*MovementConfig` (`PatrolMovementConfig`, `EllipseMovementConfig`), `Point`, `Polygon`, `BoundingBox` | `*MovementController` (`PatrolMovementController`, `EllipseMovementController`), `Pathfinder` | Viewport-Bewegung | `WalkboxDebugOverlay`, `NavMeshGizmo` |
+| **[Drawables & Rendering](subsystems/drawables_and_rendering.md)** | `DrawingBaseModel` (Plugins: `AnimatedSpriteDrawingModel`, `StaticImageDrawingModel`) | Entity Kinematics & State (integrated in Drawable) | `*Drawable`, `*Renderer` | `DrawboxGizmo`, `PivotGizmo` |
+| **[Navigation & Movement](subsystems/navigation_and_movement.md)** | `*MovementConfig` (`PatrolMovementConfig`, `EllipseMovementConfig`), `Point`, `Polygon`, `BoundingBox` | `*MovementController` (`PatrolMovementController`, `EllipseMovementController`), `Pathfinder` | Viewport Movement | `WalkboxDebugOverlay`, `NavMeshGizmo` |
 | **[Interactions & Hotspots](subsystems/interactions_and_hotspots.md)** | `HotspotModel`, `EntranceModel` | `HotspotController`, `InteractionManager` | `HotspotCursorView`, `InteractionFeedbackView` | `HotspotPolygonGizmo`, `WalkToPointGizmo` |
 | **[Narrative & Cutscenes](subsystems/narrative_and_cutscenes.md)** | `CutsceneModel`, `CutsceneStep*Model` | `InkRunner`, `CutsceneRunner` | `DialogueSection`, `DialogueBoxView` | `CutsceneTimelineView` |
 | **[Viewport & Cameras](subsystems/viewport_and_cameras.md)** | `CameraConfigModel`, `ViewportConfigModel` | `CameraController`, `ViewportManager` | `CameraRenderer`, Parallax Scroll Layering | `CameraBoundsGizmo`, `ParallaxGuideOverlay` |
@@ -140,53 +140,53 @@ Jedes Subsystem spiegelt sich in den Schichten mit klaren semantischen Rollen wi
 | **[EventBus & Messaging](subsystems/event_bus.md)** | `*RequestedEvent`, `*Event` Dataclasses | `EventBus` | Coordinators, View Handlers | - |
 | **Engine Config** | `WindowConfig`, `ResolutionConfig` | `ConfigManager` | - | `ConfigEditorPanel` |
 
-### 2.1 Semantische Namensregeln & Klassensuffixe
+### 2.1 Semantic Naming Rules & Class Suffixes
 
-Zur Vermeidung von Ambiguität gelten im gesamten Framework verbindliche Regeln für alle Klassensuffixe:
+To avoid ambiguity, consistent rules apply across the entire framework for all class suffixes:
 
-#### A. Datenmodelle & Konfigurationen (Pydantic / Datastructures)
-* **`*Model` (Domänen- & Szenendaten):**
-  - **Bedeutung:** Repräsentiert **konkrete Datenstrukturen**, Entitäten oder serialisierte Inhalte aus JSON-Dateien.
-  - **Beispiele:** `SceneModel`, `HotspotModel`, `ItemModel`, `AnimatedSpriteDrawingModel`.
-* **`*Config` (Parameter & Verhaltensprofile):**
-  - **Bedeutung:** Repräsentiert **statische Parameter, Einstellungen oder Verhaltensprofile**, die das *Wie* steuern.
-  - **Beispiele:** `PatrolMovementConfig`, `EllipseMovementConfig`, `WindowConfig`, `ResolutionConfig`.
+#### A. Data Models & Configurations (Pydantic / Datastructures)
+* **`*Model` (Domain & Scene Data):**
+  - **Meaning:** Represents **concrete data structures**, entities, or serialized contents from JSON files.
+  - **Examples:** `SceneModel`, `HotspotModel`, `ItemModel`, `AnimatedSpriteDrawingModel`.
+* **`*Config` (Parameters & Behavioral Profiles):**
+  - **Meaning:** Represents **static parameters, settings, or behavioral profiles** that define the *how*.
+  - **Examples:** `PatrolMovementConfig`, `EllipseMovementConfig`, `WindowConfig`, `ResolutionConfig`.
 
-#### B. Logik, State & Koordinatoren (Headless Core)
-* **`*Manager` (Globaler / Subsystem-Zustand & Lebenszyklus):**
-  - **Bedeutung:** Verwaltet Sammlungen von Entitäten, kümmert sich um State-Transitions, Laden/Entladen und das Subsystem als Ganzes (Singleton-ähnlich oder Scoped pro Szene).
-  - **Beispiele:** `SceneManager` (Szenenwechsel, State), `InventoryManager` (Spielerinventar), `I18nManager` (Sprachwechsel).
-* **`*Controller` (Entitätsbezogene Kinematik & Einzelfall-Steuerung):**
-  - **Bedeutung:** Steuert das dynamische Verhalten, Berechnungen oder die Kinematik einer **einzelnen Instanz / Entität** pro Tick (`update(dt)`).
-  - **Beispiele:** `PatrolMovementController` (steuert einen NPC entlang eines Pfads), `CameraController` (führt die virtuelle Kamera).
-* **`*Runner` (Sequenz- & Story-Ablaufsteuerung):**
-  - **Bedeutung:** Steuert **temporale, narrative oder lineare Abläufe** mit Zustandsübergängen über Zeit (Ink-Knoten, Cutscene-Schritte).
-  - **Beispiele:** `InkRunner` (Story-Knoten), `CutsceneRunner` (Cutscene-Timeline-Player).
-* **`*Entity` (Reine Kinematik & Geometrie):**
-  - **Bedeutung:** Repräsentiert einen physischen Körper in der Welt (Position, Geschwindigkeit, BoundingBox, Pivot) ohne jede Grafik-Abhängigkeit.
-  - **Beispiele:** `SceneryEntity`, `CharacterEntity`.
+#### B. Logic, State & Coordinators (Headless Core)
+* **`*Manager` (Global / Subsystem State & Lifecycle):**
+  - **Meaning:** Manages collections of entities, handles state transitions, loading/unloading, and the subsystem as a whole (singleton-like or scoped per scene).
+  - **Examples:** `SceneManager` (scene change, state), `InventoryManager` (player inventory), `I18nManager` (language selection).
+* **`*Controller` (Entity-Bound Kinematics & Instance Control):**
+  - **Meaning:** Controls dynamic behavior, calculations, or kinematics of a **single instance / entity** per tick (`update(dt)`).
+  - **Examples:** `PatrolMovementController` (drives an NPC along a path), `CameraController` (manages the virtual camera).
+* **`*Runner` (Sequence & Narrative Execution):**
+  - **Meaning:** Controls **temporal, narrative, or linear progressions** with state transitions over time (Ink knots, cutscene steps).
+  - **Examples:** `InkRunner` (story knots), `CutsceneRunner` (cutscene timeline player).
+* **`*Entity` (Pure Kinematics & Geometry):**
+  - **Meaning:** Represents a physical body in the game world (position, velocity, bounding box, pivot) without any graphics dependency.
+  - **Examples:** `SceneryEntity`, `CharacterEntity`.
 
-#### C. Grafik & Darstellung (Rendering Layer)
-* **`*Renderer` (Statische / Zustandlose Zeichenroutinen):**
-  - **Bedeutung:** Reines Grafik-Utility. Führt konkrete Arcade/OpenGL-Draw-Calls aus. Hält keinen Gameplay-State.
-  - **Beispiele:** `StaticImageRenderer`, `SceneRenderer`, `LayerRenderer`, `CameraRenderer`.
-* **`*Drawable` (Laufzeit-Komponente / Brücke):**
-  - **Bedeutung:** Das bindende Glied in der Spielszene. Hält das Pydantic-Modell (`*DrawingModel`), die logische `*Entity`, lädt Texturen/Sprites und delegiert den Draw-Call an den `*Renderer`.
-  - **Beispiele:** `AnimatedSpriteDrawable`, `StaticImageDrawable`, `MovingImageDrawable`.
+#### C. Graphics & Presentation (Rendering Layer)
+* **`*Renderer` (Static / Stateless Drawing Routines):**
+  - **Meaning:** Pure graphics utility. Executes concrete Arcade/OpenGL draw calls without holding gameplay state.
+  - **Examples:** `StaticImageRenderer`, `SceneRenderer`, `LayerRenderer`, `CameraRenderer`.
+* **`*Drawable` (Runtime Component / Bridge):**
+  - **Meaning:** The connecting link in the game scene. Holds the Pydantic model (`*DrawingModel`), the logical `*Entity`, loads textures/sprites, and delegates draw calls to the `*Renderer`.
+  - **Examples:** `AnimatedSpriteDrawable`, `StaticImageDrawable`, `MovingImageDrawable`.
 
-#### D. Diagnose & Editor (Debug / Tooling)
-* **`*Overlay` (Passive Visualisierung im laufenden Spiel):**
-  - **Bedeutung:** Zeichnet Diagnose-Grafiken (Walkbox-Kanten, Hitboxen, Pivots) über die laufende Game View.
-  - **Beispiele:** `WalkboxDebugOverlay`, `HotspotDebugOverlay`, `EntityBoundsDebugOverlay`.
-* **`*Gizmo` / `*EditorView` (Interaktive Werkzeuge für den Editor):**
-  - **Bedeutung:** Interaktive Manipulatoren (Ziehpunkte, Vertex-Editoren) und dedizierte Editor-Ansichten.
-  - **Beispiele:** `PolygonVertexGizmo`, `SceneEditorView`.
+#### D. Diagnostics & Editor (Debug / Tooling)
+* **`*Overlay` (Passive In-Game Visualization):**
+  - **Meaning:** Renders diagnostic graphics (walkbox edges, hitboxes, pivots) over the running Game View.
+  - **Examples:** `WalkboxDebugOverlay`, `HotspotDebugOverlay`, `EntityBoundsDebugOverlay`.
+* **`*Gizmo` / `*EditorView` (Interactive Editor Tools):**
+  - **Meaning:** Interactive manipulators (handles, vertex editors) and dedicated editor views.
+  - **Examples:** `PolygonVertexGizmo`, `SceneEditorView`.
 
 ---
 
-## 3. Subsystem-Spezifikationen
+## 3. Subsystem Specifications
 
-Detaillierte Beschreibungen der einzelnen Subsysteme befinden sich in dedizierten Dokumenten unter `subsystems/`:
+Detailed specifications for individual subsystems are located under `subsystems/`:
 * [Scene & Scenery](subsystems/scene_and_scenery.md)
 * [Drawables & Rendering](subsystems/drawables_and_rendering.md)
 * [Navigation & Movement](subsystems/navigation_and_movement.md)
@@ -198,6 +198,6 @@ Detaillierte Beschreibungen der einzelnen Subsysteme befinden sich in dedizierte
 
 ---
 
-## 4. Architekturentscheidungen (ADRs)
+## 4. Architecture Decision Records (ADRs)
 * [ADR-001: Architectural Separation](adr/ADR-001-architectural-separation.md)
 * [ADR-005: Layer-First Package Taxonomy & Multi-View Architecture](adr/ADR-005-package-taxonomy-and-multi-view.md)

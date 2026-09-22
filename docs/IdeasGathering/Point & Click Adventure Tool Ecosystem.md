@@ -9,107 +9,106 @@ tags: [documentation, Point & Click Adventure Tool Ecosystem]
 
 # Point & Click Adventure Tool Ecosystem
 
-> Quelle: [Gemini Chat](https://gemini.google.com/app/743a016df7a442b8)
+> Source: [Gemini Chat](https://gemini.google.com/app/743a016df7a442b8)
 
 ---
 
-## User Prompt: Übersicht Tool Ökosystem
+## User Prompt: Tool Ecosystem Overview
 
-Ich benötige zuerst mal eine Übersicht über alle Arten von Tools, Anleitungen, Libraries, usw. die ich dazu benötige. Einige Punkte, als Beispiel. Nicht vollständig:
+I need an overview of all types of tools, tutorials, libraries, etc., that I will need. A few illustrative, non-exhaustive points:
 
-- **Aufbau Steuerung / "SpielFeld"** — Was für Frameworks/Libraries (am liebsten in Python) gibt es dafür? Man muss die Welt mit verschiedenen Screens aufbauen können, Animierte Figuren müssen sich dabei auf definierten Pfaden bewegen können. Eine Figur muss von einem Spieler kontrolliert werden können. Der Screen muss sich in mehreren Ebenen aufbauen, um einen 3-D Effekt erzielen zu können. usw.
-- **Animation** — Figuren müssen animiert werden können, eine Figur muss dabei verschiedene Animationssequenzen haben können. z.B. läuft nach rechts, oder links, nach oben oder unten, springt, duckt sich, spricht, wartet, etc. die mögliche "Sequenz" ist dabei von den möglichen "Bewegungs Pfaden" auf dem aktuellen Screen abhängig
-  - Was für opensource Ressourcen gibt es für animierte Figuren
-  - Wie können automatisiert Animationen erstellt werden
-  - Wie können Animationen getestet werden
-- **Sound Effekte**
-  - Integration von Soundeffekten, die an Animationen hängen
-  - Integration von Soundeffekten, die an Aktionen auf dem aktuellen Spielfeld basieren
-  - Hintergrundmusik
-- **Story/Geschichte/Status**
-  - Wie lässt sich die Geschichte als Definition ablegen?
-  - Was passiert wann, was für Rätsel müssen gelöst werden um einen Schritt weiter zu kommen
-  - Was für Aktionen haben welchen Einfluss
-  - Wo können welche Gegenstände verwendet werden
-  - Inventory Management
-  - Möglichkeiten der Aktionen
-  - Es wird eine Art Editor für so etwas benötigt
-- **Glossar** aufbauen, vermutlich am besten auf Englisch, um mich selbst und den Agenten nicht zu verwirren
+- **Controls / Playfield Setup** — Which frameworks/libraries (preferably in Python) are available? We need to structure the world across different screens, and animated figures must be able to move along defined paths. A character must be controllable by a player. The screen must compose across multiple layers to achieve a 3D parallax effect, etc.
+- **Animation** — Characters must be animatable with multiple animation sequences (e.g. walk right, walk left, walk up, walk down, jump, crouch, talk, wait). The available sequences depend on the accessible movement paths of the current screen.
+  - Open-source resources for animated characters
+  - Automated animation generation
+  - Automated animation testing
+- **Sound Effects**
+  - Sound effects triggered by animation frames
+  - Sound effects triggered by playfield actions
+  - Background music (BGM)
+- **Story / Plot / Progression State**
+  - How to persist and define the story declaratively?
+  - What happens when, and which puzzles must be solved to advance?
+  - How actions affect the world state
+  - Where items can be used
+  - Inventory management
+  - Available action verbs
+  - Need for an editor tool
+- **Glossary** — Establish a domain glossary, preferably in English, to maintain alignment with AI coding agents.
 
-> Wichtig ist auch, dass alles **AI/Agenten optimiert** sein sollte. Möglichst viel soll automatisch gemacht werden können. Ich selbst programmiere seit über 40 Jahren, kann also Code schreiben, oder Implementierungen beurteilen.
+> Crucially, everything should be **AI/Agent-optimized**. As much as possible should be automated. With over 40 years of programming experience, I write code and evaluate implementations directly.
 
 ---
 
-## Response: Systematischer Überblick
+## Response: Systematic Architecture Overview
 
-Bei Point & Click-Adventures (P&C) geht es im Kern um **State Machines**, **Event-Handling**, **Pfadfindung (A*)**, **Z-Sorting** für Tiefenwirkung und **Parsing/Visualisierung von Story-Graphen**. Dass das Gesamtsystem Agenten- und KI-optimiert sein soll, ist ein brillanter Ansatz: Agenten arbeiten am besten auf strukturierten Textformaten (JSON, YAML, DSLs) und headless testbaren Modulen.
+At its core, a 2D Point & Click (P&C) adventure engine requires **State Machines**, **Event Handling**, **Pathfinding (A*)**, **Z-Sorting** for depth, and **Graph Parsing/Visualization for Narrative**. Optimizing the system for AI agents is highly effective: agents excel with structured text formats (JSON, YAML, DSLs) and headless-testable modules.
 
-### 1. Das Gesamt-Ökosystem im Überblick
+### 1. High-Level Ecosystem Overview
 
-Ein modernes P&C-Adventure-System besteht aus fünf Hauptkomponenten:
+A modern P&C adventure system comprises five core components:
 
-```
+```text
 [ Story & World Definition ] (YAML/JSON / Custom DSL)
         │
         ▼
 [ Engine & Runtime ] ────────► [ Media Pipeline / Assets ]
- (Python Engine,               (Sprite-Sheets, Sounds,
+ (Python Engine,               (Spritesheets, Sounds,
   Z-Sorting, Pathfinding)       Aseprite Files)
         │
-        ├──► [ Editor / Tooling ] (Visualisierung, Hotspot-Masken)
+        ├──► [ Editor / Tooling ] (Visualization, Hotspot Masks)
         │
         └──► [ Agent Automation Pipeline ] (Testing, Generation)
 ```
 
-### 2. Detaillierte Tool-Matrix & Optionen
+### 2. Tool Matrix & Technical Options
 
-#### A. Steuerung, Spielfeld & Graphic Engine (Python Focus)
+#### A. Controls, Playfield & Graphics Engine (Python Focus)
 
-Das Spielfeld benötigt ein **Parallax-Scrolling** (Ebenen), **Walkboxes/Walkmaps** (begehbare Bereiche) und ein **Pathfinding-System** (z.B. A* auf Polygons oder NavMeshes).
+The playfield requires **Parallax Scrolling** (layered visuals), **Walkboxes/Walkmaps** (walkable polygons), and a **Pathfinding System** (e.g. A* on polygons or navigation meshes).
 
-| Option | Pro | Contra |
+| Option | Pros | Cons |
 |---|---|---|
-| **A1: arcade** (Empfohlen) | OpenGL unter der Haube, performant, sauberes Objektmodell, eingebaute Z-Order/Sprite-Listen | Kein fertiges P&C-Framework, Walkbox/A*-Logik muss selbst gebaut werden |
-| **A2: Pygame-ce** (Community Edition) | Der Klassiker. Maximale Kontrolle über Low-Level-Render-Loops und Surface-Buffering | Fühlt sich bei komplexen Z-Sorting-Ebenen und Skalierungen schnell altmodisch an |
-| **A3: Panda3D / Godot** | Godot: Fertige 2D-NavMeshes, Z-Index-Handling und AnimationTrees nativ gelöst | Schwergewichtiger, weniger Python-nativ |
+| **A1: Arcade** (Recommended) | Modern OpenGL, high performance, clean object model, built-in z-ordering and sprite lists | No out-of-the-box P&C framework; walkbox and pathfinding solvers are implemented natively |
+| **A2: Pygame-ce** (Community Edition) | Classic foundation, granular control over render loops and surface buffering | Lacks modern batching, feels dated for complex multi-layer z-sorting and scaling |
+| **A3: Panda3D / Godot** | Godot: Built-in 2D navigation meshes, z-index sorting, and animation trees | Heavier runtime footprint, less Pythonic |
 
-#### B. Animation & Sprite-Handling
+#### B. Animation & Sprite Handling
 
-Sierra-Spiele nutzten Richtungs-Animations-Sets (Loopings für Walk-Cycles in 4 oder 8 Richtungen).
+Classic graphic adventures used directional animation sets (walk cycles in 4 or 8 directions).
 
-**Format & Quellen (Open Source):**
-- **OpenGameArt.org / itch.io**: Große Bibliotheken für Pixelart-Charaktere
-- **Aseprite**: Der De-facto-Standard für Pixel-Animationen. Hervorragende CLI für automatisierte Pipe-Verarbeitung (z.B. Erzeugen von Spritesheets)
+**Formats & Open-Source Sources:**
+- **OpenGameArt.org / itch.io**: Extensive libraries of pixel art characters and tilesets.
+- **Aseprite**: De-facto standard for pixel animation with strong CLI support for automated sheet export.
 
-**Automatisierte Erstellung (KI):**
-- Sprite-Diffusions-Modelle (z.B. via Stable Diffusion + ControlNet): Generieren von Basis-Sprites
-- **Spine / DragonBones**: Skelett-Animationen (spart Hunderte Einzelbilder)
+**Automated Generation (AI):**
+- Sprite diffusion models (e.g. Stable Diffusion + ControlNet) for base character designs.
+- **Spine / DragonBones**: Skeletal animation (reduces individual frame drawing overhead).
 
-**Testen von Animationen:**
-- Headless Sprite-Tester: Ein Python-Tool, das Spritesheets einliest, Frames isoliert und per Tastendruck State-Transitions testet (Walk → Idle → Talk)
+**Testing Animations:**
+- Headless sprite tester: Python script parsing spritesheet manifests, validating frame boundaries and testing state transitions (Walk -> Idle -> Talk).
 
-#### C. Sound-Integration
+#### C. Sound Integration
 
-P&C-Spiele benötigen drei Audio-Schichten:
+P&C games employ three audio tiers:
+1. **SFX (Animation Triggers)**: Footsteps synchronized to exact animation frames (e.g. frames 3 and 7).
+2. **Positional Environment Sound**: Ambient audio emitters tied to specific screen regions (hotspots).
+3. **BGM (Background Music)**: Seamless looping and dynamic volume crossfading across scene transitions.
 
-1. **SFX (Animation Trigger)**: Z.B. Schritt-Geräusch exakt bei Frame 3 und 7 einer Laufanimation
-2. **Environment Sound**: Z.B. Meeresrauschen, gebunden an bestimmte Bildschirm-Zonen (Hotspots)
-3. **BGM (Background Music)**: Nahtloses Loopen oder dynamisches Überblenden je nach Spielzustand
+**Python Tools**: `arcade.Sound`, `miniaudio`, or `pygame.mixer`. AI audio generation: AudioLDM, Suno, Udio.
 
-**Python-Tools**: `pygame.mixer` oder `miniaudio` (Python-Bindings). Für KI-Generierung: AudioLDM oder Suno/Udio.
+#### D. Story, World Definition & Inventory (AI/Agent-Optimized)
 
-#### D. Story, Welt-Definition & Inventar (AI/Agenten-optimiert)
+AI agents excel at structured declarative data rather than visual drag-and-drop editors.
 
-KI-Agenten scheitern oft an visuellen GUI-Editoren, brillieren aber bei strukturierter Logik.
+**Story Formats:**
+- **Ink (by Inkle) / bink / ink-py**: Premier open-source DSL for branching dialogue and narrative state machines.
+- **Custom JSON/YAML** (Engine State): Declarative schemas for scene topology and entity placement.
 
-**Story-Formate:**
-- **Ink (by Inkle) / ink-py**: Wahrscheinlich beste Open-Source-DSL für verzweigte Dialoge und Narrative State Machines
-- **Custom JSON/YAML** (Engine-State): Deklaratives Format für Szenen
+**Editor Approach:**
+- Text-to-Engine approach: VS Code with JSON schema validation, supplemented by lightweight tooling (NiceGUI or Streamlit) for drawing polygon coordinates on background images.
 
-**Editor:**
-- Text-to-Engine-Approach: VS Code mit JSON-Schema-Validierung oder ein minimalistisches Web-Dashboard (z.B. via NiceGUI oder Streamlit), um Walkboxes auf Hintergrundbildern einzuzeichnen
-
-### 3. Glossar (Engine-Domain / Englisch)
+### 3. Domain Glossary
 
 | Term | Definition |
 |---|---|
@@ -121,64 +120,60 @@ KI-Agenten scheitern oft an visuellen GUI-Editoren, brillieren aber bei struktur
 | **ActionList / Cutscene Queue** | Asynchronous execution queue for animations, dialogue, sounds, and camera moves |
 | **Sprite-Sheet Manifest** | JSON/YAML file mapping animation states (e.g. `walk_left`) to frame coordinates |
 
-### 4. Konkrete Empfehlung für die Kern-Architektur
+### 4. Core Architecture Recommendations
 
-1. **Framework**: Python + Arcade — Moderne OpenGL-Beschleunigung, sauber zu strukturieren
-2. **Szenen-Definition** (JSON/YAML) — Szenen, Hotspots und Begehbarkeits-Masken rein textuell
-3. **Logic & Dialogue**: Ink + ink-py — Variablen und Rätsel-Zustände zentral in Ink verwaltet
-4. **Asset-Pipeline**: Aseprite CLI + Python Scripts — Agenten erzeugen JSON-Manifests, Scripts bauen Atlas-Grafiken
-
----
-
-## User Prompt: Projektstruktur & MVP-Minispiel
-
-Wie müsste das Entwicklungsprojekt aufgesetzt sein, um z.B. ein einfaches Beispiel umzusetzen? Ein "Minispiel" als Test für das ganze Ökosystem, welches aus 2-3 Screens besteht, einer Hauptfigur, die irgendwo einen Gegenstand findet und damit etwas auslösen kann:
-
-- Talk to person → gibt Hint wo der Schlüssel ist
-- Schlüssel dort suchen → und finden
-- Schlüssel in Box oder Türe anwenden
+1. **Framework**: Python + Arcade — Modern OpenGL acceleration, clean architectural modularity.
+2. **Scene Definitions** (JSON/YAML) — Purely textual scene layouts, hotspots, and walkable polygons.
+3. **Logic & Dialogue**: Ink — Game flags and puzzle variables managed centrally in Ink scripts.
+4. **Asset Pipeline**: Aseprite CLI + Python scripts — Agents generate JSON manifests, scripts compile texture atlases.
 
 ---
 
-## Response: Projektstruktur & MVP
+## User Prompt: Project Structure & MVP Mini-Game
 
-### 1. Empfohlene Ordnerstruktur
+How should a reference development project be structured to implement an MVP mini-game spanning 2-3 screens with a playable character, item pickup, and inventory puzzle?
 
-```
+- Talk to NPC -> NPC provides hint on key location
+- Search alley -> find rusty key
+- Use key on locked door or chest -> unlocks exit
+
+---
+
+## Response: Project Layout & MVP Reference Design
+
+### 1. Recommended Directory Layout
+
+```text
 game_root/
-├── .agent/                  # AntiGravity Agent Instructions & Rules
-│   ├── rules.md             # Architektur-Regeln für die KI
-│   └── workflows/           # Automatisierte Agenten-Pipelines
+├── .agents/                 # AntiGravity Agent Instructions & Rules
+│   ├── rules/               # Architecture rules and coding guidelines
+│   └── skills/              # Automated agent skills
 ├── assets/                  # Raw & Processed Assets
-│   ├── backgrounds/         # PNGs für Räume (Layers: bg, foreground)
-│   ├── sprites/             # Aseprite Source-Files & exportierte Sheets
+│   ├── backgrounds/         # PNGs for room layers (background, foreground)
+│   ├── sprites/             # Spritesheets and manifest files
 │   └── audio/               # SFX & BGM (WAV/OGG)
-├── data/                    # KI-lesbare Spieldaten
-│   ├── schemas/             # JSON Schemas zur Validierung
+├── data/                    # Machine-readable game data
+│   ├── schemas/             # JSON schemas for validation
 │   │   ├── scene.schema.json
 │   │   └── inventory.schema.json
-│   ├── scenes/              # Raumbeschreibungen
+│   ├── scenes/              # Scene definitions
 │   │   ├── room_street.json
 │   │   ├── room_alley.json
 │   │   └── room_inside.json
-│   └── items.json           # Globale Item-Datenbank
-├── dialogue/                # Ink-Narrative
-│   └── main_story.ink       # Skript für Dialoge & Rätsellogik
+│   └── items.json           # Item catalog
+├── dialogue/                # Ink narrative scripts
+│   └── main_story.ink       # Dialogue and puzzle state machine
 ├── src/                     # Python Engine Core
-│   ├── main.py              # Game Loop & Setup (Python Arcade)
-│   ├── engine/
-│   │   ├── scene_manager.py # Lädt JSON-Szenen & Layer
-│   │   ├── pathfinding.py   # Polygon-Walkbox / A*
-│   │   ├── animation.py     # Sprite-Sheet Renderer & Event-Trigger
-│   │   ├── audio.py         # SFX/BGM Manager
-│   │   └── ink_runner.py    # Bridge zu ink-py
-│   └── tests/               # Headless Testing für Agenten
-│       └── test_gameplay.py
-├── requirements.txt         # arcade, ink-py, jsonschema
+│   ├── main.py              # Application entry point
+│   ├── pacframework/        # Reusable framework engine
+│   └── game/                # Game-specific view and asset bindings
+├── tests/                   # Headless compliance and functional tests
+│   └── test_gameplay.py
+├── pyproject.toml           # Poetry project configuration
 └── README.md
 ```
 
-### 2. Kern-Komponenten für das "Schlüssel"-Minispiel
+### 2. Core Components for the Key Mini-Game
 
 #### A. Narrative State Machine (`dialogue/main_story.ink`)
 
@@ -189,35 +184,35 @@ VAR door_unlocked = false
 
 === npc_talk ===
 { not knows_key_location:
-   Alter Mann: "Der Schlüssel? Ich habe gesehen, wie er in der Gasse neben der Mülltonne verloren wurde."
-   ~ knows_key_location = true
+    Old Man: "The key? I saw someone drop it in the alley next to the dumpster."
+    ~ knows_key_location = true
 - else:
-   Alter Mann: "Hattest du schon Erfolg in der Gasse?"
+    Old Man: "Any luck finding that key in the alley?"
 }
 -> END
 
 === search_alley ===
 { knows_key_location and not has_key:
-   Du durchsuchst die Ecke... Gefunden! Ein rostiger Schlüssel liegt im Dreck.
-   ~ has_key = true
-   // Trigger Python Event: ADD_ITEM(key)
+    You search the corner... Found it! A rusty key lies in the dirt.
+    ~ has_key = true
+    // Trigger Python Event: ADD_ITEM(key)
 - else:
-   Hier ist nichts Interessantes außer Unrat.
+    Nothing here but trash.
 }
 -> END
 
 === use_key_on_door ===
 { has_key:
-   Das Schloss knackt laut. Die Tür ist offen!
-   ~ door_unlocked = true
-   // Trigger Python Event: CHANGE_SCENE(room_inside)
+    The lock clicks loudly. The door is open!
+    ~ door_unlocked = true
+    // Trigger Python Event: CHANGE_SCENE(room_inside)
 - else:
-   Die Tür ist verschlossen. Du brauchst einen Schlüssel.
+    The door is locked tight. You need a key.
 }
 -> END
 ```
 
-#### B. Szenen-Definition (`data/scenes/room_street.json`)
+#### B. Scene Definition (`data/scenes/room_street.json`)
 
 ```json
 {
@@ -239,7 +234,7 @@ VAR door_unlocked = false
       "id": "door",
       "polygon": [[600, 150], [680, 150], [680, 350], [600, 350]],
       "actions": {
-        "look": "Die alte Holztür zur Taverne.",
+        "look": "The old wooden door to the tavern.",
         "use": "ink:use_key_on_door",
         "use_item_key": "ink:use_key_on_door"
       }
@@ -255,44 +250,39 @@ VAR door_unlocked = false
 }
 ```
 
-#### C. Agentic Setup (`.agent/rules.md`)
+#### C. Agentic Directives (`.agent/rules.md`)
 
 ```markdown
 # Agent Directives for Point & Click Project
 
 1. **Data Consistency**:
-   - Always validate scene JSON files against `data/schemas/scene.schema.json` before finishing tasks.
+   - Always validate scene JSON files against schemas before concluding tasks.
 
 2. **Ink Dialogue**:
-   - Store all story progression, flags, and dialogue branching in `dialogue/main_story.ink`.
-   - Do NOT hardcode dialogue text into Python files.
+   - Store all story progression, flags, and dialogue branching in Ink scripts.
+   - Do not hardcode dialogue text in Python source files.
 
 3. **Asset Pipeline**:
-   - Spritesheets must follow the manifest standard in `data/schemas/sprite.schema.json`.
-   - Use Aseprite CLI scripts located in `scripts/export_sprites.sh` for asset updates.
+   - Spritesheets must conform to the sprite schema standard.
 ```
 
-### 3. Test-Ablauf für das Minispiel (Iterativer Workflow)
+### 3. Iterative Workflow for the Mini-Game
 
-1. **Setup Core Loop** in Python (`src/main.py`): Arcade-Fenster initialisieren, einfachen SceneManager implementieren, der JSON liest, Hinter-/Vordergrundbild rendert und Hotspots als unsichtbare Klick-Polygone lädt.
+1. **Setup Core Loop**: Initialize Arcade window, implement `SceneManager` loading JSON configurations, rendering layered backgrounds, and parsing walkboxes.
+2. **Interaction & Movement**: Click walkable ground -> player moves along A* path inside walkbox polygon. Click hotspot -> player walks to interaction point, then triggers bound action.
+3. **Ink Integration**: Connect Ink runner. Interacting with NPC runs `npc_talk` knot; flag `knows_key_location` flips to true.
+4. **Item & Door Interaction**: Room transition to alley -> interact with dumpster -> evaluate `search_alley` knot -> add `key` item to inventory -> return to street -> use key on door -> unlock and transition to interior scene.
 
-2. **Klick-Logik & Walkbox**: Klick auf begehbaren Bereich → Spieler-Sprite bewegt sich via A* entlang des Walkbox-Polygons. Klick auf Hotspot → Spieler läuft zum Hotspot, danach wird verknüpfte Action aufgerufen.
+### 4. Harnessing Agentic Capabilities
 
-3. **Ink-Integration** (`src/engine/ink_runner.py`): ink-py einbinden. Bei Interaktion mit NPC wird `npc_talk` in Ink aufgerufen. Flag `knows_key_location` wechselt auf true.
-
-4. **Item & Tür-Interaktion**: Raumwechsel zur Gasse → Klick auf Mülltonne → `search_alley` wird evaluiert → Item `key` wandert ins Inventory → Zurück zur Straße → Schlüssel auf `door` anwenden → `door_unlocked` wird true → Raumwechsel freigeschaltet.
-
-### 4. Wie AntiGravity den Stack optimal ausnutzt
-
-Durch die Trennung von **Engine** (Code), **Daten** (JSON) und **Narrativ** (Ink) kann der Agent autonom arbeiten:
-
-- **Rätsel erweitern**: "Füge ein weiteres Rätsel in der Gasse ein" → Agent passt nur `main_story.ink` und `room_alley.json` an
-- **Headless Testing**: Unit-Tests ohne Grafikausgabe prüfen, ob alle Rätsel-Pfade logisch auflösbar sind
+By strictly separating **Engine** (code), **Data** (JSON), and **Narrative** (Ink), AI coding agents work autonomously:
+- **Expanding Puzzles**: Adding puzzles requires modifying only Ink scripts and scene JSON files.
+- **Headless Verification**: Unit and integration tests verify puzzle solvability without GPU or window requirements.
 
 ---
 
 ## Directives for AntiGravity Agent
 
-- **Primary Stack:** Python (Arcade), Ink (via ink-py), JSON (Data/Scenes)
-- **Core Goal:** Keep logic separated from raw Python code. Store scene configurations in `data/scenes/` and narrative in `dialogue/`
-- **Workflow:** When asked to implement new features, always update JSON Schemas, Ink files, or Python modules accordingly
+- **Primary Stack:** Python (Arcade), Ink (via bink), JSON/YAML (Data/Scenes)
+- **Core Goal:** Keep logic separated from raw Python code. Store scene configurations under `data/scenes/` and narrative under `dialogue/`.
+- **Workflow:** When implementing new features, update JSON schemas, Ink files, and Python modules consistently.

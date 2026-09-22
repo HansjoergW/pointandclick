@@ -56,43 +56,43 @@ graph TD
 
 ### 2.1 `PACGameConfig` ([config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/config.py))
 Configures base resolutions, window defaults, and scaling flags:
-- `virtual_width` / `virtual_height`: Feste logische Design-Auflösung (Standard: `1280x720`). Alle Hotspots, Walkboxen, Sprite-Positionen und UI-Elemente arbeiten in diesem festen Koordinatenraum.
-- `window_width` / `window_height`: Anfängliche physische Fenstergröße beim Starten.
-- `fullscreen`: Boolean Flag für den Vollbildmodus.
-- `pixel_perfect_filter`: Schaltet Texturfilterung für Pixel-Art (Nearest Neighbor) ein/aus.
+- `virtual_width` / `virtual_height`: Fixed logical design resolution (default: `1280x720`). All hotspots, walkboxes, sprite positions, and UI elements operate within this fixed coordinate space.
+- `window_width` / `window_height`: Initial physical window size on launch.
+- `fullscreen`: Boolean flag for fullscreen mode.
+- `pixel_perfect_filter`: Toggles texture filtering for pixel art (nearest neighbor) on/off.
 
 ### 2.2 `ViewportRect` & `ViewportManager` ([viewport.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/viewport.py))
-Reine, headless-testbare mathematische Utility-Klasse:
+Pure, headless-testable mathematical utility class:
 - **`compute_letterbox_viewport(window_w, window_h, virtual_w, virtual_h) -> ViewportRect`**:
-  Berechnet die größte zentrierte 16:9-Rechteckfläche im Fenster. Bei 21:9 Ultrawide entstehen Pillarboxes (schwarze Balken links/rechts), bei 4:3 oder 16:10 entstehen Letterboxes (schwarze Balken oben/unten).
+  Calculates the largest centered 16:9 rectangular area within the window. Pillarboxes (black bars left/right) appear on 21:9 ultrawide screens, while letterboxes (black bars top/bottom) appear on 4:3 or 16:10 displays.
 - **`screen_to_virtual(screen_x, screen_y, viewport, virtual_w, virtual_h, clamp=True) -> (vx, vy)`**:
-  Unprojiziert physische Fensterkoordinaten von Maus-Events in den virtuellen 1280x720-Raum.
+  Unprojects physical window coordinates from mouse events into the virtual 1280x720 space.
 - **`virtual_to_screen(virt_x, virt_y, viewport) -> (sx, sy)`**:
-  Projiziert virtuelle Koordinaten zurück in Screen-Pixel.
+  Projects virtual coordinates back into screen pixels.
 
 ### 2.3 `CameraController` ([camera_controller.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/presentation/camera_controller.py))
-Entkoppelte Presentation-Komponente für sanfte Kameraführung in Multi-Screen-/Scrolling-Szenen:
-- **Tracking & Damping**: Folgt einem Zielobjekt (z. B. Spieler mit `x, y`) oder statischen Zielkoordinaten mittels frame-rate-unabhängigem Exponential-Smoothing (`lerp_speed`).
-- **Deadzone**: Optionale Deadzone-Box um die Bildschirmmitte (`deadzone_width`, `deadzone_height`), um Mikro-Ruckeln bei kleinen Schritten zu vermeiden.
-- **World Bounds Clamping**: Klemmt das sichtbare Kamerafenster strikt innerhalb `[0, 0, world_width, world_height]` ein, sodass niemals leere Ränder gezeichnet werden.
-- **Pixel Snapping**: Rundet Kamerapositionen optional auf ganze Integer-Pixel, um Subpixel-Jitter bei 2D Pixel-Art zu unterbinden.
-- **Instant Snap**: `snap_to(x, y)` positioniert die Kamera beim Szenenwechsel sofort ohne Lerp-Verzögerung.
+Decoupled presentation component for smooth camera guidance in multi-screen/scrolling scenes:
+- **Tracking & Damping**: Follows a target object (e.g. player with `x, y`) or static target coordinates using framerate-independent exponential smoothing (`lerp_speed`).
+- **Deadzone**: Optional deadzone box centered around the screen (`deadzone_width`, `deadzone_height`) to prevent micro-jitter during small steps.
+- **World Bounds Clamping**: Strictly clamps the visible camera window within `[0, 0, world_width, world_height]` so empty margins are never drawn.
+- **Pixel Snapping**: Optionally rounds camera positions to integer pixels to prevent subpixel jitter in 2D pixel art.
+- **Instant Snap**: `snap_to(x, y)` instantly repositions the camera during scene changes without lerp delay.
 
 ### 2.4 Dual Cameras in `PACGameplayView` ([pac_gameplay_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/views/pac_gameplay_view.py))
 - **`world_camera`**:
-  Rendert Hintergründe, Scenery, Walkboxen und Entities. Der Viewport ist auf die Letterbox-Region begrenzt, die Kameraposition wird in jedem Frame mit `camera_controller.get_position()` synchronisiert und `zoom = viewport_rect.scale` skaliert die Szene nahtlos hoch.
+  Renders backgrounds, scenery, walkboxes, and entities. The viewport is restricted to the letterbox region, the camera position is synchronized every frame with `camera_controller.get_position()`, and `zoom = viewport_rect.scale` scales the scene seamlessly.
 - **`gui_camera`**:
-  Rendert Dialogboxen, Inventarleisten und Menüs statisch im virtuellen Design-Viewport (`1280x720`). Dadurch bleiben Schriften, Icons und UI-Overlays screen-locked und scrollen nicht mit der Spielwelt mit.
+  Renders dialog boxes, inventory bars, and menus statically in the virtual design viewport (`1280x720`). Fonts, icons, and UI overlays remain screen-locked and do not scroll with the game world.
 
 ---
 
-## 3. Render Pipeline & Event-Fluss
+## 3. Render Pipeline & Event Flow
 
-### 3.1 Render-Schleife (`on_draw`)
-1. **Clear Framebuffer**: Schwarzer Hintergrund (füllt automatische Letterbox-Balken).
+### 3.1 Render Loop (`on_draw`)
+1. **Clear Framebuffer**: Black background (fills automatic letterbox bars).
 2. **World Pass**:
    - `self.world_camera.use()`
-   - `self.scene_section.on_draw()` (Parallax-Hintergründe `z_index < 0` mit Parallax-Offset -> Entities/Player mit Depth-Sortierung `z_index == 0` -> Parallax-Vordergründe `z_index > 0` -> Debug Walkboxen).
+   - `self.scene_section.on_draw()` (parallax backgrounds `z_index < 0` with parallax offset -> entities/player with depth sorting `z_index == 0` -> parallax foregrounds `z_index > 0` -> debug walkboxes).
 3. **GUI Pass**:
    - `self.gui_camera.use()`
    - `self.inventory_ui.on_draw()`, `self.menu_ui.on_draw()`, `self.dialog_ui.on_draw()`.
@@ -123,8 +123,8 @@ sequenceDiagram
     end
 ```
 
-### 3.2 Maus-Interaktions-Pipeline & Scrolling-Offset
-Eingabe-Events (`on_mouse_press`, `on_mouse_motion`, `on_mouse_release`) werden unprojiziert:
+### 3.2 Mouse Interaction Pipeline & Scrolling Offset
+Input events (`on_mouse_press`, `on_mouse_motion`, `on_mouse_release`) are unprojected:
 
 1. **GUI Space (`screen_to_gui`)**:
    $$\text{gui\_x} = \frac{\text{screen\_x} - \text{viewport.x}}{\text{viewport.scale}}$$
@@ -134,4 +134,4 @@ Eingabe-Events (`on_mouse_press`, `on_mouse_motion`, `on_mouse_release`) werden 
    $$\text{world\_x} = \text{cam\_x} + \frac{\text{gui\_x} - \frac{\text{virtual\_width}}{2}}{\text{zoom}}$$
    $$\text{world\_y} = \text{cam\_y} + \frac{\text{gui\_y} - \frac{\text{virtual\_height}}{2}}{\text{zoom}}$$
 
-Dadurch treffen Hotspot-Klicks und Pathfinding-Klickziele auch in mehrfach breiten Scrolling-Szenen und bei dynamischen Kamera-Zoomstufen immer die exakte Weltposition, während Menüs und Inventar unabhängig vom Kamera-Zoom scharf und positionsstabil bleiben.
+Consequently, hotspot clicks and pathfinding target clicks hit the exact world coordinates even across multi-screen scrolling scenes and dynamic camera zoom levels, while menus and inventory remain sharp and stationary.

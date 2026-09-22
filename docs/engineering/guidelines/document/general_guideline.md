@@ -73,3 +73,30 @@ This file does not have a YAML frontmatter block.
 | :--- | :--- | :--- | :--- |
 | DOC-GEN-002-C-01 | Verify all markdown files under docs/ start with valid YAML frontmatter containing mandatory base keys (id, title, type, status, description, tags). | Test | tests/compliance/document/test_docs_frontmatter_compliance.py |
 
+---
+
+## DOC-GEN-003 English Language Policy for Documentation
+**Description:** All Markdown documentation under `docs/` must be written exclusively in concise, professional English to maintain a consistent international standard across the codebase. Non-English prose in explanations, headers, and logs is prohibited, while code spans and syntax blocks are ignored.
+
+### Examples
+#### Good
+> [!TIP]
+> Architecture specification and design decisions described in concise English.
+```markdown
+# Viewport and Cameras
+The camera controller manages letterboxing and clamps coordinates within world bounds.
+```
+
+#### Bad
+> [!WARNING]
+> Documentation text or implementation notes containing German prose and stop words.
+```markdown
+# Kamera und Ansichtsfenster
+Der Kamera-Controller klemmt das sichtbare Fenster ein, sodass keine Ränder entstehen.
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| DOC-GEN-003-C-01 | Verify all markdown files under docs/ contain exclusively English text outside code blocks and inline code. | Test | tests/compliance/document/test_language_policy.py |
+
