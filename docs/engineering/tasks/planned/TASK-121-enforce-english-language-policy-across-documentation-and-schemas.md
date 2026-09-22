@@ -2,31 +2,31 @@
 id: TASK-121
 title: Enforce English Language Policy Across Documentation and Schemas
 type: task
-status: planned
+status: under_review
 task_type: FEATURE_IMPLEMENTATION
 description: Establish automated compliance checks and guideline enforcement to ensure all architectural, engineering, and domain documentation under docs/ is written consistently in English.
 tags: [task, documentation, compliance, language-policy, english]
-conversation_id: "a4e48218-13dc-4cf4-9b93-068430368ab5"
+conversation_id: "7527a3a5-9c46-4fd1-b3b5-798b1ffc536b"
 references:
   requirement: null
   bug_report: null
   adr: null
-  guidelines: docs/engineering/guidelines/documentation/documentation_guideline.md
+  guidelines: docs/engineering/guidelines/document/general_guideline.md
 ---
 
 # TASK-121: Enforce English Language Policy Across Documentation and Schemas
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** UNDER_REVIEW
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: null
   - Bug Report: null
   - ADR: null
-  - Active Guidelines: [docs/engineering/guidelines/documentation/documentation_guideline.md](../../../engineering/guidelines/documentation/documentation_guideline.md)
+  - Active Guidelines: [docs/engineering/guidelines/document/general_guideline.md](../../../engineering/guidelines/document/general_guideline.md)
   - Notes Reference: [notes.txt](../../../notes.txt)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `a4e48218-13dc-4cf4-9b93-068430368ab5`
+  - **Conversation ID:** "7527a3a5-9c46-4fd1-b3b5-798b1ffc536b"
   - **Design & Thought Log:** null
   - **Execution Logs Archive:** [TASK-121-logs.zip](./TASK-121-logs.zip)
 
@@ -41,19 +41,38 @@ references:
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-As identified in project directives and `notes.txt`, all documentation under `docs/` must strictly be in English. However, there are occasional German fragments or unverified files. This task introduces an automated compliance check and a review sweep across all markdown files under `docs/` to guarantee that all non-archive documentation is 100% in English.
+As mandated by `.agents/AGENTS.md` (Section 5), all documentation under `docs/` must strictly be in English. However, an empirical audit revealed German text fragments across ~20 architecture and subsystem specifications as well as in 14 archived task files.
+
+This task introduces:
+1. An official engineering guideline rule (`DOC-GEN-003: English Language Policy for Documentation`) under `docs/engineering/guidelines/document/general_guideline.md`.
+2. An automated, deterministic compliance test (`tests/compliance/document/test_language_policy.py`) scanning all markdown files under `docs/` (ignoring code blocks ` ```...``` ` and inline code) for German function words/stopwords.
+3. A comprehensive translation and standardization sweep across all active documentation under `docs/product/`, `docs/domain/`, `docs/engineering/`, and the 14 identified archived tasks under `docs/engineering/tasks/archive/`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Language policy rule documented in documentation guidelines.
-- [ ] Compliance test `tests/compliance/documentation/test_language_policy.py` checks markdown files under `docs/product/`, `docs/domain/`, and `docs/engineering/` (excluding archived task chat transcripts if designated bilingual) for German vocabulary keywords or uses standard language detection.
-- [ ] All existing non-compliant sections in `docs/` are translated to concise, professional English.
-- [ ] 100% pass on `poetry run python run_qa.py`.
+- [ ] **Guideline Rule:** `DOC-GEN-003` is documented with examples and checklist in `docs/engineering/guidelines/document/general_guideline.md`.
+- [ ] **Compliance Test:** `tests/compliance/document/test_language_policy.py` is implemented with `@pytest.mark.compliance("DOC-GEN-003-C-01")`:
+  - Scans all `.md` files under `docs/` recursively.
+  - Strips fenced code blocks (` ```...``` `) and inline code spans (` `...` `).
+  - Uses an unambiguous list of German stopwords (e.g. `nicht`, `oder`, `für`, `werden`, `wird`, `kann`, `muss`, `dieser`, `dieses`, `welche`, `zwischen`, `sowie`, `jedoch`, `durch`, `wurde`, `wurden`, `beim`, `über`).
+  - Emits clear failure output indicating the file, line number, and offending German terms.
+- [ ] **Active Documentation Sweep:** All non-compliant active documents (including `docs/product/architecture/subsystems/*.md`, `docs/product/architecture/*.md`, `docs/IdeasGathering/`, `docs/userguide.md`) are translated into concise, precise English adhering to Ubiquitous Language.
+- [ ] **Archive Documentation Sweep:** All 14 non-compliant archived tasks under `docs/engineering/tasks/archive/` (e.g. `TASK-030` to `TASK-036`, `TASK-039`, `TASK-040`, `TASK-070`, `TASK-073`, `TASK-093`, `TASK-108`, `TASK-115`) are updated so that all narrative and implementation logs are in English.
+- [ ] **QA Gate:** 100% pass on `poetry run python run_qa.py`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Work Packages:**
-  - **WP1: Language Policy Compliance Test & Guideline Rule**
-  - **WP2: Documentation Audit & Translation Sweep**
-  - **WP3: Quality Gate Verification**
+  - **WP1: Language Policy Guideline (`DOC-GEN-003`) & Compliance Test (`test_language_policy.py`)**
+    - Define rule `DOC-GEN-003` in `docs/engineering/guidelines/document/general_guideline.md`.
+    - Create `tests/compliance/document/test_language_policy.py` and verify it detects existing German documents.
+  - **WP2: Active Documentation Translation Sweep**
+    - Translate all active specifications under `docs/product/architecture/subsystems/` (`viewport_and_cameras.md`, `ui_and_inventory.md`, `scene_and_scenery.md`, `event_bus.md`, `audio.md`, `navigation_and_movement.md`, `interactions_and_hotspots.md`, `gui.md`, `engine_config_and_assets.md`, `drawables_and_rendering.md`, `narrative_and_cutscenes.md`, `save_and_load.md`).
+    - Translate `docs/product/architecture/viewport_and_cameras.md`, `docs/product/architecture/README.md`, `docs/product/architecture/adr/ADR-005*`, `docs/product/architecture/adr/ADR-006*`.
+    - Translate `docs/IdeasGathering/Point & Click Adventure Tool Ecosystem.md` and `docs/userguide.md`.
+  - **WP3: Archive Tasks Translation Sweep**
+    - Translate the German sections in the 14 archived tasks (`TASK-030` to `TASK-036`, `TASK-039`, `TASK-040`, `TASK-070`, `TASK-073`, `TASK-093`, `TASK-108`, `TASK-115`).
+  - **WP4: QA Gate & Verification**
+    - Run `poetry run pytest tests/compliance/document/test_language_policy.py`.
+    - Run full QA gate: `poetry run python run_qa.py`.
 
 ---
 
