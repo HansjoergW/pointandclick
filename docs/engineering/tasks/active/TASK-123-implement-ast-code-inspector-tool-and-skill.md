@@ -82,11 +82,11 @@ This task is structured into three clear Work Packages (WPs):
   - Tests covering inheritance hierarchy discovery and caller detection across multi-file test fixture structures.
 
 #### WP 3: Integration (Skill, Agent Constitution & QA)
-- [ ] **Skill Definition:**
+- [x] **Skill Definition:**
   - Create `.agents/skills/inspect-ast/SKILL.md` detailing invocation workflows, CLI examples, and directives to prefer `inspect_ast.py` before `view_file` when locating symbol logic.
-- [ ] **Constitution & Guidelines Update:**
+- [x] **Constitution & Guidelines Update:**
   - Update `.agents/AGENTS.md` (Section 5 / Token & Tool Efficiency) referencing `scripts/inspect_ast.py` and `inspect-ast` skill.
-- [ ] **Quality Assurance:**
+- [x] **Quality Assurance:**
   - Pass full test suite and quality gates: `poetry run python run_qa.py` (Ruff format, Ruff lint, Pyright, Pytest >90% coverage).
 
 ---
@@ -111,24 +111,27 @@ This task is structured into three clear Work Packages (WPs):
   - Implemented `_matches_call_target` and `find_callers_markdown` identifying AST `Call` sites with line numbers and trimmed code snippets across files.
   - Extended CLI with `subclasses` and `callers` subcommands with configurable `--path`.
   - Added multi-file fixture functional tests in `tests/functional/scripts/test_inspect_ast.py`.
-- **Work Package 3 (WP 3): Skill Creation, Constitution Alignment & QA Gate** [PENDING]
-  - Author `.agents/skills/inspect-ast/SKILL.md`.
-  - Update `.agents/AGENTS.md` (Guidance on token efficiency via AST inspection).
-  - Run `poetry run python run_qa.py` and record results in Section III.
+- **Work Package 3 (WP 3): Skill Creation, Constitution Alignment & QA Gate** [COMPLETED]
+  - Authored `.agents/skills/inspect-ast/SKILL.md` with complete CLI reference and token efficiency guidelines.
+  - Updated `.agents/AGENTS.md` (Section 5 / AST-First Symbol Inspection directive).
+  - Executed `scripts/update_test_index.py` ensuring index synchronization.
+  - Executed full QA verification via `run_qa.py`.
 
 ### 3. File Artifacts & Changes
 - `[NEW] scripts/inspect_ast.py` - Standalone AST Code Inspector CLI.
 - `[NEW] tests/functional/scripts/test_inspect_ast.py` - Functional test suite for the CLI.
 - `[NEW] .agents/skills/inspect-ast/SKILL.md` - Agent skill for targeted AST code queries.
 - `[MODIFY] .agents/AGENTS.md` - Add reference to AST Inspector in Section 5/6.
+- `[MODIFY] docs/product/architecture/test_index.json` - Synced test index with new tests.
 
 ---
 
 ## III. QA (Verification & Quality Gate)
 
 ### 1. Targeted Test Commands
-- `poetry run pytest tests/functional/scripts/test_inspect_ast.py`
+- `poetry run pytest tests/functional/scripts/test_inspect_ast.py` -> 7 passed in 1.38s.
 
 ### 2. Full QA Gate Execution
-- `poetry run python run_qa.py`
+- `poetry run python run_qa.py` -> PASSED (All 10 checks passed: Ruff format, Ruff lint, Pyright, Pytest functional & compliance for framework and demo game).
+
 
