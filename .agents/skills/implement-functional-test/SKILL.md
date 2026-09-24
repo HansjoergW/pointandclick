@@ -15,9 +15,11 @@ Place tests in the appropriate directory matching their test phase and use the c
 
 ## 2. Execution Workflow
 
-### Step 1: Dynamic Guideline Inspection
-Before writing any test, you must locate and read the guidelines in `doc/engineering/guidelines/` related to python testing:
+### Step 1: Consult Test Codebase Index & Dynamic Guidelines
+Before writing or modifying any test, check `docs/product/architecture/test_index.json` to identify existing related test suites, cases, and categories rather than performing large exploratory file reads.
+Then locate and read the guidelines in `doc/engineering/guidelines/` related to python testing:
 - Read `doc/engineering/guidelines/test/python_testing_guidelines.md` (TST-PYT).
+- Read `docs/engineering/guidelines/code/test_structure_guideline.md` (CDE-TST, including 400-line limit `CDE-TST-011`).
 - If testing Click CLI commands, read `doc/engineering/guidelines/test/click_testing_guideline.md` (TST-CLK).
 
 You **must** comply with all active rules defined in these guidelines.

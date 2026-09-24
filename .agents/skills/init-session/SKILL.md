@@ -31,7 +31,14 @@ Execute the following steps sequentially:
    - **Standalone Demo Game:** Implementation in `demo_game/` with `demo_game/src/game/main.py`.
    - **JSON Schemas:** Validation schemas in `data/schemas/`.
    - **Test Suite:** Engine tests in `tests/` (compliance + functional).
-3. Check `docs/product/architecture/code_index.json` as the canonical reference for all framework modules, layers, and symbols to avoid exploratory file search overhead.
+3. **Synchronize & Consult Codebase and Test Indizes:**
+   - Run index synchronizers to ensure orientation data is fresh:
+     ```powershell
+     poetry run python scripts/update_code_index.py
+     poetry run python scripts/update_test_index.py
+     ```
+   - Consult `docs/product/architecture/code_index.json` as the canonical reference for framework modules, layers, and symbols to avoid exploratory file search overhead.
+   - Consult `docs/product/architecture/test_index.json` to map test suites, cases, and compliance markers.
 
 ### Step 2: Check Active, Planned, and Recent Tasks
 1. **Active Tasks:** Inspect `docs/engineering/tasks/active/`.

@@ -2,11 +2,11 @@
 id: TASK-122
 title: Implement Test Codebase Index and Enforce Test Module Size Limits
 type: task
-status: planned
+status: validating
 task_type: FEATURE_IMPLEMENTATION
-description: Establish an automated test codebase index (docs/engineering/test_index.json) mapping test suites, cases, and compliance markers, and enforce test module size limits with rule CDE-TST-011.
+description: Establish an automated test codebase index (docs/product/architecture/test_index.json) mapping test suites, cases, and compliance markers, and enforce test module size limits with rule CDE-TST-011.
 tags: [task, test-index, compliance, test-structure, module-size, agentic-efficiency]
-conversation_id: "aff9b508-7582-46be-add2-3e9a70aa3b92"
+conversation_id: "b03fb9ca-0482-45a6-91ab-1b84eb0ef72d"
 references:
   requirement: null
   bug_report: null
@@ -17,7 +17,7 @@ references:
 # TASK-122: Implement Test Codebase Index and Enforce Test Module Size Limits
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Requirement: null
@@ -27,7 +27,7 @@ references:
   - Preceding Tasks:
     - [docs/engineering/tasks/archive/TASK-120-implement-codebase-index-module-size-limits-and-agentic-workflow-guardrails.md](../../../engineering/tasks/archive/TASK-120-implement-codebase-index-module-size-limits-and-agentic-workflow-guardrails.md)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `aff9b508-7582-46be-add2-3e9a70aa3b92`
+  - **Conversation ID:** `b03fb9ca-0482-45a6-91ab-1b84eb0ef72d`
   - **Design & Thought Log:** [TASK-122-thoughts.md](../../../scratch/TASK-122-thoughts.md) (Optional)
   - **Execution Logs Archive:** [TASK-122-logs.zip](./TASK-122-logs.zip) (Created during archiving)
 
@@ -127,6 +127,8 @@ This task resolves these issues:
   - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`.
   - [MODIFY] `.agents/skills/analyze-task-efficiency/SKILL.md`.
   - [MODIFY] `tests/functional/skills/test_analyze_task_efficiency.py`.
+- **WP5: Automated Index Synchronization in `init-session` Skill**
+  - [MODIFY] `.agents/skills/init-session/SKILL.md` (mandate running code and test index sync scripts during session init step 1).
 
 ---
 
@@ -139,46 +141,87 @@ This task resolves these issues:
 ### 2. Implementation Checklist & Files Changed
 
 #### Source & Utility Code Changes
-- [ ] `scripts/update_test_index.py`
-- [ ] `run_qa.py`
-- [ ] `docs/product/architecture/test_index.json`
-- [ ] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
+- [x] `scripts/update_test_index.py`
+- [x] `run_qa.py`
+- [x] `docs/product/architecture/test_index.json`
+- [x] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
 
 #### Test Code Changes
-- [ ] `tests/compliance/code/test_test_index_sync.py`
-- [ ] `tests/compliance/code/test_test_module_size.py`
-- [ ] `tests/compliance/architecture/test_layers.py` (refactoring/splitting)
-- [ ] `tests/functional/integration/game/views/test_gameplay_loop.py` (refactoring/splitting)
-- [ ] `tests/functional/skills/test_analyze_task_efficiency.py`
+- [x] `tests/compliance/code/test_test_index_sync.py`
+- [x] `tests/compliance/code/test_test_module_size.py`
+- [x] `tests/compliance/architecture/test_layers.py` (refactoring/splitting into test_layers_cleanliness.py & test_layers_dependencies.py)
+- [x] `tests/functional/integration/game/views/test_gameplay_loop.py` (refactoring/splitting with test_gameplay_camera.py)
+- [x] `tests/skills/test_analyze_task_efficiency.py`
 
 #### Documentation & Guidelines
-- [ ] `docs/engineering/guidelines/code/test_structure_guideline.md` (Rule CDE-TST-011)
-- [ ] `.agents/AGENTS.md`
-- [ ] `.agents/skills/implement-functional-test/SKILL.md`
-- [ ] `.agents/skills/compliance-check/SKILL.md`
-- [ ] `.agents/skills/analyze-task-efficiency/SKILL.md`
+- [x] `docs/engineering/guidelines/code/test_structure_guideline.md` (Rule CDE-TST-011)
+- [x] `.agents/AGENTS.md`
+- [x] `.agents/skills/implement-functional-test/SKILL.md`
+- [x] `.agents/skills/compliance-check/SKILL.md`
+- [x] `.agents/skills/analyze-task-efficiency/SKILL.md`
+- [x] `.agents/skills/init-session/SKILL.md`
 
 ### 3. Execution Log / Notes
-<!-- To be populated during implementation -->
+- **WP1 Completed:**
+  - Implemented `scripts/update_test_index.py` with AST parser extracting module summary, test cases, and compliance markers.
+  - Excluded `tests/resources/` (mock fixtures) and `conftest.py` from index.
+  - Generated initial `docs/product/architecture/test_index.json`.
+  - Added `auto_update_test_index()` to `run_qa.py` pre-check pipeline.
+  - Implemented compliance test `tests/compliance/code/test_test_index_sync.py` and verified passing state with targeted pytest and pyright.
+- **WP2 Completed:**
+  - Defined rule `CDE-TST-011: Test Module Size Limit` in `docs/engineering/guidelines/code/test_structure_guideline.md`.
+  - Implemented compliance test `tests/compliance/code/test_test_module_size.py` verifying no test module under `tests/` exceeds 400 lines (0 whitelist exceptions).
+  - Refactored oversized `tests/compliance/architecture/test_layers.py` (448 lines) into `test_layers_cleanliness.py` (190 lines) and `test_layers_dependencies.py` (260 lines).
+  - Refactored oversized `tests/functional/integration/game/views/test_gameplay_loop.py` (406 lines) by extracting camera integration tests into `test_gameplay_camera.py` (112 lines), bringing `test_gameplay_loop.py` down to 322 lines.
+  - Verified 100% pass on all new/refactored test modules with Pyright, Ruff, and Pytest.
+- **WP3 Completed:**
+  - Registered `docs/product/architecture/test_index.json` in `.agents/AGENTS.md` under Core Engine Framework resources.
+  - Updated `.agents/skills/implement-functional-test/SKILL.md` to mandate consulting `test_index.json` and adhering to `CDE-TST-011`.
+  - Updated `.agents/skills/compliance-check/SKILL.md` to reference `code_index.json` and `test_index.json`.
+- **WP4 Completed:**
+  - Added `code_index_inspections` and `test_index_inspections` to `TaskEfficiencyReport` in `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`.
+  - Integrated Codebase & Test Index Utilization section in markdown reporting and added automated heuristic recommendation if high orientation occurs without index inspection.
+  - Updated `tests/skills/test_analyze_task_efficiency.py` with synthetic index view verification (6/6 passing).
+  - Updated `.agents/skills/analyze-task-efficiency/SKILL.md`.
+- **WP5 Completed:**
+  - Updated `.agents/skills/init-session/SKILL.md` Step 1 to mandate running `update_code_index.py` and `update_test_index.py` during onboarding and consulting both index files.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] `poetry run pytest tests/compliance/code/test_test_index_sync.py`
-- [ ] `poetry run pytest tests/compliance/code/test_test_module_size.py`
-- [ ] `poetry run pytest tests/functional/skills/test_analyze_task_efficiency.py`
-- [ ] `poetry run python run_qa.py`
+- [x] `poetry run pytest tests/compliance/code/test_test_index_sync.py`
+- [x] `poetry run pytest tests/compliance/code/test_test_module_size.py`
+- [x] `poetry run pytest tests/skills/test_analyze_task_efficiency.py`
+- [x] `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Zero test files > 400 lines in `tests/`.
-- [ ] `test_index.json` 100% in sync with disk under `docs/product/architecture/test_index.json`.
-- [ ] `analyze-task-efficiency` accurately measures and reports `code_index_inspections` and `test_index_inspections`.
-- [ ] Full coverage >= 90%.
+- [x] Zero test files > 400 lines in `tests/`.
+- [x] `test_index.json` 100% in sync with disk under `docs/product/architecture/test_index.json`.
+- [x] `analyze-task-efficiency` accurately measures and reports `code_index_inspections` and `test_index_inspections`.
+- [x] Full coverage >= 90%.
 
 ### 3. Test & Verification Output
-<!-- Terminal output will be pasted here upon QA run -->
+```text
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
+```
 
 ---
 
