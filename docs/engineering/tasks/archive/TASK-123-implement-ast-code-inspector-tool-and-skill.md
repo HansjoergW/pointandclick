@@ -17,7 +17,7 @@ references:
 # TASK-123: Implement Standalone AST Code Inspector CLI and Agent Skill
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Requirement: null
