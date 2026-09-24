@@ -100,12 +100,23 @@ def auto_update_code_index() -> None:
         subprocess.run([sys.executable, str(update_script)], cwd=".")
 
 
+def auto_update_test_index() -> None:
+    """Auto-update test codebase index (docs/product/architecture/test_index.json) before verification."""
+    print(f"\n{SEPARATOR}")
+    print("  Pre-Check: Auto-Updating Test Codebase Index")
+    print(SEPARATOR)
+    update_script = Path("scripts") / "update_test_index.py"
+    if update_script.exists():
+        subprocess.run([sys.executable, str(update_script)], cwd=".")
+
+
 def main() -> None:
     """Run all QA checks and print a summary."""
     # Optional: Allow --check-only flag for strict CI environments
     if "--check-only" not in sys.argv:
         auto_format_codebase()
         auto_update_code_index()
+        auto_update_test_index()
 
     print(f"\n{SEPARATOR}")
     print("  Point & Click Adventure — QA Check")

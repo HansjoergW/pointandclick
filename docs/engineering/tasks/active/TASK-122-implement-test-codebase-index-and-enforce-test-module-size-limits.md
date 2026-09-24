@@ -2,9 +2,9 @@
 id: TASK-122
 title: Implement Test Codebase Index and Enforce Test Module Size Limits
 type: task
-status: planned
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
-description: Establish an automated test codebase index (docs/engineering/test_index.json) mapping test suites, cases, and compliance markers, and enforce test module size limits with rule CDE-TST-011.
+description: Establish an automated test codebase index (docs/product/architecture/test_index.json) mapping test suites, cases, and compliance markers, and enforce test module size limits with rule CDE-TST-011.
 tags: [task, test-index, compliance, test-structure, module-size, agentic-efficiency]
 conversation_id: "aff9b508-7582-46be-add2-3e9a70aa3b92"
 references:
@@ -17,7 +17,7 @@ references:
 # TASK-122: Implement Test Codebase Index and Enforce Test Module Size Limits
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Requirement: null
@@ -139,13 +139,13 @@ This task resolves these issues:
 ### 2. Implementation Checklist & Files Changed
 
 #### Source & Utility Code Changes
-- [ ] `scripts/update_test_index.py`
-- [ ] `run_qa.py`
-- [ ] `docs/product/architecture/test_index.json`
+- [x] `scripts/update_test_index.py`
+- [x] `run_qa.py`
+- [x] `docs/product/architecture/test_index.json`
 - [ ] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
 
 #### Test Code Changes
-- [ ] `tests/compliance/code/test_test_index_sync.py`
+- [x] `tests/compliance/code/test_test_index_sync.py`
 - [ ] `tests/compliance/code/test_test_module_size.py`
 - [ ] `tests/compliance/architecture/test_layers.py` (refactoring/splitting)
 - [ ] `tests/functional/integration/game/views/test_gameplay_loop.py` (refactoring/splitting)
@@ -159,7 +159,12 @@ This task resolves these issues:
 - [ ] `.agents/skills/analyze-task-efficiency/SKILL.md`
 
 ### 3. Execution Log / Notes
-<!-- To be populated during implementation -->
+- **WP1 Completed:**
+  - Implemented `scripts/update_test_index.py` with AST parser extracting module summary, test cases, and compliance markers.
+  - Excluded `tests/resources/` (mock fixtures) and `conftest.py` from index.
+  - Generated initial `docs/product/architecture/test_index.json`.
+  - Added `auto_update_test_index()` to `run_qa.py` pre-check pipeline.
+  - Implemented compliance test `tests/compliance/code/test_test_index_sync.py` and verified passing state with targeted pytest and pyright.
 
 ---
 
