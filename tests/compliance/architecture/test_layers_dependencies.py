@@ -51,8 +51,10 @@ def test_framework_internal_dependencies() -> None:
                 # Rule ARC-LAY-005: core must not import rendering/presentation (except protocols & drawables)
                 is_nav = len(module_parts) > 1 and module_parts[1] == "navigation"
                 allowed_nav_anim = is_nav and "rendering.animation" in imp
-                allowed_scene_renderer = len(module_parts) > 1 and module_parts[1] == "scene" and (
-                    "rendering.drawables" in imp or "rendering.entity_sprite_renderer" in imp
+                allowed_scene_renderer = (
+                    len(module_parts) > 1
+                    and module_parts[1] == "scene"
+                    and ("rendering.drawables" in imp or "rendering.entity_sprite_renderer" in imp)
                 )
                 if not (allowed_nav_anim or allowed_scene_renderer):
                     assert "rendering" not in imp, (

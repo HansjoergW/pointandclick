@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-24T06:10:26.242222+00:00",
+  "generated_at": "2026-09-24T06:18:28.005687+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -66,7 +66,7 @@
     "tests/compliance/architecture/test_layers_dependencies.py": {
       "summary": "Compliance tests for framework layer dependencies and structure (ARC-LAY-004, 005, 006, 007, 008, 010).",
       "category": "compliance",
-      "hash": "sha256:e994c870df8f81d854658ffcf6fadb1d0e7c9d97aa42fce1e5c108f24d0219be",
+      "hash": "sha256:238b8e4669e4472fa2b23461e8cf94ba2a94ece72f4b587c676e88c9f3db296b",
       "compliance_rules": [
         "ARC-LAY-004-C-01",
         "ARC-LAY-004-C-02",
@@ -1718,7 +1718,7 @@
     "tests/skills/test_analyze_task_efficiency.py": {
       "summary": "Unit tests for analyze-task-efficiency skill and log parsing functionality.",
       "category": "skills",
-      "hash": "sha256:133b94529232069ae769c00f024d3abe8fac996a44515052dfd7afc5c1b7c074",
+      "hash": "sha256:49a800d84a29b6dff3eb555f8489b8eb03e5a04e8259afba5a2c9832ef47f5ad",
       "compliance_rules": [],
       "test_cases": [
         "test_clean_arg_value",
