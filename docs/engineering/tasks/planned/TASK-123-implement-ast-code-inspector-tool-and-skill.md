@@ -49,41 +49,70 @@ references:
 ### 1. Goal
 When AI agents or developers need to inspect specific functions, methods, class hierarchies, or call sites, loading entire 200–400 line Python files via `view_file` consumes excessive context tokens and causes orientation latency. While `docs/product/architecture/code_index.json` provides an excellent global symbol map ("the world map"), an on-the-fly AST inspector serves as "the magnifying glass" for precise symbol queries.
 
-This task creates:
-1. **Standalone AST Code Inspector CLI (`scripts/inspect_ast.py`):** An independent developer utility (separate from the game engine CLI `pacframework.cli`) supporting:
-   - `signature <file_or_module> <symbol>`: Extracts class/function signatures, parameter types, return types, and docstrings without function bodies.
-   - `body <file_or_module> <symbol>`: Extracts the exact source code slice and line numbers for a given symbol.
-   - `subclasses <class_name> [--path PATH]`: Discovers all classes inheriting from a specific base class.
-   - `callers <symbol_name> [--path PATH]`: Identifies call sites/usages of a function or method across the codebase using AST node visitation and Rope where needed.
-2. **Dedicated Agent Skill (`.agents/skills/inspect-ast/SKILL.md`):** Teaches the agent to use `inspect_ast.py` whenever pinpointing symbol logic instead of performing large exploratory file views.
-3. **Guardrails & Constitution Alignment:** Update `.agents/AGENTS.md` and guidelines to recommend AST inspection for targeted symbol lookups.
-4. **Comprehensive Test Suite:** Unit and functional tests under `tests/functional/scripts/test_inspect_ast.py` ensuring robustness, deterministic outputs, and error handling.
+This task is structured into three clear Work Packages (WPs):
+- **WP 1: AST Local Inspection (`signature` & `body`) + CLI Foundation:** Fast, deterministic extraction of signatures, parameter types, return types, docstrings, and exact source code slices using Python's built-in AST.
+- **WP 2: Structural & Semantic Analysis (`subclasses` & `callers`):** Project-wide AST traversal for discovering class hierarchies (`subclasses`) and call-site usages (`callers`) utilizing AST visitation and `rope`.
+- **WP 3: Integration (Skill, Agent Constitution & QA):** Dedicated agent skill (`.agents/skills/inspect-ast/SKILL.md`), guidance in `.agents/AGENTS.md`, and comprehensive verification via the full QA pipeline.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **CLI Capabilities:**
-  - `poetry run python scripts/inspect_ast.py signature <path> <symbol>` returns signature + docstring in Markdown format.
-  - `poetry run python scripts/inspect_ast.py body <path> <symbol>` returns exact symbol body with line range `[L<start>-L<end>]`.
-  - `poetry run python scripts/inspect_ast.py subclasses <base_class>` scans ASTs under specified path.
-  - `poetry run python scripts/inspect_ast.py callers <function_or_method>` finds AST call references.
-  - Fast execution (<1s) with zero external runtime framework dependencies (standalone dev tool).
-- [ ] **Dependency Evaluation:**
-  - Standard library `ast` is primary for syntax tree traversal and line extraction.
-  - Existing dev dependency `rope` (already in `pyproject.toml`) is leveraged for semantic cross-file lookups (callers/definitions) without introducing heavy external binaries.
+
+#### WP 1: AST Local Inspection (`signature` & `body`)
+- [ ] **CLI Infrastructure:**
+  - Standalone executable CLI script `scripts/inspect_ast.py` with clean subcommand architecture and `--help`.
+  - Enforces Zero Positional Arguments policy internally (keyword-only calls `*`).
+  - Formats output deterministically as clean Markdown (with syntax fencing and line range anchors `[L<start>-L<end>]`).
+- [ ] **Subcommand `signature`:**
+  - `poetry run python scripts/inspect_ast.py signature <file_path> <symbol_name>`
+  - Extracts class, function, or method signatures including full type annotations and docstring, omitting the function body.
+  - Returns clear error exit code (e.g. exit 1) with descriptive error if symbol is not found.
+- [ ] **Subcommand `body`:**
+  - `poetry run python scripts/inspect_ast.py body <file_path> <symbol_name>`
+  - Extracts exact source lines with line number prefix or range metadata `[L<start>-L<end>]`.
+- [ ] **Unit Tests (WP 1):**
+  - Comprehensive unit tests in `tests/functional/scripts/test_inspect_ast.py` covering signatures, methods, nested functions, docstrings, and not-found scenarios.
+
+#### WP 2: Structural & Semantic Analysis (`subclasses` & `callers`)
+- [ ] **Subcommand `subclasses`:**
+  - `poetry run python scripts/inspect_ast.py subclasses <base_class> [--path PATH]`
+  - Scans Python files under the specified directory path (defaults to workspace `src/` and `demo_game/src/`) and returns all classes inheriting from `<base_class>` with their file paths and line numbers.
+- [ ] **Subcommand `callers`:**
+  - `poetry run python scripts/inspect_ast.py callers <symbol_name> [--path PATH]`
+  - Identifies call sites/references across the specified codebase directory using AST call node visitation and semantic resolution.
+- [ ] **Unit Tests (WP 2):**
+  - Tests covering inheritance hierarchy discovery and caller detection across multi-file test fixture structures.
+
+#### WP 3: Integration (Skill, Agent Constitution & QA)
 - [ ] **Skill Definition:**
-  - `.agents/skills/inspect-ast/SKILL.md` document complete with triggers, usage examples, and guardrails against excessive `view_file` usage.
+  - Create `.agents/skills/inspect-ast/SKILL.md` detailing invocation workflows, CLI examples, and directives to prefer `inspect_ast.py` before `view_file` when locating symbol logic.
+- [ ] **Constitution & Guidelines Update:**
+  - Update `.agents/AGENTS.md` (Section 5 / Token & Tool Efficiency) referencing `scripts/inspect_ast.py` and `inspect-ast` skill.
 - [ ] **Quality Assurance:**
-  - Full test coverage in `tests/functional/scripts/test_inspect_ast.py`.
-  - `poetry run python run_qa.py` passes with zero lint, format, typecheck, or test failures.
+  - Pass full test suite and quality gates: `poetry run python run_qa.py` (Ruff format, Ruff lint, Pyright, Pytest >90% coverage).
 
 ---
 
 ## II. HOW (Architecture & Implementation Plan)
 
 ### 1. Architectural Concept
-- Build `scripts/inspect_ast.py` as a standalone script utilizing Python's built-in `ast` module and `inspect.cleandoc` for AST traversal, supplemented by `rope` for project-wide semantic analysis where needed.
-- Return structured Markdown output that easily embeds into LLM contexts and human terminals alike.
+- Build `scripts/inspect_ast.py` as an independent developer tool utilizing Python's `ast` standard library, `inspect.cleandoc` for docstrings, and `rope` for project-wide semantic analysis.
+- Structured into modular helper functions with strict typing and keyword-only arguments.
+- Markdown-native terminal output for optimal readability in both human shells and LLM context windows.
 
-### 2. File Artifacts & Changes
+### 2. Work Packages Breakdown
+- **Work Package 1 (WP 1): AST Local Inspection & CLI Core**
+  - Setup CLI runner (`argparse` or Click) in `scripts/inspect_ast.py`.
+  - Implement AST visitor/extractor for `signature` and `body`.
+  - Implement test cases in `tests/functional/scripts/test_inspect_ast.py` for WP 1.
+- **Work Package 2 (WP 2): Structural & Cross-File Symbol Analysis**
+  - Implement AST traversal for `subclasses`.
+  - Implement AST / Rope caller resolution for `callers`.
+  - Add test fixtures and test cases for cross-file queries in `test_inspect_ast.py`.
+- **Work Package 3 (WP 3): Skill Creation, Constitution Alignment & QA Gate**
+  - Author `.agents/skills/inspect-ast/SKILL.md`.
+  - Update `.agents/AGENTS.md` (Guidance on token efficiency via AST inspection).
+  - Run `poetry run python run_qa.py` and record results in Section III.
+
+### 3. File Artifacts & Changes
 - `[NEW] scripts/inspect_ast.py` - Standalone AST Code Inspector CLI.
 - `[NEW] tests/functional/scripts/test_inspect_ast.py` - Functional test suite for the CLI.
 - `[NEW] .agents/skills/inspect-ast/SKILL.md` - Agent skill for targeted AST code queries.
@@ -98,3 +127,4 @@ This task creates:
 
 ### 2. Full QA Gate Execution
 - `poetry run python run_qa.py`
+
