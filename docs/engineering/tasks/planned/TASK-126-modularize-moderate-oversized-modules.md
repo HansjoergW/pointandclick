@@ -47,33 +47,59 @@ Refactor five moderately oversized modules (`input.py`, `inventory_ui.py`, `geom
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] Each target module and its newly extracted components strictly contain <= 400 lines of code.
-- [ ] Granularity is balanced: Responsibilities are extracted into dedicated, coherent modules rather than arbitrary helper cuts.
-  - `src/pacframework/core/registries/input.py`: Separate keybinding resolution / constants (`key_mapping.py`) from action dispatching and registration.
-  - `src/pacframework/core/navigation/geometry.py`: Separate `Direction` enum and angles (`direction.py`) and polygon geometric operations (`polygon.py`).
-  - `src/pacframework/presentation/ui/inventory_ui.py`: Separate layout / slot math and tooltip rendering.
-  - `src/pacframework/presentation/ui/scene_section.py`: Separate debug rendering overlay logic.
-  - `src/pacframework/presentation/ui/save_load_dialog.py`: Separate slot item / thumbnail rendering from dialog state management.
+- [ ] Granularity and abstraction levels are balanced: Responsibilities are extracted into dedicated, coherent domain/UI components rather than arbitrary helper cuts.
+  - `src/pacframework/core/navigation/geometry.py`: Separate domain `Direction` enum and vector/angle math (`direction.py`) from general polygon & point geometry (`geometry.py`).
+  - `src/pacframework/core/registries/input.py`: Separate low-level keyboard mapping and keybinding parsing (`key_mapping.py`) from high-level action dispatching and registration (`InputActionRegistry`).
+  - `src/pacframework/presentation/ui/scene_section.py`: Separate debug visualization concern (`scene_debug_renderer.py`) from scene presentation section and event routing (`SceneSection`).
+  - `src/pacframework/presentation/ui/inventory_ui.py`: Separate slot geometry and hit-testing layout engine (`inventory_layout.py`) from section state and event coordinator (`InventoryBarSection`).
+  - `src/pacframework/presentation/ui/save_load_dialog.py`: Separate save slot entry presentation widget (`save_slot_card.py`) from dialog lifecycle and modal confirmation controller (`SaveLoadDialogSection`).
 - [ ] Public API imports remain stable via package re-exports (`__all__`) where applicable to prevent breaking external consumer code.
 - [ ] Whitelist entries for all 5 modules are removed from `KNOWN_OVERSIZED_LEGACY_MODULES` in `tests/compliance/code/test_module_size.py`.
-- [ ] All functional tests and compliance tests pass (`poetry run python run_qa.py`).
+- [ ] All functional tests, compliance tests, and full QA checks pass (`poetry run python run_qa.py`).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-- **Component 1: `input.py` Modularization**
-  - Extract `MOD_SHIFT`, `MOD_CTRL`, `MOD_ALT`, `_KEY_NAME_MAP`, and key-code resolution helpers into `pacframework/core/registries/key_mapping.py`.
-  - Re-export symbols in `input.py` or `__init__.py`.
-- **Component 2: `geometry.py` Modularization**
-  - Extract `Direction` and direction parsing/angle math into `pacframework/core/navigation/direction.py`.
-  - Retain or extract `Polygon` calculations into focused geometric definitions in `geometry.py`.
-- **Component 3: `inventory_ui.py` Modularization**
-  - Extract inventory slot layout calculation and tooltip presentation into dedicated UI helpers.
-- **Component 4: `scene_section.py` Modularization**
-  - Extract debug overlay drawing (walkbox outlines, hotspot bounds, polygon nodes) into a dedicated debug renderer component.
-- **Component 5: `save_load_dialog.py` Modularization**
-  - Extract save-slot entry / list card rendering into a dedicated view item component.
-- **Target Files & Work Packages:**
-  - WP1: Core Registries & Geometry (`input.py`, `geometry.py`)
-  - WP2: Presentation UI (`inventory_ui.py`, `scene_section.py`, `save_load_dialog.py`)
-  - WP3: Whitelist & Index update (`test_module_size.py`, `code_index.json`, `test_index.json`)
+
+#### Work Packages (WP) Breakdown
+
+- **WP1: Domain Navigation & Direction Decoupling (`geometry.py` -> `direction.py`)**
+  - **Motivation:** `geometry.py` mixes general planar geometry (`Point`, `Dimension`, `Polygon`, intersection/projection math) with adventure movement orientations (`Direction` enum, string parsing, angle-to-direction matching).
+  - **Component Structure:**
+    - `src/pacframework/core/navigation/direction.py`: Contains `Direction` enum, `angle_to_direction`, `direction_to_vector`, and string parser.
+    - `src/pacframework/core/navigation/geometry.py`: Contains pure geometric primitives (`Point`, `Dimension`, `Polygon`) and geometric algorithms. Re-exports `Direction` for backward compatibility.
+  - **Verification:** Unit tests in `tests/functional/core/navigation/` pass.
+
+- **WP2: Input Registry & Key Mapping Decoupling (`input.py` -> `key_mapping.py`)**
+  - **Motivation:** `input.py` mixes low-level keycode lookup tables (`_KEY_NAME_MAP`, modifier masks `MOD_SHIFT`, `MOD_CTRL`, `MOD_ALT`) and string chord parsing with high-level `InputActionRegistry` dispatch logic.
+  - **Component Structure:**
+    - `src/pacframework/core/registries/key_mapping.py`: Contains keyboard tables, modifier bitmasks, and chord parser (`KeyBindingParser` / `parse_key_chord`).
+    - `src/pacframework/core/registries/input.py`: Focuses purely on `InputActionRegistry`, action triggering, and state querying. Re-exports key mapping symbols in `__all__`.
+  - **Verification:** Unit tests in `tests/functional/core/registries/test_input.py` pass.
+
+- **WP3: Scene Section & Debug Renderer Decoupling (`scene_section.py` -> `scene_debug_renderer.py`)**
+  - **Motivation:** `scene_section.py` is an `arcade.Section` that coordinates scene updates, input routing, and rendering. Over 100 lines are dedicated exclusively to development debug overlays (drawing walkbox polygons, hotspot shapes, navigation nodes).
+  - **Component Structure:**
+    - `src/pacframework/presentation/ui/scene_debug_renderer.py`: Dedicated class `SceneDebugRenderer` providing methods to render walkboxes, hotspots, pathfinding paths, and geometry nodes.
+    - `src/pacframework/presentation/ui/scene_section.py`: Keeps game presentation and delegates debug drawing when `debug_mode` is enabled.
+  - **Verification:** Scene rendering and presentation unit tests pass.
+
+- **WP4: Inventory UI & Layout Engine Decoupling (`inventory_ui.py` -> `inventory_layout.py`)**
+  - **Motivation:** `inventory_ui.py` handles both math/geometry (slot bounds, pagination offset, hover slot hit-testing) and interaction/drawing state (item dragging, click events, tooltip formatting).
+  - **Component Structure:**
+    - `src/pacframework/presentation/ui/inventory_layout.py`: Dedicated `InventorySlotLayout` calculating slot rectangles, scroll button bounds, and point-in-slot queries.
+    - `src/pacframework/presentation/ui/inventory_ui.py`: Manages the section lifecycle, user input events, and drawing passes using the layout engine.
+  - **Verification:** Inventory UI tests pass.
+
+- **WP5: Save/Load Dialog & Slot Card Decoupling (`save_load_dialog.py` -> `save_slot_card.py`)**
+  - **Motivation:** `save_load_dialog.py` handles modal states, confirmation popups, and filesystem save/load orchestration, alongside low-level card drawing for slot items (thumbnails, timestamps, empty slot buttons).
+  - **Component Structure:**
+    - `src/pacframework/presentation/ui/save_slot_card.py`: Dedicated `SaveSlotCardRenderer` (or widget) responsible for drawing individual slot cards, preview images, and metadata texts.
+    - `src/pacframework/presentation/ui/save_load_dialog.py`: Focuses on dialog flow, active selection, confirmation dialogs, and savegame manager interactions.
+  - **Verification:** Save/Load UI tests pass.
+
+- **WP6: Compliance & Whitelist Elimination**
+  - Remove all 5 modules from `KNOWN_OVERSIZED_LEGACY_MODULES` in `tests/compliance/code/test_module_size.py`.
+  - Update codebase indices (`scripts/update_code_index.py`, `scripts/update_test_index.py`).
+  - Run full QA suite (`poetry run python run_qa.py`).
 
 ---
 
@@ -86,20 +112,27 @@ Refactor five moderately oversized modules (`input.py`, `inventory_ui.py`, `geom
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Input Registry**
-  - [NEW] `src/pacframework/core/registries/key_mapping.py`
-  - [MODIFY] `src/pacframework/core/registries/input.py`
-- [ ] **Component: Navigation Geometry**
+- [ ] **WP1: Navigation & Direction**
   - [NEW] `src/pacframework/core/navigation/direction.py`
   - [MODIFY] `src/pacframework/core/navigation/geometry.py`
-- [ ] **Component: Presentation UI**
-  - [MODIFY] `src/pacframework/presentation/ui/inventory_ui.py`
+- [ ] **WP2: Input & Key Mapping**
+  - [NEW] `src/pacframework/core/registries/key_mapping.py`
+  - [MODIFY] `src/pacframework/core/registries/input.py`
+- [ ] **WP3: Scene Debug Overlay**
+  - [NEW] `src/pacframework/presentation/ui/scene_debug_renderer.py`
   - [MODIFY] `src/pacframework/presentation/ui/scene_section.py`
+- [ ] **WP4: Inventory Layout**
+  - [NEW] `src/pacframework/presentation/ui/inventory_layout.py`
+  - [MODIFY] `src/pacframework/presentation/ui/inventory_ui.py`
+- [ ] **WP5: Save Slot Card Widget**
+  - [NEW] `src/pacframework/presentation/ui/save_slot_card.py`
   - [MODIFY] `src/pacframework/presentation/ui/save_load_dialog.py`
 
 #### Test Code Changes
-- [ ] **Compliance & Unit Tests**
+- [ ] **WP6: Compliance & Index**
   - [MODIFY] `tests/compliance/code/test_module_size.py`
+  - [MODIFY] `docs/product/architecture/code_index.json`
+  - [MODIFY] `docs/product/architecture/test_index.json`
 
 ### 3. Execution Log / Notes
 *(To be filled during implementation)*
