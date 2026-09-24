@@ -309,3 +309,33 @@ tests/test_analyze_task_efficiency.py
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | CDE-TST-010-C-01 | Verify all test files under `tests/skills/` follow `test_*.py` and isolate skill fixtures from engine resources. | Test | `tests/compliance/code/test_test_structure.py::test_skill_tests_naming_and_isolation` |
+
+---
+
+## CDE-TST-011 Test Module Size Limit
+**Description:** Test modules under `tests/` and `demo_game/tests/` must not exceed 400 physical lines of code. Test suites that grow beyond 400 lines must be decomposed into smaller, scenario-focused test modules (e.g. splitting integration workflows or separating cleanly delineated compliance checks). No whitelist exemptions are permitted for test modules.
+
+### Examples
+#### Good
+> [!TIP]
+> Cohesive test modules with focused responsibilities staying well under 400 lines.
+```text
+tests/compliance/architecture/test_layers_dependencies.py (230 lines)
+tests/compliance/architecture/test_layers_cleanliness.py (225 lines)
+tests/functional/integration/game/views/test_gameplay_puzzle.py (240 lines)
+tests/functional/integration/game/views/test_gameplay_camera.py (180 lines)
+```
+
+#### Bad
+> [!WARNING]
+> Monolithic test files combining disparate scenarios or dozens of unrelated assertions into a 400+ line module.
+```text
+tests/compliance/architecture/test_layers.py (448 lines)  # VIOLATION
+tests/functional/integration/game/views/test_gameplay_loop.py (406 lines)  # VIOLATION
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-011-C-01 | Verify that no test module under `tests/` exceeds 400 physical lines of code. | Test | `tests/compliance/code/test_test_module_size.py::test_test_module_size_limit` |
+

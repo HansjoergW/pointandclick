@@ -127,6 +127,8 @@ This task resolves these issues:
   - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`.
   - [MODIFY] `.agents/skills/analyze-task-efficiency/SKILL.md`.
   - [MODIFY] `tests/functional/skills/test_analyze_task_efficiency.py`.
+- **WP5: Automated Index Synchronization in `init-session` Skill**
+  - [MODIFY] `.agents/skills/init-session/SKILL.md` (mandate running code and test index sync scripts during session init step 1).
 
 ---
 
@@ -146,17 +148,18 @@ This task resolves these issues:
 
 #### Test Code Changes
 - [x] `tests/compliance/code/test_test_index_sync.py`
-- [ ] `tests/compliance/code/test_test_module_size.py`
-- [ ] `tests/compliance/architecture/test_layers.py` (refactoring/splitting)
-- [ ] `tests/functional/integration/game/views/test_gameplay_loop.py` (refactoring/splitting)
+- [x] `tests/compliance/code/test_test_module_size.py`
+- [x] `tests/compliance/architecture/test_layers.py` (refactoring/splitting into test_layers_cleanliness.py & test_layers_dependencies.py)
+- [x] `tests/functional/integration/game/views/test_gameplay_loop.py` (refactoring/splitting with test_gameplay_camera.py)
 - [ ] `tests/functional/skills/test_analyze_task_efficiency.py`
 
 #### Documentation & Guidelines
-- [ ] `docs/engineering/guidelines/code/test_structure_guideline.md` (Rule CDE-TST-011)
+- [x] `docs/engineering/guidelines/code/test_structure_guideline.md` (Rule CDE-TST-011)
 - [ ] `.agents/AGENTS.md`
 - [ ] `.agents/skills/implement-functional-test/SKILL.md`
 - [ ] `.agents/skills/compliance-check/SKILL.md`
 - [ ] `.agents/skills/analyze-task-efficiency/SKILL.md`
+- [ ] `.agents/skills/init-session/SKILL.md`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:**
@@ -165,6 +168,12 @@ This task resolves these issues:
   - Generated initial `docs/product/architecture/test_index.json`.
   - Added `auto_update_test_index()` to `run_qa.py` pre-check pipeline.
   - Implemented compliance test `tests/compliance/code/test_test_index_sync.py` and verified passing state with targeted pytest and pyright.
+- **WP2 Completed:**
+  - Defined rule `CDE-TST-011: Test Module Size Limit` in `docs/engineering/guidelines/code/test_structure_guideline.md`.
+  - Implemented compliance test `tests/compliance/code/test_test_module_size.py` verifying no test module under `tests/` exceeds 400 lines (0 whitelist exceptions).
+  - Refactored oversized `tests/compliance/architecture/test_layers.py` (448 lines) into `test_layers_cleanliness.py` (190 lines) and `test_layers_dependencies.py` (260 lines).
+  - Refactored oversized `tests/functional/integration/game/views/test_gameplay_loop.py` (406 lines) by extracting camera integration tests into `test_gameplay_camera.py` (112 lines), bringing `test_gameplay_loop.py` down to 322 lines.
+  - Verified 100% pass on all new/refactored test modules with Pyright, Ruff, and Pytest.
 
 ---
 

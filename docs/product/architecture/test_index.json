@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-24T06:02:34.712405+00:00",
+  "generated_at": "2026-09-24T06:10:26.242222+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -46,15 +46,28 @@
         "test_ui_components_inherit_section_or_view"
       ]
     },
-    "tests/compliance/architecture/test_layers.py": {
-      "summary": "Compliance tests for architectural layering and module dependency rules.",
+    "tests/compliance/architecture/test_layers_cleanliness.py": {
+      "summary": "Compliance tests for framework root cleanliness and game isolation (ARC-LAY-001, ARC-LAY-002, ARC-LAY-003).",
       "category": "compliance",
-      "hash": "sha256:3c7810db493c0e0472affc45b243a9fd0d1b906c2fd16fd28ced06bd2ef1b0bd",
+      "hash": "sha256:94a59761cd67ab4c9121e3423fa45b63152b68a3c63cbee46e959bd0658eeb68",
       "compliance_rules": [
         "ARC-LAY-001-C-02",
         "ARC-LAY-002-C-01",
         "ARC-LAY-002-C-02",
-        "ARC-LAY-003-C-01",
+        "ARC-LAY-003-C-01"
+      ],
+      "test_cases": [
+        "test_framework_does_not_import_game",
+        "test_framework_has_no_hardcoded_data_paths",
+        "test_framework_root_cleanliness",
+        "test_framework_tests_do_not_reference_demo_game"
+      ]
+    },
+    "tests/compliance/architecture/test_layers_dependencies.py": {
+      "summary": "Compliance tests for framework layer dependencies and structure (ARC-LAY-004, 005, 006, 007, 008, 010).",
+      "category": "compliance",
+      "hash": "sha256:e994c870df8f81d854658ffcf6fadb1d0e7c9d97aa42fce1e5c108f24d0219be",
+      "compliance_rules": [
         "ARC-LAY-004-C-01",
         "ARC-LAY-004-C-02",
         "ARC-LAY-005-C-01",
@@ -69,11 +82,7 @@
         "test_class_naming_conventions",
         "test_drawables_implement_protocol_and_delegate_rendering",
         "test_events_reside_exclusively_in_core_events",
-        "test_framework_does_not_import_game",
-        "test_framework_has_no_hardcoded_data_paths",
         "test_framework_internal_dependencies",
-        "test_framework_root_cleanliness",
-        "test_framework_tests_do_not_reference_demo_game",
         "test_models_and_entities_have_no_arcade_dependency",
         "test_no_internal_imports_from_cli",
         "test_no_monolithic_root_models_or_config"
@@ -300,6 +309,17 @@
         "test_test_codebase_index_synchronized_with_disk"
       ]
     },
+    "tests/compliance/code/test_test_module_size.py": {
+      "summary": "Compliance tests for Test Module Size Limits (CDE-TST-011).",
+      "category": "compliance",
+      "hash": "sha256:f2803c22e9d868e3b31213ac3e8e035af34b1db7f5dba6f90073dc5f524e3298",
+      "compliance_rules": [
+        "CDE-TST-011-C-01"
+      ],
+      "test_cases": [
+        "test_test_module_size_limit"
+      ]
+    },
     "tests/compliance/code/test_test_structure.py": {
       "summary": "Compliance tests for functional and unit test directory and file structure.",
       "category": "compliance",
@@ -402,18 +422,26 @@
         "test_target_outside_walkbox_clamped_to_current_start"
       ]
     },
-    "tests/functional/integration/game/views/test_gameplay_loop.py": {
-      "summary": "",
+    "tests/functional/integration/game/views/test_gameplay_camera.py": {
+      "summary": "Integration tests for camera controller behavior during gameplay and transitions.",
       "category": "integration",
-      "hash": "sha256:71850c5605e098f66e5d40a570331d9fa0c354fb5c7cd5d98d8daf85a1ed56b7",
+      "hash": "sha256:e68ff974183efbf9e531a14194239a2b82ef2772b8a5771092ee258347764524",
       "compliance_rules": [],
       "test_cases": [
         "test_camera_zoom_interpolates_during_dialogue",
+        "test_scene_transition_rebinds_camera_target_to_player"
+      ]
+    },
+    "tests/functional/integration/game/views/test_gameplay_loop.py": {
+      "summary": "",
+      "category": "integration",
+      "hash": "sha256:fcfcd4790d3c8d97c41e6c7792ade1412f1984afc181b049632eb7063efcbb63",
+      "compliance_rules": [],
+      "test_cases": [
         "test_correct_item_on_door",
         "test_full_mvp_game_loop",
         "test_hotspot_click_triggers_walk_and_action",
         "test_normal_click_locked_door_does_not_open",
-        "test_scene_transition_rebinds_camera_target_to_player",
         "test_wrong_item_on_door"
       ]
     },
