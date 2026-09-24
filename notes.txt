@@ -21,6 +21,8 @@ next steps:
 - organisation der Tests für code unter scripts -> sollte eigentlich unterhalb von tests/scripts 
   liegen und nicht unter functional.
 - Die Frage ist noch, ob wir scripts code, der mit skills gekoppelt ist, immer unter den skills ablegen sollten
+  -> dass muss dann auch mit dem messen im efficiency task übereistimmen
+  
 
 Sonst:
 
