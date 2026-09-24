@@ -92,31 +92,6 @@ ignore = [
     "raise-vanilla-args",            # Descriptive error messages in exceptions are allowed in pacframework (TRY003)
 ]
 
-[tool.ruff.lint.per-file-ignores]
-"tests/*" = ["too-many-positional-arguments"]  # Tests focus on assertion setups and test helpers
-"src/pacframework/presentation/views/gameplay_view.py" = ["too-many-positional-arguments"]  # Arcade View event lifecycle overrides
-"src/pacframework/presentation/ui/protocols.py" = ["too-many-positional-arguments"]  # UI Protocol property setters
-"src/pacframework/presentation/ui/arcade_gui_element.py" = ["too-many-positional-arguments"]  # UI event handlers and property setters
-"src/pacframework/presentation/ui/manager.py" = ["too-many-positional-arguments"]  # UI event handlers
-"src/pacframework/presentation/ui/menu_ui.py" = ["too-many-positional-arguments"]  # UI event handlers
-"src/pacframework/presentation/ui/dialog_ui.py" = ["too-many-positional-arguments"]  # UI event handlers
-"src/pacframework/presentation/ui/inventory_ui.py" = ["too-many-positional-arguments"]  # UI event handlers
-"src/pacframework/presentation/ui/pause_dialog.py" = ["too-many-positional-arguments"]  # UI property setters and event handlers
-"src/pacframework/presentation/ui/save_load_dialog.py" = ["too-many-positional-arguments"]  # UI event handlers
-"src/pacframework/presentation/ui/scene_section.py" = ["too-many-positional-arguments"]  # UI section event handlers
-"src/pacframework/core/navigation/geometry.py" = ["too-many-positional-arguments"]  # Pydantic @model_validator required signatures
-"src/pacframework/core/interactions/models.py" = ["too-many-positional-arguments"]  # Pydantic @model_validator required signatures
-"src/pacframework/core/engine/game_config.py" = ["too-many-positional-arguments"]  # Pydantic @model_validator required signatures
-"src/pacframework/core/engine/asset_config.py" = ["too-many-positional-arguments"]  # Pydantic @model_validator required signatures
-"src/pacframework/core/engine/i18n_config.py" = ["too-many-positional-arguments"]  # Pydantic @model_validator required signatures
-"src/pacframework/rendering/drawables/animated_sprite.py" = ["too-many-positional-arguments"]  # Pydantic @field_validator required signatures
-"src/pacframework/rendering/drawables/moving_image.py" = ["too-many-positional-arguments"]  # Pydantic @field_validator required signatures
-"src/pacframework/core/navigation/controllers/base.py" = ["too-many-positional-arguments"]  # Python @property.setter signatures (self, value)
-"src/pacframework/core/navigation/controllers/destination.py" = ["too-many-positional-arguments"]  # Python @property.setter signatures (self, value)
-"src/pacframework/core/navigation/controllers/ellipse.py" = ["too-many-positional-arguments"]  # Python @property.setter signatures (self, value)
-"src/pacframework/core/navigation/controllers/patrol.py" = ["too-many-positional-arguments"]  # Python @property.setter signatures (self, value)
-"src/pacframework/core/navigation/controllers/stationary.py" = ["too-many-positional-arguments"]  # Python @property.setter signatures (self, value)
-"src/pacframework/core/scene/entities.py" = ["too-many-positional-arguments"]  # Python @property.setter signatures (self, value)
 
 [tool.ruff.lint.mccabe]
 max-complexity = 12
