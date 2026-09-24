@@ -15,7 +15,7 @@ class I18nConfig(BaseModel):
 
     @model_validator(mode="before")
     @classmethod
-    def _resolve_paths(cls, data: Any) -> Any:
+    def _resolve_paths(cls, data: Any) -> Any:  # ruff: ignore[too-many-positional-arguments]
         """Resolve path to absolute if given as relative or string."""
         if not isinstance(data, dict):
             return data

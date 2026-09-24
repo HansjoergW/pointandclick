@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-24T11:16:55.554459+00:00",
+  "generated_at": "2026-09-24T16:05:18.457761+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -193,7 +193,7 @@
     "tests/compliance/code/test_module_size.py": {
       "summary": "Compliance tests for Module Size Limits (CDE-PYT-018).",
       "category": "compliance",
-      "hash": "sha256:4beb358f62aef68650c897f6f2f1f03952e04547721ce2fc23cb205d07731edf",
+      "hash": "sha256:1e01263225a887d2c3b2abbcc80a602f77c169a14638617bab5b5956ff4d1726",
       "compliance_rules": [
         "CDE-PYT-018-C-01"
       ],
@@ -983,16 +983,24 @@
         "test_stationary_movement_controller_behavior"
       ]
     },
+    "tests/functional/unit/pacframework/core/navigation/test_direction.py": {
+      "summary": "Unit tests for Direction enum and angle calculations in pacframework.core.navigation.direction.",
+      "category": "unit",
+      "hash": "sha256:169f3781dbd3d3cf466b5c1708b81efa6c221aaf2b7d52440ee054926adabead",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_direction_from_angle_and_radians",
+        "test_direction_from_str_and_conversions"
+      ]
+    },
     "tests/functional/unit/pacframework/core/navigation/test_geometry.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:59b183cb34f5005eabbff903681856bcf654a898194f347e537968f789876a5d",
+      "hash": "sha256:dd1434e4fd3901eb06e694b53b174abecd2013564e4dc778703f919a138f9d38",
       "compliance_rules": [],
       "test_cases": [
         "test_bounding_box",
         "test_dimension_properties_and_parsing",
-        "test_direction_from_angle_and_radians",
-        "test_direction_from_str_and_conversions",
         "test_point_math_operations",
         "test_point_parsing_and_tuple",
         "test_polygon_inside"
@@ -1088,7 +1096,7 @@
     "tests/functional/unit/pacframework/core/registries/test_input.py": {
       "summary": "Tests for InputActionRegistry, KeyBinding, and keyboard shortcut dispatching.",
       "category": "unit",
-      "hash": "sha256:1a349a0d49d3097ea19c580b73c8fa99ff5d7d5fbb523e2c62c790630e33ab42",
+      "hash": "sha256:d3523b5c11c72b97a5bac05cf6163001502a814e19dcef88f8e9f1b54a564da5",
       "compliance_rules": [],
       "test_cases": [
         "TestInputActionRegistry",
@@ -1097,18 +1105,26 @@
         "TestInputActionRegistry.test_handle_key_press_matching",
         "TestInputActionRegistry.test_register_and_dispatch",
         "TestInputActionRegistry.test_register_decorator",
-        "TestKeyBinding",
-        "TestKeyBinding.test_from_str_invalid_inputs",
-        "TestKeyBinding.test_from_str_single_key",
-        "TestKeyBinding.test_from_str_with_modifiers",
         "test_bind_key_and_apply_config",
-        "test_from_str_invalid_inputs",
-        "test_from_str_single_key",
-        "test_from_str_with_modifiers",
         "test_global_register_input_action_and_defaults",
         "test_handle_key_press_matching",
         "test_register_and_dispatch",
         "test_register_decorator"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/registries/test_key_mapping.py": {
+      "summary": "Tests for KeyBinding and key mapping helpers.",
+      "category": "unit",
+      "hash": "sha256:d26c87c486e93ce6a6e4106321e6e993b4e50b0fcadbd99850470e75131778c9",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestKeyBinding",
+        "TestKeyBinding.test_from_str_invalid_inputs",
+        "TestKeyBinding.test_from_str_single_key",
+        "TestKeyBinding.test_from_str_with_modifiers",
+        "test_from_str_invalid_inputs",
+        "test_from_str_single_key",
+        "test_from_str_with_modifiers"
       ]
     },
     "tests/functional/unit/pacframework/core/registries/test_movement.py": {
@@ -1422,6 +1438,21 @@
         "test_show_and_hide_dialog"
       ]
     },
+    "tests/functional/unit/pacframework/presentation/ui/test_inventory_layout.py": {
+      "summary": "Unit tests for InventorySlotLayout.",
+      "category": "unit",
+      "hash": "sha256:bdbff4853120f2fcc29faf37e72697a93faef41b87d4e47cf5b7d36a25bc68bd",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestInventorySlotLayout",
+        "TestInventorySlotLayout.test_get_slot_rect",
+        "TestInventorySlotLayout.test_get_slot_x",
+        "TestInventorySlotLayout.test_hit_test",
+        "test_get_slot_rect",
+        "test_get_slot_x",
+        "test_hit_test"
+      ]
+    },
     "tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py": {
       "summary": "",
       "category": "unit",
@@ -1531,6 +1562,34 @@
         "test_modal_load_slot_selection",
         "test_modal_open_close_and_mode",
         "test_modal_save_slot_selection_and_overwrite"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/ui/test_save_slot_card.py": {
+      "summary": "Functional tests for SaveSlotCardRenderer.",
+      "category": "unit",
+      "hash": "sha256:ea85600986a10b0ebd2707e14dd91d40857b22869515467d693470334506bf9a",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestSaveSlotCardRenderer",
+        "TestSaveSlotCardRenderer.test_draw_slot_card_empty",
+        "TestSaveSlotCardRenderer.test_draw_slot_card_occupied",
+        "TestSaveSlotCardRenderer.test_get_tile_rect",
+        "test_draw_slot_card_empty",
+        "test_draw_slot_card_occupied",
+        "test_get_tile_rect"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/ui/test_scene_debug_renderer.py": {
+      "summary": "Tests for SceneDebugRenderer.",
+      "category": "unit",
+      "hash": "sha256:42348f2b5c17e674be7117a8e83bdc97d8ae1ef7f9a40481e6443aed5aeb84a1",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestSceneDebugRenderer",
+        "TestSceneDebugRenderer.test_draw_debug_with_window_context",
+        "TestSceneDebugRenderer.test_draw_debug_without_window_handles_runtime_error",
+        "test_draw_debug_with_window_context",
+        "test_draw_debug_without_window_handles_runtime_error"
       ]
     },
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section.py": {

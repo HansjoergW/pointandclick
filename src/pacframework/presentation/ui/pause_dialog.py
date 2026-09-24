@@ -44,7 +44,7 @@ class PauseModalUI(UIElementProtocol):
         return self._priority
 
     @priority.setter
-    def priority(self, value: int) -> None:
+    def priority(self, value: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set layer priority."""
         self._priority = value
 
@@ -54,7 +54,7 @@ class PauseModalUI(UIElementProtocol):
         return self.enabled
 
     @is_visible.setter
-    def is_visible(self, value: bool) -> None:
+    def is_visible(self, value: bool) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set visibility status."""
         self.enabled = value
 

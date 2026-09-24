@@ -13,6 +13,8 @@ from pacframework.core.events import ClearSelectedItemRequestedEvent, ItemSelect
 from pacframework.core.events.bus import EventBus
 from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.inventory.inventory_manager import InventoryManager
+from pacframework.core.navigation.geometry import Point
+from pacframework.presentation.ui.inventory_layout import InventorySlotLayout
 from pacframework.presentation.ui.protocols import InventoryUIProtocol
 
 logger = logging.getLogger(__name__)
@@ -51,8 +53,12 @@ class DefaultInventoryUI(InventoryUIProtocol):
         self.event_bus: EventBus | None = event_bus
         self._selected_item_id: str | None = None
         self._hovered_item_id: str | None = None
-        self._bar_height: int = bar_height
-        self.slot_width: int = slot_width
+        self.layout: InventorySlotLayout = InventorySlotLayout(
+            bar_height=bar_height,
+            slot_width=slot_width,
+            start_x=90,
+            slot_gap=8,
+        )
         self.texture_cache: dict[str, arcade.Texture | None] = {}
         self.mouse_x: float = 0.0
         self.mouse_y: float = 0.0
@@ -70,7 +76,7 @@ class DefaultInventoryUI(InventoryUIProtocol):
         return self._selected_item_id
 
     @selected_item_id.setter
-    def selected_item_id(self, value: str | None) -> None:
+    def selected_item_id(self, value: str | None) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set selected item ID."""
         self._selected_item_id = value
 
@@ -80,19 +86,29 @@ class DefaultInventoryUI(InventoryUIProtocol):
         return self._hovered_item_id
 
     @hovered_item_id.setter
-    def hovered_item_id(self, value: str | None) -> None:
+    def hovered_item_id(self, value: str | None) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set hovered item ID."""
         self._hovered_item_id = value
 
     @property
     def bar_height(self) -> int:
         """Height of inventory bar in pixels."""
-        return self._bar_height
+        return self.layout.bar_height
 
     @bar_height.setter
-    def bar_height(self, value: int) -> None:
+    def bar_height(self, value: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set inventory bar height."""
-        self._bar_height = value
+        self.layout.bar_height = value
+
+    @property
+    def slot_width(self) -> int:
+        """Width of each slot in pixels."""
+        return self.layout.slot_width
+
+    @slot_width.setter
+    def slot_width(self, value: int) -> None:  # ruff: ignore[too-many-positional-arguments]
+        """Set slot width."""
+        self.layout.slot_width = value
 
     @property
     def priority(self) -> int:
@@ -100,7 +116,7 @@ class DefaultInventoryUI(InventoryUIProtocol):
         return self._priority
 
     @priority.setter
-    def priority(self, value: int) -> None:
+    def priority(self, value: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set layer priority."""
         self._priority = value
 
@@ -110,7 +126,7 @@ class DefaultInventoryUI(InventoryUIProtocol):
         return self._enabled
 
     @enabled.setter
-    def enabled(self, value: bool) -> None:
+    def enabled(self, value: bool) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set enabled status."""
         self._enabled = value
 
@@ -120,7 +136,7 @@ class DefaultInventoryUI(InventoryUIProtocol):
         return self._enabled
 
     @is_visible.setter
-    def is_visible(self, value: bool) -> None:
+    def is_visible(self, value: bool) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set visibility status."""
         self._enabled = value
 
@@ -179,21 +195,8 @@ class DefaultInventoryUI(InventoryUIProtocol):
             screen_width: Width of the render screen.
             screen_height: Height of the render screen.
         """
-        bar_bottom = 0
-        bar_rect = arcade.rect.LBWH(0, bar_bottom, screen_width, self.bar_height)
-        arcade.draw_rect_filled(bar_rect, (20, 24, 34, 230))
-        arcade.draw_line(0, self.bar_height, screen_width, self.bar_height, (80, 90, 110, 255), 2)
         inv_title = self.loc.t(key="ui.inventory.title", default="INVENTAR") if self.loc else "INVENTAR"
-        inv_label = f"{inv_title.upper()}:"
-        arcade.draw_text(
-            inv_label,
-            15,
-            bar_bottom + (self.bar_height // 2),
-            (180, 190, 200, 255),
-            font_size=10,
-            bold=True,
-            anchor_y="center",
-        )
+        self.layout.draw_bar_background(screen_width=screen_width, label_text=f"{inv_title.upper()}:")
 
     def draw_slot(self, *, item_id: str, rect: arcade.types.Rect, is_selected: bool) -> None:
         """Render an individual item slot and its icon or text.
@@ -203,11 +206,7 @@ class DefaultInventoryUI(InventoryUIProtocol):
             rect: Rectangular bounds for the slot.
             is_selected: True if this slot is currently active/selected.
         """
-        slot_bg = (40, 48, 64, 255) if not is_selected else (60, 70, 95, 255)
-        arcade.draw_rect_filled(rect, slot_bg)
-
-        slot_border = (255, 215, 0, 255) if is_selected else (90, 100, 120, 255)
-        arcade.draw_rect_outline(rect, slot_border, 2.0 if is_selected else 1.0)
+        self.layout.draw_slot_box(rect=rect, is_selected=is_selected)
 
         item_info: dict[str, Any] | None = self.inventory.get_item_info(item_id=item_id)
         item_name = item_info.get("name", item_id) if item_info else item_id
@@ -245,20 +244,17 @@ class DefaultInventoryUI(InventoryUIProtocol):
         hovered_info = self.inventory.get_item_info(item_id=self.hovered_item_id)
         hovered_name = hovered_info.get("name", self.hovered_item_id) if hovered_info else self.hovered_item_id
 
-        tooltip_x = self.mouse_x
-        tooltip_y = self.mouse_y + 20
-        box_w = max(80, len(hovered_name) * 7 + 10)
-        box_h = 24
-
-        bg_rect = arcade.rect.LBWH(tooltip_x, tooltip_y, box_w, box_h)
-        arcade.draw_rect_filled(bg_rect, (15, 18, 26, 230))
-        arcade.draw_rect_outline(bg_rect, (200, 180, 100, 255), 1)
+        bg_rect = self.layout.calculate_tooltip_rect(
+            position=Point(x=self.mouse_x, y=self.mouse_y),
+            text_length=len(hovered_name),
+        )
+        self.layout.draw_tooltip_box(rect=bg_rect)
 
         resolved_name = self.loc.t(key=hovered_name, default=hovered_name) if self.loc else hovered_name
         arcade.draw_text(
             resolved_name,
-            tooltip_x + (box_w // 2),
-            tooltip_y + (box_h // 2),
+            bg_rect.left + (bg_rect.width // 2),
+            bg_rect.bottom + (bg_rect.height // 2),
             (255, 255, 255, 255),
             font_size=9,
             anchor_x="center",
@@ -287,16 +283,12 @@ class DefaultInventoryUI(InventoryUIProtocol):
         try:
             self.draw_background(screen_width=screen_width, screen_height=screen_height)
 
-            start_x = 90
-            slot_height = self.bar_height - 10
-            slot_y = 5
-
             for idx, item_id in enumerate(self.inventory.items):
-                slot_x = start_x + (idx * (self.slot_width + 8))
+                slot_x = self.layout.get_slot_x(index=idx)
                 if slot_x + self.slot_width > screen_width - 15:
                     break
 
-                rect = arcade.rect.LBWH(slot_x, slot_y, self.slot_width, slot_height)
+                rect = self.layout.get_slot_rect(index=idx)
                 self.draw_slot(item_id=item_id, rect=rect, is_selected=(item_id == self.selected_item_id))
 
             if self.mouse_y > self.bar_height:
@@ -333,18 +325,11 @@ class DefaultInventoryUI(InventoryUIProtocol):
             self.hovered_item_id = None
             return False
 
-        if y > self.bar_height or y < 0:
-            self.hovered_item_id = None
-            return False
-
-        start_x = 90
-        self.hovered_item_id = None
-        for idx, item_id in enumerate(self.inventory.items):
-            slot_x = start_x + (idx * (self.slot_width + 8))
-            if slot_x <= x <= slot_x + self.slot_width:
-                self.hovered_item_id = item_id
-                break
-        return True
+        self.hovered_item_id = self.layout.hit_test(
+            position=Point(x=x, y=y),
+            items=self.inventory.items,
+        )
+        return bool(0 <= y <= self.bar_height)
 
     def on_mouse_press(self, *, x: float, y: float, button: int, modifiers: int) -> bool:
         """Handle mouse click inside bottom inventory bar.
@@ -365,14 +350,10 @@ class DefaultInventoryUI(InventoryUIProtocol):
             self.select_item(item_id=None)
             return True
 
-        start_x = 90
-        clicked_item: str | None = None
-
-        for idx, item_id in enumerate(self.inventory.items):
-            slot_x = start_x + (idx * (self.slot_width + 8))
-            if slot_x <= x <= slot_x + self.slot_width:
-                clicked_item = item_id
-                break
+        clicked_item = self.layout.hit_test(
+            position=Point(x=x, y=y),
+            items=self.inventory.items,
+        )
 
         if clicked_item:
             if clicked_item == self.selected_item_id:
@@ -408,3 +389,8 @@ class DefaultInventoryUI(InventoryUIProtocol):
             True if handled.
         """
         return False
+
+
+__all__ = [
+    "DefaultInventoryUI",
+]

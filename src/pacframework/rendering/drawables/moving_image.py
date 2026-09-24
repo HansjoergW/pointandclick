@@ -44,7 +44,7 @@ class MovingImageDrawingModel(DrawingBaseModel):
 
     @field_validator("movement", mode="before")
     @classmethod
-    def validate_movement(cls, v: Any) -> Any:
+    def validate_movement(cls, v: Any) -> Any:  # ruff: ignore[too-many-positional-arguments]
         """Parse movement dictionary into registered config model."""
         if isinstance(v, dict):
             return movement_registry.parse_config(raw_dict=v, discriminator_key="type")

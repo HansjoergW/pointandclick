@@ -15,6 +15,7 @@ from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.savegame.models import SaveMetadataModel
 from pacframework.core.savegame.save_manager import SaveGameManager
 from pacframework.presentation.ui.protocols import UIElementProtocol
+from pacframework.presentation.ui.save_slot_card import SaveSlotCardRenderer
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +56,11 @@ class SaveLoadModalUI(UIElementProtocol):
         self.screen_width = screen_width
         self.screen_height = screen_height
         self.loc = loc
+        self.card_renderer: SaveSlotCardRenderer = SaveSlotCardRenderer(
+            screen_width=screen_width,
+            screen_height=screen_height,
+            loc=loc,
+        )
 
         self.on_save_slot = on_save_slot
         self.on_load_slot = on_load_slot
@@ -74,7 +80,7 @@ class SaveLoadModalUI(UIElementProtocol):
         return self._priority
 
     @priority.setter
-    def priority(self, value: int) -> None:
+    def priority(self, value: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set layer priority."""
         self._priority = value
 
@@ -84,7 +90,7 @@ class SaveLoadModalUI(UIElementProtocol):
         return self.enabled
 
     @is_visible.setter
-    def is_visible(self, value: bool) -> None:
+    def is_visible(self, value: bool) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set visibility status."""
         self.enabled = value
 
@@ -158,24 +164,7 @@ class SaveLoadModalUI(UIElementProtocol):
         Returns:
             Arcade Rect specifying slot tile layout bounds.
         """
-        # Layout: 2 rows of 5 slots each
-        cols = 5
-        rows = 2
-        col = index % cols
-        row = 1 - (index // cols)  # row 1 top, row 0 bottom
-
-        grid_margin_x = 30
-        grid_bottom = 50
-        grid_width = self.screen_width - (2 * grid_margin_x)
-        grid_height = self.screen_height - 110
-
-        tile_width = (grid_width - (cols - 1) * 10) / cols
-        tile_height = (grid_height - (rows - 1) * 10) / rows
-
-        left = grid_margin_x + col * (tile_width + 10)
-        bottom = grid_bottom + row * (tile_height + 10)
-
-        return arcade.rect.LBWH(left, bottom, tile_width, tile_height)
+        return self.card_renderer.get_tile_rect(index=index)
 
     def on_draw(self) -> None:
         """Render the modal save/load overlay and interactive slot tiles."""
@@ -217,72 +206,18 @@ class SaveLoadModalUI(UIElementProtocol):
         for i in range(10):
             slot_id = self._get_slot_id_from_index(index=i)
             rect = self._get_tile_rect(index=i)
-            self._draw_slot_tile(slot_id=slot_id, index=i + 1, rect=rect)
+            self.card_renderer.draw_slot_card(
+                slot_id=slot_id,
+                index=i + 1,
+                rect=rect,
+                meta=self.cached_slots.get(slot_id),
+                is_selected=(self.selected_slot_id == slot_id),
+                thumbnail_tex=self._thumbnail_textures.get(slot_id),
+            )
 
         # Confirmation overlay if overwrite pending
         if self.confirm_overwrite_slot_id:
             self._draw_overwrite_prompt()
-
-    def _draw_slot_tile(self, *, slot_id: str, index: int, rect: arcade.types.Rect) -> None:
-        """Render an individual slot tile with thumbnail or placeholder."""
-        meta = self.cached_slots.get(slot_id)
-        is_selected = self.selected_slot_id == slot_id
-
-        # Background box
-        bg_color = (40, 48, 64, 230) if meta else (25, 30, 40, 200)
-        arcade.draw_rect_filled(rect, bg_color)
-
-        border_color = (255, 215, 0, 255) if is_selected else (70, 80, 100, 255)
-        border_width = 2.0 if is_selected else 1.0
-        arcade.draw_rect_outline(rect, border_color, border_width)
-
-        # Slot number badge
-        arcade.draw_text(
-            f"Slot {index:02d}",
-            rect.left + 5,
-            rect.bottom + rect.height - 12,
-            (200, 200, 200, 255),
-            font_size=8,
-            bold=True,
-        )
-
-        if meta:
-            # Thumbnail or thumbnail placeholder
-            thumb_tex = self._thumbnail_textures.get(slot_id)
-            thumb_rect = arcade.rect.LBWH(rect.left + 5, rect.bottom + 26, rect.width - 10, rect.height - 42)
-            if thumb_tex:
-                arcade.draw_texture_rect(thumb_tex, thumb_rect)
-            else:
-                arcade.draw_rect_filled(thumb_rect, (15, 20, 28, 255))
-
-            # Metadata text
-            date_str = meta.timestamp.strftime("%Y-%m-%d %H:%M")
-            arcade.draw_text(
-                meta.scene_title or meta.scene_id,
-                rect.left + 5,
-                rect.bottom + 14,
-                (240, 240, 240, 255),
-                font_size=7,
-                bold=True,
-            )
-            arcade.draw_text(
-                date_str,
-                rect.left + 5,
-                rect.bottom + 3,
-                (160, 170, 190, 255),
-                font_size=6,
-            )
-        else:
-            empty_text = self.loc.t(key="ui.save_load.empty_slot", default="[ Empty ]") if self.loc else "[ Empty ]"
-            arcade.draw_text(
-                empty_text,
-                rect.left + (rect.width // 2),
-                rect.bottom + (rect.height // 2),
-                (100, 110, 130, 255),
-                font_size=8,
-                anchor_x="center",
-                anchor_y="center",
-            )
 
     def _draw_overwrite_prompt(self) -> None:
         """Render the overwrite confirmation popup."""
@@ -453,3 +388,9 @@ class SaveLoadModalUI(UIElementProtocol):
             return True
 
         return True
+
+
+__all__ = [
+    "SaveLoadModalUI",
+    "SaveLoadMode",
+]

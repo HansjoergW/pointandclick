@@ -13,6 +13,7 @@ from pacframework.core.navigation.geometry import Drawable, Point, Polygon
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.camera_controller import CameraControllerProtocol
+from pacframework.presentation.ui.scene_debug_renderer import SceneDebugRenderer
 from pacframework.rendering.drawables.base import BaseDrawable
 from pacframework.rendering.drawables.player import PlayerDrawable
 
@@ -81,6 +82,7 @@ class SceneSection(arcade.Section):
         self._layer_textures: list[tuple[SceneryLayerModel, arcade.Texture]] = []
         self._scenery_renderers: list[tuple[DrawingModel, Drawable]] = []
         self.debug_mode: bool = False
+        self._debug_renderer: SceneDebugRenderer = SceneDebugRenderer(scene_manager=scene_manager)
 
     def _resolve_texture(self, *, rel_path: str | None) -> arcade.Texture | None:
         """Resolve a relative image path against assets_path and load Texture."""
@@ -274,76 +276,12 @@ class SceneSection(arcade.Section):
             except RuntimeError as e:
                 logger.debug("Skipping draw_foreground (no window context): %s", e)
 
-    def _draw_debug_walkbox(self, *, walkbox: Any) -> None:
-        if len(walkbox.vertices) < 3:
-            return
-        points = [(float(p.x), float(p.y)) for p in walkbox.vertices]
-        arcade.draw_polygon_outline(points, arcade.color.LIME, 2.0)
-        cx = sum(p[0] for p in points) / len(points)
-        cy = sum(p[1] for p in points) / len(points)
-        arcade.draw_text("WALKBOX", cx, cy, arcade.color.LIME, 12, anchor_x="center", anchor_y="center")
-
-    def _resolve_hotspot_debug_points(self, *, hotspot: Any) -> list[tuple[float, float]] | None:
-        offset_x, offset_y = 0.0, 0.0
-        entity = None
-        if hotspot.target_entity_id:
-            entity = self.scene_manager.get_entity(entity_id=hotspot.target_entity_id)
-            if entity:
-                offset_x, offset_y = float(entity.x), float(entity.y)
-
-        if hotspot.polygon and len(hotspot.polygon.vertices) >= 3:
-            return [(float(p.x) + offset_x, float(p.y) + offset_y) for p in hotspot.polygon.vertices]
-
-        if not entity:
-            return None
-
-        min_x, min_y, max_x, max_y = entity.get_relative_bounding_box()
-
-        return [
-            (min_x + offset_x, min_y + offset_y),
-            (max_x + offset_x, min_y + offset_y),
-            (max_x + offset_x, max_y + offset_y),
-            (min_x + offset_x, max_y + offset_y),
-        ]
-
-    def _draw_debug_hotspots(self, *, hotspots: list[Any]) -> None:
-        from pacframework.core.scene.scene_manager import evaluate_condition
-
-        for hotspot in hotspots:
-            if not evaluate_condition(condition=hotspot.visible_if, evaluator=self.scene_manager.condition_evaluator):
-                continue
-
-            points = self._resolve_hotspot_debug_points(hotspot=hotspot)
-            if not points:
-                continue
-
-            arcade.draw_polygon_outline(points, arcade.color.CYAN, 2.0)
-            cx = sum(p[0] for p in points) / len(points)
-            cy = sum(p[1] for p in points) / len(points)
-            label = f"{hotspot.id} ({hotspot.name})" if hotspot.name else hotspot.id
-            arcade.draw_text(label, cx, cy, arcade.color.CYAN, 11, anchor_x="center", anchor_y="center")
-
-    def _draw_debug_obstacles(self) -> None:
-        for obs in self.scene_manager.get_active_obstacles():
-            if len(obs.vertices) >= 3:
-                obs_points = [(float(p.x), float(p.y)) for p in obs.vertices]
-                arcade.draw_polygon_outline(obs_points, arcade.color.RED, 2.0)
-                obs_cx = sum(p[0] for p in obs_points) / len(obs_points)
-                obs_cy = sum(p[1] for p in obs_points) / len(obs_points)
-                arcade.draw_text("OBSTACLE", obs_cx, obs_cy, arcade.color.RED, 9, anchor_x="center", anchor_y="center")
-
     def draw_debug(self) -> None:
         """Render debug overlays (walkbox and hotspot outlines)."""
         scene = self.scene_manager.current_scene
         if not self.debug_mode or not scene:
             return
-
-        try:
-            self._draw_debug_walkbox(walkbox=scene.player.walkbox)
-            self._draw_debug_hotspots(hotspots=scene.hotspots)
-            self._draw_debug_obstacles()
-        except RuntimeError as e:
-            logger.debug("Skipping draw_debug (no window context): %s", e)
+        self._debug_renderer.draw_debug(scene=scene)
 
     def on_draw(self) -> None:
         """Render background layers, gameplay objects, foreground layers, and debug overlays."""
@@ -388,7 +326,7 @@ class SceneSection(arcade.Section):
             return self.scene_manager.current_scene.player.walkbox
         return None
 
-    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
+    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Handle click events: hotspot activation or player pathfinding walk.
 
         Args:
@@ -429,7 +367,7 @@ class SceneSection(arcade.Section):
             obstacles = self.scene_manager.get_active_obstacles()
             self.player.set_destination(target=click_pos, walkbox=walkbox, obstacles=obstacles)
 
-    def on_key_press(self, symbol: int, modifiers: int) -> None:
+    def on_key_press(self, symbol: int, modifiers: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Handle key press in scene section.
 
         Args:
@@ -439,10 +377,15 @@ class SceneSection(arcade.Section):
         if symbol in (arcade.key.F3, arcade.key.D):
             self.debug_mode = not self.debug_mode
 
-    def _handle_item_selected(self, event: ItemSelectedEvent) -> None:
+    def _handle_item_selected(self, event: ItemSelectedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Handle ItemSelectedEvent from EventBus to track selected inventory item."""
         self.selected_item = event.item_id
 
-    def _handle_toggle_debug_mode(self, event: ToggleDebugModeRequestedEvent) -> None:
+    def _handle_toggle_debug_mode(self, event: ToggleDebugModeRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Handle ToggleDebugModeRequestedEvent from EventBus to toggle debug overlay."""
         self.debug_mode = not self.debug_mode
+
+
+__all__ = [
+    "SceneSection",
+]

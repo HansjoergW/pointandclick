@@ -158,12 +158,51 @@ classDiagram
 
     class DefaultInventoryUI {
         +Inventory inventory
+        +InventorySlotLayout layout
         +str selected_item_id
         +select_item(item_id)
         +clear_selection()
         +get_selected_item()
         +on_draw()
         +on_mouse_press(x, y, button, modifiers)
+    }
+
+    class InventorySlotLayout {
+        +int bar_height
+        +int slot_width
+        +int slot_gap
+        +int bottom_offset
+        +calculate_slot_rect(index, screen_width)
+        +hit_test(position, num_slots, screen_width)
+        +calculate_tooltip_rect(position, text_length)
+        +draw_slot_box(rect, is_selected)
+        +draw_tooltip_box(rect)
+        +draw_bar_background(screen_width, label_text)
+    }
+
+    class SceneDebugRenderer {
+        +bool debug_mode
+        +draw_debug_overlay(walkbox, obstacles, hotspots, player, camera_controller)
+    }
+
+    class SaveSlotCardRenderer {
+        +draw_slot_card(rect, is_selected, is_hovered, metadata)
+    }
+
+    class Direction {
+        <<enumeration>>
+        NORTH
+        SOUTH
+        EAST
+        WEST
+        NORTH_EAST
+        NORTH_WEST
+        SOUTH_EAST
+        SOUTH_WEST
+        +to_vector()
+        +from_vector(dx, dy)
+        +to_angle_degrees()
+        +from_angle_degrees(degrees)
     }
 
     class DefaultMenuUI {
@@ -228,7 +267,9 @@ classDiagram
     HUDVisibilityController --> DefaultMenuUI : toggles visibility
     HUDVisibilityController --> DefaultInventoryUI : toggles visibility
     DefaultInventoryUI --> Inventory : reads item database
+    DefaultInventoryUI --> InventorySlotLayout : delegates slot layout and chrome
     SceneSection --> SceneManager : queries scene state
+    SceneSection --> SceneDebugRenderer : delegates debug overlays
     SceneSection --> PlayerDrawable : draws player via Z-ordered Drawable pipeline
     PlayerDrawable --> EntitySpriteRenderer : uses to render avatar
     PlayerCharacterEntity --> Pathfinding : calculates path waypoints

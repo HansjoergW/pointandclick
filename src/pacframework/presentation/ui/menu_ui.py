@@ -68,7 +68,7 @@ class DefaultMenuUI(MenuUIProtocol):
         return self._actions
 
     @actions.setter
-    def actions(self, value: Sequence[MenuAction]) -> None:
+    def actions(self, value: Sequence[MenuAction]) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set configurable menu actions."""
         self._actions = list(value)
 
@@ -78,7 +78,7 @@ class DefaultMenuUI(MenuUIProtocol):
         return self._bar_height
 
     @bar_height.setter
-    def bar_height(self, value: int) -> None:
+    def bar_height(self, value: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set menu bar height."""
         self._bar_height = value
 
@@ -88,7 +88,7 @@ class DefaultMenuUI(MenuUIProtocol):
         return self._priority
 
     @priority.setter
-    def priority(self, value: int) -> None:
+    def priority(self, value: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set layer priority."""
         self._priority = value
 
@@ -98,7 +98,7 @@ class DefaultMenuUI(MenuUIProtocol):
         return self._enabled
 
     @enabled.setter
-    def enabled(self, value: bool) -> None:
+    def enabled(self, value: bool) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set enabled status."""
         self._enabled = value
 
@@ -108,7 +108,7 @@ class DefaultMenuUI(MenuUIProtocol):
         return self._enabled
 
     @is_visible.setter
-    def is_visible(self, value: bool) -> None:
+    def is_visible(self, value: bool) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set visibility status."""
         self._enabled = value
 
@@ -122,7 +122,7 @@ class DefaultMenuUI(MenuUIProtocol):
         """Whether this UI element pauses gameplay (False for menu bar)."""
         return False
 
-    def _on_language_changed(self, lang_code: str = "") -> None:
+    def _on_language_changed(self, lang_code: str = "") -> None:  # ruff: ignore[too-many-positional-arguments]
         """Update default actions when language is changed."""
         self.actions = self._default_actions()
 

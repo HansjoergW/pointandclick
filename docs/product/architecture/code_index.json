@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-21T19:36:56.442847+00:00",
+  "generated_at": "2026-09-24T16:34:30.108141+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -180,7 +180,7 @@
     "src/pacframework/core/engine/asset_config.py": {
       "summary": "Asset path configuration model with automatic relative resolution and default paths.",
       "layer": "core",
-      "hash": "sha256:ca5c339d34a2caddf25a4a5df33002c94580385cebf599839d08efe661903304",
+      "hash": "sha256:58850be6055f29c1496918f6067368c4b7c225476161d01f852887c1417ce55f",
       "symbols": [
         "AssetConfig"
       ]
@@ -220,7 +220,7 @@
     "src/pacframework/core/engine/i18n_config.py": {
       "summary": "Internationalization configuration model.",
       "layer": "core",
-      "hash": "sha256:04d7959d02235e49ef82ee6f8126a19d243abcb24427f4e92699893cb04b8fe6",
+      "hash": "sha256:5055e8034fa53a65834eac157a3f8b4d64c65e551ef3dbce5cd56ccaa026a1b2",
       "symbols": [
         "I18nConfig"
       ]
@@ -368,7 +368,7 @@
     "src/pacframework/core/interactions/models.py": {
       "summary": "Data models for interactions, hotspots, and scene entrances.",
       "layer": "core",
-      "hash": "sha256:dd7634f4938a3e2f1c82af831083ce73d1fcd078bc75d77aa4a07e512e567b53",
+      "hash": "sha256:9724d5fb942b3fc30271fb91dfd182f02eb9db6a061fa74bc4a901b1b8549300",
       "symbols": [
         "EntranceModel",
         "HotspotModel"
@@ -493,7 +493,7 @@
     "src/pacframework/core/navigation/controllers/base.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:9a8e08c35649c8678cc2395ab34b5914a8cae69513e236ce3eb92919d40f6c5d",
+      "hash": "sha256:dbb91e5b6c36cb577be1c70227d5e4b42d066290d92cbac617e8e0f16b1e6252",
       "symbols": [
         "MovementController",
         "NavigableMovementController",
@@ -503,7 +503,7 @@
     "src/pacframework/core/navigation/controllers/destination.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:c355b3d93311b168d3055c25660d8f4b50a66455f02ce176cd5ba165ff56f72a",
+      "hash": "sha256:95b8291b6e9e13f4f91280ceb6650b897d10b3f9aba67430295d9b0c96a78ad7",
       "symbols": [
         "DestinationMovementConfig",
         "DestinationMovementController"
@@ -512,7 +512,7 @@
     "src/pacframework/core/navigation/controllers/ellipse.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:3578a3fe1706a6b1f757f47f7850a73257343769b80a131d71bafca56e25163b",
+      "hash": "sha256:49ea329296d78ea81f291c6a8df4e4923953054997db4de53e071c969736fd65",
       "symbols": [
         "EllipseMovementConfig",
         "EllipseMovementController"
@@ -521,7 +521,7 @@
     "src/pacframework/core/navigation/controllers/patrol.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:1cb63caf09f3c7bcc8b82f4b45ff97b09b65d51f4e30eb09b98781b0033bc06b",
+      "hash": "sha256:a03f1a970647fbebd15bcef25413d8e9aab57ef9f9b1b132d6f1486f978d9c1b",
       "symbols": [
         "PatrolMovementConfig",
         "PatrolMovementController"
@@ -530,16 +530,24 @@
     "src/pacframework/core/navigation/controllers/stationary.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:1abe9d788666afdf7a6566b44b444274795f006419d6ce5abf25ede642f93a91",
+      "hash": "sha256:056fe9ec24414efdf60aa0c51be32fe274c007e75b7d54a4379a7d2326013a31",
       "symbols": [
         "StationaryMovementConfig",
         "StationaryMovementController"
       ]
     },
+    "src/pacframework/core/navigation/direction.py": {
+      "summary": "Direction representation and angle calculation for scene navigation and character orientation.",
+      "layer": "core",
+      "hash": "sha256:bd388ae399419f1db09acf971b6cedfef38b232433e3fee7ec881c887ad0d279",
+      "symbols": [
+        "Direction"
+      ]
+    },
     "src/pacframework/core/navigation/geometry.py": {
       "summary": "Geometry classes for point and polygon operations.",
       "layer": "core",
-      "hash": "sha256:8fb1292ec0b77cd2d4c077f46b4079f0f6c0971be3d6c78d06f930de9123d67d",
+      "hash": "sha256:1f41696f39a06f4df817b0756a355019e6c5f6d3263f6c06eaf0a738f36a9214",
       "symbols": [
         "BoundingBox",
         "Dimension",
@@ -667,17 +675,33 @@
     "src/pacframework/core/registries/input.py": {
       "summary": "Input Action Registry and Keybinding Management.",
       "layer": "core",
-      "hash": "sha256:51392c27ce30e5f50643a8f07af7604efcde4013b55f5645e6bc1e5cee7e2b20",
+      "hash": "sha256:5f94a28e13a6572b39bcfc037e4dd5237ac8ee0ac796b31a9dfd8869fff74094",
       "symbols": [
         "InputActionContext",
+        "InputActionHandler",
         "InputActionRegistry",
         "KeyBinding",
+        "MOD_ALT",
+        "MOD_CTRL",
+        "MOD_SHIFT",
         "handle_quick_load",
         "handle_quick_save",
         "handle_toggle_debug",
         "handle_toggle_fullscreen",
         "handle_toggle_pause",
+        "input_action_registry",
         "register_input_action"
+      ]
+    },
+    "src/pacframework/core/registries/key_mapping.py": {
+      "summary": "Key mapping tables, modifier bitmasks, and chord string parsing for input actions.",
+      "layer": "core",
+      "hash": "sha256:f098036df438732d78b1e5d36eb0faa102ca269533425db5eb459b32eb3c67d5",
+      "symbols": [
+        "KeyBinding",
+        "MOD_ALT",
+        "MOD_CTRL",
+        "MOD_SHIFT"
       ]
     },
     "src/pacframework/core/registries/movement.py": {
@@ -742,7 +766,7 @@
     "src/pacframework/core/scene/entities.py": {
       "summary": "Character classes — Manages positioning, movement, animations, and rendering.",
       "layer": "core",
-      "hash": "sha256:84c38b74edcb284e39b8f8f29a5988ad7fa5dc765d2d30a7216631d7f812e32f",
+      "hash": "sha256:bca8699c4a8726734ad3ceaffc7c661a47083736fdb8a141df16b9d2149ba677",
       "symbols": [
         "Entity",
         "MovingEntity",
@@ -965,7 +989,7 @@
     "src/pacframework/presentation/ui/arcade_gui_element.py": {
       "summary": "Arcade GUI Element Adapter — Adapts arcade.gui.UIManager to UIElementProtocol.",
       "layer": "presentation",
-      "hash": "sha256:ff318f017ed1f789958266debc4f32d48156c648528b68c12267ada524482fea",
+      "hash": "sha256:2c6f7f5e9518aa99c4c9003a8d6f827d03809ea73fa47bfead20319ec0a9cb5e",
       "symbols": [
         "ArcadeGUIElement"
       ]
@@ -981,7 +1005,7 @@
     "src/pacframework/presentation/ui/dialog_ui.py": {
       "summary": "Dialog Textbox UI — Renders dialog overlays and speaker names.",
       "layer": "presentation",
-      "hash": "sha256:e305522581516964c7d9e7c4bf21cc0e6e1e476ad658d4066883438100c587ed",
+      "hash": "sha256:b95045bcd3d9dfc98f3cf34a33314f4a6dd27757a160f9330a20a17c9e3f447f",
       "symbols": [
         "DefaultDialogUI"
       ]
@@ -994,10 +1018,18 @@
         "HUDVisibilityController"
       ]
     },
+    "src/pacframework/presentation/ui/inventory_layout.py": {
+      "summary": "Inventory slot layout engine and coordinate hit-testing.",
+      "layer": "presentation",
+      "hash": "sha256:fbcb6783ff122312df30b7eedc89c31776653668370a8879538a4afb476d608b",
+      "symbols": [
+        "InventorySlotLayout"
+      ]
+    },
     "src/pacframework/presentation/ui/inventory_ui.py": {
       "summary": "Inventory UI Bar — Renders player inventory items in a bottom screen overlay.",
       "layer": "presentation",
-      "hash": "sha256:0aa2c6d268000412c1bbfaff31d83501d1075fab9f1744458a9e6bfd9f84e3c1",
+      "hash": "sha256:7aa3e226d514ddb3ff35b94defb082967110dcc35f6cada5784f6659fb36b335",
       "symbols": [
         "DefaultInventoryUI"
       ]
@@ -1013,7 +1045,7 @@
     "src/pacframework/presentation/ui/menu_ui.py": {
       "summary": "Menu UI Bar — Renders a top menu bar overlay with configurable actions.",
       "layer": "presentation",
-      "hash": "sha256:7557abbfb72065b528f294748d8ab307cf4a045f58e21785acda511433eed1e7",
+      "hash": "sha256:c2ddc8c7e6f37b24dd96334bbc359f67566d77e6fdff4ca7bf82b9a3c41d2dff",
       "symbols": [
         "DefaultMenuUI"
       ]
@@ -1029,7 +1061,7 @@
     "src/pacframework/presentation/ui/pause_dialog.py": {
       "summary": "Pause Modal Dialog UI — Renders a modal pause overlay pausing background gameplay.",
       "layer": "presentation",
-      "hash": "sha256:497d06a2ae63c57274643f1c6ef9d5ba05e6e68930656b77c1ade10796fb4ad4",
+      "hash": "sha256:e46fd50e9f7268b3955d2a5df7972d852bf8f163e2d7e704c5c1ab8d32b4fea4",
       "symbols": [
         "PauseModalUI"
       ]
@@ -1037,7 +1069,7 @@
     "src/pacframework/presentation/ui/protocols.py": {
       "summary": "Protocols defining UI component interfaces in the presentation layer.",
       "layer": "presentation",
-      "hash": "sha256:9dfc3605235ef5e9572ceb345f70e121be9755a045d6178689df5d4cfda8b148",
+      "hash": "sha256:332e56cac642aa998fdc1b3cf395f6ca58e5c9dfeff9400a0be3d9d28c531446",
       "symbols": [
         "DialogUIProtocol",
         "InventoryUIProtocol",
@@ -1048,16 +1080,32 @@
     "src/pacframework/presentation/ui/save_load_dialog.py": {
       "summary": "Save/Load Modal Dialog UI — Renders a 10-slot save and load modal overlay.",
       "layer": "presentation",
-      "hash": "sha256:ff4aa0c6510e625f9b5c9ca043525a1c54bbc09dde96279ff71377c0d8409c51",
+      "hash": "sha256:49ee336ed984a815fc807f52493f3a4570fe4809220c10518812f6b5135667a5",
       "symbols": [
         "SaveLoadModalUI",
         "SaveLoadMode"
       ]
     },
+    "src/pacframework/presentation/ui/save_slot_card.py": {
+      "summary": "Save slot card rendering and layout calculations for save/load dialogs.",
+      "layer": "presentation",
+      "hash": "sha256:06dd3b4907af9984a6823b1cc5c8d595082ce2bb7fe3cb15dd88c6a7cfecc24d",
+      "symbols": [
+        "SaveSlotCardRenderer"
+      ]
+    },
+    "src/pacframework/presentation/ui/scene_debug_renderer.py": {
+      "summary": "Debug visualization renderer for scenes (walkboxes, hotspots, obstacles).",
+      "layer": "presentation",
+      "hash": "sha256:216686e3693d9dd346b761bf1b24d1b4cf438018fcfbbc93c9ba335f86796b83",
+      "symbols": [
+        "SceneDebugRenderer"
+      ]
+    },
     "src/pacframework/presentation/ui/scene_section.py": {
       "summary": "Scene Section — Manages scene rendering and interaction within an Arcade View.",
       "layer": "presentation",
-      "hash": "sha256:1c2fe0c691570fd2bd94907b022dc696de203ba534528b8720046ced60ddb675",
+      "hash": "sha256:62c4eb3e41cc2cd7a684e540444a59998e69c66a9d095437c14ede3214463c91",
       "symbols": [
         "SceneSection"
       ]
@@ -1082,7 +1130,7 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:94d2b6ba32aa2ee3f4d45d54ca129d8f857909fc2db637c7bc9eb644b2afd00c",
+      "hash": "sha256:a99e5a952b9748f1687f9f4632b0c35a38c92a7bc2fa7986e96ae19a75cb650b",
       "symbols": [
         "PACGameplayView"
       ]
@@ -1149,7 +1197,7 @@
     "src/pacframework/rendering/drawables/animated_sprite.py": {
       "summary": "Animated sprite scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:c36f4f365b2c655790f0c10e5e81cff685fc3a43f41695a1444f7a1af8b13117",
+      "hash": "sha256:2d95ca72990794dfd04c4f2440ead8e57a1a85adb485d959c7bdd4710f41df37",
       "symbols": [
         "AnimatedSpriteDrawable",
         "AnimatedSpriteDrawingModel"
@@ -1166,7 +1214,7 @@
     "src/pacframework/rendering/drawables/moving_image.py": {
       "summary": "Moving image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:d691b11339af44b6d646546484f30a6998be5ccaa2a31d3782c3ab0df23c9c19",
+      "hash": "sha256:c28ad6d2febd261fb1eab1dfd0df2c3b836eb341816581c7a05ec799dbea83a2",
       "symbols": [
         "MovingImageDrawable",
         "MovingImageDrawingModel"

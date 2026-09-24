@@ -202,7 +202,7 @@ class MovingEntity(Entity):
         return self.movement_controller.waypoints
 
     @waypoints.setter
-    def waypoints(self, value: list[Point]) -> None:
+    def waypoints(self, value: list[Point]) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set waypoints on the active movement controller."""
         self.movement_controller.waypoints = value
 
@@ -212,7 +212,7 @@ class MovingEntity(Entity):
         return self.movement_controller.on_arrival
 
     @on_arrival.setter
-    def on_arrival(self, value: Callable[[], None] | None) -> None:
+    def on_arrival(self, value: Callable[[], None] | None) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set the on_arrival callback on the active movement controller."""
         self.movement_controller.on_arrival = value
 
@@ -222,7 +222,7 @@ class MovingEntity(Entity):
         return Direction.from_radians(angle_rad=self.facing_angle)
 
     @current_direction.setter
-    def current_direction(self, direction: Direction | str) -> None:
+    def current_direction(self, direction: Direction | str) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set cardinal direction directly via Direction enum or string alias."""
         dir_enum = Direction.from_str(value=direction) if isinstance(direction, str) else direction
         self.facing_angle = dir_enum.to_radians()

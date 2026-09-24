@@ -233,7 +233,7 @@ class PACGameplayView(arcade.View):
             default_binding="F9",
         )
 
-    def _handle_toggle_pause(self, event: TogglePauseRequestedEvent) -> None:
+    def _handle_toggle_pause(self, event: TogglePauseRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         pause_dialog = self.ui_manager.get_element_by_type(element_type=PauseModalUI)
         if pause_dialog is not None:
             if pause_dialog.is_open:
@@ -244,27 +244,27 @@ class PACGameplayView(arcade.View):
                 self.ui_manager.push_modal(modal=pause_dialog)
                 self.event_bus.publish(event=PauseStateChangedEvent(is_paused=True))
 
-    def _handle_toggle_fullscreen(self, event: ToggleFullscreenRequestedEvent) -> None:
+    def _handle_toggle_fullscreen(self, event: ToggleFullscreenRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         if self.window is not None:
             self.window.set_fullscreen(not self.window.fullscreen)
             self._setup_cameras()
 
-    def _handle_quit_game(self, event: QuitGameRequestedEvent) -> None:
+    def _handle_quit_game(self, event: QuitGameRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         if self.window is not None:
             self.window.close()
 
-    def _handle_open_dialog(self, event: OpenDialogRequestedEvent) -> None:
+    def _handle_open_dialog(self, event: OpenDialogRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         if event.dialog_type == DialogType.PAUSE:
             self._handle_toggle_pause(event=TogglePauseRequestedEvent())
 
-    def _handle_camera_zoom(self, event: CameraZoomRequestedEvent) -> None:
+    def _handle_camera_zoom(self, event: CameraZoomRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         if event.target_entity_id:
             ent = self.scene_manager.get_entity(entity_id=event.target_entity_id)
             if ent:
                 self.camera_controller.set_target(target=ent)
         self.camera_controller.zoom_to(target_zoom=event.target_zoom, duration=event.duration)
 
-    def _handle_camera_reset(self, event: CameraResetRequestedEvent) -> None:
+    def _handle_camera_reset(self, event: CameraResetRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         if self.player:
             self.camera_controller.set_target(target=self.player)
         self.camera_controller.reset_zoom(duration=event.duration)
@@ -302,7 +302,7 @@ class PACGameplayView(arcade.View):
             except Exception as e:
                 logger.warning("Could not load Ink story: %s", e)
 
-    def on_update(self, delta_time: float) -> None:
+    def on_update(self, delta_time: float) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Update game state, player movement, scenery animations and cutscenes.
 
         Args:
@@ -375,7 +375,7 @@ class PACGameplayView(arcade.View):
             clamp=True,
         )
 
-    def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:
+    def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Handle mouse motion by updating HUD visibility and dispatching GUI motion events.
 
         Args:
@@ -402,7 +402,7 @@ class PACGameplayView(arcade.View):
             self.gui_camera.use()
         self.ui_manager.draw()
 
-    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:
+    def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Delegate unprojected mouse press events with modal/priority routing.
 
         Args:
@@ -425,7 +425,7 @@ class PACGameplayView(arcade.View):
         # 3. Dispatch to Scene Section
         self.scene_section.on_mouse_press(world_x, world_y, button, modifiers)
 
-    def on_mouse_release(self, x: float, y: float, button: int, modifiers: int) -> None:
+    def on_mouse_release(self, x: float, y: float, button: int, modifiers: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Delegate unprojected mouse release events.
 
         Args:
@@ -442,7 +442,7 @@ class PACGameplayView(arcade.View):
 
         self.scene_section.on_mouse_release(round(world_x), round(world_y), button, modifiers)
 
-    def on_resize(self, width: int, height: int) -> None:
+    def on_resize(self, width: int, height: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Handle window resize events by recomputing letterbox viewports and camera properties.
 
         Args:
@@ -451,7 +451,7 @@ class PACGameplayView(arcade.View):
         """
         self._setup_cameras()
 
-    def on_key_press(self, symbol: int, modifiers: int) -> None:
+    def on_key_press(self, symbol: int, modifiers: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Delegate keyboard events (modal dialogue advance, save/load shortcuts, debug toggles).
 
         Args:

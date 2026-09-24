@@ -37,7 +37,7 @@ class AssetConfig(BaseModel):
 
     @model_validator(mode="before")
     @classmethod
-    def _resolve_paths(cls, data: Any) -> Any:
+    def _resolve_paths(cls, data: Any) -> Any:  # ruff: ignore[too-many-positional-arguments]
         """Resolve all paths relative to assets_dir and apply standard conventions.
 
         Raises:

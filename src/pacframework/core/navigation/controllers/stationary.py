@@ -70,6 +70,6 @@ class StationaryMovementController(MovementController):
         return [self.position]
 
     @waypoints.setter
-    def waypoints(self, value: list[Point]) -> None:
+    def waypoints(self, value: list[Point]) -> None:  # ruff: ignore[too-many-positional-arguments]
         if value:
             self.position = value[0]

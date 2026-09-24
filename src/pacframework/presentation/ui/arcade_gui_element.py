@@ -57,7 +57,7 @@ class ArcadeGUIElement(UIElementProtocol):
         return self._priority
 
     @priority.setter
-    def priority(self, value: int) -> None:
+    def priority(self, value: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set layer priority."""
         self._priority = value
 
@@ -67,7 +67,7 @@ class ArcadeGUIElement(UIElementProtocol):
         return self._is_visible
 
     @is_visible.setter
-    def is_visible(self, value: bool) -> None:
+    def is_visible(self, value: bool) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set visibility status and sync UIManager enabled state."""
         self._is_visible = value
         if value:
@@ -81,7 +81,7 @@ class ArcadeGUIElement(UIElementProtocol):
         return self._is_modal
 
     @is_modal.setter
-    def is_modal(self, value: bool) -> None:
+    def is_modal(self, value: bool) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set modal status."""
         self._is_modal = value
 
@@ -91,7 +91,7 @@ class ArcadeGUIElement(UIElementProtocol):
         return self._pauses_gameplay
 
     @pauses_gameplay.setter
-    def pauses_gameplay(self, value: bool) -> None:
+    def pauses_gameplay(self, value: bool) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set whether element pauses gameplay updates."""
         self._pauses_gameplay = value
 

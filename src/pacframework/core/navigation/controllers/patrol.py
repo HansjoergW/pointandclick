@@ -59,7 +59,7 @@ class PatrolMovementController(MovementController):
         return self._waypoints
 
     @waypoints.setter
-    def waypoints(self, value: list[Point]) -> None:
+    def waypoints(self, value: list[Point]) -> None:  # ruff: ignore[too-many-positional-arguments]
         self._waypoints = list(value)
 
     @property
