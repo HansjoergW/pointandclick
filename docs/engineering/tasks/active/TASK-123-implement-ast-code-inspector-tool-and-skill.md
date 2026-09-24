@@ -72,13 +72,13 @@ This task is structured into three clear Work Packages (WPs):
   - Comprehensive unit tests in `tests/functional/scripts/test_inspect_ast.py` covering signatures, methods, nested functions, docstrings, and not-found scenarios.
 
 #### WP 2: Structural & Semantic Analysis (`subclasses` & `callers`)
-- [ ] **Subcommand `subclasses`:**
+- [x] **Subcommand `subclasses`:**
   - `poetry run python scripts/inspect_ast.py subclasses <base_class> [--path PATH]`
   - Scans Python files under the specified directory path (defaults to workspace `src/` and `demo_game/src/`) and returns all classes inheriting from `<base_class>` with their file paths and line numbers.
-- [ ] **Subcommand `callers`:**
+- [x] **Subcommand `callers`:**
   - `poetry run python scripts/inspect_ast.py callers <symbol_name> [--path PATH]`
   - Identifies call sites/references across the specified codebase directory using AST call node visitation and semantic resolution.
-- [ ] **Unit Tests (WP 2):**
+- [x] **Unit Tests (WP 2):**
   - Tests covering inheritance hierarchy discovery and caller detection across multi-file test fixture structures.
 
 #### WP 3: Integration (Skill, Agent Constitution & QA)
@@ -105,10 +105,12 @@ This task is structured into three clear Work Packages (WPs):
   - Implemented `_format_signature_header` preserving complete multi-line keyword-only argument signatures and return annotations.
   - Implemented `get_signature_markdown` and `get_body_markdown` outputting clean Markdown blocks with line anchors `[L<start>-L<end>]`.
   - Created functional test suite in `tests/functional/scripts/test_inspect_ast.py` verifying signatures, methods, bodies, and missing symbol errors.
-- **Work Package 2 (WP 2): Structural & Cross-File Symbol Analysis** [PENDING]
-  - Implement AST traversal for `subclasses`.
-  - Implement AST / Rope caller resolution for `callers`.
-  - Add test fixtures and test cases for cross-file queries in `test_inspect_ast.py`.
+- **Work Package 2 (WP 2): Structural & Cross-File Symbol Analysis** [COMPLETED]
+  - Implemented `_matches_base_name` and `_find_subclasses_in_tree` supporting direct and attribute-qualified base class matching.
+  - Implemented `find_subclasses_markdown` scanning files with deterministic Markdown report formatting.
+  - Implemented `_matches_call_target` and `find_callers_markdown` identifying AST `Call` sites with line numbers and trimmed code snippets across files.
+  - Extended CLI with `subclasses` and `callers` subcommands with configurable `--path`.
+  - Added multi-file fixture functional tests in `tests/functional/scripts/test_inspect_ast.py`.
 - **Work Package 3 (WP 3): Skill Creation, Constitution Alignment & QA Gate** [PENDING]
   - Author `.agents/skills/inspect-ast/SKILL.md`.
   - Update `.agents/AGENTS.md` (Guidance on token efficiency via AST inspection).

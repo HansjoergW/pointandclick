@@ -151,3 +151,81 @@ def test_inspect_ast_symbol_not_found(tmp_path: Path) -> None:
 
     assert res.returncode != 0
     assert "not found" in res.stderr.lower() or "not found" in res.stdout.lower()
+
+
+def test_inspect_ast_subclasses(tmp_path: Path) -> None:
+    """Test finding all subclasses of a given base class."""
+    pkg = tmp_path / "mypkg"
+    pkg.mkdir()
+
+    base_file = pkg / "base.py"
+    base_file.write_text("class BaseEntity:\n    pass\n", encoding="utf-8")
+
+    child_file_a = pkg / "hero.py"
+    child_file_a.write_text(
+        "from mypkg.base import BaseEntity\n\nclass HeroEntity(BaseEntity):\n    pass\n",
+        encoding="utf-8",
+    )
+
+    child_file_b = pkg / "npc.py"
+    child_file_b.write_text(
+        "import mypkg.base as b\n\nclass NpcEntity(b.BaseEntity):\n    pass\n",
+        encoding="utf-8",
+    )
+
+    unrelated_file = pkg / "other.py"
+    unrelated_file.write_text("class UnrelatedClass:\n    pass\n", encoding="utf-8")
+
+    cmd = [
+        sys.executable,
+        str(SCRIPT_PATH),
+        "subclasses",
+        "BaseEntity",
+        "--path",
+        str(pkg),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+
+    assert "HeroEntity" in res.stdout
+    assert "NpcEntity" in res.stdout
+    assert "UnrelatedClass" not in res.stdout
+    assert "hero.py" in res.stdout
+    assert "npc.py" in res.stdout
+
+
+def test_inspect_ast_callers(tmp_path: Path) -> None:
+    """Test discovering call sites of a symbol across files."""
+    pkg = tmp_path / "service"
+    pkg.mkdir()
+
+    svc_file = pkg / "calculator.py"
+    svc_file.write_text(
+        "def compute_tax(*, amount: float) -> float:\n    return amount * 0.2\n",
+        encoding="utf-8",
+    )
+
+    client_a = pkg / "client_a.py"
+    client_a.write_text(
+        "from service.calculator import compute_tax\n\ndef run():\n    tax = compute_tax(amount=100.0)\n",
+        encoding="utf-8",
+    )
+
+    client_b = pkg / "client_b.py"
+    client_b.write_text(
+        "import service.calculator\n\ndef process():\n    res = service.calculator.compute_tax(amount=50.0)\n",
+        encoding="utf-8",
+    )
+
+    cmd = [
+        sys.executable,
+        str(SCRIPT_PATH),
+        "callers",
+        "compute_tax",
+        "--path",
+        str(pkg),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+
+    assert "client_a.py" in res.stdout
+    assert "client_b.py" in res.stdout
+    assert "compute_tax" in res.stdout

@@ -144,6 +144,99 @@ def get_body_markdown(*, file_path: Path, symbol_name: str) -> str:
     return "\n".join(lines)
 
 
+def _matches_base_name(*, base_node: ast.expr, target_base: str) -> bool:
+    """Check if an AST base expression matches the target base class name."""
+    if isinstance(base_node, ast.Name):
+        return base_node.id == target_base
+    if isinstance(base_node, ast.Attribute):
+        return base_node.attr == target_base
+    return False
+
+
+def _find_subclasses_in_tree(*, tree: ast.Module, base_class: str, file_path: Path) -> list[tuple[str, Path, int]]:
+    """Find all classes in an AST tree inheriting from base_class."""
+    found: list[tuple[str, Path, int]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ClassDef):
+            continue
+        for base in node.bases:
+            if _matches_base_name(base_node=base, target_base=base_class):
+                found.append((node.name, file_path, node.lineno))
+                break
+    return found
+
+
+def find_subclasses_markdown(*, search_path: Path, base_class: str) -> str:
+    """Scan all Python files under search_path for classes inheriting from base_class."""
+    matches: list[tuple[str, Path, int]] = []
+
+    files = [search_path] if search_path.is_file() else list(search_path.rglob("*.py"))
+    for py_file in sorted(files):
+        try:
+            content = py_file.read_text(encoding="utf-8")
+            tree = ast.parse(content, filename=str(py_file))
+        except (SyntaxError, UnicodeDecodeError):
+            continue
+        matches.extend(_find_subclasses_in_tree(tree=tree, base_class=base_class, file_path=py_file))
+
+    lines: list[str] = [
+        f"### Subclasses of `{base_class}`",
+        f"- **Search Path:** `{search_path}`",
+        f"- **Matches Found:** {len(matches)}",
+        "",
+    ]
+    if not matches:
+        lines.append(f"_No subclasses of `{base_class}` found._")
+    else:
+        for class_name, file_path, lineno in matches:
+            lines.append(f"- **`{class_name}`** -> `{file_path}` [L{lineno}]")
+
+    return "\n".join(lines)
+
+
+def _matches_call_target(*, func_node: ast.expr, symbol_name: str) -> bool:
+    """Check if a Call node target matches the queried symbol name."""
+    if isinstance(func_node, ast.Name):
+        return func_node.id == symbol_name
+    if isinstance(func_node, ast.Attribute):
+        return func_node.attr == symbol_name
+    return False
+
+
+def find_callers_markdown(*, search_path: Path, symbol_name: str) -> str:
+    """Scan Python files under search_path for AST Call sites of symbol_name."""
+    matches: list[tuple[Path, int, str]] = []
+
+    files = [search_path] if search_path.is_file() else list(search_path.rglob("*.py"))
+    for py_file in sorted(files):
+        try:
+            content = py_file.read_text(encoding="utf-8")
+            tree = ast.parse(content, filename=str(py_file))
+            source_lines = content.splitlines()
+        except (SyntaxError, UnicodeDecodeError):
+            continue
+
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and _matches_call_target(func_node=node.func, symbol_name=symbol_name):
+                line_idx = node.lineno - 1
+                snippet = source_lines[line_idx].strip() if 0 <= line_idx < len(source_lines) else ""
+                matches.append((py_file, node.lineno, snippet))
+
+    lines: list[str] = [
+        f"### Callers of `{symbol_name}`",
+        f"- **Search Path:** `{search_path}`",
+        f"- **Call Sites Found:** {len(matches)}",
+        "",
+    ]
+    if not matches:
+        lines.append(f"_No call sites found for `{symbol_name}`._")
+    else:
+        for file_path, lineno, snippet in matches:
+            lines.append(f"- `{file_path}` [L{lineno}]: `{snippet}`")
+
+    return "\n".join(lines)
+
+
 def main() -> int:
     """CLI entry point for AST Code Inspector."""
     parser = argparse.ArgumentParser(
@@ -162,16 +255,37 @@ def main() -> int:
     body_parser.add_argument("path", help="Path to Python file or module.")
     body_parser.add_argument("symbol", help="Symbol name (e.g. MyClass or MyClass.my_method).")
 
+    # Subcommand: subclasses
+    sub_parser = subparsers.add_parser("subclasses", help="Find all subclasses inheriting from a base class.")
+    sub_parser.add_argument("base_class", help="Name of the base class.")
+    sub_parser.add_argument("--path", default="src", help="Directory or file path to search (default: src).")
+
+    # Subcommand: callers
+    callers_parser = subparsers.add_parser("callers", help="Find all AST call sites of a symbol.")
+    callers_parser.add_argument("symbol", help="Name of the function or method.")
+    callers_parser.add_argument("--path", default="src", help="Directory or file path to search (default: src).")
+
     args = parser.parse_args()
 
     try:
-        file_path = _resolve_file_path(raw_path=args.path)
         if args.command == "signature":
+            file_path = _resolve_file_path(raw_path=args.path)
             output = get_signature_markdown(file_path=file_path, symbol_name=args.symbol)
             print(output)
             return 0
         if args.command == "body":
+            file_path = _resolve_file_path(raw_path=args.path)
             output = get_body_markdown(file_path=file_path, symbol_name=args.symbol)
+            print(output)
+            return 0
+        if args.command == "subclasses":
+            search_path = Path(args.path)
+            output = find_subclasses_markdown(search_path=search_path, base_class=args.base_class)
+            print(output)
+            return 0
+        if args.command == "callers":
+            search_path = Path(args.path)
+            output = find_callers_markdown(search_path=search_path, symbol_name=args.symbol)
             print(output)
             return 0
         raise ValueError(f"Unknown command '{args.command}'")
