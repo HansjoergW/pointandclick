@@ -155,9 +155,9 @@ This task resolves these issues:
 
 #### Documentation & Guidelines
 - [x] `docs/engineering/guidelines/code/test_structure_guideline.md` (Rule CDE-TST-011)
-- [ ] `.agents/AGENTS.md`
-- [ ] `.agents/skills/implement-functional-test/SKILL.md`
-- [ ] `.agents/skills/compliance-check/SKILL.md`
+- [x] `.agents/AGENTS.md`
+- [x] `.agents/skills/implement-functional-test/SKILL.md`
+- [x] `.agents/skills/compliance-check/SKILL.md`
 - [ ] `.agents/skills/analyze-task-efficiency/SKILL.md`
 - [ ] `.agents/skills/init-session/SKILL.md`
 
@@ -174,6 +174,10 @@ This task resolves these issues:
   - Refactored oversized `tests/compliance/architecture/test_layers.py` (448 lines) into `test_layers_cleanliness.py` (190 lines) and `test_layers_dependencies.py` (260 lines).
   - Refactored oversized `tests/functional/integration/game/views/test_gameplay_loop.py` (406 lines) by extracting camera integration tests into `test_gameplay_camera.py` (112 lines), bringing `test_gameplay_loop.py` down to 322 lines.
   - Verified 100% pass on all new/refactored test modules with Pyright, Ruff, and Pytest.
+- **WP3 Completed:**
+  - Registered `docs/product/architecture/test_index.json` in `.agents/AGENTS.md` under Core Engine Framework resources.
+  - Updated `.agents/skills/implement-functional-test/SKILL.md` to mandate consulting `test_index.json` and adhering to `CDE-TST-011`.
+  - Updated `.agents/skills/compliance-check/SKILL.md` to reference `code_index.json` and `test_index.json`.
 
 ---
 

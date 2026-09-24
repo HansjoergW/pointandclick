@@ -22,6 +22,7 @@ This is a data-driven **Point & Click Adventure Engine** built using **Python (A
 To locate information and resources quickly, refer to this mapping:
 - **Core Engine Framework:** `src/pacframework/`
   - *Codebase Symbol Index:* [code_index.json](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/code_index.json) (Fast AST symbol, docstring, and layer lookup; ALWAYS consult before exploratory file reading)
+  - *Test Codebase Index:* [test_index.json](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/test_index.json) (Fast test case, compliance rule, and test suite lookup; consult before reading test files)
   - *Engine Configuration:* [game_config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py)
   - *Scene Management:* [scene_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/scene/scene_manager.py)
   - *Inventory & Items:* [inventory_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/inventory/inventory_manager.py)
