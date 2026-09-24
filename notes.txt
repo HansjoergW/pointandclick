@@ -16,11 +16,7 @@ next steps:
 
 - überprüfen von test_gameplay_view: ist da jetzt eventuell noch etwas viel drinnen?
 
-- in ASE Framework: 
-  - wir benötigen noch eine Bestpractice
-    für eine Baseline Definition um die Efficiency zu messen.
-    Als BAsis könnten jetzt Metriken dienen, die wir im Efficiency Skill messen.
-  - Code Index aufbauen?
+- max codesize ausnahmen bereinigen
 
 Sonst:
 

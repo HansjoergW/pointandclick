@@ -47,14 +47,15 @@ references:
 ### 1. Goal
 Repeated file inspection of test modules by AI agents creates substantial token consumption and orientation latency across tasks. Furthermore, while production modules under `src/` are capped at 400 lines (rule `CDE-PYT-018`), test files have grown unchecked (e.g. `test_layers.py` at 448 lines), risking monolithic, hard-to-maintain test suites.
 
-This task resolves both issues:
-1. **Automated Test Codebase Index (`docs/engineering/test_index.json`):** Provide a machine-readable index mapping all test modules under `tests/` to their test category (`compliance`, `unit`, `integration`, `e2e`, `skills`), docstring summary, test classes/functions, referenced compliance markers (`@pytest.mark.compliance`), and content SHA-256 hash, integrated into the pre-check pipeline of `run_qa.py`.
+This task resolves these issues:
+1. **Automated Test Codebase Index (`docs/product/architecture/test_index.json`):** Provide a machine-readable index mapping all test modules under `tests/` to their test category (`compliance`, `unit`, `integration`, `e2e`, `skills`), docstring summary, test classes/functions, referenced compliance markers (`@pytest.mark.compliance`), and content SHA-256 hash, placed side-by-side with `code_index.json` and integrated into the pre-check pipeline of `run_qa.py`.
 2. **Test Module Size Limits & Guideline (`CDE-TST-011`):** Enforce a 400-line ceiling for test modules under `tests/`. Refactor existing oversized test modules (`test_layers.py` and `test_gameplay_loop.py`) into cohesive, scenario-focused test modules so zero whitelist exceptions are needed.
-3. **Agent Directives & Test Skills Alignment:** Register `docs/engineering/test_index.json` in `.agents/AGENTS.md` and test-related skills as the primary lookup resource before reading test files.
+3. **Agent Directives & Test Skills Alignment:** Register `docs/product/architecture/test_index.json` in `.agents/AGENTS.md` and test-related skills as the primary lookup resource before reading test files.
+4. **Index Utilization Metrics in `analyze-task-efficiency`:** Track and report how frequently agents consult `code_index.json` and `test_index.json` during tasks to measure index adoption and detect tasks with high orientation friction that failed to leverage the indices.
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] **Test Codebase Index Generation:**
-  - `docs/engineering/test_index.json` is generated via a dedicated/extended script (`scripts/update_test_index.py` or integrated into `update_code_index.py`).
+  - `docs/product/architecture/test_index.json` is generated via a dedicated script (`scripts/update_test_index.py`).
   - The index extracts:
     - Test category (`compliance`, `unit`, `integration`, `e2e`, `skills`).
     - Docstring summary of the test module.
@@ -73,17 +74,22 @@ This task resolves both issues:
     - `tests/compliance/architecture/test_layers.py` (448 lines) split into focused modules (e.g. `test_layers_cleanliness.py` and `test_layers_dependencies.py`).
     - `tests/functional/integration/game/views/test_gameplay_loop.py` (405 lines) split or refactored into focused scenario tests.
 - [ ] **Agentic Guidelines & Documentation:**
-  - `.agents/AGENTS.md` (Directory & Resource Mapping) includes `docs/engineering/test_index.json`.
+  - `.agents/AGENTS.md` (Directory & Resource Mapping) includes `docs/product/architecture/test_index.json`.
   - Skills `implement-functional-test` and `compliance-check` reference `test_index.json` to prevent blind test file inspections.
+- [ ] **Index Utilization Tracking in `analyze-task-efficiency`:**
+  - `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py` tracks inspections of `code_index.json` and `test_index.json`.
+  - Reports include `code_index_inspections` and `test_index_inspections` metrics in text and JSON outputs.
+  - Automated recommendations trigger if orientation overhead is high without index usage.
+  - Associated tests in `tests/functional/skills/` are updated and pass.
 - [ ] Full quality gate passes: `poetry run python run_qa.py` exits 0 with 100% compliance and >= 90% test coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
-#### Data Model: `docs/engineering/test_index.json`
+#### Data Model: `docs/product/architecture/test_index.json`
 ```json
 {
   "version": "1.0",
-  "generated_at": "2026-09-22T09:00:00.000000+00:00",
+  "generated_at": "2026-09-24T08:00:00.000000+00:00",
   "tests": {
     "tests/compliance/architecture/test_layers_dependencies.py": {
       "summary": "Compliance tests for architectural layering and module dependency rules.",
@@ -107,7 +113,7 @@ This task resolves both issues:
   - [NEW] `scripts/update_test_index.py` (AST extractor for test functions, classes, compliance markers, docstrings, and hashes).
   - [NEW] `tests/compliance/code/test_test_index_sync.py`.
   - [MODIFY] `run_qa.py` (call test index generator in pre-check phase alongside code_index generator).
-  - [NEW] `docs/engineering/test_index.json`.
+  - [NEW] `docs/product/architecture/test_index.json`.
 - **WP2: Test Module Size Guideline & Refactoring Oversized Tests**
   - [MODIFY] `docs/engineering/guidelines/code/test_structure_guideline.md` (Add rule `CDE-TST-011`).
   - [NEW] `tests/compliance/code/test_test_module_size.py`.
@@ -117,6 +123,10 @@ This task resolves both issues:
   - [MODIFY] `.agents/AGENTS.md` (add `test_index.json` mapping in Section 0).
   - [MODIFY] `.agents/skills/implement-functional-test/SKILL.md`.
   - [MODIFY] `.agents/skills/compliance-check/SKILL.md`.
+- **WP4: Index Utilization Tracking in `analyze-task-efficiency`**
+  - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`.
+  - [MODIFY] `.agents/skills/analyze-task-efficiency/SKILL.md`.
+  - [MODIFY] `tests/functional/skills/test_analyze_task_efficiency.py`.
 
 ---
 
@@ -131,19 +141,22 @@ This task resolves both issues:
 #### Source & Utility Code Changes
 - [ ] `scripts/update_test_index.py`
 - [ ] `run_qa.py`
-- [ ] `docs/engineering/test_index.json`
+- [ ] `docs/product/architecture/test_index.json`
+- [ ] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
 
 #### Test Code Changes
 - [ ] `tests/compliance/code/test_test_index_sync.py`
 - [ ] `tests/compliance/code/test_test_module_size.py`
 - [ ] `tests/compliance/architecture/test_layers.py` (refactoring/splitting)
 - [ ] `tests/functional/integration/game/views/test_gameplay_loop.py` (refactoring/splitting)
+- [ ] `tests/functional/skills/test_analyze_task_efficiency.py`
 
 #### Documentation & Guidelines
 - [ ] `docs/engineering/guidelines/code/test_structure_guideline.md` (Rule CDE-TST-011)
 - [ ] `.agents/AGENTS.md`
 - [ ] `.agents/skills/implement-functional-test/SKILL.md`
 - [ ] `.agents/skills/compliance-check/SKILL.md`
+- [ ] `.agents/skills/analyze-task-efficiency/SKILL.md`
 
 ### 3. Execution Log / Notes
 <!-- To be populated during implementation -->
@@ -155,11 +168,13 @@ This task resolves both issues:
 ### 1. Automated Verification
 - [ ] `poetry run pytest tests/compliance/code/test_test_index_sync.py`
 - [ ] `poetry run pytest tests/compliance/code/test_test_module_size.py`
+- [ ] `poetry run pytest tests/functional/skills/test_analyze_task_efficiency.py`
 - [ ] `poetry run python run_qa.py`
 
 ### 2. Compliance Check
 - [ ] Zero test files > 400 lines in `tests/`.
-- [ ] `test_index.json` 100% in sync with disk.
+- [ ] `test_index.json` 100% in sync with disk under `docs/product/architecture/test_index.json`.
+- [ ] `analyze-task-efficiency` accurately measures and reports `code_index_inspections` and `test_index_inspections`.
 - [ ] Full coverage >= 90%.
 
 ### 3. Test & Verification Output
