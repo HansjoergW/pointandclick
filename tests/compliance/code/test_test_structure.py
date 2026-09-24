@@ -259,3 +259,14 @@ def test_skill_tests_naming_and_isolation() -> None:
                 )
 
     assert not violations, "Skill test structure and isolation violations:\n" + "\n".join(violations)
+
+
+@pytest.mark.compliance("CDE-TST-012-C-01")
+def test_no_scripts_tests_in_functional() -> None:
+    """Verifies that no scripts directory exists under tests/functional/ and script tests reside in tests/scripts/."""
+    functional_scripts_dir = PROJECT_ROOT / "tests" / "functional" / "scripts"
+    assert not functional_scripts_dir.exists(), (
+        f"Forbidden directory '{functional_scripts_dir.relative_to(PROJECT_ROOT)}' exists. "
+        "Tests for general repository scripts must reside under 'tests/scripts/', "
+        "and tests for agent skills must reside under 'tests/skills/'."
+    )

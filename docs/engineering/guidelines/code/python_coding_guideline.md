@@ -503,14 +503,14 @@ def calculate_area(*, width: float, height: float) -> float:
 ---
 
 ## CDE-PYT-017 Semantic AST Refactoring Mandate
-**Description:** Renaming Python symbols (classes, functions, methods, variables, modules) across files should be executed using semantic AST-based refactoring tools (Rope / `scripts/refactor_symbol.py` or `.agents/skills/refactor-symbol/`) as the primary approach. Manual text-based find-and-replace across multiple files should be avoided for Python symbols unless AST tooling is inapplicable (e.g. non-Python assets, comments/docstrings, or broken syntax scratch states), and all refactorings must be validated via Pyright.
+**Description:** Renaming Python symbols (classes, functions, methods, variables, modules) across files should be executed using semantic AST-based refactoring tools (Rope / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py` via the `refactor-symbol` skill) as the primary approach. Manual text-based find-and-replace across multiple files should be avoided for Python symbols unless AST tooling is inapplicable (e.g. non-Python assets, comments/docstrings, or broken syntax scratch states), and all refactorings must be validated via Pyright.
 
 ### Examples
 #### Good
 > [!TIP]
 > Executing symbol renaming via the semantic AST refactoring toolchain as the primary method.
 ```bash
-poetry run python scripts/refactor_symbol.py --file src/pacframework/core/entity.py --symbol OldEntity --new-name NewEntity
+poetry run python .agents/skills/refactor-symbol/scripts/refactor_symbol.py --file src/pacframework/core/entity.py --symbol OldEntity --new-name NewEntity
 ```
 
 #### Bad
@@ -523,7 +523,7 @@ poetry run python scripts/refactor_symbol.py --file src/pacframework/core/entity
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-PYT-017-C-01 | Verify AST-based refactoring tooling (`rope`, `scripts/refactor_symbol.py`) is used for symbol renames and validated via Pyright. | Test | `tests/compliance/code/test_python_ast_rules.py::test_ast_refactoring_script_is_valid_and_executable` |
+| CDE-PYT-017-C-01 | Verify AST-based refactoring tooling (`rope`, `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) is used for symbol renames and validated via Pyright. | Test | `tests/compliance/code/test_python_ast_rules.py::test_ast_refactoring_script_is_valid_and_executable` |
 
 ---
 

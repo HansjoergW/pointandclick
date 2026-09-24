@@ -23,50 +23,50 @@ This skill provides targeted, on-the-fly AST code inspection using `scripts/insp
 
 ## 2. CLI Inspection Commands
 
-All commands run via `poetry run python scripts/inspect_ast.py <subcommand>`.
+All commands run via `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py <subcommand>`.
 
 ### A. Extract Symbol Signature & Docstring
 Extracts function, method, or class definition headers (including all keyword-only parameters, type annotations, and return types) and docstrings without method bodies:
 ```bash
-poetry run python scripts/inspect_ast.py signature <file_or_module> <symbol>
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py signature <file_or_module> <symbol>
 ```
 *Examples:*
 ```bash
 # Top-level class
-poetry run python scripts/inspect_ast.py signature src/pacframework/builder/environment_builder.py GameEnvironmentBuilder
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py signature src/pacframework/builder/environment_builder.py GameEnvironmentBuilder
 
 # Specific class method
-poetry run python scripts/inspect_ast.py signature src/pacframework/builder/environment_builder.py GameEnvironmentBuilder.build
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py signature src/pacframework/builder/environment_builder.py GameEnvironmentBuilder.build
 ```
 
 ### B. Extract Symbol Source Body
 Extracts the exact source lines of a symbol with line range metadata `[L<start>-L<end>]`:
 ```bash
-poetry run python scripts/inspect_ast.py body <file_or_module> <symbol>
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body <file_or_module> <symbol>
 ```
 *Example:*
 ```bash
-poetry run python scripts/inspect_ast.py body src/pacframework/builder/environment_builder.py GameEnvironmentBuilder.build
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body src/pacframework/builder/environment_builder.py GameEnvironmentBuilder.build
 ```
 
 ### C. Find Class Subclasses
 Scans Python files under `--path` (default: `src`) to find all classes inheriting from `<base_class>`:
 ```bash
-poetry run python scripts/inspect_ast.py subclasses <base_class> [--path PATH]
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py subclasses <base_class> [--path PATH]
 ```
 *Example:*
 ```bash
-poetry run python scripts/inspect_ast.py subclasses PriorityUIModal --path src/pacframework
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py subclasses PriorityUIModal --path src/pacframework
 ```
 
 ### D. Find Callers / Call Sites
 Scans Python files under `--path` (default: `src`) for AST `Call` sites:
 ```bash
-poetry run python scripts/inspect_ast.py callers <symbol_name> [--path PATH]
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py callers <symbol_name> [--path PATH]
 ```
 *Example:*
 ```bash
-poetry run python scripts/inspect_ast.py callers set_target --path src/pacframework
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py callers set_target --path src/pacframework
 ```
 
 ---

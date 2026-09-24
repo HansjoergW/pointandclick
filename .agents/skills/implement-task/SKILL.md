@@ -21,7 +21,7 @@ Before writing any code:
 ### 1. Adhere to the Frozen Design & Mandatory Guardrails
 - Refer strictly to the **Architecture & Design Specification** in Section I (WHAT) of the task. Do not make ad-hoc structural design or pattern decisions.
 - Strictly respect all **Mandatory Task Guardrails (Non-Negotiable)** in the task header.
-- For all symbol renamings across files (classes, methods, modules), use the `refactor-symbol` skill (`scripts/refactor_symbol.py`) instead of manual string replacements.
+- For all symbol renamings across files (classes, methods, modules), use the `refactor-symbol` skill (`.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) instead of manual string replacements.
 - If you discover that the design is flawed or needs changes, you **must halt**, move the task back to `UNDER_REVIEW`, and inform the user.
 
 ### 2. Populate Section II: HOW (Implementation Log)

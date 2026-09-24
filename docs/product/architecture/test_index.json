@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-24T07:21:46.373152+00:00",
+  "generated_at": "2026-09-24T11:12:37.555037+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -104,7 +104,7 @@
     "tests/compliance/code/test_ast_refactoring_mandate.py": {
       "summary": "Compliance test for CDE-PYT-017: Semantic AST Refactoring Mandate.",
       "category": "compliance",
-      "hash": "sha256:b2293c7c1dcf2d408ba56a026c9a987f915a89f6e3eec57bf06f8433d33e31af",
+      "hash": "sha256:e50a39ab395e941f380f9b6a4c89f523ce34d038c2cf8b24f88c5c50543c6794",
       "compliance_rules": [
         "CDE-PYT-017-C-01"
       ],
@@ -272,7 +272,7 @@
     "tests/compliance/code/test_python_ast_rules.py": {
       "summary": "Compliance tests for AST-level Python coding rules (CDE-PYT-003, CDE-PYT-013, CDE-PYT-015, CDE-PYT-017).",
       "category": "compliance",
-      "hash": "sha256:fa3ea1651692c75473feff2ad88680ea1179b6933a0c04d392423aa31b5a207c",
+      "hash": "sha256:fdb985b8adb29f27e884bce0c657e928a2df9ce7d8f540aa5cad35f87f3fe20f",
       "compliance_rules": [
         "CDE-PYT-003-C-02",
         "CDE-PYT-013-C-01",
@@ -323,7 +323,7 @@
     "tests/compliance/code/test_test_structure.py": {
       "summary": "Compliance tests for functional and unit test directory and file structure.",
       "category": "compliance",
-      "hash": "sha256:e861a0b0546d687d2c88375b2b692b52541f7c1bed598b85e4f609a140fadb40",
+      "hash": "sha256:e76a552ea5f7a74a8cf76e6f4f3e302b42f55b29ecc038354795e5b5b9a66031",
       "compliance_rules": [
         "CDE-TST-001-C-01",
         "CDE-TST-002-C-01",
@@ -331,13 +331,15 @@
         "CDE-TST-004-C-01",
         "CDE-TST-006-C-01",
         "CDE-TST-007-C-01",
-        "CDE-TST-010-C-01"
+        "CDE-TST-010-C-01",
+        "CDE-TST-012-C-01"
       ],
       "test_cases": [
         "test_functional_tests_resource_isolation",
         "test_integration_tests_naming_and_scope",
         "test_integration_tests_scenario_documentation",
         "test_no_loose_tests_in_functional_root",
+        "test_no_scripts_tests_in_functional",
         "test_skill_tests_naming_and_isolation",
         "test_unit_tests_import_target_module",
         "test_unit_tests_mirror_source_structure"
@@ -612,31 +614,6 @@
         "test_scene_section_draw_window_context",
         "test_scenery_layer_model_validation",
         "test_scenery_model_with_layers"
-      ]
-    },
-    "tests/functional/scripts/test_inspect_ast.py": {
-      "summary": "Functional tests for scripts/inspect_ast.py (WP 1: AST Local Inspection).",
-      "category": "functional",
-      "hash": "sha256:8b510e9dc15d3b9ec439dfcccbbe53e4eadab14afa60f242ddc41c7fa6853c3f",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_inspect_ast_body_function",
-        "test_inspect_ast_body_method",
-        "test_inspect_ast_callers",
-        "test_inspect_ast_signature_class_and_method",
-        "test_inspect_ast_signature_function",
-        "test_inspect_ast_subclasses",
-        "test_inspect_ast_symbol_not_found"
-      ]
-    },
-    "tests/functional/scripts/test_refactor_symbol.py": {
-      "summary": "Functional test for scripts/refactor_symbol.py using synthetic temporary workspace.",
-      "category": "functional",
-      "hash": "sha256:5d345851ace227e141d7974fe7ec21348dc0303ff5192e77a9bb3178a56cf7c2",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_refactor_symbol_script_apply",
-        "test_refactor_symbol_script_dry_run"
       ]
     },
     "tests/functional/unit/pacframework/builder/test_environment_builder.py": {
@@ -1743,6 +1720,31 @@
         "test_token_efficiency_script_location_agnostic",
         "test_transcript_analyzer_computes_accurate_metrics",
         "test_transcript_analyzer_handles_missing_and_corrupt_files"
+      ]
+    },
+    "tests/skills/test_inspect_ast.py": {
+      "summary": "Functional tests for .agents/skills/inspect-ast/scripts/inspect_ast.py.",
+      "category": "skills",
+      "hash": "sha256:b85f3d45961b3c48c7b3098acc4dce97254e817430d96d5f7fe9069432fece6c",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_inspect_ast_body_function",
+        "test_inspect_ast_body_method",
+        "test_inspect_ast_callers",
+        "test_inspect_ast_signature_class_and_method",
+        "test_inspect_ast_signature_function",
+        "test_inspect_ast_subclasses",
+        "test_inspect_ast_symbol_not_found"
+      ]
+    },
+    "tests/skills/test_refactor_symbol.py": {
+      "summary": "Functional test for .agents/skills/refactor-symbol/scripts/refactor_symbol.py using synthetic temporary workspace.",
+      "category": "skills",
+      "hash": "sha256:eae9b4988473e119f3d7e040bab10ab9f6b028ddaac056de7a4a95628a92846e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_refactor_symbol_script_apply",
+        "test_refactor_symbol_script_dry_run"
       ]
     }
   }

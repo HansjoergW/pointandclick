@@ -2,7 +2,7 @@
 id: TASK-125
 title: Relocate Agent Skill Scripts and Reorganize Script Tests
 type: task
-status: under_review
+status: in_progress
 task_type: REFACTORING
 description: Move agent-dedicated scripts (inspect_ast.py, refactor_symbol.py) into their respective skills (.agents/skills/*/scripts/), establish tests/scripts/ alongside tests/skills/, update guidelines, compliance tests, and documentation.
 tags: [task, refactoring, skills, scripts, test-structure, guidelines, compliance]
@@ -17,7 +17,7 @@ references:
 # TASK-125: Relocate Agent Skill Scripts and Reorganize Script Tests
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement: null
@@ -50,20 +50,20 @@ Furthermore, test organization must be strictly segregated:
 3. Guidelines (`test_structure_guideline.md`, `python_coding_guideline.md`), compliance checks, documentation, and the task template must be updated and enforced.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `scripts/inspect_ast.py` is moved to `.agents/skills/inspect-ast/scripts/inspect_ast.py`.
-- [ ] `scripts/refactor_symbol.py` is moved to `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`.
-- [ ] `tests/functional/scripts/` is completely eliminated.
-- [ ] Tests for skill tools are relocated to `tests/skills/`:
+- [x] `scripts/inspect_ast.py` is moved to `.agents/skills/inspect-ast/scripts/inspect_ast.py`.
+- [x] `scripts/refactor_symbol.py` is moved to `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`.
+- [x] `tests/functional/scripts/` is completely eliminated.
+- [x] Tests for skill tools are relocated to `tests/skills/`:
   - `tests/skills/test_inspect_ast.py`
   - `tests/skills/test_refactor_symbol.py`
-- [ ] Dedicated test directory `tests/scripts/` is supported and guidelines define the boundary:
+- [x] Dedicated test directory `tests/scripts/` is supported and guidelines define the boundary:
   - `tests/functional/`: Exclusively for runtime framework and game components (`src/pacframework/`, `demo_game/`).
   - `tests/skills/`: For scripts & components belonging to `.agents/skills/*/scripts/`.
   - `tests/scripts/`: For standalone repo/automation scripts in `scripts/`.
-- [ ] Guidelines in `docs/engineering/guidelines/code/test_structure_guideline.md` are extended with rule `CDE-TST-012` (or updated `CDE-TST-010`) codifying this three-way separation.
-- [ ] Compliance tests (`test_test_structure.py`, `test_ast_refactoring_mandate.py`, `test_python_ast_rules.py`) are updated to verify the new paths and forbid tests in `tests/functional/scripts/`.
-- [ ] Documentation and agent constitution references (`.agents/AGENTS.md`, `docs/engineering/tasks/task_template.md`, `docs/product/architecture/tools.md`, skill definitions) are updated to point to the new skill script locations.
-- [ ] Full QA gate (`poetry run python run_qa.py`) passes without errors.
+- [x] Guidelines in `docs/engineering/guidelines/code/test_structure_guideline.md` are extended with rule `CDE-TST-012` (or updated `CDE-TST-010`) codifying this three-way separation.
+- [x] Compliance tests (`test_test_structure.py`, `test_ast_refactoring_mandate.py`, `test_python_ast_rules.py`) are updated to verify the new paths and forbid tests in `tests/functional/scripts/`.
+- [x] Documentation and agent constitution references (`.agents/AGENTS.md`, `docs/engineering/tasks/task_template.md`, `docs/product/architecture/tools.md`, skill definitions) are updated to point to the new skill script locations.
+- [x] Full QA gate (`poetry run python run_qa.py`) passes without errors.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **File Relocations:**
@@ -102,20 +102,20 @@ Furthermore, test organization must be strictly segregated:
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Skills & Scripts**
+- [x] **Component: Skills & Scripts**
   - [NEW] `.agents/skills/inspect-ast/scripts/inspect_ast.py`
   - [DELETE] `scripts/inspect_ast.py`
   - [NEW] `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`
   - [DELETE] `scripts/refactor_symbol.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Tests: Skills & Structure**
+- [x] **Tests: Skills & Structure**
   - [NEW] `tests/skills/test_inspect_ast.py`
   - [DELETE] `tests/functional/scripts/test_inspect_ast.py`
   - [NEW] `tests/skills/test_refactor_symbol.py`
@@ -123,25 +123,58 @@ Furthermore, test organization must be strictly segregated:
   - [MODIFY] `tests/compliance/code/test_test_structure.py`
   - [MODIFY] `tests/compliance/code/test_ast_refactoring_mandate.py`
   - [MODIFY] `tests/compliance/code/test_python_ast_rules.py`
+  - [MODIFY] `tests/compliance/code/test_code_complexity.py`
+
+#### Guidelines & Documentation Changes
+- [x] `docs/engineering/guidelines/code/test_structure_guideline.md` (Added `CDE-TST-012`)
+- [x] `docs/engineering/guidelines/code/python_coding_guideline.md` (Updated `CDE-PYT-017` paths)
+- [x] `.agents/AGENTS.md` (Updated CLI helper paths for agent efficiency)
+- [x] `docs/engineering/tasks/task_template.md` (Updated refactor tool path)
+- [x] `.agents/skills/create-task/SKILL.md` (Updated refactor tool path)
+- [x] `.agents/skills/implement-task/SKILL.md` (Updated refactor tool path)
+- [x] `.agents/skills/inspect-ast/SKILL.md` (Updated CLI invocation paths)
+- [x] `.agents/skills/refactor-symbol/SKILL.md` (Updated CLI invocation paths)
+- [x] `docs/product/architecture/tools.md` (Updated AST tool path)
+- [x] `docs/product/architecture/test_index.json` (Synchronized via `update_test_index.py`)
 
 ### 3. Execution Log / Notes
+- Skill scripts moved directly into `.agents/skills/<skill>/scripts/` to ensure tight encapsulation of agent tools.
+- `tests/functional/scripts/` eliminated completely; tests moved to `tests/skills/`.
+- Introduced `CDE-TST-012` compliance rule and automated test `test_no_scripts_tests_in_functional` ensuring clean domain separation.
+- `test_code_complexity.py` enhanced to recognize both rule code (`C901`, `PLR0917`, etc.) and human-readable Ruff aliases (`complex-structure`, `too-many-positional-arguments`, etc.).
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit / Skill Tests:** `poetry run pytest tests/skills/ tests/compliance/`
-- [ ] **Static Code Analysis (Linting/Formatting/Types):** `poetry run python run_qa.py`
+- [x] **Unit / Skill Tests:** `poetry run pytest tests/skills/ tests/compliance/`
+- [x] **Static Code Analysis (Linting/Formatting/Types):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] No `tests/functional/scripts/` directory exists.
-- [ ] Skill tests are located in `tests/skills/`.
-- [ ] All compliance checks pass.
+- [x] No `tests/functional/scripts/` directory exists.
+- [x] Skill tests are located in `tests/skills/`.
+- [x] All compliance checks pass.
 
 ### 3. Test & Verification Output
-```bash
-# Terminal output will be inserted here
+```text
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
