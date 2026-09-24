@@ -21,10 +21,20 @@ def test_ruff_complexity_and_metrics_configuration() -> None:
     ruff_lint = data.get("tool", {}).get("ruff", {}).get("lint", {})
     selected_rules = set(ruff_lint.get("select", []))
 
-    # Verify rule sets including preview PLR1702
+    # Verify rule sets including preview PLR1702 (accept either rule code or human-readable alias)
+    alias_to_code = {
+        "complex-structure": "C901",
+        "too-many-branches": "PLR0912",
+        "too-many-arguments": "PLR0913",
+        "too-many-statements": "PLR0915",
+        "too-many-positional-arguments": "PLR0917",
+        "too-many-nested-blocks": "PLR1702",
+    }
+    canonical_selected = {alias_to_code.get(rule, rule) for rule in selected_rules}
+
     expected_rules = {"C901", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR1702"}
-    assert expected_rules.issubset(selected_rules), (
-        f"pyproject.toml [tool.ruff.lint].select missing required metrics rules: {expected_rules - selected_rules}"
+    assert expected_rules.issubset(canonical_selected), (
+        f"pyproject.toml [tool.ruff.lint].select missing required metrics rules: {expected_rules - canonical_selected}"
     )
 
     # Verify preview is enabled for PLR1702

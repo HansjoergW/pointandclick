@@ -67,56 +67,56 @@ select = [
     "B",
     "SIM",
     "RUF",
-    "C901",    # McCabe Cyclomatic Complexity
-    "PLR0912", # Too many branches
-    "PLR0913", # Too many arguments
-    "PLR0915", # Too many statements
-    "PLR0917", # Too many positional arguments
-    "PLR1702", # Too many nested blocks (preview rule)
-    "N818",    # Exception name should end with Error
-    "PTH",     # Pathlib usage instead of os.path / open
-    "TRY201",  # Use raise without exception name in except block
-    "TRY400",  # Use logger.exception instead of logger.error in except block
-    "PT018",   # Composite pytest assertion
+    "complex-structure",    # McCabe Cyclomatic Complexity (C901)
+    "too-many-branches",    # Too many branches (PLR0912)
+    "too-many-arguments",   # Too many arguments (PLR0913)
+    "too-many-statements",  # Too many statements (PLR0915)
+    "too-many-positional-arguments", # Too many positional arguments (PLR0917)
+    "too-many-nested-blocks",        # Too many nested blocks (PLR1702, preview rule)
+    "error-suffix-on-exception-name", # Exception name should end with Error (N818)
+    "PTH",                  # Pathlib usage instead of os.path / open
+    "verbose-raise",        # Use raise without exception name in except block (TRY201)
+    "error-instead-of-exception",     # Use logger.exception instead of logger.error in except block (TRY400)
+    "pytest-composite-assertion",     # Composite pytest assertion (PT018)
 ]
 ignore = [
-    "B903",    # Class could be dataclass or namedtuple
-    "PLR0913", # Total argument count is covered via max-positional-args (PLR0917) and Clean Architecture design
-    "PLR2004", # Magic values in comparison
-    "RUF002",  # Docstring ambiguous characters
-    "RUF003",  # Comment ambiguous characters
-    "RUF028",  # Float equality comparison in preview
-    "RUF059",  # Unused unpacked variable (preview)
-    "RUF067",  # Non-empty init module (preview)
-    "RUF069",  # Class could be dataclass or namedtuple (preview)
-    "TRY003",  # Descriptive error messages in exceptions are allowed in pacframework
+    "class-as-data-structure",       # Class could be dataclass or namedtuple (B903)
+    "too-many-arguments",            # Total argument count is covered via max-positional-args (PLR0917) and Clean Architecture design
+    "magic-value-comparison",        # Magic values in comparison (PLR2004)
+    "ambiguous-unicode-character-docstring", # Docstring ambiguous characters (RUF002)
+    "ambiguous-unicode-character-comment",   # Comment ambiguous characters (RUF003)
+    "invalid-formatter-suppression-comment", # Invalid suppression comment (RUF028)
+    "unused-unpacked-variable",      # Unused unpacked variable (RUF059, preview)
+    "non-empty-init-module",         # Non-empty init module (RUF067, preview)
+    "float-equality-comparison",     # Float equality comparison in preview (RUF069)
+    "raise-vanilla-args",            # Descriptive error messages in exceptions are allowed in pacframework (TRY003)
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["PLR0917"]  # Tests focus on assertion setups and test helpers
-"src/pacframework/presentation/views/gameplay_view.py" = ["PLR0917"]  # Arcade View event lifecycle overrides
-"src/pacframework/presentation/ui/protocols.py" = ["PLR0917"]  # UI Protocol property setters
-"src/pacframework/presentation/ui/arcade_gui_element.py" = ["PLR0917"]  # UI event handlers and property setters
-"src/pacframework/presentation/ui/manager.py" = ["PLR0917"]  # UI event handlers
-"src/pacframework/presentation/ui/menu_ui.py" = ["PLR0917"]  # UI event handlers
-"src/pacframework/presentation/ui/dialog_ui.py" = ["PLR0917"]  # UI event handlers
-"src/pacframework/presentation/ui/inventory_ui.py" = ["PLR0917"]  # UI event handlers
-"src/pacframework/presentation/ui/pause_dialog.py" = ["PLR0917"]  # UI property setters and event handlers
-"src/pacframework/presentation/ui/save_load_dialog.py" = ["PLR0917"]  # UI event handlers
-"src/pacframework/presentation/ui/scene_section.py" = ["PLR0917"]  # UI section event handlers
-"src/pacframework/core/navigation/geometry.py" = ["PLR0917"]  # Pydantic @model_validator required signatures
-"src/pacframework/core/interactions/models.py" = ["PLR0917"]  # Pydantic @model_validator required signatures
-"src/pacframework/core/engine/game_config.py" = ["PLR0917"]  # Pydantic @model_validator required signatures
-"src/pacframework/core/engine/asset_config.py" = ["PLR0917"]  # Pydantic @model_validator required signatures
-"src/pacframework/core/engine/i18n_config.py" = ["PLR0917"]  # Pydantic @model_validator required signatures
-"src/pacframework/rendering/drawables/animated_sprite.py" = ["PLR0917"]  # Pydantic @field_validator required signatures
-"src/pacframework/rendering/drawables/moving_image.py" = ["PLR0917"]  # Pydantic @field_validator required signatures
-"src/pacframework/core/navigation/controllers/base.py" = ["PLR0917"]  # Python @property.setter signatures (self, value)
-"src/pacframework/core/navigation/controllers/destination.py" = ["PLR0917"]  # Python @property.setter signatures (self, value)
-"src/pacframework/core/navigation/controllers/ellipse.py" = ["PLR0917"]  # Python @property.setter signatures (self, value)
-"src/pacframework/core/navigation/controllers/patrol.py" = ["PLR0917"]  # Python @property.setter signatures (self, value)
-"src/pacframework/core/navigation/controllers/stationary.py" = ["PLR0917"]  # Python @property.setter signatures (self, value)
-"src/pacframework/core/scene/entities.py" = ["PLR0917"]  # Python @property.setter signatures (self, value)
+"tests/*" = ["too-many-positional-arguments"]  # Tests focus on assertion setups and test helpers
+"src/pacframework/presentation/views/gameplay_view.py" = ["too-many-positional-arguments"]  # Arcade View event lifecycle overrides
+"src/pacframework/presentation/ui/protocols.py" = ["too-many-positional-arguments"]  # UI Protocol property setters
+"src/pacframework/presentation/ui/arcade_gui_element.py" = ["too-many-positional-arguments"]  # UI event handlers and property setters
+"src/pacframework/presentation/ui/manager.py" = ["too-many-positional-arguments"]  # UI event handlers
+"src/pacframework/presentation/ui/menu_ui.py" = ["too-many-positional-arguments"]  # UI event handlers
+"src/pacframework/presentation/ui/dialog_ui.py" = ["too-many-positional-arguments"]  # UI event handlers
+"src/pacframework/presentation/ui/inventory_ui.py" = ["too-many-positional-arguments"]  # UI event handlers
+"src/pacframework/presentation/ui/pause_dialog.py" = ["too-many-positional-arguments"]  # UI property setters and event handlers
+"src/pacframework/presentation/ui/save_load_dialog.py" = ["too-many-positional-arguments"]  # UI event handlers
+"src/pacframework/presentation/ui/scene_section.py" = ["too-many-positional-arguments"]  # UI section event handlers
+"src/pacframework/core/navigation/geometry.py" = ["too-many-positional-arguments"]  # Pydantic @model_validator required signatures
+"src/pacframework/core/interactions/models.py" = ["too-many-positional-arguments"]  # Pydantic @model_validator required signatures
+"src/pacframework/core/engine/game_config.py" = ["too-many-positional-arguments"]  # Pydantic @model_validator required signatures
+"src/pacframework/core/engine/asset_config.py" = ["too-many-positional-arguments"]  # Pydantic @model_validator required signatures
+"src/pacframework/core/engine/i18n_config.py" = ["too-many-positional-arguments"]  # Pydantic @model_validator required signatures
+"src/pacframework/rendering/drawables/animated_sprite.py" = ["too-many-positional-arguments"]  # Pydantic @field_validator required signatures
+"src/pacframework/rendering/drawables/moving_image.py" = ["too-many-positional-arguments"]  # Pydantic @field_validator required signatures
+"src/pacframework/core/navigation/controllers/base.py" = ["too-many-positional-arguments"]  # Python @property.setter signatures (self, value)
+"src/pacframework/core/navigation/controllers/destination.py" = ["too-many-positional-arguments"]  # Python @property.setter signatures (self, value)
+"src/pacframework/core/navigation/controllers/ellipse.py" = ["too-many-positional-arguments"]  # Python @property.setter signatures (self, value)
+"src/pacframework/core/navigation/controllers/patrol.py" = ["too-many-positional-arguments"]  # Python @property.setter signatures (self, value)
+"src/pacframework/core/navigation/controllers/stationary.py" = ["too-many-positional-arguments"]  # Python @property.setter signatures (self, value)
+"src/pacframework/core/scene/entities.py" = ["too-many-positional-arguments"]  # Python @property.setter signatures (self, value)
 
 [tool.ruff.lint.mccabe]
 max-complexity = 12

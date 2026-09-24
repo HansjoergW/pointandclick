@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-24T11:12:37.555037+00:00",
+  "generated_at": "2026-09-24T11:16:55.554459+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -126,7 +126,7 @@
     "tests/compliance/code/test_code_complexity.py": {
       "summary": "Compliance tests for Python coding complexity and metrics rules.",
       "category": "compliance",
-      "hash": "sha256:009b2581a7be38c8c46556905ca88f897c5a6554b00d4e301d71da6754516fd3",
+      "hash": "sha256:05d7d224dcc4b53b74fb786e39e3e5b2e680e21523d6bdc7578dff837a9dff8a",
       "compliance_rules": [
         "CDE-PYT-006-C-06",
         "CDE-PYT-007-C-02"
