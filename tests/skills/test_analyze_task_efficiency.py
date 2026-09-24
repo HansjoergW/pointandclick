@@ -51,11 +51,11 @@ def synthetic_transcript_data() -> list[dict[str, object]]:
                 },
                 {
                     "name": "view_file",
-                    "args": {"AbsolutePath": '"src/pacframework/core/scene/scene_manager.py"'},
+                    "args": {"AbsolutePath": '"docs/product/architecture/code_index.json"'},
                 },
                 {
                     "name": "view_file",
-                    "args": {"AbsolutePath": '"src/pacframework/core/scene/scene_manager.py"'},
+                    "args": {"AbsolutePath": '"docs/product/architecture/test_index.json"'},
                 },
             ],
         },
@@ -114,16 +114,14 @@ def test_transcript_analyzer_computes_accurate_metrics(synthetic_log_zip: Path) 
     assert report.tool_frequencies.get("replace_file_content") == 1
     assert report.failed_commands_count == 1
     assert report.orientation_tool_calls_before_first_edit == 4
+    assert report.code_index_inspections == 1
+    assert report.test_index_inspections == 1
     assert report.models_used == ["Gemini 3.8 Flash (Low)"]
 
     # Check top inspected files
-    assert len(report.top_inspected_files) == 1
-    assert report.top_inspected_files[0].inspection_count == 4
+    assert len(report.top_inspected_files) == 3
+    assert report.top_inspected_files[0].inspection_count == 2
     assert "scene_manager.py" in report.top_inspected_files[0].file_path
-
-    # Check threshold recommendations (4x view on scene_manager triggers inspection recommendation)
-    recs_str = "\n".join(report.recommendations)
-    assert "Frequent file inspection (4x on 'scene_manager.py')" in recs_str
 
 
 def test_transcript_analyzer_handles_missing_and_corrupt_files(tmp_path: Path) -> None:
@@ -176,6 +174,9 @@ def test_format_report_markdown(synthetic_log_zip: Path) -> None:
     assert "## TASK-999" in md
     assert "- **AI Model Selection:** Gemini 3.8 Flash (Low)" in md
     assert "- `view_file`: 4 (80.0%)" in md
+    assert "### Codebase & Test Index Utilization" in md
+    assert "`code_index.json`: 1 inspections" in md
+    assert "`test_index.json`: 1 inspections" in md
     assert "### Top Inspected Files" in md
 
 

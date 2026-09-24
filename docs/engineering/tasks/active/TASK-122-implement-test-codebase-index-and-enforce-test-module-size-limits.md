@@ -144,22 +144,22 @@ This task resolves these issues:
 - [x] `scripts/update_test_index.py`
 - [x] `run_qa.py`
 - [x] `docs/product/architecture/test_index.json`
-- [ ] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
+- [x] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
 
 #### Test Code Changes
 - [x] `tests/compliance/code/test_test_index_sync.py`
 - [x] `tests/compliance/code/test_test_module_size.py`
 - [x] `tests/compliance/architecture/test_layers.py` (refactoring/splitting into test_layers_cleanliness.py & test_layers_dependencies.py)
 - [x] `tests/functional/integration/game/views/test_gameplay_loop.py` (refactoring/splitting with test_gameplay_camera.py)
-- [ ] `tests/functional/skills/test_analyze_task_efficiency.py`
+- [x] `tests/skills/test_analyze_task_efficiency.py`
 
 #### Documentation & Guidelines
 - [x] `docs/engineering/guidelines/code/test_structure_guideline.md` (Rule CDE-TST-011)
 - [x] `.agents/AGENTS.md`
 - [x] `.agents/skills/implement-functional-test/SKILL.md`
 - [x] `.agents/skills/compliance-check/SKILL.md`
-- [ ] `.agents/skills/analyze-task-efficiency/SKILL.md`
-- [ ] `.agents/skills/init-session/SKILL.md`
+- [x] `.agents/skills/analyze-task-efficiency/SKILL.md`
+- [x] `.agents/skills/init-session/SKILL.md`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:**
@@ -178,6 +178,13 @@ This task resolves these issues:
   - Registered `docs/product/architecture/test_index.json` in `.agents/AGENTS.md` under Core Engine Framework resources.
   - Updated `.agents/skills/implement-functional-test/SKILL.md` to mandate consulting `test_index.json` and adhering to `CDE-TST-011`.
   - Updated `.agents/skills/compliance-check/SKILL.md` to reference `code_index.json` and `test_index.json`.
+- **WP4 Completed:**
+  - Added `code_index_inspections` and `test_index_inspections` to `TaskEfficiencyReport` in `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`.
+  - Integrated Codebase & Test Index Utilization section in markdown reporting and added automated heuristic recommendation if high orientation occurs without index inspection.
+  - Updated `tests/skills/test_analyze_task_efficiency.py` with synthetic index view verification (6/6 passing).
+  - Updated `.agents/skills/analyze-task-efficiency/SKILL.md`.
+- **WP5 Completed:**
+  - Updated `.agents/skills/init-session/SKILL.md` Step 1 to mandate running `update_code_index.py` and `update_test_index.py` during onboarding and consulting both index files.
 
 ---
 
@@ -186,7 +193,7 @@ This task resolves these issues:
 ### 1. Automated Verification
 - [ ] `poetry run pytest tests/compliance/code/test_test_index_sync.py`
 - [ ] `poetry run pytest tests/compliance/code/test_test_module_size.py`
-- [ ] `poetry run pytest tests/functional/skills/test_analyze_task_efficiency.py`
+- [ ] `poetry run pytest tests/skills/test_analyze_task_efficiency.py`
 - [ ] `poetry run python run_qa.py`
 
 ### 2. Compliance Check

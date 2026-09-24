@@ -34,6 +34,8 @@ class TaskEfficiencyReport:
     top_inspected_files: list[FileInspectionStat]
     failed_commands_count: int
     orientation_tool_calls_before_first_edit: int
+    code_index_inspections: int = 0
+    test_index_inspections: int = 0
     models_used: list[str] = field(default_factory=list)
     recommendations: list[str] = field(default_factory=list)
 
@@ -223,11 +225,21 @@ class TranscriptAnalyzer:
 
         unique_models = list(dict.fromkeys(models_used))
 
+        # Calculate codebase and test index utilization
+        code_index_inspections = sum(
+            cnt for path, cnt in file_view_counter.items() if path.endswith("code_index.json")
+        )
+        test_index_inspections = sum(
+            cnt for path, cnt in file_view_counter.items() if path.endswith("test_index.json")
+        )
+
         recommendations = self._generate_recommendations(
             tool_counter=tool_counter,
             top_files=top_files,
             failed_commands=failed_commands,
             orientation_calls=orientation_calls,
+            code_index_inspections=code_index_inspections,
+            test_index_inspections=test_index_inspections,
         )
 
         return TaskEfficiencyReport(
@@ -240,6 +252,8 @@ class TranscriptAnalyzer:
             top_inspected_files=top_files,
             failed_commands_count=failed_commands,
             orientation_tool_calls_before_first_edit=orientation_calls,
+            code_index_inspections=code_index_inspections,
+            test_index_inspections=test_index_inspections,
             models_used=unique_models,
             recommendations=recommendations,
         )
@@ -251,6 +265,8 @@ class TranscriptAnalyzer:
         top_files: list[FileInspectionStat],
         failed_commands: int,
         orientation_calls: int,
+        code_index_inspections: int = 0,
+        test_index_inspections: int = 0,
     ) -> list[str]:
         """Produce actionable recommendations from observed thresholds.
 
@@ -259,6 +275,8 @@ class TranscriptAnalyzer:
             top_files: List of highest inspected files.
             failed_commands: Number of non-zero command exits.
             orientation_calls: Exploratory tool calls prior to code modification.
+            code_index_inspections: Number of times code_index.json was inspected.
+            test_index_inspections: Number of times test_index.json was inspected.
 
         Returns:
             List of recommendation strings.
@@ -278,6 +296,11 @@ class TranscriptAnalyzer:
                 f"High orientation overhead ({orientation_calls} exploration calls before first file edit). "
                 "Consider initializing session with targeted skills or providing domain/module indexes."
             )
+            if code_index_inspections == 0 and test_index_inspections == 0:
+                recs.append(
+                    "High orientation overhead without index consultation. "
+                    "Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly."
+                )
 
         if failed_commands >= 3:
             recs.append(
@@ -399,6 +422,11 @@ def format_report_markdown(*, reports: list[TaskEfficiencyReport]) -> str:
                 name = Path(stat.file_path).name
                 lines.append(f"  - `{name}`: {stat.inspection_count} views (`{stat.file_path}`)")
             lines.append("")
+
+        lines.append("### Codebase & Test Index Utilization")
+        lines.append(f"  - `code_index.json`: {rep.code_index_inspections} inspections")
+        lines.append(f"  - `test_index.json`: {rep.test_index_inspections} inspections")
+        lines.append("")
 
         if rep.recommendations:
             lines.append("### Recommendations & Heuristics")
