@@ -8,11 +8,7 @@ next steps:
 - yaml - formattierung: stimmt nicht mit editor formattierung überein.
   sollten für x/y Paare nicht explizit x: y: angegeben werden?
 
-
 - check für isinstance
-
-
-- überprüfen von test_gameplay_view: ist da jetzt eventuell noch etwas viel drinnen?
 
 - max codesize ausnahmen bereinigen
 
