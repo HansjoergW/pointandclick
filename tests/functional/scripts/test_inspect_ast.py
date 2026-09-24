@@ -1,0 +1,153 @@
+"""Functional tests for scripts/inspect_ast.py (WP 1: AST Local Inspection)."""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+SCRIPT_PATH = Path(__file__).resolve().parents[3] / "scripts" / "inspect_ast.py"
+
+
+def test_inspect_ast_signature_function(tmp_path: Path) -> None:
+    """Test extracting function signature and docstring without body."""
+    sample_file = tmp_path / "sample.py"
+    sample_file.write_text(
+        "def calculate_area(*, width: float, height: float) -> float:\n"
+        '    """Calculate rectangular area.\n'
+        "\n"
+        "    Args:\n"
+        "        width: Width of the rect.\n"
+        "        height: Height of the rect.\n"
+        '    """\n'
+        "    result = width * height\n"
+        "    return result\n",
+        encoding="utf-8",
+    )
+
+    cmd = [
+        sys.executable,
+        str(SCRIPT_PATH),
+        "signature",
+        str(sample_file),
+        "calculate_area",
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+
+    assert "def calculate_area(*, width: float, height: float) -> float:" in res.stdout
+    assert "Calculate rectangular area." in res.stdout
+    assert "result = width * height" not in res.stdout
+
+
+def test_inspect_ast_signature_class_and_method(tmp_path: Path) -> None:
+    """Test extracting class signature/docstring and method signature."""
+    sample_file = tmp_path / "sample_class.py"
+    sample_file.write_text(
+        "class UserProfile:\n"
+        '    """User profile entity."""\n'
+        "\n"
+        "    def __init__(self, *, username: str) -> None:\n"
+        '        """Initialize user."""\n'
+        "        self.username = username\n"
+        "\n"
+        "    def get_display_name(self) -> str:\n"
+        '        """Return formatted display name."""\n'
+        '        return f"User: {self.username}"\n',
+        encoding="utf-8",
+    )
+
+    # Class signature
+    cmd_class = [
+        sys.executable,
+        str(SCRIPT_PATH),
+        "signature",
+        str(sample_file),
+        "UserProfile",
+    ]
+    res_class = subprocess.run(cmd_class, capture_output=True, text=True, check=True)
+    assert "class UserProfile:" in res_class.stdout
+    assert "User profile entity." in res_class.stdout
+
+    # Method signature via Class.method
+    cmd_method = [
+        sys.executable,
+        str(SCRIPT_PATH),
+        "signature",
+        str(sample_file),
+        "UserProfile.get_display_name",
+    ]
+    res_method = subprocess.run(cmd_method, capture_output=True, text=True, check=True)
+    assert "def get_display_name(self) -> str:" in res_method.stdout
+    assert "Return formatted display name." in res_method.stdout
+    assert 'return f"User: {self.username}"' not in res_method.stdout
+
+
+def test_inspect_ast_body_function(tmp_path: Path) -> None:
+    """Test extracting exact function source body with line numbers."""
+    sample_file = tmp_path / "sample_body.py"
+    sample_file.write_text(
+        "# Header comment\n"
+        "def add_numbers(*, a: int, b: int) -> int:\n"
+        '    """Sum two numbers."""\n'
+        "    total = a + b\n"
+        "    return total\n"
+        "# Footer comment\n",
+        encoding="utf-8",
+    )
+
+    cmd = [
+        sys.executable,
+        str(SCRIPT_PATH),
+        "body",
+        str(sample_file),
+        "add_numbers",
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+
+    assert "```python" in res.stdout
+    assert "def add_numbers(*, a: int, b: int) -> int:" in res.stdout
+    assert "total = a + b" in res.stdout
+    assert "return total" in res.stdout
+    assert "# Header comment" not in res.stdout
+    assert "# Footer comment" not in res.stdout
+    assert "[L2-L5]" in res.stdout or "Lines: 2 - 5" in res.stdout or "[L2:L5]" in res.stdout
+
+
+def test_inspect_ast_body_method(tmp_path: Path) -> None:
+    """Test extracting method body via Class.method syntax."""
+    sample_file = tmp_path / "sample_method_body.py"
+    sample_file.write_text(
+        "class Calculator:\n    def multiply(self, *, x: int, y: int) -> int:\n        return x * y\n",
+        encoding="utf-8",
+    )
+
+    cmd = [
+        sys.executable,
+        str(SCRIPT_PATH),
+        "body",
+        str(sample_file),
+        "Calculator.multiply",
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+
+    assert "def multiply(self, *, x: int, y: int) -> int:" in res.stdout
+    assert "return x * y" in res.stdout
+    assert "[L2-L3]" in res.stdout or "Lines: 2 - 3" in res.stdout or "[L2:L3]" in res.stdout
+
+
+def test_inspect_ast_symbol_not_found(tmp_path: Path) -> None:
+    """Test error message and non-zero exit code when symbol does not exist."""
+    sample_file = tmp_path / "empty.py"
+    sample_file.write_text("x = 42\n", encoding="utf-8")
+
+    cmd = [
+        sys.executable,
+        str(SCRIPT_PATH),
+        "signature",
+        str(sample_file),
+        "non_existent_func",
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+
+    assert res.returncode != 0
+    assert "not found" in res.stderr.lower() or "not found" in res.stdout.lower()
