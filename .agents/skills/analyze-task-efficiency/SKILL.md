@@ -59,7 +59,13 @@ python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py
    - Measures how many times `code_index.json` and `test_index.json` were inspected during the task.
    - Detects tasks with high orientation friction that failed to consult the architectural indices.
 
-7. **AI Model Selection Tracking:**
+7. **Token Efficiency & Tooling Adoption:**
+   - **Skill Consultations:** Detects lookups under `.agents/skills/<skill-name>/`, especially token-efficiency skills (`inspect-ast`, `refactor-symbol`, `query-task-history`).
+   - **Efficiency Script Invocations:** Detects CLI executions of `inspect_ast.py`, `refactor_symbol.py`, and index update scripts (`update_code_index.py`, `update_test_index.py`).
+   - **AST-to-View Ratio:** $\frac{\text{inspect\_ast Aufrufe}}{\text{view\_file Aufrufe}}$. Target: $>0.20$ for exploration/inspection-heavy tasks.
+   - **Targeted Inspection Ratio:** $\frac{\text{inspect\_ast Aufrufe} + \text{Index Lookups}}{\text{view\_file Aufrufe}}$. Target: $>0.30$. Higher ratios demonstrate disciplined, token-efficient orientation over monolithic file reading.
+
+8. **AI Model Selection Tracking:**
    - Detects and reports the AI model configuration used during the task (e.g. Gemini 3.8 Flash, Pro, etc.) to evaluate efficiency and tool usage patterns across different models.
 
 ---
@@ -77,9 +83,13 @@ When reporting results to the user, present the findings in **German** (or the c
 - **Orientierungs-Overhead:** K Aufrufe vor dem ersten Schreibzugriff
 - **Fehlgeschlagene Befehle:** M
 
-**Index-Nutzung:**
+**Index- & Token-Effizienz:**
 - `code_index.json`: A Inspektionen
 - `test_index.json`: B Inspektionen
+- **Konsultierte Skills:** `inspect-ast` (X), `compliance-check` (Y)
+- **Effizienz-Skripte:** `inspect_ast.py` (K), `refactor_symbol.py` (L)
+- **AST-to-View Ratio:** 0.XX
+- **Targeted Inspection Ratio:** 0.YY
 
 **Häufigste Tools:**
 - `view_file`: X%

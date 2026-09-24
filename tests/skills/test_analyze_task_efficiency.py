@@ -57,16 +57,35 @@ def synthetic_transcript_data() -> list[dict[str, object]]:
                     "name": "view_file",
                     "args": {"AbsolutePath": '"docs/product/architecture/test_index.json"'},
                 },
+                {
+                    "name": "view_file",
+                    "args": {"AbsolutePath": '".agents/skills/inspect-ast/SKILL.md"'},
+                },
             ],
         },
         {
             "step_index": 2,
+            "type": "PLANNER_RESPONSE",
+            "source": "MODEL",
+            "tool_calls": [
+                {
+                    "name": "run_command",
+                    "args": {"CommandLine": "poetry run python scripts/inspect_ast.py --file src/foo.py"},
+                },
+                {
+                    "name": "run_command",
+                    "args": {"CommandLine": "python scripts/update_code_index.py"},
+                },
+            ],
+        },
+        {
+            "step_index": 3,
             "type": "RUN_COMMAND",
             "source": "MODEL",
             "content": "The command exited with code 1.\nError: failure",
         },
         {
-            "step_index": 3,
+            "step_index": 4,
             "type": "PLANNER_RESPONSE",
             "source": "MODEL",
             "tool_calls": [
@@ -106,20 +125,29 @@ def test_transcript_analyzer_computes_accurate_metrics(synthetic_log_zip: Path) 
 
     assert report is not None
     assert report.task_id == "TASK-999"
-    assert report.total_steps == 4
+    assert report.total_steps == 5
     assert report.user_turns == 1
-    assert report.planner_turns == 2
-    assert report.total_tool_calls == 5
-    assert report.tool_frequencies.get("view_file") == 4
+    assert report.planner_turns == 3
+    assert report.total_tool_calls == 8
+    assert report.tool_frequencies.get("view_file") == 5
+    assert report.tool_frequencies.get("run_command") == 2
     assert report.tool_frequencies.get("replace_file_content") == 1
     assert report.failed_commands_count == 1
-    assert report.orientation_tool_calls_before_first_edit == 4
+    assert report.orientation_tool_calls_before_first_edit == 7
     assert report.code_index_inspections == 1
     assert report.test_index_inspections == 1
+    assert report.skill_consultations == {"inspect-ast": 1}
+    assert report.efficiency_script_invocations == {
+        "inspect_ast.py": 1,
+        "update_code_index.py": 1,
+    }
+    assert report.ast_inspection_count == 1
+    assert report.ast_to_view_ratio == 0.20  # 1 ast / 5 views
+    assert report.targeted_inspection_ratio == 0.60  # (1 ast + 1 code_idx + 1 test_idx) / 5 views
     assert report.models_used == ["Gemini 3.8 Flash (Low)"]
 
     # Check top inspected files
-    assert len(report.top_inspected_files) == 3
+    assert len(report.top_inspected_files) == 4
     assert report.top_inspected_files[0].inspection_count == 2
     assert "scene_manager.py" in report.top_inspected_files[0].file_path
 
@@ -173,10 +201,15 @@ def test_format_report_markdown(synthetic_log_zip: Path) -> None:
     assert "# Task Execution Efficiency & Audit Report" in md
     assert "## TASK-999" in md
     assert "- **AI Model Selection:** Gemini 3.8 Flash (Low)" in md
-    assert "- `view_file`: 4 (80.0%)" in md
+    assert "- `view_file`: 5 (62.5%)" in md
     assert "### Codebase & Test Index Utilization" in md
     assert "`code_index.json`: 1 inspections" in md
     assert "`test_index.json`: 1 inspections" in md
+    assert "### Token Efficiency & Tooling Adoption" in md
+    assert "`inspect-ast`: 1 lookups" in md
+    assert "`inspect_ast.py`: 1 runs" in md
+    assert "- **AST-to-View Ratio:** 0.20" in md
+    assert "- **Targeted Inspection Ratio:** 0.60" in md
     assert "### Top Inspected Files" in md
 
 
@@ -194,11 +227,87 @@ def test_main_cli_execution(synthetic_log_zip: Path, tmp_path: Path, capsys: pyt
             str(out_file),
         ]
     )
-
     assert exit_code == 0
     assert out_file.exists()
     data = json.loads(out_file.read_text(encoding="utf-8"))
     assert isinstance(data, list)
     assert len(data) == 1
     assert data[0]["task_id"] == "TASK-999"
-    assert data[0]["total_steps"] == 4
+    assert data[0]["total_steps"] == 5
+    assert data[0]["skill_consultations"] == {"inspect-ast": 1}
+    assert data[0]["efficiency_script_invocations"]["inspect_ast.py"] == 1
+    assert data[0]["ast_to_view_ratio"] == 0.20
+    assert data[0]["targeted_inspection_ratio"] == 0.60
+
+
+def test_token_efficiency_script_location_agnostic(tmp_path: Path) -> None:
+    """Verifies that script regexes match scripts invoked from .agents/skills/ or scripts/ or bare names."""
+    transcript = [
+        {
+            "step_index": 0,
+            "type": "USER_INPUT",
+            "source": "USER_EXPLICIT",
+            "content": "Perform refactoring and inspection",
+        },
+        {
+            "step_index": 1,
+            "type": "PLANNER_RESPONSE",
+            "source": "MODEL",
+            "tool_calls": [
+                {
+                    "name": "view_file",
+                    "args": {"AbsolutePath": "src/pacframework/core/scene/scene_manager.py"},
+                },
+                {
+                    "name": "view_file",
+                    "args": {"AbsolutePath": ".agents/skills/refactor-symbol/SKILL.md"},
+                },
+                {
+                    "name": "view_file",
+                    "args": {"AbsolutePath": ".agents/skills/query-task-history/SKILL.md"},
+                },
+                {
+                    "name": "run_command",
+                    "args": {
+                        "CommandLine": (
+                            "poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py --file src/test.py"
+                        )
+                    },
+                },
+                {
+                    "name": "run_command",
+                    "args": {
+                        "CommandLine": (
+                            "poetry run python .agents/skills/refactor-symbol/scripts/refactor_symbol.py "
+                            "--symbol Old --new-name New"
+                        )
+                    },
+                },
+                {
+                    "name": "run_command",
+                    "args": {"CommandLine": "python scripts\\update_test_index.py"},
+                },
+            ],
+        },
+    ]
+
+    zip_path = tmp_path / "TASK-888-logs.zip"
+    with zipfile.ZipFile(zip_path, mode="w") as zf:
+        zf.writestr("transcript.jsonl", "\n".join(json.dumps(s) for s in transcript))
+
+    analyzer = TranscriptAnalyzer(archive_path=zip_path)
+    report = analyzer.analyze()
+
+    assert report is not None
+    assert report.skill_consultations == {
+        "refactor-symbol": 1,
+        "query-task-history": 1,
+    }
+    assert report.efficiency_script_invocations == {
+        "inspect_ast.py": 1,
+        "refactor_symbol.py": 1,
+        "update_test_index.py": 1,
+    }
+    assert report.ast_inspection_count == 1
+    # 3 total views (.agents/skills counts as view_file too)
+    assert report.ast_to_view_ratio == round(1 / 3, 2)

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-24T06:55:34.532673+00:00",
+  "generated_at": "2026-09-24T07:21:46.373152+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1733,13 +1733,14 @@
     "tests/skills/test_analyze_task_efficiency.py": {
       "summary": "Unit tests for analyze-task-efficiency skill and log parsing functionality.",
       "category": "skills",
-      "hash": "sha256:49a800d84a29b6dff3eb555f8489b8eb03e5a04e8259afba5a2c9832ef47f5ad",
+      "hash": "sha256:7096c6c6fa55579ba2c6246f1356c5f7879f6ac391f28a679ff6a2675fe4c1b4",
       "compliance_rules": [],
       "test_cases": [
         "test_clean_arg_value",
         "test_find_and_get_recent_archives",
         "test_format_report_markdown",
         "test_main_cli_execution",
+        "test_token_efficiency_script_location_agnostic",
         "test_transcript_analyzer_computes_accurate_metrics",
         "test_transcript_analyzer_handles_missing_and_corrupt_files"
       ]
