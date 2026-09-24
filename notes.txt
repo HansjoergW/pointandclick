@@ -8,8 +8,6 @@ next steps:
 - yaml - formattierung: stimmt nicht mit editor formattierung überein.
   sollten für x/y Paare nicht explizit x: y: angegeben werden?
 
-- pause stoppt den sound nicht.
-
 
 - check für isinstance
 
@@ -17,12 +15,6 @@ next steps:
 - überprüfen von test_gameplay_view: ist da jetzt eventuell noch etwas viel drinnen?
 
 - max codesize ausnahmen bereinigen
-
-- organisation der Tests für code unter scripts -> sollte eigentlich unterhalb von tests/scripts 
-  liegen und nicht unter functional.
-- Die Frage ist noch, ob wir scripts code, der mit skills gekoppelt ist, immer unter den skills ablegen sollten
-  -> dass muss dann auch mit dem messen im efficiency task übereistimmen
-  
 
 Sonst:
 

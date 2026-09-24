@@ -149,8 +149,10 @@ def test_boolean_attributes_use_predicate_naming() -> None:
 @pytest.mark.compliance(rule="CDE-PYT-017", check="CDE-PYT-017-C-01")
 def test_ast_refactoring_script_is_valid_and_executable() -> None:
     """Verifies that the workspace AST refactoring tool exists and has valid syntax."""
-    refactor_script = PROJECT_ROOT / "scripts" / "refactor_symbol.py"
-    assert refactor_script.exists(), "AST refactoring script scripts/refactor_symbol.py must exist."
+    refactor_script = PROJECT_ROOT / ".agents" / "skills" / "refactor-symbol" / "scripts" / "refactor_symbol.py"
+    assert refactor_script.exists(), (
+        "AST refactoring script .agents/skills/refactor-symbol/scripts/refactor_symbol.py must exist."
+    )
 
     # Parse AST to ensure it is valid Python syntax
     tree = ast.parse(refactor_script.read_text(encoding="utf-8"), filename=str(refactor_script))

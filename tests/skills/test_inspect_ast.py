@@ -1,4 +1,4 @@
-"""Functional tests for scripts/inspect_ast.py (WP 1: AST Local Inspection)."""
+"""Functional tests for .agents/skills/inspect-ast/scripts/inspect_ast.py."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SCRIPT_PATH = Path(__file__).resolve().parents[3] / "scripts" / "inspect_ast.py"
+SCRIPT_PATH = Path(__file__).resolve().parents[2] / ".agents" / "skills" / "inspect-ast" / "scripts" / "inspect_ast.py"
 
 
 def test_inspect_ast_signature_function(tmp_path: Path) -> None:

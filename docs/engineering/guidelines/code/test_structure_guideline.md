@@ -339,3 +339,32 @@ tests/functional/integration/game/views/test_gameplay_loop.py (406 lines)  # VIO
 | :--- | :--- | :--- | :--- |
 | CDE-TST-011-C-01 | Verify that no test module under `tests/` exceeds 400 physical lines of code. | Test | `tests/compliance/code/test_test_module_size.py::test_test_module_size_limit` |
 
+---
+
+## CDE-TST-012 Separation of Repository Script Tests
+**Description:** Tests for general repository utilities and build automation scripts residing in `scripts/` must be placed under `tests/scripts/`. They must never be placed inside `tests/functional/` (which is strictly reserved for framework runtime and game logic under `src/pacframework/` and `demo_game/`). Tests for scripts associated with agent skills (`.agents/skills/*/scripts/`) must reside under `tests/skills/`.
+
+### Examples
+#### Good
+> [!TIP]
+> Tests partitioned cleanly across functional, skills, and scripts domains.
+```text
+tests/functional/unit/pacframework/core/scene/test_scene_manager.py
+tests/scripts/test_update_code_index.py
+tests/skills/test_inspect_ast.py
+```
+
+#### Bad
+> [!WARNING]
+> Placing script tests inside functional directories.
+```text
+tests/functional/scripts/test_inspect_ast.py  # VIOLATION
+tests/functional/unit/scripts/test_script.py  # VIOLATION
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-012-C-01 | Verify that no scripts directory exists under `tests/functional/` and script tests reside in `tests/scripts/`. | Test | `tests/compliance/code/test_test_structure.py::test_no_scripts_tests_in_functional` |
+
+

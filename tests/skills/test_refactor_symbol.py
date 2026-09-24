@@ -1,8 +1,12 @@
-"""Functional test for scripts/refactor_symbol.py using synthetic temporary workspace."""
+"""Functional test for .agents/skills/refactor-symbol/scripts/refactor_symbol.py using synthetic temporary workspace."""
 
 import subprocess
 import sys
 from pathlib import Path
+
+SCRIPT_PATH = (
+    Path(__file__).resolve().parents[2] / ".agents" / "skills" / "refactor-symbol" / "scripts" / "refactor_symbol.py"
+)
 
 
 def test_refactor_symbol_script_dry_run(tmp_path: Path) -> None:
@@ -10,11 +14,9 @@ def test_refactor_symbol_script_dry_run(tmp_path: Path) -> None:
     test_file = tmp_path / "sample.py"
     test_file.write_text("class OldClassName:\n    pass\n\ninstance = OldClassName()\n", encoding="utf-8")
 
-    script = Path(__file__).resolve().parents[3] / "scripts" / "refactor_symbol.py"
-
     cmd = [
         sys.executable,
-        str(script),
+        str(SCRIPT_PATH),
         "--root",
         str(tmp_path),
         "--file",
@@ -44,11 +46,9 @@ def test_refactor_symbol_script_apply(tmp_path: Path) -> None:
     file_b = tmp_path / "module_b.py"
     file_b.write_text("from module_a import TargetEntity\n\nentity = TargetEntity()\n", encoding="utf-8")
 
-    script = Path(__file__).resolve().parents[3] / "scripts" / "refactor_symbol.py"
-
     cmd = [
         sys.executable,
-        str(script),
+        str(SCRIPT_PATH),
         "--root",
         str(tmp_path),
         "--file",

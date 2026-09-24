@@ -39,7 +39,7 @@ poetry run python scripts/update_code_index.py
 poetry run python scripts/update_code_index.py --check
 ```
 
-### AST Symbol Refactoring Tool (`scripts/refactor_symbol.py`)
+### AST Symbol Refactoring Tool (`.agents/skills/refactor-symbol/scripts/refactor_symbol.py`)
 Executes safe AST-based symbol renamings across the framework, demo game, and tests without collateral string replacement errors.
 
 ---

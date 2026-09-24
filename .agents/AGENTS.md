@@ -142,7 +142,7 @@ This workflow is strictly mandatory for any code modifications (except trivial c
   - Upon clarification, you must update the domain glossary (`docs/domain/glossary.md`) or domain rules (`docs/domain/domain_rules.md`) first before proceeding with product requirements or code.
 - **Decision Traceability:** Document "why" decisions were made, not just "what" was changed.
 - **Token & Tool Efficiency:** Prevent redundant file inspections whenever possible. When preparing edits with `replace_file_content`, reuse code snippets already loaded in recent conversation context instead of re-inspecting the exact same line ranges repeatedly.
-  - **AST-First Symbol Inspection:** Prefer `scripts/inspect_ast.py` (via the `inspect-ast` skill) to query symbol signatures, docstrings, exact function bodies, subclasses, or callers before performing full file reads with `view_file`. Use `code_index.json` as the map and `inspect_ast.py` as the magnifying glass.
+  - **AST-First Symbol Inspection:** Prefer `.agents/skills/inspect-ast/scripts/inspect_ast.py` (via the `inspect-ast` skill) to query symbol signatures, docstrings, exact function bodies, subclasses, or callers before performing full file reads with `view_file`. Use `code_index.json` as the map and `inspect_ast.py` as the magnifying glass.
 
 ---
 
@@ -192,7 +192,7 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 - **Callable Introspections:** Standard Python callable introspection (e.g. `__name__` for logging/debugging) must use explicit typing or standard helper functions rather than masking missing attributes.
 
 ### Semantic Symbol Refactoring
-- **AST-First Refactoring:** Prefer AST-based tooling (`rope`, `scripts/refactor_symbol.py`, or `.agents/skills/refactor-symbol/`) as the default for workspace-wide Python symbol renamings (classes, functions, methods, modules).
+- **AST-First Refactoring:** Prefer AST-based tooling (`rope`, `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`, or `.agents/skills/refactor-symbol/`) as the default for workspace-wide Python symbol renamings (classes, functions, methods, modules).
 - **Text-Based Fallback:** Manual edits across files should be avoided for symbol renamings unless AST tooling is inapplicable (e.g. non-Python assets, docstring/comment references, or syntax-incompatible scratch states).
 - **Verification Gate:** Always verify refactorings immediately via `poetry run python run_qa.py` (Pyright & Pytest) to catch broken imports or missed references.
 

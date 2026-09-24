@@ -11,8 +11,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 def test_cde_pyt_017_ast_refactoring_tooling_and_skills_exist() -> None:
     """Verify that the AST refactoring script, skill, guidelines, and rope dependency exist."""
     # 1. Check helper script
-    script_path = PROJECT_ROOT / "scripts" / "refactor_symbol.py"
-    assert script_path.exists(), "scripts/refactor_symbol.py must exist"
+    script_path = PROJECT_ROOT / ".agents" / "skills" / "refactor-symbol" / "scripts" / "refactor_symbol.py"
+    assert script_path.exists(), ".agents/skills/refactor-symbol/scripts/refactor_symbol.py must exist"
 
     # 2. Check skill
     skill_path = PROJECT_ROOT / ".agents" / "skills" / "refactor-symbol" / "SKILL.md"

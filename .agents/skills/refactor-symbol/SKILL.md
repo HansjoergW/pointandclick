@@ -17,7 +17,7 @@ This skill provides deterministic, workspace-wide symbol renaming powered by Pyt
 - Renaming public **Variables** or **Constants**.
 
 > [!CAUTION]
-> Never use `replace_file_content` or string find-and-replace across files for Python symbols. Always use this skill and `scripts/refactor_symbol.py`.
+> Never use `replace_file_content` or string find-and-replace across files for Python symbols. Always use this skill and `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`.
 
 ---
 
@@ -26,19 +26,19 @@ This skill provides deterministic, workspace-wide symbol renaming powered by Pyt
 ### A. Renaming by Symbol Name (Recommended)
 Locates the identifier in the definition file and renames all semantic occurrences across the workspace:
 ```bash
-poetry run python scripts/refactor_symbol.py --file src/pacframework/path/to/module.py --symbol OldSymbolName --new-name NewSymbolName
+poetry run python .agents/skills/refactor-symbol/scripts/refactor_symbol.py --file src/pacframework/path/to/module.py --symbol OldSymbolName --new-name NewSymbolName
 ```
 
 ### B. Dry-Run Preview (Diff Check)
 To preview unified diffs before writing any changes:
 ```bash
-poetry run python scripts/refactor_symbol.py --file src/pacframework/path/to/module.py --symbol OldSymbolName --new-name NewSymbolName --dry-run
+poetry run python .agents/skills/refactor-symbol/scripts/refactor_symbol.py --file src/pacframework/path/to/module.py --symbol OldSymbolName --new-name NewSymbolName --dry-run
 ```
 
 ### C. Renaming by Line and Column
 If multiple symbols share the same name in one file, target the exact line & column:
 ```bash
-poetry run python scripts/refactor_symbol.py --file src/pacframework/path/to/module.py --line 45 --col 7 --new-name NewSymbolName
+poetry run python .agents/skills/refactor-symbol/scripts/refactor_symbol.py --file src/pacframework/path/to/module.py --line 45 --col 7 --new-name NewSymbolName
 ```
 
 ---
