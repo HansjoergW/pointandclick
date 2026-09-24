@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-24T06:18:28.005687+00:00",
+  "generated_at": "2026-09-24T06:55:34.532673+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -612,6 +612,21 @@
         "test_scene_section_draw_window_context",
         "test_scenery_layer_model_validation",
         "test_scenery_model_with_layers"
+      ]
+    },
+    "tests/functional/scripts/test_inspect_ast.py": {
+      "summary": "Functional tests for scripts/inspect_ast.py (WP 1: AST Local Inspection).",
+      "category": "functional",
+      "hash": "sha256:8b510e9dc15d3b9ec439dfcccbbe53e4eadab14afa60f242ddc41c7fa6853c3f",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_inspect_ast_body_function",
+        "test_inspect_ast_body_method",
+        "test_inspect_ast_callers",
+        "test_inspect_ast_signature_class_and_method",
+        "test_inspect_ast_signature_function",
+        "test_inspect_ast_subclasses",
+        "test_inspect_ast_symbol_not_found"
       ]
     },
     "tests/functional/scripts/test_refactor_symbol.py": {

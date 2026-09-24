@@ -18,6 +18,10 @@ next steps:
 
 - max codesize ausnahmen bereinigen
 
+- organisation der Tests für code unter scripts -> sollte eigentlich unterhalb von tests/scripts 
+  liegen und nicht unter functional.
+- Die Frage ist noch, ob wir scripts code, der mit skills gekoppelt ist, immer unter den skills ablegen sollten
+
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.
