@@ -54,7 +54,7 @@ class DefaultDialogUI(DialogUIProtocol):
         return self._speaker
 
     @speaker.setter
-    def speaker(self, value: str | None) -> None:
+    def speaker(self, value: str | None) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set speaker name."""
         self._speaker = value
 
@@ -64,7 +64,7 @@ class DefaultDialogUI(DialogUIProtocol):
         return self._text
 
     @text.setter
-    def text(self, value: str) -> None:
+    def text(self, value: str) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set dialog text."""
         self._text = value
 
@@ -74,7 +74,7 @@ class DefaultDialogUI(DialogUIProtocol):
         return self._priority
 
     @priority.setter
-    def priority(self, value: int) -> None:
+    def priority(self, value: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set layer priority."""
         self._priority = value
 
@@ -84,7 +84,7 @@ class DefaultDialogUI(DialogUIProtocol):
         return self.enabled
 
     @is_visible.setter
-    def is_visible(self, value: bool) -> None:
+    def is_visible(self, value: bool) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set visibility status."""
         self.enabled = value
 
@@ -104,7 +104,7 @@ class DefaultDialogUI(DialogUIProtocol):
         return self.enabled
 
     @active.setter
-    def active(self, value: bool) -> None:
+    def active(self, value: bool) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set dialogue section active status."""
         self.enabled = value
 

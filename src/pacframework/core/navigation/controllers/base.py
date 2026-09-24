@@ -38,7 +38,7 @@ class MovementController(ABC):
 
     @waypoints.setter
     @abstractmethod
-    def waypoints(self, value: list[Point]) -> None:
+    def waypoints(self, value: list[Point]) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set the current list of waypoints."""
         pass
 
@@ -97,6 +97,6 @@ class StaticMovementController(MovementController):
         return []
 
     @waypoints.setter
-    def waypoints(self, value: list[Point]) -> None:
+    def waypoints(self, value: list[Point]) -> None:  # ruff: ignore[too-many-positional-arguments]
         """No-op waypoints setter."""
         pass

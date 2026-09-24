@@ -16,7 +16,7 @@ class EntranceModel(BaseModel):
 
     @model_validator(mode="before")
     @classmethod
-    def validate_before(cls, data: Any) -> Any:
+    def validate_before(cls, data: Any) -> Any:  # ruff: ignore[too-many-positional-arguments]
         """Allow coercion of simple coord lists [x, y] to EntranceModel."""
         if isinstance(data, (list, tuple)) and len(data) == 2:
             return {"position": data}

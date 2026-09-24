@@ -117,7 +117,7 @@ class InventoryUIProtocol(UIElementProtocol, Protocol):
         ...
 
     @enabled.setter
-    def enabled(self, value: bool) -> None:
+    def enabled(self, value: bool) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set enabled status."""
         ...
 
@@ -171,7 +171,7 @@ class MenuUIProtocol(UIElementProtocol, Protocol):
         ...
 
     @enabled.setter
-    def enabled(self, value: bool) -> None:
+    def enabled(self, value: bool) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set enabled status."""
         ...
 
@@ -200,7 +200,7 @@ class DialogUIProtocol(UIElementProtocol, Protocol):
         ...
 
     @active.setter
-    def active(self, value: bool) -> None:
+    def active(self, value: bool) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Set active status."""
         ...
 

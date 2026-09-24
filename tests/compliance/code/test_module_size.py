@@ -16,11 +16,6 @@ KNOWN_OVERSIZED_LEGACY_MODULES: dict[str, int] = {
     "src/pacframework/core/audio/audio_manager.py": 522,
     "src/pacframework/presentation/views/gameplay_view.py": 470,
     "src/pacframework/core/navigation/pathfinding.py": 457,
-    "src/pacframework/presentation/ui/save_load_dialog.py": 455,
-    "src/pacframework/presentation/ui/scene_section.py": 448,
-    "src/pacframework/core/navigation/geometry.py": 442,
-    "src/pacframework/presentation/ui/inventory_ui.py": 410,
-    "src/pacframework/core/registries/input.py": 403,
 }
 
 
