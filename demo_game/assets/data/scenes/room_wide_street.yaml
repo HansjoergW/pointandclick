@@ -43,9 +43,7 @@ scenery:
     draw_shadow: false
     movement:
       type: stationary
-      position:
-      - 800
-      - 300
+      position: [800, 300]
       action: run
       fps: 4
   - id: chimney_smoke_wide_2
@@ -57,9 +55,7 @@ scenery:
     draw_shadow: false
     movement:
       type: stationary
-      position:
-      - 2200
-      - 300
+      position: [2200, 300]
       action: run
       fps: 5
   - id: bat_patrol
@@ -73,10 +69,8 @@ scenery:
       type: patrol
       mode: pingpong
       waypoints:
-      - - 200
-        - 260
-      - - 3640
-        - 260
+      - [200, 260]
+      - [3640, 260]
 audio:
   music: assets/audio/music/mystery_theme.wav
   ambience: assets/audio/ambience/city_wind.wav
@@ -84,9 +78,7 @@ audio:
   - id: stadium_cheering
     file: assets/audio/ambience/cheering.wav
     bus: ambience
-    position:
-    - 1920
-    - 350
+    position: [1920, 350]
     min_distance: 250.0
     max_distance: 950.0
     volume: 0.85
@@ -104,71 +96,45 @@ audio:
     enable_panning: true
     attenuation_model: smoothstep
 player:
-  start_point:
-  - 150
-  - 60
+  start_point: [150, 60]
   walkbox:
-  - - 20
-    - 20
-  - - 3820
-    - 20
-  - - 3820
-    - 120
-  - - 20
-    - 120
+  - [20, 20]
+  - [3820, 20]
+  - [3820, 120]
+  - [20, 120]
   initial_action: wait
   entrances:
     room_street:
-      position:
-      - 80
-      - 60
+      position: [80, 60]
       direction: right
 hotspots:
 - id: exit_to_street
   name: scene.street.hotspot.exit_alley.name
   polygon:
-  - - 0
-    - 20
-  - - 60
-    - 20
-  - - 60
-    - 140
-  - - 0
-    - 140
-  walk_to:
-  - 70
-  - 60
+  - [0, 20]
+  - [60, 20]
+  - [60, 140]
+  - [0, 140]
+  walk_to: [70, 60]
   actions:
     walk: change_scene:room_street
 - id: signpost_middle
   name: Wegweiser (Zentrum)
   polygon:
-  - - 1800
-    - 50
-  - - 1900
-    - 50
-  - - 1900
-    - 200
-  - - 1800
-    - 200
-  walk_to:
-  - 1850
-  - 70
+  - [1800, 50]
+  - [1900, 50]
+  - [1900, 200]
+  - [1800, 200]
+  walk_to: [1850, 70]
   actions:
     look: Ein Wegweiser mitten auf dem langen Boulevard.
 - id: bench_east
   name: Parkbank (Ostende)
   polygon:
-  - - 3400
-    - 40
-  - - 3550
-    - 40
-  - - 3550
-    - 150
-  - - 3400
-    - 150
-  walk_to:
-  - 3475
-  - 60
+  - [3400, 40]
+  - [3550, 40]
+  - [3550, 150]
+  - [3400, 150]
+  walk_to: [3475, 60]
   actions:
     look: Eine Bank am östlichen Ende der Promenade.

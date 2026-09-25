@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-25T09:23:18.269395+00:00",
+  "generated_at": "2026-09-25T12:09:45.578792+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -400,6 +400,17 @@
       ],
       "test_cases": [
         "test_active_task_and_branch_matching"
+      ]
+    },
+    "tests/compliance/document/test_yaml_coordinate_format.py": {
+      "summary": "Compliance tests for YAML coordinate flow formatting (DOC-AST-003).",
+      "category": "compliance",
+      "hash": "sha256:bab34067ee9a0e8809ea66ccdad6efd258f7e8ee4cb92bbbb1ed84c4800d438c",
+      "compliance_rules": [
+        "DOC-AST-003-C-01"
+      ],
+      "test_cases": [
+        "test_yaml_coordinate_flow_format"
       ]
     },
     "tests/compliance/test_guideline_coverage.py": {

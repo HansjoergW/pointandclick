@@ -230,6 +230,7 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 - **Tech Stack Synchronisation:** Always update `docs/product/architecture/tech_stack.md` when modifying dependencies or package configurations in `pyproject.toml`.
 - **Architecture Document Synchronisation:** Always update architecture specifications under `docs/product/architecture/` (such as `module_dependencies.md`, `tech_stack.md`, `asset_directory.md`) whenever architectural structures, module layers, core classes, or dependencies are added or modified.
 - **SVG Diagrams in Documentation:** SVG graphics in markdown files (`.md` files) must be directly embedded as `<svg>` tags (do NOT place them inside markdown code blocks). Furthermore, no empty lines (blank lines) are allowed inside the `<svg>` tag block, as this breaks the markdown preview rendering.
+- **YAML Flow Coordinates:** All 2D coordinate pairs in YAML and YML files (including points, start points, walk_to points, entrances, waypoints, and walkbox/hotspot polygons) must be formatted as compact flow sequences `[<x>, <y>]` (or `- [<x>, <y>]` within polygon lists). Nested multi-line block sequences (`- - <num>`) are strictly forbidden.
 
 ---
 
