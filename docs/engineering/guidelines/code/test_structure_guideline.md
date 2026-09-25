@@ -12,7 +12,7 @@ prefix: CDE-TST
 # Test Structure Guidelines
 
 ## CDE-TST-001 Mirrored Source Structure and Naming for Unit Tests
-**Description:** Unit tests under `tests/functional/unit/` must strictly mirror the package and module structure of `src/`. Test files must follow `test_<modulename>.py` or optionally `test_<modulename>_<subcase>.py` if splitting test concerns for a single source module.
+**Description:** Unit tests under `tests/functional/unit/` must strictly mirror the package and module structure of `src/` in a bi-directional manner. Every unit test file must correspond to a valid source module (`test_<modulename>.py` or `test_<modulename>_<subcase>.py`), and conversely, every non-entrypoint source module in `src/pacframework/` (excluding `__init__.py`) must have at least one dedicated matching unit test file.
 
 ### Examples
 #### Good
@@ -26,17 +26,19 @@ tests/functional/unit/pacframework/core/scene/test_scene_manager_z_order.py
 
 #### Bad
 > [!WARNING]
-> Flat test files, unmirrored directories, or test names not matching any source module.
+> Flat test files, unmirrored directories, or source modules without a dedicated mirrored test file.
 ```text
 tests/functional/test_scene_manager.py
 tests/functional/unit/test_scene_manager.py
 tests/functional/unit/pacframework/core/scene/test_unrelated_feature.py
+src/pacframework/core/navigation/astar.py (without matching tests/functional/unit/pacframework/core/navigation/test_astar.py)
 ```
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | CDE-TST-001-C-01 | Verify all unit test files under `tests/functional/unit/` follow `test_<module>[_<subcase>].py` matching a valid `src/` module. | Test | `tests/compliance/code/test_test_structure.py::test_unit_tests_mirror_source_structure` |
+| CDE-TST-001-C-02 | Verify every source module under `src/pacframework/` (excluding `__init__.py`) has a corresponding unit test file under `tests/functional/unit/`. | Test | `tests/compliance/code/test_test_structure.py::test_source_modules_have_mirrored_unit_tests` |
 
 ---
 
