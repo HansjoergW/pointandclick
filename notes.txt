@@ -12,6 +12,8 @@ next steps:
 
 - prüfen, ob jetzt der index und ast skill wirklich verwendet wird. sieht noch nicht so aus.
 
+- create task sollte bereits workpackages erstellen
+
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.
