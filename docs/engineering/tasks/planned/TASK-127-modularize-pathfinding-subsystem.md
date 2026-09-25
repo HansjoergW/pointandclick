@@ -2,7 +2,7 @@
 id: TASK-127
 title: Modularize Pathfinding Subsystem and Decompose Navigation Graph
 type: task
-status: planned
+status: ready_to_implement
 task_type: REFACTORING
 description: Decompose pathfinding.py into cohesive modules (A* search, visibility graph builder, clearance expansion) and reduce pathfinding module size strictly below 400 lines.
 tags: [task, refactoring, pathfinding, navigation, a-star, visibility-graph, clearance]
@@ -17,7 +17,7 @@ references:
 # TASK-127: Modularize Pathfinding Subsystem and Decompose Navigation Graph
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement: null
@@ -43,27 +43,44 @@ references:
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Decompose `src/pacframework/core/navigation/pathfinding.py` (457 lines) into cohesive, granular modules separated by distinct algorithmic responsibilities (Visibility Graph construction, A* search routing, and Clearance expansion). Remove `pathfinding.py` from the compliance whitelist.
+Decompose `src/pacframework/core/navigation/pathfinding.py` (458 lines) into cohesive, granular modules separated by distinct algorithmic responsibilities (Visibility Graph construction, A* search routing, and Clearance expansion/orchestration). Remove `pathfinding.py` from the compliance whitelist.
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] `pathfinding.py` and all extracted navigation modules strictly adhere to `<= 400` lines of code.
 - [ ] The algorithmic separation provides balanced domain granularity:
-  - Graph construction and visibility checks are separated from search algorithm execution.
-  - Clearance calculation / polygon inset expansion logic is encapsulated.
+  - Graph construction, ray-casting geometry, line-of-sight checks, and waypoint smoothing are encapsulated in `visibility_graph.py`.
+  - A* search graph traversal, open/closed sets, and path reconstruction are encapsulated in `astar.py`.
+  - Clamping (`clamp_point_to_walkbox`, `clamp_point_outside_obstacles`) and high-level path orchestration (`find_path`) remain in `pathfinding.py`.
 - [ ] Existing pathfinding behavior, obstacle evasion, and non-convex walkbox handling remain 100% intact with bitwise identical or equivalent path routes.
 - [ ] Whitelist entry for `src/pacframework/core/navigation/pathfinding.py` is removed from `tests/compliance/code/test_module_size.py`.
 - [ ] Full test coverage and QA suite passes (`poetry run python run_qa.py`).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Component Decomposition:**
-  - `pacframework/core/navigation/visibility_graph.py`: Node generation, line-of-sight ray checks, and visibility edge construction.
-  - `pacframework/core/navigation/astar.py`: Generic or domain-specific A* search algorithm implementation (open/closed set, heuristic evaluation, path reconstruction).
-  - `pacframework/core/navigation/pathfinding.py`: High-level `Pathfinder` coordinator orchestrating clearance expansion, graph querying, and route smoothing.
-- **Target Files & Work Packages:**
-  - WP1: Extract `astar.py` and graph structures.
-  - WP2: Extract `visibility_graph.py` ray/edge checks.
-  - WP3: Refactor `pathfinding.py` as clean orchestrator.
-  - WP4: Update test suite and compliance whitelist.
+  - `pacframework/core/navigation/astar.py`:
+    - `run_astar_search(...)`: Core A* graph search implementation taking candidate nodes and adjacency list (or constructing it), tracking `open_set`, `g_score`, `came_from`, and invoking path reconstruction.
+    - `reconstruct_path(...)`: Path index unwinding helper.
+  - `pacframework/core/navigation/visibility_graph.py`:
+    - Geometric raycast & collision primitives: `segments_intersect`, `point_inside_polygon`, `closest_point_on_segment`.
+    - Line-of-sight checks: `is_line_of_sight_clear`, `is_walkbox_los_clear`, `is_obstacles_los_clear`.
+    - Candidate node generators: `generate_nav_nodes`, `get_walkbox_nav_nodes`, `get_obstacle_nav_nodes`, `add_unique_nav_node`.
+    - Graph construction & smoothing: `build_visibility_graph`, `smooth_path`.
+  - `pacframework/core/navigation/pathfinding.py`:
+    - Clamping logic: `clamp_point_to_walkbox`, `clamp_point_outside_obstacles`.
+    - High-level coordinator: `find_path(...)` (orchestrating clamping, direct LOS short-circuit, candidate node generation, A* search, and path smoothing).
+- **Target Files & Detailed Work Packages:**
+  - **WP1: Extract `astar.py`**
+    - Create `src/pacframework/core/navigation/astar.py` with `run_astar_search` and `reconstruct_path`.
+    - Ensure keyword-only parameters and full Google-style docstrings with Pyright strict type annotations.
+  - **WP2: Extract `visibility_graph.py`**
+    - Create `src/pacframework/core/navigation/visibility_graph.py` with geometric primitives, LOS checks, waypoint generators, adjacency graph builder, and string-pulling smoother.
+  - **WP3: Refactor `pathfinding.py` as Coordinator**
+    - Clean up `src/pacframework/core/navigation/pathfinding.py` to import from `visibility_graph.py` and `astar.py`.
+    - Preserve canonical public API (`find_path`, `clamp_point_to_walkbox`, `clamp_point_outside_obstacles`).
+  - **WP4: Update Compliance Whitelist & Run QA Gate**
+    - Remove `src/pacframework/core/navigation/pathfinding.py` from `KNOWN_OVERSIZED_LEGACY_MODULES` in `tests/compliance/code/test_module_size.py`.
+    - Verify all navigation unit and integration tests pass.
+    - Run `poetry run python run_qa.py`.
 
 ---
 
@@ -93,7 +110,7 @@ Decompose `src/pacframework/core/navigation/pathfinding.py` (457 lines) into coh
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/core/navigation/`
+- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/core/navigation/ tests/functional/core/navigation/`
 - [ ] **Full QA Suite:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check

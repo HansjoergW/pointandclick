@@ -1,1 +1,209 @@
-{"inkVersion":21,"root":[[["done",{"#n":"g-0"}],null],"done",{"pickup_ring":["ev",{"VAR?":"has_gem_ring"},"!","/ev",[{"->":".^.b","c":true},{"b":["\n","^dialogue.pickup_ring.success","\n","ev",true,"/ev",{"VAR=":"has_gem_ring","re":true},"#","^EVENT: ADD_ITEM(gem_ring)","/#",{"->":".^.^.^.6"},null]}],[{"->":".^.b"},{"b":["\n","^dialogue.pickup_ring.already_taken","\n",{"->":".^.^.^.6"},null]}],"nop","\n","end",null],"npc_talk":["ev",{"VAR?":"knows_key_location"},"!","/ev",[{"->":".^.b","c":true},{"b":["\n","^dialogue.npc_talk.hint","\n","ev",true,"/ev",{"VAR=":"knows_key_location","re":true},{"->":".^.^.^.6"},null]}],[{"->":".^.b"},{"b":["\n","^dialogue.npc_talk.repeat","\n",{"->":".^.^.^.6"},null]}],"nop","\n","end",null],"search_alley":["ev",{"VAR?":"knows_key_location"},{"VAR?":"has_key"},"!","&&","/ev",[{"->":".^.b","c":true},{"b":["\n","^dialogue.search_alley.found","\n","ev",true,"/ev",{"VAR=":"has_key","re":true},"#","^EVENT: ADD_ITEM(key)","/#",{"->":".^.^.^.8"},null]}],[{"->":".^.b"},{"b":["\n","ev",{"VAR?":"knows_key_location"},"!","/ev",[{"->":".^.b","c":true},{"b":["\n","^dialogue.search_alley.nothing","\n",{"->":".^.^.^.7"},null]}],[{"->":".^.b"},{"b":["\n","^dialogue.search_alley.already_found","\n",{"->":".^.^.^.7"},null]}],"nop","\n",{"->":".^.^.^.8"},null]}],"nop","\n","end",null],"unlock_door":["ev",{"VAR?":"door_unlocked"},"!","/ev",[{"->":".^.b","c":true},{"b":["\n","^dialogue.unlock_door.success","\n","ev",true,"/ev",{"VAR=":"door_unlocked","re":true},"#","^EVENT: PLAY_JINGLE(puzzle_solved)","/#","#","^EVENT: CHANGE_SCENE(room_inside)","/#",{"->":".^.^.^.6"},null]}],[{"->":".^.b"},{"b":["\n","^dialogue.enter_door.success","\n","#","^EVENT: CHANGE_SCENE(room_inside)","/#",{"->":".^.^.^.6"},null]}],"nop","\n","end",null],"enter_door":["ev",{"VAR?":"door_unlocked"},"/ev",[{"->":".^.b","c":true},{"b":["\n","^dialogue.enter_door.success","\n","#","^EVENT: CHANGE_SCENE(room_inside)","/#",{"->":".^.^.^.5"},null]}],[{"->":".^.b"},{"b":["\n","^dialogue.enter_door.locked","\n",{"->":".^.^.^.5"},null]}],"nop","\n","end",null],"fallback_use_item":["^dialogue.fallback_use_item","\n","end",null],"global decl":["ev",false,{"VAR=":"knows_key_location"},false,{"VAR=":"has_key"},false,{"VAR=":"has_gem_ring"},false,{"VAR=":"door_unlocked"},"/ev","end",null]}],"listDefs":{}}
+{
+  "inkVersion": 21,
+  "root": [
+    [["done", { "#n": "g-0" }], null],
+    "done",
+    {
+      "pickup_ring": [
+        "ev",
+        { "VAR?": "has_gem_ring" },
+        "!",
+        "/ev",
+        [
+          { "->": ".^.b", "c": true },
+          {
+            "b": [
+              "\n",
+              "^dialogue.pickup_ring.success",
+              "\n",
+              "ev",
+              true,
+              "/ev",
+              { "VAR=": "has_gem_ring", "re": true },
+              "#",
+              "^EVENT: ADD_ITEM(gem_ring)",
+              "/#",
+              { "->": ".^.^.^.6" },
+              null
+            ]
+          }
+        ],
+        [{ "->": ".^.b" }, { "b": ["\n", "^dialogue.pickup_ring.already_taken", "\n", { "->": ".^.^.^.6" }, null] }],
+        "nop",
+        "\n",
+        "end",
+        null
+      ],
+      "npc_talk": [
+        "ev",
+        { "VAR?": "knows_key_location" },
+        "!",
+        "/ev",
+        [
+          { "->": ".^.b", "c": true },
+          {
+            "b": [
+              "\n",
+              "^dialogue.npc_talk.hint",
+              "\n",
+              "ev",
+              true,
+              "/ev",
+              { "VAR=": "knows_key_location", "re": true },
+              { "->": ".^.^.^.6" },
+              null
+            ]
+          }
+        ],
+        [{ "->": ".^.b" }, { "b": ["\n", "^dialogue.npc_talk.repeat", "\n", { "->": ".^.^.^.6" }, null] }],
+        "nop",
+        "\n",
+        "end",
+        null
+      ],
+      "search_alley": [
+        "ev",
+        { "VAR?": "knows_key_location" },
+        { "VAR?": "has_key" },
+        "!",
+        "&&",
+        "/ev",
+        [
+          { "->": ".^.b", "c": true },
+          {
+            "b": [
+              "\n",
+              "^dialogue.search_alley.found",
+              "\n",
+              "ev",
+              true,
+              "/ev",
+              { "VAR=": "has_key", "re": true },
+              "#",
+              "^EVENT: ADD_ITEM(key)",
+              "/#",
+              { "->": ".^.^.^.8" },
+              null
+            ]
+          }
+        ],
+        [
+          { "->": ".^.b" },
+          {
+            "b": [
+              "\n",
+              "ev",
+              { "VAR?": "knows_key_location" },
+              "!",
+              "/ev",
+              [
+                { "->": ".^.b", "c": true },
+                { "b": ["\n", "^dialogue.search_alley.nothing", "\n", { "->": ".^.^.^.7" }, null] }
+              ],
+              [
+                { "->": ".^.b" },
+                { "b": ["\n", "^dialogue.search_alley.already_found", "\n", { "->": ".^.^.^.7" }, null] }
+              ],
+              "nop",
+              "\n",
+              { "->": ".^.^.^.8" },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "end",
+        null
+      ],
+      "unlock_door": [
+        "ev",
+        { "VAR?": "door_unlocked" },
+        "!",
+        "/ev",
+        [
+          { "->": ".^.b", "c": true },
+          {
+            "b": [
+              "\n",
+              "^dialogue.unlock_door.success",
+              "\n",
+              "ev",
+              true,
+              "/ev",
+              { "VAR=": "door_unlocked", "re": true },
+              "#",
+              "^EVENT: PLAY_JINGLE(puzzle_solved)",
+              "/#",
+              "#",
+              "^EVENT: CHANGE_SCENE(room_inside)",
+              "/#",
+              { "->": ".^.^.^.6" },
+              null
+            ]
+          }
+        ],
+        [
+          { "->": ".^.b" },
+          {
+            "b": [
+              "\n",
+              "^dialogue.enter_door.success",
+              "\n",
+              "#",
+              "^EVENT: CHANGE_SCENE(room_inside)",
+              "/#",
+              { "->": ".^.^.^.6" },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "end",
+        null
+      ],
+      "enter_door": [
+        "ev",
+        { "VAR?": "door_unlocked" },
+        "/ev",
+        [
+          { "->": ".^.b", "c": true },
+          {
+            "b": [
+              "\n",
+              "^dialogue.enter_door.success",
+              "\n",
+              "#",
+              "^EVENT: CHANGE_SCENE(room_inside)",
+              "/#",
+              { "->": ".^.^.^.5" },
+              null
+            ]
+          }
+        ],
+        [{ "->": ".^.b" }, { "b": ["\n", "^dialogue.enter_door.locked", "\n", { "->": ".^.^.^.5" }, null] }],
+        "nop",
+        "\n",
+        "end",
+        null
+      ],
+      "fallback_use_item": ["^dialogue.fallback_use_item", "\n", "end", null],
+      "global decl": [
+        "ev",
+        false,
+        { "VAR=": "knows_key_location" },
+        false,
+        { "VAR=": "has_key" },
+        false,
+        { "VAR=": "has_gem_ring" },
+        false,
+        { "VAR=": "door_unlocked" },
+        "/ev",
+        "end",
+        null
+      ]
+    }
+  ],
+  "listDefs": {}
+}
