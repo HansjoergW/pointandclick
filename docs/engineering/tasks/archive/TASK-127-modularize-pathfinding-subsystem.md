@@ -17,7 +17,7 @@ references:
 # TASK-127: Modularize Pathfinding Subsystem and Decompose Navigation Graph
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement: null
