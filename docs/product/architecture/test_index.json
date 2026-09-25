@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-24T16:05:18.457761+00:00",
+  "generated_at": "2026-09-25T04:57:24.863601+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -193,7 +193,7 @@
     "tests/compliance/code/test_module_size.py": {
       "summary": "Compliance tests for Module Size Limits (CDE-PYT-018).",
       "category": "compliance",
-      "hash": "sha256:1e01263225a887d2c3b2abbcc80a602f77c169a14638617bab5b5956ff4d1726",
+      "hash": "sha256:e1e88f5a55cae54c676549bd40684eba17829191217616c64ceeb854c4f37553",
       "compliance_rules": [
         "CDE-PYT-018-C-01"
       ],
