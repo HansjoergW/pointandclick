@@ -69,6 +69,37 @@ def test_unit_tests_mirror_source_structure() -> None:
     assert not violations, "Unit tests do not strictly mirror source directory structure:\n" + "\n".join(violations)
 
 
+@pytest.mark.compliance("CDE-TST-001-C-02")
+def test_source_modules_have_mirrored_unit_tests() -> None:
+    """Verifies that every non-init Python source module in src/pacframework/ has a mirrored unit test file."""
+    framework_src = SRC_DIR / "pacframework"
+    assert framework_src.exists(), f"Framework source directory not found: {framework_src}"
+
+    missing_tests: list[str] = []
+
+    for src_file in framework_src.rglob("*.py"):
+        if src_file.name == "__init__.py":
+            continue
+
+        rel_path = src_file.relative_to(SRC_DIR)
+        target_unit_dir = UNIT_TESTS_DIR / rel_path.parent
+        expected_test_pattern = f"test_{src_file.stem}*.py"
+
+        # Check if any matching test file exists (exact match or subcase like test_<module>_<subcase>.py)
+        matching_tests = list(target_unit_dir.glob(expected_test_pattern))
+        if not matching_tests:
+            rel_target = target_unit_dir.relative_to(PROJECT_ROOT)
+            missing_tests.append(
+                f"Source module '{rel_path}' has no matching unit test under '{rel_target}' "
+                f"(expected at least '{rel_target}/test_{src_file.stem}.py')"
+            )
+
+    assert not missing_tests, (
+        f"Missing {len(missing_tests)} mirrored unit test file(s) for pacframework source modules:\n"
+        + "\n".join(sorted(missing_tests))
+    )
+
+
 @pytest.mark.compliance("CDE-TST-003-C-01")
 def test_integration_tests_naming_and_scope() -> None:
     """Verifies that integration tests reside under 'game/' or 'pacframework/' and follow test naming rules."""

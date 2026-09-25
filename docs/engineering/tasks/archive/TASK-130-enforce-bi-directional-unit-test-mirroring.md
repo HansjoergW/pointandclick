@@ -2,7 +2,7 @@
 id: TASK-130
 title: Enforce Bi-Directional Unit Test Mirroring Across Source Tree
 type: task
-status: under_review
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: Enforce bi-directional unit test mirroring and complete missing dedicated unit test modules across pacframework core and presentation packages.
 tags: [task, compliance, testing, unit-tests, mirrored-structure, test-coverage]
@@ -17,7 +17,7 @@ references:
 # TASK-130: Enforce Bi-Directional Unit Test Mirroring Across Source Tree
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Requirement: null
@@ -46,12 +46,12 @@ references:
 Establish strict bi-directional unit test mirroring in the codebase compliance rules: every non-entrypoint Python source module under `src/pacframework/` must have a corresponding dedicated unit test file under `tests/functional/unit/` (e.g. `src/.../foo.py` -> `tests/functional/unit/.../test_foo.py`). Update test structure guidelines, implement the automated compliance check, and add missing dedicated unit tests for all 25 unmirrored source modules across the engine.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Compliance rule `CDE-TST-001` in `docs/engineering/guidelines/code/test_structure_guideline.md` is updated to require bi-directional mirroring with `CDE-TST-001-C-02`.
-- [ ] Automated compliance check in `tests/compliance/code/test_test_structure.py` validates that all source modules under `src/pacframework/` have a corresponding unit test module (exemptions: `__init__.py`).
-- [ ] Dedicated unit tests are created for all 25 identified unmirrored modules across navigation, engine configs, data models, presentation, and rendering subsystems.
-- [ ] **No Duplicate / Redundant Unit Tests:** When dedicated unit tests are established for sub-modules (e.g. `test_asset_config.py`, `test_i18n_config.py`, `test_astar.py`), any tests in parent test files (e.g. `test_game_config.py`, `test_pathfinding.py`) that exclusively test isolated sub-module internals are relocated to the dedicated module and cleanly cleaned up from the parent module. Parent test files retain only aggregation, orchestration, and integration concerns.
-- [ ] All new unit tests adhere to standard guidelines (keyword-only calls where applicable, canonical object construction, zero `hasattr`/`getattr` defensive fallbacks, headless execution).
-- [ ] Test index is synchronized and passes all verification gates (`poetry run python run_qa.py`).
+- [x] Compliance rule `CDE-TST-001` in `docs/engineering/guidelines/code/test_structure_guideline.md` is updated to require bi-directional mirroring with `CDE-TST-001-C-02`.
+- [x] Automated compliance check in `tests/compliance/code/test_test_structure.py` validates that all source modules under `src/pacframework/` have a corresponding unit test module (exemptions: `__init__.py`).
+- [x] Dedicated unit tests are created for all 25 identified unmirrored modules across navigation, engine configs, data models, presentation, and rendering subsystems.
+- [x] **No Duplicate / Redundant Unit Tests:** When dedicated unit tests are established for sub-modules (e.g. `test_asset_config.py`, `test_i18n_config.py`, `test_astar.py`), any tests in parent test files (e.g. `test_game_config.py`, `test_pathfinding.py`) that exclusively test isolated sub-module internals are relocated to the dedicated module and cleanly cleaned up from the parent module. Parent test files retain only aggregation, orchestration, and integration concerns.
+- [x] All new unit tests adhere to standard guidelines (keyword-only calls where applicable, canonical object construction, zero `hasattr`/`getattr` defensive fallbacks, headless execution).
+- [x] Test index is synchronized and passes all verification gates (`poetry run python run_qa.py`).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Compliance Rule Evolution (`CDE-TST-001`):**
@@ -108,66 +108,106 @@ Establish strict bi-directional unit test mirroring in the codebase compliance r
 ### 2. Implementation Checklist & Files Changed
 
 #### Documentation & Compliance Rules
-- [ ] **Component: Guidelines**
+- [x] **Component: Guidelines**
   - [MODIFY] `docs/engineering/guidelines/code/test_structure_guideline.md`
-- [ ] **Component: Compliance Tests**
+- [x] **Component: Compliance Tests**
   - [MODIFY] `tests/compliance/code/test_test_structure.py`
 
 #### Unit Tests: Navigation & Algorithmic (WP2)
-- [ ] [NEW] `tests/functional/unit/pacframework/core/navigation/test_astar.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/core/navigation/test_visibility_graph.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/navigation/test_astar.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/navigation/test_visibility_graph.py`
 
 #### Unit Tests: Engine Configuration & Deserialization (WP3)
-- [ ] [NEW] `tests/functional/unit/pacframework/core/engine/test_asset_config.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/core/engine/test_audio_config.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/core/engine/test_controls_config.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/core/engine/test_gameplay_config.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/core/engine/test_i18n_config.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/core/engine/test_resolution.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/core/engine/test_window.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/core/json/test_registry_deserializer.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/engine/test_asset_config.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/engine/test_audio_config.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/engine/test_controls_config.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/engine/test_gameplay_config.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/engine/test_i18n_config.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/engine/test_resolution.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/engine/test_window.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/json/test_registry_deserializer.py`
 
 #### Unit Tests: Data & Domain Models (WP4)
-- [ ] [NEW] `tests/functional/unit/pacframework/core/assets/test_models.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/core/audio/test_models.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/core/i18n/test_models.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/core/interactions/test_models.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/core/inventory/test_models.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/core/narrative/cutscenes/test_models.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/presentation/ui/test_models.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/rendering/animation/test_models.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/assets/test_models.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/audio/test_models.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/i18n/test_models.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/interactions/test_models.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/inventory/test_models.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/narrative/cutscenes/test_models.py`
+- [x] [NEW] `tests/functional/unit/pacframework/presentation/ui/test_models.py`
+- [x] [NEW] `tests/functional/unit/pacframework/rendering/animation/test_models.py`
 
 #### Unit Tests: Presentation, Cutscenes & Rendering (WP5)
-- [ ] [NEW] `tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/presentation/test_camera_controller.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/presentation/test_viewport.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/presentation/ui/test_container.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/presentation/ui/test_hud_visibility_controller.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/rendering/animation/test_provider.py`
-- [ ] [NEW] `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py`
+- [x] [NEW] `tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py`
+- [x] [NEW] `tests/functional/unit/pacframework/presentation/test_camera_controller.py`
+- [x] [NEW] `tests/functional/unit/pacframework/presentation/test_viewport.py`
+- [x] [NEW] `tests/functional/unit/pacframework/presentation/ui/test_container.py`
+- [x] [NEW] `tests/functional/unit/pacframework/presentation/ui/test_hud_visibility_controller.py`
+- [x] [NEW] `tests/functional/unit/pacframework/rendering/animation/test_provider.py`
+- [x] [NEW] `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py`
 
 ### 3. Execution Log / Notes
-*(To be filled during implementation)*
+- **WP1 completed:**
+  - Added rule check `CDE-TST-001-C-02` to `docs/engineering/guidelines/code/test_structure_guideline.md`.
+  - Implemented `test_source_modules_have_mirrored_unit_tests()` in `tests/compliance/code/test_test_structure.py`.
+  - Confirmed via pytest that compliance check reliably identifies all unmirrored source modules.
+- **WP2 completed:**
+  - Created `tests/functional/unit/pacframework/core/navigation/test_astar.py` (5 tests for path reconstruction, single node, direct edge, multi-hop shortest path, unreachable nodes).
+  - Created `tests/functional/unit/pacframework/core/navigation/test_visibility_graph.py` (6 tests for closest point projection, segment intersection, point-in-polygon, walkbox/obstacle line-of-sight, nav node & visibility graph generation, string-pulling smooth path).
+  - All 37 navigation unit tests passing. Code formatted and type checked via Ruff and Pyright.
+- **WP3 completed:**
+  - Created unit tests for 8 engine configuration and deserialization modules (`test_asset_config.py`, `test_audio_config.py`, `test_controls_config.py`, `test_gameplay_config.py`, `test_i18n_config.py`, `test_resolution.py`, `test_window.py`, `test_registry_deserializer.py`).
+  - Deduplicated `test_game_config.py` by removing isolated asset config tests now tested in `test_asset_config.py`.
+  - All 31 engine & json unit tests passing.
+- **WP4 completed:**
+  - Created unit tests for 8 data and domain models across assets, audio, i18n, interactions, inventory, cutscenes, presentation UI, and rendering animation (`test_models.py` in each respective package).
+  - All 63 model and subsystem unit tests passing.
+  - Formatted and type checked with Ruff and Pyright (0 errors, 0 warnings).
+- **WP5 completed:**
+  - Created unit tests for 7 presentation, cutscene handlers, and rendering modules (`test_cutscene_handlers.py`, `test_camera_controller.py`, `test_viewport.py`, `test_container.py`, `test_hud_visibility_controller.py`, `test_provider.py`, `test_animated_sprite.py`).
+  - All 20 tests in WP5 suite passing.
+  - Compliance check `test_source_modules_have_mirrored_unit_tests` passes 100% (0 missing unit tests remaining).
+- **WP6 completed:**
+  - Synchronized test codebase index (`poetry run python scripts/update_test_index.py`).
+  - Executed full QA suite (`poetry run python run_qa.py`): all 11 checks (Framework & Demo Game format, lint, typecheck, functional tests, compliance tests, skill tests) passed with 100% success.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/`
-- [ ] **Compliance Tests:** `poetry run pytest tests/compliance/code/test_test_structure.py`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/`
+- [x] **Compliance Tests:** `poetry run pytest tests/compliance/code/test_test_structure.py`
+- [x] **Full QA Suite:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Bi-directional mirroring verified across all source modules (`CDE-TST-001-C-02`).
+- [x] Bi-directional mirroring verified across all source modules (`CDE-TST-001-C-02`).
 
 ### 3. Test & Verification Output
-*(To be populated after execution)*
+```text
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
+```
 
 ---
 
 ## IV. Post-Implementation & Archiving
-- [ ] Synchronize indices: `poetry run python scripts/update_code_index.py` and `scripts/update_test_index.py`.
+- [x] Synchronize indices: `poetry run python scripts/update_code_index.py` and `scripts/update_test_index.py`.
 - [ ] Zip the conversation log folder to `TASK-130-logs.zip`.
 - [ ] Update metadata and archive task file.
 

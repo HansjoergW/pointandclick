@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-25T07:37:39.119952+00:00",
+  "generated_at": "2026-09-25T09:23:18.269395+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -323,9 +323,10 @@
     "tests/compliance/code/test_test_structure.py": {
       "summary": "Compliance tests for functional and unit test directory and file structure.",
       "category": "compliance",
-      "hash": "sha256:e76a552ea5f7a74a8cf76e6f4f3e302b42f55b29ecc038354795e5b5b9a66031",
+      "hash": "sha256:e3f76e0799d331d6f7924ecb947d6c44ed1093e8df23348186ce2551fbbe64cb",
       "compliance_rules": [
         "CDE-TST-001-C-01",
+        "CDE-TST-001-C-02",
         "CDE-TST-002-C-01",
         "CDE-TST-003-C-01",
         "CDE-TST-004-C-01",
@@ -341,6 +342,7 @@
         "test_no_loose_tests_in_functional_root",
         "test_no_scripts_tests_in_functional",
         "test_skill_tests_naming_and_isolation",
+        "test_source_modules_have_mirrored_unit_tests",
         "test_unit_tests_import_target_module",
         "test_unit_tests_mirror_source_structure"
       ]
@@ -670,6 +672,16 @@
         "test_cli_version"
       ]
     },
+    "tests/functional/unit/pacframework/core/assets/test_models.py": {
+      "summary": "Unit tests for core.assets.models AssetCatalogModel and AssetItemModel.",
+      "category": "unit",
+      "hash": "sha256:0424afdc9edd87941a909e15314c2803cf925fc8d2b38b62a4ce6ff0fd256796",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_asset_catalog_model_validation",
+        "test_asset_item_model_instantiation"
+      ]
+    },
     "tests/functional/unit/pacframework/core/audio/test_audio_manager.py": {
       "summary": "Unit tests for the core AudioManager and audio channels.",
       "category": "unit",
@@ -787,20 +799,104 @@
         "test_play_and_stop_music_immediate"
       ]
     },
-    "tests/functional/unit/pacframework/core/engine/test_game_config.py": {
-      "summary": "Unit tests for modular PACGameConfig, AssetConfig, I18nConfig, GameplayConfig.",
+    "tests/functional/unit/pacframework/core/audio/test_models.py": {
+      "summary": "Unit tests for core.audio.models audio representations and data structures.",
       "category": "unit",
-      "hash": "sha256:c819a40282e67038cc134928312fd71ff470f92c41426066feedde1653b4684f",
+      "hash": "sha256:610307f80844d3db0a3336927f5be46fd94050d4e27cb52baddd68dd7a354c0f",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_active_track_model_defaults",
+        "test_audio_bus_and_attenuation_enums",
+        "test_audio_channel_state_effective_volume",
+        "test_audio_emitter_and_state_models"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/engine/test_asset_config.py": {
+      "summary": "Unit tests for AssetConfig path resolution, defaults, and overrides.",
+      "category": "unit",
+      "hash": "sha256:8dc4f233a37f4ca51c1a4fb5452bc63708a80ada7214c9271acaa40747b21d87",
       "compliance_rules": [],
       "test_cases": [
         "test_asset_config_defaults",
         "test_asset_config_explicit_overrides",
+        "test_asset_config_missing_assets_dir"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/engine/test_audio_config.py": {
+      "summary": "Unit tests for AudioConfig defaults, volume ranges, and attributes.",
+      "category": "unit",
+      "hash": "sha256:8ef12c3df8df2aba00a3f7e3ec268f141755852cb945bae1ee85285028f2de61",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_audio_config_defaults",
+        "test_audio_config_invalid_bounds",
+        "test_audio_config_valid_bounds"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/engine/test_controls_config.py": {
+      "summary": "Unit tests for ControlsConfig keybindings mappings.",
+      "category": "unit",
+      "hash": "sha256:13c56e47a8904939eb00d2e4c5165a7e8125ae89e995e53e4dbff62c2060b127",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_controls_config_custom_bindings",
+        "test_controls_config_defaults"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/engine/test_game_config.py": {
+      "summary": "Unit tests for top-level PACGameConfig parsing, file loading, and sub-config extraction.",
+      "category": "unit",
+      "hash": "sha256:c0998352deb0e65d8521c2863bff3a520afbdc050192b235d1ed463bfcd3345c",
+      "compliance_rules": [],
+      "test_cases": [
         "test_pac_game_config_from_dict_structured",
         "test_pac_game_config_from_file_json",
         "test_pac_game_config_from_file_missing_file",
         "test_pac_game_config_get_sub_configs",
         "test_pac_game_config_missing_assets_dir",
         "test_pac_game_config_rejects_flat_dict"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/engine/test_gameplay_config.py": {
+      "summary": "Unit tests for GameplayConfig settings, defaults, and overrides.",
+      "category": "unit",
+      "hash": "sha256:ff6e16669ea38cdf4d72c8b3cf7335807d3fb91d18210a0a19e895fda8a5d4ba",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_gameplay_config_custom_values",
+        "test_gameplay_config_defaults"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/engine/test_i18n_config.py": {
+      "summary": "Unit tests for I18nConfig language codes and path resolution.",
+      "category": "unit",
+      "hash": "sha256:9a67bfa169db7683cd08534703115f7d9c10a8e22dd7601ecaa19aa70dda8264",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_i18n_config_defaults",
+        "test_i18n_config_path_resolution"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/engine/test_resolution.py": {
+      "summary": "Unit tests for ResolutionConfig virtual canvas dimensions and filter.",
+      "category": "unit",
+      "hash": "sha256:a8b3f815619d6b6e0b182adda90309350f7c222d03f27be7e2cf97f60616477b",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_resolution_config_bounds",
+        "test_resolution_config_custom_values",
+        "test_resolution_config_defaults"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/engine/test_window.py": {
+      "summary": "Unit tests for WindowConfig display properties.",
+      "category": "unit",
+      "hash": "sha256:cd4cc1ce94c77d65526ea71ec719066e41ef41981c6e2ef5e96831eac2afc267",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_window_config_bounds",
+        "test_window_config_custom_values",
+        "test_window_config_defaults"
       ]
     },
     "tests/functional/unit/pacframework/core/events/test_bus.py": {
@@ -883,6 +979,26 @@
         "test_localization_manager_loads_yaml_manifest_and_files"
       ]
     },
+    "tests/functional/unit/pacframework/core/i18n/test_models.py": {
+      "summary": "Unit tests for core.i18n.models language info and manifest.",
+      "category": "unit",
+      "hash": "sha256:9e3949aa83dad0cc439ad94b2e897e385a7bea0ac846ff085a0a5f236749907a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_i18n_manifest_validation",
+        "test_language_info_instantiation"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/interactions/test_models.py": {
+      "summary": "Unit tests for core.interactions.models EntranceModel and HotspotModel.",
+      "category": "unit",
+      "hash": "sha256:68fbf34e00442b8c36eb1e4b9a7fbd442ff829086098acb00fca6899e78f5c69",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_entrance_model_coercion_and_properties",
+        "test_hotspot_model_instantiation"
+      ]
+    },
     "tests/functional/unit/pacframework/core/inventory/test_inventory_manager.py": {
       "summary": "",
       "category": "unit",
@@ -902,6 +1018,16 @@
         "test_remove_item"
       ]
     },
+    "tests/functional/unit/pacframework/core/inventory/test_models.py": {
+      "summary": "Unit tests for core.inventory.models ItemModel and InventoryStateModel.",
+      "category": "unit",
+      "hash": "sha256:804fb263ee13aca70a89966a0cf6f97ae1dfd201d6998452e8e008a85d3b727c",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_inventory_database_and_state_models",
+        "test_item_model_instantiation"
+      ]
+    },
     "tests/functional/unit/pacframework/core/json/test_loader.py": {
       "summary": "Unit tests for universal data loading and SceneLoader (JSON and YAML).",
       "category": "unit",
@@ -913,6 +1039,27 @@
         "test_scene_loader_discovers_yaml_and_json",
         "test_scene_loader_not_found",
         "test_scene_loader_valid_scene"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/json/test_registry_deserializer.py": {
+      "summary": "Unit tests for registry_deserializer dynamic validator creation.",
+      "category": "unit",
+      "hash": "sha256:370c4b5a13e7bd2684be6dc328925d40c8c6628876c319fc839376bb3767635e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_registry_deserializer_passthrough_when_unknown_or_model",
+        "test_registry_deserializer_validation"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/narrative/cutscenes/test_models.py": {
+      "summary": "Unit tests for narrative cutscene step models and polymorphic validation.",
+      "category": "unit",
+      "hash": "sha256:57ebe486f1fb982ac6074410e806b485d25a36d3284026d253db0f1e9873c146",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cutscene_composite_steps",
+        "test_cutscene_step_atomic_models",
+        "test_cutscene_step_polymorphic_parsing"
       ]
     },
     "tests/functional/unit/pacframework/core/narrative/test_cutscene_runner.py": {
@@ -1017,6 +1164,19 @@
         "test_stationary_movement_controller_behavior"
       ]
     },
+    "tests/functional/unit/pacframework/core/navigation/test_astar.py": {
+      "summary": "Unit tests for A* navigation search and path reconstruction.",
+      "category": "unit",
+      "hash": "sha256:dd8fc0df6e7df773252d2ac69a426266a0e1daf02861ea05717f2d7f9abe86eb",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_astar_search_direct_edge",
+        "test_astar_search_multi_hop_shortest_path",
+        "test_astar_search_same_start_and_end",
+        "test_astar_search_unreachable_target",
+        "test_reconstruct_path"
+      ]
+    },
     "tests/functional/unit/pacframework/core/navigation/test_direction.py": {
       "summary": "Unit tests for Direction enum and angle calculations in pacframework.core.navigation.direction.",
       "category": "unit",
@@ -1063,6 +1223,20 @@
         "test_find_path_dynamic_character_radius_clearance"
       ]
     },
+    "tests/functional/unit/pacframework/core/navigation/test_visibility_graph.py": {
+      "summary": "Unit tests for visibility graph construction, line-of-sight checks, and path smoothing.",
+      "category": "unit",
+      "hash": "sha256:4dcf77f262762745edac351405259f1f4b6c90be50618bb71d444614cd7e21e6",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_closest_point_on_segment",
+        "test_generate_nav_nodes_and_build_visibility_graph",
+        "test_is_line_of_sight_clear_with_walkbox_and_obstacle",
+        "test_point_inside_polygon",
+        "test_segments_intersect",
+        "test_smooth_path"
+      ]
+    },
     "tests/functional/unit/pacframework/core/registries/test_cutscene.py": {
       "summary": "Unit tests for CutsceneStepRegistry, built-in handlers, and Cutscenes 2.0 execution.",
       "category": "unit",
@@ -1073,6 +1247,20 @@
         "test_cutscene_runner_parallel_and_return_to_origin_flow",
         "test_cutscene_step_handlers_individual_branches",
         "test_cutscene_step_registry_custom_registration"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py": {
+      "summary": "Unit tests for built-in cutscene step handlers.",
+      "category": "unit",
+      "hash": "sha256:10008a8ca0960c97139ef56541c376130ff9167914ffe4b763a90dbc898cb842",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_handle_camera_zoom_and_reset",
+        "test_handle_dialog",
+        "test_handle_face_entity",
+        "test_handle_parallel_and_sequential_empty",
+        "test_handle_pause_and_resume_entity",
+        "test_handle_walk_to_and_return_to_origin"
       ]
     },
     "tests/functional/unit/pacframework/core/registries/test_drawable.py": {
@@ -1459,6 +1647,19 @@
         "test_window_lifecycle_coordinator_quit"
       ]
     },
+    "tests/functional/unit/pacframework/presentation/test_camera_controller.py": {
+      "summary": "Unit tests for CameraController presentation layer tracking and viewport clamping.",
+      "category": "unit",
+      "hash": "sha256:af12257284966e439679f1cddf241c9889c0d7912a698f1ea3a07bf999afab4a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_camera_controller_initialization_and_clamp",
+        "test_camera_controller_snap_to",
+        "test_camera_controller_target_tracking",
+        "test_camera_controller_view_offset",
+        "test_camera_controller_zoom_controls"
+      ]
+    },
     "tests/functional/unit/pacframework/presentation/test_context.py": {
       "summary": "Unit tests for PresentationContext.",
       "category": "unit",
@@ -1466,6 +1667,17 @@
       "compliance_rules": [],
       "test_cases": [
         "test_presentation_context_initialization"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/test_viewport.py": {
+      "summary": "Unit tests for ViewportManager coordinate transformations and letterboxing.",
+      "category": "unit",
+      "hash": "sha256:c5e7a931b4bd7b1e91c1ba77955ff2408d4cee8860ee8e1bc1e043102a2bddee",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_compute_letterbox_viewport",
+        "test_coordinate_transforms_roundtrip",
+        "test_screen_to_virtual_clamping"
       ]
     },
     "tests/functional/unit/pacframework/presentation/ui/test_arcade_gui_element.py": {
@@ -1489,6 +1701,15 @@
         "test_widget_addition_and_clear"
       ]
     },
+    "tests/functional/unit/pacframework/presentation/ui/test_container.py": {
+      "summary": "Unit tests for UIContainer encapsulation.",
+      "category": "unit",
+      "hash": "sha256:602e8f3baa3393cf178af64c8012e6bb7b006ad0b33482f06043c1a7217193c0",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_ui_container_holding"
+      ]
+    },
     "tests/functional/unit/pacframework/presentation/ui/test_dialog_ui.py": {
       "summary": "",
       "category": "unit",
@@ -1504,6 +1725,16 @@
         "test_draw_headless",
         "test_handle_click",
         "test_show_and_hide_dialog"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/ui/test_hud_visibility_controller.py": {
+      "summary": "Unit tests for HUDVisibilityController edge-hover visibility and hysteresis logic.",
+      "category": "unit",
+      "hash": "sha256:68bcec651785ac9460c6d9ea2e7606127989c85772af63642c6389c50b1f01b6",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_hud_visibility_bottom_inventory_toggle",
+        "test_hud_visibility_top_menu_toggle"
       ]
     },
     "tests/functional/unit/pacframework/presentation/ui/test_inventory_layout.py": {
@@ -1586,6 +1817,15 @@
         "test_menu_ui_mouse_press_hit_buttons",
         "test_menu_ui_mouse_press_miss",
         "test_menu_ui_on_draw"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/ui/test_models.py": {
+      "summary": "Unit tests for presentation.ui.models MenuAction.",
+      "category": "unit",
+      "hash": "sha256:854d165ebcd01b602e34334f79fc488576c89116156d2ebfd5bd87258a6d8b07",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_menu_action_properties"
       ]
     },
     "tests/functional/unit/pacframework/presentation/ui/test_pause_dialog.py": {
@@ -1742,6 +1982,36 @@
         "test_manifest_spritesheet_invalid_action",
         "test_manifest_spritesheet_not_found",
         "test_manifest_spritesheet_parsing"
+      ]
+    },
+    "tests/functional/unit/pacframework/rendering/animation/test_models.py": {
+      "summary": "Unit tests for rendering.animation.models sprite manifest structures.",
+      "category": "unit",
+      "hash": "sha256:87601a5999454685ab5481b8daffba003e2c758579d2a46f0d519150a628590c",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_animation_config_model_fields",
+        "test_frame_size_model_bounds",
+        "test_sprite_manifest_model_validation"
+      ]
+    },
+    "tests/functional/unit/pacframework/rendering/animation/test_provider.py": {
+      "summary": "Unit tests for animation provider protocol and enum definitions.",
+      "category": "unit",
+      "hash": "sha256:446a336e1aaea528101b249ec0283e54f7d16f2d981f20db692293ff1d96d303",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_animation_action_enum_values"
+      ]
+    },
+    "tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py": {
+      "summary": "Unit tests for AnimatedSpriteDrawingModel and AnimatedSpriteDrawable.",
+      "category": "unit",
+      "hash": "sha256:2e863cb38e4e3df4babd1b2ef91a3db43c2070a39ca231fae891c08babf313c1",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_animated_sprite_drawable_creation",
+        "test_animated_sprite_drawing_model_validation"
       ]
     },
     "tests/functional/unit/pacframework/rendering/drawables/test_base.py": {
