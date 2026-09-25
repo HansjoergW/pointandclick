@@ -5,10 +5,9 @@ next steps:
 
 - Featureübersicht
 
-- yaml - formattierung: stimmt nicht mit editor formattierung überein.
-  sollten für x/y Paare nicht explizit x: y: angegeben werden?
-
 - check für isinstance
+
+- "zwischen controller" aufrufe -> wann sind diese wirklich notwendig ->  sollte infos nicht via events kommen?
 
 
 Sonst:
