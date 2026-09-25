@@ -15,7 +15,6 @@ MAX_MODULE_LINES = 400
 KNOWN_OVERSIZED_LEGACY_MODULES: dict[str, int] = {
     "src/pacframework/core/audio/audio_manager.py": 522,
     "src/pacframework/presentation/views/gameplay_view.py": 470,
-    "src/pacframework/core/navigation/pathfinding.py": 457,
 }
 
 

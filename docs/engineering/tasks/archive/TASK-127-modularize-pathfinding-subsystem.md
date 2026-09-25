@@ -2,11 +2,11 @@
 id: TASK-127
 title: Modularize Pathfinding Subsystem and Decompose Navigation Graph
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: REFACTORING
 description: Decompose pathfinding.py into cohesive modules (A* search, visibility graph builder, clearance expansion) and reduce pathfinding module size strictly below 400 lines.
 tags: [task, refactoring, pathfinding, navigation, a-star, visibility-graph, clearance]
-conversation_id: "72dd5aa0-b4b2-4d60-a3b5-8cc0ec213470"
+conversation_id: "35fc1a0d-7d1b-4cb2-9b24-a7dee886bb4e"
 references:
   requirement: null
   bug_report: null
@@ -17,7 +17,7 @@ references:
 # TASK-127: Modularize Pathfinding Subsystem and Decompose Navigation Graph
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement: null
@@ -25,7 +25,7 @@ references:
   - ADR (Architecture Decision Record): null
   - Active Guidelines: [docs/engineering/guidelines/code/python_coding_guideline.md](../../../engineering/guidelines/code/python_coding_guideline.md)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `72dd5aa0-b4b2-4d60-a3b5-8cc0ec213470`
+  - **Conversation ID:** `35fc1a0d-7d1b-4cb2-9b24-a7dee886bb4e`
   - **Design & Thought Log:** null
   - **Execution Logs Archive:** [TASK-127-logs.zip](./TASK-127-logs.zip) (Created during archiving)
 
@@ -87,38 +87,56 @@ Decompose `src/pacframework/core/navigation/pathfinding.py` (458 lines) into coh
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Navigation Subsystem**
-  - [NEW] `src/pacframework/core/navigation/astar.py`
-  - [NEW] `src/pacframework/core/navigation/visibility_graph.py`
-  - [MODIFY] `src/pacframework/core/navigation/pathfinding.py`
+- [x] **Component: Navigation Subsystem**
+  - [NEW] `src/pacframework/core/navigation/astar.py` (64 lines)
+  - [NEW] `src/pacframework/core/navigation/visibility_graph.py` (330 lines)
+  - [MODIFY] `src/pacframework/core/navigation/pathfinding.py` (114 lines, down from 458 lines)
 
 #### Test Code Changes
-- [ ] **Unit & Compliance Tests**
-  - [MODIFY] `tests/compliance/code/test_module_size.py`
+- [x] **Unit & Compliance Tests**
+  - [MODIFY] `tests/compliance/code/test_module_size.py` (Removed `pathfinding.py` from whitelist)
+- [x] **Index Updates**
+  - [MODIFY] `docs/product/architecture/code_index.json`
+  - [MODIFY] `docs/product/architecture/test_index.json`
 
 ### 3. Execution Log / Notes
-*(To be filled during implementation)*
+- WP1 completed: Created `astar.py` containing `run_astar_search` and `reconstruct_path` with full Google docstrings, strict type hints, and keyword-only arguments.
+- WP2 completed: Created `visibility_graph.py` encapsulating raycast/segment math (`closest_point_on_segment`, `segments_intersect`, `point_inside_polygon`), LOS checks (`is_walkbox_los_clear`, `is_obstacles_los_clear`, `is_line_of_sight_clear`), waypoint generation (`generate_nav_nodes`, `get_walkbox_nav_nodes`, `get_obstacle_nav_nodes`, `add_unique_nav_node`), adjacency graph construction (`build_visibility_graph`), and path smoothing (`smooth_path`).
+- WP3 completed: Refactored `pathfinding.py` to coordinate clamping (`clamp_point_to_walkbox`, `clamp_point_outside_obstacles`) and orchestrate navigation in `find_path` by delegating to `visibility_graph.py` and `astar.py`. Preserved public API contracts.
+- WP4 completed: Removed `src/pacframework/core/navigation/pathfinding.py` from `KNOWN_OVERSIZED_LEGACY_MODULES` in `tests/compliance/code/test_module_size.py`. All module size compliance checks passed without violations.
+- Verified all navigation unit & integration tests and executed full project QA suite (`run_qa.py`), passing format, lint, Pyright, and pytest checks.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/core/navigation/ tests/functional/core/navigation/`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/core/navigation/ tests/functional/core/navigation/` (29 passed)
+- [x] **Full QA Suite:** `poetry run python run_qa.py` (All checks passed)
 
 ### 2. Compliance Check
-- [ ] Target module <= 400 lines.
-- [ ] Whitelist entry removed.
+- [x] Target module <= 400 lines (`pathfinding.py`: 114 lines, `visibility_graph.py`: 330 lines, `astar.py`: 64 lines).
+- [x] Whitelist entry removed.
 
 ### 3. Test & Verification Output
-*(To be populated after execution)*
+- `poetry run python run_qa.py`:
+  - [PASS] Ruff Format Check (Framework)
+  - [PASS] Ruff Lint Check (Framework)
+  - [PASS] Pyright Type Check (Framework)
+  - [PASS] Pytest Functional (Framework)
+  - [PASS] Pytest Compliance (Framework)
+  - [PASS] Pytest Agent Skills
+  - [PASS] Ruff Format Check (Demo Game)
+  - [PASS] Ruff Lint Check (Demo Game)
+  - [PASS] Pyright Type Check (Demo Game)
+  - [PASS] Pytest Functional (Demo Game)
+  - [PASS] Pytest Compliance (Demo Game)
 
 ---
 

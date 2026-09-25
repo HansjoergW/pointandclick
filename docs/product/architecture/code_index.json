@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-24T16:34:30.108141+00:00",
+  "generated_at": "2026-09-25T04:58:39.017548+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -484,6 +484,15 @@
         "find_path"
       ]
     },
+    "src/pacframework/core/navigation/astar.py": {
+      "summary": "A* search routing algorithm and path reconstruction for navigation graphs.",
+      "layer": "core",
+      "hash": "sha256:db74bb0b5bf7998c021a00707b437597ae822514fc992386a09bf9f03c99ff21",
+      "symbols": [
+        "reconstruct_path",
+        "run_astar_search"
+      ]
+    },
     "src/pacframework/core/navigation/controllers/__init__.py": {
       "summary": "Navigation movement controllers package.",
       "layer": "core",
@@ -560,13 +569,32 @@
       ]
     },
     "src/pacframework/core/navigation/pathfinding.py": {
-      "summary": "",
+      "summary": "Pathfinding orchestrator coordinating walkbox clamping, obstacle avoidance, and A* navigation.",
       "layer": "core",
-      "hash": "sha256:95ce635b522818279bd1e62aac290b0548b01a10d1375bc44cad3e099bac1387",
+      "hash": "sha256:ff2967d0bb0c8a6a437f7ac7722ea4def84fd641c4fb6e8574899aa39fb1c97b",
       "symbols": [
         "clamp_point_outside_obstacles",
         "clamp_point_to_walkbox",
         "find_path"
+      ]
+    },
+    "src/pacframework/core/navigation/visibility_graph.py": {
+      "summary": "Visibility graph construction, line-of-sight checking, and waypoint smoothing.",
+      "layer": "core",
+      "hash": "sha256:7196b46efb361136c21461193a2939f909c62e360c01317dc6dabfb9b321e67c",
+      "symbols": [
+        "add_unique_nav_node",
+        "build_visibility_graph",
+        "closest_point_on_segment",
+        "generate_nav_nodes",
+        "get_obstacle_nav_nodes",
+        "get_walkbox_nav_nodes",
+        "is_line_of_sight_clear",
+        "is_obstacles_los_clear",
+        "is_walkbox_los_clear",
+        "point_inside_polygon",
+        "segments_intersect",
+        "smooth_path"
       ]
     },
     "src/pacframework/core/registries/__init__.py": {
