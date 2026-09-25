@@ -2,7 +2,7 @@
 id: TASK-127
 title: Modularize Pathfinding Subsystem and Decompose Navigation Graph
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: REFACTORING
 description: Decompose pathfinding.py into cohesive modules (A* search, visibility graph builder, clearance expansion) and reduce pathfinding module size strictly below 400 lines.
 tags: [task, refactoring, pathfinding, navigation, a-star, visibility-graph, clearance]
@@ -17,7 +17,7 @@ references:
 # TASK-127: Modularize Pathfinding Subsystem and Decompose Navigation Graph
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement: null
