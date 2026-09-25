@@ -10,7 +10,7 @@ next steps:
 
 - check für isinstance
 
-- max codesize ausnahmen bereinigen
+- prüfen, ob jetzt der index und ast skill wirklich verwendet wird. sieht noch nicht so aus.
 
 Sonst:
 

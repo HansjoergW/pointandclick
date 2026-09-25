@@ -14,7 +14,6 @@ MAX_MODULE_LINES = 400
 # These modules may NOT grow beyond their baseline; new modules must strictly stay <= 400 lines.
 KNOWN_OVERSIZED_LEGACY_MODULES: dict[str, int] = {
     "src/pacframework/core/audio/audio_manager.py": 522,
-    "src/pacframework/presentation/views/gameplay_view.py": 470,
 }
 
 

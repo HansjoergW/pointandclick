@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-25T04:58:39.017548+00:00",
+  "generated_at": "2026-09-25T06:53:17.377525+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -943,13 +943,16 @@
     "src/pacframework/presentation/coordinators/__init__.py": {
       "summary": "Presentation coordinators package exposing scene, audio, save/load and interaction coordinators.",
       "layer": "presentation",
-      "hash": "sha256:cd870edef852ce33cdf5bc1da7577323cb27a1680800a2796d98763f06659785",
+      "hash": "sha256:49576520e6607faad301f502f85c0d2a1e5706d5c49087908347c80099af447c",
       "symbols": [
         "GameplayAudioCoordinator",
+        "GameplayRenderPipeline",
+        "GameplayViewportCoordinator",
         "InteractionCoordinator",
         "NarrativeCoordinator",
         "SaveLoadCoordinator",
-        "SceneTransitionCoordinator"
+        "SceneTransitionCoordinator",
+        "WindowLifecycleCoordinator"
       ]
     },
     "src/pacframework/presentation/coordinators/audio_coordinator.py": {
@@ -976,6 +979,14 @@
         "NarrativeCoordinator"
       ]
     },
+    "src/pacframework/presentation/coordinators/render_pipeline.py": {
+      "summary": "Render pipeline orchestrating scene passes and GUI drawing for PACGameplayView.",
+      "layer": "presentation",
+      "hash": "sha256:25fba9db596e369ca68113d8edf8e343a92893dc3379e0df8b5c1812ac353975",
+      "symbols": [
+        "GameplayRenderPipeline"
+      ]
+    },
     "src/pacframework/presentation/coordinators/save_load_coordinator.py": {
       "summary": "Coordinator for save/load state serialization, thumbnails and dialog management.",
       "layer": "presentation",
@@ -990,6 +1001,22 @@
       "hash": "sha256:89b555aeb35695330f809b09e6f17359258821a77134e603a3bdbb0e5785b182",
       "symbols": [
         "SceneTransitionCoordinator"
+      ]
+    },
+    "src/pacframework/presentation/coordinators/viewport_coordinator.py": {
+      "summary": "Coordinator managing viewports, cameras, and coordinate unprojection for PACGameplayView.",
+      "layer": "presentation",
+      "hash": "sha256:e9be19c52926ee36ccc0d9f0250710756d320a4adbca2b039b9edbf9dd1acafb",
+      "symbols": [
+        "GameplayViewportCoordinator"
+      ]
+    },
+    "src/pacframework/presentation/coordinators/window_coordinator.py": {
+      "summary": "Coordinator for window lifecycle, fullscreen toggling, and dialog opening.",
+      "layer": "presentation",
+      "hash": "sha256:3109fda706d3763312efd78e3fd3249528b182507f60dd10c7695aebcf618dd1",
+      "symbols": [
+        "WindowLifecycleCoordinator"
       ]
     },
     "src/pacframework/presentation/ui/__init__.py": {
@@ -1158,7 +1185,7 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:a99e5a952b9748f1687f9f4632b0c35a38c92a7bc2fa7986e96ae19a75cb650b",
+      "hash": "sha256:eb26d18c6c4c0e78bb12ec7b2d80b45bd9e1c728a8956bd67292b01914bf7244",
       "symbols": [
         "PACGameplayView"
       ]

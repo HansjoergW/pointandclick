@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-25T04:57:24.863601+00:00",
+  "generated_at": "2026-09-25T06:53:17.860583+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -193,7 +193,7 @@
     "tests/compliance/code/test_module_size.py": {
       "summary": "Compliance tests for Module Size Limits (CDE-PYT-018).",
       "category": "compliance",
-      "hash": "sha256:e1e88f5a55cae54c676549bd40684eba17829191217616c64ceeb854c4f37553",
+      "hash": "sha256:a48b39da6748d4145d981c1208d6244b89b412292d6ef569159268562bc9b360",
       "compliance_rules": [
         "CDE-PYT-018-C-01"
       ],
@@ -1370,6 +1370,16 @@
         "test_narrative_coordinator_trigger_plain_dialog"
       ]
     },
+    "tests/functional/unit/pacframework/presentation/coordinators/test_render_pipeline.py": {
+      "summary": "Unit tests for GameplayRenderPipeline.",
+      "category": "unit",
+      "hash": "sha256:c57fc56917e566e4d2101c8f0dac1e8d07ee5fa47502e4c9a82dd373689bcea4",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_render_pipeline_executes_all_passes",
+        "test_render_pipeline_handles_none_cameras"
+      ]
+    },
     "tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py": {
       "summary": "Unit tests for SaveLoadCoordinator.",
       "category": "unit",
@@ -1389,6 +1399,30 @@
       "test_cases": [
         "test_scene_coordinator_change_scene_with_explicit_pos",
         "test_scene_coordinator_triggers_initial_cutscene"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/coordinators/test_viewport_coordinator.py": {
+      "summary": "Unit tests for GameplayViewportCoordinator.",
+      "category": "unit",
+      "hash": "sha256:75f56e993106dd56f24d85ce86c7e655c982882b86411b6849980c086d70e6a2",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_viewport_coordinator_init",
+        "test_viewport_coordinator_screen_to_world_and_gui",
+        "test_viewport_coordinator_update_cameras"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/coordinators/test_window_coordinator.py": {
+      "summary": "Tests for WindowLifecycleCoordinator.",
+      "category": "unit",
+      "hash": "sha256:fb8134e783ca42a0baf259ab1a876d96c90fd86633412be20874f2a680e2d553",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_window_lifecycle_coordinator_fullscreen",
+        "test_window_lifecycle_coordinator_open_dialog",
+        "test_window_lifecycle_coordinator_pause_toggle_close",
+        "test_window_lifecycle_coordinator_pause_toggle_open",
+        "test_window_lifecycle_coordinator_quit"
       ]
     },
     "tests/functional/unit/pacframework/presentation/test_context.py": {
