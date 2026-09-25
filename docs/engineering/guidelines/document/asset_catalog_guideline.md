@@ -73,4 +73,55 @@ dialogue/main_story.json
 | :--- | :--- | :--- | :--- |
 | DOC-AST-002-C-01 | Verify that no runtime resources (scenes, items, compiled story JSON) exist outside the `assets/` directory. | Test | tests/compliance/document/test_asset_catalog.py::test_runtime_resources_are_inside_assets |
 
+---
+
+## DOC-AST-003 YAML Flow Coordinate Formatting
+**Description:** All 2D coordinate pairs in YAML and YML files (including points, start points, walk_to points, entrances, waypoints, and walkbox/hotspot polygons) must be represented as compact flow sequences `[<x>, <y>]` (or inside polygon item lists: `- [<x>, <y>]`). Nested multi-line block lists (such as `- - <x>\n  - <y>`) are strictly forbidden to ensure consistent human readability, deterministic formatting, and compact file sizes.
+
+### Examples
+#### Good
+> [!TIP]
+> Compact flow sequences for points and polygon vertices.
+```yaml
+player:
+  start_point: [520, 50]
+  walkbox:
+    - [100, 10]
+    - [580, 10]
+    - [550, 65]
+hotspots:
+  - id: trash_can
+    walk_to: [350, 48]
+    polygon:
+      - [296, 48]
+      - [350, 48]
+      - [350, 120]
+```
+
+#### Bad
+> [!WARNING]
+> Multi-line nested block sequences for coordinate pairs.
+```yaml
+player:
+  start_point:
+    - 520
+    - 50
+  walkbox:
+    - - 100
+      - 10
+    - - 580
+      - 10
+hotspots:
+  - id: trash_can
+    polygon:
+      - - 296
+        - 48
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| DOC-AST-003-C-01 | Verify that no YAML/YML file contains nested multi-line block lists (`- - <num>`) for coordinate sequences. | Test | tests/compliance/data/test_yaml_coordinate_format.py |
+
+
 

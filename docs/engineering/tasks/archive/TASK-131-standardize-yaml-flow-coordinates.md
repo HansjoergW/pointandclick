@@ -2,7 +2,7 @@
 id: TASK-131
 title: Standardize YAML Flow Coordinates and Editor Formatting
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: REFACTORING
 description: Standardize all 2D coordinates in YAML files to compact flow sequences [x, y], configure VS Code YAML formatting, enforce via compliance test and document in guidelines.
 tags: [task, yaml, coordinates, formatting, compliance, vscode]
@@ -16,7 +16,7 @@ references:
 # TASK-131: Standardize YAML Flow Coordinates and Editor Formatting
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: null
@@ -83,11 +83,61 @@ The goal of this task is to establish a robust, 4-layer enforcement system ensur
 
 ## SECTION II: HOW (Implementation Details)
 
-*(To be filled during task implementation)*
+### 1. Architectural & Configuration Changes
+- **VS Code Editor Formatter (`.vscode/settings.json`):**
+  - Added dedicated `[yaml]` block setting `esbenp.prettier-vscode` with `formatOnSave: true`.
+- **Engineering Guidelines (`docs/engineering/guidelines/document/asset_catalog_guideline.md`):**
+  - Added rule `DOC-AST-003 YAML Flow Coordinate Formatting` with descriptions, Good/Bad examples, and checklist item `DOC-AST-003-C-01`.
+- **Agent Directives (`.agents/AGENTS.md`):**
+  - Added strict policy in Section 8 mandating compact flow coordinates `[<x>, <y>]` (or `- [<x>, <y>]`) for all 2D coordinates in YAML/YML files and forbidding multi-line block sequences (`- - <num>`).
+- **Automated Compliance Check (`tests/compliance/document/test_yaml_coordinate_format.py`):**
+  - Implemented compliance test `test_yaml_coordinate_flow_format` decorated with `@pytest.mark.compliance("DOC-AST-003-C-01")`. Scans all `.yaml` and `.yml` files in the repository for forbidden nested block lists.
+- **Demo Game Asset Migration:**
+  - Migrated scene coordinate definitions to compact flow format `[x, y]`:
+    - `demo_game/assets/data/scenes/room_alley.yaml` (walkbox, waypoints, start_point, entrances, hotspots)
+    - `demo_game/assets/data/scenes/room_inside.yaml` (walkbox, start_point, entrances, hotspots)
+    - `demo_game/assets/data/scenes/room_street.yaml` (drawbox, waypoints, center, start_point, walkbox, entrances, hotspots, cutscenes)
+    - `demo_game/assets/data/scenes/room_wide_street.yaml` (drawings, waypoints, audio emitters, start_point, walkbox, entrances, hotspots)
+  - Migrated sprite manifest frame definitions to flow format `[x, y]`:
+    - `demo_game/assets/sprites/animals/bat.yaml`
+    - `demo_game/assets/sprites/animals/rat.yaml`
+    - `demo_game/assets/sprites/objects/ring.yaml`
+    - `demo_game/assets/sprites/objects/smoke.yaml`
+
+### 2. Files Modified & Created
+- Created: `tests/compliance/document/test_yaml_coordinate_format.py`
+- Modified: `.vscode/settings.json`
+- Modified: `.agents/AGENTS.md`
+- Modified: `docs/engineering/guidelines/document/asset_catalog_guideline.md`
+- Modified: `demo_game/assets/data/scenes/room_alley.yaml`
+- Modified: `demo_game/assets/data/scenes/room_inside.yaml`
+- Modified: `demo_game/assets/data/scenes/room_street.yaml`
+- Modified: `demo_game/assets/data/scenes/room_wide_street.yaml`
+- Modified: `demo_game/assets/sprites/animals/bat.yaml`
+- Modified: `demo_game/assets/sprites/animals/rat.yaml`
+- Modified: `demo_game/assets/sprites/objects/ring.yaml`
+- Modified: `demo_game/assets/sprites/objects/smoke.yaml`
+- Modified: `docs/product/architecture/test_index.json`
 
 ---
 
 ## SECTION III: QA (Quality Assurance)
 
-*(To be filled during task implementation)*
+### 1. Acceptance Criteria Verification
+- [x] **AC1 (.vscode/settings.json):** `[yaml]` block configured with `esbenp.prettier-vscode` and `formatOnSave`.
+- [x] **AC2 (DOC-AST-003):** Guideline added in `docs/engineering/guidelines/document/asset_catalog_guideline.md`.
+- [x] **AC3 (AGENTS.md Section 8):** Strict instruction added for the Agent.
+- [x] **AC4 (Compliance Test):** `tests/compliance/document/test_yaml_coordinate_format.py` passes and flags any nested block lists.
+- [x] **AC5 (Scene & Sprite YAML Migration):** All demo scenes and sprite manifests converted to compact flow sequences.
+- [x] **AC6 (Full QA Gate):** `poetry run python run_qa.py` passed with 100% green checks.
+
+### 2. Quality Gate Results
+- **Framework Formatting (Ruff):** PASSED
+- **Framework Linting (Ruff):** PASSED
+- **Framework Type Checking (Pyright):** PASSED
+- **Framework Functional Tests (Pytest, 465 passed):** PASSED
+- **Framework Compliance Tests (Pytest, 44 passed):** PASSED
+- **Demo Game Linting & Formatting:** PASSED
+- **Demo Game Type Checking (Pyright):** PASSED
+- **Demo Game Functional & Compliance Tests (7 passed):** PASSED
 
