@@ -10,15 +10,7 @@ from pacframework.core.engine import PACGameConfig
 from pacframework.core.events import (
     CameraResetRequestedEvent,
     CameraZoomRequestedEvent,
-    DialogType,
-    LoadGameRequestedEvent,
-    OpenDialogRequestedEvent,
-    PauseStateChangedEvent,
-    QuitGameRequestedEvent,
-    SaveGameRequestedEvent,
     SceneChangeRequestedEvent,
-    ToggleFullscreenRequestedEvent,
-    TogglePauseRequestedEvent,
 )
 from pacframework.core.navigation.geometry import Updatable
 from pacframework.presentation.commands.base import CommandContext
@@ -27,13 +19,15 @@ from pacframework.presentation.context import PresentationContext
 from pacframework.presentation.coordinators.audio_coordinator import GameplayAudioCoordinator
 from pacframework.presentation.coordinators.interaction_coordinator import InteractionCoordinator
 from pacframework.presentation.coordinators.narrative_coordinator import NarrativeCoordinator
+from pacframework.presentation.coordinators.render_pipeline import GameplayRenderPipeline
 from pacframework.presentation.coordinators.save_load_coordinator import SaveLoadCoordinator
 from pacframework.presentation.coordinators.scene_coordinator import SceneTransitionCoordinator
-from pacframework.presentation.ui.pause_dialog import PauseModalUI
+from pacframework.presentation.coordinators.viewport_coordinator import GameplayViewportCoordinator
+from pacframework.presentation.coordinators.window_coordinator import WindowLifecycleCoordinator
 from pacframework.presentation.ui.protocols import DialogUIProtocol
 from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
 from pacframework.presentation.ui.scene_section import SceneSection
-from pacframework.presentation.viewport import ViewportManager
+from pacframework.presentation.viewport import ViewportRect
 
 logger = logging.getLogger(__name__)
 
@@ -108,27 +102,56 @@ class PACGameplayView(arcade.View):
         )
         self.command_dispatcher = CommandDispatcher(context=self.command_context)
 
-        self._init_viewports_and_cameras(config=self.config)
+        # Initialize rendering, viewport and window coordinators
+        self.viewport_coordinator = GameplayViewportCoordinator(
+            view=self,
+            virtual_width=self.config.virtual_width,
+            virtual_height=self.config.virtual_height,
+        )
+        self.render_pipeline = GameplayRenderPipeline(view=self)
+        self.window_coordinator = WindowLifecycleCoordinator(view=self, event_bus=self.event_bus)
+
+        self._init_scene_section()
         self._subscribe_event_bus()
 
-    def _init_viewports_and_cameras(
-        self,
-        *,
-        config: PACGameConfig,
-    ) -> None:
-        self.virtual_width = config.virtual_width
-        self.virtual_height = config.virtual_height
-        self.viewport_rect = ViewportManager.compute_letterbox_viewport(
-            window_width=config.window_width,
-            window_height=config.window_height,
-            virtual_width=self.virtual_width,
-            virtual_height=self.virtual_height,
-        )
+    @property
+    def virtual_width(self) -> int:
+        """Base design width in virtual coordinates."""
+        return self.viewport_coordinator.virtual_width
 
-        self.world_camera = None
-        self.gui_camera = None
-        self._setup_cameras()
+    @property
+    def virtual_height(self) -> int:
+        """Base design height in virtual coordinates."""
+        return self.viewport_coordinator.virtual_height
 
+    @property
+    def viewport_rect(self) -> ViewportRect:
+        """Calculated letterbox/pillarbox viewport rectangle in physical window coordinates."""
+        return self.viewport_coordinator.viewport_rect
+
+    @property
+    def world_camera(self) -> arcade.camera.Camera2D | None:
+        """Arcade 2D camera used for rendering world elements."""
+        return self.viewport_coordinator.world_camera
+
+    @world_camera.setter
+    def world_camera(self, value: arcade.camera.Camera2D | None) -> None:  # ruff: ignore[too-many-positional-arguments]
+        self.viewport_coordinator.world_camera = value
+
+    @property
+    def gui_camera(self) -> arcade.camera.Camera2D | None:
+        """Arcade 2D camera used for rendering GUI elements."""
+        return self.viewport_coordinator.gui_camera
+
+    @gui_camera.setter
+    def gui_camera(self, value: arcade.camera.Camera2D | None) -> None:  # ruff: ignore[too-many-positional-arguments]
+        self.viewport_coordinator.gui_camera = value
+
+    def _setup_cameras(self) -> None:
+        """Initialize or update world_camera and gui_camera viewports."""
+        self.viewport_coordinator.setup_cameras()
+
+    def _init_scene_section(self) -> None:
         self.scene_section = SceneSection(
             scene_manager=self.scene_manager,
             player=self.player,
@@ -149,113 +172,10 @@ class PACGameplayView(arcade.View):
         except RuntimeError:
             pass
 
-    def _setup_cameras(self) -> None:
-        """Initialize or update world_camera and gui_camera viewports."""
-        try:
-            if self.window is not None:
-                win_w, win_h = self.window.width, self.window.height
-                self.viewport_rect = ViewportManager.compute_letterbox_viewport(
-                    window_width=win_w,
-                    window_height=win_h,
-                    virtual_width=self.virtual_width,
-                    virtual_height=self.virtual_height,
-                )
-                left = self.viewport_rect.x
-                right = self.viewport_rect.x + self.viewport_rect.width
-                bottom = self.viewport_rect.y
-                top = self.viewport_rect.y + self.viewport_rect.height
-                vp_lrbt = arcade.types.LRBT(left, right, bottom, top)
-
-                self.world_camera = arcade.camera.Camera2D(
-                    viewport=vp_lrbt,
-                    position=(self.virtual_width / 2.0, self.virtual_height / 2.0),
-                    zoom=self.viewport_rect.scale,
-                )
-                self.gui_camera = arcade.camera.Camera2D(
-                    viewport=vp_lrbt,
-                    position=(self.virtual_width / 2.0, self.virtual_height / 2.0),
-                    zoom=self.viewport_rect.scale,
-                )
-        except Exception:
-            self.world_camera = None
-            self.gui_camera = None
-
     def _subscribe_event_bus(self) -> None:
         """Register view-lifecycle event handlers on the central EventBus."""
-        self.event_bus.subscribe(
-            event_type=TogglePauseRequestedEvent,
-            handler=self._handle_toggle_pause,
-        )
-        self.event_bus.subscribe(
-            event_type=ToggleFullscreenRequestedEvent,
-            handler=self._handle_toggle_fullscreen,
-        )
-        self.event_bus.subscribe(
-            event_type=QuitGameRequestedEvent,
-            handler=self._handle_quit_game,
-        )
-        self.event_bus.subscribe(
-            event_type=OpenDialogRequestedEvent,
-            handler=self._handle_open_dialog,
-        )
-        self.event_bus.subscribe(
-            event_type=CameraZoomRequestedEvent,
-            handler=self._handle_camera_zoom,
-        )
-        self.event_bus.subscribe(
-            event_type=CameraResetRequestedEvent,
-            handler=self._handle_camera_reset,
-        )
-
-        # Wire input action shortcuts to publish events via EventBus
-        self.input_action_registry.register(
-            action_name="toggle_pause",
-            handler=lambda *, action_name, context: self.event_bus.publish(event=TogglePauseRequestedEvent()),
-            default_binding="P",
-        )
-        self.input_action_registry.register(
-            action_name="toggle_fullscreen",
-            handler=lambda *, action_name, context: self.event_bus.publish(event=ToggleFullscreenRequestedEvent()),
-            default_binding="F11",
-        )
-        self.input_action_registry.register(
-            action_name="quick_save",
-            handler=lambda *, action_name, context: self.event_bus.publish(
-                event=SaveGameRequestedEvent(slot_id="quicksave")
-            ),
-            default_binding="F5",
-        )
-        self.input_action_registry.register(
-            action_name="quick_load",
-            handler=lambda *, action_name, context: self.event_bus.publish(
-                event=LoadGameRequestedEvent(slot_id="quicksave")
-            ),
-            default_binding="F9",
-        )
-
-    def _handle_toggle_pause(self, event: TogglePauseRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
-        pause_dialog = self.ui_manager.get_element_by_type(element_type=PauseModalUI)
-        if pause_dialog is not None:
-            if pause_dialog.is_open:
-                pause_dialog.close()
-                self.event_bus.publish(event=PauseStateChangedEvent(is_paused=False))
-            else:
-                pause_dialog.open()
-                self.ui_manager.push_modal(modal=pause_dialog)
-                self.event_bus.publish(event=PauseStateChangedEvent(is_paused=True))
-
-    def _handle_toggle_fullscreen(self, event: ToggleFullscreenRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
-        if self.window is not None:
-            self.window.set_fullscreen(not self.window.fullscreen)
-            self._setup_cameras()
-
-    def _handle_quit_game(self, event: QuitGameRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
-        if self.window is not None:
-            self.window.close()
-
-    def _handle_open_dialog(self, event: OpenDialogRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
-        if event.dialog_type == DialogType.PAUSE:
-            self._handle_toggle_pause(event=TogglePauseRequestedEvent())
+        self.event_bus.subscribe(event_type=CameraZoomRequestedEvent, handler=self._handle_camera_zoom)
+        self.event_bus.subscribe(event_type=CameraResetRequestedEvent, handler=self._handle_camera_reset)
 
     def _handle_camera_zoom(self, event: CameraZoomRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         if event.target_entity_id:
@@ -291,11 +211,9 @@ class PACGameplayView(arcade.View):
         scene_to_load = starting_scene or self.config.starting_scene
         self.event_bus.publish(event=SceneChangeRequestedEvent(target_scene=scene_to_load))
 
-        # Populate initial inventory items from configuration
         for item_id in self.config.initial_items:
             self.inventory.add_item(item_id=item_id)
 
-        # Load main Ink story from config if specified and not already loaded
         if self.config.ink_story_file and self.config.ink_story_file.exists() and not self.ink_runner.story:
             try:
                 self.ink_runner.load_story(file_path=self.config.ink_story_file)
@@ -323,11 +241,7 @@ class PACGameplayView(arcade.View):
         self.player.update(delta_time=delta_time)
         self.cutscene_runner.update(delta_time=delta_time)
 
-        self.camera_controller.update(dt=delta_time)
-        cam_pos = self.camera_controller.get_position()
-        if self.world_camera is not None:
-            self.world_camera.position = (cam_pos.x, cam_pos.y)
-            self.world_camera.zoom = self.viewport_rect.scale * self.camera_controller.get_zoom()
+        self.viewport_coordinator.update_cameras(delta_time=delta_time)
 
         for _model, renderer in self.scene_section._scenery_renderers:
             if isinstance(renderer, Updatable):
@@ -338,78 +252,51 @@ class PACGameplayView(arcade.View):
         """Convert physical screen/window pixel coordinates to virtual world space coordinates.
 
         Args:
-            screen_x: Physical mouse/pointer X coordinate in window space.
-            screen_y: Physical mouse/pointer Y coordinate in window space.
+            screen_x: Physical X pixel coordinate.
+            screen_y: Physical Y pixel coordinate.
 
         Returns:
-            Tuple of (world_x, world_y) in virtual world coordinates.
+            Tuple of (world_x, world_y) in design coordinates.
         """
-        virt_x, virt_y = ViewportManager.screen_to_virtual(
-            screen_pos=(screen_x, screen_y),
-            viewport=self.viewport_rect,
-            virtual_width=self.virtual_width,
-            virtual_height=self.virtual_height,
-            clamp=True,
-        )
-        cam_pos = self.camera_controller.get_position()
-        zoom = max(0.1, self.camera_controller.get_zoom())
-        world_x = cam_pos.x + (virt_x - (self.virtual_width / 2.0)) / zoom
-        world_y = cam_pos.y + (virt_y - (self.virtual_height / 2.0)) / zoom
-        return (world_x, world_y)
+        return self.viewport_coordinator.screen_to_world(screen_x=screen_x, screen_y=screen_y)
 
     def screen_to_gui(self, *, screen_x: float, screen_y: float) -> tuple[float, float]:
         """Convert physical screen/window pixel coordinates to virtual GUI space coordinates.
 
         Args:
-            screen_x: Physical mouse/pointer X coordinate in window space.
-            screen_y: Physical mouse/pointer Y coordinate in window space.
+            screen_x: Physical X pixel coordinate.
+            screen_y: Physical Y pixel coordinate.
 
         Returns:
-            Tuple of (gui_x, gui_y) in virtual GUI coordinates.
+            Tuple of (gui_x, gui_y) in design coordinates.
         """
-        return ViewportManager.screen_to_virtual(
-            screen_pos=(screen_x, screen_y),
-            viewport=self.viewport_rect,
-            virtual_width=self.virtual_width,
-            virtual_height=self.virtual_height,
-            clamp=True,
-        )
+        return self.viewport_coordinator.screen_to_gui(screen_x=screen_x, screen_y=screen_y)
 
     def on_mouse_motion(self, x: float, y: float, dx: float, dy: float) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Handle mouse motion by updating HUD visibility and dispatching GUI motion events.
 
         Args:
-            x: Physical mouse X coordinate.
-            y: Physical mouse Y coordinate.
-            dx: Mouse movement delta X.
-            dy: Mouse movement delta Y.
+            x: Physical X mouse position.
+            y: Physical Y mouse position.
+            dx: Movement Delta in X.
+            dy: Movement Delta in Y.
         """
         virt_x, virt_y = self.screen_to_gui(screen_x=x, screen_y=y)
         self.hud_controller.on_mouse_motion(virt_x=virt_x, virt_y=virt_y, dx=dx, dy=dy)
         self.ui_manager.dispatch_mouse_motion(x=virt_x, y=virt_y, dx=dx, dy=dy)
 
     def on_draw(self) -> None:
-        """Render the scene and UI overlays using dedicated world and GUI cameras."""
-        self.clear()
-
-        # 1. Render World with World Camera
-        if self.world_camera is not None:
-            self.world_camera.use()
-        self.scene_section.on_draw()
-
-        # 2. Render GUI with GUI Camera via PriorityUIManager
-        if self.gui_camera is not None:
-            self.gui_camera.use()
-        self.ui_manager.draw()
+        """Render the scene and UI overlays using dedicated render pipeline."""
+        self.render_pipeline.render()
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Delegate unprojected mouse press events with modal/priority routing.
 
         Args:
-            x: Physical click X coordinate.
-            y: Physical click Y coordinate.
-            button: Mouse button identifier.
-            modifiers: Active modifier keys.
+            x: Physical X mouse position.
+            y: Physical Y mouse position.
+            button: Mouse button pressed.
+            modifiers: Active key modifier bitmask.
         """
         gui_x, gui_y = self.screen_to_gui(screen_x=x, screen_y=y)
         world_x, world_y = self.screen_to_world(screen_x=x, screen_y=y)
@@ -429,10 +316,10 @@ class PACGameplayView(arcade.View):
         """Delegate unprojected mouse release events.
 
         Args:
-            x: Physical click X coordinate.
-            y: Physical click Y coordinate.
-            button: Mouse button identifier.
-            modifiers: Active modifier keys.
+            x: Physical X mouse position.
+            y: Physical Y mouse position.
+            button: Mouse button released.
+            modifiers: Active key modifier bitmask.
         """
         gui_x, gui_y = self.screen_to_gui(screen_x=x, screen_y=y)
         world_x, world_y = self.screen_to_world(screen_x=x, screen_y=y)
@@ -446,17 +333,17 @@ class PACGameplayView(arcade.View):
         """Handle window resize events by recomputing letterbox viewports and camera properties.
 
         Args:
-            width: New physical window width in pixels.
-            height: New physical window height in pixels.
+            width: New physical window width.
+            height: New physical window height.
         """
-        self._setup_cameras()
+        self.viewport_coordinator.setup_cameras()
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Delegate keyboard events (modal dialogue advance, save/load shortcuts, debug toggles).
 
         Args:
-            symbol: Key symbol pressed.
-            modifiers: Active modifier keys.
+            symbol: Virtual key symbol constant.
+            modifiers: Active keyboard modifier bitmask.
         """
         # 1. Dispatch to PriorityUIManager (Modal overlays capture and consume key events)
         if self.ui_manager.dispatch_key_press(symbol=symbol, modifiers=modifiers):
