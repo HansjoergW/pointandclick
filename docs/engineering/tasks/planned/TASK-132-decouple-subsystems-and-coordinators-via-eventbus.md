@@ -42,13 +42,15 @@ references:
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Decouple coordinators, UI sections, and action registries from direct cross-object and receiver-to-sender calls. Currently, several components circumvent the `EventBus`: `SceneTransitionCoordinator` calls `view.audio_coordinator.apply_scene_audio()` directly, `SceneSection` invokes `interaction_coordinator.handle_hotspot_action()` via an ad-hoc callback, action registries call `cutscene_runner` or `audio` directly, and `SaveLoadCoordinator` directly mutates `inventory` and `ink_runner`. By introducing typed events (`HotspotClickedEvent`, `CutsceneStartRequestedEvent`, enriched `SceneChangedEvent`, and reactive `GameLoadedEvent` handling), components become purely reactive publishers and subscribers.
+Decouple coordinators, UI sections, and action registries from direct cross-object and receiver-to-sender calls. Currently, several components circumvent the `EventBus`: `SceneTransitionCoordinator` calls `view.audio_coordinator.apply_scene_audio()` directly, `SceneSection` invokes `interaction_coordinator.handle_hotspot_action()` via an ad-hoc callback, action registries call `cutscene_runner` or `audio` directly, and `SaveLoadCoordinator` directly mutates `inventory` and `ink_runner`.
+Crucially, all coordinators currently maintain a bidirectional dependency on `PACGameplayView` (`self.view = view`), creating tight circular coupling and preventing isolated testing. By introducing typed events (`HotspotClickedEvent`, `CutsceneStartRequestedEvent`, enriched `SceneChangedEvent`, and reactive `GameLoadedEvent` handling) and replacing monolithic `view` injection with narrow, focused protocols or specific manager dependencies, components become truly decoupled and modular.
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] `SceneTransitionCoordinator` does NOT invoke `view.audio_coordinator.apply_scene_audio()` directly. `GameplayAudioCoordinator` subscribes to `SceneChangedEvent` (or a dedicated event carrying `SceneModel` or scene ID) and updates its music/ambience/emitters reactively.
 - [ ] `SceneSection` does NOT require a direct callback closure to `interaction_coordinator.handle_hotspot_action()`. Clicking a hotspot publishes `HotspotClickedEvent` to the `EventBus`, and `InteractionCoordinator` subscribes to it.
 - [ ] Action registries (`hotspot_action.py`) dispatch `CutsceneStartRequestedEvent` rather than invoking `context.cutscene_runner.start_cutscene()` directly.
 - [ ] `SaveLoadCoordinator` publishes `GameLoadedEvent` carrying state information, allowing `Inventory` and `InkRunner` (or their dedicated coordinators) to react rather than having `SaveLoadCoordinator` reach into every subsystem.
+- [ ] **Eliminate Bidirectional View References:** Coordinators (`GameplayAudioCoordinator`, `InteractionCoordinator`, `NarrativeCoordinator`, `WindowLifecycleCoordinator`, `SceneTransitionCoordinator`) no longer take a monolithic `view: PACGameplayView` in `__init__`. Instead, they depend strictly on their respective focused interfaces/managers (`audio`, `scene_manager`, `event_bus`, etc.) and the `EventBus`.
 - [ ] All new events are dataclasses with `frozen=True, kw_only=True` exported under `pacframework.core.events`.
 - [ ] Full test coverage (>90%) is preserved and `run_qa.py` passes with 0 errors.
 
@@ -87,7 +89,18 @@ Decouple coordinators, UI sections, and action registries from direct cross-obje
     - `tests/functional/presentation/ui/test_scene_section.py`
     - `tests/functional/presentation/coordinators/test_interaction_coordinator.py`
 
-- **WP3: Event-Driven Cutscene and Action Registries**
+- **WP3: Eliminate Bidirectional `PACGameplayView` Dependencies in Coordinators**
+  - **Objective:** Replace `view: PACGameplayView` in coordinator constructors with specific focused managers/protocols, breaking the circular dependency cycle.
+  - **Source:**
+    - `src/pacframework/presentation/coordinators/audio_coordinator.py` (Take `audio: AudioManager`, `event_bus: EventBus`, `config: PACGameConfig`)
+    - `src/pacframework/presentation/coordinators/interaction_coordinator.py` (Take `action_registry: HotspotActionRegistry`, `event_bus: EventBus`, `config: PACGameConfig`, `audio: AudioManager`)
+    - `src/pacframework/presentation/coordinators/window_coordinator.py` (Take `ui_manager: PriorityUIManager`, `input_action_registry`, `event_bus: EventBus`)
+    - `src/pacframework/presentation/coordinators/narrative_coordinator.py` (Take `ink_runner: InkRunner`, `dialog_ui`, `event_bus`, `loc: LocalizationManager`)
+    - `src/pacframework/presentation/views/gameplay_view.py` (Update coordinator instantiations)
+  - **Tests:**
+    - `tests/functional/presentation/coordinators/test_*.py`
+
+- **WP4: Event-Driven Cutscene and Action Registries**
   - **Objective:** Standardize registry action execution to use `EventBus` rather than direct `cutscene_runner` invocation.
   - **Source:**
     - `src/pacframework/core/events/cutscene.py` (Define `CutsceneStartRequestedEvent`)
@@ -97,7 +110,7 @@ Decouple coordinators, UI sections, and action registries from direct cross-obje
     - `tests/functional/core/registries/test_hotspot_action.py`
     - `tests/functional/presentation/views/test_gameplay_view.py`
 
-- **WP4: Save/Load Reactive State Notification**
+- **WP5: Save/Load Reactive State Notification**
   - **Objective:** Clean up cross-system mutations in `SaveLoadCoordinator.load_game()`.
   - **Source:**
     - `src/pacframework/core/events/system.py` (Enrich `GameLoadedEvent`)
@@ -105,8 +118,9 @@ Decouple coordinators, UI sections, and action registries from direct cross-obje
   - **Tests:**
     - `tests/functional/presentation/coordinators/test_save_load_coordinator.py`
 
-- **WP5: Quality Gate & Verification**
+- **WP6: Quality Gate & Dependency Graph Verification**
   - Run full QA gate: `poetry run python run_qa.py`.
+  - Regenerate dependency graph: `poetry run python scripts/generate_interactive_graph.py` and verify in browser that bidirectional cycles between `gameplay_view` and coordinators are gone.
   - Verify indices: `poetry run python scripts/update_code_index.py` and `scripts/update_test_index.py`.
 
 ---
