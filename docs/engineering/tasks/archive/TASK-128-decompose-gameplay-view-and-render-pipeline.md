@@ -17,7 +17,7 @@ references:
 # TASK-128: Decompose GameplayView into Focused Coordinators and Render Pipeline
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement: null
@@ -98,32 +98,56 @@ Decompose `src/pacframework/presentation/views/gameplay_view.py` (currently 471 
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
 
 #### Test Code Changes
-- [ ] **Functional & Compliance Tests**
+- [x] **Functional & Compliance Tests**
   - [NEW] `tests/functional/unit/pacframework/presentation/coordinators/test_render_pipeline.py`
   - [NEW] `tests/functional/unit/pacframework/presentation/coordinators/test_viewport_coordinator.py`
+  - [NEW] `tests/functional/unit/pacframework/presentation/coordinators/test_window_coordinator.py`
   - [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py`
   - [MODIFY] `tests/compliance/code/test_module_size.py`
 
 ### 3. Execution Log / Notes
-*(To be filled during implementation)*
+- **WP1 (Render Pipeline):** Created `GameplayRenderPipeline` encapsulating clear, world rendering, and GUI rendering passes. Wrote dedicated unit test suite in `test_render_pipeline.py`.
+- **WP2 (Viewport & Camera Coordinator):** Created `GameplayViewportCoordinator` managing letterbox computation, camera initialization, dynamic camera updates, and unprojection (`screen_to_world`, `screen_to_gui`). Wrote dedicated unit test suite in `test_viewport_coordinator.py`.
+- **WP3 (Window Lifecycle & Facade Slimming):** Created `WindowLifecycleCoordinator` handling fullscreen toggles, pause modal open/close, and quit events with dedicated tests in `test_window_coordinator.py`.
+- **Module Size & Docstring Completeness:** Maintained 100% complete Google-style docstrings (including all `Args:` and `Returns:` sections) per `CDE-PYT-016`. Reduced `gameplay_view.py` to 358 lines (well below the 400-line limit of `CDE-PYT-018`).
+- **Whitelist Exemption Removal:** Removed `gameplay_view.py` from `KNOWN_OVERSIZED_LEGACY_MODULES` in `tests/compliance/code/test_module_size.py`.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/` (392 passed)
+- [x] **Full QA Suite:** `poetry run python run_qa.py` (ALL PASSED)
 
 ### 2. Compliance Check
-- [ ] Target module `gameplay_view.py` <= 400 lines.
-- [ ] Whitelist entry removed from `test_module_size.py`.
+- [x] Target module `gameplay_view.py` <= 400 lines (Current: 358 lines).
+- [x] Whitelist entry removed from `test_module_size.py`.
+- [x] Docstring completeness `CDE-PYT-016` verified (0 violations).
 
 ### 3. Test & Verification Output
-*(To be populated after execution)*
+```
+SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
+```
 
 ---
 
 ## IV. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-128-logs.zip`.
 - [ ] Update metadata and archive task file.
+
