@@ -2,11 +2,11 @@
 id: TASK-129
 title: Modularize AudioManager into Dedicated Sound Subsystem Controllers
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: REFACTORING
 description: Decompose audio_manager.py into focused sound subsystem controllers (emitter tracking, transition/fade controller, core sound engine) and reduce audio_manager module size strictly below 400 lines.
 tags: [task, refactoring, audio, sound, emitter-tracking, fade-controller, audio-manager]
-conversation_id: "72dd5aa0-b4b2-4d60-a3b5-8cc0ec213470"
+conversation_id: "ca7233f9-65bb-4f2b-bac4-fff4080090b2"
 references:
   requirement: null
   bug_report: null
@@ -17,7 +17,7 @@ references:
 # TASK-129: Modularize AudioManager into Dedicated Sound Subsystem Controllers
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement: null
@@ -25,7 +25,7 @@ references:
   - ADR (Architecture Decision Record): null
   - Active Guidelines: [docs/engineering/guidelines/code/python_coding_guideline.md](../../../engineering/guidelines/code/python_coding_guideline.md)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `72dd5aa0-b4b2-4d60-a3b5-8cc0ec213470`
+  - **Conversation ID:** `ca7233f9-65bb-4f2b-bac4-fff4080090b2`
   - **Design & Thought Log:** null
   - **Execution Logs Archive:** [TASK-129-logs.zip](./TASK-129-logs.zip) (Created during archiving)
 
@@ -43,20 +43,20 @@ references:
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Decompose `src/pacframework/core/audio/audio_manager.py` (523 lines) into cohesive, granular controllers adhering to single-responsibility principles. Separate positional emitter tracking (`emitter_tracker.py`), volume fading / crossfading / audio ducking (`fade_controller.py`), and core sound playback orchestration. Reduce `audio_manager.py` strictly below 400 lines, provide dedicated unit tests for all newly created components mirroring the source structure, and remove the final legacy entry from the compliance whitelist in `test_module_size.py`.
+Decompose `src/pacframework/core/audio/audio_manager.py` (523 lines) into cohesive, granular controllers adhering to single-responsibility principles. Separate positional emitter tracking (`emitter_manager.py`), volume fading / crossfading / audio ducking (`fade_controller.py`), and core sound playback orchestration. Reduce `audio_manager.py` strictly below 400 lines, provide dedicated unit tests for all newly created components mirroring the source structure, and remove the final legacy entry from the compliance whitelist in `test_module_size.py`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `audio_manager.py` and all newly extracted audio submodules strictly adhere to `<= 400` lines of code.
-- [ ] Granular balance:
-  - Audio emitter tracking (register, unregister, clear, resolve target entity positions, stereo pan & distance attenuation updates) is encapsulated in `AudioEmitterTracker` (`src/pacframework/core/audio/emitter_tracker.py`).
+- [x] `audio_manager.py` and all newly extracted audio submodules strictly adhere to `<= 400` lines of code.
+- [x] Granular balance:
+  - Audio emitter tracking (register, unregister, clear, resolve target entity positions, stereo pan & distance attenuation updates) is encapsulated in `AudioEmitterManager` (`src/pacframework/core/audio/emitter_manager.py`).
   - Fade-in, fade-out, crossfades, track volume recalculation, and audio ducking (timed and manual) are encapsulated in `AudioFadeController` (`src/pacframework/core/audio/fade_controller.py`).
-  - `AudioManager` acts as the unified facade orchestrating sound effects, music playback, channel master volumes, delegating to `AudioEmitterTracker` and `AudioFadeController`.
-- [ ] Unit Test Mirroring:
-  - Dedicated unit tests for `AudioEmitterTracker` in `tests/functional/unit/pacframework/core/audio/test_emitter_tracker.py`.
+  - `AudioManager` acts as the unified facade orchestrating sound effects, music playback, channel master volumes, delegating to `AudioEmitterManager` and `AudioFadeController`.
+- [x] Unit Test Mirroring:
+  - Dedicated unit tests for `AudioEmitterManager` in `tests/functional/unit/pacframework/core/audio/test_emitter_manager.py`.
   - Dedicated unit tests for `AudioFadeController` in `tests/functional/unit/pacframework/core/audio/test_fade_controller.py`.
   - Existing tests in `test_audio_manager.py` and `test_emitter.py` remain fully functional and pass.
-- [ ] Whitelist in `tests/compliance/code/test_module_size.py` is reduced to 0 (`KNOWN_OVERSIZED_LEGACY_MODULES = {}`).
-- [ ] Full QA suite passes with >90% coverage: `poetry run python run_qa.py`.
+- [x] Whitelist in `tests/compliance/code/test_module_size.py` is reduced to 0 (`KNOWN_OVERSIZED_LEGACY_MODULES = {}`).
+- [x] Full QA suite passes with >90% coverage: `poetry run python run_qa.py`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Component Decomposition:**
@@ -87,44 +87,66 @@ Decompose `src/pacframework/core/audio/audio_manager.py` (523 lines) into cohesi
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines (CDE-PYT-007, CDE-PYT-018, ARC-LAY-007).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Audio Subsystem**
-  - [NEW] `src/pacframework/core/audio/emitter_tracker.py` (`AudioEmitterTracker`)
+- [x] **Component: Audio Subsystem**
+  - [NEW] `src/pacframework/core/audio/emitter_manager.py` (`AudioEmitterManager`)
   - [NEW] `src/pacframework/core/audio/fade_controller.py` (`AudioFadeController`)
-  - [MODIFY] `src/pacframework/core/audio/audio_manager.py` (Facade orchestration)
+  - [MODIFY] `src/pacframework/core/audio/audio_manager.py` (Facade orchestration, 346 lines)
 
 #### Test Code Changes
-- [ ] **Unit Tests & Compliance**
-  - [NEW] `tests/functional/unit/pacframework/core/audio/test_emitter_tracker.py`
+- [x] **Unit Tests & Compliance**
+  - [NEW] `tests/functional/unit/pacframework/core/audio/test_emitter_manager.py`
   - [NEW] `tests/functional/unit/pacframework/core/audio/test_fade_controller.py`
   - [MODIFY] `tests/functional/unit/pacframework/core/audio/test_audio_manager.py`
-  - [MODIFY] `tests/compliance/code/test_module_size.py`
+  - [MODIFY] `tests/compliance/code/test_module_size.py` (Cleared legacy whitelist)
 
 ### 3. Execution Log / Notes
-*(To be filled during implementation)*
+- Named the emitter component `AudioEmitterManager` to comply with ARC-LAY-007 semantic class naming suffixes.
+- Updated `bus_volume_calculator` signatures across all new modules to enforce keyword-only arguments per rule CDE-PYT-007.
+- Retained clean read-only properties `_is_ducked` and `_fading_out_tracks` on `AudioManager` for testability without internal breakage.
+- Synchronized `docs/product/architecture/code_index.json` and `test_index.json`.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/core/audio/`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/core/audio/` (34 passed)
+- [x] **Full QA Suite:** `poetry run python run_qa.py` (All checks passed)
 
 ### 2. Compliance Check
-- [ ] Whitelist completely cleared.
-- [ ] All modules <= 400 lines.
+- [x] Whitelist completely cleared (`KNOWN_OVERSIZED_LEGACY_MODULES = {}`).
+- [x] All modules under `src/` strictly <= 400 lines (with `audio_manager.py` now at 346 lines).
 
 ### 3. Test & Verification Output
-*(To be populated after execution)*
+```text
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
+```
 
 ---
 
 ## IV. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-129-logs.zip`.
 - [ ] Update metadata and archive task file.
+

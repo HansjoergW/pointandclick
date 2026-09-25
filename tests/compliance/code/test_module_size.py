@@ -11,10 +11,8 @@ SRC_DIR = PROJECT_ROOT / "src"
 MAX_MODULE_LINES = 400
 
 # Strict whitelist of existing legacy modules exceeding 400 lines and their baseline line counts.
-# These modules may NOT grow beyond their baseline; new modules must strictly stay <= 400 lines.
-KNOWN_OVERSIZED_LEGACY_MODULES: dict[str, int] = {
-    "src/pacframework/core/audio/audio_manager.py": 522,
-}
+# All modules under src/ must strictly stay <= 400 lines (whitelist is completely empty).
+KNOWN_OVERSIZED_LEGACY_MODULES: dict[str, int] = {}
 
 
 @pytest.mark.compliance("CDE-PYT-018-C-01")

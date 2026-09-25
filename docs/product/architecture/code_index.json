@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-25T06:53:17.377525+00:00",
+  "generated_at": "2026-09-25T07:38:20.590754+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -116,7 +116,7 @@
     "src/pacframework/core/audio/audio_manager.py": {
       "summary": "Audio manager orchestrating audio buses, fading, looping, and ducking.",
       "layer": "core",
-      "hash": "sha256:25ca41ee8b976db7903461dc4ddad9ea988c441951702228e9c7e4fbb290b8ed",
+      "hash": "sha256:104a4917e38b536bf144433e1b8373f49881f797ed76b647c785717ee364e637",
       "symbols": [
         "AudioManager"
       ]
@@ -139,6 +139,22 @@
         "AudioEmitterController",
         "calculate_attenuation",
         "calculate_stereo_pan"
+      ]
+    },
+    "src/pacframework/core/audio/emitter_manager.py": {
+      "summary": "Positional audio emitter manager tracking emitter lifecycle and spatial updates.",
+      "layer": "core",
+      "hash": "sha256:99f37ae8dc0bc8087a99a50fcb4b4dcc30b3e93b66f24553e6fc01103bbfc104",
+      "symbols": [
+        "AudioEmitterManager"
+      ]
+    },
+    "src/pacframework/core/audio/fade_controller.py": {
+      "summary": "Audio fading and ducking controller for music and ambience tracks.",
+      "layer": "core",
+      "hash": "sha256:457094c6334c504a8e1a46269dd73ca90d793f39c56d5397aaf1f8c533be7807",
+      "symbols": [
+        "AudioFadeController"
       ]
     },
     "src/pacframework/core/audio/models.py": {

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-25T06:53:17.860583+00:00",
+  "generated_at": "2026-09-25T07:37:39.119952+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -193,7 +193,7 @@
     "tests/compliance/code/test_module_size.py": {
       "summary": "Compliance tests for Module Size Limits (CDE-PYT-018).",
       "category": "compliance",
-      "hash": "sha256:a48b39da6748d4145d981c1208d6244b89b412292d6ef569159268562bc9b360",
+      "hash": "sha256:2c6e76cfb980e5c212cb02a989e4609fa28959791b3329824309da2507d57612",
       "compliance_rules": [
         "CDE-PYT-018-C-01"
       ],
@@ -751,6 +751,40 @@
         "test_right_sound_produces_positive_pan",
         "test_static_emitter_volume_and_pan_updates",
         "test_unregister_and_clear_emitters"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/audio/test_emitter_manager.py": {
+      "summary": "Unit tests for AudioEmitterManager.",
+      "category": "unit",
+      "hash": "sha256:dc5dd7f4ed67ca0a3645074da13f58bc1162a62ad4452061c94c95b00cf99b80",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestAudioEmitterManager",
+        "TestAudioEmitterManager.test_clear_emitters",
+        "TestAudioEmitterManager.test_register_and_get_emitter",
+        "TestAudioEmitterManager.test_unregister_emitter_stops_playback",
+        "TestAudioEmitterManager.test_update_emitters_with_entity_positions",
+        "test_clear_emitters",
+        "test_register_and_get_emitter",
+        "test_unregister_emitter_stops_playback",
+        "test_update_emitters_with_entity_positions"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/audio/test_fade_controller.py": {
+      "summary": "Unit tests for AudioFadeController.",
+      "category": "unit",
+      "hash": "sha256:49429b3ee75e73f9e1de8becf21b07086d2425bb90ef30d1538a983a52547ec2",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestAudioFadeController",
+        "TestAudioFadeController.test_crossfade_music",
+        "TestAudioFadeController.test_ducking_lifecycle",
+        "TestAudioFadeController.test_play_ambience_with_fade_in",
+        "TestAudioFadeController.test_play_and_stop_music_immediate",
+        "test_crossfade_music",
+        "test_ducking_lifecycle",
+        "test_play_ambience_with_fade_in",
+        "test_play_and_stop_music_immediate"
       ]
     },
     "tests/functional/unit/pacframework/core/engine/test_game_config.py": {
