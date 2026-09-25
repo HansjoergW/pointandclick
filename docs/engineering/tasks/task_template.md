@@ -24,7 +24,9 @@ tags: [task, feature_implementation, template]
   - **Execution Logs Archive:** [TASK-[ID]-logs.zip](./[Optional-relative-path-to-zip]) (Created during archiving)
 
 ## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
 - 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
 - 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
 - 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
 - 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
@@ -55,7 +57,16 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
 - **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
 - **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Target Files & Work Packages:** [List concrete target file paths using docs/product/architecture/code_index.json; organize into WP1, WP2, ... if touching multiple subsystems]
+- **Target Files & Work Packages:**
+  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages:
+    - **WP1: [Subsystem / Component Name]**
+      - Source: `src/pacframework/...`
+      - Tests: `tests/functional/unit/...`
+    - **WP2: [Integration / Facade / View]**
+      - Source: `src/pacframework/...`
+      - Tests: `tests/functional/...`
+    - **WP3: [Compliance & Quality Gate]**
+      - Verification: `poetry run python run_qa.py`
 - **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
 
 ---

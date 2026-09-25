@@ -21,6 +21,9 @@ When creating a new task from the template below, fill in the following fields i
 - **Active Guidelines:** Link to `doc/engineering/guidelines/` (must always be populated).
 - **Conversation ID:** Insert the current session's Conversation ID.
 - **Goal (Section I.1):** Fill in the goal based on the user's input or the Work Item.
+- **Scope Evaluation & Work Packages (Section I.3 WP Heuristic):**
+  - Evaluate the breadth of the planned task: If touching multiple architectural layers (e.g. `core` + `presentation` + `cli`) or creating/modifying more than 2–3 modules, structure Section I.3 with sequential Work Packages (`WP1`, `WP2`, `WP3`, ...).
+  - Explicitly enumerate concrete target file paths for both source files and test files under each WP (e.g. `WP1: ... - Source: ... - Tests: ...`), consulting `docs/product/architecture/code_index.json` and `test_index.json`.
 
 Leave all other sections (HOW, QA, Archiving) as template placeholders.
 
@@ -91,7 +94,16 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
 - **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
 - **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Target Files & Work Packages:** [List concrete target file paths using docs/product/architecture/code_index.json; organize into WP1, WP2, ... if touching multiple subsystems]
+- **Target Files & Work Packages:**
+  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages:
+    - **WP1: [Subsystem / Component Name]**
+      - Source: `src/pacframework/...`
+      - Tests: `tests/functional/unit/...`
+    - **WP2: [Integration / Facade / View]**
+      - Source: `src/pacframework/...`
+      - Tests: `tests/functional/...`
+    - **WP3: [Compliance & Quality Gate]**
+      - Verification: `poetry run python run_qa.py`
 - **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
 
 ---
