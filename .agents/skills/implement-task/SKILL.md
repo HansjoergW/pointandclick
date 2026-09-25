@@ -21,6 +21,7 @@ Before writing any code:
 ### 1. Adhere to the Frozen Design & Mandatory Guardrails
 - Refer strictly to the **Architecture & Design Specification** in Section I (WHAT) of the task. Do not make ad-hoc structural design or pattern decisions.
 - Strictly respect all **Mandatory Task Guardrails (Non-Negotiable)** in the task header.
+- **AST-First Inspection Rule:** Never use `view_file` on Python files (>200 lines) for symbol, signature, or test case exploration. Use `inspect_ast.py` (`.agents/skills/inspect-ast/scripts/inspect_ast.py`), `code_index.json`, or `test_index.json` to inspect methods, signatures, docstrings, callers, and test suites. `view_file` is strictly restricted to checking exact line numbers immediately before `replace_file_content`.
 - For all symbol renamings across files (classes, methods, modules), use the `refactor-symbol` skill (`.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) instead of manual string replacements.
 - If you discover that the design is flawed or needs changes, you **must halt**, move the task back to `UNDER_REVIEW`, and inform the user.
 

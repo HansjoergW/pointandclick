@@ -25,7 +25,7 @@ This skill ensures that tasks are fully refined, designed, and frozen before the
 ### 3. Verify Architecture & Design Freeze
 - Look at the **Architecture & Design Specification** in Section I.3. It must list exactly:
   - Expected database/entity changes.
-  - Expected interfaces, APIs, and command changes.
+  - Expected interfaces, APIs, and command changes (with exact symbol names and signatures pre-mapped via `code_index.json` or `inspect_ast.py`).
   - Design patterns to be used.
 - If a new, wide-reaching pattern is introduced, verify that an ADR (Architecture Decision Record) is created under `docs/product/architecture/adr/` and linked.
 - If the implementation requires new general rules, update the coding Guidelines (`docs/engineering/guidelines/`) first.
@@ -42,7 +42,7 @@ This skill ensures that tasks are fully refined, designed, and frozen before the
 - **Task Scope Evaluation:** Assess the breadth of the planned task:
   - If the task touches multiple architectural layers (e.g. `core` + `presentation` + `cli`) or modifies/creates more than 2–3 modules, structure Section I.3 into sequential Work Packages (`WP1`, `WP2`, `WP3`, ...).
   - If the task scope is excessively broad or bundles unrelated features/refactorings, recommend splitting it into separate focused tasks.
-- **Target File Specificity:** Ensure Section I.3 lists concrete target file paths rather than vague descriptions, consulting `docs/product/architecture/code_index.json` to eliminate exploratory search overhead during coding.
+- **Target File & Symbol Specificity:** Ensure Section I.3 lists concrete target file paths, symbol names, and test suites rather than vague descriptions, consulting `docs/product/architecture/code_index.json`, `docs/product/architecture/test_index.json`, and using `inspect_ast.py` to eliminate exploratory search overhead during coding. Tasks with vague target files must NOT be approved.
 
 ### 6. Present Review Results to User for Approval
 - Summarize all findings (gaps, contradictions, open questions, layering implications, work packages) and present them to the user.

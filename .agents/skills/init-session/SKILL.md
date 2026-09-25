@@ -71,8 +71,10 @@ After collecting the context, provide a concise, structured status report to the
 **Architektur & Basis:**
 - **Framework (`src/pacframework/`):** Python 3.12, Arcade 3.0, Ink (`bink`), Pydantic v2.
 - **Codebase Index:** `docs/product/architecture/code_index.json` (automatisch synchronisiert).
+- **Test Codebase Index:** `docs/product/architecture/test_index.json` (automatisch synchronisiert).
 - **Demo Game (`demo_game/`):** Standalone-Referenzspiel.
 - **Qualitätssicherung:** `poetry run python run_qa.py` (Ruff, Pyright, Pytest >90% Coverage).
+- **Aktive Token- & AST-Direktive:** Code-, Test- und Symbol-Inspektionen erfolgen zwingend über `inspect_ast.py`, `code_index.json` und `test_index.json` (kein exploratives `view_file` auf Python-Dateien >200 Zeilen).
 
 **Kürzlich erledigte Tasks (Archiv):**
 - **TASK-XXX:** [Kurzbeschreibung des Ziels]

@@ -1,6 +1,6 @@
 ---
 name: inspect-ast
-description: Inspect Python symbol signatures, docstrings, exact function/method bodies, class inheritance hierarchies, and call sites without loading entire files into conversation context. Use whenever inspecting specific symbol implementations, parameter types, class subclasses, or method usages to optimize token efficiency and prevent large file inspection friction.
+description: MANDATORY tool for inspecting Python symbol signatures, docstrings, exact function/method bodies, class inheritance hierarchies, and call sites without loading entire files into conversation context. You MUST trigger this skill before inspecting Python source files for classes, methods, or signatures to prevent token overflow. Prohibits full view_file reads on files >200 lines.
 ---
 
 # Inspect AST Skill (Token-Efficient Code Inspection via AST)

@@ -92,13 +92,14 @@ This prevents the agent or developer from making ad-hoc structural decisions dur
 If a decision affects the global architecture, write an ADR first or update the global Guidelines.
 -->
 - **Data Model Changes:** [Entities, Database Schema changes, new tables/fields]
-- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures]
+- **Interface & API Changes:** [CLI commands, class interfaces, public method signatures extracted via `code_index.json` or `inspect_ast.py`]
 - **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
-- **Target Files & Work Packages:**
+- **Target Files & Symbol Contracts (from `code_index.json` & `test_index.json`):**
+  - *Symbol & Test Mapping:* Concrete class names, functions, target files, and test suites must be pre-mapped using `code_index.json`, `test_index.json`, or `inspect_ast.py` to prevent exploratory full-file reads during implementation.
   - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages:
     - **WP1: [Subsystem / Component Name]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/unit/...`
+      - Source: `src/pacframework/...` (Symbols: `ClassA`, `function_b`)
+      - Tests: `tests/functional/unit/...` (Suites mapped via `test_index.json`)
     - **WP2: [Integration / Facade / View]**
       - Source: `src/pacframework/...`
       - Tests: `tests/functional/...`

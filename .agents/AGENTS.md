@@ -142,7 +142,7 @@ This workflow is strictly mandatory for any code modifications (except trivial c
   - Upon clarification, you must update the domain glossary (`docs/domain/glossary.md`) or domain rules (`docs/domain/domain_rules.md`) first before proceeding with product requirements or code.
 - **Decision Traceability:** Document "why" decisions were made, not just "what" was changed.
 - **Token & Tool Efficiency:** Prevent redundant file inspections whenever possible. When preparing edits with `replace_file_content`, reuse code snippets already loaded in recent conversation context instead of re-inspecting the exact same line ranges repeatedly.
-  - **AST-First Symbol Inspection:** Prefer `.agents/skills/inspect-ast/scripts/inspect_ast.py` (via the `inspect-ast` skill) to query symbol signatures, docstrings, exact function bodies, subclasses, or callers before performing full file reads with `view_file`. Use `code_index.json` as the map and `inspect_ast.py` as the magnifying glass.
+  - **Mandatory AST-First Symbol Inspection (Strict Constraint):** It is strictly prohibited to perform full exploratory file inspections (`view_file`) on Python source files (>200 lines) merely to look up symbol signatures, methods, docstrings, or class structures. You MUST use `.agents/skills/inspect-ast/scripts/inspect_ast.py` (via the `inspect-ast` skill) or query `docs/product/architecture/code_index.json` / `test_index.json` first. `view_file` on large Python files is reserved exclusively for pinpointing exact line ranges for editing once the symbol context is established.
 
 ---
 
