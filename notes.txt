@@ -7,7 +7,7 @@ next steps:
 
 - check für isinstance
 
-- "zwischen controller" aufrufe -> wann sind diese wirklich notwendig ->  sollte infos nicht via events kommen?
+- "zwischen controller" aufrufe -> wann sind diese wirklich notwendig -> sollte infos nicht via events kommen? (geplant in TASK-132)
 
 
 Sonst:
