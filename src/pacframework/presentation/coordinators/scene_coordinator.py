@@ -21,20 +21,19 @@ logger = logging.getLogger(__name__)
 class SceneTransitionCoordinator:
     """Orchestrates scene loading, player placement, camera bounds and scene start cutscenes."""
 
-    def __init__(self, *, view: PACGameplayView, event_bus: EventBus | None = None) -> None:
+    def __init__(self, *, view: PACGameplayView, event_bus: EventBus) -> None:
         """Initialize SceneTransitionCoordinator.
 
         Args:
             view: The parent PACGameplayView instance.
-            event_bus: Optional EventBus for decoupled pub/sub.
+            event_bus: EventBus for decoupled pub/sub.
         """
         self.view = view
         self.event_bus = event_bus
-        if self.event_bus is not None:
-            self.event_bus.subscribe(
-                event_type=SceneChangeRequestedEvent,
-                handler=self._handle_scene_change_request,
-            )
+        self.event_bus.subscribe(
+            event_type=SceneChangeRequestedEvent,
+            handler=self._handle_scene_change_request,
+        )
 
     def _handle_scene_change_request(self, *, event: SceneChangeRequestedEvent) -> None:
         """Handle incoming SceneChangeRequestedEvent from EventBus."""
@@ -79,14 +78,17 @@ class SceneTransitionCoordinator:
                 height=float(scene.scenery.world_bounds.height),
             )
         else:
-            world_size = Dimension(width=float(view.virtual_width), height=float(view.virtual_height))
+            world_size = Dimension(
+                width=float(view.viewport_coordinator.virtual_width),
+                height=float(view.viewport_coordinator.virtual_height),
+            )
 
         view.camera_controller.set_bounds(world_size=world_size)
         view.camera_controller.snap_to(position=view.player.position)
         view.camera_controller.set_target(target=view.player)
         cam_pos = view.camera_controller.get_position()
-        if view.world_camera is not None:
-            view.world_camera.position = (cam_pos.x, cam_pos.y)
+        if view.viewport_coordinator.world_camera is not None:
+            view.viewport_coordinator.world_camera.position = (cam_pos.x, cam_pos.y)
 
     def change_scene(self, *, target_scene: str, player_pos: Point | None = None) -> None:
         """Switch active scene and set player spawn position based on exit/entrance point.
@@ -113,9 +115,6 @@ class SceneTransitionCoordinator:
         )
         self._configure_camera_bounds_and_target(scene=scene)
 
-        # Trigger scene audio tracks
-        view.audio_coordinator.apply_scene_audio(scene=scene)
-
         # Check for initial cutscene
         if scene and scene.initial_cutscene and scene.initial_cutscene in scene.cutscenes:
             view.cutscene_runner.start_cutscene(
@@ -129,10 +128,10 @@ class SceneTransitionCoordinator:
             view.player.position,
         )
 
-        if self.event_bus is not None:
-            self.event_bus.publish(
-                event=SceneChangedEvent(
-                    old_scene_id=previous_scene,
-                    new_scene_id=target_scene,
-                )
+        self.event_bus.publish(
+            event=SceneChangedEvent(
+                old_scene_id=previous_scene,
+                new_scene_id=target_scene,
+                scene=scene,
             )
+        )

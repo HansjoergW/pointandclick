@@ -3,6 +3,7 @@
 import logging
 from collections.abc import Callable
 
+from pacframework.core.events import CutsceneStartRequestedEvent, EventBus
 from pacframework.core.narrative.cutscenes.models import CutsceneStepModel
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.registries.cutscene import (
@@ -93,6 +94,7 @@ class CutsceneRunner:
         self,
         *,
         entity_resolver: EntityResolver,
+        event_bus: EventBus,
         camera_resolver: CameraResolver | None = None,
         dialog_trigger_fn: Callable[..., None] | None = None,
         is_dialog_active_fn: Callable[[], bool] | None = None,
@@ -102,12 +104,14 @@ class CutsceneRunner:
 
         Args:
             entity_resolver: EntityResolver protocol instance.
+            event_bus: EventBus instance for decoupled pub/sub event handling.
             camera_resolver: Optional CameraResolver protocol instance.
             dialog_trigger_fn: Callback to launch a dialogue (or evaluate Ink knot).
             is_dialog_active_fn: Callback to check if dialogue UI is currently open.
             registry: Optional CutsceneStepRegistry instance (defaults to global singleton).
         """
         self.entity_resolver: EntityResolver = entity_resolver
+        self.event_bus: EventBus = event_bus
         self.camera_resolver: CameraResolver | None = camera_resolver
         self.dialog_trigger_fn: Callable[..., None] | None = dialog_trigger_fn
         self.is_dialog_active_fn: Callable[[], bool] | None = is_dialog_active_fn
@@ -125,6 +129,19 @@ class CutsceneRunner:
             dialog_trigger_fn=self.dialog_trigger_fn,
             is_dialog_active_fn=self.is_dialog_active_fn,
         )
+
+        self.event_bus.subscribe(
+            event_type=CutsceneStartRequestedEvent,
+            handler=self._handle_cutscene_start_requested,
+        )
+
+    def _handle_cutscene_start_requested(self, event: CutsceneStartRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
+        """Handle incoming CutsceneStartRequestedEvent from EventBus.
+
+        Args:
+            event: CutsceneStartRequestedEvent instance.
+        """
+        self.start_cutscene(cutscene_id=event.cutscene_id, steps=event.steps)
 
     @property
     def waiting_for_dialog(self) -> bool:

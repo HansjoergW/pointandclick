@@ -57,7 +57,7 @@ Notification events broadcast that an engine action has completed or state has c
 | :--- | :--- | :--- | :--- |
 | `SceneChangedEvent` | `old_scene_id: str | None`, `new_scene_id: str` | A scene finishes loading and player spawns. | AudioCoordinator (BGM), Camera, HUD, Minimap. |
 | `GameSavedEvent` | `slot_id: str`, `filepath: Path` | Game state persistence is successfully complete. | UI toast notifications, custom user save hooks. |
-| `GameLoadedEvent` | `slot_id: str` | Game state restoration is fully applied. | Custom quest state reset, audio manager reset. |
+| `GameLoadedEvent` | `slot_id: str`, `state: SaveGameDataModel` | Game state restoration is fully applied. | NarrativeCoordinator (Ink state), PACGameplayView (Inventory, Facing, Playtime), Custom hooks. |
 
 ---
 

@@ -1,7 +1,6 @@
 """PACGameplayView — Core gameplay orchestration view in the PAC Framework."""
 
 import logging
-from pathlib import Path
 
 import arcade
 
@@ -10,9 +9,9 @@ from pacframework.core.engine import PACGameConfig
 from pacframework.core.events import (
     CameraResetRequestedEvent,
     CameraZoomRequestedEvent,
+    GameLoadedEvent,
     SceneChangeRequestedEvent,
 )
-from pacframework.core.navigation.geometry import Updatable
 from pacframework.presentation.commands.base import CommandContext
 from pacframework.presentation.commands.dispatcher import CommandDispatcher
 from pacframework.presentation.context import PresentationContext
@@ -27,7 +26,6 @@ from pacframework.presentation.coordinators.window_coordinator import WindowLife
 from pacframework.presentation.ui.protocols import DialogUIProtocol
 from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
 from pacframework.presentation.ui.scene_section import SceneSection
-from pacframework.presentation.viewport import ViewportRect
 
 logger = logging.getLogger(__name__)
 
@@ -77,15 +75,23 @@ class PACGameplayView(arcade.View):
 
         # Initialize focused presentation coordinators wired to EventBus
         self.scene_coordinator = SceneTransitionCoordinator(view=self, event_bus=self.event_bus)
-        self.audio_coordinator = GameplayAudioCoordinator(view=self, event_bus=self.event_bus)
+        self.audio_coordinator = GameplayAudioCoordinator(
+            context=self.context,
+            event_bus=self.event_bus,
+            camera_controller=self.camera_controller,
+            drawing_position_provider=lambda: self.scene_section.get_drawing_positions() if self.scene_section else {},
+        )
         self.save_load_coordinator = SaveLoadCoordinator(
             view=self,
             event_bus=self.event_bus,
             save_load_dialog=self.ui_manager.require_element_by_type(element_type=SaveLoadModalUI),
         )
-        self.interaction_coordinator = InteractionCoordinator(view=self, event_bus=self.event_bus)
+        self.interaction_coordinator = InteractionCoordinator(
+            context=self.context,
+            event_bus=self.event_bus,
+        )
         self.narrative_coordinator = NarrativeCoordinator(
-            view=self,
+            context=self.context,
             event_bus=self.event_bus,
             dialog_ui=self.ui_manager.require_element_by_type(element_type=DialogUIProtocol),
         )
@@ -109,59 +115,25 @@ class PACGameplayView(arcade.View):
             virtual_height=self.config.virtual_height,
         )
         self.render_pipeline = GameplayRenderPipeline(view=self)
-        self.window_coordinator = WindowLifecycleCoordinator(view=self, event_bus=self.event_bus)
+        self.window_coordinator = WindowLifecycleCoordinator(
+            ui_manager=self.ui_manager,
+            input_action_registry=self.input_action_registry,
+            event_bus=self.event_bus,
+            viewport_coordinator=self.viewport_coordinator,
+            window=self.window,
+        )
 
         self._init_scene_section()
         self._subscribe_event_bus()
-
-    @property
-    def virtual_width(self) -> int:
-        """Base design width in virtual coordinates."""
-        return self.viewport_coordinator.virtual_width
-
-    @property
-    def virtual_height(self) -> int:
-        """Base design height in virtual coordinates."""
-        return self.viewport_coordinator.virtual_height
-
-    @property
-    def viewport_rect(self) -> ViewportRect:
-        """Calculated letterbox/pillarbox viewport rectangle in physical window coordinates."""
-        return self.viewport_coordinator.viewport_rect
-
-    @property
-    def world_camera(self) -> arcade.camera.Camera2D | None:
-        """Arcade 2D camera used for rendering world elements."""
-        return self.viewport_coordinator.world_camera
-
-    @world_camera.setter
-    def world_camera(self, value: arcade.camera.Camera2D | None) -> None:  # ruff: ignore[too-many-positional-arguments]
-        self.viewport_coordinator.world_camera = value
-
-    @property
-    def gui_camera(self) -> arcade.camera.Camera2D | None:
-        """Arcade 2D camera used for rendering GUI elements."""
-        return self.viewport_coordinator.gui_camera
-
-    @gui_camera.setter
-    def gui_camera(self, value: arcade.camera.Camera2D | None) -> None:  # ruff: ignore[too-many-positional-arguments]
-        self.viewport_coordinator.gui_camera = value
-
-    def _setup_cameras(self) -> None:
-        """Initialize or update world_camera and gui_camera viewports."""
-        self.viewport_coordinator.setup_cameras()
 
     def _init_scene_section(self) -> None:
         self.scene_section = SceneSection(
             scene_manager=self.scene_manager,
             player=self.player,
-            width=self.virtual_width,
-            height=self.virtual_height,
+            width=self.viewport_coordinator.virtual_width,
+            height=self.viewport_coordinator.virtual_height,
             camera_controller=self.camera_controller,
             event_bus=self.event_bus,
-        )
-        self.scene_section.on_hotspot_action = lambda hotspot, item=None: (
-            self.interaction_coordinator.handle_hotspot_action(hotspot=hotspot, selected_item=item)
         )
         self._register_sections_headless_safe()
 
@@ -176,6 +148,13 @@ class PACGameplayView(arcade.View):
         """Register view-lifecycle event handlers on the central EventBus."""
         self.event_bus.subscribe(event_type=CameraZoomRequestedEvent, handler=self._handle_camera_zoom)
         self.event_bus.subscribe(event_type=CameraResetRequestedEvent, handler=self._handle_camera_reset)
+        self.event_bus.subscribe(event_type=GameLoadedEvent, handler=self._handle_game_loaded)
+
+    def _handle_game_loaded(self, *, event: GameLoadedEvent) -> None:
+        """Restore gameplay view state (inventory, player facing, playtime) upon game load."""
+        self.inventory.set_items(item_ids=event.state.inventory)
+        self.player.current_direction = str(event.state.player_facing)
+        self.playtime_seconds = event.state.metadata.playtime_seconds
 
     def _handle_camera_zoom(self, event: CameraZoomRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         if event.target_entity_id:
@@ -188,17 +167,6 @@ class PACGameplayView(arcade.View):
         if self.player:
             self.camera_controller.set_target(target=self.player)
         self.camera_controller.reset_zoom(duration=event.duration)
-
-    def _resolve_audio_path(self, *, path_str: str) -> Path:
-        p = Path(path_str)
-        if p.is_absolute():
-            return p
-        root_name = self.config.assets_dir.name
-        if p.parts and p.parts[0] == root_name:
-            candidate = self.config.assets_dir.parent / p
-            if candidate.exists():
-                return candidate
-        return self.config.assets_dir / p
 
     def setup(self, *, starting_scene: str | None = None) -> None:
         """Initialize starting scene state, initial inventory items, preload audio, and load Ink story.
@@ -243,9 +211,9 @@ class PACGameplayView(arcade.View):
 
         self.viewport_coordinator.update_cameras(delta_time=delta_time)
 
-        for _model, renderer in self.scene_section._scenery_renderers:
-            if isinstance(renderer, Updatable):
-                renderer.update(delta_time=delta_time)
+        if self.scene_section is not None:
+            self.scene_section.update(delta_time=delta_time)
+
         self.audio_coordinator.update_positional_emitters()
 
     def screen_to_world(self, *, screen_x: float, screen_y: float) -> tuple[float, float]:

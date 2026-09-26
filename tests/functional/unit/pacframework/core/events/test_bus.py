@@ -1,5 +1,7 @@
 """Unit tests for EventBus publish/subscribe registry."""
 
+from unittest.mock import MagicMock
+
 from pacframework.core.events import (
     SceneChangedEvent,
     SceneChangeRequestedEvent,
@@ -36,7 +38,7 @@ def test_event_bus_priority_ordering() -> None:
     bus.subscribe(event_type=SceneChangedEvent, handler=lambda e: order.append("low"), priority=-5)
     bus.subscribe(event_type=SceneChangedEvent, handler=lambda e: order.append("normal_2"), priority=0)
 
-    bus.publish(event=SceneChangedEvent(old_scene_id=None, new_scene_id="main"))
+    bus.publish(event=SceneChangedEvent(old_scene_id=None, new_scene_id="main", scene=MagicMock()))
     assert order == ["high", "normal", "normal_2", "low"]
 
 
@@ -68,12 +70,12 @@ def test_event_bus_unsubscribe_method() -> None:
         calls += 1
 
     bus.subscribe(event_type=SceneChangedEvent, handler=handler)
-    bus.publish(event=SceneChangedEvent(old_scene_id=None, new_scene_id="s1"))
+    bus.publish(event=SceneChangedEvent(old_scene_id=None, new_scene_id="s1", scene=MagicMock()))
     assert calls == 1
 
     res = bus.unsubscribe(event_type=SceneChangedEvent, handler=handler)
     assert res is True
-    bus.publish(event=SceneChangedEvent(old_scene_id=None, new_scene_id="s2"))
+    bus.publish(event=SceneChangedEvent(old_scene_id=None, new_scene_id="s2", scene=MagicMock()))
     assert calls == 1
 
     # Unsubscribing non-existent returns False
@@ -94,5 +96,5 @@ def test_event_bus_handler_exception_isolation() -> None:
     bus.subscribe(event_type=SceneChangedEvent, handler=succeeding_handler, priority=5)
 
     # Should not re-raise or prevent succeeding_handler
-    bus.publish(event=SceneChangedEvent(old_scene_id=None, new_scene_id="s1"))
+    bus.publish(event=SceneChangedEvent(old_scene_id=None, new_scene_id="s1", scene=MagicMock()))
     assert order == ["success"]

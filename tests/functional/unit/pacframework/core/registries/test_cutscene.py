@@ -2,6 +2,7 @@
 
 from unittest.mock import MagicMock
 
+from pacframework.core.events.bus import EventBus
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner, CutsceneState
 from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepCameraReset,
@@ -233,6 +234,7 @@ def test_cutscene_runner_parallel_and_return_to_origin_flow() -> None:
 
     runner = CutsceneRunner(
         entity_resolver=Resolver(),
+        event_bus=EventBus(),
         camera_resolver=camera_mock,
         dialog_trigger_fn=trigger_dialog,
         is_dialog_active_fn=lambda: dialog_active,

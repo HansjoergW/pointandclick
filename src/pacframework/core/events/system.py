@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
+from pacframework.core.savegame.models import SaveGameDataModel
+
 
 class DialogType(StrEnum):
     """Enumeration of modal dialog types."""
@@ -41,6 +43,7 @@ class GameLoadedEvent:
     """Emitted after a savegame has been successfully loaded and applied."""
 
     slot_id: str
+    state: SaveGameDataModel
 
 
 @dataclass(frozen=True, kw_only=True)

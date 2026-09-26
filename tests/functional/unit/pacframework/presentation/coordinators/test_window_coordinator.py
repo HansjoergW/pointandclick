@@ -2,6 +2,8 @@
 
 from unittest.mock import MagicMock
 
+import pytest
+
 from pacframework.core.events import (
     DialogType,
     EventBus,
@@ -15,14 +17,29 @@ from pacframework.presentation.coordinators.window_coordinator import WindowLife
 from pacframework.presentation.ui.pause_dialog import PauseModalUI
 
 
-def test_window_lifecycle_coordinator_pause_toggle_open() -> None:
+@pytest.fixture
+def coordinator_deps() -> dict[str, MagicMock]:
+    return {
+        "ui_manager": MagicMock(),
+        "input_action_registry": MagicMock(),
+        "viewport_coordinator": MagicMock(),
+        "window": MagicMock(),
+    }
+
+
+def test_window_lifecycle_coordinator_pause_toggle_open(coordinator_deps: dict[str, MagicMock]) -> None:
     event_bus = EventBus()
-    view = MagicMock()
     pause_modal = MagicMock(spec=PauseModalUI)
     pause_modal.is_open = False
-    view.ui_manager.get_element_by_type.return_value = pause_modal
+    coordinator_deps["ui_manager"].get_element_by_type.return_value = pause_modal
 
-    coordinator = WindowLifecycleCoordinator(view=view, event_bus=event_bus)
+    coordinator = WindowLifecycleCoordinator(
+        ui_manager=coordinator_deps["ui_manager"],
+        input_action_registry=coordinator_deps["input_action_registry"],
+        event_bus=event_bus,
+        viewport_coordinator=coordinator_deps["viewport_coordinator"],
+        window=coordinator_deps["window"],
+    )
 
     published_events = []
     event_bus.subscribe(event_type=PauseStateChangedEvent, handler=lambda ev: published_events.append(ev))
@@ -30,19 +47,24 @@ def test_window_lifecycle_coordinator_pause_toggle_open() -> None:
     coordinator.handle_toggle_pause(event=TogglePauseRequestedEvent())
 
     pause_modal.open.assert_called_once()
-    view.ui_manager.push_modal.assert_called_once_with(modal=pause_modal)
+    coordinator_deps["ui_manager"].push_modal.assert_called_once_with(modal=pause_modal)
     assert len(published_events) == 1
     assert published_events[0].is_paused is True
 
 
-def test_window_lifecycle_coordinator_pause_toggle_close() -> None:
+def test_window_lifecycle_coordinator_pause_toggle_close(coordinator_deps: dict[str, MagicMock]) -> None:
     event_bus = EventBus()
-    view = MagicMock()
     pause_modal = MagicMock(spec=PauseModalUI)
     pause_modal.is_open = True
-    view.ui_manager.get_element_by_type.return_value = pause_modal
+    coordinator_deps["ui_manager"].get_element_by_type.return_value = pause_modal
 
-    coordinator = WindowLifecycleCoordinator(view=view, event_bus=event_bus)
+    coordinator = WindowLifecycleCoordinator(
+        ui_manager=coordinator_deps["ui_manager"],
+        input_action_registry=coordinator_deps["input_action_registry"],
+        event_bus=event_bus,
+        viewport_coordinator=coordinator_deps["viewport_coordinator"],
+        window=coordinator_deps["window"],
+    )
 
     published_events = []
     event_bus.subscribe(event_type=PauseStateChangedEvent, handler=lambda ev: published_events.append(ev))
@@ -54,36 +76,51 @@ def test_window_lifecycle_coordinator_pause_toggle_close() -> None:
     assert published_events[0].is_paused is False
 
 
-def test_window_lifecycle_coordinator_fullscreen() -> None:
+def test_window_lifecycle_coordinator_fullscreen(coordinator_deps: dict[str, MagicMock]) -> None:
     event_bus = EventBus()
-    view = MagicMock()
-    view.window.fullscreen = False
+    coordinator_deps["window"].fullscreen = False
 
-    coordinator = WindowLifecycleCoordinator(view=view, event_bus=event_bus)
+    coordinator = WindowLifecycleCoordinator(
+        ui_manager=coordinator_deps["ui_manager"],
+        input_action_registry=coordinator_deps["input_action_registry"],
+        event_bus=event_bus,
+        viewport_coordinator=coordinator_deps["viewport_coordinator"],
+        window=coordinator_deps["window"],
+    )
     coordinator.handle_toggle_fullscreen(event=ToggleFullscreenRequestedEvent())
 
-    view.window.set_fullscreen.assert_called_once_with(True)
-    view.viewport_coordinator.setup_cameras.assert_called_once()
+    coordinator_deps["window"].set_fullscreen.assert_called_once_with(True)
+    coordinator_deps["viewport_coordinator"].setup_cameras.assert_called_once()
 
 
-def test_window_lifecycle_coordinator_quit() -> None:
+def test_window_lifecycle_coordinator_quit(coordinator_deps: dict[str, MagicMock]) -> None:
     event_bus = EventBus()
-    view = MagicMock()
 
-    coordinator = WindowLifecycleCoordinator(view=view, event_bus=event_bus)
+    coordinator = WindowLifecycleCoordinator(
+        ui_manager=coordinator_deps["ui_manager"],
+        input_action_registry=coordinator_deps["input_action_registry"],
+        event_bus=event_bus,
+        viewport_coordinator=coordinator_deps["viewport_coordinator"],
+        window=coordinator_deps["window"],
+    )
     coordinator.handle_quit_game(event=QuitGameRequestedEvent())
 
-    view.window.close.assert_called_once()
+    coordinator_deps["window"].close.assert_called_once()
 
 
-def test_window_lifecycle_coordinator_open_dialog() -> None:
+def test_window_lifecycle_coordinator_open_dialog(coordinator_deps: dict[str, MagicMock]) -> None:
     event_bus = EventBus()
-    view = MagicMock()
     pause_modal = MagicMock(spec=PauseModalUI)
     pause_modal.is_open = False
-    view.ui_manager.get_element_by_type.return_value = pause_modal
+    coordinator_deps["ui_manager"].get_element_by_type.return_value = pause_modal
 
-    coordinator = WindowLifecycleCoordinator(view=view, event_bus=event_bus)
+    coordinator = WindowLifecycleCoordinator(
+        ui_manager=coordinator_deps["ui_manager"],
+        input_action_registry=coordinator_deps["input_action_registry"],
+        event_bus=event_bus,
+        viewport_coordinator=coordinator_deps["viewport_coordinator"],
+        window=coordinator_deps["window"],
+    )
     coordinator.handle_open_dialog(event=OpenDialogRequestedEvent(dialog_type=DialogType.PAUSE))
 
     pause_modal.open.assert_called_once()

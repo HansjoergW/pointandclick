@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-25T12:09:45.578792+00:00",
+  "generated_at": "2026-09-26T17:05:24.185814+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -472,7 +472,7 @@
     "tests/functional/integration/pacframework/core/narrative/test_cutscene_orchestration_flow.py": {
       "summary": "Integration tests for Cutscene orchestration with entity movements, dialogues, and story flags.",
       "category": "integration",
-      "hash": "sha256:62f8afd909b567f870abb92bcd9acda762f6650c3c2fc30be373f964c5750f58",
+      "hash": "sha256:b9dbbc80ffdc2ecdfeb43c202cf4b1dacfcc42278bfa22512e72960670886e45",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_orchestration_flow"
@@ -539,7 +539,7 @@
     "tests/functional/presentation/test_camera_zoom_effects.py": {
       "summary": "Functional tests for camera zoom effects, cutscene steps, and narrative events.",
       "category": "functional",
-      "hash": "sha256:159c2c102d56b32a2e57db8847ed2bf375545b0d4213bff7e5b0f2cf5c7b396a",
+      "hash": "sha256:a4ef42a0c270c07df322a5b79ca98fa865defa4165d9febe716719c0cbd740b9",
       "compliance_rules": [],
       "test_cases": [
         "TestCameraZoomEffects",
@@ -556,7 +556,7 @@
     "tests/functional/presentation/test_dialog_event_pacing.py": {
       "summary": "Tests for dialog pacing and deferred scene transitions.",
       "category": "functional",
-      "hash": "sha256:ce5cef0c9a2c58c6bbb2297ebd89f0d5f793c4d48835196cde8b8314520efb7c",
+      "hash": "sha256:b144c58c12c6898bc153b619d83529535b0ced733c3cccf96ae7e67aa846d4eb",
       "compliance_rules": [],
       "test_cases": [
         "TestDialogEventPacing",
@@ -857,7 +857,7 @@
     "tests/functional/unit/pacframework/core/engine/test_game_config.py": {
       "summary": "Unit tests for top-level PACGameConfig parsing, file loading, and sub-config extraction.",
       "category": "unit",
-      "hash": "sha256:c0998352deb0e65d8521c2863bff3a520afbdc050192b235d1ed463bfcd3345c",
+      "hash": "sha256:c979a7b0040cc70b194f006602af10b43c524e40f65f4c63832a11c3bc7dfd95",
       "compliance_rules": [],
       "test_cases": [
         "test_pac_game_config_from_dict_structured",
@@ -865,7 +865,8 @@
         "test_pac_game_config_from_file_missing_file",
         "test_pac_game_config_get_sub_configs",
         "test_pac_game_config_missing_assets_dir",
-        "test_pac_game_config_rejects_flat_dict"
+        "test_pac_game_config_rejects_flat_dict",
+        "test_pac_game_config_resolve_asset_path"
       ]
     },
     "tests/functional/unit/pacframework/core/engine/test_gameplay_config.py": {
@@ -913,7 +914,7 @@
     "tests/functional/unit/pacframework/core/events/test_bus.py": {
       "summary": "Unit tests for EventBus publish/subscribe registry.",
       "category": "unit",
-      "hash": "sha256:c3bf30cc72125683e769507b6715cc0e59b81e422ea8e20104b6a4c088ddc44e",
+      "hash": "sha256:04ff8418b152562ba811abafd9f0296f3b848f0018be59888ddf2c73c4aa6343",
       "compliance_rules": [],
       "test_cases": [
         "test_event_bus_handler_exception_isolation",
@@ -932,10 +933,19 @@
         "test_camera_events_instantiation"
       ]
     },
+    "tests/functional/unit/pacframework/core/events/test_cutscene.py": {
+      "summary": "Unit tests for cutscene events.",
+      "category": "unit",
+      "hash": "sha256:fcfb4ce8353361dd1080ddd14466cd900a55f2294fe102a4a5125139eeeb29ae",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cutscene_events_instantiation"
+      ]
+    },
     "tests/functional/unit/pacframework/core/events/test_interaction.py": {
       "summary": "Unit tests for interaction events.",
       "category": "unit",
-      "hash": "sha256:ecc57db50068edba7cba73b84df92b89c1614fd29e95480b1d7bbd6cd76c9af6",
+      "hash": "sha256:cfa0a94a47aaf01ba4519f7b6e170c49e8bf47e3efc56b73f92228fba1687e15",
       "compliance_rules": [],
       "test_cases": [
         "test_interaction_events_instantiation"
@@ -962,7 +972,7 @@
     "tests/functional/unit/pacframework/core/events/test_scene.py": {
       "summary": "Unit tests for scene events.",
       "category": "unit",
-      "hash": "sha256:9e281b247fd7256afc3574e707783dcb5a3eb7fcb6d362f6aeabf227718d7600",
+      "hash": "sha256:672034cd8fe3a858a030eefa58073896907791eb1a71f0295cb0d7e3a17e519f",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_events_instantiation"
@@ -971,7 +981,7 @@
     "tests/functional/unit/pacframework/core/events/test_system.py": {
       "summary": "Unit tests for system events.",
       "category": "unit",
-      "hash": "sha256:44be443150fad263bf68e194fa4781e1af7a5756f3f517de5abde33a9864fc1f",
+      "hash": "sha256:7b9dcd9e2c42689de9b3737e6a002926b83e3fcde30753f7fc5d885e3f2054cb",
       "compliance_rules": [],
       "test_cases": [
         "test_system_events_instantiation"
@@ -1076,10 +1086,11 @@
     "tests/functional/unit/pacframework/core/narrative/test_cutscene_runner.py": {
       "summary": "Unit tests for CutsceneRunner and declarative action sequences.",
       "category": "unit",
-      "hash": "sha256:5e2ae29e423d1c5796a8299da31ea874c65695650a62af58ee208669c86bf144",
+      "hash": "sha256:11590d3f458deb73b3146fd7cc5b9bebd39df9b18776064c7caf600ec394e0d1",
       "compliance_rules": [],
       "test_cases": [
-        "test_cutscene_runner_step_execution"
+        "test_cutscene_runner_step_execution",
+        "test_cutscene_runner_subscribes_to_cutscene_start_requested_event"
       ]
     },
     "tests/functional/unit/pacframework/core/narrative/test_ink_runner.py": {
@@ -1251,7 +1262,7 @@
     "tests/functional/unit/pacframework/core/registries/test_cutscene.py": {
       "summary": "Unit tests for CutsceneStepRegistry, built-in handlers, and Cutscenes 2.0 execution.",
       "category": "unit",
-      "hash": "sha256:0d23d188df847314104a84d96a394dc0b00113b79c73a39b1434eef0731cf82a",
+      "hash": "sha256:aadf736a4d52f47907861374ceb1b75c19ae67c04a7d15960a86fbba88cccbf6",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_context_protocol_conformance",
@@ -1286,7 +1297,7 @@
     "tests/functional/unit/pacframework/core/registries/test_hotspot_action.py": {
       "summary": "Unit tests for HotspotActionRegistry and built-in action handlers.",
       "category": "unit",
-      "hash": "sha256:19af6996bb3dd1eab6178f41c357789fb2d7b717fcde3de94b6d6cbaa10cec56",
+      "hash": "sha256:9f2a739cc6f3e88f41b2ec2ee6ef10f86a834a2b984b089cb457bc3083d7fbdf",
       "compliance_rules": [],
       "test_cases": [
         "test_builtin_audio_handlers",
@@ -1570,10 +1581,11 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_audio_coordinator.py": {
       "summary": "Unit tests for GameplayAudioCoordinator.",
       "category": "unit",
-      "hash": "sha256:92be9e2f30159c2753e4d29471ae553f9b5c24d8e08709c856be35848ce3a8fa",
+      "hash": "sha256:489bef252a8e487dde7e282382783caf1615c335e1a9fb8ebe0ea321adb8c04d",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_coordinator_apply_scene_audio_with_music_and_ambience",
+        "test_audio_coordinator_handles_scene_changed_event",
         "test_audio_coordinator_preload_audio",
         "test_audio_coordinator_update_positional_emitters"
       ]
@@ -1581,23 +1593,24 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py": {
       "summary": "Unit tests for InteractionCoordinator.",
       "category": "unit",
-      "hash": "sha256:c00fdc22361829d2bc40061e0c5402c8ecbdc2b37250a84d4996e5124440574d",
+      "hash": "sha256:732f3ae02e4c894da7ac0f15e1641a22000b45d5cb0b1464e0f477f45b27d7a9",
       "compliance_rules": [],
       "test_cases": [
         "test_interaction_coordinator_execute_and_handle",
         "test_interaction_coordinator_handles_fallback_item_use",
-        "test_interaction_coordinator_resolves_selected_item_action"
+        "test_interaction_coordinator_resolves_selected_item_action",
+        "test_interaction_coordinator_subscribes_to_hotspot_clicked_event"
       ]
     },
     "tests/functional/unit/pacframework/presentation/coordinators/test_narrative_coordinator.py": {
       "summary": "Unit tests for NarrativeCoordinator.",
       "category": "unit",
-      "hash": "sha256:1615d9d0f3ea86c409fa79d7c546f65b05a7439cdb91cb94a39461b7f93c34fc",
+      "hash": "sha256:9e36d67132aea32dcebbea152fb9efbe5f526b351f775ecb382a6e90db1e1c9d",
       "compliance_rules": [],
       "test_cases": [
-        "test_narrative_coordinator_evaluate_condition_variable",
         "test_narrative_coordinator_evaluates_ink_dialog_empty_text",
         "test_narrative_coordinator_evaluates_ink_dialog_with_immediate_and_deferred_events",
+        "test_narrative_coordinator_restores_ink_state_on_game_loaded",
         "test_narrative_coordinator_subscribes_to_event_bus",
         "test_narrative_coordinator_trigger_localized_dialog",
         "test_narrative_coordinator_trigger_plain_dialog"
@@ -1606,7 +1619,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_render_pipeline.py": {
       "summary": "Unit tests for GameplayRenderPipeline.",
       "category": "unit",
-      "hash": "sha256:c57fc56917e566e4d2101c8f0dac1e8d07ee5fa47502e4c9a82dd373689bcea4",
+      "hash": "sha256:f006ef025f1095280a3872e8364c1e0577a75755c93ddbf71bb6e8bc9309dad0",
       "compliance_rules": [],
       "test_cases": [
         "test_render_pipeline_executes_all_passes",
@@ -1616,7 +1629,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py": {
       "summary": "Unit tests for SaveLoadCoordinator.",
       "category": "unit",
-      "hash": "sha256:8f62ab8cd5b3dd40ff100daf62c60c5cc3d2a1f44f939c5f8984497fd9270323",
+      "hash": "sha256:171ef837d068647f2cdc21663234c72b3478e7fee1ade7438aae6b729f3fbaf3",
       "compliance_rules": [],
       "test_cases": [
         "test_save_load_coordinator_dialogs",
@@ -1627,10 +1640,11 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py": {
       "summary": "Unit tests for SceneTransitionCoordinator.",
       "category": "unit",
-      "hash": "sha256:42d8c540252a8c268c6b45e49a029a121962f278d5b49dff3d110399fcaf3739",
+      "hash": "sha256:ea48ea455cdf13b3d9a658eac35694795b0d3de3e0269ec44164beefa5990558",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_coordinator_change_scene_with_explicit_pos",
+        "test_scene_coordinator_subscribes_to_scene_change_requested",
         "test_scene_coordinator_triggers_initial_cutscene"
       ]
     },
@@ -1648,7 +1662,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_window_coordinator.py": {
       "summary": "Tests for WindowLifecycleCoordinator.",
       "category": "unit",
-      "hash": "sha256:fb8134e783ca42a0baf259ab1a876d96c90fd86633412be20874f2a680e2d553",
+      "hash": "sha256:9afbed3bfdbfecd546b1d9cccad0918a1e90852347c9bd4f562cf2f94f0c17ff",
       "compliance_rules": [],
       "test_cases": [
         "test_window_lifecycle_coordinator_fullscreen",
@@ -1914,7 +1928,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:dfe1cd0a42dd070e04df30e378c0d188803cbf4a991400b31a862274869eefaf",
+      "hash": "sha256:81c21a497df005f8ff437c5e91491bb1735a59ae40a409ecb256a603c7e16c9d",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneSection",
@@ -1943,18 +1957,16 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:51d6e116b01067d0e02e2c687c2c3ce38cfff03e088e391e11f2cbd3fbcfd022",
+      "hash": "sha256:7c94e6ae983bba86b6cb60455341844c8bf5cfd72d042a80a2ef187ac2c247b2",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",
+        "test_gameplay_view_cutscene_runner_receives_event",
         "test_gameplay_view_draw_and_clicks",
+        "test_gameplay_view_game_loaded_restores_state",
         "test_mouse_motion_hover_bars",
         "test_pac_gameplay_view_audio_events_and_menu_sound",
-        "test_pac_gameplay_view_camera_setup",
-        "test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates",
-        "test_pac_gameplay_view_mouse_unprojection",
         "test_pac_gameplay_view_pause_behavior",
-        "test_pac_gameplay_view_resize_and_fullscreen",
         "test_pac_gameplay_view_save_and_load_roundtrip",
         "test_pac_gameplay_view_with_custom_ui_container"
       ]
@@ -1962,7 +1974,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_audio.py": {
       "summary": "Unit tests for audio handling in PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:0084d8eb490a2da8aee9c1a98d0974c51853026e89f97bd9c548fec3b23ecb64",
+      "hash": "sha256:98b016c1825beb6d24dc7b050533a613886dfb499a621f42cf08ea6b251f892d",
       "compliance_rules": [],
       "test_cases": [
         "test_gameplay_view_audio_preload_on_setup",
@@ -1971,6 +1983,18 @@
         "test_ink_play_jingle_event_with_ducking",
         "test_ink_start_stop_emitter_events",
         "test_scene_emitters_lifecycle_in_gameplay_view"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_camera.py": {
+      "summary": "Unit tests for PACGameplayView camera and viewport lifecycle and transformations.",
+      "category": "unit",
+      "hash": "sha256:afa5b31a54aae0bdb58e8de38425520a9d6e8ec2ff85353cab573ca38b713612",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_pac_gameplay_view_camera_setup",
+        "test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates",
+        "test_pac_gameplay_view_mouse_unprojection",
+        "test_pac_gameplay_view_resize_and_fullscreen"
       ]
     },
     "tests/functional/unit/pacframework/rendering/animation/test_lpc.py": {

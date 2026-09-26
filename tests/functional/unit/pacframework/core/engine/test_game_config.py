@@ -136,3 +136,29 @@ def test_pac_game_config_get_sub_configs(tmp_path: Path) -> None:
     assert res_cfg.virtual_width == 640
     assert res_cfg.virtual_height == 360
     assert res_cfg.pixel_perfect_filter is False
+
+
+def test_pac_game_config_resolve_asset_path(tmp_path: Path) -> None:
+    """Test asset path resolution for absolute, relative, and root-prefixed paths."""
+    assets_dir = tmp_path / "game_assets"
+    assets_dir.mkdir()
+    sample_file = assets_dir / "sounds" / "click.wav"
+    sample_file.parent.mkdir()
+    sample_file.touch()
+
+    config = PACGameConfig(
+        assets=AssetConfig(assets_dir=assets_dir),
+        gameplay=GameplayConfig(starting_scene="intro"),
+    )
+
+    # 1. Absolute path
+    abs_path = Path("C:/arbitrary/absolute/path.ogg") if Path("C:/").exists() else Path("/tmp/path.ogg")
+    assert config.resolve_asset_path(path_str=str(abs_path)) == abs_path
+
+    # 2. Relative path
+    rel_path = config.resolve_asset_path(path_str="sounds/click.wav")
+    assert rel_path == sample_file
+
+    # 3. Path prefixed with root directory name
+    prefixed_path = config.resolve_asset_path(path_str="game_assets/sounds/click.wav")
+    assert prefixed_path == sample_file

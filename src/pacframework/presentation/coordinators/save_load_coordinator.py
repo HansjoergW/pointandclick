@@ -172,26 +172,14 @@ class SaveLoadCoordinator:
 
         state = view.save_manager.load_slot(slot_id=slot_id)
 
-        # 1. Restore Ink narrative state
-        if state.ink_state and view.ink_runner and isinstance(state.ink_state, str):
-            view.ink_runner.import_state(state=state.ink_state)
-
-        # 2. Restore Inventory items
-        view.inventory.set_items(item_ids=state.inventory)
-
-        # 3. Restore Scene and Player via EventBus
+        # Restore Scene and Player position via EventBus
         spawn_pos = Point(x=state.player_position[0], y=state.player_position[1])
-        if self.event_bus is not None:
-            self.event_bus.publish(
-                event=SceneChangeRequestedEvent(
-                    target_scene=state.scene_id,
-                    player_pos=spawn_pos,
-                )
+        self.event_bus.publish(
+            event=SceneChangeRequestedEvent(
+                target_scene=state.scene_id,
+                player_pos=spawn_pos,
             )
+        )
 
-        view.player.current_direction = str(state.player_facing)
-        view.playtime_seconds = state.metadata.playtime_seconds
         logger.info("Restored game state from slot '%s' (scene: %s)", slot_id, state.scene_id)
-
-        if self.event_bus is not None:
-            self.event_bus.publish(event=GameLoadedEvent(slot_id=slot_id))
+        self.event_bus.publish(event=GameLoadedEvent(slot_id=slot_id, state=state))

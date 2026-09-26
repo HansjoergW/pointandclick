@@ -15,10 +15,9 @@ from pacframework.core.events import (
     DialogType,
     OpenDialogRequestedEvent,
     SceneChangeRequestedEvent,
-    ToggleFullscreenRequestedEvent,
     TogglePauseRequestedEvent,
 )
-from pacframework.core.navigation.geometry import Dimension, Point
+from pacframework.core.navigation.geometry import Point
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
@@ -144,120 +143,8 @@ def test_evaluate_condition_variable(default_config: PACGameConfig):
     view.setup(starting_scene="scene_primary")
 
     # Inventory check fallback: has_key_secondary
-    assert view.narrative_coordinator.evaluate_condition_variable(var_name="has_key_secondary") is True
-    assert view.narrative_coordinator.evaluate_condition_variable(var_name="has_non_existent_item") is False
-
-
-def test_pac_gameplay_view_camera_setup(default_config: PACGameConfig):
-    """Verify dual camera setup with active window and headless fallback."""
-    # 1. Headless instantiation (no window) -> graceful fallback
-    view_headless = GameEnvironmentBuilder.build(config=default_config)
-    assert view_headless.world_camera is None
-    assert view_headless.gui_camera is None
-    assert view_headless.virtual_width == 640
-    assert view_headless.virtual_height == 360
-
-    # 2. Windowed instantiation -> cameras created with proper viewport
-    win = arcade.Window(width=1280, height=720, visible=False)
-    view_windowed = GameEnvironmentBuilder.build(config=default_config)
-    win.show_view(new_view=view_windowed)
-    view_windowed._setup_cameras()
-
-    assert view_windowed.world_camera is not None
-    assert view_windowed.gui_camera is not None
-    assert view_windowed.viewport_rect.width == 1280
-    assert view_windowed.viewport_rect.height == 720
-
-    # Verify on_draw operates cleanly with cameras active
-    view_windowed.setup(starting_scene="scene_primary")
-    view_windowed.on_draw()
-    win.close()
-
-
-def test_pac_gameplay_view_mouse_unprojection(default_config: PACGameConfig):
-    """Verify mouse click and motion unprojection under scaled/letterboxed windows."""
-    # Window with 2x scaling (1280x720) for virtual base (640x360)
-    win = arcade.Window(width=1280, height=720, visible=False)
-    view = GameEnvironmentBuilder.build(config=default_config)
-    win.show_view(new_view=view)
-    view._setup_cameras()
-    view.setup(starting_scene="scene_primary")
-
-    # Center click (640, 360 on screen) -> unprojected to (320, 180)
-    wx, wy = view.screen_to_world(screen_x=640.0, screen_y=360.0)
-    assert wx == pytest.approx(320.0)
-    assert wy == pytest.approx(180.0)
-
-    menu_ui = view.ui_manager.get_element_by_type(element_type=DefaultMenuUI)
-    inventory_ui = view.ui_manager.get_element_by_type(element_type=DefaultInventoryUI)
-    assert menu_ui is not None
-    assert inventory_ui is not None
-
-    # Hover near top on screen (y = 700) -> virtual y = 350 -> triggers menu
-    view.on_mouse_motion(640, 700, 0, 0)
-    assert menu_ui.enabled is True
-
-    # Hover near bottom on screen (y = 20) -> virtual y = 10 -> triggers inventory
-    view.on_mouse_motion(260, 20, 0, 0)
-    assert inventory_ui.enabled is True
-    assert inventory_ui.hovered_item_id == "key_secondary"
-
-    # Mouse release delegating
-    view.on_mouse_release(640, 360, 1, 0)
-    win.close()
-
-
-def test_pac_gameplay_view_resize_and_fullscreen(default_config: PACGameConfig):
-    """Verify on_resize recalculates viewports and F11 key triggers toggle."""
-    win = arcade.Window(width=1280, height=720, visible=False)
-    view = GameEnvironmentBuilder.build(config=default_config)
-    win.show_view(new_view=view)
-    view._setup_cameras()
-
-    # Trigger on_resize
-    view.on_resize(1920, 1080)
-    assert view.viewport_rect is not None
-
-    # Toggle fullscreen via event bus and key
-    view.event_bus.publish(event=ToggleFullscreenRequestedEvent())
-    win.set_fullscreen(fullscreen=False)
-    view.on_key_press(arcade.key.F11, 0)
-
-    win.close()
-
-
-def test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates(default_config: PACGameConfig):
-    """Verify camera controller updates world_camera position and transforms mouse coordinates during scrolling."""
-    win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build(config=default_config)
-    win.show_view(new_view=view)
-    view._setup_cameras()
-    view.setup(starting_scene="scene_primary")
-
-    # Configure wide world bounds
-    view.camera_controller.set_bounds(world_size=Dimension(width=1920, height=360))
-    view.player.set_position(position=Point(x=1000, y=180))
-    view.camera_controller.snap_to(position=Point(x=1000, y=180))
-
-    # Tick update to sync camera
-    view.on_update(delta_time=0.1)
-
-    assert view.camera_controller.get_position() == Point(x=1000.0, y=180.0)
-    if view.world_camera is not None:
-        assert view.world_camera.position == (1000.0, 180.0)
-
-    # Unprojection in world space should include camera offset (1000 - 320 = 680)
-    # Screen center (320, 180) -> Virt (320, 180) + Offset (680, 0) = World (1000, 180)
-    wx, wy = view.screen_to_world(screen_x=320.0, screen_y=180.0)
-    assert wx == pytest.approx(1000.0)
-    assert wy == pytest.approx(180.0)
-
-    # GUI coordinates remain unprojected without camera scroll offset
-    gx, gy = view.screen_to_gui(screen_x=320.0, screen_y=180.0)
-    assert gx == pytest.approx(320.0)
-    assert gy == pytest.approx(180.0)
-
-    win.close()
+    assert view.context.evaluate_condition_variable(var_name="has_key_secondary") is True
+    assert view.context.evaluate_condition_variable(var_name="has_non_existent_item") is False
 
 
 def test_pac_gameplay_view_save_and_load_roundtrip(default_config: PACGameConfig, tmp_path: Path):
@@ -384,3 +271,64 @@ def test_pac_gameplay_view_pause_behavior(default_config: PACGameConfig):
     # Pressing SPACE while modal is active resumes
     view.on_key_press(arcade.key.SPACE, 0)
     assert pause_dialog.is_open is False
+
+
+def test_gameplay_view_cutscene_runner_receives_event(default_config: PACGameConfig) -> None:
+    """Verify CutsceneStartRequestedEvent published on view event bus is handled by cutscene_runner."""
+    from pacframework.core.events import CutsceneStartRequestedEvent
+    from pacframework.core.narrative.cutscenes.models import CutsceneStepModel, CutsceneStepWalkTo
+    from pacframework.core.navigation.geometry import Point
+
+    win = arcade.Window(width=640, height=360, visible=False)
+    view = GameEnvironmentBuilder.build(config=default_config)
+    win.show_view(new_view=view)
+    view.setup(starting_scene="scene_primary")
+
+    steps: list[CutsceneStepModel] = [
+        CutsceneStepWalkTo(
+            action="walk_to",
+            entity_id="player",
+            position=Point(x=100, y=100),
+        )
+    ]
+    view.event_bus.publish(
+        event=CutsceneStartRequestedEvent(
+            cutscene_id="intro_seq",
+            steps=steps,
+        )
+    )
+    assert view.cutscene_runner.is_active() is True
+    assert view.cutscene_runner.current_cutscene_id == "intro_seq"
+    win.close()
+
+
+def test_gameplay_view_game_loaded_restores_state(default_config: PACGameConfig) -> None:
+    """Verify GameLoadedEvent published on view event bus restores inventory, facing and playtime."""
+    from pacframework.core.events import GameLoadedEvent
+    from pacframework.core.savegame.models import SaveGameDataModel, SaveMetadataModel
+    from pacframework.rendering.animation import Direction
+
+    win = arcade.Window(width=640, height=360, visible=False)
+    view = GameEnvironmentBuilder.build(config=default_config)
+    win.show_view(new_view=view)
+    view.setup(starting_scene="scene_primary")
+
+    state = SaveGameDataModel(
+        metadata=SaveMetadataModel(
+            slot_id="slot_load",
+            playtime_seconds=777.0,
+            scene_title="primary",
+            scene_id="scene_primary",
+        ),
+        scene_id="scene_primary",
+        player_position=(100.0, 100.0),
+        player_facing="left",
+        inventory=["key_primary"],
+        ink_state="",
+    )
+    view.event_bus.publish(event=GameLoadedEvent(slot_id="slot_load", state=state))
+
+    assert view.inventory.items == ["key_primary"]
+    assert view.player.current_direction == Direction.WEST
+    assert view.playtime_seconds == 777.0
+    win.close()

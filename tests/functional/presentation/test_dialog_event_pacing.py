@@ -21,7 +21,8 @@ class TestDialogEventPacing:
         mock_inv = MagicMock()
         view = GameEnvironmentBuilder.build(config=config, inventory=mock_inv)
         view.scene_manager = MagicMock()
-        view.ink_runner = MagicMock()
+        view.context.ink_runner = MagicMock()
+        view.ink_runner = view.context.ink_runner
         return view
 
     def test_dialog_with_change_scene_defers_scene_change_until_advance(self, gameplay_view: PACGameplayView) -> None:

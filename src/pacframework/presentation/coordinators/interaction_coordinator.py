@@ -8,13 +8,14 @@ from typing import TYPE_CHECKING
 from pacframework.core.events import (
     ClearSelectedItemRequestedEvent,
     EventBus,
+    HotspotClickedEvent,
     HotspotInteractedEvent,
     TriggerDialogRequestedEvent,
 )
 
 if TYPE_CHECKING:
+    from pacframework.core.context import GameContext
     from pacframework.core.scene.models import HotspotModel
-    from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 logger = logging.getLogger(__name__)
 
@@ -22,55 +23,67 @@ logger = logging.getLogger(__name__)
 class InteractionCoordinator:
     """Orchestrates player-hotspot interactions, item applications and action execution."""
 
-    def __init__(self, *, view: PACGameplayView, event_bus: EventBus | None = None) -> None:
+    def __init__(self, *, context: GameContext, event_bus: EventBus) -> None:
         """Initialize InteractionCoordinator.
 
         Args:
-            view: The parent PACGameplayView instance.
-            event_bus: Optional EventBus for decoupled pub/sub.
+            context: The GameContext holding core subsystems.
+            event_bus: EventBus for decoupled pub/sub.
         """
-        self.view = view
+        self.context = context
         self.event_bus = event_bus
+
+        self.event_bus.subscribe(
+            event_type=HotspotClickedEvent,
+            handler=self._handle_hotspot_clicked,
+        )
+
+    def _handle_hotspot_clicked(self, *, event: HotspotClickedEvent) -> None:
+        """Handle incoming HotspotClickedEvent from EventBus."""
+        self.handle_hotspot_action(hotspot=event.hotspot, selected_item_id=event.selected_item_id)
 
     def resolve_hotspot_action_payload(
         self,
         *,
         hotspot: HotspotModel,
-        selected_item: str | None = None,
+        selected_item_id: str | None = None,
     ) -> str | None:
         """Resolve the action payload string from a hotspot definition based on selection context.
 
         Args:
             hotspot: Target HotspotModel.
-            selected_item: Optional ID of the currently selected inventory item.
+            selected_item_id: Optional ID of the currently selected inventory item.
 
         Returns:
             Resolved payload string or None if unhandled/fallback triggered.
         """
-        view = self.view
         actions = hotspot.actions
         speaker_name = hotspot.name
 
         def _clear_item_selection() -> None:
-            if self.event_bus is not None:
-                self.event_bus.publish(event=ClearSelectedItemRequestedEvent())
+            self.event_bus.publish(event=ClearSelectedItemRequestedEvent())
 
-        if selected_item:
-            use_key = f"use_item_{selected_item}"
+        if selected_item_id:
+            use_key = f"use_item_{selected_item_id}"
             if use_key in actions:
                 payload = str(actions[use_key])
             else:
                 _clear_item_selection()
-                if view.audio is not None and view.config.audio is not None and view.config.audio.action_failed_sound:
-                    sound_path = view._resolve_audio_path(path_str=view.config.audio.action_failed_sound)
-                    view.audio.play_sfx(file_path=sound_path)
-                if self.event_bus is not None:
-                    self.event_bus.publish(
-                        event=TriggerDialogRequestedEvent(
-                            dialog_payload=view.config.fallback_use_item_payload,
-                            speaker_name=speaker_name,
-                        )
+                if (
+                    self.context.audio is not None
+                    and self.context.config.audio is not None
+                    and self.context.config.audio.action_failed_sound
+                ):
+                    sound_path = self.context.config.resolve_asset_path(
+                        path_str=self.context.config.audio.action_failed_sound
                     )
+                    self.context.audio.play_sfx(file_path=sound_path)
+                self.event_bus.publish(
+                    event=TriggerDialogRequestedEvent(
+                        dialog_payload=self.context.config.fallback_use_item_payload,
+                        speaker_name=speaker_name,
+                    )
+                )
                 return None
             _clear_item_selection()
             return payload
@@ -90,29 +103,26 @@ class InteractionCoordinator:
             action_payload: The command string or ink knot to execute.
             speaker_name: Name of the hotspot or speaker entity.
         """
-        view = self.view
         logger.info("Executing hotspot action payload: %s", action_payload)
-        context = view.context
-        view.hotspot_action_registry.dispatch(
+        self.context.hotspot_action_registry.dispatch(
             action_payload=action_payload,
-            context=context,
+            context=self.context,
             speaker_name=speaker_name,
         )
 
-    def handle_hotspot_action(self, *, hotspot: HotspotModel, selected_item: str | None = None) -> None:
+    def handle_hotspot_action(self, *, hotspot: HotspotModel, selected_item_id: str | None = None) -> None:
         """Process and execute actions triggered by clicking a scene hotspot.
 
         Args:
             hotspot: HotspotModel payload.
-            selected_item: Currently selected item ID, or None.
+            selected_item_id: Currently selected item ID, or None.
         """
-        payload = self.resolve_hotspot_action_payload(hotspot=hotspot, selected_item=selected_item)
+        payload = self.resolve_hotspot_action_payload(hotspot=hotspot, selected_item_id=selected_item_id)
         if payload:
             self.execute_hotspot_action(action_payload=payload, speaker_name=hotspot.name)
-            if self.event_bus is not None:
-                self.event_bus.publish(
-                    event=HotspotInteractedEvent(
-                        hotspot_id=hotspot.id,
-                        action_name=payload,
-                    )
+            self.event_bus.publish(
+                event=HotspotInteractedEvent(
+                    hotspot_id=hotspot.id,
+                    action_name=payload,
                 )
+            )

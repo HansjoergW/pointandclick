@@ -28,11 +28,13 @@ class GameplayRenderPipeline:
         view.clear()
 
         # 1. Render World with World Camera
-        if view.world_camera is not None:
-            view.world_camera.use()
+        world_camera = view.viewport_coordinator.world_camera
+        if world_camera is not None:
+            world_camera.use()
         view.scene_section.on_draw()
 
         # 2. Render GUI with GUI Camera via PriorityUIManager
-        if view.gui_camera is not None:
-            view.gui_camera.use()
+        gui_camera = view.viewport_coordinator.gui_camera
+        if gui_camera is not None:
+            gui_camera.use()
         view.ui_manager.draw()

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-25T07:38:20.590754+00:00",
+  "generated_at": "2026-09-26T17:02:49.958974+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -17,7 +17,7 @@
     "src/pacframework/builder/environment_builder.py": {
       "summary": "Environment Builder assembling GameContext, UI components, and PACGameplayView.",
       "layer": "builder",
-      "hash": "sha256:91be482b009242f74fd668f1502d14e70029be3e30407c87860fc20b95b53a70",
+      "hash": "sha256:74dca514fce21df7950d832992a061ef61d0da8f4991688bea4603ff227bddfc",
       "symbols": [
         "GameEnvironmentBuilder"
       ]
@@ -220,7 +220,7 @@
     "src/pacframework/core/engine/game_config.py": {
       "summary": "Top-level game configuration model compositing modular sub-configurations.",
       "layer": "core",
-      "hash": "sha256:b79ae2d995a6325daa101d1ec0797164dd2dbb8275927be62ad26a82c0ea0edc",
+      "hash": "sha256:726ce6cce1bc4f40b916bce503a2c5079557d8c49c7582f77b8ca429b6e86610",
       "symbols": [
         "PACGameConfig"
       ]
@@ -260,16 +260,18 @@
     "src/pacframework/core/events/__init__.py": {
       "summary": "Core events package — strongly-typed pub/sub event bus and domain event definitions.",
       "layer": "core",
-      "hash": "sha256:4868940cb393aeaa6ce25f85a94a0b56795f4f52ae61e329db4e271550a8bf0d",
+      "hash": "sha256:abf5c6dd9faf64e35f7db446ef498125d392032cc77abc4ceada0b2e37deaeb9",
       "symbols": [
         "CameraResetRequestedEvent",
         "CameraZoomRequestedEvent",
         "ClearSelectedItemRequestedEvent",
+        "CutsceneStartRequestedEvent",
         "DialogType",
         "EventBus",
         "EventHandlerType",
         "GameLoadedEvent",
         "GameSavedEvent",
+        "HotspotClickedEvent",
         "HotspotInteractedEvent",
         "ItemSelectedEvent",
         "LoadGameRequestedEvent",
@@ -302,11 +304,20 @@
         "CameraZoomRequestedEvent"
       ]
     },
+    "src/pacframework/core/events/cutscene.py": {
+      "summary": "Cutscene event definitions.",
+      "layer": "core",
+      "hash": "sha256:12cfd515da67511b372504a872fa0f5b94c63b89e4e5d26acd308cd85a59477a",
+      "symbols": [
+        "CutsceneStartRequestedEvent"
+      ]
+    },
     "src/pacframework/core/events/interaction.py": {
       "summary": "Interaction and hotspot event definitions.",
       "layer": "core",
-      "hash": "sha256:2ea4ef5d4eaaeefc6dffcd28fb96d394c526ba959a334c3515a072afb986c073",
+      "hash": "sha256:0ff386afecf32e831928c92efc40cdd17702fa70026af388b568b43d3c49a249",
       "symbols": [
+        "HotspotClickedEvent",
         "HotspotInteractedEvent"
       ]
     },
@@ -330,7 +341,7 @@
     "src/pacframework/core/events/scene.py": {
       "summary": "Scene-related event definitions.",
       "layer": "core",
-      "hash": "sha256:144404a66f99bd4f3457c9257c35f1a45cbae9cecfdeb91545a4f2dd17b80437",
+      "hash": "sha256:d19425a97d6c9deb01f6bc0cdb6531eb4f9645f36b3ab3ba2950261080cd453d",
       "symbols": [
         "SceneChangeRequestedEvent",
         "SceneChangedEvent"
@@ -339,7 +350,7 @@
     "src/pacframework/core/events/system.py": {
       "summary": "System, window, lifecycle and state persistence event definitions.",
       "layer": "core",
-      "hash": "sha256:f4b87ad3e6c807d8c766ce1909b244f5f22feee27e657686f44e9d166d0de4cd",
+      "hash": "sha256:d313d9e6d714cc35686342f086e621c2b413563de98e301a95063b5b1d35291b",
       "symbols": [
         "DialogType",
         "GameLoadedEvent",
@@ -450,7 +461,7 @@
     "src/pacframework/core/narrative/cutscene_runner.py": {
       "summary": "Cutscene Runner — State machine and interpreter for declarative cutscene sequences.",
       "layer": "core",
-      "hash": "sha256:cc66b5fc24d2ee2de4572e3a80e688da303616a4ba0e835b71e89be64abf8c3a",
+      "hash": "sha256:41793d164c230edfa6980a9d28944259b9659d911492dc9de875fe7affecee56",
       "symbols": [
         "CameraResolver",
         "CutsceneContext",
@@ -699,7 +710,7 @@
     "src/pacframework/core/registries/hotspot_action.py": {
       "summary": "Hotspot Action Registry and Handlers.",
       "layer": "core",
-      "hash": "sha256:4dfb1dcd86dc33f307f261d066b502ade5df86f6de52ae037edfc364e46892ed",
+      "hash": "sha256:af78db64077258bdb530301e0909f8c5af96af6118bdf414c867e45abfc2976d",
       "symbols": [
         "HotspotActionContext",
         "HotspotActionRegistry",
@@ -974,7 +985,7 @@
     "src/pacframework/presentation/coordinators/audio_coordinator.py": {
       "summary": "Coordinator for gameplay audio tracks, crossfading, preloading and spatial audio emitters.",
       "layer": "presentation",
-      "hash": "sha256:7367770aafc2ba23ebf8a4b49f7bbf3bc296947e7f30de6334d6fb70b94ffbc3",
+      "hash": "sha256:4a6e2a51f9eda4e1130e28dbd118f6485bb5efc73b7b370728f3a5ab21a2a40e",
       "symbols": [
         "GameplayAudioCoordinator"
       ]
@@ -982,7 +993,7 @@
     "src/pacframework/presentation/coordinators/interaction_coordinator.py": {
       "summary": "Coordinator for hotspot action resolution, fallback dialogs and registry dispatching.",
       "layer": "presentation",
-      "hash": "sha256:8b4004d1633766b3b527de1163b6eee1314870ae957850ac73cb4db1fd6bb12c",
+      "hash": "sha256:ddacd346a26bdf44833e6ea061e707b028315e4c047364d2617a25e417e0eafd",
       "symbols": [
         "InteractionCoordinator"
       ]
@@ -990,7 +1001,7 @@
     "src/pacframework/presentation/coordinators/narrative_coordinator.py": {
       "summary": "Coordinator for narrative dialogue execution, Ink evaluation, and story event orchestration.",
       "layer": "presentation",
-      "hash": "sha256:b2497641532812e2f2f37c52d808c6708a5aa5ba87c229b37b7603acdfe881ef",
+      "hash": "sha256:c7378f979538e49b9227dc7f031dcef6e716b93fe4c2e5738824d5441738ea69",
       "symbols": [
         "NarrativeCoordinator"
       ]
@@ -998,7 +1009,7 @@
     "src/pacframework/presentation/coordinators/render_pipeline.py": {
       "summary": "Render pipeline orchestrating scene passes and GUI drawing for PACGameplayView.",
       "layer": "presentation",
-      "hash": "sha256:25fba9db596e369ca68113d8edf8e343a92893dc3379e0df8b5c1812ac353975",
+      "hash": "sha256:dba67c14965c216d6abbd192eee5b3fb15fa34981ca2dc40ded0ff06094d09e1",
       "symbols": [
         "GameplayRenderPipeline"
       ]
@@ -1006,7 +1017,7 @@
     "src/pacframework/presentation/coordinators/save_load_coordinator.py": {
       "summary": "Coordinator for save/load state serialization, thumbnails and dialog management.",
       "layer": "presentation",
-      "hash": "sha256:b709717aaaeb9a1aa5170835959b758849ac9da90f3e6c32b45768aafa2d5660",
+      "hash": "sha256:4aec68bf11ab880513153e287a749c554f3af90b23d1fa0b27df89f0879c9260",
       "symbols": [
         "SaveLoadCoordinator"
       ]
@@ -1014,7 +1025,7 @@
     "src/pacframework/presentation/coordinators/scene_coordinator.py": {
       "summary": "Coordinator for scene navigation, entrances, camera bounds and initial cutscenes.",
       "layer": "presentation",
-      "hash": "sha256:89b555aeb35695330f809b09e6f17359258821a77134e603a3bdbb0e5785b182",
+      "hash": "sha256:9cc8878374dd5f639bb269b9a255adb03b497430fb487ae34447bc3fe12ef37b",
       "symbols": [
         "SceneTransitionCoordinator"
       ]
@@ -1030,7 +1041,7 @@
     "src/pacframework/presentation/coordinators/window_coordinator.py": {
       "summary": "Coordinator for window lifecycle, fullscreen toggling, and dialog opening.",
       "layer": "presentation",
-      "hash": "sha256:3109fda706d3763312efd78e3fd3249528b182507f60dd10c7695aebcf618dd1",
+      "hash": "sha256:26b362a2d8a743268e7923c308aa2e8f72064fe3a0c10878b9ac3d67e4bb62b2",
       "symbols": [
         "WindowLifecycleCoordinator"
       ]
@@ -1176,7 +1187,7 @@
     "src/pacframework/presentation/ui/scene_section.py": {
       "summary": "Scene Section — Manages scene rendering and interaction within an Arcade View.",
       "layer": "presentation",
-      "hash": "sha256:62c4eb3e41cc2cd7a684e540444a59998e69c66a9d095437c14ede3214463c91",
+      "hash": "sha256:77933e1f9a9694c3b81526d596161e64bee1220312073d7d3211a72036e169aa",
       "symbols": [
         "SceneSection"
       ]
@@ -1201,7 +1212,7 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:eb26d18c6c4c0e78bb12ec7b2d80b45bd9e1c728a8956bd67292b01914bf7244",
+      "hash": "sha256:ede4621d85fa600d05da46393bc6c5e79c3b95bac53880143542391b61687bd1",
       "symbols": [
         "PACGameplayView"
       ]

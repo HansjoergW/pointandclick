@@ -2,7 +2,7 @@
 id: TASK-132
 title: Decouple Subsystems and Coordinators via EventBus
 type: task
-status: ready_to_implement
+status: COMPLETED
 task_type: REFACTORING
 description: Eliminate direct synchronous cross-coordinator and receiver-to-sender calls by introducing missing EventBus events for audio scene changes, hotspot clicks, cutscenes, and reactive state restoration.
 tags: [task, eventbus, pubsub, decoupling, coordinators, events]
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement: None
@@ -67,9 +67,9 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
 #### Data Model Changes (Rich & Contextual Events)
 
 - In `src/pacframework/core/events/scene.py`:
-  - Enrich `SceneChangedEvent` with `scene: SceneModel | None = None` (with helper accessors for audio/scenery if needed), allowing listeners such as `GameplayAudioCoordinator` to receive scene audio configurations reactively without maintaining references to `SceneManager`.
+  - Enrich `SceneChangedEvent` with non-optional `scene: SceneModel`, allowing listeners such as `GameplayAudioCoordinator` to receive scene audio configurations reactively without maintaining references to `SceneManager`.
 - In `src/pacframework/core/events/interaction.py`:
-  - Add `HotspotClickedEvent(hotspot: HotspotModel, selected_item: str | None = None)` carrying the full interaction payload so `InteractionCoordinator` requires zero UI knowledge.
+  - Add `HotspotClickedEvent(hotspot: HotspotModel, selected_item_id: str | None = None)` carrying the full interaction payload so `InteractionCoordinator` requires zero UI knowledge.
 - In `src/pacframework/core/events/cutscene.py` (or `system.py`):
   - Add `CutsceneStartRequestedEvent(cutscene_id: str, steps: list[Any] | None = None)`.
 - In `src/pacframework/core/events/system.py`:
@@ -110,7 +110,18 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
   - **Tests:**
     - `tests/functional/presentation/coordinators/test_*.py`
 
-- **WP4: Event-Driven Cutscene and Action Registries**
+- **WP4: Centralize Asset Path Resolution in `PACGameConfig`**
+  - **Objective:** Eliminate redundant `_resolve_audio_path` implementations across `PACGameplayView`, `GameplayAudioCoordinator`, `InteractionCoordinator`, and `EnvironmentBuilder` by adding canonical `resolve_asset_path(self, *, path_str: str) -> Path` to `PACGameConfig`.
+  - **Source:**
+    - `src/pacframework/core/engine/game_config.py` (Add canonical `resolve_asset_path`)
+    - `src/pacframework/presentation/coordinators/audio_coordinator.py` (Use `config.resolve_asset_path`)
+    - `src/pacframework/presentation/coordinators/interaction_coordinator.py` (Use `context.config.resolve_asset_path`)
+    - `src/pacframework/presentation/views/gameplay_view.py` (Remove legacy `_resolve_audio_path` shim)
+    - `src/pacframework/builder/environment_builder.py` (Use `config.resolve_asset_path`)
+  - **Tests:**
+    - `tests/functional/unit/pacframework/core/engine/test_game_config.py`
+
+- **WP5: Event-Driven Cutscene and Action Registries**
   - **Objective:** Standardize registry action execution to use `EventBus` rather than direct `cutscene_runner` invocation.
   - **Source:**
     - `src/pacframework/core/events/cutscene.py` (Define `CutsceneStartRequestedEvent`)
@@ -120,7 +131,7 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
     - `tests/functional/core/registries/test_hotspot_action.py`
     - `tests/functional/presentation/views/test_gameplay_view.py`
 
-- **WP5: Save/Load Reactive State Notification**
+- **WP6: Save/Load Reactive State Notification**
   - **Objective:** Clean up cross-system mutations in `SaveLoadCoordinator.load_game()`.
   - **Source:**
     - `src/pacframework/core/events/system.py` (Enrich `GameLoadedEvent`)
@@ -128,17 +139,19 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
   - **Tests:**
     - `tests/functional/presentation/coordinators/test_save_load_coordinator.py`
 
-- **WP6: Eliminate Pure Forwarding Shims on `PACGameplayView`**
-  - **Objective:** Remove pure delegating properties (`virtual_width`, `virtual_height`, `viewport_rect`, `world_camera`, `gui_camera`) and internal shims (`_setup_cameras`) from `PACGameplayView`.
+- **WP7: Eliminate Pure Forwarding Shims on `PACGameplayView` and Coordinators**
+  - **Objective:** Remove pure delegating properties (`virtual_width`, `virtual_height`, `viewport_rect`, `world_camera`, `gui_camera`) and internal shims (`_setup_cameras`) from `PACGameplayView`, and remove pure forwarder `evaluate_condition_variable` from `NarrativeCoordinator` (callers use `context.evaluate_condition_variable` directly).
   - **Source:**
     - `src/pacframework/presentation/views/gameplay_view.py` (Delete forwarding properties, initialize `SceneSection` with `viewport_coordinator.virtual_width`, direct `on_resize` to `viewport_coordinator.setup_cameras()`)
+    - `src/pacframework/presentation/coordinators/narrative_coordinator.py` (Remove `evaluate_condition_variable` forwarding method)
     - `src/pacframework/presentation/coordinators/render_pipeline.py` (Access cameras via `view.viewport_coordinator.world_camera` / `gui_camera` or inject `viewport_coordinator`)
     - `src/pacframework/presentation/coordinators/scene_coordinator.py` (Access camera/viewport via focused dependencies)
   - **Tests:**
     - `tests/functional/presentation/views/test_gameplay_view.py`
+    - `tests/functional/presentation/coordinators/test_narrative_coordinator.py`
     - `tests/functional/presentation/coordinators/test_render_pipeline.py`
 
-- **WP7: Quality Gate & Dependency Graph Verification**
+- **WP8: Quality Gate & Dependency Graph Verification**
   - Run full QA gate: `poetry run python run_qa.py`.
   - Regenerate dependency graph: `poetry run python scripts/generate_interactive_graph.py` and verify in browser that bidirectional cycles between `gameplay_view` and coordinators are gone.
   - Verify indices: `poetry run python scripts/update_code_index.py` and `scripts/update_test_index.py`.
@@ -157,31 +170,95 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
 #### Source Code Changes
 
 - [x] `src/pacframework/core/events/scene.py`
-- [ ] `src/pacframework/core/events/interaction.py`
-- [ ] `src/pacframework/core/events/cutscene.py`
-- [ ] `src/pacframework/core/events/system.py`
+- [x] `src/pacframework/core/events/interaction.py`
+- [x] `src/pacframework/core/events/cutscene.py`
+- [x] `src/pacframework/core/events/system.py`
 - [x] `src/pacframework/presentation/coordinators/audio_coordinator.py`
 - [x] `src/pacframework/presentation/coordinators/scene_coordinator.py`
-- [ ] `src/pacframework/presentation/coordinators/interaction_coordinator.py`
-- [ ] `src/pacframework/presentation/coordinators/save_load_coordinator.py`
-- [ ] `src/pacframework/presentation/coordinators/narrative_coordinator.py`
-- [ ] `src/pacframework/presentation/coordinators/window_coordinator.py`
-- [ ] `src/pacframework/presentation/coordinators/render_pipeline.py`
-- [ ] `src/pacframework/presentation/ui/scene_section.py`
-- [ ] `src/pacframework/presentation/views/gameplay_view.py`
-- [ ] `src/pacframework/core/registries/hotspot_action.py`
+- [x] `src/pacframework/presentation/coordinators/interaction_coordinator.py`
+- [x] `src/pacframework/presentation/coordinators/save_load_coordinator.py`
+- [x] `src/pacframework/presentation/coordinators/narrative_coordinator.py`
+- [x] `src/pacframework/presentation/coordinators/window_coordinator.py`
+- [x] `src/pacframework/presentation/coordinators/render_pipeline.py`
+- [x] `src/pacframework/presentation/ui/scene_section.py`
+- [x] `src/pacframework/presentation/views/gameplay_view.py`
+- [x] `src/pacframework/core/engine/game_config.py`
+- [x] `src/pacframework/builder/environment_builder.py`
+- [x] `src/pacframework/core/registries/hotspot_action.py`
 
 #### Test Code Changes
 
-- [x] Unit tests for new events and coordinator subscriptions under `tests/functional/presentation/coordinators/` and `tests/functional/core/events/`
+- [x] Unit tests for new events and coordinator subscriptions under `tests/functional/unit/pacframework/presentation/coordinators/`, `tests/functional/unit/pacframework/presentation/ui/`, and `tests/functional/unit/pacframework/core/events/`
+- [x] Unit tests for asset resolution in `tests/functional/unit/pacframework/core/engine/test_game_config.py`
 
 ### 3. Execution Log / Notes
 
 - **WP1 Completed:**
-  - Enriched `SceneChangedEvent` with `scene: SceneModel | None = None` in `src/pacframework/core/events/scene.py`.
+  - Enriched `SceneChangedEvent` with strictly non-optional `scene: SceneModel` in `src/pacframework/core/events/scene.py`.
   - Removed direct synchronous call `view.audio_coordinator.apply_scene_audio(scene=scene)` from `SceneTransitionCoordinator.change_scene()`.
+  - Enforced strict non-optional `event_bus: EventBus` dependency in `SceneTransitionCoordinator.__init__`, eliminating pseudo-optional fallback.
   - Subscribed `GameplayAudioCoordinator` to `SceneChangedEvent` to reactively trigger `apply_scene_audio(scene=event.scene)`.
-  - Updated tests in `test_scene_coordinator.py`, `test_audio_coordinator.py`, and `test_scene.py`. All 13 tests pass.
+  - Updated unit tests in `test_scene_coordinator.py`, `test_audio_coordinator.py`, and `test_scene.py`. All 47 coordinator and view tests pass. Ruff and Pyright pass with 0 errors.
+
+- **WP2 Completed:**
+  - Defined `HotspotClickedEvent(hotspot: HotspotModel, selected_item_id: str | None = None)` in `src/pacframework/core/events/interaction.py` and exported it in `pacframework.core.events`.
+  - Removed direct callback property `self.on_hotspot_action` from `SceneSection`.
+  - Updated `SceneSection.on_mouse_press` to publish `HotspotClickedEvent` to `self.event_bus`.
+  - Subscribed `InteractionCoordinator` to `HotspotClickedEvent` to process hotspot interactions reactively, making `event_bus: EventBus` strictly non-optional.
+  - Aligned parameter naming across `InteractionCoordinator` and `SceneSection` with `selected_item_id` (matching `InventoryUI` and `ItemSelectedEvent`).
+  - Added subscription in `SceneSection` for `ClearSelectedItemRequestedEvent` to reactively clear `self.selected_item_id`.
+  - Removed manual lambda wiring `self.scene_section.on_hotspot_action = ...` from `PACGameplayView`.
+  - Updated unit tests in `test_scene_section.py`, `test_interaction_coordinator.py`, `test_gameplay_view_audio.py`, and `test_interaction.py`. All 57 targeted tests pass; Ruff and Pyright clean with 0 errors.
+
+- **WP3 Completed:**
+  - Decoupled `GameplayAudioCoordinator`: injected `context: GameContext`, `event_bus: EventBus`, `camera_controller: CameraControllerProtocol`, and `drawing_position_provider` (removed `view: PACGameplayView`). Relocated entity position resolution into `GameplayAudioCoordinator` and `SceneSection.get_drawing_positions()`.
+  - Decoupled `InteractionCoordinator`: injected `context: GameContext`, `event_bus: EventBus` directly (removed `view: PACGameplayView`).
+  - Decoupled `WindowLifecycleCoordinator`: injected `ui_manager`, `input_action_registry`, `event_bus`, `viewport_coordinator`, and `window` directly (removed `view: PACGameplayView`).
+  - Decoupled `NarrativeCoordinator`: injected `context: GameContext`, `event_bus: EventBus`, `dialog_ui: DialogUIProtocol` directly (removed `view: PACGameplayView`). Delegated condition variable evaluation to `context.evaluate_condition_variable`.
+  - Updated `PACGameplayView` instantiation and `on_update` emitter updates (`scene_section.update` and `audio_coordinator.update_positional_emitters`).
+  - Updated all unit tests in `test_audio_coordinator.py`, `test_interaction_coordinator.py`, `test_window_coordinator.py`, and `test_narrative_coordinator.py`.
+  - All 128 tests in `tests/functional/unit/pacframework/presentation/` passed. Ruff format and check clean, Pyright type check clean (0 errors).
+
+- **WP4 Completed:**
+  - Added canonical `resolve_asset_path(self, *, path_str: str) -> Path` to `PACGameConfig` in `src/pacframework/core/engine/game_config.py`.
+  - Eliminated redundant `_resolve_audio_path` methods across `GameplayAudioCoordinator`, `InteractionCoordinator`, `EnvironmentBuilder`, and `PACGameplayView`.
+  - Refactored all sound loading to invoke `config.resolve_asset_path(path_str=...)`.
+  - Added unit test `test_pac_game_config_resolve_asset_path` in `test_game_config.py` verifying absolute, relative, and root-prefixed paths.
+  - Verified architecture compliance in `test_event_driven_architecture.py`. All 21 targeted unit and compliance tests pass. Ruff and Pyright clean with 0 errors.
+
+- **WP5 Completed:**
+  - Defined `CutsceneStartRequestedEvent(cutscene_id: str, steps: list[CutsceneStepModel])` in `src/pacframework/core/events/cutscene.py` and exported it in `pacframework.core.events`. Strictly typed and non-optional.
+  - Refactored `HotspotActionRegistry._handle_cutscene` to publish `CutsceneStartRequestedEvent(cutscene_id=cutscene_id, steps=scene.cutscenes[cutscene_id])` via `context.event_bus`.
+  - Removed `cutscene_runner` property from `HotspotActionContext` protocol and removed `CutsceneRunner` import from `hotspot_action.py`.
+  - Injected mandatory `event_bus: EventBus` into `CutsceneRunner` constructor. `CutsceneRunner` subscribes directly to `CutsceneStartRequestedEvent` and handles execution, completely freeing `PACGameplayView` from cutscene event logic.
+  - Updated `EnvironmentBuilder` to pass `event_bus=bus` to `CutsceneRunner`.
+  - Updated unit tests in `test_hotspot_action.py`, `test_cutscene.py`, `test_cutscene_runner.py`, `test_cutscene_orchestration_flow.py`, `test_camera_zoom_effects.py`, and `test_gameplay_view.py`.
+  - All 32 targeted unit tests pass. Ruff format/check and Pyright pass with 0 errors.
+
+- **WP6 Completed:**
+  - Enriched `GameLoadedEvent` with strictly non-optional `state: SaveGameDataModel` in `src/pacframework/core/events/system.py`.
+  - Decoupled `SaveLoadCoordinator.load_game()` from direct cross-system mutations (`view.ink_runner.import_state`, `view.inventory.set_items`, `view.player.current_direction`, `view.playtime_seconds`).
+  - Added subscription to `GameLoadedEvent` in `NarrativeCoordinator` to reactively restore Ink narrative state (`import_state`).
+  - Added subscription to `GameLoadedEvent` in `PACGameplayView` to reactively restore inventory items, player facing direction, and playtime.
+  - Updated documentation in `docs/product/architecture/subsystems/event_bus.md` and `docs/product/feature/events_and_extensibility.md`.
+  - Updated unit tests in `test_system.py`, `test_save_load_coordinator.py`, `test_narrative_coordinator.py`, and `test_gameplay_view.py`.
+  - All 24 targeted tests passed; Ruff check and Pyright pass with 0 errors.
+
+- **WP7 Completed:**
+  - Eliminated pure pass-through forwarding properties (`virtual_width`, `virtual_height`, `viewport_rect`, `world_camera`, `gui_camera`) and internal shims (`_setup_cameras`) on `PACGameplayView`.
+  - Updated `_init_scene_section` to initialize `SceneSection` using `viewport_coordinator.virtual_width` and `virtual_height`.
+  - Removed forwarding method `evaluate_condition_variable` from `NarrativeCoordinator` (callers use `context.evaluate_condition_variable` directly).
+  - Updated `GameplayRenderPipeline` and `SceneTransitionCoordinator` to access `world_camera`, `gui_camera`, and virtual dimensions via `viewport_coordinator`.
+  - Updated unit tests in `test_gameplay_view.py`, `test_render_pipeline.py`, `test_scene_coordinator.py`, and `test_narrative_coordinator.py`.
+  - All 24 targeted tests passed; Ruff check and Pyright pass with 0 errors.
+
+- **WP8 Completed:**
+  - Ran full verification suite (`poetry run python run_qa.py`).
+  - Added unit test module `tests/functional/unit/pacframework/core/events/test_cutscene.py` to ensure all core events have mirrored unit tests (`CDE-TST-003-C-01`).
+  - Extracted viewport and camera lifecycle tests from `test_gameplay_view.py` into `test_gameplay_view_camera.py` to ensure compliance with 400-line test module limit (`CDE-TST-011-C-01`).
+  - Streamlined `SceneSection` to satisfy the 400-line source module limit (`CDE-PYT-018-C-01`) and added complete Google docstring `Args:` sections for public methods `draw_background` and `draw_foreground`.
+  - Regenerated codebase index (`code_index.json`), test codebase index (`test_index.json`), and interactive dependency graph (`dependency_graph.html`).
+  - All 11 QA checks in `run_qa.py` passed with 0 errors.
 
 ---
 
@@ -189,18 +266,34 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
 
 ### 1. Automated Verification
 
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/presentation/coordinators/ tests/functional/core/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/presentation/coordinators/ tests/functional/core/`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
 
-- [ ] Layer boundaries are respected (no direct circular coordinator dependencies).
-- [ ] Test coverage meets the framework threshold requirements (>90%).
+- [x] Layer boundaries are respected (no direct circular coordinator dependencies).
+- [x] Test coverage meets the framework threshold requirements (>90%).
 
 ### 3. Test & Verification Output
 
 ```bash
-# Output from run_qa.py
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

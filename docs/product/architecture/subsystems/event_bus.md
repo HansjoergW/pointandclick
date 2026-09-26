@@ -110,7 +110,7 @@ The following matrix documents inter-subsystem communication across the `EventBu
 | `SaveGameRequestedEvent` | `core.events.system` | Request | `slot_id: str` | `SaveLoadCommands`, Save UI Slot Click | `SaveLoadCoordinator` |
 | `LoadGameRequestedEvent` | `core.events.system` | Request | `slot_id: str` | `SaveLoadCommands`, Load UI Slot Click | `SaveLoadCoordinator` |
 | `GameSavedEvent` | `core.events.system` | Notification | `slot_id: str`, `filepath: Path` | `SaveLoadCoordinator` | *(Open for Custom Hooks)* |
-| `GameLoadedEvent` | `core.events.system` | Notification | `slot_id: str` | `SaveLoadCoordinator` | *(Open for Custom Hooks)* |
+| `GameLoadedEvent` | `core.events.system` | Notification | `slot_id: str`, `state: SaveGameDataModel` | `SaveLoadCoordinator` | `NarrativeCoordinator`, `PACGameplayView`, *(Custom Hooks)* |
 | `ToggleDebugModeRequestedEvent` | `core.events.system` | Request | None | `InputActionRegistry` (F1 Shortcut) | `SceneSection` |
 | `ItemSelectedEvent` | `core.events.inventory` | Notification | `item_id: str \| None` | `InventoryUI` | `SceneSection` |
 | `ClearSelectedItemRequestedEvent` | `core.events.inventory` | Request | None | `InteractionCoordinator` | `InventoryUI` |

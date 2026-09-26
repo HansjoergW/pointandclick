@@ -2,6 +2,8 @@
 
 from unittest.mock import MagicMock
 
+from pacframework.core.events import CutsceneStartRequestedEvent
+from pacframework.core.narrative.cutscenes.models import CutsceneStepPauseEntity
 from pacframework.core.registries.hotspot_action import (
     HotspotActionContext,
     HotspotActionRegistry,
@@ -14,7 +16,6 @@ class DummyHotspotContext:
 
     def __init__(self) -> None:
         self.scene_manager = MagicMock()
-        self.cutscene_runner = MagicMock()
         self.audio = MagicMock()
         self.config = MagicMock()
         self.config.assets_dir = MagicMock()
@@ -22,8 +23,9 @@ class DummyHotspotContext:
         self.event_bus = MagicMock()
 
         # Current scene mock
+        self.step_mock = CutsceneStepPauseEntity(action="pause_entity", entity_id="player")
         self.scene_mock = MagicMock()
-        self.scene_mock.cutscenes = {"intro_seq": ["step1", "step2"]}
+        self.scene_mock.cutscenes = {"intro_seq": [self.step_mock]}
         self.scene_manager.current_scene = self.scene_mock
 
 
@@ -92,16 +94,18 @@ def test_default_fallback_handler() -> None:
 
 
 def test_builtin_cutscene_handler_success() -> None:
-    """Verifies built-in cutscene handler triggers cutscene_runner."""
+    """Verifies built-in cutscene handler triggers CutsceneStartRequestedEvent."""
     ctx = DummyHotspotContext()
     success = hotspot_action_registry.dispatch(
         action_payload="cutscene:intro_seq",
         context=ctx,
     )
     assert success is True
-    ctx.cutscene_runner.start_cutscene.assert_called_once_with(
-        cutscene_id="intro_seq",
-        steps=["step1", "step2"],
+    ctx.event_bus.publish.assert_called_once_with(
+        event=CutsceneStartRequestedEvent(
+            cutscene_id="intro_seq",
+            steps=[ctx.step_mock],
+        )
     )
 
 
@@ -114,7 +118,7 @@ def test_builtin_cutscene_handler_not_found() -> None:
         context=ctx,
     )
     assert success is True
-    ctx.cutscene_runner.start_cutscene.assert_not_called()
+    ctx.event_bus.publish.assert_not_called()
 
 
 def test_builtin_ink_handler() -> None:

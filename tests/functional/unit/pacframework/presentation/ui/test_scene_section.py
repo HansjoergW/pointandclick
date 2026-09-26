@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pacframework.core.events import HotspotClickedEvent
 from pacframework.core.events.bus import EventBus
 from pacframework.core.navigation.geometry import BoundingBox, Dimension, Point, Polygon
 from pacframework.core.scene.entities import PlayerCharacterEntity
@@ -150,7 +151,10 @@ class TestSceneSection:
         sm.load_scene(scene_id="scene_primary")
 
         action_records = []
-        section.on_hotspot_action = lambda hotspot, item: action_records.append((hotspot.id, item))
+        section.event_bus.subscribe(
+            event_type=HotspotClickedEvent,
+            handler=lambda event: action_records.append((event.hotspot.id, event.selected_item_id)),
+        )
 
         # Click on door hotspot (polygon [480..544, 70..190]) -> (x=500, y=100)
         section.on_mouse_press(500, 100, 1, 0)
