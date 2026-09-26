@@ -110,7 +110,18 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
   - **Tests:**
     - `tests/functional/presentation/coordinators/test_*.py`
 
-- **WP4: Event-Driven Cutscene and Action Registries**
+- **WP4: Centralize Asset Path Resolution in `PACGameConfig`**
+  - **Objective:** Eliminate redundant `_resolve_audio_path` implementations across `PACGameplayView`, `GameplayAudioCoordinator`, `InteractionCoordinator`, and `EnvironmentBuilder` by adding canonical `resolve_asset_path(self, *, path_str: str) -> Path` to `PACGameConfig`.
+  - **Source:**
+    - `src/pacframework/core/engine/game_config.py` (Add canonical `resolve_asset_path`)
+    - `src/pacframework/presentation/coordinators/audio_coordinator.py` (Use `config.resolve_asset_path`)
+    - `src/pacframework/presentation/coordinators/interaction_coordinator.py` (Use `context.config.resolve_asset_path`)
+    - `src/pacframework/presentation/views/gameplay_view.py` (Remove legacy `_resolve_audio_path` shim)
+    - `src/pacframework/builder/environment_builder.py` (Use `config.resolve_asset_path`)
+  - **Tests:**
+    - `tests/functional/unit/pacframework/core/engine/test_game_config.py`
+
+- **WP5: Event-Driven Cutscene and Action Registries**
   - **Objective:** Standardize registry action execution to use `EventBus` rather than direct `cutscene_runner` invocation.
   - **Source:**
     - `src/pacframework/core/events/cutscene.py` (Define `CutsceneStartRequestedEvent`)
@@ -120,7 +131,7 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
     - `tests/functional/core/registries/test_hotspot_action.py`
     - `tests/functional/presentation/views/test_gameplay_view.py`
 
-- **WP5: Save/Load Reactive State Notification**
+- **WP6: Save/Load Reactive State Notification**
   - **Objective:** Clean up cross-system mutations in `SaveLoadCoordinator.load_game()`.
   - **Source:**
     - `src/pacframework/core/events/system.py` (Enrich `GameLoadedEvent`)
@@ -128,17 +139,19 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
   - **Tests:**
     - `tests/functional/presentation/coordinators/test_save_load_coordinator.py`
 
-- **WP6: Eliminate Pure Forwarding Shims on `PACGameplayView`**
-  - **Objective:** Remove pure delegating properties (`virtual_width`, `virtual_height`, `viewport_rect`, `world_camera`, `gui_camera`) and internal shims (`_setup_cameras`) from `PACGameplayView`.
+- **WP7: Eliminate Pure Forwarding Shims on `PACGameplayView` and Coordinators**
+  - **Objective:** Remove pure delegating properties (`virtual_width`, `virtual_height`, `viewport_rect`, `world_camera`, `gui_camera`) and internal shims (`_setup_cameras`) from `PACGameplayView`, and remove pure forwarder `evaluate_condition_variable` from `NarrativeCoordinator` (callers use `context.evaluate_condition_variable` directly).
   - **Source:**
     - `src/pacframework/presentation/views/gameplay_view.py` (Delete forwarding properties, initialize `SceneSection` with `viewport_coordinator.virtual_width`, direct `on_resize` to `viewport_coordinator.setup_cameras()`)
+    - `src/pacframework/presentation/coordinators/narrative_coordinator.py` (Remove `evaluate_condition_variable` forwarding method)
     - `src/pacframework/presentation/coordinators/render_pipeline.py` (Access cameras via `view.viewport_coordinator.world_camera` / `gui_camera` or inject `viewport_coordinator`)
     - `src/pacframework/presentation/coordinators/scene_coordinator.py` (Access camera/viewport via focused dependencies)
   - **Tests:**
     - `tests/functional/presentation/views/test_gameplay_view.py`
+    - `tests/functional/presentation/coordinators/test_narrative_coordinator.py`
     - `tests/functional/presentation/coordinators/test_render_pipeline.py`
 
-- **WP7: Quality Gate & Dependency Graph Verification**
+- **WP8: Quality Gate & Dependency Graph Verification**
   - Run full QA gate: `poetry run python run_qa.py`.
   - Regenerate dependency graph: `poetry run python scripts/generate_interactive_graph.py` and verify in browser that bidirectional cycles between `gameplay_view` and coordinators are gone.
   - Verify indices: `poetry run python scripts/update_code_index.py` and `scripts/update_test_index.py`.
@@ -164,8 +177,8 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
 - [x] `src/pacframework/presentation/coordinators/scene_coordinator.py`
 - [x] `src/pacframework/presentation/coordinators/interaction_coordinator.py`
 - [ ] `src/pacframework/presentation/coordinators/save_load_coordinator.py`
-- [ ] `src/pacframework/presentation/coordinators/narrative_coordinator.py`
-- [ ] `src/pacframework/presentation/coordinators/window_coordinator.py`
+- [x] `src/pacframework/presentation/coordinators/narrative_coordinator.py`
+- [x] `src/pacframework/presentation/coordinators/window_coordinator.py`
 - [ ] `src/pacframework/presentation/coordinators/render_pipeline.py`
 - [x] `src/pacframework/presentation/ui/scene_section.py`
 - [x] `src/pacframework/presentation/views/gameplay_view.py`
@@ -193,6 +206,15 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
   - Added subscription in `SceneSection` for `ClearSelectedItemRequestedEvent` to reactively clear `self.selected_item_id`.
   - Removed manual lambda wiring `self.scene_section.on_hotspot_action = ...` from `PACGameplayView`.
   - Updated unit tests in `test_scene_section.py`, `test_interaction_coordinator.py`, `test_gameplay_view_audio.py`, and `test_interaction.py`. All 57 targeted tests pass; Ruff and Pyright clean with 0 errors.
+
+- **WP3 Completed:**
+  - Decoupled `GameplayAudioCoordinator`: injected `audio: AudioManager`, `event_bus: EventBus`, `config: PACGameConfig` directly (removed `view: PACGameplayView`). Relocated entity position resolution to `PACGameplayView._resolve_audio_entity_positions()`.
+  - Decoupled `InteractionCoordinator`: injected `context: GameContext`, `event_bus: EventBus` directly (removed `view: PACGameplayView`). Implemented local `_resolve_audio_path` helper via `context.config`.
+  - Decoupled `WindowLifecycleCoordinator`: injected `ui_manager`, `input_action_registry`, `event_bus`, `viewport_coordinator`, and `window` directly (removed `view: PACGameplayView`).
+  - Decoupled `NarrativeCoordinator`: injected `context: GameContext`, `event_bus: EventBus`, `dialog_ui: DialogUIProtocol` directly (removed `view: PACGameplayView`). Delegated condition variable evaluation to `context.evaluate_condition_variable`.
+  - Updated `PACGameplayView` instantiation and `on_update` emitter updates.
+  - Updated all unit tests in `test_audio_coordinator.py`, `test_interaction_coordinator.py`, `test_window_coordinator.py`, and `test_narrative_coordinator.py`.
+  - All 128 tests in `tests/functional/unit/pacframework/presentation/` passed. Ruff format and check clean, Pyright type check clean (0 errors).
 
 ---
 

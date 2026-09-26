@@ -12,7 +12,6 @@ from pacframework.core.events import (
     CameraZoomRequestedEvent,
     SceneChangeRequestedEvent,
 )
-from pacframework.core.navigation.geometry import Updatable
 from pacframework.presentation.commands.base import CommandContext
 from pacframework.presentation.commands.dispatcher import CommandDispatcher
 from pacframework.presentation.context import PresentationContext
@@ -77,15 +76,23 @@ class PACGameplayView(arcade.View):
 
         # Initialize focused presentation coordinators wired to EventBus
         self.scene_coordinator = SceneTransitionCoordinator(view=self, event_bus=self.event_bus)
-        self.audio_coordinator = GameplayAudioCoordinator(view=self, event_bus=self.event_bus)
+        self.audio_coordinator = GameplayAudioCoordinator(
+            context=self.context,
+            event_bus=self.event_bus,
+            camera_controller=self.camera_controller,
+            drawing_position_provider=lambda: self.scene_section.get_drawing_positions() if self.scene_section else {},
+        )
         self.save_load_coordinator = SaveLoadCoordinator(
             view=self,
             event_bus=self.event_bus,
             save_load_dialog=self.ui_manager.require_element_by_type(element_type=SaveLoadModalUI),
         )
-        self.interaction_coordinator = InteractionCoordinator(view=self, event_bus=self.event_bus)
+        self.interaction_coordinator = InteractionCoordinator(
+            context=self.context,
+            event_bus=self.event_bus,
+        )
         self.narrative_coordinator = NarrativeCoordinator(
-            view=self,
+            context=self.context,
             event_bus=self.event_bus,
             dialog_ui=self.ui_manager.require_element_by_type(element_type=DialogUIProtocol),
         )
@@ -109,7 +116,13 @@ class PACGameplayView(arcade.View):
             virtual_height=self.config.virtual_height,
         )
         self.render_pipeline = GameplayRenderPipeline(view=self)
-        self.window_coordinator = WindowLifecycleCoordinator(view=self, event_bus=self.event_bus)
+        self.window_coordinator = WindowLifecycleCoordinator(
+            ui_manager=self.ui_manager,
+            input_action_registry=self.input_action_registry,
+            event_bus=self.event_bus,
+            viewport_coordinator=self.viewport_coordinator,
+            window=self.window,
+        )
 
         self._init_scene_section()
         self._subscribe_event_bus()
@@ -240,9 +253,9 @@ class PACGameplayView(arcade.View):
 
         self.viewport_coordinator.update_cameras(delta_time=delta_time)
 
-        for _model, renderer in self.scene_section._scenery_renderers:
-            if isinstance(renderer, Updatable):
-                renderer.update(delta_time=delta_time)
+        if self.scene_section is not None:
+            self.scene_section.update(delta_time=delta_time)
+
         self.audio_coordinator.update_positional_emitters()
 
     def screen_to_world(self, *, screen_x: float, screen_y: float) -> tuple[float, float]:

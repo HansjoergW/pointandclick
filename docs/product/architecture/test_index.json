@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-26T08:03:40.179221+00:00",
+  "generated_at": "2026-09-26T08:37:43.013535+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1570,7 +1570,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_audio_coordinator.py": {
       "summary": "Unit tests for GameplayAudioCoordinator.",
       "category": "unit",
-      "hash": "sha256:a40aa5033d997ef40f5d36b7f2668d7bc194358cb30db7e8444be73d4667ef3b",
+      "hash": "sha256:0cdc670eee9cc677680947eb73e058ba4a2e182ac79cfa700d50aff08b1cda5c",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_coordinator_apply_scene_audio_with_music_and_ambience",
@@ -1582,7 +1582,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py": {
       "summary": "Unit tests for InteractionCoordinator.",
       "category": "unit",
-      "hash": "sha256:9d0c03ed7024271bcda656994c3b834ba804884580caab3de8a432fad66fbcc2",
+      "hash": "sha256:732f3ae02e4c894da7ac0f15e1641a22000b45d5cb0b1464e0f477f45b27d7a9",
       "compliance_rules": [],
       "test_cases": [
         "test_interaction_coordinator_execute_and_handle",
@@ -1594,7 +1594,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_narrative_coordinator.py": {
       "summary": "Unit tests for NarrativeCoordinator.",
       "category": "unit",
-      "hash": "sha256:1615d9d0f3ea86c409fa79d7c546f65b05a7439cdb91cb94a39461b7f93c34fc",
+      "hash": "sha256:415d12fe6d0af7d3b13ba0e347c7525fa02f3601af4fc70cf2ddf31f274c22e0",
       "compliance_rules": [],
       "test_cases": [
         "test_narrative_coordinator_evaluate_condition_variable",
@@ -1651,7 +1651,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_window_coordinator.py": {
       "summary": "Tests for WindowLifecycleCoordinator.",
       "category": "unit",
-      "hash": "sha256:fb8134e783ca42a0baf259ab1a876d96c90fd86633412be20874f2a680e2d553",
+      "hash": "sha256:9afbed3bfdbfecd546b1d9cccad0918a1e90852347c9bd4f562cf2f94f0c17ff",
       "compliance_rules": [],
       "test_cases": [
         "test_window_lifecycle_coordinator_fullscreen",

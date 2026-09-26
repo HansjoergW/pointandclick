@@ -13,7 +13,7 @@ from pacframework.core.events import (
     ToggleDebugModeRequestedEvent,
 )
 from pacframework.core.events.bus import EventBus
-from pacframework.core.navigation.geometry import Drawable, Point, Polygon
+from pacframework.core.navigation.geometry import Drawable, Point, Polygon, Updatable
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.camera_controller import CameraControllerProtocol
@@ -399,6 +399,30 @@ class SceneSection(arcade.Section):
     def _handle_toggle_debug_mode(self, event: ToggleDebugModeRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Handle ToggleDebugModeRequestedEvent from EventBus to toggle debug overlay."""
         self.debug_mode = not self.debug_mode
+
+    def get_drawing_positions(self) -> dict[str, Point]:
+        """Collect current real-time world positions of active scenery drawings.
+
+        Returns:
+            Dictionary mapping drawing IDs to their Point positions.
+        """
+        positions: dict[str, Point] = {}
+        for model, renderer in self._scenery_renderers:
+            drawing_id = model.id
+            pos = renderer.position
+            if drawing_id and pos is not None:
+                positions[drawing_id] = pos
+        return positions
+
+    def update(self, *, delta_time: float) -> None:
+        """Update updatable scenery renderers in the active scene.
+
+        Args:
+            delta_time: Time elapsed since the last frame in seconds.
+        """
+        for _model, renderer in self._scenery_renderers:
+            if isinstance(renderer, Updatable):
+                renderer.update(delta_time=delta_time)
 
 
 __all__ = [

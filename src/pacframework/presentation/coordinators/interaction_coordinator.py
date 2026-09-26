@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from pacframework.core.events import (
@@ -14,8 +15,8 @@ from pacframework.core.events import (
 )
 
 if TYPE_CHECKING:
+    from pacframework.core.context import GameContext
     from pacframework.core.scene.models import HotspotModel
-    from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 logger = logging.getLogger(__name__)
 
@@ -23,20 +24,32 @@ logger = logging.getLogger(__name__)
 class InteractionCoordinator:
     """Orchestrates player-hotspot interactions, item applications and action execution."""
 
-    def __init__(self, *, view: PACGameplayView, event_bus: EventBus) -> None:
+    def __init__(self, *, context: GameContext, event_bus: EventBus) -> None:
         """Initialize InteractionCoordinator.
 
         Args:
-            view: The parent PACGameplayView instance.
+            context: The GameContext holding core subsystems.
             event_bus: EventBus for decoupled pub/sub.
         """
-        self.view = view
+        self.context = context
         self.event_bus = event_bus
 
         self.event_bus.subscribe(
             event_type=HotspotClickedEvent,
             handler=self._handle_hotspot_clicked,
         )
+
+    def _resolve_audio_path(self, *, path_str: str) -> Path:
+        """Resolve an audio file path relative to assets directory."""
+        p = Path(path_str)
+        if p.is_absolute():
+            return p
+        root_name = self.context.config.assets_dir.name
+        if p.parts and p.parts[0] == root_name:
+            candidate = self.context.config.assets_dir.parent / p
+            if candidate.exists():
+                return candidate
+        return self.context.config.assets_dir / p
 
     def _handle_hotspot_clicked(self, *, event: HotspotClickedEvent) -> None:
         """Handle incoming HotspotClickedEvent from EventBus."""
@@ -57,7 +70,6 @@ class InteractionCoordinator:
         Returns:
             Resolved payload string or None if unhandled/fallback triggered.
         """
-        view = self.view
         actions = hotspot.actions
         speaker_name = hotspot.name
 
@@ -70,12 +82,16 @@ class InteractionCoordinator:
                 payload = str(actions[use_key])
             else:
                 _clear_item_selection()
-                if view.audio is not None and view.config.audio is not None and view.config.audio.action_failed_sound:
-                    sound_path = view._resolve_audio_path(path_str=view.config.audio.action_failed_sound)
-                    view.audio.play_sfx(file_path=sound_path)
+                if (
+                    self.context.audio is not None
+                    and self.context.config.audio is not None
+                    and self.context.config.audio.action_failed_sound
+                ):
+                    sound_path = self._resolve_audio_path(path_str=self.context.config.audio.action_failed_sound)
+                    self.context.audio.play_sfx(file_path=sound_path)
                 self.event_bus.publish(
                     event=TriggerDialogRequestedEvent(
-                        dialog_payload=view.config.fallback_use_item_payload,
+                        dialog_payload=self.context.config.fallback_use_item_payload,
                         speaker_name=speaker_name,
                     )
                 )
@@ -98,12 +114,10 @@ class InteractionCoordinator:
             action_payload: The command string or ink knot to execute.
             speaker_name: Name of the hotspot or speaker entity.
         """
-        view = self.view
         logger.info("Executing hotspot action payload: %s", action_payload)
-        context = view.context
-        view.hotspot_action_registry.dispatch(
+        self.context.hotspot_action_registry.dispatch(
             action_payload=action_payload,
-            context=context,
+            context=self.context,
             speaker_name=speaker_name,
         )
 

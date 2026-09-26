@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-26T08:06:40.251196+00:00",
+  "generated_at": "2026-09-26T08:37:36.464112+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -976,7 +976,7 @@
     "src/pacframework/presentation/coordinators/audio_coordinator.py": {
       "summary": "Coordinator for gameplay audio tracks, crossfading, preloading and spatial audio emitters.",
       "layer": "presentation",
-      "hash": "sha256:cc1f79390458a70e834e8e774e41bc52bd838d0d29cdad65656db25138ea3174",
+      "hash": "sha256:de1f6c6fb219e27f801803057d8eb5b84b8acff6cdecfc339db225c01178646d",
       "symbols": [
         "GameplayAudioCoordinator"
       ]
@@ -984,7 +984,7 @@
     "src/pacframework/presentation/coordinators/interaction_coordinator.py": {
       "summary": "Coordinator for hotspot action resolution, fallback dialogs and registry dispatching.",
       "layer": "presentation",
-      "hash": "sha256:f1df643eba36fb710f86356649782ddc0c57dcb3f9b7c0c8fd6d61fd3e6a2d93",
+      "hash": "sha256:5362d964f43131914442b33b6a759dbe7a6abb92cf5abbe56d07e87c7b491f6d",
       "symbols": [
         "InteractionCoordinator"
       ]
@@ -992,7 +992,7 @@
     "src/pacframework/presentation/coordinators/narrative_coordinator.py": {
       "summary": "Coordinator for narrative dialogue execution, Ink evaluation, and story event orchestration.",
       "layer": "presentation",
-      "hash": "sha256:b2497641532812e2f2f37c52d808c6708a5aa5ba87c229b37b7603acdfe881ef",
+      "hash": "sha256:d1c8e987576423bc07c5046c3d08fd9d7e8ae49666f20cacf0a750ee4f251956",
       "symbols": [
         "NarrativeCoordinator"
       ]
@@ -1032,7 +1032,7 @@
     "src/pacframework/presentation/coordinators/window_coordinator.py": {
       "summary": "Coordinator for window lifecycle, fullscreen toggling, and dialog opening.",
       "layer": "presentation",
-      "hash": "sha256:3109fda706d3763312efd78e3fd3249528b182507f60dd10c7695aebcf618dd1",
+      "hash": "sha256:26b362a2d8a743268e7923c308aa2e8f72064fe3a0c10878b9ac3d67e4bb62b2",
       "symbols": [
         "WindowLifecycleCoordinator"
       ]
@@ -1178,7 +1178,7 @@
     "src/pacframework/presentation/ui/scene_section.py": {
       "summary": "Scene Section — Manages scene rendering and interaction within an Arcade View.",
       "layer": "presentation",
-      "hash": "sha256:472cd1c2d34503ab5639ab5be6938ac245ad3d0f225bf1508161bb8b031a0369",
+      "hash": "sha256:e4cb99a939dec97d6ef03fee35659e93de7de853d6b992445017a0340319877f",
       "symbols": [
         "SceneSection"
       ]
@@ -1203,7 +1203,7 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:400db6518ba35fba1e67b67c6f9cb19f92fff9cfd200a192d9860a0675678c09",
+      "hash": "sha256:0d614bfb2ddd4d25130410103d8c4124ffdf87e7ff49c393f6550ab1fad42d7b",
       "symbols": [
         "PACGameplayView"
       ]

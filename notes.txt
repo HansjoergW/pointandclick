@@ -9,6 +9,9 @@ next steps:
 
 - "zwischen controller" aufrufe -> wann sind diese wirklich notwendig -> sollte infos nicht via events kommen? (geplant in TASK-132)
 
+- sollte man noch in task hauptteil schreiben, dass index und ast skill zu verwenden sind, wann immer möglich und sinnvoll?
+
+- ist from __future__ import annotations und TYPE_CHECKING wirklich notwendig?
 
 Sonst:
 
