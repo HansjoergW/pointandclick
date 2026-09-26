@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
-from pacframework.core.events import TriggerDialogRequestedEvent
+from pacframework.core.events import GameLoadedEvent, TriggerDialogRequestedEvent
 from pacframework.core.events.bus import EventBus
 from pacframework.core.registries.ink_event import ink_event_registry as ink_event_registry_singleton
 
@@ -41,6 +41,19 @@ class NarrativeCoordinator:
             event_type=TriggerDialogRequestedEvent,
             handler=self._handle_trigger_dialog_request,
         )
+        self.event_bus.subscribe(
+            event_type=GameLoadedEvent,
+            handler=self._handle_game_loaded,
+        )
+
+    def _handle_game_loaded(self, *, event: GameLoadedEvent) -> None:
+        """Handle incoming GameLoadedEvent to restore narrative Ink state.
+
+        Args:
+            event: GameLoadedEvent carrying loaded savegame state.
+        """
+        if event.state.ink_state and self.context.ink_runner and isinstance(event.state.ink_state, str):
+            self.context.ink_runner.import_state(state=event.state.ink_state)
 
     def _handle_trigger_dialog_request(self, *, event: TriggerDialogRequestedEvent) -> None:
         """Handle incoming TriggerDialogRequestedEvent from EventBus.

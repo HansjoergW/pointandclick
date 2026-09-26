@@ -127,3 +127,23 @@ def test_narrative_coordinator_evaluate_condition_variable(mock_context: MagicMo
     mock_context.evaluate_condition_variable.return_value = True
     assert coord.evaluate_condition_variable(var_name="has_key") is True
     mock_context.evaluate_condition_variable.assert_called_with(var_name="has_key")
+
+
+def test_narrative_coordinator_restores_ink_state_on_game_loaded(mock_context: MagicMock) -> None:
+    from pacframework.core.events import GameLoadedEvent
+    from pacframework.core.savegame.models import SaveGameDataModel, SaveMetadataModel
+
+    bus = EventBus()
+    NarrativeCoordinator(context=mock_context, event_bus=bus, dialog_ui=MagicMock())
+
+    state = SaveGameDataModel(
+        metadata=SaveMetadataModel(slot_id="slot_1", playtime_seconds=50.0, scene_title="room", scene_id="room"),
+        scene_id="room",
+        player_position=(10.0, 20.0),
+        player_facing="right",
+        inventory=["candle"],
+        ink_state='{"knot_visited": true}',
+    )
+    bus.publish(event=GameLoadedEvent(slot_id="slot_1", state=state))
+
+    mock_context.ink_runner.import_state.assert_called_once_with(state='{"knot_visited": true}')

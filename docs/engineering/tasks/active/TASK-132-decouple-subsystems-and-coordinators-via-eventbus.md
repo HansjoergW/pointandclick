@@ -172,11 +172,11 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
 - [x] `src/pacframework/core/events/scene.py`
 - [x] `src/pacframework/core/events/interaction.py`
 - [x] `src/pacframework/core/events/cutscene.py`
-- [ ] `src/pacframework/core/events/system.py`
+- [x] `src/pacframework/core/events/system.py`
 - [x] `src/pacframework/presentation/coordinators/audio_coordinator.py`
 - [x] `src/pacframework/presentation/coordinators/scene_coordinator.py`
 - [x] `src/pacframework/presentation/coordinators/interaction_coordinator.py`
-- [ ] `src/pacframework/presentation/coordinators/save_load_coordinator.py`
+- [x] `src/pacframework/presentation/coordinators/save_load_coordinator.py`
 - [x] `src/pacframework/presentation/coordinators/narrative_coordinator.py`
 - [x] `src/pacframework/presentation/coordinators/window_coordinator.py`
 - [ ] `src/pacframework/presentation/coordinators/render_pipeline.py`
@@ -234,6 +234,15 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
   - Updated `EnvironmentBuilder` to pass `event_bus=bus` to `CutsceneRunner`.
   - Updated unit tests in `test_hotspot_action.py`, `test_cutscene.py`, `test_cutscene_runner.py`, `test_cutscene_orchestration_flow.py`, `test_camera_zoom_effects.py`, and `test_gameplay_view.py`.
   - All 32 targeted unit tests pass. Ruff format/check and Pyright pass with 0 errors.
+
+- **WP6 Completed:**
+  - Enriched `GameLoadedEvent` with strictly non-optional `state: SaveGameDataModel` in `src/pacframework/core/events/system.py`.
+  - Decoupled `SaveLoadCoordinator.load_game()` from direct cross-system mutations (`view.ink_runner.import_state`, `view.inventory.set_items`, `view.player.current_direction`, `view.playtime_seconds`).
+  - Added subscription to `GameLoadedEvent` in `NarrativeCoordinator` to reactively restore Ink narrative state (`import_state`).
+  - Added subscription to `GameLoadedEvent` in `PACGameplayView` to reactively restore inventory items, player facing direction, and playtime.
+  - Updated documentation in `docs/product/architecture/subsystems/event_bus.md` and `docs/product/feature/events_and_extensibility.md`.
+  - Updated unit tests in `test_system.py`, `test_save_load_coordinator.py`, `test_narrative_coordinator.py`, and `test_gameplay_view.py`.
+  - All 24 targeted tests passed; Ruff check and Pyright pass with 0 errors.
 
 ---
 

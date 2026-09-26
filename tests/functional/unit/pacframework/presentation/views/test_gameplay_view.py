@@ -412,3 +412,34 @@ def test_gameplay_view_cutscene_runner_receives_event(default_config: PACGameCon
     )
     assert view.cutscene_runner.is_active() is True
     assert view.cutscene_runner.current_cutscene_id == "intro_seq"
+
+
+def test_gameplay_view_game_loaded_restores_state(default_config: PACGameConfig) -> None:
+    """Verify GameLoadedEvent published on view event bus restores inventory, facing and playtime."""
+    from pacframework.core.events import GameLoadedEvent
+    from pacframework.core.savegame.models import SaveGameDataModel, SaveMetadataModel
+    from pacframework.rendering.animation import Direction
+
+    win = arcade.Window(width=640, height=360, visible=False)
+    view = GameEnvironmentBuilder.build(config=default_config)
+    win.show_view(new_view=view)
+    view.setup(starting_scene="scene_primary")
+
+    state = SaveGameDataModel(
+        metadata=SaveMetadataModel(
+            slot_id="slot_load",
+            playtime_seconds=777.0,
+            scene_title="primary",
+            scene_id="scene_primary",
+        ),
+        scene_id="scene_primary",
+        player_position=(100.0, 100.0),
+        player_facing="left",
+        inventory=["key_primary"],
+        ink_state="",
+    )
+    view.event_bus.publish(event=GameLoadedEvent(slot_id="slot_load", state=state))
+
+    assert view.inventory.items == ["key_primary"]
+    assert view.player.current_direction == Direction.WEST
+    assert view.playtime_seconds == 777.0

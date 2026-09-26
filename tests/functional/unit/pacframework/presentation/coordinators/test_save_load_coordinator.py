@@ -55,21 +55,34 @@ def test_save_load_coordinator_load_game(mock_view: MagicMock) -> None:
     mock_view.save_manager.load_slot.return_value = mock_state
 
     # Test with event_bus
-    from pacframework.core.events import EventBus, SceneChangeRequestedEvent
+    from pacframework.core.events import EventBus, GameLoadedEvent, SceneChangeRequestedEvent
 
     bus = EventBus()
     mock_dialog = MagicMock()
-    received_events = []
+    scene_events = []
+    loaded_events = []
     bus.subscribe(
         event_type=SceneChangeRequestedEvent,
-        handler=lambda e: received_events.append(e),
+        handler=lambda e: scene_events.append(e),
+    )
+    bus.subscribe(
+        event_type=GameLoadedEvent,
+        handler=lambda e: loaded_events.append(e),
     )
     coord_with_bus = SaveLoadCoordinator(view=mock_view, event_bus=bus, save_load_dialog=mock_dialog)
     coord_with_bus.load_game(slot_id="slot_1")
 
-    assert len(received_events) == 1
-    assert received_events[0].target_scene == "alley"
-    assert received_events[0].player_pos == Point(x=150.0, y=200.0)
+    assert len(scene_events) == 1
+    assert scene_events[0].target_scene == "alley"
+    assert scene_events[0].player_pos == Point(x=150.0, y=200.0)
+
+    assert len(loaded_events) == 1
+    assert loaded_events[0].slot_id == "slot_1"
+    assert loaded_events[0].state == mock_state
+
+    # Verify SaveLoadCoordinator decoupled from direct narrative/inventory mutation
+    mock_view.inventory.set_items.assert_not_called()
+    mock_view.ink_runner.import_state.assert_not_called()
 
 
 def test_save_load_coordinator_dialogs(mock_view: MagicMock) -> None:

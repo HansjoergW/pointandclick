@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-26T10:52:18.882459+00:00",
+  "generated_at": "2026-09-26T11:07:14.023424+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -972,7 +972,7 @@
     "tests/functional/unit/pacframework/core/events/test_system.py": {
       "summary": "Unit tests for system events.",
       "category": "unit",
-      "hash": "sha256:44be443150fad263bf68e194fa4781e1af7a5756f3f517de5abde33a9864fc1f",
+      "hash": "sha256:7b9dcd9e2c42689de9b3737e6a002926b83e3fcde30753f7fc5d885e3f2054cb",
       "compliance_rules": [],
       "test_cases": [
         "test_system_events_instantiation"
@@ -1596,12 +1596,13 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_narrative_coordinator.py": {
       "summary": "Unit tests for NarrativeCoordinator.",
       "category": "unit",
-      "hash": "sha256:415d12fe6d0af7d3b13ba0e347c7525fa02f3601af4fc70cf2ddf31f274c22e0",
+      "hash": "sha256:72daf96ae9c80f798a374a1c85822aee5715d2ebd4d2ee442a1df286f0eb559e",
       "compliance_rules": [],
       "test_cases": [
         "test_narrative_coordinator_evaluate_condition_variable",
         "test_narrative_coordinator_evaluates_ink_dialog_empty_text",
         "test_narrative_coordinator_evaluates_ink_dialog_with_immediate_and_deferred_events",
+        "test_narrative_coordinator_restores_ink_state_on_game_loaded",
         "test_narrative_coordinator_subscribes_to_event_bus",
         "test_narrative_coordinator_trigger_localized_dialog",
         "test_narrative_coordinator_trigger_plain_dialog"
@@ -1620,7 +1621,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py": {
       "summary": "Unit tests for SaveLoadCoordinator.",
       "category": "unit",
-      "hash": "sha256:8f62ab8cd5b3dd40ff100daf62c60c5cc3d2a1f44f939c5f8984497fd9270323",
+      "hash": "sha256:171ef837d068647f2cdc21663234c72b3478e7fee1ade7438aae6b729f3fbaf3",
       "compliance_rules": [],
       "test_cases": [
         "test_save_load_coordinator_dialogs",
@@ -1948,12 +1949,13 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:ec944e43ebc28407fb69d33305c892bed48484e8e1fd31c92c1bf7dcc4a207cd",
+      "hash": "sha256:ed483defd26c9dbccdfaec1d072d283a7450019d117676024d866d9e82170d7c",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",
         "test_gameplay_view_cutscene_runner_receives_event",
         "test_gameplay_view_draw_and_clicks",
+        "test_gameplay_view_game_loaded_restores_state",
         "test_mouse_motion_hover_bars",
         "test_pac_gameplay_view_audio_events_and_menu_sound",
         "test_pac_gameplay_view_camera_setup",

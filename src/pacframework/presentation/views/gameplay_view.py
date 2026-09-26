@@ -9,6 +9,7 @@ from pacframework.core.engine import PACGameConfig
 from pacframework.core.events import (
     CameraResetRequestedEvent,
     CameraZoomRequestedEvent,
+    GameLoadedEvent,
     SceneChangeRequestedEvent,
 )
 from pacframework.presentation.commands.base import CommandContext
@@ -185,6 +186,13 @@ class PACGameplayView(arcade.View):
         """Register view-lifecycle event handlers on the central EventBus."""
         self.event_bus.subscribe(event_type=CameraZoomRequestedEvent, handler=self._handle_camera_zoom)
         self.event_bus.subscribe(event_type=CameraResetRequestedEvent, handler=self._handle_camera_reset)
+        self.event_bus.subscribe(event_type=GameLoadedEvent, handler=self._handle_game_loaded)
+
+    def _handle_game_loaded(self, *, event: GameLoadedEvent) -> None:
+        """Restore gameplay view state (inventory, player facing, playtime) upon game load."""
+        self.inventory.set_items(item_ids=event.state.inventory)
+        self.player.current_direction = str(event.state.player_facing)
+        self.playtime_seconds = event.state.metadata.playtime_seconds
 
     def _handle_camera_zoom(self, event: CameraZoomRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         if event.target_entity_id:

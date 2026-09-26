@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-26T10:52:10.942709+00:00",
+  "generated_at": "2026-09-26T11:07:06.192589+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -350,7 +350,7 @@
     "src/pacframework/core/events/system.py": {
       "summary": "System, window, lifecycle and state persistence event definitions.",
       "layer": "core",
-      "hash": "sha256:f4b87ad3e6c807d8c766ce1909b244f5f22feee27e657686f44e9d166d0de4cd",
+      "hash": "sha256:d313d9e6d714cc35686342f086e621c2b413563de98e301a95063b5b1d35291b",
       "symbols": [
         "DialogType",
         "GameLoadedEvent",
@@ -1001,7 +1001,7 @@
     "src/pacframework/presentation/coordinators/narrative_coordinator.py": {
       "summary": "Coordinator for narrative dialogue execution, Ink evaluation, and story event orchestration.",
       "layer": "presentation",
-      "hash": "sha256:d1c8e987576423bc07c5046c3d08fd9d7e8ae49666f20cacf0a750ee4f251956",
+      "hash": "sha256:4b673145623f3d47e4b584332ff302d575061feed87d420143bfdc0fcf3c5316",
       "symbols": [
         "NarrativeCoordinator"
       ]
@@ -1017,7 +1017,7 @@
     "src/pacframework/presentation/coordinators/save_load_coordinator.py": {
       "summary": "Coordinator for save/load state serialization, thumbnails and dialog management.",
       "layer": "presentation",
-      "hash": "sha256:b709717aaaeb9a1aa5170835959b758849ac9da90f3e6c32b45768aafa2d5660",
+      "hash": "sha256:4aec68bf11ab880513153e287a749c554f3af90b23d1fa0b27df89f0879c9260",
       "symbols": [
         "SaveLoadCoordinator"
       ]
@@ -1212,7 +1212,7 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:cf3826f12a5892407ac24243b070d5b6acb924031cf449167892a87f7142fe49",
+      "hash": "sha256:bb6d119f57ee6d496927b44fb40901d1e35e4ad93fbaf3a5bb791dd734d8e351",
       "symbols": [
         "PACGameplayView"
       ]
