@@ -6,9 +6,13 @@ from typing import Any
 
 import arcade
 
-from pacframework.core.events import ItemSelectedEvent, ToggleDebugModeRequestedEvent
+from pacframework.core.events import (
+    ClearSelectedItemRequestedEvent,
+    HotspotClickedEvent,
+    ItemSelectedEvent,
+    ToggleDebugModeRequestedEvent,
+)
 from pacframework.core.events.bus import EventBus
-from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Drawable, Point, Polygon
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
@@ -59,13 +63,16 @@ class SceneSection(arcade.Section):
         self.event_bus: EventBus = event_bus
         self.player_drawable: PlayerDrawable = PlayerDrawable(player=player)
         self.scene_manager.register_entity(entity_id="player", entity=player)
-        self.on_hotspot_action: Callable[[HotspotModel, str | None], None] | None = None
         self.get_selected_item: Callable[[], str | None] | None = None
-        self.selected_item: str | None = None
+        self.selected_item_id: str | None = None
 
         self.event_bus.subscribe(
             event_type=ItemSelectedEvent,
             handler=self._handle_item_selected,
+        )
+        self.event_bus.subscribe(
+            event_type=ClearSelectedItemRequestedEvent,
+            handler=self._handle_clear_selected_item,
         )
         self.event_bus.subscribe(
             event_type=ToggleDebugModeRequestedEvent,
@@ -343,15 +350,19 @@ class SceneSection(arcade.Section):
 
             walk_to = self.scene_manager.get_resolved_walk_to(hotspot=hotspot)
             walkbox = self._get_walkbox_data()
-            selected_item = (
-                self.selected_item
-                if self.selected_item is not None
+            selected_item_id = (
+                self.selected_item_id
+                if self.selected_item_id is not None
                 else (self.get_selected_item() if self.get_selected_item else None)
             )
 
             def execute_action() -> None:
-                if self.on_hotspot_action:
-                    self.on_hotspot_action(hotspot, selected_item)
+                self.event_bus.publish(
+                    event=HotspotClickedEvent(
+                        hotspot=hotspot,
+                        selected_item_id=selected_item_id,
+                    )
+                )
 
             obstacles = self.scene_manager.get_active_obstacles()
             if walk_to:
@@ -379,7 +390,11 @@ class SceneSection(arcade.Section):
 
     def _handle_item_selected(self, event: ItemSelectedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Handle ItemSelectedEvent from EventBus to track selected inventory item."""
-        self.selected_item = event.item_id
+        self.selected_item_id = event.item_id
+
+    def _handle_clear_selected_item(self, event: ClearSelectedItemRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
+        """Handle ClearSelectedItemRequestedEvent from EventBus to clear selected inventory item."""
+        self.selected_item_id = None
 
     def _handle_toggle_debug_mode(self, event: ToggleDebugModeRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Handle ToggleDebugModeRequestedEvent from EventBus to toggle debug overlay."""

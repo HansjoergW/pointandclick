@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-25T12:09:45.578792+00:00",
+  "generated_at": "2026-09-26T08:03:40.179221+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -913,7 +913,7 @@
     "tests/functional/unit/pacframework/core/events/test_bus.py": {
       "summary": "Unit tests for EventBus publish/subscribe registry.",
       "category": "unit",
-      "hash": "sha256:c3bf30cc72125683e769507b6715cc0e59b81e422ea8e20104b6a4c088ddc44e",
+      "hash": "sha256:04ff8418b152562ba811abafd9f0296f3b848f0018be59888ddf2c73c4aa6343",
       "compliance_rules": [],
       "test_cases": [
         "test_event_bus_handler_exception_isolation",
@@ -935,7 +935,7 @@
     "tests/functional/unit/pacframework/core/events/test_interaction.py": {
       "summary": "Unit tests for interaction events.",
       "category": "unit",
-      "hash": "sha256:ecc57db50068edba7cba73b84df92b89c1614fd29e95480b1d7bbd6cd76c9af6",
+      "hash": "sha256:cfa0a94a47aaf01ba4519f7b6e170c49e8bf47e3efc56b73f92228fba1687e15",
       "compliance_rules": [],
       "test_cases": [
         "test_interaction_events_instantiation"
@@ -962,7 +962,7 @@
     "tests/functional/unit/pacframework/core/events/test_scene.py": {
       "summary": "Unit tests for scene events.",
       "category": "unit",
-      "hash": "sha256:9e281b247fd7256afc3574e707783dcb5a3eb7fcb6d362f6aeabf227718d7600",
+      "hash": "sha256:672034cd8fe3a858a030eefa58073896907791eb1a71f0295cb0d7e3a17e519f",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_events_instantiation"
@@ -1570,10 +1570,11 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_audio_coordinator.py": {
       "summary": "Unit tests for GameplayAudioCoordinator.",
       "category": "unit",
-      "hash": "sha256:92be9e2f30159c2753e4d29471ae553f9b5c24d8e08709c856be35848ce3a8fa",
+      "hash": "sha256:a40aa5033d997ef40f5d36b7f2668d7bc194358cb30db7e8444be73d4667ef3b",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_coordinator_apply_scene_audio_with_music_and_ambience",
+        "test_audio_coordinator_handles_scene_changed_event",
         "test_audio_coordinator_preload_audio",
         "test_audio_coordinator_update_positional_emitters"
       ]
@@ -1581,12 +1582,13 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_interaction_coordinator.py": {
       "summary": "Unit tests for InteractionCoordinator.",
       "category": "unit",
-      "hash": "sha256:c00fdc22361829d2bc40061e0c5402c8ecbdc2b37250a84d4996e5124440574d",
+      "hash": "sha256:9d0c03ed7024271bcda656994c3b834ba804884580caab3de8a432fad66fbcc2",
       "compliance_rules": [],
       "test_cases": [
         "test_interaction_coordinator_execute_and_handle",
         "test_interaction_coordinator_handles_fallback_item_use",
-        "test_interaction_coordinator_resolves_selected_item_action"
+        "test_interaction_coordinator_resolves_selected_item_action",
+        "test_interaction_coordinator_subscribes_to_hotspot_clicked_event"
       ]
     },
     "tests/functional/unit/pacframework/presentation/coordinators/test_narrative_coordinator.py": {
@@ -1627,10 +1629,11 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py": {
       "summary": "Unit tests for SceneTransitionCoordinator.",
       "category": "unit",
-      "hash": "sha256:42d8c540252a8c268c6b45e49a029a121962f278d5b49dff3d110399fcaf3739",
+      "hash": "sha256:e17f42ba63b8cad9fa2cdbea1bad5844da7a268b7753753f22052c7cea8751f8",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_coordinator_change_scene_with_explicit_pos",
+        "test_scene_coordinator_subscribes_to_scene_change_requested",
         "test_scene_coordinator_triggers_initial_cutscene"
       ]
     },
@@ -1914,7 +1917,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:dfe1cd0a42dd070e04df30e378c0d188803cbf4a991400b31a862274869eefaf",
+      "hash": "sha256:81c21a497df005f8ff437c5e91491bb1735a59ae40a409ecb256a603c7e16c9d",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneSection",
@@ -1962,7 +1965,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_audio.py": {
       "summary": "Unit tests for audio handling in PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:0084d8eb490a2da8aee9c1a98d0974c51853026e89f97bd9c548fec3b23ecb64",
+      "hash": "sha256:98b016c1825beb6d24dc7b050533a613886dfb499a621f42cf08ea6b251f892d",
       "compliance_rules": [],
       "test_cases": [
         "test_gameplay_view_audio_preload_on_setup",

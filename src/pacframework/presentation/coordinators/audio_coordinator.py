@@ -6,7 +6,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from pacframework.core.audio.models import AudioBus
-from pacframework.core.events import PauseStateChangedEvent
+from pacframework.core.events import PauseStateChangedEvent, SceneChangedEvent
 from pacframework.core.events.bus import EventBus
 from pacframework.core.navigation.geometry import Point
 
@@ -36,12 +36,20 @@ class GameplayAudioCoordinator:
             event_type=PauseStateChangedEvent,
             handler=self._handle_pause_state_changed,
         )
+        self.event_bus.subscribe(
+            event_type=SceneChangedEvent,
+            handler=self._handle_scene_changed,
+        )
 
     def _handle_pause_state_changed(self, *, event: PauseStateChangedEvent) -> None:
         """Mute or unmute master audio bus upon pause state change."""
         view = self.view
         if view.audio is not None:
             view.audio.set_channel_muted(bus=AudioBus.MASTER, muted=event.is_paused)
+
+    def _handle_scene_changed(self, *, event: SceneChangedEvent) -> None:
+        """Apply scene audio settings when a scene changes."""
+        self.apply_scene_audio(scene=event.scene)
 
     def preload_audio(self) -> None:
         """Preload configured sounds into the audio driver to avoid buffer crackle or stutter."""
@@ -66,14 +74,14 @@ class GameplayAudioCoordinator:
         if preload_list:
             view.audio.preload_sounds(file_paths=preload_list)
 
-    def apply_scene_audio(self, *, scene: SceneModel | None) -> None:
+    def apply_scene_audio(self, *, scene: SceneModel) -> None:
         """Start or crossfade music and ambience configured for the active scene.
 
         Args:
             scene: The SceneModel containing audio configurations.
         """
         view = self.view
-        if view.audio is None or scene is None:
+        if view.audio is None:
             return
 
         # 1. Music (Declarative audio.music or legacy bgm)

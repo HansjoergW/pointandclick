@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.scene.models import SceneModel
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -19,3 +20,4 @@ class SceneChangedEvent:
 
     old_scene_id: str | None
     new_scene_id: str
+    scene: SceneModel

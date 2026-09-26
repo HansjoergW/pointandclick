@@ -2,7 +2,7 @@
 id: TASK-132
 title: Decouple Subsystems and Coordinators via EventBus
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: REFACTORING
 description: Eliminate direct synchronous cross-coordinator and receiver-to-sender calls by introducing missing EventBus events for audio scene changes, hotspot clicks, cutscenes, and reactive state restoration.
 tags: [task, eventbus, pubsub, decoupling, coordinators, events]
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement: None
@@ -67,9 +67,9 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
 #### Data Model Changes (Rich & Contextual Events)
 
 - In `src/pacframework/core/events/scene.py`:
-  - Enrich `SceneChangedEvent` with `scene: SceneModel | None = None` (with helper accessors for audio/scenery if needed), allowing listeners such as `GameplayAudioCoordinator` to receive scene audio configurations reactively without maintaining references to `SceneManager`.
+  - Enrich `SceneChangedEvent` with non-optional `scene: SceneModel`, allowing listeners such as `GameplayAudioCoordinator` to receive scene audio configurations reactively without maintaining references to `SceneManager`.
 - In `src/pacframework/core/events/interaction.py`:
-  - Add `HotspotClickedEvent(hotspot: HotspotModel, selected_item: str | None = None)` carrying the full interaction payload so `InteractionCoordinator` requires zero UI knowledge.
+  - Add `HotspotClickedEvent(hotspot: HotspotModel, selected_item_id: str | None = None)` carrying the full interaction payload so `InteractionCoordinator` requires zero UI knowledge.
 - In `src/pacframework/core/events/cutscene.py` (or `system.py`):
   - Add `CutsceneStartRequestedEvent(cutscene_id: str, steps: list[Any] | None = None)`.
 - In `src/pacframework/core/events/system.py`:
@@ -157,31 +157,42 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
 #### Source Code Changes
 
 - [x] `src/pacframework/core/events/scene.py`
-- [ ] `src/pacframework/core/events/interaction.py`
+- [x] `src/pacframework/core/events/interaction.py`
 - [ ] `src/pacframework/core/events/cutscene.py`
 - [ ] `src/pacframework/core/events/system.py`
 - [x] `src/pacframework/presentation/coordinators/audio_coordinator.py`
 - [x] `src/pacframework/presentation/coordinators/scene_coordinator.py`
-- [ ] `src/pacframework/presentation/coordinators/interaction_coordinator.py`
+- [x] `src/pacframework/presentation/coordinators/interaction_coordinator.py`
 - [ ] `src/pacframework/presentation/coordinators/save_load_coordinator.py`
 - [ ] `src/pacframework/presentation/coordinators/narrative_coordinator.py`
 - [ ] `src/pacframework/presentation/coordinators/window_coordinator.py`
 - [ ] `src/pacframework/presentation/coordinators/render_pipeline.py`
-- [ ] `src/pacframework/presentation/ui/scene_section.py`
-- [ ] `src/pacframework/presentation/views/gameplay_view.py`
+- [x] `src/pacframework/presentation/ui/scene_section.py`
+- [x] `src/pacframework/presentation/views/gameplay_view.py`
 - [ ] `src/pacframework/core/registries/hotspot_action.py`
 
 #### Test Code Changes
 
-- [x] Unit tests for new events and coordinator subscriptions under `tests/functional/presentation/coordinators/` and `tests/functional/core/events/`
+- [x] Unit tests for new events and coordinator subscriptions under `tests/functional/unit/pacframework/presentation/coordinators/`, `tests/functional/unit/pacframework/presentation/ui/`, and `tests/functional/unit/pacframework/core/events/`
 
 ### 3. Execution Log / Notes
 
 - **WP1 Completed:**
-  - Enriched `SceneChangedEvent` with `scene: SceneModel | None = None` in `src/pacframework/core/events/scene.py`.
+  - Enriched `SceneChangedEvent` with strictly non-optional `scene: SceneModel` in `src/pacframework/core/events/scene.py`.
   - Removed direct synchronous call `view.audio_coordinator.apply_scene_audio(scene=scene)` from `SceneTransitionCoordinator.change_scene()`.
+  - Enforced strict non-optional `event_bus: EventBus` dependency in `SceneTransitionCoordinator.__init__`, eliminating pseudo-optional fallback.
   - Subscribed `GameplayAudioCoordinator` to `SceneChangedEvent` to reactively trigger `apply_scene_audio(scene=event.scene)`.
-  - Updated tests in `test_scene_coordinator.py`, `test_audio_coordinator.py`, and `test_scene.py`. All 13 tests pass.
+  - Updated unit tests in `test_scene_coordinator.py`, `test_audio_coordinator.py`, and `test_scene.py`. All 47 coordinator and view tests pass. Ruff and Pyright pass with 0 errors.
+
+- **WP2 Completed:**
+  - Defined `HotspotClickedEvent(hotspot: HotspotModel, selected_item_id: str | None = None)` in `src/pacframework/core/events/interaction.py` and exported it in `pacframework.core.events`.
+  - Removed direct callback property `self.on_hotspot_action` from `SceneSection`.
+  - Updated `SceneSection.on_mouse_press` to publish `HotspotClickedEvent` to `self.event_bus`.
+  - Subscribed `InteractionCoordinator` to `HotspotClickedEvent` to process hotspot interactions reactively, making `event_bus: EventBus` strictly non-optional.
+  - Aligned parameter naming across `InteractionCoordinator` and `SceneSection` with `selected_item_id` (matching `InventoryUI` and `ItemSelectedEvent`).
+  - Added subscription in `SceneSection` for `ClearSelectedItemRequestedEvent` to reactively clear `self.selected_item_id`.
+  - Removed manual lambda wiring `self.scene_section.on_hotspot_action = ...` from `PACGameplayView`.
+  - Updated unit tests in `test_scene_section.py`, `test_interaction_coordinator.py`, `test_gameplay_view_audio.py`, and `test_interaction.py`. All 57 targeted tests pass; Ruff and Pyright clean with 0 errors.
 
 ---
 

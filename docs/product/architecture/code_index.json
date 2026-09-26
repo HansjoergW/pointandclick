@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-25T07:38:20.590754+00:00",
+  "generated_at": "2026-09-26T08:06:40.251196+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -260,7 +260,7 @@
     "src/pacframework/core/events/__init__.py": {
       "summary": "Core events package — strongly-typed pub/sub event bus and domain event definitions.",
       "layer": "core",
-      "hash": "sha256:4868940cb393aeaa6ce25f85a94a0b56795f4f52ae61e329db4e271550a8bf0d",
+      "hash": "sha256:59794501a0765ff68be319ac8a389d537e94e7ad480c775ffceb95bdce4a4365",
       "symbols": [
         "CameraResetRequestedEvent",
         "CameraZoomRequestedEvent",
@@ -270,6 +270,7 @@
         "EventHandlerType",
         "GameLoadedEvent",
         "GameSavedEvent",
+        "HotspotClickedEvent",
         "HotspotInteractedEvent",
         "ItemSelectedEvent",
         "LoadGameRequestedEvent",
@@ -305,8 +306,9 @@
     "src/pacframework/core/events/interaction.py": {
       "summary": "Interaction and hotspot event definitions.",
       "layer": "core",
-      "hash": "sha256:2ea4ef5d4eaaeefc6dffcd28fb96d394c526ba959a334c3515a072afb986c073",
+      "hash": "sha256:0ff386afecf32e831928c92efc40cdd17702fa70026af388b568b43d3c49a249",
       "symbols": [
+        "HotspotClickedEvent",
         "HotspotInteractedEvent"
       ]
     },
@@ -330,7 +332,7 @@
     "src/pacframework/core/events/scene.py": {
       "summary": "Scene-related event definitions.",
       "layer": "core",
-      "hash": "sha256:144404a66f99bd4f3457c9257c35f1a45cbae9cecfdeb91545a4f2dd17b80437",
+      "hash": "sha256:d19425a97d6c9deb01f6bc0cdb6531eb4f9645f36b3ab3ba2950261080cd453d",
       "symbols": [
         "SceneChangeRequestedEvent",
         "SceneChangedEvent"
@@ -974,7 +976,7 @@
     "src/pacframework/presentation/coordinators/audio_coordinator.py": {
       "summary": "Coordinator for gameplay audio tracks, crossfading, preloading and spatial audio emitters.",
       "layer": "presentation",
-      "hash": "sha256:7367770aafc2ba23ebf8a4b49f7bbf3bc296947e7f30de6334d6fb70b94ffbc3",
+      "hash": "sha256:cc1f79390458a70e834e8e774e41bc52bd838d0d29cdad65656db25138ea3174",
       "symbols": [
         "GameplayAudioCoordinator"
       ]
@@ -982,7 +984,7 @@
     "src/pacframework/presentation/coordinators/interaction_coordinator.py": {
       "summary": "Coordinator for hotspot action resolution, fallback dialogs and registry dispatching.",
       "layer": "presentation",
-      "hash": "sha256:8b4004d1633766b3b527de1163b6eee1314870ae957850ac73cb4db1fd6bb12c",
+      "hash": "sha256:f1df643eba36fb710f86356649782ddc0c57dcb3f9b7c0c8fd6d61fd3e6a2d93",
       "symbols": [
         "InteractionCoordinator"
       ]
@@ -1014,7 +1016,7 @@
     "src/pacframework/presentation/coordinators/scene_coordinator.py": {
       "summary": "Coordinator for scene navigation, entrances, camera bounds and initial cutscenes.",
       "layer": "presentation",
-      "hash": "sha256:89b555aeb35695330f809b09e6f17359258821a77134e603a3bdbb0e5785b182",
+      "hash": "sha256:7833f70cfe50745f1c3aa7a8c1aa3f95c63085eddaa4d0550789d856d6095f94",
       "symbols": [
         "SceneTransitionCoordinator"
       ]
@@ -1176,7 +1178,7 @@
     "src/pacframework/presentation/ui/scene_section.py": {
       "summary": "Scene Section — Manages scene rendering and interaction within an Arcade View.",
       "layer": "presentation",
-      "hash": "sha256:62c4eb3e41cc2cd7a684e540444a59998e69c66a9d095437c14ede3214463c91",
+      "hash": "sha256:472cd1c2d34503ab5639ab5be6938ac245ad3d0f225bf1508161bb8b031a0369",
       "symbols": [
         "SceneSection"
       ]
@@ -1201,7 +1203,7 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:eb26d18c6c4c0e78bb12ec7b2d80b45bd9e1c728a8956bd67292b01914bf7244",
+      "hash": "sha256:400db6518ba35fba1e67b67c6f9cb19f92fff9cfd200a192d9860a0675678c09",
       "symbols": [
         "PACGameplayView"
       ]

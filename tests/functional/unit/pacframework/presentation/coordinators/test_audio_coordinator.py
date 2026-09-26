@@ -6,6 +6,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from pacframework.core.events.bus import EventBus
+from pacframework.core.events.scene import SceneChangedEvent
 from pacframework.core.navigation.geometry import Point
 from pacframework.presentation.coordinators.audio_coordinator import GameplayAudioCoordinator
 
@@ -63,4 +64,25 @@ def test_audio_coordinator_update_positional_emitters(mock_view: MagicMock) -> N
         camera_center_x=400.0,
         half_viewport_width=400.0,
         entity_positions={"npc": Point(x=200.0, y=100.0)},
+    )
+
+
+def test_audio_coordinator_handles_scene_changed_event(mock_view: MagicMock) -> None:
+    event_bus = EventBus()
+    _coord = GameplayAudioCoordinator(view=mock_view, event_bus=event_bus)
+    mock_scene = MagicMock()
+    mock_scene.audio.music = "reactive_theme.ogg"
+    mock_scene.audio.ambience = None
+    mock_scene.audio.emitters = []
+
+    event_bus.publish(
+        event=SceneChangedEvent(
+            old_scene_id="old_room",
+            new_scene_id="new_room",
+            scene=mock_scene,
+        )
+    )
+
+    mock_view.audio.play_music.assert_called_once_with(
+        file_path=Path("/assets/reactive_theme.ogg"), loop=True, crossfade_sec=1.0
     )

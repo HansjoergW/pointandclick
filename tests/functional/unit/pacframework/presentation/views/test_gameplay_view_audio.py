@@ -146,7 +146,7 @@ def test_gameplay_view_fallback_item_plays_failure_sound(
     )
 
     # Use incompatible item key_secondary
-    view.interaction_coordinator.handle_hotspot_action(hotspot=hotspot, selected_item="key_secondary")
+    view.interaction_coordinator.handle_hotspot_action(hotspot=hotspot, selected_item_id="key_secondary")
 
     # Verify failure sound was played
     played_files = [rec["file_path"].name for rec in audio_driver.played_history]

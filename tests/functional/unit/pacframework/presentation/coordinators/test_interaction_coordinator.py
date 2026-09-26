@@ -7,6 +7,7 @@ import pytest
 from pacframework.core.events import (
     ClearSelectedItemRequestedEvent,
     EventBus,
+    HotspotClickedEvent,
     TriggerDialogRequestedEvent,
 )
 from pacframework.core.navigation.geometry import Point, Polygon
@@ -32,7 +33,7 @@ def test_interaction_coordinator_resolves_selected_item_action(mock_view: MagicM
         actions={"use_item_brass_key": "ink:unlock_door", "look": "ink:look_door"},
     )
 
-    payload = coord.resolve_hotspot_action_payload(hotspot=hotspot, selected_item="brass_key")
+    payload = coord.resolve_hotspot_action_payload(hotspot=hotspot, selected_item_id="brass_key")
     assert payload == "ink:unlock_door"
     event_bus.publish.assert_called_once()
     assert isinstance(event_bus.publish.call_args.kwargs["event"], ClearSelectedItemRequestedEvent)
@@ -48,7 +49,7 @@ def test_interaction_coordinator_handles_fallback_item_use(mock_view: MagicMock)
         actions={"look": "ink:look_door"},
     )
 
-    payload = coord.resolve_hotspot_action_payload(hotspot=hotspot, selected_item="wrong_key")
+    payload = coord.resolve_hotspot_action_payload(hotspot=hotspot, selected_item_id="wrong_key")
     assert payload is None
     assert event_bus.publish.call_count == 2
     events_published = [call.kwargs["event"] for call in event_bus.publish.call_args_list]
@@ -64,7 +65,8 @@ def test_interaction_coordinator_handles_fallback_item_use(mock_view: MagicMock)
 def test_interaction_coordinator_execute_and_handle(mock_view: MagicMock) -> None:
     mock_context = MagicMock()
     mock_view.context = mock_context
-    coord = InteractionCoordinator(view=mock_view)
+    mock_bus = MagicMock(spec=EventBus)
+    coord = InteractionCoordinator(view=mock_view, event_bus=mock_bus)
     hotspot = HotspotModel(
         id="chest",
         name="Treasure Chest",
@@ -77,4 +79,30 @@ def test_interaction_coordinator_execute_and_handle(mock_view: MagicMock) -> Non
         action_payload="ink:open_chest",
         context=mock_context,
         speaker_name="Treasure Chest",
+    )
+
+
+def test_interaction_coordinator_subscribes_to_hotspot_clicked_event(mock_view: MagicMock) -> None:
+    mock_context = MagicMock()
+    mock_view.context = mock_context
+    event_bus = EventBus()
+    _coord = InteractionCoordinator(view=mock_view, event_bus=event_bus)
+    hotspot = HotspotModel(
+        id="lever",
+        name="Rusty Lever",
+        polygon=Polygon(vertices=[Point(x=0.0, y=0.0), Point(x=5.0, y=0.0), Point(x=5.0, y=5.0)]),
+        actions={"pull": "ink:pull_lever"},
+    )
+
+    event_bus.publish(
+        event=HotspotClickedEvent(
+            hotspot=hotspot,
+            selected_item_id=None,
+        )
+    )
+
+    mock_view.hotspot_action_registry.dispatch.assert_called_once_with(
+        action_payload="ink:pull_lever",
+        context=mock_context,
+        speaker_name="Rusty Lever",
     )

@@ -160,9 +160,6 @@ class PACGameplayView(arcade.View):
             camera_controller=self.camera_controller,
             event_bus=self.event_bus,
         )
-        self.scene_section.on_hotspot_action = lambda hotspot, item=None: (
-            self.interaction_coordinator.handle_hotspot_action(hotspot=hotspot, selected_item=item)
-        )
         self._register_sections_headless_safe()
 
     def _register_sections_headless_safe(self) -> None:
