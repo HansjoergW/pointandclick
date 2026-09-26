@@ -132,6 +132,25 @@ class PACGameConfig(BaseModel):
         """Fallback action payload for invalid item uses."""
         return self.gameplay.fallback_use_item_payload
 
+    def resolve_asset_path(self, *, path_str: str) -> Path:
+        """Resolve a relative or absolute asset path against the configured root assets directory.
+
+        Args:
+            path_str: String path to an asset (absolute, relative to assets_dir, or containing assets_dir prefix).
+
+        Returns:
+            Resolved absolute or assets_dir-relative Path.
+        """
+        p = Path(path_str)
+        if p.is_absolute():
+            return p
+        root_name = self.assets_dir.name
+        if p.parts and p.parts[0] == root_name:
+            candidate = self.assets_dir.parent / p
+            if candidate.exists():
+                return candidate
+        return self.assets_dir / p
+
     def get_window_config(self) -> WindowConfig:
         """Extract WindowConfig subset.
 

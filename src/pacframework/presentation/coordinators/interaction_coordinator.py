@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 from pacframework.core.events import (
@@ -38,18 +37,6 @@ class InteractionCoordinator:
             event_type=HotspotClickedEvent,
             handler=self._handle_hotspot_clicked,
         )
-
-    def _resolve_audio_path(self, *, path_str: str) -> Path:
-        """Resolve an audio file path relative to assets directory."""
-        p = Path(path_str)
-        if p.is_absolute():
-            return p
-        root_name = self.context.config.assets_dir.name
-        if p.parts and p.parts[0] == root_name:
-            candidate = self.context.config.assets_dir.parent / p
-            if candidate.exists():
-                return candidate
-        return self.context.config.assets_dir / p
 
     def _handle_hotspot_clicked(self, *, event: HotspotClickedEvent) -> None:
         """Handle incoming HotspotClickedEvent from EventBus."""
@@ -87,7 +74,9 @@ class InteractionCoordinator:
                     and self.context.config.audio is not None
                     and self.context.config.audio.action_failed_sound
                 ):
-                    sound_path = self._resolve_audio_path(path_str=self.context.config.audio.action_failed_sound)
+                    sound_path = self.context.config.resolve_asset_path(
+                        path_str=self.context.config.audio.action_failed_sound
+                    )
                     self.context.audio.play_sfx(file_path=sound_path)
                 self.event_bus.publish(
                     event=TriggerDialogRequestedEvent(

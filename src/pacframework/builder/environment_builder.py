@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from pacframework.core.audio import AudioManager
@@ -296,18 +295,6 @@ class GameEnvironmentBuilder:
         return PlayerCharacterEntity(position=Point(x=start_x, y=start_y), animator=animator)
 
     @classmethod
-    def _resolve_audio_path(cls, *, config: PACGameConfig, path_str: str) -> Path:
-        p = Path(path_str)
-        if p.is_absolute():
-            return p
-        root_name = config.assets_dir.name
-        if p.parts and p.parts[0] == root_name:
-            candidate = config.assets_dir.parent / p
-            if candidate.exists():
-                return candidate
-        return config.assets_dir / p
-
-    @classmethod
     def _build_ui(
         cls,
         *,
@@ -369,9 +356,7 @@ class GameEnvironmentBuilder:
                 on_load=lambda: context.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.LOAD)),
                 on_pause=lambda: context.event_bus.publish(event=TogglePauseRequestedEvent()),
                 on_action_sound=lambda: (
-                    context.audio.play_ui(
-                        file_path=cls._resolve_audio_path(config=config, path_str=config.audio.ui_click_sound)
-                    )
+                    context.audio.play_ui(file_path=config.resolve_asset_path(path_str=config.audio.ui_click_sound))
                     if context.audio and config.audio.ui_click_sound
                     else None
                 ),

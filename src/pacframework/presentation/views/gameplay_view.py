@@ -1,7 +1,6 @@
 """PACGameplayView — Core gameplay orchestration view in the PAC Framework."""
 
 import logging
-from pathlib import Path
 
 import arcade
 
@@ -198,17 +197,6 @@ class PACGameplayView(arcade.View):
         if self.player:
             self.camera_controller.set_target(target=self.player)
         self.camera_controller.reset_zoom(duration=event.duration)
-
-    def _resolve_audio_path(self, *, path_str: str) -> Path:
-        p = Path(path_str)
-        if p.is_absolute():
-            return p
-        root_name = self.config.assets_dir.name
-        if p.parts and p.parts[0] == root_name:
-            candidate = self.config.assets_dir.parent / p
-            if candidate.exists():
-                return candidate
-        return self.config.assets_dir / p
 
     def setup(self, *, starting_scene: str | None = None) -> None:
         """Initialize starting scene state, initial inventory items, preload audio, and load Ink story.

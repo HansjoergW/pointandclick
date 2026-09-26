@@ -55,18 +55,6 @@ class GameplayAudioCoordinator:
             handler=self._handle_scene_changed,
         )
 
-    def _resolve_audio_path(self, *, path_str: str) -> Path:
-        """Resolve an audio file path relative to assets directory."""
-        p = Path(path_str)
-        if p.is_absolute():
-            return p
-        root_name = self.config.assets_dir.name
-        if p.parts and p.parts[0] == root_name:
-            candidate = self.config.assets_dir.parent / p
-            if candidate.exists():
-                return candidate
-        return self.config.assets_dir / p
-
     def _handle_pause_state_changed(self, *, event: PauseStateChangedEvent) -> None:
         """Mute or unmute master audio bus upon pause state change."""
         self.audio.set_channel_muted(bus=AudioBus.MASTER, muted=event.is_paused)
@@ -83,16 +71,16 @@ class GameplayAudioCoordinator:
         preload_list: list[Path] = []
         if self.config.audio.preload_sounds:
             for snd in self.config.audio.preload_sounds:
-                preload_list.append(self._resolve_audio_path(path_str=snd))
+                preload_list.append(self.config.resolve_asset_path(path_str=snd))
 
         if self.config.audio.ui_click_sound:
-            preload_list.append(self._resolve_audio_path(path_str=self.config.audio.ui_click_sound))
+            preload_list.append(self.config.resolve_asset_path(path_str=self.config.audio.ui_click_sound))
 
         if self.config.audio.puzzle_solved_sound:
-            preload_list.append(self._resolve_audio_path(path_str=self.config.audio.puzzle_solved_sound))
+            preload_list.append(self.config.resolve_asset_path(path_str=self.config.audio.puzzle_solved_sound))
 
         if self.config.audio.action_failed_sound:
-            preload_list.append(self._resolve_audio_path(path_str=self.config.audio.action_failed_sound))
+            preload_list.append(self.config.resolve_asset_path(path_str=self.config.audio.action_failed_sound))
 
         if preload_list:
             self.audio.preload_sounds(file_paths=preload_list)
@@ -107,10 +95,10 @@ class GameplayAudioCoordinator:
         music_config = scene.audio.music if scene.audio is not None else None
         if music_config:
             if isinstance(music_config, str):
-                music_path = self._resolve_audio_path(path_str=music_config)
+                music_path = self.config.resolve_asset_path(path_str=music_config)
                 self.audio.play_music(file_path=music_path, loop=True, crossfade_sec=1.0)
             else:
-                music_path = self._resolve_audio_path(path_str=music_config.file)
+                music_path = self.config.resolve_asset_path(path_str=music_config.file)
                 self.audio.play_music(
                     file_path=music_path,
                     loop=music_config.loop,
@@ -119,7 +107,7 @@ class GameplayAudioCoordinator:
                     crossfade_sec=max(music_config.fade_in_sec, 1.0),
                 )
         elif scene.bgm:
-            music_path = self._resolve_audio_path(path_str=scene.bgm)
+            music_path = self.config.resolve_asset_path(path_str=scene.bgm)
             self.audio.play_music(file_path=music_path, loop=True, crossfade_sec=1.0)
         else:
             self.audio.stop_music(fade_out_sec=1.0)
@@ -128,10 +116,10 @@ class GameplayAudioCoordinator:
         ambience_config = scene.audio.ambience if scene.audio is not None else None
         if ambience_config:
             if isinstance(ambience_config, str):
-                amb_path = self._resolve_audio_path(path_str=ambience_config)
+                amb_path = self.config.resolve_asset_path(path_str=ambience_config)
                 self.audio.play_ambience(file_path=amb_path, loop=True, fade_in_sec=1.0)
             else:
-                amb_path = self._resolve_audio_path(path_str=ambience_config.file)
+                amb_path = self.config.resolve_asset_path(path_str=ambience_config.file)
                 self.audio.play_ambience(
                     file_path=amb_path,
                     loop=ambience_config.loop,
@@ -145,7 +133,7 @@ class GameplayAudioCoordinator:
         self.audio.clear_emitters()
         emitters_config = scene.audio.emitters if scene.audio is not None else []
         for em in emitters_config:
-            resolved_file = str(self._resolve_audio_path(path_str=em.file))
+            resolved_file = str(self.config.resolve_asset_path(path_str=em.file))
             em_resolved = em.model_copy(update={"file": resolved_file})
             self.audio.register_emitter(emitter=em_resolved)
 

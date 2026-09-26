@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-26T08:37:43.013535+00:00",
+  "generated_at": "2026-09-26T08:47:56.052667+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -857,7 +857,7 @@
     "tests/functional/unit/pacframework/core/engine/test_game_config.py": {
       "summary": "Unit tests for top-level PACGameConfig parsing, file loading, and sub-config extraction.",
       "category": "unit",
-      "hash": "sha256:c0998352deb0e65d8521c2863bff3a520afbdc050192b235d1ed463bfcd3345c",
+      "hash": "sha256:c979a7b0040cc70b194f006602af10b43c524e40f65f4c63832a11c3bc7dfd95",
       "compliance_rules": [],
       "test_cases": [
         "test_pac_game_config_from_dict_structured",
@@ -865,7 +865,8 @@
         "test_pac_game_config_from_file_missing_file",
         "test_pac_game_config_get_sub_configs",
         "test_pac_game_config_missing_assets_dir",
-        "test_pac_game_config_rejects_flat_dict"
+        "test_pac_game_config_rejects_flat_dict",
+        "test_pac_game_config_resolve_asset_path"
       ]
     },
     "tests/functional/unit/pacframework/core/engine/test_gameplay_config.py": {
@@ -1570,7 +1571,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_audio_coordinator.py": {
       "summary": "Unit tests for GameplayAudioCoordinator.",
       "category": "unit",
-      "hash": "sha256:0cdc670eee9cc677680947eb73e058ba4a2e182ac79cfa700d50aff08b1cda5c",
+      "hash": "sha256:489bef252a8e487dde7e282382783caf1615c335e1a9fb8ebe0ea321adb8c04d",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_coordinator_apply_scene_audio_with_music_and_ambience",

@@ -182,11 +182,14 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
 - [ ] `src/pacframework/presentation/coordinators/render_pipeline.py`
 - [x] `src/pacframework/presentation/ui/scene_section.py`
 - [x] `src/pacframework/presentation/views/gameplay_view.py`
+- [x] `src/pacframework/core/engine/game_config.py`
+- [x] `src/pacframework/builder/environment_builder.py`
 - [ ] `src/pacframework/core/registries/hotspot_action.py`
 
 #### Test Code Changes
 
 - [x] Unit tests for new events and coordinator subscriptions under `tests/functional/unit/pacframework/presentation/coordinators/`, `tests/functional/unit/pacframework/presentation/ui/`, and `tests/functional/unit/pacframework/core/events/`
+- [x] Unit tests for asset resolution in `tests/functional/unit/pacframework/core/engine/test_game_config.py`
 
 ### 3. Execution Log / Notes
 
@@ -208,13 +211,20 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
   - Updated unit tests in `test_scene_section.py`, `test_interaction_coordinator.py`, `test_gameplay_view_audio.py`, and `test_interaction.py`. All 57 targeted tests pass; Ruff and Pyright clean with 0 errors.
 
 - **WP3 Completed:**
-  - Decoupled `GameplayAudioCoordinator`: injected `audio: AudioManager`, `event_bus: EventBus`, `config: PACGameConfig` directly (removed `view: PACGameplayView`). Relocated entity position resolution to `PACGameplayView._resolve_audio_entity_positions()`.
-  - Decoupled `InteractionCoordinator`: injected `context: GameContext`, `event_bus: EventBus` directly (removed `view: PACGameplayView`). Implemented local `_resolve_audio_path` helper via `context.config`.
+  - Decoupled `GameplayAudioCoordinator`: injected `context: GameContext`, `event_bus: EventBus`, `camera_controller: CameraControllerProtocol`, and `drawing_position_provider` (removed `view: PACGameplayView`). Relocated entity position resolution into `GameplayAudioCoordinator` and `SceneSection.get_drawing_positions()`.
+  - Decoupled `InteractionCoordinator`: injected `context: GameContext`, `event_bus: EventBus` directly (removed `view: PACGameplayView`).
   - Decoupled `WindowLifecycleCoordinator`: injected `ui_manager`, `input_action_registry`, `event_bus`, `viewport_coordinator`, and `window` directly (removed `view: PACGameplayView`).
   - Decoupled `NarrativeCoordinator`: injected `context: GameContext`, `event_bus: EventBus`, `dialog_ui: DialogUIProtocol` directly (removed `view: PACGameplayView`). Delegated condition variable evaluation to `context.evaluate_condition_variable`.
-  - Updated `PACGameplayView` instantiation and `on_update` emitter updates.
+  - Updated `PACGameplayView` instantiation and `on_update` emitter updates (`scene_section.update` and `audio_coordinator.update_positional_emitters`).
   - Updated all unit tests in `test_audio_coordinator.py`, `test_interaction_coordinator.py`, `test_window_coordinator.py`, and `test_narrative_coordinator.py`.
   - All 128 tests in `tests/functional/unit/pacframework/presentation/` passed. Ruff format and check clean, Pyright type check clean (0 errors).
+
+- **WP4 Completed:**
+  - Added canonical `resolve_asset_path(self, *, path_str: str) -> Path` to `PACGameConfig` in `src/pacframework/core/engine/game_config.py`.
+  - Eliminated redundant `_resolve_audio_path` methods across `GameplayAudioCoordinator`, `InteractionCoordinator`, `EnvironmentBuilder`, and `PACGameplayView`.
+  - Refactored all sound loading to invoke `config.resolve_asset_path(path_str=...)`.
+  - Added unit test `test_pac_game_config_resolve_asset_path` in `test_game_config.py` verifying absolute, relative, and root-prefixed paths.
+  - Verified architecture compliance in `test_event_driven_architecture.py`. All 21 targeted unit and compliance tests pass. Ruff and Pyright clean with 0 errors.
 
 ---
 
