@@ -2,7 +2,7 @@
 id: TASK-132
 title: Decouple Subsystems and Coordinators via EventBus
 type: task
-status: planned
+status: ready_to_implement
 task_type: REFACTORING
 description: Eliminate direct synchronous cross-coordinator and receiver-to-sender calls by introducing missing EventBus events for audio scene changes, hotspot clicks, cutscenes, and reactive state restoration.
 tags: [task, eventbus, pubsub, decoupling, coordinators, events]
@@ -16,7 +16,7 @@ references:
 # TASK-132: Decouple Subsystems and Coordinators via EventBus
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement: None
@@ -52,6 +52,7 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
 - [ ] `SaveLoadCoordinator` publishes `GameLoadedEvent` carrying state information, allowing `Inventory` and `InkRunner` (or their dedicated coordinators) to react rather than having `SaveLoadCoordinator` reach into every subsystem.
 - [ ] **Eliminate Bidirectional View References:** Coordinators (`GameplayAudioCoordinator`, `InteractionCoordinator`, `NarrativeCoordinator`, `WindowLifecycleCoordinator`, `SceneTransitionCoordinator`) no longer take a monolithic `view: PACGameplayView` in `__init__`. Instead, they depend strictly on their respective focused interfaces/managers (`audio`, `scene_manager`, `event_bus`, etc.) and the `EventBus`.
 - [ ] All new events are dataclasses with `frozen=True, kw_only=True` exported under `pacframework.core.events`.
+- [ ] **Eliminate Forwarding Shims in `PACGameplayView`:** Remove pure pass-through properties/methods (`gui_camera`, `world_camera`, `virtual_width`, `virtual_height`, `viewport_rect`, `_setup_cameras`) on `PACGameplayView`. Consumers (e.g. `GameplayRenderPipeline`, `SceneSection`) access `viewport_coordinator` directly or receive their required parameters explicitly.
 - [ ] Full test coverage (>90%) is preserved and `run_qa.py` passes with 0 errors.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -118,7 +119,17 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
   - **Tests:**
     - `tests/functional/presentation/coordinators/test_save_load_coordinator.py`
 
-- **WP6: Quality Gate & Dependency Graph Verification**
+- **WP6: Eliminate Pure Forwarding Shims on `PACGameplayView`**
+  - **Objective:** Remove pure delegating properties (`virtual_width`, `virtual_height`, `viewport_rect`, `world_camera`, `gui_camera`) and internal shims (`_setup_cameras`) from `PACGameplayView`.
+  - **Source:**
+    - `src/pacframework/presentation/views/gameplay_view.py` (Delete forwarding properties, initialize `SceneSection` with `viewport_coordinator.virtual_width`, direct `on_resize` to `viewport_coordinator.setup_cameras()`)
+    - `src/pacframework/presentation/coordinators/render_pipeline.py` (Access cameras via `view.viewport_coordinator.world_camera` / `gui_camera` or inject `viewport_coordinator`)
+    - `src/pacframework/presentation/coordinators/scene_coordinator.py` (Access camera/viewport via focused dependencies)
+  - **Tests:**
+    - `tests/functional/presentation/views/test_gameplay_view.py`
+    - `tests/functional/presentation/coordinators/test_render_pipeline.py`
+
+- **WP7: Quality Gate & Dependency Graph Verification**
   - Run full QA gate: `poetry run python run_qa.py`.
   - Regenerate dependency graph: `poetry run python scripts/generate_interactive_graph.py` and verify in browser that bidirectional cycles between `gameplay_view` and coordinators are gone.
   - Verify indices: `poetry run python scripts/update_code_index.py` and `scripts/update_test_index.py`.
@@ -141,6 +152,10 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
 - [ ] `src/pacframework/presentation/coordinators/audio_coordinator.py`
 - [ ] `src/pacframework/presentation/coordinators/scene_coordinator.py`
 - [ ] `src/pacframework/presentation/coordinators/interaction_coordinator.py`
+- [ ] `src/pacframework/presentation/coordinators/save_load_coordinator.py`
+- [ ] `src/pacframework/presentation/coordinators/narrative_coordinator.py`
+- [ ] `src/pacframework/presentation/coordinators/window_coordinator.py`
+- [ ] `src/pacframework/presentation/coordinators/render_pipeline.py`
 - [ ] `src/pacframework/presentation/ui/scene_section.py`
 - [ ] `src/pacframework/presentation/views/gameplay_view.py`
 - [ ] `src/pacframework/core/registries/hotspot_action.py`
