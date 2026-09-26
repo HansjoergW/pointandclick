@@ -16,6 +16,7 @@ references:
 # TASK-132: Decouple Subsystems and Coordinators via EventBus
 
 ## metadata
+
 - **Status:** READY_TO_IMPLEMENT
 - **Task Type:** REFACTORING
 - **References:**
@@ -29,7 +30,9 @@ references:
   - **Execution Logs Archive:** [TASK-132-logs.zip](./TASK-132-logs.zip)
 
 ## Mandatory Task Guardrails (Non-Negotiable)
+
 - 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Pseudo-Optional Dependencies (Strict Canonical Injection):** Do NOT replace references to `PACGameplayView` with loose optional parameters (`| None = None`). Subsystems, registries, and managers required at runtime must be injected as strictly required (non-optional) parameters or passed via `context: GameContext` cleanly. Only truly optional configurations (e.g., `loc: LocalizationManager | None = None` when localization is disabled) may be nullable.
 - 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
 - 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
 - 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
@@ -42,30 +45,35 @@ references:
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
+
 Decouple coordinators, UI sections, and action registries from direct cross-object and receiver-to-sender calls. Currently, several components circumvent the `EventBus`: `SceneTransitionCoordinator` calls `view.audio_coordinator.apply_scene_audio()` directly, `SceneSection` invokes `interaction_coordinator.handle_hotspot_action()` via an ad-hoc callback, action registries call `cutscene_runner` or `audio` directly, and `SaveLoadCoordinator` directly mutates `inventory` and `ink_runner`.
 Crucially, all coordinators currently maintain a bidirectional dependency on `PACGameplayView` (`self.view = view`), creating tight circular coupling and preventing isolated testing. By introducing typed events (`HotspotClickedEvent`, `CutsceneStartRequestedEvent`, enriched `SceneChangedEvent`, and reactive `GameLoadedEvent` handling) and replacing monolithic `view` injection with narrow, focused protocols or specific manager dependencies, components become truly decoupled and modular.
 
 ### 2. Functional & Technical Acceptance Criteria
+
 - [ ] `SceneTransitionCoordinator` does NOT invoke `view.audio_coordinator.apply_scene_audio()` directly. `GameplayAudioCoordinator` subscribes to `SceneChangedEvent` (or a dedicated event carrying `SceneModel` or scene ID) and updates its music/ambience/emitters reactively.
 - [ ] `SceneSection` does NOT require a direct callback closure to `interaction_coordinator.handle_hotspot_action()`. Clicking a hotspot publishes `HotspotClickedEvent` to the `EventBus`, and `InteractionCoordinator` subscribes to it.
 - [ ] Action registries (`hotspot_action.py`) dispatch `CutsceneStartRequestedEvent` rather than invoking `context.cutscene_runner.start_cutscene()` directly.
 - [ ] `SaveLoadCoordinator` publishes `GameLoadedEvent` carrying state information, allowing `Inventory` and `InkRunner` (or their dedicated coordinators) to react rather than having `SaveLoadCoordinator` reach into every subsystem.
-- [ ] **Eliminate Bidirectional View References:** Coordinators (`GameplayAudioCoordinator`, `InteractionCoordinator`, `NarrativeCoordinator`, `WindowLifecycleCoordinator`, `SceneTransitionCoordinator`) no longer take a monolithic `view: PACGameplayView` in `__init__`. Instead, they depend strictly on their respective focused interfaces/managers (`audio`, `scene_manager`, `event_bus`, etc.) and the `EventBus`.
+- [ ] **Eliminate Bidirectional View References:** Coordinators (`GameplayAudioCoordinator`, `InteractionCoordinator`, `NarrativeCoordinator`, `WindowLifecycleCoordinator`, `SceneTransitionCoordinator`) no longer take a monolithic `view: PACGameplayView` in `__init__`. Instead, they depend strictly on their respective focused primary interfaces/managers, `context: GameContext`, and the `EventBus`.
+- [ ] **Rich Events & Event-Driven Context Over Constructor Clutter:** Information required dynamically by coordinators (e.g., active scene models, interaction context, audio emitter update data) must be carried directly by typed domain/lifecycle events or accessible via semantic query methods on the event, rather than hoarding loose subsystem references in coordinator constructors.
+- [ ] **No Pseudo-Optional Dependencies (Strict Canonical Injection):** Mandatory runtime dependencies in coordinators must NOT be typed as optional (`| None = None`) merely to simplify testing or instantiation. If a subsystem or manager is required for the coordinator's operation, it must be injected as a mandatory parameter or accessed via the canonical `context: GameContext`. Only truly optional features (e.g. `loc: LocalizationManager | None = None` when localization is disabled) may be optional.
 - [ ] All new events are dataclasses with `frozen=True, kw_only=True` exported under `pacframework.core.events`.
 - [ ] **Eliminate Forwarding Shims in `PACGameplayView`:** Remove pure pass-through properties/methods (`gui_camera`, `world_camera`, `virtual_width`, `virtual_height`, `viewport_rect`, `_setup_cameras`) on `PACGameplayView`. Consumers (e.g. `GameplayRenderPipeline`, `SceneSection`) access `viewport_coordinator` directly or receive their required parameters explicitly.
 - [ ] Full test coverage (>90%) is preserved and `run_qa.py` passes with 0 errors.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
-#### Data Model Changes (New & Enriched Events)
+#### Data Model Changes (Rich & Contextual Events)
+
 - In `src/pacframework/core/events/scene.py`:
-  - Enrich `SceneChangedEvent` with `scene: SceneModel | None = None` so listeners (such as `GameplayAudioCoordinator`) receive scene audio configurations without re-querying `scene_manager`.
+  - Enrich `SceneChangedEvent` with `scene: SceneModel | None = None` (with helper accessors for audio/scenery if needed), allowing listeners such as `GameplayAudioCoordinator` to receive scene audio configurations reactively without maintaining references to `SceneManager`.
 - In `src/pacframework/core/events/interaction.py`:
-  - Add `HotspotClickedEvent(hotspot: HotspotModel, selected_item: str | None = None)`.
+  - Add `HotspotClickedEvent(hotspot: HotspotModel, selected_item: str | None = None)` carrying the full interaction payload so `InteractionCoordinator` requires zero UI knowledge.
 - In `src/pacframework/core/events/cutscene.py` (or `system.py`):
   - Add `CutsceneStartRequestedEvent(cutscene_id: str, steps: list[Any] | None = None)`.
 - In `src/pacframework/core/events/system.py`:
-  - Enrich `GameLoadedEvent` with `state: SaveGameDataModel | None = None` or ensure restoring components receive payload reactively.
+  - Enrich `GameLoadedEvent` with `state: SaveGameDataModel | None = None` so restoring components (inventory, narrative) react directly to the event payload.
 
 #### Work Packages (Sequential Execution)
 
@@ -90,14 +98,15 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
     - `tests/functional/presentation/ui/test_scene_section.py`
     - `tests/functional/presentation/coordinators/test_interaction_coordinator.py`
 
-- **WP3: Eliminate Bidirectional `PACGameplayView` Dependencies in Coordinators**
-  - **Objective:** Replace `view: PACGameplayView` in coordinator constructors with specific focused managers/protocols, breaking the circular dependency cycle.
-  - **Source:**
-    - `src/pacframework/presentation/coordinators/audio_coordinator.py` (Take `audio: AudioManager`, `event_bus: EventBus`, `config: PACGameConfig`)
-    - `src/pacframework/presentation/coordinators/interaction_coordinator.py` (Take `action_registry: HotspotActionRegistry`, `event_bus: EventBus`, `config: PACGameConfig`, `audio: AudioManager`)
-    - `src/pacframework/presentation/coordinators/window_coordinator.py` (Take `ui_manager: PriorityUIManager`, `input_action_registry`, `event_bus: EventBus`)
-    - `src/pacframework/presentation/coordinators/narrative_coordinator.py` (Take `ink_runner: InkRunner`, `dialog_ui`, `event_bus`, `loc: LocalizationManager`)
-    - `src/pacframework/presentation/views/gameplay_view.py` (Update coordinator instantiations)
+- **WP3: Eliminate Bidirectional `PACGameplayView` Dependencies in Coordinators (Slim Constructors & Canonical DI)**
+  - **Objective:** Replace `view: PACGameplayView` in coordinator constructors with slim, focused interfaces or canonical `context: GameContext`, delegating runtime data lookups to rich events.
+  - **Design & Rules:**
+    - *No constructor clutter / No pseudo-optional parameters:* Do not explode constructors into dozens of loose `| None = None` arguments. Mandatory runtime dependencies must be non-optional.
+    - `GameplayAudioCoordinator`: Constructor takes only primary audio services (`audio: AudioManager`, `event_bus: EventBus`, `config: PACGameConfig`). Spatial audio parameters (such as `listener_position`, `cam_center_x`, `entity_positions`) are passed directly to `update_positional_emitters(...)` during frame update or via dynamic event, rather than storing `player`, `camera_controller`, `scene_manager`, and `scene_section` permanently inside the audio coordinator.
+    - `InteractionCoordinator`: Constructor takes only `context: GameContext` (which already bundles `hotspot_action_registry`, `config`, `audio`, `event_bus`) and `event_bus: EventBus`.
+    - `WindowLifecycleCoordinator`: Constructor takes mandatory `ui_manager: PriorityUIManager`, `input_action_registry: InputActionRegistry`, `event_bus: EventBus`, `window: arcade.Window`, `viewport_coordinator: ViewportCoordinator`.
+    - `NarrativeCoordinator`: Constructor takes `dialog_ui: DialogUIProtocol`, `context: GameContext`, `event_bus: EventBus`, and optional `loc: LocalizationManager | None = None`. It accesses `ink_runner`, `ink_event_registry`, and `inventory` directly from `self.context` without duplicate loose constructor arguments.
+    - `PACGameplayView`: Instantiates all coordinators cleanly with these slim, strongly typed dependencies.
   - **Tests:**
     - `tests/functional/presentation/coordinators/test_*.py`
 
@@ -139,18 +148,20 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
+
 - [ ] The implementation aligns with the design specifications defined under "WHAT".
 - [ ] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] `src/pacframework/core/events/scene.py`
+
+- [x] `src/pacframework/core/events/scene.py`
 - [ ] `src/pacframework/core/events/interaction.py`
 - [ ] `src/pacframework/core/events/cutscene.py`
 - [ ] `src/pacframework/core/events/system.py`
-- [ ] `src/pacframework/presentation/coordinators/audio_coordinator.py`
-- [ ] `src/pacframework/presentation/coordinators/scene_coordinator.py`
+- [x] `src/pacframework/presentation/coordinators/audio_coordinator.py`
+- [x] `src/pacframework/presentation/coordinators/scene_coordinator.py`
 - [ ] `src/pacframework/presentation/coordinators/interaction_coordinator.py`
 - [ ] `src/pacframework/presentation/coordinators/save_load_coordinator.py`
 - [ ] `src/pacframework/presentation/coordinators/narrative_coordinator.py`
@@ -161,24 +172,33 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
 - [ ] `src/pacframework/core/registries/hotspot_action.py`
 
 #### Test Code Changes
-- [ ] Unit tests for new events and coordinator subscriptions under `tests/functional/presentation/coordinators/` and `tests/functional/core/events/`
+
+- [x] Unit tests for new events and coordinator subscriptions under `tests/functional/presentation/coordinators/` and `tests/functional/core/events/`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+
+- **WP1 Completed:**
+  - Enriched `SceneChangedEvent` with `scene: SceneModel | None = None` in `src/pacframework/core/events/scene.py`.
+  - Removed direct synchronous call `view.audio_coordinator.apply_scene_audio(scene=scene)` from `SceneTransitionCoordinator.change_scene()`.
+  - Subscribed `GameplayAudioCoordinator` to `SceneChangedEvent` to reactively trigger `apply_scene_audio(scene=event.scene)`.
+  - Updated tests in `test_scene_coordinator.py`, `test_audio_coordinator.py`, and `test_scene.py`. All 13 tests pass.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
+
 - [ ] **Unit Tests:** `poetry run pytest tests/functional/presentation/coordinators/ tests/functional/core/`
 - [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
+
 - [ ] Layer boundaries are respected (no direct circular coordinator dependencies).
 - [ ] Test coverage meets the framework threshold requirements (>90%).
 
 ### 3. Test & Verification Output
+
 ```bash
 # Output from run_qa.py
 ```
@@ -186,6 +206,7 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
 ---
 
 ## IV. Post-Implementation & Archiving
+
 - [ ] Zip the conversation log folder to `TASK-132-logs.zip` and place it in the same directory as this file.
 - [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
 - [ ] Commit the completed task markdown file and the zipped logs archive to version control.
