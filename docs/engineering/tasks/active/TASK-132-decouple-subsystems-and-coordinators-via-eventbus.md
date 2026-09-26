@@ -252,24 +252,48 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
   - Updated unit tests in `test_gameplay_view.py`, `test_render_pipeline.py`, `test_scene_coordinator.py`, and `test_narrative_coordinator.py`.
   - All 24 targeted tests passed; Ruff check and Pyright pass with 0 errors.
 
+- **WP8 Completed:**
+  - Ran full verification suite (`poetry run python run_qa.py`).
+  - Added unit test module `tests/functional/unit/pacframework/core/events/test_cutscene.py` to ensure all core events have mirrored unit tests (`CDE-TST-003-C-01`).
+  - Extracted viewport and camera lifecycle tests from `test_gameplay_view.py` into `test_gameplay_view_camera.py` to ensure compliance with 400-line test module limit (`CDE-TST-011-C-01`).
+  - Streamlined `SceneSection` to satisfy the 400-line source module limit (`CDE-PYT-018-C-01`) and added complete Google docstring `Args:` sections for public methods `draw_background` and `draw_foreground`.
+  - Regenerated codebase index (`code_index.json`), test codebase index (`test_index.json`), and interactive dependency graph (`dependency_graph.html`).
+  - All 11 QA checks in `run_qa.py` passed with 0 errors.
+
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
 
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/presentation/coordinators/ tests/functional/core/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/presentation/coordinators/ tests/functional/core/`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
 
-- [ ] Layer boundaries are respected (no direct circular coordinator dependencies).
-- [ ] Test coverage meets the framework threshold requirements (>90%).
+- [x] Layer boundaries are respected (no direct circular coordinator dependencies).
+- [x] Test coverage meets the framework threshold requirements (>90%).
 
 ### 3. Test & Verification Output
 
 ```bash
-# Output from run_qa.py
+========================================================================
+  SUMMARY
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

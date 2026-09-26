@@ -63,21 +63,11 @@ class SceneSection(arcade.Section):
         self.event_bus: EventBus = event_bus
         self.player_drawable: PlayerDrawable = PlayerDrawable(player=player)
         self.scene_manager.register_entity(entity_id="player", entity=player)
-        self.get_selected_item: Callable[[], str | None] | None = None
         self.selected_item_id: str | None = None
 
-        self.event_bus.subscribe(
-            event_type=ItemSelectedEvent,
-            handler=self._handle_item_selected,
-        )
-        self.event_bus.subscribe(
-            event_type=ClearSelectedItemRequestedEvent,
-            handler=self._handle_clear_selected_item,
-        )
-        self.event_bus.subscribe(
-            event_type=ToggleDebugModeRequestedEvent,
-            handler=self._handle_toggle_debug_mode,
-        )
+        self.event_bus.subscribe(event_type=ItemSelectedEvent, handler=self._handle_item_selected)
+        self.event_bus.subscribe(event_type=ClearSelectedItemRequestedEvent, handler=self._handle_clear_selected_item)
+        self.event_bus.subscribe(event_type=ToggleDebugModeRequestedEvent, handler=self._handle_toggle_debug_mode)
 
         from pacframework.core.scene.models import DrawingModel, SceneryLayerModel
 
@@ -98,13 +88,8 @@ class SceneSection(arcade.Section):
         from pathlib import Path
 
         p = Path(rel_path)
-        candidates = [
-            p,
-            Path(self.scene_manager.assets_path) / p,
-        ]
-        if len(p.parts) > 1:
-            candidates.append(Path(self.scene_manager.assets_path) / Path(*p.parts[1:]))
-
+        base = Path(self.scene_manager.assets_path)
+        candidates = [p, base / p] + ([base / Path(*p.parts[1:])] if len(p.parts) > 1 else [])
         img_path = next((c for c in candidates if c.exists()), candidates[0])
         return arcade.load_texture(img_path) if img_path.exists() else None
 
@@ -220,22 +205,18 @@ class SceneSection(arcade.Section):
                         rect = arcade.rect.LBWH(tile_x, offset_y, base_w, base_h)
                         arcade.draw_texture_rect(texture, rect)
                 else:
-                    # Single texture draw
-                    # If world_bounds exists and texture has no explicit offset, match world_bounds if appropriate
-                    draw_w = base_w
-                    draw_h = base_h
+                    draw_w, draw_h = base_w, base_h
                     if (
                         abs(model.scroll_factor_x - 1.0) < 1e-6
                         and abs(model.scroll_factor_y - 1.0) < 1e-6
+                        and scene
                         and scene.scenery.world_bounds
                         and model.offset_x == 0
                         and model.offset_y == 0
                     ):
                         draw_w = float(scene.scenery.world_bounds.width)
                         draw_h = float(scene.scenery.world_bounds.height)
-
-                    rect = arcade.rect.LBWH(offset_x, offset_y, draw_w, draw_h)
-                    arcade.draw_texture_rect(texture, rect)
+                    arcade.draw_texture_rect(texture, arcade.rect.LBWH(offset_x, offset_y, draw_w, draw_h))
             except Exception as e:
                 logger.debug("Skipping layer draw (no window context or mock texture): %s", e)
 
@@ -243,21 +224,16 @@ class SceneSection(arcade.Section):
         """Render the scene background layer.
 
         Args:
-            screen_width: Width of the render screen.
-            screen_height: Height of the render screen.
+            screen_width: Fallback width if world bounds are absent.
+            screen_height: Fallback height if world bounds are absent.
         """
         if self._background_texture:
             try:
                 scene = self.scene_manager.current_scene
-                if scene and scene.scenery.world_bounds:
-                    bg_w = scene.scenery.world_bounds.width
-                    bg_h = scene.scenery.world_bounds.height
-                else:
-                    bg_w = screen_width
-                    bg_h = screen_height
-
-                rect = arcade.rect.LBWH(0, 0, bg_w, bg_h)
-                arcade.draw_texture_rect(self._background_texture, rect)
+                bounds = scene.scenery.world_bounds if scene else None
+                w = bounds.width if bounds else screen_width
+                h = bounds.height if bounds else screen_height
+                arcade.draw_texture_rect(self._background_texture, arcade.rect.LBWH(0, 0, w, h))
             except RuntimeError as e:
                 logger.debug("Skipping draw_background (no window context): %s", e)
 
@@ -265,21 +241,16 @@ class SceneSection(arcade.Section):
         """Render the scene foreground layer (on top of player).
 
         Args:
-            screen_width: Width of the render screen.
-            screen_height: Height of the render screen.
+            screen_width: Fallback width if world bounds are absent.
+            screen_height: Fallback height if world bounds are absent.
         """
         if self._foreground_texture:
             try:
                 scene = self.scene_manager.current_scene
-                if scene and scene.scenery.world_bounds:
-                    fg_w = scene.scenery.world_bounds.width
-                    fg_h = scene.scenery.world_bounds.height
-                else:
-                    fg_w = screen_width
-                    fg_h = screen_height
-
-                rect = arcade.rect.LBWH(0, 0, fg_w, fg_h)
-                arcade.draw_texture_rect(self._foreground_texture, rect)
+                bounds = scene.scenery.world_bounds if scene else None
+                w = bounds.width if bounds else screen_width
+                h = bounds.height if bounds else screen_height
+                arcade.draw_texture_rect(self._foreground_texture, arcade.rect.LBWH(0, 0, w, h))
             except RuntimeError as e:
                 logger.debug("Skipping draw_foreground (no window context): %s", e)
 
@@ -350,11 +321,7 @@ class SceneSection(arcade.Section):
 
             walk_to = self.scene_manager.get_resolved_walk_to(hotspot=hotspot)
             walkbox = self._get_walkbox_data()
-            selected_item_id = (
-                self.selected_item_id
-                if self.selected_item_id is not None
-                else (self.get_selected_item() if self.get_selected_item else None)
-            )
+            selected_item_id = self.selected_item_id
 
             def execute_action() -> None:
                 self.event_bus.publish(
@@ -406,13 +373,11 @@ class SceneSection(arcade.Section):
         Returns:
             Dictionary mapping drawing IDs to their Point positions.
         """
-        positions: dict[str, Point] = {}
-        for model, renderer in self._scenery_renderers:
-            drawing_id = model.id
-            pos = renderer.position
-            if drawing_id and pos is not None:
-                positions[drawing_id] = pos
-        return positions
+        return {
+            model.id: renderer.position
+            for model, renderer in self._scenery_renderers
+            if model.id and renderer.position is not None
+        }
 
     def update(self, *, delta_time: float) -> None:
         """Update updatable scenery renderers in the active scene.

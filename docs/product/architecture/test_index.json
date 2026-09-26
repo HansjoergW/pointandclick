@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-26T15:25:30.548852+00:00",
+  "generated_at": "2026-09-26T17:05:24.185814+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -556,7 +556,7 @@
     "tests/functional/presentation/test_dialog_event_pacing.py": {
       "summary": "Tests for dialog pacing and deferred scene transitions.",
       "category": "functional",
-      "hash": "sha256:ce5cef0c9a2c58c6bbb2297ebd89f0d5f793c4d48835196cde8b8314520efb7c",
+      "hash": "sha256:b144c58c12c6898bc153b619d83529535b0ced733c3cccf96ae7e67aa846d4eb",
       "compliance_rules": [],
       "test_cases": [
         "TestDialogEventPacing",
@@ -931,6 +931,15 @@
       "compliance_rules": [],
       "test_cases": [
         "test_camera_events_instantiation"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/events/test_cutscene.py": {
+      "summary": "Unit tests for cutscene events.",
+      "category": "unit",
+      "hash": "sha256:fcfb4ce8353361dd1080ddd14466cd900a55f2294fe102a4a5125139eeeb29ae",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cutscene_events_instantiation"
       ]
     },
     "tests/functional/unit/pacframework/core/events/test_interaction.py": {
@@ -1948,7 +1957,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:5a26afb54c6f9f7c17df1d2c8179c310ebab973edc7d6885d2f02eda4429642a",
+      "hash": "sha256:7c94e6ae983bba86b6cb60455341844c8bf5cfd72d042a80a2ef187ac2c247b2",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",
@@ -1957,11 +1966,7 @@
         "test_gameplay_view_game_loaded_restores_state",
         "test_mouse_motion_hover_bars",
         "test_pac_gameplay_view_audio_events_and_menu_sound",
-        "test_pac_gameplay_view_camera_setup",
-        "test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates",
-        "test_pac_gameplay_view_mouse_unprojection",
         "test_pac_gameplay_view_pause_behavior",
-        "test_pac_gameplay_view_resize_and_fullscreen",
         "test_pac_gameplay_view_save_and_load_roundtrip",
         "test_pac_gameplay_view_with_custom_ui_container"
       ]
@@ -1978,6 +1983,18 @@
         "test_ink_play_jingle_event_with_ducking",
         "test_ink_start_stop_emitter_events",
         "test_scene_emitters_lifecycle_in_gameplay_view"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_camera.py": {
+      "summary": "Unit tests for PACGameplayView camera and viewport lifecycle and transformations.",
+      "category": "unit",
+      "hash": "sha256:afa5b31a54aae0bdb58e8de38425520a9d6e8ec2ff85353cab573ca38b713612",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_pac_gameplay_view_camera_setup",
+        "test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates",
+        "test_pac_gameplay_view_mouse_unprojection",
+        "test_pac_gameplay_view_resize_and_fullscreen"
       ]
     },
     "tests/functional/unit/pacframework/rendering/animation/test_lpc.py": {
