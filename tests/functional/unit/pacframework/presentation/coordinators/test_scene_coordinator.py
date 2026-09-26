@@ -13,12 +13,12 @@ from pacframework.presentation.coordinators.scene_coordinator import SceneTransi
 @pytest.fixture
 def mock_view() -> MagicMock:
     view = MagicMock()
-    view.virtual_width = 800
-    view.virtual_height = 600
+    view.viewport_coordinator.virtual_width = 800
+    view.viewport_coordinator.virtual_height = 600
     view.config.player_start_position = (100.0, 100.0)
     view.player.position = Point(x=100.0, y=100.0)
     view.camera_controller = MagicMock()
-    view.world_camera = MagicMock()
+    view.viewport_coordinator.world_camera = MagicMock()
     view.audio_coordinator = MagicMock()
     view.cutscene_runner = MagicMock()
     return view

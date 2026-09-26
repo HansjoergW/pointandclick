@@ -144,29 +144,29 @@ def test_evaluate_condition_variable(default_config: PACGameConfig):
     view.setup(starting_scene="scene_primary")
 
     # Inventory check fallback: has_key_secondary
-    assert view.narrative_coordinator.evaluate_condition_variable(var_name="has_key_secondary") is True
-    assert view.narrative_coordinator.evaluate_condition_variable(var_name="has_non_existent_item") is False
+    assert view.context.evaluate_condition_variable(var_name="has_key_secondary") is True
+    assert view.context.evaluate_condition_variable(var_name="has_non_existent_item") is False
 
 
 def test_pac_gameplay_view_camera_setup(default_config: PACGameConfig):
     """Verify dual camera setup with active window and headless fallback."""
     # 1. Headless instantiation (no window) -> graceful fallback
     view_headless = GameEnvironmentBuilder.build(config=default_config)
-    assert view_headless.world_camera is None
-    assert view_headless.gui_camera is None
-    assert view_headless.virtual_width == 640
-    assert view_headless.virtual_height == 360
+    assert view_headless.viewport_coordinator.world_camera is None
+    assert view_headless.viewport_coordinator.gui_camera is None
+    assert view_headless.viewport_coordinator.virtual_width == 640
+    assert view_headless.viewport_coordinator.virtual_height == 360
 
     # 2. Windowed instantiation -> cameras created with proper viewport
     win = arcade.Window(width=1280, height=720, visible=False)
     view_windowed = GameEnvironmentBuilder.build(config=default_config)
     win.show_view(new_view=view_windowed)
-    view_windowed._setup_cameras()
+    view_windowed.viewport_coordinator.setup_cameras()
 
-    assert view_windowed.world_camera is not None
-    assert view_windowed.gui_camera is not None
-    assert view_windowed.viewport_rect.width == 1280
-    assert view_windowed.viewport_rect.height == 720
+    assert view_windowed.viewport_coordinator.world_camera is not None
+    assert view_windowed.viewport_coordinator.gui_camera is not None
+    assert view_windowed.viewport_coordinator.viewport_rect.width == 1280
+    assert view_windowed.viewport_coordinator.viewport_rect.height == 720
 
     # Verify on_draw operates cleanly with cameras active
     view_windowed.setup(starting_scene="scene_primary")
@@ -180,7 +180,7 @@ def test_pac_gameplay_view_mouse_unprojection(default_config: PACGameConfig):
     win = arcade.Window(width=1280, height=720, visible=False)
     view = GameEnvironmentBuilder.build(config=default_config)
     win.show_view(new_view=view)
-    view._setup_cameras()
+    view.viewport_coordinator.setup_cameras()
     view.setup(starting_scene="scene_primary")
 
     # Center click (640, 360 on screen) -> unprojected to (320, 180)
@@ -212,11 +212,11 @@ def test_pac_gameplay_view_resize_and_fullscreen(default_config: PACGameConfig):
     win = arcade.Window(width=1280, height=720, visible=False)
     view = GameEnvironmentBuilder.build(config=default_config)
     win.show_view(new_view=view)
-    view._setup_cameras()
+    view.viewport_coordinator.setup_cameras()
 
     # Trigger on_resize
     view.on_resize(1920, 1080)
-    assert view.viewport_rect is not None
+    assert view.viewport_coordinator.viewport_rect is not None
 
     # Toggle fullscreen via event bus and key
     view.event_bus.publish(event=ToggleFullscreenRequestedEvent())
@@ -231,7 +231,7 @@ def test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates(defaul
     win = arcade.Window(width=640, height=360, visible=False)
     view = GameEnvironmentBuilder.build(config=default_config)
     win.show_view(new_view=view)
-    view._setup_cameras()
+    view.viewport_coordinator.setup_cameras()
     view.setup(starting_scene="scene_primary")
 
     # Configure wide world bounds
@@ -243,8 +243,8 @@ def test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates(defaul
     view.on_update(delta_time=0.1)
 
     assert view.camera_controller.get_position() == Point(x=1000.0, y=180.0)
-    if view.world_camera is not None:
-        assert view.world_camera.position == (1000.0, 180.0)
+    if view.viewport_coordinator.world_camera is not None:
+        assert view.viewport_coordinator.world_camera.position == (1000.0, 180.0)
 
     # Unprojection in world space should include camera offset (1000 - 320 = 680)
     # Screen center (320, 180) -> Virt (320, 180) + Offset (680, 0) = World (1000, 180)

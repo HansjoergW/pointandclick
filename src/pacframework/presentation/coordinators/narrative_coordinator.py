@@ -133,14 +133,3 @@ class NarrativeCoordinator:
                 self.context.loc.t(key=dialog_payload, default=dialog_payload) if self.context.loc else dialog_payload
             )
             self.dialog_ui.show_dialog(text=resolved_text, speaker=resolved_speaker)
-
-    def evaluate_condition_variable(self, *, var_name: str) -> bool:
-        """Resolve condition variable against Ink story state or inventory fallback.
-
-        Args:
-            var_name: Name of the variable (e.g. 'has_ring', 'door_unlocked').
-
-        Returns:
-            Boolean state of the variable.
-        """
-        return self.context.evaluate_condition_variable(var_name=var_name)

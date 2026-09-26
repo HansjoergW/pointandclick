@@ -26,7 +26,6 @@ from pacframework.presentation.coordinators.window_coordinator import WindowLife
 from pacframework.presentation.ui.protocols import DialogUIProtocol
 from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
 from pacframework.presentation.ui.scene_section import SceneSection
-from pacframework.presentation.viewport import ViewportRect
 
 logger = logging.getLogger(__name__)
 
@@ -127,49 +126,12 @@ class PACGameplayView(arcade.View):
         self._init_scene_section()
         self._subscribe_event_bus()
 
-    @property
-    def virtual_width(self) -> int:
-        """Base design width in virtual coordinates."""
-        return self.viewport_coordinator.virtual_width
-
-    @property
-    def virtual_height(self) -> int:
-        """Base design height in virtual coordinates."""
-        return self.viewport_coordinator.virtual_height
-
-    @property
-    def viewport_rect(self) -> ViewportRect:
-        """Calculated letterbox/pillarbox viewport rectangle in physical window coordinates."""
-        return self.viewport_coordinator.viewport_rect
-
-    @property
-    def world_camera(self) -> arcade.camera.Camera2D | None:
-        """Arcade 2D camera used for rendering world elements."""
-        return self.viewport_coordinator.world_camera
-
-    @world_camera.setter
-    def world_camera(self, value: arcade.camera.Camera2D | None) -> None:  # ruff: ignore[too-many-positional-arguments]
-        self.viewport_coordinator.world_camera = value
-
-    @property
-    def gui_camera(self) -> arcade.camera.Camera2D | None:
-        """Arcade 2D camera used for rendering GUI elements."""
-        return self.viewport_coordinator.gui_camera
-
-    @gui_camera.setter
-    def gui_camera(self, value: arcade.camera.Camera2D | None) -> None:  # ruff: ignore[too-many-positional-arguments]
-        self.viewport_coordinator.gui_camera = value
-
-    def _setup_cameras(self) -> None:
-        """Initialize or update world_camera and gui_camera viewports."""
-        self.viewport_coordinator.setup_cameras()
-
     def _init_scene_section(self) -> None:
         self.scene_section = SceneSection(
             scene_manager=self.scene_manager,
             player=self.player,
-            width=self.virtual_width,
-            height=self.virtual_height,
+            width=self.viewport_coordinator.virtual_width,
+            height=self.viewport_coordinator.virtual_height,
             camera_controller=self.camera_controller,
             event_bus=self.event_bus,
         )

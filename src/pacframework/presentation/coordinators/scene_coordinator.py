@@ -78,14 +78,17 @@ class SceneTransitionCoordinator:
                 height=float(scene.scenery.world_bounds.height),
             )
         else:
-            world_size = Dimension(width=float(view.virtual_width), height=float(view.virtual_height))
+            world_size = Dimension(
+                width=float(view.viewport_coordinator.virtual_width),
+                height=float(view.viewport_coordinator.virtual_height),
+            )
 
         view.camera_controller.set_bounds(world_size=world_size)
         view.camera_controller.snap_to(position=view.player.position)
         view.camera_controller.set_target(target=view.player)
         cam_pos = view.camera_controller.get_position()
-        if view.world_camera is not None:
-            view.world_camera.position = (cam_pos.x, cam_pos.y)
+        if view.viewport_coordinator.world_camera is not None:
+            view.viewport_coordinator.world_camera.position = (cam_pos.x, cam_pos.y)
 
     def change_scene(self, *, target_scene: str, player_pos: Point | None = None) -> None:
         """Switch active scene and set player spawn position based on exit/entrance point.

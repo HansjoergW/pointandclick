@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-26T11:07:06.192589+00:00",
+  "generated_at": "2026-09-26T15:25:23.854821+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1001,7 +1001,7 @@
     "src/pacframework/presentation/coordinators/narrative_coordinator.py": {
       "summary": "Coordinator for narrative dialogue execution, Ink evaluation, and story event orchestration.",
       "layer": "presentation",
-      "hash": "sha256:4b673145623f3d47e4b584332ff302d575061feed87d420143bfdc0fcf3c5316",
+      "hash": "sha256:c7378f979538e49b9227dc7f031dcef6e716b93fe4c2e5738824d5441738ea69",
       "symbols": [
         "NarrativeCoordinator"
       ]
@@ -1009,7 +1009,7 @@
     "src/pacframework/presentation/coordinators/render_pipeline.py": {
       "summary": "Render pipeline orchestrating scene passes and GUI drawing for PACGameplayView.",
       "layer": "presentation",
-      "hash": "sha256:25fba9db596e369ca68113d8edf8e343a92893dc3379e0df8b5c1812ac353975",
+      "hash": "sha256:dba67c14965c216d6abbd192eee5b3fb15fa34981ca2dc40ded0ff06094d09e1",
       "symbols": [
         "GameplayRenderPipeline"
       ]
@@ -1025,7 +1025,7 @@
     "src/pacframework/presentation/coordinators/scene_coordinator.py": {
       "summary": "Coordinator for scene navigation, entrances, camera bounds and initial cutscenes.",
       "layer": "presentation",
-      "hash": "sha256:7833f70cfe50745f1c3aa7a8c1aa3f95c63085eddaa4d0550789d856d6095f94",
+      "hash": "sha256:9cc8878374dd5f639bb269b9a255adb03b497430fb487ae34447bc3fe12ef37b",
       "symbols": [
         "SceneTransitionCoordinator"
       ]
@@ -1212,7 +1212,7 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:bb6d119f57ee6d496927b44fb40901d1e35e4ad93fbaf3a5bb791dd734d8e351",
+      "hash": "sha256:ede4621d85fa600d05da46393bc6c5e79c3b95bac53880143542391b61687bd1",
       "symbols": [
         "PACGameplayView"
       ]

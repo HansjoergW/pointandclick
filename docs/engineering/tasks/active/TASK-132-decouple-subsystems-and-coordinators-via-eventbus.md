@@ -179,7 +179,7 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
 - [x] `src/pacframework/presentation/coordinators/save_load_coordinator.py`
 - [x] `src/pacframework/presentation/coordinators/narrative_coordinator.py`
 - [x] `src/pacframework/presentation/coordinators/window_coordinator.py`
-- [ ] `src/pacframework/presentation/coordinators/render_pipeline.py`
+- [x] `src/pacframework/presentation/coordinators/render_pipeline.py`
 - [x] `src/pacframework/presentation/ui/scene_section.py`
 - [x] `src/pacframework/presentation/views/gameplay_view.py`
 - [x] `src/pacframework/core/engine/game_config.py`
@@ -242,6 +242,14 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
   - Added subscription to `GameLoadedEvent` in `PACGameplayView` to reactively restore inventory items, player facing direction, and playtime.
   - Updated documentation in `docs/product/architecture/subsystems/event_bus.md` and `docs/product/feature/events_and_extensibility.md`.
   - Updated unit tests in `test_system.py`, `test_save_load_coordinator.py`, `test_narrative_coordinator.py`, and `test_gameplay_view.py`.
+  - All 24 targeted tests passed; Ruff check and Pyright pass with 0 errors.
+
+- **WP7 Completed:**
+  - Eliminated pure pass-through forwarding properties (`virtual_width`, `virtual_height`, `viewport_rect`, `world_camera`, `gui_camera`) and internal shims (`_setup_cameras`) on `PACGameplayView`.
+  - Updated `_init_scene_section` to initialize `SceneSection` using `viewport_coordinator.virtual_width` and `virtual_height`.
+  - Removed forwarding method `evaluate_condition_variable` from `NarrativeCoordinator` (callers use `context.evaluate_condition_variable` directly).
+  - Updated `GameplayRenderPipeline` and `SceneTransitionCoordinator` to access `world_camera`, `gui_camera`, and virtual dimensions via `viewport_coordinator`.
+  - Updated unit tests in `test_gameplay_view.py`, `test_render_pipeline.py`, `test_scene_coordinator.py`, and `test_narrative_coordinator.py`.
   - All 24 targeted tests passed; Ruff check and Pyright pass with 0 errors.
 
 ---

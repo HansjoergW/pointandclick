@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-26T11:07:14.023424+00:00",
+  "generated_at": "2026-09-26T15:25:30.548852+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1596,10 +1596,9 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_narrative_coordinator.py": {
       "summary": "Unit tests for NarrativeCoordinator.",
       "category": "unit",
-      "hash": "sha256:72daf96ae9c80f798a374a1c85822aee5715d2ebd4d2ee442a1df286f0eb559e",
+      "hash": "sha256:9e36d67132aea32dcebbea152fb9efbe5f526b351f775ecb382a6e90db1e1c9d",
       "compliance_rules": [],
       "test_cases": [
-        "test_narrative_coordinator_evaluate_condition_variable",
         "test_narrative_coordinator_evaluates_ink_dialog_empty_text",
         "test_narrative_coordinator_evaluates_ink_dialog_with_immediate_and_deferred_events",
         "test_narrative_coordinator_restores_ink_state_on_game_loaded",
@@ -1611,7 +1610,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_render_pipeline.py": {
       "summary": "Unit tests for GameplayRenderPipeline.",
       "category": "unit",
-      "hash": "sha256:c57fc56917e566e4d2101c8f0dac1e8d07ee5fa47502e4c9a82dd373689bcea4",
+      "hash": "sha256:f006ef025f1095280a3872e8364c1e0577a75755c93ddbf71bb6e8bc9309dad0",
       "compliance_rules": [],
       "test_cases": [
         "test_render_pipeline_executes_all_passes",
@@ -1632,7 +1631,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py": {
       "summary": "Unit tests for SceneTransitionCoordinator.",
       "category": "unit",
-      "hash": "sha256:e17f42ba63b8cad9fa2cdbea1bad5844da7a268b7753753f22052c7cea8751f8",
+      "hash": "sha256:ea48ea455cdf13b3d9a658eac35694795b0d3de3e0269ec44164beefa5990558",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_coordinator_change_scene_with_explicit_pos",
@@ -1949,7 +1948,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:ed483defd26c9dbccdfaec1d072d283a7450019d117676024d866d9e82170d7c",
+      "hash": "sha256:5a26afb54c6f9f7c17df1d2c8179c310ebab973edc7d6885d2f02eda4429642a",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",

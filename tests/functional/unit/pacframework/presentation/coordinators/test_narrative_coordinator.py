@@ -121,14 +121,6 @@ def test_narrative_coordinator_subscribes_to_event_bus(mock_context: MagicMock) 
     )
 
 
-def test_narrative_coordinator_evaluate_condition_variable(mock_context: MagicMock) -> None:
-    coord = NarrativeCoordinator(context=mock_context, event_bus=EventBus(), dialog_ui=MagicMock())
-
-    mock_context.evaluate_condition_variable.return_value = True
-    assert coord.evaluate_condition_variable(var_name="has_key") is True
-    mock_context.evaluate_condition_variable.assert_called_with(var_name="has_key")
-
-
 def test_narrative_coordinator_restores_ink_state_on_game_loaded(mock_context: MagicMock) -> None:
     from pacframework.core.events import GameLoadedEvent
     from pacframework.core.savegame.models import SaveGameDataModel, SaveMetadataModel
