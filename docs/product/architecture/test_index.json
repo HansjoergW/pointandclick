@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-26T08:47:56.052667+00:00",
+  "generated_at": "2026-09-26T10:52:18.882459+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -472,7 +472,7 @@
     "tests/functional/integration/pacframework/core/narrative/test_cutscene_orchestration_flow.py": {
       "summary": "Integration tests for Cutscene orchestration with entity movements, dialogues, and story flags.",
       "category": "integration",
-      "hash": "sha256:62f8afd909b567f870abb92bcd9acda762f6650c3c2fc30be373f964c5750f58",
+      "hash": "sha256:b9dbbc80ffdc2ecdfeb43c202cf4b1dacfcc42278bfa22512e72960670886e45",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_orchestration_flow"
@@ -539,7 +539,7 @@
     "tests/functional/presentation/test_camera_zoom_effects.py": {
       "summary": "Functional tests for camera zoom effects, cutscene steps, and narrative events.",
       "category": "functional",
-      "hash": "sha256:159c2c102d56b32a2e57db8847ed2bf375545b0d4213bff7e5b0f2cf5c7b396a",
+      "hash": "sha256:a4ef42a0c270c07df322a5b79ca98fa865defa4165d9febe716719c0cbd740b9",
       "compliance_rules": [],
       "test_cases": [
         "TestCameraZoomEffects",
@@ -1077,10 +1077,11 @@
     "tests/functional/unit/pacframework/core/narrative/test_cutscene_runner.py": {
       "summary": "Unit tests for CutsceneRunner and declarative action sequences.",
       "category": "unit",
-      "hash": "sha256:5e2ae29e423d1c5796a8299da31ea874c65695650a62af58ee208669c86bf144",
+      "hash": "sha256:11590d3f458deb73b3146fd7cc5b9bebd39df9b18776064c7caf600ec394e0d1",
       "compliance_rules": [],
       "test_cases": [
-        "test_cutscene_runner_step_execution"
+        "test_cutscene_runner_step_execution",
+        "test_cutscene_runner_subscribes_to_cutscene_start_requested_event"
       ]
     },
     "tests/functional/unit/pacframework/core/narrative/test_ink_runner.py": {
@@ -1252,7 +1253,7 @@
     "tests/functional/unit/pacframework/core/registries/test_cutscene.py": {
       "summary": "Unit tests for CutsceneStepRegistry, built-in handlers, and Cutscenes 2.0 execution.",
       "category": "unit",
-      "hash": "sha256:0d23d188df847314104a84d96a394dc0b00113b79c73a39b1434eef0731cf82a",
+      "hash": "sha256:aadf736a4d52f47907861374ceb1b75c19ae67c04a7d15960a86fbba88cccbf6",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_context_protocol_conformance",
@@ -1287,7 +1288,7 @@
     "tests/functional/unit/pacframework/core/registries/test_hotspot_action.py": {
       "summary": "Unit tests for HotspotActionRegistry and built-in action handlers.",
       "category": "unit",
-      "hash": "sha256:19af6996bb3dd1eab6178f41c357789fb2d7b717fcde3de94b6d6cbaa10cec56",
+      "hash": "sha256:9f2a739cc6f3e88f41b2ec2ee6ef10f86a834a2b984b089cb457bc3083d7fbdf",
       "compliance_rules": [],
       "test_cases": [
         "test_builtin_audio_handlers",
@@ -1947,10 +1948,11 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:51d6e116b01067d0e02e2c687c2c3ce38cfff03e088e391e11f2cbd3fbcfd022",
+      "hash": "sha256:ec944e43ebc28407fb69d33305c892bed48484e8e1fd31c92c1bf7dcc4a207cd",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",
+        "test_gameplay_view_cutscene_runner_receives_event",
         "test_gameplay_view_draw_and_clicks",
         "test_mouse_motion_hover_bars",
         "test_pac_gameplay_view_audio_events_and_menu_sound",

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-26T08:47:49.322866+00:00",
+  "generated_at": "2026-09-26T10:52:10.942709+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -17,7 +17,7 @@
     "src/pacframework/builder/environment_builder.py": {
       "summary": "Environment Builder assembling GameContext, UI components, and PACGameplayView.",
       "layer": "builder",
-      "hash": "sha256:c55cf09efeb26396c8d0a34f6618b8c6775a054fd6ccbe630035af534867f263",
+      "hash": "sha256:74dca514fce21df7950d832992a061ef61d0da8f4991688bea4603ff227bddfc",
       "symbols": [
         "GameEnvironmentBuilder"
       ]
@@ -260,11 +260,12 @@
     "src/pacframework/core/events/__init__.py": {
       "summary": "Core events package — strongly-typed pub/sub event bus and domain event definitions.",
       "layer": "core",
-      "hash": "sha256:59794501a0765ff68be319ac8a389d537e94e7ad480c775ffceb95bdce4a4365",
+      "hash": "sha256:abf5c6dd9faf64e35f7db446ef498125d392032cc77abc4ceada0b2e37deaeb9",
       "symbols": [
         "CameraResetRequestedEvent",
         "CameraZoomRequestedEvent",
         "ClearSelectedItemRequestedEvent",
+        "CutsceneStartRequestedEvent",
         "DialogType",
         "EventBus",
         "EventHandlerType",
@@ -301,6 +302,14 @@
       "symbols": [
         "CameraResetRequestedEvent",
         "CameraZoomRequestedEvent"
+      ]
+    },
+    "src/pacframework/core/events/cutscene.py": {
+      "summary": "Cutscene event definitions.",
+      "layer": "core",
+      "hash": "sha256:12cfd515da67511b372504a872fa0f5b94c63b89e4e5d26acd308cd85a59477a",
+      "symbols": [
+        "CutsceneStartRequestedEvent"
       ]
     },
     "src/pacframework/core/events/interaction.py": {
@@ -452,7 +461,7 @@
     "src/pacframework/core/narrative/cutscene_runner.py": {
       "summary": "Cutscene Runner — State machine and interpreter for declarative cutscene sequences.",
       "layer": "core",
-      "hash": "sha256:cc66b5fc24d2ee2de4572e3a80e688da303616a4ba0e835b71e89be64abf8c3a",
+      "hash": "sha256:41793d164c230edfa6980a9d28944259b9659d911492dc9de875fe7affecee56",
       "symbols": [
         "CameraResolver",
         "CutsceneContext",
@@ -701,7 +710,7 @@
     "src/pacframework/core/registries/hotspot_action.py": {
       "summary": "Hotspot Action Registry and Handlers.",
       "layer": "core",
-      "hash": "sha256:4dfb1dcd86dc33f307f261d066b502ade5df86f6de52ae037edfc364e46892ed",
+      "hash": "sha256:af78db64077258bdb530301e0909f8c5af96af6118bdf414c867e45abfc2976d",
       "symbols": [
         "HotspotActionContext",
         "HotspotActionRegistry",

@@ -4,6 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from pacframework.core.events.bus import EventBus
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepCameraReset,
@@ -48,6 +49,7 @@ class TestCameraZoomEffects:
 
         runner = CutsceneRunner(
             entity_resolver=resolver,
+            event_bus=EventBus(),
             camera_resolver=cam,
         )
 
@@ -79,6 +81,7 @@ class TestCameraZoomEffects:
         resolver = DummyEntityResolver()
         runner = CutsceneRunner(
             entity_resolver=resolver,
+            event_bus=EventBus(),
             camera_resolver=None,
         )
         steps: list[CutsceneStepModel] = [
@@ -92,10 +95,16 @@ class TestCameraZoomEffects:
         from pacframework.presentation.views.gameplay_view import PACGameplayView
 
         view = PACGameplayView.__new__(PACGameplayView)
+        mock_context = MagicMock()
+        mock_context.loc = None
+        mock_context.inventory = MagicMock()
+        mock_context.ink_runner = MagicMock()
+        mock_context.ink_event_registry = None
+        view.context = mock_context
         view.loc = None
         view.dialog_ui = MagicMock()
-        view.inventory = MagicMock()
-        view.ink_runner = MagicMock()
+        view.inventory = mock_context.inventory
+        view.ink_runner = mock_context.ink_runner
         view.ink_event_registry = None
         view.scene_manager = DummyEntityResolver()
 
@@ -111,8 +120,11 @@ class TestCameraZoomEffects:
 
         event_bus = EventBus()
         view.event_bus = event_bus
+        mock_context.event_bus = event_bus
         dialog_ui = MagicMock()
-        view.narrative_coordinator = NarrativeCoordinator(view=view, event_bus=event_bus, dialog_ui=dialog_ui)
+        view.narrative_coordinator = NarrativeCoordinator(
+            context=view.context, event_bus=event_bus, dialog_ui=dialog_ui
+        )
 
         # Subscribe view camera handlers to event_bus
         event_bus.subscribe(event_type=CameraZoomRequestedEvent, handler=view._handle_camera_zoom)

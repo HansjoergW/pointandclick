@@ -171,7 +171,7 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
 
 - [x] `src/pacframework/core/events/scene.py`
 - [x] `src/pacframework/core/events/interaction.py`
-- [ ] `src/pacframework/core/events/cutscene.py`
+- [x] `src/pacframework/core/events/cutscene.py`
 - [ ] `src/pacframework/core/events/system.py`
 - [x] `src/pacframework/presentation/coordinators/audio_coordinator.py`
 - [x] `src/pacframework/presentation/coordinators/scene_coordinator.py`
@@ -184,7 +184,7 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
 - [x] `src/pacframework/presentation/views/gameplay_view.py`
 - [x] `src/pacframework/core/engine/game_config.py`
 - [x] `src/pacframework/builder/environment_builder.py`
-- [ ] `src/pacframework/core/registries/hotspot_action.py`
+- [x] `src/pacframework/core/registries/hotspot_action.py`
 
 #### Test Code Changes
 
@@ -225,6 +225,15 @@ Crucially, all coordinators currently maintain a bidirectional dependency on `PA
   - Refactored all sound loading to invoke `config.resolve_asset_path(path_str=...)`.
   - Added unit test `test_pac_game_config_resolve_asset_path` in `test_game_config.py` verifying absolute, relative, and root-prefixed paths.
   - Verified architecture compliance in `test_event_driven_architecture.py`. All 21 targeted unit and compliance tests pass. Ruff and Pyright clean with 0 errors.
+
+- **WP5 Completed:**
+  - Defined `CutsceneStartRequestedEvent(cutscene_id: str, steps: list[CutsceneStepModel])` in `src/pacframework/core/events/cutscene.py` and exported it in `pacframework.core.events`. Strictly typed and non-optional.
+  - Refactored `HotspotActionRegistry._handle_cutscene` to publish `CutsceneStartRequestedEvent(cutscene_id=cutscene_id, steps=scene.cutscenes[cutscene_id])` via `context.event_bus`.
+  - Removed `cutscene_runner` property from `HotspotActionContext` protocol and removed `CutsceneRunner` import from `hotspot_action.py`.
+  - Injected mandatory `event_bus: EventBus` into `CutsceneRunner` constructor. `CutsceneRunner` subscribes directly to `CutsceneStartRequestedEvent` and handles execution, completely freeing `PACGameplayView` from cutscene event logic.
+  - Updated `EnvironmentBuilder` to pass `event_bus=bus` to `CutsceneRunner`.
+  - Updated unit tests in `test_hotspot_action.py`, `test_cutscene.py`, `test_cutscene_runner.py`, `test_cutscene_orchestration_flow.py`, `test_camera_zoom_effects.py`, and `test_gameplay_view.py`.
+  - All 32 targeted unit tests pass. Ruff format/check and Pyright pass with 0 errors.
 
 ---
 

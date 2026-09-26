@@ -2,9 +2,11 @@
 
 from pathlib import Path
 
+from pacframework.core.events import CutsceneStartRequestedEvent, EventBus
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepFaceEntity,
+    CutsceneStepModel,
     CutsceneStepPauseEntity,
     CutsceneStepResumeEntity,
     CutsceneStepStartDialog,
@@ -50,6 +52,7 @@ def test_cutscene_runner_step_execution():
 
     runner = CutsceneRunner(
         entity_resolver=scene_manager,
+        event_bus=EventBus(),
         dialog_trigger_fn=start_dialog_cb,
         is_dialog_active_fn=is_dialog_active_cb,
     )
@@ -92,3 +95,37 @@ def test_cutscene_runner_step_execution():
     # Cutscene finishes -> resumes NPC
     assert npc.paused is False
     assert runner.is_active() is False
+
+
+def test_cutscene_runner_subscribes_to_cutscene_start_requested_event() -> None:
+    """Verifies that CutsceneRunner handles CutsceneStartRequestedEvent directly from EventBus."""
+    scenes_path = Path(__file__).resolve().parents[5] / "resources" / "data" / "scenes"
+    assets_path = Path(__file__).resolve().parents[5] / "resources"
+    scene_manager = SceneManager(scenes_path=scenes_path, assets_path=assets_path)
+    scene_manager.load_scene(scene_id="scene_primary")
+
+    player = PlayerCharacterEntity(position=Point(x=100.0, y=80.0), speed=100.0)
+    scene_manager.register_entity(entity_id="player", entity=player)
+
+    event_bus = EventBus()
+    runner = CutsceneRunner(
+        entity_resolver=scene_manager,
+        event_bus=event_bus,
+    )
+
+    steps: list[CutsceneStepModel] = [
+        CutsceneStepWalkTo(
+            action="walk_to",
+            entity_id="player",
+            position=Point(x=200, y=80),
+        ),
+    ]
+    event_bus.publish(
+        event=CutsceneStartRequestedEvent(
+            cutscene_id="event_seq",
+            steps=steps,
+        )
+    )
+
+    assert runner.is_active() is True
+    assert runner.current_cutscene_id == "event_seq"

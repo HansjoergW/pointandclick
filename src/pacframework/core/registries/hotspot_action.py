@@ -9,13 +9,16 @@ import logging
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
-from pacframework.core.events import SceneChangeRequestedEvent, TriggerDialogRequestedEvent
+from pacframework.core.events import (
+    CutsceneStartRequestedEvent,
+    SceneChangeRequestedEvent,
+    TriggerDialogRequestedEvent,
+)
 
 if TYPE_CHECKING:
     from pacframework.core.audio import AudioManager
     from pacframework.core.engine.game_config import PACGameConfig
     from pacframework.core.events.bus import EventBus
-    from pacframework.core.narrative.cutscene_runner import CutsceneRunner
     from pacframework.core.scene.scene_manager import SceneManager
 
 logger = logging.getLogger(__name__)
@@ -28,11 +31,6 @@ class HotspotActionContext(Protocol):
     @property
     def scene_manager(self) -> SceneManager:
         """Scene manager instance."""
-        ...
-
-    @property
-    def cutscene_runner(self) -> CutsceneRunner:
-        """Cutscene runner instance."""
         ...
 
     @property
@@ -221,7 +219,12 @@ def _handle_cutscene(*, action_arg: str, context: HotspotActionContext, **kwargs
     cutscene_id = action_arg
     scene = context.scene_manager.current_scene
     if scene and cutscene_id in scene.cutscenes:
-        context.cutscene_runner.start_cutscene(cutscene_id=cutscene_id, steps=scene.cutscenes[cutscene_id])
+        context.event_bus.publish(
+            event=CutsceneStartRequestedEvent(
+                cutscene_id=cutscene_id,
+                steps=scene.cutscenes[cutscene_id],
+            )
+        )
     else:
         logger.warning("Cutscene '%s' referenced by hotspot not found.", cutscene_id)
 

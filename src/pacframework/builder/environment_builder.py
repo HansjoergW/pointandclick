@@ -161,7 +161,7 @@ class GameEnvironmentBuilder:
             )
         )
 
-        resolved_cutscene = cutscene_runner or CutsceneRunner(entity_resolver=resolved_scene_mgr)
+        resolved_cutscene = cutscene_runner or CutsceneRunner(entity_resolver=resolved_scene_mgr, event_bus=bus)
 
         ctx = GameContext(
             config=config,

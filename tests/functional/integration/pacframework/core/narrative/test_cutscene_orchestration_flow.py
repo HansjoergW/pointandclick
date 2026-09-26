@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from pacframework.core.events.bus import EventBus
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepModel,
@@ -72,6 +73,7 @@ def test_cutscene_orchestration_flow():
 
     runner = CutsceneRunner(
         entity_resolver=SimpleResolver(),
+        event_bus=EventBus(),
         dialog_trigger_fn=trigger_dialog,
         is_dialog_active_fn=lambda: dialog_ui.active,
     )

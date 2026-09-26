@@ -384,3 +384,31 @@ def test_pac_gameplay_view_pause_behavior(default_config: PACGameConfig):
     # Pressing SPACE while modal is active resumes
     view.on_key_press(arcade.key.SPACE, 0)
     assert pause_dialog.is_open is False
+
+
+def test_gameplay_view_cutscene_runner_receives_event(default_config: PACGameConfig) -> None:
+    """Verify CutsceneStartRequestedEvent published on view event bus is handled by cutscene_runner."""
+    from pacframework.core.events import CutsceneStartRequestedEvent
+    from pacframework.core.narrative.cutscenes.models import CutsceneStepModel, CutsceneStepWalkTo
+    from pacframework.core.navigation.geometry import Point
+
+    win = arcade.Window(width=640, height=360, visible=False)
+    view = GameEnvironmentBuilder.build(config=default_config)
+    win.show_view(new_view=view)
+    view.setup(starting_scene="scene_primary")
+
+    steps: list[CutsceneStepModel] = [
+        CutsceneStepWalkTo(
+            action="walk_to",
+            entity_id="player",
+            position=Point(x=100, y=100),
+        )
+    ]
+    view.event_bus.publish(
+        event=CutsceneStartRequestedEvent(
+            cutscene_id="intro_seq",
+            steps=steps,
+        )
+    )
+    assert view.cutscene_runner.is_active() is True
+    assert view.cutscene_runner.current_cutscene_id == "intro_seq"
