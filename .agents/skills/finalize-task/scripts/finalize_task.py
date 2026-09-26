@@ -85,32 +85,57 @@ def extract_conversation_id(task_content: str) -> str | None:
     return None
 
 
-def zip_conversation_logs(*, conversation_id: str, zip_destination: Path) -> bool:
+def zip_conversation_logs(
+    *, conversation_id: str, zip_destination: Path, resume_conversation_id: str | None = None
+) -> bool:
     """Compress the conversation log directory into a zip archive."""
     # Find brain logs directory
     user_home = Path.home()
-    potential_log_dirs = [
-        user_home / ".gemini" / "antigravity-ide" / "brain" / conversation_id / ".system_generated" / "logs",
-        user_home / ".gemini" / "brain" / conversation_id / ".system_generated" / "logs",
-    ]
 
-    log_dir = None
-    for p in potential_log_dirs:
-        if p.exists() and p.is_dir():
-            log_dir = p
-            break
+    def find_log_dir(cid: str) -> Path | None:
+        potential_log_dirs = [
+            user_home / ".gemini" / "antigravity-ide" / "brain" / cid / ".system_generated" / "logs",
+            user_home / ".gemini" / "brain" / cid / ".system_generated" / "logs",
+        ]
+        for p in potential_log_dirs:
+            if p.exists() and p.is_dir():
+                return p
+        return None
 
-    if not log_dir:
+    log_dirs = [find_log_dir(conversation_id)]
+    if resume_conversation_id and resume_conversation_id != conversation_id:
+        resume_dir = find_log_dir(resume_conversation_id)
+        if resume_dir:
+            log_dirs.append(resume_dir)
+
+    valid_log_dirs = [d for d in log_dirs if d is not None]
+    if not valid_log_dirs:
         print(f"⚠️ Warning: Log directory for conversation_id '{conversation_id}' not found on disk.")
         return False
 
     zip_destination.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zip_destination, "w", zipfile.ZIP_DEFLATED) as zipf:
-        for root, _, files in os.walk(log_dir):
-            for file in files:
-                full_path = os.path.join(root, file)
-                rel_path = os.path.relpath(full_path, log_dir)
-                zipf.write(full_path, rel_path)
+        if len(valid_log_dirs) == 1:
+            for root, _, files in os.walk(valid_log_dirs[0]):
+                for file in files:
+                    full_path = os.path.join(root, file)
+                    rel_path = os.path.relpath(full_path, valid_log_dirs[0])
+                    zipf.write(full_path, rel_path)
+        else:
+            combined_transcript: list[bytes] = []
+            combined_full: list[bytes] = []
+            for d in valid_log_dirs:
+                t_path = d / "transcript.jsonl"
+                tf_path = d / "transcript_full.jsonl"
+                if t_path.exists():
+                    combined_transcript.append(t_path.read_bytes())
+                if tf_path.exists():
+                    combined_full.append(tf_path.read_bytes())
+
+            if combined_transcript:
+                zipf.writestr("transcript.jsonl", b"".join(combined_transcript))
+            if combined_full:
+                zipf.writestr("transcript_full.jsonl", b"".join(combined_full))
 
     print(f"✅ Zipped logs: {zip_destination} ({zip_destination.stat().st_size} bytes)")
     return True
@@ -120,7 +145,7 @@ def update_task_metadata(*, task_content: str, task_id: str) -> str:
     """Update status to COMPLETED and ensure log link is present."""
     # 1. Update frontmatter status
     content = re.sub(
-        r"(status:\s*)(READY_TO_IMPLEMENT|PLANNED|IN_PROGRESS|ACTIVE|VALIDATING|DRAFT)",
+        r"(status:\s*)(READY_TO_IMPLEMENT|PLANNED|IN_PROGRESS|ACTIVE|VALIDATING|DRAFT|in_progress)",
         r"\1COMPLETED",
         task_content,
         count=1,
@@ -128,7 +153,7 @@ def update_task_metadata(*, task_content: str, task_id: str) -> str:
 
     # 2. Update markdown body status
     content = re.sub(
-        r"(\*\*Status:\*\*\s*)(READY_TO_IMPLEMENT|PLANNED|IN_PROGRESS|ACTIVE|VALIDATING|DRAFT)",
+        r"(\*\*Status:\*\*\s*)(READY_TO_IMPLEMENT|PLANNED|IN_PROGRESS|ACTIVE|VALIDATING|DRAFT|in_progress)",
         r"\1COMPLETED",
         content,
         count=1,
@@ -146,7 +171,13 @@ def update_task_metadata(*, task_content: str, task_id: str) -> str:
     return content
 
 
-def finalize_task(task_arg: str, *, merge_to_main: bool = False, push: bool = True) -> None:
+def finalize_task(
+    task_arg: str,
+    *,
+    merge_to_main: bool = False,
+    push: bool = True,
+    resume_conv_id: str | None = None,
+) -> None:
     """Run complete task archiving process."""
     repo_root = Path.cwd()
     task_file, location = locate_task_file(task_arg)
@@ -169,12 +200,16 @@ def finalize_task(task_arg: str, *, merge_to_main: bool = False, push: bool = Tr
     print(f"🌿 Current branch: {initial_branch}")
 
     # Step 0: Check for uncommitted working tree changes (source code, assets, tests)
-    # Exclude the active task file itself from this pre-commit so it can be archived cleanly
+    # Exclude the active task file and notes.txt from this pre-commit
     worktree_status = run_git_cmd(["status", "--porcelain"])
     uncommitted_lines = [
         line.strip()
         for line in worktree_status.stdout.splitlines()
-        if line.strip() and not line.strip().endswith(task_file.name)
+        if (
+            line.strip()
+            and not line.strip().endswith(task_file.name)
+            and not line.strip().endswith("notes.txt")
+        )
     ]
 
     if uncommitted_lines:
@@ -194,10 +229,12 @@ def finalize_task(task_arg: str, *, merge_to_main: bool = False, push: bool = Tr
         title_match = re.search(r"^title:\s*(.+)$", content, re.MULTILINE)
         task_title = title_match.group(1).strip() if title_match else task_id
 
-        # Stage all changes except the task file
+        # Stage all changes except the task file and notes.txt
         run_git_cmd(["add", "-A"])
         # Unstage task file if it got staged in add -A
         run_git_cmd(["reset", "HEAD", str(task_file.relative_to(repo_root))])
+        if (repo_root / "notes.txt").exists():
+            run_git_cmd(["reset", "HEAD", "notes.txt"])
 
         feat_commit_msg = f"{prefix}: {task_title}"
         print(f"💾 Committing implementation: {feat_commit_msg}")
@@ -206,7 +243,11 @@ def finalize_task(task_arg: str, *, merge_to_main: bool = False, push: bool = Tr
     # Step 1: Zip conversation logs
     if conv_id:
         print(f"📦 Zipping conversation logs for ID {conv_id}...")
-        zip_conversation_logs(conversation_id=conv_id, zip_destination=target_zip_file)
+        zip_conversation_logs(
+            conversation_id=conv_id,
+            zip_destination=target_zip_file,
+            resume_conversation_id=resume_conv_id,
+        )
     else:
         print("⚠️ Warning: No conversation_id found in task metadata.")
 
@@ -271,12 +312,19 @@ def main() -> None:
         help="Do not merge feature branch into main (default: merge into main)",
     )
     parser.add_argument("--no-push", action="store_true", help="Do not push git changes to remote")
+    parser.add_argument(
+        "--resume-conv-id",
+        type=str,
+        default=None,
+        help="Optional resumed conversation ID to merge multiple session logs into the zip archive.",
+    )
 
     args = parser.parse_args()
     finalize_task(
         args.task_id,
         merge_to_main=not args.no_merge,
         push=not args.no_push,
+        resume_conv_id=args.resume_conv_id,
     )
 
 
