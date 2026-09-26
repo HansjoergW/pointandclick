@@ -2,7 +2,7 @@
 id: TASK-132
 title: Decouple Subsystems and Coordinators via EventBus
 type: task
-status: in_progress
+status: COMPLETED
 task_type: REFACTORING
 description: Eliminate direct synchronous cross-coordinator and receiver-to-sender calls by introducing missing EventBus events for audio scene changes, hotspot clicks, cutscenes, and reactive state restoration.
 tags: [task, eventbus, pubsub, decoupling, coordinators, events]
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement: None
