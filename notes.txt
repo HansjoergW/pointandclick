@@ -13,6 +13,8 @@ next steps:
 
 - ist from __future__ import annotations und TYPE_CHECKING wirklich notwendig?
 
+- in GameEnvironmentBuilder ist alles Optional, das macht doch keinen Sinn. All diese Komponenten müssen vorhanden sein.
+
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.
