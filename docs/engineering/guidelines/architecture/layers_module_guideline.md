@@ -431,6 +431,72 @@ poetry run pytest tests/compliance/architecture/test_code_index_sync.py
 | :--- | :--- | :--- | :--- |
 | ARC-LAY-012-C-01 | Verify `docs/product/architecture/code_index.json` exists and matches disk state and SHA-256 hashes for all framework modules. | Test | tests/compliance/architecture/test_code_index_sync.py |
 
+---
+
+## ARC-LAY-013 Submodule Naming & Private Encapsulation
+**Description:** When a source module `<main>.py` is decomposed to adhere to complexity/size thresholds without introducing deeply nested subpackages, extracted parts must reside in the exact same directory and be named `<main>_<subpart>.py` (e.g. `gameplay_view_render_pipeline.py` alongside `gameplay_view.py`).
+- The base module `<main>.py` serves as the facade and canonical public interface for the component.
+- A submodule `<main>_<subpart>.py` is strictly private to `<main>.py`. No external module in the project may import or invoke `<main>_<subpart>.py` directly.
+- The dedicated unit test file `tests/.../test_<main>_<subpart>.py` is the only permitted external importer, ensuring unit testability and test mirroring.
+
+### Examples
+#### Good
+> [!TIP]
+> Submodule `<main>_<subpart>.py` is imported exclusively by `<main>.py` and tested by its mirrored test file.
+```python
+# In src/pacframework/presentation/views/gameplay_view.py
+from pacframework.presentation.views.gameplay_view_render_pipeline import GameplayRenderPipeline
+
+# In tests/functional/unit/pacframework/presentation/views/test_gameplay_view_render_pipeline.py
+from pacframework.presentation.views.gameplay_view_render_pipeline import GameplayRenderPipeline
+```
+
+#### Bad
+> [!WARNING]
+> External modules import directly from `<main>_<subpart>.py` bypassing `<main>.py`.
+```python
+# In src/pacframework/presentation/coordinators/scene_coordinator.py (FORBIDDEN)
+from pacframework.presentation.views.gameplay_view_render_pipeline import GameplayRenderPipeline
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-013-C-01 | Verify that no module outside `<main>.py` (and its mirrored unit test) imports `<main>_<subpart>.py`. | Test | tests/compliance/architecture/test_submodule_encapsulation.py::test_submodule_private_encapsulation |
+
+---
+
+## ARC-LAY-014 Bidirectional Dependency Isolation
+**Description:** Bidirectional import relations between distinct framework components or subsystems violate acyclic dependency principles and create fragile runtime coupling.
+- The sole permitted exception within `src/pacframework/` is between a parent module `<main>.py` and its dedicated private submodule `<main>_<subpart>.py`, provided that the submodule imports `<main>.py` strictly under `if TYPE_CHECKING:` for type annotations.
+- All other circular/bidirectional module dependencies across `src/pacframework/` are audited and tracked via automated compliance checks to ensure progressive decoupling.
+
+### Examples
+#### Good
+> [!TIP]
+> Submodule imports parent strictly under `if TYPE_CHECKING:` to eliminate runtime circular imports.
+```python
+# In src/pacframework/presentation/views/gameplay_view_render_pipeline.py
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pacframework.presentation.views.gameplay_view import PACGameplayView
+```
+
+#### Bad
+> [!WARNING]
+> Top-level bidirectional runtime imports between distinct peer modules or submodules.
+```python
+# In src/pacframework/presentation/views/gameplay_view_render_pipeline.py (FORBIDDEN)
+from pacframework.presentation.views.gameplay_view import PACGameplayView # runtime circular dependency
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-014-C-01 | Detect bidirectional imports in `src/pacframework/`, verifying that submodules import parents only under `TYPE_CHECKING`, and reporting external circular dependencies. | Test | tests/compliance/architecture/test_submodule_encapsulation.py::test_bidirectional_dependency_isolation |
+
+
 
 
 
