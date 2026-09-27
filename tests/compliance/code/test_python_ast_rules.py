@@ -1,4 +1,7 @@
-"""Compliance tests for AST-level Python coding rules (CDE-PYT-003, CDE-PYT-013, CDE-PYT-015, CDE-PYT-017)."""
+"""Compliance tests for AST-level Python coding rules.
+
+Covers: CDE-PYT-003, CDE-PYT-013, CDE-PYT-015, CDE-PYT-017, CDE-PYT-019.
+"""
 
 import ast
 from pathlib import Path
@@ -157,3 +160,51 @@ def test_ast_refactoring_script_is_valid_and_executable() -> None:
     # Parse AST to ensure it is valid Python syntax
     tree = ast.parse(refactor_script.read_text(encoding="utf-8"), filename=str(refactor_script))
     assert tree is not None
+
+
+class DynamicImportVisitor(ast.NodeVisitor):
+    """Scans for dynamic module import calls and importlib usage forbidden by CDE-PYT-019."""
+
+    def __init__(self, filepath: Path) -> None:
+        self.filepath = filepath
+        self.violations: list[str] = []
+
+    def visit_Import(self, node: ast.Import) -> None:
+        for alias in node.names:
+            if alias.name == "importlib" or alias.name.startswith("importlib."):
+                self.violations.append(
+                    f"{self.filepath}:{node.lineno} Dynamic module import '{alias.name}' forbidden by CDE-PYT-019."
+                )
+        self.generic_visit(node)
+
+    def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
+        if node.module and (node.module == "importlib" or node.module.startswith("importlib.")):
+            self.violations.append(
+                f"{self.filepath}:{node.lineno} Dynamic import from '{node.module}' forbidden by CDE-PYT-019."
+            )
+        self.generic_visit(node)
+
+    def visit_Call(self, node: ast.Call) -> None:
+        # Check for __import__(...)
+        if isinstance(node.func, ast.Name) and node.func.id == "__import__":
+            self.violations.append(f"{self.filepath}:{node.lineno} Call to '__import__' forbidden by CDE-PYT-019.")
+        # Check for importlib.import_module(...) or similar
+        elif isinstance(node.func, ast.Attribute) and node.func.attr == "import_module":
+            self.violations.append(f"{self.filepath}:{node.lineno} Call to 'import_module' forbidden by CDE-PYT-019.")
+        self.generic_visit(node)
+
+
+@pytest.mark.compliance(rule="CDE-PYT-019", check="CDE-PYT-019-C-01")
+def test_no_dynamic_importlib_in_production_code() -> None:
+    """Verifies production code in src/ contains zero dynamic importlib or __import__ calls."""
+    violations: list[str] = []
+    for py_file in SRC_DIR.rglob("*.py"):
+        try:
+            tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+        except SyntaxError:
+            continue
+        visitor = DynamicImportVisitor(filepath=py_file.relative_to(PROJECT_ROOT))
+        visitor.visit(tree)
+        violations.extend(visitor.violations)
+
+    assert not violations, "Dynamic module loader / importlib usage found in production code:\n" + "\n".join(violations)

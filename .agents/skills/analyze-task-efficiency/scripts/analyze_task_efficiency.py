@@ -44,6 +44,7 @@ class TaskEfficiencyReport:
     targeted_inspection_ratio: float = 0.0
     models_used: list[str] = field(default_factory=list)
     recommendations: list[str] = field(default_factory=list)
+    inspection_loops: list[str] = field(default_factory=list)
 
 
 def clean_arg_value(*, value: Any) -> str:
@@ -188,14 +189,14 @@ class TranscriptAnalyzer:
         self,
         *,
         content: str,
-    ) -> tuple[int, int, int, Counter[str], Counter[str], Counter[str], Counter[str], int, int, list[str]]:
+    ) -> tuple[int, int, int, Counter[str], Counter[str], Counter[str], Counter[str], int, int, list[str], list[str]]:
         """Parse lines of transcript.jsonl and aggregate counts and logs.
 
         Args:
             content: Raw string content of transcript.jsonl.
 
         Returns:
-            Aggregated counters and metrics tuple.
+            Aggregated counters and metrics tuple including detected inspection loops.
         """
         total_steps = 0
         user_turns = 0
@@ -208,6 +209,11 @@ class TranscriptAnalyzer:
         first_edit_encountered = False
         orientation_calls = 0
         models_used: list[str] = []
+        detected_loops: list[str] = []
+
+        # Tracking consecutive identical view_file invocations (file_path, start_line, end_line)
+        last_view_target: tuple[str, Any, Any] | None = None
+        consecutive_view_count = 0
 
         for line in content.splitlines():
             line_str = line.strip()
@@ -242,6 +248,34 @@ class TranscriptAnalyzer:
                 failed_commands += 1
 
             tool_calls = entry.get("tool_calls", [])
+            for call in tool_calls:
+                call_name = call.get("name")
+                if call_name in self.EDIT_TOOLS:
+                    # Edit breaks consecutive view loops
+                    last_view_target = None
+                    consecutive_view_count = 0
+                elif call_name == "view_file":
+                    call_args = call.get("args", {})
+                    target_file = clean_arg_value(
+                        value=call_args.get("AbsolutePath") or call_args.get("TargetFile") or ""
+                    )
+                    start_l = call_args.get("StartLine")
+                    end_l = call_args.get("EndLine")
+                    current_target = (target_file, start_l, end_l)
+
+                    if current_target == last_view_target:
+                        consecutive_view_count += 1
+                        if consecutive_view_count == 3:
+                            fname = Path(target_file).name
+                            range_str = f" lines {start_l}-{end_l}" if start_l or end_l else ""
+                            detected_loops.append(
+                                f"Repetitive file inspection loop on '{fname}'{range_str} "
+                                f"(queried {consecutive_view_count}+ times consecutively without intervening edits)."
+                            )
+                    else:
+                        last_view_target = current_target
+                        consecutive_view_count = 1
+
             first_edit_encountered, added_ori = self._process_tool_calls(
                 tool_calls=tool_calls,
                 tool_counter=tool_counter,
@@ -263,6 +297,7 @@ class TranscriptAnalyzer:
             failed_commands,
             orientation_calls,
             models_used,
+            detected_loops,
         )
 
     def _compute_report(self, *, content: str) -> TaskEfficiencyReport:
@@ -285,6 +320,7 @@ class TranscriptAnalyzer:
             failed_commands,
             orientation_calls,
             models_used,
+            detected_loops,
         ) = self._parse_transcript_lines(content=content)
 
         top_files = [
@@ -337,6 +373,7 @@ class TranscriptAnalyzer:
             targeted_inspection_ratio=targeted_ratio,
             models_used=unique_models,
             recommendations=recommendations,
+            inspection_loops=detected_loops,
         )
 
     def _generate_recommendations(
@@ -363,6 +400,17 @@ class TranscriptAnalyzer:
             List of recommendation strings.
         """
         recs: list[str] = []
+
+        if code_index_inspections > 0:
+            recs.append(
+                f"Direct view_file calls on 'code_index.json' detected ({code_index_inspections}x). "
+                "Use 'inspect_ast.py find <symbol>' instead of reading raw index JSON files."
+            )
+        if test_index_inspections > 0:
+            recs.append(
+                f"Direct view_file calls on 'test_index.json' detected ({test_index_inspections}x). "
+                "Use 'inspect_ast.py tests <target>' instead of reading raw index JSON files."
+            )
 
         for stat in top_files:
             if stat.inspection_count >= 4:
@@ -538,6 +586,12 @@ def format_single_task_markdown(*, rep: TaskEfficiencyReport) -> list[str]:
     lines.append("")
 
     lines.extend(_format_token_efficiency_section(rep=rep))
+
+    if rep.inspection_loops:
+        lines.append("### Friction & Inspection Loops")
+        for loop_msg in rep.inspection_loops:
+            lines.append(f"  - [WARNING] {loop_msg}")
+        lines.append("")
 
     if rep.recommendations:
         lines.append("### Recommendations & Heuristics")

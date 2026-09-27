@@ -6,6 +6,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Protocol
 
+import arcade
+
 logger = logging.getLogger(__name__)
 
 
@@ -155,9 +157,7 @@ class ArcadeAudioDriver:
 
     def __init__(self) -> None:
         """Initialize the ArcadeAudioDriver."""
-        import importlib
-
-        self._arcade = importlib.import_module(name="arcade")
+        self._arcade = arcade
         self._cached_sounds: dict[Path, Any] = {}
 
     def _get_sound(self, *, file_path: Path) -> Any:
@@ -213,7 +213,7 @@ class ArcadeAudioDriver:
         if handle is not None:
             with contextlib.suppress(Exception):
                 handle.volume = 0.0
-                self._arcade.stop_sound(sound=handle)
+                self._arcade.stop_sound(player=handle)
 
     def set_volume(self, *, handle: Any, volume: float) -> None:
         """Set volume on Arcade sound player.

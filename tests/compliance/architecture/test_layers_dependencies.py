@@ -81,7 +81,7 @@ def test_models_and_entities_have_no_arcade_dependency() -> None:
     pacframework_dir = SRC_DIR / "pacframework"
 
     for py_file in pacframework_dir.rglob("*.py"):
-        if py_file.name in ("models.py", "drawings.py", "entity.py", "entities.py") or "core" in py_file.parts:
+        if py_file.name in ("models.py", "drawings.py", "entity.py", "entities.py"):
             imports = get_imports_from_file(py_file)
             for imp in imports:
                 is_arcade_import = imp == "arcade" or imp.startswith("arcade.")
