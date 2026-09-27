@@ -1,6 +1,7 @@
 """Built-in cutscene step handlers registered with CutsceneStepRegistry."""
 
 import logging
+from typing import TYPE_CHECKING
 
 from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepCameraReset,
@@ -15,19 +16,18 @@ from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepWalkTo,
 )
 from pacframework.core.navigation.geometry import Point
-from pacframework.core.registries.cutscene import (
-    CutsceneContext,
-    StepExecutionResultModel,
-    cutscene_step_registry,
-    register_cutscene_step,
-)
-from pacframework.core.scene.entities import MovingEntity
+
+if TYPE_CHECKING:
+    from pacframework.core.registries.cutscene import (
+        CutsceneContext,
+        CutsceneStepRegistry,
+        StepExecutionResultModel,
+    )
 
 logger = logging.getLogger(__name__)
 
 
-@register_cutscene_step(action="pause_entity")
-def handle_pause_entity(*, step: CutsceneStepPauseEntity, context: CutsceneContext) -> StepExecutionResultModel:
+def handle_pause_entity(*, step: CutsceneStepPauseEntity, context: "CutsceneContext") -> "StepExecutionResultModel":
     """Pause an entity's movement and updates by pushing a static controller.
 
     Args:
@@ -37,6 +37,9 @@ def handle_pause_entity(*, step: CutsceneStepPauseEntity, context: CutsceneConte
     Returns:
         StepExecutionResultModel indicating immediate completion.
     """
+    from pacframework.core.registries.cutscene import StepExecutionResultModel
+    from pacframework.core.scene.entities import MovingEntity
+
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
     if isinstance(entity, MovingEntity):
         from pacframework.core.navigation.controllers.base import StaticMovementController
@@ -46,8 +49,7 @@ def handle_pause_entity(*, step: CutsceneStepPauseEntity, context: CutsceneConte
     return StepExecutionResultModel(is_complete=True)
 
 
-@register_cutscene_step(action="resume_entity")
-def handle_resume_entity(*, step: CutsceneStepResumeEntity, context: CutsceneContext) -> StepExecutionResultModel:
+def handle_resume_entity(*, step: CutsceneStepResumeEntity, context: "CutsceneContext") -> "StepExecutionResultModel":
     """Resume an entity's previous movement controller from stack.
 
     Args:
@@ -57,6 +59,9 @@ def handle_resume_entity(*, step: CutsceneStepResumeEntity, context: CutsceneCon
     Returns:
         StepExecutionResultModel indicating immediate completion.
     """
+    from pacframework.core.registries.cutscene import StepExecutionResultModel
+    from pacframework.core.scene.entities import MovingEntity
+
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
     if isinstance(entity, MovingEntity):
         if entity._controller_stack:
@@ -68,8 +73,7 @@ def handle_resume_entity(*, step: CutsceneStepResumeEntity, context: CutsceneCon
     return StepExecutionResultModel(is_complete=True)
 
 
-@register_cutscene_step(action="face_entity")
-def handle_face_entity(*, step: CutsceneStepFaceEntity, context: CutsceneContext) -> StepExecutionResultModel:
+def handle_face_entity(*, step: CutsceneStepFaceEntity, context: "CutsceneContext") -> "StepExecutionResultModel":
     """Turn an entity to face a given cardinal direction.
 
     Args:
@@ -79,13 +83,16 @@ def handle_face_entity(*, step: CutsceneStepFaceEntity, context: CutsceneContext
     Returns:
         StepExecutionResultModel indicating immediate completion.
     """
+    from pacframework.core.registries.cutscene import StepExecutionResultModel
+    from pacframework.core.scene.entities import MovingEntity
+
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
     if isinstance(entity, MovingEntity):
         entity.current_direction = step.direction
     return StepExecutionResultModel(is_complete=True)
 
 
-def _resolve_walk_target(*, step: CutsceneStepWalkTo, context: CutsceneContext) -> Point | None:
+def _resolve_walk_target(*, step: CutsceneStepWalkTo, context: "CutsceneContext") -> Point | None:
     """Resolve target destination coordinates for a walk_to step."""
     if step.target == "absolute":
         return step.position
@@ -98,8 +105,7 @@ def _resolve_walk_target(*, step: CutsceneStepWalkTo, context: CutsceneContext) 
     return None
 
 
-@register_cutscene_step(action="walk_to")
-def handle_walk_to(*, step: CutsceneStepWalkTo, context: CutsceneContext) -> StepExecutionResultModel:
+def handle_walk_to(*, step: CutsceneStepWalkTo, context: "CutsceneContext") -> "StepExecutionResultModel":
     """Order an entity to navigate to a coordinate or relative entity position.
 
     Args:
@@ -109,6 +115,9 @@ def handle_walk_to(*, step: CutsceneStepWalkTo, context: CutsceneContext) -> Ste
     Returns:
         StepExecutionResultModel tracking entity arrival at target coordinates.
     """
+    from pacframework.core.registries.cutscene import StepExecutionResultModel
+    from pacframework.core.scene.entities import MovingEntity
+
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
     if not entity:
         logger.warning("Cutscene walk_to step target entity '%s' not found.", step.entity_id)
@@ -144,8 +153,9 @@ def handle_walk_to(*, step: CutsceneStepWalkTo, context: CutsceneContext) -> Ste
     return StepExecutionResultModel(is_complete=True)
 
 
-@register_cutscene_step(action="return_to_origin")
-def handle_return_to_origin(*, step: CutsceneStepReturnToOrigin, context: CutsceneContext) -> StepExecutionResultModel:
+def handle_return_to_origin(
+    *, step: CutsceneStepReturnToOrigin, context: "CutsceneContext"
+) -> "StepExecutionResultModel":
     """Move an entity back to its recorded pre-cutscene origin coordinate.
 
     Args:
@@ -155,6 +165,9 @@ def handle_return_to_origin(*, step: CutsceneStepReturnToOrigin, context: Cutsce
     Returns:
         StepExecutionResultModel tracking entity arrival at origin coordinates.
     """
+    from pacframework.core.registries.cutscene import StepExecutionResultModel
+    from pacframework.core.scene.entities import MovingEntity
+
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
     if not entity:
         logger.warning("Cutscene return_to_origin entity '%s' not found.", step.entity_id)
@@ -189,8 +202,7 @@ def handle_return_to_origin(*, step: CutsceneStepReturnToOrigin, context: Cutsce
     return StepExecutionResultModel(is_complete=True)
 
 
-@register_cutscene_step(action="start_dialog")
-def handle_start_dialog(*, step: CutsceneStepStartDialog, context: CutsceneContext) -> StepExecutionResultModel:
+def handle_start_dialog(*, step: CutsceneStepStartDialog, context: "CutsceneContext") -> "StepExecutionResultModel":
     """Trigger dialogue line or Ink narrative knot.
 
     Args:
@@ -200,14 +212,15 @@ def handle_start_dialog(*, step: CutsceneStepStartDialog, context: CutsceneConte
     Returns:
         StepExecutionResultModel waiting for dialogue presentation to close.
     """
+    from pacframework.core.registries.cutscene import StepExecutionResultModel
+
     context.trigger_dialog(dialog_payload=step.dialog, speaker_name=step.speaker)
 
     # Wait until dialogue UI finishes presenting
     return StepExecutionResultModel(is_complete=False, wait_condition=lambda: not context.is_dialog_active())
 
 
-@register_cutscene_step(action="camera_zoom")
-def handle_camera_zoom(*, step: CutsceneStepCameraZoom, context: CutsceneContext) -> StepExecutionResultModel:
+def handle_camera_zoom(*, step: CutsceneStepCameraZoom, context: "CutsceneContext") -> "StepExecutionResultModel":
     """Trigger camera zoom towards target magnification and focus entity.
 
     Args:
@@ -217,6 +230,8 @@ def handle_camera_zoom(*, step: CutsceneStepCameraZoom, context: CutsceneContext
     Returns:
         StepExecutionResultModel indicating zoom trigger completion.
     """
+    from pacframework.core.registries.cutscene import StepExecutionResultModel
+
     camera = context.camera_resolver
     if camera:
         if step.target_entity_id:
@@ -228,8 +243,7 @@ def handle_camera_zoom(*, step: CutsceneStepCameraZoom, context: CutsceneContext
     return StepExecutionResultModel(is_complete=True)
 
 
-@register_cutscene_step(action="camera_reset")
-def handle_camera_reset(*, step: CutsceneStepCameraReset, context: CutsceneContext) -> StepExecutionResultModel:
+def handle_camera_reset(*, step: CutsceneStepCameraReset, context: "CutsceneContext") -> "StepExecutionResultModel":
     """Reset camera zoom back to 1.0 and restore tracking to player if available.
 
     Args:
@@ -239,6 +253,8 @@ def handle_camera_reset(*, step: CutsceneStepCameraReset, context: CutsceneConte
     Returns:
         StepExecutionResultModel indicating zoom reset completion.
     """
+    from pacframework.core.registries.cutscene import StepExecutionResultModel
+
     camera = context.camera_resolver
     if camera:
         player_ent = context.entity_resolver.get_entity(entity_id="player")
@@ -248,8 +264,7 @@ def handle_camera_reset(*, step: CutsceneStepCameraReset, context: CutsceneConte
     return StepExecutionResultModel(is_complete=True)
 
 
-@register_cutscene_step(action="parallel")
-def handle_parallel(*, step: CutsceneStepParallel, context: CutsceneContext) -> StepExecutionResultModel:
+def handle_parallel(*, step: CutsceneStepParallel, context: "CutsceneContext") -> "StepExecutionResultModel":
     """Execute all child steps simultaneously and wait until all report completion.
 
     Args:
@@ -259,6 +274,8 @@ def handle_parallel(*, step: CutsceneStepParallel, context: CutsceneContext) -> 
     Returns:
         StepExecutionResultModel waiting until all parallel branches complete.
     """
+    from pacframework.core.registries.cutscene import StepExecutionResultModel, cutscene_step_registry
+
     if not step.steps:
         return StepExecutionResultModel(is_complete=True)
 
@@ -273,8 +290,7 @@ def handle_parallel(*, step: CutsceneStepParallel, context: CutsceneContext) -> 
     return StepExecutionResultModel(is_complete=False, wait_condition=all_children_finished)
 
 
-@register_cutscene_step(action="sequential")
-def handle_sequential(*, step: CutsceneStepSequential, context: CutsceneContext) -> StepExecutionResultModel:
+def handle_sequential(*, step: CutsceneStepSequential, context: "CutsceneContext") -> "StepExecutionResultModel":
     """Execute all child steps sequentially in order.
 
     Args:
@@ -284,6 +300,8 @@ def handle_sequential(*, step: CutsceneStepSequential, context: CutsceneContext)
     Returns:
         StepExecutionResultModel waiting until all sequential steps complete.
     """
+    from pacframework.core.registries.cutscene import StepExecutionResultModel, cutscene_step_registry
+
     if not step.steps:
         return StepExecutionResultModel(is_complete=True)
 
@@ -303,3 +321,21 @@ def handle_sequential(*, step: CutsceneStepSequential, context: CutsceneContext)
         return StepExecutionResultModel(is_complete=True)
 
     return StepExecutionResultModel(is_complete=False, wait_condition=step_sequence_finished)
+
+
+def register_default_cutscene_handlers(*, registry: "CutsceneStepRegistry") -> None:
+    """Register all built-in cutscene step handlers on the provided registry instance.
+
+    Args:
+        registry: The CutsceneStepRegistry to populate with default step handlers.
+    """
+    registry.register(action="pause_entity", handler=handle_pause_entity)
+    registry.register(action="resume_entity", handler=handle_resume_entity)
+    registry.register(action="face_entity", handler=handle_face_entity)
+    registry.register(action="walk_to", handler=handle_walk_to)
+    registry.register(action="return_to_origin", handler=handle_return_to_origin)
+    registry.register(action="start_dialog", handler=handle_start_dialog)
+    registry.register(action="camera_zoom", handler=handle_camera_zoom)
+    registry.register(action="camera_reset", handler=handle_camera_reset)
+    registry.register(action="parallel", handler=handle_parallel)
+    registry.register(action="sequential", handler=handle_sequential)

@@ -1,13 +1,11 @@
-from typing import TYPE_CHECKING, Literal
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
 from pacframework.core.navigation.controllers.base import MovementController
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.protocols import NavigableEntity
 from pacframework.core.registries.movement import movement_registry
-
-if TYPE_CHECKING:
-    from pacframework.core.scene.entities import MovingEntity
 
 
 class StationaryMovementConfig(BaseModel):
@@ -44,12 +42,12 @@ class StationaryMovementController(MovementController):
         """
         return cls(position=config.position, action=config.action, fps=config.fps)
 
-    def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
+    def update(self, *, delta_time: float, entity: NavigableEntity) -> None:
         """Advance animation timer and lock entity to configured stationary position.
 
         Args:
             delta_time: Time elapsed in seconds since the last frame.
-            entity: The controlled MovingEntity instance.
+            entity: The controlled NavigableEntity instance.
         """
         if entity.paused:
             return

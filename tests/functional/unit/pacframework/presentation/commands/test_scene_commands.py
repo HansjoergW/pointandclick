@@ -8,9 +8,8 @@ from pacframework.presentation.commands.scene_commands import ChangeSceneCommand
 
 
 def test_change_scene_command_delegates_to_event_bus() -> None:
-    mock_view = MagicMock()
     mock_bus = MagicMock()
-    ctx = CommandContext(view=mock_view, event_bus=mock_bus)
+    ctx = CommandContext(event_bus=mock_bus)
 
     cmd = ChangeSceneCommand(target_scene="street", player_pos=Point(x=10.0, y=20.0))
     cmd.execute(context=ctx)

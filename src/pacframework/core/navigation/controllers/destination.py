@@ -1,17 +1,15 @@
 import logging
 import math
 from collections.abc import Callable, Sequence
-from typing import TYPE_CHECKING, Literal
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
 from pacframework.core.navigation.controllers.base import MovementController
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.navigation.pathfinding import find_path
+from pacframework.core.navigation.protocols import NavigableEntity
 from pacframework.core.registries.movement import movement_registry
-
-if TYPE_CHECKING:
-    from pacframework.core.scene.entities import MovingEntity
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +65,7 @@ class DestinationMovementController(MovementController):
     def set_destination(
         self,
         *,
-        entity: "MovingEntity",
+        entity: NavigableEntity,
         target: Point,
         walkbox: Polygon | None = None,
         on_arrival: Callable[[], None] | None = None,
@@ -76,7 +74,7 @@ class DestinationMovementController(MovementController):
         """Compute path to target and start movement.
 
         Args:
-            entity: The controlled MovingEntity.
+            entity: The controlled NavigableEntity.
             target: Destination coordinates Point.
             walkbox: Optional walkbox constraint.
             on_arrival: Optional callback invoked on arrival.
@@ -102,12 +100,12 @@ class DestinationMovementController(MovementController):
             [(p.x, p.y) for p in self._waypoints],
         )
 
-    def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
+    def update(self, *, delta_time: float, entity: NavigableEntity) -> None:
         """Advance entity movement along calculated waypoints.
 
         Args:
             delta_time: Time elapsed in seconds since the last frame.
-            entity: The controlled MovingEntity instance.
+            entity: The controlled NavigableEntity instance.
         """
         if entity.paused:
             return

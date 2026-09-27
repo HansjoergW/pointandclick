@@ -7,11 +7,13 @@ supporting decoupled handler registration and composite flow orchestration.
 import logging
 from collections.abc import Callable
 from enum import Enum, auto
-from typing import Any, Protocol, TypeVar, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, TypeVar, runtime_checkable
 
 from pacframework.core.narrative.cutscenes.models import CutsceneStepModel
 from pacframework.core.navigation.geometry import Point, Polygon
-from pacframework.core.scene.entities import Entity
+
+if TYPE_CHECKING:
+    from pacframework.core.scene.entities import Entity
 
 logger = logging.getLogger(__name__)
 
@@ -259,8 +261,12 @@ def register_cutscene_step(
     return cutscene_step_registry.register(action=action, handler=handler)
 
 
-# Import built-in step handlers to populate the registry on module load
-import pacframework.core.registries.cutscene_handlers as _cutscene_handlers  # ruff: ignore[module-import-not-at-top-of-file, unused-import]
+# Register built-in step handlers to populate the default registry
+from pacframework.core.registries.cutscene_handlers import (  # ruff: ignore[module-import-not-at-top-of-file]
+    register_default_cutscene_handlers,
+)
+
+register_default_cutscene_handlers(registry=cutscene_step_registry)
 
 __all__ = [
     "CameraResolver",

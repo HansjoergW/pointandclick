@@ -2,6 +2,7 @@
 
 import logging
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import arcade
@@ -10,12 +11,15 @@ from pacframework.core.events import (
     ClearSelectedItemRequestedEvent,
     HotspotClickedEvent,
     ItemSelectedEvent,
+    SceneChangedEvent,
     ToggleDebugModeRequestedEvent,
 )
 from pacframework.core.events.bus import EventBus
 from pacframework.core.navigation.geometry import Drawable, Point, Polygon, Updatable
+from pacframework.core.registries.drawable import drawable_registry
 from pacframework.core.scene.entities import PlayerCharacterEntity
-from pacframework.core.scene.scene_manager import SceneManager
+from pacframework.core.scene.models import DrawingModel, SceneryLayerModel
+from pacframework.core.scene.scene_manager import SceneManager, evaluate_condition
 from pacframework.presentation.camera_controller import CameraControllerProtocol
 from pacframework.presentation.ui.scene_debug_renderer import SceneDebugRenderer
 from pacframework.rendering.drawables.base import BaseDrawable
@@ -68,8 +72,7 @@ class SceneSection(arcade.Section):
         self.event_bus.subscribe(event_type=ItemSelectedEvent, handler=self._handle_item_selected)
         self.event_bus.subscribe(event_type=ClearSelectedItemRequestedEvent, handler=self._handle_clear_selected_item)
         self.event_bus.subscribe(event_type=ToggleDebugModeRequestedEvent, handler=self._handle_toggle_debug_mode)
-
-        from pacframework.core.scene.models import DrawingModel, SceneryLayerModel
+        self.event_bus.subscribe(event_type=SceneChangedEvent, handler=self._handle_scene_changed)
 
         # Caching structures for rendering
         self._cached_scene_id: str | None = None
@@ -85,7 +88,6 @@ class SceneSection(arcade.Section):
         """Resolve a relative image path against assets_path and load Texture."""
         if not rel_path:
             return None
-        from pathlib import Path
 
         p = Path(rel_path)
         base = Path(self.scene_manager.assets_path)
@@ -109,8 +111,6 @@ class SceneSection(arcade.Section):
             tex = self._resolve_texture(rel_path=layer_model.image)
             if tex:
                 self._layer_textures.append((layer_model, tex))
-
-        from pacframework.core.registries.drawable import drawable_registry
 
         self._scenery_renderers = []
         for d in scene.scenery.drawings:
@@ -166,8 +166,6 @@ class SceneSection(arcade.Section):
         scene = self.scene_manager.current_scene
         if not scene:
             return
-
-        from pacframework.core.scene.scene_manager import evaluate_condition
 
         cam_pos = self.camera_controller.get_position()
         cam_x, cam_y = float(cam_pos.x), float(cam_pos.y)
@@ -274,8 +272,6 @@ class SceneSection(arcade.Section):
         self.draw_background(screen_width=width_int, screen_height=height_int)
 
         # 3. Gather gameplay drawables (player + visible scenery drawings from cache)
-        from pacframework.core.scene.scene_manager import evaluate_condition
-
         drawables: list[Drawable] = [self.player_drawable]
 
         for model, renderer in self._scenery_renderers:
@@ -366,6 +362,11 @@ class SceneSection(arcade.Section):
     def _handle_toggle_debug_mode(self, event: ToggleDebugModeRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Handle ToggleDebugModeRequestedEvent from EventBus to toggle debug overlay."""
         self.debug_mode = not self.debug_mode
+
+    def _handle_scene_changed(self, event: SceneChangedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
+        """Handle SceneChangedEvent from EventBus to invalidate and update scene assets reactively."""
+        self._cached_scene_id = None
+        self._update_scene_assets()
 
     def get_drawing_positions(self) -> dict[str, Point]:
         """Collect current real-time world positions of active scenery drawings.

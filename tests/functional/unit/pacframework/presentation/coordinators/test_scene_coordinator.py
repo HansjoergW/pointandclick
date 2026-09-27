@@ -11,37 +11,56 @@ from pacframework.presentation.coordinators.scene_coordinator import SceneTransi
 
 
 @pytest.fixture
-def mock_view() -> MagicMock:
-    view = MagicMock()
-    view.viewport_coordinator.virtual_width = 800
-    view.viewport_coordinator.virtual_height = 600
-    view.config.player_start_position = (100.0, 100.0)
-    view.player.position = Point(x=100.0, y=100.0)
-    view.camera_controller = MagicMock()
-    view.viewport_coordinator.world_camera = MagicMock()
-    view.audio_coordinator = MagicMock()
-    view.cutscene_runner = MagicMock()
-    return view
+def coordinator_deps() -> dict[str, MagicMock]:
+    mock_scene_manager = MagicMock()
+    mock_player = MagicMock()
+    mock_player.position = Point(x=100.0, y=100.0)
+    mock_camera_controller = MagicMock()
+    mock_viewport_coordinator = MagicMock()
+    mock_viewport_coordinator.virtual_width = 800
+    mock_viewport_coordinator.virtual_height = 600
+    mock_viewport_coordinator.world_camera = MagicMock()
+    mock_cutscene_runner = MagicMock()
+    mock_config = MagicMock()
+    mock_config.player_start_position = (100.0, 100.0)
+
+    return {
+        "scene_manager": mock_scene_manager,
+        "player": mock_player,
+        "camera_controller": mock_camera_controller,
+        "viewport_coordinator": mock_viewport_coordinator,
+        "cutscene_runner": mock_cutscene_runner,
+        "config": mock_config,
+    }
 
 
-def test_scene_coordinator_change_scene_with_explicit_pos(mock_view: MagicMock) -> None:
+def test_scene_coordinator_change_scene_with_explicit_pos(coordinator_deps: dict[str, MagicMock]) -> None:
     mock_bus = MagicMock(spec=EventBus)
-    coord = SceneTransitionCoordinator(view=mock_view, event_bus=mock_bus)
+    coord = SceneTransitionCoordinator(
+        scene_manager=coordinator_deps["scene_manager"],
+        player=coordinator_deps["player"],
+        camera_controller=coordinator_deps["camera_controller"],
+        viewport_coordinator=coordinator_deps["viewport_coordinator"],
+        cutscene_runner=coordinator_deps["cutscene_runner"],
+        config=coordinator_deps["config"],
+        event_bus=mock_bus,
+    )
     mock_scene = MagicMock()
     mock_scene.player.perspective_scaling = None
     mock_scene.scenery.world_bounds = Dimension(width=1600.0, height=600.0)
     mock_scene.initial_cutscene = None
-    mock_view.scene_manager.load_scene.return_value = mock_scene
-    mock_view.scene_manager.current_scene = None
+    coordinator_deps["scene_manager"].load_scene.return_value = mock_scene
+    coordinator_deps["scene_manager"].current_scene = None
 
     target_pos = Point(x=250.0, y=150.0)
     coord.change_scene(target_scene="wide_street", player_pos=target_pos)
 
-    mock_view.scene_manager.load_scene.assert_called_once_with(scene_id="wide_street")
-    mock_view.player.set_position.assert_called_with(position=target_pos)
-    mock_view.camera_controller.set_bounds.assert_called_once_with(world_size=Dimension(width=1600.0, height=600.0))
-    mock_view.camera_controller.set_target.assert_called_once_with(target=mock_view.player)
-    mock_view.audio_coordinator.apply_scene_audio.assert_not_called()
+    coordinator_deps["scene_manager"].load_scene.assert_called_once_with(scene_id="wide_street")
+    coordinator_deps["player"].set_position.assert_called_with(position=target_pos)
+    coordinator_deps["camera_controller"].set_bounds.assert_called_once_with(
+        world_size=Dimension(width=1600.0, height=600.0)
+    )
+    coordinator_deps["camera_controller"].set_target.assert_called_once_with(target=coordinator_deps["player"])
     mock_bus.publish.assert_called_once_with(
         event=SceneChangedEvent(
             old_scene_id=None,
@@ -51,29 +70,47 @@ def test_scene_coordinator_change_scene_with_explicit_pos(mock_view: MagicMock) 
     )
 
 
-def test_scene_coordinator_triggers_initial_cutscene(mock_view: MagicMock) -> None:
+def test_scene_coordinator_triggers_initial_cutscene(coordinator_deps: dict[str, MagicMock]) -> None:
     mock_bus = MagicMock(spec=EventBus)
-    coord = SceneTransitionCoordinator(view=mock_view, event_bus=mock_bus)
+    coord = SceneTransitionCoordinator(
+        scene_manager=coordinator_deps["scene_manager"],
+        player=coordinator_deps["player"],
+        camera_controller=coordinator_deps["camera_controller"],
+        viewport_coordinator=coordinator_deps["viewport_coordinator"],
+        cutscene_runner=coordinator_deps["cutscene_runner"],
+        config=coordinator_deps["config"],
+        event_bus=mock_bus,
+    )
     mock_scene = MagicMock()
     mock_scene.player.perspective_scaling = None
     mock_scene.scenery.world_bounds = None
     mock_scene.initial_cutscene = "intro"
     mock_scene.cutscenes = {"intro": ["step1", "step2"]}
-    mock_view.scene_manager.load_scene.return_value = mock_scene
+    coordinator_deps["scene_manager"].load_scene.return_value = mock_scene
 
     coord.change_scene(target_scene="intro_room")
-    mock_view.cutscene_runner.start_cutscene.assert_called_once_with(cutscene_id="intro", steps=["step1", "step2"])
+    coordinator_deps["cutscene_runner"].start_cutscene.assert_called_once_with(
+        cutscene_id="intro", steps=["step1", "step2"]
+    )
 
 
-def test_scene_coordinator_subscribes_to_scene_change_requested(mock_view: MagicMock) -> None:
+def test_scene_coordinator_subscribes_to_scene_change_requested(coordinator_deps: dict[str, MagicMock]) -> None:
     event_bus = EventBus()
-    _coord = SceneTransitionCoordinator(view=mock_view, event_bus=event_bus)
+    _coord = SceneTransitionCoordinator(
+        scene_manager=coordinator_deps["scene_manager"],
+        player=coordinator_deps["player"],
+        camera_controller=coordinator_deps["camera_controller"],
+        viewport_coordinator=coordinator_deps["viewport_coordinator"],
+        cutscene_runner=coordinator_deps["cutscene_runner"],
+        config=coordinator_deps["config"],
+        event_bus=event_bus,
+    )
     mock_scene = MagicMock()
     mock_scene.player.perspective_scaling = None
     mock_scene.scenery.world_bounds = None
     mock_scene.initial_cutscene = None
-    mock_view.scene_manager.load_scene.return_value = mock_scene
-    mock_view.scene_manager.current_scene = None
+    coordinator_deps["scene_manager"].load_scene.return_value = mock_scene
+    coordinator_deps["scene_manager"].current_scene = None
 
     event_bus.publish(
         event=SceneChangeRequestedEvent(
@@ -81,4 +118,4 @@ def test_scene_coordinator_subscribes_to_scene_change_requested(mock_view: Magic
             player_pos=Point(x=50.0, y=60.0),
         )
     )
-    mock_view.scene_manager.load_scene.assert_called_once_with(scene_id="courtyard")
+    coordinator_deps["scene_manager"].load_scene.assert_called_once_with(scene_id="courtyard")

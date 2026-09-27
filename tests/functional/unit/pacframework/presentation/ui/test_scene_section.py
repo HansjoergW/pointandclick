@@ -226,3 +226,25 @@ class TestSceneSection:
         section.draw_background(screen_width=640, screen_height=360)
         section.draw_foreground(screen_width=640, screen_height=360)
         win.close()
+
+    def test_scene_section_reacts_to_scene_changed_event(self):
+        from pacframework.core.events import SceneChangedEvent
+
+        bus = EventBus()
+        sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
+        player = PlayerCharacterEntity(position=Point(x=100, y=100))
+        section = _make_scene_section(scene_manager=sm, player=player, event_bus=bus)
+
+        scene = sm.load_scene(scene_id="scene_primary")
+        assert section._cached_scene_id is None
+
+        bus.publish(
+            event=SceneChangedEvent(
+                old_scene_id=None,
+                new_scene_id="scene_primary",
+                scene=scene,
+            )
+        )
+
+        assert section._cached_scene_id == "scene_primary"
+        assert section._background_texture is not None

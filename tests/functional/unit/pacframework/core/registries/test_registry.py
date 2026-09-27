@@ -6,11 +6,11 @@ from pydantic import BaseModel, Field
 
 from pacframework.core.navigation.controllers.base import MovementController
 from pacframework.core.navigation.geometry import Drawable, Point
+from pacframework.core.navigation.protocols import NavigableEntity
 from pacframework.core.registries.drawable import drawable_registry
 from pacframework.core.registries.movement import movement_registry
 from pacframework.core.registries.registry import ComponentRegistry
 from pacframework.core.scene.drawings import DrawingBaseModel
-from pacframework.core.scene.entities import MovingEntity
 
 # --- 1. Custom Movement Plugin Simulation ---
 
@@ -39,7 +39,7 @@ class CustomBounceMovementController(MovementController):
     ) -> "CustomBounceMovementController":
         return cls(bounce_height=config.bounce_height)
 
-    def update(self, *, delta_time: float, entity: MovingEntity) -> None:
+    def update(self, *, delta_time: float, entity: NavigableEntity) -> None:
         entity.y += 5.0
 
     @property

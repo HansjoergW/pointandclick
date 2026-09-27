@@ -73,8 +73,25 @@ class PACGameplayView(arcade.View):
         self.camera_controller = presentation.camera_controller
         self.playtime_seconds: float = 0.0
 
+        # Initialize rendering, viewport and window coordinators
+        self.viewport_coordinator = GameplayViewportCoordinator(
+            window=self.window,
+            config=self.config,
+            camera_controller=self.camera_controller,
+            virtual_width=self.config.virtual_width,
+            virtual_height=self.config.virtual_height,
+        )
+
         # Initialize focused presentation coordinators wired to EventBus
-        self.scene_coordinator = SceneTransitionCoordinator(view=self, event_bus=self.event_bus)
+        self.scene_coordinator = SceneTransitionCoordinator(
+            scene_manager=self.scene_manager,
+            player=self.player,
+            camera_controller=self.camera_controller,
+            viewport_coordinator=self.viewport_coordinator,
+            cutscene_runner=self.cutscene_runner,
+            config=self.config,
+            event_bus=self.event_bus,
+        )
         self.audio_coordinator = GameplayAudioCoordinator(
             context=self.context,
             event_bus=self.event_bus,
@@ -82,9 +99,13 @@ class PACGameplayView(arcade.View):
             drawing_position_provider=lambda: self.scene_section.get_drawing_positions() if self.scene_section else {},
         )
         self.save_load_coordinator = SaveLoadCoordinator(
-            view=self,
+            context=self.context,
             event_bus=self.event_bus,
             save_load_dialog=self.ui_manager.require_element_by_type(element_type=SaveLoadModalUI),
+            ui_manager=self.ui_manager,
+            playtime_provider=lambda: self.playtime_seconds,
+            render_callback=self.on_draw,
+            window=self.window,
         )
         self.interaction_coordinator = InteractionCoordinator(
             context=self.context,
@@ -98,7 +119,6 @@ class PACGameplayView(arcade.View):
 
         # Initialize presentation command infrastructure
         self.command_context = CommandContext(
-            view=self,
             scene_coordinator=self.scene_coordinator,
             audio_coordinator=self.audio_coordinator,
             save_load_coordinator=self.save_load_coordinator,
@@ -108,12 +128,6 @@ class PACGameplayView(arcade.View):
         )
         self.command_dispatcher = CommandDispatcher(context=self.command_context)
 
-        # Initialize rendering, viewport and window coordinators
-        self.viewport_coordinator = GameplayViewportCoordinator(
-            view=self,
-            virtual_width=self.config.virtual_width,
-            virtual_height=self.config.virtual_height,
-        )
         self.render_pipeline = GameplayRenderPipeline(view=self)
         self.window_coordinator = WindowLifecycleCoordinator(
             ui_manager=self.ui_manager,

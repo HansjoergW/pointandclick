@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-27T08:07:53.787907+00:00",
+  "generated_at": "2026-09-27T10:11:00.555133+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -260,11 +260,12 @@
     "src/pacframework/core/events/__init__.py": {
       "summary": "Core events package — strongly-typed pub/sub event bus and domain event definitions.",
       "layer": "core",
-      "hash": "sha256:abf5c6dd9faf64e35f7db446ef498125d392032cc77abc4ceada0b2e37deaeb9",
+      "hash": "sha256:00e2affb0829be793408f593c66c58317dda3b1c6b7cdc730b07390299a93fba",
       "symbols": [
         "CameraResetRequestedEvent",
         "CameraZoomRequestedEvent",
         "ClearSelectedItemRequestedEvent",
+        "CloseDialogRequestedEvent",
         "CutsceneStartRequestedEvent",
         "DialogType",
         "EventBus",
@@ -350,8 +351,9 @@
     "src/pacframework/core/events/system.py": {
       "summary": "System, window, lifecycle and state persistence event definitions.",
       "layer": "core",
-      "hash": "sha256:d313d9e6d714cc35686342f086e621c2b413563de98e301a95063b5b1d35291b",
+      "hash": "sha256:97538dcd5ef07ebdc8eeebc0e430f2482df897982ef3f3628a403d3d58621094",
       "symbols": [
+        "CloseDialogRequestedEvent",
         "DialogType",
         "GameLoadedEvent",
         "GameSavedEvent",
@@ -529,7 +531,7 @@
     "src/pacframework/core/navigation/controllers/base.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:dbb91e5b6c36cb577be1c70227d5e4b42d066290d92cbac617e8e0f16b1e6252",
+      "hash": "sha256:d860151761b795c0b419c305c46a78510b145ae7e68bae0e0ee5cef7dcc63dfd",
       "symbols": [
         "MovementController",
         "NavigableMovementController",
@@ -539,7 +541,7 @@
     "src/pacframework/core/navigation/controllers/destination.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:95b8291b6e9e13f4f91280ceb6650b897d10b3f9aba67430295d9b0c96a78ad7",
+      "hash": "sha256:217758cec82dd791f39b81ed246d5571faa104aeb6cb28d33dced5b84838e87d",
       "symbols": [
         "DestinationMovementConfig",
         "DestinationMovementController"
@@ -548,7 +550,7 @@
     "src/pacframework/core/navigation/controllers/ellipse.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:49ea329296d78ea81f291c6a8df4e4923953054997db4de53e071c969736fd65",
+      "hash": "sha256:3d15adf7174ffddae3a8b725a7383324fa97e3ee44b54c6269c6d2f366e2f95d",
       "symbols": [
         "EllipseMovementConfig",
         "EllipseMovementController"
@@ -557,7 +559,7 @@
     "src/pacframework/core/navigation/controllers/patrol.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:a03f1a970647fbebd15bcef25413d8e9aab57ef9f9b1b132d6f1486f978d9c1b",
+      "hash": "sha256:31b39df752baea821ae80439829cf3b7fa2fd6ecd80c9a2517eb54a1d9a1738d",
       "symbols": [
         "PatrolMovementConfig",
         "PatrolMovementController"
@@ -566,7 +568,7 @@
     "src/pacframework/core/navigation/controllers/stationary.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:056fe9ec24414efdf60aa0c51be32fe274c007e75b7d54a4379a7d2326013a31",
+      "hash": "sha256:17879d32381e41ef3675d4cf7785e5e865afede8c6224a3efc2b7eb3d72b99e5",
       "symbols": [
         "StationaryMovementConfig",
         "StationaryMovementController"
@@ -603,6 +605,14 @@
         "clamp_point_outside_obstacles",
         "clamp_point_to_walkbox",
         "find_path"
+      ]
+    },
+    "src/pacframework/core/navigation/protocols.py": {
+      "summary": "Navigation protocols for decoupling movement controllers from concrete entity classes.",
+      "layer": "core",
+      "hash": "sha256:3d67681527ecf93736269eca861a7b6e92835b676f484dec05520ecf191fb374",
+      "symbols": [
+        "NavigableEntity"
       ]
     },
     "src/pacframework/core/navigation/visibility_graph.py": {
@@ -668,7 +678,7 @@
     "src/pacframework/core/registries/cutscene.py": {
       "summary": "Cutscene Step Registry, Protocols, and Handlers.",
       "layer": "core",
-      "hash": "sha256:ede67b42e19168f511f3b2a08a4dbcfcf702d72306616d6c74e36e6f51f97983",
+      "hash": "sha256:d50cf13143f4b7b3bf7e6be18ae87b244afd4fdce3f06a4852b47f29a4efed20",
       "symbols": [
         "CameraResolver",
         "CutsceneContext",
@@ -685,7 +695,7 @@
     "src/pacframework/core/registries/cutscene_handlers.py": {
       "summary": "Built-in cutscene step handlers registered with CutsceneStepRegistry.",
       "layer": "core",
-      "hash": "sha256:1418146cba1d5244b97fb49228c5f5f8fa693a79e522db006df89b4b6882a37e",
+      "hash": "sha256:b56c84138758aa0ad3a64a4ca1389c3e013b4696d1d50eb829b8d7262e508581",
       "symbols": [
         "handle_camera_reset",
         "handle_camera_zoom",
@@ -696,7 +706,8 @@
         "handle_return_to_origin",
         "handle_sequential",
         "handle_start_dialog",
-        "handle_walk_to"
+        "handle_walk_to",
+        "register_default_cutscene_handlers"
       ]
     },
     "src/pacframework/core/registries/drawable.py": {
@@ -821,7 +832,7 @@
     "src/pacframework/core/scene/entities.py": {
       "summary": "Character classes — Manages positioning, movement, animations, and rendering.",
       "layer": "core",
-      "hash": "sha256:bca8699c4a8726734ad3ceaffc7c661a47083736fdb8a141df16b9d2149ba677",
+      "hash": "sha256:399fc28c80ec58d379495f0f67ab5593d4dc028e103224a631e68b26b292b203",
       "symbols": [
         "Entity",
         "MovingEntity",
@@ -915,7 +926,7 @@
     "src/pacframework/presentation/commands/base.py": {
       "summary": "Base protocol, context and interfaces for presentation game commands.",
       "layer": "presentation",
-      "hash": "sha256:3ff1f8ad0b2836c37efd3bbf68d16a9f175129e56333966380f7e2d87f41bb4e",
+      "hash": "sha256:5836de240da4bc6a28b7b9c14f9862ae43acc6dc31eb4d939ba94ac9610499b7",
       "symbols": [
         "CommandContext",
         "GameCommand"
@@ -932,7 +943,7 @@
     "src/pacframework/presentation/commands/gameplay_control_commands.py": {
       "summary": "Gameplay control, pause and lifecycle commands.",
       "layer": "presentation",
-      "hash": "sha256:f7c8d763912bf5192ce90787ab8e20b03cad6f2a78ddbdc19b0285c648c80d88",
+      "hash": "sha256:1d6b6aa72e032db8c2aff1675f97112657238e96027f1a80504f54f6315d9d0f",
       "symbols": [
         "QuitGameCommand",
         "ToggleFullscreenCommand",
@@ -942,7 +953,7 @@
     "src/pacframework/presentation/commands/save_load_commands.py": {
       "summary": "Save and load commands for presentation persistence.",
       "layer": "presentation",
-      "hash": "sha256:0534fa5a39cae16d005c0977bbd5d3fda008f8e748b0c62b6d670f047516bdae",
+      "hash": "sha256:c5969cb0712d064ce20f34ce5bf9d42ddb555e5261d4d054f0ad7ee87e72947d",
       "symbols": [
         "CloseModalDialogCommand",
         "LoadGameCommand",
@@ -1008,7 +1019,7 @@
     "src/pacframework/presentation/coordinators/save_load_coordinator.py": {
       "summary": "Coordinator for save/load state serialization, thumbnails and dialog management.",
       "layer": "presentation",
-      "hash": "sha256:4aec68bf11ab880513153e287a749c554f3af90b23d1fa0b27df89f0879c9260",
+      "hash": "sha256:a7f34d1b76482b50abe79f3584a52716591488a1fefdc548d6c8bbe2dd6108f4",
       "symbols": [
         "SaveLoadCoordinator"
       ]
@@ -1016,15 +1027,15 @@
     "src/pacframework/presentation/coordinators/scene_coordinator.py": {
       "summary": "Coordinator for scene navigation, entrances, camera bounds and initial cutscenes.",
       "layer": "presentation",
-      "hash": "sha256:9cc8878374dd5f639bb269b9a255adb03b497430fb487ae34447bc3fe12ef37b",
+      "hash": "sha256:b3e2aa1b1107582dd72715b9f9f263efd5ea8f7976a2e428b655ea97a5203837",
       "symbols": [
         "SceneTransitionCoordinator"
       ]
     },
     "src/pacframework/presentation/coordinators/viewport_coordinator.py": {
-      "summary": "Coordinator managing viewports, cameras, and coordinate unprojection for PACGameplayView.",
+      "summary": "Coordinator managing viewports, cameras, and coordinate unprojection.",
       "layer": "presentation",
-      "hash": "sha256:e9be19c52926ee36ccc0d9f0250710756d320a4adbca2b039b9edbf9dd1acafb",
+      "hash": "sha256:f0d4841e79b7a04426c15abc8d61e17ee006ee942a21cbccda9c25dc7b18cae4",
       "symbols": [
         "GameplayViewportCoordinator"
       ]
@@ -1032,7 +1043,7 @@
     "src/pacframework/presentation/coordinators/window_coordinator.py": {
       "summary": "Coordinator for window lifecycle, fullscreen toggling, and dialog opening.",
       "layer": "presentation",
-      "hash": "sha256:26b362a2d8a743268e7923c308aa2e8f72064fe3a0c10878b9ac3d67e4bb62b2",
+      "hash": "sha256:64b1bcdd797b767fc4f71f019cee8cd05f447ecf1f84ad0d6105f456e573cec3",
       "symbols": [
         "WindowLifecycleCoordinator"
       ]
@@ -1178,7 +1189,7 @@
     "src/pacframework/presentation/ui/scene_section.py": {
       "summary": "Scene Section — Manages scene rendering and interaction within an Arcade View.",
       "layer": "presentation",
-      "hash": "sha256:77933e1f9a9694c3b81526d596161e64bee1220312073d7d3211a72036e169aa",
+      "hash": "sha256:102d9530eb8b694d135a589ac2766b290e4a51a70a0922fcd8c6a3a0ae4e8cc2",
       "symbols": [
         "SceneSection"
       ]
@@ -1203,7 +1214,7 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:089cbbc4e0901cabca01232680364ad65bb2bdcea571424d89fe3e6d32bef915",
+      "hash": "sha256:8570691c6eea854ef779456d6fdb2130ae3200613a1f57fdbd2f463ed0612a57",
       "symbols": [
         "PACGameplayView"
       ]

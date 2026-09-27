@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-27T08:09:19.208684+00:00",
+  "generated_at": "2026-09-27T10:03:42.729360+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -104,7 +104,7 @@
     "tests/compliance/architecture/test_submodule_encapsulation.py": {
       "summary": "Compliance tests for Submodule Encapsulation (ARC-LAY-013) and Bidirectional Isolation (ARC-LAY-014).",
       "category": "compliance",
-      "hash": "sha256:0c6174ef844f6abe60cee1aff5394748c0f8ffd7cc1f2c6055b1410a70d47efa",
+      "hash": "sha256:496f21b441b10dafdb40719a6270f4bc7febbcb3f882758cba06a79363a2f52a",
       "compliance_rules": [
         "ARC-LAY-013-C-01",
         "ARC-LAY-014-C-01"
@@ -1258,6 +1258,15 @@
         "test_find_path_dynamic_character_radius_clearance"
       ]
     },
+    "tests/functional/unit/pacframework/core/navigation/test_protocols.py": {
+      "summary": "Unit tests for navigation protocols.",
+      "category": "unit",
+      "hash": "sha256:c566d6bea4b0d20eec20fcd3207d6dc71f3d9b7381137e2adea6e81a050c3b3e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_moving_entity_satisfies_navigable_entity_protocol"
+      ]
+    },
     "tests/functional/unit/pacframework/core/navigation/test_visibility_graph.py": {
       "summary": "Unit tests for visibility graph construction, line-of-sight checks, and path smoothing.",
       "category": "unit",
@@ -1387,7 +1396,7 @@
     "tests/functional/unit/pacframework/core/registries/test_movement.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:c662f89f43db1a25edb39617d350adfc7b73f85291128dc75bb1d652bfd0f191",
+      "hash": "sha256:f738082c116a5e09b38cf9a25a6e1be5e2e6c4afd431534a50b95f17023e5804",
       "compliance_rules": [],
       "test_cases": [
         "test_register_movement"
@@ -1396,7 +1405,7 @@
     "tests/functional/unit/pacframework/core/registries/test_registry.py": {
       "summary": "Tests verifying the extensible ComponentRegistry and custom plug-in capabilities.",
       "category": "unit",
-      "hash": "sha256:172d189118d40afd8b7b45672f1419d07138e603a76e4ea64322b0c844811610",
+      "hash": "sha256:e87e9e060f2e7070edef4330a87cfd62627eadc30e60a960e4bfddec65b36c2d",
       "compliance_rules": [],
       "test_cases": [
         "test_component_registry_generic",
@@ -1547,7 +1556,7 @@
     "tests/functional/unit/pacframework/presentation/commands/test_base.py": {
       "summary": "Unit tests for presentation command base protocol and context.",
       "category": "unit",
-      "hash": "sha256:c947a0e1696e75303f742f38ab6ceef94d5ef0824aa01be9ec1694d3d812f3cc",
+      "hash": "sha256:112e12bb37248d0fd9ba52fc5318623de4f767b94c74210bff0a9e38ba9b7246",
       "compliance_rules": [],
       "test_cases": [
         "test_command_context_initialization"
@@ -1565,7 +1574,7 @@
     "tests/functional/unit/pacframework/presentation/commands/test_gameplay_control_commands.py": {
       "summary": "Unit tests for presentation gameplay control commands.",
       "category": "unit",
-      "hash": "sha256:e8559ebf89941728402280d1c632918c3223d7366d5807bc367e4a22e3c35e16",
+      "hash": "sha256:df9cbc9fe69be36bc4e9e19bf32f80b0e2ce36178ee2c6442f6ec8a78084aa6a",
       "compliance_rules": [],
       "test_cases": [
         "test_gameplay_control_commands_with_event_bus"
@@ -1574,7 +1583,7 @@
     "tests/functional/unit/pacframework/presentation/commands/test_save_load_commands.py": {
       "summary": "Unit tests for presentation save and load commands.",
       "category": "unit",
-      "hash": "sha256:77cf04dad43eca9c7dbfd16b59baf73a14aebb73393934fc55d763d17877f534",
+      "hash": "sha256:d49e604e158cf817582af424793496c92cc6581cd855ccb75db080443ed8d5b6",
       "compliance_rules": [],
       "test_cases": [
         "test_dialog_commands",
@@ -1585,7 +1594,7 @@
     "tests/functional/unit/pacframework/presentation/commands/test_scene_commands.py": {
       "summary": "Unit tests for presentation scene navigation commands.",
       "category": "unit",
-      "hash": "sha256:8fc2757ac69ceeb35f3af9016c4386a60f352672f33ac22326d42b25d4bc4296",
+      "hash": "sha256:5f6326c879698890511bb2132898e579e1c28d932f5604de6380cabb4dbbe3d8",
       "compliance_rules": [],
       "test_cases": [
         "test_change_scene_command_delegates_to_event_bus"
@@ -1632,7 +1641,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py": {
       "summary": "Unit tests for SaveLoadCoordinator.",
       "category": "unit",
-      "hash": "sha256:171ef837d068647f2cdc21663234c72b3478e7fee1ade7438aae6b729f3fbaf3",
+      "hash": "sha256:bcd95cc4c5cf842441367ce5ac7e7f64a5b7dfc1f12929a67214bee78ec84dbb",
       "compliance_rules": [],
       "test_cases": [
         "test_save_load_coordinator_dialogs",
@@ -1643,7 +1652,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py": {
       "summary": "Unit tests for SceneTransitionCoordinator.",
       "category": "unit",
-      "hash": "sha256:ea48ea455cdf13b3d9a658eac35694795b0d3de3e0269ec44164beefa5990558",
+      "hash": "sha256:516ee505f480bccfec76c87f59c1e0267711c314f74449ac08d0944272f4c86f",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_coordinator_change_scene_with_explicit_pos",
@@ -1654,7 +1663,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_viewport_coordinator.py": {
       "summary": "Unit tests for GameplayViewportCoordinator.",
       "category": "unit",
-      "hash": "sha256:75f56e993106dd56f24d85ce86c7e655c982882b86411b6849980c086d70e6a2",
+      "hash": "sha256:6096a11271aa7a42c11ca556f56a44e9fdd7739a289bb5811b83335813daa795",
       "compliance_rules": [],
       "test_cases": [
         "test_viewport_coordinator_init",
@@ -1931,7 +1940,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:81c21a497df005f8ff437c5e91491bb1735a59ae40a409ecb256a603c7e16c9d",
+      "hash": "sha256:31583061db0d5bc040a9c19438e6192840188c6403f154905e52712645442cc5",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneSection",
@@ -1943,6 +1952,7 @@
         "TestSceneSection.test_key_press_debug_toggle",
         "TestSceneSection.test_load_scene_textures",
         "TestSceneSection.test_mouse_press_hotspot_and_walkable",
+        "TestSceneSection.test_scene_section_reacts_to_scene_changed_event",
         "TestSceneSection.test_toggle_debug_mode_via_event_bus",
         "TestSceneSection.test_z_order_sorting",
         "test_debug_mode_toggle",
@@ -1953,6 +1963,7 @@
         "test_key_press_debug_toggle",
         "test_load_scene_textures",
         "test_mouse_press_hotspot_and_walkable",
+        "test_scene_section_reacts_to_scene_changed_event",
         "test_toggle_debug_mode_via_event_bus",
         "test_z_order_sorting"
       ]

@@ -2,7 +2,7 @@
 id: TASK-135
 title: Eliminate Remaining Bidirectional Module Dependencies and Enforce Strict Acyclic Architecture
 type: task
-status: planned
+status: COMPLETED
 task_type: REFACTORING
 description: Decouple remaining bidirectional module dependencies across core and presentation layers, promoting true submodules or introducing protocols/events, and activate the strict blocking QA gate for ARC-LAY-014.
 tags: [task, architecture, acyclic-dependencies, bidirectional-dependencies, decoupling, compliance, refactoring]
@@ -16,7 +16,7 @@ references:
 # TASK-135: Eliminate Remaining Bidirectional Module Dependencies and Enforce Strict Acyclic Architecture
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
@@ -42,19 +42,21 @@ references:
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-In TASK-134, the submodule encapsulation pattern (`<main>_<subpart>.py`) was defined, and compliance check `ARC-LAY-014` was introduced in warning mode to audit bidirectional dependencies. Analysis revealed only 6 remaining bidirectional module pairs in the codebase (outside the newly relocated `gameplay_view_render_pipeline`):
+In TASK-134, the submodule encapsulation pattern (`<main>_<subpart>.py`) was defined, and compliance check `ARC-LAY-014` was introduced in warning mode to audit bidirectional dependencies. Analysis revealed the following bidirectional module pairs in the codebase:
 1. `core.navigation.controllers.base` <-> `core.scene.entities`
 2. `core.navigation.controllers.destination` <-> `core.scene.entities`
-3. `presentation.commands.base` <-> `presentation.views.gameplay_view`
-4. `presentation.coordinators.save_load_coordinator` <-> `presentation.views.gameplay_view`
-5. `presentation.coordinators.scene_coordinator` <-> `presentation.views.gameplay_view`
-6. `presentation.coordinators.viewport_coordinator` <-> `presentation.views.gameplay_view`
+3. `core.registries.cutscene` <-> `core.registries.cutscene_handlers` (runtime circular import between parent and submodule)
+4. `presentation.commands.base` <-> `presentation.views.gameplay_view`
+5. `presentation.coordinators.save_load_coordinator` <-> `presentation.views.gameplay_view`
+6. `presentation.coordinators.scene_coordinator` <-> `presentation.views.gameplay_view`
+7. `presentation.coordinators.viewport_coordinator` <-> `presentation.views.gameplay_view`
 
-The goal of this task is to systematically resolve each remaining bidirectional relationship (via protocols, event-based decoupling, or designating pure internal helpers as submodules), and to **sharpen `ARC-LAY-014` from a warning to a strict, blocking QA gate** that halts builds on any illegal circular dependency.
+The goal of this task is to systematically resolve each remaining bidirectional relationship (via protocols, event-based decoupling, or designating pure internal helpers as submodules with parent imports strictly under `TYPE_CHECKING`), and to **sharpen `ARC-LAY-014` from a warning to a strict, blocking QA gate** that halts builds on any illegal circular dependency.
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] **Core Layer Decoupling (WP1):**
   - `core.navigation.controllers.base` and `core.navigation.controllers.destination` no longer depend on `core.scene.entities` cyclically (extract navigable entity protocol).
+  - `core.registries.cutscene_handlers` imports parent `cutscene.py` strictly under `if TYPE_CHECKING:`, registering handlers via explicit registration hook rather than top-level runtime circular decorator import.
 - [ ] **Command & View Decoupling (WP2):**
   - `presentation.commands.base` no longer imports `presentation.views.gameplay_view` (CommandContext decoupled from concrete view).
 - [ ] **Viewport Coordinator Decoupling (WP3):**
@@ -64,7 +66,7 @@ The goal of this task is to systematically resolve each remaining bidirectional 
 - [ ] **Save/Load Coordinator Decoupling (WP5):**
   - `presentation.coordinators.save_load_coordinator` no longer imports or takes `PACGameplayView`, reading state from `GameContext`, opening dialogs via `PresentationContext`, and capturing thumbnails via callback or window handle.
 - [ ] **Strict Compliance Gate Activation (WP6):**
-  - `tests/compliance/architecture/test_submodule_encapsulation.py` fails strictly on any bidirectional dependency outside of `<main>` <-> `<main>_<subpart>`. All allowlists/warnings eliminated.
+  - `tests/compliance/architecture/test_submodule_encapsulation.py` fails strictly on any bidirectional dependency outside of `<main>` <-> `<main>_<subpart>`. Submodules must import parent strictly under `if TYPE_CHECKING:`. All allowlists/warnings eliminated.
 - [ ] **QA Gate & Index Sync:**
   - `code_index.json` and `test_index.json` are synchronized and `poetry run python run_qa.py` passes cleanly.
 
@@ -72,23 +74,34 @@ The goal of this task is to systematically resolve each remaining bidirectional 
 
 #### 3.1 Work Package Breakdown (One WP per Bidirectional Connection)
 
-##### WP1: Decouple Navigation Controllers <-> Scene Entities
-- **Problem:**
+##### WP1: Decouple Navigation Controllers <-> Scene Entities & Cutscene Registry <-> Handlers
+- **Problem A (Navigation <-> Entities):**
   1. `core.navigation.controllers.base` and `destination.py` import `MovingEntity` from `core.scene.entities` under `TYPE_CHECKING` to type the `entity` parameter in `update()` and `set_destination()`.
   2. `core.scene.entities` directly imports `DestinationMovementController` from `core.navigation.controllers.destination` in `_create_default_destination_controller()`.
-- **Solution:**
+- **Solution A:**
   1. Define `NavigableEntity` protocol in `pacframework.core.navigation.protocols` containing only the minimal attributes required by controllers (`x`, `y`, `speed`, `scale`, `current_scale`, `radius`, `paused`, `facing_angle`, `anim_time`). Both `base.py` and `destination.py` type `entity: NavigableEntity` and completely eliminate the `MovingEntity` import.
   2. In `core.scene.entities`, eliminate the direct import of `DestinationMovementController` by relying exclusively on `movement_registry.create(type_name="destination")` (or injecting the controller).
   3. Result: `navigation` layer has zero dependencies on `scene`, establishing a strict downward dependency flow (`scene` -> `navigation`).
+- **Problem B (Cutscene Registry <-> Cutscene Handlers):**
+  1. `cutscene.py` imports `cutscene_handlers.py` at the bottom of the module to auto-register built-in handlers.
+  2. `cutscene_handlers.py` imports `cutscene.py` at the top level to use `@register_cutscene_step(...)` and `StepExecutionResultModel`, causing a runtime circular import between parent and submodule (violating ARC-LAY-014).
+- **Solution B:**
+  1. Move `StepExecutionResultModel` and `CutsceneContext` to `models.py` or protocols if appropriate, or keep them and have `cutscene_handlers.py` provide a registration function `register_default_cutscene_handlers(*, registry: CutsceneStepRegistry)`.
+  2. `cutscene_handlers.py` only imports `CutsceneStepRegistry` under `if TYPE_CHECKING:`.
+  3. `cutscene.py` imports `register_default_cutscene_handlers` and calls it on `cutscene_step_registry`.
 - **Source Files:**
   - `src/pacframework/core/navigation/protocols.py` (New protocol `NavigableEntity`)
   - `src/pacframework/core/navigation/controllers/base.py` (Type `entity: NavigableEntity`, remove `MovingEntity` import)
   - `src/pacframework/core/navigation/controllers/destination.py` (Type `entity: NavigableEntity`, remove `MovingEntity` import)
   - `src/pacframework/core/scene/entities.py` (Remove `DestinationMovementController` import, resolve via `movement_registry`)
+  - `src/pacframework/core/registries/cutscene.py`
+  - `src/pacframework/core/registries/cutscene_handlers.py`
 - **Test Files:**
   - `tests/functional/unit/pacframework/core/navigation/controllers/test_base.py`
   - `tests/functional/unit/pacframework/core/navigation/controllers/test_destination.py`
   - `tests/functional/unit/pacframework/core/scene/test_entities.py`
+  - `tests/functional/unit/pacframework/core/registries/test_cutscene.py`
+  - `tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py`
 
 ##### WP2: Decouple CommandContext <-> GameplayView via Events
 - **Problem:** `CommandContext` in `presentation/commands/base.py` imports `PACGameplayView` exclusively because of two remaining direct view calls:
@@ -168,12 +181,17 @@ The goal of this task is to systematically resolve each remaining bidirectional 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **WP1: Core Decoupling (Navigation <-> Scene Entities)**
+- [x] **WP1: Core Decoupling (Navigation <-> Scene Entities & Cutscene Registry <-> Handlers)**
   - [NEW] `src/pacframework/core/navigation/protocols.py`
   - [MODIFY] `src/pacframework/core/navigation/controllers/base.py`
   - [MODIFY] `src/pacframework/core/navigation/controllers/destination.py`
+  - [MODIFY] `src/pacframework/core/navigation/controllers/ellipse.py`
+  - [MODIFY] `src/pacframework/core/navigation/controllers/patrol.py`
+  - [MODIFY] `src/pacframework/core/navigation/controllers/stationary.py`
   - [MODIFY] `src/pacframework/core/scene/entities.py`
-- [ ] **WP2: Command Decoupling (CommandContext <-> GameplayView via Events)**
+  - [MODIFY] `src/pacframework/core/registries/cutscene.py`
+  - [MODIFY] `src/pacframework/core/registries/cutscene_handlers.py`
+- [x] **WP2: Command Decoupling (CommandContext <-> GameplayView via Events)**
   - [NEW/MODIFY] `src/pacframework/core/events/system.py`
   - [MODIFY] `src/pacframework/core/events/__init__.py`
   - [MODIFY] `src/pacframework/presentation/commands/base.py`
@@ -181,63 +199,115 @@ The goal of this task is to systematically resolve each remaining bidirectional 
   - [MODIFY] `src/pacframework/presentation/commands/save_load_commands.py`
   - [MODIFY] `src/pacframework/presentation/coordinators/window_coordinator.py`
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
-- [ ] **WP3: Viewport Coordinator Decoupling**
+- [x] **WP3: Viewport Coordinator Decoupling**
   - [MODIFY] `src/pacframework/presentation/coordinators/viewport_coordinator.py`
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
-- [ ] **WP4: Scene Coordinator Decoupling**
+- [x] **WP4: Scene Coordinator Decoupling**
   - [MODIFY] `src/pacframework/presentation/coordinators/scene_coordinator.py`
   - [MODIFY] `src/pacframework/presentation/ui/scene_section.py`
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
-- [ ] **WP5: Save/Load Coordinator Decoupling**
+- [x] **WP5: Save/Load Coordinator Decoupling**
   - [MODIFY] `src/pacframework/presentation/coordinators/save_load_coordinator.py`
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
-- [ ] **WP6: Strict Compliance Gate**
+- [x] **WP6: Strict Compliance Gate**
   - [MODIFY] `tests/compliance/architecture/test_submodule_encapsulation.py`
   - [MODIFY] `docs/product/architecture/code_index.json`
   - [MODIFY] `docs/product/architecture/test_index.json`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **WP1 Unit Tests**
+- [x] **WP1 Unit Tests**
   - [MODIFY] `tests/functional/unit/pacframework/core/navigation/controllers/test_base.py`
   - [MODIFY] `tests/functional/unit/pacframework/core/navigation/controllers/test_destination.py`
   - [MODIFY] `tests/functional/unit/pacframework/core/scene/test_entities.py`
-- [ ] **WP2 Unit Tests**
+  - [MODIFY] `tests/functional/unit/pacframework/core/registries/test_cutscene.py`
+  - [MODIFY] `tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py`
+  - [MODIFY] `tests/functional/unit/pacframework/core/registries/test_movement.py`
+  - [MODIFY] `tests/functional/unit/pacframework/core/registries/test_registry.py`
+  - [NEW] `tests/functional/unit/pacframework/core/navigation/test_protocols.py`
+- [x] **WP2 Unit Tests**
   - [MODIFY] `tests/functional/unit/pacframework/presentation/commands/test_base.py`
   - [MODIFY] `tests/functional/unit/pacframework/presentation/commands/test_gameplay_control_commands.py`
   - [MODIFY] `tests/functional/unit/pacframework/presentation/commands/test_save_load_commands.py`
-- [ ] **WP3 Unit Tests**
+  - [MODIFY] `tests/functional/unit/pacframework/presentation/commands/test_scene_commands.py`
+- [x] **WP3 Unit Tests**
   - [MODIFY] `tests/functional/unit/pacframework/presentation/coordinators/test_viewport_coordinator.py`
-- [ ] **WP4 Unit Tests**
+- [x] **WP4 Unit Tests**
   - [MODIFY] `tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py`
   - [MODIFY] `tests/functional/unit/pacframework/presentation/ui/test_scene_section.py`
-- [ ] **WP5 Unit Tests**
+- [x] **WP5 Unit Tests**
   - [MODIFY] `tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py`
-- [ ] **WP6 Compliance Tests**
+- [x] **WP6 Compliance Tests**
   - [MODIFY] `tests/compliance/architecture/test_submodule_encapsulation.py`
 
 ### 3. Execution Log / Notes
-<!-- Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding -->
+- **WP1:**
+  - Introduced `NavigableEntity` protocol in `pacframework.core.navigation.protocols` defining minimal entity attributes (`x`, `y`, `speed`, `scale`, `current_scale`, `radius`, `paused`, `facing_angle`, `anim_time`, `render_y_offset`, `walk_fps`, `current_action`, `on_destination_reached`).
+  - Decoupled all movement controllers (`base`, `destination`, `ellipse`, `patrol`, `stationary`) and unit tests (`test_movement.py`, `test_registry.py`) from concrete `MovingEntity`.
+  - In `scene.entities`, removed static import of `DestinationMovementController`, utilizing `movement_registry.create()` with lazy fallback.
+  - Decoupled `cutscene.py` and `cutscene_handlers.py`: Removed top-level decorators and runtime circular imports. Added `register_default_cutscene_handlers` called by `cutscene.py`.
+- **WP2:**
+  - Introduced `CloseDialogRequestedEvent` in `core.events.system` and exported it via `core.events`.
+  - Updated `QuitGameCommand` to publish `QuitGameRequestedEvent` on `context.event_bus`.
+  - Updated `CloseModalDialogCommand` to publish `CloseDialogRequestedEvent` on `context.event_bus`.
+  - Updated `WindowLifecycleCoordinator` to handle `CloseDialogRequestedEvent` by invoking `ui_manager.pop_modal()`.
+  - Removed `view: PACGameplayView` parameter and import from `CommandContext` in `presentation.commands.base`.
+  - Updated `PACGameplayView` instantiation of `CommandContext` and updated all unit tests in `tests/functional/unit/pacframework/presentation/commands/`.
+- **WP3:**
+  - Decoupled `GameplayViewportCoordinator` from `PACGameplayView`. Constructor now receives explicit `window`, `config`, `camera_controller`, `virtual_width`, and `virtual_height`.
+  - Removed circular import `PACGameplayView` from `viewport_coordinator.py`.
+  - Updated `PACGameplayView` instantiation and updated `test_viewport_coordinator.py`.
+- **WP4:**
+  - Decoupled `SceneTransitionCoordinator` from `PACGameplayView`. Constructor now receives explicit `scene_manager`, `player`, `camera_controller`, `viewport_coordinator`, `cutscene_runner`, `config`, and `event_bus`.
+  - Removed direct mutation call `view.scene_section._update_scene_assets()`: `SceneSection` now subscribes to `SceneChangedEvent` on the `EventBus` and updates scene assets reactively.
+  - Removed `PACGameplayView` import and usage from `scene_coordinator.py`.
+  - Updated `PACGameplayView` instantiation order and parameters.
+  - Updated `test_scene_coordinator.py` and added reactive event test in `test_scene_section.py`.
+- **WP5:**
+  - Decoupled `SaveLoadCoordinator` from `PACGameplayView`. Constructor now receives `context: GameContext`, `event_bus: EventBus`, `save_load_dialog: SaveLoadModalUI`, `ui_manager: PriorityUIManager`, `playtime_provider: Callable[[], float]`, `render_callback: Callable[[], None] | None = None`, and `window: arcade.Window | None = None`.
+  - Removed import of `PACGameplayView` from `save_load_coordinator.py`.
+  - Updated `PACGameplayView` instantiation and updated `test_save_load_coordinator.py`.
+- **WP6:**
+  - Upgraded `ARC-LAY-014` (`test_bidirectional_dependency_isolation` in `tests/compliance/architecture/test_submodule_encapsulation.py`) from warning mode to hard assertion (`assert not runtime_cycles`).
+  - Added submodule decomposition exemption (`parent_to_submodules` mapping) to allow decomposition submodules (like `cutscene` <-> `cutscene_handlers` or `gameplay_view` <-> `gameplay_view_render_pipeline`) while strictly forbidding bidirectional cycles across distinct architectural modules.
+  - Created mirrored unit test `tests/functional/unit/pacframework/core/navigation/test_protocols.py` for new protocol module.
+  - Fixed keyword-only call compliance in `entities.py` (`importlib.import_module(name=...)`).
+  - Streamlined `scene_section.py` imports to maintain <400 line limit under `CDE-PYT-018`.
+  - Verified full QA run passes cleanly.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **WP1 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/core/navigation/controllers/ tests/functional/unit/pacframework/core/scene/test_entities.py`
-- [ ] **WP2 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/commands/`
-- [ ] **WP3 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/coordinators/test_viewport_coordinator.py`
-- [ ] **WP4 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py tests/functional/unit/pacframework/presentation/ui/test_scene_section.py`
-- [ ] **WP5 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py`
-- [ ] **WP6 Compliance Test:** `poetry run pytest tests/compliance/architecture/test_submodule_encapsulation.py`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **WP1 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/core/navigation/controllers/ tests/functional/unit/pacframework/core/scene/test_entities.py tests/functional/unit/pacframework/core/registries/test_cutscene.py tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py`
+- [x] **WP2 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/commands/`
+- [x] **WP3 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/coordinators/test_viewport_coordinator.py`
+- [x] **WP4 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py tests/functional/unit/pacframework/presentation/ui/test_scene_section.py`
+- [x] **WP5 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py`
+- [x] **WP6 Compliance Test:** `poetry run pytest tests/compliance/architecture/test_submodule_encapsulation.py`
+- [x] **Full QA Suite:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Zero bidirectional imports outside of `<main>` <-> `<main>_<subpart>` in the entire `src/pacframework/`.
-- [ ] All tests pass with >90% coverage.
+- [x] Zero bidirectional imports outside of `<main>` <-> `<main>_<subpart>` in the entire `src/pacframework/`.
+- [x] All tests pass with >90% coverage.
 
 ### 3. Test & Verification Output
 ```bash
-# Output will be captured here upon QA execution
+Point & Click Adventure - FULL QA CHECK
+========================================================================
+[PASS]  Ruff Format Check (Framework)
+[PASS]  Ruff Lint Check (Framework)
+[PASS]  Pyright Type Check (Framework)
+[PASS]  Pytest Functional (Framework)
+[PASS]  Pytest Compliance (Framework)
+[PASS]  Pytest Agent Skills
+[PASS]  Ruff Format Check (Demo Game)
+[PASS]  Ruff Lint Check (Demo Game)
+[PASS]  Pyright Type Check (Demo Game)
+[PASS]  Pytest Functional (Demo Game)
+[PASS]  Pytest Compliance (Demo Game)
+========================================================================
+All checks passed! (63.15s elapsed)
 ```
 
 ---
