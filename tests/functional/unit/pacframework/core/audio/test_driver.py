@@ -58,7 +58,7 @@ class TestArcadeAudioDriver:
 
         # Stop
         driver.stop(handle=player)
-        mock_arcade.stop_sound.assert_called_once_with(sound=player)
+        mock_arcade.stop_sound.assert_called_once_with(player=player)
 
     def test_play_handles_exception_gracefully(self) -> None:
         """Verify driver returns None when sound loading/playback fails."""

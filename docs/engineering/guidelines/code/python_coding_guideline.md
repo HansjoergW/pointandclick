@@ -550,6 +550,40 @@ poetry run python .agents/skills/refactor-symbol/scripts/refactor_symbol.py --fi
 | :--- | :--- | :--- | :--- |
 | CDE-PYT-018-C-01 | Verify no modules under `src/` exceed 400 lines (or exceed their recorded baseline if whitelisted). | Test | `tests/compliance/code/test_module_size.py::test_module_size_limit` |
 
+---
+
+## CDE-PYT-019 Static Import Integrity (No Dynamic Importlib Bypasses)
+**Description:** Production source code under `src/` must rely on explicit, static module imports. Using `importlib` (such as `importlib.import_module`) or `__import__` to resolve or load modules dynamically within framework logic is strictly prohibited. Dynamic imports mask architectural coupling, break static analysis, and circumvent circular dependency detection. Circular dependencies must instead be solved cleanly via protocol interfaces, dependency injection, event-driven decoupling, or subpackage restructuring.
+
+### Examples
+#### Good
+> [!TIP]
+> Static module import at file top-level, or decoupled via Protocol / Dependency Injection.
+```python
+# In src/pacframework/core/audio/driver.py
+import arcade
+
+class ArcadeAudioDriver:
+    def __init__(self) -> None:
+        self._arcade = arcade
+```
+
+#### Bad
+> [!WARNING]
+> Dynamic module loader call used within function or class to hide dependencies or bypass cycle checks.
+```python
+# In src/pacframework/core/entities.py
+def _resolve_handler():
+    import importlib
+    handler_module = importlib.import_module("pacframework.core.handlers")  # VIOLATION
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-019-C-01 | Verify production code under `src/` contains zero dynamic `importlib` or `__import__` calls. | Test | `tests/compliance/code/test_python_ast_rules.py::test_no_dynamic_importlib_in_production_code` |
+
+
 
 
 

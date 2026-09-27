@@ -16,8 +16,11 @@ This skill provides targeted, on-the-fly AST code inspection using `scripts/insp
 - Finding all **Subclasses** inheriting from a specific base class across the repository.
 - Locating all AST **Call Sites / Usages** of a function or method across the codebase.
 
+> [!IMPORTANT]
+> **NEVER use `view_file` on `code_index.json` or `test_index.json`!** The JSON index files are thousands of lines long and will exhaust token limits or cause orientation loops. ALWAYS use `inspect_ast.py find <symbol>` and `inspect_ast.py tests <target>` instead.
+
 > [!TIP]
-> Use `docs/product/architecture/code_index.json` as the global map of modules/symbols, and use `inspect_ast.py` to drill down into symbol signatures and bodies. Avoid using `view_file` on large files when you only need to understand one method or signature!
+> Use `inspect_ast.py find <symbol>` as the fast global lookup of modules/symbols, and use `inspect_ast.py` to drill down into symbol signatures and bodies. Avoid using `view_file` on large files when you only need to understand one method or signature!
 
 ---
 
@@ -50,7 +53,10 @@ poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py symbol src/p
 ```
 
 ### C. Global Symbol Lookup via `code_index.json`
-Searches `docs/product/architecture/code_index.json` across the entire project for `<symbol_name>`, displaying module path(s), architecture layer, docstring summary, and AST details:
+Searches `docs/product/architecture/code_index.json` across the entire project for `<symbol_name>`, displaying module path(s), architecture layer, docstring summary, and AST details.
+
+> [!CAUTION]
+> Do NOT read `docs/product/architecture/code_index.json` with `view_file`! Use this CLI command:
 ```bash
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py find <symbol_name> [--no-inspect]
 ```

@@ -143,6 +143,8 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 - **Decision Traceability:** Document "why" decisions were made, not just "what" was changed.
 - **Token & Tool Efficiency:** Prevent redundant file inspections whenever possible. When preparing edits with `replace_file_content`, reuse code snippets already loaded in recent conversation context instead of re-inspecting the exact same line ranges repeatedly.
   - **Mandatory AST-First Symbol Inspection (Strict Constraint):** It is strictly prohibited to perform full exploratory file inspections (`view_file`) on Python source files (>200 lines) merely to look up symbol signatures, methods, docstrings, or class structures. You MUST use `.agents/skills/inspect-ast/scripts/inspect_ast.py` (`symbol`, `find`, `tests`, `signature`, `body`, `subclasses`, `callers`) or query `docs/product/architecture/code_index.json` / `test_index.json` first. `view_file` on large Python files is reserved exclusively for pinpointing exact line ranges for editing once the symbol context is established.
+  - **Strict Prohibition of Raw Index File Reading:** It is strictly forbidden to use `view_file` on `docs/product/architecture/code_index.json` or `docs/product/architecture/test_index.json`. To resolve symbol locations, use `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py find <symbol>`. To find test cases, use `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py tests <target>`.
+  - **In-Flight Anti-Loop Constraint:** Before executing `view_file`, verify your recent turns. If you are about to view the same file and overlapping or identical line ranges as in the previous 2 turns without intervening code edits, the call is strictly forbidden. You must pivot immediately (e.g. use CLI inspect-ast, grep_search, or consult the user).
 
 ---
 
@@ -160,6 +162,9 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 ### Type Checking
 - **Tool**: Pyright in `standard` mode.
 - All code must be fully type-annotated (function signatures, return types, class attributes).
+
+### Static Import Integrity
+- Production code under `src/pacframework/` must rely strictly on static module imports. Dynamic import workarounds (`importlib.import_module`, `__import__`) to bypass circular dependency checks are strictly forbidden. Architectural cycles must be broken cleanly using protocols, dependency injection, or event-driven patterns.
 
 ### Docstrings
 - **Style**: Google style.

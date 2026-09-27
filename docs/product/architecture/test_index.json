@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-27T10:03:42.729360+00:00",
+  "generated_at": "2026-09-27T16:12:43.700512+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -66,7 +66,7 @@
     "tests/compliance/architecture/test_layers_dependencies.py": {
       "summary": "Compliance tests for framework layer dependencies and structure (ARC-LAY-004, 005, 006, 007, 008, 010).",
       "category": "compliance",
-      "hash": "sha256:238b8e4669e4472fa2b23461e8cf94ba2a94ece72f4b587c676e88c9f3db296b",
+      "hash": "sha256:e5dc592ca7a4e142d6ef7bf466ed44524e2e33c7d1051370da9f7d95d33c3899",
       "compliance_rules": [
         "ARC-LAY-004-C-01",
         "ARC-LAY-004-C-02",
@@ -283,19 +283,21 @@
       ]
     },
     "tests/compliance/code/test_python_ast_rules.py": {
-      "summary": "Compliance tests for AST-level Python coding rules (CDE-PYT-003, CDE-PYT-013, CDE-PYT-015, CDE-PYT-017).",
+      "summary": "Compliance tests for AST-level Python coding rules.",
       "category": "compliance",
-      "hash": "sha256:fdb985b8adb29f27e884bce0c657e928a2df9ce7d8f540aa5cad35f87f3fe20f",
+      "hash": "sha256:921b2538824a478e793b9ea202d4ab287aa42fe584e3df4578482f1e1ae7f6fe",
       "compliance_rules": [
         "CDE-PYT-003-C-02",
         "CDE-PYT-013-C-01",
         "CDE-PYT-015-C-01",
-        "CDE-PYT-017-C-01"
+        "CDE-PYT-017-C-01",
+        "CDE-PYT-019-C-01"
       ],
       "test_cases": [
         "test_ast_refactoring_script_is_valid_and_executable",
         "test_boolean_attributes_use_predicate_naming",
         "test_no_broad_exceptions_without_logging",
+        "test_no_dynamic_importlib_in_production_code",
         "test_public_methods_favor_abstract_collection_protocols"
       ]
     },
@@ -739,7 +741,7 @@
     "tests/functional/unit/pacframework/core/audio/test_driver.py": {
       "summary": "Unit tests for the low-level AudioDriver protocol, ArcadeAudioDriver, and HeadlessAudioDriver.",
       "category": "unit",
-      "hash": "sha256:0ee0f4406a11ca6e0cc98d5f629cf886194cd235f6d630a6e6a5ae289f7e5d01",
+      "hash": "sha256:058e840dc48497daad662460273eb4a8d864f0382858f441cdf1f590bd35fa14",
       "compliance_rules": [],
       "test_cases": [
         "TestArcadeAudioDriver",
@@ -2166,12 +2168,14 @@
     "tests/skills/test_analyze_task_efficiency.py": {
       "summary": "Unit tests for analyze-task-efficiency skill and log parsing functionality.",
       "category": "skills",
-      "hash": "sha256:7096c6c6fa55579ba2c6246f1356c5f7879f6ac391f28a679ff6a2675fe4c1b4",
+      "hash": "sha256:b932f0ec21b668ef5acc92e7d8033ec490d9e81b78dfe9ee375c8f2aa49c5e1b",
       "compliance_rules": [],
       "test_cases": [
         "test_clean_arg_value",
+        "test_direct_index_view_recommendations",
         "test_find_and_get_recent_archives",
         "test_format_report_markdown",
+        "test_inspection_loop_detection",
         "test_main_cli_execution",
         "test_token_efficiency_script_location_agnostic",
         "test_transcript_analyzer_computes_accurate_metrics",
