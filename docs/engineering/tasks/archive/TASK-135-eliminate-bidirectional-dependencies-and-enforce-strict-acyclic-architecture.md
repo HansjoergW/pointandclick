@@ -2,7 +2,7 @@
 id: TASK-135
 title: Eliminate Remaining Bidirectional Module Dependencies and Enforce Strict Acyclic Architecture
 type: task
-status: in_progress
+status: COMPLETED
 task_type: REFACTORING
 description: Decouple remaining bidirectional module dependencies across core and presentation layers, promoting true submodules or introducing protocols/events, and activate the strict blocking QA gate for ARC-LAY-014.
 tags: [task, architecture, acyclic-dependencies, bidirectional-dependencies, decoupling, compliance, refactoring]
@@ -16,7 +16,7 @@ references:
 # TASK-135: Eliminate Remaining Bidirectional Module Dependencies and Enforce Strict Acyclic Architecture
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
