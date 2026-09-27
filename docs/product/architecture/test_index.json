@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-27T07:47:40.342320+00:00",
+  "generated_at": "2026-09-27T08:09:19.208684+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -99,6 +99,19 @@
       "test_cases": [
         "test_no_direct_mutation_calls_on_coordinators",
         "test_no_event_bus_bypass_fallbacks_in_coordinators"
+      ]
+    },
+    "tests/compliance/architecture/test_submodule_encapsulation.py": {
+      "summary": "Compliance tests for Submodule Encapsulation (ARC-LAY-013) and Bidirectional Isolation (ARC-LAY-014).",
+      "category": "compliance",
+      "hash": "sha256:0c6174ef844f6abe60cee1aff5394748c0f8ffd7cc1f2c6055b1410a70d47efa",
+      "compliance_rules": [
+        "ARC-LAY-013-C-01",
+        "ARC-LAY-014-C-01"
+      ],
+      "test_cases": [
+        "test_bidirectional_dependency_isolation",
+        "test_submodule_private_encapsulation"
       ]
     },
     "tests/compliance/code/test_ast_refactoring_mandate.py": {
@@ -1616,16 +1629,6 @@
         "test_narrative_coordinator_trigger_plain_dialog"
       ]
     },
-    "tests/functional/unit/pacframework/presentation/coordinators/test_render_pipeline.py": {
-      "summary": "Unit tests for GameplayRenderPipeline.",
-      "category": "unit",
-      "hash": "sha256:f006ef025f1095280a3872e8364c1e0577a75755c93ddbf71bb6e8bc9309dad0",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_render_pipeline_executes_all_passes",
-        "test_render_pipeline_handles_none_cameras"
-      ]
-    },
     "tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py": {
       "summary": "Unit tests for SaveLoadCoordinator.",
       "category": "unit",
@@ -1995,6 +1998,16 @@
         "test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates",
         "test_pac_gameplay_view_mouse_unprojection",
         "test_pac_gameplay_view_resize_and_fullscreen"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_render_pipeline.py": {
+      "summary": "Unit tests for GameplayRenderPipeline.",
+      "category": "unit",
+      "hash": "sha256:0b0507b5c2435616f98abcbc3e7b48c98627dc8f55ac21ac0509245e90016181",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_render_pipeline_executes_all_passes",
+        "test_render_pipeline_handles_none_cameras"
       ]
     },
     "tests/functional/unit/pacframework/rendering/animation/test_lpc.py": {

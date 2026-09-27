@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from pacframework.presentation.coordinators.render_pipeline import GameplayRenderPipeline
+from pacframework.presentation.views.gameplay_view_render_pipeline import GameplayRenderPipeline
 
 
 @pytest.fixture
