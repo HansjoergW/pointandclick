@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-27T08:57:34.212187+00:00",
+  "generated_at": "2026-09-27T09:11:38.596060+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1643,7 +1643,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py": {
       "summary": "Unit tests for SceneTransitionCoordinator.",
       "category": "unit",
-      "hash": "sha256:ea48ea455cdf13b3d9a658eac35694795b0d3de3e0269ec44164beefa5990558",
+      "hash": "sha256:516ee505f480bccfec76c87f59c1e0267711c314f74449ac08d0944272f4c86f",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_coordinator_change_scene_with_explicit_pos",
@@ -1654,7 +1654,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_viewport_coordinator.py": {
       "summary": "Unit tests for GameplayViewportCoordinator.",
       "category": "unit",
-      "hash": "sha256:75f56e993106dd56f24d85ce86c7e655c982882b86411b6849980c086d70e6a2",
+      "hash": "sha256:6096a11271aa7a42c11ca556f56a44e9fdd7739a289bb5811b83335813daa795",
       "compliance_rules": [],
       "test_cases": [
         "test_viewport_coordinator_init",
@@ -1931,7 +1931,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:81c21a497df005f8ff437c5e91491bb1735a59ae40a409ecb256a603c7e16c9d",
+      "hash": "sha256:31583061db0d5bc040a9c19438e6192840188c6403f154905e52712645442cc5",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneSection",
@@ -1943,6 +1943,7 @@
         "TestSceneSection.test_key_press_debug_toggle",
         "TestSceneSection.test_load_scene_textures",
         "TestSceneSection.test_mouse_press_hotspot_and_walkable",
+        "TestSceneSection.test_scene_section_reacts_to_scene_changed_event",
         "TestSceneSection.test_toggle_debug_mode_via_event_bus",
         "TestSceneSection.test_z_order_sorting",
         "test_debug_mode_toggle",
@@ -1953,6 +1954,7 @@
         "test_key_press_debug_toggle",
         "test_load_scene_textures",
         "test_mouse_press_hotspot_and_walkable",
+        "test_scene_section_reacts_to_scene_changed_event",
         "test_toggle_debug_mode_via_event_bus",
         "test_z_order_sorting"
       ]

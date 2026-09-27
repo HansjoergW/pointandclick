@@ -22,7 +22,9 @@ def mock_view() -> MagicMock:
 
 def test_viewport_coordinator_init(mock_view: MagicMock) -> None:
     coord = GameplayViewportCoordinator(
-        view=mock_view,
+        window=mock_view.window,
+        config=mock_view.config,
+        camera_controller=mock_view.camera_controller,
         virtual_width=800,
         virtual_height=600,
     )
@@ -35,7 +37,9 @@ def test_viewport_coordinator_init(mock_view: MagicMock) -> None:
 
 def test_viewport_coordinator_screen_to_world_and_gui(mock_view: MagicMock) -> None:
     coord = GameplayViewportCoordinator(
-        view=mock_view,
+        window=mock_view.window,
+        config=mock_view.config,
+        camera_controller=mock_view.camera_controller,
         virtual_width=800,
         virtual_height=600,
     )
@@ -52,7 +56,9 @@ def test_viewport_coordinator_screen_to_world_and_gui(mock_view: MagicMock) -> N
 
 def test_viewport_coordinator_update_cameras(mock_view: MagicMock) -> None:
     coord = GameplayViewportCoordinator(
-        view=mock_view,
+        window=mock_view.window,
+        config=mock_view.config,
+        camera_controller=mock_view.camera_controller,
         virtual_width=800,
         virtual_height=600,
     )

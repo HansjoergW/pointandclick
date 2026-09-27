@@ -10,6 +10,7 @@ from pacframework.core.events import (
     ClearSelectedItemRequestedEvent,
     HotspotClickedEvent,
     ItemSelectedEvent,
+    SceneChangedEvent,
     ToggleDebugModeRequestedEvent,
 )
 from pacframework.core.events.bus import EventBus
@@ -68,6 +69,7 @@ class SceneSection(arcade.Section):
         self.event_bus.subscribe(event_type=ItemSelectedEvent, handler=self._handle_item_selected)
         self.event_bus.subscribe(event_type=ClearSelectedItemRequestedEvent, handler=self._handle_clear_selected_item)
         self.event_bus.subscribe(event_type=ToggleDebugModeRequestedEvent, handler=self._handle_toggle_debug_mode)
+        self.event_bus.subscribe(event_type=SceneChangedEvent, handler=self._handle_scene_changed)
 
         from pacframework.core.scene.models import DrawingModel, SceneryLayerModel
 
@@ -366,6 +368,11 @@ class SceneSection(arcade.Section):
     def _handle_toggle_debug_mode(self, event: ToggleDebugModeRequestedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Handle ToggleDebugModeRequestedEvent from EventBus to toggle debug overlay."""
         self.debug_mode = not self.debug_mode
+
+    def _handle_scene_changed(self, event: SceneChangedEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
+        """Handle SceneChangedEvent from EventBus to invalidate and update scene assets reactively."""
+        self._cached_scene_id = None
+        self._update_scene_assets()
 
     def get_drawing_positions(self) -> dict[str, Point]:
         """Collect current real-time world positions of active scenery drawings.

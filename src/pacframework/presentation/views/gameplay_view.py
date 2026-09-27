@@ -73,8 +73,25 @@ class PACGameplayView(arcade.View):
         self.camera_controller = presentation.camera_controller
         self.playtime_seconds: float = 0.0
 
+        # Initialize rendering, viewport and window coordinators
+        self.viewport_coordinator = GameplayViewportCoordinator(
+            window=self.window,
+            config=self.config,
+            camera_controller=self.camera_controller,
+            virtual_width=self.config.virtual_width,
+            virtual_height=self.config.virtual_height,
+        )
+
         # Initialize focused presentation coordinators wired to EventBus
-        self.scene_coordinator = SceneTransitionCoordinator(view=self, event_bus=self.event_bus)
+        self.scene_coordinator = SceneTransitionCoordinator(
+            scene_manager=self.scene_manager,
+            player=self.player,
+            camera_controller=self.camera_controller,
+            viewport_coordinator=self.viewport_coordinator,
+            cutscene_runner=self.cutscene_runner,
+            config=self.config,
+            event_bus=self.event_bus,
+        )
         self.audio_coordinator = GameplayAudioCoordinator(
             context=self.context,
             event_bus=self.event_bus,
@@ -107,12 +124,6 @@ class PACGameplayView(arcade.View):
         )
         self.command_dispatcher = CommandDispatcher(context=self.command_context)
 
-        # Initialize rendering, viewport and window coordinators
-        self.viewport_coordinator = GameplayViewportCoordinator(
-            view=self,
-            virtual_width=self.config.virtual_width,
-            virtual_height=self.config.virtual_height,
-        )
         self.render_pipeline = GameplayRenderPipeline(view=self)
         self.window_coordinator = WindowLifecycleCoordinator(
             ui_manager=self.ui_manager,

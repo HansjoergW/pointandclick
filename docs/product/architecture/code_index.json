@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-27T08:59:14.277368+00:00",
+  "generated_at": "2026-09-27T09:12:21.550143+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1027,15 +1027,15 @@
     "src/pacframework/presentation/coordinators/scene_coordinator.py": {
       "summary": "Coordinator for scene navigation, entrances, camera bounds and initial cutscenes.",
       "layer": "presentation",
-      "hash": "sha256:9cc8878374dd5f639bb269b9a255adb03b497430fb487ae34447bc3fe12ef37b",
+      "hash": "sha256:b3e2aa1b1107582dd72715b9f9f263efd5ea8f7976a2e428b655ea97a5203837",
       "symbols": [
         "SceneTransitionCoordinator"
       ]
     },
     "src/pacframework/presentation/coordinators/viewport_coordinator.py": {
-      "summary": "Coordinator managing viewports, cameras, and coordinate unprojection for PACGameplayView.",
+      "summary": "Coordinator managing viewports, cameras, and coordinate unprojection.",
       "layer": "presentation",
-      "hash": "sha256:e9be19c52926ee36ccc0d9f0250710756d320a4adbca2b039b9edbf9dd1acafb",
+      "hash": "sha256:f0d4841e79b7a04426c15abc8d61e17ee006ee942a21cbccda9c25dc7b18cae4",
       "symbols": [
         "GameplayViewportCoordinator"
       ]
@@ -1189,7 +1189,7 @@
     "src/pacframework/presentation/ui/scene_section.py": {
       "summary": "Scene Section — Manages scene rendering and interaction within an Arcade View.",
       "layer": "presentation",
-      "hash": "sha256:77933e1f9a9694c3b81526d596161e64bee1220312073d7d3211a72036e169aa",
+      "hash": "sha256:870ba443153bc2ee78fb049c5088623c7112c64b70c19a9c79081b149cd054da",
       "symbols": [
         "SceneSection"
       ]
@@ -1214,7 +1214,7 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:d692312d484bd667442b7ff9f5508dd16abd813671c14fa9186400bb95c62d1a",
+      "hash": "sha256:71ceae8e5869311165e5b424b23b6d2081e6b1e7ccaaefdd4c947e64a12060d8",
       "symbols": [
         "PACGameplayView"
       ]

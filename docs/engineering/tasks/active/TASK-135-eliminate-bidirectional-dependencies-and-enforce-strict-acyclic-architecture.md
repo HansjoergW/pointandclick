@@ -199,10 +199,10 @@ The goal of this task is to systematically resolve each remaining bidirectional 
   - [MODIFY] `src/pacframework/presentation/commands/save_load_commands.py`
   - [MODIFY] `src/pacframework/presentation/coordinators/window_coordinator.py`
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
-- [ ] **WP3: Viewport Coordinator Decoupling**
+- [x] **WP3: Viewport Coordinator Decoupling**
   - [MODIFY] `src/pacframework/presentation/coordinators/viewport_coordinator.py`
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
-- [ ] **WP4: Scene Coordinator Decoupling**
+- [x] **WP4: Scene Coordinator Decoupling**
   - [MODIFY] `src/pacframework/presentation/coordinators/scene_coordinator.py`
   - [MODIFY] `src/pacframework/presentation/ui/scene_section.py`
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
@@ -228,9 +228,9 @@ The goal of this task is to systematically resolve each remaining bidirectional 
   - [MODIFY] `tests/functional/unit/pacframework/presentation/commands/test_gameplay_control_commands.py`
   - [MODIFY] `tests/functional/unit/pacframework/presentation/commands/test_save_load_commands.py`
   - [MODIFY] `tests/functional/unit/pacframework/presentation/commands/test_scene_commands.py`
-- [ ] **WP3 Unit Tests**
+- [x] **WP3 Unit Tests**
   - [MODIFY] `tests/functional/unit/pacframework/presentation/coordinators/test_viewport_coordinator.py`
-- [ ] **WP4 Unit Tests**
+- [x] **WP4 Unit Tests**
   - [MODIFY] `tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py`
   - [MODIFY] `tests/functional/unit/pacframework/presentation/ui/test_scene_section.py`
 - [ ] **WP5 Unit Tests**
@@ -251,6 +251,16 @@ The goal of this task is to systematically resolve each remaining bidirectional 
   - Updated `WindowLifecycleCoordinator` to handle `CloseDialogRequestedEvent` by invoking `ui_manager.pop_modal()`.
   - Removed `view: PACGameplayView` parameter and import from `CommandContext` in `presentation.commands.base`.
   - Updated `PACGameplayView` instantiation of `CommandContext` and updated all unit tests in `tests/functional/unit/pacframework/presentation/commands/`.
+- **WP3:**
+  - Decoupled `GameplayViewportCoordinator` from `PACGameplayView`. Constructor now receives explicit `window`, `config`, `camera_controller`, `virtual_width`, and `virtual_height`.
+  - Removed circular import `PACGameplayView` from `viewport_coordinator.py`.
+  - Updated `PACGameplayView` instantiation and updated `test_viewport_coordinator.py`.
+- **WP4:**
+  - Decoupled `SceneTransitionCoordinator` from `PACGameplayView`. Constructor now receives explicit `scene_manager`, `player`, `camera_controller`, `viewport_coordinator`, `cutscene_runner`, `config`, and `event_bus`.
+  - Removed direct mutation call `view.scene_section._update_scene_assets()`: `SceneSection` now subscribes to `SceneChangedEvent` on the `EventBus` and updates scene assets reactively.
+  - Removed `PACGameplayView` import and usage from `scene_coordinator.py`.
+  - Updated `PACGameplayView` instantiation order and parameters.
+  - Updated `test_scene_coordinator.py` and added reactive event test in `test_scene_section.py`.
 
 ---
 
