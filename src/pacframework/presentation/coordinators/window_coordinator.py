@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 import arcade
 
 from pacframework.core.events import (
+    CloseDialogRequestedEvent,
     DialogType,
     EventBus,
     LoadGameRequestedEvent,
@@ -62,6 +63,7 @@ class WindowLifecycleCoordinator:
         self.event_bus.subscribe(event_type=ToggleFullscreenRequestedEvent, handler=self.handle_toggle_fullscreen)
         self.event_bus.subscribe(event_type=QuitGameRequestedEvent, handler=self.handle_quit_game)
         self.event_bus.subscribe(event_type=OpenDialogRequestedEvent, handler=self.handle_open_dialog)
+        self.event_bus.subscribe(event_type=CloseDialogRequestedEvent, handler=self.handle_close_dialog)
 
         # Wire input action shortcuts to publish events via EventBus
         reg = self.input_action_registry
@@ -131,3 +133,12 @@ class WindowLifecycleCoordinator:
         """
         if event.dialog_type == DialogType.PAUSE:
             self.handle_toggle_pause(event=TogglePauseRequestedEvent())
+
+    def handle_close_dialog(self, *, event: CloseDialogRequestedEvent) -> None:
+        """Handle request to close active modal dialog.
+
+        Args:
+            event: The CloseDialogRequestedEvent.
+        """
+        if self.ui_manager.has_active_modal():
+            self.ui_manager.pop_modal()

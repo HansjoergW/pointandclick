@@ -56,6 +56,7 @@ class QuitGameCommand:
         Args:
             context: Command execution context.
         """
-        if context.view.window is not None:
-            logger.info("QuitGameCommand executed, closing window.")
-            context.view.window.close()
+        from pacframework.core.events import QuitGameRequestedEvent
+
+        logger.info("QuitGameCommand executed, publishing QuitGameRequestedEvent.")
+        context.event_bus.publish(event=QuitGameRequestedEvent(is_confirmed=self.confirm))

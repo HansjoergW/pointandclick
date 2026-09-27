@@ -1,15 +1,13 @@
 import math
 import random
-from typing import TYPE_CHECKING, Literal
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
 from pacframework.core.navigation.controllers.base import MovementController
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.protocols import NavigableEntity
 from pacframework.core.registries.movement import movement_registry
-
-if TYPE_CHECKING:
-    from pacframework.core.scene.entities import MovingEntity
 
 
 class EllipseMovementConfig(BaseModel):
@@ -155,12 +153,12 @@ class EllipseMovementController(MovementController):
             self._current_drift_dir = new_dir
             self._drift_persistence_steps = 1
 
-    def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
+    def update(self, *, delta_time: float, entity: NavigableEntity) -> None:
         """Advance entity orbital position and stochastic drift along the ellipse.
 
         Args:
             delta_time: Time elapsed in seconds since the last frame.
-            entity: The controlled MovingEntity instance.
+            entity: The controlled NavigableEntity instance.
         """
         if entity.paused:
             return

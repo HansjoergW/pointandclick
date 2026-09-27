@@ -11,11 +11,10 @@ if TYPE_CHECKING:
     from pacframework.presentation.coordinators.narrative_coordinator import NarrativeCoordinator
     from pacframework.presentation.coordinators.save_load_coordinator import SaveLoadCoordinator
     from pacframework.presentation.coordinators.scene_coordinator import SceneTransitionCoordinator
-    from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 
 class CommandContext:
-    """Encapsulates references to the gameplay view, its coordinators and event bus.
+    """Encapsulates references to presentation coordinators and event bus.
 
     Provides a clean facade for commands to execute without exposing
     raw presentation internals to UI elements or input listeners.
@@ -24,7 +23,6 @@ class CommandContext:
     def __init__(
         self,
         *,
-        view: PACGameplayView,
         event_bus: EventBus,
         scene_coordinator: SceneTransitionCoordinator | None = None,
         audio_coordinator: GameplayAudioCoordinator | None = None,
@@ -32,10 +30,9 @@ class CommandContext:
         interaction_coordinator: InteractionCoordinator | None = None,
         narrative_coordinator: NarrativeCoordinator | None = None,
     ) -> None:
-        """Initialize CommandContext with view, coordinators and event bus.
+        """Initialize CommandContext with coordinators and event bus.
 
         Args:
-            view: The host PACGameplayView instance.
             event_bus: Central event bus for pub/sub decoupling.
             scene_coordinator: Coordinator for scene navigation and entrance loading.
             audio_coordinator: Coordinator for spatial audio and scene soundscapes.
@@ -43,7 +40,6 @@ class CommandContext:
             interaction_coordinator: Coordinator for hotspot action dispatching.
             narrative_coordinator: Coordinator for dialogue knots and narrative event flow.
         """
-        self.view = view
         self.event_bus = event_bus
         self.scene_coordinator = scene_coordinator
         self.audio_coordinator = audio_coordinator

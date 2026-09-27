@@ -1,14 +1,12 @@
 import math
-from typing import TYPE_CHECKING, Literal
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
 from pacframework.core.navigation.controllers.base import MovementController
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.protocols import NavigableEntity
 from pacframework.core.registries.movement import movement_registry
-
-if TYPE_CHECKING:
-    from pacframework.core.scene.entities import MovingEntity
 
 
 class PatrolMovementConfig(BaseModel):
@@ -78,12 +76,12 @@ class PatrolMovementController(MovementController):
         target = self.patrol_path[self._current_patrol_idx]
         self._waypoints = [target]
 
-    def update(self, *, delta_time: float, entity: "MovingEntity") -> None:
+    def update(self, *, delta_time: float, entity: NavigableEntity) -> None:
         """Advance entity along patrol waypoints based on patrol mode.
 
         Args:
             delta_time: Time elapsed in seconds since the last frame.
-            entity: The controlled MovingEntity instance.
+            entity: The controlled NavigableEntity instance.
         """
         if entity.paused:
             return

@@ -259,8 +259,12 @@ def register_cutscene_step(
     return cutscene_step_registry.register(action=action, handler=handler)
 
 
-# Import built-in step handlers to populate the registry on module load
-import pacframework.core.registries.cutscene_handlers as _cutscene_handlers  # ruff: ignore[module-import-not-at-top-of-file, unused-import]
+# Register built-in step handlers to populate the default registry
+from pacframework.core.registries.cutscene_handlers import (  # ruff: ignore[module-import-not-at-top-of-file]
+    register_default_cutscene_handlers,
+)
+
+register_default_cutscene_handlers(registry=cutscene_step_registry)
 
 __all__ = [
     "CameraResolver",

@@ -89,5 +89,6 @@ class CloseModalDialogCommand:
         Args:
             context: Command execution context.
         """
-        if context.view.ui_manager.has_active_modal():
-            context.view.ui_manager.pop_modal()
+        from pacframework.core.events import CloseDialogRequestedEvent
+
+        context.event_bus.publish(event=CloseDialogRequestedEvent())

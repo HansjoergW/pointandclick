@@ -8,6 +8,7 @@ from pacframework.core.events.inventory import ClearSelectedItemRequestedEvent, 
 from pacframework.core.events.narrative import TriggerDialogRequestedEvent
 from pacframework.core.events.scene import SceneChangedEvent, SceneChangeRequestedEvent
 from pacframework.core.events.system import (
+    CloseDialogRequestedEvent,
     DialogType,
     GameLoadedEvent,
     GameSavedEvent,
@@ -25,6 +26,7 @@ __all__ = [
     "CameraResetRequestedEvent",
     "CameraZoomRequestedEvent",
     "ClearSelectedItemRequestedEvent",
+    "CloseDialogRequestedEvent",
     "CutsceneStartRequestedEvent",
     "DialogType",
     "EventBus",

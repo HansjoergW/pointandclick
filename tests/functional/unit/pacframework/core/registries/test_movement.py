@@ -2,8 +2,8 @@ from pydantic import BaseModel
 
 from pacframework.core.navigation.controllers.base import MovementController
 from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.protocols import NavigableEntity
 from pacframework.core.registries.movement import movement_registry, register_movement
-from pacframework.core.scene.entities import MovingEntity
 
 
 class DummyMovementConfig(BaseModel):
@@ -11,7 +11,7 @@ class DummyMovementConfig(BaseModel):
 
 
 class DummyMovementController(MovementController):
-    def update(self, *, delta_time: float, entity: MovingEntity) -> None:
+    def update(self, *, delta_time: float, entity: NavigableEntity) -> None:
         pass
 
     @property

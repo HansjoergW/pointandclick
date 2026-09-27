@@ -98,7 +98,6 @@ class PACGameplayView(arcade.View):
 
         # Initialize presentation command infrastructure
         self.command_context = CommandContext(
-            view=self,
             scene_coordinator=self.scene_coordinator,
             audio_coordinator=self.audio_coordinator,
             save_load_coordinator=self.save_load_coordinator,

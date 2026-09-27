@@ -54,6 +54,13 @@ class OpenDialogRequestedEvent:
 
 
 @dataclass(frozen=True, kw_only=True)
+class CloseDialogRequestedEvent:
+    """Request closing the active modal system dialog or dialog of specified type."""
+
+    dialog_type: DialogType | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
 class TogglePauseRequestedEvent:
     """Request toggling gameplay pause and modal pause dialog."""
 

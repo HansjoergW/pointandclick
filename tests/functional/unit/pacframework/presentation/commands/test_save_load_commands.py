@@ -2,6 +2,7 @@
 
 from unittest.mock import MagicMock
 
+from pacframework.core.events import CloseDialogRequestedEvent
 from pacframework.presentation.commands.base import CommandContext
 from pacframework.presentation.commands.save_load_commands import (
     CloseModalDialogCommand,
@@ -14,8 +15,7 @@ from pacframework.presentation.commands.save_load_commands import (
 
 def test_save_game_command() -> None:
     mock_bus = MagicMock()
-    mock_view = MagicMock()
-    ctx = CommandContext(view=mock_view, event_bus=mock_bus)
+    ctx = CommandContext(event_bus=mock_bus)
 
     cmd = SaveGameCommand(slot_id="slot_1")
     cmd.execute(context=ctx)
@@ -24,8 +24,7 @@ def test_save_game_command() -> None:
 
 def test_load_game_command() -> None:
     mock_bus = MagicMock()
-    mock_view = MagicMock()
-    ctx = CommandContext(view=mock_view, event_bus=mock_bus)
+    ctx = CommandContext(event_bus=mock_bus)
 
     cmd = LoadGameCommand(slot_id="slot_1")
     cmd.execute(context=ctx)
@@ -34,8 +33,7 @@ def test_load_game_command() -> None:
 
 def test_dialog_commands() -> None:
     mock_bus = MagicMock()
-    mock_view = MagicMock()
-    ctx = CommandContext(view=mock_view, event_bus=mock_bus)
+    ctx = CommandContext(event_bus=mock_bus)
 
     OpenSaveDialogCommand().execute(context=ctx)
     assert mock_bus.publish.call_count == 1
@@ -43,6 +41,6 @@ def test_dialog_commands() -> None:
     OpenLoadDialogCommand().execute(context=ctx)
     assert mock_bus.publish.call_count == 2
 
-    mock_view.ui_manager.has_active_modal.return_value = True
     CloseModalDialogCommand().execute(context=ctx)
-    mock_view.ui_manager.pop_modal.assert_called_once()
+    assert mock_bus.publish.call_count == 3
+    assert isinstance(mock_bus.publish.call_args[1]["event"], CloseDialogRequestedEvent)
