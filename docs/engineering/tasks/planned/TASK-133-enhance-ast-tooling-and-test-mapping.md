@@ -2,7 +2,7 @@
 id: TASK-133
 title: Enhance AST Inspection Tooling, Test Mapping and Agent Verification Ergonomics
 type: task
-status: planned
+status: UNDER_REVIEW
 task_type: REFACTORING
 description: Improve developer and agent efficiency tooling by adding symbol lookup and test-mapping capabilities to inspect-ast, resilient CLI aliases, and pre-flight validation to prevent common QA failures.
 tags: [task, ast, tooling, inspect-ast, test-index, developer-ergonomics, efficiency]
@@ -16,7 +16,7 @@ references:
 # TASK-133: Enhance AST Inspection Tooling, Test Mapping and Agent Verification Ergonomics
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** UNDER_REVIEW
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
@@ -61,25 +61,43 @@ The goal of this task is to enhance `inspect_ast.py` with global symbol lookup a
 
 - **Interface & CLI Changes:**
   - Update `.agents/skills/inspect-ast/scripts/inspect_ast.py`:
-    - Add subcommand `symbol`: Alias/expansion that extracts both signature, docstrings, and method overview for classes.
-    - Add subcommand `find` (or `--find` flag): Queries `docs/product/architecture/code_index.json` to find which file defines `<symbol_name>`, eliminating manual path searching.
-    - Add subcommand `tests`: Queries `docs/product/architecture/test_index.json` for tests covering a target class, module, or function.
+    - **Subcommand `symbol`:**
+      `inspect_ast.py symbol <path_or_module> <symbol>` (and optional `--path` fallback or alias):
+      Extracts signature, docstring, line range, and for classes: list of public/protected methods with line numbers.
+    - **Subcommand `find`:**
+      `inspect_ast.py find <symbol_name>`:
+      Consults `docs/product/architecture/code_index.json`. If found, displays matching module path(s), layer, and summary. If `--inspect` or `--show` flag is supplied (or default single match), prints signature directly.
+    - **Subcommand `tests`:**
+      `inspect_ast.py tests <target_name>`:
+      Consults `docs/product/architecture/test_index.json`. Matches `target_name` against test file paths, test case names, and mirrored unit test paths (e.g. `src/pacframework/foo/bar.py` -> `tests/functional/unit/foo/test_bar.py` or symbol matching in test cases). Returns covering test files and specific `test_*` functions.
   - Update `run_qa.py`:
-    - Add `--preflight` / `--fast` argument: Skips running heavy headless arcade views and Pytest coverage, executing only Ruff format/lint, Pyright, index sync checks, and docstring completeness.
+    - Add `--preflight` (alias `--fast`) CLI flag.
+    - When `--preflight` is passed:
+      1. Run `auto_format_codebase()` (Ruff format & fix)
+      2. Run `auto_update_code_index()` & `auto_update_test_index()`
+      3. Run `Ruff Format Check (Framework)`
+      4. Run `Ruff Lint Check (Framework)`
+      5. Run `Pyright Type Check (Framework)`
+      6. Run `Ruff Format Check (Demo Game)`
+      7. Run `Ruff Lint Check (Demo Game)`
+      8. Run `Pyright Type Check (Demo Game)`
+      9. Skip Pytest suites (unit, functional, compliance, arcade views).
+      10. Output execution time (<3s expected) and concise status summary.
 
 - **Work Packages (Sequential Execution):**
   - **WP1: CLI Ergonomics & Global Symbol Lookup in `inspect_ast.py`**
-    - Source: `.agents/skills/inspect-ast/scripts/inspect_ast.py`
-    - Tests: `tests/skills/test_inspect_ast.py`
+    - Implement `find` and `symbol` commands in `inspect_ast.py`.
+    - Add unit tests in `tests/skills/test_inspect_ast.py` covering `find` (with mock or actual code_index) and `symbol`.
   - **WP2: Test Mapping Subcommand (`tests`) in `inspect_ast.py`**
-    - Source: `.agents/skills/inspect-ast/scripts/inspect_ast.py`
-    - Tests: `tests/skills/test_inspect_ast.py`
+    - Implement `tests` command in `inspect_ast.py` resolving module paths or symbols to test files/cases via `test_index.json`.
+    - Add unit tests in `tests/skills/test_inspect_ast.py`.
   - **WP3: Fast Pre-Flight Verification Mode in `run_qa.py`**
-    - Source: `run_qa.py`
-    - Verification: Test `--preflight` flag execution time and exit codes.
+    - Add `--preflight` / `--fast` flag to `run_qa.py`.
+    - Verify behavior and speed via `poetry run python run_qa.py --preflight`.
   - **WP4: Skill Documentation & Agent Constitution Sync**
-    - Source: `.agents/skills/inspect-ast/SKILL.md`, `.agents/AGENTS.md`
-    - Quality Gate: `poetry run python run_qa.py`
+    - Update `.agents/skills/inspect-ast/SKILL.md` with full usage examples for `symbol`, `find`, and `tests`.
+    - Update `.agents/AGENTS.md` (Section 5 & Section 2) mentioning `--preflight` and new `inspect-ast` capabilities.
+    - Run full QA gate: `poetry run python run_qa.py`.
 
 ---
 
