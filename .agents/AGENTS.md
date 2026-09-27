@@ -82,7 +82,7 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 3. **Real-time Logging:**
    - Log all engineering decisions, file changes, and structural modifications in Section 2 (HOW) of the active task document as they occur.
 4. **Targeted Verification & QA Gate:**
-   - **Targeted Test First:** During iterative coding and debugging, run targeted test files or sub-suites (e.g. `poetry run pytest tests/path/to/test.py`) rather than executing the full, monolithic QA suite on every edit.
+   - **Targeted Test First:** During iterative coding and debugging, run targeted test files or sub-suites (e.g. `poetry run pytest tests/path/to/test.py`) rather than executing the full, monolithic QA suite on every edit. You can also run the fast static pre-flight check via `poetry run python run_qa.py --preflight` to quickly catch formatting, linting, and typing issues.
    - **Post-Implementation QA Gate:** Once implementation is complete and targeted tests pass, run the full project verification suite: `poetry run python run_qa.py`.
    - Record the exact test results and linting status in Section 3 (QA) of the active task document. Do not complete a task unless all checks pass.
 5. **Documentation Review & Synchronization:**
@@ -142,7 +142,7 @@ This workflow is strictly mandatory for any code modifications (except trivial c
   - Upon clarification, you must update the domain glossary (`docs/domain/glossary.md`) or domain rules (`docs/domain/domain_rules.md`) first before proceeding with product requirements or code.
 - **Decision Traceability:** Document "why" decisions were made, not just "what" was changed.
 - **Token & Tool Efficiency:** Prevent redundant file inspections whenever possible. When preparing edits with `replace_file_content`, reuse code snippets already loaded in recent conversation context instead of re-inspecting the exact same line ranges repeatedly.
-  - **Mandatory AST-First Symbol Inspection (Strict Constraint):** It is strictly prohibited to perform full exploratory file inspections (`view_file`) on Python source files (>200 lines) merely to look up symbol signatures, methods, docstrings, or class structures. You MUST use `.agents/skills/inspect-ast/scripts/inspect_ast.py` (via the `inspect-ast` skill) or query `docs/product/architecture/code_index.json` / `test_index.json` first. `view_file` on large Python files is reserved exclusively for pinpointing exact line ranges for editing once the symbol context is established.
+  - **Mandatory AST-First Symbol Inspection (Strict Constraint):** It is strictly prohibited to perform full exploratory file inspections (`view_file`) on Python source files (>200 lines) merely to look up symbol signatures, methods, docstrings, or class structures. You MUST use `.agents/skills/inspect-ast/scripts/inspect_ast.py` (`symbol`, `find`, `tests`, `signature`, `body`, `subclasses`, `callers`) or query `docs/product/architecture/code_index.json` / `test_index.json` first. `view_file` on large Python files is reserved exclusively for pinpointing exact line ranges for editing once the symbol context is established.
 
 ---
 

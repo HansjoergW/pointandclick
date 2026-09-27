@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import ast
 import inspect
+import json
 import sys
 from pathlib import Path
 
@@ -116,7 +117,173 @@ def get_signature_markdown(*, file_path: Path, symbol_name: str) -> str:
         clean_doc = inspect.cleandoc(docstring)
         lines.append("\n**Docstring:**\n```markdown")
         lines.append(clean_doc)
+    return "\n".join(lines)
+
+
+def get_symbol_overview_markdown(*, file_path: Path, symbol_name: str) -> str:
+    """Extract symbol signature, docstrings, line range, and for classes: list of methods."""
+    content = file_path.read_text(encoding="utf-8")
+    tree = ast.parse(content, filename=str(file_path))
+    node, docstring = _find_symbol_node(tree=tree, symbol_name=symbol_name)
+    source_lines = content.splitlines()
+
+    sig_header = _format_signature_header(node=node, source_lines=source_lines)
+    start_line = node.lineno
+    end_line = getattr(node, "end_lineno", start_line)
+
+    lines: list[str] = [
+        f"### Symbol: `{symbol_name}` [L{start_line}-L{end_line}]",
+        f"- **File:** `{file_path}`",
+        "```python",
+        sig_header,
+        "```",
+    ]
+
+    if docstring:
+        clean_doc = inspect.cleandoc(docstring)
+        lines.append("\n**Docstring:**\n```markdown")
+        lines.append(clean_doc)
         lines.append("```")
+
+    if isinstance(node, ast.ClassDef):
+        methods: list[str] = []
+        for item in node.body:
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                item_end = getattr(item, "end_lineno", item.lineno)
+                methods.append(f"- `{item.name}` [L{item.lineno}-L{item_end}]")
+        if methods:
+            lines.append("\n**Methods & Functions:**")
+            lines.extend(methods)
+
+    return "\n".join(lines)
+
+
+def _load_code_index(*, root_path: Path | None = None) -> dict[str, object]:
+    """Load code_index.json from docs/product/architecture/."""
+    candidates = [
+        Path("docs/product/architecture/code_index.json"),
+        Path.cwd() / "docs" / "product" / "architecture" / "code_index.json",
+    ]
+    if root_path:
+        candidates.insert(0, root_path / "docs" / "product" / "architecture" / "code_index.json")
+
+    for cand in candidates:
+        if cand.is_file():
+            try:
+                return json.loads(cand.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+    return {}
+
+
+def _load_test_index(*, root_path: Path | None = None) -> dict[str, object]:
+    """Load test_index.json from docs/product/architecture/."""
+    candidates = [
+        Path("docs/product/architecture/test_index.json"),
+        Path.cwd() / "docs" / "product" / "architecture" / "test_index.json",
+    ]
+    if root_path:
+        candidates.insert(0, root_path / "docs" / "product" / "architecture" / "test_index.json")
+
+    for cand in candidates:
+        if cand.is_file():
+            try:
+                return json.loads(cand.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+    return {}
+
+
+def find_symbol_in_code_index_markdown(*, symbol_name: str, inspect_direct: bool = True) -> str:
+    """Find which module defines symbol_name using code_index.json and optionally inspect it."""
+    index = _load_code_index()
+    modules = index.get("modules", {}) if isinstance(index, dict) else {}
+
+    matches: list[tuple[str, str, str]] = []
+    for mod_path, mod_info in modules.items():
+        if not isinstance(mod_info, dict):
+            continue
+        symbols = mod_info.get("symbols", [])
+        if symbol_name in symbols:
+            matches.append((str(mod_path), str(mod_info.get("layer", "unknown")), str(mod_info.get("summary", ""))))
+
+    if not matches:
+        return f"Error: Symbol '{symbol_name}' was not found in codebase index (`code_index.json`)."
+
+    lines: list[str] = [
+        f"### Codebase Index Matches for `{symbol_name}`",
+        f"- **Matches Found:** {len(matches)}",
+        "",
+    ]
+    for mod_path, layer, summary in matches:
+        summary_str = f" - _{summary}_" if summary else ""
+        lines.append(f"- **`{mod_path}`** (Layer: `{layer}`){summary_str}")
+
+    # If single match or inspect_direct is True, print the symbol details directly
+    if inspect_direct and len(matches) == 1:
+        first_path = Path(matches[0][0])
+        if first_path.is_file():
+            lines.append("\n---\n")
+            try:
+                lines.append(get_symbol_overview_markdown(file_path=first_path, symbol_name=symbol_name))
+            except Exception as exc:
+                lines.append(f"_Could not extract symbol AST details: {exc}_")
+
+    return "\n".join(lines)
+
+
+def find_tests_in_test_index_markdown(*, target: str) -> str:
+    """Find tests matching target module path, test file, or symbol using test_index.json."""
+    index = _load_test_index()
+    tests = index.get("tests", {}) if isinstance(index, dict) else {}
+
+    # Target normalization (e.g. src/pacframework/foo/bar.py -> test_bar)
+    normalized_target = target.replace("\\", "/")
+    stem = Path(normalized_target).stem
+    if stem.startswith("test_"):
+        stem = stem[5:]
+
+    matched_files: dict[str, list[str]] = {}
+
+    for test_file, test_info in tests.items():
+        if not isinstance(test_info, dict):
+            continue
+        test_file_norm = str(test_file).replace("\\", "/")
+        test_cases = test_info.get("test_cases", [])
+        matched_cases: list[str] = []
+
+        # 1. Direct path or stem match
+        if (
+            normalized_target in test_file_norm
+            or f"test_{stem}" in test_file_norm
+            or stem.lower() in test_file_norm.lower()
+        ):
+            matched_cases.extend(str(tc) for tc in test_cases)
+        else:
+            # 2. Match within test case names
+            for tc in test_cases:
+                tc_str = str(tc)
+                if target.lower() in tc_str.lower() or stem.lower() in tc_str.lower():
+                    matched_cases.append(tc_str)
+
+        if matched_cases:
+            matched_files[test_file_norm] = sorted(set(matched_cases))
+
+    lines: list[str] = [
+        f"### Test Mapping for `{target}`",
+        f"- **Covering Test Files Found:** {len(matched_files)}",
+        "",
+    ]
+
+    if not matched_files:
+        lines.append(f"_No matching tests found in `test_index.json` for `{target}`._")
+    else:
+        for t_file, cases in matched_files.items():
+            lines.append(f"- **`{t_file}`** ({len(cases)} test cases)")
+            for case in cases[:10]:
+                lines.append(f"  - `{case}`")
+            if len(cases) > 10:
+                lines.append(f"  - _... and {len(cases) - 10} more test cases_")
 
     return "\n".join(lines)
 
@@ -250,10 +417,28 @@ def main() -> int:
     sig_parser.add_argument("path", help="Path to Python file or module.")
     sig_parser.add_argument("symbol", help="Symbol name (e.g. MyClass or MyClass.my_method).")
 
+    # Subcommand: symbol (richer alias: signature + docstring + class methods)
+    sym_parser = subparsers.add_parser("symbol", help="Extract signature, docstring, and method list.")
+    sym_parser.add_argument("path", help="Path to Python file or module.")
+    sym_parser.add_argument("symbol", help="Symbol name (e.g. MyClass or MyClass.my_method).")
+
     # Subcommand: body
     body_parser = subparsers.add_parser("body", help="Extract symbol source body and line range.")
     body_parser.add_argument("path", help="Path to Python file or module.")
     body_parser.add_argument("symbol", help="Symbol name (e.g. MyClass or MyClass.my_method).")
+
+    # Subcommand: find (global lookup via code_index.json)
+    find_parser = subparsers.add_parser("find", help="Find which module defines a symbol via code_index.json.")
+    find_parser.add_argument("symbol", help="Name of the symbol to find.")
+    find_parser.add_argument(
+        "--no-inspect",
+        action="store_true",
+        help="Only display matching module paths without inspecting symbol signature.",
+    )
+
+    # Subcommand: tests (test lookup via test_index.json)
+    tests_parser = subparsers.add_parser("tests", help="Find covering tests for a symbol or module in test_index.json.")
+    tests_parser.add_argument("target", help="Module path, test file name, or symbol name.")
 
     # Subcommand: subclasses
     sub_parser = subparsers.add_parser("subclasses", help="Find all subclasses inheriting from a base class.")
@@ -273,9 +458,22 @@ def main() -> int:
             output = get_signature_markdown(file_path=file_path, symbol_name=args.symbol)
             print(output)
             return 0
+        if args.command == "symbol":
+            file_path = _resolve_file_path(raw_path=args.path)
+            output = get_symbol_overview_markdown(file_path=file_path, symbol_name=args.symbol)
+            print(output)
+            return 0
         if args.command == "body":
             file_path = _resolve_file_path(raw_path=args.path)
             output = get_body_markdown(file_path=file_path, symbol_name=args.symbol)
+            print(output)
+            return 0
+        if args.command == "find":
+            output = find_symbol_in_code_index_markdown(symbol_name=args.symbol, inspect_direct=not args.no_inspect)
+            print(output)
+            return 0
+        if args.command == "tests":
+            output = find_tests_in_test_index_markdown(target=args.target)
             print(output)
             return 0
         if args.command == "subclasses":

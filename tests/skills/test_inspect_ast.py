@@ -229,3 +229,61 @@ def test_inspect_ast_callers(tmp_path: Path) -> None:
     assert "client_a.py" in res.stdout
     assert "client_b.py" in res.stdout
     assert "compute_tax" in res.stdout
+
+
+def test_inspect_ast_symbol_overview(tmp_path: Path) -> None:
+    """Test extracting symbol overview with method listing for classes."""
+    sample_file = tmp_path / "sample_service.py"
+    sample_file.write_text(
+        "class InventoryManager:\n"
+        '    """Manages player items and slot layout."""\n'
+        "\n"
+        "    def add_item(self, *, item_id: str) -> bool:\n"
+        '        """Add item to inventory."""\n'
+        "        return True\n"
+        "\n"
+        "    def remove_item(self, *, item_id: str) -> bool:\n"
+        '        """Remove item from inventory."""\n'
+        "        return False\n",
+        encoding="utf-8",
+    )
+
+    cmd = [
+        sys.executable,
+        str(SCRIPT_PATH),
+        "symbol",
+        str(sample_file),
+        "InventoryManager",
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+
+    assert "### Symbol: `InventoryManager`" in res.stdout
+    assert "Manages player items and slot layout." in res.stdout
+    assert "Methods & Functions:" in res.stdout
+    assert "add_item" in res.stdout
+    assert "remove_item" in res.stdout
+
+
+def test_inspect_ast_find_and_tests_commands() -> None:
+    """Test find and tests commands using real project indexes."""
+    # Test 'find' command
+    cmd_find = [
+        sys.executable,
+        str(SCRIPT_PATH),
+        "find",
+        "GameEnvironmentBuilder",
+    ]
+    res_find = subprocess.run(cmd_find, capture_output=True, text=True, check=True)
+    assert "Codebase Index Matches for `GameEnvironmentBuilder`" in res_find.stdout
+    assert "environment_builder.py" in res_find.stdout
+
+    # Test 'tests' command
+    cmd_tests = [
+        sys.executable,
+        str(SCRIPT_PATH),
+        "tests",
+        "environment_builder",
+    ]
+    res_tests = subprocess.run(cmd_tests, capture_output=True, text=True, check=True)
+    assert "Test Mapping for `environment_builder`" in res_tests.stdout
+    assert "test_environment_builder.py" in res_tests.stdout
