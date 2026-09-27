@@ -14,6 +14,7 @@ Usage:
 
 import subprocess
 import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -112,6 +113,9 @@ def auto_update_test_index() -> None:
 
 def main() -> None:
     """Run all QA checks and print a summary."""
+    start_time = time.time()
+    is_preflight = "--preflight" in sys.argv or "--fast" in sys.argv
+
     # Optional: Allow --check-only flag for strict CI environments
     if "--check-only" not in sys.argv:
         auto_format_codebase()
@@ -119,7 +123,8 @@ def main() -> None:
         auto_update_test_index()
 
     print(f"\n{SEPARATOR}")
-    print("  Point & Click Adventure — QA Check")
+    mode_str = "PRE-FLIGHT STATIC CHECK" if is_preflight else "FULL QA CHECK"
+    print(f"  Point & Click Adventure — {mode_str}")
     print(SEPARATOR)
 
     demo_python = get_demo_game_python()
@@ -129,41 +134,47 @@ def main() -> None:
         ("Ruff Format Check (Framework)", [sys.executable, "-m", "ruff", "format", "--check", "src/", "tests/"], "."),
         ("Ruff Lint Check (Framework)", [sys.executable, "-m", "ruff", "check", "src/", "tests/"], "."),
         ("Pyright Type Check (Framework)", [sys.executable, "-m", "pyright"], "."),
-        (
-            "Pytest Functional (Framework)",
-            [
-                sys.executable,
-                "-m",
-                "pytest",
-                "tests/functional/",
-                "-v",
-                "--tb=short",
-                "--cov=src",
-                "--cov-report=term-missing",
-                "--cov-report=json:coverage.json",
-            ],
-            ".",
-        ),
-        (
-            "Pytest Compliance (Framework)",
-            [sys.executable, "-m", "pytest", "tests/compliance/", "-v", "--tb=short"],
-            ".",
-        ),
     ]
 
-    # Skill Tests (Executed independently when tests/skills/ exists)
-    if Path("tests/skills").exists() and any(Path("tests/skills").glob("test_*.py")):
-        checks.append(
-            (
-                "Pytest Agent Skills",
-                [sys.executable, "-m", "pytest", "tests/skills/", "-v", "--tb=short"],
-                ".",
-            )
+    if not is_preflight:
+        checks.extend(
+            [
+                (
+                    "Pytest Functional (Framework)",
+                    [
+                        sys.executable,
+                        "-m",
+                        "pytest",
+                        "tests/functional/",
+                        "-v",
+                        "--tb=short",
+                        "--cov=src",
+                        "--cov-report=term-missing",
+                        "--cov-report=json:coverage.json",
+                    ],
+                    ".",
+                ),
+                (
+                    "Pytest Compliance (Framework)",
+                    [sys.executable, "-m", "pytest", "tests/compliance/", "-v", "--tb=short"],
+                    ".",
+                ),
+            ]
         )
 
+        # Skill Tests (Executed independently when tests/skills/ exists)
+        if Path("tests/skills").exists() and any(Path("tests/skills").glob("test_*.py")):
+            checks.append(
+                (
+                    "Pytest Agent Skills",
+                    [sys.executable, "-m", "pytest", "tests/skills/", "-v", "--tb=short"],
+                    ".",
+                )
+            )
+
+    # Demo Game Checks (Isolated demo_game/ context)
     checks.extend(
         [
-            # Demo Game Checks (Isolated demo_game/ context)
             (
                 "Ruff Format Check (Demo Game)",
                 [demo_python, "-m", "ruff", "format", "--check", "src/", "tests/"],
@@ -179,26 +190,34 @@ def main() -> None:
                 [demo_python, "-m", "pyright"],
                 "demo_game",
             ),
-            (
-                "Pytest Functional (Demo Game)",
-                [demo_python, "-m", "pytest", "tests/test_main.py", "-v", "--tb=short"],
-                "demo_game",
-            ),
-            (
-                "Pytest Compliance (Demo Game)",
-                [demo_python, "-m", "pytest", "tests/compliance/", "-v", "--tb=short"],
-                "demo_game",
-            ),
         ]
     )
+
+    if not is_preflight:
+        checks.extend(
+            [
+                (
+                    "Pytest Functional (Demo Game)",
+                    [demo_python, "-m", "pytest", "tests/test_main.py", "-v", "--tb=short"],
+                    "demo_game",
+                ),
+                (
+                    "Pytest Compliance (Demo Game)",
+                    [demo_python, "-m", "pytest", "tests/compliance/", "-v", "--tb=short"],
+                    "demo_game",
+                ),
+            ]
+        )
 
     results: list[CheckResult] = []
     for name, command, cwd in checks:
         results.append(run_check(name=name, command=command, cwd=cwd))
 
+    elapsed = time.time() - start_time
+
     # Print summary table
     print(f"\n{SEPARATOR}")
-    print("  SUMMARY")
+    print(f"  SUMMARY ({elapsed:.2f}s elapsed)")
     print(SEPARATOR)
 
     all_passed = True
@@ -210,13 +229,16 @@ def main() -> None:
 
     print(SEPARATOR)
     if all_passed:
-        print("  All checks passed!")
-        print(SEPARATOR)
-        print("  AGENT HAND-OFF DIRECTIVE:")
-        print("  - DO NOT commit or push changes automatically.")
-        print("  - DO NOT finalize or archive the task.")
-        print("  - Present test results and changed files to the user for manual review.")
-        print("  - Await explicit user confirmation before proceeding.")
+        if is_preflight:
+            print("  Preflight static checks passed! Ready for targeted tests or full QA gate.")
+        else:
+            print("  All checks passed!")
+            print(SEPARATOR)
+            print("  AGENT HAND-OFF DIRECTIVE:")
+            print("  - DO NOT commit or push changes automatically.")
+            print("  - DO NOT finalize or archive the task.")
+            print("  - Present test results and changed files to the user for manual review.")
+            print("  - Await explicit user confirmation before proceeding.")
         print(f"{SEPARATOR}\n")
         sys.exit(0)
     else:
@@ -229,3 +251,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

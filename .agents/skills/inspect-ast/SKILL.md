@@ -39,7 +39,41 @@ poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py signature sr
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py signature src/pacframework/builder/environment_builder.py GameEnvironmentBuilder.build
 ```
 
-### B. Extract Symbol Source Body
+### B. Extract Symbol Overview (Signature + Docstring + Class Methods)
+Extracts definition headers, docstring, line numbers, and for classes, lists all methods with line ranges:
+```bash
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py symbol <file_or_module> <symbol>
+```
+*Example:*
+```bash
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py symbol src/pacframework/builder/environment_builder.py GameEnvironmentBuilder
+```
+
+### C. Global Symbol Lookup via `code_index.json`
+Searches `docs/product/architecture/code_index.json` across the entire project for `<symbol_name>`, displaying module path(s), architecture layer, docstring summary, and AST details:
+```bash
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py find <symbol_name> [--no-inspect]
+```
+*Example:*
+```bash
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py find GameEnvironmentBuilder
+```
+
+### D. Find Covering Tests via `test_index.json`
+Queries `docs/product/architecture/test_index.json` to find all test suites and test cases covering a module, test file, or symbol:
+```bash
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py tests <target_name>
+```
+*Examples:*
+```bash
+# By module or stem
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py tests environment_builder
+
+# By symbol name
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py tests build_context
+```
+
+### E. Extract Symbol Source Body
 Extracts the exact source lines of a symbol with line range metadata `[L<start>-L<end>]`:
 ```bash
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body <file_or_module> <symbol>
@@ -49,7 +83,7 @@ poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body <file_o
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body src/pacframework/builder/environment_builder.py GameEnvironmentBuilder.build
 ```
 
-### C. Find Class Subclasses
+### F. Find Class Subclasses
 Scans Python files under `--path` (default: `src`) to find all classes inheriting from `<base_class>`:
 ```bash
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py subclasses <base_class> [--path PATH]
@@ -59,7 +93,7 @@ poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py subclasses <
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py subclasses PriorityUIModal --path src/pacframework
 ```
 
-### D. Find Callers / Call Sites
+### G. Find Callers / Call Sites
 Scans Python files under `--path` (default: `src`) for AST `Call` sites:
 ```bash
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py callers <symbol_name> [--path PATH]
@@ -73,6 +107,8 @@ poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py callers set_
 
 ## 3. Best Practices & Token Economy
 
-1. **Signature First:** When checking parameters, types, or protocol compliance, always run `signature` before reading bodies.
-2. **Targeted Body Slice:** If you need to understand or edit a method, run `body` to get the exact lines without reading unrelated code.
-3. **Use Line Anchors for Edits:** The `body` command outputs `[L<start>-L<end>]`, which provides exact start and end line ranges for `replace_file_content`.
+1. **Find First:** If unsure where a class or function lives, run `inspect_ast.py find <symbol>` instead of reading files or grepping.
+2. **Tests First:** When changing a module or method, run `inspect_ast.py tests <module_or_symbol>` to immediately find covering test files.
+3. **Symbol / Signature Overview:** When checking parameters, types, or methods, run `symbol` or `signature` before reading bodies.
+4. **Targeted Body Slice:** If you need to understand or edit a method, run `body` to get the exact lines without reading unrelated code.
+5. **Use Line Anchors for Edits:** The `body` command outputs `[L<start>-L<end>]`, which provides exact start and end line ranges for `replace_file_content`.
