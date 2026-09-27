@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import logging
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import arcade
@@ -26,8 +27,9 @@ from pacframework.presentation.ui.save_load_dialog import SaveLoadMode
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from pacframework.core.context import GameContext
+    from pacframework.presentation.ui.manager import PriorityUIManager
     from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
-    from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 logger = logging.getLogger(__name__)
 
@@ -38,20 +40,32 @@ class SaveLoadCoordinator:
     def __init__(
         self,
         *,
-        view: PACGameplayView,
+        context: GameContext,
         event_bus: EventBus,
         save_load_dialog: SaveLoadModalUI,
+        ui_manager: PriorityUIManager,
+        playtime_provider: Callable[[], float],
+        render_callback: Callable[[], None] | None = None,
+        window: arcade.Window | None = None,
     ) -> None:
         """Initialize SaveLoadCoordinator.
 
         Args:
-            view: The parent PACGameplayView instance.
+            context: GameContext holding core subsystems (save_manager, scene_manager, etc.).
             event_bus: EventBus for decoupled pub/sub.
             save_load_dialog: SaveLoadModalUI instance.
+            ui_manager: PriorityUIManager for modal management.
+            playtime_provider: Callable returning elapsed playtime in seconds.
+            render_callback: Optional callable to trigger an off-dialog frame render for thumbnail capture.
+            window: Optional arcade.Window reference for screen buffer capture.
         """
-        self.view = view
+        self.context = context
         self.event_bus = event_bus
         self.save_load_dialog = save_load_dialog
+        self.ui_manager = ui_manager
+        self.playtime_provider = playtime_provider
+        self.render_callback = render_callback
+        self.window = window
         self._pending_save_thumbnail: bytes | None = None
 
         self.event_bus.subscribe(
@@ -85,19 +99,20 @@ class SaveLoadCoordinator:
         Returns:
             PNG byte string or None if headless/unavailable.
         """
-        view = self.view
         try:
-            if view.window is not None:
+            if self.window is not None:
                 modal_was_enabled = self.save_load_dialog.enabled
                 if modal_was_enabled:
                     self.save_load_dialog.enabled = False
-                    view.on_draw()
+                    if self.render_callback is not None:
+                        self.render_callback()
 
                 img = arcade.get_image()
 
                 if modal_was_enabled:
                     self.save_load_dialog.enabled = True
-                    view.on_draw()
+                    if self.render_callback is not None:
+                        self.render_callback()
 
                 thumb = img.resize((320, 180), resample=Image.Resampling.LANCZOS)
                 buf = io.BytesIO()
@@ -109,16 +124,14 @@ class SaveLoadCoordinator:
 
     def open_save_dialog(self) -> None:
         """Open the modal save dialog overlay after capturing a scene thumbnail."""
-        view = self.view
         self._pending_save_thumbnail = self.capture_thumbnail_bytes()
         self.save_load_dialog.open(mode=SaveLoadMode.SAVE)
-        view.ui_manager.push_modal(modal=self.save_load_dialog)
+        self.ui_manager.push_modal(modal=self.save_load_dialog)
 
     def open_load_dialog(self) -> None:
         """Open the modal load dialog overlay."""
-        view = self.view
         self.save_load_dialog.open(mode=SaveLoadMode.LOAD)
-        view.ui_manager.push_modal(modal=self.save_load_dialog)
+        self.ui_manager.push_modal(modal=self.save_load_dialog)
 
     def save_game(self, *, slot_id: str = "quicksave") -> Path:
         """Serialize and persist current gameplay state to a slot.
@@ -129,28 +142,28 @@ class SaveLoadCoordinator:
         Returns:
             Path of the written savegame file.
         """
-        view = self.view
-        scene_id = view.scene_manager.current_scene_id or view.config.starting_scene
+        ctx = self.context
+        scene_id = ctx.scene_manager.current_scene_id or ctx.config.starting_scene
         scene_title = scene_id
 
-        ink_state = view.ink_runner.export_state() if view.ink_runner and view.ink_runner.story else ""
+        ink_state = ctx.ink_runner.export_state() if ctx.ink_runner and ctx.ink_runner.story else ""
         metadata = SaveMetadataModel(
             slot_id=slot_id,
-            playtime_seconds=view.playtime_seconds,
+            playtime_seconds=self.playtime_provider(),
             scene_title=scene_title,
             scene_id=scene_id,
         )
         game_state = SaveGameDataModel(
             metadata=metadata,
             scene_id=scene_id,
-            player_position=(view.player.position.x, view.player.position.y),
-            player_facing=view.player.current_direction,
-            inventory=list(view.inventory.items),
+            player_position=(ctx.player.position.x, ctx.player.position.y),
+            player_facing=ctx.player.current_direction,
+            inventory=list(ctx.inventory.items),
             ink_state=ink_state,
         )
         thumbnail = self._pending_save_thumbnail or self.capture_thumbnail_bytes()
         self._pending_save_thumbnail = None
-        saved_path = view.save_manager.save_slot(slot_id=slot_id, game_state=game_state, thumbnail_data=thumbnail)
+        saved_path = ctx.save_manager.save_slot(slot_id=slot_id, game_state=game_state, thumbnail_data=thumbnail)
         logger.info("Saved game state to slot '%s' at: %s", slot_id, saved_path)
 
         if self.event_bus is not None:
@@ -164,13 +177,13 @@ class SaveLoadCoordinator:
         Args:
             slot_id: Unique slot ID.
         """
-        view = self.view
+        ctx = self.context
         # Gracefully stop current scene audio before loading
-        if view.audio is not None:
-            view.audio.stop_music(fade_out_sec=0.0)
-            view.audio.stop_ambience(fade_out_sec=0.0)
+        if ctx.audio is not None:
+            ctx.audio.stop_music(fade_out_sec=0.0)
+            ctx.audio.stop_ambience(fade_out_sec=0.0)
 
-        state = view.save_manager.load_slot(slot_id=slot_id)
+        state = ctx.save_manager.load_slot(slot_id=slot_id)
 
         # Restore Scene and Player position via EventBus
         spawn_pos = Point(x=state.player_position[0], y=state.player_position[1])

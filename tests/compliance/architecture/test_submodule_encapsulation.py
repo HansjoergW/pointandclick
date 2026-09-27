@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import ast
-import warnings
 from collections import defaultdict
 from pathlib import Path
 from typing import NamedTuple
@@ -193,14 +192,23 @@ def _build_framework_dependency_graphs() -> tuple[dict[str, set[str]], dict[str,
     return runtime_graph, type_checking_graph
 
 
-def _find_peer_runtime_cycles(*, runtime_graph: dict[str, set[str]]) -> list[tuple[str, str]]:
+def _find_peer_runtime_cycles(
+    *, runtime_graph: dict[str, set[str]], submodule_pairs: list[SubmodulePair]
+) -> list[tuple[str, str]]:
     """Find bidirectional runtime dependencies between distinct peer modules."""
+    parent_to_submodules: dict[str, set[str]] = defaultdict(set)
+    for pair in submodule_pairs:
+        parent_to_submodules[pair.parent_module_name].add(pair.submodule_name)
+
     runtime_cycles: list[tuple[str, str]] = []
     for mod_a, deps_a in list(runtime_graph.items()):
         for mod_b in deps_a:
             if mod_a in runtime_graph[mod_b] and mod_a < mod_b:
                 # Exclude package to child submodule re-export relationship
                 if mod_b.startswith(f"{mod_a}.") or mod_a.startswith(f"{mod_b}."):
+                    continue
+                # Exclude parent <-> private submodule decomposition pairs
+                if mod_b in parent_to_submodules.get(mod_a, set()) or mod_a in parent_to_submodules.get(mod_b, set()):
                     continue
                 runtime_cycles.append((mod_a, mod_b))
     return runtime_cycles
@@ -211,7 +219,7 @@ def test_bidirectional_dependency_isolation() -> None:
     """Verify ARC-LAY-014: Detect bidirectional imports, ensure submodules import parent under TYPE_CHECKING."""
     submodule_pairs = find_all_submodules()
     runtime_graph, _ = _build_framework_dependency_graphs()
-    runtime_cycles = _find_peer_runtime_cycles(runtime_graph=runtime_graph)
+    runtime_cycles = _find_peer_runtime_cycles(runtime_graph=runtime_graph, submodule_pairs=submodule_pairs)
 
     # Check that private submodules in presentation don't import parent at runtime
     submodule_parent_runtime_cycles: list[str] = []
@@ -230,9 +238,8 @@ def test_bidirectional_dependency_isolation() -> None:
         + "\n".join(f"  - {err}" for err in submodule_parent_runtime_cycles)
     )
 
-    # General bidirectional imports across framework (reported as warning for progressive cleanup in TASK-135)
-    if runtime_cycles:
-        cycle_msg = "Bidirectional runtime dependencies detected in pacframework:\n" + "\n".join(
-            f"  - {a} <---> {b}" for a, b in runtime_cycles
-        )
-        warnings.warn(cycle_msg, UserWarning, stacklevel=2)
+    # Enforce strict zero bidirectional imports across framework
+    assert not runtime_cycles, (
+        "Bidirectional runtime dependencies detected in pacframework (ARC-LAY-014 violation):\n"
+        + "\n".join(f"  - {a} <---> {b}" for a, b in runtime_cycles)
+    )

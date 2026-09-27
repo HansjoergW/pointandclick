@@ -99,9 +99,13 @@ class PACGameplayView(arcade.View):
             drawing_position_provider=lambda: self.scene_section.get_drawing_positions() if self.scene_section else {},
         )
         self.save_load_coordinator = SaveLoadCoordinator(
-            view=self,
+            context=self.context,
             event_bus=self.event_bus,
             save_load_dialog=self.ui_manager.require_element_by_type(element_type=SaveLoadModalUI),
+            ui_manager=self.ui_manager,
+            playtime_provider=lambda: self.playtime_seconds,
+            render_callback=self.on_draw,
+            window=self.window,
         )
         self.interaction_coordinator = InteractionCoordinator(
             context=self.context,

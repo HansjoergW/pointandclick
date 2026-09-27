@@ -16,7 +16,6 @@ from pacframework.core.narrative.cutscenes.models import (
     CutsceneStepWalkTo,
 )
 from pacframework.core.navigation.geometry import Point
-from pacframework.core.scene.entities import MovingEntity
 
 if TYPE_CHECKING:
     from pacframework.core.registries.cutscene import (
@@ -39,6 +38,7 @@ def handle_pause_entity(*, step: CutsceneStepPauseEntity, context: "CutsceneCont
         StepExecutionResultModel indicating immediate completion.
     """
     from pacframework.core.registries.cutscene import StepExecutionResultModel
+    from pacframework.core.scene.entities import MovingEntity
 
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
     if isinstance(entity, MovingEntity):
@@ -60,6 +60,7 @@ def handle_resume_entity(*, step: CutsceneStepResumeEntity, context: "CutsceneCo
         StepExecutionResultModel indicating immediate completion.
     """
     from pacframework.core.registries.cutscene import StepExecutionResultModel
+    from pacframework.core.scene.entities import MovingEntity
 
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
     if isinstance(entity, MovingEntity):
@@ -83,6 +84,7 @@ def handle_face_entity(*, step: CutsceneStepFaceEntity, context: "CutsceneContex
         StepExecutionResultModel indicating immediate completion.
     """
     from pacframework.core.registries.cutscene import StepExecutionResultModel
+    from pacframework.core.scene.entities import MovingEntity
 
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
     if isinstance(entity, MovingEntity):
@@ -114,6 +116,7 @@ def handle_walk_to(*, step: CutsceneStepWalkTo, context: "CutsceneContext") -> "
         StepExecutionResultModel tracking entity arrival at target coordinates.
     """
     from pacframework.core.registries.cutscene import StepExecutionResultModel
+    from pacframework.core.scene.entities import MovingEntity
 
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
     if not entity:
@@ -163,6 +166,7 @@ def handle_return_to_origin(
         StepExecutionResultModel tracking entity arrival at origin coordinates.
     """
     from pacframework.core.registries.cutscene import StepExecutionResultModel
+    from pacframework.core.scene.entities import MovingEntity
 
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
     if not entity:

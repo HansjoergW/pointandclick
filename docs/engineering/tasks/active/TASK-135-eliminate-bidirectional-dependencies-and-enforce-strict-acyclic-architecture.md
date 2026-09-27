@@ -206,10 +206,10 @@ The goal of this task is to systematically resolve each remaining bidirectional 
   - [MODIFY] `src/pacframework/presentation/coordinators/scene_coordinator.py`
   - [MODIFY] `src/pacframework/presentation/ui/scene_section.py`
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
-- [ ] **WP5: Save/Load Coordinator Decoupling**
+- [x] **WP5: Save/Load Coordinator Decoupling**
   - [MODIFY] `src/pacframework/presentation/coordinators/save_load_coordinator.py`
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
-- [ ] **WP6: Strict Compliance Gate**
+- [x] **WP6: Strict Compliance Gate**
   - [MODIFY] `tests/compliance/architecture/test_submodule_encapsulation.py`
   - [MODIFY] `docs/product/architecture/code_index.json`
   - [MODIFY] `docs/product/architecture/test_index.json`
@@ -223,6 +223,7 @@ The goal of this task is to systematically resolve each remaining bidirectional 
   - [MODIFY] `tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py`
   - [MODIFY] `tests/functional/unit/pacframework/core/registries/test_movement.py`
   - [MODIFY] `tests/functional/unit/pacframework/core/registries/test_registry.py`
+  - [NEW] `tests/functional/unit/pacframework/core/navigation/test_protocols.py`
 - [x] **WP2 Unit Tests**
   - [MODIFY] `tests/functional/unit/pacframework/presentation/commands/test_base.py`
   - [MODIFY] `tests/functional/unit/pacframework/presentation/commands/test_gameplay_control_commands.py`
@@ -233,9 +234,9 @@ The goal of this task is to systematically resolve each remaining bidirectional 
 - [x] **WP4 Unit Tests**
   - [MODIFY] `tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py`
   - [MODIFY] `tests/functional/unit/pacframework/presentation/ui/test_scene_section.py`
-- [ ] **WP5 Unit Tests**
+- [x] **WP5 Unit Tests**
   - [MODIFY] `tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py`
-- [ ] **WP6 Compliance Tests**
+- [x] **WP6 Compliance Tests**
   - [MODIFY] `tests/compliance/architecture/test_submodule_encapsulation.py`
 
 ### 3. Execution Log / Notes
@@ -261,27 +262,52 @@ The goal of this task is to systematically resolve each remaining bidirectional 
   - Removed `PACGameplayView` import and usage from `scene_coordinator.py`.
   - Updated `PACGameplayView` instantiation order and parameters.
   - Updated `test_scene_coordinator.py` and added reactive event test in `test_scene_section.py`.
+- **WP5:**
+  - Decoupled `SaveLoadCoordinator` from `PACGameplayView`. Constructor now receives `context: GameContext`, `event_bus: EventBus`, `save_load_dialog: SaveLoadModalUI`, `ui_manager: PriorityUIManager`, `playtime_provider: Callable[[], float]`, `render_callback: Callable[[], None] | None = None`, and `window: arcade.Window | None = None`.
+  - Removed import of `PACGameplayView` from `save_load_coordinator.py`.
+  - Updated `PACGameplayView` instantiation and updated `test_save_load_coordinator.py`.
+- **WP6:**
+  - Upgraded `ARC-LAY-014` (`test_bidirectional_dependency_isolation` in `tests/compliance/architecture/test_submodule_encapsulation.py`) from warning mode to hard assertion (`assert not runtime_cycles`).
+  - Added submodule decomposition exemption (`parent_to_submodules` mapping) to allow decomposition submodules (like `cutscene` <-> `cutscene_handlers` or `gameplay_view` <-> `gameplay_view_render_pipeline`) while strictly forbidding bidirectional cycles across distinct architectural modules.
+  - Created mirrored unit test `tests/functional/unit/pacframework/core/navigation/test_protocols.py` for new protocol module.
+  - Fixed keyword-only call compliance in `entities.py` (`importlib.import_module(name=...)`).
+  - Streamlined `scene_section.py` imports to maintain <400 line limit under `CDE-PYT-018`.
+  - Verified full QA run passes cleanly.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **WP1 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/core/navigation/controllers/ tests/functional/unit/pacframework/core/scene/test_entities.py tests/functional/unit/pacframework/core/registries/test_cutscene.py tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py`
-- [ ] **WP2 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/commands/`
-- [ ] **WP3 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/coordinators/test_viewport_coordinator.py`
-- [ ] **WP4 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py tests/functional/unit/pacframework/presentation/ui/test_scene_section.py`
-- [ ] **WP5 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py`
-- [ ] **WP6 Compliance Test:** `poetry run pytest tests/compliance/architecture/test_submodule_encapsulation.py`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **WP1 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/core/navigation/controllers/ tests/functional/unit/pacframework/core/scene/test_entities.py tests/functional/unit/pacframework/core/registries/test_cutscene.py tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py`
+- [x] **WP2 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/commands/`
+- [x] **WP3 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/coordinators/test_viewport_coordinator.py`
+- [x] **WP4 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/coordinators/test_scene_coordinator.py tests/functional/unit/pacframework/presentation/ui/test_scene_section.py`
+- [x] **WP5 Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py`
+- [x] **WP6 Compliance Test:** `poetry run pytest tests/compliance/architecture/test_submodule_encapsulation.py`
+- [x] **Full QA Suite:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Zero bidirectional imports outside of `<main>` <-> `<main>_<subpart>` in the entire `src/pacframework/`.
-- [ ] All tests pass with >90% coverage.
+- [x] Zero bidirectional imports outside of `<main>` <-> `<main>_<subpart>` in the entire `src/pacframework/`.
+- [x] All tests pass with >90% coverage.
 
 ### 3. Test & Verification Output
 ```bash
-# Output will be captured here upon QA execution
+Point & Click Adventure - FULL QA CHECK
+========================================================================
+[PASS]  Ruff Format Check (Framework)
+[PASS]  Ruff Lint Check (Framework)
+[PASS]  Pyright Type Check (Framework)
+[PASS]  Pytest Functional (Framework)
+[PASS]  Pytest Compliance (Framework)
+[PASS]  Pytest Agent Skills
+[PASS]  Ruff Format Check (Demo Game)
+[PASS]  Ruff Lint Check (Demo Game)
+[PASS]  Pyright Type Check (Demo Game)
+[PASS]  Pytest Functional (Demo Game)
+[PASS]  Pytest Compliance (Demo Game)
+========================================================================
+All checks passed! (63.15s elapsed)
 ```
 
 ---

@@ -7,11 +7,13 @@ supporting decoupled handler registration and composite flow orchestration.
 import logging
 from collections.abc import Callable
 from enum import Enum, auto
-from typing import Any, Protocol, TypeVar, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, TypeVar, runtime_checkable
 
 from pacframework.core.narrative.cutscenes.models import CutsceneStepModel
 from pacframework.core.navigation.geometry import Point, Polygon
-from pacframework.core.scene.entities import Entity
+
+if TYPE_CHECKING:
+    from pacframework.core.scene.entities import Entity
 
 logger = logging.getLogger(__name__)
 

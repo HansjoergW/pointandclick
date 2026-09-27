@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-27T09:11:38.596060+00:00",
+  "generated_at": "2026-09-27T10:03:42.729360+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -104,7 +104,7 @@
     "tests/compliance/architecture/test_submodule_encapsulation.py": {
       "summary": "Compliance tests for Submodule Encapsulation (ARC-LAY-013) and Bidirectional Isolation (ARC-LAY-014).",
       "category": "compliance",
-      "hash": "sha256:0c6174ef844f6abe60cee1aff5394748c0f8ffd7cc1f2c6055b1410a70d47efa",
+      "hash": "sha256:496f21b441b10dafdb40719a6270f4bc7febbcb3f882758cba06a79363a2f52a",
       "compliance_rules": [
         "ARC-LAY-013-C-01",
         "ARC-LAY-014-C-01"
@@ -1258,6 +1258,15 @@
         "test_find_path_dynamic_character_radius_clearance"
       ]
     },
+    "tests/functional/unit/pacframework/core/navigation/test_protocols.py": {
+      "summary": "Unit tests for navigation protocols.",
+      "category": "unit",
+      "hash": "sha256:c566d6bea4b0d20eec20fcd3207d6dc71f3d9b7381137e2adea6e81a050c3b3e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_moving_entity_satisfies_navigable_entity_protocol"
+      ]
+    },
     "tests/functional/unit/pacframework/core/navigation/test_visibility_graph.py": {
       "summary": "Unit tests for visibility graph construction, line-of-sight checks, and path smoothing.",
       "category": "unit",
@@ -1632,7 +1641,7 @@
     "tests/functional/unit/pacframework/presentation/coordinators/test_save_load_coordinator.py": {
       "summary": "Unit tests for SaveLoadCoordinator.",
       "category": "unit",
-      "hash": "sha256:171ef837d068647f2cdc21663234c72b3478e7fee1ade7438aae6b729f3fbaf3",
+      "hash": "sha256:bcd95cc4c5cf842441367ce5ac7e7f64a5b7dfc1f12929a67214bee78ec84dbb",
       "compliance_rules": [],
       "test_cases": [
         "test_save_load_coordinator_dialogs",

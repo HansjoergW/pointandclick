@@ -12,6 +12,7 @@ from pacframework.core.navigation.controllers.base import (
     NavigableMovementController,
     StaticMovementController,
 )
+from pacframework.core.navigation.controllers.destination import DestinationMovementController
 from pacframework.core.navigation.geometry import Direction, Point, Polygon
 
 logger = logging.getLogger(__name__)
@@ -312,24 +313,6 @@ class MovingEntity(Entity):
         pass
 
 
-def _create_default_destination_controller() -> MovementController:
-    """Create default destination movement controller dynamically via registry."""
-    from pacframework.core.registries.movement import movement_registry
-
-    if movement_registry.has(type_name="destination"):
-        model_cls = movement_registry.get_config_model(type_name="destination")
-        config = model_cls()
-        return movement_registry.create(config=config)
-
-    # If registry has not loaded destination yet, load module dynamically without direct import
-    import importlib
-
-    importlib.import_module("pacframework.core.navigation.controllers.destination")
-    model_cls = movement_registry.get_config_model(type_name="destination")
-    config = model_cls()
-    return movement_registry.create(config=config)
-
-
 class PlayerCharacterEntity(MovingEntity):
     """Represents the player avatar in the Point & Click scene."""
 
@@ -346,7 +329,7 @@ class PlayerCharacterEntity(MovingEntity):
         perspective_scaling: Any = None,
         movement_controller: MovementController | None = None,
     ) -> None:
-        resolved_controller = movement_controller or _create_default_destination_controller()
+        resolved_controller = movement_controller or DestinationMovementController()
         pos = position or Point(x=200.0, y=150.0)
         super().__init__(
             position=pos,

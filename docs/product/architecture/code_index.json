@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-27T09:12:21.550143+00:00",
+  "generated_at": "2026-09-27T10:11:00.555133+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -678,7 +678,7 @@
     "src/pacframework/core/registries/cutscene.py": {
       "summary": "Cutscene Step Registry, Protocols, and Handlers.",
       "layer": "core",
-      "hash": "sha256:9cf1d450e5a0658707a4dbd4ff328a259e576af733b2874bc403c7800a557b37",
+      "hash": "sha256:d50cf13143f4b7b3bf7e6be18ae87b244afd4fdce3f06a4852b47f29a4efed20",
       "symbols": [
         "CameraResolver",
         "CutsceneContext",
@@ -695,7 +695,7 @@
     "src/pacframework/core/registries/cutscene_handlers.py": {
       "summary": "Built-in cutscene step handlers registered with CutsceneStepRegistry.",
       "layer": "core",
-      "hash": "sha256:d032bb1f5dff61a3c3a5fb9a0b22be103935aa6c1f3455cf3a0bd0d4a365cf00",
+      "hash": "sha256:b56c84138758aa0ad3a64a4ca1389c3e013b4696d1d50eb829b8d7262e508581",
       "symbols": [
         "handle_camera_reset",
         "handle_camera_zoom",
@@ -832,7 +832,7 @@
     "src/pacframework/core/scene/entities.py": {
       "summary": "Character classes — Manages positioning, movement, animations, and rendering.",
       "layer": "core",
-      "hash": "sha256:c9c99ef78bf386af247a116142cf13008683f770ad8050873c75b7a7b4cf418f",
+      "hash": "sha256:399fc28c80ec58d379495f0f67ab5593d4dc028e103224a631e68b26b292b203",
       "symbols": [
         "Entity",
         "MovingEntity",
@@ -1019,7 +1019,7 @@
     "src/pacframework/presentation/coordinators/save_load_coordinator.py": {
       "summary": "Coordinator for save/load state serialization, thumbnails and dialog management.",
       "layer": "presentation",
-      "hash": "sha256:4aec68bf11ab880513153e287a749c554f3af90b23d1fa0b27df89f0879c9260",
+      "hash": "sha256:a7f34d1b76482b50abe79f3584a52716591488a1fefdc548d6c8bbe2dd6108f4",
       "symbols": [
         "SaveLoadCoordinator"
       ]
@@ -1189,7 +1189,7 @@
     "src/pacframework/presentation/ui/scene_section.py": {
       "summary": "Scene Section — Manages scene rendering and interaction within an Arcade View.",
       "layer": "presentation",
-      "hash": "sha256:870ba443153bc2ee78fb049c5088623c7112c64b70c19a9c79081b149cd054da",
+      "hash": "sha256:102d9530eb8b694d135a589ac2766b290e4a51a70a0922fcd8c6a3a0ae4e8cc2",
       "symbols": [
         "SceneSection"
       ]
@@ -1214,7 +1214,7 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:71ceae8e5869311165e5b424b23b6d2081e6b1e7ccaaefdd4c947e64a12060d8",
+      "hash": "sha256:8570691c6eea854ef779456d6fdb2130ae3200613a1f57fdbd2f463ed0612a57",
       "symbols": [
         "PACGameplayView"
       ]
