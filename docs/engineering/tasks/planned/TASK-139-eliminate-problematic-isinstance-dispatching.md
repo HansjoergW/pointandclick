@@ -2,7 +2,7 @@
 id: TASK-139
 title: Eliminate Problematic Isinstance Type-Dispatching in Renderers, Movement Configs, and Cutscenes
 type: task
-status: planned
+status: UNDER_REVIEW
 task_type: REFACTORING
 description: Replace problematic isinstance type-dispatching with polymorphic interfaces and protocols across Movement Models (spawn resolution), Cutscene Entities (movement control), and Scene Renderers (update and entity lifecycle).
 tags: [task, refactoring, polymorphism, interfaces, protocols, isinstance, clean-code, ocp]
@@ -16,7 +16,7 @@ references:
 # TASK-139: Eliminate Problematic Isinstance Type-Dispatching in Renderers, Movement Configs, and Cutscenes
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** UNDER_REVIEW
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
@@ -67,40 +67,55 @@ The goal is to eliminate these three problematic `isinstance` hotspots by introd
 #### Work Packages (WPs)
 
 - **WP1: Movement Configuration Polymorphism (Case A)**
-  - Define polymorphic interface on movement models:
+  - Define polymorphic interface on movement models (or a base config model `BaseMovementConfig(BaseModel)`):
     - `PatrolMovementConfig.get_initial_spawn_position() -> Point`
     - `EllipseMovementConfig.get_initial_spawn_position() -> Point`
     - `StationaryMovementConfig.get_initial_spawn_position() -> Point`
     - `DestinationMovementConfig.get_initial_spawn_position() -> Point`
     - Base fallback: returns `Point(x=0.0, y=0.0)`.
-    - `render_y_offset` defined across all movement configs (default `0.0`, overridden in `EllipseMovementConfig`).
+    - `render_y_offset: float = Field(default=0.0)` defined across all movement configs (default `0.0`, overridden in `EllipseMovementConfig`).
+    - `AnimatedSpriteDrawingModel.effective_render_y_offset` and `MovingImageDrawingModel.effective_render_y_offset` access `self.movement.render_y_offset` polymorphically without `isinstance(..., EllipseMovementConfig)`.
+    - `AnimatedSpriteDrawable._resolve_spawn_position` and `MovingImageDrawable._resolve_spawn_position` delegate directly to `movement_model.get_initial_spawn_position()` without checking concrete types.
   - Source files:
-    - `src/pacframework/core/navigation/movement_models.py`
+    - `src/pacframework/core/navigation/controllers/base.py` (BaseMovementConfig)
+    - `src/pacframework/core/navigation/controllers/patrol.py`
+    - `src/pacframework/core/navigation/controllers/ellipse.py`
+    - `src/pacframework/core/navigation/controllers/stationary.py`
+    - `src/pacframework/core/navigation/controllers/destination.py`
     - `src/pacframework/rendering/drawables/animated_sprite.py`
     - `src/pacframework/rendering/drawables/moving_image.py`
   - Tests:
-    - `tests/functional/unit/pacframework/rendering/`
-    - `tests/functional/unit/pacframework/core/navigation/`
+    - `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py`
+    - `tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py`
+    - `tests/functional/unit/pacframework/core/navigation/controllers/test_controllers.py`
 
 - **WP2: Cutscene Entity Capability Abstraction (Case B)**
-  - Introduce capability protocol or canonical methods on entity hierarchy (`pause_movement()`, `resume_movement()`, `navigate_to(...)`):
-    - Default implementations on base `GameEntity` handle no-ops or log cleanly.
-    - `MovingEntity` implements stack management and navigation dispatch polymorphically.
+  - Introduce capability methods on `Entity` and `MovingEntity`:
+    - `Entity.pause_movement() -> None`: Default no-op.
+    - `Entity.resume_movement() -> None`: Default no-op.
+    - `Entity.navigate_to(*, target: Point, walkbox: Polygon | None = None, on_arrival: Callable[[], None] | None = None, obstacles: Sequence[Polygon] | None = None) -> bool`: Default no-op returning `False`.
+    - `MovingEntity.pause_movement()`: Pushes `StaticMovementController` onto stack and sets `self.paused = True`.
+    - `MovingEntity.resume_movement()`: Pops stack if present, sets `self.paused = False`, and calls `self.movement_controller.resume_movement()`.
+    - `MovingEntity.navigate_to(...)`: If `movement_controller` is not a `NavigableMovementController`, dynamically pushes `DestinationMovementController`, then calls `set_destination(...)` and returns `True`.
+    - `MovingEntity.set_destination(...)`: Refactored to delegate cleanly without outer isinstance checks or logging when handled.
+    - Refactor `cutscene_handlers.py` (`handle_pause_entity`, `handle_resume_entity`, `handle_move_entity`, `handle_return_to_origin`): Invoke `entity.pause_movement()`, `entity.resume_movement()`, and `entity.navigate_to(...)` directly without `isinstance(entity, MovingEntity)` or `isinstance(controller, NavigableMovementController)` branching.
   - Source files:
     - `src/pacframework/core/scene/entities.py`
     - `src/pacframework/core/registries/cutscene_handlers.py`
   - Tests:
     - `tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py`
-    - `tests/functional/unit/pacframework/core/scene/`
+    - `tests/functional/unit/pacframework/core/scene/test_entities.py`
 
-- **WP3: Unified Scenery Drawable Protocol (Case C)**
-  - Unify scenery renderer contracts via `SceneryDrawableProtocol` or `BaseDrawable`:
-    - Ensure `update(self, *, delta_time: float) -> None: pass` is present across all drawables.
-    - Ensure `ensure_entity(self) -> None: pass` is present across all drawables.
+- **WP3: Unified Scenery Drawable Protocol & SceneSection Lifecycle (Case C)**
+  - Ensure all scenery drawables inherit from `BaseDrawable` or implement `Drawable`:
+    - `BaseDrawable.update(*, delta_time: float) -> None: pass`
+    - `BaseDrawable.ensure_entity() -> None: pass`
+    - Ensure `Drawable` protocol in `src/pacframework/core/navigation/geometry.py` includes `update(*, delta_time: float) -> None` and `ensure_entity() -> None` with default/protocol declarations so static typing is satisfied.
   - Remove dynamic type filtering in `SceneSection`:
-    - `SceneSection.update()` directly invokes `renderer.update(delta_time=delta_time)`.
-    - `SceneSection._re_register_cached_entities()` directly invokes `renderer.ensure_entity()`.
+    - `SceneSection.update()` directly invokes `renderer.update(delta_time=delta_time)` on all registered renderers.
+    - `SceneSection._re_register_cached_entities()` and `SceneSection._load_new_scene_assets()` directly invoke `renderer.ensure_entity()` without checking `isinstance(renderer, BaseDrawable)`.
   - Source files:
+    - `src/pacframework/core/navigation/geometry.py`
     - `src/pacframework/rendering/drawables/base.py`
     - `src/pacframework/presentation/ui/scene_section.py`
   - Tests:
@@ -121,20 +136,28 @@ The goal is to eliminate these three problematic `isinstance` hotspots by introd
 
 #### Source Code Changes
 - [ ] **Component: Movement Models & Drawables (WP1)**
-  - [MODIFY] `src/pacframework/core/navigation/movement_models.py`
+  - [MODIFY] `src/pacframework/core/navigation/controllers/base.py`
+  - [MODIFY] `src/pacframework/core/navigation/controllers/patrol.py`
+  - [MODIFY] `src/pacframework/core/navigation/controllers/ellipse.py`
+  - [MODIFY] `src/pacframework/core/navigation/controllers/stationary.py`
+  - [MODIFY] `src/pacframework/core/navigation/controllers/destination.py`
   - [MODIFY] `src/pacframework/rendering/drawables/animated_sprite.py`
   - [MODIFY] `src/pacframework/rendering/drawables/moving_image.py`
 - [ ] **Component: Cutscene Handlers & Entities (WP2)**
   - [MODIFY] `src/pacframework/core/scene/entities.py`
   - [MODIFY] `src/pacframework/core/registries/cutscene_handlers.py`
 - [ ] **Component: Scenery Renderers & SceneSection (WP3)**
+  - [MODIFY] `src/pacframework/core/navigation/geometry.py`
   - [MODIFY] `src/pacframework/rendering/drawables/base.py`
   - [MODIFY] `src/pacframework/presentation/ui/scene_section.py`
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Tests**
-  - [MODIFY/NEW] `tests/functional/unit/pacframework/rendering/...`
+  - [MODIFY/NEW] `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py`
+  - [MODIFY/NEW] `tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py`
+  - [MODIFY/NEW] `tests/functional/unit/pacframework/core/navigation/controllers/test_controllers.py`
   - [MODIFY/NEW] `tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py`
+  - [MODIFY/NEW] `tests/functional/unit/pacframework/core/scene/test_entities.py`
   - [MODIFY/NEW] `tests/functional/unit/pacframework/presentation/ui/test_scene_section.py`
 
 ### 3. Execution Log / Notes
