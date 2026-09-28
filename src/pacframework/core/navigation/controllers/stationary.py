@@ -1,21 +1,28 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from pacframework.core.navigation.controllers.base import MovementController
+from pacframework.core.navigation.controllers.base import BaseMovementConfig, MovementController
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.navigation.protocols import NavigableEntity
 from pacframework.core.registries.movement import movement_registry
 
 
-class StationaryMovementConfig(BaseModel):
+class StationaryMovementConfig(BaseMovementConfig):
     """Configuration for stationary/fixed position entities playing looped actions."""
 
     movement_type: Literal["stationary"] = Field(default="stationary", alias="type")
     position: Point = Field(description="Fixed coordinate where the entity is placed.")
     action: str = Field(default="run", description="Animation action name to play/loop.")
     fps: float | None = Field(default=None, description="Optional custom playback frame rate.")
-    model_config = {"populate_by_name": True}
+
+    def get_initial_spawn_position(self) -> Point:
+        """Resolve initial spawn coordinates from the configured stationary position.
+
+        Returns:
+            Initial spawn Point coordinates.
+        """
+        return Point(x=float(self.position.x), y=float(self.position.y))
 
 
 @movement_registry.register(type_name="stationary", config_model=StationaryMovementConfig)

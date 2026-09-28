@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-27T16:12:43.700512+00:00",
+  "generated_at": "2026-09-28T16:29:26.191798+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1152,9 +1152,10 @@
     "tests/functional/unit/pacframework/core/navigation/controllers/test_base.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:7215619b313916f52bbef315c58fad0c196db22a40496cd29354267af66237c4",
+      "hash": "sha256:d74e1166f9c827dc616a67700cec26ba1ee9e7c19390738eb95d22a8d1f2bc64",
       "compliance_rules": [],
       "test_cases": [
+        "test_base_movement_config_polymorphic_spawn",
         "test_static_movement_controller"
       ]
     },
@@ -1453,10 +1454,13 @@
     "tests/functional/unit/pacframework/core/scene/test_entities.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:9c0510dedb92e4027392921d97fc867f722e3989ef244570004e09965daeed97",
+      "hash": "sha256:b2d3d38b75e6b145312a8f203ae6a7e515dc6bd0bf6dd566455f2f73abd3205d",
       "compliance_rules": [],
       "test_cases": [
         "TestMovingEntity",
+        "TestMovingEntity.test_base_entity_movement_methods_are_safe_noops",
+        "TestMovingEntity.test_moving_entity_navigate_to_with_non_navigable_controller",
+        "TestMovingEntity.test_moving_entity_pause_resume_movement",
         "TestMovingEntity.test_moving_entity_with_destination_controller",
         "TestMovingEntity.test_moving_entity_with_static_controller_ignores_destination",
         "TestPlayerCharacterEntity",
@@ -1464,12 +1468,24 @@
         "TestPlayerCharacterEntity.test_get_current_direction",
         "TestPlayerCharacterEntity.test_initial_position_and_state",
         "TestPlayerCharacterEntity.test_movement_and_on_arrival_callback",
+        "test_base_entity_movement_methods_are_safe_noops",
         "test_draw_headless",
         "test_get_current_direction",
         "test_initial_position_and_state",
         "test_movement_and_on_arrival_callback",
+        "test_moving_entity_navigate_to_with_non_navigable_controller",
+        "test_moving_entity_pause_resume_movement",
         "test_moving_entity_with_destination_controller",
         "test_moving_entity_with_static_controller_ignores_destination"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/scene/test_entities_animator.py": {
+      "summary": "Unit tests for SpriteSheetAnimator protocol.",
+      "category": "unit",
+      "hash": "sha256:6801bfa08c70ff73308f7625729e98d5609ddbc14c088eb31cab358bdd6c43e1",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_sprite_sheet_animator_protocol_conformance"
       ]
     },
     "tests/functional/unit/pacframework/core/scene/test_entities_perspective_scaling.py": {
@@ -1942,7 +1958,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:31583061db0d5bc040a9c19438e6192840188c6403f154905e52712645442cc5",
+      "hash": "sha256:e8259c5618a5301e05d30db94f88b460aad7e658c79dea8fb5674a6af2bedbb9",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneSection",
@@ -1954,6 +1970,7 @@
         "TestSceneSection.test_key_press_debug_toggle",
         "TestSceneSection.test_load_scene_textures",
         "TestSceneSection.test_mouse_press_hotspot_and_walkable",
+        "TestSceneSection.test_scene_section_polymorphic_renderer_update_and_ensure_entity",
         "TestSceneSection.test_scene_section_reacts_to_scene_changed_event",
         "TestSceneSection.test_toggle_debug_mode_via_event_bus",
         "TestSceneSection.test_z_order_sorting",
@@ -1965,6 +1982,7 @@
         "test_key_press_debug_toggle",
         "test_load_scene_textures",
         "test_mouse_press_hotspot_and_walkable",
+        "test_scene_section_polymorphic_renderer_update_and_ensure_entity",
         "test_scene_section_reacts_to_scene_changed_event",
         "test_toggle_debug_mode_via_event_bus",
         "test_z_order_sorting"

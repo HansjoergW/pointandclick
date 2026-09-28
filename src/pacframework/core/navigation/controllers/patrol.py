@@ -1,21 +1,31 @@
 import math
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from pacframework.core.navigation.controllers.base import MovementController
+from pacframework.core.navigation.controllers.base import BaseMovementConfig, MovementController
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.navigation.protocols import NavigableEntity
 from pacframework.core.registries.movement import movement_registry
 
 
-class PatrolMovementConfig(BaseModel):
+class PatrolMovementConfig(BaseMovementConfig):
     """Configuration for patrol movement pattern."""
 
     movement_type: Literal["patrol"] = Field(default="patrol", alias="type")
     waypoints: list[Point] = Field(description="Coordinates defining the patrol path.")
     mode: Literal["pingpong", "loop"] = Field(default="pingpong", description="Patrol path completion behavior.")
-    model_config = {"populate_by_name": True}
+
+    def get_initial_spawn_position(self) -> Point:
+        """Resolve initial spawn coordinates from the first patrol waypoint.
+
+        Returns:
+            Initial spawn Point coordinates, or Point(0, 0) if waypoints are empty.
+        """
+        if self.waypoints:
+            first_wp = self.waypoints[0]
+            return Point(x=float(first_wp.x), y=float(first_wp.y))
+        return Point(x=0.0, y=0.0)
 
 
 @movement_registry.register(type_name="patrol", config_model=PatrolMovementConfig)

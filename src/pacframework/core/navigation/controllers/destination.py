@@ -3,9 +3,9 @@ import math
 from collections.abc import Callable, Sequence
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from pacframework.core.navigation.controllers.base import MovementController
+from pacframework.core.navigation.controllers.base import BaseMovementConfig, MovementController
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.navigation.pathfinding import find_path
 from pacframework.core.navigation.protocols import NavigableEntity
@@ -14,12 +14,21 @@ from pacframework.core.registries.movement import movement_registry
 logger = logging.getLogger(__name__)
 
 
-class DestinationMovementConfig(BaseModel):
+class DestinationMovementConfig(BaseMovementConfig):
     """Configuration for destination movement controller."""
 
     movement_type: Literal["destination"] = Field(default="destination", alias="type")
     target: Point | None = Field(default=None, description="Optional initial target coordinate.")
-    model_config = {"populate_by_name": True}
+
+    def get_initial_spawn_position(self) -> Point:
+        """Resolve initial spawn coordinates from target point if set.
+
+        Returns:
+            Initial spawn Point coordinates, or Point(0, 0) if no target is configured.
+        """
+        if self.target is not None:
+            return Point(x=float(self.target.x), y=float(self.target.y))
+        return Point(x=0.0, y=0.0)
 
 
 @movement_registry.register(type_name="destination", config_model=DestinationMovementConfig)

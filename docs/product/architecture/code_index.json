@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-27T15:59:58.912834+00:00",
+  "generated_at": "2026-09-28T16:30:15.348294+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -531,8 +531,9 @@
     "src/pacframework/core/navigation/controllers/base.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:d860151761b795c0b419c305c46a78510b145ae7e68bae0e0ee5cef7dcc63dfd",
+      "hash": "sha256:6d64f50cbdc3ad6b52307863be4817eb78a98d18eed56fd2e6cf91b51145b738",
       "symbols": [
+        "BaseMovementConfig",
         "MovementController",
         "NavigableMovementController",
         "StaticMovementController"
@@ -541,7 +542,7 @@
     "src/pacframework/core/navigation/controllers/destination.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:217758cec82dd791f39b81ed246d5571faa104aeb6cb28d33dced5b84838e87d",
+      "hash": "sha256:3d18593fcd56bc4f17f981d7d1b8b7b19c9c145e9dfc81221dac282d6194c47d",
       "symbols": [
         "DestinationMovementConfig",
         "DestinationMovementController"
@@ -550,7 +551,7 @@
     "src/pacframework/core/navigation/controllers/ellipse.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:3d15adf7174ffddae3a8b725a7383324fa97e3ee44b54c6269c6d2f366e2f95d",
+      "hash": "sha256:a890531600c07aac0d78fd083c9b7ed6a899dfa1542af83d0632bc9ca83ce982",
       "symbols": [
         "EllipseMovementConfig",
         "EllipseMovementController"
@@ -559,7 +560,7 @@
     "src/pacframework/core/navigation/controllers/patrol.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:31b39df752baea821ae80439829cf3b7fa2fd6ecd80c9a2517eb54a1d9a1738d",
+      "hash": "sha256:372affe81da3477eab170c53ac3536e2fedd107778684acb91c9e4efffffc644",
       "symbols": [
         "PatrolMovementConfig",
         "PatrolMovementController"
@@ -568,7 +569,7 @@
     "src/pacframework/core/navigation/controllers/stationary.py": {
       "summary": "",
       "layer": "core",
-      "hash": "sha256:17879d32381e41ef3675d4cf7785e5e865afede8c6224a3efc2b7eb3d72b99e5",
+      "hash": "sha256:a4ece03f2869110c67d864cef743ce6f2559984c9e8154e87dd6050230e3689f",
       "symbols": [
         "StationaryMovementConfig",
         "StationaryMovementController"
@@ -585,7 +586,7 @@
     "src/pacframework/core/navigation/geometry.py": {
       "summary": "Geometry classes for point and polygon operations.",
       "layer": "core",
-      "hash": "sha256:1f41696f39a06f4df817b0756a355019e6c5f6d3263f6c06eaf0a738f36a9214",
+      "hash": "sha256:9097087e2ee5b0acca535de7328c2dc0f5c3665ca291a2b6bfaca9dd026617ea",
       "symbols": [
         "BoundingBox",
         "Dimension",
@@ -695,7 +696,7 @@
     "src/pacframework/core/registries/cutscene_handlers.py": {
       "summary": "Built-in cutscene step handlers registered with CutsceneStepRegistry.",
       "layer": "core",
-      "hash": "sha256:b56c84138758aa0ad3a64a4ca1389c3e013b4696d1d50eb829b8d7262e508581",
+      "hash": "sha256:cb8a8f6b6b99ce0c50c158fc482e314901effed199a293a995113329f3104df7",
       "symbols": [
         "handle_camera_reset",
         "handle_camera_zoom",
@@ -832,13 +833,20 @@
     "src/pacframework/core/scene/entities.py": {
       "summary": "Character classes — Manages positioning, movement, animations, and rendering.",
       "layer": "core",
-      "hash": "sha256:399fc28c80ec58d379495f0f67ab5593d4dc028e103224a631e68b26b292b203",
+      "hash": "sha256:82b08f86576f075c8606c885e905e0f796321e03916e5f42e3d7a28eb75edce5",
       "symbols": [
         "Entity",
         "MovingEntity",
         "PlayerCharacterEntity",
-        "SpriteSheetAnimator",
         "StaticSceneryEntity"
+      ]
+    },
+    "src/pacframework/core/scene/entities_animator.py": {
+      "summary": "Animator protocol for scene entities.",
+      "layer": "core",
+      "hash": "sha256:0da4cd8baf9b2d75f50b68d36f4fe23f18aef9330be4463746ee2a61056c9a38",
+      "symbols": [
+        "SpriteSheetAnimator"
       ]
     },
     "src/pacframework/core/scene/models.py": {
@@ -1189,7 +1197,7 @@
     "src/pacframework/presentation/ui/scene_section.py": {
       "summary": "Scene Section — Manages scene rendering and interaction within an Arcade View.",
       "layer": "presentation",
-      "hash": "sha256:102d9530eb8b694d135a589ac2766b290e4a51a70a0922fcd8c6a3a0ae4e8cc2",
+      "hash": "sha256:9d3495456a63692bc22ad41d894cbdbfa7e241ef6089492f17c8711814634c54",
       "symbols": [
         "SceneSection"
       ]
@@ -1289,7 +1297,7 @@
     "src/pacframework/rendering/drawables/animated_sprite.py": {
       "summary": "Animated sprite scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:2d95ca72990794dfd04c4f2440ead8e57a1a85adb485d959c7bdd4710f41df37",
+      "hash": "sha256:650f0986e895d6a12b7360b9deeb18a6f5e6acb2fdafa8eb623958fc23409748",
       "symbols": [
         "AnimatedSpriteDrawable",
         "AnimatedSpriteDrawingModel"
@@ -1306,7 +1314,7 @@
     "src/pacframework/rendering/drawables/moving_image.py": {
       "summary": "Moving image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:c28ad6d2febd261fb1eab1dfd0df2c3b836eb341816581c7a05ec799dbea83a2",
+      "hash": "sha256:a0b6840d90704396dd134e8084254c84355529c844280b6f3c4a1a94afee3a96",
       "symbols": [
         "MovingImageDrawable",
         "MovingImageDrawingModel"
@@ -1315,7 +1323,7 @@
     "src/pacframework/rendering/drawables/player.py": {
       "summary": "Player character drawable adapter for scene rendering.",
       "layer": "rendering",
-      "hash": "sha256:cfb6a257fae8f087106d9d9cc5e7f07963ab5aabaccc9a763f37b8b32b5eb3ec",
+      "hash": "sha256:3506c20211eaaa6de4035deeb312f2d001c3b33d31c459a7b2162260b2cae9c7",
       "symbols": [
         "PlayerDrawable"
       ]

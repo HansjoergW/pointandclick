@@ -323,6 +323,18 @@ class Drawable(Protocol):
         """
         ...
 
+    def update(self, *, delta_time: float) -> None:
+        """Advance animation or movement state if updatable (default protocol hook).
+
+        Args:
+            delta_time: Time elapsed in seconds since the last frame.
+        """
+        ...
+
+    def ensure_entity(self) -> None:
+        """Register or synchronize underlying scene entity in SceneManager if applicable."""
+        ...
+
 
 @runtime_checkable
 class Updatable(Protocol):

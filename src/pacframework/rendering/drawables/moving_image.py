@@ -6,10 +6,7 @@ from typing import Any, Literal
 import arcade
 from pydantic import Field, field_validator
 
-from pacframework.core.navigation.controllers.destination import DestinationMovementConfig
-from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
-from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
-from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
+from pacframework.core.navigation.controllers.base import BaseMovementConfig
 from pacframework.core.navigation.geometry import BoundingBox, Point
 from pacframework.core.registries.drawable import drawable_registry
 from pacframework.core.registries.movement import movement_registry
@@ -53,7 +50,7 @@ class MovingImageDrawingModel(DrawingBaseModel):
     @property
     def effective_render_y_offset(self) -> float:
         """Return movement render_y_offset if configured (> 0.0), else drawing-level render_y_offset."""
-        movement_offset = self.movement.render_y_offset if isinstance(self.movement, EllipseMovementConfig) else 0.0
+        movement_offset = self.movement.render_y_offset if isinstance(self.movement, BaseMovementConfig) else 0.0
         # Check if offset is non-zero within floating-point tolerance (epsilon = 1e-6)
         if abs(movement_offset) > 1e-6:
             return float(movement_offset)
@@ -102,18 +99,9 @@ class MovingImageDrawable(BaseDrawable):
 
     @staticmethod
     def _resolve_spawn_position(*, movement_model: Any) -> Point:
-        """Extract initial spawn point according to concrete movement configuration type."""
-        if isinstance(movement_model, PatrolMovementConfig) and movement_model.waypoints:
-            first_wp = movement_model.waypoints[0]
-            return Point(x=float(first_wp.x), y=float(first_wp.y))
-        if isinstance(movement_model, EllipseMovementConfig):
-            return Point(
-                x=float(movement_model.center.x) + float(movement_model.radius_x), y=float(movement_model.center.y)
-            )
-        if isinstance(movement_model, StationaryMovementConfig):
-            return Point(x=float(movement_model.position.x), y=float(movement_model.position.y))
-        if isinstance(movement_model, DestinationMovementConfig) and movement_model.target is not None:
-            return Point(x=float(movement_model.target.x), y=float(movement_model.target.y))
+        """Extract initial spawn point polymorphically from movement configuration."""
+        if isinstance(movement_model, BaseMovementConfig):
+            return movement_model.get_initial_spawn_position()
         return Point(x=0.0, y=0.0)
 
     def _ensure_entity(self) -> None:

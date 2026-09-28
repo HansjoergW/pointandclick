@@ -1,11 +1,12 @@
 """Player character drawable adapter for scene rendering."""
 
-from pacframework.core.navigation.geometry import Drawable, Point
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.entities import PlayerCharacterEntity
+from pacframework.rendering.drawables.base import BaseDrawable
 from pacframework.rendering.entity_sprite_renderer import EntitySpriteRenderer
 
 
-class PlayerDrawable(Drawable):
+class PlayerDrawable(BaseDrawable):
     """Adapter exposing PlayerCharacterEntity as a Drawable for the scene rendering pipeline."""
 
     def __init__(self, *, player: PlayerCharacterEntity) -> None:
