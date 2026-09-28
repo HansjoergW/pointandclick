@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 
 
 def handle_pause_entity(*, step: CutsceneStepPauseEntity, context: "CutsceneContext") -> "StepExecutionResultModel":
-    """Pause an entity's movement and updates by pushing a static controller.
+    """Pause an entity's movement and updates by delegating to the entity.
 
     Args:
         step: The pause entity cutscene step model.
@@ -38,14 +38,10 @@ def handle_pause_entity(*, step: CutsceneStepPauseEntity, context: "CutsceneCont
         StepExecutionResultModel indicating immediate completion.
     """
     from pacframework.core.registries.cutscene import StepExecutionResultModel
-    from pacframework.core.scene.entities import MovingEntity
 
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
-    if isinstance(entity, MovingEntity):
-        from pacframework.core.navigation.controllers.base import StaticMovementController
-
-        entity.push_movement_controller(controller=StaticMovementController())
-        entity.paused = True
+    if entity is not None:
+        entity.pause_movement()
     return StepExecutionResultModel(is_complete=True)
 
 
@@ -60,16 +56,10 @@ def handle_resume_entity(*, step: CutsceneStepResumeEntity, context: "CutsceneCo
         StepExecutionResultModel indicating immediate completion.
     """
     from pacframework.core.registries.cutscene import StepExecutionResultModel
-    from pacframework.core.scene.entities import MovingEntity
 
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
-    if isinstance(entity, MovingEntity):
-        if entity._controller_stack:
-            entity.pop_movement_controller()
-        entity.paused = False
-
-        # If the entity had a destination or patrol interrupted, resume movement
-        entity.movement_controller.resume_movement()
+    if entity is not None:
+        entity.resume_movement()
     return StepExecutionResultModel(is_complete=True)
 
 
@@ -84,11 +74,10 @@ def handle_face_entity(*, step: CutsceneStepFaceEntity, context: "CutsceneContex
         StepExecutionResultModel indicating immediate completion.
     """
     from pacframework.core.registries.cutscene import StepExecutionResultModel
-    from pacframework.core.scene.entities import MovingEntity
 
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
-    if isinstance(entity, MovingEntity):
-        entity.current_direction = step.direction
+    if entity is not None:
+        entity.set_direction(direction=step.direction)
     return StepExecutionResultModel(is_complete=True)
 
 
@@ -116,7 +105,6 @@ def handle_walk_to(*, step: CutsceneStepWalkTo, context: "CutsceneContext") -> "
         StepExecutionResultModel tracking entity arrival at target coordinates.
     """
     from pacframework.core.registries.cutscene import StepExecutionResultModel
-    from pacframework.core.scene.entities import MovingEntity
 
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
     if not entity:
@@ -140,15 +128,10 @@ def handle_walk_to(*, step: CutsceneStepWalkTo, context: "CutsceneContext") -> "
         arrived = True
         context.notify_step_finished()
 
-    if isinstance(entity, MovingEntity):
-        from pacframework.core.navigation.controllers.base import NavigableMovementController
-        from pacframework.core.navigation.controllers.destination import DestinationMovementController
-
-        if not isinstance(entity.movement_controller, NavigableMovementController):
-            entity.push_movement_controller(controller=DestinationMovementController())
-
-        entity.set_destination(target=target_pos, walkbox=walkbox, on_arrival=on_arrival)
-        return StepExecutionResultModel(is_complete=False, wait_condition=lambda: arrived)
+    if entity is not None:
+        navigated = entity.navigate_to(target=target_pos, walkbox=walkbox, on_arrival=on_arrival)
+        if navigated:
+            return StepExecutionResultModel(is_complete=False, wait_condition=lambda: arrived)
 
     return StepExecutionResultModel(is_complete=True)
 
@@ -166,7 +149,6 @@ def handle_return_to_origin(
         StepExecutionResultModel tracking entity arrival at origin coordinates.
     """
     from pacframework.core.registries.cutscene import StepExecutionResultModel
-    from pacframework.core.scene.entities import MovingEntity
 
     entity = context.entity_resolver.get_entity(entity_id=step.entity_id)
     if not entity:
@@ -185,18 +167,11 @@ def handle_return_to_origin(
         nonlocal arrived
         arrived = True
         # If entity has stacked controllers, pop back to restored controller
-        if isinstance(entity, MovingEntity) and entity._controller_stack:
-            entity.pop_movement_controller()
+        entity.pop_movement_controller()
         context.notify_step_finished()
 
-    if isinstance(entity, MovingEntity):
-        from pacframework.core.navigation.controllers.base import NavigableMovementController
-        from pacframework.core.navigation.controllers.destination import DestinationMovementController
-
-        if not isinstance(entity.movement_controller, NavigableMovementController):
-            entity.push_movement_controller(controller=DestinationMovementController())
-
-        entity.set_destination(target=origin, walkbox=walkbox, on_arrival=on_arrival)
+    navigated = entity.navigate_to(target=origin, walkbox=walkbox, on_arrival=on_arrival)
+    if navigated:
         return StepExecutionResultModel(is_complete=False, wait_condition=lambda: arrived)
 
     return StepExecutionResultModel(is_complete=True)

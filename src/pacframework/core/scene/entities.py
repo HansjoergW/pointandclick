@@ -5,7 +5,7 @@ Provides abstractions for both player and scenery character movement and drawing
 
 import logging
 from collections.abc import Callable, Sequence
-from typing import Any, Protocol
+from typing import Any
 
 from pacframework.core.navigation.controllers.base import (
     MovementController,
@@ -14,38 +14,9 @@ from pacframework.core.navigation.controllers.base import (
 )
 from pacframework.core.navigation.controllers.destination import DestinationMovementController
 from pacframework.core.navigation.geometry import Direction, Point, Polygon
+from pacframework.core.scene.entities_animator import SpriteSheetAnimator
 
 logger = logging.getLogger(__name__)
-
-
-class SpriteSheetAnimator(Protocol):
-    """Protocol defining the expected interface for animation providers in the scene layer."""
-
-    frame_width: int
-    frame_height: int
-
-    def get_animation_textures(self, *, action: Any, direction: Any = None) -> list[Any]:
-        """Retrieve the list of texture frames for a specific action and direction.
-
-        Args:
-            action: The animation action identifier.
-            direction: Optional direction identifier.
-
-        Returns:
-            List of texture objects for the frame sequence.
-        """
-        ...
-
-    def get_idle_texture(self, *, direction: Any = None) -> Any:
-        """Retrieve the idle/standing frame texture.
-
-        Args:
-            direction: Optional direction identifier.
-
-        Returns:
-            The idle texture frame.
-        """
-        ...
 
 
 class Entity:
@@ -112,6 +83,51 @@ class Entity:
         self.x = position.x
         self.y = position.y
 
+    def pause_movement(self) -> None:
+        """Pause active movement if entity supports movement control (default no-op)."""
+        pass
+
+    def resume_movement(self) -> None:
+        """Resume movement if entity supports movement control (default no-op)."""
+        pass
+
+    def navigate_to(
+        self,
+        *,
+        target: Point,
+        walkbox: Polygon | None = None,
+        on_arrival: Callable[[], None] | None = None,
+        obstacles: Sequence[Polygon] | None = None,
+    ) -> bool:
+        """Navigate to target coordinates if entity supports navigation (default no-op returning False).
+
+        Args:
+            target: Target destination coordinates.
+            walkbox: Optional walkbox polygon constraint.
+            on_arrival: Optional callback invoked upon arrival.
+            obstacles: Optional obstacle polygons to navigate around.
+
+        Returns:
+            True if navigation was initiated, False otherwise.
+        """
+        return False
+
+    def pop_movement_controller(self) -> Any | None:
+        """Pop previously stacked movement controller if supported.
+
+        Returns:
+            The restored MovementController or None if not supported/empty.
+        """
+        return None
+
+    def set_direction(self, *, direction: Direction | str) -> None:
+        """Set cardinal facing direction if supported (default no-op).
+
+        Args:
+            direction: Direction enum or string identifier.
+        """
+        pass
+
 
 class StaticSceneryEntity(Entity):
     """Represents an unmoving static scenery object anchored in scene coordinates."""
@@ -167,17 +183,6 @@ class MovingEntity(Entity):
         self.paused: bool = False
         self.current_action: str | None = None
 
-    def get_relative_bounding_box(self, *, min_size: float = 16.0) -> tuple[float, float, float, float]:
-        """Calculate the snug relative bounding box taking perspective/dynamic scale into account.
-
-        Args:
-            min_size: Minimum pixel dimension.
-
-        Returns:
-            Tuple of (min_x, min_y, max_x, max_y) relative coordinates.
-        """
-        return super().get_relative_bounding_box(min_size=min_size)
-
     @property
     def current_scale(self) -> float:
         """Get the dynamically computed scale factor based on perspective projection."""
@@ -228,6 +233,14 @@ class MovingEntity(Entity):
         dir_enum = Direction.from_str(value=direction) if isinstance(direction, str) else direction
         self.facing_angle = dir_enum.to_radians()
 
+    def set_direction(self, *, direction: Direction | str) -> None:
+        """Set cardinal facing direction directly via Direction enum or string alias.
+
+        Args:
+            direction: Direction enum or string alias.
+        """
+        self.current_direction = direction
+
     @property
     def is_moving(self) -> bool:
         """Check if entity is currently in motion according to its controller."""
@@ -255,6 +268,48 @@ class MovingEntity(Entity):
             self.movement_controller = restored
             return restored
         return None
+
+    def pause_movement(self) -> None:
+        """Pause active movement by pushing a static controller onto the controller stack."""
+        self.push_movement_controller(controller=StaticMovementController())
+        self.paused = True
+
+    def resume_movement(self) -> None:
+        """Resume active movement by popping the controller stack and resuming the controller."""
+        if self._controller_stack:
+            self.pop_movement_controller()
+        self.paused = False
+        self.movement_controller.resume_movement()
+
+    def navigate_to(
+        self,
+        *,
+        target: Point,
+        walkbox: Polygon | None = None,
+        on_arrival: Callable[[], None] | None = None,
+        obstacles: Sequence[Polygon] | None = None,
+    ) -> bool:
+        """Navigate to target coordinates, pushing a DestinationMovementController if non-navigable.
+
+        Args:
+            target: Destination Point coordinates.
+            walkbox: Optional walkbox constraint.
+            on_arrival: Optional callback invoked upon arrival.
+            obstacles: Optional obstacle polygons to navigate around.
+
+        Returns:
+            True indicating navigation was accepted and started.
+        """
+        if not isinstance(self.movement_controller, NavigableMovementController):
+            self.push_movement_controller(controller=DestinationMovementController())
+
+        self.set_destination(
+            target=target,
+            walkbox=walkbox,
+            on_arrival=on_arrival,
+            obstacles=obstacles,
+        )
+        return True
 
     def set_position(self, *, position: Point) -> None:
         """Set position directly and clear active movement.

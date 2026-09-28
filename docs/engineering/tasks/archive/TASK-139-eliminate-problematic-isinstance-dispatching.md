@@ -2,11 +2,11 @@
 id: TASK-139
 title: Eliminate Problematic Isinstance Type-Dispatching in Renderers, Movement Configs, and Cutscenes
 type: task
-status: UNDER_REVIEW
+status: COMPLETED
 task_type: REFACTORING
 description: Replace problematic isinstance type-dispatching with polymorphic interfaces and protocols across Movement Models (spawn resolution), Cutscene Entities (movement control), and Scene Renderers (update and entity lifecycle).
 tags: [task, refactoring, polymorphism, interfaces, protocols, isinstance, clean-code, ocp]
-conversation_id: "74a92c96-8973-42d3-a9aa-5da1f95b3fc0"
+conversation_id: "a6297f34-90e3-4a72-88b5-58aaac001080"
 references:
   requirement: null
   bug_report: null
@@ -16,7 +16,7 @@ references:
 # TASK-139: Eliminate Problematic Isinstance Type-Dispatching in Renderers, Movement Configs, and Cutscenes
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
@@ -24,7 +24,7 @@ references:
   - ADR (Architecture Decision Record): None
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `74a92c96-8973-42d3-a9aa-5da1f95b3fc0`
+  - **Conversation ID:** `a6297f34-90e3-4a72-88b5-58aaac001080`
   - **Design & Thought Log:** None
   - **Execution Logs Archive:** [TASK-139-logs.zip](./TASK-139-logs.zip)
 
@@ -51,16 +51,16 @@ Multiple modules currently violate the Open-Closed Principle (OCP) by inspecting
 The goal is to eliminate these three problematic `isinstance` hotspots by introducing polymorphic interfaces/protocols with clean default implementations.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Case A (Movement Models):**
+- [x] **Case A (Movement Models):**
   - Movement configuration models provide a polymorphic method `get_initial_spawn_position() -> Point` and property `render_y_offset -> float`.
   - `AnimatedSprite` and `MovingImage` eliminate all `isinstance(movement_model, ...)` checks in `_resolve_spawn_position` and y-offset calculation.
-- [ ] **Case B (Cutscene Entities & Movement Control):**
+- [x] **Case B (Cutscene Entities & Movement Control):**
   - Entity capability protocols/interfaces (or methods on `GameEntity` / `MovingEntity`) encapsulate pausing, resuming, and navigation.
   - Cutscene step handlers (`pause_entity`, `resume_entity`, `move_entity`) invoke entity capability methods directly without `isinstance(entity, MovingEntity)` or `isinstance(controller, NavigableMovementController)` branching.
-- [ ] **Case C (Scene Renderers & Scenery Lifecycle):**
+- [x] **Case C (Scene Renderers & Scenery Lifecycle):**
   - A unified `SceneryDrawableProtocol` or base interface defines `update(delta_time: float) -> None` (default no-op) and `ensure_entity() -> None` (default no-op).
   - `SceneSection.update` and `SceneSection._re_register_cached_entities` iterate over renderers without checking `isinstance(renderer, Updatable)` or `isinstance(renderer, BaseDrawable)`.
-- [ ] All functional tests and QA verification (`poetry run python run_qa.py`) pass with 100% compliance.
+- [x] All functional tests and QA verification (`poetry run python run_qa.py`) pass with 100% compliance.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -129,13 +129,13 @@ The goal is to eliminate these three problematic `isinstance` hotspots by introd
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Movement Models & Drawables (WP1)**
+- [x] **Component: Movement Models & Drawables (WP1)**
   - [MODIFY] `src/pacframework/core/navigation/controllers/base.py`
   - [MODIFY] `src/pacframework/core/navigation/controllers/patrol.py`
   - [MODIFY] `src/pacframework/core/navigation/controllers/ellipse.py`
@@ -143,43 +143,62 @@ The goal is to eliminate these three problematic `isinstance` hotspots by introd
   - [MODIFY] `src/pacframework/core/navigation/controllers/destination.py`
   - [MODIFY] `src/pacframework/rendering/drawables/animated_sprite.py`
   - [MODIFY] `src/pacframework/rendering/drawables/moving_image.py`
-- [ ] **Component: Cutscene Handlers & Entities (WP2)**
+- [x] **Component: Cutscene Handlers & Entities (WP2)**
   - [MODIFY] `src/pacframework/core/scene/entities.py`
+  - [NEW] `src/pacframework/core/scene/entities_animator.py`
   - [MODIFY] `src/pacframework/core/registries/cutscene_handlers.py`
-- [ ] **Component: Scenery Renderers & SceneSection (WP3)**
+- [x] **Component: Scenery Renderers & SceneSection (WP3)**
   - [MODIFY] `src/pacframework/core/navigation/geometry.py`
+  - [MODIFY] `src/pacframework/rendering/drawables/player.py`
   - [MODIFY] `src/pacframework/rendering/drawables/base.py`
   - [MODIFY] `src/pacframework/presentation/ui/scene_section.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Tests**
-  - [MODIFY/NEW] `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py`
-  - [MODIFY/NEW] `tests/functional/unit/pacframework/rendering/drawables/test_moving_image.py`
-  - [MODIFY/NEW] `tests/functional/unit/pacframework/core/navigation/controllers/test_controllers.py`
-  - [MODIFY/NEW] `tests/functional/unit/pacframework/core/registries/test_cutscene_handlers.py`
-  - [MODIFY/NEW] `tests/functional/unit/pacframework/core/scene/test_entities.py`
-  - [MODIFY/NEW] `tests/functional/unit/pacframework/presentation/ui/test_scene_section.py`
+- [x] **Tests**
+  - [MODIFY] `tests/functional/unit/pacframework/core/navigation/controllers/test_base.py`
+  - [MODIFY] `tests/functional/unit/pacframework/core/scene/test_entities.py`
+  - [NEW] `tests/functional/unit/pacframework/core/scene/test_entities_animator.py`
+  - [MODIFY] `tests/functional/unit/pacframework/presentation/ui/test_scene_section.py`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 (Movement Configs):** Introduced `BaseMovementConfig(BaseModel)` with `get_initial_spawn_position() -> Point` and `render_y_offset: float = Field(default=0.0)`. Subclasses (`PatrolMovementConfig`, `EllipseMovementConfig`, `StationaryMovementConfig`, `DestinationMovementConfig`) implement `get_initial_spawn_position()` polymorphically. `AnimatedSprite` and `MovingImage` now resolve initial spawn and effective vertical offset without concrete type checking.
+- **WP2 (Cutscene Entity Capability):** Added `pause_movement()`, `resume_movement()`, `navigate_to(...)`, `pop_movement_controller()`, and `set_direction(...)` to `Entity` (safe default no-ops) and `MovingEntity` (controller stack manipulation and navigation dispatch). Refactored `cutscene_handlers.py` (`handle_pause_entity`, `handle_resume_entity`, `handle_face_entity`, `handle_walk_to`, `handle_return_to_origin`) to invoke these capability methods directly. Submodule `entities_animator.py` was introduced to keep `entities.py` strictly under 400 lines (rule CDE-PYT-018).
+- **WP3 (Scenery Drawables & SceneSection):** Added `update(*, delta_time: float) -> None` and `ensure_entity() -> None` to `Drawable` and `BaseDrawable`. Subclassed `PlayerDrawable` from `BaseDrawable`. Removed type-filtering with `isinstance(renderer, Updatable)` and `isinstance(renderer, BaseDrawable)` in `SceneSection.update()`, `_re_register_cached_entities()`, and `_load_new_scene_assets()`.
+- **WP4 (QA Gate):** All 11 QA stages passed successfully with 100% compliance.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/`
-- [ ] **Static Code Analysis:** `poetry run ruff check .` and `poetry run pyright`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/`
+- [x] **Static Code Analysis:** `poetry run ruff check .` and `poetry run pyright`
+- [x] **Full QA Suite:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] No ad-hoc `isinstance` branches in business or presentation flow.
-- [ ] Interfaces/protocols provide safe default implementations (no crashes on unhandled types).
-- [ ] Test coverage meets threshold (>90%).
+- [x] No ad-hoc `isinstance` branches in business or presentation flow.
+- [x] Interfaces/protocols provide safe default implementations (no crashes on unhandled types).
+- [x] Test coverage meets threshold (>90%).
 
 ### 3. Test & Verification Output
 ```bash
-# Terminal output will be pasted here upon completion
+========================================================================
+  Point & Click Adventure FULL QA CHECK
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
@@ -188,3 +207,4 @@ The goal is to eliminate these three problematic `isinstance` hotspots by introd
 - [ ] Zip the conversation log folder to `TASK-139-logs.zip` and place it in the same directory as this file.
 - [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
 - [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+

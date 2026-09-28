@@ -2,15 +2,15 @@ import math
 import random
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from pacframework.core.navigation.controllers.base import MovementController
+from pacframework.core.navigation.controllers.base import BaseMovementConfig, MovementController
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.navigation.protocols import NavigableEntity
 from pacframework.core.registries.movement import movement_registry
 
 
-class EllipseMovementConfig(BaseModel):
+class EllipseMovementConfig(BaseMovementConfig):
     """Configuration for elliptical movement pattern."""
 
     movement_type: Literal["ellipse"] = Field(default="ellipse", alias="type")
@@ -22,7 +22,14 @@ class EllipseMovementConfig(BaseModel):
         default=0.0, ge=0.0, description="Maximum vertical random variation band in pixels."
     )
     y_random_max: float = Field(default=0.0, ge=0.0, description="Deprecated alias for render_y_offset_random.")
-    model_config = {"populate_by_name": True}
+
+    def get_initial_spawn_position(self) -> Point:
+        """Resolve initial spawn coordinates on the right vertex of the ellipse.
+
+        Returns:
+            Initial spawn Point coordinates calculated from center and radius_x.
+        """
+        return Point(x=float(self.center.x) + float(self.radius_x), y=float(self.center.y))
 
     @property
     def effective_random_max(self) -> float:

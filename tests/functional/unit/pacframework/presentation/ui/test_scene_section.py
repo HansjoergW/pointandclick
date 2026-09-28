@@ -8,6 +8,7 @@ from pacframework.core.scene.models import PlayerSceneModel, SceneModel, Scenery
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.ui.scene_section import SceneSection
+from pacframework.rendering.drawables.base import BaseDrawable
 from pacframework.rendering.drawables.player import PlayerDrawable
 from pacframework.rendering.drawables.static_image import StaticImageDrawable, StaticImageDrawingModel
 
@@ -248,3 +249,34 @@ class TestSceneSection:
 
         assert section._cached_scene_id == "scene_primary"
         assert section._background_texture is not None
+
+    def test_scene_section_polymorphic_renderer_update_and_ensure_entity(self):
+        sm = SceneManager(scenes_path=SCENES_PATH, assets_path=ASSETS_PATH)
+        player = PlayerCharacterEntity(position=Point(x=100, y=100))
+        section = _make_scene_section(scene_manager=sm, player=player)
+
+        class MockPolymorphicDrawable(BaseDrawable):
+            def __init__(self):
+                self.updated_time = 0.0
+                self.ensured_called = False
+
+            def update(self, *, delta_time: float) -> None:
+                self.updated_time += delta_time
+
+            def ensure_entity(self) -> None:
+                self.ensured_called = True
+
+            def draw(self) -> None:
+                pass
+
+            def get_ground_pivot(self) -> int:
+                return 0
+
+        mock_drawable = MockPolymorphicDrawable()
+        section._scenery_renderers = [(None, mock_drawable)]
+
+        section.update(delta_time=0.016)
+        assert abs(mock_drawable.updated_time - 0.016) < 1e-6
+
+        section._re_register_cached_entities()
+        assert mock_drawable.ensured_called is True

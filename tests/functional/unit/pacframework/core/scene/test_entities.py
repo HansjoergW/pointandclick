@@ -1,6 +1,7 @@
 import math
 from pathlib import Path
 
+from pacframework.core.navigation.controllers.destination import DestinationMovementController
 from pacframework.core.navigation.geometry import Direction, Point
 from pacframework.core.scene.entities import MovingEntity, PlayerCharacterEntity
 from pacframework.rendering.animation.lpc import LPCSpriteSheet
@@ -100,3 +101,49 @@ class TestMovingEntity:
         entity.set_destination(target=Point(x=100, y=100))
         assert entity.is_moving is False
         assert "non-navigable controller" in caplog.text
+
+    def test_moving_entity_pause_resume_movement(self):
+        ctrl = DestinationMovementController()
+        entity = MovingEntity(position=Point(x=10.0, y=20.0), speed=100.0, movement_controller=ctrl)
+        entity.set_destination(target=Point(x=100, y=20))
+        assert entity.is_moving is True
+
+        entity.pause_movement()
+        assert entity.paused is True
+        assert entity.is_moving is False
+
+        entity.resume_movement()
+        assert entity.paused is False
+        assert entity.is_moving is True
+
+    def test_moving_entity_navigate_to_with_non_navigable_controller(self):
+        entity = MovingEntity(position=Point(x=10.0, y=20.0), speed=100.0)
+        # Defaults to StaticMovementController
+        from pacframework.core.navigation.controllers.base import StaticMovementController
+
+        assert isinstance(entity.movement_controller, StaticMovementController)
+
+        arrived = False
+
+        def on_arrive():
+            nonlocal arrived
+            arrived = True
+
+        res = entity.navigate_to(target=Point(x=30.0, y=20.0), on_arrival=on_arrive)
+        assert res is True
+        assert entity.is_moving is True
+
+        entity.update(delta_time=0.3)
+        assert entity.x == 30.0
+        assert arrived is True
+
+    def test_base_entity_movement_methods_are_safe_noops(self):
+        from pacframework.core.navigation.direction import Direction
+        from pacframework.core.scene.entities import Entity
+
+        base_entity = Entity(position=Point(x=5.0, y=10.0))
+        base_entity.pause_movement()
+        base_entity.resume_movement()
+        assert base_entity.navigate_to(target=Point(x=10.0, y=10.0)) is False
+        assert base_entity.pop_movement_controller() is None
+        base_entity.set_direction(direction=Direction.NORTH)

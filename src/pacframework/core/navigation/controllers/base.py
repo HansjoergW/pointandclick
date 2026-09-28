@@ -2,8 +2,25 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
 from typing import Any, Protocol, runtime_checkable
 
+from pydantic import BaseModel, Field
+
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.navigation.protocols import NavigableEntity
+
+
+class BaseMovementConfig(BaseModel):
+    """Base configuration model for movement patterns providing default polymorphic hooks."""
+
+    render_y_offset: float = Field(default=0.0, description="Visual render offset added to drawing Y coordinate.")
+    model_config = {"populate_by_name": True}
+
+    def get_initial_spawn_position(self) -> Point:
+        """Resolve initial spawn coordinates polymorphically for this movement pattern.
+
+        Returns:
+            Initial spawn Point coordinates (defaults to origin Point(0, 0)).
+        """
+        return Point(x=0.0, y=0.0)
 
 
 class MovementController(ABC):

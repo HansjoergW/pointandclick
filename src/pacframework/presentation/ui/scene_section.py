@@ -15,14 +15,13 @@ from pacframework.core.events import (
     ToggleDebugModeRequestedEvent,
 )
 from pacframework.core.events.bus import EventBus
-from pacframework.core.navigation.geometry import Drawable, Point, Polygon, Updatable
+from pacframework.core.navigation.geometry import Drawable, Point, Polygon
 from pacframework.core.registries.drawable import drawable_registry
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.models import DrawingModel, SceneryLayerModel
 from pacframework.core.scene.scene_manager import SceneManager, evaluate_condition
 from pacframework.presentation.camera_controller import CameraControllerProtocol
 from pacframework.presentation.ui.scene_debug_renderer import SceneDebugRenderer
-from pacframework.rendering.drawables.base import BaseDrawable
 from pacframework.rendering.drawables.player import PlayerDrawable
 
 logger = logging.getLogger(__name__)
@@ -98,8 +97,7 @@ class SceneSection(arcade.Section):
     def _re_register_cached_entities(self) -> None:
         """Re-register cached scenery entities into SceneManager on scene reactivation."""
         for _d, renderer in self._scenery_renderers:
-            if isinstance(renderer, BaseDrawable):
-                renderer.ensure_entity()
+            renderer.ensure_entity()
 
     def _load_new_scene_assets(self, *, scene: Any) -> None:
         """Load and cache textures and renderers for a newly visited scene."""
@@ -116,8 +114,7 @@ class SceneSection(arcade.Section):
         for d in scene.scenery.drawings:
             try:
                 renderer = drawable_registry.create(config=d, scene_manager=self.scene_manager)
-                if isinstance(renderer, BaseDrawable):
-                    renderer.ensure_entity()
+                renderer.ensure_entity()
                 self._scenery_renderers.append((d, renderer))
             except Exception:
                 logger.exception("Failed to create renderer for drawing %s", d.id or d)
@@ -387,8 +384,7 @@ class SceneSection(arcade.Section):
             delta_time: Time elapsed since the last frame in seconds.
         """
         for _model, renderer in self._scenery_renderers:
-            if isinstance(renderer, Updatable):
-                renderer.update(delta_time=delta_time)
+            renderer.update(delta_time=delta_time)
 
 
 __all__ = [
