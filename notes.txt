@@ -5,11 +5,6 @@ next steps:
 
 - Featureübersicht
 
-- check für isinstance
-
-- ist from __future__ import annotations und TYPE_CHECKING wirklich notwendig?
-
-- in GameEnvironmentBuilder ist alles Optional, das macht doch keinen Sinn. All diese Komponenten müssen vorhanden sein.
 
 Sonst:
 
