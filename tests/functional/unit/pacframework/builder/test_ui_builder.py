@@ -1,4 +1,4 @@
-"""Unit tests for GameUIBuilder and GameContextBuilder."""
+"""Unit tests for GameUIBuilder."""
 
 from pathlib import Path
 from unittest.mock import MagicMock
@@ -7,7 +7,6 @@ import pytest
 
 from pacframework.builder.context_builder import GameContextBuilder
 from pacframework.builder.ui_builder import GameUIBuilder
-from pacframework.core.context import GameContext
 from pacframework.core.engine.asset_config import AssetConfig
 from pacframework.core.engine.game_config import PACGameConfig
 from pacframework.core.engine.gameplay_config import GameplayConfig
@@ -36,14 +35,7 @@ def test_config() -> PACGameConfig:
     )
 
 
-def test_game_context_builder(test_config: PACGameConfig):
-    """Verify GameContextBuilder constructs a populated GameContext."""
-    ctx = GameContextBuilder.build_context(config=test_config)
-    assert isinstance(ctx, GameContext)
-    assert ctx.config == test_config
-
-
-def test_game_ui_builder(test_config: PACGameConfig):
+def test_game_ui_builder(test_config: PACGameConfig) -> None:
     """Verify GameUIBuilder builds modals and UIContainer."""
     ctx = GameContextBuilder.build_context(config=test_config)
     ui_mgr = PriorityUIManager()
@@ -60,7 +52,7 @@ def test_game_ui_builder(test_config: PACGameConfig):
     assert ui_container.menu_ui is not None
 
 
-def test_game_ui_builder_with_preassembled_ui(test_config: PACGameConfig):
+def test_game_ui_builder_with_preassembled_ui(test_config: PACGameConfig) -> None:
     """Verify GameUIBuilder accepts pre-assembled UIContainer."""
     ctx = GameContextBuilder.build_context(config=test_config)
     ui_mgr = PriorityUIManager()

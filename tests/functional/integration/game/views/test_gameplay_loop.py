@@ -68,7 +68,7 @@ def test_hotspot_click_triggers_walk_and_action(game_config: PACGameConfig):
         - Dialogue text contains instructions regarding the secondary scene and key.
     """
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build(config=game_config)
+    view = GameEnvironmentBuilder.build_default(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
     dialog_ui = _get_dialog_ui(view=view)
@@ -116,7 +116,7 @@ def test_wrong_item_on_door(game_config: PACGameConfig):
         - Selected item is deselected.
     """
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build(config=game_config)
+    view = GameEnvironmentBuilder.build_default(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
     inventory_ui = _get_inventory_ui(view=view)
@@ -163,7 +163,7 @@ def test_correct_item_on_door(game_config: PACGameConfig):
         - Story flag for unlocked door is set in Ink state.
     """
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build(config=game_config)
+    view = GameEnvironmentBuilder.build_default(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
     inventory_ui = _get_inventory_ui(view=view)
@@ -208,7 +208,7 @@ def test_normal_click_locked_door_does_not_open(game_config: PACGameConfig):
         - Scene remains 'scene_primary'.
     """
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build(config=game_config)
+    view = GameEnvironmentBuilder.build_default(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
     dialog_ui = _get_dialog_ui(view=view)
@@ -286,7 +286,7 @@ def test_full_mvp_game_loop(game_config: PACGameConfig):
         - All scene transitions, item additions, and cutscenes resolve in sequence successfully.
     """
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build(config=game_config)
+    view = GameEnvironmentBuilder.build_default(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
     dialog_ui = _get_dialog_ui(view=view)

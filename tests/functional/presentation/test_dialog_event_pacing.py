@@ -19,7 +19,7 @@ class TestDialogEventPacing:
             assets=AssetConfig(assets_dir=tmp_path / "assets"),
         )
         mock_inv = MagicMock()
-        view = GameEnvironmentBuilder.build(config=config, inventory=mock_inv)
+        view = GameEnvironmentBuilder.create(config=config).with_inventory(inventory=mock_inv).build()
         view.scene_manager = MagicMock()
         view.context.ink_runner = MagicMock()
         view.ink_runner = view.context.ink_runner

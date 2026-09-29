@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-29T16:05:18.416805+00:00",
+  "generated_at": "2026-09-29T16:14:38.341882+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -27,7 +27,7 @@
     "src/pacframework/builder/context_builder.py": {
       "summary": "Context Builder assembling core engine subsystems into a strongly-typed GameContext.",
       "layer": "builder",
-      "hash": "sha256:fbb33fdaeef85afd1ae650189fe6cf4960306ba24eae10234431ef5ac91377c5",
+      "hash": "sha256:740504f61cbcdb4a5c895ee8398d36fbbc14753e769a9a358f72b75c67c2880c",
       "symbols": [
         "GameContextBuilder"
       ]
@@ -35,7 +35,7 @@
     "src/pacframework/builder/environment_builder.py": {
       "summary": "Environment Builder assembling GameContext, UI components, and PACGameplayView.",
       "layer": "builder",
-      "hash": "sha256:b43a10bda3af14d15656299eb3b991e0ac9b7d9e2f07a84b6b5eb711d55f4ab8",
+      "hash": "sha256:c475b75033bda53f98c10590c2d36c70de9116f137666cad46cd77ce15c79370",
       "symbols": [
         "GameEnvironmentBuilder"
       ]

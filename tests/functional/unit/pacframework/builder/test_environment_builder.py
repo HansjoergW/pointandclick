@@ -55,9 +55,7 @@ def test_build_context_fluent_chaining(test_config: PACGameConfig):
     mock_player = PlayerCharacterEntity(position=Point(x=100, y=200), animator=MagicMock())
     mock_audio = MagicMock()
     builder = (
-        GameEnvironmentBuilder.create(config=test_config)
-        .with_player(player=mock_player)
-        .with_audio(audio=mock_audio)
+        GameEnvironmentBuilder.create(config=test_config).with_player(player=mock_player).with_audio(audio=mock_audio)
     )
     context = builder.build_context()
     assert context.player == mock_player

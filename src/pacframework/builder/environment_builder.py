@@ -77,87 +77,206 @@ class GameEnvironmentBuilder:
         return cls(config=config)
 
     def with_event_bus(self, *, event_bus: EventBus) -> Self:
-        """Configure custom EventBus instance."""
+        """Configure custom EventBus instance.
+
+        Args:
+            event_bus: The EventBus instance to use.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._event_bus = event_bus
         return self
 
     def with_scene_manager(self, *, scene_manager: SceneManager) -> Self:
-        """Configure custom SceneManager instance."""
+        """Configure custom SceneManager instance.
+
+        Args:
+            scene_manager: The SceneManager instance to use.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._scene_manager = scene_manager
         return self
 
     def with_inventory(self, *, inventory: InventoryManager) -> Self:
-        """Configure custom InventoryManager instance."""
+        """Configure custom InventoryManager instance.
+
+        Args:
+            inventory: The InventoryManager instance to use.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._inventory = inventory
         return self
 
     def with_player(self, *, player: PlayerCharacterEntity) -> Self:
-        """Configure custom PlayerCharacterEntity instance."""
+        """Configure custom PlayerCharacterEntity instance.
+
+        Args:
+            player: The PlayerCharacterEntity instance to use.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._player = player
         return self
 
     def with_audio(self, *, audio: AudioManager) -> Self:
-        """Configure custom AudioManager instance."""
+        """Configure custom AudioManager instance.
+
+        Args:
+            audio: The AudioManager instance to use.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._audio = audio
         return self
 
     def with_save_manager(self, *, save_manager: SaveGameManager) -> Self:
-        """Configure custom SaveGameManager instance."""
+        """Configure custom SaveGameManager instance.
+
+        Args:
+            save_manager: The SaveGameManager instance to use.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._save_manager = save_manager
         return self
 
     def with_ink_runner(self, *, ink_runner: InkRunner) -> Self:
-        """Configure custom InkRunner instance."""
+        """Configure custom InkRunner instance.
+
+        Args:
+            ink_runner: The InkRunner instance to use.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._ink_runner = ink_runner
         return self
 
     def with_localization(self, *, loc: LocalizationManager) -> Self:
-        """Configure custom LocalizationManager instance."""
+        """Configure custom LocalizationManager instance.
+
+        Args:
+            loc: The LocalizationManager instance to use.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._loc = loc
         return self
 
     def with_cutscene_runner(self, *, cutscene_runner: CutsceneRunner) -> Self:
-        """Configure custom CutsceneRunner instance."""
+        """Configure custom CutsceneRunner instance.
+
+        Args:
+            cutscene_runner: The CutsceneRunner instance to use.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._cutscene_runner = cutscene_runner
         return self
 
     def with_ink_event_registry(self, *, registry: InkEventRegistry) -> Self:
-        """Configure custom InkEventRegistry instance."""
+        """Configure custom InkEventRegistry instance.
+
+        Args:
+            registry: The InkEventRegistry instance to use.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._ink_event_registry = registry
         return self
 
     def with_hotspot_action_registry(self, *, registry: HotspotActionRegistry) -> Self:
-        """Configure custom HotspotActionRegistry instance."""
+        """Configure custom HotspotActionRegistry instance.
+
+        Args:
+            registry: The HotspotActionRegistry instance to use.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._hotspot_action_registry = registry
         return self
 
     def with_input_action_registry(self, *, registry: InputActionRegistry) -> Self:
-        """Configure custom InputActionRegistry instance."""
+        """Configure custom InputActionRegistry instance.
+
+        Args:
+            registry: The InputActionRegistry instance to use.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._input_action_registry = registry
         return self
 
     def with_ui(self, *, ui: UIContainer) -> Self:
-        """Configure custom pre-assembled UIContainer instance."""
+        """Configure custom pre-assembled UIContainer instance.
+
+        Args:
+            ui: The pre-assembled UIContainer instance.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._ui = ui
         return self
 
     def with_ui_manager(self, *, ui_manager: PriorityUIManager) -> Self:
-        """Configure custom PriorityUIManager instance."""
+        """Configure custom PriorityUIManager instance.
+
+        Args:
+            ui_manager: The PriorityUIManager instance to use.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._ui_manager = ui_manager
         return self
 
     def with_dialog_ui(self, *, dialog_ui: DialogUIProtocol) -> Self:
-        """Configure custom DialogUIProtocol instance."""
+        """Configure custom DialogUIProtocol instance.
+
+        Args:
+            dialog_ui: The DialogUIProtocol instance to use.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._dialog_ui = dialog_ui
         return self
 
     def with_inventory_ui(self, *, inventory_ui: InventoryUIProtocol) -> Self:
-        """Configure custom InventoryUIProtocol instance."""
+        """Configure custom InventoryUIProtocol instance.
+
+        Args:
+            inventory_ui: The InventoryUIProtocol instance to use.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._inventory_ui = inventory_ui
         return self
 
     def with_menu_ui(self, *, menu_ui: MenuUIProtocol) -> Self:
-        """Configure custom MenuUIProtocol instance."""
+        """Configure custom MenuUIProtocol instance.
+
+        Args:
+            menu_ui: The MenuUIProtocol instance to use.
+
+        Returns:
+            Self instance for method chaining.
+        """
         self._menu_ui = menu_ui
         return self
 

@@ -62,7 +62,7 @@ def test_camera_zoom_interpolates_during_dialogue(game_config: PACGameConfig):
         - Camera zoom factor increases progressively and completes at 1.5.
     """
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build(config=game_config)
+    view = GameEnvironmentBuilder.build_default(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
     dialog_ui = _get_dialog_ui(view=view)
@@ -108,7 +108,7 @@ def test_scene_transition_rebinds_camera_target_to_player(game_config: PACGameCo
         - CameraController tracking target is reset to view.player.
     """
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build(config=game_config)
+    view = GameEnvironmentBuilder.build_default(config=game_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
