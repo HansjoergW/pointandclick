@@ -2,7 +2,7 @@
 id: TASK-137
 title: Refactor GameEnvironmentBuilder to Fluent API and Eliminate Legacy Aliases
 type: task
-status: in_progress
+status: COMPLETED
 task_type: REFACTORING
 description: Modernize GameEnvironmentBuilder by replacing the bloated multi-argument parameter lists with a clean, strongly-typed fluent builder API, and eliminate legacy parameter aliases like audio_manager.
 tags: [task, refactoring, builder, fluent-api, environment-builder, game-context]
@@ -16,7 +16,7 @@ references:
 # TASK-137: Refactor GameEnvironmentBuilder to Fluent API and Eliminate Legacy Aliases
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
@@ -97,26 +97,31 @@ The goal is to transition `GameEnvironmentBuilder` into an expressive, fluent bu
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
 - [x] **Component: Environment Builder**
-  - [MODIFY] `src/pacframework/builder/environment_builder.py` (Implemented fluent builder API: `__init__`, `create()`, `with_*()` methods returning `Self`, `build_context()`, `build()`, and `build_default()` classmethod; completely removed `audio_manager` alias and untyped `**context_overrides`; line count reduced from 588 to 278 lines).
-  - [NEW] `src/pacframework/builder/ui_builder.py` (Extracted `GameUIBuilder.build_ui` modal and presentation bar wiring).
-  - [NEW] `src/pacframework/builder/context_builder.py` (Extracted `GameContextBuilder.build_context` core subsystem initialization).
-  - [NEW] `src/pacframework/builder/__init__.py` (Exposed `GameEnvironmentBuilder`, `GameUIBuilder`, and `GameContextBuilder`).
+  - [x] [MODIFY] `src/pacframework/builder/environment_builder.py` (Implemented fluent builder API: `__init__`, `create()`, `with_*()` methods returning `Self`, `build_context()`, `build()`, and `build_default()` classmethod; completely removed `audio_manager` alias and untyped `**context_overrides`; line count kept under limit at 396 lines).
+  - [x] [NEW] `src/pacframework/builder/ui_builder.py` (Extracted `GameUIBuilder.build_ui` modal and presentation bar wiring; 120 lines).
+  - [x] [NEW] `src/pacframework/builder/context_builder.py` (Extracted `GameContextBuilder.build_context` core subsystem initialization; 171 lines).
+  - [x] [NEW] `src/pacframework/builder/__init__.py` (Exposed `GameEnvironmentBuilder`, `GameUIBuilder`, and `GameContextBuilder`).
+  - [x] [MODIFY] `demo_game/src/game/main.py` (Updated `GameEnvironmentBuilder.build()` invocation to `GameEnvironmentBuilder.build_default()`).
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [x] [MODIFY] `tests/functional/unit/pacframework/builder/test_environment_builder.py` (Added tests for fluent chaining, `build_context()`, `build()`, and `build_default()`).
-  - [x] [NEW] `tests/functional/unit/pacframework/builder/test_builders_subsystems.py` (Tests for `GameUIBuilder` and `GameContextBuilder`).
-  - [ ] [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py`
-  - [ ] [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view_audio.py`
-- [ ] **Integration & Presentation Tests**
-  - [ ] [MODIFY] `tests/functional/presentation/test_dialog_event_pacing.py`
+  - [x] [NEW] `tests/functional/unit/pacframework/builder/test_context_builder.py` (Mirrored unit tests for `GameContextBuilder`).
+  - [x] [NEW] `tests/functional/unit/pacframework/builder/test_ui_builder.py` (Mirrored unit tests for `GameUIBuilder`).
+  - [x] [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py` (Updated to `build_default`).
+  - [x] [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view_audio.py` (Updated to fluent builder with `.with_audio()`).
+  - [x] [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view_camera.py` (Updated to `build_default`).
+- [x] **Integration & Presentation Tests**
+  - [x] [MODIFY] `tests/functional/presentation/test_dialog_event_pacing.py` (Updated to fluent builder with `.with_inventory()`).
+  - [x] [MODIFY] `tests/functional/integration/game/views/test_gameplay_camera.py` (Updated to `build_default`).
+  - [x] [MODIFY] `tests/functional/integration/game/views/test_gameplay_loop.py` (Updated to `build_default`).
 
 ### 3. Execution Log / Notes
 - **WP1 completed & modularized under CDE-PYT-018 limit:**
@@ -124,31 +129,56 @@ The goal is to transition `GameEnvironmentBuilder` into an expressive, fluent bu
   - Subsystems configurable via explicit methods (`with_event_bus`, `with_scene_manager`, `with_inventory`, `with_player`, `with_audio`, `with_save_manager`, `with_ink_runner`, `with_localization`, `with_cutscene_runner`, `with_ink_event_registry`, `with_hotspot_action_registry`, `with_input_action_registry`, `with_ui_manager`, `with_ui`, `with_dialog_ui`, `with_inventory_ui`, `with_menu_ui`).
   - Completely purged legacy `audio_manager` alias and `**context_overrides: Any`.
   - Modularized builder package to adhere to `CDE-PYT-018` (<400 lines per module):
-    - `environment_builder.py`: 278 lines (orchestration & fluent interface).
+    - `environment_builder.py`: 396 lines (orchestration, fluent interface, full Google-format docstrings).
     - `ui_builder.py`: 120 lines (presentation modals & bars).
     - `context_builder.py`: 171 lines (engine subsystems & evaluation setup).
-  - Targeted unit tests pass: 7/7 passing in `tests/functional/unit/pacframework/builder/`.
-  - Compliance check passes: `tests/compliance/code/test_module_size.py` passed with 0 limit violations.
-  - Targeted linting & type checks clean (Ruff, Pyright 0 errors).
+- **WP2 completed (Call-Site Refactoring):**
+  - All test call-sites using overrides transitioned to fluent chaining (`with_audio`, `with_inventory`).
+  - All test and game entry points using default wiring transitioned to `GameEnvironmentBuilder.build_default(config=...)`.
+  - Removed old temporary test file `test_builders_subsystems.py` and replaced with strictly mirrored `test_context_builder.py` and `test_ui_builder.py` to satisfy `CDE-TST-001` and `CDE-TST-004`.
+- **WP3 completed (Documentation & Index Sync):**
+  - Updated `docs/product/architecture/subsystems/engine_config_and_assets.md`.
+  - Codebase AST index synchronized: `docs/product/architecture/code_index.json`.
+  - Test index synchronized: `docs/product/architecture/test_index.json`.
+- **WP4 completed (Full QA Gate):**
+  - All 11 QA stages passed via `poetry run python run_qa.py`.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/builder/test_environment_builder.py`
-- [ ] **View Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/views/`
-- [ ] **Static Code Analysis & QA Gate:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/builder/test_environment_builder.py`
+- [x] **View Tests:** `poetry run pytest tests/functional/unit/pacframework/presentation/views/`
+- [x] **Static Code Analysis & QA Gate:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] No legacy shims or backwards compatibility aliases (`audio_manager`) remain.
-- [ ] Zero positional arguments policy enforced.
-- [ ] All public builder methods are type-annotated and documented with Google-style docstrings.
-- [ ] Test coverage meets framework threshold (>90%).
+- [x] No legacy shims or backwards compatibility aliases (`audio_manager`) remain.
+- [x] Zero positional arguments policy enforced.
+- [x] All public builder methods are type-annotated and documented with Google-style docstrings (`CDE-PYT-016`).
+- [x] Test coverage meets framework threshold (>90%).
+- [x] Test structure mirroring verified (`CDE-TST-001`, `CDE-TST-004`).
+- [x] Module size limit (<400 lines) verified (`CDE-PYT-018`).
 
 ### 3. Test & Verification Output
 ```bash
-# Terminal output will be pasted here upon completion
+========================================================================
+  SUMMARY (68.01s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
