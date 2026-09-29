@@ -2,7 +2,7 @@
 id: TASK-137
 title: Refactor GameEnvironmentBuilder to Fluent API and Eliminate Legacy Aliases
 type: task
-status: planned
+status: under_review
 task_type: REFACTORING
 description: Modernize GameEnvironmentBuilder by replacing the bloated multi-argument parameter lists with a clean, strongly-typed fluent builder API, and eliminate legacy parameter aliases like audio_manager.
 tags: [task, refactoring, builder, fluent-api, environment-builder, game-context]
@@ -10,18 +10,18 @@ conversation_id: "74a92c96-8973-42d3-a9aa-5da1f95b3fc0"
 references:
   requirement: null
   bug_report: null
-  adr: null
+  adr: "docs/product/architecture/adr/ADR-008-game-context-and-environment-builder.md"
 ---
 
 # TASK-137: Refactor GameEnvironmentBuilder to Fluent API and Eliminate Legacy Aliases
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** UNDER_REVIEW
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
   - Bug Report: None
-  - ADR (Architecture Decision Record): None
+  - ADR (Architecture Decision Record): [ADR-008: GameContext Runtime Separation and GameEnvironmentBuilder Bootstrapping](../../../product/architecture/adr/ADR-008-game-context-and-environment-builder.md)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `74a92c96-8973-42d3-a9aa-5da1f95b3fc0`
