@@ -5,6 +5,7 @@ next steps:
 
 - Featureübersicht
 
+- optimieren output von runqa, so dass einfacher und kompakter  für Agent zum lesen
 
 Sonst:
 
