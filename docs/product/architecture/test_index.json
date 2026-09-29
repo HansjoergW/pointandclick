@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-28T16:29:26.191798+00:00",
+  "generated_at": "2026-09-29T16:05:26.268210+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -644,15 +644,28 @@
         "test_scenery_model_with_layers"
       ]
     },
+    "tests/functional/unit/pacframework/builder/test_builders_subsystems.py": {
+      "summary": "Unit tests for GameUIBuilder and GameContextBuilder.",
+      "category": "unit",
+      "hash": "sha256:db2881ea1d0b93877105136bd1c9994ed25df00aada2d8081102120a1c9eb3db",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_config",
+        "test_game_context_builder",
+        "test_game_ui_builder",
+        "test_game_ui_builder_with_preassembled_ui"
+      ]
+    },
     "tests/functional/unit/pacframework/builder/test_environment_builder.py": {
       "summary": "Unit tests for GameEnvironmentBuilder.",
       "category": "unit",
-      "hash": "sha256:3d3798c19f21e7b00b86150d8a0e9c47fcc992d1df9f2e737161e22dcdeedc2b",
+      "hash": "sha256:2fe56e8759daa90c22074c5b64f2065a11fe888949f476023e21b79ec5f2d3b1",
       "compliance_rules": [],
       "test_cases": [
         "test_build_context_defaults",
-        "test_build_context_with_overrides",
-        "test_build_gameplay_view",
+        "test_build_context_fluent_chaining",
+        "test_build_gameplay_view_default",
+        "test_build_gameplay_view_fluent_chaining",
         "test_config"
       ]
     },

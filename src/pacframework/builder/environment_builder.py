@@ -1,64 +1,37 @@
 """Environment Builder assembling GameContext, UI components, and PACGameplayView."""
 
 import logging
-from typing import Any
+from typing import Self
 
+from pacframework.builder.context_builder import GameContextBuilder
+from pacframework.builder.ui_builder import GameUIBuilder
 from pacframework.core.audio import AudioManager
 from pacframework.core.context import GameContext
 from pacframework.core.engine import PACGameConfig
-from pacframework.core.events import (
-    DialogType,
-    LoadGameRequestedEvent,
-    OpenDialogRequestedEvent,
-    PauseStateChangedEvent,
-    SaveGameRequestedEvent,
-    TogglePauseRequestedEvent,
-    TriggerDialogRequestedEvent,
-)
+from pacframework.core.events import TriggerDialogRequestedEvent
 from pacframework.core.events.bus import EventBus
 from pacframework.core.i18n.localization_manager import LocalizationManager
 from pacframework.core.inventory import InventoryManager
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.narrative.ink_runner import InkRunner
-from pacframework.core.navigation.geometry import Dimension, Point
-from pacframework.core.registries.hotspot_action import (
-    HotspotActionRegistry,
-)
-from pacframework.core.registries.hotspot_action import (
-    hotspot_action_registry as hotspot_action_registry_singleton,
-)
-from pacframework.core.registries.ink_event import (
-    InkEventRegistry,
-)
-from pacframework.core.registries.ink_event import (
-    ink_event_registry as ink_event_registry_singleton,
-)
-from pacframework.core.registries.input import (
-    InputActionRegistry,
-)
-from pacframework.core.registries.input import (
-    input_action_registry as input_action_registry_singleton,
-)
+from pacframework.core.navigation.geometry import Dimension
+from pacframework.core.registries.hotspot_action import HotspotActionRegistry
+from pacframework.core.registries.ink_event import InkEventRegistry
+from pacframework.core.registries.input import InputActionRegistry
 from pacframework.core.savegame import SaveGameManager
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.context import PresentationContext
 from pacframework.presentation.ui.container import UIContainer
-from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.hud_visibility_controller import HUDVisibilityController
-from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 from pacframework.presentation.ui.manager import PriorityUIManager
-from pacframework.presentation.ui.menu_ui import DefaultMenuUI
-from pacframework.presentation.ui.pause_dialog import PauseModalUI
 from pacframework.presentation.ui.protocols import (
     DialogUIProtocol,
     InventoryUIProtocol,
     MenuUIProtocol,
 )
-from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
 from pacframework.presentation.views.gameplay_view import PACGameplayView
-from pacframework.rendering.animation.lpc import LPCSpriteSheet
 
 logger = logging.getLogger(__name__)
 
@@ -66,159 +39,174 @@ logger = logging.getLogger(__name__)
 class GameEnvironmentBuilder:
     """Builder for assembling GameContext, UI components, and PACGameplayView from configuration."""
 
-    @classmethod
-    def build_context(
-        cls,
-        *,
-        config: PACGameConfig,
-        event_bus: EventBus | None = None,
-        scene_manager: SceneManager | None = None,
-        inventory: InventoryManager | None = None,
-        player: PlayerCharacterEntity | None = None,
-        audio: AudioManager | None = None,
-        audio_manager: AudioManager | None = None,
-        save_manager: SaveGameManager | None = None,
-        ink_runner: InkRunner | None = None,
-        loc: LocalizationManager | None = None,
-        cutscene_runner: CutsceneRunner | None = None,
-        ink_event_registry: InkEventRegistry | None = None,
-        hotspot_action_registry: HotspotActionRegistry | None = None,
-        input_action_registry: InputActionRegistry | None = None,
-    ) -> GameContext:
-        """Construct a strongly-typed GameContext with all core engine subsystems.
+    def __init__(self, *, config: PACGameConfig) -> None:
+        """Initialize builder with target game configuration.
 
         Args:
             config: Complete game configuration profile.
-            event_bus: Optional custom EventBus instance.
-            scene_manager: Optional custom SceneManager instance.
-            inventory: Optional custom InventoryManager instance.
-            player: Optional custom PlayerCharacterEntity instance.
-            audio: Optional custom AudioManager instance.
-            audio_manager: Alias for audio parameter.
-            save_manager: Optional custom SaveGameManager instance.
-            ink_runner: Optional custom InkRunner instance.
-            loc: Optional custom LocalizationManager instance.
-            cutscene_runner: Optional custom CutsceneRunner instance.
-            ink_event_registry: Optional custom InkEventRegistry instance.
-            hotspot_action_registry: Optional custom HotspotActionRegistry instance.
-            input_action_registry: Optional custom InputActionRegistry instance.
+        """
+        self._config = config
+        self._event_bus: EventBus | None = None
+        self._scene_manager: SceneManager | None = None
+        self._inventory: InventoryManager | None = None
+        self._player: PlayerCharacterEntity | None = None
+        self._audio: AudioManager | None = None
+        self._save_manager: SaveGameManager | None = None
+        self._ink_runner: InkRunner | None = None
+        self._loc: LocalizationManager | None = None
+        self._cutscene_runner: CutsceneRunner | None = None
+        self._ink_event_registry: InkEventRegistry | None = None
+        self._hotspot_action_registry: HotspotActionRegistry | None = None
+        self._input_action_registry: InputActionRegistry | None = None
+        self._ui: UIContainer | None = None
+        self._ui_manager: PriorityUIManager | None = None
+        self._dialog_ui: DialogUIProtocol | None = None
+        self._inventory_ui: InventoryUIProtocol | None = None
+        self._menu_ui: MenuUIProtocol | None = None
+
+    @classmethod
+    def create(cls, *, config: PACGameConfig) -> Self:
+        """Create a new builder instance for fluent chaining.
+
+        Args:
+            config: Complete game configuration profile.
+
+        Returns:
+            New GameEnvironmentBuilder instance.
+        """
+        return cls(config=config)
+
+    def with_event_bus(self, *, event_bus: EventBus) -> Self:
+        """Configure custom EventBus instance."""
+        self._event_bus = event_bus
+        return self
+
+    def with_scene_manager(self, *, scene_manager: SceneManager) -> Self:
+        """Configure custom SceneManager instance."""
+        self._scene_manager = scene_manager
+        return self
+
+    def with_inventory(self, *, inventory: InventoryManager) -> Self:
+        """Configure custom InventoryManager instance."""
+        self._inventory = inventory
+        return self
+
+    def with_player(self, *, player: PlayerCharacterEntity) -> Self:
+        """Configure custom PlayerCharacterEntity instance."""
+        self._player = player
+        return self
+
+    def with_audio(self, *, audio: AudioManager) -> Self:
+        """Configure custom AudioManager instance."""
+        self._audio = audio
+        return self
+
+    def with_save_manager(self, *, save_manager: SaveGameManager) -> Self:
+        """Configure custom SaveGameManager instance."""
+        self._save_manager = save_manager
+        return self
+
+    def with_ink_runner(self, *, ink_runner: InkRunner) -> Self:
+        """Configure custom InkRunner instance."""
+        self._ink_runner = ink_runner
+        return self
+
+    def with_localization(self, *, loc: LocalizationManager) -> Self:
+        """Configure custom LocalizationManager instance."""
+        self._loc = loc
+        return self
+
+    def with_cutscene_runner(self, *, cutscene_runner: CutsceneRunner) -> Self:
+        """Configure custom CutsceneRunner instance."""
+        self._cutscene_runner = cutscene_runner
+        return self
+
+    def with_ink_event_registry(self, *, registry: InkEventRegistry) -> Self:
+        """Configure custom InkEventRegistry instance."""
+        self._ink_event_registry = registry
+        return self
+
+    def with_hotspot_action_registry(self, *, registry: HotspotActionRegistry) -> Self:
+        """Configure custom HotspotActionRegistry instance."""
+        self._hotspot_action_registry = registry
+        return self
+
+    def with_input_action_registry(self, *, registry: InputActionRegistry) -> Self:
+        """Configure custom InputActionRegistry instance."""
+        self._input_action_registry = registry
+        return self
+
+    def with_ui(self, *, ui: UIContainer) -> Self:
+        """Configure custom pre-assembled UIContainer instance."""
+        self._ui = ui
+        return self
+
+    def with_ui_manager(self, *, ui_manager: PriorityUIManager) -> Self:
+        """Configure custom PriorityUIManager instance."""
+        self._ui_manager = ui_manager
+        return self
+
+    def with_dialog_ui(self, *, dialog_ui: DialogUIProtocol) -> Self:
+        """Configure custom DialogUIProtocol instance."""
+        self._dialog_ui = dialog_ui
+        return self
+
+    def with_inventory_ui(self, *, inventory_ui: InventoryUIProtocol) -> Self:
+        """Configure custom InventoryUIProtocol instance."""
+        self._inventory_ui = inventory_ui
+        return self
+
+    def with_menu_ui(self, *, menu_ui: MenuUIProtocol) -> Self:
+        """Configure custom MenuUIProtocol instance."""
+        self._menu_ui = menu_ui
+        return self
+
+    def build_context(self) -> GameContext:
+        """Construct a strongly-typed GameContext with all core engine subsystems.
 
         Returns:
             Fully initialized and typed GameContext instance.
         """
-        bus = event_bus or EventBus()
-        resolved_loc = cls._init_localization(config=config, loc=loc)
-        resolved_ink = ink_runner or InkRunner()
-
-        context_holder: list[GameContext | None] = [None]
-
-        def condition_evaluator(*, var_name: str) -> bool:
-            ctx = context_holder[0]
-            if ctx is not None:
-                return ctx.evaluate_condition_variable(var_name=var_name)
-            return False
-
-        eval_fn = lambda var_name: condition_evaluator(var_name=var_name)  # ruff: ignore[lambda-assignment]
-
-        resolved_scene_mgr = scene_manager or SceneManager(
-            scenes_path=config.scenes_dir,
-            assets_path=config.assets_dir,
-            condition_evaluator=eval_fn,
-        )
-        if resolved_scene_mgr.condition_evaluator is None:
-            resolved_scene_mgr.condition_evaluator = eval_fn
-
-        resolved_inventory = inventory or InventoryManager(items_file=config.items_file, loc=resolved_loc)
-        if resolved_inventory.loc is None and resolved_loc is not None:
-            resolved_inventory.loc = resolved_loc
-
-        resolved_player = cls._init_player(config=config, player=player)
-        resolved_save = save_manager or SaveGameManager(save_dir=config.save_directory, max_slots=config.max_slots)
-
-        resolved_ink_events = ink_event_registry or ink_event_registry_singleton
-        resolved_hotspots = hotspot_action_registry or hotspot_action_registry_singleton
-        resolved_inputs = (
-            input_action_registry if input_action_registry is not None else input_action_registry_singleton.copy()
-        )
-        if config.controls.keybindings:
-            resolved_inputs.apply_config(keybindings=config.controls.keybindings)
-
-        resolved_audio = (
-            audio
-            or audio_manager
-            or AudioManager(
-                master_volume=config.audio.master_volume,
-                music_volume=config.audio.music_volume,
-                ambience_volume=config.audio.ambience_volume,
-                sfx_volume=config.audio.sfx_volume,
-                ui_volume=config.audio.ui_volume,
-                voice_volume=config.audio.voice_volume,
-                muted=config.audio.mute,
-            )
+        return GameContextBuilder.build_context(
+            config=self._config,
+            event_bus=self._event_bus,
+            scene_manager=self._scene_manager,
+            inventory=self._inventory,
+            player=self._player,
+            audio=self._audio,
+            save_manager=self._save_manager,
+            ink_runner=self._ink_runner,
+            loc=self._loc,
+            cutscene_runner=self._cutscene_runner,
+            ink_event_registry=self._ink_event_registry,
+            hotspot_action_registry=self._hotspot_action_registry,
+            input_action_registry=self._input_action_registry,
         )
 
-        resolved_cutscene = cutscene_runner or CutsceneRunner(entity_resolver=resolved_scene_mgr, event_bus=bus)
-
-        ctx = GameContext(
-            config=config,
-            event_bus=bus,
-            scene_manager=resolved_scene_mgr,
-            inventory=resolved_inventory,
-            player=resolved_player,
-            audio=resolved_audio,
-            save_manager=resolved_save,
-            ink_runner=resolved_ink,
-            loc=resolved_loc,
-            cutscene_runner=resolved_cutscene,
-            ink_event_registry=resolved_ink_events,
-            hotspot_action_registry=resolved_hotspots,
-            input_action_registry=resolved_inputs,
-        )
-        context_holder[0] = ctx
-        return ctx
-
-    @classmethod
-    def build(
-        cls,
-        *,
-        config: PACGameConfig,
-        context: GameContext | None = None,
-        ui: UIContainer | None = None,
-        ui_manager: PriorityUIManager | None = None,
-        dialog_ui: DialogUIProtocol | None = None,
-        inventory_ui: InventoryUIProtocol | None = None,
-        menu_ui: MenuUIProtocol | None = None,
-        **context_overrides: Any,
-    ) -> PACGameplayView:
+    def build(self, *, context: GameContext | None = None) -> PACGameplayView:
         """Assemble GameContext, UI components, and return a fully wired PACGameplayView.
 
         Args:
-            config: Complete game configuration profile.
             context: Optional pre-constructed GameContext.
-            ui: Optional pre-assembled UIContainer holding presentation bars.
-            ui_manager: Optional custom PriorityUIManager instance.
-            dialog_ui: Optional custom DialogUIProtocol instance.
-            inventory_ui: Optional custom InventoryUIProtocol instance.
-            menu_ui: Optional custom MenuUIProtocol instance.
-            **context_overrides: Optional overrides passed to build_context if context is not provided.
 
         Returns:
             Fully assembled and wired PACGameplayView ready to run.
         """
         from pacframework.presentation.views.gameplay_view import PACGameplayView
 
-        ctx = context or cls.build_context(config=config, **context_overrides)
-        resolved_ui_manager = ui_manager or PriorityUIManager()
+        config = self._config
+        ctx = context or self.build_context()
+        resolved_ui_manager = self._ui_manager or PriorityUIManager()
 
         # Build modals and bars
-        save_load_dialog, pause_dialog, resolved_ui = cls._build_ui(
+        save_load_dialog, pause_dialog, resolved_ui = GameUIBuilder.build_ui(
             config=config,
             context=ctx,
             ui_manager=resolved_ui_manager,
-            ui=ui,
-            dialog_ui=dialog_ui,
-            inventory_ui=inventory_ui,
-            menu_ui=menu_ui,
+            ui=self._ui,
+            dialog_ui=self._dialog_ui,
+            inventory_ui=self._inventory_ui,
+            menu_ui=self._menu_ui,
         )
 
         hud_controller = HUDVisibilityController(
@@ -258,115 +246,32 @@ class GameEnvironmentBuilder:
             camera_controller=camera_controller,
         )
 
-        view = PACGameplayView(
+        return PACGameplayView(
             context=ctx,
             presentation=presentation_ctx,
         )
-        return view
 
     @classmethod
-    def _init_localization(
-        cls,
-        *,
-        config: PACGameConfig,
-        loc: LocalizationManager | None,
-    ) -> LocalizationManager | None:
-        if loc is not None:
-            return loc
-        if config.i18n_dir is not None:
-            return LocalizationManager(i18n_dir=config.i18n_dir, default_language=config.default_language)
-        return None
+    def build_default(cls, *, config: PACGameConfig, context: GameContext | None = None) -> PACGameplayView:
+        """Convenience factory helper to build a PACGameplayView using default settings.
+
+        Args:
+            config: Complete game configuration profile.
+            context: Optional pre-constructed GameContext.
+
+        Returns:
+            Fully assembled PACGameplayView.
+        """
+        return cls.create(config=config).build(context=context)
 
     @classmethod
-    def _init_player(
-        cls,
-        *,
-        config: PACGameConfig,
-        player: PlayerCharacterEntity | None,
-    ) -> PlayerCharacterEntity:
-        if player is not None:
-            return player
-        animator = LPCSpriteSheet(sheet_path=config.player_spritesheet)
-        start_x, start_y = config.player_start_position
-        return PlayerCharacterEntity(position=Point(x=start_x, y=start_y), animator=animator)
+    def build_context_default(cls, *, config: PACGameConfig) -> GameContext:
+        """Convenience factory helper to build a default GameContext.
 
-    @classmethod
-    def _build_ui(
-        cls,
-        *,
-        config: PACGameConfig,
-        context: GameContext,
-        ui_manager: PriorityUIManager,
-        ui: UIContainer | None,
-        dialog_ui: DialogUIProtocol | None,
-        inventory_ui: InventoryUIProtocol | None,
-        menu_ui: MenuUIProtocol | None,
-    ) -> tuple[SaveLoadModalUI, PauseModalUI, UIContainer]:
-        def _handle_dialog_close() -> None:
-            if ui_manager.has_active_modal():
-                ui_manager.pop_modal()
+        Args:
+            config: Complete game configuration profile.
 
-        save_load_dialog = SaveLoadModalUI(
-            save_manager=context.save_manager,
-            screen_width=config.virtual_width,
-            screen_height=config.virtual_height,
-            loc=context.loc,
-            on_save_slot=lambda slot_id: context.event_bus.publish(event=SaveGameRequestedEvent(slot_id=slot_id)),
-            on_load_slot=lambda slot_id: context.event_bus.publish(event=LoadGameRequestedEvent(slot_id=slot_id)),
-            on_close=_handle_dialog_close,
-        )
-
-        def _handle_pause_close() -> None:
-            context.event_bus.publish(event=PauseStateChangedEvent(is_paused=False))
-            _handle_dialog_close()
-
-        pause_dialog = PauseModalUI(
-            screen_width=config.virtual_width,
-            screen_height=config.virtual_height,
-            loc=context.loc,
-            on_close=_handle_pause_close,
-        )
-
-        if ui is not None:
-            resolved_dialog_ui = ui.dialog_ui
-            resolved_inventory_ui = ui.inventory_ui
-            resolved_menu_ui = ui.menu_ui
-        else:
-            resolved_dialog_ui = dialog_ui or DefaultDialogUI(
-                box_height=90, margin=10, screen_width=config.virtual_width, loc=context.loc
-            )
-            resolved_inventory_ui = inventory_ui or DefaultInventoryUI(
-                inventory=context.inventory,
-                bar_height=45,
-                slot_width=110,
-                screen_size=(config.virtual_width, config.virtual_height),
-                loc=context.loc,
-                event_bus=context.event_bus,
-            )
-            resolved_menu_ui = menu_ui or DefaultMenuUI(
-                bar_height=35,
-                screen_width=config.virtual_width,
-                screen_height=config.virtual_height,
-                loc=context.loc,
-                on_save=lambda: context.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.SAVE)),
-                on_load=lambda: context.event_bus.publish(event=OpenDialogRequestedEvent(dialog_type=DialogType.LOAD)),
-                on_pause=lambda: context.event_bus.publish(event=TogglePauseRequestedEvent()),
-                on_action_sound=lambda: (
-                    context.audio.play_ui(file_path=config.resolve_asset_path(path_str=config.audio.ui_click_sound))
-                    if context.audio and config.audio.ui_click_sound
-                    else None
-                ),
-            )
-
-        ui_manager.register_element(element=resolved_inventory_ui)
-        ui_manager.register_element(element=resolved_menu_ui)
-        ui_manager.register_element(element=resolved_dialog_ui)
-        ui_manager.register_element(element=save_load_dialog)
-        ui_manager.register_element(element=pause_dialog)
-
-        ui_container = UIContainer(
-            inventory_ui=resolved_inventory_ui,
-            dialog_ui=resolved_dialog_ui,
-            menu_ui=resolved_menu_ui,
-        )
-        return save_load_dialog, pause_dialog, ui_container
+        Returns:
+            Fully initialized GameContext.
+        """
+        return cls.create(config=config).build_context()

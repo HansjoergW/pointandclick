@@ -2,7 +2,7 @@
 id: TASK-137
 title: Refactor GameEnvironmentBuilder to Fluent API and Eliminate Legacy Aliases
 type: task
-status: under_review
+status: in_progress
 task_type: REFACTORING
 description: Modernize GameEnvironmentBuilder by replacing the bloated multi-argument parameter lists with a clean, strongly-typed fluent builder API, and eliminate legacy parameter aliases like audio_manager.
 tags: [task, refactoring, builder, fluent-api, environment-builder, game-context]
@@ -16,7 +16,7 @@ references:
 # TASK-137: Refactor GameEnvironmentBuilder to Fluent API and Eliminate Legacy Aliases
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** IN_PROGRESS
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
@@ -103,19 +103,33 @@ The goal is to transition `GameEnvironmentBuilder` into an expressive, fluent bu
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Environment Builder**
-  - [MODIFY] `src/pacframework/builder/environment_builder.py`
+- [x] **Component: Environment Builder**
+  - [MODIFY] `src/pacframework/builder/environment_builder.py` (Implemented fluent builder API: `__init__`, `create()`, `with_*()` methods returning `Self`, `build_context()`, `build()`, and `build_default()` classmethod; completely removed `audio_manager` alias and untyped `**context_overrides`; line count reduced from 588 to 278 lines).
+  - [NEW] `src/pacframework/builder/ui_builder.py` (Extracted `GameUIBuilder.build_ui` modal and presentation bar wiring).
+  - [NEW] `src/pacframework/builder/context_builder.py` (Extracted `GameContextBuilder.build_context` core subsystem initialization).
+  - [NEW] `src/pacframework/builder/__init__.py` (Exposed `GameEnvironmentBuilder`, `GameUIBuilder`, and `GameContextBuilder`).
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Unit Tests**
-  - [MODIFY] `tests/functional/unit/pacframework/builder/test_environment_builder.py`
-  - [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py`
-  - [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view_audio.py`
+  - [x] [MODIFY] `tests/functional/unit/pacframework/builder/test_environment_builder.py` (Added tests for fluent chaining, `build_context()`, `build()`, and `build_default()`).
+  - [x] [NEW] `tests/functional/unit/pacframework/builder/test_builders_subsystems.py` (Tests for `GameUIBuilder` and `GameContextBuilder`).
+  - [ ] [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py`
+  - [ ] [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view_audio.py`
 - [ ] **Integration & Presentation Tests**
-  - [MODIFY] `tests/functional/presentation/test_dialog_event_pacing.py`
+  - [ ] [MODIFY] `tests/functional/presentation/test_dialog_event_pacing.py`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 completed & modularized under CDE-PYT-018 limit:**
+  - `GameEnvironmentBuilder` transformed into an instantiable fluent builder with `create(config=config)` and full method chaining.
+  - Subsystems configurable via explicit methods (`with_event_bus`, `with_scene_manager`, `with_inventory`, `with_player`, `with_audio`, `with_save_manager`, `with_ink_runner`, `with_localization`, `with_cutscene_runner`, `with_ink_event_registry`, `with_hotspot_action_registry`, `with_input_action_registry`, `with_ui_manager`, `with_ui`, `with_dialog_ui`, `with_inventory_ui`, `with_menu_ui`).
+  - Completely purged legacy `audio_manager` alias and `**context_overrides: Any`.
+  - Modularized builder package to adhere to `CDE-PYT-018` (<400 lines per module):
+    - `environment_builder.py`: 278 lines (orchestration & fluent interface).
+    - `ui_builder.py`: 120 lines (presentation modals & bars).
+    - `context_builder.py`: 171 lines (engine subsystems & evaluation setup).
+  - Targeted unit tests pass: 7/7 passing in `tests/functional/unit/pacframework/builder/`.
+  - Compliance check passes: `tests/compliance/code/test_module_size.py` passed with 0 limit violations.
+  - Targeted linting & type checks clean (Ruff, Pyright 0 errors).
 
 ---
 
