@@ -1,7 +1,5 @@
 """Visibility graph construction, line-of-sight checking, and waypoint smoothing."""
 
-from __future__ import annotations
-
 import math
 from collections.abc import Sequence
 

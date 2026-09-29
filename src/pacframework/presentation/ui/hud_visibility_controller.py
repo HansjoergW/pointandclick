@@ -1,13 +1,9 @@
 """Controller for HUD bar edge-hover visibility and hysteresis logic."""
 
-from __future__ import annotations
-
 import logging
 from collections.abc import Callable
-from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from pacframework.presentation.ui.protocols import InventoryUIProtocol, MenuUIProtocol
+from pacframework.presentation.ui.protocols import InventoryUIProtocol, MenuUIProtocol
 
 logger = logging.getLogger(__name__)
 

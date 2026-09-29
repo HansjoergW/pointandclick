@@ -1,9 +1,7 @@
 """Environment Builder assembling GameContext, UI components, and PACGameplayView."""
 
-from __future__ import annotations
-
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from pacframework.core.audio import AudioManager
 from pacframework.core.context import GameContext
@@ -59,10 +57,8 @@ from pacframework.presentation.ui.protocols import (
     MenuUIProtocol,
 )
 from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
+from pacframework.presentation.views.gameplay_view import PACGameplayView
 from pacframework.rendering.animation.lpc import LPCSpriteSheet
-
-if TYPE_CHECKING:
-    from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 logger = logging.getLogger(__name__)
 

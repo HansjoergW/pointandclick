@@ -1,12 +1,8 @@
 """Gameplay control, pause and lifecycle commands."""
 
-from __future__ import annotations
-
 import logging
-from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from pacframework.presentation.commands.base import CommandContext
+from pacframework.presentation.commands.base import CommandContext
 
 logger = logging.getLogger(__name__)
 

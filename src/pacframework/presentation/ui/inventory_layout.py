@@ -1,7 +1,5 @@
 """Inventory slot layout engine and coordinate hit-testing."""
 
-from __future__ import annotations
-
 from collections.abc import Sequence
 
 import arcade

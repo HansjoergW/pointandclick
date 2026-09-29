@@ -1,11 +1,6 @@
 """Save and load commands for presentation persistence."""
 
-from __future__ import annotations
-
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from pacframework.presentation.commands.base import CommandContext
+from pacframework.presentation.commands.base import CommandContext
 
 
 class SaveGameCommand:

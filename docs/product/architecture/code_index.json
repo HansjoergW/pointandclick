@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-28T16:30:15.348294+00:00",
+  "generated_at": "2026-09-29T13:46:28.310400+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -17,7 +17,7 @@
     "src/pacframework/builder/environment_builder.py": {
       "summary": "Environment Builder assembling GameContext, UI components, and PACGameplayView.",
       "layer": "builder",
-      "hash": "sha256:74dca514fce21df7950d832992a061ef61d0da8f4991688bea4603ff227bddfc",
+      "hash": "sha256:53c71cf1ef9934cf59ef2f978c3c63e4571f9de1148fb219c80fda1737e65277",
       "symbols": [
         "GameEnvironmentBuilder"
       ]
@@ -291,7 +291,7 @@
     "src/pacframework/core/events/bus.py": {
       "summary": "Synchronous, strongly-typed publish/subscribe event bus.",
       "layer": "core",
-      "hash": "sha256:9b3616e5718231eba9865462d7b31bd39890b372106fea19ac91275d3c378462",
+      "hash": "sha256:f8113222c55c968c2238e4168a00dec7bcdfa15289c0aaa8f583d4fa4b8842a8",
       "symbols": [
         "EventBus"
       ]
@@ -516,7 +516,7 @@
     "src/pacframework/core/navigation/astar.py": {
       "summary": "A* search routing algorithm and path reconstruction for navigation graphs.",
       "layer": "core",
-      "hash": "sha256:db74bb0b5bf7998c021a00707b437597ae822514fc992386a09bf9f03c99ff21",
+      "hash": "sha256:61d679f2bbbd519a423018a986d13f45e487b4ebd871d9f8fa245feca9574c17",
       "symbols": [
         "reconstruct_path",
         "run_astar_search"
@@ -601,7 +601,7 @@
     "src/pacframework/core/navigation/pathfinding.py": {
       "summary": "Pathfinding orchestrator coordinating walkbox clamping, obstacle avoidance, and A* navigation.",
       "layer": "core",
-      "hash": "sha256:ff2967d0bb0c8a6a437f7ac7722ea4def84fd641c4fb6e8574899aa39fb1c97b",
+      "hash": "sha256:dc50be5f9a0232883c8578ec8378c3cf5d38486eeeba351f2727ecef680da02c",
       "symbols": [
         "clamp_point_outside_obstacles",
         "clamp_point_to_walkbox",
@@ -611,7 +611,7 @@
     "src/pacframework/core/navigation/protocols.py": {
       "summary": "Navigation protocols for decoupling movement controllers from concrete entity classes.",
       "layer": "core",
-      "hash": "sha256:3d67681527ecf93736269eca861a7b6e92835b676f484dec05520ecf191fb374",
+      "hash": "sha256:673af3f4642aef9232a0ed15a0b375b8f342a01a5a7226c52b1e09f891150679",
       "symbols": [
         "NavigableEntity"
       ]
@@ -619,7 +619,7 @@
     "src/pacframework/core/navigation/visibility_graph.py": {
       "summary": "Visibility graph construction, line-of-sight checking, and waypoint smoothing.",
       "layer": "core",
-      "hash": "sha256:7196b46efb361136c21461193a2939f909c62e360c01317dc6dabfb9b321e67c",
+      "hash": "sha256:8669f98da6fcad32dd86d790a56ee4a87d8bc512e8e09bfb0e735a3f7b90c082",
       "symbols": [
         "add_unique_nav_node",
         "build_visibility_graph",
@@ -763,7 +763,7 @@
     "src/pacframework/core/registries/key_mapping.py": {
       "summary": "Key mapping tables, modifier bitmasks, and chord string parsing for input actions.",
       "layer": "core",
-      "hash": "sha256:f098036df438732d78b1e5d36eb0faa102ca269533425db5eb459b32eb3c67d5",
+      "hash": "sha256:81dc6ef37082a88a4c6c90750ffb909c76be6f910740d37ed0affcde02f4028f",
       "symbols": [
         "KeyBinding",
         "MOD_ALT",
@@ -943,7 +943,7 @@
     "src/pacframework/presentation/commands/dispatcher.py": {
       "summary": "Command dispatcher for presentation game commands.",
       "layer": "presentation",
-      "hash": "sha256:e224d0b91bbb64a2499fbb9ce63f61d3b30c37d69238a09efab43dc1c312f36f",
+      "hash": "sha256:e4fc9e77c7f7a8fdddab033c86424f8dd4cb83bd7ef07c69e4864c1bebd778a1",
       "symbols": [
         "CommandDispatcher"
       ]
@@ -951,7 +951,7 @@
     "src/pacframework/presentation/commands/gameplay_control_commands.py": {
       "summary": "Gameplay control, pause and lifecycle commands.",
       "layer": "presentation",
-      "hash": "sha256:1d6b6aa72e032db8c2aff1675f97112657238e96027f1a80504f54f6315d9d0f",
+      "hash": "sha256:ad5fb4b981d5ea866d5b6dfa2aa78af97e74fbc4ac5653736bd54234e816aa65",
       "symbols": [
         "QuitGameCommand",
         "ToggleFullscreenCommand",
@@ -961,7 +961,7 @@
     "src/pacframework/presentation/commands/save_load_commands.py": {
       "summary": "Save and load commands for presentation persistence.",
       "layer": "presentation",
-      "hash": "sha256:c5969cb0712d064ce20f34ce5bf9d42ddb555e5261d4d054f0ad7ee87e72947d",
+      "hash": "sha256:9678cc00e7dde4106065f526a9c2a8f3e0562ca8a38ec5946cf525d4783d7da8",
       "symbols": [
         "CloseModalDialogCommand",
         "LoadGameCommand",
@@ -973,7 +973,7 @@
     "src/pacframework/presentation/commands/scene_commands.py": {
       "summary": "Scene navigation commands for presentation layer.",
       "layer": "presentation",
-      "hash": "sha256:921f2f28deb0f8ad23942cc78299e3ac1d18f1a5ca86e17be60805ca1b1ddf87",
+      "hash": "sha256:f9a446411d1dc3e35d6c1213fed2f8b3d7a598eb3c645a52765b9ba105007056",
       "symbols": [
         "ChangeSceneCommand"
       ]
@@ -1035,7 +1035,7 @@
     "src/pacframework/presentation/coordinators/scene_coordinator.py": {
       "summary": "Coordinator for scene navigation, entrances, camera bounds and initial cutscenes.",
       "layer": "presentation",
-      "hash": "sha256:b3e2aa1b1107582dd72715b9f9f263efd5ea8f7976a2e428b655ea97a5203837",
+      "hash": "sha256:81f6c206b265d216886dc61279a1129915ae104e30ed5532f7463d43cf3dd7a7",
       "symbols": [
         "SceneTransitionCoordinator"
       ]
@@ -1043,7 +1043,7 @@
     "src/pacframework/presentation/coordinators/viewport_coordinator.py": {
       "summary": "Coordinator managing viewports, cameras, and coordinate unprojection.",
       "layer": "presentation",
-      "hash": "sha256:f0d4841e79b7a04426c15abc8d61e17ee006ee942a21cbccda9c25dc7b18cae4",
+      "hash": "sha256:ebd792d324f65158c784c3e3107a4e353cddb1d0843ef026b92f42a406ece157",
       "symbols": [
         "GameplayViewportCoordinator"
       ]
@@ -1051,7 +1051,7 @@
     "src/pacframework/presentation/coordinators/window_coordinator.py": {
       "summary": "Coordinator for window lifecycle, fullscreen toggling, and dialog opening.",
       "layer": "presentation",
-      "hash": "sha256:64b1bcdd797b767fc4f71f019cee8cd05f447ecf1f84ad0d6105f456e573cec3",
+      "hash": "sha256:f72218d8bfb330b8c851a9c4ed614fb59054f7a116bce321e306f627b0836f8f",
       "symbols": [
         "WindowLifecycleCoordinator"
       ]
@@ -1105,7 +1105,7 @@
     "src/pacframework/presentation/ui/hud_visibility_controller.py": {
       "summary": "Controller for HUD bar edge-hover visibility and hysteresis logic.",
       "layer": "presentation",
-      "hash": "sha256:c5e29912dad73ad718657babde5c0aa1d1c87904071e83b8465ef7f8b7300be9",
+      "hash": "sha256:b726af494f7f2e3cea76dfc2813cff285ab14142b2a45cd360a823931cba5583",
       "symbols": [
         "HUDVisibilityController"
       ]
@@ -1113,7 +1113,7 @@
     "src/pacframework/presentation/ui/inventory_layout.py": {
       "summary": "Inventory slot layout engine and coordinate hit-testing.",
       "layer": "presentation",
-      "hash": "sha256:fbcb6783ff122312df30b7eedc89c31776653668370a8879538a4afb476d608b",
+      "hash": "sha256:09c5542f27ca4666962e35de1d8732e16363ff648d33a5d312d4d946566bf2d4",
       "symbols": [
         "InventorySlotLayout"
       ]
@@ -1181,7 +1181,7 @@
     "src/pacframework/presentation/ui/save_slot_card.py": {
       "summary": "Save slot card rendering and layout calculations for save/load dialogs.",
       "layer": "presentation",
-      "hash": "sha256:06dd3b4907af9984a6823b1cc5c8d595082ce2bb7fe3cb15dd88c6a7cfecc24d",
+      "hash": "sha256:4b229a3e44cc6595c737adbcfbb16decf0590a7df9d64afa1b1804d8c2b8121c",
       "symbols": [
         "SaveSlotCardRenderer"
       ]
@@ -1189,7 +1189,7 @@
     "src/pacframework/presentation/ui/scene_debug_renderer.py": {
       "summary": "Debug visualization renderer for scenes (walkboxes, hotspots, obstacles).",
       "layer": "presentation",
-      "hash": "sha256:216686e3693d9dd346b761bf1b24d1b4cf438018fcfbbc93c9ba335f86796b83",
+      "hash": "sha256:d92ffb9dc07e2752981e0807852132ca8d2720a7078ad62a93f3aa71c2677f4a",
       "symbols": [
         "SceneDebugRenderer"
       ]

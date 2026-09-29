@@ -1,17 +1,12 @@
 """Coordinator managing viewports, cameras, and coordinate unprojection."""
 
-from __future__ import annotations
-
 import logging
-from typing import TYPE_CHECKING
 
 import arcade
 
+from pacframework.core.engine.game_config import PACGameConfig
+from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.viewport import ViewportManager, ViewportRect
-
-if TYPE_CHECKING:
-    from pacframework.core.engine.game_config import PACGameConfig
-    from pacframework.presentation.camera_controller import CameraController
 
 logger = logging.getLogger(__name__)
 

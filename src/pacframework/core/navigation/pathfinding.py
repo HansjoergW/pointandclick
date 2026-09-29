@@ -1,7 +1,5 @@
 """Pathfinding orchestrator coordinating walkbox clamping, obstacle avoidance, and A* navigation."""
 
-from __future__ import annotations
-
 import math
 from collections.abc import Sequence
 

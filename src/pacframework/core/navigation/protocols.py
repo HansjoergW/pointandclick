@@ -1,7 +1,5 @@
 """Navigation protocols for decoupling movement controllers from concrete entity classes."""
 
-from __future__ import annotations
-
 from typing import Protocol, runtime_checkable
 
 

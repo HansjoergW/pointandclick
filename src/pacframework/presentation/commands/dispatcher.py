@@ -1,7 +1,5 @@
 """Command dispatcher for presentation game commands."""
 
-from __future__ import annotations
-
 import logging
 
 from pacframework.presentation.commands.base import CommandContext, GameCommand
