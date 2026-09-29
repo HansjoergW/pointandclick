@@ -41,7 +41,7 @@ def test_pac_gameplay_view_camera_setup(default_config: PACGameConfig) -> None:
     """Verify dual camera setup with active window and headless fallback."""
     # 1. Headless instantiation (no window) -> graceful fallback
     arcade.set_window(window=None)
-    view_headless = GameEnvironmentBuilder.build(config=default_config)
+    view_headless = GameEnvironmentBuilder.build_default(config=default_config)
     assert isinstance(view_headless, PACGameplayView)
     assert view_headless.viewport_coordinator.world_camera is None
     assert view_headless.viewport_coordinator.gui_camera is None
@@ -50,7 +50,7 @@ def test_pac_gameplay_view_camera_setup(default_config: PACGameConfig) -> None:
 
     # 2. Windowed instantiation -> cameras created with proper viewport
     win = arcade.Window(width=1280, height=720, visible=False)
-    view_windowed = GameEnvironmentBuilder.build(config=default_config)
+    view_windowed = GameEnvironmentBuilder.build_default(config=default_config)
     win.show_view(new_view=view_windowed)
     view_windowed.viewport_coordinator.setup_cameras()
 
@@ -69,7 +69,7 @@ def test_pac_gameplay_view_mouse_unprojection(default_config: PACGameConfig) -> 
     """Verify mouse click and motion unprojection under scaled/letterboxed windows."""
     # Window with 2x scaling (1280x720) for virtual base (640x360)
     win = arcade.Window(width=1280, height=720, visible=False)
-    view = GameEnvironmentBuilder.build(config=default_config)
+    view = GameEnvironmentBuilder.build_default(config=default_config)
     win.show_view(new_view=view)
     view.viewport_coordinator.setup_cameras()
     view.setup(starting_scene="scene_primary")
@@ -101,7 +101,7 @@ def test_pac_gameplay_view_mouse_unprojection(default_config: PACGameConfig) -> 
 def test_pac_gameplay_view_resize_and_fullscreen(default_config: PACGameConfig) -> None:
     """Verify on_resize recalculates viewports and F11 key triggers toggle."""
     win = arcade.Window(width=1280, height=720, visible=False)
-    view = GameEnvironmentBuilder.build(config=default_config)
+    view = GameEnvironmentBuilder.build_default(config=default_config)
     win.show_view(new_view=view)
     view.viewport_coordinator.setup_cameras()
 
@@ -120,7 +120,7 @@ def test_pac_gameplay_view_resize_and_fullscreen(default_config: PACGameConfig) 
 def test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates(default_config: PACGameConfig) -> None:
     """Verify camera controller updates world_camera position and transforms mouse coordinates during scrolling."""
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build(config=default_config)
+    view = GameEnvironmentBuilder.build_default(config=default_config)
     win.show_view(new_view=view)
     view.viewport_coordinator.setup_cameras()
     view.setup(starting_scene="scene_primary")

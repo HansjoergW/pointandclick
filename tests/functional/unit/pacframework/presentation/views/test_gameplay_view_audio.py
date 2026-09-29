@@ -86,7 +86,7 @@ def test_gameplay_view_audio_preload_on_setup(
     audio_driver: HeadlessAudioDriver,
 ) -> None:
     """Verify PACGameplayView preloads configured sounds into audio driver on setup()."""
-    view = GameEnvironmentBuilder.build(config=audio_game_config, audio=audio_manager)
+    view = GameEnvironmentBuilder.create(config=audio_game_config).with_audio(audio=audio_manager).build()
     assert isinstance(view, PACGameplayView)
     shared_window.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
@@ -105,7 +105,7 @@ def test_gameplay_view_scene_transition_stops_music_if_unconfigured(
     audio_driver: HeadlessAudioDriver,
 ) -> None:
     """Verify scene transition stops/fades out music if the target scene defines no music track."""
-    view = GameEnvironmentBuilder.build(config=audio_game_config, audio=audio_manager)
+    view = GameEnvironmentBuilder.create(config=audio_game_config).with_audio(audio=audio_manager).build()
     shared_window.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
@@ -134,7 +134,7 @@ def test_gameplay_view_fallback_item_plays_failure_sound(
     audio_driver: HeadlessAudioDriver,
 ) -> None:
     """Verify using an invalid item on a hotspot triggers action_failed_sound on SFX bus."""
-    view = GameEnvironmentBuilder.build(config=audio_game_config, audio=audio_manager)
+    view = GameEnvironmentBuilder.create(config=audio_game_config).with_audio(audio=audio_manager).build()
     shared_window.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
@@ -160,7 +160,7 @@ def test_ink_play_jingle_event_with_ducking(
     audio_driver: HeadlessAudioDriver,
 ) -> None:
     """Verify PLAY_JINGLE event triggers SFX and ducking on BGM."""
-    view = GameEnvironmentBuilder.build(config=audio_game_config, audio=audio_manager)
+    view = GameEnvironmentBuilder.create(config=audio_game_config).with_audio(audio=audio_manager).build()
     shared_window.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
@@ -190,7 +190,7 @@ def test_scene_emitters_lifecycle_in_gameplay_view(
     audio_driver: HeadlessAudioDriver,
 ) -> None:
     """Verify scene-level audio emitters are registered, updated, and cleared on scene change."""
-    view = GameEnvironmentBuilder.build(config=audio_game_config, audio=audio_manager)
+    view = GameEnvironmentBuilder.create(config=audio_game_config).with_audio(audio=audio_manager).build()
     shared_window.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
@@ -237,7 +237,7 @@ def test_ink_start_stop_emitter_events(
     from pacframework.core.audio.models import AudioEmitterModel
     from pacframework.core.navigation.geometry import Point
 
-    view = GameEnvironmentBuilder.build(config=audio_game_config, audio=audio_manager)
+    view = GameEnvironmentBuilder.create(config=audio_game_config).with_audio(audio=audio_manager).build()
     shared_window.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 

@@ -49,7 +49,7 @@ def default_config() -> PACGameConfig:
 def test_mouse_motion_hover_bars(default_config: PACGameConfig):
     """Verify hover zones for menu bar and inventory bar dynamically computed."""
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build(config=default_config)
+    view = GameEnvironmentBuilder.build_default(config=default_config)
     assert isinstance(view, PACGameplayView)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
@@ -81,7 +81,7 @@ def test_mouse_motion_hover_bars(default_config: PACGameConfig):
 def test_gameplay_view_draw_and_clicks(default_config: PACGameConfig):
     """Verify draw calls, click routing and key events."""
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build(config=default_config)
+    view = GameEnvironmentBuilder.build_default(config=default_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
@@ -131,7 +131,7 @@ def test_pac_gameplay_view_with_custom_ui_container(default_config: PACGameConfi
     menu_ui = DefaultMenuUI(bar_height=30, screen_width=640, screen_height=360)
     ui_container = UIContainer(dialog_ui=dialog_ui, inventory_ui=inventory_ui, menu_ui=menu_ui)
 
-    view = GameEnvironmentBuilder.build(config=default_config, ui=ui_container)
+    view = GameEnvironmentBuilder.create(config=default_config).with_ui(ui=ui_container).build()
     assert view.ui_manager.get_element_by_type(element_type=DefaultDialogUI) is dialog_ui
     assert view.ui_manager.get_element_by_type(element_type=DefaultInventoryUI) is inventory_ui
     assert view.ui_manager.get_element_by_type(element_type=DefaultMenuUI) is menu_ui
@@ -139,7 +139,7 @@ def test_pac_gameplay_view_with_custom_ui_container(default_config: PACGameConfi
 
 def test_evaluate_condition_variable(default_config: PACGameConfig):
     """Verify variable evaluation against Ink story and inventory state."""
-    view = GameEnvironmentBuilder.build(config=default_config)
+    view = GameEnvironmentBuilder.build_default(config=default_config)
     view.setup(starting_scene="scene_primary")
 
     # Inventory check fallback: has_key_secondary
@@ -153,7 +153,7 @@ def test_pac_gameplay_view_save_and_load_roundtrip(default_config: PACGameConfig
 
     save_mgr = SaveGameManager(save_dir=tmp_path / "view_saves")
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build(config=default_config, save_manager=save_mgr)
+    view = GameEnvironmentBuilder.create(config=default_config).with_save_manager(save_manager=save_mgr).build()
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
@@ -199,7 +199,7 @@ def test_pac_gameplay_view_audio_events_and_menu_sound(default_config: PACGameCo
     audio_mgr = AudioManager(driver=driver)
 
     default_config.audio.ui_click_sound = "sound/ui_click.wav"
-    view = GameEnvironmentBuilder.build(config=default_config, audio=audio_mgr)
+    view = GameEnvironmentBuilder.create(config=default_config).with_audio(audio=audio_mgr).build()
     view.setup(starting_scene="scene_primary")
 
     menu_ui = view.ui_manager.get_element_by_type(element_type=DefaultMenuUI)
@@ -233,7 +233,7 @@ def test_pac_gameplay_view_audio_events_and_menu_sound(default_config: PACGameCo
 
 def test_pac_gameplay_view_pause_behavior(default_config: PACGameConfig):
     """Verify pause dialog modal focus, update suppression, and keyboard toggle."""
-    view = GameEnvironmentBuilder.build(config=default_config)
+    view = GameEnvironmentBuilder.build_default(config=default_config)
     view.setup(starting_scene="scene_primary")
 
     pause_dialog = view.ui_manager.get_element_by_type(element_type=PauseModalUI)
@@ -280,7 +280,7 @@ def test_gameplay_view_cutscene_runner_receives_event(default_config: PACGameCon
     from pacframework.core.navigation.geometry import Point
 
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build(config=default_config)
+    view = GameEnvironmentBuilder.build_default(config=default_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 
@@ -309,7 +309,7 @@ def test_gameplay_view_game_loaded_restores_state(default_config: PACGameConfig)
     from pacframework.rendering.animation import Direction
 
     win = arcade.Window(width=640, height=360, visible=False)
-    view = GameEnvironmentBuilder.build(config=default_config)
+    view = GameEnvironmentBuilder.build_default(config=default_config)
     win.show_view(new_view=view)
     view.setup(starting_scene="scene_primary")
 

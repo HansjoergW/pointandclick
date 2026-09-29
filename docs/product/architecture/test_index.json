@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-28T16:29:26.191798+00:00",
+  "generated_at": "2026-09-29T16:14:38.853385+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -455,7 +455,7 @@
     "tests/functional/integration/game/views/test_gameplay_camera.py": {
       "summary": "Integration tests for camera controller behavior during gameplay and transitions.",
       "category": "integration",
-      "hash": "sha256:e68ff974183efbf9e531a14194239a2b82ef2772b8a5771092ee258347764524",
+      "hash": "sha256:5c414a98cac4397e473dd0df30b769926529c33b3456f952503dbd3fea321c0a",
       "compliance_rules": [],
       "test_cases": [
         "test_camera_zoom_interpolates_during_dialogue",
@@ -465,7 +465,7 @@
     "tests/functional/integration/game/views/test_gameplay_loop.py": {
       "summary": "",
       "category": "integration",
-      "hash": "sha256:fcfcd4790d3c8d97c41e6c7792ade1412f1984afc181b049632eb7063efcbb63",
+      "hash": "sha256:7eeaf7ed6932bd41bc7067449f9c71073cb72bb084ad03f0c8049633d40b0978",
       "compliance_rules": [],
       "test_cases": [
         "test_correct_item_on_door",
@@ -571,7 +571,7 @@
     "tests/functional/presentation/test_dialog_event_pacing.py": {
       "summary": "Tests for dialog pacing and deferred scene transitions.",
       "category": "functional",
-      "hash": "sha256:b144c58c12c6898bc153b619d83529535b0ced733c3cccf96ae7e67aa846d4eb",
+      "hash": "sha256:ea3244435458b1fc128cc33b9dc2ced9fd071ccc72afa9835c5212e940ed1a8b",
       "compliance_rules": [],
       "test_cases": [
         "TestDialogEventPacing",
@@ -644,16 +644,38 @@
         "test_scenery_model_with_layers"
       ]
     },
+    "tests/functional/unit/pacframework/builder/test_context_builder.py": {
+      "summary": "Unit tests for GameContextBuilder.",
+      "category": "unit",
+      "hash": "sha256:4b62bf0895de5b5125d317801e46fd9cd2ec514df882d94906cb469dfc944388",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_config",
+        "test_game_context_builder"
+      ]
+    },
     "tests/functional/unit/pacframework/builder/test_environment_builder.py": {
       "summary": "Unit tests for GameEnvironmentBuilder.",
       "category": "unit",
-      "hash": "sha256:3d3798c19f21e7b00b86150d8a0e9c47fcc992d1df9f2e737161e22dcdeedc2b",
+      "hash": "sha256:92dd84f4583e03d14bed4bae1e4f2882d733e57b9665ec866a4f56f9e982eaac",
       "compliance_rules": [],
       "test_cases": [
         "test_build_context_defaults",
-        "test_build_context_with_overrides",
-        "test_build_gameplay_view",
+        "test_build_context_fluent_chaining",
+        "test_build_gameplay_view_default",
+        "test_build_gameplay_view_fluent_chaining",
         "test_config"
+      ]
+    },
+    "tests/functional/unit/pacframework/builder/test_ui_builder.py": {
+      "summary": "Unit tests for GameUIBuilder.",
+      "category": "unit",
+      "hash": "sha256:fbcecacdbeea3cd13a09baec183716a62b88fdca1cef0c02842538c749179acf",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_config",
+        "test_game_ui_builder",
+        "test_game_ui_builder_with_preassembled_ui"
       ]
     },
     "tests/functional/unit/pacframework/cli/commands/test_info.py": {
@@ -1991,7 +2013,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:7c94e6ae983bba86b6cb60455341844c8bf5cfd72d042a80a2ef187ac2c247b2",
+      "hash": "sha256:ec261c4938dedc45f98e47dc971a5c2ce6c3ad4557cc3abdaf8d2d5c70ac9434",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",
@@ -2008,7 +2030,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_audio.py": {
       "summary": "Unit tests for audio handling in PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:98b016c1825beb6d24dc7b050533a613886dfb499a621f42cf08ea6b251f892d",
+      "hash": "sha256:3a216b1ddf926b4ead047cc271407fa90801e5409a56f7a6bb75d3ea8d35e75e",
       "compliance_rules": [],
       "test_cases": [
         "test_gameplay_view_audio_preload_on_setup",
@@ -2022,7 +2044,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_camera.py": {
       "summary": "Unit tests for PACGameplayView camera and viewport lifecycle and transformations.",
       "category": "unit",
-      "hash": "sha256:afa5b31a54aae0bdb58e8de38425520a9d6e8ec2ff85353cab573ca38b713612",
+      "hash": "sha256:e02a4f99f2e3179b0e252ff109212ae22831cd5fed3a4b3e8eab895cb71bf871",
       "compliance_rules": [],
       "test_cases": [
         "test_pac_gameplay_view_camera_setup",

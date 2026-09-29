@@ -224,7 +224,10 @@ class GameWindow(arcade.Window):
             self.game_config.screen_title,
             fullscreen=self.game_config.fullscreen,
         )
-        self.gameplay_view = GameEnvironmentBuilder.build(config=self.game_config)
+        # Fluent initialization:
+        # self.gameplay_view = GameEnvironmentBuilder(config=self.game_config).build()
+        # Or convenience default:
+        self.gameplay_view = GameEnvironmentBuilder.build_default(config=self.game_config)
 
     def setup(self) -> None:
         self.show_view(self.gameplay_view)

@@ -37,8 +37,8 @@ def test_config() -> PACGameConfig:
 
 
 def test_build_context_defaults(test_config: PACGameConfig):
-    """Verify building a GameContext from config without overrides."""
-    context = GameEnvironmentBuilder.build_context(config=test_config)
+    """Verify building a GameContext from config without overrides using fluent builder."""
+    context = GameEnvironmentBuilder(config=test_config).build_context()
     assert isinstance(context, GameContext)
     assert context.config == test_config
     assert context.scene_manager is not None
@@ -50,16 +50,21 @@ def test_build_context_defaults(test_config: PACGameConfig):
     assert context.event_bus is not None
 
 
-def test_build_context_with_overrides(test_config: PACGameConfig):
-    """Verify building a GameContext with injected overrides."""
+def test_build_context_fluent_chaining(test_config: PACGameConfig):
+    """Verify building a GameContext with fluent chained overrides."""
     mock_player = PlayerCharacterEntity(position=Point(x=100, y=200), animator=MagicMock())
-    context = GameEnvironmentBuilder.build_context(config=test_config, player=mock_player)
+    mock_audio = MagicMock()
+    builder = (
+        GameEnvironmentBuilder.create(config=test_config).with_player(player=mock_player).with_audio(audio=mock_audio)
+    )
+    context = builder.build_context()
     assert context.player == mock_player
+    assert context.audio == mock_audio
 
 
-def test_build_gameplay_view(test_config: PACGameConfig):
-    """Verify GameEnvironmentBuilder produces a wired PACGameplayView."""
-    view = GameEnvironmentBuilder.build(config=test_config)
+def test_build_gameplay_view_default(test_config: PACGameConfig):
+    """Verify GameEnvironmentBuilder produces a wired PACGameplayView via static build_default shortcut."""
+    view = GameEnvironmentBuilder.build_default(config=test_config)
     assert isinstance(view, PACGameplayView)
     assert view.context.config == test_config
     assert view.scene_manager == view.context.scene_manager
@@ -70,3 +75,12 @@ def test_build_gameplay_view(test_config: PACGameConfig):
     assert view.ui_manager is view.presentation.ui_manager
     assert view.hud_controller is view.presentation.hud_controller
     assert view.camera_controller is view.presentation.camera_controller
+
+
+def test_build_gameplay_view_fluent_chaining(test_config: PACGameConfig):
+    """Verify GameEnvironmentBuilder produces a wired PACGameplayView via fluent builder chaining."""
+    mock_player = PlayerCharacterEntity(position=Point(x=150, y=250), animator=MagicMock())
+    view = GameEnvironmentBuilder.create(config=test_config).with_player(player=mock_player).build()
+    assert isinstance(view, PACGameplayView)
+    assert view.player == mock_player
+    assert view.context.player == mock_player

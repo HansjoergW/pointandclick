@@ -55,7 +55,7 @@ class GameWindow(arcade.Window):
             self.game_config.screen_title,
             visible,
         )
-        self.gameplay_view: PACGameplayView = GameEnvironmentBuilder.build(config=self.game_config)
+        self.gameplay_view: PACGameplayView = GameEnvironmentBuilder.build_default(config=self.game_config)
 
     def setup(self) -> None:
         """Initialize and display starting view."""

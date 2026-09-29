@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-29T13:46:28.310400+00:00",
+  "generated_at": "2026-09-29T16:14:38.341882+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -14,12 +14,38 @@
         "__version__"
       ]
     },
+    "src/pacframework/builder/__init__.py": {
+      "summary": "Builder package providing builders for context, UI components, and game environments.",
+      "layer": "builder",
+      "hash": "sha256:cd017945dd767cac8c7464b264071ebdc2e8b34f28dcde1ca0cfd5ccaac5939d",
+      "symbols": [
+        "GameContextBuilder",
+        "GameEnvironmentBuilder",
+        "GameUIBuilder"
+      ]
+    },
+    "src/pacframework/builder/context_builder.py": {
+      "summary": "Context Builder assembling core engine subsystems into a strongly-typed GameContext.",
+      "layer": "builder",
+      "hash": "sha256:740504f61cbcdb4a5c895ee8398d36fbbc14753e769a9a358f72b75c67c2880c",
+      "symbols": [
+        "GameContextBuilder"
+      ]
+    },
     "src/pacframework/builder/environment_builder.py": {
       "summary": "Environment Builder assembling GameContext, UI components, and PACGameplayView.",
       "layer": "builder",
-      "hash": "sha256:53c71cf1ef9934cf59ef2f978c3c63e4571f9de1148fb219c80fda1737e65277",
+      "hash": "sha256:c475b75033bda53f98c10590c2d36c70de9116f137666cad46cd77ce15c79370",
       "symbols": [
         "GameEnvironmentBuilder"
+      ]
+    },
+    "src/pacframework/builder/ui_builder.py": {
+      "summary": "UI Builder assembling game interface components, modal dialogs, and HUD container.",
+      "layer": "builder",
+      "hash": "sha256:6af9709e33aa332b413b9218c6dd94f758aa4019c315406fab923739b3af0418",
+      "symbols": [
+        "GameUIBuilder"
       ]
     },
     "src/pacframework/cli/__init__.py": {
