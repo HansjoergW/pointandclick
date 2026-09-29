@@ -1,15 +1,13 @@
 """Debug visualization renderer for scenes (walkboxes, hotspots, obstacles)."""
 
-from __future__ import annotations
-
 import logging
-from typing import TYPE_CHECKING, Any
 
 import arcade
 
-if TYPE_CHECKING:
-    from pacframework.core.navigation.geometry import Polygon
-    from pacframework.core.scene.scene_manager import SceneManager
+from pacframework.core.interactions.models import HotspotModel
+from pacframework.core.navigation.geometry import Polygon
+from pacframework.core.scene.models import SceneModel
+from pacframework.core.scene.scene_manager import SceneManager
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +37,7 @@ class SceneDebugRenderer:
         cy = sum(p[1] for p in points) / len(points)
         arcade.draw_text("WALKBOX", cx, cy, arcade.color.LIME, 12, anchor_x="center", anchor_y="center")
 
-    def _resolve_hotspot_debug_points(self, *, hotspot: Any) -> list[tuple[float, float]] | None:
+    def _resolve_hotspot_debug_points(self, *, hotspot: HotspotModel) -> list[tuple[float, float]] | None:
         """Resolve absolute coordinates for a hotspot, taking dynamic entity offsets into account."""
         offset_x, offset_y = 0.0, 0.0
         entity = None
@@ -63,7 +61,7 @@ class SceneDebugRenderer:
             (min_x + offset_x, max_y + offset_y),
         ]
 
-    def draw_debug_hotspots(self, *, hotspots: list[Any]) -> None:
+    def draw_debug_hotspots(self, *, hotspots: list[HotspotModel]) -> None:
         """Draw outlines and identifiers for visible hotspots.
 
         Args:
@@ -95,7 +93,7 @@ class SceneDebugRenderer:
                 obs_cy = sum(p[1] for p in obs_points) / len(obs_points)
                 arcade.draw_text("OBSTACLE", obs_cx, obs_cy, arcade.color.RED, 9, anchor_x="center", anchor_y="center")
 
-    def draw_debug(self, *, scene: Any) -> None:
+    def draw_debug(self, *, scene: SceneModel | None) -> None:
         """Render all debug overlays (walkbox, hotspots, obstacles) for the given scene.
 
         Args:

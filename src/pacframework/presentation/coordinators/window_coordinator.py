@@ -1,9 +1,6 @@
 """Coordinator for window lifecycle, fullscreen toggling, and dialog opening."""
 
-from __future__ import annotations
-
 import logging
-from typing import TYPE_CHECKING
 
 import arcade
 
@@ -19,12 +16,10 @@ from pacframework.core.events import (
     ToggleFullscreenRequestedEvent,
     TogglePauseRequestedEvent,
 )
+from pacframework.core.registries.input import InputActionRegistry
+from pacframework.presentation.coordinators.viewport_coordinator import GameplayViewportCoordinator
+from pacframework.presentation.ui.manager import PriorityUIManager
 from pacframework.presentation.ui.pause_dialog import PauseModalUI
-
-if TYPE_CHECKING:
-    from pacframework.core.registries.input import InputActionRegistry
-    from pacframework.presentation.coordinators.viewport_coordinator import GameplayViewportCoordinator
-    from pacframework.presentation.ui.manager import PriorityUIManager
 
 logger = logging.getLogger(__name__)
 

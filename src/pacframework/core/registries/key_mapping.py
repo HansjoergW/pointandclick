@@ -1,8 +1,7 @@
 """Key mapping tables, modifier bitmasks, and chord string parsing for input actions."""
 
-from __future__ import annotations
-
 from dataclasses import dataclass
+from typing import Self
 
 # Standard modifier masks (engine-agnostic bitmasks matching pyglet/arcade conventions)
 MOD_SHIFT: int = 1 << 0
@@ -58,7 +57,7 @@ class KeyBinding:
     modifiers: int = 0
 
     @classmethod
-    def from_str(cls, *, value: str) -> KeyBinding:
+    def from_str(cls, *, value: str) -> Self:
         """Parse key binding from string (e.g. 'ctrl+s', 'f5', 'shift+alt+f1').
 
         Args:

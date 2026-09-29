@@ -1,15 +1,11 @@
 """Save slot card rendering and layout calculations for save/load dialogs."""
 
-from __future__ import annotations
-
 import logging
-from typing import TYPE_CHECKING
 
 import arcade
 
-if TYPE_CHECKING:
-    from pacframework.core.i18n.localization_manager import LocalizationManager
-    from pacframework.core.savegame.models import SaveMetadataModel
+from pacframework.core.i18n.localization_manager import LocalizationManager
+from pacframework.core.savegame.models import SaveMetadataModel
 
 logger = logging.getLogger(__name__)
 

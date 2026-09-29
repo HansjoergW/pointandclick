@@ -1,24 +1,20 @@
 """Coordinator for scene navigation, entrances, camera bounds and initial cutscenes."""
 
-from __future__ import annotations
-
 import logging
-from typing import TYPE_CHECKING, Any
 
+from pacframework.core.engine.game_config import PACGameConfig
 from pacframework.core.events import (
     SceneChangedEvent,
     SceneChangeRequestedEvent,
 )
 from pacframework.core.events.bus import EventBus
+from pacframework.core.narrative.cutscene_runner import CutsceneRunner
 from pacframework.core.navigation.geometry import Dimension, Point
-
-if TYPE_CHECKING:
-    from pacframework.core.engine.game_config import PACGameConfig
-    from pacframework.core.narrative.cutscene_runner import CutsceneRunner
-    from pacframework.core.scene.entities import PlayerCharacterEntity
-    from pacframework.core.scene.scene_manager import SceneManager
-    from pacframework.presentation.camera_controller import CameraController
-    from pacframework.presentation.coordinators.viewport_coordinator import GameplayViewportCoordinator
+from pacframework.core.scene.entities import PlayerCharacterEntity
+from pacframework.core.scene.models import SceneModel
+from pacframework.core.scene.scene_manager import SceneManager
+from pacframework.presentation.camera_controller import CameraController
+from pacframework.presentation.coordinators.viewport_coordinator import GameplayViewportCoordinator
 
 logger = logging.getLogger(__name__)
 
@@ -68,7 +64,7 @@ class SceneTransitionCoordinator:
     def _resolve_spawn_position(
         self,
         *,
-        scene: Any,
+        scene: SceneModel,
         previous_scene: str | None,
         player_pos: Point | None,
     ) -> None:
@@ -91,7 +87,7 @@ class SceneTransitionCoordinator:
             default_pos = Point.model_validate(self.config.player_start_position)
             self.player.set_position(position=default_pos)
 
-    def _configure_camera_bounds_and_target(self, *, scene: Any) -> None:
+    def _configure_camera_bounds_and_target(self, *, scene: SceneModel) -> None:
         """Configure camera boundaries, snapping and tracking target for active scene."""
         if self.camera_controller is None:
             return

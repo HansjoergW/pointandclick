@@ -1,12 +1,7 @@
 """Scene navigation commands for presentation layer."""
 
-from __future__ import annotations
-
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from pacframework.core.navigation.geometry import Point
-    from pacframework.presentation.commands.base import CommandContext
+from pacframework.core.navigation.geometry import Point
+from pacframework.presentation.commands.base import CommandContext
 
 
 class ChangeSceneCommand:

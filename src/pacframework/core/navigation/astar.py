@@ -1,7 +1,5 @@
 """A* search routing algorithm and path reconstruction for navigation graphs."""
 
-from __future__ import annotations
-
 import heapq
 import math
 from collections.abc import Sequence
