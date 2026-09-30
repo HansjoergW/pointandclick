@@ -83,7 +83,7 @@ This workflow is strictly mandatory for any code modifications (except trivial c
    - Log all engineering decisions, file changes, and structural modifications in Section 2 (HOW) of the active task document as they occur.
 4. **Targeted Verification & QA Gate:**
    - **Targeted Test First:** During iterative coding and debugging, run targeted test files or sub-suites (e.g. `poetry run pytest tests/path/to/test.py`) rather than executing the full, monolithic QA suite on every edit. You can also run the fast static pre-flight check via `poetry run python run_qa.py --preflight` to quickly catch formatting, linting, and typing issues.
-   - **Post-Implementation QA Gate:** Once implementation is complete and targeted tests pass, run the full project verification suite: `poetry run python run_qa.py`.
+   - **Post-Implementation QA Gate:** Once implementation is complete and targeted tests pass, run the full project verification suite: `poetry run python run_qa.py`. The runner operates by default in a token-optimized compact mode (<25 lines on pass) with dedicated error diagnostics on failure; the full uncensored raw output is always preserved under `build/qa_last_run.log` for in-depth inspection if needed.
    - Record the exact test results and linting status in Section 3 (QA) of the active task document. Do not complete a task unless all checks pass.
 5. **Documentation Review & Synchronization:**
    - Before archiving the task, evaluate and update the relevant documents under `docs/`:

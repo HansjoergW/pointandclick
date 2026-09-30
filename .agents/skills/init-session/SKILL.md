@@ -55,7 +55,7 @@ Execute the following steps sequentially:
 
 ### Step 4: Verification & Execution Commands
 Verify the essential developer commands:
-- **Full QA Suite:** `poetry run python run_qa.py` (Linter, Formatter, Pyright Typechecker, Pytest with Coverage).
+- **Full QA Suite:** `poetry run python run_qa.py` (Linter, Formatter, Pyright Typechecker, Pytest with Coverage; default compact mode <25 lines, full logs in `build/qa_last_run.log`).
 - **Run Functional Tests:** `poetry run pytest tests/`
 - **Run Demo Game:** `.\run_game.cmd` or run `poetry run python demo_game/src/game/main.py`
 
@@ -73,7 +73,7 @@ After collecting the context, provide a concise, structured status report to the
 - **Codebase Index:** `docs/product/architecture/code_index.json` (automatisch synchronisiert).
 - **Test Codebase Index:** `docs/product/architecture/test_index.json` (automatisch synchronisiert).
 - **Demo Game (`demo_game/`):** Standalone-Referenzspiel.
-- **Qualitätssicherung:** `poetry run python run_qa.py` (Ruff, Pyright, Pytest >90% Coverage).
+- **Qualitätssicherung:** `poetry run python run_qa.py` (Ruff, Pyright, Pytest >90% Coverage; token-optimiert, vollständiges Log in `build/qa_last_run.log`).
 - **Aktive Token- & AST-Direktive:** Code-, Test- und Symbol-Inspektionen erfolgen zwingend über `inspect_ast.py`, `code_index.json` und `test_index.json` (kein exploratives `view_file` auf Python-Dateien >200 Zeilen).
 
 **Kürzlich erledigte Tasks (Archiv):**

@@ -40,6 +40,7 @@ Before writing any code:
 ### 4. Verify via Quality Gate (Section III: QA)
 - Set the task status to `VALIDATING`.
 - Run the full project verification suite: `poetry run python run_qa.py` (Linter, Formatter, Pyright Typechecker, Pytest with Coverage).
+- `run_qa.py` runs by default in a token-optimized compact mode (<25 lines on full pass) and renders parsed high-signal error diagnostics if a check fails. The complete unbuffered raw output is always stored in `build/qa_last_run.log`.
 - Run the compliance checks to ensure layer boundaries and guidelines are respected.
 - Copy the successful test output directly into Section III.3.
 - If verification fails, set the status back to `IN_PROGRESS`, fix the issues using targeted testing, and re-run.
