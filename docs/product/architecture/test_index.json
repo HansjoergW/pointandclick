@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-29T16:14:38.853385+00:00",
+  "generated_at": "2026-09-30T14:12:38.498937+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2203,6 +2203,23 @@
         "test_validate_i18n_parity_errors",
         "test_validate_i18n_parity_success",
         "test_validate_ink_knots"
+      ]
+    },
+    "tests/scripts/test_run_qa.py": {
+      "summary": "Unit tests for run_qa.py output parsers, CheckResult data model, and runner flags.",
+      "category": "scripts",
+      "hash": "sha256:c507b7f6600425e0d644a6cbc55ff9e275806b23fb03fe8644594a99abd098da",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_check_result_defaults",
+        "test_parse_coverage_output_below_threshold",
+        "test_parse_pyright_output_clean",
+        "test_parse_pyright_output_errors",
+        "test_parse_pytest_output_clean",
+        "test_parse_pytest_output_failures",
+        "test_parse_ruff_output_empty_or_clean",
+        "test_parse_ruff_output_formatting_violations",
+        "test_parse_ruff_output_lint_violations"
       ]
     },
     "tests/skills/test_analyze_task_efficiency.py": {
