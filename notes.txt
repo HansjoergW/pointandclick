@@ -5,7 +5,8 @@ next steps:
 
 - Featureübersicht
 
-- optimieren output von runqa, so dass einfacher und kompakter  für Agent zum lesen
+- braucht es für den analyze efficiency task noch weitere Metriken? z.B. Anzahl neuer Zeilen und gelöschter Zeilen. Oder die Anzahl der DAteien, die verändert wurden.
+  Evtl. könnte man so noch Ratios berechnen (Toolzugriff pro Veränderung, oder Anzahl gelesene Zeilen über read_file pro veränderte Zeilen.)
 
 Sonst:
 
