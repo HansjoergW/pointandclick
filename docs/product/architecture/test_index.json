@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-30T14:12:38.498937+00:00",
+  "generated_at": "2026-10-01T17:04:29.405757+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2239,6 +2239,16 @@
         "test_transcript_analyzer_handles_missing_and_corrupt_files"
       ]
     },
+    "tests/skills/test_analyze_task_efficiency_churn.py": {
+      "summary": "Unit tests for code churn, ratios, and precision metrics in analyze-task-efficiency.",
+      "category": "skills",
+      "hash": "sha256:3489f1b5a59eddf057d1128fe3785ad3d067d6d53c82b240c4d4181af786e2b5",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_code_churn_and_precision_metrics",
+        "test_zero_churn_and_failed_edits_safety"
+      ]
+    },
     "tests/skills/test_inspect_ast.py": {
       "summary": "Functional tests for .agents/skills/inspect-ast/scripts/inspect_ast.py.",
       "category": "skills",
@@ -2264,6 +2274,16 @@
       "test_cases": [
         "test_refactor_symbol_script_apply",
         "test_refactor_symbol_script_dry_run"
+      ]
+    },
+    "tests/skills/test_table_manager.py": {
+      "summary": "Unit tests for TableManager and incremental task efficiency caching.",
+      "category": "skills",
+      "hash": "sha256:1ddcca041640e9b5badc0e58e83d9cb9c779065eeea0dc40f6bf2420b92d1c1c",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_measure_working_tree_codebase",
+        "test_table_manager_record_and_render"
       ]
     }
   }

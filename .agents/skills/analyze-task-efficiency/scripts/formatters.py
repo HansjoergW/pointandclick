@@ -75,6 +75,23 @@ def _format_churn_and_precision_section(*, rep: TaskEfficiencyReport) -> list[st
         ),
         "",
     ]
+    if rep.codebase_size:
+        cs = rep.codebase_size
+        lines.append("### Codebase Size Snapshot")
+        lines.append(
+            f"  - **src/:** {cs.get('src_files', 0)} modules, {cs.get('src_lines', 0)} LOC "
+            f"(Ø {cs.get('src_avg_lines_per_module', 0.0)} lines/module)"
+        )
+        lines.append(
+            f"  - **tests/functional/:** {cs.get('test_files', 0)} modules, {cs.get('test_lines', 0)} LOC "
+            f"(Ø {cs.get('test_avg_lines_per_module', 0.0)} lines/module)"
+        )
+        lines.append(
+            f"  - **Total Code Lines:** {cs.get('total_code_lines', 0)} LOC "
+            f"(Test/Code Ratio: {cs.get('test_to_code_ratio', 0.0)})"
+        )
+        lines.append("")
+
     return lines
 
 

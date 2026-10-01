@@ -15,6 +15,7 @@ if str(SCRIPT_DIR) not in sys.path:
 from formatters import format_report_json, format_report_markdown  # noqa: E402
 from log_parser import TranscriptAnalyzer, clean_arg_value  # noqa: E402
 from models import FileInspectionStat, TaskEfficiencyReport  # noqa: E402
+from table_manager import TableManager  # noqa: E402
 
 
 def find_archive_path(*, archive_dir: Path, task_id: str) -> Path | None:
@@ -93,7 +94,17 @@ def parse_args(*, argv: list[str]) -> argparse.Namespace:
     group.add_argument("--task", type=str, help="Specific task ID to analyze (e.g. TASK-119)")
     group.add_argument("--recent", type=int, help="Analyze the last N archived tasks (e.g. 5)")
     group.add_argument("--all", action="store_true", help="Analyze all archived tasks")
+    group.add_argument(
+        "--sync-table",
+        action="store_true",
+        help="Incrementally sync task_efficiency_index.json and task_efficiency_table.md",
+    )
 
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Force recomputation of all tasks when syncing table",
+    )
     parser.add_argument(
         "--archive-dir",
         type=Path,
@@ -144,6 +155,13 @@ def main(*, argv: list[str] | None = None) -> int:
     if not archive_dir.exists():
         sys.stderr.write(f"Archive directory not found: {archive_dir}\n")
         return 1
+
+    if args.sync_table:
+        repo_root = Path.cwd()
+        mgr = TableManager(repo_root=repo_root)
+        count = mgr.sync_all(force=args.force)
+        print(f"Synced {count} tasks into table: {mgr.table_path}")
+        return 0
 
     targets = _resolve_target_archives(args=args, archive_dir=archive_dir)
     if not targets:

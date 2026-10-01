@@ -1,0 +1,285 @@
+"""Table and index manager for incremental task efficiency caching and markdown reporting."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+
+from codebase_metrics import measure_git_commit_codebase, measure_working_tree_codebase
+from log_parser import TranscriptAnalyzer
+from models import TaskEfficiencyReport
+
+
+class TableManager:
+    """Manages incremental task metrics indexing and markdown table generation."""
+
+    def __init__(self, *, repo_root: Path) -> None:
+        """Initialize TableManager with repository root.
+
+        Args:
+            repo_root: Root path of git repository.
+        """
+        self.repo_root = repo_root
+        self.reports_dir = repo_root / "docs" / "engineering" / "reports"
+        self.index_path = self.reports_dir / "task_efficiency_index.json"
+        self.table_path = self.reports_dir / "task_efficiency_table.md"
+        self.archive_dir = repo_root / "docs" / "engineering" / "tasks" / "archive"
+
+    def load_index(self) -> dict[str, dict[str, Any]]:
+        """Load persistent index from JSON file or return empty dict.
+
+        Returns:
+            Dictionary mapping task_id to report dict.
+        """
+        if not self.index_path.exists():
+            return {}
+        try:
+            data = json.loads(self.index_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except (json.JSONDecodeError, OSError):
+            pass
+        return {}
+
+    def save_index(self, *, index: dict[str, dict[str, Any]]) -> None:
+        """Save index to JSON file.
+
+        Args:
+            index: Dictionary mapping task_id to report dict.
+        """
+        self.reports_dir.mkdir(parents=True, exist_ok=True)
+        self.index_path.write_text(json.dumps(index, indent=2), encoding="utf-8")
+
+    def _resolve_task_title(self, *, task_id: str) -> str:
+        """Extract title from archived or active task markdown file.
+
+        Args:
+            task_id: Task identifier (e.g. TASK-119).
+
+        Returns:
+            Task title string.
+        """
+        import re
+
+        for search_dir in (self.archive_dir, self.repo_root / "docs" / "engineering" / "tasks" / "active"):
+            for p in search_dir.glob(f"*{task_id}*.md"):
+                try:
+                    content = p.read_text(encoding="utf-8")
+                    m = re.search(r"^title:\s*(.+)$", content, re.MULTILINE)
+                    if m:
+                        return m.group(1).strip()
+                except OSError:
+                    pass
+        return task_id
+
+    def _resolve_archive_commit_info(self, *, task_id: str) -> tuple[str | None, str | None]:
+        """Find the git commit hash and commit ISO timestamp where the task archive was created.
+
+        Args:
+            task_id: Task identifier (e.g. TASK-119).
+
+        Returns:
+            Tuple of (commit_hash, commit_iso_timestamp).
+        """
+        import subprocess
+
+        res = subprocess.run(
+            ["git", "log", "-n", "1", "--format=%H|%cI", "--", f"*{task_id}*logs.zip"],
+            cwd=self.repo_root,
+            capture_output=True,
+            check=False,
+        )
+        if res.returncode == 0 and res.stdout:
+            stdout_str = res.stdout.decode("utf-8", errors="replace").strip()
+            if stdout_str and "|" in stdout_str:
+                chash, ctime = stdout_str.split("|", 1)
+                return chash.strip(), ctime.strip()
+            if stdout_str:
+                return stdout_str, None
+        return None, None
+
+    def record_task_report(
+        self,
+        *,
+        report: TaskEfficiencyReport,
+        codebase_override: dict[str, Any] | None = None,
+        commit_hash: str | None = None,
+        commit_timestamp: str | None = None,
+        task_title: str | None = None,
+    ) -> None:
+        """Record or update a single task report in the index and regenerate markdown table.
+
+        Args:
+            report: Populated TaskEfficiencyReport.
+            codebase_override: Optional precomputed codebase size dict.
+            commit_hash: Optional commit hash override.
+            commit_timestamp: Optional commit timestamp override.
+            task_title: Optional task title override.
+        """
+        index = self.load_index()
+        rep_dict = asdict(report)
+
+        if codebase_override is not None:
+            rep_dict["codebase_size"] = codebase_override
+        elif not rep_dict.get("codebase_size"):
+            # If not provided, measure working tree
+            cm = measure_working_tree_codebase(repo_root=self.repo_root)
+            rep_dict["codebase_size"] = asdict(cm)
+
+        # Populate commit and title metadata
+        if task_title:
+            rep_dict["task_title"] = task_title
+        elif "task_title" not in rep_dict or not rep_dict["task_title"]:
+            rep_dict["task_title"] = self._resolve_task_title(task_id=report.task_id)
+
+        if commit_hash:
+            rep_dict["commit_hash"] = commit_hash
+        if commit_timestamp:
+            rep_dict["commit_timestamp"] = commit_timestamp
+
+        if not rep_dict.get("commit_hash") or not rep_dict.get("commit_timestamp"):
+            c_hash, c_time = self._resolve_archive_commit_info(task_id=report.task_id)
+            if c_hash and not rep_dict.get("commit_hash"):
+                rep_dict["commit_hash"] = c_hash
+            if c_time and not rep_dict.get("commit_timestamp"):
+                rep_dict["commit_timestamp"] = c_time
+
+        index[report.task_id] = rep_dict
+        self.save_index(index=index)
+        self.render_markdown_table(index=index)
+
+    def sync_all(self, *, force: bool = False) -> int:
+        """Scan archives and incrementally populate missing tasks in index.
+
+        Args:
+            force: Recompute all tasks even if already in index.
+
+        Returns:
+            Count of newly added/updated tasks.
+        """
+        index = self.load_index()
+        all_zips = list(self.archive_dir.glob("TASK-*-logs.zip"))
+
+        def _sort_key(p: Path) -> int:
+            import re
+
+            m = re.search(r"TASK-(\d+)", p.name)
+            return int(m.group(1)) if m else 0
+
+        all_zips.sort(key=_sort_key)
+        updated_count = 0
+
+        for zip_path in all_zips:
+            analyzer = TranscriptAnalyzer(archive_path=zip_path)
+            task_id = analyzer.task_id
+
+            if not force and task_id in index:
+                continue
+
+            rep = analyzer.analyze()
+            if not rep:
+                continue
+
+            # Resolve codebase size at archive commit or working tree
+            c_hash, c_time = self._resolve_archive_commit_info(task_id=task_id)
+            if c_hash:
+                cm = measure_git_commit_codebase(repo_root=self.repo_root, commit_hash=c_hash)
+            else:
+                cm = measure_working_tree_codebase(repo_root=self.repo_root)
+
+            rep_dict = asdict(rep)
+            rep_dict["codebase_size"] = asdict(cm)
+            rep_dict["task_title"] = self._resolve_task_title(task_id=task_id)
+            rep_dict["commit_hash"] = c_hash or ""
+            rep_dict["commit_timestamp"] = c_time or ""
+
+            index[task_id] = rep_dict
+            updated_count += 1
+
+        self.save_index(index=index)
+        self.render_markdown_table(index=index)
+        return updated_count
+
+    def render_markdown_table(self, *, index: dict[str, dict[str, Any]]) -> str:
+        """Render markdown table from index and write to table_path.
+
+        Args:
+            index: Dictionary mapping task_id to report dict.
+
+        Returns:
+            Rendered markdown string.
+        """
+
+        def _sort_by_completion(tid: str) -> tuple[str, int]:
+            import re
+
+            row = index.get(tid, {})
+            c_time = str(row.get("commit_timestamp") or "")
+            m = re.search(r"(\d+)", tid)
+            t_num = int(m.group(1)) if m else 0
+            # Sort primary by ISO commit timestamp descending, fallback to task number
+            return c_time, t_num
+
+        sorted_task_ids = sorted(index.keys(), key=_sort_by_completion, reverse=True)
+
+        lines: list[str] = [
+            "---",
+            "id: DOC-TASK-EFFICIENCY-GROWTH-TABLE",
+            "title: Task Execution Efficiency and Codebase Growth Table",
+            "type: general",
+            "status: approved",
+            "description: Chronological and cumulative metrics index tracking task execution efficiency, code churn, and codebase growth.",
+            "tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-audit]",
+            "---",
+            "",
+            "# Task Efficiency & Codebase Growth Table",
+            "",
+            f"Total Tasks Tracked: **{len(sorted_task_ids)}** (Chronologically sorted by completion date)",
+            "",
+            (
+                "| Date | Task | Title | Steps | Tools | Added | Deleted | Net | "
+                "Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |"
+            ),
+            (
+                "| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |"
+            ),
+        ]
+
+        for tid in sorted_task_ids:
+            row = index[tid]
+            raw_date = str(row.get("commit_timestamp") or "")
+            date_str = raw_date[:10] if len(raw_date) >= 10 else "-"
+            title = str(row.get("task_title") or tid)
+            # Truncate title if overly long for clean markdown tables
+            if len(title) > 40:
+                title = f"{title[:37]}..."
+
+            steps = f"{row.get('total_steps', 0)} ({row.get('user_turns', 0)}/{row.get('planner_turns', 0)})"
+            tools = row.get("total_tool_calls", 0)
+
+            added = f"+{row.get('lines_added', 0)}"
+            deleted = f"-{row.get('lines_deleted', 0)}"
+            net = row.get("net_lines_changed", 0)
+            net_str = f"+{net}" if net >= 0 else str(net)
+            rw = f"{row.get('read_to_write_ratio', 0.0):.1f}:1"
+            re_edits = row.get("re_edited_files_count", 0)
+
+            cs = row.get("codebase_size", {})
+            src_str = f"{cs.get('src_files', 0)} ({cs.get('src_lines', 0)})"
+            test_str = f"{cs.get('test_files', 0)} ({cs.get('test_lines', 0)})"
+
+            chash = str(row.get("commit_hash") or "")
+            chash_short = f"`{chash[:7]}`" if chash else "-"
+
+            lines.append(
+                f"| {date_str} | `{tid}` | {title} | {steps} | {tools} | {added} | {deleted} | {net_str} | "
+                f"{rw} | {re_edits} | {src_str} | {test_str} | {chash_short} |"
+            )
+
+        lines.append("")
+        content = "\n".join(lines)
+        self.reports_dir.mkdir(parents=True, exist_ok=True)
+        self.table_path.write_text(content, encoding="utf-8")
+        return content

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 
 @dataclass
@@ -47,3 +48,6 @@ class TaskEfficiencyReport:
     effort_to_churn_ratio: float = 0.0
     re_edited_files_count: int = 0
     failed_edits_count: int = 0
+
+    # Codebase Size Metrics
+    codebase_size: dict[str, Any] = field(default_factory=dict)
