@@ -5,8 +5,9 @@ next steps:
 
 - Featureübersicht
 
-- braucht es für den analyze efficiency task noch weitere Metriken? z.B. Anzahl neuer Zeilen und gelöschter Zeilen. Oder die Anzahl der Dateien, die verändert wurden.
-  Evtl. könnte man so noch Ratios berechnen (Toolzugriff pro Veränderung, oder Anzahl gelesene Zeilen über read_file pro veränderte Zeilen.)
+- brauchen wir noch tests, die prüfen, ob tools richtig konfigurert sind, so dass die entsprechenden Guidlines wriklich geprüft werden?
+
+- wir müssten eventuell noch reine "Optimierungs" Task aus der Grafik ausblenden könnnen, weil bei diesem Code kein Index /AST Parser existiert.
 
 Sonst:
 
