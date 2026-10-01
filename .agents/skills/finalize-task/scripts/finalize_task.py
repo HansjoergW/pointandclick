@@ -263,6 +263,25 @@ def finalize_task(
     else:
         target_task_file.write_text(updated_content, encoding="utf-8")
 
+    # Step 3b: Update task efficiency metrics and reports table
+    print("📊 Updating task efficiency index and summary table...")
+    try:
+        eff_script_dir = repo_root / ".agents" / "skills" / "analyze-task-efficiency" / "scripts"
+        if str(eff_script_dir) not in sys.path:
+            sys.path.insert(0, str(eff_script_dir))
+        from log_parser import TranscriptAnalyzer
+        from table_manager import TableManager
+
+        if target_zip_file.exists():
+            analyzer = TranscriptAnalyzer(archive_path=target_zip_file)
+            report = analyzer.analyze()
+            if report:
+                table_mgr = TableManager(repo_root=repo_root)
+                table_mgr.record_task_report(report=report)
+                print(f"✅ Updated efficiency table: {table_mgr.table_path.relative_to(repo_root)}")
+    except Exception as exc:
+        print(f"⚠️ Warning: Could not update task efficiency table: {exc}")
+
     # Step 4: Git stage & commit archive
     print("📌 Staging task archive files in git...")
     run_git_cmd(["add", str(target_task_file.relative_to(repo_root))])
@@ -270,6 +289,14 @@ def finalize_task(
         run_git_cmd(["add", str(target_zip_file.relative_to(repo_root))])
     if task_file.resolve() != target_task_file.resolve():
         run_git_cmd(["add", "-u", str(task_file.parent.relative_to(repo_root))])
+
+    # Stage updated reports if generated
+    rep_index = repo_root / "docs" / "engineering" / "reports" / "task_efficiency_index.json"
+    rep_table = repo_root / "docs" / "engineering" / "reports" / "task_efficiency_table.md"
+    if rep_index.exists():
+        run_git_cmd(["add", str(rep_index.relative_to(repo_root))])
+    if rep_table.exists():
+        run_git_cmd(["add", str(rep_table.relative_to(repo_root))])
 
     # Check if there are staged changes for archiving
     status_res = run_git_cmd(["diff", "--cached", "--name-only"])
