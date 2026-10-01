@@ -295,4 +295,19 @@ class TableManager:
         content = "\n".join(lines)
         self.reports_dir.mkdir(parents=True, exist_ok=True)
         self.table_path.write_text(content, encoding="utf-8")
+
+        # Automatically update the interactive HTML dashboard as well
+        try:
+            scripts_dir = self.repo_root / "scripts"
+            if str(scripts_dir) not in sys.path:
+                sys.path.insert(0, str(scripts_dir))
+            from generate_efficiency_dashboard import generate_dashboard_html
+
+            generate_dashboard_html(
+                index_path=self.index_path,
+                out_html=self.reports_dir / "task_efficiency_dashboard.html",
+            )
+        except Exception:
+            pass
+
         return content
