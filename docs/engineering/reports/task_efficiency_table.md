@@ -9,7 +9,7 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **113** (Chronologically sorted by completion date)
+Total Tasks Tracked: **114** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -126,3 +126,4 @@ Total Tasks Tracked: **113** (Chronologically sorted by completion date)
 | 2026-07-26 | `TASK-008` | Provide Background & Foreground Place... | 404 (20/202) | 183 | +53 | -21 | +32 | 23.5:1 | 11 | 15 (535) | 5 (124) | `2cf6e65` |
 | 2026-07-26 | `TASK-007` | Implement InkRunner Class | 348 (19/174) | 156 | +47 | -19 | +28 | 25.8:1 | 10 | 15 (535) | 5 (124) | `09b3baf` |
 | 2026-07-26 | `TASK-006` | Ink Parser Library Installation & Setup | 150 (8/74) | 67 | +20 | -7 | +13 | 35.2:1 | 3 | 15 (418) | 5 (93) | `79006ca` |
+| - | `TASK-141` | Extend Task Efficiency Audit with Cod... | 467 (13/226) | 209 | +63 | -40 | +23 | 46.8:1 | 10 | 140 (16282) | 138 (11947) | - |
