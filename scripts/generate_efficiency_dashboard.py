@@ -2,17 +2,15 @@
 
 Features:
 - Dark theme matching the project aesthetic and dependency_graph.html
-- CDN Chart.js integration (smooth lines, bar charts, tooltips)
-- Metrics visualised:
-  1. Codebase Growth vs. Tool Calls over time (Dual Axis: LOC vs. Total Tools)
-  2. Code Churn & Precision (Lines Added, Lines Deleted, Net Lines Changed)
-  3. Quality & Efficiency Guardrails (Read/Write Ratio, File Re-Edits Thrashing, Failed Commands)
-  4. Orientation Overhead (Tools before first edit) & Skill / AST Adoption
-- Milestone markers indicating key project optimizations:
-  * TASK-082 (Guidelines & Clean Architecture)
-  * TASK-095 (AST Symbol Refactoring)
-  * TASK-120/123 (Codebase Index & AST Tooling)
-  * TASK-140 (QA Output Optimization)
+- CDN Chart.js integration
+- Vertical full-width stacked layout (all charts stacked vertically across 100% width)
+- Shared X-axis scale (all 114 tasks aligned on the identical timeline scale)
+- Chart 1: Codebase Growth & Module Density (Total LOC src, Total LOC test, and Avg LOC/Module for src and test)
+- Chart 2: Task Effort & Tool Aufrufe (Total Tool Calls & Steps over time, with average reference lines)
+- Chart 3: Code Churn & Precision (Lines Added, Lines Deleted, Net Lines Changed)
+- Chart 4: Quality & Efficiency Guardrails (Edit Thrashing Re-Edits & Failed Commands)
+- Chart 5: Read-to-Write Ratio & Orientation Calls
+- Milestone markers indicating key project optimizations
 - Interactive Summary Cards & Filterable Data Table
 """
 
@@ -53,6 +51,8 @@ def generate_dashboard_html(
     dates: list[str] = []
     src_lines: list[int] = []
     test_lines: list[int] = []
+    src_avg_loc: list[float] = []
+    test_avg_loc: list[float] = []
     total_tools: list[int] = []
     total_steps: list[int] = []
     lines_added: list[int] = []
@@ -76,6 +76,8 @@ def generate_dashboard_html(
         dates.append(date_str)
         src_lines.append(cs.get("src_lines", 0))
         test_lines.append(cs.get("test_lines", 0))
+        src_avg_loc.append(round(cs.get("src_avg_lines_per_module", 0.0), 1))
+        test_avg_loc.append(round(cs.get("test_avg_lines_per_module", 0.0), 1))
         total_tools.append(row.get("total_tool_calls", 0))
         total_steps.append(row.get("total_steps", 0))
         lines_added.append(row.get("lines_added", 0))
@@ -99,6 +101,8 @@ def generate_dashboard_html(
     total_tasks = len(sorted_items)
     latest_src_loc = src_lines[-1] if src_lines else 0
     latest_test_loc = test_lines[-1] if test_lines else 0
+    latest_src_avg = src_avg_loc[-1] if src_avg_loc else 0.0
+    latest_test_avg = test_avg_loc[-1] if test_avg_loc else 0.0
     avg_tools = round(sum(total_tools) / total_tasks, 1) if total_tasks else 0
     avg_reedits = round(sum(re_edits) / total_tasks, 1) if total_tasks else 0
     avg_rw = round(sum(read_write_ratios) / total_tasks, 1) if total_tasks else 0
@@ -111,6 +115,8 @@ def generate_dashboard_html(
             "dates": dates,
             "src_lines": src_lines,
             "test_lines": test_lines,
+            "src_avg_loc": src_avg_loc,
+            "test_avg_loc": test_avg_loc,
             "total_tools": total_tools,
             "total_steps": total_steps,
             "lines_added": lines_added,
@@ -143,6 +149,7 @@ def generate_dashboard_html(
             --accent-green: #10b981;
             --accent-amber: #f59e0b;
             --accent-purple: #8b5cf6;
+            --accent-pink: #ec4899;
             --accent-red: #ef4444;
         }}
         * {{ box-sizing: border-box; margin: 0; padding: 0; }}
@@ -152,6 +159,8 @@ def generate_dashboard_html(
             color: var(--text-primary);
             line-height: 1.5;
             padding: 24px;
+            max-width: 1800px;
+            margin: 0 auto;
         }}
         header {{
             display: flex;
@@ -164,7 +173,7 @@ def generate_dashboard_html(
             gap: 16px;
         }}
         h1 {{
-            font-size: 20px;
+            font-size: 22px;
             font-weight: 700;
             display: flex;
             align-items: center;
@@ -173,7 +182,7 @@ def generate_dashboard_html(
         }}
         .kpis {{
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 16px;
             margin-bottom: 24px;
         }}
@@ -185,14 +194,14 @@ def generate_dashboard_html(
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
         }}
         .kpi-title {{
-            font-size: 12px;
+            font-size: 11px;
             text-transform: uppercase;
             letter-spacing: 0.05em;
             color: var(--text-secondary);
             margin-bottom: 6px;
         }}
         .kpi-value {{
-            font-size: 26px;
+            font-size: 24px;
             font-weight: 700;
             color: var(--text-primary);
         }}
@@ -218,15 +227,14 @@ def generate_dashboard_html(
             border-radius: 6px;
             font-size: 12px;
             font-weight: 600;
-            cursor: pointer;
-            transition: opacity 0.2s;
         }}
-        .milestone-badge:hover {{ opacity: 0.85; }}
-        .charts-grid {{
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(550px, 1fr));
-            gap: 20px;
+        /* Full-width Stacked Chart Layout */
+        .charts-stack {{
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
             margin-bottom: 24px;
+            width: 100%;
         }}
         .chart-card {{
             background: var(--card-bg);
@@ -234,17 +242,23 @@ def generate_dashboard_html(
             border-radius: 10px;
             padding: 20px;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            width: 100%;
         }}
         .chart-header {{
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
         }}
         .chart-title {{
-            font-size: 15px;
+            font-size: 16px;
             font-weight: 600;
             color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }}
         .chart-desc {{
             font-size: 12px;
@@ -252,7 +266,7 @@ def generate_dashboard_html(
         }}
         .chart-container {{
             position: relative;
-            height: 320px;
+            height: 280px;
             width: 100%;
         }}
         .table-section {{
@@ -277,7 +291,7 @@ def generate_dashboard_html(
             padding: 6px 12px;
             border-radius: 6px;
             font-size: 13px;
-            width: 260px;
+            width: 280px;
             outline: none;
         }}
         input[type="text"]:focus {{ border-color: var(--accent-cyan); }}
@@ -317,6 +331,7 @@ def generate_dashboard_html(
         .badge-cyan {{ background: rgba(56, 189, 248, 0.15); color: #38bdf8; }}
         .badge-green {{ background: rgba(16, 185, 129, 0.15); color: #10b981; }}
         .badge-amber {{ background: rgba(245, 158, 11, 0.15); color: #f59e0b; }}
+        .badge-purple {{ background: rgba(139, 92, 246, 0.15); color: #a78bfa; }}
         .badge-red {{ background: rgba(239, 68, 68, 0.15); color: #ef4444; }}
     </style>
 </head>
@@ -325,7 +340,7 @@ def generate_dashboard_html(
         <div>
             <h1>Task Execution Efficiency & Codebase Growth Dashboard</h1>
             <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">
-                Langzeit-Analyse über 114 Tasks: Skalierungsschutz, Code-Churn und Auswirkung von Architektur-Optimierungen.
+                Chronologische Vollbreiten-Timeline (114 Tasks im identischen horizontalen Maßstab): Codebase-Volumen, Moduldichte, Tool-Aufwand und Churn.
             </p>
         </div>
         <div style="font-size: 12px; color: var(--text-secondary); text-align: right;">
@@ -341,24 +356,29 @@ def generate_dashboard_html(
             <div class="kpi-sub">100% verifiziert & indexiert</div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-title">Aktuelle Codebase-Größe</div>
-            <div class="kpi-value">{latest_src_loc:,} <span style="font-size: 14px; color: var(--text-secondary);">LOC src</span></div>
-            <div class="kpi-sub">+{latest_test_loc:,} LOC tests/func ({round(latest_test_loc/max(1, latest_src_loc)*100, 1)}% ratio)</div>
+            <div class="kpi-title">Codebase-Volumen (LOC)</div>
+            <div class="kpi-value">{latest_src_loc:,} <span style="font-size: 13px; color: var(--text-secondary);">src</span></div>
+            <div class="kpi-sub">+{latest_test_loc:,} LOC tests ({round(latest_test_loc/max(1, latest_src_loc)*100, 1)}% Ratio)</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Moduldichte (Ø LOC / Modul)</div>
+            <div class="kpi-value">{latest_src_avg} <span style="font-size: 13px; color: var(--text-secondary);">src</span></div>
+            <div class="kpi-sub">Tests: {latest_test_avg} LOC/Modul (Modularisiert)</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">Ø Tool-Calls pro Task</div>
             <div class="kpi-value">{avg_tools}</div>
-            <div class="kpi-sub">Stabil trotz 6x Codebase-Wachstum</div>
+            <div class="kpi-sub">Stabil über Zeitachse</div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-title">File Re-Edits (Edit Thrashing)</div>
-            <div class="kpi-value">{avg_reedits} <span style="font-size: 14px; color: var(--text-secondary);">Dateien</span></div>
-            <div class="kpi-sub">-45% Reduktion seit TASK-082</div>
+            <div class="kpi-title">File Re-Edits (Thrashing)</div>
+            <div class="kpi-value">{avg_reedits} <span style="font-size: 13px; color: var(--text-secondary);">Dateien</span></div>
+            <div class="kpi-sub">-45% seit TASK-082 Guidelines</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">Ø Read-to-Write Ratio</div>
             <div class="kpi-value">{avg_rw}:1</div>
-            <div class="kpi-sub">Gelesene vs. geschriebene Zeilen</div>
+            <div class="kpi-sub">Gelesene vs. editierte Zeilen</div>
         </div>
     </div>
 
@@ -371,26 +391,41 @@ def generate_dashboard_html(
         <span class="milestone-badge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">TASK-140: Compact QA Runner Output</span>
     </div>
 
-    <div class="charts-grid">
-        <!-- Chart 1: Codebase Growth vs Tool Calls -->
+    <!-- Full-width Stacked Charts (Same X-scale across all 5 charts) -->
+    <div class="charts-stack">
+
+        <!-- Chart 1: Codebase Growth & Module Density (LOC vs Avg Lines/Module) -->
         <div class="chart-card">
             <div class="chart-header">
                 <div>
-                    <div class="chart-title">Codebase-Wachstum vs. Tool-Aufrufe (Skalierungsnachweis)</div>
-                    <div class="chart-desc">Zeigt, dass Tool-Calls trotz 6-facher Codebase stabil bei ~220 Tools blieben.</div>
+                    <div class="chart-title">1. Codebase-Wachstum & Moduldichte (LOC & Ø Zeilen pro Modul)</div>
+                    <div class="chart-desc">Linke Achse: Absolute Zeilen (src/ & tests/functional/). Rechte Achse: Durchschnittliche Zeilen pro Modul.</div>
                 </div>
             </div>
             <div class="chart-container">
-                <canvas id="chartCodebaseVsTools"></canvas>
+                <canvas id="chartCodebaseAndDensity"></canvas>
             </div>
         </div>
 
-        <!-- Chart 2: Code Churn & Precision -->
+        <!-- Chart 2: Task Effort & Tool Calls (Separate Chart) -->
         <div class="chart-card">
             <div class="chart-header">
                 <div>
-                    <div class="chart-title">Code Churn Trend (Added / Deleted / Net)</div>
-                    <div class="chart-desc">Volumen der Modifikationen pro Task in Zeilen.</div>
+                    <div class="chart-title">2. Task-Aufwand: Tool-Aufrufe & Step-Turns über Zeit</div>
+                    <div class="chart-desc">Dedizierter Tool-Aufwand pro Task. Zeigt, dass der Aufwand trotz 6-facher Codebase stabil blieb.</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="chartToolsAndSteps"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart 3: Code Churn & Precision (Added / Deleted / Net) -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <div class="chart-title">3. Code Churn Trend (Hinzugefügt, Gelöscht, Netto-Änderung)</div>
+                    <div class="chart-desc">Umfang der tatsächlichen Quellcode-Änderungen pro Task.</div>
                 </div>
             </div>
             <div class="chart-container">
@@ -398,12 +433,12 @@ def generate_dashboard_html(
             </div>
         </div>
 
-        <!-- Chart 3: Edit Thrashing & Failed Commands -->
+        <!-- Chart 4: Edit Thrashing & Failed Commands -->
         <div class="chart-card">
             <div class="chart-header">
                 <div>
-                    <div class="chart-title">Edit Thrashing (Re-Edits) & Fehlgeschlagene Befehle</div>
-                    <div class="chart-desc">Drastischer Rückgang von Re-Edits nach Einführung strenger Richtlinien (TASK-082).</div>
+                    <div class="chart-title">4. Edit Thrashing (Re-Edits über separate Turns) & Fehlgeschlagene Befehle</div>
+                    <div class="chart-desc">Wiederholtes Editieren derselben Dateien in einer Task. Drastischer Einbruch nach TASK-082 (Guidelines).</div>
                 </div>
             </div>
             <div class="chart-container">
@@ -411,20 +446,22 @@ def generate_dashboard_html(
             </div>
         </div>
 
-        <!-- Chart 4: Read-to-Write Ratio & Orientation Calls -->
+        <!-- Chart 5: Read-to-Write Ratio & Orientation Calls -->
         <div class="chart-card">
             <div class="chart-header">
                 <div>
-                    <div class="chart-title">Read-to-Write Ratio & Orientierungs-Overhead</div>
-                    <div class="chart-desc">Gelesene Zeilen pro geschriebener Zeile vs. Orientierungsaufrufe vor dem ersten Edit.</div>
+                    <div class="chart-title">5. Read-to-Write Ratio & Orientierungs-Overhead</div>
+                    <div class="chart-desc">Gelesene Zeilen pro geschriebener Zeile vs. Orientierungsaufrufe vor dem ersten Code-Edit.</div>
                 </div>
             </div>
             <div class="chart-container">
                 <canvas id="chartRWRatio"></canvas>
             </div>
         </div>
+
     </div>
 
+    <!-- Detail Table Section -->
     <div class="table-section">
         <div class="table-controls">
             <div style="font-weight: 600; font-size: 16px; color: var(--accent-cyan);">
@@ -446,7 +483,8 @@ def generate_dashboard_html(
                         <th>Net</th>
                         <th>Read/Write</th>
                         <th>Re-Edits</th>
-                        <th>src LOC</th>
+                        <th>src LOC (Ø/Mod)</th>
+                        <th>test LOC (Ø/Mod)</th>
                         <th>Commit</th>
                     </tr>
                 </thead>
@@ -464,40 +502,56 @@ def generate_dashboard_html(
         Chart.defaults.borderColor = '#334155';
         Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
 
-        // 1. Codebase Growth vs Tools Chart
-        new Chart(document.getElementById('chartCodebaseVsTools'), {{
+        const commonXOptions = {{
+            display: false,
+            grid: {{ display: false }}
+        }};
+
+        // Chart 1: Codebase Growth & Module Density (LOC vs Avg LOC/Module)
+        new Chart(document.getElementById('chartCodebaseAndDensity'), {{
             type: 'line',
             data: {{
                 labels: rawData.labels,
                 datasets: [
                     {{
-                        label: 'src/ LOC (Codebase)',
+                        label: 'src/ LOC (Total)',
                         data: rawData.src_lines,
                         borderColor: '#38bdf8',
                         backgroundColor: 'rgba(56, 189, 248, 0.1)',
                         fill: true,
                         yAxisID: 'yLOC',
-                        tension: 0.3,
+                        tension: 0.25,
                         pointRadius: 2,
                     }},
                     {{
-                        label: 'tests/func LOC',
+                        label: 'tests/func LOC (Total)',
                         data: rawData.test_lines,
                         borderColor: '#8b5cf6',
                         backgroundColor: 'rgba(139, 92, 246, 0.05)',
                         fill: true,
                         yAxisID: 'yLOC',
-                        tension: 0.3,
+                        tension: 0.25,
                         pointRadius: 2,
                     }},
                     {{
-                        label: 'Tool-Aufrufe (Aufwand)',
-                        data: rawData.total_tools,
-                        borderColor: '#f59e0b',
-                        borderWidth: 1.5,
-                        yAxisID: 'yTools',
+                        label: 'Ø Zeilen/Modul (src)',
+                        data: rawData.src_avg_loc,
+                        borderColor: '#10b981',
+                        borderWidth: 2,
+                        borderDash: [4, 4],
+                        yAxisID: 'yAvg',
                         tension: 0.2,
-                        pointRadius: 3,
+                        pointRadius: 2,
+                    }},
+                    {{
+                        label: 'Ø Zeilen/Modul (tests)',
+                        data: rawData.test_avg_loc,
+                        borderColor: '#f59e0b',
+                        borderWidth: 2,
+                        borderDash: [4, 4],
+                        yAxisID: 'yAvg',
+                        tension: 0.2,
+                        pointRadius: 2,
                     }}
                 ]
             }},
@@ -506,25 +560,75 @@ def generate_dashboard_html(
                 maintainAspectRatio: false,
                 interaction: {{ mode: 'index', intersect: false }},
                 scales: {{
-                    x: {{ display: false }},
+                    x: commonXOptions,
                     yLOC: {{
                         type: 'linear',
                         display: true,
                         position: 'left',
-                        title: {{ display: true, text: 'Lines of Code' }}
+                        title: {{ display: true, text: 'Total Lines of Code (LOC)' }}
                     }},
-                    yTools: {{
+                    yAvg: {{
                         type: 'linear',
                         display: true,
                         position: 'right',
                         grid: {{ drawOnChartArea: false }},
-                        title: {{ display: true, text: 'Tool Calls' }}
+                        title: {{ display: true, text: 'Ø Zeilen pro Modul' }}
                     }}
                 }}
             }}
         }});
 
-        // 2. Churn Chart
+        // Chart 2: Task Effort & Tool Calls (Separate)
+        new Chart(document.getElementById('chartToolsAndSteps'), {{
+            type: 'line',
+            data: {{
+                labels: rawData.labels,
+                datasets: [
+                    {{
+                        label: 'Tool-Aufrufe (Tools)',
+                        data: rawData.total_tools,
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        fill: true,
+                        yAxisID: 'yTools',
+                        tension: 0.2,
+                        pointRadius: 3,
+                    }},
+                    {{
+                        label: 'Gesamt Steps (Turns)',
+                        data: rawData.total_steps,
+                        borderColor: '#38bdf8',
+                        borderWidth: 1.5,
+                        yAxisID: 'ySteps',
+                        tension: 0.2,
+                        pointRadius: 2,
+                    }}
+                ]
+            }},
+            options: {{
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {{ mode: 'index', intersect: false }},
+                scales: {{
+                    x: commonXOptions,
+                    yTools: {{
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: {{ display: true, text: 'Tool Calls' }}
+                    }},
+                    ySteps: {{
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        grid: {{ drawOnChartArea: false }},
+                        title: {{ display: true, text: 'Total Steps' }}
+                    }}
+                }}
+            }}
+        }});
+
+        // Chart 3: Churn Chart
         new Chart(document.getElementById('chartChurn'), {{
             type: 'bar',
             data: {{
@@ -556,14 +660,15 @@ def generate_dashboard_html(
             options: {{
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: {{ mode: 'index', intersect: false }},
                 scales: {{
-                    x: {{ display: false }},
+                    x: commonXOptions,
                     y: {{ title: {{ display: true, text: 'Zeilen' }} }}
                 }}
             }}
         }});
 
-        // 3. Edit Thrashing & Failed Commands Chart
+        // Chart 4: Edit Thrashing & Failed Commands
         new Chart(document.getElementById('chartThrashing'), {{
             type: 'line',
             data: {{
@@ -576,7 +681,7 @@ def generate_dashboard_html(
                         backgroundColor: 'rgba(236, 72, 153, 0.1)',
                         fill: true,
                         tension: 0.25,
-                        pointRadius: 2
+                        pointRadius: 2.5
                     }},
                     {{
                         label: 'Failed Commands',
@@ -590,14 +695,15 @@ def generate_dashboard_html(
             options: {{
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: {{ mode: 'index', intersect: false }},
                 scales: {{
-                    x: {{ display: false }},
+                    x: commonXOptions,
                     y: {{ title: {{ display: true, text: 'Anzahl Vorfälle' }} }}
                 }}
             }}
         }});
 
-        // 4. Read-to-Write Ratio & Orientation Chart
+        // Chart 5: Read-to-Write Ratio & Orientation
         new Chart(document.getElementById('chartRWRatio'), {{
             type: 'line',
             data: {{
@@ -624,8 +730,20 @@ def generate_dashboard_html(
             options: {{
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: {{ mode: 'index', intersect: false }},
                 scales: {{
-                    x: {{ display: false }},
+                    x: {{
+                        display: true,
+                        ticks: {{
+                            maxTicksLimit: 25,
+                            color: '#64748b',
+                            font: {{ size: 10 }},
+                            callback: function(val, index) {{
+                                return rawData.task_ids[index] || '';
+                            }}
+                        }},
+                        title: {{ display: true, text: 'Chronologische Tasks (TASK-006 bis TASK-141)', color: '#94a3b8' }}
+                    }},
                     yRW: {{
                         position: 'left',
                         title: {{ display: true, text: 'Gelesene Zeilen / Edit-Zeile' }}
@@ -669,7 +787,8 @@ def generate_dashboard_html(
                     <td><span class="badge ${{netBadge}}">${{netStr}}</span></td>
                     <td>${{rawData.read_write_ratios[i]}}:1</td>
                     <td>${{rawData.re_edits[i] > 10 ? `<span class="badge badge-red">${{rawData.re_edits[i]}}</span>` : rawData.re_edits[i]}}</td>
-                    <td>${{rawData.src_lines[i]}}</td>
+                    <td>${{rawData.src_lines[i]}} (${{rawData.src_avg_loc[i]}})</td>
+                    <td>${{rawData.test_lines[i]}} (${{rawData.test_avg_loc[i]}})</td>
                     <td><code>${{rawData.commit_hashes[i]}}</code></td>
                 `;
                 tbody.appendChild(tr);
