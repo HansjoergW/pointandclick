@@ -98,6 +98,19 @@ class TableManager:
                 return chash.strip(), ctime.strip()
             if stdout_str:
                 return stdout_str, None
+
+        # Fallback: if archive was just created/committed on current branch, query HEAD
+        res_head = subprocess.run(
+            ["git", "log", "-n", "1", "--format=%H|%cI"],
+            cwd=self.repo_root,
+            capture_output=True,
+            check=False,
+        )
+        if res_head.returncode == 0 and res_head.stdout:
+            stdout_str = res_head.stdout.decode("utf-8", errors="replace").strip()
+            if stdout_str and "|" in stdout_str:
+                chash, ctime = stdout_str.split("|", 1)
+                return chash.strip(), ctime.strip()
         return None, None
 
     def record_task_report(
