@@ -5,7 +5,7 @@ next steps:
 
 - Featureübersicht
 
-- braucht es für den analyze efficiency task noch weitere Metriken? z.B. Anzahl neuer Zeilen und gelöschter Zeilen. Oder die Anzahl der DAteien, die verändert wurden.
+- braucht es für den analyze efficiency task noch weitere Metriken? z.B. Anzahl neuer Zeilen und gelöschter Zeilen. Oder die Anzahl der Dateien, die verändert wurden.
   Evtl. könnte man so noch Ratios berechnen (Toolzugriff pro Veränderung, oder Anzahl gelesene Zeilen über read_file pro veränderte Zeilen.)
 
 Sonst:
@@ -17,6 +17,9 @@ Sonst:
 - l18n: sollten die dialog-Übersetzungen pro Szene definiert werden? entweder im selben File oder dann in einzelnen Files
 
 - doku aus UserSicht, z.B. Beispiele für die verschiedenen Registries oder UI Implementierung
+  -> basierend auf den möglichen konfigurationen
+  -> basierend auf dem, was registriert werden kann
+  
 
 
 - Nebel in der Gasse -> leicht transparent, bewegend
