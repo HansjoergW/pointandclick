@@ -1,0 +1,174 @@
+"""Unit tests for code churn, ratios, and precision metrics in analyze-task-efficiency."""
+
+from __future__ import annotations
+
+import json
+import sys
+import zipfile
+from pathlib import Path
+
+SKILL_SCRIPTS_DIR = Path(__file__).resolve().parents[2] / ".agents" / "skills" / "analyze-task-efficiency" / "scripts"
+if str(SKILL_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
+
+from formatters import format_report_markdown  # ruff: ignore[module-import-not-at-top-of-file]
+from log_parser import TranscriptAnalyzer  # ruff: ignore[module-import-not-at-top-of-file]
+
+
+def test_code_churn_and_precision_metrics(tmp_path: Path) -> None:
+    """Verifies that code churn (added, deleted), ratios, and re-edit counts are accurately extracted."""
+    transcript = [
+        {
+            "step_index": 0,
+            "type": "PLANNER_RESPONSE",
+            "source": "MODEL",
+            "tool_calls": [
+                {
+                    "name": "view_file",
+                    "args": {
+                        "AbsolutePath": "src/pacframework/foo.py",
+                        "StartLine": 1,
+                        "EndLine": 100,
+                    },
+                },
+                {
+                    "name": "replace_file_content",
+                    "args": {
+                        "TargetFile": "src/pacframework/foo.py",
+                        "TargetContent": "line 1\nline 2",
+                        "ReplacementContent": "line 1 modified\nline 2 modified\nline 3 added",
+                    },
+                },
+            ],
+        },
+        {
+            "step_index": 1,
+            "type": "PLANNER_RESPONSE",
+            "source": "MODEL",
+            "tool_calls": [
+                {
+                    "name": "multi_replace_file_content",
+                    "args": {
+                        "TargetFile": "src/pacframework/bar.py",
+                        "ReplacementChunks": [
+                            {
+                                "TargetContent": "old 1\nold 2\nold 3",
+                                "ReplacementContent": "new 1",
+                            },
+                            {
+                                "TargetContent": "old 4",
+                                "ReplacementContent": "new 4\nnew 5",
+                            },
+                        ],
+                    },
+                },
+            ],
+        },
+        {
+            "step_index": 2,
+            "type": "PLANNER_RESPONSE",
+            "source": "MODEL",
+            "tool_calls": [
+                {
+                    "name": "replace_file_content",
+                    "args": {
+                        "TargetFile": "src/pacframework/foo.py",
+                        "TargetContent": "another line",
+                        "ReplacementContent": "another replaced line",
+                    },
+                },
+                {
+                    "name": "write_to_file",
+                    "args": {
+                        "TargetFile": "src/pacframework/baz.py",
+                        "CodeContent": "def hello():\n    return 'world'\n",
+                    },
+                },
+            ],
+        },
+    ]
+
+    zip_path = tmp_path / "TASK-775-logs.zip"
+    with zipfile.ZipFile(zip_path, mode="w") as zf:
+        zf.writestr("transcript.jsonl", "\n".join(json.dumps(s) for s in transcript))
+
+    analyzer = TranscriptAnalyzer(archive_path=zip_path)
+    report = analyzer.analyze()
+
+    assert report is not None
+    # foo.py: 3 added, 2 deleted (chunk 1) + 1 added, 1 deleted (chunk 2) = 4 added, 3 deleted
+    # bar.py: 1 added, 3 deleted (chunk 1) + 2 added, 1 deleted (chunk 2) = 3 added, 4 deleted
+    # baz.py: 2 added, 0 deleted
+    # Total added = 4 + 3 + 2 = 9
+    # Total deleted = 3 + 4 + 0 = 7
+    assert report.lines_added == 9
+    assert report.lines_deleted == 7
+    assert report.net_lines_changed == 2
+    assert report.modified_files_count == 3
+
+    # foo.py edited in step 0 (planner turn 1) and step 2 (planner turn 3) -> re-edited
+    assert report.re_edited_files_count == 1
+
+    # Inspected lines: 1 view_file with StartLine 1 and EndLine 100 = 100 lines
+    assert report.inspected_lines_count == 100
+
+    # Total churn = 9 + 7 = 16
+    # read_to_write_ratio = 100 / 16 = 6.2
+    assert report.read_to_write_ratio == 6.2
+
+    # Total tools = 5 (1 view_file + 2 replace + 1 multi_replace + 1 write_to_file)
+    # effort_to_churn_ratio = (5 / 16) * 100 = 31.2
+    assert report.effort_to_churn_ratio == 31.2
+
+
+def test_zero_churn_and_failed_edits_safety(tmp_path: Path) -> None:
+    """Verifies that zero churn does not cause ZeroDivisionError and failed edits are counted."""
+    transcript = [
+        {
+            "step_index": 0,
+            "type": "PLANNER_RESPONSE",
+            "source": "MODEL",
+            "status": "ERROR",
+            "content": "Error invalid tool call: TargetContent not found",
+            "tool_calls": [
+                {
+                    "name": "replace_file_content",
+                    "args": {
+                        "TargetFile": "src/pacframework/not_found.py",
+                        "TargetContent": "missing",
+                        "ReplacementContent": "new",
+                    },
+                }
+            ],
+        },
+        {
+            "step_index": 1,
+            "type": "PLANNER_RESPONSE",
+            "source": "MODEL",
+            "tool_calls": [
+                {
+                    "name": "view_file",
+                    "args": {"AbsolutePath": "src/pacframework/foo.py"},
+                }
+            ],
+        },
+    ]
+
+    zip_path = tmp_path / "TASK-774-logs.zip"
+    with zipfile.ZipFile(zip_path, mode="w") as zf:
+        zf.writestr("transcript.jsonl", "\n".join(json.dumps(s) for s in transcript))
+
+    analyzer = TranscriptAnalyzer(archive_path=zip_path)
+    report = analyzer.analyze()
+
+    assert report is not None
+    assert report.failed_edits_count == 1
+    # Check that ratios handle zero churn safely:
+    assert report.lines_added == 1
+    assert report.lines_deleted == 1
+
+    # Format check in markdown
+    md = format_report_markdown(reports=[report])
+    assert "### Code Churn & Precision" in md
+    assert "**Line Churn:** +1 / -1" in md
+    assert "**Failed Edits:** 1 failed modification calls" in md

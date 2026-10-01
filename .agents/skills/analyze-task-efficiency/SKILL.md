@@ -65,8 +65,20 @@ python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py
    - **AST-to-View Ratio:** $\frac{\text{inspect\_ast Aufrufe}}{\text{view\_file Aufrufe}}$. Target: $>0.20$ for exploration/inspection-heavy tasks.
    - **Targeted Inspection Ratio:** $\frac{\text{inspect\_ast Aufrufe} + \text{Index Lookups}}{\text{view\_file Aufrufe}}$. Target: $>0.30$. Higher ratios demonstrate disciplined, token-efficient orientation over monolithic file reading.
 
-8. **AI Model Selection Tracking:**
-   - Detects and reports the AI model configuration used during the task (e.g. Gemini 3.8 Flash, Pro, etc.) to evaluate efficiency and tool usage patterns across different models.
+8. **Code Churn & Output Volume:**
+   - **Lines Added / Deleted / Net Change:** Aggregated across `replace_file_content`, `multi_replace_file_content`, and `write_to_file`.
+   - **Modified Files:** Number of distinct files modified during the task.
+
+9. **Context-to-Impact & Effort Ratios:**
+   - **Read-to-Write Ratio:** $\frac{\text{Inspected Lines (via view\_file)}}{\text{Lines Added} + \text{Lines Deleted}}$. High ratios (>25:1) indicate extensive context reading for minor code adjustments.
+   - **Effort-to-Churn Ratio:** $\frac{\text{Total Tool Calls}}{\text{Total Churn Lines}} \times 100$. Measures how many tool operations were required per 100 modified lines.
+
+10. **Modification Precision & Thrashing (Rework):**
+    - **File Re-Edit Thrashing:** Number of files modified across $\ge 2$ separate agent turns. Highlights trial-and-error edits or lack of an upfront edit plan.
+    - **Failed Edits:** Count of failed edit attempts (mismatched `TargetContent` or syntax issues).
+
+11. **AI Model Selection Tracking:**
+    - Detects and reports the AI model configuration used during the task (e.g. Gemini 3.8 Flash, Pro, etc.) to evaluate efficiency and tool usage patterns across different models.
 
 ---
 
@@ -82,6 +94,14 @@ When reporting results to the user, present the findings in **German** (or the c
 - **Tool-Aufrufe:** N Gesamt
 - **Orientierungs-Overhead:** K Aufrufe vor dem ersten Schreibzugriff
 - **Fehlgeschlagene Befehle:** M
+
+**Code Churn & Präzision:**
+- **Modifizierte Dateien:** N verschiedene Dateien
+- **Zeilen-Churn:** +A / -B (Netto: +/-C, Gesamt-Churn: D)
+- **Read-to-Write Ratio:** X.X:1 (Gelesene Zeilen vs. veränderte Zeilen)
+- **Effort-to-Churn Ratio:** Y.Y Tools / 100 Churn-Zeilen
+- **File Re-Edit Thrashing:** Z Dateien in $\ge 2$ getrennten Turns editiert
+- **Fehlgeschlagene Edits:** E
 
 **Index- & Token-Effizienz:**
 - `code_index.json`: A Inspektionen
@@ -101,5 +121,5 @@ When reporting results to the user, present the findings in **German** (or the c
 
 **Empfehlungen & Optimierungspotenziale:**
 - [Empfehlung 1: Modul-Splitting / Skill-Bedarf / Indexierung]
-- [Empfehlung 2: Modell-Allokation]
+- [Empfehlung 2: Modell-Allokation / Churn-Optimierung]
 ```

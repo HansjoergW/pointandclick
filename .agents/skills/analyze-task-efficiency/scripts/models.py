@@ -1,0 +1,49 @@
+"""Data models for task efficiency and execution audit reports."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+
+@dataclass
+class FileInspectionStat:
+    """Statistics for an individual inspected file."""
+
+    file_path: str
+    inspection_count: int
+
+
+@dataclass
+class TaskEfficiencyReport:
+    """Comprehensive efficiency metrics and heuristic recommendations for a single task."""
+
+    task_id: str
+    total_steps: int
+    user_turns: int
+    planner_turns: int
+    total_tool_calls: int
+    tool_frequencies: dict[str, int]
+    top_inspected_files: list[FileInspectionStat]
+    failed_commands_count: int
+    orientation_tool_calls_before_first_edit: int
+    code_index_inspections: int = 0
+    test_index_inspections: int = 0
+    skill_consultations: dict[str, int] = field(default_factory=dict)
+    efficiency_script_invocations: dict[str, int] = field(default_factory=dict)
+    ast_inspection_count: int = 0
+    ast_to_view_ratio: float = 0.0
+    targeted_inspection_ratio: float = 0.0
+    models_used: list[str] = field(default_factory=list)
+    recommendations: list[str] = field(default_factory=list)
+    inspection_loops: list[str] = field(default_factory=list)
+
+    # Churn, Thrashing & Ratio Metrics
+    lines_added: int = 0
+    lines_deleted: int = 0
+    net_lines_changed: int = 0
+    modified_files_count: int = 0
+    inspected_lines_count: int = 0
+    read_to_write_ratio: float = 0.0
+    effort_to_churn_ratio: float = 0.0
+    re_edited_files_count: int = 0
+    failed_edits_count: int = 0

@@ -2,7 +2,7 @@
 id: TASK-141
 title: Extend Task Efficiency Audit with Code Churn, Rework Thrashing, and Efficiency Ratios
 type: task
-status: ready_to_implement
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: Enhance the analyze-task-efficiency skill and script with code-churn (lines added/deleted, net change), read-to-write ratio, effort-to-churn ratio, file re-edit thrashing, and edit failure diagnostics.
 tags: [task, efficiency, tooling, analyze-task-efficiency, metrics, code-churn]
@@ -16,7 +16,7 @@ references:
 # TASK-141: Extend Task Efficiency Audit with Code Churn, Rework Thrashing, and Efficiency Ratios
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: None (Internal Developer Tooling / Agent Efficiency)
@@ -102,12 +102,72 @@ This task has two major objectives:
     - Update `.agents/skills/analyze-task-efficiency/SKILL.md`.
     - Run targeted tests and verify `poetry run python run_qa.py`.
 
----
-
 ## II. HOW (Implementation Details & Real-Time Log)
-*(To be populated during execution)*
+
+### 1. Source Code Modifications
+- **`.agents/skills/analyze-task-efficiency/scripts/models.py`:**
+  - Extracted dataclasses from monolithic script into clean models module (45 lines).
+  - Extended `TaskEfficiencyReport` with `lines_added`, `lines_deleted`, `net_lines_changed`, `modified_files_count`, `inspected_lines_count`, `read_to_write_ratio`, `effort_to_churn_ratio`, `re_edited_files_count`, and `failed_edits_count`.
+- **`.agents/skills/analyze-task-efficiency/scripts/log_parser.py`:**
+  - Implemented `_extract_edit_churn` parsing added/deleted lines for `replace_file_content` (`TargetContent` vs `ReplacementContent`), `multi_replace_file_content` (`ReplacementChunks`), and `write_to_file`.
+  - Implemented `_estimate_viewed_lines` calculating `EndLine - StartLine + 1` from `view_file`.
+  - Implemented multi-turn re-edit tracking (`file_edit_turns` per file across planner turns) to capture edit thrashing.
+  - Implemented failed edit counting (`status == 'ERROR'` or tool error response detection).
+  - Maintained zero-division protection returning `0.0` for all ratio metrics when total churn is zero.
+  - Added threshold recommendations for high Read-to-Write ratio (>25:1), frequent re-edits (>=3 files), and failed edits (>=2).
+- **`.agents/skills/analyze-task-efficiency/scripts/formatters.py`:**
+  - Extracted reporting utilities into dedicated formatters module (175 lines).
+  - Added `_format_churn_and_precision_section` rendering lines added/deleted, read-to-write ratio, effort-to-churn ratio, re-edit thrashing, and failed edits.
+  - Added `format_report_json` serializing all new metrics into machine-readable JSON.
+- **`.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`:**
+  - Refactored orchestrator to slim CLI entrypoint (<150 lines) preserving complete CLI argument compatibility (`--task`, `--recent`, `--all`, `--json`, `--output-file`).
+- **`.agents/skills/analyze-task-efficiency/SKILL.md`:**
+  - Updated skill documentation and output templates to include the new Code Churn, Read-to-Write Ratio, and Edit Precision metrics.
+
+### 2. Test Code Modifications
+- **`tests/skills/test_analyze_task_efficiency.py`:**
+  - Verified 9 pre-existing tests pass with zero regressions.
+  - Added `test_code_churn_and_precision_metrics`: Tests line-accurate churn calculation, multi-chunk replaces, file writes, re-edit thrashing, inspected lines estimation, and ratio calculations.
+  - Added `test_zero_churn_and_failed_edits_safety`: Tests zero-division safety, failed edit counting, and Markdown report rendering.
 
 ---
 
 ## III. QA (Quality Gate & Verification)
-*(To be populated during verification)*
+
+### 1. Verification Summary
+- **Targeted Test Execution:**
+  - `poetry run pytest tests/skills/test_analyze_task_efficiency.py tests/skills/test_analyze_task_efficiency_churn.py`: 11 passed in 0.31s.
+  - `poetry run pytest tests/compliance/code/test_test_module_size.py`: 1 passed (CDE-TST-011 verified, all test modules <= 400 lines).
+- **Full QA Gate:**
+  - `poetry run python run_qa.py`: 100% Pass (0 failures, 67.86s).
+
+```text
+========================================================================
+  Point & Click Adventure – FULL QA CHECK
+========================================================================
+  SUMMARY (67.86s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
+```
+
+### 2. Manual CLI Verification
+- Tested `python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --recent 1`:
+  - Verified Markdown rendering of new "Code Churn & Precision" section (`Modified Files`, `Line Churn`, `Read-to-Write Ratio`, `Effort-to-Churn Ratio`, `File Re-Edit Thrashing`, `Failed Edits`).
+- Tested `python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --recent 1 --json`:
+  - Verified clean JSON output containing all 9 new fields.
