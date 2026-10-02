@@ -7,11 +7,9 @@ next steps:
 
 - compliance tests mit autofix wenn möglich
   -> ziel: keine unnötigen tokens verschwenden
-- editor
-  -> [PLANNED: TASK-146] ctrl-z (Undo/Redo CommandHistory)
-  -> [PLANNED: TASK-146] hotkeys anzeigen (F1 / ? Overlay)
-  -> [PLANNED: TASK-146] einausschalten von background grafik, layers, etc. (LayerVisibility B/F/W/H/G)
-  -> [PLANNED: TASK-146] In-Engine Debug Play Simulation (F5 / Esc, Headless HUD)
+
+- für den editor benötigen wir unter umständen auch richtige visuelle tests, so dass wir automatisiert testen können.
+  eventuell dann nur bei änderungen i eidot code
 
 Sonst:
 
