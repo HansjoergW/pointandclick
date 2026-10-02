@@ -25,7 +25,8 @@ references:
   - ADR (Architecture Decision Record): None
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `c59c6433-9828-4b0f-a24c-23c3faee59bd`
+  - **Conversation ID (Preparation):** `c59c6433-9828-4b0f-a24c-23c3faee59bd`
+  - **Preparation Logs Archive:** [TASK-143-preparation-logs.zip](../archive/TASK-143-preparation-logs.zip)
   - **Design & Thought Log:** [TASK-143-thoughts.md](../../../scratch/TASK-143-thoughts.md) (Optional)
   - **Execution Logs Archive:** [TASK-143-logs.zip](./TASK-143-logs.zip) (Created during archiving)
 
