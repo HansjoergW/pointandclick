@@ -127,8 +127,8 @@ def parse_pyright_output(*, raw: str) -> str:
     return "\n".join(result)
 
 
-def parse_pytest_output(*, raw: str) -> str:
-    """Parse pytest output to extract failures, assertions, and summary info.
+def parse_pytest_functional_output(*, raw: str) -> str:
+    """Parse functional pytest output to extract failures, assertions, and summary info.
 
     Eliminates progress dots, Pyglet deprecation warnings, and runtime spam.
 
@@ -193,6 +193,93 @@ def parse_pytest_output(*, raw: str) -> str:
         parts.append(clean_summary)
 
     return "\n\n".join(parts)
+
+
+def parse_pytest_compliance_output(*, raw: str) -> str:
+    """Parse compliance test output, extracting actionable rule violations while stripping pytest boilerplates.
+
+    Filters out internal pytest assertion frames (like '> assert not all_violations', 'E AssertionError:')
+    and presents structured rule violation blocks ([RULE-ID] ... Problem: ... Fix: ...).
+
+    Args:
+        raw: Raw stdout/stderr string from pytest compliance command.
+
+    Returns:
+        Filtered actionable compliance violations.
+    """
+    if not raw.strip():
+        return ""
+
+    lines = raw.splitlines()
+    in_failures = False
+    in_summary = False
+
+    violation_lines: list[str] = []
+    summary_lines: list[str] = []
+
+    for line in lines:
+        stripped = line.strip()
+
+        # Section boundaries
+        if re.search(r"^=+\s+FAILURES\s+=+$", stripped) or re.search(r"^=+\s+ERRORS\s+=+$", stripped):
+            in_failures = True
+            in_summary = False
+            continue
+        elif re.search(r"^=+\s+warnings summary\s+=+$", stripped):
+            in_failures = False
+            in_summary = False
+            continue
+        elif re.search(r"^=+\s+short test summary info\s+=+$", stripped):
+            in_failures = False
+            in_summary = True
+            continue
+        elif re.search(r"^=+\s+.+\s+=+$", stripped):
+            in_failures = False
+            in_summary = False
+            continue
+
+        if in_failures:
+            # Strip standard pytest test name underlines and python assertion frames
+            if re.match(r"^_{3,}\s+test_\w+\s+_{3,}$", stripped):
+                violation_lines.append(f"FAILED CHECK: {stripped.strip('_ ')}")
+                continue
+            if stripped.startswith("E   AssertionError:") or stripped.startswith("AssertionError:"):
+                # Clean prefix from assertion message
+                msg = re.sub(r"^(?:E\s+)?AssertionError:\s*", "", stripped)
+                if msg:
+                    violation_lines.append(msg)
+                continue
+            if stripped.startswith("E   ") or stripped.startswith("> "):
+                # Unpack 'E   ' or '>   ' line if it contains guideline violation blocks
+                content = re.sub(r"^(?:E\s{1,4}|>\s{1,4})", "", line)
+                if any(k in content for k in ("[", "Problem:", "Fix:", "Rule doc:", "Violations:াদে")):
+                    violation_lines.append(content)
+                continue
+            # Keep raw violation lines if they contain structured rules or details
+            if any(stripped.startswith(k) for k in ("[", "Problem:", "Fix:", "Rule doc:")) or "violations:" in stripped:
+                violation_lines.append(line)
+        elif in_summary:
+            if stripped.startswith("FAILED ") or stripped.startswith("ERROR "):
+                summary_lines.append(stripped)
+
+    parts: list[str] = []
+    clean_violations = "\n".join(violation_lines).strip()
+    clean_summary = "\n".join(summary_lines).strip()
+
+    if clean_violations:
+        parts.append(clean_violations)
+    if clean_summary:
+        parts.append(clean_summary)
+
+    # Fallback to functional parser if compliance heuristics extracted nothing
+    if not parts:
+        return parse_pytest_functional_output(raw=raw)
+
+    return "\n\n".join(parts)
+
+
+# Backwards compatibility alias
+parse_pytest_output = parse_pytest_functional_output
 
 
 def parse_coverage_output(*, raw: str) -> str:
@@ -285,7 +372,10 @@ def run_check(
         elif "pyright" in lower_name:
             diagnostics = parse_pyright_output(raw=raw_output)
         elif "pytest" in lower_name:
-            pytest_diag = parse_pytest_output(raw=raw_output)
+            if "compliance" in lower_name:
+                pytest_diag = parse_pytest_compliance_output(raw=raw_output)
+            else:
+                pytest_diag = parse_pytest_functional_output(raw=raw_output)
             cov_diag = parse_coverage_output(raw=raw_output)
             parts = [d for d in [pytest_diag, cov_diag] if d]
             diagnostics = "\n\n".join(parts) if parts else (raw_output.strip() if not verbose else None)

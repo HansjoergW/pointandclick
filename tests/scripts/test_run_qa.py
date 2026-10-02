@@ -4,6 +4,8 @@ from run_qa import (
     CheckResult,
     parse_coverage_output,
     parse_pyright_output,
+    parse_pytest_compliance_output,
+    parse_pytest_functional_output,
     parse_pytest_output,
     parse_ruff_output,
 )
@@ -137,3 +139,38 @@ def test_parse_coverage_output_below_threshold() -> None:
     assert "70%" in diagnostics
     # Passing file (95%) should not clutter the failure diagnostic
     assert "src/pacframework/core/scene.py" not in diagnostics
+
+
+def test_parse_pytest_compliance_output_extracts_rules_and_actions() -> None:
+    """Verify compliance failure parser extracts actionable rule blocks and omits internal pytest assert frames."""
+    raw = (
+        "============================= test session starts =============================\n"
+        "collecting ... collected 10 items\n"
+        "tests/compliance/code/test_docstring_completeness.py F...                 [ 10%]\n"
+        "=================================== FAILURES ===================================\n"
+        "________________ test_public_functions_have_complete_google_docstrings ________________\n"
+        "tests/compliance/code/test_docstring_completeness.py:159: in test_docstrings\n"
+        '    assert not all_violations, "Public functions missing docstrings:"\n'
+        "E   AssertionError: Public functions missing complete Google docstrings:\n"
+        "E   \n"
+        "E   [CDE-PYT-016] src/pacframework/core/scene.py:42 in 'render'\n"
+        "E     Problem: Public function/method has no docstring.\n"
+        "E     Fix: Add a Google-style docstring explaining its purpose, arguments, and return value.\n"
+        "=========================== short test summary info ===========================\n"
+        "FAILED tests/compliance/code/test_docstring_completeness.py::test_docstrings - AssertionError: ...\n"
+        "======================== 1 failed, 9 passed in 0.88s ========================\n"
+    )
+    diagnostics = parse_pytest_compliance_output(raw=raw)
+    assert "FAILED CHECK: test_public_functions_have_complete_google_docstrings" in diagnostics
+    assert "[CDE-PYT-016] src/pacframework/core/scene.py:42 in 'render'" in diagnostics
+    assert "Problem: Public function/method has no docstring." in diagnostics
+    assert "Fix: Add a Google-style docstring" in diagnostics
+    # Internal assertion frame shouldn't be dumped
+    assert "assert not all_violations" not in diagnostics
+    assert "FAILED tests/compliance/code/test_docstring_completeness.py" in diagnostics
+
+
+def test_parse_pytest_functional_and_alias() -> None:
+    """Verify parse_pytest_output is an alias to parse_pytest_functional_output."""
+    raw = "=================================== FAILURES ===================================\nE   assert 1 == 2\n"
+    assert parse_pytest_output(raw=raw) == parse_pytest_functional_output(raw=raw)

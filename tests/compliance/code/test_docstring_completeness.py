@@ -37,7 +37,11 @@ class GoogleDocstringCompletenessVisitor(ast.NodeVisitor):
 
         docstring = ast.get_docstring(node)
         if not docstring:
-            self.violations.append(f"{self.filepath}:{node.lineno} Public function '{node.name}' has no docstring.")
+            self.violations.append(
+                f"[CDE-PYT-016] {self.filepath}:{node.lineno} in '{node.name}'\n"
+                f"  Problem: Public function/method has no docstring.\n"
+                f"  Fix: Add a Google-style docstring explaining its purpose, arguments, and return value."
+            )
             return
 
         self._check_args_documentation(node=node, docstring=docstring)
@@ -83,9 +87,13 @@ class GoogleDocstringCompletenessVisitor(ast.NodeVisitor):
             return
 
         if "Args:" not in docstring:
+            args_template = "\n".join(f"        {arg}: <description>" for arg in non_self_args)
             self.violations.append(
-                f"{self.filepath}:{node.lineno} Public function '{node.name}' accepts args {non_self_args} "
-                "but docstring lacks 'Args:' section."
+                f"[CDE-PYT-016] {self.filepath}:{node.lineno} in '{node.name}'\n"
+                f"  Problem: Function accepts args {non_self_args} but docstring lacks 'Args:' section.\n"
+                f"  Fix: Add 'Args:' section with 4-space indent under docstring:\n"
+                f"    Args:\n"
+                f"{args_template}"
             )
             return
 
@@ -117,14 +125,18 @@ class GoogleDocstringCompletenessVisitor(ast.NodeVisitor):
         extra_args = documented_args - expected_set
 
         if missing_args:
+            missing_template = "\n".join(f"        {arg}: <description>" for arg in sorted(missing_args))
             self.violations.append(
-                f"{self.filepath}:{node.lineno} Public function '{node.name}' signature args "
-                f"missing in docstring 'Args:': {sorted(missing_args)}."
+                f"[CDE-PYT-016] {self.filepath}:{node.lineno} in '{node.name}'\n"
+                f"  Problem: Signature arguments missing in docstring 'Args:': {sorted(missing_args)}.\n"
+                f"  Fix: Document missing args with 4-space indent in 'Args:' block:\n"
+                f"{missing_template}"
             )
         if extra_args:
             self.violations.append(
-                f"{self.filepath}:{node.lineno} Public function '{node.name}' docstring 'Args:' "
-                f"contains non-existent/outdated args: {sorted(extra_args)}."
+                f"[CDE-PYT-016] {self.filepath}:{node.lineno} in '{node.name}'\n"
+                f"  Problem: Docstring 'Args:' contains outdated or non-existent arguments: {sorted(extra_args)}.\n"
+                f"  Fix: Remove outdated argument entries {sorted(extra_args)} from the 'Args:' section."
             )
 
     def _check_return_documentation(self, *, node: ast.FunctionDef | ast.AsyncFunctionDef, docstring: str) -> None:
@@ -136,8 +148,9 @@ class GoogleDocstringCompletenessVisitor(ast.NodeVisitor):
 
         if has_non_none_return and "Returns:" not in docstring:
             self.violations.append(
-                f"{self.filepath}:{node.lineno} Public function '{node.name}' returns a value "
-                "but docstring lacks 'Returns:' section."
+                f"[CDE-PYT-016] {self.filepath}:{node.lineno} in '{node.name}'\n"
+                f"  Problem: Function returns a value but docstring lacks 'Returns:' section.\n"
+                f"  Fix: Add 'Returns:' section (e.g. '    Returns:\n        <description of return value>.')"
             )
 
 
@@ -156,4 +169,4 @@ def test_public_functions_have_complete_google_docstrings() -> None:
         visitor.visit(tree)
         all_violations.extend(visitor.violations)
 
-    assert not all_violations, "Public functions missing complete Google docstrings:\n" + "\n".join(all_violations)
+    assert not all_violations, "Public functions missing complete Google docstrings:\n\n" + "\n\n".join(all_violations)
