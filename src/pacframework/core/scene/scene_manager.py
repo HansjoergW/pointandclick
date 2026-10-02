@@ -94,6 +94,16 @@ class SceneManager:
         logger.info("Activated scene: %s", scene_id)
         return scene
 
+    def activate_scene_model(self, *, scene: SceneModel) -> None:
+        """Activate an in-memory SceneModel directly without loading from disk.
+
+        Args:
+            scene: The SceneModel to activate.
+        """
+        self.entities.clear()
+        self.current_scene = scene
+        logger.info("Activated in-memory scene model: %s", scene.id)
+
     def register_entity(self, *, entity_id: str, entity: Entity) -> None:
         """Register an active visual scene entity (character, object, etc.).
 

@@ -1,14 +1,16 @@
 """Interactive scene editor view hosting viewport canvas, gizmos, and user inputs."""
 
-from pathlib import Path
-
 import arcade
 
 from pacframework.core.navigation.geometry import Dimension, Point
 from pacframework.editor.canvas.gizmos.hotspot_gizmo import HotspotGizmo
 from pacframework.editor.canvas.gizmos.walkbox_gizmo import WalkboxGizmo
 from pacframework.editor.canvas.overlays.grid_overlay import GridOverlay
+from pacframework.editor.canvas.overlays.hotkey_overlay import HotkeyOverlay
+from pacframework.editor.canvas.overlays.layer_filters import LayerVisibility
+from pacframework.editor.canvas.scenery_renderer import SceneryLayerRenderer
 from pacframework.editor.canvas.viewport_camera import EditorCamera
+from pacframework.editor.state.debug_config import DebugLaunchConfig
 from pacframework.editor.state.editor_context import EditorContext, ElementType
 
 
@@ -22,12 +24,19 @@ class SceneEditorView(arcade.View):
             context: The EditorContext instance containing active SceneModel.
             window: Optional Arcade window instance.
         """
-        super().__init__(window)
+        try:
+            super().__init__(window)
+        except RuntimeError:
+            self.window = window
         self._context = context
         self._camera = EditorCamera(viewport_width=1280.0, viewport_height=720.0)
         self._grid = GridOverlay()
+        self._layers = LayerVisibility()
+        self._hotkey_overlay = HotkeyOverlay()
+        self._debug_config = DebugLaunchConfig()
         self._walkbox_gizmo = WalkboxGizmo()
         self._hotspot_gizmo = HotspotGizmo()
+        self._scenery_renderer = SceneryLayerRenderer(context=self._context)
 
         # Interaction tracking
         self._is_panning = False
@@ -37,10 +46,6 @@ class SceneEditorView(arcade.View):
         self._dragged_element_type: ElementType = ElementType.NONE
         self._current_mouse_x: float = 0.0
         self._current_mouse_y: float = 0.0
-
-        # Optional background texture
-        self._bg_texture: arcade.Texture | None = None
-        self._load_background_texture()
 
     @property
     def context(self) -> EditorContext:
@@ -57,24 +62,25 @@ class SceneEditorView(arcade.View):
         """Active GridOverlay."""
         return self._grid
 
-    def _load_background_texture(self) -> None:
-        """Attempt loading background texture from scene path."""
-        bg_path_str = self._context.scene.scenery.background_image
-        if not bg_path_str:
-            return
+    @property
+    def layers(self) -> LayerVisibility:
+        """Active LayerVisibility configuration."""
+        return self._layers
 
-        bg_path = Path(bg_path_str)
-        if not bg_path.is_file() and self._context.file_path is not None:
-            # Try resolving relative to scene directory or game root
-            candidate = self._context.file_path.parent / bg_path_str
-            if candidate.is_file():
-                bg_path = candidate
+    @property
+    def hotkey_overlay(self) -> HotkeyOverlay:
+        """Active HotkeyOverlay instance."""
+        return self._hotkey_overlay
 
-        if bg_path.is_file():
-            try:
-                self._bg_texture = arcade.load_texture(str(bg_path))
-            except Exception:
-                self._bg_texture = None
+    @property
+    def debug_config(self) -> DebugLaunchConfig:
+        """Active DebugLaunchConfig instance."""
+        return self._debug_config
+
+    @property
+    def scenery_renderer(self) -> SceneryLayerRenderer:
+        """Active SceneryLayerRenderer instance."""
+        return self._scenery_renderer
 
     def on_show_view(self) -> None:
         """Update viewport dimensions when view becomes active."""
@@ -87,31 +93,33 @@ class SceneEditorView(arcade.View):
         """Render all scene layers, grid, gizmos, and status bar overlay."""
         self.clear()
 
-        # 1. Draw background image if available
-        if self._bg_texture is not None:
-            # Draw texture at world (0, 0) bottom-left
-            tex_w = self._bg_texture.width
-            tex_h = self._bg_texture.height
-            # Texture center in world coordinates
-            center_wx = tex_w / 2.0
-            center_wy = tex_h / 2.0
-            screen_cx, screen_cy = self._camera.world_to_screen(world_x=center_wx, world_y=center_wy)
-            scaled_w = tex_w * self._camera.zoom
-            scaled_h = tex_h * self._camera.zoom
-            arcade.draw_texture_rect(
-                texture=self._bg_texture,
-                rect=arcade.XYWH(screen_cx, screen_cy, scaled_w, scaled_h),
-            )
+        # 1. Draw background image if available and visible
+        if self._layers.show_background:
+            self._scenery_renderer.draw_background(camera=self._camera)
 
-        # 2. Draw grid overlay
-        self._grid.draw(camera=self._camera)
+        # 2. Draw grid overlay if visible
+        if self._layers.show_grid:
+            self._grid.draw(camera=self._camera)
 
-        # 3. Draw gizmos
-        self._walkbox_gizmo.draw(camera=self._camera, context=self._context)
-        self._hotspot_gizmo.draw(camera=self._camera, context=self._context)
+        # 3. Draw gizmos if respective layers are visible
+        if self._layers.show_walkbox:
+            self._walkbox_gizmo.draw(camera=self._camera, context=self._context)
+        if self._layers.show_hotspots:
+            self._hotspot_gizmo.draw(camera=self._camera, context=self._context)
 
-        # 4. Draw HUD / Status bar (screen space)
+        # 4. Draw foreground image on top of gizmos if visible
+        if self._layers.show_foreground:
+            self._scenery_renderer.draw_foreground(camera=self._camera)
+
+        # 5. Draw HUD / Status bar (screen space)
         self._draw_status_bar()
+
+        # 6. Draw modal hotkey cheat sheet overlay if active
+        if self._hotkey_overlay.is_visible:
+            self._hotkey_overlay.draw(
+                screen_width=self._camera.viewport_width,
+                screen_height=self._camera.viewport_height,
+            )
 
     def _draw_status_bar(self) -> None:
         """Draw bottom status bar with coordinates, active tool, and scene title."""
@@ -131,10 +139,11 @@ class SceneEditorView(arcade.View):
         scene_id = self._context.scene.id
         status_text = (
             f"Scene: {scene_id}{dirty_indicator} | "
+            f"Layers: {self._layers.summary_string()} | "
             f"Zoom: {self._camera.zoom:.2f}x | "
-            f"Screen: ({int(self._current_mouse_x)}, {int(self._current_mouse_y)}) | "
             f"World: ({int(world_x)}, {int(world_y)}) | "
-            f"Sel: {self._context.selection.element_type.value}"
+            f"Sel: {self._context.selection.element_type.value} | "
+            f"[F1] Help | [F5] Play"
         )
         arcade.draw_text(
             text=status_text,
@@ -179,14 +188,16 @@ class SceneEditorView(arcade.View):
         if button == arcade.MOUSE_BUTTON_LEFT:
             world_x, world_y = self._camera.screen_to_world(screen_x=float(x), screen_y=float(y))
 
-            # Hit test gizmos (hotspots first, then walkbox)
-            hit = self._hotspot_gizmo.hit_test(
-                world_x=world_x,
-                world_y=world_y,
-                camera=self._camera,
-                context=self._context,
-            )
-            if hit is None:
+            # Hit test gizmos (hotspots first if visible, then walkbox if visible)
+            hit = None
+            if self._layers.show_hotspots:
+                hit = self._hotspot_gizmo.hit_test(
+                    world_x=world_x,
+                    world_y=world_y,
+                    camera=self._camera,
+                    context=self._context,
+                )
+            if hit is None and self._layers.show_walkbox:
                 hit = self._walkbox_gizmo.hit_test(
                     world_x=world_x,
                     world_y=world_y,
@@ -273,32 +284,90 @@ class SceneEditorView(arcade.View):
         factor = 1.1 if scroll_y > 0 else 0.9
         self._camera.zoom_at(factor=factor, screen_x=float(x), screen_y=float(y))
 
+    def _handle_layer_keys(self, *, symbol: int) -> bool:
+        """Handle layer visibility shortcut toggles."""
+        if symbol == arcade.key.B:
+            self._layers.toggle_background()
+            return True
+        if symbol == arcade.key.F:
+            self._layers.toggle_foreground()
+            return True
+        if symbol == arcade.key.W:
+            self._layers.toggle_walkbox()
+            return True
+        if symbol == arcade.key.H:
+            self._layers.toggle_hotspots()
+            return True
+        if symbol == arcade.key.G:
+            self._layers.toggle_grid()
+            self._grid.toggle()
+            return True
+        return False
+
+    def _handle_history_and_save_keys(self, *, symbol: int, modifiers: int) -> bool:
+        """Handle save, undo, and redo command shortcuts."""
+        if not (modifiers & arcade.key.MOD_CTRL):
+            return False
+        if symbol == arcade.key.S and self._context.file_path is not None:
+            self._context.save()
+            return True
+        if symbol == arcade.key.Z:
+            self._context.undo()
+            return True
+        if symbol == arcade.key.Y:
+            self._context.redo()
+            return True
+        return False
+
     def on_key_press(  # ruff: ignore[too-many-positional-arguments]
         self, symbol: int, modifiers: int
     ) -> None:
-        """Handle keyboard shortcuts (Save Ctrl+S, Delete vertex, Toggle Grid G).
+        """Handle keyboard shortcuts (Save Ctrl+S, Undo/Redo, Delete vertex, Layer toggles).
 
         Args:
             symbol: Virtual key code.
             modifiers: Active modifier keys bitmask.
         """
-        # Save shortcut: Ctrl+S
-        if symbol == arcade.key.S and (modifiers & arcade.key.MOD_CTRL):
-            if self._context.file_path is not None:
-                self._context.save()
+        if self._handle_history_and_save_keys(symbol=symbol, modifiers=modifiers):
+            return
 
         # Delete selected vertex
-        elif symbol in (arcade.key.DELETE, arcade.key.BACKSPACE):
+        if symbol in (arcade.key.DELETE, arcade.key.BACKSPACE):
             if (
                 self._context.selection.element_type == ElementType.WALKBOX_VERTEX
                 and self._context.selection.sub_index is not None
             ):
                 self._context.remove_walkbox_vertex(index=self._context.selection.sub_index)
+            return
 
-        # Toggle Grid overlay: G
-        elif symbol == arcade.key.G:
-            self._grid.toggle()
+        # Toggle Help legend: F1 or QUESTION
+        if symbol in (arcade.key.F1, arcade.key.QUESTION):
+            self._hotkey_overlay.toggle()
+            return
+
+        # Toggle Debug simulation mode: F5
+        if symbol == arcade.key.F5:
+            self.launch_debug_simulation()
+            return
+
+        # Escape: Hide help overlay or clear selection
+        if symbol == arcade.key.ESCAPE:
+            if self._hotkey_overlay.is_visible:
+                self._hotkey_overlay.hide()
+            else:
+                self._context.clear_selection()
+            return
+
+        # Layer toggles
+        if self._handle_layer_keys(symbol=symbol):
+            return
 
         # Reset camera: R
-        elif symbol == arcade.key.R:
+        if symbol == arcade.key.R:
             self._camera.reset_view()
+
+    def launch_debug_simulation(self) -> None:
+        """Launch the in-engine debug simulation mode with headless HUD."""
+        from pacframework.editor.views.simulation_launcher import DebugSimulationLauncher
+
+        DebugSimulationLauncher.launch(editor_view=self)

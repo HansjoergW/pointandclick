@@ -12866,5 +12866,126 @@
     "task_title": "Provision Arcade 3.x Agent Guide Skill & Dynamic API Inspector",
     "commit_hash": "a44b8cba5800690e0906acd3c078c30550c20a22",
     "commit_timestamp": "2026-10-02T17:15:58+02:00"
+  },
+  "TASK-146": {
+    "task_id": "TASK-146",
+    "total_steps": 798,
+    "user_turns": 12,
+    "planner_turns": 395,
+    "total_tool_calls": 369,
+    "tool_frequencies": {
+      "view_file": 164,
+      "run_command": 127,
+      "list_dir": 5,
+      "replace_file_content": 51,
+      "write_to_file": 16,
+      "manage_task": 2,
+      "grep_search": 4
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/views/scene_editor_view.py",
+        "inspection_count": 28
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/scene_section.py",
+        "inspection_count": 21
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py",
+        "inspection_count": 13
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/editor/views/test_scene_editor_view.py",
+        "inspection_count": 8
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/canvas/scenery_renderer.py",
+        "inspection_count": 8
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_street.yaml",
+        "inspection_count": 5
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-146-implement-visual-scene-editor-phase2.md",
+        "inspection_count": 4
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/state/editor_context.py",
+        "inspection_count": 4
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/architecture/test_layers_cleanliness.py",
+        "inspection_count": 4
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_keyword_only_calls.py",
+        "inspection_count": 4
+      }
+    ],
+    "failed_commands_count": 25,
+    "orientation_tool_calls_before_first_edit": 23,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "review-task": 1,
+      "implement-task": 1,
+      "arcade-guide": 1,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_code_index.py": 5,
+      "update_test_index.py": 5,
+      "inspect_ast.py": 45,
+      "inspect_arcade.py": 3
+    },
+    "ast_inspection_count": 45,
+    "ast_to_view_ratio": 0.27,
+    "targeted_inspection_ratio": 0.27,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (28x on 'scene_editor_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (21x on 'scene_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (13x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (8x on 'test_scene_editor_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (8x on 'scenery_renderer.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (5x on 'room_street.yaml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (4x on 'TASK-146-implement-visual-scene-editor-phase2.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (4x on 'editor_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (4x on 'test_layers_cleanliness.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (4x on 'test_keyword_only_calls.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (23 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Multiple failed commands detected (25 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+      "Frequent file re-editing detected (15 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Extensive file inspections (164 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 1948,
+    "lines_deleted": 961,
+    "net_lines_changed": 987,
+    "modified_files_count": 25,
+    "inspected_lines_count": 6972,
+    "read_to_write_ratio": 2.4,
+    "effort_to_churn_ratio": 12.7,
+    "re_edited_files_count": 15,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 162,
+      "src_lines": 18531,
+      "src_avg_lines_per_module": 114.4,
+      "test_files": 154,
+      "test_lines": 13208,
+      "test_avg_lines_per_module": 85.8,
+      "total_code_lines": 31739,
+      "test_to_code_ratio": 0.71
+    },
+    "task_title": "Implement Visual Scene Editor Phase 2 (Debug Simulation Mode, Undo/Redo & Layer Visibility)",
+    "commit_hash": "871ec14f92f523602ec03a6ef47c6e35b416084c",
+    "commit_timestamp": "2026-10-02T18:44:50+02:00"
   }
 }

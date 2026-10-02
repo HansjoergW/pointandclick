@@ -2,11 +2,11 @@
 id: TASK-146
 title: Implement Visual Scene Editor Phase 2 (Debug Simulation Mode, Undo/Redo & Layer Visibility)
 type: task
-status: planned
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: Extend the Visual Scene Editor subsystem with In-Engine Debug Simulation Mode (F5 Play/Edit switcher, headless HUD, state injection), multi-level Undo/Redo command history, layer visibility filters, and hotkey legend overlay.
 tags: [task, editor, scene-editor, arcade, debug-mode, undo-redo, layers, hotkeys, compliance]
-conversation_id: "b55ca924-d224-49c5-bdc6-28ae800101c1"
+conversation_id: "749e0963-0897-461f-aa9f-ef49d92d5cd9"
 references:
   requirement: "docs/product/requirements/REQ-EDT-scene-editor-phase2.md"
   bug_report: null
@@ -16,7 +16,7 @@ references:
 # TASK-146: Implement Visual Scene Editor Phase 2 (Debug Simulation Mode, Undo/Redo & Layer Visibility)
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [docs/product/requirements/REQ-EDT-scene-editor-phase2.md](../../../product/requirements/REQ-EDT-scene-editor-phase2.md)
@@ -54,23 +54,23 @@ This task delivers Phase 2 of the Scene Editor:
 4. **Hotkey Legend Overlay (`F1` / `?`):** Built-in semi-transparent shortcut cheat sheet.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Debug Simulation & Headless HUD (REQ-EDT2-001, REQ-EDT2-002, REQ-EDT2-003):**
+- [x] **Debug Simulation & Headless HUD (REQ-EDT2-001, REQ-EDT2-002, REQ-EDT2-003):**
   - Pressing `F5` in `SceneEditorView` launches `SceneDebugView` within the same Arcade window.
   - Standard main menus and persistent inventory bars are hidden in headless mode; a lightweight editor debug bar displays scene metadata and "Return (Esc)".
   - Pressing `Esc` in `SceneDebugView` cleanly returns to `SceneEditorView` with exact camera position and zoom preserved.
   - Supports `DebugLaunchConfig` (spawn position, injected inventory items, initial ink story flags).
-- [ ] **Undo / Redo System (REQ-EDT2-004):**
+- [x] **Undo / Redo System (REQ-EDT2-004):**
   - Moving walkbox vertices, adding vertices, deleting vertices, and moving hotspot vertices record undoable commands in `CommandHistory`.
   - Pressing `Ctrl+Z` reverts the most recent action; `Ctrl+Y` re-executes it.
   - Canvas updates immediately upon undo/redo.
   - The dirty indicator reflects whether uncommitted modifications remain.
-- [ ] **Layer Visibility Toggles (REQ-EDT2-005):**
+- [x] **Layer Visibility Toggles (REQ-EDT2-005):**
   - Toggling keys (`B`, `F`, `W`, `H`, `G`) show/hide respective canvas elements.
   - Hidden layers do not capture mouse hover or click drag events.
   - Status bar displays active layer status.
-- [ ] **Hotkey Help Overlay (REQ-EDT2-006):**
+- [x] **Hotkey Help Overlay (REQ-EDT2-006):**
   - Pressing `F1` or `?` toggles a cleanly styled overlay listing keyboard shortcuts and mouse bindings.
-- [ ] **Quality & Architecture Gate:**
+- [x] **Quality & Architecture Gate:**
   - Automated tests cover `CommandHistory`, `DebugLaunchConfig`, `SceneDebugView` transitions, and layer filter toggles.
   - All tests pass via `poetry run python run_qa.py`.
 
@@ -84,9 +84,10 @@ This task delivers Phase 2 of the Scene Editor:
 - **`state/debug_config.py` (New):**
   - `DebugLaunchConfig`: Dataclass holding `spawn_point: tuple[float, float] | None`, `initial_items: list[str]`, `active_item: str | None`, `story_flags: dict[str, Any]`.
 - **`views/scene_debug_view.py` (New):**
-  - Subclasses `arcade.View` (or wraps `PACGameplayView`) configuring `headless_hud=True`.
-  - Renders minimal top/bottom debug banner with FPS, world coordinate of player, and Return button.
-  - Intercepts `on_key_press` for `arcade.key.ESCAPE` or `arcade.key.F5` to return to `parent_editor_view`.
+  - Inherits directly from `PACGameplayView` (`class SceneDebugView(PACGameplayView):`), guaranteeing an identical gameplay loop and runtime environment.
+  - Suppresses scene transitions during testing (stays within active scene) and disables persistent main menu and standard inventory drawer sections (`headless HUD`).
+  - Renders a minimal top/bottom debug banner with FPS, player coordinates, and "Return to Editor (Esc)".
+  - Intercepts `on_key_press` for `arcade.key.ESCAPE` or `arcade.key.F5` to return cleanly to `parent_editor_view`.
 - **`canvas/overlays/hotkey_overlay.py` (New):**
   - Renders the `F1` help cheat sheet overlay using Arcade drawing primitives or `arcade.Text`.
 - **`canvas/overlays/layer_filters.py` (New):**
@@ -122,28 +123,59 @@ This task delivers Phase 2 of the Scene Editor:
 - Branch: `feat/task-146-scene-editor-phase2`
 
 ### 2. Implementation Steps
-- [ ] WP1: Implement Undo/Redo commands and integrate with `EditorContext`.
-- [ ] WP2: Implement Layer Visibility filters and Hotkey Help overlay.
-- [ ] WP3: Implement `SceneDebugView`, `DebugLaunchConfig`, and `F5` / `Esc` view transitions.
-- [ ] WP4: Run full QA verification gate.
+- [x] WP1: Implement Undo/Redo commands and integrate with `EditorContext`.
+- [x] WP2: Implement Layer Visibility filters and Hotkey Help overlay.
+- [x] WP3: Implement `SceneDebugView`, `DebugLaunchConfig`, and `F5` / `Esc` view transitions.
+- [x] WP4: Run full QA verification gate.
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- Created `src/pacframework/editor/state/commands.py` implementing `EditorCommand` protocol, `MoveWalkboxVertexCommand`, `InsertWalkboxVertexCommand`, `RemoveWalkboxVertexCommand`, `MoveHotspotVertexCommand`, and `CommandHistory`.
+- Integrated `CommandHistory` into `EditorContext` (`undo()`, `redo()`, `command_history` property, and `record_undo=True` flag on mutation methods).
+- Implemented `LayerVisibility` in `src/pacframework/editor/canvas/overlays/layer_filters.py` for background, foreground, walkbox, hotspot, and grid filters with status bar summary representation.
+- Implemented `HotkeyOverlay` in `src/pacframework/editor/canvas/overlays/hotkey_overlay.py` with cheat sheet presentation modal.
+- Implemented `DebugLaunchConfig` in `src/pacframework/editor/state/debug_config.py`.
+- Implemented `SceneDebugView` in `src/pacframework/editor/views/scene_debug_view.py` inheriting directly from `PACGameplayView` with headless HUD, simulation banner, state injection, and return-to-editor on Esc/F5.
+- Created `DebugSimulationLauncher` in `src/pacframework/editor/views/simulation_launcher.py` to isolate simulation assembly and maintain the <400-line limit for `SceneEditorView`.
+- Added `activate_scene_model(scene)` method to `SceneManager` for in-memory scene activation.
+- Created comprehensive mirrored unit tests under `tests/functional/unit/pacframework/editor/`.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] `poetry run pytest tests/functional/editor/ -v`
-- [ ] `poetry run python run_qa.py`
+- [x] `poetry run pytest tests/functional/unit/pacframework/editor/ -v` (44/44 passed)
+- [x] `poetry run python run_qa.py` (Full verification suite passed)
 
 ### 2. Compliance Check
-- [ ] Editor layer isolation test passes (`test_editor_layer_isolation`).
-- [ ] Coverage remains >90%.
+- [x] Editor layer isolation test passes (`test_editor_layer_isolation`).
+- [x] Coverage remains >90% (`test_coverage_thresholds` passed).
+- [x] Keyword argument compliance (`test_all_calls_use_keyword_arguments` passed).
+- [x] Google-style docstring completeness (`test_public_functions_have_complete_google_docstrings` passed).
 
 ### 3. Test & Verification Output
-*(To be recorded upon QA gate execution)*
+```text
+========================================================================
+  Point & Click Adventure - FULL QA CHECK
+========================================================================
+  SUMMARY (67.56s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
+```
 
 ---
 
