@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-02T13:44:04.434830+00:00",
+  "generated_at": "2026-10-02T16:00:27.918837+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -902,7 +902,7 @@
     "src/pacframework/core/scene/scene_manager.py": {
       "summary": "Scene Manager — Manages the state of the active gameplay scene.",
       "layer": "core",
-      "hash": "sha256:12b473f13fe1aa20899ae45943c738ad393b32c4de27890ed52e4405f6b109be",
+      "hash": "sha256:ba963083b93aa3f41132b46feadc8e98cafe0ffc0c09ff83be52e8545ad08fa3",
       "symbols": [
         "SceneManager",
         "evaluate_condition"
@@ -972,6 +972,22 @@
         "GridOverlay"
       ]
     },
+    "src/pacframework/editor/canvas/overlays/hotkey_overlay.py": {
+      "summary": "Hotkey Legend Overlay rendering keyboard shortcuts and interaction guidance.",
+      "layer": "editor",
+      "hash": "sha256:aa7ee32edec1f9ab32c0772f86fbfce6760dc31c95731253779dd047eac7fe9b",
+      "symbols": [
+        "HotkeyOverlay"
+      ]
+    },
+    "src/pacframework/editor/canvas/overlays/layer_filters.py": {
+      "summary": "Layer visibility filters for scene editor elements and canvas rendering.",
+      "layer": "editor",
+      "hash": "sha256:92b75a01214e558719493dd33f760a7d72061fdcd431f786c152e0fd207ca8af",
+      "symbols": [
+        "LayerVisibility"
+      ]
+    },
     "src/pacframework/editor/canvas/viewport_camera.py": {
       "summary": "Viewport camera managing 2D pan, zoom, and coordinate projections for scene authoring.",
       "layer": "editor",
@@ -991,10 +1007,31 @@
         "YAMLSerializer"
       ]
     },
+    "src/pacframework/editor/state/commands.py": {
+      "summary": "Undo and Redo command pattern implementations for the Visual Scene Editor.",
+      "layer": "editor",
+      "hash": "sha256:89428982be5ecadc0c62468426b6cb16767aab002944f1f43c8dc938d364094c",
+      "symbols": [
+        "CommandHistory",
+        "EditorCommand",
+        "InsertWalkboxVertexCommand",
+        "MoveHotspotVertexCommand",
+        "MoveWalkboxVertexCommand",
+        "RemoveWalkboxVertexCommand"
+      ]
+    },
+    "src/pacframework/editor/state/debug_config.py": {
+      "summary": "Configuration dataclass for debug simulation runs within the visual editor.",
+      "layer": "editor",
+      "hash": "sha256:9931b9b98a566ab9a8b5a9d273e4a3720e1024c59eb42732730ae3dc8b54b94f",
+      "symbols": [
+        "DebugLaunchConfig"
+      ]
+    },
     "src/pacframework/editor/state/editor_context.py": {
       "summary": "EditorContext managing active scene state, selection, dirty flags, and undo history.",
       "layer": "editor",
-      "hash": "sha256:7bb5b09547b9838d240cb505066c8bf1f83dd7fd798e9ccd9c0c437af2fa58e2",
+      "hash": "sha256:3793364f234f9f6ebe96b84d68a6248d5c939b765849605c5de0751f6c79cfd1",
       "symbols": [
         "EditorContext",
         "ElementType",
@@ -1014,17 +1051,34 @@
     "src/pacframework/editor/views/__init__.py": {
       "summary": "Views package for editor arcade interface.",
       "layer": "editor",
-      "hash": "sha256:e083f01fa5e0adfc133436c3b5fae4a384ffa63975275f435350cf633a102b40",
+      "hash": "sha256:b0c30d20b7bfd127001de09a02629e2654309fce8932ce8d0cde7586dac5f637",
       "symbols": [
+        "SceneDebugView",
         "SceneEditorView"
+      ]
+    },
+    "src/pacframework/editor/views/scene_debug_view.py": {
+      "summary": "SceneDebugView providing an in-engine interactive simulation mode for the scene editor.",
+      "layer": "editor",
+      "hash": "sha256:8be25f4e70a94d9d0bac48ce719f34a77ed200bc6ff80b51446fcfa0d9fe6340",
+      "symbols": [
+        "SceneDebugView"
       ]
     },
     "src/pacframework/editor/views/scene_editor_view.py": {
       "summary": "Interactive scene editor view hosting viewport canvas, gizmos, and user inputs.",
       "layer": "editor",
-      "hash": "sha256:637d861d3de20388e223ffb2e2097bf4ac3ecc95a3216ba1619b75c3c33d50f6",
+      "hash": "sha256:2591f600bb05fdde19b3f1cb5822d1a7a88b40806106ceb88ae171eccc3251a8",
       "symbols": [
         "SceneEditorView"
+      ]
+    },
+    "src/pacframework/editor/views/simulation_launcher.py": {
+      "summary": "Launcher helper to transition between SceneEditorView and SceneDebugView.",
+      "layer": "editor",
+      "hash": "sha256:6c6b2486ecd95530fb9d1ad86a86e7174b1046f0c5b66d93f556f4449fc03062",
+      "symbols": [
+        "DebugSimulationLauncher"
       ]
     },
     "src/pacframework/exceptions.py": {

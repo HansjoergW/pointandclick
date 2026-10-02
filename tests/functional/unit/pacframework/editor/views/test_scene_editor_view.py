@@ -127,3 +127,64 @@ def test_scene_editor_view_save_shortcut(mock_window: MagicMock, tmp_path: Any) 
     view.on_key_press(symbol=arcade.key.S, modifiers=arcade.key.MOD_CTRL)
     assert context.is_dirty is False
     assert target.is_file()
+
+
+def test_scene_editor_view_undo_redo_shortcuts(mock_window: MagicMock) -> None:
+    """Verifies Ctrl+Z and Ctrl+Y shortcuts trigger context undo and redo."""
+    context = EditorContext.create_new(scene_id="undo_test")
+    context.clear_dirty()
+    view = SceneEditorView(context=context, window=mock_window)
+
+    # Move vertex to create history
+    from pacframework.core.navigation.geometry import Point
+
+    orig_pt = context.scene.player.walkbox.vertices[0]
+    context.move_walkbox_vertex(index=0, new_point=Point(x=150, y=150))
+    assert context.command_history.can_undo
+
+    # Ctrl+Z
+    view.on_key_press(symbol=arcade.key.Z, modifiers=arcade.key.MOD_CTRL)
+    assert context.scene.player.walkbox.vertices[0] == orig_pt
+    assert context.command_history.can_redo
+
+    # Ctrl+Y
+    view.on_key_press(symbol=arcade.key.Y, modifiers=arcade.key.MOD_CTRL)
+    assert context.scene.player.walkbox.vertices[0] == Point(x=150, y=150)
+
+
+def test_scene_editor_view_layer_and_help_shortcuts(mock_window: MagicMock) -> None:
+    """Verifies layer toggle shortcuts and help overlay."""
+    context = EditorContext.create_new(scene_id="layer_test")
+    view = SceneEditorView(context=context, window=mock_window)
+
+    # Help toggle: F1
+    assert not view.hotkey_overlay.is_visible
+    view.on_key_press(symbol=arcade.key.F1, modifiers=0)
+    assert view.hotkey_overlay.is_visible
+
+    # Esc closes overlay
+    view.on_key_press(symbol=arcade.key.ESCAPE, modifiers=0)
+    assert not view.hotkey_overlay.is_visible
+
+    # Esc clears selection if overlay is closed
+    context.select(element_type=ElementType.WALKBOX_VERTEX, sub_index=0)
+    assert context.selection.element_type == ElementType.WALKBOX_VERTEX
+    view.on_key_press(symbol=arcade.key.ESCAPE, modifiers=0)
+    assert context.selection.element_type == ElementType.NONE
+
+    # Layer toggles
+    assert view.layers.show_background is True
+    view.on_key_press(symbol=arcade.key.B, modifiers=0)
+    assert view.layers.show_background is False
+
+    assert view.layers.show_foreground is True
+    view.on_key_press(symbol=arcade.key.F, modifiers=0)
+    assert view.layers.show_foreground is False
+
+    assert view.layers.show_walkbox is True
+    view.on_key_press(symbol=arcade.key.W, modifiers=0)
+    assert view.layers.show_walkbox is False
+
+    assert view.layers.show_hotspots is True
+    view.on_key_press(symbol=arcade.key.H, modifiers=0)
+    assert view.layers.show_hotspots is False

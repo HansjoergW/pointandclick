@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-02T15:13:31.314207+00:00",
+  "generated_at": "2026-10-02T16:00:36.982989+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -49,7 +49,7 @@
     "tests/compliance/architecture/test_layers_cleanliness.py": {
       "summary": "Compliance tests for framework root cleanliness and game isolation (ARC-LAY-001, ARC-LAY-002, ARC-LAY-003).",
       "category": "compliance",
-      "hash": "sha256:84be411776e5d4a3cc0280adc081f6ad5188d4b84713eff1c2ed30294b8e78f6",
+      "hash": "sha256:892a56ac70f587ef53ec0f299cf8e5e656e7fc3f00d9be9c156d1cbaf919aa62",
       "compliance_rules": [
         "ARC-LAY-001-C-02",
         "ARC-LAY-002-C-01",
@@ -1650,6 +1650,25 @@
         "test_grid_overlay_initialization_and_toggle"
       ]
     },
+    "tests/functional/unit/pacframework/editor/canvas/overlays/test_hotkey_overlay.py": {
+      "summary": "Unit tests for HotkeyOverlay component.",
+      "category": "unit",
+      "hash": "sha256:a5e92e64d26eaf131b4c472c329bef2221876546fea2107b912506a07ac490e9",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_hotkey_overlay_draw",
+        "test_hotkey_overlay_state_and_visibility"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/canvas/overlays/test_layer_filters.py": {
+      "summary": "Tests for layer visibility filters.",
+      "category": "unit",
+      "hash": "sha256:b09c848f98437ea3441ab50e687e148cfa142780ab7da5bc64bb9d847bbfbbb3",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_layer_visibility_defaults_and_toggles"
+      ]
+    },
     "tests/functional/unit/pacframework/editor/canvas/test_viewport_camera.py": {
       "summary": "Unit tests for pacframework.editor.canvas.viewport_camera.",
       "category": "unit",
@@ -1660,6 +1679,29 @@
         "test_viewport_camera_pan_operations",
         "test_viewport_camera_screen_to_world_and_back",
         "test_viewport_camera_zoom_constraints"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/state/test_commands.py": {
+      "summary": "Tests for Undo/Redo command system in EditorContext.",
+      "category": "unit",
+      "hash": "sha256:451a79b8824d414ab88b1e63fb0592cd3b27e3079d6d728a0133a66e538436dd",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_command_history_basic",
+        "test_insert_and_remove_walkbox_vertex_undo_redo",
+        "test_move_hotspot_vertex_undo_redo",
+        "test_move_walkbox_vertex_undo_redo",
+        "test_remove_walkbox_vertex_enforces_triangle_minimum"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/state/test_debug_config.py": {
+      "summary": "Unit tests for DebugLaunchConfig model.",
+      "category": "unit",
+      "hash": "sha256:182116666b8b9fb0b77e2747830082a14ac97d3b9689ea252ce013904a74099a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_debug_launch_config_defaults",
+        "test_debug_launch_config_initialization"
       ]
     },
     "tests/functional/unit/pacframework/editor/state/test_editor_context.py": {
@@ -1687,17 +1729,42 @@
         "test_scene_to_dict_wraps_coordinates"
       ]
     },
+    "tests/functional/unit/pacframework/editor/views/test_scene_debug_view.py": {
+      "summary": "Unit tests for SceneDebugView.",
+      "category": "unit",
+      "hash": "sha256:f9ffb9f454ce689418c29ba95a5a600c6a68cc1f431641aa01e4b6221c27cc34",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_game_config",
+        "test_scene_debug_view_delegates_other_keys",
+        "test_scene_debug_view_draw_banner",
+        "test_scene_debug_view_return_to_editor",
+        "test_scene_debug_view_setup_and_injection"
+      ]
+    },
     "tests/functional/unit/pacframework/editor/views/test_scene_editor_view.py": {
       "summary": "Unit tests for SceneEditorView.",
       "category": "unit",
-      "hash": "sha256:c75a6e57efc501bdeded510e976cbe423bf6f7cf643d496a34f073d1ccbc8692",
+      "hash": "sha256:da6c98e4d758ef1529afccc80c6fdac2cccf0920db647ea69f1fd09bbcbe1920",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_editor_view_draw_and_lifecycle",
         "test_scene_editor_view_initialization",
+        "test_scene_editor_view_layer_and_help_shortcuts",
         "test_scene_editor_view_mouse_selection_and_panning",
         "test_scene_editor_view_save_shortcut",
-        "test_scene_editor_view_shortcuts"
+        "test_scene_editor_view_shortcuts",
+        "test_scene_editor_view_undo_redo_shortcuts"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/views/test_simulation_launcher.py": {
+      "summary": "Unit tests for DebugSimulationLauncher.",
+      "category": "unit",
+      "hash": "sha256:16b6e22385c9a80345129ca39c6683f7456d975ad8946aa31b1f7723f6081bc1",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_simulation_launcher_launches_debug_view",
+        "test_simulation_launcher_noop_without_window"
       ]
     },
     "tests/functional/unit/pacframework/presentation/commands/test_base.py": {
