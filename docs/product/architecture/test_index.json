@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-02T10:10:51.052900+00:00",
+  "generated_at": "2026-10-02T13:44:12.112850+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -49,7 +49,7 @@
     "tests/compliance/architecture/test_layers_cleanliness.py": {
       "summary": "Compliance tests for framework root cleanliness and game isolation (ARC-LAY-001, ARC-LAY-002, ARC-LAY-003).",
       "category": "compliance",
-      "hash": "sha256:94a59761cd67ab4c9121e3423fa45b63152b68a3c63cbee46e959bd0658eeb68",
+      "hash": "sha256:84be411776e5d4a3cc0280adc081f6ad5188d4b84713eff1c2ed30294b8e78f6",
       "compliance_rules": [
         "ARC-LAY-001-C-02",
         "ARC-LAY-002-C-01",
@@ -197,7 +197,7 @@
     "tests/compliance/code/test_keyword_only_calls.py": {
       "summary": "Compliance tests for keyword-only argument invocations across the codebase.",
       "category": "compliance",
-      "hash": "sha256:d7e170cf6b47b41fe451bad56ba7b548cb11e74625728c55720e432f7a1a29a1",
+      "hash": "sha256:adfbbca8913de8279f8b3ce770d807ed88bbc2211e8122e68f73dcfa9a52b8dc",
       "compliance_rules": [
         "CDE-PYT-007-C-02"
       ],
@@ -378,7 +378,7 @@
     "tests/compliance/document/test_docs_frontmatter_compliance.py": {
       "summary": "Compliance test for Markdown frontmatter standardization (DOC-GEN-002).",
       "category": "compliance",
-      "hash": "sha256:1199bc05ac465a18e71750ea5b659d5bcc0bbab514ac68406e6f5cc789b88597",
+      "hash": "sha256:97c1231b4f925a974ef0ea93ddf2e31461502ccede71a1eee4ca508923456b4a",
       "compliance_rules": [
         "DOC-GEN-002-C-01"
       ],
@@ -389,7 +389,7 @@
     "tests/compliance/document/test_language_policy.py": {
       "summary": "Compliance test enforcing English language policy across all documentation (DOC-GEN-003).",
       "category": "compliance",
-      "hash": "sha256:bf146711d9504de9bfb7fd6e789cb1f7e4d3968c058a855e658130b88d554978",
+      "hash": "sha256:1d951d037c605db0ce54e1595db0b3857be59568e456c6f4ec102c2ee8a267e8",
       "compliance_rules": [
         "DOC-GEN-003-C-01"
       ],
@@ -646,31 +646,6 @@
         "test_scenery_model_with_layers"
       ]
     },
-    "tests/functional/unit/editor/test_editor_context.py": {
-      "summary": "Unit tests for pacframework.editor.state.editor_context.",
-      "category": "unit",
-      "hash": "sha256:acb04217fb957c9356dc29204b406368ac63fe56790439e98ace0997fcc611e7",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_editor_context_create_new",
-        "test_editor_context_hotspot_vertex_manipulation",
-        "test_editor_context_save",
-        "test_editor_context_selection",
-        "test_editor_context_walkbox_vertex_manipulation"
-      ]
-    },
-    "tests/functional/unit/editor/test_yaml_serializer.py": {
-      "summary": "Unit tests for pacframework.editor.state.yaml_serializer.",
-      "category": "unit",
-      "hash": "sha256:257723f61222706e6c6ce7757ee80cfdd84a66e44aacf3f03ec5c90f7ab4b3c4",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_create_empty_scene",
-        "test_load_existing_scene_file",
-        "test_save_scene_formats_flow_coordinates",
-        "test_scene_to_dict_wraps_coordinates"
-      ]
-    },
     "tests/functional/unit/pacframework/builder/test_context_builder.py": {
       "summary": "Unit tests for GameContextBuilder.",
       "category": "unit",
@@ -703,6 +678,18 @@
         "test_config",
         "test_game_ui_builder",
         "test_game_ui_builder_with_preassembled_ui"
+      ]
+    },
+    "tests/functional/unit/pacframework/cli/commands/test_editor.py": {
+      "summary": "Unit tests for CLI editor commands.",
+      "category": "unit",
+      "hash": "sha256:0855733c5fec9b20ea806e804577084bcfc327e314645810e04697de2a3897bd",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cli_editor_help",
+        "test_cli_editor_scene_invocation",
+        "test_cli_editor_scene_with_existing_file",
+        "test_cli_editor_scene_with_new_path"
       ]
     },
     "tests/functional/unit/pacframework/cli/commands/test_info.py": {
@@ -1618,6 +1605,99 @@
       "compliance_rules": [],
       "test_cases": [
         "test_game_context_initialization"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/canvas/gizmos/test_base_gizmo.py": {
+      "summary": "Unit tests for pacframework.editor.canvas.gizmos.base_gizmo.",
+      "category": "unit",
+      "hash": "sha256:566acd300a1b186975dca3cc04dde75596fdde973062ddb7c2866308bc6aac80",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_base_gizmo_abstract_enforcement",
+        "test_base_gizmo_subclass_instantiation"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/canvas/gizmos/test_hotspot_gizmo.py": {
+      "summary": "Unit tests for pacframework.editor.canvas.gizmos.hotspot_gizmo.",
+      "category": "unit",
+      "hash": "sha256:f8caa5a5e811e60424c8aacd648014031c7e8c1566fbceb7a8e9527c9d1176ff",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_hotspot_gizmo_draw",
+        "test_hotspot_gizmo_hit_test_body_and_vertex"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/canvas/gizmos/test_walkbox_gizmo.py": {
+      "summary": "Unit tests for pacframework.editor.canvas.gizmos.walkbox_gizmo.",
+      "category": "unit",
+      "hash": "sha256:68879898ba10bb9a59615433cad0d6d9788b6bbcf6c666ad563d2987796fe4cc",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_walkbox_gizmo_draw",
+        "test_walkbox_gizmo_hit_test_interior",
+        "test_walkbox_gizmo_hit_test_vertex",
+        "test_walkbox_gizmo_miss"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/canvas/overlays/test_grid_overlay.py": {
+      "summary": "Unit tests for pacframework.editor.canvas.overlays.grid_overlay.",
+      "category": "unit",
+      "hash": "sha256:d56115db139be37d30698d0a2f3aee86a8aef615ae5de7c0709c2176e2848395",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_grid_overlay_draw_noop_when_hidden",
+        "test_grid_overlay_draw_visible",
+        "test_grid_overlay_initialization_and_toggle"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/canvas/test_viewport_camera.py": {
+      "summary": "Unit tests for pacframework.editor.canvas.viewport_camera.",
+      "category": "unit",
+      "hash": "sha256:b1080872c36e2aaaad12e7fad46ecdf62ea431d07a4095e4db3972b32afd0b7d",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_viewport_camera_initial_state",
+        "test_viewport_camera_pan_operations",
+        "test_viewport_camera_screen_to_world_and_back",
+        "test_viewport_camera_zoom_constraints"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/state/test_editor_context.py": {
+      "summary": "Unit tests for pacframework.editor.state.editor_context.",
+      "category": "unit",
+      "hash": "sha256:d24bd371659df5c590956e74c0688620ae11df0a3b0c4871b981d5a571819949",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_editor_context_create_new",
+        "test_editor_context_hotspot_vertex_manipulation",
+        "test_editor_context_save",
+        "test_editor_context_selection",
+        "test_editor_context_walkbox_vertex_manipulation"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/state/test_yaml_serializer.py": {
+      "summary": "Unit tests for pacframework.editor.state.yaml_serializer.",
+      "category": "unit",
+      "hash": "sha256:e6972e752e9176a7709ec4d1b37a9d7a25c81baa8e2d7bc00a4642a5125409bf",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_create_empty_scene",
+        "test_load_existing_scene_file",
+        "test_save_scene_formats_flow_coordinates",
+        "test_scene_to_dict_wraps_coordinates"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/views/test_scene_editor_view.py": {
+      "summary": "Unit tests for SceneEditorView.",
+      "category": "unit",
+      "hash": "sha256:c75a6e57efc501bdeded510e976cbe423bf6f7cf643d496a34f073d1ccbc8692",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_scene_editor_view_draw_and_lifecycle",
+        "test_scene_editor_view_initialization",
+        "test_scene_editor_view_mouse_selection_and_panning",
+        "test_scene_editor_view_save_shortcut",
+        "test_scene_editor_view_shortcuts"
       ]
     },
     "tests/functional/unit/pacframework/presentation/commands/test_base.py": {

@@ -122,8 +122,8 @@ Introduce the authoring tools subsystem for PACFramework with a dedicated top-le
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
@@ -133,14 +133,14 @@ Introduce the authoring tools subsystem for PACFramework with a dedicated top-le
   - [NEW] `src/pacframework/editor/state/__init__.py`
   - [NEW] `src/pacframework/editor/state/editor_context.py`
   - [NEW] `src/pacframework/editor/state/yaml_serializer.py`
-- [ ] **Component: Canvas & Gizmos**
+- [x] **Component: Canvas & Gizmos**
   - [NEW] `src/pacframework/editor/canvas/__init__.py`
   - [NEW] `src/pacframework/editor/canvas/viewport_camera.py`
   - [NEW] `src/pacframework/editor/canvas/gizmos/base_gizmo.py`
   - [NEW] `src/pacframework/editor/canvas/gizmos/walkbox_gizmo.py`
   - [NEW] `src/pacframework/editor/canvas/gizmos/hotspot_gizmo.py`
   - [NEW] `src/pacframework/editor/canvas/overlays/grid_overlay.py`
-- [ ] **Component: Views & CLI**
+- [x] **Component: Views & CLI**
   - [NEW] `src/pacframework/editor/views/__init__.py`
   - [NEW] `src/pacframework/editor/views/scene_editor_view.py`
   - [NEW] `src/pacframework/cli/commands/editor.py`
@@ -152,14 +152,19 @@ Introduce the authoring tools subsystem for PACFramework with a dedicated top-le
 #### Test Code Changes (New & Modified Tests)
 - [x] **Compliance Tests**
   - [MODIFY] `tests/compliance/architecture/test_layers_dependencies.py`
-- [ ] **Unit & Integration Tests**
-  - [x] [NEW] `tests/functional/unit/editor/test_yaml_serializer.py`
-  - [x] [NEW] `tests/functional/unit/editor/test_editor_context.py`
-  - [NEW] `tests/functional/unit/editor/test_viewport_camera.py`
-  - [NEW] `tests/functional/unit/editor/test_walkbox_gizmo.py`
-  - [NEW] `tests/functional/unit/editor/test_hotspot_gizmo.py`
-  - [NEW] `tests/functional/unit/editor/test_scene_editor_view.py`
-  - [NEW] `tests/functional/unit/cli/test_editor_command.py`
+  - [MODIFY] `tests/compliance/code/test_keyword_only_calls.py`
+  - [MODIFY] `tests/compliance/document/test_docs_frontmatter_compliance.py`
+  - [MODIFY] `tests/compliance/document/test_language_policy.py`
+- [x] **Unit & Integration Tests (Strictly Mirrored)**
+  - [x] [NEW] `tests/functional/unit/pacframework/editor/state/test_yaml_serializer.py`
+  - [x] [NEW] `tests/functional/unit/pacframework/editor/state/test_editor_context.py`
+  - [x] [NEW] `tests/functional/unit/pacframework/editor/canvas/test_viewport_camera.py`
+  - [x] [NEW] `tests/functional/unit/pacframework/editor/canvas/gizmos/test_base_gizmo.py`
+  - [x] [NEW] `tests/functional/unit/pacframework/editor/canvas/gizmos/test_walkbox_gizmo.py`
+  - [x] [NEW] `tests/functional/unit/pacframework/editor/canvas/gizmos/test_hotspot_gizmo.py`
+  - [x] [NEW] `tests/functional/unit/pacframework/editor/canvas/overlays/test_grid_overlay.py`
+  - [x] [NEW] `tests/functional/unit/pacframework/editor/views/test_scene_editor_view.py`
+  - [x] [NEW] `tests/functional/unit/pacframework/cli/commands/test_editor.py`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:**
@@ -171,25 +176,53 @@ Introduce the authoring tools subsystem for PACFramework with a dedicated top-le
   - Initialized [pacframework.editor](file:///c:/ieu/projects/pointAndClick/src/pacframework/editor/__init__.py) and [pacframework.editor.state](file:///c:/ieu/projects/pointAndClick/src/pacframework/editor/state/__init__.py).
   - Implemented [YAMLSerializer](file:///c:/ieu/projects/pointAndClick/src/pacframework/editor/state/yaml_serializer.py) with custom PyYAML `FlowSequence` representer preserving compact 2D flow sequences (`[<x>, <y>]`) and zero multi-line block lists.
   - Implemented [EditorContext](file:///c:/ieu/projects/pointAndClick/src/pacframework/editor/state/editor_context.py) with scene mutation, selection tracking, dirty flags, and walkbox/hotspot vertex operations.
-  - Added full unit test suites in [test_yaml_serializer.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/editor/test_yaml_serializer.py) and [test_editor_context.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/editor/test_editor_context.py).
+  - Added full unit test suites in [test_yaml_serializer.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/editor/state/test_yaml_serializer.py) and [test_editor_context.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/editor/state/test_editor_context.py).
   - Verified with `DOC-AST-003` compliance check and `run_qa.py --preflight` (Ruff formatting/linting and Pyright typechecks all pass).
+- **WP3 & WP4 Completed:**
+  - Implemented 2D viewport camera with pan, zoom at cursor, and world <-> screen projection in [viewport_camera.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/editor/canvas/viewport_camera.py).
+  - Implemented interactive walkbox and hotspot gizmos with vertex handle dragging and body hit testing in [walkbox_gizmo.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/editor/canvas/gizmos/walkbox_gizmo.py) and [hotspot_gizmo.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/editor/canvas/gizmos/hotspot_gizmo.py).
+  - Implemented grid overlay with axis highlighting in [grid_overlay.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/editor/canvas/overlays/grid_overlay.py).
+  - Implemented interactive Arcade editor view in [scene_editor_view.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/editor/views/scene_editor_view.py) supporting panning, dragging, keyboard shortcuts (Ctrl+S, Delete, G, R), and coordinate status HUD.
+  - Implemented CLI subcommand `pac editor scene [-p/--path <path>]` in [editor.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/cli/commands/editor.py) and registered in [main.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/cli/main.py).
+  - Added full mirrored unit test suites under `tests/functional/unit/pacframework/editor/` and `tests/functional/unit/pacframework/cli/commands/`.
+  - Executed full QA gate (`run_qa.py`): 100% pass across Ruff, Pyright, Functional, Compliance, and Coverage.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/editor/`
-- [ ] **Compliance Tests:** `poetry run pytest tests/compliance/architecture/test_layers_dependencies.py`
-- [ ] **Static Code Analysis (Full Suite):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacframework/editor/`
+- [x] **Compliance Tests:** `poetry run pytest tests/compliance/`
+- [x] **Static Code Analysis (Full Suite):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected (no upstream import of `pacframework.editor`).
-- [ ] Test coverage meets framework threshold (>90%).
+- [x] Layer boundaries are respected (no upstream import of `pacframework.editor`).
+- [x] Test coverage meets framework threshold (>90%).
 
 ### 3. Test & Verification Output
-```bash
-# To be inserted after completion
+```
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+========================================================================
+  SUMMARY (70.33s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

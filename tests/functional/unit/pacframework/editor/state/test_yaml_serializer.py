@@ -14,7 +14,7 @@ def test_create_empty_scene() -> None:
     assert scene.id == "test_new_scene"
     assert len(scene.player.walkbox.vertices) == 4
     assert scene.player.start_point is not None
-    assert scene.scenery.background_image == "assets/backgrounds/placeholder.png"
+    assert scene.scenery.background_image == ""
 
 
 def test_load_existing_scene_file(tmp_path: Path) -> None:

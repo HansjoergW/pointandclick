@@ -36,13 +36,13 @@ def test_editor_context_walkbox_vertex_manipulation() -> None:
     assert context.is_dirty is False
 
     # Move vertex 0
-    context.move_walkbox_vertex(index=0, new_x=120, new_y=60)
+    context.move_walkbox_vertex(index=0, new_point=Point(x=120, y=60))
     assert context.scene.player.walkbox.vertices[0] == Point(x=120, y=60)
     assert context.is_dirty is True
 
     # Insert vertex
     initial_count = len(context.scene.player.walkbox.vertices)
-    context.insert_walkbox_vertex(after_index=0, x=300, y=60)
+    context.insert_walkbox_vertex(after_index=0, point=Point(x=300, y=60))
     assert len(context.scene.player.walkbox.vertices) == initial_count + 1
     assert context.scene.player.walkbox.vertices[1] == Point(x=300, y=60)
     assert context.selection.element_type == ElementType.WALKBOX_VERTEX
@@ -83,7 +83,7 @@ def test_editor_context_hotspot_vertex_manipulation() -> None:
     assert context.get_hotspot_by_id(hotspot_id="door") is not None
     assert context.get_hotspot_by_id(hotspot_id="nonexistent") is None
 
-    context.move_hotspot_vertex(hotspot_id="door", vertex_index=0, new_x=15, new_y=15)
+    context.move_hotspot_vertex(hotspot_id="door", vertex_index=0, new_point=Point(x=15, y=15))
     updated_hs = context.get_hotspot_by_id(hotspot_id="door")
     assert updated_hs is not None
     assert updated_hs.polygon is not None

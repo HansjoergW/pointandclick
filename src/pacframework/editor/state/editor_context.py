@@ -47,14 +47,29 @@ class EditorContext:
 
     @classmethod
     def from_file(cls, *, path: Path | str) -> "EditorContext":
-        """Load EditorContext directly from a scene YAML or JSON file path."""
+        """Load EditorContext directly from a scene YAML or JSON file path.
+
+        Args:
+            path: Path to the scene file to load.
+
+        Returns:
+            An initialized EditorContext holding the loaded scene.
+        """
         p = Path(path).resolve()
         scene = YAMLSerializer.load_scene(path=p)
         return cls(scene=scene, file_path=p)
 
     @classmethod
     def create_new(cls, *, scene_id: str, file_path: Path | str | None = None) -> "EditorContext":
-        """Create a new EditorContext with default baseline scene structure."""
+        """Create a new EditorContext with default baseline scene structure.
+
+        Args:
+            scene_id: Unique string identifier for the scene.
+            file_path: Optional file path for subsequent saves.
+
+        Returns:
+            A new EditorContext marked as dirty.
+        """
         scene = YAMLSerializer.create_empty_scene(scene_id=scene_id)
         p = Path(file_path).resolve() if file_path is not None else None
         context = cls(scene=scene, file_path=p)
@@ -82,7 +97,11 @@ class EditorContext:
         return self._selection
 
     def set_file_path(self, *, path: Path | str) -> None:
-        """Update the file destination for this context."""
+        """Update the file destination for this context.
+
+        Args:
+            path: New destination file path.
+        """
         self._file_path = Path(path).resolve()
 
     def mark_dirty(self) -> None:
@@ -100,7 +119,13 @@ class EditorContext:
         element_id: str | None = None,
         sub_index: int | None = None,
     ) -> None:
-        """Select a scene element or sub-component (e.g. vertex)."""
+        """Select a scene element or sub-component (e.g. vertex).
+
+        Args:
+            element_type: Type of element being selected.
+            element_id: Optional ID of the element.
+            sub_index: Optional vertex or child index within the element.
+        """
         self._selection = SelectionTarget(
             element_type=element_type,
             element_id=element_id,
@@ -131,25 +156,42 @@ class EditorContext:
 
     # --- Walkbox Manipulation ---
 
-    def move_walkbox_vertex(self, *, index: int, new_x: float, new_y: float) -> None:
-        """Move a walkbox vertex to new scene coordinates."""
+    def move_walkbox_vertex(self, *, index: int, new_point: Point) -> None:
+        """Move a walkbox vertex to new scene coordinates.
+
+        Args:
+            index: Index of the vertex to move.
+            new_point: Point containing new coordinates.
+        """
         vertices = list(self._scene.player.walkbox.vertices)
         if 0 <= index < len(vertices):
-            vertices[index] = Point(x=new_x, y=new_y)
+            vertices[index] = new_point
             self._scene.player.walkbox = Polygon(vertices=vertices)
             self.mark_dirty()
 
-    def insert_walkbox_vertex(self, *, after_index: int, x: float, y: float) -> None:
-        """Insert a new vertex into the walkbox after the given vertex index."""
+    def insert_walkbox_vertex(self, *, after_index: int, point: Point) -> None:
+        """Insert a new vertex into the walkbox after the given vertex index.
+
+        Args:
+            after_index: Vertex index after which the new vertex is inserted.
+            point: Point of the new vertex.
+        """
         vertices = list(self._scene.player.walkbox.vertices)
         insert_pos = min(max(0, after_index + 1), len(vertices))
-        vertices.insert(insert_pos, Point(x=x, y=y))
+        vertices.insert(insert_pos, point)
         self._scene.player.walkbox = Polygon(vertices=vertices)
         self.select(element_type=ElementType.WALKBOX_VERTEX, sub_index=insert_pos)
         self.mark_dirty()
 
     def remove_walkbox_vertex(self, *, index: int) -> bool:
-        """Remove a vertex from the walkbox if polygon remains valid (>=3 vertices)."""
+        """Remove a vertex from the walkbox if polygon remains valid (>=3 vertices).
+
+        Args:
+            index: Vertex index to remove.
+
+        Returns:
+            True if vertex was removed, False if minimum vertex count would be violated or index invalid.
+        """
         vertices = list(self._scene.player.walkbox.vertices)
         if len(vertices) <= 3:
             return False
@@ -164,18 +206,31 @@ class EditorContext:
     # --- Hotspot Manipulation ---
 
     def get_hotspot_by_id(self, *, hotspot_id: str) -> HotspotModel | None:
-        """Find a hotspot by its ID."""
+        """Find a hotspot by its ID.
+
+        Args:
+            hotspot_id: String ID of the hotspot.
+
+        Returns:
+            The matching HotspotModel, or None if not found.
+        """
         for hs in self._scene.hotspots:
             if hs.id == hotspot_id:
                 return hs
         return None
 
-    def move_hotspot_vertex(self, *, hotspot_id: str, vertex_index: int, new_x: float, new_y: float) -> None:
-        """Move a vertex of a hotspot polygon."""
+    def move_hotspot_vertex(self, *, hotspot_id: str, vertex_index: int, new_point: Point) -> None:
+        """Move a vertex of a hotspot polygon.
+
+        Args:
+            hotspot_id: String ID of the hotspot.
+            vertex_index: Index of the vertex to move.
+            new_point: Point containing new coordinates.
+        """
         hotspot = self.get_hotspot_by_id(hotspot_id=hotspot_id)
         if hotspot is not None and hotspot.polygon is not None:
             vertices = list(hotspot.polygon.vertices)
             if 0 <= vertex_index < len(vertices):
-                vertices[vertex_index] = Point(x=new_x, y=new_y)
+                vertices[vertex_index] = new_point
                 hotspot.polygon = Polygon(vertices=vertices)
                 self.mark_dirty()

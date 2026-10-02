@@ -128,9 +128,7 @@ class YAMLSerializer:
         return isinstance(val, (list, tuple)) and len(val) == 2 and all(isinstance(n, (int, float)) for n in val)
 
     @classmethod
-    def create_empty_scene(
-        cls, *, scene_id: str, background_path: str = "assets/backgrounds/placeholder.png"
-    ) -> SceneModel:
+    def create_empty_scene(cls, *, scene_id: str, background_path: str = "") -> SceneModel:
         """Generate a valid baseline SceneModel for newly created scenes.
 
         Args:

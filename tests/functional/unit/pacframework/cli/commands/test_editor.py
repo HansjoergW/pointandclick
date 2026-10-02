@@ -1,0 +1,75 @@
+"""Unit tests for CLI editor commands."""
+
+from typing import Any
+from unittest.mock import MagicMock, patch
+
+from click.testing import CliRunner
+
+import pacframework.cli.commands.editor as editor_cmd_module
+from pacframework.cli.main import cli
+
+
+def test_cli_editor_help() -> None:
+    """Verifies that 'pac editor --help' lists available editor commands."""
+    assert editor_cmd_module is not None
+    runner = CliRunner()
+    result = runner.invoke(cli, ["editor", "--help"])
+    assert result.exit_code == 0
+    assert "scene" in result.output
+
+
+def test_cli_editor_scene_invocation() -> None:
+    """Verifies invoking 'pac editor scene' launches the arcade window."""
+    runner = CliRunner()
+    with (
+        patch("arcade.Window") as mock_window,
+        patch("arcade.run") as mock_run,
+    ):
+        mock_win_instance = MagicMock()
+        mock_window.return_value = mock_win_instance
+
+        result = runner.invoke(cli, ["editor", "scene"])
+        assert result.exit_code == 0
+        assert "Creating empty default scene" in result.output
+        mock_window.assert_called_once()
+        mock_win_instance.show_view.assert_called_once()
+        mock_run.assert_called_once()
+
+
+def test_cli_editor_scene_with_new_path(tmp_path: Any) -> None:
+    """Verifies invoking 'pac editor scene --path' with a new path."""
+    runner = CliRunner()
+    target = tmp_path / "custom_room.scene.yaml"
+    with (
+        patch("arcade.Window") as mock_window,
+        patch("arcade.run") as mock_run,
+    ):
+        mock_win_instance = MagicMock()
+        mock_window.return_value = mock_win_instance
+
+        result = runner.invoke(cli, ["editor", "scene", "--path", str(target)])
+        assert result.exit_code == 0
+        assert "Creating new scene 'custom_room'" in result.output
+        mock_run.assert_called_once()
+
+
+def test_cli_editor_scene_with_existing_file(tmp_path: Any) -> None:
+    """Verifies invoking 'pac editor scene --path' with an existing scene file."""
+    from pacframework.editor.state.editor_context import EditorContext
+
+    target = tmp_path / "existing.yaml"
+    ctx = EditorContext.create_new(scene_id="existing", file_path=target)
+    ctx.save()
+
+    runner = CliRunner()
+    with (
+        patch("arcade.Window") as mock_window,
+        patch("arcade.run") as mock_run,
+    ):
+        mock_win_instance = MagicMock()
+        mock_window.return_value = mock_win_instance
+
+        result = runner.invoke(cli, ["editor", "scene", "--path", str(target)])
+        assert result.exit_code == 0
+        assert "Loading scene" in result.output
+        mock_run.assert_called_once()

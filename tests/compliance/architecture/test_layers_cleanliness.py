@@ -80,7 +80,12 @@ def test_framework_tests_do_not_reference_demo_game() -> None:
 
     for py_file in tests_dir.rglob("*.py"):
         # Allow compliance meta-tests that specifically check architecture cleanliness or test coverage across projects
-        if py_file.name in ("test_layers_cleanliness.py", "test_tasks.py", "test_guideline_coverage.py"):
+        if py_file.name in (
+            "test_layers_cleanliness.py",
+            "test_layers_dependencies.py",
+            "test_tasks.py",
+            "test_guideline_coverage.py",
+        ):
             continue
 
         with Path(py_file).open(encoding="utf-8") as f:
