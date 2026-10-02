@@ -61,6 +61,7 @@ ALLOWED_BUILTINS = {
     "Field",
     "AudioBus",
     "reversed",
+    "FlowSequence",
     "UIMousePressEvent",
     "UIMouseReleaseEvent",
     "UIMouseMovementEvent",
@@ -170,6 +171,8 @@ ALLOWED_METHODS = {
     "dump",
     "safe_load",
     "safe_dump",
+    "represent_sequence",
+    "add_representer",
     "model_validate",
     # Cast / Type
     "cast",

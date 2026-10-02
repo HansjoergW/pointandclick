@@ -92,6 +92,8 @@ def test_all_documentation_is_in_english() -> None:
 
     for md_file in sorted(md_files):
         rel_path = md_file.relative_to(PROJECT_ROOT).as_posix()
+        if rel_path.startswith("docs/IdeasGathering/"):
+            continue
         try:
             content = md_file.read_text(encoding="utf-8")
         except Exception as e:

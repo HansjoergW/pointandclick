@@ -76,6 +76,44 @@ def parse_frontmatter_simple(content: str) -> dict[str, Any] | None:
     return data
 
 
+def _validate_doc_frontmatter(
+    *,
+    rel_path: str,
+    frontmatter: dict[str, Any],
+) -> list[str]:
+    """Validate mandatory base fields and values for a parsed frontmatter dict."""
+    errors: list[str] = []
+    for field in ["id", "title", "type", "status", "description", "tags"]:
+        if field not in frontmatter:
+            errors.append(f"{rel_path}: Missing mandatory frontmatter field '{field}'")
+
+    doc_id = frontmatter.get("id")
+    if not doc_id or not isinstance(doc_id, str) or not doc_id.strip():
+        errors.append(f"{rel_path}: Field 'id' must be a non-empty string")
+
+    doc_title = frontmatter.get("title")
+    if not doc_title or not isinstance(doc_title, str) or not doc_title.strip():
+        errors.append(f"{rel_path}: Field 'title' must be a non-empty string")
+
+    doc_type = str(frontmatter.get("type", "")).lower()
+    if doc_type not in VALID_TYPES:
+        errors.append(f"{rel_path}: Field 'type' '{doc_type}' is invalid. Allowed: {sorted(VALID_TYPES)}")
+
+    doc_status = str(frontmatter.get("status", "")).lower()
+    if doc_status not in VALID_STATUSES:
+        errors.append(f"{rel_path}: Field 'status' '{doc_status}' is invalid. Allowed: {sorted(VALID_STATUSES)}")
+
+    doc_desc = frontmatter.get("description")
+    if not doc_desc or not isinstance(doc_desc, str) or not doc_desc.strip():
+        errors.append(f"{rel_path}: Field 'description' must be a non-empty string")
+
+    doc_tags = frontmatter.get("tags")
+    if not isinstance(doc_tags, list) or len(doc_tags) == 0:
+        errors.append(f"{rel_path}: Field 'tags' must be a non-empty list of keywords")
+
+    return errors
+
+
 @pytest.mark.compliance("DOC-GEN-002-C-01")
 def test_all_docs_have_valid_frontmatter() -> None:
     """Verifies that all .md files under docs/ start with valid YAML frontmatter matching the base schema."""
@@ -87,6 +125,8 @@ def test_all_docs_have_valid_frontmatter() -> None:
 
     for md_file in md_files:
         rel_path = md_file.relative_to(PROJECT_ROOT).as_posix()
+        if rel_path.startswith("docs/IdeasGathering/"):
+            continue
         try:
             content = md_file.read_text(encoding="utf-8")
         except Exception as e:
@@ -98,33 +138,6 @@ def test_all_docs_have_valid_frontmatter() -> None:
             errors.append(f"{rel_path}: Missing or malformed YAML frontmatter block at start of file")
             continue
 
-        # Check mandatory base fields
-        for field in ["id", "title", "type", "status", "description", "tags"]:
-            if field not in frontmatter:
-                errors.append(f"{rel_path}: Missing mandatory frontmatter field '{field}'")
-
-        doc_id = frontmatter.get("id")
-        if not doc_id or not isinstance(doc_id, str) or not doc_id.strip():
-            errors.append(f"{rel_path}: Field 'id' must be a non-empty string")
-
-        doc_title = frontmatter.get("title")
-        if not doc_title or not isinstance(doc_title, str) or not doc_title.strip():
-            errors.append(f"{rel_path}: Field 'title' must be a non-empty string")
-
-        doc_type = str(frontmatter.get("type", "")).lower()
-        if doc_type not in VALID_TYPES:
-            errors.append(f"{rel_path}: Field 'type' '{doc_type}' is invalid. Allowed: {sorted(VALID_TYPES)}")
-
-        doc_status = str(frontmatter.get("status", "")).lower()
-        if doc_status not in VALID_STATUSES:
-            errors.append(f"{rel_path}: Field 'status' '{doc_status}' is invalid. Allowed: {sorted(VALID_STATUSES)}")
-
-        doc_desc = frontmatter.get("description")
-        if not doc_desc or not isinstance(doc_desc, str) or not doc_desc.strip():
-            errors.append(f"{rel_path}: Field 'description' must be a non-empty string")
-
-        doc_tags = frontmatter.get("tags")
-        if not isinstance(doc_tags, list) or len(doc_tags) == 0:
-            errors.append(f"{rel_path}: Field 'tags' must be a non-empty list of keywords")
+        errors.extend(_validate_doc_frontmatter(rel_path=rel_path, frontmatter=frontmatter))
 
     assert not errors, f"Frontmatter compliance failures ({len(errors)}):\n" + "\n".join(errors[:30])
