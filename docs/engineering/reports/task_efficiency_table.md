@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **115** (Chronologically sorted by completion date)
+Total Tasks Tracked: **116** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-10-02 | `TASK-144` | Actionable Failure Messages for Core ... | 225 (6/109) | 98 | +446 | -324 | +122 | 3.0:1 | 7 | 155 (17647) | 147 (12624) | `da15512` |
 | 2026-10-02 | `TASK-143` | Implement Visual Scene Editor Subsyst... | 957 (9/466) | 436 | +2393 | -1112 | +1281 | 2.2:1 | 18 | 155 (17647) | 147 (12624) | `cc51212` |
 | 2026-10-01 | `TASK-141` | Extend Task Efficiency Audit with Cod... | 467 (13/226) | 209 | +1283 | -591 | +692 | 2.6:1 | 10 | 140 (16282) | 138 (11947) | `267c2a8` |
 | 2026-09-30 | `TASK-140` | Optimize QA Runner Output for Agent P... | 212 (8/101) | 94 | +492 | -371 | +121 | 2.7:1 | 4 | 140 (16282) | 138 (11947) | `15e7c7e` |

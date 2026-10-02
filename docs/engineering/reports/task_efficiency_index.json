@@ -12638,5 +12638,119 @@
     "task_title": "Implement Visual Scene Editor Subsystem Architecture and Phase 1 MVP",
     "commit_hash": "cc51212e18b2056721af97337c6e01cec92d9d32",
     "commit_timestamp": "2026-10-02T15:52:33+02:00"
+  },
+  "TASK-144": {
+    "task_id": "TASK-144",
+    "total_steps": 225,
+    "user_turns": 6,
+    "planner_turns": 109,
+    "total_tool_calls": 98,
+    "tool_frequencies": {
+      "view_file": 43,
+      "run_command": 25,
+      "list_dir": 3,
+      "write_to_file": 1,
+      "replace_file_content": 17,
+      "manage_task": 3,
+      "schedule": 6
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/run_qa.py",
+        "inspection_count": 11
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/scripts/test_run_qa.py",
+        "inspection_count": 6
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_docstring_completeness.py",
+        "inspection_count": 5
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_keyword_only_calls.py",
+        "inspection_count": 4
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_parameter_encapsulation.py",
+        "inspection_count": 4
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-144-actionable-failure-messages-for-compliance-tests.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-143-implement-visual-scene-editor-subsystem-architecture-and-phase-1-mvp.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/notes.txt",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/test_docstring_completeness.py",
+        "inspection_count": 1
+      }
+    ],
+    "failed_commands_count": 3,
+    "orientation_tool_calls_before_first_edit": 33,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "create-task": 1,
+      "review-task": 1,
+      "implement-task": 1,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_code_index.py": 1,
+      "update_test_index.py": 1
+    },
+    "ast_inspection_count": 0,
+    "ast_to_view_ratio": 0.0,
+    "targeted_inspection_ratio": 0.0,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (11x on 'run_qa.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (6x on 'test_run_qa.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (5x on 'test_docstring_completeness.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (4x on 'test_keyword_only_calls.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (4x on 'test_parameter_encapsulation.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (33 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+      "Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Extensive file inspections (43 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 446,
+    "lines_deleted": 324,
+    "net_lines_changed": 122,
+    "modified_files_count": 7,
+    "inspected_lines_count": 2294,
+    "read_to_write_ratio": 3.0,
+    "effort_to_churn_ratio": 12.7,
+    "re_edited_files_count": 7,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 155,
+      "src_lines": 17647,
+      "src_avg_lines_per_module": 113.9,
+      "test_files": 147,
+      "test_lines": 12624,
+      "test_avg_lines_per_module": 85.9,
+      "total_code_lines": 30271,
+      "test_to_code_ratio": 0.72
+    },
+    "task_title": "Actionable Failure Messages for Core Compliance Tests & Dedicated Compliance QA Output Parsing",
+    "commit_hash": "da155125892b89657037d5a0025ad6fcb7567c7f",
+    "commit_timestamp": "2026-10-02T16:44:57+02:00"
   }
 }
