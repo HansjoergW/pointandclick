@@ -88,7 +88,7 @@ class TranscriptAnalyzer:
 
     @staticmethod
     def _count_lines_in_text(*, text: str) -> int:
-        """Count non-empty lines or total lines in snippet.
+        """Count non-empty lines or total lines in snippet, normalizing escaped newlines.
 
         Args:
             text: Text snippet.
@@ -98,7 +98,13 @@ class TranscriptAnalyzer:
         """
         if not text:
             return 0
-        return len(text.splitlines())
+        val = text
+        if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
+            val = val[1:-1]
+        # Unescape escaped newlines commonly found in serialized JSON tool calls
+        if "\\n" in val or "\\r" in val:
+            val = val.replace("\\r\\n", "\n").replace("\\r", "\n").replace("\\n", "\n")
+        return len(val.splitlines())
 
     def _extract_edit_churn(
         self,

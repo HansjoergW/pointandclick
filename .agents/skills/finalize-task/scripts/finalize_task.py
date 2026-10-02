@@ -278,7 +278,7 @@ def finalize_task(
             if report:
                 table_mgr = TableManager(repo_root=repo_root)
                 table_mgr.record_task_report(report=report)
-                print(f"✅ Updated efficiency table: {table_mgr.table_path.relative_to(repo_root)}")
+                print(f"✅ Updated efficiency table & dashboard: {table_mgr.table_path.relative_to(repo_root)}")
     except Exception as exc:
         print(f"⚠️ Warning: Could not update task efficiency table: {exc}")
 
@@ -293,10 +293,13 @@ def finalize_task(
     # Stage updated reports if generated
     rep_index = repo_root / "docs" / "engineering" / "reports" / "task_efficiency_index.json"
     rep_table = repo_root / "docs" / "engineering" / "reports" / "task_efficiency_table.md"
+    rep_dashboard = repo_root / "docs" / "engineering" / "reports" / "task_efficiency_dashboard.html"
     if rep_index.exists():
         run_git_cmd(["add", str(rep_index.relative_to(repo_root))])
     if rep_table.exists():
         run_git_cmd(["add", str(rep_table.relative_to(repo_root))])
+    if rep_dashboard.exists():
+        run_git_cmd(["add", str(rep_dashboard.relative_to(repo_root))])
 
     # Check if there are staged changes for archiving
     status_res = run_git_cmd(["diff", "--cached", "--name-only"])

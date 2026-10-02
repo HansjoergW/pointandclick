@@ -48,12 +48,12 @@ poetry run python .agents/skills/finalize-task/scripts/finalize_task.py TASK-[ID
    - Links `TASK-[ID]-logs.zip` in the metadata section.
 3. **Move Document to Archive:**
    - Moves the markdown file from `docs/engineering/tasks/active/` or `planned/` to `docs/engineering/tasks/archive/`.
-4. **Update Efficiency Index & Growth Table:**
+4. **Update Efficiency Index, Growth Table & Interactive Dashboard:**
    - Parses the newly generated archive zip to extract all efficiency and churn metrics.
    - Measures the codebase snapshot (`src/` and `tests/functional/`).
-   - Atomically records the entry into `docs/engineering/reports/task_efficiency_index.json` and updates `task_efficiency_table.md`.
+   - Atomically records the entry into `docs/engineering/reports/task_efficiency_index.json`, updates `task_efficiency_table.md`, and generates `task_efficiency_dashboard.html`.
 5. **Git Commit & Push (Archive Step):**
-   - Stages the archived markdown file, the zip archive, and the updated efficiency reports.
+   - Stages the archived markdown file, the zip archive, and the updated efficiency reports (index JSON, table MD, and dashboard HTML).
    - Commits with message `docs(tasks): archive TASK-[ID] with session logs`.
    - Pushes the feature branch to `origin`.
 6. **Git Merge into Main (`--merge` flag):**

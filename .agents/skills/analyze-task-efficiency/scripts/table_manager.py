@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -173,7 +174,12 @@ class TableManager:
             Count of newly added/updated tasks.
         """
         index = self.load_index()
-        all_zips = list(self.archive_dir.glob("TASK-*-logs.zip"))
+        # Collect execution archives, ignoring separate preparation logs (e.g. TASK-143-preparation-logs.zip)
+        all_zips = [
+            p
+            for p in self.archive_dir.glob("TASK-*-logs.zip")
+            if not p.name.endswith("-preparation-logs.zip")
+        ]
 
         def _sort_key(p: Path) -> int:
             import re
@@ -299,6 +305,10 @@ class TableManager:
         # Automatically update the interactive HTML dashboard as well
         try:
             scripts_dir = self.repo_root / "scripts"
+            if not scripts_dir.exists():
+                # Fallback to repository root where table_manager.py is hosted
+                scripts_dir = Path(__file__).resolve().parents[4] / "scripts"
+
             if str(scripts_dir) not in sys.path:
                 sys.path.insert(0, str(scripts_dir))
             from generate_efficiency_dashboard import generate_dashboard_html

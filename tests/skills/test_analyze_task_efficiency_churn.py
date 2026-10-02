@@ -172,3 +172,47 @@ def test_zero_churn_and_failed_edits_safety(tmp_path: Path) -> None:
     assert "### Code Churn & Precision" in md
     assert "**Line Churn:** +1 / -1" in md
     assert "**Failed Edits:** 1 failed modification calls" in md
+
+
+def test_escaped_newlines_churn(tmp_path: Path) -> None:
+    """Verifies that literal escaped newlines (\\n) in tool arguments are properly counted as multiple lines."""
+    transcript = [
+        {
+            "step_index": 0,
+            "type": "PLANNER_RESPONSE",
+            "source": "MODEL",
+            "tool_calls": [
+                {
+                    "name": "write_to_file",
+                    "args": {
+                        "TargetFile": "src/pacframework/hello.py",
+                        # Serialized string containing literal backslash-n
+                        "CodeContent": '"line 1\\nline 2\\nline 3\\nline 4\\n"',
+                    },
+                },
+                {
+                    "name": "replace_file_content",
+                    "args": {
+                        "TargetFile": "src/pacframework/hello.py",
+                        "TargetContent": '"line 2\\nline 3"',
+                        "ReplacementContent": '"line 2 modified\\nline 3 modified\\nline 3.5 added"',
+                    },
+                },
+            ],
+        },
+    ]
+
+    zip_path = tmp_path / "TASK-776-logs.zip"
+    with zipfile.ZipFile(zip_path, mode="w") as zf:
+        zf.writestr("transcript.jsonl", "\n".join(json.dumps(s) for s in transcript))
+
+    analyzer = TranscriptAnalyzer(archive_path=zip_path)
+    report = analyzer.analyze()
+
+    assert report is not None
+    # write_to_file: 4 lines added
+    # replace_file_content: 2 deleted, 3 added
+    # Total added = 4 + 3 = 7, deleted = 2
+    assert report.lines_added == 7
+    assert report.lines_deleted == 2
+    assert report.net_lines_changed == 5

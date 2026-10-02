@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-02T13:44:12.112850+00:00",
+  "generated_at": "2026-10-02T14:25:01.486103+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2349,10 +2349,11 @@
     "tests/skills/test_analyze_task_efficiency_churn.py": {
       "summary": "Unit tests for code churn, ratios, and precision metrics in analyze-task-efficiency.",
       "category": "skills",
-      "hash": "sha256:3489f1b5a59eddf057d1128fe3785ad3d067d6d53c82b240c4d4181af786e2b5",
+      "hash": "sha256:fef7a42c1a23ec3a48414b611207878bc1f42d0af89a280430ed9c57077056da",
       "compliance_rules": [],
       "test_cases": [
         "test_code_churn_and_precision_metrics",
+        "test_escaped_newlines_churn",
         "test_zero_churn_and_failed_edits_safety"
       ]
     },
@@ -2386,7 +2387,7 @@
     "tests/skills/test_table_manager.py": {
       "summary": "Unit tests for TableManager and incremental task efficiency caching.",
       "category": "skills",
-      "hash": "sha256:1ddcca041640e9b5badc0e58e83d9cb9c779065eeea0dc40f6bf2420b92d1c1c",
+      "hash": "sha256:6e1a372e145da3079b5e836d96a79e099386ff0cc8b11c25b12827aa6dcd345b",
       "compliance_rules": [],
       "test_cases": [
         "test_measure_working_tree_codebase",

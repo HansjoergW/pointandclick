@@ -86,3 +86,8 @@ def test_table_manager_record_and_render(tmp_path: Path) -> None:
         "| - | `TASK-999` | TASK-999 | 50 (5/20) | 35 | +50 | -20 | +30 | 7.1:1 | 1 | 10 (1200) | 8 (800) | - |"
         in table_content
     )
+
+    # Check HTML dashboard
+    dashboard_path = mgr.reports_dir / "task_efficiency_dashboard.html"
+    assert dashboard_path.exists()
+    assert "Task Efficiency & Codebase Growth Dashboard" in dashboard_path.read_text(encoding="utf-8")
