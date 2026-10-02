@@ -73,4 +73,25 @@ This glossary defines the single source of truth for all domain terms used in pr
 - **Synonyms / Forbidden Terms:** Size, Extent, Bounds Size.
 - **Example:** The virtual canvas has a fixed Dimension(width=1920, height=1080).
 
+### Scene Editor
+- **Definition:** An Arcade-native visual authoring tool launched via CLI to inspect, create, and modify scene definitions (`room_*.yaml`), walkboxes, hotspots, and entities.
+- **Synonyms / Forbidden Terms:** Level Editor, Room Builder, Map Editor.
+- **Example:** The developer launches the Scene Editor via `pac editor scene demo_game/assets/data/scenes/room_street.yaml`.
+
+### Gizmo
+- **Definition:** An interactive visual manipulator rendered on the editor viewport canvas representing geometric shapes (vertices, edges, polygons, bounding boxes, or directional arrows) that can be clicked and dragged.
+- **Synonyms / Forbidden Terms:** Handle, Widget (in rendering context), Manipulator Control.
+- **Example:** The walkbox gizmo displays draggable vertex handles along the polygon boundary.
+
+### Scene Debug View
+- **Definition:** A lightweight runtime gameplay mode within the Scene Editor window that executes a single scene with injected story flags and inventory state, while hiding non-essential HUD elements (menu button, inventory bar).
+- **Synonyms / Forbidden Terms:** Test Screen, Sandbox Mode, Preview Window.
+- **Example:** In Scene Debug View, the developer tests the door unlocking interaction directly without loading the full game or title screen.
+
+### LPC Sprite Creator
+- **Definition:** An authoring tool used to search, composite, preview, and export layered Liberated Pixel Cup (LPC) sprite sheets and their animation manifests.
+- **Synonyms / Forbidden Terms:** Character Generator, Paperdoll Maker.
+- **Example:** The LPC Sprite Creator generates the final walking sprite sheet for an NPC and writes its manifest.
+
+
 
