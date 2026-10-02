@@ -98,6 +98,8 @@ def test_scene_editor_view_draw_and_lifecycle(mock_window: MagicMock) -> None:
     # on_draw
     with (
         patch.object(view, "clear") as mock_clear,
+        patch.object(view.scenery_renderer, "draw_background") as mock_bg_draw,
+        patch.object(view.scenery_renderer, "draw_foreground") as mock_fg_draw,
         patch("arcade.draw_line"),
         patch.object(view._walkbox_gizmo, "draw") as mock_wb_draw,
         patch.object(view._hotspot_gizmo, "draw") as mock_hs_draw,
@@ -106,6 +108,8 @@ def test_scene_editor_view_draw_and_lifecycle(mock_window: MagicMock) -> None:
     ):
         view.on_draw()
         mock_clear.assert_called_once()
+        mock_bg_draw.assert_called_once()
+        mock_fg_draw.assert_called_once()
         mock_wb_draw.assert_called_once()
         mock_hs_draw.assert_called_once()
         mock_rect.assert_called_once()

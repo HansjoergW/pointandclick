@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-02T16:00:27.918837+00:00",
+  "generated_at": "2026-10-02T16:29:22.944793+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -917,9 +917,10 @@
     "src/pacframework/editor/canvas/__init__.py": {
       "summary": "Canvas components, viewport camera, overlays, and gizmos for scene authoring.",
       "layer": "editor",
-      "hash": "sha256:3df4ca288c358a935c900ac7a375de0fb69a94d86463c99aead7db635c564fc5",
+      "hash": "sha256:66f3f332c3689cd6c537c6e9da705b74156293d5b561e699bc322062c42652ed",
       "symbols": [
-        "EditorCamera"
+        "EditorCamera",
+        "SceneryLayerRenderer"
       ]
     },
     "src/pacframework/editor/canvas/gizmos/__init__.py": {
@@ -986,6 +987,14 @@
       "hash": "sha256:92b75a01214e558719493dd33f760a7d72061fdcd431f786c152e0fd207ca8af",
       "symbols": [
         "LayerVisibility"
+      ]
+    },
+    "src/pacframework/editor/canvas/scenery_renderer.py": {
+      "summary": "Scenery layer texture loader and renderer for the visual scene editor.",
+      "layer": "editor",
+      "hash": "sha256:de9b0e26a5bdb8084ca0bf12e47d1acdc323c0899df5f4434a4edb6c1165745b",
+      "symbols": [
+        "SceneryLayerRenderer"
       ]
     },
     "src/pacframework/editor/canvas/viewport_camera.py": {
@@ -1068,7 +1077,7 @@
     "src/pacframework/editor/views/scene_editor_view.py": {
       "summary": "Interactive scene editor view hosting viewport canvas, gizmos, and user inputs.",
       "layer": "editor",
-      "hash": "sha256:2591f600bb05fdde19b3f1cb5822d1a7a88b40806106ceb88ae171eccc3251a8",
+      "hash": "sha256:8ee6c5f62bed9ed1ee56d9fe5348ae81edc7ef17845a2671eb69cc1be67c680e",
       "symbols": [
         "SceneEditorView"
       ]

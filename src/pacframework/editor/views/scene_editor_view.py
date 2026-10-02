@@ -1,7 +1,5 @@
 """Interactive scene editor view hosting viewport canvas, gizmos, and user inputs."""
 
-from pathlib import Path
-
 import arcade
 
 from pacframework.core.navigation.geometry import Dimension, Point
@@ -10,6 +8,7 @@ from pacframework.editor.canvas.gizmos.walkbox_gizmo import WalkboxGizmo
 from pacframework.editor.canvas.overlays.grid_overlay import GridOverlay
 from pacframework.editor.canvas.overlays.hotkey_overlay import HotkeyOverlay
 from pacframework.editor.canvas.overlays.layer_filters import LayerVisibility
+from pacframework.editor.canvas.scenery_renderer import SceneryLayerRenderer
 from pacframework.editor.canvas.viewport_camera import EditorCamera
 from pacframework.editor.state.debug_config import DebugLaunchConfig
 from pacframework.editor.state.editor_context import EditorContext, ElementType
@@ -37,6 +36,7 @@ class SceneEditorView(arcade.View):
         self._debug_config = DebugLaunchConfig()
         self._walkbox_gizmo = WalkboxGizmo()
         self._hotspot_gizmo = HotspotGizmo()
+        self._scenery_renderer = SceneryLayerRenderer(context=self._context)
 
         # Interaction tracking
         self._is_panning = False
@@ -46,10 +46,6 @@ class SceneEditorView(arcade.View):
         self._dragged_element_type: ElementType = ElementType.NONE
         self._current_mouse_x: float = 0.0
         self._current_mouse_y: float = 0.0
-
-        # Optional background texture
-        self._bg_texture: arcade.Texture | None = None
-        self._load_background_texture()
 
     @property
     def context(self) -> EditorContext:
@@ -81,24 +77,10 @@ class SceneEditorView(arcade.View):
         """Active DebugLaunchConfig instance."""
         return self._debug_config
 
-    def _load_background_texture(self) -> None:
-        """Attempt loading background texture from scene path."""
-        bg_path_str = self._context.scene.scenery.background_image
-        if not bg_path_str:
-            return
-
-        bg_path = Path(bg_path_str)
-        if not bg_path.is_file() and self._context.file_path is not None:
-            # Try resolving relative to scene directory or game root
-            candidate = self._context.file_path.parent / bg_path_str
-            if candidate.is_file():
-                bg_path = candidate
-
-        if bg_path.is_file():
-            try:
-                self._bg_texture = arcade.load_texture(str(bg_path))
-            except Exception:
-                self._bg_texture = None
+    @property
+    def scenery_renderer(self) -> SceneryLayerRenderer:
+        """Active SceneryLayerRenderer instance."""
+        return self._scenery_renderer
 
     def on_show_view(self) -> None:
         """Update viewport dimensions when view becomes active."""
@@ -112,20 +94,8 @@ class SceneEditorView(arcade.View):
         self.clear()
 
         # 1. Draw background image if available and visible
-        if self._layers.show_background and self._bg_texture is not None:
-            # Draw texture at world (0, 0) bottom-left
-            tex_w = self._bg_texture.width
-            tex_h = self._bg_texture.height
-            # Texture center in world coordinates
-            center_wx = tex_w / 2.0
-            center_wy = tex_h / 2.0
-            screen_cx, screen_cy = self._camera.world_to_screen(world_x=center_wx, world_y=center_wy)
-            scaled_w = tex_w * self._camera.zoom
-            scaled_h = tex_h * self._camera.zoom
-            arcade.draw_texture_rect(
-                texture=self._bg_texture,
-                rect=arcade.XYWH(screen_cx, screen_cy, scaled_w, scaled_h),
-            )
+        if self._layers.show_background:
+            self._scenery_renderer.draw_background(camera=self._camera)
 
         # 2. Draw grid overlay if visible
         if self._layers.show_grid:
@@ -137,10 +107,14 @@ class SceneEditorView(arcade.View):
         if self._layers.show_hotspots:
             self._hotspot_gizmo.draw(camera=self._camera, context=self._context)
 
-        # 4. Draw HUD / Status bar (screen space)
+        # 4. Draw foreground image on top of gizmos if visible
+        if self._layers.show_foreground:
+            self._scenery_renderer.draw_foreground(camera=self._camera)
+
+        # 5. Draw HUD / Status bar (screen space)
         self._draw_status_bar()
 
-        # 5. Draw modal hotkey cheat sheet overlay if active
+        # 6. Draw modal hotkey cheat sheet overlay if active
         if self._hotkey_overlay.is_visible:
             self._hotkey_overlay.draw(
                 screen_width=self._camera.viewport_width,
