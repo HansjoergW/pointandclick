@@ -2,7 +2,7 @@
 id: TASK-146
 title: Implement Visual Scene Editor Phase 2 (Debug Simulation Mode, Undo/Redo & Layer Visibility)
 type: task
-status: in_progress
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: Extend the Visual Scene Editor subsystem with In-Engine Debug Simulation Mode (F5 Play/Edit switcher, headless HUD, state injection), multi-level Undo/Redo command history, layer visibility filters, and hotkey legend overlay.
 tags: [task, editor, scene-editor, arcade, debug-mode, undo-redo, layers, hotkeys, compliance]
@@ -16,7 +16,7 @@ references:
 # TASK-146: Implement Visual Scene Editor Phase 2 (Debug Simulation Mode, Undo/Redo & Layer Visibility)
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [docs/product/requirements/REQ-EDT-scene-editor-phase2.md](../../../product/requirements/REQ-EDT-scene-editor-phase2.md)
