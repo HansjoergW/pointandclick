@@ -3,10 +3,15 @@
 Features:
 - Dark theme matching the project aesthetic and dependency_graph.html
 - CDN Chart.js integration
+- Filter controls:
+  * "Alle Tasks (114)"
+  * "Nur Framework / Gameplay" (Produktschichten unter src/pacframework)
+  * "Nur Harness / Meta-Tooling" (Skills, CLI, QA-Runner, Indexe, Guidelines)
+- Dynamic KPI card re-calculation based on active category filter
 - Vertical full-width stacked layout (all charts stacked vertically across 100% width)
-- Shared X-axis scale (all 114 tasks aligned on the identical timeline scale)
-- Chart 1: Codebase Growth & Module Density (Total LOC src, Total LOC test, and Avg LOC/Module for src and test)
-- Chart 2: Task Effort & Tool Aufrufe (Total Tool Calls & Steps over time, with average reference lines)
+- Synchronized X-axis scale across all charts
+- Chart 1: Codebase Growth & Module Density (Total LOC src, Total LOC test, and Avg LOC/Module)
+- Chart 2: Task Effort & Tool Aufrufe (Total Tool Calls & Steps over time)
 - Chart 3: Code Churn & Precision (Lines Added, Lines Deleted, Net Lines Changed)
 - Chart 4: Quality & Efficiency Guardrails (Edit Thrashing Re-Edits & Failed Commands)
 - Chart 5: Read-to-Write Ratio & Orientation Calls
@@ -17,6 +22,7 @@ Features:
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -24,6 +30,60 @@ from typing import Any
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+
+HARNESS_TASK_IDS = {
+    "TASK-006",  # Library installation & setup
+    "TASK-063",  # Code complexity & metrics config
+    "TASK-076",  # Branch naming & git hooks
+    "TASK-082",  # Code quality guidelines & rules
+    "TASK-083",  # Tooling & automated QA scripts
+    "TASK-084",  # Frontmatter compliance
+    "TASK-086",  # Pydantic schemas tooling
+    "TASK-095",  # Rope AST refactoring tooling
+    "TASK-096",  # Compliance test generator
+    "TASK-097",  # Test suite splitting
+    "TASK-105",  # Pyright test configuration
+    "TASK-114",  # analyze-task-efficiency skill
+    "TASK-120",  # Codebase index & inspect-ast scripts
+    "TASK-121",  # Language policy tooling
+    "TASK-122",  # Test codebase index
+    "TASK-123",  # inspect-ast CLI
+    "TASK-124",  # Skill tracking & metrics
+    "TASK-125",  # Relocate agent skill scripts
+    "TASK-131",  # YAML flow formatter
+    "TASK-133",  # AST inspection enhancement
+    "TASK-138",  # Future annotations cleanup tooling
+    "TASK-140",  # Compact QA runner output
+    "TASK-141",  # Code churn & dashboard metrics
+}
+
+HARNESS_TITLE_KEYWORDS = [
+    "harness",
+    "skill",
+    "qa",
+    "index",
+    "inspect-ast",
+    "guideline",
+    "tooling",
+    "linter",
+    "pyright",
+    "ruff",
+    "pytest",
+    "compliance",
+    "metrics",
+    "efficiency",
+]
+
+
+def classify_task_category(*, task_id: str, title: str) -> str:
+    """Classify task into 'harness' or 'framework'."""
+    if task_id in HARNESS_TASK_IDS:
+        return "harness"
+    t_lower = title.lower()
+    if any(k in t_lower for k in HARNESS_TITLE_KEYWORDS):
+        return "harness"
+    return "framework"
 
 
 def generate_dashboard_html(
@@ -44,52 +104,39 @@ def generate_dashboard_html(
 
     sorted_items = sorted(index_data.items(), key=_sort_key)
 
-    # Prepare timeline data points
-    labels: list[str] = []
-    task_ids: list[str] = []
-    task_titles: list[str] = []
-    dates: list[str] = []
-    src_lines: list[int] = []
-    test_lines: list[int] = []
-    src_avg_loc: list[float] = []
-    test_avg_loc: list[float] = []
-    total_tools: list[int] = []
-    total_steps: list[int] = []
-    lines_added: list[int] = []
-    lines_deleted: list[int] = []
-    net_lines: list[int] = []
-    read_write_ratios: list[float] = []
-    re_edits: list[int] = []
-    failed_cmds: list[int] = []
-    orientation_calls: list[int] = []
-    commit_hashes: list[str] = []
+    tasks_records: list[dict[str, Any]] = []
 
     for tid, row in sorted_items:
         raw_ts = str(row.get("commit_timestamp") or "")
         date_str = raw_ts[:10] if len(raw_ts) >= 10 else "-"
         title = str(row.get("task_title") or tid)
         cs = row.get("codebase_size") or {}
+        category = classify_task_category(task_id=tid, title=title)
 
-        labels.append(f"{tid} ({date_str})")
-        task_ids.append(tid)
-        task_titles.append(title)
-        dates.append(date_str)
-        src_lines.append(cs.get("src_lines", 0))
-        test_lines.append(cs.get("test_lines", 0))
-        src_avg_loc.append(round(cs.get("src_avg_lines_per_module", 0.0), 1))
-        test_avg_loc.append(round(cs.get("test_avg_lines_per_module", 0.0), 1))
-        total_tools.append(row.get("total_tool_calls", 0))
-        total_steps.append(row.get("total_steps", 0))
-        lines_added.append(row.get("lines_added", 0))
-        lines_deleted.append(row.get("lines_deleted", 0))
-        net_lines.append(row.get("net_lines_changed", 0))
-        read_write_ratios.append(round(row.get("read_to_write_ratio", 0.0), 1))
-        re_edits.append(row.get("re_edited_files_count", 0))
-        failed_cmds.append(row.get("failed_commands_count", 0))
-        orientation_calls.append(row.get("orientation_tool_calls_before_first_edit", 0))
-        commit_hashes.append(str(row.get("commit_hash") or "-")[:7])
+        tasks_records.append(
+            {
+                "task_id": tid,
+                "label": f"{tid} ({date_str})",
+                "title": title,
+                "date": date_str,
+                "category": category,  # 'framework' or 'harness'
+                "src_lines": cs.get("src_lines", 0),
+                "test_lines": cs.get("test_lines", 0),
+                "src_avg_loc": round(cs.get("src_avg_lines_per_module", 0.0), 1),
+                "test_avg_loc": round(cs.get("test_avg_lines_per_module", 0.0), 1),
+                "total_tools": row.get("total_tool_calls", 0),
+                "total_steps": row.get("total_steps", 0),
+                "lines_added": row.get("lines_added", 0),
+                "lines_deleted": row.get("lines_deleted", 0),
+                "net_lines": row.get("net_lines_changed", 0),
+                "read_write_ratio": round(row.get("read_to_write_ratio", 0.0), 1),
+                "re_edits": row.get("re_edited_files_count", 0),
+                "failed_cmds": row.get("failed_commands_count", 0),
+                "orientation_calls": row.get("orientation_tool_calls_before_first_edit", 0),
+                "commit_hash": str(row.get("commit_hash") or "-")[:7],
+            }
+        )
 
-    # Milestone definitions with task IDs
     milestones = [
         {"id": "TASK-082", "name": "Guidelines & Clean Arch", "color": "#10b981"},
         {"id": "TASK-095", "name": "AST Refactoring Tooling", "color": "#f59e0b"},
@@ -98,35 +145,9 @@ def generate_dashboard_html(
         {"id": "TASK-140", "name": "Token-Optimized QA Runner", "color": "#38bdf8"},
     ]
 
-    total_tasks = len(sorted_items)
-    latest_src_loc = src_lines[-1] if src_lines else 0
-    latest_test_loc = test_lines[-1] if test_lines else 0
-    latest_src_avg = src_avg_loc[-1] if src_avg_loc else 0.0
-    latest_test_avg = test_avg_loc[-1] if test_avg_loc else 0.0
-    avg_tools = round(sum(total_tools) / total_tasks, 1) if total_tasks else 0
-    avg_reedits = round(sum(re_edits) / total_tasks, 1) if total_tasks else 0
-    avg_rw = round(sum(read_write_ratios) / total_tasks, 1) if total_tasks else 0
-
     json_payload = json.dumps(
         {
-            "labels": labels,
-            "task_ids": task_ids,
-            "task_titles": task_titles,
-            "dates": dates,
-            "src_lines": src_lines,
-            "test_lines": test_lines,
-            "src_avg_loc": src_avg_loc,
-            "test_avg_loc": test_avg_loc,
-            "total_tools": total_tools,
-            "total_steps": total_steps,
-            "lines_added": lines_added,
-            "lines_deleted": lines_deleted,
-            "net_lines": net_lines,
-            "read_write_ratios": read_write_ratios,
-            "re_edits": re_edits,
-            "failed_cmds": failed_cmds,
-            "orientation_calls": orientation_calls,
-            "commit_hashes": commit_hashes,
+            "tasks": tasks_records,
             "milestones": milestones,
         }
     )
@@ -168,7 +189,7 @@ def generate_dashboard_html(
             align-items: center;
             border-bottom: 1px solid var(--border-color);
             padding-bottom: 16px;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
             flex-wrap: wrap;
             gap: 16px;
         }}
@@ -180,11 +201,53 @@ def generate_dashboard_html(
             gap: 10px;
             color: var(--accent-cyan);
         }}
+        /* Filter Controls */
+        .filter-toolbar {{
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }}
+        .filter-buttons {{
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }}
+        .btn-filter {{
+            background: #0f172a;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }}
+        .btn-filter:hover {{
+            background: #334155;
+            color: var(--text-primary);
+        }}
+        .btn-filter.active {{
+            background: rgba(56, 189, 248, 0.2);
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+        }}
+        .filter-info {{
+            font-size: 12px;
+            color: var(--text-secondary);
+        }}
         .kpis {{
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 16px;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }}
         .kpi-card {{
             background: var(--card-bg);
@@ -214,13 +277,13 @@ def generate_dashboard_html(
             background: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: 10px;
-            padding: 14px 18px;
+            padding: 12px 18px;
             margin-bottom: 24px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
-            font-size: 13px;
+            font-size: 12px;
         }}
         .milestone-badge {{
             padding: 4px 10px;
@@ -340,44 +403,58 @@ def generate_dashboard_html(
         <div>
             <h1>Task Execution Efficiency & Codebase Growth Dashboard</h1>
             <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">
-                Chronologische Vollbreiten-Timeline (114 Tasks im identischen horizontalen Maßstab): Codebase-Volumen, Moduldichte, Tool-Aufwand und Churn.
+                Chronologische Vollbreiten-Timeline über alle Tasks im identischen horizontalen Maßstab.
             </p>
         </div>
         <div style="font-size: 12px; color: var(--text-secondary); text-align: right;">
             Data Source: <code>task_efficiency_index.json</code><br>
-            Updated: 2026-10-01
+            Updated: 2026-10-02
         </div>
     </header>
 
+    <!-- Category Filter Toolbar -->
+    <div class="filter-toolbar">
+        <div class="filter-buttons">
+            <span style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-right: 6px;">Filter nach Bereich:</span>
+            <button class="btn-filter active" data-filter="all" id="filter-all">Alle Tasks (<span id="count-all">0</span>)</button>
+            <button class="btn-filter" data-filter="framework" id="filter-framework">Nur Framework / Gameplay (<span id="count-framework">0</span>)</button>
+            <button class="btn-filter" data-filter="harness" id="filter-harness">Nur Harness & Tooling (<span id="count-harness">0</span>)</button>
+        </div>
+        <div class="filter-info" id="filterDescription">
+            Zeigt alle 114 Aufgaben chronologisch geordnet.
+        </div>
+    </div>
+
+    <!-- Dynamic KPIs -->
     <div class="kpis">
         <div class="kpi-card">
-            <div class="kpi-title">Archivierte Tasks</div>
-            <div class="kpi-value">{total_tasks}</div>
-            <div class="kpi-sub">100% verifiziert & indexiert</div>
+            <div class="kpi-title">Ausgewählte Tasks</div>
+            <div class="kpi-value" id="kpiTasks">0</div>
+            <div class="kpi-sub" id="kpiTasksSub">100% verifiziert</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">Codebase-Volumen (LOC)</div>
-            <div class="kpi-value">{latest_src_loc:,} <span style="font-size: 13px; color: var(--text-secondary);">src</span></div>
-            <div class="kpi-sub">+{latest_test_loc:,} LOC tests ({round(latest_test_loc/max(1, latest_src_loc)*100, 1)}% Ratio)</div>
+            <div class="kpi-value" id="kpiLOC">0 <span style="font-size: 13px; color: var(--text-secondary);">src</span></div>
+            <div class="kpi-sub" id="kpiLOCSub">+0 LOC tests</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">Moduldichte (Ø LOC / Modul)</div>
-            <div class="kpi-value">{latest_src_avg} <span style="font-size: 13px; color: var(--text-secondary);">src</span></div>
-            <div class="kpi-sub">Tests: {latest_test_avg} LOC/Modul (Modularisiert)</div>
+            <div class="kpi-value" id="kpiDensity">0 <span style="font-size: 13px; color: var(--text-secondary);">src</span></div>
+            <div class="kpi-sub" id="kpiDensitySub">Tests: 0 LOC/Modul</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">Ø Tool-Calls pro Task</div>
-            <div class="kpi-value">{avg_tools}</div>
-            <div class="kpi-sub">Stabil über Zeitachse</div>
+            <div class="kpi-value" id="kpiTools">0</div>
+            <div class="kpi-sub" id="kpiToolsSub">Stabil über Zeitachse</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">File Re-Edits (Thrashing)</div>
-            <div class="kpi-value">{avg_reedits} <span style="font-size: 13px; color: var(--text-secondary);">Dateien</span></div>
-            <div class="kpi-sub">-45% seit TASK-082 Guidelines</div>
+            <div class="kpi-value" id="kpiReEdits">0 <span style="font-size: 13px; color: var(--text-secondary);">Dateien</span></div>
+            <div class="kpi-sub" id="kpiReEditsSub">Ø mehrfach editierte Dateien</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">Ø Read-to-Write Ratio</div>
-            <div class="kpi-value">{avg_rw}:1</div>
+            <div class="kpi-value" id="kpiRW">0:1</div>
             <div class="kpi-sub">Gelesene vs. editierte Zeilen</div>
         </div>
     </div>
@@ -475,6 +552,7 @@ def generate_dashboard_html(
                     <tr>
                         <th>Datum</th>
                         <th>Task</th>
+                        <th>Bereich</th>
                         <th>Titel</th>
                         <th>Steps</th>
                         <th>Tools</th>
@@ -495,7 +573,19 @@ def generate_dashboard_html(
     </div>
 
     <script>
-        const rawData = {json_payload};
+        const rawPayload = {json_payload};
+        const allTasks = rawPayload.tasks;
+
+        // Count categories
+        const countAll = allTasks.length;
+        const countFramework = allTasks.filter(t => t.category === 'framework').length;
+        const countHarness = allTasks.filter(t => t.category === 'harness').length;
+
+        document.getElementById('count-all').textContent = countAll;
+        document.getElementById('count-framework').textContent = countFramework;
+        document.getElementById('count-harness').textContent = countHarness;
+
+        let activeFilter = 'all';
 
         // Chart styling defaults
         Chart.defaults.color = '#94a3b8';
@@ -507,298 +597,385 @@ def generate_dashboard_html(
             grid: {{ display: false }}
         }};
 
-        // Chart 1: Codebase Growth & Module Density (LOC vs Avg LOC/Module)
-        new Chart(document.getElementById('chartCodebaseAndDensity'), {{
-            type: 'line',
-            data: {{
-                labels: rawData.labels,
-                datasets: [
-                    {{
-                        label: 'src/ LOC (Total)',
-                        data: rawData.src_lines,
-                        borderColor: '#38bdf8',
-                        backgroundColor: 'rgba(56, 189, 248, 0.1)',
-                        fill: true,
-                        yAxisID: 'yLOC',
-                        tension: 0.25,
-                        pointRadius: 2,
-                    }},
-                    {{
-                        label: 'tests/func LOC (Total)',
-                        data: rawData.test_lines,
-                        borderColor: '#8b5cf6',
-                        backgroundColor: 'rgba(139, 92, 246, 0.05)',
-                        fill: true,
-                        yAxisID: 'yLOC',
-                        tension: 0.25,
-                        pointRadius: 2,
-                    }},
-                    {{
-                        label: 'Ø Zeilen/Modul (src)',
-                        data: rawData.src_avg_loc,
-                        borderColor: '#10b981',
-                        borderWidth: 2,
-                        borderDash: [4, 4],
-                        yAxisID: 'yAvg',
-                        tension: 0.2,
-                        pointRadius: 2,
-                    }},
-                    {{
-                        label: 'Ø Zeilen/Modul (tests)',
-                        data: rawData.test_avg_loc,
-                        borderColor: '#f59e0b',
-                        borderWidth: 2,
-                        borderDash: [4, 4],
-                        yAxisID: 'yAvg',
-                        tension: 0.2,
-                        pointRadius: 2,
-                    }}
-                ]
-            }},
-            options: {{
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: {{ mode: 'index', intersect: false }},
-                scales: {{
-                    x: commonXOptions,
-                    yLOC: {{
-                        type: 'linear',
-                        display: true,
-                        position: 'left',
-                        title: {{ display: true, text: 'Total Lines of Code (LOC)' }}
-                    }},
-                    yAvg: {{
-                        type: 'linear',
-                        display: true,
-                        position: 'right',
-                        grid: {{ drawOnChartArea: false }},
-                        title: {{ display: true, text: 'Ø Zeilen pro Modul' }}
-                    }}
-                }}
-            }}
-        }});
+        let chart1, chart2, chart3, chart4, chart5;
 
-        // Chart 2: Task Effort & Tool Calls (Separate)
-        new Chart(document.getElementById('chartToolsAndSteps'), {{
-            type: 'line',
-            data: {{
-                labels: rawData.labels,
-                datasets: [
-                    {{
-                        label: 'Tool-Aufrufe (Tools)',
-                        data: rawData.total_tools,
-                        borderColor: '#f59e0b',
-                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                        fill: true,
-                        yAxisID: 'yTools',
-                        tension: 0.2,
-                        pointRadius: 3,
-                    }},
-                    {{
-                        label: 'Gesamt Steps (Turns)',
-                        data: rawData.total_steps,
-                        borderColor: '#38bdf8',
-                        borderWidth: 1.5,
-                        yAxisID: 'ySteps',
-                        tension: 0.2,
-                        pointRadius: 2,
-                    }}
-                ]
-            }},
-            options: {{
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: {{ mode: 'index', intersect: false }},
-                scales: {{
-                    x: commonXOptions,
-                    yTools: {{
-                        type: 'linear',
-                        display: true,
-                        position: 'left',
-                        title: {{ display: true, text: 'Tool Calls' }}
-                    }},
-                    ySteps: {{
-                        type: 'linear',
-                        display: true,
-                        position: 'right',
-                        grid: {{ drawOnChartArea: false }},
-                        title: {{ display: true, text: 'Total Steps' }}
-                    }}
-                }}
+        function getFilteredTasks() {{
+            if (activeFilter === 'framework') {{
+                return allTasks.filter(t => t.category === 'framework');
+            }} else if (activeFilter === 'harness') {{
+                return allTasks.filter(t => t.category === 'harness');
             }}
-        }});
+            return allTasks;
+        }}
 
-        // Chart 3: Churn Chart
-        new Chart(document.getElementById('chartChurn'), {{
-            type: 'bar',
-            data: {{
-                labels: rawData.labels,
-                datasets: [
-                    {{
-                        label: 'Zeilen Hinzugefügt (+)',
-                        data: rawData.lines_added,
-                        backgroundColor: '#10b981',
-                        stack: 'churn'
-                    }},
-                    {{
-                        label: 'Zeilen Gelöscht (-)',
-                        data: rawData.lines_deleted.map(v => -v),
-                        backgroundColor: '#ef4444',
-                        stack: 'churn'
-                    }},
-                    {{
-                        type: 'line',
-                        label: 'Netto-Änderung',
-                        data: rawData.net_lines,
-                        borderColor: '#38bdf8',
-                        borderWidth: 2,
-                        pointRadius: 2,
-                        fill: false
-                    }}
-                ]
-            }},
-            options: {{
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: {{ mode: 'index', intersect: false }},
-                scales: {{
-                    x: commonXOptions,
-                    y: {{ title: {{ display: true, text: 'Zeilen' }} }}
-                }}
+        function updateKPIs(tasks) {{
+            const count = tasks.length;
+            document.getElementById('kpiTasks').textContent = count;
+            if (activeFilter === 'framework') {{
+                document.getElementById('kpiTasksSub').textContent = `${{Math.round(count/countAll*100)}}% der Gesamttasks (Core Engine)`;
+                document.getElementById('filterDescription').textContent = 'Filter aktiv: Nur Framework & Engine Code (src/pacframework und funktionale Tests).';
+            }} else if (activeFilter === 'harness') {{
+                document.getElementById('kpiTasksSub').textContent = `${{Math.round(count/countAll*100)}}% der Gesamttasks (Meta Tooling)`;
+                document.getElementById('filterDescription').textContent = 'Filter aktiv: Nur Harness-Optimierungen (Skills, QA-Runner, Indexe, Richtlinien).';
+            }} else {{
+                document.getElementById('kpiTasksSub').textContent = '100% aller Tasks (Gesamtsicht)';
+                document.getElementById('filterDescription').textContent = 'Zeigt alle 114 Aufgaben chronologisch geordnet.';
             }}
-        }});
 
-        // Chart 4: Edit Thrashing & Failed Commands
-        new Chart(document.getElementById('chartThrashing'), {{
-            type: 'line',
-            data: {{
-                labels: rawData.labels,
-                datasets: [
-                    {{
-                        label: 'Re-Edited Files (Edit Thrashing)',
-                        data: rawData.re_edits,
-                        borderColor: '#ec4899',
-                        backgroundColor: 'rgba(236, 72, 153, 0.1)',
-                        fill: true,
-                        tension: 0.25,
-                        pointRadius: 2.5
-                    }},
-                    {{
-                        label: 'Failed Commands',
-                        data: rawData.failed_cmds,
-                        borderColor: '#ef4444',
-                        borderWidth: 1.5,
-                        pointRadius: 2
-                    }}
-                ]
-            }},
-            options: {{
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: {{ mode: 'index', intersect: false }},
-                scales: {{
-                    x: commonXOptions,
-                    y: {{ title: {{ display: true, text: 'Anzahl Vorfälle' }} }}
-                }}
+            if (count > 0) {{
+                const latest = tasks[tasks.length - 1];
+                document.getElementById('kpiLOC').innerHTML = `${{latest.src_lines.toLocaleString()}} <span style="font-size: 13px; color: var(--text-secondary);">src</span>`;
+                const ratio = latest.src_lines > 0 ? Math.round((latest.test_lines / latest.src_lines) * 1000) / 10 : 0;
+                document.getElementById('kpiLOCSub').textContent = `+${{latest.test_lines.toLocaleString()}} LOC tests (${{ratio}}% Ratio)`;
+
+                document.getElementById('kpiDensity').innerHTML = `${{latest.src_avg_loc}} <span style="font-size: 13px; color: var(--text-secondary);">src</span>`;
+                document.getElementById('kpiDensitySub').textContent = `Tests: ${{latest.test_avg_loc}} LOC/Modul`;
+
+                const avgTools = Math.round(tasks.reduce((sum, t) => sum + t.total_tools, 0) / count * 10) / 10;
+                document.getElementById('kpiTools').textContent = avgTools;
+
+                const avgReEdits = Math.round(tasks.reduce((sum, t) => sum + t.re_edits, 0) / count * 10) / 10;
+                document.getElementById('kpiReEdits').innerHTML = `${{avgReEdits}} <span style="font-size: 13px; color: var(--text-secondary);">Dateien</span>`;
+
+                const avgRW = Math.round(tasks.reduce((sum, t) => sum + t.read_write_ratio, 0) / count * 10) / 10;
+                document.getElementById('kpiRW').textContent = `${{avgRW}}:1`;
             }}
-        }});
+        }}
 
-        // Chart 5: Read-to-Write Ratio & Orientation
-        new Chart(document.getElementById('chartRWRatio'), {{
-            type: 'line',
-            data: {{
-                labels: rawData.labels,
-                datasets: [
-                    {{
-                        label: 'Read-to-Write Ratio (:1)',
-                        data: rawData.read_write_ratios,
-                        borderColor: '#a78bfa',
-                        yAxisID: 'yRW',
-                        tension: 0.2,
-                        pointRadius: 2
-                    }},
-                    {{
-                        label: 'Orientierungsaufrufe (vor 1. Edit)',
-                        data: rawData.orientation_calls,
-                        borderColor: '#06b6d4',
-                        yAxisID: 'yOrient',
-                        tension: 0.2,
-                        pointRadius: 2
-                    }}
-                ]
-            }},
-            options: {{
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: {{ mode: 'index', intersect: false }},
-                scales: {{
-                    x: {{
-                        display: true,
-                        ticks: {{
-                            maxTicksLimit: 25,
-                            color: '#64748b',
-                            font: {{ size: 10 }},
-                            callback: function(val, index) {{
-                                return rawData.task_ids[index] || '';
-                            }}
+        function initOrUpdateCharts() {{
+            const filtered = getFilteredTasks();
+            updateKPIs(filtered);
+
+            const labels = filtered.map(t => t.label);
+            const taskIds = filtered.map(t => t.task_id);
+            const srcLines = filtered.map(t => t.src_lines);
+            const testLines = filtered.map(t => t.test_lines);
+            const srcAvgLoc = filtered.map(t => t.src_avg_loc);
+            const testAvgLoc = filtered.map(t => t.test_avg_loc);
+            const totalTools = filtered.map(t => t.total_tools);
+            const totalSteps = filtered.map(t => t.total_steps);
+            const linesAdded = filtered.map(t => t.lines_added);
+            const linesDeleted = filtered.map(t => t.lines_deleted);
+            const netLines = filtered.map(t => t.net_lines);
+            const readWriteRatios = filtered.map(t => t.read_write_ratio);
+            const reEdits = filtered.map(t => t.re_edits);
+            const failedCmds = filtered.map(t => t.failed_cmds);
+            const orientationCalls = filtered.map(t => t.orientation_calls);
+
+            if (chart1) chart1.destroy();
+            if (chart2) chart2.destroy();
+            if (chart3) chart3.destroy();
+            if (chart4) chart4.destroy();
+            if (chart5) chart5.destroy();
+
+            // Chart 1: Codebase & Density
+            chart1 = new Chart(document.getElementById('chartCodebaseAndDensity'), {{
+                type: 'line',
+                data: {{
+                    labels: labels,
+                    datasets: [
+                        {{
+                            label: 'src/ LOC (Total)',
+                            data: srcLines,
+                            borderColor: '#38bdf8',
+                            backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                            fill: true,
+                            yAxisID: 'yLOC',
+                            tension: 0.25,
+                            pointRadius: 2,
                         }},
-                        title: {{ display: true, text: 'Chronologische Tasks (TASK-006 bis TASK-141)', color: '#94a3b8' }}
-                    }},
-                    yRW: {{
-                        position: 'left',
-                        title: {{ display: true, text: 'Gelesene Zeilen / Edit-Zeile' }}
-                    }},
-                    yOrient: {{
-                        position: 'right',
-                        grid: {{ drawOnChartArea: false }},
-                        title: {{ display: true, text: 'Orientierungs-Calls' }}
+                        {{
+                            label: 'tests/func LOC (Total)',
+                            data: testLines,
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.05)',
+                            fill: true,
+                            yAxisID: 'yLOC',
+                            tension: 0.25,
+                            pointRadius: 2,
+                        }},
+                        {{
+                            label: 'Ø Zeilen/Modul (src)',
+                            data: srcAvgLoc,
+                            borderColor: '#10b981',
+                            borderWidth: 2,
+                            borderDash: [4, 4],
+                            yAxisID: 'yAvg',
+                            tension: 0.2,
+                            pointRadius: 2,
+                        }},
+                        {{
+                            label: 'Ø Zeilen/Modul (tests)',
+                            data: testAvgLoc,
+                            borderColor: '#f59e0b',
+                            borderWidth: 2,
+                            borderDash: [4, 4],
+                            yAxisID: 'yAvg',
+                            tension: 0.2,
+                            pointRadius: 2,
+                        }}
+                    ]
+                }},
+                options: {{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {{ mode: 'index', intersect: false }},
+                    scales: {{
+                        x: commonXOptions,
+                        yLOC: {{
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {{ display: true, text: 'Total Lines of Code (LOC)' }}
+                        }},
+                        yAvg: {{
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: {{ drawOnChartArea: false }},
+                            title: {{ display: true, text: 'Ø Zeilen pro Modul' }}
+                        }}
                     }}
                 }}
-            }}
-        }});
+            }});
 
-        // Populate Table (reverse chronological)
+            // Chart 2: Task Effort & Tools
+            chart2 = new Chart(document.getElementById('chartToolsAndSteps'), {{
+                type: 'line',
+                data: {{
+                    labels: labels,
+                    datasets: [
+                        {{
+                            label: 'Tool-Aufrufe (Tools)',
+                            data: totalTools,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            fill: true,
+                            yAxisID: 'yTools',
+                            tension: 0.2,
+                            pointRadius: 3,
+                        }},
+                        {{
+                            label: 'Gesamt Steps (Turns)',
+                            data: totalSteps,
+                            borderColor: '#38bdf8',
+                            borderWidth: 1.5,
+                            yAxisID: 'ySteps',
+                            tension: 0.2,
+                            pointRadius: 2,
+                        }}
+                    ]
+                }},
+                options: {{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {{ mode: 'index', intersect: false }},
+                    scales: {{
+                        x: commonXOptions,
+                        yTools: {{
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {{ display: true, text: 'Tool Calls' }}
+                        }},
+                        ySteps: {{
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: {{ drawOnChartArea: false }},
+                            title: {{ display: true, text: 'Total Steps' }}
+                        }}
+                    }}
+                }}
+            }});
+
+            // Chart 3: Churn Chart
+            chart3 = new Chart(document.getElementById('chartChurn'), {{
+                type: 'bar',
+                data: {{
+                    labels: labels,
+                    datasets: [
+                        {{
+                            label: 'Zeilen Hinzugefügt (+)',
+                            data: linesAdded,
+                            backgroundColor: '#10b981',
+                            stack: 'churn'
+                        }},
+                        {{
+                            label: 'Zeilen Gelöscht (-)',
+                            data: linesDeleted.map(v => -v),
+                            backgroundColor: '#ef4444',
+                            stack: 'churn'
+                        }},
+                        {{
+                            type: 'line',
+                            label: 'Netto-Änderung',
+                            data: netLines,
+                            borderColor: '#38bdf8',
+                            borderWidth: 2,
+                            pointRadius: 2,
+                            fill: false
+                        }}
+                    ]
+                }},
+                options: {{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {{ mode: 'index', intersect: false }},
+                    scales: {{
+                        x: commonXOptions,
+                        y: {{ title: {{ display: true, text: 'Zeilen' }} }}
+                    }}
+                }}
+            }});
+
+            // Chart 4: Edit Thrashing
+            chart4 = new Chart(document.getElementById('chartThrashing'), {{
+                type: 'line',
+                data: {{
+                    labels: labels,
+                    datasets: [
+                        {{
+                            label: 'Re-Edited Files (Edit Thrashing)',
+                            data: reEdits,
+                            borderColor: '#ec4899',
+                            backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                            fill: true,
+                            tension: 0.25,
+                            pointRadius: 2.5
+                        }},
+                        {{
+                            label: 'Failed Commands',
+                            data: failedCmds,
+                            borderColor: '#ef4444',
+                            borderWidth: 1.5,
+                            pointRadius: 2
+                        }}
+                    ]
+                }},
+                options: {{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {{ mode: 'index', intersect: false }},
+                    scales: {{
+                        x: commonXOptions,
+                        y: {{ title: {{ display: true, text: 'Anzahl Vorfälle' }} }}
+                    }}
+                }}
+            }});
+
+            // Chart 5: Read-to-Write Ratio
+            chart5 = new Chart(document.getElementById('chartRWRatio'), {{
+                type: 'line',
+                data: {{
+                    labels: labels,
+                    datasets: [
+                        {{
+                            label: 'Read-to-Write Ratio (:1)',
+                            data: readWriteRatios,
+                            borderColor: '#a78bfa',
+                            yAxisID: 'yRW',
+                            tension: 0.2,
+                            pointRadius: 2
+                        }},
+                        {{
+                            label: 'Orientierungsaufrufe (vor 1. Edit)',
+                            data: orientationCalls,
+                            borderColor: '#06b6d4',
+                            yAxisID: 'yOrient',
+                            tension: 0.2,
+                            pointRadius: 2
+                        }}
+                    ]
+                }},
+                options: {{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {{ mode: 'index', intersect: false }},
+                    scales: {{
+                        x: {{
+                            display: true,
+                            ticks: {{
+                                maxTicksLimit: 25,
+                                color: '#64748b',
+                                font: {{ size: 10 }},
+                                callback: function(val, index) {{
+                                    return taskIds[index] || '';
+                                }}
+                            }},
+                            title: {{ display: true, text: 'Chronologische Tasks', color: '#94a3b8' }}
+                        }},
+                        yRW: {{
+                            position: 'left',
+                            title: {{ display: true, text: 'Gelesene Zeilen / Edit-Zeile' }}
+                        }},
+                        yOrient: {{
+                            position: 'right',
+                            grid: {{ drawOnChartArea: false }},
+                            title: {{ display: true, text: 'Orientierungs-Calls' }}
+                        }}
+                    }}
+                }}
+            }});
+
+            renderTable(document.getElementById('tableFilter').value);
+        }}
+
+        // Render Table (filtered)
         const tbody = document.getElementById('tableBody');
         function renderTable(filterText = '') {{
             tbody.innerHTML = '';
-            const count = rawData.task_ids.length;
+            const filtered = getFilteredTasks();
             const filterLower = filterText.toLowerCase();
 
-            for (let i = count - 1; i >= 0; i--) {{
-                const tid = rawData.task_ids[i];
-                const title = rawData.task_titles[i];
-                if (filterLower && !tid.toLowerCase().includes(filterLower) && !title.toLowerCase().includes(filterLower)) {{
+            for (let i = filtered.length - 1; i >= 0; i--) {{
+                const item = filtered[i];
+                if (filterLower && !item.task_id.toLowerCase().includes(filterLower) && !item.title.toLowerCase().includes(filterLower)) {{
                     continue;
                 }}
 
                 const tr = document.createElement('tr');
-                const net = rawData.net_lines[i];
+                const net = item.net_lines;
                 const netStr = net >= 0 ? `+${{net}}` : `${{net}}`;
                 const netBadge = net >= 0 ? 'badge-green' : 'badge-amber';
+                const catBadge = item.category === 'framework' ? '<span class="badge badge-cyan">Framework</span>' : '<span class="badge badge-purple">Harness</span>';
 
                 tr.innerHTML = `
-                    <td style="color: var(--text-secondary);">${{rawData.dates[i]}}</td>
-                    <td><span class="badge badge-cyan">${{tid}}</span></td>
-                    <td style="max-width: 280px; overflow: hidden; text-overflow: ellipsis;" title="${{title}}">${{title}}</td>
-                    <td>${{rawData.total_steps[i]}}</td>
-                    <td><strong>${{rawData.total_tools[i]}}</strong></td>
-                    <td style="color: #10b981;">+${{rawData.lines_added[i]}}</td>
-                    <td style="color: #ef4444;">-${{rawData.lines_deleted[i]}}</td>
+                    <td style="color: var(--text-secondary);">${{item.date}}</td>
+                    <td><span class="badge badge-cyan">${{item.task_id}}</span></td>
+                    <td>${{catBadge}}</td>
+                    <td style="max-width: 280px; overflow: hidden; text-overflow: ellipsis;" title="${{item.title}}">${{item.title}}</td>
+                    <td>${{item.total_steps}}</td>
+                    <td><strong>${{item.total_tools}}</strong></td>
+                    <td style="color: #10b981;">+${{item.lines_added}}</td>
+                    <td style="color: #ef4444;">-${{item.lines_deleted}}</td>
                     <td><span class="badge ${{netBadge}}">${{netStr}}</span></td>
-                    <td>${{rawData.read_write_ratios[i]}}:1</td>
-                    <td>${{rawData.re_edits[i] > 10 ? `<span class="badge badge-red">${{rawData.re_edits[i]}}</span>` : rawData.re_edits[i]}}</td>
-                    <td>${{rawData.src_lines[i]}} (${{rawData.src_avg_loc[i]}})</td>
-                    <td>${{rawData.test_lines[i]}} (${{rawData.test_avg_loc[i]}})</td>
-                    <td><code>${{rawData.commit_hashes[i]}}</code></td>
+                    <td>${{item.read_write_ratio}}:1</td>
+                    <td>${{item.re_edits > 10 ? `<span class="badge badge-red">${{item.re_edits}}</span>` : item.re_edits}}</td>
+                    <td>${{item.src_lines}} (${{item.src_avg_loc}})</td>
+                    <td>${{item.test_lines}} (${{item.test_avg_loc}})</td>
+                    <td><code>${{item.commit_hash}}</code></td>
                 `;
                 tbody.appendChild(tr);
             }}
         }}
 
-        renderTable();
+        // Filter button click handlers
+        document.querySelectorAll('.btn-filter').forEach(btn => {{
+            btn.addEventListener('click', (e) => {{
+                document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeFilter = btn.getAttribute('data-filter');
+                initOrUpdateCharts();
+            }});
+        }});
+
         document.getElementById('tableFilter').addEventListener('input', (e) => {{
             renderTable(e.target.value);
         }});
+
+        // Initial setup
+        initOrUpdateCharts();
     </script>
 </body>
 </html>

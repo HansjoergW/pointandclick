@@ -35,7 +35,7 @@
             align-items: center;
             border-bottom: 1px solid var(--border-color);
             padding-bottom: 16px;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
             flex-wrap: wrap;
             gap: 16px;
         }
@@ -47,11 +47,53 @@
             gap: 10px;
             color: var(--accent-cyan);
         }
+        /* Filter Controls */
+        .filter-toolbar {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .btn-filter {
+            background: #0f172a;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-filter:hover {
+            background: #334155;
+            color: var(--text-primary);
+        }
+        .btn-filter.active {
+            background: rgba(56, 189, 248, 0.2);
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+        }
+        .filter-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
         .kpis {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 16px;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
         .kpi-card {
             background: var(--card-bg);
@@ -81,13 +123,13 @@
             background: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: 10px;
-            padding: 14px 18px;
+            padding: 12px 18px;
             margin-bottom: 24px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
-            font-size: 13px;
+            font-size: 12px;
         }
         .milestone-badge {
             padding: 4px 10px;
@@ -207,44 +249,58 @@
         <div>
             <h1>Task Execution Efficiency & Codebase Growth Dashboard</h1>
             <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">
-                Chronologische Vollbreiten-Timeline (114 Tasks im identischen horizontalen Maßstab): Codebase-Volumen, Moduldichte, Tool-Aufwand und Churn.
+                Chronologische Vollbreiten-Timeline über alle Tasks im identischen horizontalen Maßstab.
             </p>
         </div>
         <div style="font-size: 12px; color: var(--text-secondary); text-align: right;">
             Data Source: <code>task_efficiency_index.json</code><br>
-            Updated: 2026-10-01
+            Updated: 2026-10-02
         </div>
     </header>
 
+    <!-- Category Filter Toolbar -->
+    <div class="filter-toolbar">
+        <div class="filter-buttons">
+            <span style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-right: 6px;">Filter nach Bereich:</span>
+            <button class="btn-filter active" data-filter="all" id="filter-all">Alle Tasks (<span id="count-all">0</span>)</button>
+            <button class="btn-filter" data-filter="framework" id="filter-framework">Nur Framework / Gameplay (<span id="count-framework">0</span>)</button>
+            <button class="btn-filter" data-filter="harness" id="filter-harness">Nur Harness & Tooling (<span id="count-harness">0</span>)</button>
+        </div>
+        <div class="filter-info" id="filterDescription">
+            Zeigt alle 114 Aufgaben chronologisch geordnet.
+        </div>
+    </div>
+
+    <!-- Dynamic KPIs -->
     <div class="kpis">
         <div class="kpi-card">
-            <div class="kpi-title">Archivierte Tasks</div>
-            <div class="kpi-value">114</div>
-            <div class="kpi-sub">100% verifiziert & indexiert</div>
+            <div class="kpi-title">Ausgewählte Tasks</div>
+            <div class="kpi-value" id="kpiTasks">0</div>
+            <div class="kpi-sub" id="kpiTasksSub">100% verifiziert</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">Codebase-Volumen (LOC)</div>
-            <div class="kpi-value">16,282 <span style="font-size: 13px; color: var(--text-secondary);">src</span></div>
-            <div class="kpi-sub">+11,947 LOC tests (73.4% Ratio)</div>
+            <div class="kpi-value" id="kpiLOC">0 <span style="font-size: 13px; color: var(--text-secondary);">src</span></div>
+            <div class="kpi-sub" id="kpiLOCSub">+0 LOC tests</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">Moduldichte (Ø LOC / Modul)</div>
-            <div class="kpi-value">116.3 <span style="font-size: 13px; color: var(--text-secondary);">src</span></div>
-            <div class="kpi-sub">Tests: 86.6 LOC/Modul (Modularisiert)</div>
+            <div class="kpi-value" id="kpiDensity">0 <span style="font-size: 13px; color: var(--text-secondary);">src</span></div>
+            <div class="kpi-sub" id="kpiDensitySub">Tests: 0 LOC/Modul</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">Ø Tool-Calls pro Task</div>
-            <div class="kpi-value">212.1</div>
-            <div class="kpi-sub">Stabil über Zeitachse</div>
+            <div class="kpi-value" id="kpiTools">0</div>
+            <div class="kpi-sub" id="kpiToolsSub">Stabil über Zeitachse</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">File Re-Edits (Thrashing)</div>
-            <div class="kpi-value">10.6 <span style="font-size: 13px; color: var(--text-secondary);">Dateien</span></div>
-            <div class="kpi-sub">-45% seit TASK-082 Guidelines</div>
+            <div class="kpi-value" id="kpiReEdits">0 <span style="font-size: 13px; color: var(--text-secondary);">Dateien</span></div>
+            <div class="kpi-sub" id="kpiReEditsSub">Ø mehrfach editierte Dateien</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">Ø Read-to-Write Ratio</div>
-            <div class="kpi-value">52.9:1</div>
+            <div class="kpi-value" id="kpiRW">0:1</div>
             <div class="kpi-sub">Gelesene vs. editierte Zeilen</div>
         </div>
     </div>
@@ -342,6 +398,7 @@
                     <tr>
                         <th>Datum</th>
                         <th>Task</th>
+                        <th>Bereich</th>
                         <th>Titel</th>
                         <th>Steps</th>
                         <th>Tools</th>
@@ -362,7 +419,19 @@
     </div>
 
     <script>
-        const rawData = {"labels": ["TASK-006 (2026-07-26)", "TASK-007 (2026-07-26)", "TASK-008 (2026-07-26)", "TASK-009 (2026-07-26)", "TASK-010 (2026-07-26)", "TASK-011 (2026-07-27)", "TASK-012 (2026-07-27)", "TASK-013 (2026-07-27)", "TASK-014 (2026-07-27)", "TASK-015 (2026-07-27)", "TASK-016 (2026-07-27)", "TASK-017 (2026-07-27)", "TASK-018 (2026-07-27)", "TASK-019 (2026-07-27)", "TASK-020 (2026-07-27)", "TASK-021 (2026-07-27)", "TASK-023 (2026-07-28)", "TASK-024 (2026-07-28)", "TASK-025 (2026-07-28)", "TASK-026 (2026-07-28)", "TASK-027 (2026-07-29)", "TASK-028 (2026-07-29)", "TASK-029 (2026-07-29)", "TASK-039 (2026-08-07)", "TASK-040 (2026-08-07)", "TASK-042 (2026-08-07)", "TASK-043 (2026-08-07)", "TASK-048 (2026-08-14)", "TASK-050 (2026-08-14)", "TASK-051 (2026-08-14)", "TASK-052 (2026-08-14)", "TASK-053 (2026-08-14)", "TASK-054 (2026-08-15)", "TASK-055 (2026-08-16)", "TASK-056 (2026-08-16)", "TASK-059 (2026-08-21)", "TASK-062 (2026-08-22)", "TASK-060 (2026-08-22)", "TASK-061 (2026-08-23)", "TASK-064 (2026-08-23)", "TASK-065 (2026-08-23)", "TASK-066 (2026-08-23)", "TASK-067 (2026-08-24)", "TASK-068 (2026-08-24)", "TASK-069 (2026-08-25)", "TASK-070 (2026-08-25)", "TASK-073 (2026-08-29)", "TASK-074 (2026-08-30)", "TASK-075 (2026-08-30)", "TASK-076 (2026-08-30)", "TASK-077 (2026-08-30)", "TASK-063 (2026-08-31)", "TASK-079 (2026-08-31)", "TASK-080 (2026-09-01)", "TASK-081 (2026-09-01)", "TASK-082 (2026-09-01)", "TASK-083 (2026-09-02)", "TASK-084 (2026-09-03)", "TASK-085 (2026-09-04)", "TASK-086 (2026-09-04)", "TASK-087 (2026-09-04)", "TASK-088 (2026-09-04)", "TASK-089 (2026-09-04)", "TASK-090 (2026-09-05)", "TASK-091 (2026-09-05)", "TASK-094 (2026-09-06)", "TASK-095 (2026-09-06)", "TASK-096 (2026-09-06)", "TASK-097 (2026-09-07)", "TASK-104 (2026-09-07)", "TASK-101 (2026-09-07)", "TASK-100 (2026-09-07)", "TASK-103 (2026-09-08)", "TASK-102 (2026-09-08)", "TASK-106 (2026-09-08)", "TASK-105 (2026-09-08)", "TASK-107 (2026-09-08)", "TASK-099 (2026-09-08)", "TASK-093 (2026-09-08)", "TASK-092 (2026-09-08)", "TASK-109 (2026-09-09)", "TASK-108 (2026-09-09)", "TASK-110 (2026-09-09)", "TASK-111 (2026-09-10)", "TASK-112 (2026-09-10)", "TASK-113 (2026-09-10)", "TASK-115 (2026-09-18)", "TASK-119 (2026-09-19)", "TASK-117 (2026-09-19)", "TASK-118 (2026-09-20)", "TASK-116 (2026-09-20)", "TASK-114 (2026-09-20)", "TASK-120 (2026-09-21)", "TASK-121 (2026-09-22)", "TASK-122 (2026-09-24)", "TASK-123 (2026-09-24)", "TASK-124 (2026-09-24)", "TASK-125 (2026-09-24)", "TASK-126 (2026-09-24)", "TASK-127 (2026-09-25)", "TASK-128 (2026-09-25)", "TASK-129 (2026-09-25)", "TASK-130 (2026-09-25)", "TASK-131 (2026-09-25)", "TASK-132 (2026-09-26)", "TASK-133 (2026-09-27)", "TASK-134 (2026-09-27)", "TASK-135 (2026-09-27)", "TASK-136 (2026-09-27)", "TASK-139 (2026-09-28)", "TASK-138 (2026-09-29)", "TASK-137 (2026-09-29)", "TASK-140 (2026-09-30)", "TASK-141 (2026-10-01)"], "task_ids": ["TASK-006", "TASK-007", "TASK-008", "TASK-009", "TASK-010", "TASK-011", "TASK-012", "TASK-013", "TASK-014", "TASK-015", "TASK-016", "TASK-017", "TASK-018", "TASK-019", "TASK-020", "TASK-021", "TASK-023", "TASK-024", "TASK-025", "TASK-026", "TASK-027", "TASK-028", "TASK-029", "TASK-039", "TASK-040", "TASK-042", "TASK-043", "TASK-048", "TASK-050", "TASK-051", "TASK-052", "TASK-053", "TASK-054", "TASK-055", "TASK-056", "TASK-059", "TASK-062", "TASK-060", "TASK-061", "TASK-064", "TASK-065", "TASK-066", "TASK-067", "TASK-068", "TASK-069", "TASK-070", "TASK-073", "TASK-074", "TASK-075", "TASK-076", "TASK-077", "TASK-063", "TASK-079", "TASK-080", "TASK-081", "TASK-082", "TASK-083", "TASK-084", "TASK-085", "TASK-086", "TASK-087", "TASK-088", "TASK-089", "TASK-090", "TASK-091", "TASK-094", "TASK-095", "TASK-096", "TASK-097", "TASK-104", "TASK-101", "TASK-100", "TASK-103", "TASK-102", "TASK-106", "TASK-105", "TASK-107", "TASK-099", "TASK-093", "TASK-092", "TASK-109", "TASK-108", "TASK-110", "TASK-111", "TASK-112", "TASK-113", "TASK-115", "TASK-119", "TASK-117", "TASK-118", "TASK-116", "TASK-114", "TASK-120", "TASK-121", "TASK-122", "TASK-123", "TASK-124", "TASK-125", "TASK-126", "TASK-127", "TASK-128", "TASK-129", "TASK-130", "TASK-131", "TASK-132", "TASK-133", "TASK-134", "TASK-135", "TASK-136", "TASK-139", "TASK-138", "TASK-137", "TASK-140", "TASK-141"], "task_titles": ["Ink Parser Library Installation & Setup", "Implement InkRunner Class", "Provide Background & Foreground Placeholder Assets", "Provide Player Sprite Sheet & Manifest", "Render Background & Foreground Layers", "Integrate Gameplay Guidelines and Asset Directory", "Asset Catalog Schema and Database", "Draw Walkbox and Hotspots (Debug Mode)", "Implement Dialog Textbox UI", "Refactor Architecture to Arcade View and Section Standard", "Implement Inventory UI Bar Component", "Implement Player Character Movement & Pathfinding", "Handle Hotspot Clicks & Action Dispatching", "Implement Item Use on Hotspots", "Run Full MVP Game Loop QA", "Integrate Player Character Sprite & Animation", "Define Art Style, Viewpoint, and Perspective", "Define Era, Setting, and Atmosphere (Task 8.2)", "Document Scene Layouts and Assets (scenes.md)", "Integrate 4-Way LPC Player Character Sprites", "Define Generic Resource Loading Rule and Test", "Inventory Icons and Tooltips", "Fix Inventory Hover Dispatch", "Refactor Scene Models and Rendering Responsibilities", "Implement Moving Scenery Character (Old Man) and Sprite Hierarchy Refactoring", "Refactor Character to Entities and Separate Rendering", "Dynamic Hotspots Linked to Entities via IDs", "Decouple Movement Logic into Movement Controller", "Add Render Y-Offset for Flying Entities and Orbiting Behavior", "Add Perspective Scaling to Moving Characters", "Fix Perspective Scaling Popping with Linear Scale Interpolation", "Add Perspective Scaling to Player Character", "Dynamic Stochastic Y-Drift for Ellipse Movement Controller", "Stationary Movement Pattern and Animated Scenery Objects", "Conditional Drawings, Dynamic Ring Pickup and Inventory Integration", "Decouple Drawables and MovementControllers via Component Registry Pattern", "Refactoring - Naming and Structure", "Reorganize Functional Unit Tests to Mirror Source Structure", "Decouple Character Entities from Concrete Movement Controllers via Registry & Interfaces", "Abstract Standard UI Components (Inventory & Menu) for Extensibility", "Move and Refactor GameplayView into Framework as Configurable PACGameplayView", "Synthetic Test Resources and Color-Coded Frame Verification", "Enhance Pathfinding for Obstacles and Non-Convex Walkboxes", "Dynamic Character Clearance Margin for Obstacle Avoidance", "Viewport, Virtual Resolution, Window Scaling & Fullscreen", "Smooth Scrolling Camera & Multi-Screen Scene Boundaries", "Architecture Review, Package Taxonomy & Subsystem Naming Matrix", "Modular GameConfig Structure with Nested Sub-Configs and Defaults", "Streamline GameWindow & Encapsulate High-DPI Viewport Logic in Framework", "Enforce Single Active Task & Branch Name Matching in QA Suite", "Decouple Demo Game into Standalone Subfolder with Dedicated Assets & Project Configuration", "Configure Code Complexity and Function Metrics in Ruff", "Enforce Zero Positional Arguments and Keyword-Only Invocation Compliance", "Introduce Point and Dimension Value Objects for Coordinates and Sizes", "Eliminate Backwards Compatibility Shims and Enforce No-Shim Policy", "Code-Level Quality Assessment and Rule Engineering Report", "Implement Code Quality Guidelines, Tooling Configurations, Compliance Tests, and Code Standardization", "Standardize Markdown Frontmatter Across Docs", "Establish PACFramework CLI Architecture with Click", "Standardize Pydantic Schemas and Implement CLI Schema Exporter", "Support Dual YAML and JSON Configuration and Data Files", "Enforce Google Docstring Completeness for Public Functions and Methods", "Migrate Demo Game Configurations, Scene Data, and Localization to YAML", "Implement Save and Load Game State System", "Implement Audio and Sound Subsystem with Example Sound Assets", "Fix Pathfinding Degenerate Target Navigation, Ink Dialog Event Sequence, and Post-Dialog Scene Transitions", "Integrate Semantic AST Refactoring Tooling (Rope), Agent Skills, and Engineering Guidelines for Safe Symbol Renamings", "Transform Agent-Type Guidelines to Automated Deterministic Checks and SubAgent Judges", "Split Functional and Compliance Test Execution in QA Pipeline and Convert Coverage Check to Compliance Test", "Introduce Central Direction Enum and Replace AnimationDirection", "Implement Hotspot Action Dispatcher and Prefix Registry", "Implement Ink Narrative Event Handler Registry", "Implement Keybinding and Input Action Registry", "Implement Priority UI Manager, Modal Focus Stack and Dual GUI Architecture", "Decouple Dialog UI Modal Status from Camera and Cutscene World Update", "Enable Pyright Type Checking for Test Suite and Clean Test Type Annotations", "Replace About Menu Button with Gameplay Pause Menu Action and Modal Pause Overlay", "Cutscenes 2.0 - Cutscene Step Registry, Parallel/Sequential Flow Execution and State Machine Architecture", "Optimize Audio Subsystem, Fix Scene Transitions, Audio Buffering and Configure Sound Matrix", "Implement Positional Audio Emitters, Stereo Panning, and Entity Proximity Tracking", "Reset Camera Target to Player on Scene Change and Camera Reset", "Refactor PACGameplayView into Focused Coordinators for Agent-Driven Development", "Implement EventBus Registry and Radically Decouple PACGameplayView", "Introduce GameContext and GameEnvironmentBuilder to Decouple System Assembly from PACGameplayView", "Extract Narrative and Dialogue Orchestration to NarrativeCoordinator", "Decouple UI Components, HUD Visibility, and Item Selection from PACGameplayView", "Establish Event-Driven Action Architecture and Decouple Handlers from PACGameplayView", "Enforce Reactive Encapsulation and Eliminate Direct Mutation Calls on Event Consuming Components", "Enforce Strict Context Typing and Eliminate Untyped Any and False Optionality", "Eliminate Defensive hasattr and getattr Calls and Enforce Canonical Access", "Introduce PresentationContext to Encapsulate Presentation Dependencies for PACGameplayView", "Implement analyze-task-efficiency Skill and Transcript Log Analysis Tooling", "Implement Codebase Index, Module Size Limits, and Agentic Workflow Guardrails", "Enforce English Language Policy Across Documentation and Schemas", "Implement Test Codebase Index and Enforce Test Module Size Limits", "Implement Standalone AST Code Inspector CLI and Agent Skill", "Track Central Skill and Efficiency Script Usage in Task Efficiency Audit", "Relocate Agent Skill Scripts and Reorganize Script Tests", "Modularize Moderate Oversized Modules and Eliminate Whitelist Entries", "Modularize Pathfinding Subsystem and Decompose Navigation Graph", "Decompose GameplayView into Focused Coordinators and Render Pipeline", "Modularize AudioManager into Dedicated Sound Subsystem Controllers", "Enforce Bi-Directional Unit Test Mirroring Across Source Tree", "Standardize YAML Flow Coordinates and Editor Formatting", "Decouple Subsystems and Coordinators via EventBus", "Enhance AST Inspection Tooling, Test Mapping and Agent Verification Ergonomics", "Enforce Submodule Encapsulation Guidelines and Relocate GameplayView Submodules", "Eliminate Remaining Bidirectional Module Dependencies and Enforce Strict Acyclic Architecture", "Enforce Static Import Integrity (No Importlib Cycle Bypasses) and Prevent Raw Index Inspections", "Eliminate Problematic Isinstance Type-Dispatching in Renderers, Movement Configs, and Cutscenes", "Clean Up Redundant Future Annotations and Audit Type Checking Guards", "Refactor GameEnvironmentBuilder to Fluent API and Eliminate Legacy Aliases", "Optimize QA Runner Output for Agent Parsing and Token Efficiency", "Extend Task Efficiency Audit with Code Churn, Rework Thrashing, and Efficiency Ratios"], "dates": ["2026-07-26", "2026-07-26", "2026-07-26", "2026-07-26", "2026-07-26", "2026-07-27", "2026-07-27", "2026-07-27", "2026-07-27", "2026-07-27", "2026-07-27", "2026-07-27", "2026-07-27", "2026-07-27", "2026-07-27", "2026-07-27", "2026-07-28", "2026-07-28", "2026-07-28", "2026-07-28", "2026-07-29", "2026-07-29", "2026-07-29", "2026-08-07", "2026-08-07", "2026-08-07", "2026-08-07", "2026-08-14", "2026-08-14", "2026-08-14", "2026-08-14", "2026-08-14", "2026-08-15", "2026-08-16", "2026-08-16", "2026-08-21", "2026-08-22", "2026-08-22", "2026-08-23", "2026-08-23", "2026-08-23", "2026-08-23", "2026-08-24", "2026-08-24", "2026-08-25", "2026-08-25", "2026-08-29", "2026-08-30", "2026-08-30", "2026-08-30", "2026-08-30", "2026-08-31", "2026-08-31", "2026-09-01", "2026-09-01", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-04", "2026-09-04", "2026-09-04", "2026-09-04", "2026-09-05", "2026-09-05", "2026-09-06", "2026-09-06", "2026-09-06", "2026-09-07", "2026-09-07", "2026-09-07", "2026-09-07", "2026-09-08", "2026-09-08", "2026-09-08", "2026-09-08", "2026-09-08", "2026-09-08", "2026-09-08", "2026-09-08", "2026-09-09", "2026-09-09", "2026-09-09", "2026-09-10", "2026-09-10", "2026-09-10", "2026-09-18", "2026-09-19", "2026-09-19", "2026-09-20", "2026-09-20", "2026-09-20", "2026-09-21", "2026-09-22", "2026-09-24", "2026-09-24", "2026-09-24", "2026-09-24", "2026-09-24", "2026-09-25", "2026-09-25", "2026-09-25", "2026-09-25", "2026-09-25", "2026-09-26", "2026-09-27", "2026-09-27", "2026-09-27", "2026-09-27", "2026-09-28", "2026-09-29", "2026-09-29", "2026-09-30", "2026-10-01"], "src_lines": [418, 535, 535, 535, 595, 595, 595, 620, 808, 937, 1163, 1414, 1513, 1546, 1585, 1651, 1835, 1835, 1835, 1867, 1878, 2179, 2183, 2385, 2570, 2606, 2724, 3444, 3630, 3674, 3671, 3675, 3792, 3870, 4011, 4300, 4451, 4461, 4490, 4700, 4799, 4807, 5195, 5483, 5758, 6008, 6338, 6589, 6576, 6576, 6512, 6851, 6879, 6967, 6886, 6894, 6990, 6990, 7053, 7213, 7311, 7877, 7911, 8884, 9651, 9767, 9767, 9768, 9768, 9857, 10380, 10380, 10820, 11564, 11617, 11617, 11871, 12540, 12762, 13222, 13228, 13837, 14270, 14532, 14614, 14780, 14820, 14707, 14700, 14799, 14821, 14821, 14821, 14821, 14821, 14821, 14821, 14821, 15159, 15319, 15496, 15757, 15757, 15757, 15787, 15787, 15785, 15909, 15909, 16011, 15954, 16282, 16282, 16282], "test_lines": [93, 124, 124, 124, 136, 136, 136, 151, 192, 192, 242, 296, 324, 370, 440, 440, 481, 481, 481, 518, 526, 651, 652, 825, 889, 899, 1079, 1338, 1461, 1533, 1530, 1619, 1662, 1761, 1865, 2005, 2075, 3004, 3034, 3090, 3254, 3368, 3429, 3646, 3849, 4091, 4497, 4576, 4576, 4576, 4583, 4729, 4759, 4809, 4815, 4815, 4815, 4815, 4899, 4979, 5084, 5084, 5126, 5559, 5863, 5980, 6052, 6052, 6052, 6137, 6455, 6455, 6621, 6908, 7000, 7022, 7184, 7449, 7665, 8045, 8083, 8503, 8733, 8885, 9028, 9187, 9312, 9269, 9271, 9384, 9413, 9413, 9413, 9413, 9452, 9683, 9683, 9380, 9540, 9540, 9734, 9949, 11201, 11201, 11589, 11589, 11589, 11687, 11687, 11818, 11818, 11947, 11947, 11947], "src_avg_loc": [27.9, 35.7, 35.7, 35.7, 39.7, 39.7, 39.7, 41.3, 47.5, 46.9, 55.4, 64.3, 68.8, 70.3, 72.0, 75.0, 79.8, 79.8, 79.8, 81.2, 81.7, 87.2, 87.3, 79.5, 85.7, 79.0, 82.5, 95.7, 100.8, 102.1, 102.0, 102.1, 105.3, 107.5, 111.4, 86.0, 84.0, 84.2, 84.7, 83.9, 84.2, 84.3, 91.1, 91.4, 94.4, 96.9, 91.9, 91.5, 91.3, 91.3, 93.0, 95.2, 95.5, 96.8, 95.6, 95.8, 97.1, 97.1, 91.6, 89.0, 90.3, 97.2, 97.7, 104.5, 109.7, 111.0, 111.0, 111.0, 111.0, 112.0, 115.3, 115.3, 117.6, 123.0, 123.6, 123.6, 125.0, 129.3, 131.6, 134.9, 135.0, 126.9, 127.4, 126.4, 126.0, 126.3, 122.5, 121.5, 121.5, 122.3, 121.5, 121.5, 121.5, 121.5, 121.5, 121.5, 121.5, 121.5, 119.4, 118.8, 117.4, 117.6, 117.6, 117.6, 116.9, 116.9, 116.9, 117.0, 117.0, 116.9, 116.5, 116.3, 116.3, 116.3], "test_avg_loc": [18.6, 24.8, 24.8, 24.8, 27.2, 27.2, 27.2, 30.2, 38.4, 38.4, 48.4, 59.2, 64.8, 74.0, 88.0, 88.0, 96.2, 96.2, 96.2, 103.6, 105.2, 108.5, 108.7, 137.5, 127.0, 128.4, 134.9, 121.6, 112.4, 109.5, 109.3, 107.9, 110.8, 110.1, 109.7, 111.4, 109.2, 63.9, 64.6, 64.4, 66.4, 67.4, 68.6, 71.5, 74.0, 77.2, 81.8, 83.2, 83.2, 83.2, 84.9, 86.0, 86.5, 87.4, 87.5, 87.5, 87.5, 87.5, 84.5, 84.4, 86.2, 86.2, 86.9, 89.7, 91.6, 90.6, 90.3, 90.3, 90.3, 91.6, 93.6, 93.6, 94.6, 95.9, 97.2, 97.5, 98.4, 100.7, 102.2, 105.9, 106.4, 100.0, 100.4, 99.8, 100.3, 101.0, 97.0, 96.6, 96.6, 97.8, 97.0, 97.0, 97.0, 97.0, 96.4, 97.8, 97.8, 96.7, 93.5, 93.5, 92.7, 93.0, 84.9, 84.9, 86.5, 86.5, 86.5, 86.6, 86.6, 86.9, 86.9, 86.6, 86.6, 86.6], "total_tools": [67, 156, 183, 220, 251, 53, 79, 68, 108, 152, 207, 237, 269, 301, 349, 378, 25, 40, 54, 87, 140, 74, 91, 159, 261, 132, 248, 49, 189, 261, 293, 397, 77, 112, 266, 459, 276, 440, 91, 231, 96, 202, 144, 254, 146, 139, 243, 85, 102, 144, 290, 238, 484, 278, 388, 490, 153, 67, 171, 287, 393, 545, 216, 350, 444, 148, 75, 162, 67, 221, 62, 180, 75, 294, 167, 82, 137, 438, 402, 185, 132, 220, 625, 40, 44, 576, 42, 198, 182, 735, 55, 16, 74, 217, 185, 21, 101, 160, 372, 67, 225, 105, 194, 84, 1025, 84, 170, 104, 834, 217, 155, 48, 94, 209], "total_steps": [150, 348, 404, 480, 546, 133, 194, 200, 354, 511, 719, 831, 954, 1078, 1261, 1365, 61, 100, 135, 213, 331, 177, 217, 407, 642, 300, 570, 116, 434, 598, 672, 904, 183, 264, 584, 1038, 637, 1006, 240, 557, 223, 455, 342, 590, 363, 328, 576, 196, 243, 349, 711, 579, 1098, 621, 880, 1112, 353, 169, 372, 627, 866, 1204, 473, 782, 992, 340, 173, 394, 159, 485, 149, 418, 170, 626, 369, 202, 293, 941, 858, 419, 285, 500, 1302, 102, 114, 1292, 99, 443, 424, 1587, 121, 41, 184, 456, 395, 52, 222, 350, 789, 155, 492, 236, 424, 193, 2221, 190, 360, 245, 1745, 474, 327, 118, 212, 467], "lines_added": [20, 47, 53, 60, 72, 14, 23, 14, 33, 57, 76, 100, 117, 138, 154, 164, 12, 20, 26, 14, 38, 13, 20, 54, 93, 49, 94, 19, 78, 112, 127, 147, 26, 29, 44, 165, 132, 141, 29, 84, 29, 74, 47, 65, 47, 47, 134, 30, 33, 46, 95, 86, 251, 109, 142, 162, 56, 29, 46, 78, 116, 184, 43, 91, 120, 30, 31, 50, 20, 50, 20, 46, 23, 90, 31, 20, 32, 76, 57, 51, 11, 56, 104, 19, 19, 99, 6, 40, 37, 157, 15, 4, 14, 100, 51, 4, 32, 26, 92, 15, 43, 29, 62, 25, 184, 26, 19, 17, 111, 52, 37, 6, 24, 63], "lines_deleted": [7, 19, 21, 22, 26, 3, 5, 6, 15, 20, 26, 31, 35, 41, 44, 46, 3, 5, 5, 5, 28, 5, 8, 36, 64, 35, 66, 8, 50, 67, 76, 87, 21, 23, 38, 118, 82, 86, 15, 58, 19, 48, 40, 56, 28, 38, 77, 15, 17, 26, 64, 58, 246, 101, 127, 139, 44, 16, 26, 47, 78, 135, 36, 72, 78, 17, 20, 36, 13, 44, 14, 31, 17, 72, 27, 19, 25, 46, 51, 41, 9, 42, 87, 9, 9, 84, 0, 33, 34, 156, 12, 0, 6, 56, 38, 0, 29, 23, 78, 6, 18, 12, 28, 10, 169, 21, 16, 10, 100, 48, 37, 0, 20, 40], "net_lines": [13, 28, 32, 38, 46, 11, 18, 8, 18, 37, 50, 69, 82, 97, 110, 118, 9, 15, 21, 9, 10, 8, 12, 18, 29, 14, 28, 11, 28, 45, 51, 60, 5, 6, 6, 47, 50, 55, 14, 26, 10, 26, 7, 9, 19, 9, 57, 15, 16, 20, 31, 28, 5, 8, 15, 23, 12, 13, 20, 31, 38, 49, 7, 19, 42, 13, 11, 14, 7, 6, 6, 15, 6, 18, 4, 1, 7, 30, 6, 10, 2, 14, 17, 10, 10, 15, 6, 7, 3, 1, 3, 4, 8, 44, 13, 4, 3, 3, 14, 9, 25, 17, 34, 15, 15, 5, 3, 7, 11, 4, 0, 6, 4, 23], "read_write_ratios": [35.2, 25.8, 23.5, 21.9, 21.3, 56.5, 38.2, 42.5, 21.1, 16.4, 15.4, 12.8, 12.5, 11.2, 12.1, 11.5, 23.3, 20.0, 22.6, 63.6, 30.8, 92.5, 64.9, 27.9, 27.6, 27.0, 24.3, 44.6, 25.3, 22.9, 21.8, 25.5, 48.3, 56.0, 93.6, 32.8, 33.2, 45.3, 55.4, 37.5, 58.7, 31.9, 34.2, 43.8, 33.1, 42.1, 10.6, 39.4, 42.7, 36.2, 33.0, 37.4, 21.5, 30.5, 33.1, 37.2, 30.3, 30.0, 50.5, 52.5, 43.9, 39.2, 74.7, 66.0, 58.7, 84.3, 33.3, 32.2, 50.6, 65.6, 55.9, 51.0, 65.8, 60.4, 89.0, 59.2, 71.5, 111.8, 105.1, 49.8, 176.2, 62.9, 115.5, 54.4, 54.4, 78.4, 230.7, 61.0, 79.6, 56.0, 45.5, 77.5, 89.0, 41.3, 49.0, 126.8, 48.4, 47.9, 62.3, 81.6, 129.7, 72.0, 46.3, 56.0, 42.9, 45.6, 137.4, 88.3, 115.8, 48.1, 41.3, 128.8, 52.9, 46.8], "re_edits": [3, 10, 11, 12, 13, 2, 3, 2, 7, 11, 13, 15, 17, 20, 23, 25, 3, 4, 5, 2, 6, 3, 5, 8, 14, 10, 17, 3, 13, 16, 18, 19, 7, 8, 8, 32, 18, 26, 5, 15, 4, 12, 8, 10, 6, 9, 29, 7, 7, 10, 21, 15, 50, 19, 26, 31, 13, 4, 8, 18, 24, 34, 6, 13, 18, 4, 5, 10, 4, 9, 4, 7, 5, 13, 7, 4, 6, 12, 10, 10, 2, 11, 19, 4, 4, 14, 0, 6, 9, 30, 2, 1, 2, 6, 6, 1, 4, 5, 10, 1, 5, 4, 5, 3, 33, 5, 2, 3, 22, 10, 7, 0, 4, 10], "failed_cmds": [1, 2, 2, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 4, 4, 3, 3, 2, 2, 7, 8, 3, 3, 2, 2, 2, 2, 4, 3, 5, 10, 21, 6, 25, 3, 6, 5, 8, 7, 9, 8, 8, 13, 2, 2, 2, 9, 6, 14, 8, 11, 16, 4, 1, 10, 19, 24, 28, 11, 13, 21, 5, 5, 6, 5, 5, 3, 6, 2, 9, 3, 5, 7, 17, 16, 8, 4, 11, 18, 0, 0, 9, 1, 8, 2, 23, 0, 1, 2, 9, 10, 1, 4, 3, 21, 2, 8, 6, 16, 6, 47, 0, 6, 3, 22, 8, 3, 4, 3, 5], "orientation_calls": [33, 33, 33, 33, 33, 11, 11, 21, 21, 21, 21, 21, 21, 21, 21, 21, 9, 9, 9, 62, 17, 32, 32, 16, 16, 21, 21, 14, 14, 14, 14, 14, 25, 8, 19, 8, 12, 22, 13, 13, 15, 15, 13, 13, 10, 14, 20, 19, 19, 19, 19, 13, 13, 10, 10, 10, 20, 8, 18, 18, 18, 18, 20, 9, 13, 23, 11, 14, 23, 21, 19, 29, 22, 18, 14, 25, 60, 20, 33, 20, 35, 20, 20, 10, 10, 40, 29, 44, 34, 10, 21, 12, 30, 20, 12, 10, 14, 28, 12, 18, 23, 27, 15, 21, 54, 13, 20, 37, 39, 58, 11, 27, 13, 13], "commit_hashes": ["79006ca", "09b3baf", "2cf6e65", "c9e0b8d", "d7ca634", "8f2cb52", "ab02fc8", "35176ee", "0904392", "520e006", "f035cc1", "4193d27", "d8df0e7", "96be23f", "075cc0c", "3ca4194", "27b1089", "c43d0bc", "2a4a659", "e33abf0", "f061b99", "9b95c47", "378052a", "c29f7fa", "e9f4a42", "6acf00c", "127a213", "47744d6", "283f3e0", "58e1d74", "48aab32", "09ee645", "bde67b4", "2c2c55b", "6c8d351", "cdc6b16", "8a4c00c", "c868aaf", "7edea23", "140e3bd", "573a5d7", "43c1c42", "e296cbd", "3529ffc", "936af42", "7d07c35", "4f90faa", "fe4fb29", "5bb2aef", "97903be", "6f8de7a", "239dcc2", "1c22dad", "a19af1c", "e6676dd", "9b45501", "048d5a0", "cb8f9c2", "ce74e25", "2c51cca", "072a9bb", "cec05f2", "9244199", "376d232", "2ac3f41", "eb81917", "60d461c", "08f5e0b", "a5d0140", "b331b5a", "6215cd6", "83bf6f0", "27c8eb6", "ac5c2ae", "9afc17b", "0989245", "bc842e8", "98a2bbd", "4adb56c", "2a93bae", "a9b957d", "84cb331", "6a179a8", "ac3da34", "d5e7362", "6348a90", "6013996", "532d0ca", "d2688d6", "6899ed0", "526f997", "d200076", "e9e4082", "2d75e37", "c7af22b", "f368e12", "92b2d62", "08b031a", "aad57bb", "09b5b1b", "6d072d1", "ff0ed5c", "9d35c0e", "4eb8b03", "15ca242", "101bbd6", "18992dc", "bfda163", "6f6c7b3", "57413d3", "335d7ea", "da70ee7", "15e7c7e", "267c2a8"], "milestones": [{"id": "TASK-082", "name": "Guidelines & Clean Arch", "color": "#10b981"}, {"id": "TASK-095", "name": "AST Refactoring Tooling", "color": "#f59e0b"}, {"id": "TASK-120", "name": "Codebase Index", "color": "#8b5cf6"}, {"id": "TASK-123", "name": "inspect-ast CLI", "color": "#06b6d4"}, {"id": "TASK-140", "name": "Token-Optimized QA Runner", "color": "#38bdf8"}]};
+        const rawPayload = {"tasks": [{"task_id": "TASK-006", "label": "TASK-006 (2026-07-26)", "title": "Ink Parser Library Installation & Setup", "date": "2026-07-26", "category": "harness", "src_lines": 418, "test_lines": 93, "src_avg_loc": 27.9, "test_avg_loc": 18.6, "total_tools": 67, "total_steps": 150, "lines_added": 20, "lines_deleted": 7, "net_lines": 13, "read_write_ratio": 35.2, "re_edits": 3, "failed_cmds": 1, "orientation_calls": 33, "commit_hash": "79006ca"}, {"task_id": "TASK-007", "label": "TASK-007 (2026-07-26)", "title": "Implement InkRunner Class", "date": "2026-07-26", "category": "framework", "src_lines": 535, "test_lines": 124, "src_avg_loc": 35.7, "test_avg_loc": 24.8, "total_tools": 156, "total_steps": 348, "lines_added": 47, "lines_deleted": 19, "net_lines": 28, "read_write_ratio": 25.8, "re_edits": 10, "failed_cmds": 2, "orientation_calls": 33, "commit_hash": "09b3baf"}, {"task_id": "TASK-008", "label": "TASK-008 (2026-07-26)", "title": "Provide Background & Foreground Placeholder Assets", "date": "2026-07-26", "category": "framework", "src_lines": 535, "test_lines": 124, "src_avg_loc": 35.7, "test_avg_loc": 24.8, "total_tools": 183, "total_steps": 404, "lines_added": 53, "lines_deleted": 21, "net_lines": 32, "read_write_ratio": 23.5, "re_edits": 11, "failed_cmds": 2, "orientation_calls": 33, "commit_hash": "2cf6e65"}, {"task_id": "TASK-009", "label": "TASK-009 (2026-07-26)", "title": "Provide Player Sprite Sheet & Manifest", "date": "2026-07-26", "category": "framework", "src_lines": 535, "test_lines": 124, "src_avg_loc": 35.7, "test_avg_loc": 24.8, "total_tools": 220, "total_steps": 480, "lines_added": 60, "lines_deleted": 22, "net_lines": 38, "read_write_ratio": 21.9, "re_edits": 12, "failed_cmds": 2, "orientation_calls": 33, "commit_hash": "c9e0b8d"}, {"task_id": "TASK-010", "label": "TASK-010 (2026-07-26)", "title": "Render Background & Foreground Layers", "date": "2026-07-26", "category": "framework", "src_lines": 595, "test_lines": 136, "src_avg_loc": 39.7, "test_avg_loc": 27.2, "total_tools": 251, "total_steps": 546, "lines_added": 72, "lines_deleted": 26, "net_lines": 46, "read_write_ratio": 21.3, "re_edits": 13, "failed_cmds": 2, "orientation_calls": 33, "commit_hash": "d7ca634"}, {"task_id": "TASK-011", "label": "TASK-011 (2026-07-27)", "title": "Integrate Gameplay Guidelines and Asset Directory", "date": "2026-07-27", "category": "harness", "src_lines": 595, "test_lines": 136, "src_avg_loc": 39.7, "test_avg_loc": 27.2, "total_tools": 53, "total_steps": 133, "lines_added": 14, "lines_deleted": 3, "net_lines": 11, "read_write_ratio": 56.5, "re_edits": 2, "failed_cmds": 1, "orientation_calls": 11, "commit_hash": "8f2cb52"}, {"task_id": "TASK-012", "label": "TASK-012 (2026-07-27)", "title": "Asset Catalog Schema and Database", "date": "2026-07-27", "category": "framework", "src_lines": 595, "test_lines": 136, "src_avg_loc": 39.7, "test_avg_loc": 27.2, "total_tools": 79, "total_steps": 194, "lines_added": 23, "lines_deleted": 5, "net_lines": 18, "read_write_ratio": 38.2, "re_edits": 3, "failed_cmds": 1, "orientation_calls": 11, "commit_hash": "ab02fc8"}, {"task_id": "TASK-013", "label": "TASK-013 (2026-07-27)", "title": "Draw Walkbox and Hotspots (Debug Mode)", "date": "2026-07-27", "category": "framework", "src_lines": 620, "test_lines": 151, "src_avg_loc": 41.3, "test_avg_loc": 30.2, "total_tools": 68, "total_steps": 200, "lines_added": 14, "lines_deleted": 6, "net_lines": 8, "read_write_ratio": 42.5, "re_edits": 2, "failed_cmds": 0, "orientation_calls": 21, "commit_hash": "35176ee"}, {"task_id": "TASK-014", "label": "TASK-014 (2026-07-27)", "title": "Implement Dialog Textbox UI", "date": "2026-07-27", "category": "framework", "src_lines": 808, "test_lines": 192, "src_avg_loc": 47.5, "test_avg_loc": 38.4, "total_tools": 108, "total_steps": 354, "lines_added": 33, "lines_deleted": 15, "net_lines": 18, "read_write_ratio": 21.1, "re_edits": 7, "failed_cmds": 0, "orientation_calls": 21, "commit_hash": "0904392"}, {"task_id": "TASK-015", "label": "TASK-015 (2026-07-27)", "title": "Refactor Architecture to Arcade View and Section Standard", "date": "2026-07-27", "category": "framework", "src_lines": 937, "test_lines": 192, "src_avg_loc": 46.9, "test_avg_loc": 38.4, "total_tools": 152, "total_steps": 511, "lines_added": 57, "lines_deleted": 20, "net_lines": 37, "read_write_ratio": 16.4, "re_edits": 11, "failed_cmds": 0, "orientation_calls": 21, "commit_hash": "520e006"}, {"task_id": "TASK-016", "label": "TASK-016 (2026-07-27)", "title": "Implement Inventory UI Bar Component", "date": "2026-07-27", "category": "framework", "src_lines": 1163, "test_lines": 242, "src_avg_loc": 55.4, "test_avg_loc": 48.4, "total_tools": 207, "total_steps": 719, "lines_added": 76, "lines_deleted": 26, "net_lines": 50, "read_write_ratio": 15.4, "re_edits": 13, "failed_cmds": 0, "orientation_calls": 21, "commit_hash": "f035cc1"}, {"task_id": "TASK-017", "label": "TASK-017 (2026-07-27)", "title": "Implement Player Character Movement & Pathfinding", "date": "2026-07-27", "category": "framework", "src_lines": 1414, "test_lines": 296, "src_avg_loc": 64.3, "test_avg_loc": 59.2, "total_tools": 237, "total_steps": 831, "lines_added": 100, "lines_deleted": 31, "net_lines": 69, "read_write_ratio": 12.8, "re_edits": 15, "failed_cmds": 0, "orientation_calls": 21, "commit_hash": "4193d27"}, {"task_id": "TASK-018", "label": "TASK-018 (2026-07-27)", "title": "Handle Hotspot Clicks & Action Dispatching", "date": "2026-07-27", "category": "framework", "src_lines": 1513, "test_lines": 324, "src_avg_loc": 68.8, "test_avg_loc": 64.8, "total_tools": 269, "total_steps": 954, "lines_added": 117, "lines_deleted": 35, "net_lines": 82, "read_write_ratio": 12.5, "re_edits": 17, "failed_cmds": 0, "orientation_calls": 21, "commit_hash": "d8df0e7"}, {"task_id": "TASK-019", "label": "TASK-019 (2026-07-27)", "title": "Implement Item Use on Hotspots", "date": "2026-07-27", "category": "framework", "src_lines": 1546, "test_lines": 370, "src_avg_loc": 70.3, "test_avg_loc": 74.0, "total_tools": 301, "total_steps": 1078, "lines_added": 138, "lines_deleted": 41, "net_lines": 97, "read_write_ratio": 11.2, "re_edits": 20, "failed_cmds": 0, "orientation_calls": 21, "commit_hash": "96be23f"}, {"task_id": "TASK-020", "label": "TASK-020 (2026-07-27)", "title": "Run Full MVP Game Loop QA", "date": "2026-07-27", "category": "harness", "src_lines": 1585, "test_lines": 440, "src_avg_loc": 72.0, "test_avg_loc": 88.0, "total_tools": 349, "total_steps": 1261, "lines_added": 154, "lines_deleted": 44, "net_lines": 110, "read_write_ratio": 12.1, "re_edits": 23, "failed_cmds": 0, "orientation_calls": 21, "commit_hash": "075cc0c"}, {"task_id": "TASK-021", "label": "TASK-021 (2026-07-27)", "title": "Integrate Player Character Sprite & Animation", "date": "2026-07-27", "category": "framework", "src_lines": 1651, "test_lines": 440, "src_avg_loc": 75.0, "test_avg_loc": 88.0, "total_tools": 378, "total_steps": 1365, "lines_added": 164, "lines_deleted": 46, "net_lines": 118, "read_write_ratio": 11.5, "re_edits": 25, "failed_cmds": 0, "orientation_calls": 21, "commit_hash": "3ca4194"}, {"task_id": "TASK-023", "label": "TASK-023 (2026-07-28)", "title": "Define Art Style, Viewpoint, and Perspective", "date": "2026-07-28", "category": "framework", "src_lines": 1835, "test_lines": 481, "src_avg_loc": 79.8, "test_avg_loc": 96.2, "total_tools": 25, "total_steps": 61, "lines_added": 12, "lines_deleted": 3, "net_lines": 9, "read_write_ratio": 23.3, "re_edits": 3, "failed_cmds": 3, "orientation_calls": 9, "commit_hash": "27b1089"}, {"task_id": "TASK-024", "label": "TASK-024 (2026-07-28)", "title": "Define Era, Setting, and Atmosphere (Task 8.2)", "date": "2026-07-28", "category": "framework", "src_lines": 1835, "test_lines": 481, "src_avg_loc": 79.8, "test_avg_loc": 96.2, "total_tools": 40, "total_steps": 100, "lines_added": 20, "lines_deleted": 5, "net_lines": 15, "read_write_ratio": 20.0, "re_edits": 4, "failed_cmds": 4, "orientation_calls": 9, "commit_hash": "c43d0bc"}, {"task_id": "TASK-025", "label": "TASK-025 (2026-07-28)", "title": "Document Scene Layouts and Assets (scenes.md)", "date": "2026-07-28", "category": "framework", "src_lines": 1835, "test_lines": 481, "src_avg_loc": 79.8, "test_avg_loc": 96.2, "total_tools": 54, "total_steps": 135, "lines_added": 26, "lines_deleted": 5, "net_lines": 21, "read_write_ratio": 22.6, "re_edits": 5, "failed_cmds": 4, "orientation_calls": 9, "commit_hash": "2a4a659"}, {"task_id": "TASK-026", "label": "TASK-026 (2026-07-28)", "title": "Integrate 4-Way LPC Player Character Sprites", "date": "2026-07-28", "category": "framework", "src_lines": 1867, "test_lines": 518, "src_avg_loc": 81.2, "test_avg_loc": 103.6, "total_tools": 87, "total_steps": 213, "lines_added": 14, "lines_deleted": 5, "net_lines": 9, "read_write_ratio": 63.6, "re_edits": 2, "failed_cmds": 3, "orientation_calls": 62, "commit_hash": "e33abf0"}, {"task_id": "TASK-027", "label": "TASK-027 (2026-07-29)", "title": "Define Generic Resource Loading Rule and Test", "date": "2026-07-29", "category": "framework", "src_lines": 1878, "test_lines": 526, "src_avg_loc": 81.7, "test_avg_loc": 105.2, "total_tools": 140, "total_steps": 331, "lines_added": 38, "lines_deleted": 28, "net_lines": 10, "read_write_ratio": 30.8, "re_edits": 6, "failed_cmds": 3, "orientation_calls": 17, "commit_hash": "f061b99"}, {"task_id": "TASK-028", "label": "TASK-028 (2026-07-29)", "title": "Inventory Icons and Tooltips", "date": "2026-07-29", "category": "framework", "src_lines": 2179, "test_lines": 651, "src_avg_loc": 87.2, "test_avg_loc": 108.5, "total_tools": 74, "total_steps": 177, "lines_added": 13, "lines_deleted": 5, "net_lines": 8, "read_write_ratio": 92.5, "re_edits": 3, "failed_cmds": 2, "orientation_calls": 32, "commit_hash": "9b95c47"}, {"task_id": "TASK-029", "label": "TASK-029 (2026-07-29)", "title": "Fix Inventory Hover Dispatch", "date": "2026-07-29", "category": "framework", "src_lines": 2183, "test_lines": 652, "src_avg_loc": 87.3, "test_avg_loc": 108.7, "total_tools": 91, "total_steps": 217, "lines_added": 20, "lines_deleted": 8, "net_lines": 12, "read_write_ratio": 64.9, "re_edits": 5, "failed_cmds": 2, "orientation_calls": 32, "commit_hash": "378052a"}, {"task_id": "TASK-039", "label": "TASK-039 (2026-08-07)", "title": "Refactor Scene Models and Rendering Responsibilities", "date": "2026-08-07", "category": "framework", "src_lines": 2385, "test_lines": 825, "src_avg_loc": 79.5, "test_avg_loc": 137.5, "total_tools": 159, "total_steps": 407, "lines_added": 54, "lines_deleted": 36, "net_lines": 18, "read_write_ratio": 27.9, "re_edits": 8, "failed_cmds": 7, "orientation_calls": 16, "commit_hash": "c29f7fa"}, {"task_id": "TASK-040", "label": "TASK-040 (2026-08-07)", "title": "Implement Moving Scenery Character (Old Man) and Sprite Hierarchy Refactoring", "date": "2026-08-07", "category": "framework", "src_lines": 2570, "test_lines": 889, "src_avg_loc": 85.7, "test_avg_loc": 127.0, "total_tools": 261, "total_steps": 642, "lines_added": 93, "lines_deleted": 64, "net_lines": 29, "read_write_ratio": 27.6, "re_edits": 14, "failed_cmds": 8, "orientation_calls": 16, "commit_hash": "e9f4a42"}, {"task_id": "TASK-042", "label": "TASK-042 (2026-08-07)", "title": "Refactor Character to Entities and Separate Rendering", "date": "2026-08-07", "category": "framework", "src_lines": 2606, "test_lines": 899, "src_avg_loc": 79.0, "test_avg_loc": 128.4, "total_tools": 132, "total_steps": 300, "lines_added": 49, "lines_deleted": 35, "net_lines": 14, "read_write_ratio": 27.0, "re_edits": 10, "failed_cmds": 3, "orientation_calls": 21, "commit_hash": "6acf00c"}, {"task_id": "TASK-043", "label": "TASK-043 (2026-08-07)", "title": "Dynamic Hotspots Linked to Entities via IDs", "date": "2026-08-07", "category": "framework", "src_lines": 2724, "test_lines": 1079, "src_avg_loc": 82.5, "test_avg_loc": 134.9, "total_tools": 248, "total_steps": 570, "lines_added": 94, "lines_deleted": 66, "net_lines": 28, "read_write_ratio": 24.3, "re_edits": 17, "failed_cmds": 3, "orientation_calls": 21, "commit_hash": "127a213"}, {"task_id": "TASK-048", "label": "TASK-048 (2026-08-14)", "title": "Decouple Movement Logic into Movement Controller", "date": "2026-08-14", "category": "framework", "src_lines": 3444, "test_lines": 1338, "src_avg_loc": 95.7, "test_avg_loc": 121.6, "total_tools": 49, "total_steps": 116, "lines_added": 19, "lines_deleted": 8, "net_lines": 11, "read_write_ratio": 44.6, "re_edits": 3, "failed_cmds": 2, "orientation_calls": 14, "commit_hash": "47744d6"}, {"task_id": "TASK-050", "label": "TASK-050 (2026-08-14)", "title": "Add Render Y-Offset for Flying Entities and Orbiting Behavior", "date": "2026-08-14", "category": "framework", "src_lines": 3630, "test_lines": 1461, "src_avg_loc": 100.8, "test_avg_loc": 112.4, "total_tools": 189, "total_steps": 434, "lines_added": 78, "lines_deleted": 50, "net_lines": 28, "read_write_ratio": 25.3, "re_edits": 13, "failed_cmds": 2, "orientation_calls": 14, "commit_hash": "283f3e0"}, {"task_id": "TASK-051", "label": "TASK-051 (2026-08-14)", "title": "Add Perspective Scaling to Moving Characters", "date": "2026-08-14", "category": "framework", "src_lines": 3674, "test_lines": 1533, "src_avg_loc": 102.1, "test_avg_loc": 109.5, "total_tools": 261, "total_steps": 598, "lines_added": 112, "lines_deleted": 67, "net_lines": 45, "read_write_ratio": 22.9, "re_edits": 16, "failed_cmds": 2, "orientation_calls": 14, "commit_hash": "58e1d74"}, {"task_id": "TASK-052", "label": "TASK-052 (2026-08-14)", "title": "Fix Perspective Scaling Popping with Linear Scale Interpolation", "date": "2026-08-14", "category": "framework", "src_lines": 3671, "test_lines": 1530, "src_avg_loc": 102.0, "test_avg_loc": 109.3, "total_tools": 293, "total_steps": 672, "lines_added": 127, "lines_deleted": 76, "net_lines": 51, "read_write_ratio": 21.8, "re_edits": 18, "failed_cmds": 2, "orientation_calls": 14, "commit_hash": "48aab32"}, {"task_id": "TASK-053", "label": "TASK-053 (2026-08-14)", "title": "Add Perspective Scaling to Player Character", "date": "2026-08-14", "category": "framework", "src_lines": 3675, "test_lines": 1619, "src_avg_loc": 102.1, "test_avg_loc": 107.9, "total_tools": 397, "total_steps": 904, "lines_added": 147, "lines_deleted": 87, "net_lines": 60, "read_write_ratio": 25.5, "re_edits": 19, "failed_cmds": 4, "orientation_calls": 14, "commit_hash": "09ee645"}, {"task_id": "TASK-054", "label": "TASK-054 (2026-08-15)", "title": "Dynamic Stochastic Y-Drift for Ellipse Movement Controller", "date": "2026-08-15", "category": "framework", "src_lines": 3792, "test_lines": 1662, "src_avg_loc": 105.3, "test_avg_loc": 110.8, "total_tools": 77, "total_steps": 183, "lines_added": 26, "lines_deleted": 21, "net_lines": 5, "read_write_ratio": 48.3, "re_edits": 7, "failed_cmds": 3, "orientation_calls": 25, "commit_hash": "bde67b4"}, {"task_id": "TASK-055", "label": "TASK-055 (2026-08-16)", "title": "Stationary Movement Pattern and Animated Scenery Objects", "date": "2026-08-16", "category": "framework", "src_lines": 3870, "test_lines": 1761, "src_avg_loc": 107.5, "test_avg_loc": 110.1, "total_tools": 112, "total_steps": 264, "lines_added": 29, "lines_deleted": 23, "net_lines": 6, "read_write_ratio": 56.0, "re_edits": 8, "failed_cmds": 5, "orientation_calls": 8, "commit_hash": "2c2c55b"}, {"task_id": "TASK-056", "label": "TASK-056 (2026-08-16)", "title": "Conditional Drawings, Dynamic Ring Pickup and Inventory Integration", "date": "2026-08-16", "category": "framework", "src_lines": 4011, "test_lines": 1865, "src_avg_loc": 111.4, "test_avg_loc": 109.7, "total_tools": 266, "total_steps": 584, "lines_added": 44, "lines_deleted": 38, "net_lines": 6, "read_write_ratio": 93.6, "re_edits": 8, "failed_cmds": 10, "orientation_calls": 19, "commit_hash": "6c8d351"}, {"task_id": "TASK-059", "label": "TASK-059 (2026-08-21)", "title": "Decouple Drawables and MovementControllers via Component Registry Pattern", "date": "2026-08-21", "category": "framework", "src_lines": 4300, "test_lines": 2005, "src_avg_loc": 86.0, "test_avg_loc": 111.4, "total_tools": 459, "total_steps": 1038, "lines_added": 165, "lines_deleted": 118, "net_lines": 47, "read_write_ratio": 32.8, "re_edits": 32, "failed_cmds": 21, "orientation_calls": 8, "commit_hash": "cdc6b16"}, {"task_id": "TASK-062", "label": "TASK-062 (2026-08-22)", "title": "Refactoring - Naming and Structure", "date": "2026-08-22", "category": "framework", "src_lines": 4451, "test_lines": 2075, "src_avg_loc": 84.0, "test_avg_loc": 109.2, "total_tools": 276, "total_steps": 637, "lines_added": 132, "lines_deleted": 82, "net_lines": 50, "read_write_ratio": 33.2, "re_edits": 18, "failed_cmds": 6, "orientation_calls": 12, "commit_hash": "8a4c00c"}, {"task_id": "TASK-060", "label": "TASK-060 (2026-08-22)", "title": "Reorganize Functional Unit Tests to Mirror Source Structure", "date": "2026-08-22", "category": "framework", "src_lines": 4461, "test_lines": 3004, "src_avg_loc": 84.2, "test_avg_loc": 63.9, "total_tools": 440, "total_steps": 1006, "lines_added": 141, "lines_deleted": 86, "net_lines": 55, "read_write_ratio": 45.3, "re_edits": 26, "failed_cmds": 25, "orientation_calls": 22, "commit_hash": "c868aaf"}, {"task_id": "TASK-061", "label": "TASK-061 (2026-08-23)", "title": "Decouple Character Entities from Concrete Movement Controllers via Registry & Interfaces", "date": "2026-08-23", "category": "framework", "src_lines": 4490, "test_lines": 3034, "src_avg_loc": 84.7, "test_avg_loc": 64.6, "total_tools": 91, "total_steps": 240, "lines_added": 29, "lines_deleted": 15, "net_lines": 14, "read_write_ratio": 55.4, "re_edits": 5, "failed_cmds": 3, "orientation_calls": 13, "commit_hash": "7edea23"}, {"task_id": "TASK-064", "label": "TASK-064 (2026-08-23)", "title": "Abstract Standard UI Components (Inventory & Menu) for Extensibility", "date": "2026-08-23", "category": "framework", "src_lines": 4700, "test_lines": 3090, "src_avg_loc": 83.9, "test_avg_loc": 64.4, "total_tools": 231, "total_steps": 557, "lines_added": 84, "lines_deleted": 58, "net_lines": 26, "read_write_ratio": 37.5, "re_edits": 15, "failed_cmds": 6, "orientation_calls": 13, "commit_hash": "140e3bd"}, {"task_id": "TASK-065", "label": "TASK-065 (2026-08-23)", "title": "Move and Refactor GameplayView into Framework as Configurable PACGameplayView", "date": "2026-08-23", "category": "framework", "src_lines": 4799, "test_lines": 3254, "src_avg_loc": 84.2, "test_avg_loc": 66.4, "total_tools": 96, "total_steps": 223, "lines_added": 29, "lines_deleted": 19, "net_lines": 10, "read_write_ratio": 58.7, "re_edits": 4, "failed_cmds": 5, "orientation_calls": 15, "commit_hash": "573a5d7"}, {"task_id": "TASK-066", "label": "TASK-066 (2026-08-23)", "title": "Synthetic Test Resources and Color-Coded Frame Verification", "date": "2026-08-23", "category": "framework", "src_lines": 4807, "test_lines": 3368, "src_avg_loc": 84.3, "test_avg_loc": 67.4, "total_tools": 202, "total_steps": 455, "lines_added": 74, "lines_deleted": 48, "net_lines": 26, "read_write_ratio": 31.9, "re_edits": 12, "failed_cmds": 8, "orientation_calls": 15, "commit_hash": "43c1c42"}, {"task_id": "TASK-067", "label": "TASK-067 (2026-08-24)", "title": "Enhance Pathfinding for Obstacles and Non-Convex Walkboxes", "date": "2026-08-24", "category": "framework", "src_lines": 5195, "test_lines": 3429, "src_avg_loc": 91.1, "test_avg_loc": 68.6, "total_tools": 144, "total_steps": 342, "lines_added": 47, "lines_deleted": 40, "net_lines": 7, "read_write_ratio": 34.2, "re_edits": 8, "failed_cmds": 7, "orientation_calls": 13, "commit_hash": "e296cbd"}, {"task_id": "TASK-068", "label": "TASK-068 (2026-08-24)", "title": "Dynamic Character Clearance Margin for Obstacle Avoidance", "date": "2026-08-24", "category": "framework", "src_lines": 5483, "test_lines": 3646, "src_avg_loc": 91.4, "test_avg_loc": 71.5, "total_tools": 254, "total_steps": 590, "lines_added": 65, "lines_deleted": 56, "net_lines": 9, "read_write_ratio": 43.8, "re_edits": 10, "failed_cmds": 9, "orientation_calls": 13, "commit_hash": "3529ffc"}, {"task_id": "TASK-069", "label": "TASK-069 (2026-08-25)", "title": "Viewport, Virtual Resolution, Window Scaling & Fullscreen", "date": "2026-08-25", "category": "framework", "src_lines": 5758, "test_lines": 3849, "src_avg_loc": 94.4, "test_avg_loc": 74.0, "total_tools": 146, "total_steps": 363, "lines_added": 47, "lines_deleted": 28, "net_lines": 19, "read_write_ratio": 33.1, "re_edits": 6, "failed_cmds": 8, "orientation_calls": 10, "commit_hash": "936af42"}, {"task_id": "TASK-070", "label": "TASK-070 (2026-08-25)", "title": "Smooth Scrolling Camera & Multi-Screen Scene Boundaries", "date": "2026-08-25", "category": "framework", "src_lines": 6008, "test_lines": 4091, "src_avg_loc": 96.9, "test_avg_loc": 77.2, "total_tools": 139, "total_steps": 328, "lines_added": 47, "lines_deleted": 38, "net_lines": 9, "read_write_ratio": 42.1, "re_edits": 9, "failed_cmds": 8, "orientation_calls": 14, "commit_hash": "7d07c35"}, {"task_id": "TASK-073", "label": "TASK-073 (2026-08-29)", "title": "Architecture Review, Package Taxonomy & Subsystem Naming Matrix", "date": "2026-08-29", "category": "framework", "src_lines": 6338, "test_lines": 4497, "src_avg_loc": 91.9, "test_avg_loc": 81.8, "total_tools": 243, "total_steps": 576, "lines_added": 134, "lines_deleted": 77, "net_lines": 57, "read_write_ratio": 10.6, "re_edits": 29, "failed_cmds": 13, "orientation_calls": 20, "commit_hash": "4f90faa"}, {"task_id": "TASK-074", "label": "TASK-074 (2026-08-30)", "title": "Modular GameConfig Structure with Nested Sub-Configs and Defaults", "date": "2026-08-30", "category": "framework", "src_lines": 6589, "test_lines": 4576, "src_avg_loc": 91.5, "test_avg_loc": 83.2, "total_tools": 85, "total_steps": 196, "lines_added": 30, "lines_deleted": 15, "net_lines": 15, "read_write_ratio": 39.4, "re_edits": 7, "failed_cmds": 2, "orientation_calls": 19, "commit_hash": "fe4fb29"}, {"task_id": "TASK-075", "label": "TASK-075 (2026-08-30)", "title": "Streamline GameWindow & Encapsulate High-DPI Viewport Logic in Framework", "date": "2026-08-30", "category": "framework", "src_lines": 6576, "test_lines": 4576, "src_avg_loc": 91.3, "test_avg_loc": 83.2, "total_tools": 102, "total_steps": 243, "lines_added": 33, "lines_deleted": 17, "net_lines": 16, "read_write_ratio": 42.7, "re_edits": 7, "failed_cmds": 2, "orientation_calls": 19, "commit_hash": "5bb2aef"}, {"task_id": "TASK-076", "label": "TASK-076 (2026-08-30)", "title": "Enforce Single Active Task & Branch Name Matching in QA Suite", "date": "2026-08-30", "category": "harness", "src_lines": 6576, "test_lines": 4576, "src_avg_loc": 91.3, "test_avg_loc": 83.2, "total_tools": 144, "total_steps": 349, "lines_added": 46, "lines_deleted": 26, "net_lines": 20, "read_write_ratio": 36.2, "re_edits": 10, "failed_cmds": 2, "orientation_calls": 19, "commit_hash": "97903be"}, {"task_id": "TASK-077", "label": "TASK-077 (2026-08-30)", "title": "Decouple Demo Game into Standalone Subfolder with Dedicated Assets & Project Configuration", "date": "2026-08-30", "category": "framework", "src_lines": 6512, "test_lines": 4583, "src_avg_loc": 93.0, "test_avg_loc": 84.9, "total_tools": 290, "total_steps": 711, "lines_added": 95, "lines_deleted": 64, "net_lines": 31, "read_write_ratio": 33.0, "re_edits": 21, "failed_cmds": 9, "orientation_calls": 19, "commit_hash": "6f8de7a"}, {"task_id": "TASK-063", "label": "TASK-063 (2026-08-31)", "title": "Configure Code Complexity and Function Metrics in Ruff", "date": "2026-08-31", "category": "harness", "src_lines": 6851, "test_lines": 4729, "src_avg_loc": 95.2, "test_avg_loc": 86.0, "total_tools": 238, "total_steps": 579, "lines_added": 86, "lines_deleted": 58, "net_lines": 28, "read_write_ratio": 37.4, "re_edits": 15, "failed_cmds": 6, "orientation_calls": 13, "commit_hash": "239dcc2"}, {"task_id": "TASK-079", "label": "TASK-079 (2026-08-31)", "title": "Enforce Zero Positional Arguments and Keyword-Only Invocation Compliance", "date": "2026-08-31", "category": "harness", "src_lines": 6879, "test_lines": 4759, "src_avg_loc": 95.5, "test_avg_loc": 86.5, "total_tools": 484, "total_steps": 1098, "lines_added": 251, "lines_deleted": 246, "net_lines": 5, "read_write_ratio": 21.5, "re_edits": 50, "failed_cmds": 14, "orientation_calls": 13, "commit_hash": "1c22dad"}, {"task_id": "TASK-080", "label": "TASK-080 (2026-09-01)", "title": "Introduce Point and Dimension Value Objects for Coordinates and Sizes", "date": "2026-09-01", "category": "framework", "src_lines": 6967, "test_lines": 4809, "src_avg_loc": 96.8, "test_avg_loc": 87.4, "total_tools": 278, "total_steps": 621, "lines_added": 109, "lines_deleted": 101, "net_lines": 8, "read_write_ratio": 30.5, "re_edits": 19, "failed_cmds": 8, "orientation_calls": 10, "commit_hash": "a19af1c"}, {"task_id": "TASK-081", "label": "TASK-081 (2026-09-01)", "title": "Eliminate Backwards Compatibility Shims and Enforce No-Shim Policy", "date": "2026-09-01", "category": "framework", "src_lines": 6886, "test_lines": 4815, "src_avg_loc": 95.6, "test_avg_loc": 87.5, "total_tools": 388, "total_steps": 880, "lines_added": 142, "lines_deleted": 127, "net_lines": 15, "read_write_ratio": 33.1, "re_edits": 26, "failed_cmds": 11, "orientation_calls": 10, "commit_hash": "e6676dd"}, {"task_id": "TASK-082", "label": "TASK-082 (2026-09-01)", "title": "Code-Level Quality Assessment and Rule Engineering Report", "date": "2026-09-01", "category": "harness", "src_lines": 6894, "test_lines": 4815, "src_avg_loc": 95.8, "test_avg_loc": 87.5, "total_tools": 490, "total_steps": 1112, "lines_added": 162, "lines_deleted": 139, "net_lines": 23, "read_write_ratio": 37.2, "re_edits": 31, "failed_cmds": 16, "orientation_calls": 10, "commit_hash": "9b45501"}, {"task_id": "TASK-083", "label": "TASK-083 (2026-09-02)", "title": "Implement Code Quality Guidelines, Tooling Configurations, Compliance Tests, and Code Standardization", "date": "2026-09-02", "category": "harness", "src_lines": 6990, "test_lines": 4815, "src_avg_loc": 97.1, "test_avg_loc": 87.5, "total_tools": 153, "total_steps": 353, "lines_added": 56, "lines_deleted": 44, "net_lines": 12, "read_write_ratio": 30.3, "re_edits": 13, "failed_cmds": 4, "orientation_calls": 20, "commit_hash": "048d5a0"}, {"task_id": "TASK-084", "label": "TASK-084 (2026-09-03)", "title": "Standardize Markdown Frontmatter Across Docs", "date": "2026-09-03", "category": "harness", "src_lines": 6990, "test_lines": 4815, "src_avg_loc": 97.1, "test_avg_loc": 87.5, "total_tools": 67, "total_steps": 169, "lines_added": 29, "lines_deleted": 16, "net_lines": 13, "read_write_ratio": 30.0, "re_edits": 4, "failed_cmds": 1, "orientation_calls": 8, "commit_hash": "cb8f9c2"}, {"task_id": "TASK-085", "label": "TASK-085 (2026-09-04)", "title": "Establish PACFramework CLI Architecture with Click", "date": "2026-09-04", "category": "framework", "src_lines": 7053, "test_lines": 4899, "src_avg_loc": 91.6, "test_avg_loc": 84.5, "total_tools": 171, "total_steps": 372, "lines_added": 46, "lines_deleted": 26, "net_lines": 20, "read_write_ratio": 50.5, "re_edits": 8, "failed_cmds": 10, "orientation_calls": 18, "commit_hash": "ce74e25"}, {"task_id": "TASK-086", "label": "TASK-086 (2026-09-04)", "title": "Standardize Pydantic Schemas and Implement CLI Schema Exporter", "date": "2026-09-04", "category": "harness", "src_lines": 7213, "test_lines": 4979, "src_avg_loc": 89.0, "test_avg_loc": 84.4, "total_tools": 287, "total_steps": 627, "lines_added": 78, "lines_deleted": 47, "net_lines": 31, "read_write_ratio": 52.5, "re_edits": 18, "failed_cmds": 19, "orientation_calls": 18, "commit_hash": "2c51cca"}, {"task_id": "TASK-087", "label": "TASK-087 (2026-09-04)", "title": "Support Dual YAML and JSON Configuration and Data Files", "date": "2026-09-04", "category": "framework", "src_lines": 7311, "test_lines": 5084, "src_avg_loc": 90.3, "test_avg_loc": 86.2, "total_tools": 393, "total_steps": 866, "lines_added": 116, "lines_deleted": 78, "net_lines": 38, "read_write_ratio": 43.9, "re_edits": 24, "failed_cmds": 24, "orientation_calls": 18, "commit_hash": "072a9bb"}, {"task_id": "TASK-088", "label": "TASK-088 (2026-09-04)", "title": "Enforce Google Docstring Completeness for Public Functions and Methods", "date": "2026-09-04", "category": "framework", "src_lines": 7877, "test_lines": 5084, "src_avg_loc": 97.2, "test_avg_loc": 86.2, "total_tools": 545, "total_steps": 1204, "lines_added": 184, "lines_deleted": 135, "net_lines": 49, "read_write_ratio": 39.2, "re_edits": 34, "failed_cmds": 28, "orientation_calls": 18, "commit_hash": "cec05f2"}, {"task_id": "TASK-089", "label": "TASK-089 (2026-09-04)", "title": "Migrate Demo Game Configurations, Scene Data, and Localization to YAML", "date": "2026-09-04", "category": "framework", "src_lines": 7911, "test_lines": 5126, "src_avg_loc": 97.7, "test_avg_loc": 86.9, "total_tools": 216, "total_steps": 473, "lines_added": 43, "lines_deleted": 36, "net_lines": 7, "read_write_ratio": 74.7, "re_edits": 6, "failed_cmds": 11, "orientation_calls": 20, "commit_hash": "9244199"}, {"task_id": "TASK-090", "label": "TASK-090 (2026-09-05)", "title": "Implement Save and Load Game State System", "date": "2026-09-05", "category": "framework", "src_lines": 8884, "test_lines": 5559, "src_avg_loc": 104.5, "test_avg_loc": 89.7, "total_tools": 350, "total_steps": 782, "lines_added": 91, "lines_deleted": 72, "net_lines": 19, "read_write_ratio": 66.0, "re_edits": 13, "failed_cmds": 13, "orientation_calls": 9, "commit_hash": "376d232"}, {"task_id": "TASK-091", "label": "TASK-091 (2026-09-05)", "title": "Implement Audio and Sound Subsystem with Example Sound Assets", "date": "2026-09-05", "category": "framework", "src_lines": 9651, "test_lines": 5863, "src_avg_loc": 109.7, "test_avg_loc": 91.6, "total_tools": 444, "total_steps": 992, "lines_added": 120, "lines_deleted": 78, "net_lines": 42, "read_write_ratio": 58.7, "re_edits": 18, "failed_cmds": 21, "orientation_calls": 13, "commit_hash": "2ac3f41"}, {"task_id": "TASK-094", "label": "TASK-094 (2026-09-06)", "title": "Fix Pathfinding Degenerate Target Navigation, Ink Dialog Event Sequence, and Post-Dialog Scene Transitions", "date": "2026-09-06", "category": "framework", "src_lines": 9767, "test_lines": 5980, "src_avg_loc": 111.0, "test_avg_loc": 90.6, "total_tools": 148, "total_steps": 340, "lines_added": 30, "lines_deleted": 17, "net_lines": 13, "read_write_ratio": 84.3, "re_edits": 4, "failed_cmds": 5, "orientation_calls": 23, "commit_hash": "eb81917"}, {"task_id": "TASK-095", "label": "TASK-095 (2026-09-06)", "title": "Integrate Semantic AST Refactoring Tooling (Rope), Agent Skills, and Engineering Guidelines for Safe Symbol Renamings", "date": "2026-09-06", "category": "harness", "src_lines": 9767, "test_lines": 6052, "src_avg_loc": 111.0, "test_avg_loc": 90.3, "total_tools": 75, "total_steps": 173, "lines_added": 31, "lines_deleted": 20, "net_lines": 11, "read_write_ratio": 33.3, "re_edits": 5, "failed_cmds": 5, "orientation_calls": 11, "commit_hash": "60d461c"}, {"task_id": "TASK-096", "label": "TASK-096 (2026-09-06)", "title": "Transform Agent-Type Guidelines to Automated Deterministic Checks and SubAgent Judges", "date": "2026-09-06", "category": "harness", "src_lines": 9768, "test_lines": 6052, "src_avg_loc": 111.0, "test_avg_loc": 90.3, "total_tools": 162, "total_steps": 394, "lines_added": 50, "lines_deleted": 36, "net_lines": 14, "read_write_ratio": 32.2, "re_edits": 10, "failed_cmds": 6, "orientation_calls": 14, "commit_hash": "08f5e0b"}, {"task_id": "TASK-097", "label": "TASK-097 (2026-09-07)", "title": "Split Functional and Compliance Test Execution in QA Pipeline and Convert Coverage Check to Compliance Test", "date": "2026-09-07", "category": "harness", "src_lines": 9768, "test_lines": 6052, "src_avg_loc": 111.0, "test_avg_loc": 90.3, "total_tools": 67, "total_steps": 159, "lines_added": 20, "lines_deleted": 13, "net_lines": 7, "read_write_ratio": 50.6, "re_edits": 4, "failed_cmds": 5, "orientation_calls": 23, "commit_hash": "a5d0140"}, {"task_id": "TASK-104", "label": "TASK-104 (2026-09-07)", "title": "Introduce Central Direction Enum and Replace AnimationDirection", "date": "2026-09-07", "category": "framework", "src_lines": 9857, "test_lines": 6137, "src_avg_loc": 112.0, "test_avg_loc": 91.6, "total_tools": 221, "total_steps": 485, "lines_added": 50, "lines_deleted": 44, "net_lines": 6, "read_write_ratio": 65.6, "re_edits": 9, "failed_cmds": 5, "orientation_calls": 21, "commit_hash": "b331b5a"}, {"task_id": "TASK-101", "label": "TASK-101 (2026-09-07)", "title": "Implement Hotspot Action Dispatcher and Prefix Registry", "date": "2026-09-07", "category": "framework", "src_lines": 10380, "test_lines": 6455, "src_avg_loc": 115.3, "test_avg_loc": 93.6, "total_tools": 62, "total_steps": 149, "lines_added": 20, "lines_deleted": 14, "net_lines": 6, "read_write_ratio": 55.9, "re_edits": 4, "failed_cmds": 3, "orientation_calls": 19, "commit_hash": "6215cd6"}, {"task_id": "TASK-100", "label": "TASK-100 (2026-09-07)", "title": "Implement Ink Narrative Event Handler Registry", "date": "2026-09-07", "category": "framework", "src_lines": 10380, "test_lines": 6455, "src_avg_loc": 115.3, "test_avg_loc": 93.6, "total_tools": 180, "total_steps": 418, "lines_added": 46, "lines_deleted": 31, "net_lines": 15, "read_write_ratio": 51.0, "re_edits": 7, "failed_cmds": 6, "orientation_calls": 29, "commit_hash": "83bf6f0"}, {"task_id": "TASK-103", "label": "TASK-103 (2026-09-08)", "title": "Implement Keybinding and Input Action Registry", "date": "2026-09-08", "category": "framework", "src_lines": 10820, "test_lines": 6621, "src_avg_loc": 117.6, "test_avg_loc": 94.6, "total_tools": 75, "total_steps": 170, "lines_added": 23, "lines_deleted": 17, "net_lines": 6, "read_write_ratio": 65.8, "re_edits": 5, "failed_cmds": 2, "orientation_calls": 22, "commit_hash": "27c8eb6"}, {"task_id": "TASK-102", "label": "TASK-102 (2026-09-08)", "title": "Implement Priority UI Manager, Modal Focus Stack and Dual GUI Architecture", "date": "2026-09-08", "category": "framework", "src_lines": 11564, "test_lines": 6908, "src_avg_loc": 123.0, "test_avg_loc": 95.9, "total_tools": 294, "total_steps": 626, "lines_added": 90, "lines_deleted": 72, "net_lines": 18, "read_write_ratio": 60.4, "re_edits": 13, "failed_cmds": 9, "orientation_calls": 18, "commit_hash": "ac5c2ae"}, {"task_id": "TASK-106", "label": "TASK-106 (2026-09-08)", "title": "Decouple Dialog UI Modal Status from Camera and Cutscene World Update", "date": "2026-09-08", "category": "framework", "src_lines": 11617, "test_lines": 7000, "src_avg_loc": 123.6, "test_avg_loc": 97.2, "total_tools": 167, "total_steps": 369, "lines_added": 31, "lines_deleted": 27, "net_lines": 4, "read_write_ratio": 89.0, "re_edits": 7, "failed_cmds": 3, "orientation_calls": 14, "commit_hash": "9afc17b"}, {"task_id": "TASK-105", "label": "TASK-105 (2026-09-08)", "title": "Enable Pyright Type Checking for Test Suite and Clean Test Type Annotations", "date": "2026-09-08", "category": "harness", "src_lines": 11617, "test_lines": 7022, "src_avg_loc": 123.6, "test_avg_loc": 97.5, "total_tools": 82, "total_steps": 202, "lines_added": 20, "lines_deleted": 19, "net_lines": 1, "read_write_ratio": 59.2, "re_edits": 4, "failed_cmds": 5, "orientation_calls": 25, "commit_hash": "0989245"}, {"task_id": "TASK-107", "label": "TASK-107 (2026-09-08)", "title": "Replace About Menu Button with Gameplay Pause Menu Action and Modal Pause Overlay", "date": "2026-09-08", "category": "framework", "src_lines": 11871, "test_lines": 7184, "src_avg_loc": 125.0, "test_avg_loc": 98.4, "total_tools": 137, "total_steps": 293, "lines_added": 32, "lines_deleted": 25, "net_lines": 7, "read_write_ratio": 71.5, "re_edits": 6, "failed_cmds": 7, "orientation_calls": 60, "commit_hash": "bc842e8"}, {"task_id": "TASK-099", "label": "TASK-099 (2026-09-08)", "title": "Cutscenes 2.0 - Cutscene Step Registry, Parallel/Sequential Flow Execution and State Machine Architecture", "date": "2026-09-08", "category": "framework", "src_lines": 12540, "test_lines": 7449, "src_avg_loc": 129.3, "test_avg_loc": 100.7, "total_tools": 438, "total_steps": 941, "lines_added": 76, "lines_deleted": 46, "net_lines": 30, "read_write_ratio": 111.8, "re_edits": 12, "failed_cmds": 17, "orientation_calls": 20, "commit_hash": "98a2bbd"}, {"task_id": "TASK-093", "label": "TASK-093 (2026-09-08)", "title": "Optimize Audio Subsystem, Fix Scene Transitions, Audio Buffering and Configure Sound Matrix", "date": "2026-09-08", "category": "framework", "src_lines": 12762, "test_lines": 7665, "src_avg_loc": 131.6, "test_avg_loc": 102.2, "total_tools": 402, "total_steps": 858, "lines_added": 57, "lines_deleted": 51, "net_lines": 6, "read_write_ratio": 105.1, "re_edits": 10, "failed_cmds": 16, "orientation_calls": 33, "commit_hash": "4adb56c"}, {"task_id": "TASK-092", "label": "TASK-092 (2026-09-08)", "title": "Implement Positional Audio Emitters, Stereo Panning, and Entity Proximity Tracking", "date": "2026-09-08", "category": "framework", "src_lines": 13222, "test_lines": 8045, "src_avg_loc": 134.9, "test_avg_loc": 105.9, "total_tools": 185, "total_steps": 419, "lines_added": 51, "lines_deleted": 41, "net_lines": 10, "read_write_ratio": 49.8, "re_edits": 10, "failed_cmds": 8, "orientation_calls": 20, "commit_hash": "2a93bae"}, {"task_id": "TASK-109", "label": "TASK-109 (2026-09-09)", "title": "Reset Camera Target to Player on Scene Change and Camera Reset", "date": "2026-09-09", "category": "framework", "src_lines": 13228, "test_lines": 8083, "src_avg_loc": 135.0, "test_avg_loc": 106.4, "total_tools": 132, "total_steps": 285, "lines_added": 11, "lines_deleted": 9, "net_lines": 2, "read_write_ratio": 176.2, "re_edits": 2, "failed_cmds": 4, "orientation_calls": 35, "commit_hash": "a9b957d"}, {"task_id": "TASK-108", "label": "TASK-108 (2026-09-09)", "title": "Refactor PACGameplayView into Focused Coordinators for Agent-Driven Development", "date": "2026-09-09", "category": "framework", "src_lines": 13837, "test_lines": 8503, "src_avg_loc": 126.9, "test_avg_loc": 100.0, "total_tools": 220, "total_steps": 500, "lines_added": 56, "lines_deleted": 42, "net_lines": 14, "read_write_ratio": 62.9, "re_edits": 11, "failed_cmds": 11, "orientation_calls": 20, "commit_hash": "84cb331"}, {"task_id": "TASK-110", "label": "TASK-110 (2026-09-09)", "title": "Implement EventBus Registry and Radically Decouple PACGameplayView", "date": "2026-09-09", "category": "framework", "src_lines": 14270, "test_lines": 8733, "src_avg_loc": 127.4, "test_avg_loc": 100.4, "total_tools": 625, "total_steps": 1302, "lines_added": 104, "lines_deleted": 87, "net_lines": 17, "read_write_ratio": 115.5, "re_edits": 19, "failed_cmds": 18, "orientation_calls": 20, "commit_hash": "6a179a8"}, {"task_id": "TASK-111", "label": "TASK-111 (2026-09-10)", "title": "Introduce GameContext and GameEnvironmentBuilder to Decouple System Assembly from PACGameplayView", "date": "2026-09-10", "category": "framework", "src_lines": 14532, "test_lines": 8885, "src_avg_loc": 126.4, "test_avg_loc": 99.8, "total_tools": 40, "total_steps": 102, "lines_added": 19, "lines_deleted": 9, "net_lines": 10, "read_write_ratio": 54.4, "re_edits": 4, "failed_cmds": 0, "orientation_calls": 10, "commit_hash": "ac3da34"}, {"task_id": "TASK-112", "label": "TASK-112 (2026-09-10)", "title": "Extract Narrative and Dialogue Orchestration to NarrativeCoordinator", "date": "2026-09-10", "category": "framework", "src_lines": 14614, "test_lines": 9028, "src_avg_loc": 126.0, "test_avg_loc": 100.3, "total_tools": 44, "total_steps": 114, "lines_added": 19, "lines_deleted": 9, "net_lines": 10, "read_write_ratio": 54.4, "re_edits": 4, "failed_cmds": 0, "orientation_calls": 10, "commit_hash": "d5e7362"}, {"task_id": "TASK-113", "label": "TASK-113 (2026-09-10)", "title": "Decouple UI Components, HUD Visibility, and Item Selection from PACGameplayView", "date": "2026-09-10", "category": "framework", "src_lines": 14780, "test_lines": 9187, "src_avg_loc": 126.3, "test_avg_loc": 101.0, "total_tools": 576, "total_steps": 1292, "lines_added": 99, "lines_deleted": 84, "net_lines": 15, "read_write_ratio": 78.4, "re_edits": 14, "failed_cmds": 9, "orientation_calls": 40, "commit_hash": "6348a90"}, {"task_id": "TASK-115", "label": "TASK-115 (2026-09-18)", "title": "Establish Event-Driven Action Architecture and Decouple Handlers from PACGameplayView", "date": "2026-09-18", "category": "framework", "src_lines": 14820, "test_lines": 9312, "src_avg_loc": 122.5, "test_avg_loc": 97.0, "total_tools": 42, "total_steps": 99, "lines_added": 6, "lines_deleted": 0, "net_lines": 6, "read_write_ratio": 230.7, "re_edits": 0, "failed_cmds": 1, "orientation_calls": 29, "commit_hash": "6013996"}, {"task_id": "TASK-119", "label": "TASK-119 (2026-09-19)", "title": "Enforce Reactive Encapsulation and Eliminate Direct Mutation Calls on Event Consuming Components", "date": "2026-09-19", "category": "framework", "src_lines": 14707, "test_lines": 9269, "src_avg_loc": 121.5, "test_avg_loc": 96.6, "total_tools": 198, "total_steps": 443, "lines_added": 40, "lines_deleted": 33, "net_lines": 7, "read_write_ratio": 61.0, "re_edits": 6, "failed_cmds": 8, "orientation_calls": 44, "commit_hash": "532d0ca"}, {"task_id": "TASK-117", "label": "TASK-117 (2026-09-19)", "title": "Enforce Strict Context Typing and Eliminate Untyped Any and False Optionality", "date": "2026-09-19", "category": "framework", "src_lines": 14700, "test_lines": 9271, "src_avg_loc": 121.5, "test_avg_loc": 96.6, "total_tools": 182, "total_steps": 424, "lines_added": 37, "lines_deleted": 34, "net_lines": 3, "read_write_ratio": 79.6, "re_edits": 9, "failed_cmds": 2, "orientation_calls": 34, "commit_hash": "d2688d6"}, {"task_id": "TASK-118", "label": "TASK-118 (2026-09-20)", "title": "Eliminate Defensive hasattr and getattr Calls and Enforce Canonical Access", "date": "2026-09-20", "category": "framework", "src_lines": 14799, "test_lines": 9384, "src_avg_loc": 122.3, "test_avg_loc": 97.8, "total_tools": 735, "total_steps": 1587, "lines_added": 157, "lines_deleted": 156, "net_lines": 1, "read_write_ratio": 56.0, "re_edits": 30, "failed_cmds": 23, "orientation_calls": 10, "commit_hash": "6899ed0"}, {"task_id": "TASK-116", "label": "TASK-116 (2026-09-20)", "title": "Introduce PresentationContext to Encapsulate Presentation Dependencies for PACGameplayView", "date": "2026-09-20", "category": "framework", "src_lines": 14821, "test_lines": 9413, "src_avg_loc": 121.5, "test_avg_loc": 97.0, "total_tools": 55, "total_steps": 121, "lines_added": 15, "lines_deleted": 12, "net_lines": 3, "read_write_ratio": 45.5, "re_edits": 2, "failed_cmds": 0, "orientation_calls": 21, "commit_hash": "526f997"}, {"task_id": "TASK-114", "label": "TASK-114 (2026-09-20)", "title": "Implement analyze-task-efficiency Skill and Transcript Log Analysis Tooling", "date": "2026-09-20", "category": "harness", "src_lines": 14821, "test_lines": 9413, "src_avg_loc": 121.5, "test_avg_loc": 97.0, "total_tools": 16, "total_steps": 41, "lines_added": 4, "lines_deleted": 0, "net_lines": 4, "read_write_ratio": 77.5, "re_edits": 1, "failed_cmds": 1, "orientation_calls": 12, "commit_hash": "d200076"}, {"task_id": "TASK-120", "label": "TASK-120 (2026-09-21)", "title": "Implement Codebase Index, Module Size Limits, and Agentic Workflow Guardrails", "date": "2026-09-21", "category": "harness", "src_lines": 14821, "test_lines": 9413, "src_avg_loc": 121.5, "test_avg_loc": 97.0, "total_tools": 74, "total_steps": 184, "lines_added": 14, "lines_deleted": 6, "net_lines": 8, "read_write_ratio": 89.0, "re_edits": 2, "failed_cmds": 2, "orientation_calls": 30, "commit_hash": "e9e4082"}, {"task_id": "TASK-121", "label": "TASK-121 (2026-09-22)", "title": "Enforce English Language Policy Across Documentation and Schemas", "date": "2026-09-22", "category": "harness", "src_lines": 14821, "test_lines": 9413, "src_avg_loc": 121.5, "test_avg_loc": 97.0, "total_tools": 217, "total_steps": 456, "lines_added": 100, "lines_deleted": 56, "net_lines": 44, "read_write_ratio": 41.3, "re_edits": 6, "failed_cmds": 9, "orientation_calls": 20, "commit_hash": "2d75e37"}, {"task_id": "TASK-122", "label": "TASK-122 (2026-09-24)", "title": "Implement Test Codebase Index and Enforce Test Module Size Limits", "date": "2026-09-24", "category": "harness", "src_lines": 14821, "test_lines": 9452, "src_avg_loc": 121.5, "test_avg_loc": 96.4, "total_tools": 185, "total_steps": 395, "lines_added": 51, "lines_deleted": 38, "net_lines": 13, "read_write_ratio": 49.0, "re_edits": 6, "failed_cmds": 10, "orientation_calls": 12, "commit_hash": "c7af22b"}, {"task_id": "TASK-123", "label": "TASK-123 (2026-09-24)", "title": "Implement Standalone AST Code Inspector CLI and Agent Skill", "date": "2026-09-24", "category": "harness", "src_lines": 14821, "test_lines": 9683, "src_avg_loc": 121.5, "test_avg_loc": 97.8, "total_tools": 21, "total_steps": 52, "lines_added": 4, "lines_deleted": 0, "net_lines": 4, "read_write_ratio": 126.8, "re_edits": 1, "failed_cmds": 1, "orientation_calls": 10, "commit_hash": "f368e12"}, {"task_id": "TASK-124", "label": "TASK-124 (2026-09-24)", "title": "Track Central Skill and Efficiency Script Usage in Task Efficiency Audit", "date": "2026-09-24", "category": "harness", "src_lines": 14821, "test_lines": 9683, "src_avg_loc": 121.5, "test_avg_loc": 97.8, "total_tools": 101, "total_steps": 222, "lines_added": 32, "lines_deleted": 29, "net_lines": 3, "read_write_ratio": 48.4, "re_edits": 4, "failed_cmds": 4, "orientation_calls": 14, "commit_hash": "92b2d62"}, {"task_id": "TASK-125", "label": "TASK-125 (2026-09-24)", "title": "Relocate Agent Skill Scripts and Reorganize Script Tests", "date": "2026-09-24", "category": "harness", "src_lines": 14821, "test_lines": 9380, "src_avg_loc": 121.5, "test_avg_loc": 96.7, "total_tools": 160, "total_steps": 350, "lines_added": 26, "lines_deleted": 23, "net_lines": 3, "read_write_ratio": 47.9, "re_edits": 5, "failed_cmds": 3, "orientation_calls": 28, "commit_hash": "08b031a"}, {"task_id": "TASK-126", "label": "TASK-126 (2026-09-24)", "title": "Modularize Moderate Oversized Modules and Eliminate Whitelist Entries", "date": "2026-09-24", "category": "framework", "src_lines": 15159, "test_lines": 9540, "src_avg_loc": 119.4, "test_avg_loc": 93.5, "total_tools": 372, "total_steps": 789, "lines_added": 92, "lines_deleted": 78, "net_lines": 14, "read_write_ratio": 62.3, "re_edits": 10, "failed_cmds": 21, "orientation_calls": 12, "commit_hash": "aad57bb"}, {"task_id": "TASK-127", "label": "TASK-127 (2026-09-25)", "title": "Modularize Pathfinding Subsystem and Decompose Navigation Graph", "date": "2026-09-25", "category": "framework", "src_lines": 15319, "test_lines": 9540, "src_avg_loc": 118.8, "test_avg_loc": 93.5, "total_tools": 67, "total_steps": 155, "lines_added": 15, "lines_deleted": 6, "net_lines": 9, "read_write_ratio": 81.6, "re_edits": 1, "failed_cmds": 2, "orientation_calls": 18, "commit_hash": "09b5b1b"}, {"task_id": "TASK-128", "label": "TASK-128 (2026-09-25)", "title": "Decompose GameplayView into Focused Coordinators and Render Pipeline", "date": "2026-09-25", "category": "framework", "src_lines": 15496, "test_lines": 9734, "src_avg_loc": 117.4, "test_avg_loc": 92.7, "total_tools": 225, "total_steps": 492, "lines_added": 43, "lines_deleted": 18, "net_lines": 25, "read_write_ratio": 129.7, "re_edits": 5, "failed_cmds": 8, "orientation_calls": 23, "commit_hash": "6d072d1"}, {"task_id": "TASK-129", "label": "TASK-129 (2026-09-25)", "title": "Modularize AudioManager into Dedicated Sound Subsystem Controllers", "date": "2026-09-25", "category": "framework", "src_lines": 15757, "test_lines": 9949, "src_avg_loc": 117.6, "test_avg_loc": 93.0, "total_tools": 105, "total_steps": 236, "lines_added": 29, "lines_deleted": 12, "net_lines": 17, "read_write_ratio": 72.0, "re_edits": 4, "failed_cmds": 6, "orientation_calls": 27, "commit_hash": "ff0ed5c"}, {"task_id": "TASK-130", "label": "TASK-130 (2026-09-25)", "title": "Enforce Bi-Directional Unit Test Mirroring Across Source Tree", "date": "2026-09-25", "category": "framework", "src_lines": 15757, "test_lines": 11201, "src_avg_loc": 117.6, "test_avg_loc": 84.9, "total_tools": 194, "total_steps": 424, "lines_added": 62, "lines_deleted": 28, "net_lines": 34, "read_write_ratio": 46.3, "re_edits": 5, "failed_cmds": 16, "orientation_calls": 15, "commit_hash": "9d35c0e"}, {"task_id": "TASK-131", "label": "TASK-131 (2026-09-25)", "title": "Standardize YAML Flow Coordinates and Editor Formatting", "date": "2026-09-25", "category": "harness", "src_lines": 15757, "test_lines": 11201, "src_avg_loc": 117.6, "test_avg_loc": 84.9, "total_tools": 84, "total_steps": 193, "lines_added": 25, "lines_deleted": 10, "net_lines": 15, "read_write_ratio": 56.0, "re_edits": 3, "failed_cmds": 6, "orientation_calls": 21, "commit_hash": "4eb8b03"}, {"task_id": "TASK-132", "label": "TASK-132 (2026-09-26)", "title": "Decouple Subsystems and Coordinators via EventBus", "date": "2026-09-26", "category": "framework", "src_lines": 15787, "test_lines": 11589, "src_avg_loc": 116.9, "test_avg_loc": 86.5, "total_tools": 1025, "total_steps": 2221, "lines_added": 184, "lines_deleted": 169, "net_lines": 15, "read_write_ratio": 42.9, "re_edits": 33, "failed_cmds": 47, "orientation_calls": 54, "commit_hash": "15ca242"}, {"task_id": "TASK-133", "label": "TASK-133 (2026-09-27)", "title": "Enhance AST Inspection Tooling, Test Mapping and Agent Verification Ergonomics", "date": "2026-09-27", "category": "harness", "src_lines": 15787, "test_lines": 11589, "src_avg_loc": 116.9, "test_avg_loc": 86.5, "total_tools": 84, "total_steps": 190, "lines_added": 26, "lines_deleted": 21, "net_lines": 5, "read_write_ratio": 45.6, "re_edits": 5, "failed_cmds": 0, "orientation_calls": 13, "commit_hash": "101bbd6"}, {"task_id": "TASK-134", "label": "TASK-134 (2026-09-27)", "title": "Enforce Submodule Encapsulation Guidelines and Relocate GameplayView Submodules", "date": "2026-09-27", "category": "harness", "src_lines": 15785, "test_lines": 11589, "src_avg_loc": 116.9, "test_avg_loc": 86.5, "total_tools": 170, "total_steps": 360, "lines_added": 19, "lines_deleted": 16, "net_lines": 3, "read_write_ratio": 137.4, "re_edits": 2, "failed_cmds": 6, "orientation_calls": 20, "commit_hash": "18992dc"}, {"task_id": "TASK-135", "label": "TASK-135 (2026-09-27)", "title": "Eliminate Remaining Bidirectional Module Dependencies and Enforce Strict Acyclic Architecture", "date": "2026-09-27", "category": "framework", "src_lines": 15909, "test_lines": 11687, "src_avg_loc": 117.0, "test_avg_loc": 86.6, "total_tools": 104, "total_steps": 245, "lines_added": 17, "lines_deleted": 10, "net_lines": 7, "read_write_ratio": 88.3, "re_edits": 3, "failed_cmds": 3, "orientation_calls": 37, "commit_hash": "bfda163"}, {"task_id": "TASK-136", "label": "TASK-136 (2026-09-27)", "title": "Enforce Static Import Integrity (No Importlib Cycle Bypasses) and Prevent Raw Index Inspections", "date": "2026-09-27", "category": "harness", "src_lines": 15909, "test_lines": 11687, "src_avg_loc": 117.0, "test_avg_loc": 86.6, "total_tools": 834, "total_steps": 1745, "lines_added": 111, "lines_deleted": 100, "net_lines": 11, "read_write_ratio": 115.8, "re_edits": 22, "failed_cmds": 22, "orientation_calls": 39, "commit_hash": "6f6c7b3"}, {"task_id": "TASK-139", "label": "TASK-139 (2026-09-28)", "title": "Eliminate Problematic Isinstance Type-Dispatching in Renderers, Movement Configs, and Cutscenes", "date": "2026-09-28", "category": "framework", "src_lines": 16011, "test_lines": 11818, "src_avg_loc": 116.9, "test_avg_loc": 86.9, "total_tools": 217, "total_steps": 474, "lines_added": 52, "lines_deleted": 48, "net_lines": 4, "read_write_ratio": 48.1, "re_edits": 10, "failed_cmds": 8, "orientation_calls": 58, "commit_hash": "57413d3"}, {"task_id": "TASK-138", "label": "TASK-138 (2026-09-29)", "title": "Clean Up Redundant Future Annotations and Audit Type Checking Guards", "date": "2026-09-29", "category": "harness", "src_lines": 15954, "test_lines": 11818, "src_avg_loc": 116.5, "test_avg_loc": 86.9, "total_tools": 155, "total_steps": 327, "lines_added": 37, "lines_deleted": 37, "net_lines": 0, "read_write_ratio": 41.3, "re_edits": 7, "failed_cmds": 3, "orientation_calls": 11, "commit_hash": "335d7ea"}, {"task_id": "TASK-137", "label": "TASK-137 (2026-09-29)", "title": "Refactor GameEnvironmentBuilder to Fluent API and Eliminate Legacy Aliases", "date": "2026-09-29", "category": "framework", "src_lines": 16282, "test_lines": 11947, "src_avg_loc": 116.3, "test_avg_loc": 86.6, "total_tools": 48, "total_steps": 118, "lines_added": 6, "lines_deleted": 0, "net_lines": 6, "read_write_ratio": 128.8, "re_edits": 0, "failed_cmds": 4, "orientation_calls": 27, "commit_hash": "da70ee7"}, {"task_id": "TASK-140", "label": "TASK-140 (2026-09-30)", "title": "Optimize QA Runner Output for Agent Parsing and Token Efficiency", "date": "2026-09-30", "category": "harness", "src_lines": 16282, "test_lines": 11947, "src_avg_loc": 116.3, "test_avg_loc": 86.6, "total_tools": 94, "total_steps": 212, "lines_added": 24, "lines_deleted": 20, "net_lines": 4, "read_write_ratio": 52.9, "re_edits": 4, "failed_cmds": 3, "orientation_calls": 13, "commit_hash": "15e7c7e"}, {"task_id": "TASK-141", "label": "TASK-141 (2026-10-01)", "title": "Extend Task Efficiency Audit with Code Churn, Rework Thrashing, and Efficiency Ratios", "date": "2026-10-01", "category": "harness", "src_lines": 16282, "test_lines": 11947, "src_avg_loc": 116.3, "test_avg_loc": 86.6, "total_tools": 209, "total_steps": 467, "lines_added": 63, "lines_deleted": 40, "net_lines": 23, "read_write_ratio": 46.8, "re_edits": 10, "failed_cmds": 5, "orientation_calls": 13, "commit_hash": "267c2a8"}], "milestones": [{"id": "TASK-082", "name": "Guidelines & Clean Arch", "color": "#10b981"}, {"id": "TASK-095", "name": "AST Refactoring Tooling", "color": "#f59e0b"}, {"id": "TASK-120", "name": "Codebase Index", "color": "#8b5cf6"}, {"id": "TASK-123", "name": "inspect-ast CLI", "color": "#06b6d4"}, {"id": "TASK-140", "name": "Token-Optimized QA Runner", "color": "#38bdf8"}]};
+        const allTasks = rawPayload.tasks;
+
+        // Count categories
+        const countAll = allTasks.length;
+        const countFramework = allTasks.filter(t => t.category === 'framework').length;
+        const countHarness = allTasks.filter(t => t.category === 'harness').length;
+
+        document.getElementById('count-all').textContent = countAll;
+        document.getElementById('count-framework').textContent = countFramework;
+        document.getElementById('count-harness').textContent = countHarness;
+
+        let activeFilter = 'all';
 
         // Chart styling defaults
         Chart.defaults.color = '#94a3b8';
@@ -374,298 +443,385 @@
             grid: { display: false }
         };
 
-        // Chart 1: Codebase Growth & Module Density (LOC vs Avg LOC/Module)
-        new Chart(document.getElementById('chartCodebaseAndDensity'), {
-            type: 'line',
-            data: {
-                labels: rawData.labels,
-                datasets: [
-                    {
-                        label: 'src/ LOC (Total)',
-                        data: rawData.src_lines,
-                        borderColor: '#38bdf8',
-                        backgroundColor: 'rgba(56, 189, 248, 0.1)',
-                        fill: true,
-                        yAxisID: 'yLOC',
-                        tension: 0.25,
-                        pointRadius: 2,
-                    },
-                    {
-                        label: 'tests/func LOC (Total)',
-                        data: rawData.test_lines,
-                        borderColor: '#8b5cf6',
-                        backgroundColor: 'rgba(139, 92, 246, 0.05)',
-                        fill: true,
-                        yAxisID: 'yLOC',
-                        tension: 0.25,
-                        pointRadius: 2,
-                    },
-                    {
-                        label: 'Ø Zeilen/Modul (src)',
-                        data: rawData.src_avg_loc,
-                        borderColor: '#10b981',
-                        borderWidth: 2,
-                        borderDash: [4, 4],
-                        yAxisID: 'yAvg',
-                        tension: 0.2,
-                        pointRadius: 2,
-                    },
-                    {
-                        label: 'Ø Zeilen/Modul (tests)',
-                        data: rawData.test_avg_loc,
-                        borderColor: '#f59e0b',
-                        borderWidth: 2,
-                        borderDash: [4, 4],
-                        yAxisID: 'yAvg',
-                        tension: 0.2,
-                        pointRadius: 2,
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: { mode: 'index', intersect: false },
-                scales: {
-                    x: commonXOptions,
-                    yLOC: {
-                        type: 'linear',
-                        display: true,
-                        position: 'left',
-                        title: { display: true, text: 'Total Lines of Code (LOC)' }
-                    },
-                    yAvg: {
-                        type: 'linear',
-                        display: true,
-                        position: 'right',
-                        grid: { drawOnChartArea: false },
-                        title: { display: true, text: 'Ø Zeilen pro Modul' }
-                    }
-                }
-            }
-        });
+        let chart1, chart2, chart3, chart4, chart5;
 
-        // Chart 2: Task Effort & Tool Calls (Separate)
-        new Chart(document.getElementById('chartToolsAndSteps'), {
-            type: 'line',
-            data: {
-                labels: rawData.labels,
-                datasets: [
-                    {
-                        label: 'Tool-Aufrufe (Tools)',
-                        data: rawData.total_tools,
-                        borderColor: '#f59e0b',
-                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                        fill: true,
-                        yAxisID: 'yTools',
-                        tension: 0.2,
-                        pointRadius: 3,
-                    },
-                    {
-                        label: 'Gesamt Steps (Turns)',
-                        data: rawData.total_steps,
-                        borderColor: '#38bdf8',
-                        borderWidth: 1.5,
-                        yAxisID: 'ySteps',
-                        tension: 0.2,
-                        pointRadius: 2,
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: { mode: 'index', intersect: false },
-                scales: {
-                    x: commonXOptions,
-                    yTools: {
-                        type: 'linear',
-                        display: true,
-                        position: 'left',
-                        title: { display: true, text: 'Tool Calls' }
-                    },
-                    ySteps: {
-                        type: 'linear',
-                        display: true,
-                        position: 'right',
-                        grid: { drawOnChartArea: false },
-                        title: { display: true, text: 'Total Steps' }
-                    }
-                }
+        function getFilteredTasks() {
+            if (activeFilter === 'framework') {
+                return allTasks.filter(t => t.category === 'framework');
+            } else if (activeFilter === 'harness') {
+                return allTasks.filter(t => t.category === 'harness');
             }
-        });
+            return allTasks;
+        }
 
-        // Chart 3: Churn Chart
-        new Chart(document.getElementById('chartChurn'), {
-            type: 'bar',
-            data: {
-                labels: rawData.labels,
-                datasets: [
-                    {
-                        label: 'Zeilen Hinzugefügt (+)',
-                        data: rawData.lines_added,
-                        backgroundColor: '#10b981',
-                        stack: 'churn'
-                    },
-                    {
-                        label: 'Zeilen Gelöscht (-)',
-                        data: rawData.lines_deleted.map(v => -v),
-                        backgroundColor: '#ef4444',
-                        stack: 'churn'
-                    },
-                    {
-                        type: 'line',
-                        label: 'Netto-Änderung',
-                        data: rawData.net_lines,
-                        borderColor: '#38bdf8',
-                        borderWidth: 2,
-                        pointRadius: 2,
-                        fill: false
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: { mode: 'index', intersect: false },
-                scales: {
-                    x: commonXOptions,
-                    y: { title: { display: true, text: 'Zeilen' } }
-                }
+        function updateKPIs(tasks) {
+            const count = tasks.length;
+            document.getElementById('kpiTasks').textContent = count;
+            if (activeFilter === 'framework') {
+                document.getElementById('kpiTasksSub').textContent = `${Math.round(count/countAll*100)}% der Gesamttasks (Core Engine)`;
+                document.getElementById('filterDescription').textContent = 'Filter aktiv: Nur Framework & Engine Code (src/pacframework und funktionale Tests).';
+            } else if (activeFilter === 'harness') {
+                document.getElementById('kpiTasksSub').textContent = `${Math.round(count/countAll*100)}% der Gesamttasks (Meta Tooling)`;
+                document.getElementById('filterDescription').textContent = 'Filter aktiv: Nur Harness-Optimierungen (Skills, QA-Runner, Indexe, Richtlinien).';
+            } else {
+                document.getElementById('kpiTasksSub').textContent = '100% aller Tasks (Gesamtsicht)';
+                document.getElementById('filterDescription').textContent = 'Zeigt alle 114 Aufgaben chronologisch geordnet.';
             }
-        });
 
-        // Chart 4: Edit Thrashing & Failed Commands
-        new Chart(document.getElementById('chartThrashing'), {
-            type: 'line',
-            data: {
-                labels: rawData.labels,
-                datasets: [
-                    {
-                        label: 'Re-Edited Files (Edit Thrashing)',
-                        data: rawData.re_edits,
-                        borderColor: '#ec4899',
-                        backgroundColor: 'rgba(236, 72, 153, 0.1)',
-                        fill: true,
-                        tension: 0.25,
-                        pointRadius: 2.5
-                    },
-                    {
-                        label: 'Failed Commands',
-                        data: rawData.failed_cmds,
-                        borderColor: '#ef4444',
-                        borderWidth: 1.5,
-                        pointRadius: 2
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: { mode: 'index', intersect: false },
-                scales: {
-                    x: commonXOptions,
-                    y: { title: { display: true, text: 'Anzahl Vorfälle' } }
-                }
+            if (count > 0) {
+                const latest = tasks[tasks.length - 1];
+                document.getElementById('kpiLOC').innerHTML = `${latest.src_lines.toLocaleString()} <span style="font-size: 13px; color: var(--text-secondary);">src</span>`;
+                const ratio = latest.src_lines > 0 ? Math.round((latest.test_lines / latest.src_lines) * 1000) / 10 : 0;
+                document.getElementById('kpiLOCSub').textContent = `+${latest.test_lines.toLocaleString()} LOC tests (${ratio}% Ratio)`;
+
+                document.getElementById('kpiDensity').innerHTML = `${latest.src_avg_loc} <span style="font-size: 13px; color: var(--text-secondary);">src</span>`;
+                document.getElementById('kpiDensitySub').textContent = `Tests: ${latest.test_avg_loc} LOC/Modul`;
+
+                const avgTools = Math.round(tasks.reduce((sum, t) => sum + t.total_tools, 0) / count * 10) / 10;
+                document.getElementById('kpiTools').textContent = avgTools;
+
+                const avgReEdits = Math.round(tasks.reduce((sum, t) => sum + t.re_edits, 0) / count * 10) / 10;
+                document.getElementById('kpiReEdits').innerHTML = `${avgReEdits} <span style="font-size: 13px; color: var(--text-secondary);">Dateien</span>`;
+
+                const avgRW = Math.round(tasks.reduce((sum, t) => sum + t.read_write_ratio, 0) / count * 10) / 10;
+                document.getElementById('kpiRW').textContent = `${avgRW}:1`;
             }
-        });
+        }
 
-        // Chart 5: Read-to-Write Ratio & Orientation
-        new Chart(document.getElementById('chartRWRatio'), {
-            type: 'line',
-            data: {
-                labels: rawData.labels,
-                datasets: [
-                    {
-                        label: 'Read-to-Write Ratio (:1)',
-                        data: rawData.read_write_ratios,
-                        borderColor: '#a78bfa',
-                        yAxisID: 'yRW',
-                        tension: 0.2,
-                        pointRadius: 2
-                    },
-                    {
-                        label: 'Orientierungsaufrufe (vor 1. Edit)',
-                        data: rawData.orientation_calls,
-                        borderColor: '#06b6d4',
-                        yAxisID: 'yOrient',
-                        tension: 0.2,
-                        pointRadius: 2
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: { mode: 'index', intersect: false },
-                scales: {
-                    x: {
-                        display: true,
-                        ticks: {
-                            maxTicksLimit: 25,
-                            color: '#64748b',
-                            font: { size: 10 },
-                            callback: function(val, index) {
-                                return rawData.task_ids[index] || '';
-                            }
+        function initOrUpdateCharts() {
+            const filtered = getFilteredTasks();
+            updateKPIs(filtered);
+
+            const labels = filtered.map(t => t.label);
+            const taskIds = filtered.map(t => t.task_id);
+            const srcLines = filtered.map(t => t.src_lines);
+            const testLines = filtered.map(t => t.test_lines);
+            const srcAvgLoc = filtered.map(t => t.src_avg_loc);
+            const testAvgLoc = filtered.map(t => t.test_avg_loc);
+            const totalTools = filtered.map(t => t.total_tools);
+            const totalSteps = filtered.map(t => t.total_steps);
+            const linesAdded = filtered.map(t => t.lines_added);
+            const linesDeleted = filtered.map(t => t.lines_deleted);
+            const netLines = filtered.map(t => t.net_lines);
+            const readWriteRatios = filtered.map(t => t.read_write_ratio);
+            const reEdits = filtered.map(t => t.re_edits);
+            const failedCmds = filtered.map(t => t.failed_cmds);
+            const orientationCalls = filtered.map(t => t.orientation_calls);
+
+            if (chart1) chart1.destroy();
+            if (chart2) chart2.destroy();
+            if (chart3) chart3.destroy();
+            if (chart4) chart4.destroy();
+            if (chart5) chart5.destroy();
+
+            // Chart 1: Codebase & Density
+            chart1 = new Chart(document.getElementById('chartCodebaseAndDensity'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'src/ LOC (Total)',
+                            data: srcLines,
+                            borderColor: '#38bdf8',
+                            backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                            fill: true,
+                            yAxisID: 'yLOC',
+                            tension: 0.25,
+                            pointRadius: 2,
                         },
-                        title: { display: true, text: 'Chronologische Tasks (TASK-006 bis TASK-141)', color: '#94a3b8' }
-                    },
-                    yRW: {
-                        position: 'left',
-                        title: { display: true, text: 'Gelesene Zeilen / Edit-Zeile' }
-                    },
-                    yOrient: {
-                        position: 'right',
-                        grid: { drawOnChartArea: false },
-                        title: { display: true, text: 'Orientierungs-Calls' }
+                        {
+                            label: 'tests/func LOC (Total)',
+                            data: testLines,
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.05)',
+                            fill: true,
+                            yAxisID: 'yLOC',
+                            tension: 0.25,
+                            pointRadius: 2,
+                        },
+                        {
+                            label: 'Ø Zeilen/Modul (src)',
+                            data: srcAvgLoc,
+                            borderColor: '#10b981',
+                            borderWidth: 2,
+                            borderDash: [4, 4],
+                            yAxisID: 'yAvg',
+                            tension: 0.2,
+                            pointRadius: 2,
+                        },
+                        {
+                            label: 'Ø Zeilen/Modul (tests)',
+                            data: testAvgLoc,
+                            borderColor: '#f59e0b',
+                            borderWidth: 2,
+                            borderDash: [4, 4],
+                            yAxisID: 'yAvg',
+                            tension: 0.2,
+                            pointRadius: 2,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        x: commonXOptions,
+                        yLOC: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: 'Total Lines of Code (LOC)' }
+                        },
+                        yAvg: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            title: { display: true, text: 'Ø Zeilen pro Modul' }
+                        }
                     }
                 }
-            }
-        });
+            });
 
-        // Populate Table (reverse chronological)
+            // Chart 2: Task Effort & Tools
+            chart2 = new Chart(document.getElementById('chartToolsAndSteps'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Tool-Aufrufe (Tools)',
+                            data: totalTools,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            fill: true,
+                            yAxisID: 'yTools',
+                            tension: 0.2,
+                            pointRadius: 3,
+                        },
+                        {
+                            label: 'Gesamt Steps (Turns)',
+                            data: totalSteps,
+                            borderColor: '#38bdf8',
+                            borderWidth: 1.5,
+                            yAxisID: 'ySteps',
+                            tension: 0.2,
+                            pointRadius: 2,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        x: commonXOptions,
+                        yTools: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: 'Tool Calls' }
+                        },
+                        ySteps: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            title: { display: true, text: 'Total Steps' }
+                        }
+                    }
+                }
+            });
+
+            // Chart 3: Churn Chart
+            chart3 = new Chart(document.getElementById('chartChurn'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Zeilen Hinzugefügt (+)',
+                            data: linesAdded,
+                            backgroundColor: '#10b981',
+                            stack: 'churn'
+                        },
+                        {
+                            label: 'Zeilen Gelöscht (-)',
+                            data: linesDeleted.map(v => -v),
+                            backgroundColor: '#ef4444',
+                            stack: 'churn'
+                        },
+                        {
+                            type: 'line',
+                            label: 'Netto-Änderung',
+                            data: netLines,
+                            borderColor: '#38bdf8',
+                            borderWidth: 2,
+                            pointRadius: 2,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        x: commonXOptions,
+                        y: { title: { display: true, text: 'Zeilen' } }
+                    }
+                }
+            });
+
+            // Chart 4: Edit Thrashing
+            chart4 = new Chart(document.getElementById('chartThrashing'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Re-Edited Files (Edit Thrashing)',
+                            data: reEdits,
+                            borderColor: '#ec4899',
+                            backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                            fill: true,
+                            tension: 0.25,
+                            pointRadius: 2.5
+                        },
+                        {
+                            label: 'Failed Commands',
+                            data: failedCmds,
+                            borderColor: '#ef4444',
+                            borderWidth: 1.5,
+                            pointRadius: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        x: commonXOptions,
+                        y: { title: { display: true, text: 'Anzahl Vorfälle' } }
+                    }
+                }
+            });
+
+            // Chart 5: Read-to-Write Ratio
+            chart5 = new Chart(document.getElementById('chartRWRatio'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Read-to-Write Ratio (:1)',
+                            data: readWriteRatios,
+                            borderColor: '#a78bfa',
+                            yAxisID: 'yRW',
+                            tension: 0.2,
+                            pointRadius: 2
+                        },
+                        {
+                            label: 'Orientierungsaufrufe (vor 1. Edit)',
+                            data: orientationCalls,
+                            borderColor: '#06b6d4',
+                            yAxisID: 'yOrient',
+                            tension: 0.2,
+                            pointRadius: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        x: {
+                            display: true,
+                            ticks: {
+                                maxTicksLimit: 25,
+                                color: '#64748b',
+                                font: { size: 10 },
+                                callback: function(val, index) {
+                                    return taskIds[index] || '';
+                                }
+                            },
+                            title: { display: true, text: 'Chronologische Tasks', color: '#94a3b8' }
+                        },
+                        yRW: {
+                            position: 'left',
+                            title: { display: true, text: 'Gelesene Zeilen / Edit-Zeile' }
+                        },
+                        yOrient: {
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            title: { display: true, text: 'Orientierungs-Calls' }
+                        }
+                    }
+                }
+            });
+
+            renderTable(document.getElementById('tableFilter').value);
+        }
+
+        // Render Table (filtered)
         const tbody = document.getElementById('tableBody');
         function renderTable(filterText = '') {
             tbody.innerHTML = '';
-            const count = rawData.task_ids.length;
+            const filtered = getFilteredTasks();
             const filterLower = filterText.toLowerCase();
 
-            for (let i = count - 1; i >= 0; i--) {
-                const tid = rawData.task_ids[i];
-                const title = rawData.task_titles[i];
-                if (filterLower && !tid.toLowerCase().includes(filterLower) && !title.toLowerCase().includes(filterLower)) {
+            for (let i = filtered.length - 1; i >= 0; i--) {
+                const item = filtered[i];
+                if (filterLower && !item.task_id.toLowerCase().includes(filterLower) && !item.title.toLowerCase().includes(filterLower)) {
                     continue;
                 }
 
                 const tr = document.createElement('tr');
-                const net = rawData.net_lines[i];
+                const net = item.net_lines;
                 const netStr = net >= 0 ? `+${net}` : `${net}`;
                 const netBadge = net >= 0 ? 'badge-green' : 'badge-amber';
+                const catBadge = item.category === 'framework' ? '<span class="badge badge-cyan">Framework</span>' : '<span class="badge badge-purple">Harness</span>';
 
                 tr.innerHTML = `
-                    <td style="color: var(--text-secondary);">${rawData.dates[i]}</td>
-                    <td><span class="badge badge-cyan">${tid}</span></td>
-                    <td style="max-width: 280px; overflow: hidden; text-overflow: ellipsis;" title="${title}">${title}</td>
-                    <td>${rawData.total_steps[i]}</td>
-                    <td><strong>${rawData.total_tools[i]}</strong></td>
-                    <td style="color: #10b981;">+${rawData.lines_added[i]}</td>
-                    <td style="color: #ef4444;">-${rawData.lines_deleted[i]}</td>
+                    <td style="color: var(--text-secondary);">${item.date}</td>
+                    <td><span class="badge badge-cyan">${item.task_id}</span></td>
+                    <td>${catBadge}</td>
+                    <td style="max-width: 280px; overflow: hidden; text-overflow: ellipsis;" title="${item.title}">${item.title}</td>
+                    <td>${item.total_steps}</td>
+                    <td><strong>${item.total_tools}</strong></td>
+                    <td style="color: #10b981;">+${item.lines_added}</td>
+                    <td style="color: #ef4444;">-${item.lines_deleted}</td>
                     <td><span class="badge ${netBadge}">${netStr}</span></td>
-                    <td>${rawData.read_write_ratios[i]}:1</td>
-                    <td>${rawData.re_edits[i] > 10 ? `<span class="badge badge-red">${rawData.re_edits[i]}</span>` : rawData.re_edits[i]}</td>
-                    <td>${rawData.src_lines[i]} (${rawData.src_avg_loc[i]})</td>
-                    <td>${rawData.test_lines[i]} (${rawData.test_avg_loc[i]})</td>
-                    <td><code>${rawData.commit_hashes[i]}</code></td>
+                    <td>${item.read_write_ratio}:1</td>
+                    <td>${item.re_edits > 10 ? `<span class="badge badge-red">${item.re_edits}</span>` : item.re_edits}</td>
+                    <td>${item.src_lines} (${item.src_avg_loc})</td>
+                    <td>${item.test_lines} (${item.test_avg_loc})</td>
+                    <td><code>${item.commit_hash}</code></td>
                 `;
                 tbody.appendChild(tr);
             }
         }
 
-        renderTable();
+        // Filter button click handlers
+        document.querySelectorAll('.btn-filter').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeFilter = btn.getAttribute('data-filter');
+                initOrUpdateCharts();
+            });
+        });
+
         document.getElementById('tableFilter').addEventListener('input', (e) => {
             renderTable(e.target.value);
         });
+
+        // Initial setup
+        initOrUpdateCharts();
     </script>
 </body>
 </html>
