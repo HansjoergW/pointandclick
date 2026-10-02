@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-01T17:04:29.405757+00:00",
+  "generated_at": "2026-10-02T10:10:51.052900+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -64,9 +64,9 @@
       ]
     },
     "tests/compliance/architecture/test_layers_dependencies.py": {
-      "summary": "Compliance tests for framework layer dependencies and structure (ARC-LAY-004, 005, 006, 007, 008, 010).",
+      "summary": "Compliance tests for framework layer dependencies and structure (ARC-LAY-004, 005, 006, 007, 008, 010, 015).",
       "category": "compliance",
-      "hash": "sha256:e5dc592ca7a4e142d6ef7bf466ed44524e2e33c7d1051370da9f7d95d33c3899",
+      "hash": "sha256:f5fb464bb22acb83e27a3c33b2fdeb34c203f941dd1bd04a61992cff107a1c53",
       "compliance_rules": [
         "ARC-LAY-004-C-01",
         "ARC-LAY-004-C-02",
@@ -76,11 +76,13 @@
         "ARC-LAY-007-C-02",
         "ARC-LAY-007-C-03",
         "ARC-LAY-008-C-01",
-        "ARC-LAY-010-C-01"
+        "ARC-LAY-010-C-01",
+        "ARC-LAY-015-C-01"
       ],
       "test_cases": [
         "test_class_naming_conventions",
         "test_drawables_implement_protocol_and_delegate_rendering",
+        "test_editor_layer_isolation",
         "test_events_reside_exclusively_in_core_events",
         "test_framework_internal_dependencies",
         "test_models_and_entities_have_no_arcade_dependency",
@@ -642,6 +644,31 @@
         "test_scene_section_draw_window_context",
         "test_scenery_layer_model_validation",
         "test_scenery_model_with_layers"
+      ]
+    },
+    "tests/functional/unit/editor/test_editor_context.py": {
+      "summary": "Unit tests for pacframework.editor.state.editor_context.",
+      "category": "unit",
+      "hash": "sha256:acb04217fb957c9356dc29204b406368ac63fe56790439e98ace0997fcc611e7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_editor_context_create_new",
+        "test_editor_context_hotspot_vertex_manipulation",
+        "test_editor_context_save",
+        "test_editor_context_selection",
+        "test_editor_context_walkbox_vertex_manipulation"
+      ]
+    },
+    "tests/functional/unit/editor/test_yaml_serializer.py": {
+      "summary": "Unit tests for pacframework.editor.state.yaml_serializer.",
+      "category": "unit",
+      "hash": "sha256:257723f61222706e6c6ce7757ee80cfdd84a66e44aacf3f03ec5c90f7ab4b3c4",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_create_empty_scene",
+        "test_load_existing_scene_file",
+        "test_save_scene_formats_flow_coordinates",
+        "test_scene_to_dict_wraps_coordinates"
       ]
     },
     "tests/functional/unit/pacframework/builder/test_context_builder.py": {

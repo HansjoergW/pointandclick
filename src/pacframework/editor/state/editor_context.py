@@ -1,0 +1,181 @@
+"""EditorContext managing active scene state, selection, dirty flags, and undo history."""
+
+from dataclasses import dataclass
+from enum import StrEnum
+from pathlib import Path
+
+from pacframework.core.interactions.models import HotspotModel
+from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.scene.models import SceneModel
+from pacframework.editor.state.yaml_serializer import YAMLSerializer
+
+
+class ElementType(StrEnum):
+    """Categorization of selectable elements within the scene editor."""
+
+    NONE = "none"
+    WALKBOX_VERTEX = "walkbox_vertex"
+    HOTSPOT = "hotspot"
+    HOTSPOT_VERTEX = "hotspot_vertex"
+    ENTRANCE = "entrance"
+    DRAWING = "drawing"
+
+
+@dataclass(slots=True, kw_only=True)
+class SelectionTarget:
+    """Represents the currently selected element or sub-element in the editor."""
+
+    element_type: ElementType = ElementType.NONE
+    element_id: str | None = None
+    sub_index: int | None = None
+
+
+class EditorContext:
+    """Encapsulates mutable scene authoring state and high-level manipulation actions."""
+
+    def __init__(self, *, scene: SceneModel, file_path: Path | None = None) -> None:
+        """Initialize editor context with active SceneModel.
+
+        Args:
+            scene: The loaded or newly instantiated SceneModel.
+            file_path: Optional path to backing file on disk.
+        """
+        self._scene = scene
+        self._file_path = file_path
+        self._dirty = False
+        self._selection = SelectionTarget()
+
+    @classmethod
+    def from_file(cls, *, path: Path | str) -> "EditorContext":
+        """Load EditorContext directly from a scene YAML or JSON file path."""
+        p = Path(path).resolve()
+        scene = YAMLSerializer.load_scene(path=p)
+        return cls(scene=scene, file_path=p)
+
+    @classmethod
+    def create_new(cls, *, scene_id: str, file_path: Path | str | None = None) -> "EditorContext":
+        """Create a new EditorContext with default baseline scene structure."""
+        scene = YAMLSerializer.create_empty_scene(scene_id=scene_id)
+        p = Path(file_path).resolve() if file_path is not None else None
+        context = cls(scene=scene, file_path=p)
+        context._dirty = True
+        return context
+
+    @property
+    def scene(self) -> SceneModel:
+        """Get the current SceneModel."""
+        return self._scene
+
+    @property
+    def file_path(self) -> Path | None:
+        """Get the bound file path if any."""
+        return self._file_path
+
+    @property
+    def is_dirty(self) -> bool:
+        """Return True if modifications have not been saved."""
+        return self._dirty
+
+    @property
+    def selection(self) -> SelectionTarget:
+        """Get the currently selected element target."""
+        return self._selection
+
+    def set_file_path(self, *, path: Path | str) -> None:
+        """Update the file destination for this context."""
+        self._file_path = Path(path).resolve()
+
+    def mark_dirty(self) -> None:
+        """Flag scene as having unsaved modifications."""
+        self._dirty = True
+
+    def clear_dirty(self) -> None:
+        """Clear the unsaved modification flag."""
+        self._dirty = False
+
+    def select(
+        self,
+        *,
+        element_type: ElementType,
+        element_id: str | None = None,
+        sub_index: int | None = None,
+    ) -> None:
+        """Select a scene element or sub-component (e.g. vertex)."""
+        self._selection = SelectionTarget(
+            element_type=element_type,
+            element_id=element_id,
+            sub_index=sub_index,
+        )
+
+    def clear_selection(self) -> None:
+        """Clear current selection."""
+        self._selection = SelectionTarget()
+
+    def save(self, *, target_path: Path | str | None = None) -> None:
+        """Save the scene to disk and reset dirty state.
+
+        Args:
+            target_path: Optional explicit destination path. Uses bound file_path if None.
+
+        Raises:
+            ValueError: If no file path is specified or bound.
+        """
+        dest = Path(target_path).resolve() if target_path is not None else self._file_path
+        if dest is None:
+            msg = "Cannot save scene without an assigned file path."
+            raise ValueError(msg)
+
+        YAMLSerializer.save_scene(scene=self._scene, target_path=dest)
+        self._file_path = dest
+        self.clear_dirty()
+
+    # --- Walkbox Manipulation ---
+
+    def move_walkbox_vertex(self, *, index: int, new_x: float, new_y: float) -> None:
+        """Move a walkbox vertex to new scene coordinates."""
+        vertices = list(self._scene.player.walkbox.vertices)
+        if 0 <= index < len(vertices):
+            vertices[index] = Point(x=new_x, y=new_y)
+            self._scene.player.walkbox = Polygon(vertices=vertices)
+            self.mark_dirty()
+
+    def insert_walkbox_vertex(self, *, after_index: int, x: float, y: float) -> None:
+        """Insert a new vertex into the walkbox after the given vertex index."""
+        vertices = list(self._scene.player.walkbox.vertices)
+        insert_pos = min(max(0, after_index + 1), len(vertices))
+        vertices.insert(insert_pos, Point(x=x, y=y))
+        self._scene.player.walkbox = Polygon(vertices=vertices)
+        self.select(element_type=ElementType.WALKBOX_VERTEX, sub_index=insert_pos)
+        self.mark_dirty()
+
+    def remove_walkbox_vertex(self, *, index: int) -> bool:
+        """Remove a vertex from the walkbox if polygon remains valid (>=3 vertices)."""
+        vertices = list(self._scene.player.walkbox.vertices)
+        if len(vertices) <= 3:
+            return False
+        if 0 <= index < len(vertices):
+            vertices.pop(index)
+            self._scene.player.walkbox = Polygon(vertices=vertices)
+            self.clear_selection()
+            self.mark_dirty()
+            return True
+        return False
+
+    # --- Hotspot Manipulation ---
+
+    def get_hotspot_by_id(self, *, hotspot_id: str) -> HotspotModel | None:
+        """Find a hotspot by its ID."""
+        for hs in self._scene.hotspots:
+            if hs.id == hotspot_id:
+                return hs
+        return None
+
+    def move_hotspot_vertex(self, *, hotspot_id: str, vertex_index: int, new_x: float, new_y: float) -> None:
+        """Move a vertex of a hotspot polygon."""
+        hotspot = self.get_hotspot_by_id(hotspot_id=hotspot_id)
+        if hotspot is not None and hotspot.polygon is not None:
+            vertices = list(hotspot.polygon.vertices)
+            if 0 <= vertex_index < len(vertices):
+                vertices[vertex_index] = Point(x=new_x, y=new_y)
+                hotspot.polygon = Polygon(vertices=vertices)
+                self.mark_dirty()

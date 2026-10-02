@@ -496,6 +496,34 @@ from pacframework.presentation.views.gameplay_view import PACGameplayView # runt
 | :--- | :--- | :--- | :--- |
 | ARC-LAY-014-C-01 | Detect bidirectional imports in `src/pacframework/`, verifying that submodules import parents only under `TYPE_CHECKING`, and reporting external circular dependencies. | Test | tests/compliance/architecture/test_submodule_encapsulation.py::test_bidirectional_dependency_isolation |
 
+---
+
+## ARC-LAY-015 Editor Subsystem Isolation
+**Description:** The editor package (`pacframework.editor`) is an authoring tool and must remain strictly decoupled from runtime execution. No production framework layer (`core`, `presentation`, `rendering`, `testing`) or game application layer (`demo_game`) may import from `pacframework.editor`. Only `pacframework.cli` is permitted to import editor views and commands.
+
+### Examples
+#### Good
+> [!TIP]
+> Editor views are imported exclusively by CLI commands or launched as standalone tools.
+```python
+# In src/pacframework/cli/commands/editor.py
+from pacframework.editor.views.scene_editor_view import SceneEditorView
+```
+
+#### Bad
+> [!WARNING]
+> Runtime engine code or games importing from editor packages.
+```python
+# In src/pacframework/core/scene/scene_manager.py (FORBIDDEN)
+from pacframework.editor.state.editor_context import EditorContext
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-015-C-01 | Verify that no framework layer outside `pacframework.cli` and no game project imports from `pacframework.editor`. | Test | tests/compliance/architecture/test_layers_dependencies.py::test_editor_layer_isolation |
+
+
 
 
 

@@ -40,6 +40,7 @@ graph TD
         ExceptionsMod["exceptions (Custom Engine Errors)"]
         JsonMod["json (SceneLoader, models)"]
         CoreConfig["core.config (PACGameConfig)"]
+        EditorMod["editor (SceneEditorView, Gizmos, Canvas, State)"]
     end
 
     %% Dependencies
@@ -52,6 +53,8 @@ graph TD
     CLIMod --> CoreConfig
     CLIMod --> SceneMod
     CLIMod --> ViewsMod
+    CLIMod --> EditorMod
+    EditorMod --> SceneMod
     ViewsMod --> ContextMod
     ViewsMod --> CoordMod
     ViewsMod --> HUDCtrlMod

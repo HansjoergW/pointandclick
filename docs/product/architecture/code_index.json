@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-09-29T16:14:38.341882+00:00",
+  "generated_at": "2026-10-02T10:10:50.582606+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -897,6 +897,43 @@
       "symbols": [
         "SceneManager",
         "evaluate_condition"
+      ]
+    },
+    "src/pacframework/editor/__init__.py": {
+      "summary": "Authoring tools and visual editor subsystem for PACFramework.",
+      "layer": "editor",
+      "hash": "sha256:5878ab9fcc8382430110d12189f18dd49e506366edfe082e685ca1eb9c73c602",
+      "symbols": []
+    },
+    "src/pacframework/editor/state/__init__.py": {
+      "summary": "Editor state management, serialization, and undo/redo contexts.",
+      "layer": "editor",
+      "hash": "sha256:9af376ac819738f3efcfe884853a949556221bfa46d21ffd1faad57dc0837a97",
+      "symbols": [
+        "EditorContext",
+        "ElementType",
+        "SelectionTarget",
+        "YAMLSerializer"
+      ]
+    },
+    "src/pacframework/editor/state/editor_context.py": {
+      "summary": "EditorContext managing active scene state, selection, dirty flags, and undo history.",
+      "layer": "editor",
+      "hash": "sha256:e22e25cd0f5c94101f1904ed849df2b4c82cb39e4ff88b1a5997f2fc17f8c6a2",
+      "symbols": [
+        "EditorContext",
+        "ElementType",
+        "SelectionTarget"
+      ]
+    },
+    "src/pacframework/editor/state/yaml_serializer.py": {
+      "summary": "Deterministic YAML serialization for scene models preserving coordinate flow sequences.",
+      "layer": "editor",
+      "hash": "sha256:fa6d46d2ad79f711a868e8a02ee23de0e99b4b619089c63c7225217de18c7b6e",
+      "symbols": [
+        "CustomYamlDumper",
+        "FlowSequence",
+        "YAMLSerializer"
       ]
     },
     "src/pacframework/exceptions.py": {
