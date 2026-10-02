@@ -2,7 +2,7 @@
 id: TASK-143
 title: Implement Visual Scene Editor Subsystem Architecture and Phase 1 MVP
 type: task
-status: in_progress
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: Establish the dedicated pacframework.editor top-level package, architectural compliance rules and tests, subsystem documentation, and implement the Phase 1 MVP scene editor with viewport canvas, walkbox and hotspot gizmos, YAML serialization, and CLI command.
 tags: [task, editor, scene-editor, arcade, gizmos, walkbox, hotspots, cli, compliance]
@@ -16,7 +16,7 @@ references:
 # TASK-143: Implement Visual Scene Editor Subsystem Architecture and Phase 1 MVP
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [docs/product/requirements/REQ-EDT-scene-editor-phase1.md](../../../product/requirements/REQ-EDT-scene-editor-phase1.md)
