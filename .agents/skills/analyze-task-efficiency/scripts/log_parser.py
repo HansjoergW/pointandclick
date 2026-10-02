@@ -259,6 +259,7 @@ class TranscriptAnalyzer:
         cmd_line = clean_arg_value(value=call_args.get("CommandLine", ""))
         for script_name in (
             "inspect_ast.py",
+            "inspect_arcade.py",
             "refactor_symbol.py",
             "update_code_index.py",
             "update_test_index.py",

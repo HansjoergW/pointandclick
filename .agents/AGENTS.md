@@ -201,6 +201,11 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 - **Text-Based Fallback:** Manual edits across files should be avoided for symbol renamings unless AST tooling is inapplicable (e.g. non-Python assets, docstring/comment references, or syntax-incompatible scratch states).
 - **Verification Gate:** Always verify refactorings immediately via `poetry run python run_qa.py` (Pyright & Pytest) to catch broken imports or missed references.
 
+### Arcade 3.x API Verification & Anti-Hallucination
+- **Version Pinned Ground-Truth:** The project runs on **Arcade 3.3.3**.
+- **Mandatory Skill Consultation:** Before writing, modifying, or testing code that touches Arcade rendering, shapes, geometry (`Rect`), viewports/cameras (`Camera2D`), GUI (`arcade.gui`), text, or events, consult the local `arcade-guide` skill (`.agents/skills/arcade-guide/SKILL.md`).
+- **Runtime Introspection Helper:** Whenever parameter names, keyword-only constraints, or types are uncertain, execute `poetry run python .agents/skills/arcade-guide/scripts/inspect_arcade.py <symbol>` (with `--doc` or `--source` if needed) instead of relying on memory or guessing. Hallucinating Arcade 2.x APIs (e.g. `set_viewport`, `draw_rectangle_filled` with loose x/y/w/h coords) is strictly prohibited.
+
 ---
 
 ## 7. Git Workflow

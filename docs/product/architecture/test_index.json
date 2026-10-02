@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-02T14:40:28.147033+00:00",
+  "generated_at": "2026-10-02T15:13:31.314207+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2334,14 +2334,12 @@
     "tests/skills/test_analyze_task_efficiency.py": {
       "summary": "Unit tests for analyze-task-efficiency skill and log parsing functionality.",
       "category": "skills",
-      "hash": "sha256:b932f0ec21b668ef5acc92e7d8033ec490d9e81b78dfe9ee375c8f2aa49c5e1b",
+      "hash": "sha256:bcc6d0305323ec0b150a9bcd6252c0accb96f4ec998af1b139bcb564f62ee63d",
       "compliance_rules": [],
       "test_cases": [
         "test_clean_arg_value",
-        "test_direct_index_view_recommendations",
         "test_find_and_get_recent_archives",
         "test_format_report_markdown",
-        "test_inspection_loop_detection",
         "test_main_cli_execution",
         "test_token_efficiency_script_location_agnostic",
         "test_transcript_analyzer_computes_accurate_metrics",
@@ -2357,6 +2355,30 @@
         "test_code_churn_and_precision_metrics",
         "test_escaped_newlines_churn",
         "test_zero_churn_and_failed_edits_safety"
+      ]
+    },
+    "tests/skills/test_analyze_task_efficiency_heuristics.py": {
+      "summary": "Additional tests for analyze-task-efficiency skill (heuristics and loops).",
+      "category": "skills",
+      "hash": "sha256:172d3743a15a1593dda49be57e4b525dab543bb720c7d7511d64f989443cddea",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_direct_index_view_recommendations",
+        "test_inspection_loop_detection"
+      ]
+    },
+    "tests/skills/test_arcade_guide.py": {
+      "summary": "Tests for the inspect_arcade CLI introspection tool and arcade-guide skill integrity.",
+      "category": "skills",
+      "hash": "sha256:3d2eb96d7dbccd5cbb2cfca83c055b8f153d85944871f56d7de8fa88f36b39a2",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_inspect_symbol_doc_and_source",
+        "test_inspect_symbol_list_members",
+        "test_inspect_symbol_signature_and_types",
+        "test_resolve_symbol_empty_raises",
+        "test_resolve_symbol_nested_class",
+        "test_resolve_symbol_valid_function"
       ]
     },
     "tests/skills/test_inspect_ast.py": {
