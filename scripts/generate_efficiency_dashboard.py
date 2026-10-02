@@ -3,11 +3,16 @@
 Features:
 - Dark theme matching the project aesthetic and dependency_graph.html
 - CDN Chart.js integration
-- Filter controls:
-  * "Alle Tasks (114)"
-  * "Nur Framework / Gameplay" (Produktschichten unter src/pacframework)
-  * "Nur Harness / Meta-Tooling" (Skills, CLI, QA-Runner, Indexe, Guidelines)
-- Dynamic KPI card re-calculation based on active category filter
+- Dual Filter Toolbar:
+  1. Category Filter:
+     * "Alle Bereiche (114)"
+     * "Nur Framework / Gameplay" (Produktschichten unter src/pacframework)
+     * "Nur Harness & Tooling" (Skills, CLI, QA-Runner, Indexe, Guidelines)
+  2. Churn Size Filter:
+     * "Alle Churn-Größen"
+     * "Micro-Tasks (< 100 Zeilen Churn)"
+     * "Major-Tasks (≥ 100 Zeilen Churn)"
+- Dynamic KPI card re-calculation based on both active filters
 - Vertical full-width stacked layout (all charts stacked vertically across 100% width)
 - Synchronized X-axis scale across all charts
 - Chart 1: Codebase Growth & Module Density (Total LOC src, Total LOC test, and Avg LOC/Module)
@@ -112,6 +117,9 @@ def generate_dashboard_html(
         title = str(row.get("task_title") or tid)
         cs = row.get("codebase_size") or {}
         category = classify_task_category(task_id=tid, title=title)
+        lines_add = row.get("lines_added", 0)
+        lines_del = row.get("lines_deleted", 0)
+        total_churn = lines_add + lines_del
 
         tasks_records.append(
             {
@@ -120,14 +128,15 @@ def generate_dashboard_html(
                 "title": title,
                 "date": date_str,
                 "category": category,  # 'framework' or 'harness'
+                "total_churn": total_churn,  # churn volume for filtering
                 "src_lines": cs.get("src_lines", 0),
                 "test_lines": cs.get("test_lines", 0),
                 "src_avg_loc": round(cs.get("src_avg_lines_per_module", 0.0), 1),
                 "test_avg_loc": round(cs.get("test_avg_lines_per_module", 0.0), 1),
                 "total_tools": row.get("total_tool_calls", 0),
                 "total_steps": row.get("total_steps", 0),
-                "lines_added": row.get("lines_added", 0),
-                "lines_deleted": row.get("lines_deleted", 0),
+                "lines_added": lines_add,
+                "lines_deleted": lines_del,
                 "net_lines": row.get("net_lines_changed", 0),
                 "read_write_ratio": round(row.get("read_to_write_ratio", 0.0), 1),
                 "re_edits": row.get("re_edited_files_count", 0),
@@ -201,31 +210,42 @@ def generate_dashboard_html(
             gap: 10px;
             color: var(--accent-cyan);
         }}
-        /* Filter Controls */
+        /* Dual Filter Toolbar */
         .filter-toolbar {{
             background: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: 10px;
-            padding: 12px 18px;
+            padding: 14px 18px;
             margin-bottom: 20px;
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
+            flex-direction: column;
             gap: 12px;
+        }}
+        .filter-row {{
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }}
+        .filter-label {{
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            min-width: 140px;
         }}
         .filter-buttons {{
             display: flex;
             gap: 8px;
             align-items: center;
+            flex-wrap: wrap;
         }}
         .btn-filter {{
             background: #0f172a;
             border: 1px solid var(--border-color);
             color: var(--text-secondary);
-            padding: 6px 14px;
+            padding: 5px 12px;
             border-radius: 6px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s ease;
@@ -239,9 +259,17 @@ def generate_dashboard_html(
             color: var(--accent-cyan);
             border-color: var(--accent-cyan);
         }}
+        .btn-filter.active-amber {{
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent-amber);
+            border-color: var(--accent-amber);
+        }}
         .filter-info {{
             font-size: 12px;
             color: var(--text-secondary);
+            border-top: 1px solid rgba(51, 65, 85, 0.6);
+            padding-top: 8px;
+            margin-top: 2px;
         }}
         .kpis {{
             display: grid;
@@ -412,16 +440,28 @@ def generate_dashboard_html(
         </div>
     </header>
 
-    <!-- Category Filter Toolbar -->
+    <!-- Dual Filter Toolbar -->
     <div class="filter-toolbar">
-        <div class="filter-buttons">
-            <span style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-right: 6px;">Filter nach Bereich:</span>
-            <button class="btn-filter active" data-filter="all" id="filter-all">Alle Tasks (<span id="count-all">0</span>)</button>
-            <button class="btn-filter" data-filter="framework" id="filter-framework">Nur Framework / Gameplay (<span id="count-framework">0</span>)</button>
-            <button class="btn-filter" data-filter="harness" id="filter-harness">Nur Harness & Tooling (<span id="count-harness">0</span>)</button>
+        <div class="filter-row">
+            <span class="filter-label">1. Bereich / Schicht:</span>
+            <div class="filter-buttons">
+                <button class="btn-filter active" data-category="all" id="cat-all">Alle Bereiche (<span id="count-cat-all">0</span>)</button>
+                <button class="btn-filter" data-category="framework" id="cat-framework">Nur Framework / Gameplay (<span id="count-cat-framework">0</span>)</button>
+                <button class="btn-filter" data-category="harness" id="cat-harness">Nur Harness & Tooling (<span id="count-cat-harness">0</span>)</button>
+            </div>
         </div>
+
+        <div class="filter-row">
+            <span class="filter-label">2. Churn-Volumen:</span>
+            <div class="filter-buttons">
+                <button class="btn-filter active-amber" data-churn="all" id="churn-all">Alle Churn-Größen (<span id="count-churn-all">0</span>)</button>
+                <button class="btn-filter" data-churn="micro" id="churn-micro">Micro-Tasks (< 100 Zeilen Churn) (<span id="count-churn-micro">0</span>)</button>
+                <button class="btn-filter" data-churn="major" id="churn-major">Major-Tasks (≥ 100 Zeilen Churn) (<span id="count-churn-major">0</span>)</button>
+            </div>
+        </div>
+
         <div class="filter-info" id="filterDescription">
-            Zeigt alle 114 Aufgaben chronologisch geordnet.
+            Filter aktiv: Alle Tasks (Gesamtsicht).
         </div>
     </div>
 
@@ -559,6 +599,7 @@ def generate_dashboard_html(
                         <th>Added</th>
                         <th>Deleted</th>
                         <th>Net</th>
+                        <th>Total Churn</th>
                         <th>Read/Write</th>
                         <th>Re-Edits</th>
                         <th>src LOC (Ø/Mod)</th>
@@ -576,16 +617,18 @@ def generate_dashboard_html(
         const rawPayload = {json_payload};
         const allTasks = rawPayload.tasks;
 
-        // Count categories
-        const countAll = allTasks.length;
-        const countFramework = allTasks.filter(t => t.category === 'framework').length;
-        const countHarness = allTasks.filter(t => t.category === 'harness').length;
+        // Static Category Counts
+        document.getElementById('count-cat-all').textContent = allTasks.length;
+        document.getElementById('count-cat-framework').textContent = allTasks.filter(t => t.category === 'framework').length;
+        document.getElementById('count-cat-harness').textContent = allTasks.filter(t => t.category === 'harness').length;
 
-        document.getElementById('count-all').textContent = countAll;
-        document.getElementById('count-framework').textContent = countFramework;
-        document.getElementById('count-harness').textContent = countHarness;
+        // Static Churn Counts
+        document.getElementById('count-churn-all').textContent = allTasks.length;
+        document.getElementById('count-churn-micro').textContent = allTasks.filter(t => t.total_churn < 100).length;
+        document.getElementById('count-churn-major').textContent = allTasks.filter(t => t.total_churn >= 100).length;
 
-        let activeFilter = 'all';
+        let activeCategory = 'all';
+        let activeChurn = 'all';
 
         // Chart styling defaults
         Chart.defaults.color = '#94a3b8';
@@ -600,27 +643,38 @@ def generate_dashboard_html(
         let chart1, chart2, chart3, chart4, chart5;
 
         function getFilteredTasks() {{
-            if (activeFilter === 'framework') {{
-                return allTasks.filter(t => t.category === 'framework');
-            }} else if (activeFilter === 'harness') {{
-                return allTasks.filter(t => t.category === 'harness');
-            }}
-            return allTasks;
+            return allTasks.filter(t => {{
+                // Category match
+                if (activeCategory === 'framework' && t.category !== 'framework') return false;
+                if (activeCategory === 'harness' && t.category !== 'harness') return false;
+
+                // Churn volume match
+                if (activeChurn === 'micro' && t.total_churn >= 100) return false;
+                if (activeChurn === 'major' && t.total_churn < 100) return false;
+
+                return true;
+            }});
+        }}
+
+        function updateFilterDescription(count) {{
+            const parts = [];
+            if (activeCategory === 'framework') parts.push('Bereich: Framework & Gameplay');
+            else if (activeCategory === 'harness') parts.push('Bereich: Harness & Tooling');
+            else parts.push('Bereich: Alle Bereiche');
+
+            if (activeChurn === 'micro') parts.push('Churn: Micro-Tasks (< 100 Zeilen)');
+            else if (activeChurn === 'major') parts.push('Churn: Major-Tasks (≥ 100 Zeilen)');
+            else parts.push('Churn: Alle Größen');
+
+            document.getElementById('filterDescription').textContent = 
+                `Filter aktiv: ${{parts.join(' | ')}} — Zeigt ${{count}} von ${{allTasks.length}} Aufgaben.`;
         }}
 
         function updateKPIs(tasks) {{
             const count = tasks.length;
             document.getElementById('kpiTasks').textContent = count;
-            if (activeFilter === 'framework') {{
-                document.getElementById('kpiTasksSub').textContent = `${{Math.round(count/countAll*100)}}% der Gesamttasks (Core Engine)`;
-                document.getElementById('filterDescription').textContent = 'Filter aktiv: Nur Framework & Engine Code (src/pacframework und funktionale Tests).';
-            }} else if (activeFilter === 'harness') {{
-                document.getElementById('kpiTasksSub').textContent = `${{Math.round(count/countAll*100)}}% der Gesamttasks (Meta Tooling)`;
-                document.getElementById('filterDescription').textContent = 'Filter aktiv: Nur Harness-Optimierungen (Skills, QA-Runner, Indexe, Richtlinien).';
-            }} else {{
-                document.getElementById('kpiTasksSub').textContent = '100% aller Tasks (Gesamtsicht)';
-                document.getElementById('filterDescription').textContent = 'Zeigt alle 114 Aufgaben chronologisch geordnet.';
-            }}
+            document.getElementById('kpiTasksSub').textContent = `${{Math.round(count / allTasks.length * 100)}}% aller Tasks`;
+            updateFilterDescription(count);
 
             if (count > 0) {{
                 const latest = tasks[tasks.length - 1];
@@ -639,6 +693,14 @@ def generate_dashboard_html(
 
                 const avgRW = Math.round(tasks.reduce((sum, t) => sum + t.read_write_ratio, 0) / count * 10) / 10;
                 document.getElementById('kpiRW').textContent = `${{avgRW}}:1`;
+            }} else {{
+                document.getElementById('kpiLOC').innerHTML = `0`;
+                document.getElementById('kpiLOCSub').textContent = `Keine Tasks`;
+                document.getElementById('kpiDensity').innerHTML = `0`;
+                document.getElementById('kpiDensitySub').textContent = `0`;
+                document.getElementById('kpiTools').textContent = `0`;
+                document.getElementById('kpiReEdits').innerHTML = `0`;
+                document.getElementById('kpiRW').textContent = `0:1`;
             }}
         }}
 
@@ -950,6 +1012,7 @@ def generate_dashboard_html(
                     <td style="color: #10b981;">+${{item.lines_added}}</td>
                     <td style="color: #ef4444;">-${{item.lines_deleted}}</td>
                     <td><span class="badge ${{netBadge}}">${{netStr}}</span></td>
+                    <td style="color: var(--text-secondary); font-weight: 600;">${{item.total_churn}}</td>
                     <td>${{item.read_write_ratio}}:1</td>
                     <td>${{item.re_edits > 10 ? `<span class="badge badge-red">${{item.re_edits}}</span>` : item.re_edits}}</td>
                     <td>${{item.src_lines}} (${{item.src_avg_loc}})</td>
@@ -960,12 +1023,22 @@ def generate_dashboard_html(
             }}
         }}
 
-        // Filter button click handlers
-        document.querySelectorAll('.btn-filter').forEach(btn => {{
+        // Category filter buttons
+        document.querySelectorAll('[data-category]').forEach(btn => {{
             btn.addEventListener('click', (e) => {{
-                document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('[data-category]').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                activeFilter = btn.getAttribute('data-filter');
+                activeCategory = btn.getAttribute('data-category');
+                initOrUpdateCharts();
+            }});
+        }});
+
+        // Churn filter buttons
+        document.querySelectorAll('[data-churn]').forEach(btn => {{
+            btn.addEventListener('click', (e) => {{
+                document.querySelectorAll('[data-churn]').forEach(b => b.classList.remove('active-amber'));
+                btn.classList.add('active-amber');
+                activeChurn = btn.getAttribute('data-churn');
                 initOrUpdateCharts();
             }});
         }});
