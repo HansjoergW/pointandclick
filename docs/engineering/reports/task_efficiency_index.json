@@ -12752,5 +12752,119 @@
     "task_title": "Actionable Failure Messages for Core Compliance Tests & Dedicated Compliance QA Output Parsing",
     "commit_hash": "da155125892b89657037d5a0025ad6fcb7567c7f",
     "commit_timestamp": "2026-10-02T16:44:57+02:00"
+  },
+  "TASK-145": {
+    "task_id": "TASK-145",
+    "total_steps": 251,
+    "user_turns": 8,
+    "planner_turns": 124,
+    "total_tool_calls": 110,
+    "tool_frequencies": {
+      "view_file": 42,
+      "run_command": 36,
+      "list_dir": 2,
+      "replace_file_content": 16,
+      "read_url_content": 1,
+      "write_to_file": 10,
+      "grep_search": 3
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/skills/test_analyze_task_efficiency.py",
+        "inspection_count": 18
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-145-provision-arcade-3-agent-guide-skill.md",
+        "inspection_count": 4
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/scripts/log_parser.py",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/AGENTS.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/arcade-guide/scripts/inspect_arcade.py",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-145-provision-arcade-3-agent-guide-skill.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-144-actionable-failure-messages-for-compliance-tests.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-143-implement-visual-scene-editor-subsystem-architecture-and-phase-1-mvp.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-141-extend-task-efficiency-metrics-with-code-churn.md",
+        "inspection_count": 1
+      }
+    ],
+    "failed_commands_count": 5,
+    "orientation_tool_calls_before_first_edit": 16,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "review-task": 1,
+      "skill-creator": 1,
+      "implement-task": 1,
+      "analyze-task-efficiency": 3,
+      "arcade-guide": 2,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_code_index.py": 2,
+      "update_test_index.py": 2,
+      "inspect_arcade.py": 3
+    },
+    "ast_inspection_count": 0,
+    "ast_to_view_ratio": 0.0,
+    "targeted_inspection_ratio": 0.0,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (18x on 'test_analyze_task_efficiency.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (4x on 'TASK-145-provision-arcade-3-agent-guide-skill.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (16 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Multiple failed commands detected (5 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+      "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Extensive file inspections (42 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 775,
+    "lines_deleted": 247,
+    "net_lines_changed": 528,
+    "modified_files_count": 13,
+    "inspected_lines_count": 1855,
+    "read_to_write_ratio": 1.8,
+    "effort_to_churn_ratio": 10.8,
+    "re_edited_files_count": 5,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 155,
+      "src_lines": 17647,
+      "src_avg_lines_per_module": 113.9,
+      "test_files": 147,
+      "test_lines": 12624,
+      "test_avg_lines_per_module": 85.9,
+      "total_code_lines": 30271,
+      "test_to_code_ratio": 0.72
+    },
+    "task_title": "Provision Arcade 3.x Agent Guide Skill & Dynamic API Inspector",
+    "commit_hash": "a44b8cba5800690e0906acd3c078c30550c20a22",
+    "commit_timestamp": "2026-10-02T17:15:58+02:00"
   }
 }
