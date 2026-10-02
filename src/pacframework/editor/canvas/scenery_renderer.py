@@ -82,16 +82,22 @@ class SceneryLayerRenderer:
             return
         self._draw_texture(texture=self._fg_texture, camera=camera)
 
-    @staticmethod
-    def _draw_texture(*, texture: arcade.Texture, camera: "EditorCamera") -> None:
-        """Render a single texture anchored at world (0, 0) bottom-left."""
-        tex_w = texture.width
-        tex_h = texture.height
-        center_wx = tex_w / 2.0
-        center_wy = tex_h / 2.0
+    def _get_target_dimensions(self, *, texture: arcade.Texture) -> tuple[float, float]:
+        """Determine target world width and height for a layer texture."""
+        bounds = self._context.scene.scenery.world_bounds
+        if bounds is not None and bounds.width > 0 and bounds.height > 0:
+            return float(bounds.width), float(bounds.height)
+        # Default virtual design resolution of the game world (640x360)
+        return 640.0, 360.0
+
+    def _draw_texture(self, *, texture: arcade.Texture, camera: "EditorCamera") -> None:
+        """Render a single texture scaled to target world dimensions anchored at (0, 0)."""
+        target_w, target_h = self._get_target_dimensions(texture=texture)
+        center_wx = target_w / 2.0
+        center_wy = target_h / 2.0
         screen_cx, screen_cy = camera.world_to_screen(world_x=center_wx, world_y=center_wy)
-        scaled_w = tex_w * camera.zoom
-        scaled_h = tex_h * camera.zoom
+        scaled_w = target_w * camera.zoom
+        scaled_h = target_h * camera.zoom
         arcade.draw_texture_rect(
             texture=texture,
             rect=arcade.XYWH(screen_cx, screen_cy, scaled_w, scaled_h),

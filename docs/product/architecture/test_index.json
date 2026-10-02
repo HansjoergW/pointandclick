@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-02T16:27:49.248409+00:00",
+  "generated_at": "2026-10-02T16:42:07.126420+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1672,7 +1672,7 @@
     "tests/functional/unit/pacframework/editor/canvas/test_scenery_renderer.py": {
       "summary": "Unit tests for SceneryLayerRenderer.",
       "category": "unit",
-      "hash": "sha256:8db50544f036fffadec2c9564dea0967acc6f66fae99f93da521f26e983ab167",
+      "hash": "sha256:3f7ca6e1386e8c6c83e2da11bf36254569a160b06a415f44047d6ccf9b6630b0",
       "compliance_rules": [],
       "test_cases": [
         "test_scenery_layer_renderer_empty_scene",

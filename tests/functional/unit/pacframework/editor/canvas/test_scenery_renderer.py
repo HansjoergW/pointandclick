@@ -47,6 +47,10 @@ def test_scenery_layer_renderer_resolution_and_draw(mock_context: EditorContext)
         with patch("arcade.draw_texture_rect") as mock_draw:
             renderer.draw_background(camera=camera)
             assert mock_draw.call_count == 1
+            # Default fallback 640x360
+            rect_arg = mock_draw.call_args[1]["rect"]
+            assert rect_arg.width == 640.0
+            assert rect_arg.height == 360.0
 
             renderer.draw_foreground(camera=camera)
             assert mock_draw.call_count == 2
