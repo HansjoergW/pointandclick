@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-02T14:25:01.486103+00:00",
+  "generated_at": "2026-10-02T14:40:28.147033+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -164,7 +164,7 @@
     "tests/compliance/code/test_docstring_completeness.py": {
       "summary": "Compliance test for CDE-PYT-016: Google-Style Docstring Completeness.",
       "category": "compliance",
-      "hash": "sha256:c8261da3f6ab5253bf3a64b24160c0139d30b323b51e5d495c15c1bb130cb452",
+      "hash": "sha256:40d779c2e9edaf8fffe289b842e61d80639e301853f96727e143033ffa6988d7",
       "compliance_rules": [
         "CDE-PYT-016-C-01"
       ],
@@ -197,7 +197,7 @@
     "tests/compliance/code/test_keyword_only_calls.py": {
       "summary": "Compliance tests for keyword-only argument invocations across the codebase.",
       "category": "compliance",
-      "hash": "sha256:adfbbca8913de8279f8b3ce770d807ed88bbc2211e8122e68f73dcfa9a52b8dc",
+      "hash": "sha256:e90c622f2b111448a72d1669dfc193c91ea55b0af0900b9d8d8ba54bfba16152",
       "compliance_rules": [
         "CDE-PYT-007-C-02"
       ],
@@ -265,7 +265,7 @@
     "tests/compliance/code/test_parameter_encapsulation.py": {
       "summary": "Compliance tests for Geometric and Positional Parameter Encapsulation (CDE-PYT-008).",
       "category": "compliance",
-      "hash": "sha256:6ac5a52e5ec34fdd89f5d08e0d952f2ffa9f09a36cd86948ad937949ee5be8fa",
+      "hash": "sha256:78fa2844627fbbaa29d26b17d326afba4ef9b1e225bb5f971cdc127deb099bb7",
       "compliance_rules": [
         "CDE-PYT-008-C-01"
       ],
@@ -2315,13 +2315,15 @@
     "tests/scripts/test_run_qa.py": {
       "summary": "Unit tests for run_qa.py output parsers, CheckResult data model, and runner flags.",
       "category": "scripts",
-      "hash": "sha256:c507b7f6600425e0d644a6cbc55ff9e275806b23fb03fe8644594a99abd098da",
+      "hash": "sha256:a16feef28fb3b5248195552d2d67551343ca2e49822cd27e1a3f51d7a784470e",
       "compliance_rules": [],
       "test_cases": [
         "test_check_result_defaults",
         "test_parse_coverage_output_below_threshold",
         "test_parse_pyright_output_clean",
         "test_parse_pyright_output_errors",
+        "test_parse_pytest_compliance_output_extracts_rules_and_actions",
+        "test_parse_pytest_functional_and_alias",
         "test_parse_pytest_output_clean",
         "test_parse_pytest_output_failures",
         "test_parse_ruff_output_empty_or_clean",

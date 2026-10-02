@@ -240,8 +240,11 @@ class PositionalCallChecker(ast.NodeVisitor):
         # If positional arguments are passed and it's not whitelisted
         if node.args and func_name not in ALLOWED_BUILTINS and func_name not in ALLOWED_METHODS:
             self.errors.append(
-                f"{self.file_path}:{node.lineno}: Call to '{func_name}' uses "
-                f"{len(node.args)} positional argument(s). Please use keyword arguments."
+                f"[CDE-PYT-007] {self.file_path}:{node.lineno} in call to '{func_name}'\n"
+                f"  Problem: Call uses {len(node.args)} positional arg(s). Guideline mandates keyword-only calls.\n"
+                f"  Fix: Pass arguments with explicit keyword names (e.g. {func_name}(arg_name=...)).\n"
+                f"       If '{func_name}' is a third-party method (e.g. Arcade, PIL) without keyword support,\n"
+                f"       add '{func_name}' to ALLOWED_METHODS in 'tests/compliance/code/test_keyword_only_calls.py'."
             )
 
         self.generic_visit(node)
@@ -261,4 +264,4 @@ def test_all_calls_use_keyword_arguments() -> None:
         except SyntaxError as e:
             all_errors.append(f"Syntax error in {py_file}: {e}")
 
-    assert not all_errors, "Found positional call violations:\n" + "\n".join(all_errors[:50])
+    assert not all_errors, "Found positional call violations:\n\n" + "\n\n".join(all_errors[:50])

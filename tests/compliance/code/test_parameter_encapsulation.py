@@ -58,8 +58,11 @@ class ParameterEncapsulationChecker(ast.NodeVisitor):
         for pair, msg in FORBIDDEN_PARAM_PAIRS:
             if pair.issubset(param_names):
                 self.errors.append(
-                    f"{self.file_path}:{node.lineno}: Function '{node.name}' has unencapsulated parameters "
-                    f"{sorted(pair)}. {msg} (Rule CDE-PYT-008)."
+                    f"[CDE-PYT-008] {self.file_path}:{node.lineno} in '{node.name}'\n"
+                    f"  Problem: Function has unencapsulated parameters {sorted(pair)}.\n"
+                    f"  Fix: {msg}. If this signature is an overridden third-party / Arcade handler,\n"
+                    f"       add '{node.name}' to EXCLUDED_FUNCTION_NAMES in\n"
+                    f"       'tests/compliance/code/test_parameter_encapsulation.py'."
                 )
 
 
@@ -77,4 +80,4 @@ def test_geometric_and_positional_parameter_encapsulation() -> None:
         except SyntaxError as e:
             all_errors.append(f"Syntax error in {py_file}: {e}")
 
-    assert not all_errors, "Found parameter encapsulation violations:\n" + "\n".join(all_errors[:50])
+    assert not all_errors, "Found parameter encapsulation violations:\n\n" + "\n\n".join(all_errors[:50])
