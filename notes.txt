@@ -5,19 +5,13 @@ next steps:
 
 - Featureübersicht
 
-- brauchen wir noch tests, die prüfen, ob tools richtig konfigurert sind, so dass die entsprechenden Guidlines wriklich geprüft werden?
-
-- wir müssten eventuell noch reine "Optimierungs" Task aus der Grafik ausblenden könnnen, weil bei diesem Code kein Index /AST Parser existiert.
-
-- warum muss test_docstring_completness so oft konsultiert werden? müssen wir hier besseren output erzeugen, damit klar ist, was gemacht werden soll?
-  ist das bei anderen compliance tests auch noch der Fall? tets_parameter_encapsulation.py? test_keyword_only_calls.py, ...
-
-- arcade docu / skill um besser arcade zu  unterstützen.
-
+- compliance tests mit autofix wenn möglich
+  -> ziel: keine unnötigen tokens verschwenden
 - editor
-  -> ctrl-z
-  -> hotkeys anzeigen
-  -> einausschalten von background grafik, layers, etc.
+  -> [PLANNED: TASK-146] ctrl-z (Undo/Redo CommandHistory)
+  -> [PLANNED: TASK-146] hotkeys anzeigen (F1 / ? Overlay)
+  -> [PLANNED: TASK-146] einausschalten von background grafik, layers, etc. (LayerVisibility B/F/W/H/G)
+  -> [PLANNED: TASK-146] In-Engine Debug Play Simulation (F5 / Esc, Headless HUD)
 
 Sonst:
 
