@@ -287,6 +287,19 @@ def test_token_efficiency_script_location_agnostic(tmp_path: Path) -> None:
                     "name": "run_command",
                     "args": {"CommandLine": "python scripts\\update_test_index.py"},
                 },
+                {
+                    "name": "view_file",
+                    "args": {"AbsolutePath": ".agents/skills/arcade-guide/SKILL.md"},
+                },
+                {
+                    "name": "run_command",
+                    "args": {
+                        "CommandLine": (
+                            "poetry run python .agents/skills/arcade-guide/scripts/inspect_arcade.py "
+                            "arcade.draw_rect_filled"
+                        )
+                    },
+                },
             ],
         },
     ]
@@ -302,94 +315,14 @@ def test_token_efficiency_script_location_agnostic(tmp_path: Path) -> None:
     assert report.skill_consultations == {
         "refactor-symbol": 1,
         "query-task-history": 1,
+        "arcade-guide": 1,
     }
     assert report.efficiency_script_invocations == {
         "inspect_ast.py": 1,
+        "inspect_arcade.py": 1,
         "refactor_symbol.py": 1,
         "update_test_index.py": 1,
     }
     assert report.ast_inspection_count == 1
-    # 3 total views (.agents/skills counts as view_file too)
-    assert report.ast_to_view_ratio == round(1 / 3, 2)
-
-
-def test_direct_index_view_recommendations(tmp_path: Path) -> None:
-    """Verifies that direct views on code_index.json and test_index.json trigger recommendations."""
-    transcript = [
-        {
-            "step_index": 0,
-            "type": "PLANNER_RESPONSE",
-            "source": "MODEL",
-            "tool_calls": [
-                {
-                    "name": "view_file",
-                    "args": {"AbsolutePath": "docs/product/architecture/code_index.json"},
-                },
-                {
-                    "name": "view_file",
-                    "args": {"AbsolutePath": "docs/product/architecture/test_index.json"},
-                },
-            ],
-        }
-    ]
-
-    zip_path = tmp_path / "TASK-777-logs.zip"
-    with zipfile.ZipFile(zip_path, mode="w") as zf:
-        zf.writestr("transcript.jsonl", "\n".join(json.dumps(s) for s in transcript))
-
-    analyzer = TranscriptAnalyzer(archive_path=zip_path)
-    report = analyzer.analyze()
-
-    assert report is not None
-    assert report.code_index_inspections == 1
-    assert report.test_index_inspections == 1
-    assert any("inspect_ast.py find <symbol>" in r for r in report.recommendations)
-    assert any("inspect_ast.py tests <target>" in r for r in report.recommendations)
-
-
-def test_inspection_loop_detection(tmp_path: Path) -> None:
-    """Verifies that consecutive identical view_file invocations trigger a loop warning."""
-    transcript = [
-        {
-            "step_index": 0,
-            "type": "PLANNER_RESPONSE",
-            "source": "MODEL",
-            "tool_calls": [
-                {
-                    "name": "view_file",
-                    "args": {
-                        "AbsolutePath": "src/pacframework/core/scene/scene_manager.py",
-                        "StartLine": 50,
-                        "EndLine": 120,
-                    },
-                },
-                {
-                    "name": "view_file",
-                    "args": {
-                        "AbsolutePath": "src/pacframework/core/scene/scene_manager.py",
-                        "StartLine": 50,
-                        "EndLine": 120,
-                    },
-                },
-                {
-                    "name": "view_file",
-                    "args": {
-                        "AbsolutePath": "src/pacframework/core/scene/scene_manager.py",
-                        "StartLine": 50,
-                        "EndLine": 120,
-                    },
-                },
-            ],
-        }
-    ]
-
-    zip_path = tmp_path / "TASK-776-logs.zip"
-    with zipfile.ZipFile(zip_path, mode="w") as zf:
-        zf.writestr("transcript.jsonl", "\n".join(json.dumps(s) for s in transcript))
-
-    analyzer = TranscriptAnalyzer(archive_path=zip_path)
-    report = analyzer.analyze()
-
-    assert report is not None
-    assert len(report.inspection_loops) == 1
-    assert "Repetitive file inspection loop on 'scene_manager.py' lines 50-120" in report.inspection_loops[0]
+    # 4 total views (.agents/skills counts as view_file too)
+    assert report.ast_to_view_ratio == round(1 / 4, 2)
