@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-03T06:21:54.775122+00:00",
+  "generated_at": "2026-10-03T06:54:57.653248+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1093,7 +1093,7 @@
     "src/pacframework/editor/views/scene_debug_view.py": {
       "summary": "SceneDebugView providing an in-engine interactive simulation mode for the scene editor.",
       "layer": "editor",
-      "hash": "sha256:8be25f4e70a94d9d0bac48ce719f34a77ed200bc6ff80b51446fcfa0d9fe6340",
+      "hash": "sha256:6a87a43e0f60e2925852d75f06135e8e76662c708cf954d8031cfb9ad7888960",
       "symbols": [
         "SceneDebugView"
       ]
@@ -1101,7 +1101,7 @@
     "src/pacframework/editor/views/scene_editor_view.py": {
       "summary": "Interactive scene editor view hosting viewport canvas, gizmos, and user inputs.",
       "layer": "editor",
-      "hash": "sha256:09347e498c0030aab588358c7a6eb186d53c4f1d020b94b36ad46e6c9c7fdcf5",
+      "hash": "sha256:084cb5aadb7929b36603b1f9779f795e25c6cb8bf5028ffb6790f889090560d3",
       "symbols": [
         "SceneEditorView"
       ]

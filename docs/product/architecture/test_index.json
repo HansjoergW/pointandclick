@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-03T06:17:59.640157+00:00",
+  "generated_at": "2026-10-03T06:54:58.299356+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1781,7 +1781,7 @@
     "tests/functional/unit/pacframework/editor/views/test_scene_debug_view.py": {
       "summary": "Unit tests for SceneDebugView.",
       "category": "unit",
-      "hash": "sha256:f9ffb9f454ce689418c29ba95a5a600c6a68cc1f431641aa01e4b6221c27cc34",
+      "hash": "sha256:afddd7649d445d4a57fe97a93158d31884cd97f2c2e243032281fd4e03f8293e",
       "compliance_rules": [],
       "test_cases": [
         "test_game_config",
