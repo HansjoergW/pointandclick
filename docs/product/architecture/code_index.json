@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-03T07:56:01.054554+00:00",
+  "generated_at": "2026-10-03T16:14:49.458618+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1309,6 +1309,22 @@
         "WindowLifecycleCoordinator"
       ]
     },
+    "src/pacframework/presentation/interactions/scene_interaction_handler.py": {
+      "summary": "Scene Interaction Handler.",
+      "layer": "presentation",
+      "hash": "sha256:b448070c49ce7e9b2e05b1f3195868ee632a876a721c309a848eb74f7607670a",
+      "symbols": [
+        "SceneInteractionHandler"
+      ]
+    },
+    "src/pacframework/presentation/rendering/parallax_scenery_renderer.py": {
+      "summary": "Parallax Scenery Renderer.",
+      "layer": "presentation",
+      "hash": "sha256:d7ec963b4fe55d6e996dd6fe7f4515d2cb1166d30c0c41f64535733883d319eb",
+      "symbols": [
+        "ParallaxSceneryRenderer"
+      ]
+    },
     "src/pacframework/presentation/ui/__init__.py": {
       "summary": "UI Framework package.",
       "layer": "presentation",
@@ -1450,7 +1466,7 @@
     "src/pacframework/presentation/ui/scene_section.py": {
       "summary": "Scene Section — Manages scene rendering and interaction within an Arcade View.",
       "layer": "presentation",
-      "hash": "sha256:9d3495456a63692bc22ad41d894cbdbfa7e241ef6089492f17c8711814634c54",
+      "hash": "sha256:13b195e7b1685ba1f890a5f750031016e928b24346725d6e3e7b7401278e1080",
       "symbols": [
         "SceneSection"
       ]

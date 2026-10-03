@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-03T07:51:38.270868+00:00",
+  "generated_at": "2026-10-03T16:13:03.709680+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1968,6 +1968,38 @@
         "test_window_lifecycle_coordinator_pause_toggle_close",
         "test_window_lifecycle_coordinator_pause_toggle_open",
         "test_window_lifecycle_coordinator_quit"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/interactions/test_scene_interaction_handler.py": {
+      "summary": "Unit tests for SceneInteractionHandler.",
+      "category": "unit",
+      "hash": "sha256:20cb7eb4203dfe8a8feb39887c049e4e27e4b22a9c4e593fef78aca450d904ad",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestSceneInteractionHandler",
+        "TestSceneInteractionHandler.test_handle_mouse_press_on_hotspot_triggers_walk_and_event",
+        "TestSceneInteractionHandler.test_handle_mouse_press_on_unwalkable_area",
+        "TestSceneInteractionHandler.test_handle_mouse_press_on_walkable_area",
+        "test_handle_mouse_press_on_hotspot_triggers_walk_and_event",
+        "test_handle_mouse_press_on_unwalkable_area",
+        "test_handle_mouse_press_on_walkable_area"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py": {
+      "summary": "Unit tests for ParallaxSceneryRenderer.",
+      "category": "unit",
+      "hash": "sha256:2dee4cad0d5fee7107ca021434ece9a5402cba2d3204e702f10ce17718b73600",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestParallaxSceneryRenderer",
+        "TestParallaxSceneryRenderer.test_draw_background_and_foreground",
+        "TestParallaxSceneryRenderer.test_draw_layers_with_filter_and_mock_window",
+        "TestParallaxSceneryRenderer.test_load_scene_textures_and_clear",
+        "TestParallaxSceneryRenderer.test_resolve_texture_existing_and_missing",
+        "test_draw_background_and_foreground",
+        "test_draw_layers_with_filter_and_mock_window",
+        "test_load_scene_textures_and_clear",
+        "test_resolve_texture_existing_and_missing"
       ]
     },
     "tests/functional/unit/pacframework/presentation/test_camera_controller.py": {
