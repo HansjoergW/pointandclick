@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-03T06:54:57.653248+00:00",
+  "generated_at": "2026-10-03T07:56:01.054554+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1074,12 +1074,24 @@
       ]
     },
     "src/pacframework/editor/ui/dialogs/scene_picker_dialog.py": {
-      "summary": "ScenePickerDialog modal overlay enabling fast scene search, filtering, and selection.",
+      "summary": "ScenePickerDialog modal overlay enabling fast scene search, filtering, and selection using arcade.gui.",
       "layer": "editor",
-      "hash": "sha256:557bb05582523d5b4fd65b1ac247a8b4c334383481cfe234c90406bb5ed7d722",
+      "hash": "sha256:efac0cb40516c7f0d6859acbea934d3fd2bab8a9d0ce1a5ae55c5814a515fb5d",
       "symbols": [
         "ScenePickerDialog"
       ]
+    },
+    "src/pacframework/editor/ui/dialogs/scene_picker_dialog_builder.py": {
+      "summary": "UI layout and widget construction helper for ScenePickerDialog.",
+      "layer": "editor",
+      "hash": "sha256:ccdbc6bc787edae44ec264ab6156436c5c54b14ebe9b4ce53d7dc389c7f3d1e5",
+      "symbols": []
+    },
+    "src/pacframework/editor/ui/dialogs/scene_picker_dialog_styles.py": {
+      "summary": "UI styles and color definitions for ScenePickerDialog widgets.",
+      "layer": "editor",
+      "hash": "sha256:c40cb3d09c1f0ddb4ce43a10a9f5a8e66847f9306f6b308980194e76c9ea9c24",
+      "symbols": []
     },
     "src/pacframework/editor/views/__init__.py": {
       "summary": "Views package for editor arcade interface.",
@@ -1101,7 +1113,7 @@
     "src/pacframework/editor/views/scene_editor_view.py": {
       "summary": "Interactive scene editor view hosting viewport canvas, gizmos, and user inputs.",
       "layer": "editor",
-      "hash": "sha256:084cb5aadb7929b36603b1f9779f795e25c6cb8bf5028ffb6790f889090560d3",
+      "hash": "sha256:44f67ee1b62f7a9ca03f580903b9c909ea34f6e94b7745bebd88a6394412cf5d",
       "symbols": [
         "SceneEditorView"
       ]

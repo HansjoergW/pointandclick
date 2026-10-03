@@ -1,14 +1,41 @@
-"""ScenePickerDialog modal overlay enabling fast scene search, filtering, and selection."""
+"""ScenePickerDialog modal overlay enabling fast scene search, filtering, and selection using arcade.gui."""
 
+import contextlib
 from collections.abc import Callable
 from pathlib import Path
 
 import arcade
+import arcade.gui
+from arcade.types.color import Color
 from arcade.types.rect import XYWH
+
+from pacframework.editor.ui.dialogs.scene_picker_dialog_builder import (
+    _create_dialog_layout,
+    _find_clicked_item_index,
+    _populate_scene_items,
+)
+
+
+def _ensure_active_window(*, window: arcade.Window | None = None) -> arcade.Window:
+    """Ensure an active Arcade window exists (creating headless window if necessary)."""
+    try:
+        return arcade.get_window()
+    except (RuntimeError, TypeError):
+        pass
+    try:
+        return arcade.open_window(width=1280, height=720, window_title="PAC Headless Window", visible=False)
+    except Exception:
+        if window is not None:
+            return window
+        raise
 
 
 class ScenePickerDialog:
-    """Modal overlay dialog displaying project scenes with text-based filtering."""
+    """Modal overlay dialog displaying project scenes with arcade.gui components."""
+
+    ITEM_HEIGHT: float = 30.0
+    DIALOG_WIDTH: int = 640
+    DIALOG_HEIGHT: int = 480
 
     def __init__(
         self,
@@ -16,19 +43,59 @@ class ScenePickerDialog:
         scenes: list[tuple[str, Path]] | None = None,
         on_scene_selected: Callable[[Path], None] | None = None,
         visible: bool = False,
+        window: arcade.Window | None = None,
+        ui_manager: arcade.gui.UIManager | None = None,
     ) -> None:
-        """Initialize ScenePickerDialog.
+        """Initialize ScenePickerDialog with arcade.gui widgets.
 
         Args:
             scenes: Initial list of (scene_id, file_path) pairs.
             on_scene_selected: Optional callback invoked when a scene is confirmed.
             visible: Whether the dialog is initially visible.
+            window: Optional Arcade Window instance.
+            ui_manager: Optional pre-configured UIManager.
         """
         self._scenes: list[tuple[str, Path]] = scenes or []
         self._on_scene_selected = on_scene_selected
-        self._visible = visible
+        self._visible: bool = False
         self._query: str = ""
         self._selected_index: int = 0
+
+        active_win = _ensure_active_window(window=window)
+        self._window = active_win
+        if ui_manager is not None:
+            self._ui_manager = ui_manager
+        else:
+            try:
+                self._ui_manager = arcade.gui.UIManager(window=active_win)
+            except (RuntimeError, TypeError):
+                self._ui_manager = arcade.gui.UIManager()
+
+        (
+            self._root_layout,
+            self._dialog_box,
+            self._search_input,
+            self._items_box,
+            self._footer_layout,
+        ) = _create_dialog_layout(
+            dialog_width=self.DIALOG_WIDTH,
+            on_search_changed=self._on_search_text_changed,
+            on_confirm=self.confirm_selection,
+            on_cancel=self.hide,
+        )
+
+        with contextlib.suppress(Exception):
+            self._ui_manager.add(self._root_layout)
+
+        self._rebuild_items_list()
+
+        if visible:
+            self.show()
+
+    @property
+    def ui_manager(self) -> arcade.gui.UIManager:
+        """The underlying arcade.gui.UIManager."""
+        return self._ui_manager
 
     @property
     def is_visible(self) -> bool:
@@ -61,6 +128,7 @@ class ScenePickerDialog:
         """
         self._scenes = scenes
         self._selected_index = 0
+        self._rebuild_items_list()
 
     def show(self, *, scenes: list[tuple[str, Path]] | None = None) -> None:
         """Open the dialog, optionally updating the scenes list.
@@ -73,12 +141,28 @@ class ScenePickerDialog:
         self._visible = True
         self._query = ""
         self._selected_index = 0
+        self._search_input.text = ""
+        self._rebuild_items_list()
+
+        with contextlib.suppress(Exception):
+            self._ui_manager.enable()
+
+        with contextlib.suppress(Exception):
+            self._search_input.activate()
 
     def hide(self) -> None:
-        """Close the dialog."""
+        """Close the dialog and disable the UIManager."""
         self._visible = False
         self._query = ""
         self._selected_index = 0
+        self._search_input.text = ""
+        self._rebuild_items_list()
+
+        with contextlib.suppress(Exception):
+            self._search_input.deactivate()
+
+        with contextlib.suppress(Exception):
+            self._ui_manager.disable()
 
     def on_text(self, *, text: str) -> bool:
         """Handle character input for the filter query.
@@ -91,24 +175,17 @@ class ScenePickerDialog:
         """
         if not self._visible:
             return False
-        # Filter out control characters
         printable = "".join(c for c in text if c.isprintable())
         if printable:
             self._query += printable
+            self._search_input.text = self._query
             self._clamp_selected_index()
+            self._rebuild_items_list()
             return True
         return False
 
     def on_key_press(self, *, symbol: int, modifiers: int) -> bool:
-        """Handle navigation, deletion, confirmation, and dismissal keys.
-
-        Args:
-            symbol: Virtual key code.
-            modifiers: Active modifier keys.
-
-        Returns:
-            True if consumed by the dialog.
-        """
+        """Handle navigation, deletion, confirmation, and dismissal keys."""
         if not self._visible:
             return False
 
@@ -119,7 +196,9 @@ class ScenePickerDialog:
         if symbol == arcade.key.BACKSPACE:
             if self._query:
                 self._query = self._query[:-1]
+                self._search_input.text = self._query
                 self._clamp_selected_index()
+                self._rebuild_items_list()
             return True
 
         filtered = self.filtered_scenes
@@ -128,10 +207,12 @@ class ScenePickerDialog:
 
         if symbol in (arcade.key.UP, arcade.key.K):
             self._selected_index = (self._selected_index - 1) % len(filtered)
+            self._rebuild_items_list()
             return True
 
         if symbol in (arcade.key.DOWN, arcade.key.J):
             self._selected_index = (self._selected_index + 1) % len(filtered)
+            self._rebuild_items_list()
             return True
 
         if symbol in (arcade.key.ENTER, arcade.key.NUM_ENTER):
@@ -141,17 +222,7 @@ class ScenePickerDialog:
         return True
 
     def on_mouse_scroll(self, *, x: float, y: float, scroll_x: float, scroll_y: float) -> bool:
-        """Handle mouse wheel scrolling through filtered scenes list.
-
-        Args:
-            x: Screen mouse X coordinate.
-            y: Screen mouse Y coordinate.
-            scroll_x: Horizontal wheel movement.
-            scroll_y: Vertical wheel movement delta.
-
-        Returns:
-            True if scroll was consumed by the dialog.
-        """
+        """Handle mouse wheel scrolling through filtered scenes list."""
         if not self._visible:
             return False
         filtered = self.filtered_scenes
@@ -159,8 +230,10 @@ class ScenePickerDialog:
             return True
         if scroll_y > 0:
             self._selected_index = max(0, self._selected_index - 1)
+            self._rebuild_items_list()
         elif scroll_y < 0:
             self._selected_index = min(len(filtered) - 1, self._selected_index + 1)
+            self._rebuild_items_list()
         return True
 
     def on_mouse_press(
@@ -189,14 +262,14 @@ class ScenePickerDialog:
         if not self._visible:
             return False
 
-        dialog_w = min(680.0, screen_width - 40.0)
-        dialog_h = min(480.0, screen_height - 60.0)
+        dialog_w = min(float(self.DIALOG_WIDTH), screen_width - 40.0)
+        dialog_h = min(float(self.DIALOG_HEIGHT), screen_height - 60.0)
         center_x = screen_width / 2.0
         center_y = screen_height / 2.0
         half_w = dialog_w / 2.0
         half_h = dialog_h / 2.0
 
-        # Click outside dialog: close dialog
+        # Click outside modal dialog box: dismiss
         if x < center_x - half_w or x > center_x + half_w or y < center_y - half_h or y > center_y + half_h:
             self.hide()
             return True
@@ -204,36 +277,66 @@ class ScenePickerDialog:
         if button != arcade.MOUSE_BUTTON_LEFT:
             return True
 
-        title_y = center_y + half_h - 28.0
-        search_box_y = title_y - 34.0
-        list_top_y = search_box_y - 28.0
-        item_height = 26.0
-        max_visible_items = max(1, int((list_top_y - (center_y - half_h + 20.0)) / item_height))
-
-        filtered = self.filtered_scenes
-        if not filtered:
-            return True
-
-        start_idx = 0
-        if self._selected_index >= max_visible_items:
-            start_idx = self._selected_index - max_visible_items + 1
-
-        num_displayed = min(max_visible_items, len(filtered) - start_idx)
-        for i in range(num_displayed):
-            curr_idx = start_idx + i
-            item_y = list_top_y - (i * item_height) - 10.0
-            item_bottom = item_y - 4.0
-            item_top = item_y + item_height - 4.0
-
-            if item_bottom <= y <= item_top and (center_x - half_w + 20.0) <= x <= (center_x + half_w - 20.0):
-                if self._selected_index == curr_idx:
-                    # Clicking already selected item confirms it
-                    self.confirm_selection()
-                else:
-                    self._selected_index = curr_idx
+        # Dispatch click to UIManager widgets
+        with contextlib.suppress(Exception):
+            consumed = self._ui_manager.on_mouse_press(int(x), int(y), button, modifiers)
+            if consumed:
                 return True
 
+        # Check item list buttons fallback
+        hit_idx = _find_clicked_item_index(
+            x=x,
+            y=y,
+            center_x=center_x,
+            center_y=center_y,
+            half_w=half_w,
+            half_h=half_h,
+            filtered_count=len(self.filtered_scenes),
+            selected_index=self._selected_index,
+            item_height=self.ITEM_HEIGHT,
+        )
+        if hit_idx is not None:
+            if self._selected_index == hit_idx:
+                self.confirm_selection()
+            else:
+                self._selected_index = hit_idx
+                self._rebuild_items_list()
         return True
+
+    def on_mouse_release(
+        self,
+        *,
+        x: float,
+        y: float,
+        button: int,
+        modifiers: int,
+    ) -> bool:
+        """Handle mouse release within the dialog.
+
+        Args:
+            x: Screen mouse X coordinate.
+            y: Screen mouse Y coordinate.
+            button: Clicked mouse button.
+            modifiers: Key modifiers.
+
+        Returns:
+            True if consumed by the modal dialog.
+        """
+        if not self._visible:
+            return False
+        with contextlib.suppress(Exception):
+            self._ui_manager.on_mouse_release(int(x), int(y), button, modifiers)
+        return True
+
+    def on_resize(self, *, width: int, height: int) -> None:
+        """Resize UIManager surfaces on window resize.
+
+        Args:
+            width: New width in pixels.
+            height: New height in pixels.
+        """
+        with contextlib.suppress(Exception):
+            self._ui_manager.on_resize(width, height)
 
     def confirm_selection(self) -> None:
         """Confirm the currently selected scene and invoke callback."""
@@ -251,6 +354,28 @@ class ScenePickerDialog:
         elif self._selected_index >= len(filtered):
             self._selected_index = len(filtered) - 1
 
+    def _on_search_text_changed(self, event: arcade.gui.UIOnChangeEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
+        """Update query and rebuild item list on UIInputText change."""
+        self._query = str(event.new_value)
+        self._clamp_selected_index()
+        self._rebuild_items_list()
+
+    def _rebuild_items_list(self) -> None:
+        """Reconstruct the scene button list in _items_box matching filtered scenes."""
+        _populate_scene_items(
+            items_box=self._items_box,
+            filtered_scenes=self.filtered_scenes,
+            selected_index=self._selected_index,
+            dialog_width=self.DIALOG_WIDTH,
+            item_height=self.ITEM_HEIGHT,
+            on_select_item=self._on_item_selected,
+            on_confirm_item=lambda _idx: self.confirm_selection(),
+        )
+
+    def _on_item_selected(self, idx: int) -> None:  # ruff: ignore[too-many-positional-arguments]
+        self._selected_index = idx
+        self._rebuild_items_list()
+
     def draw(self, *, screen_width: float, screen_height: float) -> None:
         """Render the modal dialog.
 
@@ -264,114 +389,9 @@ class ScenePickerDialog:
         # Dimmed backdrop
         arcade.draw_rect_filled(
             rect=XYWH(screen_width / 2.0, screen_height / 2.0, screen_width, screen_height),
-            color=(0, 0, 0, 180),
+            color=Color(0, 0, 0, 180),
         )
 
-        # Dialog Box Dimensions
-        dialog_w = min(680.0, screen_width - 40.0)
-        dialog_h = min(480.0, screen_height - 60.0)
-        center_x = screen_width / 2.0
-        center_y = screen_height / 2.0
-
-        # Dialog background and border
-        arcade.draw_rect_filled(
-            rect=XYWH(center_x, center_y, dialog_w, dialog_h),
-            color=(24, 28, 36, 245),
-        )
-        arcade.draw_rect_outline(
-            rect=XYWH(center_x, center_y, dialog_w, dialog_h),
-            color=(70, 130, 220, 255),
-            border_width=2.0,
-        )
-
-        # Title bar
-        title_y = center_y + dialog_h / 2.0 - 28.0
-        arcade.draw_text(
-            text="Select Scene (Type to filter, Up/Down to navigate, Enter to load, Esc to cancel)",
-            x=center_x - dialog_w / 2.0 + 20.0,
-            y=title_y,
-            color=(220, 225, 235, 255),
-            font_size=12,
-            bold=True,
-        )
-
-        # Search bar box
-        search_box_y = title_y - 34.0
-        arcade.draw_rect_filled(
-            rect=XYWH(center_x, search_box_y + 8.0, dialog_w - 40.0, 28.0),
-            color=(12, 14, 18, 255),
-        )
-        arcade.draw_rect_outline(
-            rect=XYWH(center_x, search_box_y + 8.0, dialog_w - 40.0, 28.0),
-            color=(90, 100, 120, 255),
-            border_width=1.0,
-        )
-
-        display_query = f"Search: {self._query}_"
-        arcade.draw_text(
-            text=display_query,
-            x=center_x - dialog_w / 2.0 + 30.0,
-            y=search_box_y,
-            color=(100, 200, 255, 255),
-            font_size=12,
-        )
-
-        # Scene items list
-        filtered = self.filtered_scenes
-        list_top_y = search_box_y - 28.0
-        item_height = 26.0
-        max_visible_items = int((list_top_y - (center_y - dialog_h / 2.0 + 20.0)) / item_height)
-
-        if not filtered:
-            arcade.draw_text(
-                text="No matching scenes found.",
-                x=center_x - dialog_w / 2.0 + 30.0,
-                y=list_top_y - 20.0,
-                color=(150, 160, 175, 255),
-                font_size=12,
-                italic=True,
-            )
-            return
-
-        # Simple scroll window tracking selected_index
-        start_idx = 0
-        if self._selected_index >= max_visible_items:
-            start_idx = self._selected_index - max_visible_items + 1
-
-        for i in range(min(max_visible_items, len(filtered) - start_idx)):
-            curr_idx = start_idx + i
-            sid, path = filtered[curr_idx]
-            item_y = list_top_y - (i * item_height) - 10.0
-
-            is_selected = curr_idx == self._selected_index
-            if is_selected:
-                # Highlight bar
-                arcade.draw_rect_filled(
-                    rect=XYWH(center_x, item_y + 6.0, dialog_w - 40.0, item_height - 2.0),
-                    color=(50, 90, 160, 200),
-                )
-                label_color = (255, 255, 255, 255)
-                sub_color = (200, 220, 255, 255)
-            else:
-                label_color = (200, 210, 225, 255)
-                sub_color = (120, 130, 145, 255)
-
-            prefix = "▶ " if is_selected else "  "
-            arcade.draw_text(
-                text=f"{prefix}{sid}",
-                x=center_x - dialog_w / 2.0 + 26.0,
-                y=item_y,
-                color=label_color,
-                font_size=11,
-                bold=is_selected,
-            )
-
-            # Filename on right
-            rel_name = path.name
-            arcade.draw_text(
-                text=rel_name,
-                x=center_x + dialog_w / 2.0 - 180.0,
-                y=item_y,
-                color=sub_color,
-                font_size=10,
-            )
+        # Draw UIManager widgets
+        with contextlib.suppress(Exception):
+            self._ui_manager.draw()

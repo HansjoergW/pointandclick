@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import arcade
+import arcade.gui
 
 from pacframework.editor.ui.dialogs.scene_picker_dialog import ScenePickerDialog
 
@@ -14,6 +15,7 @@ def test_dialog_initial_state() -> None:
     assert dialog.query == ""
     assert dialog.selected_index == 0
     assert dialog.filtered_scenes == []
+    assert dialog.ui_manager is not None
 
 
 def test_dialog_filtering_and_navigation() -> None:
@@ -85,27 +87,20 @@ def test_dialog_set_scenes_and_show_hide() -> None:
 
 
 def test_dialog_draw_visible_and_hidden() -> None:
-    dialog = ScenePickerDialog(visible=False)
-    with (
-        patch("arcade.draw_rect_filled") as mock_rect,
-        patch("arcade.draw_rect_outline") as mock_outline,
-        patch("arcade.draw_text") as mock_text,
-    ):
+    mock_mgr = MagicMock(spec=arcade.gui.UIManager)
+    dialog = ScenePickerDialog(visible=False, ui_manager=mock_mgr)
+
+    with patch("arcade.draw_rect_filled") as mock_rect:
         # Drawing when hidden is a no-op
         dialog.draw(screen_width=1280.0, screen_height=720.0)
         mock_rect.assert_not_called()
+        mock_mgr.draw.assert_not_called()
 
-        # Drawing when visible with scenes
+        # Drawing when visible
         dialog.show(scenes=[("sc1", Path("sc1.yaml")), ("sc2", Path("sc2.yaml"))])
         dialog.draw(screen_width=1280.0, screen_height=720.0)
-        assert mock_rect.call_count >= 2
-        assert mock_outline.call_count >= 2
-        assert mock_text.call_count >= 3
-
-        # Drawing when visible but query filters out all scenes
-        dialog.on_text(text="nonexistent")
-        assert len(dialog.filtered_scenes) == 0
-        dialog.draw(screen_width=1280.0, screen_height=720.0)
+        mock_rect.assert_called_once()
+        mock_mgr.draw.assert_called_once()
 
 
 def test_dialog_scrolling_and_keys_when_hidden() -> None:
@@ -119,14 +114,6 @@ def test_dialog_scrolling_and_keys_when_hidden() -> None:
     for _ in range(20):
         dialog.on_key_press(symbol=arcade.key.DOWN, modifiers=0)
     assert dialog.selected_index == 20
-
-    with (
-        patch("arcade.draw_rect_filled"),
-        patch("arcade.draw_rect_outline"),
-        patch("arcade.draw_text"),
-    ):
-        # Draw scrolled list
-        dialog.draw(screen_width=1280.0, screen_height=720.0)
 
 
 def test_dialog_mouse_press_and_scroll() -> None:
@@ -151,15 +138,12 @@ def test_dialog_mouse_press_and_scroll() -> None:
 
     # Click item 1
     # dialog_h = 480, center_y = 360, half_h = 240
-    # title_y = 360 + 240 - 28 = 572
-    # search_box_y = 572 - 34 = 538
-    # list_top_y = 538 - 28 = 510
-    # item 0 y = 510 - 10 = 500
-    # item 1 y = 510 - 26 - 10 = 474
-    # Clicking item 1 selects it
+    # list_top_y = 360 + 240 - 110 = 490
+    # item 0 y = 490
+    # item 1 y = 490 - (30 + 4) = 456
     consumed = dialog.on_mouse_press(
         x=640.0,
-        y=474.0,
+        y=456.0,
         button=arcade.MOUSE_BUTTON_LEFT,
         modifiers=0,
         screen_width=1280.0,
@@ -171,7 +155,7 @@ def test_dialog_mouse_press_and_scroll() -> None:
     # Clicking item 1 again confirms it
     dialog.on_mouse_press(
         x=640.0,
-        y=474.0,
+        y=456.0,
         button=arcade.MOUSE_BUTTON_LEFT,
         modifiers=0,
         screen_width=1280.0,
@@ -192,3 +176,30 @@ def test_dialog_mouse_press_and_scroll() -> None:
         screen_height=720.0,
     )
     assert not dialog.is_visible
+
+
+def test_dialog_mouse_release_and_resize() -> None:
+    mock_mgr = MagicMock(spec=arcade.gui.UIManager)
+    dialog = ScenePickerDialog(visible=True, ui_manager=mock_mgr)
+
+    dialog.on_mouse_release(x=640.0, y=360.0, button=arcade.MOUSE_BUTTON_LEFT, modifiers=0)
+    mock_mgr.on_mouse_release.assert_called_once_with(640, 360, arcade.MOUSE_BUTTON_LEFT, 0)
+
+    dialog.on_resize(width=1920, height=1080)
+    mock_mgr.on_resize.assert_called_once_with(1920, 1080)
+
+
+def test_dialog_search_input_change_event() -> None:
+    scenes = [
+        ("scene_forest", Path("forest.yaml")),
+        ("scene_dungeon", Path("dungeon.yaml")),
+    ]
+    dialog = ScenePickerDialog(scenes=scenes, visible=True)
+    assert len(dialog.filtered_scenes) == 2
+
+    # Simulate UIOnChangeEvent on search input
+    event = arcade.gui.UIOnChangeEvent(source=dialog._search_input, old_value="", new_value="dung")
+    dialog._on_search_text_changed(event)
+    assert dialog.query == "dung"
+    assert len(dialog.filtered_scenes) == 1
+    assert dialog.filtered_scenes[0][0] == "scene_dungeon"

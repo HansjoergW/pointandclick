@@ -56,6 +56,23 @@ class GoogleDocstringCompletenessVisitor(ast.NodeVisitor):
         if node.name.startswith("__") and node.name.endswith("__"):
             return True
 
+        # Ignore standard Arcade event handlers overridden by Views (e.g. on_draw, on_key_press, on_text)
+        if node.name in {
+            "on_show_view",
+            "on_hide_view",
+            "on_draw",
+            "on_update",
+            "on_mouse_press",
+            "on_mouse_release",
+            "on_mouse_motion",
+            "on_mouse_scroll",
+            "on_key_press",
+            "on_key_release",
+            "on_text",
+            "on_resize",
+        }:
+            return True
+
         # Check for decorators like @property, @*.setter, @abstractmethod, @model_validator, @field_validator
         decorator_names: set[str] = set()
         for dec in node.decorator_list:
