@@ -2,7 +2,7 @@
 id: TASK-152
 title: Enforce English Language Policy Across All Skills and Migrate Legacy German Templates
 type: task
-status: planned
+status: under_review
 task_type: REFACTORING
 description: Audit and update skill guidelines, skills documentation, and local SKILL.md templates to strictly enforce English across all agent skills, eliminating German prompt/response drift.
 tags: [task, skills, language-policy, english, localization, constitution]
@@ -16,13 +16,10 @@ references:
 # TASK-152: Enforce English Language Policy Across All Skills and Migrate Legacy German Templates
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** UNDER_REVIEW
 - **Task Type:** REFACTORING
 - **References:**
-  - Requirement: null
-  - Bug Report: null
-  - ADR (Architecture Decision Record): null
-  - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
+  - Active Guidelines: [docs/engineering/guidelines/document/general_guideline.md](../../guidelines/document/general_guideline.md) (DOC-GEN-003)
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `59dd77c5-ec91-4fbc-a4e1-a724b99c76e4`
   - **Design & Thought Log:** null
@@ -43,28 +40,31 @@ references:
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Ensure all skills under `.agents/skills/` are fully written in English and produce English output templates to prevent model language drift. Any skill creation guidelines/skills (`skill-creator`) must mandate English for future skills, and legacy templates containing German section labels (such as in `init-session` and `analyze-task-efficiency`) must be migrated.
+Ensure all skills under `.agents/skills/` are fully written in English and produce English output templates to prevent model language drift. Any skill creation guidelines/skills (`skill-creator`) must mandate English for future skills, and legacy templates containing German section labels (such as in `init-session` and `analyze-task-efficiency`) must be migrated. In addition, the guideline `DOC-GEN-003` and compliance test `tests/compliance/document/test_language_policy.py` must be extended to cover `.agents/skills/` (excluding prompt trigger regexes/user phrases).
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] Update `init-session/SKILL.md` output template from German (`### 🧭 Projekt-Status & Orientierung...`) to English (`### 🧭 Project Status & Orientation...`).
 - [ ] Update `analyze-task-efficiency/SKILL.md` output template from German (`### 📊 Task-Effizienz-Analyse...`) to English (`### 📊 Task Efficiency Analysis...`).
 - [ ] Update `skill-creator/SKILL.md` to explicitly state that all new skills, descriptions, and markdown output templates must be written exclusively in English.
-- [ ] Add or update automated compliance check / test (e.g. in `tests/compliance/`) to assert that all `SKILL.md` files do not contain forbidden German template headers.
-- [ ] Verify full QA test suite passes via `poetry run python run_qa.py`.
+- [ ] Update `docs/engineering/guidelines/document/general_guideline.md` under `DOC-GEN-003` to encompass `.agents/skills/**/SKILL.md`.
+- [ ] Update compliance test `tests/compliance/document/test_language_policy.py` to assert that all `SKILL.md` files under `.agents/skills/` comply with the English language policy outside trigger phrase descriptions.
+- [ ] Full QA test suite passes via `poetry run python run_qa.py`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
+- **Layer Allocation:** Compliance tests (`tests/compliance/document/`), guidelines (`docs/engineering/guidelines/document/`), agent skills (`.agents/skills/`). No production source code (`src/pacframework/`) changes.
 - **Work Packages:**
   - **WP1: Audit and Migrate Existing Skill Templates**
     - Target files:
       - `.agents/skills/init-session/SKILL.md`
       - `.agents/skills/analyze-task-efficiency/SKILL.md`
-  - **WP2: Update Skill Creation Directives**
+  - **WP2: Update Skill Creation Directives and Guidelines**
     - Target files:
       - `.agents/skills/skill-creator/SKILL.md`
-      - `.agents/AGENTS.md` (cross-check skill policy)
+      - `docs/engineering/guidelines/document/general_guideline.md` (Update `DOC-GEN-003` description and checklist item `DOC-GEN-003-C-02`)
   - **WP3: Compliance Verification & QA Gate**
-    - Add test assertion in `tests/compliance/documentation/test_language_policy_compliance.py` (or dedicated compliance test for skills).
-    - Verification: `poetry run python run_qa.py`
+    - Target files:
+      - `tests/compliance/document/test_language_policy.py`: Add test function `test_all_skills_are_in_english()` decorated with `@pytest.mark.compliance("DOC-GEN-003-C-02")`.
+    - Verification: `poetry run pytest tests/compliance/document/test_language_policy.py`, then `poetry run python run_qa.py`.
 
 ---
 
@@ -80,9 +80,10 @@ Ensure all skills under `.agents/skills/` are fully written in English and produ
 - [ ] `.agents/skills/init-session/SKILL.md`
 - [ ] `.agents/skills/analyze-task-efficiency/SKILL.md`
 - [ ] `.agents/skills/skill-creator/SKILL.md`
+- [ ] `docs/engineering/guidelines/document/general_guideline.md`
 
 #### Test Code Changes
-- [ ] `tests/compliance/documentation/test_language_policy_compliance.py`
+- [ ] `tests/compliance/document/test_language_policy.py`
 
 ### 3. Execution Log / Notes
 
