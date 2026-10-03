@@ -33,24 +33,43 @@ class DebugSimulationLauncher:
         context = editor_view.context
         debug_config = editor_view.debug_config
         window = editor_view.window
+        project_context = context.project_context
 
-        # Assemble runtime config using active scene
-        file_dir = context.file_path.parent if context.file_path else Path.cwd()
-        items_path = file_dir / "items.json"
-        config = PACGameConfig(
-            assets=AssetConfig(
-                assets_dir=file_dir,
-                scenes_dir=file_dir,
-                items_file=items_path if items_path.is_file() else file_dir,
-                player_spritesheet=file_dir / "player.png",
-            ),
-            window=WindowConfig(width=window.width, height=window.height, title="Simulation"),
-            resolution=ResolutionConfig(virtual_width=window.width, virtual_height=window.height),
-            gameplay=GameplayConfig(
-                starting_scene=context.scene.id,
-                initial_items=list(debug_config.initial_items),
-            ),
-        )
+        # Assemble runtime config using project_context or active scene folder fallback
+        if project_context.game_config is not None:
+            config = project_context.game_config.model_copy(
+                update={
+                    "window": WindowConfig(
+                        width=window.width, height=window.height, title=f"Simulation - {context.scene.id}"
+                    ),
+                    "gameplay": project_context.game_config.gameplay.model_copy(
+                        update={
+                            "starting_scene": context.scene.id,
+                            "initial_items": list(debug_config.initial_items)
+                            if debug_config.initial_items
+                            else project_context.game_config.gameplay.initial_items,
+                        }
+                    ),
+                }
+            )
+            items_path = config.assets.items_file
+        else:
+            file_dir = context.file_path.parent if context.file_path else Path.cwd()
+            items_path = file_dir / "items.json"
+            config = PACGameConfig(
+                assets=AssetConfig(
+                    assets_dir=file_dir,
+                    scenes_dir=file_dir,
+                    items_file=items_path if items_path.is_file() else file_dir,
+                    player_spritesheet=file_dir / "player.png",
+                ),
+                window=WindowConfig(width=window.width, height=window.height, title="Simulation"),
+                resolution=ResolutionConfig(virtual_width=window.width, virtual_height=window.height),
+                gameplay=GameplayConfig(
+                    starting_scene=context.scene.id,
+                    initial_items=list(debug_config.initial_items),
+                ),
+            )
 
         custom_inventory = None
         if not items_path.is_file():

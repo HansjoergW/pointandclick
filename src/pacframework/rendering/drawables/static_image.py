@@ -100,7 +100,18 @@ class StaticImageDrawable(BaseDrawable):
 
         if not self._texture:
             try:
-                self._texture = arcade.load_texture(self.model.image)
+                from pathlib import Path
+
+                raw_path = Path(self.model.image)
+                candidates = [raw_path]
+                if self.scene_manager is not None:
+                    assets_path = Path(self.scene_manager.assets_path)
+                    candidates.append(assets_path / raw_path)
+                    if len(raw_path.parts) > 1:
+                        candidates.append(assets_path / Path(*raw_path.parts[1:]))
+
+                resolved = next((c for c in candidates if c.exists()), raw_path)
+                self._texture = arcade.load_texture(resolved)
             except Exception as e:
                 logger.debug("Failed to load texture for %s: %s", self.model.image, e)
                 return

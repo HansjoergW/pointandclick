@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-02T16:42:06.534360+00:00",
+  "generated_at": "2026-10-03T06:54:57.653248+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -71,7 +71,7 @@
     "src/pacframework/cli/commands/editor.py": {
       "summary": "CLI commands for launching PACFramework editor views.",
       "layer": "cli",
-      "hash": "sha256:2f3d8151ec67de812c220a38c55a054ab1f49777187fcef07eba63acd18f4893",
+      "hash": "sha256:d20e14dab741c9736a7097550083b62203292f5accfec1c0c8eddb4eaeb53c01",
       "symbols": [
         "editor_group",
         "scene_cmd"
@@ -989,10 +989,18 @@
         "LayerVisibility"
       ]
     },
+    "src/pacframework/editor/canvas/overlays/status_bar_overlay.py": {
+      "summary": "Status bar overlay rendering scene info, coordinates, zoom, and active shortcuts.",
+      "layer": "editor",
+      "hash": "sha256:e29f6aa86f018ab1ddb20cf513c7c898edc6e07386369cec8f3eb88119d095ca",
+      "symbols": [
+        "StatusBarOverlay"
+      ]
+    },
     "src/pacframework/editor/canvas/scenery_renderer.py": {
       "summary": "Scenery layer texture loader and renderer for the visual scene editor.",
       "layer": "editor",
-      "hash": "sha256:c685ce183367090181c84f0c803ff5b137c19e9a992ddcbfa4883bf37a791609",
+      "hash": "sha256:add1456755675c99f7e1cb7be91b01b8e306d9ec12ca29f8402984234c6b9ab2",
       "symbols": [
         "SceneryLayerRenderer"
       ]
@@ -1040,11 +1048,19 @@
     "src/pacframework/editor/state/editor_context.py": {
       "summary": "EditorContext managing active scene state, selection, dirty flags, and undo history.",
       "layer": "editor",
-      "hash": "sha256:3793364f234f9f6ebe96b84d68a6248d5c939b765849605c5de0751f6c79cfd1",
+      "hash": "sha256:16b5cb82bb1b4e293897dbc9a27080cc65bc2586ddc35f0fb4d2f44565851d41",
       "symbols": [
         "EditorContext",
         "ElementType",
         "SelectionTarget"
+      ]
+    },
+    "src/pacframework/editor/state/project_context.py": {
+      "summary": "ProjectRootContext resolving game project directory, configuration, and scenes.",
+      "layer": "editor",
+      "hash": "sha256:053272fb1819a54411643fb6cfb425bff7ddbfaacb1f43321e9e5b5302cc808d",
+      "symbols": [
+        "ProjectRootContext"
       ]
     },
     "src/pacframework/editor/state/yaml_serializer.py": {
@@ -1055,6 +1071,14 @@
         "CustomYamlDumper",
         "FlowSequence",
         "YAMLSerializer"
+      ]
+    },
+    "src/pacframework/editor/ui/dialogs/scene_picker_dialog.py": {
+      "summary": "ScenePickerDialog modal overlay enabling fast scene search, filtering, and selection.",
+      "layer": "editor",
+      "hash": "sha256:557bb05582523d5b4fd65b1ac247a8b4c334383481cfe234c90406bb5ed7d722",
+      "symbols": [
+        "ScenePickerDialog"
       ]
     },
     "src/pacframework/editor/views/__init__.py": {
@@ -1069,7 +1093,7 @@
     "src/pacframework/editor/views/scene_debug_view.py": {
       "summary": "SceneDebugView providing an in-engine interactive simulation mode for the scene editor.",
       "layer": "editor",
-      "hash": "sha256:8be25f4e70a94d9d0bac48ce719f34a77ed200bc6ff80b51446fcfa0d9fe6340",
+      "hash": "sha256:6a87a43e0f60e2925852d75f06135e8e76662c708cf954d8031cfb9ad7888960",
       "symbols": [
         "SceneDebugView"
       ]
@@ -1077,7 +1101,7 @@
     "src/pacframework/editor/views/scene_editor_view.py": {
       "summary": "Interactive scene editor view hosting viewport canvas, gizmos, and user inputs.",
       "layer": "editor",
-      "hash": "sha256:8ee6c5f62bed9ed1ee56d9fe5348ae81edc7ef17845a2671eb69cc1be67c680e",
+      "hash": "sha256:084cb5aadb7929b36603b1f9779f795e25c6cb8bf5028ffb6790f889090560d3",
       "symbols": [
         "SceneEditorView"
       ]
@@ -1085,7 +1109,7 @@
     "src/pacframework/editor/views/simulation_launcher.py": {
       "summary": "Launcher helper to transition between SceneEditorView and SceneDebugView.",
       "layer": "editor",
-      "hash": "sha256:6c6b2486ecd95530fb9d1ad86a86e7174b1046f0c5b66d93f556f4449fc03062",
+      "hash": "sha256:0531474035b41e35b0bfa971ea1b5ed059fca84465eac1717e2b76faa5c8d539",
       "symbols": [
         "DebugSimulationLauncher"
       ]
@@ -1548,7 +1572,7 @@
     "src/pacframework/rendering/drawables/static_image.py": {
       "summary": "Static image scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:5681109df0d58be252c69c10bd42fbf01df2d229ef52df0ea6405b8060bafe7e",
+      "hash": "sha256:b20cbeb218161f88c001538c0bc385b2a457f26c73520bccc57d752220f56cb0",
       "symbols": [
         "StaticImageDrawable",
         "StaticImageDrawingModel"

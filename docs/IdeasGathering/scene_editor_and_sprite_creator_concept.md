@@ -21,7 +21,7 @@ Die Erstellung von Szenen (`room_*.yaml`) und Spielcharakteren erfolgt aktuell �
 1. **Top-Level Package Isolation:** Der gesamte Editor- und Creator-Code wird in einem eigenst채ndigen Top-Level-Package `src/pacframework/editor/` gekapselt.
 2. **Strikte Einweg-Abh채ngigkeit (No Upstream Leak):** Keine anderen Framework-Packages (`core`, `presentation`, `rendering`, `testing`) oder Game-Packages d체rfen jemals `pacframework.editor` importieren. Einzige Ausnahme ist die CLI (`src/pacframework/cli/`), welche die Editor-Views instanziiert und startet.
 3. **CLI-Integration:** Direkter Start 체ber die Framework-CLI (`pac editor scene [path]` / `pac editor sprite`).
-4. **Pure Arcade UI:** Volle Nutzung von Arcade (`arcade.gui.UIManager`, Custom Views, Arcade-Widgets), nahtlos gerendert im Engine-eigenen Fensterkontext ohne externe GUI-Frameworks (kein Tkinter/Qt/Wx).
+4. **Arcade GUI System for Editor UI:** Standardized use of `arcade.gui` (`arcade.gui.UIManager`, `UIBoxLayout`, `UIAnchorLayout`, `UIInputText`, `UIFlatButton`, and custom composite `UIWidget` components) for all editor toolbars, dialogs, inspectors, and trees. Unlike the in-game UI (which follows retro adventure pixel conventions), the editor operates as an interactive developer tool with native focus, text caret, hover states, and widget tree event routing. No external frameworks (Tkinter/Qt) are used.
 5. **Zwei-Wege-Bearbeitung (YAML-Tree & Visual Viewport):**
    - Struktureller Tree-/Property-Editor f체r Komponenten, Metadaten und Registry-Extensions.
    - Direkte Manipulation im Screen-Viewport via Point & Click, Rubber-Band/Box-Select und Vertex-Dragging f체r Polygone und Punkte.

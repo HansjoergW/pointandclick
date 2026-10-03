@@ -41,6 +41,10 @@ class SceneryLayerRenderer:
 
         p = Path(rel_path)
         candidates: list[Path] = [p]
+        if self._context.project_context and self._context.project_context.assets_dir:
+            candidates.append(self._context.project_context.assets_dir / p)
+            if len(p.parts) > 1:
+                candidates.append(self._context.project_context.assets_dir / Path(*p.parts[1:]))
         if self._context.file_path is not None:
             scene_dir = self._context.file_path.parent
             candidates.append(scene_dir / p)

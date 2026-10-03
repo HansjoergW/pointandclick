@@ -11,6 +11,12 @@ next steps:
 - für den editor benötigen wir unter umständen auch richtige visuelle tests, so dass wir automatisiert testen können.
   eventuell dann nur bei änderungen i eidot code
 
+- übersicht harness optimierungen erstellen, als Tabelle
+
+- in ase framework: kategoriwieren der skills:
+  - Workflow/Process Skill: inti-session, grill-me, create-task, review-task, implement-task, finalize-task
+  - harness: taskefficiency, query-task, inspect-ausgelöst ..
+  - api/tools: aracade ...
 
 Sonst:
 

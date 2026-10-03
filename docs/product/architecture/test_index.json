@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-02T16:42:07.126420+00:00",
+  "generated_at": "2026-10-03T06:54:58.299356+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -197,7 +197,7 @@
     "tests/compliance/code/test_keyword_only_calls.py": {
       "summary": "Compliance tests for keyword-only argument invocations across the codebase.",
       "category": "compliance",
-      "hash": "sha256:e90c622f2b111448a72d1669dfc193c91ea55b0af0900b9d8d8ba54bfba16152",
+      "hash": "sha256:c69f6078e2b6d31a918e835530de841818bfc83d00545062403dae79ccbb77fa",
       "compliance_rules": [
         "CDE-PYT-007-C-02"
       ],
@@ -683,13 +683,14 @@
     "tests/functional/unit/pacframework/cli/commands/test_editor.py": {
       "summary": "Unit tests for CLI editor commands.",
       "category": "unit",
-      "hash": "sha256:0855733c5fec9b20ea806e804577084bcfc327e314645810e04697de2a3897bd",
+      "hash": "sha256:a7610423f1f09ec4b63eaaf5c6a1a1853e262d7023b4edce6b0edc893d50c629",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_editor_help",
         "test_cli_editor_scene_invocation",
         "test_cli_editor_scene_with_existing_file",
-        "test_cli_editor_scene_with_new_path"
+        "test_cli_editor_scene_with_new_path",
+        "test_cli_editor_scene_with_project"
       ]
     },
     "tests/functional/unit/pacframework/cli/commands/test_info.py": {
@@ -1669,6 +1670,16 @@
         "test_layer_visibility_defaults_and_toggles"
       ]
     },
+    "tests/functional/unit/pacframework/editor/canvas/overlays/test_status_bar_overlay.py": {
+      "summary": "Unit tests for StatusBarOverlay.",
+      "category": "unit",
+      "hash": "sha256:82515b2cf1b81e06b4b6de3dbf9e5b4e30aa10730515eacaf81af9b57653afd8",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_status_bar_overlay_draw",
+        "test_status_bar_overlay_init"
+      ]
+    },
     "tests/functional/unit/pacframework/editor/canvas/test_scenery_renderer.py": {
       "summary": "Unit tests for SceneryLayerRenderer.",
       "category": "unit",
@@ -1727,6 +1738,18 @@
         "test_editor_context_walkbox_vertex_manipulation"
       ]
     },
+    "tests/functional/unit/pacframework/editor/state/test_project_context.py": {
+      "summary": "Unit tests for ProjectRootContext.",
+      "category": "unit",
+      "hash": "sha256:796b00e518547a22c1546bce014345b6174607eea69380d3505ecbfd40decd22",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_detect_project_root_from_scene_file",
+        "test_discover_scenes",
+        "test_from_path_fallback_without_config",
+        "test_from_path_resolves_config_and_scenes"
+      ]
+    },
     "tests/functional/unit/pacframework/editor/state/test_yaml_serializer.py": {
       "summary": "Unit tests for pacframework.editor.state.yaml_serializer.",
       "category": "unit",
@@ -1739,10 +1762,26 @@
         "test_scene_to_dict_wraps_coordinates"
       ]
     },
+    "tests/functional/unit/pacframework/editor/ui/dialogs/test_scene_picker_dialog.py": {
+      "summary": "Unit tests for ScenePickerDialog.",
+      "category": "unit",
+      "hash": "sha256:56c923a213d4b5cce8682e45f33d2d38ed33910594f333a994443921ee818dd0",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_dialog_confirm_selection",
+        "test_dialog_draw_visible_and_hidden",
+        "test_dialog_escape_cancels",
+        "test_dialog_filtering_and_navigation",
+        "test_dialog_initial_state",
+        "test_dialog_mouse_press_and_scroll",
+        "test_dialog_scrolling_and_keys_when_hidden",
+        "test_dialog_set_scenes_and_show_hide"
+      ]
+    },
     "tests/functional/unit/pacframework/editor/views/test_scene_debug_view.py": {
       "summary": "Unit tests for SceneDebugView.",
       "category": "unit",
-      "hash": "sha256:f9ffb9f454ce689418c29ba95a5a600c6a68cc1f431641aa01e4b6221c27cc34",
+      "hash": "sha256:afddd7649d445d4a57fe97a93158d31884cd97f2c2e243032281fd4e03f8293e",
       "compliance_rules": [],
       "test_cases": [
         "test_game_config",
@@ -1755,7 +1794,7 @@
     "tests/functional/unit/pacframework/editor/views/test_scene_editor_view.py": {
       "summary": "Unit tests for SceneEditorView.",
       "category": "unit",
-      "hash": "sha256:425cf27c34ebc1b7a0f598571a3a4b0c6432e8470c8a1b0454885404c2a46b00",
+      "hash": "sha256:d22c35687e7e7f8aa56de5f39d7974a5e1364928a968c6f4ee9df1661e6ffcff",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_editor_view_draw_and_lifecycle",
@@ -1763,6 +1802,7 @@
         "test_scene_editor_view_layer_and_help_shortcuts",
         "test_scene_editor_view_mouse_selection_and_panning",
         "test_scene_editor_view_save_shortcut",
+        "test_scene_editor_view_scene_switcher",
         "test_scene_editor_view_shortcuts",
         "test_scene_editor_view_undo_redo_shortcuts"
       ]
@@ -1770,11 +1810,12 @@
     "tests/functional/unit/pacframework/editor/views/test_simulation_launcher.py": {
       "summary": "Unit tests for DebugSimulationLauncher.",
       "category": "unit",
-      "hash": "sha256:16b6e22385c9a80345129ca39c6683f7456d975ad8946aa31b1f7723f6081bc1",
+      "hash": "sha256:811963a47b78bdc353e1a72182d7e4e8d5f87886f928aed453ef6772686469c5",
       "compliance_rules": [],
       "test_cases": [
         "test_simulation_launcher_launches_debug_view",
-        "test_simulation_launcher_noop_without_window"
+        "test_simulation_launcher_noop_without_window",
+        "test_simulation_launcher_with_project_config"
       ]
     },
     "tests/functional/unit/pacframework/presentation/commands/test_base.py": {
