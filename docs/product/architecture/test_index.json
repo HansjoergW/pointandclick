@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-03T16:29:36.802220+00:00",
+  "generated_at": "2026-10-03T16:55:54.033675+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1767,7 +1767,7 @@
     "tests/functional/unit/pacframework/editor/ui/dialogs/test_scene_picker_dialog.py": {
       "summary": "Unit tests for ScenePickerDialog.",
       "category": "unit",
-      "hash": "sha256:905fefe4e8d56f72db747ba9ec294f8957b5718d56095bb9e6c8a8de1d586e87",
+      "hash": "sha256:9e16a48a8241e4be5a708098f155effee3a65971fc3a0d4f2ae770bc44a5fea9",
       "compliance_rules": [],
       "test_cases": [
         "test_dialog_confirm_selection",
