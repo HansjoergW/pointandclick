@@ -12987,5 +12987,108 @@
     "task_title": "Implement Visual Scene Editor Phase 2 (Debug Simulation Mode, Undo/Redo & Layer Visibility)",
     "commit_hash": "871ec14f92f523602ec03a6ef47c6e35b416084c",
     "commit_timestamp": "2026-10-02T18:44:50+02:00"
+  },
+  "TASK-149": {
+    "task_id": "TASK-149",
+    "total_steps": 90,
+    "user_turns": 4,
+    "planner_turns": 43,
+    "total_tool_calls": 39,
+    "tool_frequencies": {
+      "view_file": 11,
+      "run_command": 13,
+      "list_dir": 3,
+      "grep_search": 3,
+      "replace_file_content": 6,
+      "manage_task": 1,
+      "schedule": 1,
+      "write_to_file": 1
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/AGENTS.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-148-implement-visual-scene-editor-phase3.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/SKILL.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/query-task-history/SKILL.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/finalize-task/SKILL.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "C:/Users/hansj/.gemini/antigravity-ide/brain/1e09b4de-c5f7-4105-abcc-8c9e0b8169f9/.system_generated/tasks/task-60.log",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-121-enforce-english-language-policy-across-documentation-and-schemas.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/notes.txt",
+        "inspection_count": 1
+      }
+    ],
+    "failed_commands_count": 0,
+    "orientation_tool_calls_before_first_edit": 15,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "skill_consultations": {
+      "init-session": 2,
+      "analyze-task-efficiency": 1,
+      "query-task-history": 1,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_code_index.py": 1,
+      "update_test_index.py": 1
+    },
+    "ast_inspection_count": 0,
+    "ast_to_view_ratio": 0.0,
+    "targeted_inspection_ratio": 0.0,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "High orientation overhead (15 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Extensive file inspections (11 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 55,
+    "lines_deleted": 11,
+    "net_lines_changed": 44,
+    "modified_files_count": 6,
+    "inspected_lines_count": 413,
+    "read_to_write_ratio": 6.3,
+    "effort_to_churn_ratio": 59.1,
+    "re_edited_files_count": 1,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 162,
+      "src_lines": 18531,
+      "src_avg_lines_per_module": 114.4,
+      "test_files": 154,
+      "test_lines": 13208,
+      "test_avg_lines_per_module": 85.8,
+      "total_code_lines": 31739,
+      "test_to_code_ratio": 0.71
+    },
+    "task_title": "Update Communication and Chat Language Policy for Token Efficiency",
+    "commit_hash": "1a28e27311b0435f6245483fcd140eddf9c08944",
+    "commit_timestamp": "2026-10-03T06:43:12+02:00"
   }
 }

@@ -48,7 +48,7 @@ If the Markdown document does not fully explain *why* a specific option was chos
 
 ## 2. Response Structure
 
-Provide a clear, structured summary in **German** containing:
+Provide a clear, structured summary in **English** (or following the communication policy) containing:
 
 1. **Zusammenfassung (Direkte Antwort):**
    - Direkte, präzise Antwort auf die Frage des Users (Warum wurde X so gelöst / Wer hat es entschieden / Was wurde alles gebaut).

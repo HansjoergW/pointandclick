@@ -84,7 +84,7 @@ python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py
 
 ## 3. Response Structure
 
-When reporting results to the user, present the findings in **German** (or the current conversation language), formatted clearly:
+When reporting results to the user, present the findings in **English** (adhering to communication guidelines), formatted clearly:
 
 ```markdown
 ### 📊 Task-Effizienz-Analyse (TASK-XXX)

@@ -63,7 +63,7 @@ Verify the essential developer commands:
 
 ## 3. Output Format: Onboarding Status Report
 
-After collecting the context, provide a concise, structured status report to the user in **German** (adhering to communication guidelines):
+After collecting the context, provide a concise, structured status report to the user in **English** (adhering to communication guidelines):
 
 ```markdown
 ### 🧭 Projekt-Status & Orientierung (Point & Click Adventure Engine)
