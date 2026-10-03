@@ -13275,5 +13275,122 @@
     "task_title": "Enforce High-Confidence Action Bias and Anti-Over-Exploration Directive",
     "commit_hash": "4de594664b8ae46a132a7c960a39b7afff9c6b44",
     "commit_timestamp": "2026-10-03T09:09:48+02:00"
+  },
+  "TASK-150": {
+    "task_id": "TASK-150",
+    "total_steps": 854,
+    "user_turns": 4,
+    "planner_turns": 411,
+    "total_tool_calls": 402,
+    "tool_frequencies": {
+      "view_file": 157,
+      "run_command": 179,
+      "list_dir": 2,
+      "replace_file_content": 44,
+      "manage_task": 11,
+      "schedule": 1,
+      "write_to_file": 8
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/ui/dialogs/scene_picker_dialog.py",
+        "inspection_count": 57
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/views/scene_editor_view.py",
+        "inspection_count": 24
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_keyword_only_calls.py",
+        "inspection_count": 16
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/ui/dialogs/scene_picker_dialog_builder.py",
+        "inspection_count": 9
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/editor/ui/dialogs/test_scene_picker_dialog.py",
+        "inspection_count": 7
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-150-refactor-scene-editor-ui-to-arcade-gui.md",
+        "inspection_count": 7
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_docstring_completeness.py",
+        "inspection_count": 6
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/architecture/test_submodule_encapsulation.py",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-150-refactor-scene-editor-ui-to-arcade-gui.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/editor/views/test_scene_editor_view.py",
+        "inspection_count": 2
+      }
+    ],
+    "failed_commands_count": 26,
+    "orientation_tool_calls_before_first_edit": 16,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "review-task": 1,
+      "arcade-guide": 2,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_code_index.py": 6,
+      "update_test_index.py": 5,
+      "inspect_ast.py": 10,
+      "inspect_arcade.py": 53
+    },
+    "ast_inspection_count": 10,
+    "ast_to_view_ratio": 0.06,
+    "targeted_inspection_ratio": 0.06,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (57x on 'scene_picker_dialog.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (24x on 'scene_editor_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (16x on 'test_keyword_only_calls.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (9x on 'scene_picker_dialog_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (7x on 'test_scene_picker_dialog.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (7x on 'TASK-150-refactor-scene-editor-ui-to-arcade-gui.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (6x on 'test_docstring_completeness.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (16 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Multiple failed commands detected (26 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+      "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Extensive file inspections (157 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 1288,
+    "lines_deleted": 919,
+    "net_lines_changed": 369,
+    "modified_files_count": 11,
+    "inspected_lines_count": 9135,
+    "read_to_write_ratio": 4.1,
+    "effort_to_churn_ratio": 18.2,
+    "re_edited_files_count": 5,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 167,
+      "src_lines": 19596,
+      "src_avg_lines_per_module": 117.3,
+      "test_files": 159,
+      "test_lines": 13734,
+      "test_avg_lines_per_module": 86.4,
+      "total_code_lines": 33330,
+      "test_to_code_ratio": 0.7
+    },
+    "task_title": "Refactor Visual Scene Editor UI to arcade.gui System",
+    "commit_hash": "fff36d7238221b9434fa8a3045f1c9cc4509f68f",
+    "commit_timestamp": "2026-10-03T09:58:38+02:00"
   }
 }
