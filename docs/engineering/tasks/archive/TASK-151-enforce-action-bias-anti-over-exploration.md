@@ -2,10 +2,11 @@
 id: TASK-151
 title: Enforce High-Confidence Action Bias and Anti-Over-Exploration Directive
 type: task
-status: validating
-task_type: REFACTORING
+status: completed
+area: harness
+task_type: HARNESS_OPTIMIZATION
 description: Establish a binding rule in AGENTS.md mandating immediate targeted edits on high-confidence diagnostic leads and forbidding redundant exploratory loops or scratch reproduction scripts.
-tags: [task, agent-constitution, agents-md, efficiency, anti-over-exploration]
+tags: [task, harness, agent-constitution, agents-md, efficiency, anti-over-exploration]
 conversation_id: "e2b69930-655c-4ca3-b278-9516fd4870ac"
 references:
   requirement: null
@@ -17,7 +18,8 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Area:** Harness (⚙️)
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Active Guidelines: [doc/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**

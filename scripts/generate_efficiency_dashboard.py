@@ -61,6 +61,10 @@ HARNESS_TASK_IDS = {
     "TASK-138",  # Future annotations cleanup tooling
     "TASK-140",  # Compact QA runner output
     "TASK-141",  # Code churn & dashboard metrics
+    "TASK-144",  # Actionable failure messages for compliance tests
+    "TASK-145",  # Provision Arcade 3.x agent guide skill
+    "TASK-149",  # Update communication & chat language policy
+    "TASK-151",  # Enforce high-confidence action bias and anti-over-exploration
 }
 
 HARNESS_TITLE_KEYWORDS = [
@@ -78,6 +82,9 @@ HARNESS_TITLE_KEYWORDS = [
     "compliance",
     "metrics",
     "efficiency",
+    "agent",
+    "constitution",
+    "language policy",
 ]
 
 
