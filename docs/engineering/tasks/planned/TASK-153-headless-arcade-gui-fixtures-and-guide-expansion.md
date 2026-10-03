@@ -2,7 +2,7 @@
 id: TASK-153
 title: Provide Headless Arcade GUI Test Fixtures and Expand Arcade 3.x GUI Guidance
 type: task
-status: planned
+status: UNDER_REVIEW
 task_type: FEATURE_IMPLEMENTATION
 description: Address efficiency hotspots from Task 146/148/150 by providing canonical headless window fixtures for arcade.gui in test conftest and documenting verified Arcade 3.x GUI usage patterns in the arcade-guide skill.
 tags: [task, arcade, arcade-gui, testing, fixtures, headless, arcade-guide, developer-experience]
@@ -62,12 +62,19 @@ Resolve the two largest root causes of failed commands identified in TASK-146, T
 - **Work Packages:**
   - **WP1: Canonical Headless GUI Test Fixtures**
     - Target: `tests/conftest.py`
+      - Implement `@pytest.fixture(scope="session") def headless_arcade_window() -> Generator[arcade.Window, None, None]` creating an invisible window (`visible=False, width=800, height=600`) and closing on teardown.
+      - Implement `@pytest.fixture def gui_manager(headless_arcade_window: arcade.Window) -> Generator[arcade.gui.UIManager, None, None]` instantiating an enabled `UIManager(window=headless_arcade_window)` and calling `.clear()` / `.disable()` on teardown.
     - Target: `tests/functional/unit/pacframework/editor/ui/dialogs/test_scene_picker_dialog.py`
+      - Refactor tests to utilize `gui_manager` fixture where realistic UI manager interactions or event dispatching are tested.
   - **WP2: Arcade Guide Skill GUI Expansion**
+    - Target: `.agents/skills/arcade-guide/references/gui_and_widgets.md`
+      - Add concrete section on headless testing with `UIManager` and pytest fixture patterns.
+      - Document `UIInputText` text updates, `UIOnChangeEvent`, layout nesting (`UIAnchorLayout` wrapping `UIBoxLayout`), and event callback signatures.
     - Target: `.agents/skills/arcade-guide/SKILL.md`
-    - Target: `.agents/skills/arcade-guide/references/` (if modularized)
+      - Ensure GUI section and reference links accurately reflect the expanded guide topics.
   - **WP3: Verification & QA Gate**
-    - Verification: `poetry run python run_qa.py`
+    - Run targeted tests: `poetry run pytest tests/functional/unit/pacframework/editor/ui/dialogs/test_scene_picker_dialog.py`.
+    - Run full QA check: `poetry run python run_qa.py`.
 
 ---
 
