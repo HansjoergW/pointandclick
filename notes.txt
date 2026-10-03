@@ -5,11 +5,12 @@ next steps:
 
 - Featureübersicht
 
-- compliance tests mit autofix wenn möglich
+- compliance tests mit autofix wenn möglich, Vielleicht auch mit einem eigenen OutputStream mit klaren Anweisungen (1 mal und einer Liste der Verletzungen)
   -> ziel: keine unnötigen tokens verschwenden
 
 - für den editor benötigen wir unter umständen auch richtige visuelle tests, so dass wir automatisiert testen können.
   eventuell dann nur bei änderungen i eidot code
+
 
 Sonst:
 

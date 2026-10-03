@@ -268,21 +268,23 @@ Das Editor-Fenster (Standard: 1280x720 oder skalierbar) teilt sich in vier Haupt
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│ Phase 1: MVP Editor Core (CLI, Basic Viewport, Hotspots/Walkbox Gizmos)     │
+│ Phase 1: MVP Editor Core (CLI, Basic Viewport, Hotspots/Walkbox Gizmos) [x] │
 ├─────────────────────────────────────────────────────────────────────────────┤
-│ Phase 2: In-Engine Debug Mode & State Mocks (Headless HUD, Ink, Inventory)  │
+│ Phase 2: In-Engine Debug Mode & State Mocks (Headless HUD, Undo/Redo)   [x] │
 ├─────────────────────────────────────────────────────────────────────────────┤
-│ Phase 3: Komponenten-Tree, Dynamic Registries & Full YAML Two-Way Edit      │
+│ Phase 3: Project Root Context & Scene Selection / Scene Switcher Dialog     │
 ├─────────────────────────────────────────────────────────────────────────────┤
-│ Phase 4: LPC Sprite Creator Integration (Layer Stack, Preview & Export)     │
+│ Phase 4: Komponenten-Tree, Dynamic Registries & Full YAML Two-Way Edit      │
 ├─────────────────────────────────────────────────────────────────────────────┤
-│ Phase 5: Polish, Undo/Redo & Erweiterte Visualisierung (Hilfslinien/Filter) │
+│ Phase 5: LPC Sprite Creator Integration (Layer Stack, Preview & Export)     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Phase 6: Polish, Ergonomie & Erweiterte Visualisierung                      │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-### Phase 1: Foundation & Visual Canvas Editor (MVP)
+### Phase 1: Foundation & Visual Canvas Editor (MVP) [COMPLETED]
 *Fokus: CLI-Einstiegspunkt, Package-Grundgerüst (`pacframework.editor`), Laden/Darstellen einer Szene, geometrisches Bearbeiten der Walkbox und Hotspots.*
 
 | Priorität | Feature / Komponente | Beschreibung |
@@ -298,7 +300,7 @@ Das Editor-Fenster (Standard: 1280x720 oder skalierbar) teilt sich in vier Haupt
 
 ---
 
-### Phase 2: In-Engine Debug-Modus & State Injection
+### Phase 2: In-Engine Debug-Modus & State Injection [COMPLETED]
 *Fokus: Direkte Testbarkeit der editierten Szene ohne Neustart, mit gezielten Game-States und ausgeblendetem Menü/Inventar-HUD.*
 
 | Priorität | Feature / Komponente | Beschreibung |
@@ -309,11 +311,25 @@ Das Editor-Fenster (Standard: 1280x720 oder skalierbar) teilt sich in vier Haupt
 | **P1** | Inventar-Injektor | Auswahl von Items aus der Item-Datenbank; Bestimmen des aktiven Hand-Items. |
 | **P2** | Quick Spawn-at-Cursor | Ermöglicht es, den Spieler an beliebiger Stelle der Walkbox starten zu lassen. |
 | **P2** | Reset-State Button | Setzt die Szene nach dem Testlauf exakt auf den Zustand vor dem Play-Start zurück. |
+| **P2** | Undo / Redo Command History | Transaktionssicheres Rückgängigmachen von Viewport- und Kontextänderungen (`Ctrl+Z`, `Ctrl+Y`). |
 | **P3** | Live State HUD | Einblendbares Overlay während des Debug-Gameplays (aktuelle Flags, gelaufene ActionLists). |
 
 ---
 
-### Phase 3: Komponenten-Tree & Dynamic Registry Integration
+### Phase 3: Project Root Context & Scene Selection / Scene Switcher Dialog
+*Fokus: Robuste Projekt- und Asset-Auflösung über ein definiertes Spielprojekt-Verzeichnis, interaktive Szenenauswahl beim Start und dynamischer Szenenwechsel im Editor.*
+
+| Priorität | Feature / Komponente | Beschreibung |
+|---|---|---|
+| **P1** | Project Root CLI Option (`--project / -d`) | CLI-Parameter zur Angabe des Spielprojekt-Ordners (Default: aktuelles Arbeitsverzeichnis `.`). Automatische Erkennung von `game_config.yaml` und Asset-Pfade. |
+| **P1** | Project Asset & Simulation Alignment | Auflösung aller Audio-, Grafik-, Sprite-Manifest- und Item-Pfade im `DebugSimulationLauncher` relativ zum erkannten Projekt-Root statt relativ zum Szenenordner oder Framework-Root. |
+| **P1** | Scene Picker Modal Dialog (Start & Switch) | Arcade-UI-Dialog mit Liste aller im Projektverzeichnis gefundenen Szenen (`*.yaml` / `*.json`) und Schnellsuche/Filterfeld. |
+| **P1** | In-Editor Scene Switcher (`Ctrl+O`) | Ermöglicht den Szenenwechsel direkt im geöffneten Editor über den Scene Picker Dialog inkl. Prüfung auf ungespeicherte Änderungen (`dirty`-Flag-Check). |
+| **P2** | Default Startup Scene Detection | Wenn kein `--path` angegeben ist, öffnet sich der Scene Picker Dialog oder lädt direkt die in `game_config.yaml` definierte `starting_scene`. |
+
+---
+
+### Phase 4: Komponenten-Tree & Dynamic Registry Integration
 *Fokus: Vollständige YAML-Abbildung, generische Komponenten-Bearbeitung und Registry-Unterstützung.*
 
 | Priorität | Feature / Komponente | Beschreibung |
@@ -327,7 +343,7 @@ Das Editor-Fenster (Standard: 1280x720 oder skalierbar) teilt sich in vier Haupt
 
 ---
 
-### Phase 4: LPC Sprite Creator
+### Phase 5: LPC Sprite Creator
 *Fokus: Visuelle Charaktererstellung und Asset-Generierung auf Basis von LPC.*
 
 | Priorität | Feature / Komponente | Beschreibung |
@@ -342,12 +358,11 @@ Das Editor-Fenster (Standard: 1280x720 oder skalierbar) teilt sich in vier Haupt
 
 ---
 
-### Phase 5: Ergonomie, Polish & Produktivität
+### Phase 6: Ergonomie, Polish & Produktivität
 *Fokus: Maximale Benutzerfreundlichkeit und Absicherung gegen Datenverlust.*
 
 | Priorität | Feature / Komponente | Beschreibung |
 |---|---|---|
-| **P1** | Undo / Redo Command History | Transaktionssicheres Rückgängigmachen von Viewport- und Baumänderungen (`Ctrl+Z`, `Ctrl+Y`). |
 | **P1** | Multi-Selection & Alignment | Mehrfachauswahl von Punkten oder Objekten mit Ausrichtungs-Tools (Snap to Grid). |
 | **P2** | Visual Audio Emitter & Volume Radius | Kreisförmige Gizmos für zonierte Soundeffekte und Ambience. |
 | **P2** | Scene Validation Status Bar | Live-Validierung gegen `data/schemas/scene.schema.json` mit optischer Warnanzeige bei Fehlern. |
@@ -360,5 +375,6 @@ Das Editor-Fenster (Standard: 1280x720 oder skalierbar) teilt sich in vier Haupt
 1. **Top-Level Package `pacframework.editor`:** Vollständige Kapselung unter `src/pacframework/editor/`.
 2. **Architektur-Isolation:** Keine anderen Framework-Module dürfen `pacframework.editor` referenzieren. Aufruf ausschließlich über `pacframework.cli`. Dies wird über einen automatisierten Compliance-Test in `tests/compliance/architecture/test_layers_dependencies.py` abgesichert.
 3. **Debug-Mode HUD:** Standard-Menü und Inventarleiste werden im Debug/Run-Modus bewusst ausgeblendet; Fokus liegt ausschließlich auf Szene, Hotspot-Aktionen und Dialogen.
-4. **Window-Management:** Umsetzung als Arcade-Views (`SceneEditorView`, `SceneDebugView`, `SpriteCreatorView`) innerhalb eines einzigen Engine-Fensters; Umschaltung erfolgt nahtlos ohne OpenGL-Kontextverlust.
-5. **LPC Asset Repository Lokalisierung:** Konfigurierbar über die Game-Konfiguration mit Standard-Fallback auf `localtools/lpc-spritesheets`.
+4. **Project Root & Asset Resolution:** Der Editor operiert über einen expliziten oder automatisch erkannten Spielprojekt-Pfad (`--project`), sodass Asset-Konfigurationen, Pfade und Szenen relativ zum Zielspiel aufgelöst werden.
+5. **Window-Management:** Umsetzung als Arcade-Views (`SceneEditorView`, `SceneDebugView`, `SpriteCreatorView`) innerhalb eines einzigen Engine-Fensters; Umschaltung erfolgt nahtlos ohne OpenGL-Kontextverlust.
+6. **LPC Asset Repository Lokalisierung:** Konfigurierbar über die Game-Konfiguration mit Standard-Fallback auf `localtools/lpc-spritesheets`.
