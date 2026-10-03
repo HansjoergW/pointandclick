@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **125** (Chronologically sorted by completion date)
+Total Tasks Tracked: **126** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-10-03 | `TASK-156` | Enforce English Language Policy in AG... | 149 (8/73) | 62 | +180 | -111 | +69 | 4.5:1 | 2 | 169 (19849) | 161 (13946) | `cd7143c` |
 | 2026-10-03 | `TASK-153` | Provide Headless Arcade GUI Test Fixt... | 140 (5/69) | 61 | +190 | -86 | +104 | 4.8:1 | 2 | 169 (19849) | 161 (13946) | `ffbf4ba` |
 | 2026-10-03 | `TASK-147` | Modularize SceneSection by Extracting... | 281 (8/139) | 124 | +836 | -386 | +450 | 1.6:1 | 7 | 169 (19849) | 161 (13948) | `2199a8f` |
 | 2026-10-03 | `TASK-152` | Enforce English Language Policy Acros... | 187 (8/91) | 83 | +308 | -248 | +60 | 3.7:1 | 3 | 169 (19849) | 161 (13948) | `b063f3e` |
