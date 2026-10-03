@@ -7,6 +7,9 @@ description: Quickly orient and onboard an agent session with the Point & Click 
 
 This skill enables an AI agent to quickly get up to speed with the repository's current architecture, active/planned tasks, recent development history, and core domain terminology.
 
+> [!IMPORTANT]
+> **Strict Language Directive:** All agent interactions, thought processes, status reports, and answers during and following this session MUST be strictly in **English**. Even if the user initiates the prompt in German, do not switch to German.
+
 ---
 
 ## 1. Objectives

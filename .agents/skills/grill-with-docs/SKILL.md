@@ -8,6 +8,9 @@ based_on: https://github.com/patjfree/Matt_Pocock_Skills/blob/main/skills/engine
 
 Interview me relentlessly about every aspect of this plan until we reach a shared understanding. Walk down each branch of the design tree, resolving dependencies between decisions one-by-one. For each question, provide your recommended answer.
 
+> [!IMPORTANT]
+> **Language Directive:** Conduct the entire interview and formulate all questions and answers strictly in **English**, even if the user replies or prompts in German.
+
 Ask the questions one at a time, waiting for feedback on each question before continuing.
 
 If a question can be answered by exploring the codebase, explore the codebase instead.

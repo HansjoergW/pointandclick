@@ -13730,5 +13730,117 @@
     "task_title": "Provide Headless Arcade GUI Test Fixtures and Expand Arcade 3.x GUI Guidance",
     "commit_hash": "ffbf4ba2d0cd541e91c5fd65263d21de4d44dfb8",
     "commit_timestamp": "2026-10-03T19:05:17+02:00"
+  },
+  "TASK-156": {
+    "task_id": "TASK-156",
+    "total_steps": 149,
+    "user_turns": 8,
+    "planner_turns": 73,
+    "total_tool_calls": 62,
+    "tool_frequencies": {
+      "view_file": 36,
+      "run_command": 10,
+      "list_dir": 3,
+      "grep_search": 1,
+      "write_to_file": 1,
+      "replace_file_content": 11
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+        "inspection_count": 5
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/AGENTS.md",
+        "inspection_count": 5
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-156-enforce-english-language-policy-in-agents-and-skills.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/grill-me/SKILL.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/grill-with-docs/SKILL.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-task/SKILL.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/finalize-task/SKILL.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/document/general_guideline.md",
+        "inspection_count": 2
+      }
+    ],
+    "failed_commands_count": 0,
+    "orientation_tool_calls_before_first_edit": 33,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "skill_consultations": {
+      "init-session": 3,
+      "create-task": 5,
+      "review-task": 3,
+      "grill-me": 2,
+      "grill-with-docs": 2,
+      "implement-task": 2,
+      "finalize-task": 2,
+      "analyze-task-efficiency": 1,
+      "query-task-history": 1
+    },
+    "efficiency_script_invocations": {
+      "update_code_index.py": 1,
+      "update_test_index.py": 1
+    },
+    "ast_inspection_count": 0,
+    "ast_to_view_ratio": 0.0,
+    "targeted_inspection_ratio": 0.0,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (5x on 'SKILL.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (5x on 'AGENTS.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (33 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Extensive file inspections (36 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 180,
+    "lines_deleted": 111,
+    "net_lines_changed": 69,
+    "modified_files_count": 8,
+    "inspected_lines_count": 1324,
+    "read_to_write_ratio": 4.5,
+    "effort_to_churn_ratio": 21.3,
+    "re_edited_files_count": 2,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 169,
+      "src_lines": 19849,
+      "src_avg_lines_per_module": 117.4,
+      "test_files": 161,
+      "test_lines": 13946,
+      "test_avg_lines_per_module": 86.6,
+      "total_code_lines": 33795,
+      "test_to_code_ratio": 0.7
+    },
+    "task_title": "Enforce English Language Policy in AGENTS.md and Interactive Skills",
+    "commit_hash": "cd7143c3aa620bd8c0db6de6562f9c21c9d8f8b4",
+    "commit_timestamp": "2026-10-03T19:17:11+02:00"
   }
 }

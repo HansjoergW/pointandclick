@@ -14,7 +14,8 @@ Task files must be named using the schema: `TASK-[ID]-[slug].md`, where `[ID]` i
 Before creating the file, scan both `doc/engineering/tasks/planned/` and `doc/engineering/tasks/archive/` for existing `TASK-*` files. Determine the highest existing ID and increment by one.
 
 ## Fields to Populate on Creation
-When creating a new task from the template below, fill in the following fields immediately:
+When creating a new task from the template below, fill in the following fields immediately (all task text, descriptions, and criteria must be written strictly in **English**):
+- **Language Directive:** The planning dialogue with the user and the task content must be in **English**, regardless of whether the user prompts in German or English.
 - **Status:** Set to `PLANNED`.
 - **Task Type:** Set to the correct type based on the Work Item (`FEATURE_IMPLEMENTATION`, `BUG_FIX`, or `REFACTORING`).
 - **Requirement / Bug Report Reference:** Link to the relevant source document if available.

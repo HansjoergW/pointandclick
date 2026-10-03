@@ -10,6 +10,7 @@ This skill ensures that tasks are fully refined, designed, and frozen before the
 ## Prerequisites
 - The task file must exist in `doc/engineering/tasks/planned/`.
 - Set the task status to `UNDER_REVIEW` at the start of the review.
+- **Language Directive:** The review dialogue, questions, and summaries must be conducted strictly in **English**, regardless of whether the user prompts in German or English.
 
 ## Steps for Reviewing a Task
 

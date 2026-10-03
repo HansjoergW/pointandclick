@@ -10,6 +10,7 @@ This skill guides the agent through the coding and validation phase of a task.
 ## Prerequisites
 - The task **must** be in status `READY_TO_IMPLEMENT`. If it is not, do not proceed — ask the user to run the `review-task` skill first.
 - Set the task status to `IN_PROGRESS` immediately when starting work.
+- **Language Directive:** All conversation turns, execution logs, and QA reports must be in **English**, regardless of whether the user prompts in German or English.
 
 ## Pre-Implementation: Read Frozen Design & Guidelines
 Before writing any code:
