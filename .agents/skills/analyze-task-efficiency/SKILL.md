@@ -87,39 +87,39 @@ python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py
 When reporting results to the user, present the findings in **English** (adhering to communication guidelines), formatted clearly:
 
 ```markdown
-### 📊 Task-Effizienz-Analyse (TASK-XXX)
+### 📊 Task Efficiency Analysis (TASK-XXX)
 
-**Kernmetriken:**
-- **Turns / Schritte:** Total X (User: Y, Agent: Z)
-- **Tool-Aufrufe:** N Gesamt
-- **Orientierungs-Overhead:** K Aufrufe vor dem ersten Schreibzugriff
-- **Fehlgeschlagene Befehle:** M
+**Core Metrics:**
+- **Turns / Steps:** Total X (User: Y, Agent: Z)
+- **Tool Calls:** N Total
+- **Orientation Overhead:** K calls prior to first write operation
+- **Failed Commands:** M
 
-**Code Churn & Präzision:**
-- **Modifizierte Dateien:** N verschiedene Dateien
-- **Zeilen-Churn:** +A / -B (Netto: +/-C, Gesamt-Churn: D)
-- **Read-to-Write Ratio:** X.X:1 (Gelesene Zeilen vs. veränderte Zeilen)
-- **Effort-to-Churn Ratio:** Y.Y Tools / 100 Churn-Zeilen
-- **File Re-Edit Thrashing:** Z Dateien in $\ge 2$ getrennten Turns editiert
-- **Fehlgeschlagene Edits:** E
+**Code Churn & Precision:**
+- **Modified Files:** N distinct files
+- **Line Churn:** +A / -B (Net: +/-C, Total Churn: D)
+- **Read-to-Write Ratio:** X.X:1 (Read lines vs. modified lines)
+- **Effort-to-Churn Ratio:** Y.Y Tools / 100 churn lines
+- **File Re-Edit Thrashing:** Z files edited in $\ge 2$ separate turns
+- **Failed Edits:** E
 
-**Index- & Token-Effizienz:**
-- `code_index.json`: A Inspektionen
-- `test_index.json`: B Inspektionen
-- **Konsultierte Skills:** `inspect-ast` (X), `compliance-check` (Y)
-- **Effizienz-Skripte:** `inspect_ast.py` (K), `refactor_symbol.py` (L)
+**Index & Token Efficiency:**
+- `code_index.json`: A inspections
+- `test_index.json`: B inspections
+- **Consulted Skills:** `inspect-ast` (X), `compliance-check` (Y)
+- **Efficiency Scripts:** `inspect_ast.py` (K), `refactor_symbol.py` (L)
 - **AST-to-View Ratio:** 0.XX
 - **Targeted Inspection Ratio:** 0.YY
 
-**Häufigste Tools:**
+**Most Frequent Tools:**
 - `view_file`: X%
 - `replace_file_content`: Y%
 - ...
 
-**Hotspot-Dateien (Wiederholte Inspektionen):**
-- `dateiname.py`: N Zugriffe (Ursache / Kontext)
+**Hotspot Files (Repeated Inspections):**
+- `filename.py`: N accesses (Root cause / context)
 
-**Empfehlungen & Optimierungspotenziale:**
-- [Empfehlung 1: Modul-Splitting / Skill-Bedarf / Indexierung]
-- [Empfehlung 2: Modell-Allokation / Churn-Optimierung]
+**Recommendations & Optimization Opportunities:**
+- [Recommendation 1: Module splitting / Skill requirement / Indexing]
+- [Recommendation 2: Model allocation / Churn optimization]
 ```

@@ -48,15 +48,15 @@ If the Markdown document does not fully explain *why* a specific option was chos
 
 ## 2. Response Structure
 
-Provide a clear, structured summary in **English** (or following the communication policy) containing:
+Provide a clear, structured summary in **English** (following the communication policy) containing:
 
-1. **Zusammenfassung (Direkte Antwort):**
-   - Direkte, präzise Antwort auf die Frage des Users (Warum wurde X so gelöst / Wer hat es entschieden / Was wurde alles gebaut).
+1. **Summary (Direct Answer):**
+   - Direct, precise answer to the user's question (Why X was solved this way / Who decided it / What changes were introduced).
 
-2. **Entscheidungsursprung & Kontext:**
-   - **Vom User vorgegeben / gewünscht:** Falls der User es im Chat/Prompt so formuliert hat (inkl. kurzem Zitat oder Schritt-Referenz).
-   - **Vom Agenten vorgeschlagen / architektonisch entschieden:** Falls der Agent es im Rahmen des Designs/Frameworks vorgeschlagen und der User es abgenickt hat.
+2. **Decision Origin & Context:**
+   - **User-Specified / Requested:** If formulated directly by the user in chat/prompt (including short quote or step reference).
+   - **Agent-Proposed / Architectural Decision:** If proposed by the agent within the design/framework context and approved by the user.
 
-3. **Relevante Tasks & Belege:**
-   - Verlinkte Tasks: z.B. [TASK-090](file:///c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-090-implement-save-and-load-game-state-system.md)
-   - Betroffene Dateien / Module (falls nach dem Umfang der Änderung gefragt wurde).
+3. **Relevant Tasks & Evidence:**
+   - Linked tasks: e.g. [TASK-090](file:///c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-090-implement-save-and-load-game-state-system.md)
+   - Affected files / modules (if asked about the scope of changes).

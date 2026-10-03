@@ -45,6 +45,7 @@ This skill ensures that tasks are fully refined, designed, and frozen before the
 - **Target File & Symbol Specificity:** Ensure Section I.3 lists concrete target file paths, symbol names, and test suites rather than vague descriptions, consulting `docs/product/architecture/code_index.json`, `docs/product/architecture/test_index.json`, and using `inspect_ast.py` to eliminate exploratory search overhead during coding. Tasks with vague target files must NOT be approved.
 
 ### 6. Present Review Results to User for Approval
+- Present findings, review summaries, and recommendations to the user strictly in **English** (regardless of the user's prompt language, in accordance with the project's language policy).
 - Summarize all findings (gaps, contradictions, open questions, layering implications, work packages) and present them to the user.
 - The user must explicitly approve the task before it can proceed.
 - This step is mandatory — the review phase is collaborative and requires human alignment.
