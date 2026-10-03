@@ -2,7 +2,7 @@
 id: TASK-147
 title: Modularize SceneSection by Extracting ParallaxSceneryRenderer and SceneInteractionHandler
 type: task
-status: planned
+status: UNDER_REVIEW
 task_type: REFACTORING
 description: Decompose the monolithic SceneSection (393 lines) into focused components (ParallaxSceneryRenderer, SceneInteractionHandler) to respect module size limits, isolate parallax rendering, and eliminate code inspection friction.
 tags: [task, refactoring, presentation, scene-section, parallax, rendering, interaction, compliance]
@@ -16,7 +16,7 @@ references:
 # TASK-147: Modularize SceneSection by Extracting ParallaxSceneryRenderer and SceneInteractionHandler
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** UNDER_REVIEW
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: null
@@ -55,16 +55,20 @@ This task decomposes `SceneSection` into clean, single-responsibility collaborat
   - All existing scene rendering behaviors (background, foreground, parallax layers with scroll factors, tiling, condition evaluation) remain 100% intact.
   - All existing mouse interaction behaviors (hotspot selection, default clicks, walk-to commands, item usage) remain 100% intact.
 - [ ] **Structural & Architectural Boundaries:**
-  - `ParallaxSceneryRenderer` lives under `src/pacframework/presentation/rendering/parallax_scenery_renderer.py` (or `ui/`).
-  - `SceneInteractionHandler` lives under `src/pacframework/presentation/interactions/scene_interaction_handler.py` (or `ui/`).
+  - `ParallaxSceneryRenderer` lives under `src/pacframework/presentation/rendering/parallax_scenery_renderer.py`.
+  - `SceneInteractionHandler` lives under `src/pacframework/presentation/interactions/scene_interaction_handler.py`.
   - `SceneSection` line count drops from ~393 lines to below 180 lines, well clear of the 400-line threshold.
-- [ ] **Testing & Quality Gate:**
-  - Dedicated unit tests are introduced for `ParallaxSceneryRenderer` and `SceneInteractionHandler`.
-  - Existing `SceneSection` tests and all functional tests under `tests/functional/` pass without modification (or with clean fixture updates).
+- [ ] **Testing, Mirroring & Quality Gate:**
+  - **Bi-Directional Test Mirroring (Rule `CDE-TST-001`):**
+    - `src/pacframework/presentation/rendering/parallax_scenery_renderer.py` is tested by `tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py`.
+    - `src/pacframework/presentation/interactions/scene_interaction_handler.py` is tested by `tests/functional/unit/pacframework/presentation/interactions/test_scene_interaction_handler.py`.
+    - `tests/functional/unit/pacframework/presentation/ui/test_scene_section.py` is updated to test `SceneSection` as a delegation coordinator; tests covering purely extracted rendering or interaction logic are migrated to the respective new test files, eliminating redundant duplication while keeping `test_scene_section.py` concise and mirrored.
+  - Existing functional tests under `tests/functional/` pass without regression.
   - Full QA gate passes via `poetry run python run_qa.py` (>90% coverage, Ruff format/lint, Pyright, Compliance).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Extracted Collaborator 1: `ParallaxSceneryRenderer`**
+  - Path: `src/pacframework/presentation/rendering/parallax_scenery_renderer.py`
   - Responsibilities:
     - `_resolve_texture(*, rel_path: str | None) -> arcade.Texture | None`
     - `load_scene_assets(*, scene: SceneModel) -> None`
@@ -72,22 +76,23 @@ This task decomposes `SceneSection` into clean, single-responsibility collaborat
     - `draw_background(*, scene: SceneModel, screen_width: int, screen_height: int) -> None`
     - `draw_foreground(*, scene: SceneModel, screen_width: int, screen_height: int) -> None`
 - **Extracted Collaborator 2: `SceneInteractionHandler`**
+  - Path: `src/pacframework/presentation/interactions/scene_interaction_handler.py`
   - Responsibilities:
     - Handling mouse clicks within scene bounds.
     - Resolving clicked hotspots via `PointInPolygon` or bounds.
     - Interfacing with `player.walk_to()` and `hotspot_action_registry`.
 - **Work Packages:**
-  - **WP1: Extract `ParallaxSceneryRenderer`**
+  - **WP1: Extract `ParallaxSceneryRenderer` & Mirrored Unit Test**
     - Target: `src/pacframework/presentation/rendering/parallax_scenery_renderer.py`
-    - Tests: `tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py`
-  - **WP2: Extract `SceneInteractionHandler`**
+    - Tests: `tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py` (migrating rendering tests from `test_scene_section.py`)
+  - **WP2: Extract `SceneInteractionHandler` & Mirrored Unit Test**
     - Target: `src/pacframework/presentation/interactions/scene_interaction_handler.py`
-    - Tests: `tests/functional/unit/pacframework/presentation/interactions/test_scene_interaction_handler.py`
-  - **WP3: Refactor `SceneSection` to Delegate**
+    - Tests: `tests/functional/unit/pacframework/presentation/interactions/test_scene_interaction_handler.py` (migrating interaction tests from `test_scene_section.py`)
+  - **WP3: Refactor `SceneSection` to Delegate & Streamline Mirrored Test**
     - Target: `src/pacframework/presentation/ui/scene_section.py`
-    - Tests: `tests/functional/unit/pacframework/presentation/ui/test_scene_section.py`
+    - Tests: `tests/functional/unit/pacframework/presentation/ui/test_scene_section.py` (streamlined to verify coordinator delegation and section lifecycle)
   - **WP4: QA Gate & Verification**
-    - Execution: `poetry run python run_qa.py`
+    - Execution: `poetry run python run_qa.py` (verifying `CDE-TST-001`, `CDE-PYT-018`, coverage, Ruff, Pyright)
 
 ---
 
