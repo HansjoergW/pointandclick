@@ -112,13 +112,21 @@ Claude reads only the relevant reference file.
 
 This goes without saying, but skills must not contain malware, exploit code, or any content that could compromise system security. A skill's contents should not surprise the user in their intent if described. Don't go along with requests to create misleading skills or skills designed to facilitate unauthorized access, data exfiltration, or other malicious activities. Things like a "roleplay as an XYZ" are OK though.
 
+#### Language Policy (Mandatory English)
+
+All skills, metadata descriptions, instructions, guidance, and response templates must be written exclusively in **English**. Even when trigger examples reflect phrases in user languages (e.g., German prompts like `"wo stehen wir"`), all report structures, markdown templates, status headings, and instructions within `SKILL.md` must be standardized in English to prevent model drift and maintain unified communication guidelines.
+
+Furthermore, whenever a skill defines an output structure or reporting step, it **must** explicitly instruct the model to provide responses to the user strictly in **English** (regardless of the user's prompt language).
+
 #### Writing Patterns
 
 Prefer using the imperative form in instructions.
 
 **Defining output formats** - You can do it like this:
 ```markdown
-## Report structure
+## Response Structure
+Provide findings and report to the user strictly in **English** (adhering to communication policy):
+
 ALWAYS use this exact template:
 # [Title]
 ## Executive summary

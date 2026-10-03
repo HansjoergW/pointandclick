@@ -75,28 +75,35 @@ This file does not have a YAML frontmatter block.
 
 ---
 
-## DOC-GEN-003 English Language Policy for Documentation
-**Description:** All Markdown documentation under `docs/` must be written exclusively in concise, professional English to maintain a consistent international standard across the codebase. Non-English prose in explanations, headers, and logs is prohibited, while code spans and syntax blocks are ignored.
+## DOC-GEN-003 English Language Policy for Documentation and Skills
+**Description:** All Markdown documentation under `docs/` as well as all skill definitions under `.agents/skills/` must be written exclusively in concise, professional English to maintain a consistent international standard across the codebase and avoid model drift. Non-English prose in explanations, headers, templates, and logs is prohibited, while code spans, syntax blocks, and user trigger example phrases are ignored.
 
 ### Examples
 #### Good
 > [!TIP]
-> Architecture specification and design decisions described in concise English.
+> Architecture specification and skill response templates described in concise English.
 ```markdown
 # Viewport and Cameras
 The camera controller manages letterboxing and clamps coordinates within world bounds.
+
+### 🧭 Project Status & Orientation
+**Current Status:** None
 ```
 
 #### Bad
 > [!WARNING]
-> Documentation text or implementation notes containing German prose and stop words.
+> Documentation text, skill response templates, or implementation notes containing German prose and stop words.
 ```markdown
 # Kamera und Ansichtsfenster
 Der Kamera-Controller klemmt das sichtbare Fenster ein, sodass keine Ränder entstehen.
+
+### 🧭 Projekt-Status & Orientierung
+**Aktueller Status:** Keiner
 ```
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | DOC-GEN-003-C-01 | Verify all markdown files under docs/ contain exclusively English text outside code blocks and inline code. | Test | tests/compliance/document/test_language_policy.py |
+| DOC-GEN-003-C-02 | Verify all markdown files under .agents/skills/ contain exclusively English text outside code blocks, inline code, and trigger phrase quotes. | Test | tests/compliance/document/test_language_policy.py |
 

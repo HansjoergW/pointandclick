@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-03T16:13:03.709680+00:00",
+  "generated_at": "2026-10-03T16:29:36.802220+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -389,12 +389,14 @@
     "tests/compliance/document/test_language_policy.py": {
       "summary": "Compliance test enforcing English language policy across all documentation (DOC-GEN-003).",
       "category": "compliance",
-      "hash": "sha256:1d951d037c605db0ce54e1595db0b3857be59568e456c6f4ec102c2ee8a267e8",
+      "hash": "sha256:4ea8c226b016046bc9045a2da38b3b2ceada3c5a2c47cacfb0a5a58194d3d8bc",
       "compliance_rules": [
-        "DOC-GEN-003-C-01"
+        "DOC-GEN-003-C-01",
+        "DOC-GEN-003-C-02"
       ],
       "test_cases": [
-        "test_all_documentation_is_in_english"
+        "test_all_documentation_is_in_english",
+        "test_all_skills_are_in_english"
       ]
     },
     "tests/compliance/document/test_markdown_svg.py": {

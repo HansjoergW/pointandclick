@@ -32,8 +32,9 @@ This skill enforces engineering guidelines by running the Quality Gate checks an
    poetry run pytest tests/functional/
    ```
 
-4. **Document Quality Gate in Task.md:**
-   Update Section 3 of the active task:
+4. **Document Quality Gate in Task.md & Report:**
+   - Report the gate results to the user strictly in **English** (in accordance with the project's language policy).
+   - Update Section 3 of the active task:
    - Change Status to `COMPLETED`.
    - Update `Quality Gate Result` to `PASS` or `FAIL`.
    - Log the precise proofs (e.g. `Linter: PASS`, `Architecture isolation: PASS`).

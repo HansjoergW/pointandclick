@@ -117,3 +117,43 @@ def test_all_documentation_is_in_english() -> None:
         f"English language policy violations found in {len(violations)} file(s) under docs/:\n\n"
         + "\n\n".join(violations[:25])
     )
+
+
+@pytest.mark.compliance("DOC-GEN-003-C-02")
+def test_all_skills_are_in_english() -> None:
+    """Verifies that all markdown skill definitions under .agents/skills/ are written in English (DOC-GEN-003-C-02)."""
+    skills_root = PROJECT_ROOT / ".agents" / "skills"
+    md_files = [f for f in skills_root.rglob("*.md") if f.is_file()]
+    assert md_files, f"No markdown skill files found under {skills_root}"
+
+    violations: list[str] = []
+
+    for md_file in sorted(md_files):
+        rel_path = md_file.relative_to(PROJECT_ROOT).as_posix()
+        try:
+            content = md_file.read_text(encoding="utf-8")
+        except Exception as e:
+            violations.append(f"{rel_path}: Failed to read file ({e})")
+            continue
+
+        lines_to_check = strip_code_blocks(content)
+        file_violations: list[str] = []
+
+        for line_num, line_text in lines_to_check:
+            # Strip quoted phrases (often used for user trigger utterances e.g. "wo stehen wir")
+            line_no_quotes = re.sub(r'"[^"]+"', "", line_text)
+            line_no_single_quotes = re.sub(r"'[^']+'", "", line_no_quotes)
+
+            matches = STOPWORD_REGEX.findall(line_no_single_quotes)
+            if matches:
+                matched_words = ", ".join(sorted(set(matches)))
+                preview = line_text.strip()[:80]
+                file_violations.append(f"  L{line_num}: [{matched_words}] -> {preview}")
+
+        if file_violations:
+            violations.append(f"{rel_path} ({len(file_violations)} matches):\n" + "\n".join(file_violations[:10]))
+
+    assert not violations, (
+        f"English language policy violations found in {len(violations)} skill file(s) under .agents/skills/:\n\n"
+        + "\n\n".join(violations[:25])
+    )

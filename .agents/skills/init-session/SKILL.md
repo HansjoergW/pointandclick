@@ -66,25 +66,25 @@ Verify the essential developer commands:
 After collecting the context, provide a concise, structured status report to the user in **English** (adhering to communication guidelines):
 
 ```markdown
-### 🧭 Projekt-Status & Orientierung (Point & Click Adventure Engine)
+### 🧭 Project Status & Orientation (Point & Click Adventure Engine)
 
-**Architektur & Basis:**
-- **Framework (`src/pacframework/`):** Python 3.12, Arcade 3.0, Ink (`bink`), Pydantic v2.
-- **Codebase Index:** `docs/product/architecture/code_index.json` (automatisch synchronisiert).
-- **Test Codebase Index:** `docs/product/architecture/test_index.json` (automatisch synchronisiert).
-- **Demo Game (`demo_game/`):** Standalone-Referenzspiel.
-- **Qualitätssicherung:** `poetry run python run_qa.py` (Ruff, Pyright, Pytest >90% Coverage; token-optimiert, vollständiges Log in `build/qa_last_run.log`).
-- **Aktive Token- & AST-Direktive:** Code-, Test- und Symbol-Inspektionen erfolgen zwingend über `inspect_ast.py`, `code_index.json` und `test_index.json` (kein exploratives `view_file` auf Python-Dateien >200 Zeilen).
+**Architecture & Core Foundations:**
+- **Framework (`src/pacframework/`):** Python 3.12, Arcade 3.3.3, Ink (`bink`), Pydantic v2.
+- **Codebase Index:** `docs/product/architecture/code_index.json` (automatically synchronized).
+- **Test Codebase Index:** `docs/product/architecture/test_index.json` (automatically synchronized).
+- **Demo Game (`demo_game/`):** Standalone reference implementation.
+- **Quality Assurance Gate:** `poetry run python run_qa.py` (Ruff, Pyright, Pytest >90% Coverage; token-optimized, full log in `build/qa_last_run.log`).
+- **AST & Anti-Over-Exploration Directives:** Code, test, and symbol navigations strictly utilize `inspect_ast.py`, `code_index.json`, and `test_index.json` (no exploratory `view_file` on Python source files >200 lines).
 
-**Kürzlich erledigte Tasks (Archiv):**
-- **TASK-XXX:** [Kurzbeschreibung des Ziels]
-- **TASK-YYY:** [Kurzbeschreibung des Ziels]
-- **TASK-ZZZ:** [Kurzbeschreibung des Ziels]
+**Recently Completed Tasks (Archive):**
+- **TASK-XXX:** [Brief description of goal]
+- **TASK-YYY:** [Brief description of goal]
+- **TASK-ZZZ:** [Brief description of goal]
 
-**Aktueller Status:**
-- **Aktiver Task (`tasks/active/`):** [Keiner / Name des aktiven Tasks mit aktuellem Status]
-- **Geplante Tasks (`tasks/planned/`):** [Keine / Liste der anstehenden Tasks]
+**Current Status:**
+- **Active Task (`tasks/active/`):** [None / Name of active task with current status]
+- **Planned Tasks (`tasks/planned/`):** [None / List of upcoming tasks]
 
-**Bereite Workflows & Nächste Schritte:**
-- [Vorschlag für den nächsten Schritt oder Frage an den Benutzer, wie vorgegangen werden soll]
+**Next Steps & Ready Workflows:**
+- [Proposal for next step or question to user regarding how to proceed]
 ```
