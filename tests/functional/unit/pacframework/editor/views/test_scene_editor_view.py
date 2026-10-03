@@ -192,3 +192,46 @@ def test_scene_editor_view_layer_and_help_shortcuts(mock_window: MagicMock) -> N
     assert view.layers.show_hotspots is True
     view.on_key_press(symbol=arcade.key.H, modifiers=0)
     assert view.layers.show_hotspots is False
+
+
+def test_scene_editor_view_scene_switcher(mock_window: MagicMock, tmp_path: Any) -> None:
+    """Verifies opening the scene picker and switching to another scene."""
+    from pathlib import Path
+
+    from pacframework.editor.state.project_context import ProjectRootContext
+    from pacframework.editor.state.yaml_serializer import YAMLSerializer
+
+    # Create dummy project with 2 valid scenes using YAMLSerializer
+    proj_dir = Path(tmp_path) / "test_game"
+    scenes_dir = proj_dir / "assets" / "data" / "scenes"
+    scenes_dir.mkdir(parents=True)
+
+    scene_a_model = YAMLSerializer.create_empty_scene(scene_id="scene_a")
+    scene_b_model = YAMLSerializer.create_empty_scene(scene_id="scene_b")
+
+    scene_a = scenes_dir / "scene_a.yaml"
+    scene_b = scenes_dir / "scene_b.yaml"
+    YAMLSerializer.save_scene(scene=scene_a_model, target_path=scene_a)
+    YAMLSerializer.save_scene(scene=scene_b_model, target_path=scene_b)
+
+    proj_ctx = ProjectRootContext.from_path(path=proj_dir)
+    context = EditorContext.from_file(path=scene_a, project_context=proj_ctx)
+    view = SceneEditorView(context=context, window=mock_window)
+
+    assert view.context.scene.id == "scene_a"
+    assert not view._scene_picker_dialog.is_visible
+
+    # Press Ctrl+O to open scene switcher
+    view.on_key_press(symbol=arcade.key.O, modifiers=arcade.key.MOD_CTRL)
+    assert view._scene_picker_dialog.is_visible
+    assert len(view._scene_picker_dialog.filtered_scenes) == 2
+
+    # Type query via on_text
+    view.on_text("scene_b")
+    assert len(view._scene_picker_dialog.filtered_scenes) == 1
+
+    # Confirm selection with Enter
+    view.on_key_press(symbol=arcade.key.ENTER, modifiers=0)
+    assert not view._scene_picker_dialog.is_visible
+    assert view.context.scene.id == "scene_b"
+    mock_window.set_caption.assert_called_with("PAC Scene Editor - scene_b")

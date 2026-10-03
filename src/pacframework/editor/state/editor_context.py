@@ -14,6 +14,7 @@ from pacframework.editor.state.commands import (
     MoveWalkboxVertexCommand,
     RemoveWalkboxVertexCommand,
 )
+from pacframework.editor.state.project_context import ProjectRootContext
 from pacframework.editor.state.yaml_serializer import YAMLSerializer
 
 
@@ -40,49 +41,83 @@ class SelectionTarget:
 class EditorContext:
     """Encapsulates mutable scene authoring state and high-level manipulation actions."""
 
-    def __init__(self, *, scene: SceneModel, file_path: Path | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        scene: SceneModel,
+        file_path: Path | None = None,
+        project_context: ProjectRootContext | None = None,
+    ) -> None:
         """Initialize editor context with active SceneModel.
 
         Args:
             scene: The loaded or newly instantiated SceneModel.
             file_path: Optional path to backing file on disk.
+            project_context: Optional ProjectRootContext for game config and asset resolution.
         """
         self._scene = scene
         self._file_path = file_path
+        self._project_context = project_context or ProjectRootContext.from_path(path=file_path)
         self._dirty = False
         self._selection = SelectionTarget()
         self._command_history = CommandHistory()
 
     @classmethod
-    def from_file(cls, *, path: Path | str) -> "EditorContext":
+    def from_file(cls, *, path: Path | str, project_context: ProjectRootContext | None = None) -> "EditorContext":
         """Load EditorContext directly from a scene YAML or JSON file path.
 
         Args:
             path: Path to the scene file to load.
+            project_context: Optional ProjectRootContext for game config.
 
         Returns:
             An initialized EditorContext holding the loaded scene.
         """
         p = Path(path).resolve()
         scene = YAMLSerializer.load_scene(path=p)
-        return cls(scene=scene, file_path=p)
+        return cls(scene=scene, file_path=p, project_context=project_context)
 
     @classmethod
-    def create_new(cls, *, scene_id: str, file_path: Path | str | None = None) -> "EditorContext":
+    def create_new(
+        cls,
+        *,
+        scene_id: str,
+        file_path: Path | str | None = None,
+        project_context: ProjectRootContext | None = None,
+    ) -> "EditorContext":
         """Create a new EditorContext with default baseline scene structure.
 
         Args:
             scene_id: Unique string identifier for the scene.
             file_path: Optional file path for subsequent saves.
+            project_context: Optional ProjectRootContext for game config.
 
         Returns:
             A new EditorContext marked as dirty.
         """
         scene = YAMLSerializer.create_empty_scene(scene_id=scene_id)
         p = Path(file_path).resolve() if file_path is not None else None
-        context = cls(scene=scene, file_path=p)
+        context = cls(scene=scene, file_path=p, project_context=project_context)
         context._dirty = True
         return context
+
+    @property
+    def project_context(self) -> ProjectRootContext:
+        """Get the active ProjectRootContext."""
+        return self._project_context
+
+    def load_new_scene(self, *, scene: SceneModel, file_path: Path | None) -> None:
+        """Replace the active scene and reset selection, history, and dirty status.
+
+        Args:
+            scene: Newly loaded SceneModel.
+            file_path: Path to the scene file.
+        """
+        self._scene = scene
+        self._file_path = file_path
+        self._dirty = False
+        self._selection = SelectionTarget()
+        self._command_history.clear()
 
     @property
     def scene(self) -> SceneModel:

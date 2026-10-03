@@ -39,33 +39,35 @@ prefix: REQ-EDT3
 
 ---
 
-## REQ-EDT3-002: Simulation Asset & Manifest Alignment
+## REQ-EDT3-002: Simulation Asset & Manifest Alignment & Virtual Resolution Scaling
 * **Status:** Draft
 * **Type:** Functional
 * **References:** `DOC-SCENE-EDITOR-ECOSYSTEM`, `REQ-SCENE-EDITOR-PHASE2`
 * **Technical Description:**
   `DebugSimulationLauncher` must construct `PACGameConfig` and runtime contexts using the active project root and game configuration. All relative paths for audio (music/ambience), sprite sheets (player and entity animators), and sprite manifests (e.g. `assets/sprites/...`) must resolve against the project's actual `assets_dir`. This prevents missing asset exceptions when running scenes via `F5` debug mode from outside the game folder.
+  Furthermore, `DebugSimulationLauncher` must preserve the project's configured virtual resolution (`resolution.virtual_width` and `resolution.virtual_height`) rather than overwriting it with the editor window pixel dimensions, ensuring that scenery backgrounds, player sprites, entity sprites, and walkboxes scale uniformly under the letterboxed gameplay camera.
 * **Technical Acceptance Criteria:**
   * [ ] AC-1: Launching debug simulation (`F5`) inside a scene from `demo_game` loads scene audio without path errors.
   * [ ] AC-2: Manifest-based entity sprites (e.g. `smoke.yaml` or custom NPC sheets) resolve correctly relative to the project assets directory during debug simulation.
   * [ ] AC-3: Player spritesheet and items database (`items.json` or `items.yaml`) are loaded from the project configuration.
+  * [ ] AC-4: Virtual resolution scaling preserves the aspect ratio and scale of player, walkbox, and scene entities uniformly with the background scenery.
 
 ---
 
-## REQ-EDT3-003: Project Scene Discovery & Scene Picker Modal Dialog
+## REQ-EDT3-003: Project Scene Discovery & Scene Picker Modal Dialog via Arcade GUI
 * **Status:** Draft
 * **Type:** Functional
 * **References:** `DOC-SCENE-EDITOR-ECOSYSTEM`
 * **Technical Description:**
-  The editor subsystem must provide an interactive Arcade UI modal dialog (`ScenePickerDialog`) displaying all discovered scene files (`*.yaml` / `*.json`) within the project's scene directory.
-  - Features real-time text search / filtering across scene IDs and filenames.
-  - Provides keyboard and mouse navigation to select a scene.
-  - Supports opening the selected scene or canceling the dialog.
+  The editor subsystem must provide an interactive modal dialog (`ScenePickerDialog`) built using `arcade.gui` (`UIManager`, `UIBoxLayout`, `UIInputText`, `UIFlatButton`, scrollable layouts) displaying all discovered scene files (`*.yaml` / `*.json`) within the project's scene directory.
+  - Features real-time text search / filtering across scene IDs and filenames via `UIInputText`.
+  - Provides full mouse navigation (clicking, scrolling) and keyboard navigation (`Up`, `Down`, `Enter`, `Esc`).
+  - Supports opening the selected scene via double-click or Enter, or canceling the dialog via Esc or close button.
   - If `pac editor scene` is launched without a `--path`, the editor automatically displays this Scene Picker Dialog against the active project.
 * **Technical Acceptance Criteria:**
   * [ ] AC-1: Scene files located under the project's scene directory (default `assets/data/scenes` or configured `scenes_dir`) are discovered and listed.
   * [ ] AC-2: Dialog provides a search filter box narrowing down the scene list as the user types.
-  * [ ] AC-3: Selecting a scene and pressing Enter or clicking Open loads the chosen scene into the editor.
+  * [ ] AC-3: Selecting a scene via mouse click / double-click or keyboard navigation and pressing Enter loads the chosen scene into the editor.
   * [ ] AC-4: Pressing Escape closes the dialog without changing state.
 
 ---

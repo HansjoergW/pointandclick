@@ -220,6 +220,8 @@ ALLOWED_METHODS = {
     "on_key_press",
     "on_save_slot",
     "on_load_slot",
+    "set_caption",
+    "_on_scene_selected",
 }
 
 

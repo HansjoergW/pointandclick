@@ -73,3 +73,28 @@ def test_cli_editor_scene_with_existing_file(tmp_path: Any) -> None:
         assert result.exit_code == 0
         assert "Loading scene" in result.output
         mock_run.assert_called_once()
+
+
+def test_cli_editor_scene_with_project(tmp_path: Any) -> None:
+    """Verifies invoking 'pac editor scene --project' with a project directory containing scenes."""
+    from pacframework.editor.state.yaml_serializer import YAMLSerializer
+
+    proj_dir = tmp_path / "game_proj"
+    scenes_dir = proj_dir / "assets" / "data" / "scenes"
+    scenes_dir.mkdir(parents=True)
+    scene_model = YAMLSerializer.create_empty_scene(scene_id="proj_scene")
+    scene_path = scenes_dir / "proj_scene.yaml"
+    YAMLSerializer.save_scene(scene=scene_model, target_path=scene_path)
+
+    runner = CliRunner()
+    with (
+        patch("arcade.Window") as mock_window,
+        patch("arcade.run") as mock_run,
+    ):
+        mock_win_instance = MagicMock()
+        mock_window.return_value = mock_win_instance
+
+        result = runner.invoke(cli, ["editor", "scene", "--project", str(proj_dir)])
+        assert result.exit_code == 0
+        assert "Opening project scene" in result.output
+        mock_run.assert_called_once()
