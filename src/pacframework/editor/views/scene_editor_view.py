@@ -86,14 +86,17 @@ class SceneEditorView(arcade.View):
         return self._scenery_renderer
 
     def on_show_view(self) -> None:
-        """Update viewport dimensions when view becomes active."""
+        """Update viewport dimensions and restore default camera when view becomes active."""
         if self.window is not None:
+            self.window.default_camera.use()
             self._camera.set_viewport_size(
                 size=Dimension(width=float(self.window.width), height=float(self.window.height))
             )
 
     def on_draw(self) -> None:
         """Render all scene layers, grid, gizmos, and overlays."""
+        if self.window is not None:
+            self.window.default_camera.use()
         self.clear()
         if self._layers.show_background:
             self._scenery_renderer.draw_background(camera=self._camera)

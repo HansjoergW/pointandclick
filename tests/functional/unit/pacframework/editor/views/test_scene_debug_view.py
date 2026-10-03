@@ -83,11 +83,13 @@ def test_scene_debug_view_return_to_editor(test_game_config: PACGameConfig) -> N
 
     # Trigger via Escape key
     debug_view.on_key_press(symbol=arcade.key.ESCAPE, modifiers=0)
+    mock_window.default_camera.use.assert_called_once()
     mock_window.show_view.assert_called_with(new_view=mock_parent_view)
 
     mock_window.reset_mock()
     # Trigger via F5 key
     debug_view.on_key_press(symbol=arcade.key.F5, modifiers=0)
+    mock_window.default_camera.use.assert_called_once()
     mock_window.show_view.assert_called_with(new_view=mock_parent_view)
 
 

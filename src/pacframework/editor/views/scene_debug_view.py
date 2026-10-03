@@ -109,6 +109,7 @@ class SceneDebugView(PACGameplayView):
     def return_to_editor(self) -> None:
         """Exit simulation and return to the parent editor view."""
         if self.window is not None:
+            self.window.default_camera.use()
             self.window.show_view(new_view=self._parent_editor_view)
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:  # ruff: ignore[too-many-positional-arguments]

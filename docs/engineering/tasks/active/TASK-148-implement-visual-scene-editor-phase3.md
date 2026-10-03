@@ -49,11 +49,11 @@ references:
 Currently, launching the scene editor from the repository root (e.g. `pac editor scene -p ./demo_game/assets/data/scenes/room_street.yaml`) causes asset and sound resolution failures during F5 debug simulation because asset paths and manifest locations are resolved relative to the scene file parent or working directory rather than the target game project root. Furthermore, switching scenes requires closing and re-invoking the CLI. This task resolves the project root context (via `--project` / `-d` option and auto-detection), aligns `DebugSimulationLauncher` with the project's game configuration and asset directories, provides an interactive `ScenePickerDialog` with live search, and enables in-editor scene switching (`Ctrl+O`).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **CLI Project Root Option (`--project / -d`):** `pac editor scene` accepts an optional `--project / -d` parameter (defaulting to current directory or auto-inferred from scene path).
-- [ ] **Project Context Resolution:** Project configuration (`game_config.yaml`), asset directory, items database, and scene directory are resolved through a dedicated `ProjectRootContext` / `EditorContext`.
-- [ ] **F5 Debug Simulation Alignment:** `DebugSimulationLauncher` configures `PACGameConfig` using the target project's `AssetConfig`, ensuring audio files, sprite manifests (e.g. `smoke.yaml`), and player sheets load seamlessly without FileNotFoundError.
-- [ ] **Scene Discovery & `ScenePickerDialog`:** A searchable Arcade UI dialog discovers and lists all scene YAML/JSON files in the project. If `pac editor scene` is started without a path, the dialog opens automatically.
-- [ ] **In-Editor Scene Switching (`Ctrl+O`):** Pressing `Ctrl+O` opens the Scene Picker Dialog. Confirming a new scene cleanly reloads the editor context, resets gizmos and camera, and updates window title/status bar. If changes are unsaved, the user is warned.
+- [x] **CLI Project Root Option (`--project / -d`):** `pac editor scene` accepts an optional `--project / -d` parameter (defaulting to current directory or auto-inferred from scene path).
+- [x] **Project Context Resolution:** Project configuration (`game_config.yaml`), asset directory, items database, and scene directory are resolved through a dedicated `ProjectRootContext` / `EditorContext`.
+- [x] **F5 Debug Simulation Alignment:** `DebugSimulationLauncher` configures `PACGameConfig` using the target project's `AssetConfig`, ensuring audio files, sprite manifests (e.g. `smoke.yaml`), and player sheets load seamlessly without FileNotFoundError.
+- [x] **Scene Discovery & `ScenePickerDialog`:** A searchable Arcade UI dialog discovers and lists all scene YAML/JSON files in the project. If `pac editor scene` is started without a path, the dialog opens automatically.
+- [x] **In-Editor Scene Switching (`Ctrl+O`):** Pressing `Ctrl+O` opens the Scene Picker Dialog. Confirming a new scene cleanly reloads the editor context, resets gizmos and camera, and updates window title/status bar. If changes are unsaved, the user is warned.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Architecture & Layer Alignment:**
@@ -168,6 +168,7 @@ Currently, launching the scene editor from the repository root (e.g. `pac editor
 - Added mouse selection and mouse wheel scrolling to `ScenePickerDialog` (`on_mouse_press`, `on_mouse_scroll`) with click-to-select and double-click confirmation.
 - Fixed simulation letterbox resolution in `DebugSimulationLauncher` by preserving `resolution.virtual_width` and `resolution.virtual_height` from project game configuration so scenery backgrounds, entities, player characters, and walkboxes scale uniformly.
 - Enhanced asset path resolution in `StaticImageDrawable` to search against `scene_manager.assets_path`, ensuring static scenery drawings (such as street lanterns) render accurately in debug simulation.
+- Fixed walkbox vertex selection and coordinate distortion when returning from simulation mode to editor mode by restoring `window.default_camera.use()` in `SceneDebugView.return_to_editor()` and `SceneEditorView.on_show_view()`.
 
 ---
 
