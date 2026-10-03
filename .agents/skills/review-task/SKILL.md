@@ -45,12 +45,19 @@ This skill ensures that tasks are fully refined, designed, and frozen before the
   - If the task scope is excessively broad or bundles unrelated features/refactorings, recommend splitting it into separate focused tasks.
 - **Target File & Symbol Specificity:** Ensure Section I.3 lists concrete target file paths, symbol names, and test suites rather than vague descriptions, consulting `docs/product/architecture/code_index.json`, `docs/product/architecture/test_index.json`, and using `inspect_ast.py` to eliminate exploratory search overhead during coding. Tasks with vague target files must NOT be approved.
 
-### 6. Present Review Results to User for Approval
+### 6. Module Sizing & Proactive Decomposition Review (CDE-PYT-018 & CDE-TST-011)
+- **Verify Line Counts:** Check the current line count of every source module and test module targeted in Section I.3.
+- **Hard Ceiling Enforcement:** All source modules under `src/` must remain $\le 400$ lines (`CDE-PYT-018`), and all test files under `tests/` must remain $\le 400$ lines (`CDE-TST-011`).
+- **Proactive Decomposition Gate:**
+  - If any target file already reaches $\ge 200$ LOC, or the planned changes are substantial enough to push the file beyond $250$–$300$ LOC, the reviewer **must reject or return** the task for redesign unless Section I.3 explicitly decomposes the feature into new dedicated submodules (e.g., builders, sub-renderers, handlers, coordinators).
+  - Tasks that propose appending substantial code directly into files already approaching the threshold must NOT be approved.
+
+### 7. Present Review Results to User for Approval
 - Present findings, review summaries, and recommendations to the user strictly in **English** (regardless of the user's prompt language, in accordance with the project's language policy).
 - Summarize all findings (gaps, contradictions, open questions, layering implications, work packages) and present them to the user.
 - The user must explicitly approve the task before it can proceed.
 - This step is mandatory — the review phase is collaborative and requires human alignment.
 
-### 7. Finalize Status Transition
-- Once the user approves and all Acceptance Criteria, Design Specs, Work Packages, and Layer checks are clarified and frozen, change the metadata status to `READY_TO_IMPLEMENT`.
+### 8. Finalize Status Transition
+- Once the user approves and all Acceptance Criteria, Design Specs, Work Packages, Layer checks, and Module Sizing checks are clarified and frozen, change the metadata status to `READY_TO_IMPLEMENT`.
 - If the review reveals fundamental problems that require a full redefinition, move the task back to `PLANNED`.

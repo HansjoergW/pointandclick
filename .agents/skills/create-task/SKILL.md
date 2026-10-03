@@ -25,6 +25,10 @@ When creating a new task from the template below, fill in the following fields i
 - **Scope Evaluation & Work Packages (Section I.3 WP Heuristic):**
   - Evaluate the breadth of the planned task: If touching multiple architectural layers (e.g. `core` + `presentation` + `cli`) or creating/modifying more than 2–3 modules, structure Section I.3 with sequential Work Packages (`WP1`, `WP2`, `WP3`, ...).
   - Explicitly enumerate concrete target file paths for both source files and test files under each WP (e.g. `WP1: ... - Source: ... - Tests: ...`), consulting `docs/product/architecture/code_index.json` and `test_index.json`.
+- **Mandatory Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  - Before finalizing Section I.3, check the existing line count of every file planned to be modified.
+  - Hard compliance ceilings: 400 lines for source files under `src/` (`CDE-PYT-018`) and 400 lines for test files under `tests/` (`CDE-TST-011`).
+  - **Proactive Decomposition Rule:** If any target module already reaches $\ge 200$ LOC, or the planned functionality introduces significant new logic/UI likely to push the file beyond $250$–$300$ LOC, the author **must** decompose the solution upfront into dedicated submodules (e.g., builders, sub-renderers, handlers, coordinators) across separate files within the Work Packages rather than expanding the existing module.
 
 Leave all other sections (HOW, QA, Archiving) as template placeholders.
 
@@ -97,6 +101,7 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Interface & API Changes:** [CLI commands, class interfaces, public method signatures extracted via `code_index.json` or `inspect_ast.py`]
 - **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
 - **Target Files & Symbol Contracts (from `code_index.json` & `test_index.json`):**
+  - *Module Size Pre-Flight Check:* Verify line counts of existing target files. Hard limits: 400 lines for source (`CDE-PYT-018`) and test (`CDE-TST-011`) modules. If any target file is $\ge 200$ LOC or likely to exceed $250$–$300$ LOC, decompose into submodules upfront!
   - *Symbol & Test Mapping:* Concrete class names, functions, target files, and test suites must be pre-mapped using `code_index.json`, `test_index.json`, or `inspect_ast.py` to prevent exploratory full-file reads during implementation.
   - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages:
     - **WP1: [Subsystem / Component Name]**

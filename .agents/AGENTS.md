@@ -168,6 +168,10 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 - **Tool**: Pyright in `standard` mode.
 - All code must be fully type-annotated (function signatures, return types, class attributes).
 
+### Module Size Limits & Proactive Decomposition (CDE-PYT-018 / CDE-TST-011)
+- Source modules under `src/` and test modules under `tests/` must strictly remain $\le 400$ lines.
+- **Upfront Pre-Flight Check:** During task planning and review, all target files must be inspected for current line counts. If any target file is $\ge 200$ LOC or likely to exceed $250$–$300$ LOC, tasks must be designed with decomposed submodules (builders, handlers, renderers, coordinators) upfront rather than appending to existing files.
+
 ### Static Import Integrity
 - Production code under `src/pacframework/` must rely strictly on static module imports. Dynamic import workarounds (`importlib.import_module`, `__import__`) to bypass circular dependency checks are strictly forbidden. Architectural cycles must be broken cleanly using protocols, dependency injection, or event-driven patterns.
 
