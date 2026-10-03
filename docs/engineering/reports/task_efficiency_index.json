@@ -13214,5 +13214,129 @@
     "task_title": "Implement Visual Scene Editor Phase 3 (Project Root Context, Asset Alignment & Scene Switcher)",
     "commit_hash": "0cecd35db195cb522e4108f4e136512ad7dc71eb",
     "commit_timestamp": "2026-10-03T08:57:16+02:00"
+  },
+  "TASK-151": {
+    "task_id": "TASK-151",
+    "total_steps": 1096,
+    "user_turns": 19,
+    "planner_turns": 536,
+    "total_tool_calls": 500,
+    "tool_frequencies": {
+      "view_file": 244,
+      "run_command": 140,
+      "list_dir": 7,
+      "grep_search": 2,
+      "replace_file_content": 65,
+      "write_to_file": 13,
+      "schedule": 13,
+      "manage_task": 16
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/views/scene_editor_view.py",
+        "inspection_count": 76
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/scene_section.py",
+        "inspection_count": 10
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/IdeasGathering/scene_editor_and_sprite_creator_concept.md",
+        "inspection_count": 9
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/static_image.py",
+        "inspection_count": 9
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/ui/dialogs/scene_picker_dialog.py",
+        "inspection_count": 9
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/views/simulation_launcher.py",
+        "inspection_count": 8
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-148-implement-visual-scene-editor-phase3.md",
+        "inspection_count": 6
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/views/scene_debug_view.py",
+        "inspection_count": 5
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+        "inspection_count": 5
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/state/editor_context.py",
+        "inspection_count": 5
+      }
+    ],
+    "failed_commands_count": 26,
+    "orientation_tool_calls_before_first_edit": 28,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "create-requirement": 1,
+      "create-task": 5,
+      "review-task": 1,
+      "implement-task": 1,
+      "arcade-guide": 2,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_code_index.py": 5,
+      "update_test_index.py": 5,
+      "inspect_ast.py": 32,
+      "inspect_arcade.py": 7
+    },
+    "ast_inspection_count": 32,
+    "ast_to_view_ratio": 0.13,
+    "targeted_inspection_ratio": 0.13,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (76x on 'scene_editor_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (10x on 'scene_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (9x on 'scene_editor_and_sprite_creator_concept.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (9x on 'static_image.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (9x on 'scene_picker_dialog.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (8x on 'simulation_launcher.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (6x on 'TASK-148-implement-visual-scene-editor-phase3.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (5x on 'scene_debug_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (5x on 'SKILL.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (5x on 'editor_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (28 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Multiple failed commands detected (26 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+      "Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Extensive file inspections (244 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 2302,
+    "lines_deleted": 1331,
+    "net_lines_changed": 971,
+    "modified_files_count": 26,
+    "inspected_lines_count": 11596,
+    "read_to_write_ratio": 3.2,
+    "effort_to_churn_ratio": 13.8,
+    "re_edited_files_count": 14,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 165,
+      "src_lines": 19269,
+      "src_avg_lines_per_module": 116.8,
+      "test_files": 157,
+      "test_lines": 13624,
+      "test_avg_lines_per_module": 86.8,
+      "total_code_lines": 32893,
+      "test_to_code_ratio": 0.71
+    },
+    "task_title": "Enforce High-Confidence Action Bias and Anti-Over-Exploration Directive",
+    "commit_hash": "4bc3c2521c9aafab44c2d939848861b0cd74c060",
+    "commit_timestamp": "2026-10-03T09:04:10+02:00"
   }
 }
