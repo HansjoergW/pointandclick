@@ -13392,5 +13392,118 @@
     "task_title": "Refactor Visual Scene Editor UI to arcade.gui System",
     "commit_hash": "fff36d7238221b9434fa8a3045f1c9cc4509f68f",
     "commit_timestamp": "2026-10-03T09:58:38+02:00"
+  },
+  "TASK-147": {
+    "task_id": "TASK-147",
+    "total_steps": 281,
+    "user_turns": 8,
+    "planner_turns": 139,
+    "total_tool_calls": 124,
+    "tool_frequencies": {
+      "view_file": 34,
+      "run_command": 60,
+      "list_dir": 5,
+      "grep_search": 1,
+      "replace_file_content": 15,
+      "write_to_file": 9
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/ui/scene_section.py",
+        "inspection_count": 6
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/ui/test_scene_section.py",
+        "inspection_count": 5
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-task/SKILL.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/rendering/parallax_scenery_renderer.py",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/presentation/interactions/scene_interaction_handler.py",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-147-modularize-scene-section.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-150-refactor-scene-editor-ui-to-arcade-gui.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-151-enforce-action-bias-anti-over-exploration.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+        "inspection_count": 1
+      }
+    ],
+    "failed_commands_count": 7,
+    "orientation_tool_calls_before_first_edit": 17,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "review-task": 1,
+      "implement-task": 2,
+      "implement-python-logic": 1,
+      "implement-functional-test": 1,
+      "create-task": 1,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_code_index.py": 3,
+      "update_test_index.py": 3,
+      "inspect_ast.py": 25
+    },
+    "ast_inspection_count": 25,
+    "ast_to_view_ratio": 0.74,
+    "targeted_inspection_ratio": 0.74,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (6x on 'scene_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (5x on 'test_scene_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (17 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Multiple failed commands detected (7 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+      "Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Extensive file inspections (34 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 836,
+    "lines_deleted": 386,
+    "net_lines_changed": 450,
+    "modified_files_count": 8,
+    "inspected_lines_count": 1975,
+    "read_to_write_ratio": 1.6,
+    "effort_to_churn_ratio": 10.1,
+    "re_edited_files_count": 7,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 169,
+      "src_lines": 19849,
+      "src_avg_lines_per_module": 117.4,
+      "test_files": 161,
+      "test_lines": 13948,
+      "test_avg_lines_per_module": 86.6,
+      "total_code_lines": 33797,
+      "test_to_code_ratio": 0.7
+    },
+    "task_title": "Modularize SceneSection by Extracting ParallaxSceneryRenderer and SceneInteractionHandler",
+    "commit_hash": "2199a8f4182dbdfcf74070b85c4bf86343127794",
+    "commit_timestamp": "2026-10-03T18:23:42+02:00"
   }
 }
