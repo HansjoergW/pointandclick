@@ -90,7 +90,7 @@ class MainMenuView(arcade.View):
 
 ---
 
-## 4. Handling Events
+## 4. Handling Events & Simulating in Tests
 
 Widgets support decorator-style event registration or subclassing:
 
@@ -106,3 +106,55 @@ class CustomHandler:
         if isinstance(event, arcade.gui.UIOnClickEvent):
             print("Click detected on:", event.source)
 ```
+
+### Simulating UI Events Programmatically
+
+When testing without a real user or display, dispatch events directly:
+```python
+# Text change event on UIInputText
+event = arcade.gui.UIOnChangeEvent(source=my_input, old_value="old", new_value="new")
+my_input.dispatch_event("on_change", event)
+
+# Button click event
+click_event = arcade.gui.UIOnClickEvent(source=my_button, x=100, y=100, button=arcade.MOUSE_BUTTON_LEFT, modifiers=0)
+my_button.dispatch_event("on_click", click_event)
+```
+
+---
+
+## 5. Headless GUI Testing & Pytest Fixtures
+
+`arcade.gui.UIManager` requires an active `arcade.Window` to bind its OpenGL texture and render surface pipelines. In CI or automated headless test environments, instantiate an invisible `arcade.Window`:
+
+```python
+import arcade
+import arcade.gui
+import pytest
+from collections.abc import Generator
+
+@pytest.fixture(scope="session")
+def headless_arcade_window() -> Generator[arcade.Window, None, None]:
+    """Shared invisible window providing OpenGL context across test sessions."""
+    window = arcade.Window(width=800, height=600, title="Headless Test Window", visible=False)
+    try:
+        yield window
+    finally:
+        window.close()
+
+@pytest.fixture
+def gui_manager(headless_arcade_window: arcade.Window) -> Generator[arcade.gui.UIManager, None, None]:
+    """Function-scoped, enabled UIManager fixture cleanly torn down after each test."""
+    manager = arcade.gui.UIManager(window=headless_arcade_window)
+    manager.enable()
+    try:
+        yield manager
+    finally:
+        manager.clear()
+        manager.disable()
+```
+
+### Key Rules for Headless UI Testing:
+1. **Never create multiple visible windows:** Opening windows creates unwanted taskbar popups and can fail on headless Linux runners. Use `visible=False`.
+2. **Re-use the session window:** Arcade 3.x Pyglet backend can only manage one primary active window reliably. Keep the window session-scoped and instantiate fresh or cleared `UIManager` instances per test.
+3. **Always `.clear()` and `.disable()`:** Disabling the `UIManager` unhooks global mouse/keyboard listeners from the window to prevent cross-test contamination.
+

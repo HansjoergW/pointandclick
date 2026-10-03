@@ -2,11 +2,11 @@
 id: TASK-153
 title: Provide Headless Arcade GUI Test Fixtures and Expand Arcade 3.x GUI Guidance
 type: task
-status: UNDER_REVIEW
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: Address efficiency hotspots from Task 146/148/150 by providing canonical headless window fixtures for arcade.gui in test conftest and documenting verified Arcade 3.x GUI usage patterns in the arcade-guide skill.
 tags: [task, arcade, arcade-gui, testing, fixtures, headless, arcade-guide, developer-experience]
-conversation_id: "59dd77c5-ec91-4fbc-a4e1-a724b99c76e4"
+conversation_id: "5cd7c35e-80ff-4f76-b3fe-b38abf955e17"
 references:
   requirement: null
   bug_report: null
@@ -16,7 +16,7 @@ references:
 # TASK-153: Provide Headless Arcade GUI Test Fixtures and Expand Arcade 3.x GUI Guidance
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Requirement: null
@@ -48,15 +48,15 @@ Resolve the two largest root causes of failed commands identified in TASK-146, T
 2. Expand the `arcade-guide` skill with verified reference examples and cheat-sheets for `arcade.gui` widgets in Arcade 3.3.3 (`UIManager`, `UIAnchorLayout`, `UIBoxLayout`, `UIInputText`, `UIFlatButton`, event handling and styling).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Implement a canonical pytest fixture in `tests/conftest.py` (e.g. `gui_manager` / `headless_gui_window`) that mocks or provisions an Arcade window and OpenGL context suitable for headless `arcade.gui` testing without window popups.
-- [ ] Refactor existing GUI tests (such as `test_scene_picker_dialog.py`) to utilize the shared fixture, eliminating brittle local mock duplication.
-- [ ] Expand `.agents/skills/arcade-guide/SKILL.md` and reference documentation with a dedicated `arcade.gui (Arcade 3.3.3)` section detailing:
+- [x] Implement a canonical pytest fixture in `tests/conftest.py` (e.g. `gui_manager` / `headless_gui_window`) that mocks or provisions an Arcade window and OpenGL context suitable for headless `arcade.gui` testing without window popups.
+- [x] Refactor existing GUI tests (such as `test_scene_picker_dialog.py`) to utilize the shared fixture, eliminating brittle local mock duplication.
+- [x] Expand `.agents/skills/arcade-guide/SKILL.md` and reference documentation with a dedicated `arcade.gui (Arcade 3.3.3)` section detailing:
   - Layout containers (`UIAnchorLayout`, `UIBoxLayout`, `UIGridLayout`)
   - Widgets (`UIFlatButton`, `UIInputText`, `UILabel`)
   - Event hooks (`on_click`, callbacks)
   - Testing best practices for headless CI runs
-- [ ] Verify that `inspect_arcade.py` can cleanly introspect GUI widgets without errors.
-- [ ] Pass full project QA check: `poetry run python run_qa.py`.
+- [x] Verify that `inspect_arcade.py` can cleanly introspect GUI widgets without errors.
+- [x] Pass full project QA check: `poetry run python run_qa.py`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Work Packages:**
@@ -81,33 +81,61 @@ Resolve the two largest root causes of failed commands identified in TASK-146, T
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source / Skill Changes
-- [ ] `.agents/skills/arcade-guide/SKILL.md`
+- [x] `.agents/skills/arcade-guide/SKILL.md`
+- [x] `.agents/skills/arcade-guide/references/gui_and_widgets.md`
 
 #### Test Code Changes
-- [ ] `tests/conftest.py`
-- [ ] `tests/functional/unit/pacframework/editor/ui/dialogs/test_scene_picker_dialog.py`
+- [x] `tests/conftest.py`
+- [x] `tests/functional/unit/pacframework/editor/ui/dialogs/test_scene_picker_dialog.py`
 
 ### 3. Execution Log / Notes
+- Created canonical `tests/conftest.py` containing session-scoped `headless_arcade_window` and function-scoped `gui_manager` fixtures.
+- Refactored `test_dialog_mouse_release_and_resize` in `tests/functional/unit/pacframework/editor/ui/dialogs/test_scene_picker_dialog.py` to use `gui_manager`.
+- Expanded `.agents/skills/arcade-guide/references/gui_and_widgets.md` with programmatic event dispatching patterns (`UIOnChangeEvent`, `UIOnClickEvent`) and canonical headless fixture guidance.
+- Updated `.agents/skills/arcade-guide/SKILL.md` reference index.
+- Synchronized test codebase index (`test_index.json`).
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Static Code Analysis & Tests:** `poetry run python run_qa.py`
+- [x] **Static Code Analysis & Tests:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] All headless tests pass without opening visible windows or failing on missing OpenGL contexts.
+- [x] All headless tests pass without opening visible windows or failing on missing OpenGL contexts.
 
 ### 3. Test & Verification Output
 ```bash
-# Output of successful QA run
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (71.42s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
 ```
 
 ---

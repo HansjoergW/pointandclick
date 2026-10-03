@@ -57,4 +57,4 @@ Read the specific reference guide when implementing corresponding features:
 3. **[Camera & Viewports](./references/camera_and_viewport.md)**:
    - Details on `Camera2D`, `.use()`, `project()`, `unproject()`, dual world/GUI camera setups, and coordinate translation.
 4. **[GUI & Widgets](./references/gui_and_widgets.md)**:
-   - Details on `UIManager`, `UIWidget`, `UIBoxLayout`, `UIAnchorLayout`, `UIFlatButton`, and event dispatching.
+   - Details on `UIManager`, `UIWidget`, `UIBoxLayout`, `UIAnchorLayout`, `UIFlatButton`, event dispatching, programmatic event testing, and headless test fixtures.
