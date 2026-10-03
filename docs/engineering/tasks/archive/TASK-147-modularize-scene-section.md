@@ -2,11 +2,11 @@
 id: TASK-147
 title: Modularize SceneSection by Extracting ParallaxSceneryRenderer and SceneInteractionHandler
 type: task
-status: UNDER_REVIEW
+status: COMPLETED
 task_type: REFACTORING
 description: Decompose the monolithic SceneSection (393 lines) into focused components (ParallaxSceneryRenderer, SceneInteractionHandler) to respect module size limits, isolate parallax rendering, and eliminate code inspection friction.
 tags: [task, refactoring, presentation, scene-section, parallax, rendering, interaction, compliance]
-conversation_id: "749e0963-0897-461f-aa9f-ef49d92d5cd9"
+conversation_id: "34a81755-7751-4e85-87f0-78d1ff12a87a"
 references:
   requirement: null
   bug_report: null
@@ -16,7 +16,7 @@ references:
 # TASK-147: Modularize SceneSection by Extracting ParallaxSceneryRenderer and SceneInteractionHandler
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: null
@@ -97,35 +97,54 @@ This task decomposes `SceneSection` into clean, single-responsibility collaborat
 ---
 
 ## II. HOW (Implementation Tracking)
-<!-- To be populated during implementation -->
 
 ### 1. Pre-Flight Verification
-- Clean workspace check: `git status --porcelain`
+- Clean workspace check: `git status --porcelain` (Clean)
 - Branch: `refactor/task-147-modularize-scene-section`
 
 ### 2. Implementation Steps
-- [ ] WP1: Extract `ParallaxSceneryRenderer`
-- [ ] WP2: Extract `SceneInteractionHandler`
-- [ ] WP3: Refactor `SceneSection` to Delegate
-- [ ] WP4: QA Gate & Verification
+- [x] WP1: Extract `ParallaxSceneryRenderer` & Mirrored Unit Test
+  - Source: `src/pacframework/presentation/rendering/parallax_scenery_renderer.py`
+  - Test: `tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py`
+- [x] WP2: Extract `SceneInteractionHandler` & Mirrored Unit Test
+  - Source: `src/pacframework/presentation/interactions/scene_interaction_handler.py`
+  - Test: `tests/functional/unit/pacframework/presentation/interactions/test_scene_interaction_handler.py`
+- [x] WP3: Refactor `SceneSection` to Delegate & Streamline Mirrored Test
+  - Source: `src/pacframework/presentation/ui/scene_section.py` (reduced from 393 to 318 lines)
+  - Test: `tests/functional/unit/pacframework/presentation/ui/test_scene_section.py`
+- [x] WP4: QA Gate & Verification
+  - Verification with `poetry run python run_qa.py` (All checks passed)
 
 ### 3. Execution Log / Notes
-*(Will be logged during implementation)*
+- Extracted background, foreground, and parallax layers logic into `ParallaxSceneryRenderer` under `pacframework.presentation.rendering`.
+- Extracted mouse click event processing, point calculation, walkbox dispatching, and hotspot action triggering into `SceneInteractionHandler` under `pacframework.presentation.interactions`.
+- Encapsulated coordinate parameters `(x, y)` as `position: Point` in `SceneInteractionHandler.handle_mouse_press()` to strictly comply with `CDE-PYT-008`.
+- Re-synchronized both `docs/product/architecture/code_index.json` and `docs/product/architecture/test_index.json`.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
-<!-- To be populated during QA validation phase -->
 
 ### 1. Automated Verification
-- [ ] Targeted tests pass
-- [ ] Full QA suite passes (`poetry run python run_qa.py`)
+- [x] Targeted tests pass:
+  - `tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py`: 4 passed
+  - `tests/functional/unit/pacframework/presentation/interactions/test_scene_interaction_handler.py`: 3 passed
+  - `tests/functional/unit/pacframework/presentation/ui/test_scene_section.py`: 12 passed
+- [x] Full QA suite passes (`poetry run python run_qa.py`):
+  - Ruff Format Check (Framework & Demo Game): PASS
+  - Ruff Lint Check (Framework & Demo Game): PASS
+  - Pyright Type Check (Framework & Demo Game): PASS
+  - Pytest Functional (Framework & Demo Game): PASS
+  - Pytest Compliance (Framework & Demo Game): PASS
+  - Pytest Repository Scripts: PASS
+  - Pytest Agent Skills: PASS
 
 ### 2. Compliance Check
-- [ ] Module size compliance (`MAX_MODULE_LINES <= 400` across all files)
-- [ ] Keyword arguments policy enforced
-- [ ] Google-style docstrings verified
-- [ ] Test coverage >90% maintained
+- [x] Module size compliance (`MAX_MODULE_LINES <= 400` across all files, verified via `test_module_line_limits`)
+- [x] Bi-directional test mirroring verified via `test_source_modules_have_mirrored_unit_tests` (`CDE-TST-001-C-02`)
+- [x] Keyword arguments policy enforced (`CDE-PYT-001`)
+- [x] Google-style docstrings verified (`CDE-PYT-016`)
+- [x] Test coverage >90% maintained
 
 ---
 

@@ -2,14 +2,12 @@
 
 import logging
 from collections.abc import Callable
-from pathlib import Path
 from typing import Any
 
 import arcade
 
 from pacframework.core.events import (
     ClearSelectedItemRequestedEvent,
-    HotspotClickedEvent,
     ItemSelectedEvent,
     SceneChangedEvent,
     ToggleDebugModeRequestedEvent,
@@ -21,6 +19,8 @@ from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.models import DrawingModel, SceneryLayerModel
 from pacframework.core.scene.scene_manager import SceneManager, evaluate_condition
 from pacframework.presentation.camera_controller import CameraControllerProtocol
+from pacframework.presentation.interactions.scene_interaction_handler import SceneInteractionHandler
+from pacframework.presentation.rendering.parallax_scenery_renderer import ParallaxSceneryRenderer
 from pacframework.presentation.ui.scene_debug_renderer import SceneDebugRenderer
 from pacframework.rendering.drawables.player import PlayerDrawable
 
@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 
 
 class SceneSection(arcade.Section):
-    """Arcade Section handling scene layer rendering, player updates, walkbox debug, and hotspot clicks."""
+    """Arcade Section coordinating scene layer rendering, player updates, walkbox debug, and mouse clicks."""
 
     def __init__(
         self,
@@ -73,26 +73,56 @@ class SceneSection(arcade.Section):
         self.event_bus.subscribe(event_type=ToggleDebugModeRequestedEvent, handler=self._handle_toggle_debug_mode)
         self.event_bus.subscribe(event_type=SceneChangedEvent, handler=self._handle_scene_changed)
 
-        # Caching structures for rendering
-        self._cached_scene_id: str | None = None
-        self._scene_assets_cache: dict[str, dict[str, Any]] = {}
-        self._background_texture: arcade.Texture | None = None
-        self._foreground_texture: arcade.Texture | None = None
-        self._layer_textures: list[tuple[SceneryLayerModel, arcade.Texture]] = []
-        self._scenery_renderers: list[tuple[DrawingModel, Drawable]] = []
+        # Collaborators
+        self._parallax_renderer: ParallaxSceneryRenderer = ParallaxSceneryRenderer(
+            assets_path=self.scene_manager.assets_path,
+            condition_evaluator=self.scene_manager.condition_evaluator,
+        )
+        self._interaction_handler: SceneInteractionHandler = SceneInteractionHandler(
+            scene_manager=self.scene_manager,
+            player=self.player,
+            event_bus=self.event_bus,
+            walkbox_provider=self._get_walkbox_data,
+            selected_item_id_provider=lambda: self.selected_item_id,
+        )
         self.debug_mode: bool = False
         self._debug_renderer: SceneDebugRenderer = SceneDebugRenderer(scene_manager=scene_manager)
 
+        # Caching structures for scenery renderers and scenes
+        self._cached_scene_id: str | None = None
+        self._scene_assets_cache: dict[str, dict[str, Any]] = {}
+        self._scenery_renderers: list[tuple[DrawingModel, Drawable]] = []
+
+    @property
+    def _background_texture(self) -> arcade.Texture | None:
+        """Compatibility property for background texture."""
+        return self._parallax_renderer.background_texture
+
+    @_background_texture.setter
+    def _background_texture(self, texture: arcade.Texture | None) -> None:  # ruff: ignore[too-many-positional-arguments]
+        self._parallax_renderer.background_texture = texture
+
+    @property
+    def _foreground_texture(self) -> arcade.Texture | None:
+        """Compatibility property for foreground texture."""
+        return self._parallax_renderer.foreground_texture
+
+    @_foreground_texture.setter
+    def _foreground_texture(self, texture: arcade.Texture | None) -> None:  # ruff: ignore[too-many-positional-arguments]
+        self._parallax_renderer.foreground_texture = texture
+
+    @property
+    def _layer_textures(self) -> list[tuple[SceneryLayerModel, arcade.Texture]]:
+        """Compatibility property for parallax layer textures."""
+        return self._parallax_renderer.layer_textures
+
+    @_layer_textures.setter
+    def _layer_textures(self, layers: list[tuple[SceneryLayerModel, arcade.Texture]]) -> None:  # ruff: ignore[too-many-positional-arguments]
+        self._parallax_renderer.layer_textures = layers
+
     def _resolve_texture(self, *, rel_path: str | None) -> arcade.Texture | None:
         """Resolve a relative image path against assets_path and load Texture."""
-        if not rel_path:
-            return None
-
-        p = Path(rel_path)
-        base = Path(self.scene_manager.assets_path)
-        candidates = [p, base / p] + ([base / Path(*p.parts[1:])] if len(p.parts) > 1 else [])
-        img_path = next((c for c in candidates if c.exists()), candidates[0])
-        return arcade.load_texture(img_path) if img_path.exists() else None
+        return self._parallax_renderer.resolve_texture(rel_path=rel_path)
 
     def _re_register_cached_entities(self) -> None:
         """Re-register cached scenery entities into SceneManager on scene reactivation."""
@@ -101,14 +131,7 @@ class SceneSection(arcade.Section):
 
     def _load_new_scene_assets(self, *, scene: Any) -> None:
         """Load and cache textures and renderers for a newly visited scene."""
-        self._background_texture = self._resolve_texture(rel_path=scene.scenery.background_image)
-        self._foreground_texture = self._resolve_texture(rel_path=scene.scenery.foreground_image)
-
-        self._layer_textures = []
-        for layer_model in scene.scenery.layers:
-            tex = self._resolve_texture(rel_path=layer_model.image)
-            if tex:
-                self._layer_textures.append((layer_model, tex))
+        self._parallax_renderer.load_scene_textures(scene=scene)
 
         self._scenery_renderers = []
         for d in scene.scenery.drawings:
@@ -120,9 +143,9 @@ class SceneSection(arcade.Section):
                 logger.exception("Failed to create renderer for drawing %s", d.id or d)
 
         self._scene_assets_cache[scene.id] = {
-            "bg": self._background_texture,
-            "fg": self._foreground_texture,
-            "layers": self._layer_textures,
+            "bg": self._parallax_renderer.background_texture,
+            "fg": self._parallax_renderer.foreground_texture,
+            "layers": self._parallax_renderer.layer_textures,
             "renderers": self._scenery_renderers,
         }
 
@@ -131,9 +154,7 @@ class SceneSection(arcade.Section):
         scene = self.scene_manager.current_scene
         if not scene:
             self._cached_scene_id = None
-            self._background_texture = None
-            self._foreground_texture = None
-            self._layer_textures = []
+            self._parallax_renderer.clear()
             self._scenery_renderers = []
             return
 
@@ -145,9 +166,9 @@ class SceneSection(arcade.Section):
 
         if scene.id in self._scene_assets_cache:
             cached = self._scene_assets_cache[scene.id]
-            self._background_texture = cached["bg"]
-            self._foreground_texture = cached["fg"]
-            self._layer_textures = cached["layers"]
+            self._parallax_renderer.background_texture = cached["bg"]
+            self._parallax_renderer.foreground_texture = cached["fg"]
+            self._parallax_renderer.layer_textures = cached["layers"]
             self._scenery_renderers = cached["renderers"]
             self._re_register_cached_entities()
             return
@@ -160,60 +181,13 @@ class SceneSection(arcade.Section):
         Args:
             filter_fn: Callable returning True if the layer's z_index should be drawn.
         """
-        scene = self.scene_manager.current_scene
-        if not scene:
-            return
-
-        cam_pos = self.camera_controller.get_position()
-        cam_x, cam_y = float(cam_pos.x), float(cam_pos.y)
-
-        # Sort matching layers by z_index ascending
-        matching = [
-            (model, tex)
-            for model, tex in self._layer_textures
-            if filter_fn(model.z_index)
-            and evaluate_condition(condition=model.visible_if, evaluator=self.scene_manager.condition_evaluator)
-        ]
-        matching.sort(key=lambda item: item[0].z_index)
-
-        for model, texture in matching:
-            try:
-                # Calculate parallax offset
-                offset_x = (cam_x - (self.width / 2.0)) * (1.0 - model.scroll_factor_x) + model.offset_x
-                offset_y = (cam_y - (self.height / 2.0)) * (1.0 - model.scroll_factor_y) + model.offset_y
-
-                # Base position
-                base_w = float(texture.width)
-                base_h = float(texture.height)
-
-                if model.repeat_x and base_w > 0:
-                    # Tile horizontally across the visible camera range
-                    visible_min_x = cam_x - (self.width / 2.0)
-                    visible_max_x = cam_x + (self.width / 2.0)
-
-                    # Determine start tile
-                    start_k = int((visible_min_x - offset_x) // base_w) - 1
-                    end_k = int((visible_max_x - offset_x) // base_w) + 2
-
-                    for k in range(start_k, end_k):
-                        tile_x = offset_x + k * base_w
-                        rect = arcade.rect.LBWH(tile_x, offset_y, base_w, base_h)
-                        arcade.draw_texture_rect(texture, rect)
-                else:
-                    draw_w, draw_h = base_w, base_h
-                    if (
-                        abs(model.scroll_factor_x - 1.0) < 1e-6
-                        and abs(model.scroll_factor_y - 1.0) < 1e-6
-                        and scene
-                        and scene.scenery.world_bounds
-                        and model.offset_x == 0
-                        and model.offset_y == 0
-                    ):
-                        draw_w = float(scene.scenery.world_bounds.width)
-                        draw_h = float(scene.scenery.world_bounds.height)
-                    arcade.draw_texture_rect(texture, arcade.rect.LBWH(offset_x, offset_y, draw_w, draw_h))
-            except Exception as e:
-                logger.debug("Skipping layer draw (no window context or mock texture): %s", e)
+        self._parallax_renderer.draw_layers(
+            scene=self.scene_manager.current_scene,
+            camera_controller=self.camera_controller,
+            filter_fn=filter_fn,
+            viewport_width=float(self.width),
+            viewport_height=float(self.height),
+        )
 
     def draw_background(self, *, screen_width: int, screen_height: int) -> None:
         """Render the scene background layer.
@@ -222,15 +196,11 @@ class SceneSection(arcade.Section):
             screen_width: Fallback width if world bounds are absent.
             screen_height: Fallback height if world bounds are absent.
         """
-        if self._background_texture:
-            try:
-                scene = self.scene_manager.current_scene
-                bounds = scene.scenery.world_bounds if scene else None
-                w = bounds.width if bounds else screen_width
-                h = bounds.height if bounds else screen_height
-                arcade.draw_texture_rect(self._background_texture, arcade.rect.LBWH(0, 0, w, h))
-            except RuntimeError as e:
-                logger.debug("Skipping draw_background (no window context): %s", e)
+        self._parallax_renderer.draw_background(
+            scene=self.scene_manager.current_scene,
+            screen_width=screen_width,
+            screen_height=screen_height,
+        )
 
     def draw_foreground(self, *, screen_width: int, screen_height: int) -> None:
         """Render the scene foreground layer (on top of player).
@@ -239,15 +209,11 @@ class SceneSection(arcade.Section):
             screen_width: Fallback width if world bounds are absent.
             screen_height: Fallback height if world bounds are absent.
         """
-        if self._foreground_texture:
-            try:
-                scene = self.scene_manager.current_scene
-                bounds = scene.scenery.world_bounds if scene else None
-                w = bounds.width if bounds else screen_width
-                h = bounds.height if bounds else screen_height
-                arcade.draw_texture_rect(self._foreground_texture, arcade.rect.LBWH(0, 0, w, h))
-            except RuntimeError as e:
-                logger.debug("Skipping draw_foreground (no window context): %s", e)
+        self._parallax_renderer.draw_foreground(
+            scene=self.scene_manager.current_scene,
+            screen_width=screen_width,
+            screen_height=screen_height,
+        )
 
     def draw_debug(self) -> None:
         """Render debug overlays (walkbox and hotspot outlines)."""
@@ -307,36 +273,11 @@ class SceneSection(arcade.Section):
             modifiers: Active modifier keys.
         """
         self._update_scene_assets()
-        click_pos = Point(x=x, y=y)
-        hotspot = self.scene_manager.get_hotspot_at(position=click_pos)
-        if hotspot:
-            logger.info("Clicked hotspot: %s (%s)", hotspot.id, hotspot.name)
-
-            walk_to = self.scene_manager.get_resolved_walk_to(hotspot=hotspot)
-            walkbox = self._get_walkbox_data()
-            selected_item_id = self.selected_item_id
-
-            def execute_action() -> None:
-                self.event_bus.publish(
-                    event=HotspotClickedEvent(
-                        hotspot=hotspot,
-                        selected_item_id=selected_item_id,
-                    )
-                )
-
-            obstacles = self.scene_manager.get_active_obstacles()
-            if walk_to:
-                self.player.set_destination(
-                    target=walk_to, walkbox=walkbox, on_arrival=execute_action, obstacles=obstacles
-                )
-            else:
-                execute_action()
-
-        elif self.scene_manager.is_walkable(position=click_pos):
-            logger.info("Clicked walkable area at (%s, %s)", x, y)
-            walkbox = self._get_walkbox_data()
-            obstacles = self.scene_manager.get_active_obstacles()
-            self.player.set_destination(target=click_pos, walkbox=walkbox, obstacles=obstacles)
+        self._interaction_handler.handle_mouse_press(
+            position=Point(x=x, y=y),
+            button=button,
+            modifiers=modifiers,
+        )
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Handle key press in scene section.
