@@ -18,6 +18,8 @@ next steps:
   - harness: taskefficiency, query-task, inspect-ausgelöst ..
   - api/tools: aracade ...
 
+- analyse letzte impl tasks bezüglich fehlgeschlagene befehle
+
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.

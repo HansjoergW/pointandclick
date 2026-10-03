@@ -24,7 +24,7 @@ prefix: REQ-EDT3
 ---
 
 ## REQ-EDT3-001: Project Root Context Resolution & CLI Option
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Functional
 * **References:** `DOC-SCENE-EDITOR-ECOSYSTEM`, `REQ-SCENE-EDITOR-PHASE1`
 * **Technical Description:**
@@ -33,29 +33,29 @@ prefix: REQ-EDT3
   - An `EditorProjectContext` or enhanced `EditorContext` encapsulates this project root, ensuring that all asset lookups, audio directories, items files, and sprite manifest paths resolve against the target game project rather than the framework execution directory.
   - If a scene path is passed via `-p` / `--path` without an explicit `--project`, the project root is automatically inferred by scanning parent directories for `game_config.yaml` or `assets/` indicators.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: `pac editor scene` accepts `--project` / `-d` pointing to a game project directory (e.g. `./demo_game`).
-  * [ ] AC-2: If `--project` is omitted, the current working directory is used as default, or inferred if `--path` resides within a detectable project structure.
-  * [ ] AC-3: The active project root and detected game configuration are accessible via the editor context.
+  * [x] AC-1: `pac editor scene` accepts `--project` / `-d` pointing to a game project directory (e.g. `./demo_game`).
+  * [x] AC-2: If `--project` is omitted, the current working directory is used as default, or inferred if `--path` resides within a detectable project structure.
+  * [x] AC-3: The active project root and detected game configuration are accessible via the editor context.
 
 ---
 
 ## REQ-EDT3-002: Simulation Asset & Manifest Alignment & Virtual Resolution Scaling
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Functional
 * **References:** `DOC-SCENE-EDITOR-ECOSYSTEM`, `REQ-SCENE-EDITOR-PHASE2`
 * **Technical Description:**
   `DebugSimulationLauncher` must construct `PACGameConfig` and runtime contexts using the active project root and game configuration. All relative paths for audio (music/ambience), sprite sheets (player and entity animators), and sprite manifests (e.g. `assets/sprites/...`) must resolve against the project's actual `assets_dir`. This prevents missing asset exceptions when running scenes via `F5` debug mode from outside the game folder.
   Furthermore, `DebugSimulationLauncher` must preserve the project's configured virtual resolution (`resolution.virtual_width` and `resolution.virtual_height`) rather than overwriting it with the editor window pixel dimensions, ensuring that scenery backgrounds, player sprites, entity sprites, and walkboxes scale uniformly under the letterboxed gameplay camera.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: Launching debug simulation (`F5`) inside a scene from `demo_game` loads scene audio without path errors.
-  * [ ] AC-2: Manifest-based entity sprites (e.g. `smoke.yaml` or custom NPC sheets) resolve correctly relative to the project assets directory during debug simulation.
-  * [ ] AC-3: Player spritesheet and items database (`items.json` or `items.yaml`) are loaded from the project configuration.
-  * [ ] AC-4: Virtual resolution scaling preserves the aspect ratio and scale of player, walkbox, and scene entities uniformly with the background scenery.
+  * [x] AC-1: Launching debug simulation (`F5`) inside a scene from `demo_game` loads scene audio without path errors.
+  * [x] AC-2: Manifest-based entity sprites (e.g. `smoke.yaml` or custom NPC sheets) resolve correctly relative to the project assets directory during debug simulation.
+  * [x] AC-3: Player spritesheet and items database (`items.json` or `items.yaml`) are loaded from the project configuration.
+  * [x] AC-4: Virtual resolution scaling preserves the aspect ratio and scale of player, walkbox, and scene entities uniformly with the background scenery.
 
 ---
 
 ## REQ-EDT3-003: Project Scene Discovery & Scene Picker Modal Dialog via Arcade GUI
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Functional
 * **References:** `DOC-SCENE-EDITOR-ECOSYSTEM`
 * **Technical Description:**
@@ -65,15 +65,15 @@ prefix: REQ-EDT3
   - Supports opening the selected scene via double-click or Enter, or canceling the dialog via Esc or close button.
   - If `pac editor scene` is launched without a `--path`, the editor automatically displays this Scene Picker Dialog against the active project.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: Scene files located under the project's scene directory (default `assets/data/scenes` or configured `scenes_dir`) are discovered and listed.
-  * [ ] AC-2: Dialog provides a search filter box narrowing down the scene list as the user types.
-  * [ ] AC-3: Selecting a scene via mouse click / double-click or keyboard navigation and pressing Enter loads the chosen scene into the editor.
-  * [ ] AC-4: Pressing Escape closes the dialog without changing state.
+  * [x] AC-1: Scene files located under the project's scene directory (default `assets/data/scenes` or configured `scenes_dir`) are discovered and listed.
+  * [x] AC-2: Dialog provides a search filter box narrowing down the scene list as the user types.
+  * [x] AC-3: Selecting a scene via mouse click / double-click or keyboard navigation and pressing Enter loads the chosen scene into the editor.
+  * [x] AC-4: Pressing Escape closes the dialog without changing state.
 
 ---
 
 ## REQ-EDT3-004: In-Editor Scene Switching & Dirty State Verification
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Functional
 * **References:** `DOC-SCENE-EDITOR-ECOSYSTEM`
 * **Technical Description:**
@@ -82,7 +82,7 @@ prefix: REQ-EDT3
   - Upon confirmation, `ScenePickerDialog` is presented to choose the new scene.
   - Loading the new scene resets editor camera viewport coordinates, selection state, and history stack, and re-initializes `SceneryLayerRenderer` and gizmos for the new scene.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: Pressing `Ctrl+O` in `SceneEditorView` triggers the scene switching workflow.
-  * [ ] AC-2: If unsaved modifications exist, switching prompts for confirmation (or prevents silent loss).
-  * [ ] AC-3: Selecting a new scene replaces the active scene in `EditorContext` and refreshes the canvas renderer and gizmos.
-  * [ ] AC-4: Window title and status bar update to reflect the newly active scene ID.
+  * [x] AC-1: Pressing `Ctrl+O` in `SceneEditorView` triggers the scene switching workflow.
+  * [x] AC-2: If unsaved modifications exist, switching prompts for confirmation (or prevents silent loss).
+  * [x] AC-3: Selecting a new scene replaces the active scene in `EditorContext` and refreshes the canvas renderer and gizmos.
+  * [x] AC-4: Window title and status bar update to reflect the newly active scene ID.
