@@ -46,6 +46,7 @@ class SceneEditorView(arcade.View):
         self._scene_picker_dialog = ScenePickerDialog(
             on_scene_selected=self.switch_to_scene,
             visible=False,
+            window=self.window,
         )
 
         # Interaction tracking
@@ -135,6 +136,7 @@ class SceneEditorView(arcade.View):
             height: New window height in pixels.
         """
         self._camera.set_viewport_size(size=Dimension(width=float(width), height=float(height)))
+        self._scene_picker_dialog.on_resize(width=width, height=height)
 
     def _hit_test_gizmos(self, *, world_x: float, world_y: float) -> SelectionTarget | None:
         """Hit test visible hotspots and walkbox gizmos."""
@@ -221,6 +223,14 @@ class SceneEditorView(arcade.View):
             button: Mouse button released.
             modifiers: Active modifier keys bitmask.
         """
+        if self._scene_picker_dialog.is_visible:
+            self._scene_picker_dialog.on_mouse_release(
+                x=float(x),
+                y=float(y),
+                button=button,
+                modifiers=modifiers,
+            )
+
         if button == arcade.MOUSE_BUTTON_MIDDLE or (button == arcade.MOUSE_BUTTON_LEFT and self._is_panning):
             self._is_panning = False
         self._dragged_vertex_idx, self._dragged_element_type = None, ElementType.NONE
@@ -304,30 +314,17 @@ class SceneEditorView(arcade.View):
         return False
 
     def on_text(self, text: str) -> None:  # ruff: ignore[too-many-positional-arguments]
-        """Handle character text input when dialogs are active.
-
-        Args:
-            text: Typed string.
-        """
+        """Handle character text input when dialogs are active."""
         if self._scene_picker_dialog.is_visible:
             self._scene_picker_dialog.on_text(text=text)
-
-    def _handle_overlay_key_press(self, *, symbol: int, modifiers: int) -> bool:
-        """Handle keys for active modal dialogs and overlays."""
-        if self._scene_picker_dialog.is_visible:
-            return self._scene_picker_dialog.on_key_press(symbol=symbol, modifiers=modifiers)
-        return False
 
     def on_key_press(  # ruff: ignore[too-many-positional-arguments]
         self, symbol: int, modifiers: int
     ) -> None:
-        """Handle keyboard shortcuts (Save Ctrl+S, Open Ctrl+O, Undo/Redo, Layer toggles).
-
-        Args:
-            symbol: Virtual key code.
-            modifiers: Active modifier keys bitmask.
-        """
-        if self._handle_overlay_key_press(symbol=symbol, modifiers=modifiers):
+        """Handle keyboard shortcuts (Save Ctrl+S, Open Ctrl+O, Undo/Redo, Layer toggles)."""
+        if self._scene_picker_dialog.is_visible and self._scene_picker_dialog.on_key_press(
+            symbol=symbol, modifiers=modifiers
+        ):
             return
 
         if (modifiers & arcade.key.MOD_CTRL) and symbol == arcade.key.O:

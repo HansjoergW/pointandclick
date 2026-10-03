@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-03T06:54:58.299356+00:00",
+  "generated_at": "2026-10-03T07:51:38.270868+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -164,7 +164,7 @@
     "tests/compliance/code/test_docstring_completeness.py": {
       "summary": "Compliance test for CDE-PYT-016: Google-Style Docstring Completeness.",
       "category": "compliance",
-      "hash": "sha256:40d779c2e9edaf8fffe289b842e61d80639e301853f96727e143033ffa6988d7",
+      "hash": "sha256:018f8f980637da7078f28a3d3b3b1da6bd7a7a6ce803c3adb6697177ab8586fd",
       "compliance_rules": [
         "CDE-PYT-016-C-01"
       ],
@@ -197,7 +197,7 @@
     "tests/compliance/code/test_keyword_only_calls.py": {
       "summary": "Compliance tests for keyword-only argument invocations across the codebase.",
       "category": "compliance",
-      "hash": "sha256:c69f6078e2b6d31a918e835530de841818bfc83d00545062403dae79ccbb77fa",
+      "hash": "sha256:9adfb9956029b3a2f4626b0f0ffd93f5a1726179dad9463cf44544b48a85cd0e",
       "compliance_rules": [
         "CDE-PYT-007-C-02"
       ],
@@ -1765,7 +1765,7 @@
     "tests/functional/unit/pacframework/editor/ui/dialogs/test_scene_picker_dialog.py": {
       "summary": "Unit tests for ScenePickerDialog.",
       "category": "unit",
-      "hash": "sha256:56c923a213d4b5cce8682e45f33d2d38ed33910594f333a994443921ee818dd0",
+      "hash": "sha256:905fefe4e8d56f72db747ba9ec294f8957b5718d56095bb9e6c8a8de1d586e87",
       "compliance_rules": [],
       "test_cases": [
         "test_dialog_confirm_selection",
@@ -1774,8 +1774,29 @@
         "test_dialog_filtering_and_navigation",
         "test_dialog_initial_state",
         "test_dialog_mouse_press_and_scroll",
+        "test_dialog_mouse_release_and_resize",
         "test_dialog_scrolling_and_keys_when_hidden",
+        "test_dialog_search_input_change_event",
         "test_dialog_set_scenes_and_show_hide"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/ui/dialogs/test_scene_picker_dialog_builder.py": {
+      "summary": "Unit tests for ScenePickerDialog builder helper functions.",
+      "category": "unit",
+      "hash": "sha256:76e204b1fd02d8c9d71b7d9d2e920e0c49c41deac75b152be614a8e1d8131745",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_create_dialog_layout",
+        "test_populate_scene_items_and_find_clicked_index"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/ui/dialogs/test_scene_picker_dialog_styles.py": {
+      "summary": "Unit tests for ScenePickerDialog style definitions.",
+      "category": "unit",
+      "hash": "sha256:46e7511c57b3249435fd9e2f146c8d26546417c96c8bfad96ec56a76b4d328d6",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_styles_structure"
       ]
     },
     "tests/functional/unit/pacframework/editor/views/test_scene_debug_view.py": {
