@@ -127,11 +127,9 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 - If a rule is marked as `Type: Tool` or `Type: Test`, you must ensure those tools/tests are executed and pass.
 - Run the project's automated verification command (`poetry run python run_qa.py`) to execute both functional tests and automated compliance checks.
 
----
-
 ## 5. Communication & Language Policy
 
-- **Chat language**: German (default).
+- **Chat language**: User prompts in German (or English); Agent responds in English (token-optimized, precise, technical).
 - **Communication**: Token-optimized. No filler phrases. Concise, precise statements.
 - **Documentation / Artifacts**: Always in English, Markdown format, stored in `docs/`. Short, precise, token-efficient.
 - **Code**: All comments, variable names, function names, docstrings in English.
