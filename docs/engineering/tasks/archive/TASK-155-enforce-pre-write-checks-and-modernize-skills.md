@@ -2,11 +2,11 @@
 id: TASK-155
 title: Enforce Pre-Write Symbol Verification, Fast Preflight Loops, and Modernize Implementation Skills
 type: task
-status: ready_to_implement
+status: validating
 task_type: REFACTORING
 description: Eliminate agent implementation friction and loop delays by modernizing implement-python-logic and implement-functional-test skills, establishing a binding Pre-Write Checklist in implement-task, and mandating fast preflight verification prior to full QA execution in AGENTS.md.
 tags: [task, harness, efficiency, implement-skills, pre-write-check, preflight-loop]
-conversation_id: "34a81755-7751-4e85-87f0-78d1ff12a87a"
+conversation_id: "ec1fd811-6589-49fb-99fd-db96a6e6695c"
 references:
   requirement: null
   bug_report: null
@@ -16,7 +16,7 @@ references:
 # TASK-155: Enforce Pre-Write Symbol Verification, Fast Preflight Loops, and Modernize Implementation Skills
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: null
@@ -24,7 +24,7 @@ references:
   - ADR (Architecture Decision Record): null
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `34a81755-7751-4e85-87f0-78d1ff12a87a`
+  - **Conversation ID:** `ec1fd811-6589-49fb-99fd-db96a6e6695c`
   - **Design & Thought Log:** null
   - **Execution Logs Archive:** [TASK-155-logs.zip](./TASK-155-logs.zip)
 
@@ -103,34 +103,61 @@ This task eliminates these sources of friction across the project's agent consti
 ---
 
 ## II. HOW (Implementation Tracking)
-<!-- To be populated during implementation -->
 
 ### 1. Pre-Flight Verification
-- Clean workspace check: `git status --porcelain`
-- Branch: `chore/task-155-enforce-pre-write-checks-and-modernize-skills`
+- Clean workspace check: `git status --porcelain` (Clean)
+- Branch: `feat/task-155-enforce-pre-write-checks-and-modernize-skills`
 
 ### 2. Implementation Steps
-- [ ] WP1: Update Agent Directives in `.agents/AGENTS.md`
-- [ ] WP2: Modernize `implement-python-logic` and `implement-functional-test` Skills
-- [ ] WP3: Embed Pre-Write Checklist in `implement-task` Skill
-- [ ] WP4: QA Gate & Verification
+- [x] WP1: Update Agent Directives in `.agents/AGENTS.md`
+  - Added explicit pre-write symbol checking directive requiring verification via `inspect_ast.py find <symbol>` or `code_index.json`.
+  - Added targeted test & fast preflight first mandate (`run_qa.py --preflight`) before launching the heavy full QA suite.
+- [x] WP2: Modernize `implement-python-logic` and `implement-functional-test` Skills
+  - `.agents/skills/implement-python-logic/SKILL.md`: Purged obsolete `payment` / `a_business` / Click boilerplate. Updated to `src/pacframework/` layer structure, Pydantic v2 schemas, and explicit prevention of the top 5 compliance failure causes (Google docstrings `CDE-PYT-004`, `Point`/`Dimension` `CDE-PYT-008`, keyword-only args `CDE-PYT-019`, module size limits $\le 400$ LOC `CDE-PYT-018`, canonical attributes `CDE-PYT-010`, static imports `CDE-PYT-020`).
+  - `.agents/skills/implement-functional-test/SKILL.md`: Aligned to bi-directional unit test mirroring (`CDE-TST-001`), test file size limit ($\le 400$ LOC `CDE-TST-011`), canonical fixture usage from `tests/fixtures/`, and fast preflight loop.
+- [x] WP3: Embed Pre-Write Checklist in `implement-task` Skill
+  - `.agents/skills/implement-task/SKILL.md`: Embedded mandatory 4-step Pre-Write Checklist (Symbols & Imports, Test Mirroring, Line Limits, Canonical Contracts & Docstrings) and fast targeted preflight feedback loop.
+- [x] WP4: QA Gate & Verification
+  - Verified skill tests (`tests/skills/` - 31 passed in 3.70s).
+  - Fast static preflight check passed (`run_qa.py --preflight` - 25.16s).
+  - Full QA verification gate passed (`run_qa.py` - 95.85s).
 
 ### 3. Execution Log / Notes
-*(Will be logged during implementation)*
+- All changes are confined to developer harness documentation and skill instructions under `.agents/`.
+- No runtime production logic or existing tests required modifications.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
-<!-- To be populated during QA validation phase -->
 
 ### 1. Automated Verification
-- [ ] Targeted tests pass
-- [ ] Full QA suite passes (`poetry run python run_qa.py`)
+- [x] Targeted tests pass:
+  - `tests/skills/`: 31 passed in 3.70s
+- [x] Pre-flight static check passes (`poetry run python run_qa.py --preflight`):
+  - [PASS] Ruff Format Check (Framework)
+  - [PASS] Ruff Lint Check (Framework)
+  - [PASS] Pyright Type Check (Framework)
+  - [PASS] Ruff Format Check (Demo Game)
+  - [PASS] Ruff Lint Check (Demo Game)
+  - [PASS] Pyright Type Check (Demo Game)
+- [x] Full QA suite passes (`poetry run python run_qa.py` - 95.85s):
+  - [PASS] Ruff Format Check (Framework)
+  - [PASS] Ruff Lint Check (Framework)
+  - [PASS] Pyright Type Check (Framework)
+  - [PASS] Pytest Functional (Framework)
+  - [PASS] Pytest Compliance (Framework)
+  - [PASS] Pytest Repository Scripts
+  - [PASS] Pytest Agent Skills
+  - [PASS] Ruff Format Check (Demo Game)
+  - [PASS] Ruff Lint Check (Demo Game)
+  - [PASS] Pyright Type Check (Demo Game)
+  - [PASS] Pytest Functional (Demo Game)
+  - [PASS] Pytest Compliance (Demo Game)
 
 ### 2. Compliance Check
-- [ ] Module size compliance (`MAX_MODULE_LINES <= 400` across all files)
-- [ ] Google-style docstrings verified
-- [ ] Test coverage >90% maintained
+- [x] Module size compliance (`MAX_MODULE_LINES <= 400` across all files)
+- [x] Google-style docstrings verified
+- [x] Test coverage >90% maintained
 
 ---
 

@@ -12,10 +12,19 @@ This skill guides the agent through the coding and validation phase of a task.
 - Set the task status to `IN_PROGRESS` immediately when starting work.
 - **Language Directive:** All conversation turns, execution logs, and QA reports must be in **English**, regardless of whether the user prompts in German or English.
 
-## Pre-Implementation: Read Frozen Design & Guidelines
+## Pre-Implementation: Read Frozen Design & Pre-Write Checklist
 Before writing any code:
 1. **Read Section I (WHAT)** of the task document thoroughly. Understand the goal, the acceptance criteria, and the architecture/design specification.
 2. **Read the linked Guidelines** from the task metadata (`Active Guidelines` reference). These rules apply implicitly to all implementation work.
+3. **Execute Mandatory Pre-Write Checklist (Non-Negotiable):**
+   - **Step 1: Symbol & Import Verification:**
+     Verify all imported external and internal symbols exist using `code_index.json` or `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py find <symbol>`. Never guess module paths.
+   - **Step 2: Bi-Directional Test Mirroring Check (`CDE-TST-001`):**
+     Ensure every new or modified source file under `src/` has its exact corresponding mirrored test path under `tests/functional/unit/`.
+   - **Step 3: Upfront Module Line Count Check (`CDE-PYT-018` & `CDE-TST-011`):**
+     Verify line counts of targeted source and test modules. All files must stay $\le 400$ LOC; decompose proactively if approaching threshold.
+   - **Step 4: Canonical Contracts & Docstrings:**
+     Prepare keyword-only signatures (`*`), `Point`/`Dimension` coordinate encapsulation, canonical attribute access (no `hasattr`/`getattr`), and full Google-style docstrings (`CDE-PYT-004`).
 
 ## Rules during Implementation
 
@@ -33,14 +42,16 @@ Before writing any code:
 - Ensure every changed source file is backed by a corresponding test file entry.
 - Log any unexpected findings or deviations in Section II.3 (Execution Log / Notes).
 
-### 3. Iterative Verification: Targeted Test First
-- **Targeted Test First Policy:** During iterative coding and debugging, do NOT execute the monolithic `poetry run python run_qa.py` suite repeatedly.
-- Instead, run targeted pytest sub-suites or specific test files (e.g. `poetry run pytest tests/functional/test_specific.py -v`) and targeted lint/type checks (`ruff check`, `pyright`).
-- This minimizes execution time and avoids token waste during iterative fix loops.
+### 3. Iterative Verification: Targeted Test & Preflight First
+- **Targeted Feedback Loop (Mandatory):** During iterative coding and debugging, do NOT execute the monolithic `poetry run python run_qa.py` suite repeatedly (~70s).
+- Instead, iterate using:
+  1. Targeted pytest files: `poetry run pytest tests/path/to/test_<module>.py -v`
+  2. Fast static preflight check: `poetry run python run_qa.py --preflight` (~15s)
+- This catches syntax, typing, linting, and docstring errors in seconds without token-heavy QA runs.
 
 ### 4. Verify via Quality Gate (Section III: QA)
 - Set the task status to `VALIDATING`.
-- Run the full project verification suite: `poetry run python run_qa.py` (Linter, Formatter, Pyright Typechecker, Pytest with Coverage).
+- Only after targeted tests and `--preflight` pass, run the full project verification suite: `poetry run python run_qa.py` (Linter, Formatter, Pyright Typechecker, Pytest with Coverage).
 - `run_qa.py` runs by default in a token-optimized compact mode (<25 lines on full pass) and renders parsed high-signal error diagnostics if a check fails. The complete unbuffered raw output is always stored in `build/qa_last_run.log`.
 - Run the compliance checks to ensure layer boundaries and guidelines are respected.
 - Copy the successful test output directly into Section III.3.

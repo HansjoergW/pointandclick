@@ -1,47 +1,63 @@
 ---
 name: implement-functional-test
-description: Use this skill to implement or modify Pytest functional tests (unit, integration, e2e) under tests/functional/ following naming, CWD isolation, and traceability guidelines. It enforces traceability markers and dynamic guideline checks.
+description: Use this skill to implement or modify Pytest functional tests under tests/functional/ following bi-directional mirroring (CDE-TST-001), 400 LOC ceiling, fixture reuse, and traceability markers.
 ---
 
 # Implement Functional Test Skill
 
-This skill guides the implementation of functional tests (Unit, Integration, and E2E) inside `tests/functional/` to ensure high quality and complete requirement traceability.
+This skill guides the implementation of high-quality, maintainable, and compliant functional tests inside `tests/functional/`.
 
-## 1. Directory Structure & Naming
-Place tests in the appropriate directory matching their test phase and use the correct prefix:
-- **Unit Tests:** `tests/functional/unit/test_ut_*.py` (tests pure Python logic, functions, and models).
-- **Integration Tests:** `tests/functional/integration/test_it_*.py` (tests service orchestrators, CLI outputs, and SQLite adapters).
-- **E2E Tests:** `tests/functional/e2e/test_e2e_*.py` (tests end-to-end command-line executions).
+## 1. Directory Structure & Bi-Directional Mirroring (`CDE-TST-001`)
 
-## 2. Execution Workflow
+Unit tests must strictly mirror the package and file layout of `src/pacframework/` and `demo_game/src/game/`:
+- **Framework Unit Tests:**
+  `tests/functional/unit/pacframework/<subsystem>/test_<module>.py`
+  (e.g. `src/pacframework/presentation/rendering/parallax_scenery_renderer.py` $\leftrightarrow$ `tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py`).
+- **Demo Game Unit Tests:**
+  `tests/functional/unit/demo_game/<subsystem>/test_<module>.py`.
+- **Integration Tests:** `tests/functional/integration/test_it_*.py` (subsystem orchestration, scene loading, event flow).
+- **E2E / CLI Tests:** `tests/functional/e2e/test_e2e_*.py` (full CLI schema exports or end-to-end game loop execution).
 
-### Step 1: Consult Test Codebase Index & Dynamic Guidelines
-Before writing or modifying any test, check `docs/product/architecture/test_index.json` to identify existing related test suites, cases, and categories rather than performing large exploratory file reads.
-Then locate and read the guidelines in `doc/engineering/guidelines/` related to python testing:
-- Read `doc/engineering/guidelines/test/python_testing_guidelines.md` (TST-PYT).
-- Read `docs/engineering/guidelines/code/test_structure_guideline.md` (CDE-TST, including 400-line limit `CDE-TST-011`).
-- If testing Click CLI commands, read `doc/engineering/guidelines/test/click_testing_guideline.md` (TST-CLK).
+Every new or refactored source module under `src/pacframework/` must have an exact 1:1 mirrored unit test file.
 
-You **must** comply with all active rules defined in these guidelines.
+## 2. Mandatory Test Guardrails & Failure Prevention
 
-### Step 2: Decorate with Traceability Markers
-Every test function must be decorated with at least one traceability marker:
-- **Business Requirement Test:** `@pytest.mark.REQ_[PREFIX]_[NUM]` (e.g. `@pytest.mark.REQ_REF_001`). Hyphens in the Requirement ID must be replaced by underscores.
-- **Infrastructural/Adapter Test:** `@pytest.mark.infra` (e.g. database schema setup, network checks).
-- **Core System Helper Test:** `@pytest.mark.core` (e.g. config loading, custom exceptions, or presentation output helpers).
+### A. Test Module Size Limits (`CDE-TST-011`)
+- Test files must remain $\le 400$ LOC.
+- Before adding tests to an existing test file, check its line count. If it exceeds 250–300 lines, decompose the test suite into focused sub-test modules (e.g. `test_<module>_rendering.py`, `test_<module>_events.py`) or extract shared synthetic test fixtures.
 
-Any test missing a valid traceability marker will fail collection fast.
+### B. Canonical Fixture Helpers & Model Factories
+- Reuse shared test helpers and factories from `tests/fixtures/` and headless Arcade fixtures rather than creating ad-hoc, incomplete mocks.
+- Ensure all created domain models (e.g. `SceneModel`, `Point`, `Dimension`) are initialized with valid canonical types and keyword arguments (`*`).
 
-### Step 3: Write Test Logic
-- **No `__init__.py` files:** Never create `__init__.py` inside the `tests/` directory tree to prevent namespace collisions.
-- **Isolate CWD:** Make sure database files or other filesystem outputs are isolated (leveraging the global autouse fixture that changes the CWD to a temporary path, or using the `tmp_path` fixture explicitly).
-- **Mocking at Boundaries:**
-  - Mock external services and network calls (e.g., payment gateways).
-  - CLI command tests must only be smoke tests that mock the `PaymentService` and verify command parsing and delegation.
+### C. Traceability & Categorization Markers (`TST-PYT`)
+- Every test function must be decorated with a pytest marker:
+  - `@pytest.mark.core` for core engine and framework utility tests.
+  - `@pytest.mark.infra` for file IO, schema validation, and audio/asset loading tests.
+  - `@pytest.mark.REQ_<PREFIX>_<ID>` for business requirement verification.
 
-### Step 4: Verify Tests
-Run the test suite using poetry:
-```bash
-poetry run pytest tests/functional/
-```
-Ensure all tests compile, collect, and pass successfully.
+### D. No `__init__.py` Files in `tests/`
+- Never place `__init__.py` inside any directory under `tests/` to prevent pytest collection namespace clashes.
+
+## 3. Execution Workflow
+
+### Step 1: Pre-Write Check
+- Check test index via `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py tests <target_module>` or `test_index.json`.
+- Verify the exact target mirrored test path under `tests/functional/unit/`.
+- Check line count of target test file ($\le 400$ LOC).
+
+### Step 2: Write Test Logic
+- Adhere to Google-style docstrings on test classes and functions (`CDE-PYT-004`).
+- Use keyword arguments and canonical model fixtures.
+- Decorate with appropriate pytest marker.
+
+### Step 3: Fast Feedback Loop (Do NOT run full QA yet)
+- Run targeted pytest for this specific file:
+  ```powershell
+  poetry run pytest tests/functional/unit/pacframework/<path>/test_<module>.py -v
+  ```
+- Run targeted pre-flight check:
+  ```powershell
+  poetry run python run_qa.py --preflight
+  ```
+- Address any assertion, typing, or formatting errors in the targeted loop before triggering full QA.
