@@ -1,62 +1,54 @@
-"""Unit tests for CLI editor commands."""
+"""Unit tests for CLI editor commands and scene subcommand execution."""
 
-from typing import Any
-from unittest.mock import MagicMock, patch
+from pathlib import Path
 
 from click.testing import CliRunner
+from tests.fixtures.editor_fixtures import MockedEditorWindowHarness
 
 import pacframework.cli.commands.editor as editor_cmd_module
 from pacframework.cli.main import cli
 
 
-def test_cli_editor_help() -> None:
+def test_cli_editor_help(cli_runner: CliRunner) -> None:
     """Verifies that 'pac editor --help' lists available editor commands."""
     assert editor_cmd_module is not None
-    runner = CliRunner()
-    result = runner.invoke(cli, ["editor", "--help"])
+    result = cli_runner.invoke(cli, ["editor", "--help"])
     assert result.exit_code == 0
     assert "scene" in result.output
 
 
-def test_cli_editor_scene_invocation() -> None:
+def test_cli_editor_scene_invocation(
+    cli_runner: CliRunner,
+    mocked_editor_window_harness: MockedEditorWindowHarness,
+) -> None:
     """Verifies invoking 'pac editor scene' launches the arcade window."""
-    runner = CliRunner()
-    with (
-        patch("arcade.Window") as mock_window,
-        patch("pacframework.editor.views.scene_editor_view.SceneEditorView") as mock_view_cls,
-        patch("arcade.run") as mock_run,
-    ):
-        mock_win_instance = MagicMock()
-        mock_window.return_value = mock_win_instance
-
-        result = runner.invoke(cli, ["editor", "scene"])
-        assert result.exit_code == 0
-        assert "Creating empty default scene" in result.output
-        mock_window.assert_called_once()
-        mock_view_cls.assert_called_once()
-        mock_win_instance.show_view.assert_called_once()
-        mock_run.assert_called_once()
+    result = cli_runner.invoke(cli, ["editor", "scene"])
+    assert result.exit_code == 0
+    assert "Creating empty default scene" in result.output
+    mocked_editor_window_harness.mock_window.assert_called_once()
+    mocked_editor_window_harness.mock_view_class.assert_called_once()
+    mocked_editor_window_harness.mock_window_instance.show_view.assert_called_once()
+    mocked_editor_window_harness.mock_run.assert_called_once()
 
 
-def test_cli_editor_scene_with_new_path(tmp_path: Any) -> None:
+def test_cli_editor_scene_with_new_path(
+    cli_runner: CliRunner,
+    mocked_editor_window_harness: MockedEditorWindowHarness,
+    tmp_path: Path,
+) -> None:
     """Verifies invoking 'pac editor scene --path' with a new path."""
-    runner = CliRunner()
     target = tmp_path / "custom_room.scene.yaml"
-    with (
-        patch("arcade.Window") as mock_window,
-        patch("pacframework.editor.views.scene_editor_view.SceneEditorView"),
-        patch("arcade.run") as mock_run,
-    ):
-        mock_win_instance = MagicMock()
-        mock_window.return_value = mock_win_instance
-
-        result = runner.invoke(cli, ["editor", "scene", "--path", str(target)])
-        assert result.exit_code == 0
-        assert "Creating new scene 'custom_room'" in result.output
-        mock_run.assert_called_once()
+    result = cli_runner.invoke(cli, ["editor", "scene", "--path", str(target)])
+    assert result.exit_code == 0
+    assert "Creating new scene 'custom_room'" in result.output
+    mocked_editor_window_harness.mock_run.assert_called_once()
 
 
-def test_cli_editor_scene_with_existing_file(tmp_path: Any) -> None:
+def test_cli_editor_scene_with_existing_file(
+    cli_runner: CliRunner,
+    mocked_editor_window_harness: MockedEditorWindowHarness,
+    tmp_path: Path,
+) -> None:
     """Verifies invoking 'pac editor scene --path' with an existing scene file."""
     from pacframework.editor.state.editor_context import EditorContext
 
@@ -64,22 +56,17 @@ def test_cli_editor_scene_with_existing_file(tmp_path: Any) -> None:
     ctx = EditorContext.create_new(scene_id="existing", file_path=target)
     ctx.save()
 
-    runner = CliRunner()
-    with (
-        patch("arcade.Window") as mock_window,
-        patch("pacframework.editor.views.scene_editor_view.SceneEditorView"),
-        patch("arcade.run") as mock_run,
-    ):
-        mock_win_instance = MagicMock()
-        mock_window.return_value = mock_win_instance
-
-        result = runner.invoke(cli, ["editor", "scene", "--path", str(target)])
-        assert result.exit_code == 0
-        assert "Loading scene" in result.output
-        mock_run.assert_called_once()
+    result = cli_runner.invoke(cli, ["editor", "scene", "--path", str(target)])
+    assert result.exit_code == 0
+    assert "Loading scene" in result.output
+    mocked_editor_window_harness.mock_run.assert_called_once()
 
 
-def test_cli_editor_scene_with_project(tmp_path: Any) -> None:
+def test_cli_editor_scene_with_project(
+    cli_runner: CliRunner,
+    mocked_editor_window_harness: MockedEditorWindowHarness,
+    tmp_path: Path,
+) -> None:
     """Verifies invoking 'pac editor scene --project' with a project directory containing scenes."""
     from pacframework.editor.state.yaml_serializer import YAMLSerializer
 
@@ -90,16 +77,7 @@ def test_cli_editor_scene_with_project(tmp_path: Any) -> None:
     scene_path = scenes_dir / "proj_scene.yaml"
     YAMLSerializer.save_scene(scene=scene_model, target_path=scene_path)
 
-    runner = CliRunner()
-    with (
-        patch("arcade.Window") as mock_window,
-        patch("pacframework.editor.views.scene_editor_view.SceneEditorView"),
-        patch("arcade.run") as mock_run,
-    ):
-        mock_win_instance = MagicMock()
-        mock_window.return_value = mock_win_instance
-
-        result = runner.invoke(cli, ["editor", "scene", "--project", str(proj_dir)])
-        assert result.exit_code == 0
-        assert "Opening project scene" in result.output
-        mock_run.assert_called_once()
+    result = cli_runner.invoke(cli, ["editor", "scene", "--project", str(proj_dir)])
+    assert result.exit_code == 0
+    assert "Opening project scene" in result.output
+    mocked_editor_window_harness.mock_run.assert_called_once()

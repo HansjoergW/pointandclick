@@ -109,6 +109,16 @@ poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py callers <sym
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py callers set_target --path src/pacframework
 ```
 
+### H. Extract Test Function Body (`test-func`)
+Directly extracts a test function body from a test file to avoid repeatedly viewing entire test files during debugging:
+```bash
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py test-func <test_file_path> <test_func_name>
+```
+*Example:*
+```bash
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py test-func tests/functional/unit/pacframework/cli/commands/test_editor.py test_cli_editor_help
+```
+
 ---
 
 ## 3. Best Practices & Token Economy

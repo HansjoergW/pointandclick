@@ -10,6 +10,8 @@ import arcade
 import arcade.gui
 import pytest
 
+pytest_plugins = ["tests.fixtures.editor_fixtures"]
+
 
 @pytest.fixture(scope="session")
 def headless_arcade_window() -> Generator[arcade.Window, None, None]:
