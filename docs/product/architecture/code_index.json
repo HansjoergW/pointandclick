@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-03T16:14:49.458618+00:00",
+  "generated_at": "2026-10-04T07:15:21.987447+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1093,6 +1093,62 @@
       "hash": "sha256:c40cb3d09c1f0ddb4ce43a10a9f5a8e66847f9306f6b308980194e76c9ea9c24",
       "symbols": []
     },
+    "src/pacframework/editor/ui/inspector/property_inspector_panel.py": {
+      "summary": "Property Inspector Panel rendering structured read-only cards for the active selection.",
+      "layer": "editor",
+      "hash": "sha256:26e117e4fb21f4b4074dc1f8e4bbb71c1cd17665d5c5980cc3d4e855de59d349",
+      "symbols": [
+        "PropertyInspectorPanel"
+      ]
+    },
+    "src/pacframework/editor/ui/shell/editor_ui_shell.py": {
+      "summary": "Editor UI Shell coordinating toolbar, tree dock, inspector dock, and viewport bounding.",
+      "layer": "editor",
+      "hash": "sha256:e1ae3099b8fe6b94731a7fe8a7654ef103a337f1c6bcf0e240cc027ea53a9e7a",
+      "symbols": [
+        "EditorUIShell",
+        "ViewportBounds"
+      ]
+    },
+    "src/pacframework/editor/ui/toolbar/editor_toolbar.py": {
+      "summary": "Top Action Toolbar widget for Visual Scene Editor.",
+      "layer": "editor",
+      "hash": "sha256:0ceb775fca184fc747268f7afd6873e2f95537059b83fffea0f9331f2a3d59ac",
+      "symbols": [
+        "EditorToolbar"
+      ]
+    },
+    "src/pacframework/editor/ui/toolbar/toolbar_styles.py": {
+      "summary": "UI styles and color tokens for Editor UI Shell and Toolbar widgets.",
+      "layer": "editor",
+      "hash": "sha256:bc185272d711cbb9167db20b458c8dc6bc19d980e9fc5dab7d6d199eb13be6a5",
+      "symbols": []
+    },
+    "src/pacframework/editor/ui/tree/scene_tree_widget.py": {
+      "summary": "Scene Component Tree Widget built using arcade.gui.",
+      "layer": "editor",
+      "hash": "sha256:610dfd9fe328f72f20554c4957bba799708d9720f9fb0eb963d36288fd36f9f3",
+      "symbols": [
+        "SceneTreeWidget"
+      ]
+    },
+    "src/pacframework/editor/ui/tree/tree_builder.py": {
+      "summary": "Builder constructing a 3-level TreeNode hierarchy from SceneModel.",
+      "layer": "editor",
+      "hash": "sha256:a25b5990d77604dc35df39890876e7d11579a668ca6eb1bf60b1791d8d8b41db",
+      "symbols": [
+        "build_scene_tree"
+      ]
+    },
+    "src/pacframework/editor/ui/tree/tree_node.py": {
+      "summary": "Tree node data models representing the 3-level Scene Component Tree hierarchy.",
+      "layer": "editor",
+      "hash": "sha256:e096a5e6e454391bb341eaf4186da389c7f5988e4cd1ce668672fb8234632f00",
+      "symbols": [
+        "TreeNode",
+        "TreeNodeType"
+      ]
+    },
     "src/pacframework/editor/views/__init__.py": {
       "summary": "Views package for editor arcade interface.",
       "layer": "editor",
@@ -1100,6 +1156,14 @@
       "symbols": [
         "SceneDebugView",
         "SceneEditorView"
+      ]
+    },
+    "src/pacframework/editor/views/editor_input_handler.py": {
+      "summary": "Input handling and dispatch helper for SceneEditorView.",
+      "layer": "editor",
+      "hash": "sha256:4cac6c1e658b1a7773e2d2b7f76d10d39e35117a1adf7b1547219cbb2fc1b220",
+      "symbols": [
+        "EditorInputHandler"
       ]
     },
     "src/pacframework/editor/views/scene_debug_view.py": {
@@ -1111,9 +1175,9 @@
       ]
     },
     "src/pacframework/editor/views/scene_editor_view.py": {
-      "summary": "Interactive scene editor view hosting viewport canvas, gizmos, and user inputs.",
+      "summary": "Interactive scene editor view hosting viewport canvas, gizmos, and UI docks.",
       "layer": "editor",
-      "hash": "sha256:44f67ee1b62f7a9ca03f580903b9c909ea34f6e94b7745bebd88a6394412cf5d",
+      "hash": "sha256:73e0c2d6c0fb8d54d44b845cba9c6a84f6857e3c16ec23364f8053b2efe1e2ea",
       "symbols": [
         "SceneEditorView"
       ]

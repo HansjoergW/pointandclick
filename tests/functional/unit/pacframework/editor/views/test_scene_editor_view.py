@@ -11,12 +11,9 @@ from pacframework.editor.views.scene_editor_view import SceneEditorView
 
 
 @pytest.fixture
-def mock_window() -> MagicMock:
-    """Provide a mock arcade.Window for headless view testing."""
-    win = MagicMock()
-    win.width = 1280
-    win.height = 720
-    return win
+def mock_window(headless_arcade_window: arcade.Window) -> arcade.Window:
+    """Provide a headless arcade.Window for view testing."""
+    return headless_arcade_window
 
 
 def test_scene_editor_view_initialization(mock_window: MagicMock) -> None:
@@ -33,6 +30,9 @@ def test_scene_editor_view_mouse_selection_and_panning(mock_window: MagicMock) -
     """Verifies mouse press, motion, and release interactions."""
     context = EditorContext.create_new(scene_id="interaction_test")
     view = SceneEditorView(context=context, window=mock_window)
+
+    # Collapse tree dock so left-dock doesn't mask screen coordinate x=100
+    view.ui_shell.tree_widget.toggle_panel_collapse()
 
     # Click on walkbox vertex 0 at world (100, 50) -> screen (100, 50) with zoom 1.0
     view.on_mouse_press(x=100, y=50, button=1, modifiers=0)
@@ -65,9 +65,9 @@ def test_scene_editor_view_shortcuts(mock_window: MagicMock) -> None:
     view = SceneEditorView(context=context, window=mock_window)
 
     # Toggle grid: G
-    assert view.grid.visible is True
+    assert view.layers.show_grid is True
     view.on_key_press(symbol=arcade.key.G, modifiers=0)
-    assert view.grid.visible is False
+    assert view.layers.show_grid is False
 
     # Reset camera: R
     view.camera.pan_by(dx=100.0, dy=100.0)
@@ -82,7 +82,7 @@ def test_scene_editor_view_shortcuts(mock_window: MagicMock) -> None:
     assert len(context.scene.player.walkbox.vertices) == initial_count - 1  # 4 vertices down to 3
 
 
-def test_scene_editor_view_draw_and_lifecycle(mock_window: MagicMock) -> None:
+def test_scene_editor_view_draw_and_lifecycle(mock_window: arcade.Window) -> None:
     """Verifies on_draw, on_show_view, on_resize, and scroll zoom."""
     from unittest.mock import patch
 
@@ -112,8 +112,8 @@ def test_scene_editor_view_draw_and_lifecycle(mock_window: MagicMock) -> None:
         mock_fg_draw.assert_called_once()
         mock_wb_draw.assert_called_once()
         mock_hs_draw.assert_called_once()
-        mock_rect.assert_called_once()
-        mock_text.assert_called_once()
+        assert mock_rect.called
+        assert mock_text.called
 
     # on_mouse_scroll zoom
     initial_zoom = view.camera.zoom
@@ -234,4 +234,4 @@ def test_scene_editor_view_scene_switcher(mock_window: MagicMock, tmp_path: Any)
     view.on_key_press(symbol=arcade.key.ENTER, modifiers=0)
     assert not view._scene_picker_dialog.is_visible
     assert view.context.scene.id == "scene_b"
-    mock_window.set_caption.assert_called_with("PAC Scene Editor - scene_b")
+    assert "scene_b" in mock_window.caption

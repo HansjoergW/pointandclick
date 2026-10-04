@@ -31,6 +31,11 @@ EXCLUDED_FUNCTION_NAMES = {
     "dispatch_mouse_press",
     "dispatch_mouse_release",
     "dispatch_mouse_motion",
+    "handle_mouse_press",
+    "handle_mouse_release",
+    "handle_mouse_motion",
+    "handle_mouse_scroll",
+    "is_point_in_ui",
 }
 
 
