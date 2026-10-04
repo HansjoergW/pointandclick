@@ -13950,5 +13950,114 @@
     "task_title": "Enforce Upfront Module Size Pre-Flight and Decomposition in Task Planning and Review Skills",
     "commit_hash": "1e2d33cd7b09bbbcc7c2f506ba6b5b328cf05244",
     "commit_timestamp": "2026-10-03T19:30:13+02:00"
+  },
+  "TASK-155": {
+    "task_id": "TASK-155",
+    "total_steps": 156,
+    "user_turns": 7,
+    "planner_turns": 74,
+    "total_tool_calls": 65,
+    "tool_frequencies": {
+      "view_file": 25,
+      "list_dir": 4,
+      "run_command": 14,
+      "grep_search": 2,
+      "replace_file_content": 10,
+      "manage_task": 5,
+      "schedule": 5
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/AGENTS.md",
+        "inspection_count": 4
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-155-enforce-pre-write-checks-and-modernize-skills.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-task/SKILL.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-155-enforce-pre-write-checks-and-modernize-skills.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-python-logic/SKILL.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-functional-test/SKILL.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/notes.txt",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/domain/glossary.md",
+        "inspection_count": 1
+      }
+    ],
+    "failed_commands_count": 1,
+    "orientation_tool_calls_before_first_edit": 23,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "implement-python-logic": 2,
+      "implement-functional-test": 2,
+      "implement-task": 3,
+      "review-task": 2,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_code_index.py": 1,
+      "update_test_index.py": 1
+    },
+    "ast_inspection_count": 0,
+    "ast_to_view_ratio": 0.0,
+    "targeted_inspection_ratio": 0.0,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (4x on 'AGENTS.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (23 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Extensive file inspections (25 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 191,
+    "lines_deleted": 206,
+    "net_lines_changed": -15,
+    "modified_files_count": 6,
+    "inspected_lines_count": 1169,
+    "read_to_write_ratio": 2.9,
+    "effort_to_churn_ratio": 16.4,
+    "re_edited_files_count": 2,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 169,
+      "src_lines": 19849,
+      "src_avg_lines_per_module": 117.4,
+      "test_files": 161,
+      "test_lines": 13946,
+      "test_avg_lines_per_module": 86.6,
+      "total_code_lines": 33795,
+      "test_to_code_ratio": 0.7
+    },
+    "task_title": "Enforce Pre-Write Symbol Verification, Fast Preflight Loops, and Modernize Implementation Skills",
+    "commit_hash": "01e7e17102fdfdb5b5a01b3a4759882eaa0ba91f",
+    "commit_timestamp": "2026-10-04T06:59:58+02:00"
   }
 }
