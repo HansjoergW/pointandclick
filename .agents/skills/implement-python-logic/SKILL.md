@@ -1,48 +1,72 @@
 ---
 name: implement-python-logic
-description: Use this skill to implement or modify Python source code under src/ following coding, exception handling, and layer isolation guidelines. It enforces clean architecture schicht boundaries and dynamic guideline checking.
+description: Use this skill to implement or modify Python source code under src/pacframework/ or demo_game/ following clean architecture, coding standards, and compliance rules. Enforces pre-write symbol verification, docstrings, value objects, keyword-only args, and module size limits.
 ---
 
 # Implement Python Logic Skill
 
-This skill guides the implementation of clean, maintainable, and architecturally isolated Python source code inside `src/`.
+This skill guides the implementation of clean, decoupled, and compliant Python source code inside `src/pacframework/` and `demo_game/src/game/`.
 
-## 1. Directory Structure
-Source code is organized in concentric layers under `src/payment/`:
-- `a_business/`: Domain Entities and pure business rules. No imports from other layers.
-- `c_service/`: Service layer use cases (e.g. `PaymentService`).
-- `b_adapter/`: Infrastructure adapters (SQLAlchemy database repository, API clients, ports).
-- `d_interface/`: User presentation (Click CLI).
+## 1. Architectural Layers & Separation of Concerns
 
-## 2. Execution Workflow
+Code is organized strictly according to layer rules (`ARC-LAY` in `docs/engineering/guidelines/architecture/layers_module_guideline.md`):
+- **Core Engine (`src/pacframework/core/`):** Pure engine domain logic (scene, audio, navigation/pathfinding, narrative runner, inventory, config). **Zero** presentation or Arcade drawing dependencies.
+- **Presentation (`src/pacframework/presentation/`):** Viewports, cameras, UI sections, renderers, coordinators, and Arcade 3.x interactions.
+- **CLI (`src/pacframework/cli/`):** Command-line interfaces and schema exporters via Click.
+- **Demo Game (`demo_game/src/game/`):** Standalone reference game project consuming `pacframework`. Framework code must **never** import `demo_game`.
 
-### Step 1: Dynamic Guideline Inspection
-Before writing any code, you must locate and read the guidelines in `doc/engineering/guidelines/` related to the layers you are modifying:
-- Read `doc/engineering/guidelines/architecture/layer_architecture_guideline.md` (ARC-LAY).
-- If modifying the CLI, read `doc/engineering/guidelines/architecture/cli_click_guideline.md` (ARC-CLI) and `doc/engineering/guidelines/code/click_coding_guideline.md` (CDE-CLI).
-- Read general guidelines like `doc/engineering/guidelines/code/python_coding_guideline.md` (CDE-PYT).
+## 2. Pre-Write Verification & Guardrails
 
-You **must** comply with all active rules defined in these guidelines.
+Before writing or editing code, execute this checklist to prevent common compliance and syntax failures:
+1. **Symbol & Import Verification (Mandatory):**
+   - Verify that any imported class, function, or constant exists and note its exact path using:
+     ```powershell
+     poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py find <symbol>
+     ```
+     or consult `docs/product/architecture/code_index.json`. Never guess or hallucinate imports.
+2. **Upfront Module Line Count Check (`CDE-PYT-018`):**
+   - Source files must remain $\le 400$ LOC. If an existing target file has $\ge 200$ LOC or the new logic is substantial, proactively decompose it into dedicated submodules (e.g. renderers, handlers, coordinators) instead of appending.
 
-### Step 2: Layer Boundary Verification
-Ensure your imports do not violate layer isolation:
-- Outer layers (e.g. CLI) must not directly import concrete adapter classes (e.g., repositories or SQLAlchemy models).
-- Resolve dependencies at the Composition Root: [payment.main](file:///c:/ieu/projects/ASE_Framework/example/src/payment/main.py).
+## 3. Mandatory Compliance Rules (Top Failure Triggers)
 
-### Step 3: Domain Exception Translation
-- Ensure business failures raise custom domain exceptions defined in `a_business/exceptions.py` (e.g. `PaymentValidationError`).
-- Catch and handle these domain exceptions at the presentation boundary (`d_interface/a_cli/commands.py`), converting them to human-readable console error output.
+Every Python implementation must strictly adhere to the following rules:
 
-### Step 4: Strict Typings & Object Contracts
-- Add type annotations (hints) to all function inputs, outputs, and class variables.
-- Never use defensive `hasattr` or `getattr` fallbacks in production code; use canonical object contracts and explicit optionality (`T | None = None`).
-- Run `poetry run mypy src/` or Pyright to check for type-checking compliance.
+### A. Google-Style Docstrings (`CDE-PYT-004`)
+- All public modules, classes, and methods must have complete Google-style docstrings.
+- Docstrings must include concise descriptions and complete `Args:`, `Returns:`, and `Raises:` blocks with explicit types and parameter explanations.
 
-### Step 5: Synchronize Architecture Diagrams
-- After making any architectural or package structure changes (such as adding imports, modules, or modifying dependencies), you **must** run the diagram generation script:
-  ```bash
-  poetry run python scripts/generate_architecture_diagrams.py
+### B. Value Object Encapsulation (`CDE-PYT-008`)
+- Spatial 2D coordinates must always be typed and passed as `Point(x=..., y=...)` or `Dimension(width=..., height=...)` value objects (`pacframework.core.geometry`).
+- Never pass loose numeric float/int coordinate tuples `(x, y)` across method boundaries.
+
+### C. Zero Positional Arguments Policy (`CDE-PYT-019`)
+- Public methods, constructors, and dataclasses must enforce keyword-only arguments via the `*` marker (e.g. `def __init__(self, *, config: GameConfig, ...):`).
+
+### D. Canonical Attribute Access & No `hasattr`/`getattr` (`CDE-PYT-010`)
+- Never use defensive `hasattr` or `getattr` fallbacks to inspect domain models or context objects.
+- Rely on explicit canonical contracts. Optional attributes must be typed as `T | None = None` and checked via `if obj.field is not None:`.
+
+### E. Static Import Integrity & No Dynamic Imports (`CDE-PYT-020`)
+- All imports must be static top-level imports. Never use `importlib.import_module` or `__import__` to bypass circular dependency checks. Decouple via interfaces/protocols or the `EventBus`.
+
+## 4. Execution Workflow
+
+### Step 1: Pre-Write Check
+- Check symbol paths via `inspect_ast.py find <symbol>`.
+- Check target file line count ($\le 400$ LOC limit).
+
+### Step 2: Implement Code
+- Apply keyword-only signatures, value objects, and Google docstrings.
+- Follow layer boundaries (`core` $\leftarrow$ `presentation` $\leftarrow$ `game`).
+
+### Step 3: Fast Feedback Loop (Do NOT run full QA yet)
+- Run targeted static pre-flight check:
+  ```powershell
+  poetry run python run_qa.py --preflight
   ```
-  This updates the actual component diagram in [architecture_blueprint.md](file:///c:/ieu/projects/ASE_Framework/example/doc/product/architecture/architecture_blueprint.md).
-- If the control flow or process interaction between components changes, you must also manually review and update the relevant Mermaid sequence diagrams in [architecture_blueprint.md](file:///c:/ieu/projects/ASE_Framework/example/doc/product/architecture/architecture_blueprint.md).
+- Run targeted pytest for the modified module's mirrored test:
+  ```powershell
+  poetry run pytest tests/functional/unit/pacframework/<path>/test_<module>.py
+  ```
+- Fix any formatting, typing, or lint issues immediately before proceeding to full QA.
 
