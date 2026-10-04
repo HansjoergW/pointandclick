@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **128** (Chronologically sorted by completion date)
+Total Tasks Tracked: **129** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-10-04 | `TASK-157` | Standardize Task Types in Frontmatter... | 499 (11/247) | 234 | +831 | -686 | +145 | 5.0:1 | 7 | 169 (19849) | 161 (13946) | `240059a` |
 | 2026-10-04 | `TASK-155` | Enforce Pre-Write Symbol Verification... | 156 (7/74) | 65 | +191 | -206 | -15 | 2.9:1 | 2 | 169 (19849) | 161 (13946) | `01e7e17` |
 | 2026-10-03 | `TASK-154` | Enforce Upfront Module Size Pre-Fligh... | 163 (7/78) | 69 | +159 | -134 | +25 | 4.1:1 | 3 | 169 (19849) | 161 (13946) | `1e2d33c` |
 | 2026-10-03 | `TASK-156` | Enforce English Language Policy in AG... | 149 (8/73) | 62 | +180 | -111 | +69 | 4.5:1 | 2 | 169 (19849) | 161 (13946) | `cd7143c` |
