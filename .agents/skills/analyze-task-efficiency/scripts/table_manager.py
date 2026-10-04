@@ -346,13 +346,9 @@ class TableManager:
 
         # Automatically update the interactive HTML dashboard as well
         try:
-            scripts_dir = self.repo_root / "scripts"
-            if not scripts_dir.exists():
-                # Fallback to repository root where table_manager.py is hosted
-                scripts_dir = Path(__file__).resolve().parents[4] / "scripts"
-
-            if str(scripts_dir) not in sys.path:
-                sys.path.insert(0, str(scripts_dir))
+            skill_scripts_dir = Path(__file__).resolve().parent
+            if str(skill_scripts_dir) not in sys.path:
+                sys.path.insert(0, str(skill_scripts_dir))
             from generate_efficiency_dashboard import generate_dashboard_html
 
             generate_dashboard_html(
