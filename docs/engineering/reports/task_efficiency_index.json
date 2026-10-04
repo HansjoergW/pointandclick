@@ -14413,5 +14413,132 @@
     "task_type": "HARNESS_OPTIMIZATION",
     "commit_hash": "a09bc0b2c8ec7f5b14935090f1ad4e3374db2090",
     "commit_timestamp": "2026-10-04T08:01:41+02:00"
+  },
+  "TASK-158": {
+    "task_id": "TASK-158",
+    "total_steps": 1425,
+    "user_turns": 15,
+    "planner_turns": 704,
+    "total_tool_calls": 668,
+    "tool_frequencies": {
+      "view_file": 374,
+      "run_command": 131,
+      "list_dir": 10,
+      "write_to_file": 30,
+      "replace_file_content": 80,
+      "ask_question": 4,
+      "grep_search": 5,
+      "manage_task": 18,
+      "schedule": 16
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/cli/commands/test_editor.py",
+        "inspection_count": 94
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/ui/shell/editor_ui_shell.py",
+        "inspection_count": 42
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/editor/views/test_scene_editor_view.py",
+        "inspection_count": 31
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/views/scene_editor_view.py",
+        "inspection_count": 26
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/views/editor_input_handler.py",
+        "inspection_count": 14
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/ui/inspector/property_inspector_panel.py",
+        "inspection_count": 14
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/ui/tree/scene_tree_widget.py",
+        "inspection_count": 10
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/cli/commands/editor.py",
+        "inspection_count": 10
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/ui/tree/tree_node.py",
+        "inspection_count": 7
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacframework/editor/ui/toolbar/editor_toolbar.py",
+        "inspection_count": 7
+      }
+    ],
+    "failed_commands_count": 38,
+    "orientation_tool_calls_before_first_edit": 30,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "arcade-guide": 3,
+      "create-requirement": 1,
+      "create-task": 1,
+      "grill-me": 1,
+      "review-task": 1,
+      "implement-task": 1,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_code_index.py": 1,
+      "update_test_index.py": 1,
+      "inspect_ast.py": 42,
+      "inspect_arcade.py": 2
+    },
+    "ast_inspection_count": 42,
+    "ast_to_view_ratio": 0.11,
+    "targeted_inspection_ratio": 0.11,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (94x on 'test_editor.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (42x on 'editor_ui_shell.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (31x on 'test_scene_editor_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (26x on 'scene_editor_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (14x on 'editor_input_handler.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (14x on 'property_inspector_panel.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (10x on 'scene_tree_widget.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (10x on 'editor.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (7x on 'tree_node.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (7x on 'editor_toolbar.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (30 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Multiple failed commands detected (38 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+      "Frequent file re-editing detected (22 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Extensive file inspections (374 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 3302,
+    "lines_deleted": 1624,
+    "net_lines_changed": 1678,
+    "modified_files_count": 31,
+    "inspected_lines_count": 12672,
+    "read_to_write_ratio": 2.6,
+    "effort_to_churn_ratio": 13.6,
+    "re_edited_files_count": 22,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 177,
+      "src_lines": 21280,
+      "src_avg_lines_per_module": 120.2,
+      "test_files": 169,
+      "test_lines": 14552,
+      "test_avg_lines_per_module": 86.1,
+      "total_code_lines": 35832,
+      "test_to_code_ratio": 0.68
+    },
+    "task_title": "Implement Visual Scene Editor Main UI Shell, Docked Component Tree, and Property Inspector Layout",
+    "task_type": "FEATURE_IMPLEMENTATION",
+    "commit_hash": "7d4b8bfdff6264658748d27bd750ffb57d55963a",
+    "commit_timestamp": "2026-10-04T09:30:16+02:00"
   }
 }
