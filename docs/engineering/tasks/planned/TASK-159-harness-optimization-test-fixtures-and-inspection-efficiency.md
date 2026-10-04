@@ -2,7 +2,7 @@
 id: TASK-159
 title: Harness Optimization - Test Harnesses, Anti-Loop Tooling and Orientation Efficiency
 type: task
-status: planned
+status: ready_to_implement
 task_type: HARNESS_OPTIMIZATION
 description: Optimize developer tooling, test fixtures, and agent inspection guardrails based on TASK-158 efficiency audit learnings to eliminate test inspection thrashing and mock trial-and-error.
 tags: [task, harness-optimization, test-fixtures, efficiency, inspect-ast]
@@ -17,7 +17,7 @@ references:
 # TASK-159: Harness Optimization - Test Harnesses, Anti-Loop Tooling and Orientation Efficiency
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: N/A
@@ -53,7 +53,8 @@ Address the major efficiency bottlenecks identified in the TASK-158 audit report
 - [ ] **AC-1 (Canonical CLI & Arcade Fixtures):** Provide reusable, well-documented test fixtures for Click CLI runner invocations and Arcade headless UI contexts so tests do not redundantly construct ad-hoc mocks.
 - [ ] **AC-2 (Modularization of `test_editor.py`):** Refactor `test_editor.py` into focused, sub-modular test files (CLI dispatch vs. subcommand execution) strictly within the $\le 400$ LOC limit to eliminate inspection thrashing hotspots.
 - [ ] **AC-3 (Agent Anti-Loop Guardrail Update):** Update `.agents/AGENTS.md` and `.agents/skills/inspect-ast/` with an explicit anti-loop constraint forbidding repeated `view_file` calls on test files for assertion/fixture discovery, prioritizing `inspect_ast.py tests <target>` and traceback-targeted execution.
-- [ ] **AC-4 (QA Verification):** All unit and compliance tests pass cleanly via `poetry run python run_qa.py`.
+- [ ] **AC-4 (Programmatic PreToolUse Anti-Loop Hook):** Provide `.agents/hooks.json` and `scripts/loop_detector.py` that intercepts tool calls, detects consecutive repetitive file inspections/command runs without intervening edits, and returns a hard `deny` decision.
+- [ ] **AC-5 (QA Verification):** All unit and compliance tests pass cleanly via `poetry run python run_qa.py`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Work Package Decomposition:**
@@ -69,7 +70,20 @@ Address the major efficiency bottlenecks identified in the TASK-158 audit report
   - **WP3: Agent Directives & AST Tooling Enhancement**
     - Enhance `inspect_ast.py` with convenient test function lookup options (`inspect_ast.py test-func <path> <func_name>`).
     - Update `.agents/AGENTS.md` under Section 5 with an explicit anti-re-inspection heuristic for test debugging.
-  - **WP4: QA Gate & Preflight Verification**
+  - **WP4: Programmatic Anti-Loop Hook (`hooks.json` & `scripts/loop_detector.py`)**
+    - Configure `.agents/hooks.json` with a `PreToolUse` hook matcher on `view_file|run_command`.
+    - Implement a deterministic loop detection script `scripts/loop_detector.py` that reads the payload from `stdin`:
+      - Tracks sliding window history of tool calls in a transient file (e.g. `build/.tool_history_<conversationId>.json`).
+      - Clears or resets window when file modification tools (`replace_file_content`, `write_to_file`) are called.
+      - Detects repetitive identical file reads or identical command failures ($\ge 3$ consecutive times without intervening edits).
+      - Returns `{"decision": "deny", "reason": "[LOOP_PREVENTION_HOOK]: You have inspected/executed ... 3 consecutive times without code modifications. Blocked to prevent spin loops. Inspect AST or apply a targeted edit."}` when loop threshold is reached.
+    - **Multi-Tier Replay & Verification Test Suite (`tests/scripts/test_loop_detector.py`):**
+      - **Tier 1 (Subprocess Contract Test):** Feeds simulated `PreToolUse` payloads over stdin/stdout via `subprocess.run`:
+        - Negative test: Alternating file inspections or interspersed edits succeed (`allow`).
+        - Positive test: Repeated inspection (same file, same lines $\ge 3$ times) is blocked with `decision: "deny"`.
+      - **Tier 2 (Real-World Replay Test):** Replays the actual tool invocation sequence from `docs/engineering/tasks/archive/TASK-158-logs.zip` (`transcript.jsonl`) to assert the hook triggers deterministically and terminates the runaway loop.
+      - **Tier 3 (End-to-End CLI Test if `agy` Available):** If `shutil.which("agy")` or `shutil.which("antigravity")` is available, runs an automated prompt instructing the agent to execute repeated reads, verifying live hook interception.
+  - **WP5: QA Gate & Preflight Verification**
     - Run `poetry run python run_qa.py --preflight` and full `run_qa.py`.
 
 ---
@@ -86,11 +100,14 @@ Address the major efficiency bottlenecks identified in the TASK-158 audit report
 - [ ] **Component: Tooling & Guidelines**
   - [MODIFY] [.agents/AGENTS.md](file:///c:/ieu/projects/pointAndClick/.agents/AGENTS.md)
   - [MODIFY] [.agents/skills/inspect-ast/scripts/inspect_ast.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/scripts/inspect_ast.py)
+  - [NEW] [.agents/hooks.json](file:///c:/ieu/projects/pointAndClick/.agents/hooks.json)
+  - [NEW] [scripts/loop_detector.py](file:///c:/ieu/projects/pointAndClick/scripts/loop_detector.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Test Fixtures & Decomposition**
   - [NEW] [tests/fixtures/editor_fixtures.py](file:///c:/ieu/projects/pointAndClick/tests/fixtures/editor_fixtures.py)
   - [MODIFY/SPLIT] [tests/functional/unit/pacframework/cli/commands/test_editor.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/cli/commands/test_editor.py)
+  - [NEW] [tests/scripts/test_loop_detector.py](file:///c:/ieu/projects/pointAndClick/tests/scripts/test_loop_detector.py)
 
 ### 3. Execution Log / Notes
 *(To be populated during task execution)*

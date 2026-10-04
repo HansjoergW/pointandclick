@@ -15,6 +15,9 @@ next steps:
 
 - übersicht harness optimierungen erstellen, als Tabelle
 
+- wir müssen noch prüfen, ob test_semantic_docstring_judge wirklich das testet was wir wollen. 
+  Momentan sieht es so aus, als prüft dieser einfach ein paar Beispiel Kommentare, aber eigentlich wollen wir 
+  in mutierten Dateien nach schlechten Docstrings suchen.
 
 Sonst:
 
