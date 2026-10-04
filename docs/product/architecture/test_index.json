@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-04T05:58:00.778184+00:00",
+  "generated_at": "2026-10-04T07:23:06.867146+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -197,7 +197,7 @@
     "tests/compliance/code/test_keyword_only_calls.py": {
       "summary": "Compliance tests for keyword-only argument invocations across the codebase.",
       "category": "compliance",
-      "hash": "sha256:9adfb9956029b3a2f4626b0f0ffd93f5a1726179dad9463cf44544b48a85cd0e",
+      "hash": "sha256:970696b8a5a1e4d0e4f3a193cfbb32f207889858d74c209d2625ef32322a6be6",
       "compliance_rules": [
         "CDE-PYT-007-C-02"
       ],
@@ -265,7 +265,7 @@
     "tests/compliance/code/test_parameter_encapsulation.py": {
       "summary": "Compliance tests for Geometric and Positional Parameter Encapsulation (CDE-PYT-008).",
       "category": "compliance",
-      "hash": "sha256:78fa2844627fbbaa29d26b17d326afba4ef9b1e225bb5f971cdc127deb099bb7",
+      "hash": "sha256:0299894322e142411f5177c729c727966dd1af36a27a95aa93ff62ebac3e1cf8",
       "compliance_rules": [
         "CDE-PYT-008-C-01"
       ],
@@ -715,7 +715,7 @@
     "tests/functional/unit/pacframework/cli/commands/test_editor.py": {
       "summary": "Unit tests for CLI editor commands.",
       "category": "unit",
-      "hash": "sha256:a7610423f1f09ec4b63eaaf5c6a1a1853e262d7023b4edce6b0edc893d50c629",
+      "hash": "sha256:b7b9d68df79340a70087359dbe2484c92f4062083fd26fd94fb0fb6e37aa6434",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_editor_help",
@@ -1831,6 +1831,86 @@
         "test_styles_structure"
       ]
     },
+    "tests/functional/unit/pacframework/editor/ui/inspector/test_property_inspector_panel.py": {
+      "summary": "Functional unit tests for PropertyInspectorPanel.",
+      "category": "unit",
+      "hash": "sha256:aeb289aaed8d06a12c36381ee2b08b45961e01fd98f301de2ed80b937ab4153b",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_property_inspector_empty_and_collapse",
+        "test_property_inspector_render_drawing",
+        "test_property_inspector_render_entrance",
+        "test_property_inspector_render_hotspot",
+        "test_property_inspector_render_walkbox"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/ui/shell/test_editor_ui_shell.py": {
+      "summary": "Functional unit tests for EditorUIShell and layout bounding.",
+      "category": "unit",
+      "hash": "sha256:0a7b5bd214525f01cf2e041e0db37bbdd3fc3ec4a0c0929ff8466b1276623daa",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_ui_shell_collapse_bounds",
+        "test_ui_shell_construction_and_bounds",
+        "test_ui_shell_sync_selection"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/ui/toolbar/test_editor_toolbar.py": {
+      "summary": "Functional unit tests for EditorToolbar widget.",
+      "category": "unit",
+      "hash": "sha256:5a6fd4614c3063c505ba2bb03c04f43dded53ffc34a13af1f102b9692c6cd705",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_editor_toolbar_construction",
+        "test_editor_toolbar_layer_toggles"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/ui/toolbar/test_toolbar_styles.py": {
+      "summary": "Unit tests for toolbar styling tokens.",
+      "category": "unit",
+      "hash": "sha256:ecbbdaffd249e17d834af1acd34b335d071e2f7c11b9e998429ef46fb28e3d3a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_toolbar_button_styles",
+        "test_toolbar_colors_defined"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/ui/tree/test_scene_tree_widget.py": {
+      "summary": "Functional unit tests for SceneTreeWidget.",
+      "category": "unit",
+      "hash": "sha256:8625dbe9b2a09ba7c496b7f206dd289438e321d7727d416f2508f0863780cbf0",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_scene_tree_widget_interaction"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/ui/tree/test_tree_builder.py": {
+      "summary": "Unit tests for Scene Tree Builder.",
+      "category": "unit",
+      "hash": "sha256:e2bed7d9834b79be8a5a0c523413a82ba8ef8c4e944068c1d4438ec5b327d786",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_tree_builder_hierarchy"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/ui/tree/test_tree_node.py": {
+      "summary": "Unit tests for TreeNode model.",
+      "category": "unit",
+      "hash": "sha256:93a848d1775bb080d59bdeee25eb077b4c9323cdc74f0de67c375651c435aff0",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_tree_node_properties"
+      ]
+    },
+    "tests/functional/unit/pacframework/editor/views/test_editor_input_handler.py": {
+      "summary": "Functional unit tests for EditorInputHandler.",
+      "category": "unit",
+      "hash": "sha256:70b6e0c86e55542d2ec4f874c5bc60da1905e460888a772beca71de4acf9a29e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_editor_input_handler_delegation"
+      ]
+    },
     "tests/functional/unit/pacframework/editor/views/test_scene_debug_view.py": {
       "summary": "Unit tests for SceneDebugView.",
       "category": "unit",
@@ -1847,7 +1927,7 @@
     "tests/functional/unit/pacframework/editor/views/test_scene_editor_view.py": {
       "summary": "Unit tests for SceneEditorView.",
       "category": "unit",
-      "hash": "sha256:d22c35687e7e7f8aa56de5f39d7974a5e1364928a968c6f4ee9df1661e6ffcff",
+      "hash": "sha256:107c6b7c3aa4d21bc5436c3027868ad4823048d187c0988370fee357f1d2754d",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_editor_view_draw_and_lifecycle",

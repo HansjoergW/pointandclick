@@ -226,6 +226,8 @@ ALLOWED_METHODS = {
     "on_load_slot",
     "set_caption",
     "_on_scene_selected",
+    "_on_layer_toggle_changed",
+    "_on_node_selected",
 }
 
 

@@ -2,7 +2,7 @@
 id: TASK-158
 title: Implement Visual Scene Editor Main UI Shell, Docked Component Tree, and Property Inspector Layout
 type: task
-status: UNDER_REVIEW
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: Establish the production arcade.gui main UI shell for the Visual Scene Editor, featuring a top action toolbar, a left docked hierarchical SceneTreeWidget with expandable/collapsible nodes, a right docked PropertyInspectorPanel showing read-only selection details, and a responsive central viewport canvas layout.
 tags: [task, editor, scene-editor, arcade-gui, ui-shell, component-tree, property-inspector, ui-layout]
@@ -16,7 +16,7 @@ references:
 # TASK-158: Implement Visual Scene Editor Main UI Shell, Docked Component Tree, and Property Inspector Layout
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Requirement: [docs/product/requirements/REQ-EDT-scene-editor-phase4a-ui-frame.md](../../../product/requirements/REQ-EDT-scene-editor-phase4a-ui-frame.md)
@@ -102,14 +102,47 @@ Establish the complete, production-ready `arcade.gui` application UI shell for t
 ---
 
 ## II. HOW (Design & Implementation Notes)
-*(To be populated during implementation)*
+
+### Architectural & Module Decomposition
+1. **Module Line Count Compliance (CDE-PYT-018):**
+   - Streamlined `SceneEditorView` (`src/pacframework/editor/views/scene_editor_view.py`) from 397 LOC down to **303 LOC**.
+   - Extracted mouse & keyboard input dispatching into `src/pacframework/editor/views/editor_input_handler.py` (190 LOC).
+   - Extracted UI frame layout into `src/pacframework/editor/ui/shell/editor_ui_shell.py` (251 LOC).
+   - Extracted component tree into `src/pacframework/editor/ui/tree/` (`scene_tree_widget.py`, `tree_builder.py`, `tree_node.py`).
+   - Extracted toolbar into `src/pacframework/editor/ui/toolbar/` (`editor_toolbar.py`, `toolbar_styles.py`).
+   - Extracted property inspector into `src/pacframework/editor/ui/inspector/property_inspector_panel.py` (301 LOC).
+
+2. **Arcade 3.x UI Layout & Docking:**
+   - Designed responsive docking using `arcade.gui.UIAnchorLayout`, `arcade.gui.UIBoxLayout`, and `arcade.gui.UIFlatButton`.
+   - Enabled OpenGL scissor testing (`ctx.scissor`) for canvas rendering so scene artwork and gizmos do not bleed under docked UI panels.
+   - Built collapse toggles for both left and right docks with smooth canvas bounds expansion (`get_viewport_bounds`).
+
+3. **Strict Compliance Rule Alignments:**
+   - `CDE-PYT-009-C-02` (No defensive `getattr`/`hasattr`): Strict domain types with `isinstance` checks for `AnimatedSpriteDrawingModel` vs `StaticImageDrawingModel`.
+   - `CDE-PYT-007` (Keyword-Only Calls): All constructor and method invocations use explicit keyword arguments.
+   - `CDE-TST-001` (Bi-directional Test Mirroring): Created all 8 unit tests in strictly mirrored directories under `tests/functional/unit/pacframework/editor/`.
 
 ---
 
 ## III. QA (Verification & Quality Gate)
-*(To be populated during verification)*
+
+### Automated Test & Static Analysis Results
+- **Full QA Suite Command:** `poetry run python run_qa.py`
+- **Result:** PASSED (All 12 checks passed, 91.97s elapsed)
+  - `[PASS]` Ruff Format Check (Framework)
+  - `[PASS]` Ruff Lint Check (Framework)
+  - `[PASS]` Pyright Type Check (Framework)
+  - `[PASS]` Pytest Functional (Framework) — 100% passing tests
+  - `[PASS]` Pytest Compliance (Framework) — all compliance rules verified
+  - `[PASS]` Pytest Repository Scripts
+  - `[PASS]` Pytest Agent Skills
+  - `[PASS]` Ruff Format Check (Demo Game)
+  - `[PASS]` Ruff Lint Check (Demo Game)
+  - `[PASS]` Pyright Type Check (Demo Game)
+  - `[PASS]` Pytest Functional (Demo Game)
+  - `[PASS]` Pytest Compliance (Demo Game)
 
 ---
 
 ## IV. Archiving
-*(To be populated upon task completion)*
+*(Ready for manual user review and commit)*

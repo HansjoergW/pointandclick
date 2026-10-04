@@ -1,10 +1,10 @@
-"""Interactive scene editor view hosting viewport canvas, gizmos, and user inputs."""
+"""Interactive scene editor view hosting viewport canvas, gizmos, and UI docks."""
 
 from pathlib import Path
 
 import arcade
 
-from pacframework.core.navigation.geometry import Dimension, Point
+from pacframework.core.navigation.geometry import Dimension
 from pacframework.editor.canvas.gizmos.hotspot_gizmo import HotspotGizmo
 from pacframework.editor.canvas.gizmos.walkbox_gizmo import WalkboxGizmo
 from pacframework.editor.canvas.overlays.grid_overlay import GridOverlay
@@ -17,18 +17,15 @@ from pacframework.editor.state.debug_config import DebugLaunchConfig
 from pacframework.editor.state.editor_context import EditorContext, ElementType, SelectionTarget
 from pacframework.editor.state.yaml_serializer import YAMLSerializer
 from pacframework.editor.ui.dialogs.scene_picker_dialog import ScenePickerDialog
+from pacframework.editor.ui.shell.editor_ui_shell import EditorUIShell
+from pacframework.editor.views.editor_input_handler import EditorInputHandler
 
 
 class SceneEditorView(arcade.View):
     """Arcade View for interactive editing of scenes, walkboxes, and hotspots."""
 
     def __init__(self, *, context: EditorContext, window: arcade.Window | None = None) -> None:
-        """Initialize SceneEditorView with an active EditorContext.
-
-        Args:
-            context: The EditorContext instance containing active SceneModel.
-            window: Optional Arcade window instance.
-        """
+        """Initialize SceneEditorView with an active EditorContext."""
         try:
             super().__init__(window)
         except RuntimeError:
@@ -43,11 +40,27 @@ class SceneEditorView(arcade.View):
         self._walkbox_gizmo = WalkboxGizmo()
         self._hotspot_gizmo = HotspotGizmo()
         self._scenery_renderer = SceneryLayerRenderer(context=self._context)
+
+        # UI Shell Coordinator
+        self._ui_shell = EditorUIShell(
+            context=self._context,
+            layers=self._layers,
+            window=self.window,
+            on_save=self._action_save,
+            on_undo=self._action_undo,
+            on_redo=self._action_redo,
+            on_debug=self.launch_debug_simulation,
+            on_open_scene=self.open_scene_switcher,
+        )
+
         self._scene_picker_dialog = ScenePickerDialog(
             on_scene_selected=self.switch_to_scene,
             visible=False,
             window=self.window,
         )
+
+        # Input Dispatcher
+        self._input_handler = EditorInputHandler(view=self)
 
         # Interaction tracking
         self._is_panning = False
@@ -86,19 +99,39 @@ class SceneEditorView(arcade.View):
     def scenery_renderer(self) -> SceneryLayerRenderer:
         return self._scenery_renderer
 
+    @property
+    def ui_shell(self) -> EditorUIShell:
+        return self._ui_shell
+
     def on_show_view(self) -> None:
-        """Update viewport dimensions and restore default camera when view becomes active."""
+        """Update viewport dimensions, enable UI manager, and restore default camera."""
         if self.window is not None:
             self.window.default_camera.use()
             self._camera.set_viewport_size(
                 size=Dimension(width=float(self.window.width), height=float(self.window.height))
             )
+        self._ui_shell.enable()
+
+    def on_hide_view(self) -> None:
+        """Disable UI manager when view is hidden."""
+        self._ui_shell.disable()
 
     def on_draw(self) -> None:
-        """Render all scene layers, grid, gizmos, and overlays."""
+        """Render all scene layers, canvas scissor box, gizmos, and UI docks."""
         if self.window is not None:
             self.window.default_camera.use()
         self.clear()
+
+        # Calculate scissor viewport bounds
+        vp = self._ui_shell.get_viewport_bounds(
+            screen_width=self._camera.viewport_width,
+            screen_height=self._camera.viewport_height,
+        )
+
+        # Enable OpenGL scissor test for central canvas
+        if isinstance(self.window, arcade.Window):
+            self.window.ctx.scissor = (int(vp.left), int(vp.bottom), int(vp.width), int(vp.height))
+
         if self._layers.show_background:
             self._scenery_renderer.draw_background(camera=self._camera)
         if self._layers.show_grid:
@@ -109,6 +142,13 @@ class SceneEditorView(arcade.View):
             self._hotspot_gizmo.draw(camera=self._camera, context=self._context)
         if self._layers.show_foreground:
             self._scenery_renderer.draw_foreground(camera=self._camera)
+
+        # Disable scissor for UI docks
+        if isinstance(self.window, arcade.Window):
+            self.window.ctx.scissor = None
+
+        # Render UI Docks via UIManager
+        self._ui_shell.draw()
 
         self._status_bar.draw(
             camera=self._camera,
@@ -129,27 +169,22 @@ class SceneEditorView(arcade.View):
             )
 
     def on_resize(self, width: int, height: int) -> None:  # ruff: ignore[too-many-positional-arguments]
-        """Handle window resizing.
-
-        Args:
-            width: New window width in pixels.
-            height: New window height in pixels.
-        """
+        """Handle window resizing."""
         self._camera.set_viewport_size(size=Dimension(width=float(width), height=float(height)))
         self._scene_picker_dialog.on_resize(width=width, height=height)
 
     def _hit_test_gizmos(self, *, world_x: float, world_y: float) -> SelectionTarget | None:
-        """Hit test visible hotspots and walkbox gizmos."""
+        """Hit test gizmos in priority order."""
         hit = None
-        if self._layers.show_hotspots:
-            hit = self._hotspot_gizmo.hit_test(
+        if self._layers.show_walkbox:
+            hit = self._walkbox_gizmo.hit_test(
                 world_x=world_x,
                 world_y=world_y,
                 camera=self._camera,
                 context=self._context,
             )
-        if hit is None and self._layers.show_walkbox:
-            hit = self._walkbox_gizmo.hit_test(
+        if hit is None and self._layers.show_hotspots:
+            hit = self._hotspot_gizmo.hit_test(
                 world_x=world_x,
                 world_y=world_y,
                 camera=self._camera,
@@ -160,215 +195,85 @@ class SceneEditorView(arcade.View):
     def on_mouse_press(  # ruff: ignore[too-many-positional-arguments]
         self, x: int, y: int, button: int, modifiers: int
     ) -> None:
-        """Handle mouse clicks for selection and dragging.
-
-        Args:
-            x: Screen X coordinate of mouse press.
-            y: Screen Y coordinate of mouse press.
-            button: Mouse button pressed.
-            modifiers: Active modifier keys bitmask.
-        """
-        self._current_mouse_x = float(x)
-        self._current_mouse_y = float(y)
-        self._last_mouse_x = float(x)
-        self._last_mouse_y = float(y)
-
-        if self._scene_picker_dialog.is_visible:
-            consumed = self._scene_picker_dialog.on_mouse_press(
-                x=float(x),
-                y=float(y),
-                button=button,
-                modifiers=modifiers,
-                screen_width=self._camera.viewport_width,
-                screen_height=self._camera.viewport_height,
-            )
-            if consumed:
-                return
-
-        # Middle mouse button or Shift+Left click: Pan
-        is_pan = button == arcade.MOUSE_BUTTON_MIDDLE or (
-            button == arcade.MOUSE_BUTTON_LEFT and bool(modifiers & arcade.key.MOD_SHIFT)
-        )
-        if is_pan:
-            self._is_panning = True
-            return
-
-        if button == arcade.MOUSE_BUTTON_LEFT:
-            world_x, world_y = self._camera.screen_to_world(screen_x=float(x), screen_y=float(y))
-            hit = self._hit_test_gizmos(world_x=world_x, world_y=world_y)
-            if hit is not None:
-                self._context.select(
-                    element_type=hit.element_type,
-                    element_id=hit.element_id,
-                    sub_index=hit.sub_index,
-                )
-                if (
-                    hit.element_type in (ElementType.WALKBOX_VERTEX, ElementType.HOTSPOT_VERTEX)
-                    and hit.sub_index is not None
-                ):
-                    self._dragged_element_type = hit.element_type
-                    self._dragged_vertex_idx = hit.sub_index
-            else:
-                self._context.clear_selection()
-                self._dragged_vertex_idx, self._dragged_element_type = None, ElementType.NONE
+        """Handle mouse clicks for selection and dragging."""
+        self._input_handler.handle_mouse_press(x=float(x), y=float(y), button=button, modifiers=modifiers)
 
     def on_mouse_release(  # ruff: ignore[too-many-positional-arguments]
         self, x: int, y: int, button: int, modifiers: int
     ) -> None:
-        """Release pan and drag operations.
+        """Release pan and drag operations."""
+        self._input_handler.handle_mouse_release(x=float(x), y=float(y), button=button, modifiers=modifiers)
 
-        Args:
-            x: Screen X coordinate of mouse release.
-            y: Screen Y coordinate of mouse release.
-            button: Mouse button released.
-            modifiers: Active modifier keys bitmask.
-        """
-        if self._scene_picker_dialog.is_visible:
-            self._scene_picker_dialog.on_mouse_release(
-                x=float(x),
-                y=float(y),
-                button=button,
-                modifiers=modifiers,
-            )
+    def on_mouse_motion(self, x: int, y: int, dx: int, dy: int) -> None:  # ruff: ignore[too-many-positional-arguments]
+        """Handle mouse movement for panning, hover tracking, and vertex dragging."""
+        self._input_handler.handle_mouse_motion(x=float(x), y=float(y), dx=float(dx), dy=float(dy))
 
-        if button == arcade.MOUSE_BUTTON_MIDDLE or (button == arcade.MOUSE_BUTTON_LEFT and self._is_panning):
-            self._is_panning = False
-        self._dragged_vertex_idx, self._dragged_element_type = None, ElementType.NONE
-
-    def on_mouse_motion(  # ruff: ignore[too-many-positional-arguments]
-        self, x: int, y: int, dx: int, dy: int
-    ) -> None:
-        """Update cursor tracking and handle vertex dragging or panning.
-
-        Args:
-            x: Screen X coordinate of cursor.
-            y: Screen Y coordinate of cursor.
-            dx: Horizontal mouse movement delta.
-            dy: Vertical mouse movement delta.
-        """
-        self._current_mouse_x, self._current_mouse_y = float(x), float(y)
-        if self._is_panning:
-            self._camera.pan_by(dx=float(dx), dy=float(dy))
-            return
-
-        if self._dragged_vertex_idx is not None:
-            world_x, world_y = self._camera.screen_to_world(screen_x=float(x), screen_y=float(y))
-            pt = Point(x=round(world_x), y=round(world_y))
-            if self._dragged_element_type == ElementType.WALKBOX_VERTEX:
-                self._context.move_walkbox_vertex(index=self._dragged_vertex_idx, new_point=pt)
-            elif self._dragged_element_type == ElementType.HOTSPOT_VERTEX and self._context.selection.element_id:
-                self._context.move_hotspot_vertex(
-                    hotspot_id=self._context.selection.element_id,
-                    vertex_index=self._dragged_vertex_idx,
-                    new_point=pt,
-                )
-
-    def on_mouse_scroll(  # ruff: ignore[too-many-positional-arguments]
-        self, x: int, y: int, scroll_x: int, scroll_y: int
-    ) -> None:
-        """Zoom canvas centered at cursor position or scroll active dialog.
-
-        Args:
-            x: Screen X coordinate of cursor.
-            y: Screen Y coordinate of cursor.
-            scroll_x: Horizontal scroll delta.
-            scroll_y: Vertical scroll delta.
-        """
-        if self._scene_picker_dialog.is_visible and self._scene_picker_dialog.on_mouse_scroll(
+    def on_mouse_scroll(self, x: int, y: int, scroll_x: int, scroll_y: int) -> None:  # ruff: ignore[too-many-positional-arguments]
+        """Handle mouse wheel zoom centered at cursor."""
+        self._input_handler.handle_mouse_scroll(
             x=float(x), y=float(y), scroll_x=float(scroll_x), scroll_y=float(scroll_y)
-        ):
-            return
-        factor = 1.1 if scroll_y > 0 else 0.9
-        self._camera.zoom_at(factor=factor, screen_x=float(x), screen_y=float(y))
+        )
+
+    def on_key_press(self, symbol: int, modifiers: int) -> None:  # ruff: ignore[too-many-positional-arguments]
+        """Handle keyboard shortcuts."""
+        self._input_handler.handle_key_press(symbol=symbol, modifiers=modifiers)
 
     def _handle_layer_keys(self, *, symbol: int) -> bool:
-        """Handle layer visibility shortcut toggles."""
-        mapping = {
-            arcade.key.B: self._layers.toggle_background,
-            arcade.key.F: self._layers.toggle_foreground,
-            arcade.key.W: self._layers.toggle_walkbox,
-            arcade.key.H: self._layers.toggle_hotspots,
-        }
-        if symbol in mapping:
-            mapping[symbol]()
-            return True
-        if symbol == arcade.key.G:
-            self._layers.toggle_grid()
-            self._grid.toggle()
-            return True
-        return False
+        """Handle numeric and mnemonic layer toggle keys."""
+        toggled = False
+        if symbol in (arcade.key.KEY_1, arcade.key.W):
+            self._layers.show_walkbox = not self._layers.show_walkbox
+            toggled = True
+        elif symbol in (arcade.key.KEY_2, arcade.key.H):
+            self._layers.show_hotspots = not self._layers.show_hotspots
+            toggled = True
+        elif symbol in (arcade.key.KEY_3, arcade.key.B):
+            self._layers.show_background = not self._layers.show_background
+            toggled = True
+        elif symbol == arcade.key.F:
+            self._layers.show_foreground = not self._layers.show_foreground
+            toggled = True
+        elif symbol == arcade.key.G:
+            self._layers.show_grid = not self._layers.show_grid
+            toggled = True
+        if toggled:
+            self._ui_shell.toolbar.refresh_layer_toggles()
+        return toggled
 
     def _handle_history_and_save_keys(self, *, symbol: int, modifiers: int) -> bool:
         """Handle save, undo, and redo command shortcuts."""
         if not (modifiers & arcade.key.MOD_CTRL):
             return False
-        if symbol == arcade.key.S and self._context.file_path is not None:
-            self._context.save()
+        if symbol == arcade.key.S:
+            self._action_save()
             return True
         if symbol == arcade.key.Z:
-            self._context.undo()
+            self._action_undo()
             return True
         if symbol == arcade.key.Y:
-            self._context.redo()
+            self._action_redo()
             return True
         return False
+
+    def _action_save(self) -> None:
+        """Execute save on EditorContext."""
+        if self._context.file_path is not None:
+            self._context.save()
+
+    def _action_undo(self) -> None:
+        """Execute undo on EditorContext."""
+        self._context.undo()
+        self._ui_shell.rebuild_tree_for_scene()
+
+    def _action_redo(self) -> None:
+        """Execute redo on EditorContext."""
+        self._context.redo()
+        self._ui_shell.rebuild_tree_for_scene()
 
     def on_text(self, text: str) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Handle character text input when dialogs are active."""
         if self._scene_picker_dialog.is_visible:
             self._scene_picker_dialog.on_text(text=text)
-
-    def on_key_press(  # ruff: ignore[too-many-positional-arguments]
-        self, symbol: int, modifiers: int
-    ) -> None:
-        """Handle keyboard shortcuts (Save Ctrl+S, Open Ctrl+O, Undo/Redo, Layer toggles)."""
-        if self._scene_picker_dialog.is_visible and self._scene_picker_dialog.on_key_press(
-            symbol=symbol, modifiers=modifiers
-        ):
-            return
-
-        if (modifiers & arcade.key.MOD_CTRL) and symbol == arcade.key.O:
-            self.open_scene_switcher()
-            return
-
-        if self._handle_history_and_save_keys(symbol=symbol, modifiers=modifiers):
-            return
-
-        # Delete selected vertex
-        if (
-            symbol in (arcade.key.DELETE, arcade.key.BACKSPACE)
-            and self._context.selection.element_type == ElementType.WALKBOX_VERTEX
-            and self._context.selection.sub_index is not None
-        ):
-            self._context.remove_walkbox_vertex(index=self._context.selection.sub_index)
-            return
-
-        # Toggle Help legend: F1 or QUESTION
-        if symbol in (arcade.key.F1, arcade.key.QUESTION):
-            self._hotkey_overlay.toggle()
-            return
-
-        # Toggle Debug simulation mode: F5
-        if symbol == arcade.key.F5:
-            self.launch_debug_simulation()
-            return
-
-        # Escape: Hide overlays or clear selection
-        if symbol == arcade.key.ESCAPE:
-            if self._scene_picker_dialog.is_visible:
-                self._scene_picker_dialog.hide()
-            elif self._hotkey_overlay.is_visible:
-                self._hotkey_overlay.hide()
-            else:
-                self._context.clear_selection()
-            return
-
-        if self._handle_layer_keys(symbol=symbol):
-            return
-
-        # Reset camera: R
-        if symbol == arcade.key.R:
-            self._camera.reset_view()
 
     def open_scene_switcher(self) -> None:
         """Open the modal ScenePickerDialog to switch scenes."""
@@ -379,13 +284,14 @@ class SceneEditorView(arcade.View):
         """Load and display a new scene in this editor view.
 
         Args:
-            scene_path: File path of the scene to load.
+            scene_path: File system path to the target scene YAML file.
         """
         target = Path(scene_path).resolve()
         new_scene = YAMLSerializer.load_scene(path=target)
         self._context.load_new_scene(scene=new_scene, file_path=target)
         self._scenery_renderer = SceneryLayerRenderer(context=self._context)
         self._camera.reset_view()
+        self._ui_shell.rebuild_tree_for_scene()
         if self.window is not None:
             self.window.set_caption(f"PAC Scene Editor - {self._context.scene.id}")
 

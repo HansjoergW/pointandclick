@@ -23,6 +23,7 @@ def test_cli_editor_scene_invocation() -> None:
     runner = CliRunner()
     with (
         patch("arcade.Window") as mock_window,
+        patch("pacframework.editor.views.scene_editor_view.SceneEditorView") as mock_view_cls,
         patch("arcade.run") as mock_run,
     ):
         mock_win_instance = MagicMock()
@@ -32,6 +33,7 @@ def test_cli_editor_scene_invocation() -> None:
         assert result.exit_code == 0
         assert "Creating empty default scene" in result.output
         mock_window.assert_called_once()
+        mock_view_cls.assert_called_once()
         mock_win_instance.show_view.assert_called_once()
         mock_run.assert_called_once()
 
@@ -42,6 +44,7 @@ def test_cli_editor_scene_with_new_path(tmp_path: Any) -> None:
     target = tmp_path / "custom_room.scene.yaml"
     with (
         patch("arcade.Window") as mock_window,
+        patch("pacframework.editor.views.scene_editor_view.SceneEditorView"),
         patch("arcade.run") as mock_run,
     ):
         mock_win_instance = MagicMock()
@@ -64,6 +67,7 @@ def test_cli_editor_scene_with_existing_file(tmp_path: Any) -> None:
     runner = CliRunner()
     with (
         patch("arcade.Window") as mock_window,
+        patch("pacframework.editor.views.scene_editor_view.SceneEditorView"),
         patch("arcade.run") as mock_run,
     ):
         mock_win_instance = MagicMock()
@@ -89,6 +93,7 @@ def test_cli_editor_scene_with_project(tmp_path: Any) -> None:
     runner = CliRunner()
     with (
         patch("arcade.Window") as mock_window,
+        patch("pacframework.editor.views.scene_editor_view.SceneEditorView"),
         patch("arcade.run") as mock_run,
     ):
         mock_win_instance = MagicMock()

@@ -25,7 +25,7 @@ prefix: REQ-EDT4A
 ---
 
 ## REQ-EDT4-001: Arcade GUI Top Toolbar & Application Shell
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Functional
 * **References:** `DOC-SCENE-EDITOR-ECOSYSTEM`, `ARC-EDITOR-UI-SUBSYSTEM`
 * **Technical Description:**
@@ -36,14 +36,14 @@ prefix: REQ-EDT4A
   - Overlay toggles for Walkbox, Hotspots, Grid, and Scenery layers.
   - Consistent modern dark styling compatible with the style tokens in `ARC-EDITOR-UI-SUBSYSTEM`.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: Top toolbar renders at the top of the editor window without obstructing interactive canvas areas.
-  * [ ] AC-2: Buttons display action shortcut cues and trigger corresponding actions on `EditorContext` and `SceneEditorView` (`save`, `undo`, `redo`, `launch_debug_simulation`, `open_scene_switcher`).
-  * [ ] AC-3: Buttons are visually grouped with dividers separating File, Playback, and Overlay toggles.
+  * [x] AC-1: Top toolbar renders at the top of the editor window without obstructing interactive canvas areas.
+  * [x] AC-2: Buttons display action shortcut cues and trigger corresponding actions on `EditorContext` and `SceneEditorView` (`save`, `undo`, `redo`, `launch_debug_simulation`, `open_scene_switcher`).
+  * [x] AC-3: Buttons are visually grouped with dividers separating File, Playback, and Overlay toggles.
 
 ---
 
 ## REQ-EDT4-002: Left Docked Scene Component Tree (`SceneTreeWidget`) with Collapse Toggle
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Functional
 * **References:** `DOC-SCENE-EDITOR-ECOSYSTEM`, `ARC-EDITOR-UI-SUBSYSTEM`
 * **Technical Description:**
@@ -57,14 +57,14 @@ prefix: REQ-EDT4A
   - Expand/collapse states (`►` collapsed, `▼` expanded) per branch node.
   - Clicking a node row sets `context.selection` and synchronizes the Property Inspector and canvas gizmos.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: Tree panel renders on the left edge with 260px width, row hover feedback, and supports collapsing/expanding via toggle.
-  * [ ] AC-2: Expanding and collapsing nodes adjusts child visibility dynamically without altering selection.
-  * [ ] AC-3: Selecting a node updates `context.selection`, visually highlights the row, and scrolls into view if needed.
+  * [x] AC-1: Tree panel renders on the left edge with 260px width, row hover feedback, and supports collapsing/expanding via toggle.
+  * [x] AC-2: Expanding and collapsing nodes adjusts child visibility dynamically without altering selection.
+  * [x] AC-3: Selecting a node updates `context.selection`, visually highlights the row, and scrolls into view if needed.
 
 ---
 
 ## REQ-EDT4-003: Right Docked Property Inspector (`PropertyInspectorPanel`) with Collapse Toggle
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Functional
 * **References:** `DOC-SCENE-EDITOR-ECOSYSTEM`, `ARC-EDITOR-UI-SUBSYSTEM`
 * **Technical Description:**
@@ -74,14 +74,14 @@ prefix: REQ-EDT4A
   - When an element is selected, attributes are grouped into cards (Identification, Geometry/Vertices, Action Handlers, Asset Info) with subtle borders.
   - All coordinate tuples are rendered as compact flow sequences `[<x>, <y>]`.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: Inspector panel docks on the right edge with 280px width, supports collapsing, and updates dynamically upon selection changes.
-  * [ ] AC-2: Displays a formatted empty-state card when selection is empty.
-  * [ ] AC-3: Groups properties into visual cards for Hotspot, Walkbox, Entrance, and Scenery selections without throwing errors.
+  * [x] AC-1: Inspector panel docks on the right edge with 280px width, supports collapsing, and updates dynamically upon selection changes.
+  * [x] AC-2: Displays a formatted empty-state card when selection is empty.
+  * [x] AC-3: Groups properties into visual cards for Hotspot, Walkbox, Entrance, and Scenery selections without throwing errors.
 
 ---
 
 ## REQ-EDT4-004: Responsive Viewport Canvas Scissor Clipping & Bidirectional Selection Sync
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Functional
 * **References:** `DOC-SCENE-EDITOR-ECOSYSTEM`, `ARC-EDITOR-UI-SUBSYSTEM`
 * **Technical Description:**
@@ -92,6 +92,6 @@ prefix: REQ-EDT4A
   - Canvas clicks on gizmos automatically select the corresponding node in the tree and update the inspector.
   - Clicks within docked UI panels do not trigger canvas panning or gizmo dragging.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: Central canvas renders with scissor clipping, preventing draw bleed behind the left and right docking panels.
-  * [ ] AC-2: Clicks and drags on UI buttons or tree nodes do not trigger canvas panning or gizmo vertex moves.
-  * [ ] AC-3: Resizing the window recalculates panel layouts and canvas viewport dimensions accurately.
+  * [x] AC-1: Central canvas renders with scissor clipping, preventing draw bleed behind the left and right docking panels.
+  * [x] AC-2: Clicks and drags on UI buttons or tree nodes do not trigger canvas panning or gizmo vertex moves.
+  * [x] AC-3: Resizing the window recalculates panel layouts and canvas viewport dimensions accurately.
