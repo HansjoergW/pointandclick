@@ -54,11 +54,28 @@ The UI shell uses the dark modern editor theme consistent with `ScenePickerDialo
 | `COLOR_BUTTON_HOVER` | `Color(48, 58, 76, 255)` | Action buttons hover state |
 | `COLOR_TEXT_PRIMARY` | `Color(220, 225, 235, 255)` | Headings and primary labels |
 | `COLOR_TEXT_MUTED` | `Color(140, 150, 165, 255)` | Sub-labels, coordinates, placeholders |
-| `COLOR_TEXT_ACCENT` | `Color(100, 200, 255, 255)` | Node types, active values, highlights |
+| `COLOR_CARD_BG` | `Color(30, 36, 48, 255)` | Property inspector grouped card surfaces |
+| `COLOR_ROW_HOVER` | `Color(38, 46, 62, 255)` | Tree node and list row hover feedback |
+| `COLOR_BADGE_BG` | `Color(45, 55, 75, 255)` | Type indicator badge background |
 
 ---
 
-## 3. Component Tree Hierarchy Specification
+## 3. Top Action Toolbar Ergonomics & Button Groups
+
+The Top Action Toolbar groups actions with vertical dividers and displays keyboard shortcut badges:
+
+```
+[ 💾 Save (Ctrl+S) | ↩ Undo (Ctrl+Z) | ↪ Redo (Ctrl+Y) ]  │  [ ▶ Debug (F5) | 📂 Open (Ctrl+O) ]  │  [ Overlays: [x] Walkbox [x] Hotspots [ ] Grid ]
+```
+
+- **File/History Group:** Save, Undo, Redo.
+- **Session/Run Group:** Run Debug Simulation (`F5`), Open Scene Switcher (`Ctrl+O`).
+- **Overlays/Toggles Group:** Filter toggles for Walkbox, Hotspots, and Grid.
+- **Button Affordance:** Explicit shortcut labels (`Ctrl+S`, `F5`) eliminate discovery friction.
+
+---
+
+## 4. Component Tree Hierarchy & Visual Affordances
 
 The **Scene Component Tree** (`SceneTreeWidget`) displays a 3-level domain hierarchy:
 
@@ -75,17 +92,23 @@ Level 0: Scene Root (🏠 scene_id, audio)
            └── Level 3: Action Event Handlers (look, use, talk, items)
 ```
 
-### Tree Node Behaviors
+### Visual Affordances & Row Design
+- **Type Badges & Icons:** Each row renders an identifiable category icon (`🏠`, `🖼️`, `🚶`, `📦`, `🎵`, `⚡` for actions).
+- **Depth Indentation:** Clean 16px horizontal indentation per level with subtle hover highlighting (`COLOR_ROW_HOVER`).
 - **Expand / Collapse:** Nodes with children render a toggle icon (`▼` expanded, `►` collapsed). Clicking the icon or double-clicking the row toggles the expanded state without affecting node selection.
 - **Selection:** Single-clicking a node row marks it as active in `EditorContext.selection` and triggers an update in the Property Inspector.
 
 ---
 
-## 4. Property Inspector Specification
+## 5. Property Inspector Card Grouping Specification
 
-The **Property Inspector Panel** (`PropertyInspectorPanel`) renders read-only details of the active selection:
+The **Property Inspector Panel** (`PropertyInspectorPanel`) renders read-only details of the active selection organized into distinct visual **Cards** (`COLOR_CARD_BG` with `COLOR_PANEL_BORDER`):
 
-- **Empty Selection:** Displays a centered icon and placeholder text (`"No component selected\nSelect an object in the tree or canvas"`).
+- **Empty State Card:** Displays a centered icon and helpful guidance:
+  ```
+  🔍 No Component Selected
+  Click an object in the Scene Tree or click directly on the canvas to inspect its properties.
+  ```
 - **Hotspot Selection:**
   - Card 1: Identification (`ID`, `Type: Hotspot`, `Name / Localized Key`).
   - Card 2: Navigation Target (`Walk-To: [x, y]`, `Orientation: Face Target`).
@@ -101,18 +124,19 @@ The **Property Inspector Panel** (`PropertyInspectorPanel`) renders read-only de
 
 ---
 
-## 5. Bidirectional Selection Synchronization
+## 6. Viewport Canvas Scissor Clipping & Bidirectional Synchronization
 
-Selection is centralized in `EditorContext.selection`:
-
-1. **Canvas to UI:**
+1. **Scissor Box Enclosure:**
+   - The central canvas renders within an active OpenGL scissor box matching the dynamic viewport area ($[x_{\text{left}}, y_{\text{bottom}}, \text{width}, \text{height}]$).
+   - Prevents background layers, parallax sprites, or vertex gizmo handles from bleeding behind docked panels during panning and zoom operations.
+2. **Canvas to UI Synchronization:**
    - Clicking a hotspot, entrance, or walkbox in the canvas sets `context.selection = SelectionTarget(...)`.
    - The tree widget receives the selection notification, automatically expands ancestor branches (e.g. `Hotspots -> door`), and marks the corresponding row as active.
    - The property inspector immediately renders the updated entity details.
-2. **UI to Canvas:**
+3. **UI to Canvas Synchronization:**
    - Clicking a node row in the tree widget sets `context.selection`.
    - The canvas gizmos detect the selection and render highlight handles / selection rings around the active element.
    - Panning/Zooming remains unobstructed.
-3. **Event Isolation:**
+4. **Event Isolation:**
    - Mouse events within the bounding boxes of the Left Dock, Right Dock, and Top Toolbar are consumed by `arcade.gui.UIManager`.
    - Canvas panning (`drag`), box selection, and vertex dragging are suppressed whenever mouse clicks originate inside a docked UI widget.

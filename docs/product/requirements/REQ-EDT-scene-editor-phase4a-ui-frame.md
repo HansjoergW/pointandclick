@@ -31,13 +31,14 @@ prefix: REQ-EDT4A
 * **Technical Description:**
   The Visual Scene Editor must feature a top-docked toolbar built using `arcade.gui` (`UIBoxLayout`, `UIFlatButton`, `UIAnchorLayout`) spanning the full window width:
   - Height: 36px.
-  - Actions: `Save` (`Ctrl+S`), `Undo` (`Ctrl+Z`), `Redo` (`Ctrl+Y`), `Run Debug` (`F5`), and `Open Scene` (`Ctrl+O`).
-  - Overlay toggles or filter triggers for Walkbox, Hotspots, Grid, and Scenery layers.
+  - Actions grouped into functional sections (File/History, Session/Run, Overlays) separated by vertical dividers.
+  - Action labels display keyboard shortcut cues: `Save (Ctrl+S)`, `Undo (Ctrl+Z)`, `Redo (Ctrl+Y)`, `Debug (F5)`, and `Open (Ctrl+O)`.
+  - Overlay toggles for Walkbox, Hotspots, Grid, and Scenery layers.
   - Consistent modern dark styling compatible with the style tokens in `ARC-EDITOR-UI-SUBSYSTEM`.
 * **Technical Acceptance Criteria:**
   * [ ] AC-1: Top toolbar renders at the top of the editor window without obstructing interactive canvas areas.
-  * [ ] AC-2: Buttons trigger corresponding actions on `EditorContext` and `SceneEditorView` (`save`, `undo`, `redo`, `launch_debug_simulation`, `open_scene_switcher`).
-  * [ ] AC-3: Tooltips or descriptive button labels inform the developer of action shortcuts.
+  * [ ] AC-2: Buttons display action shortcut cues and trigger corresponding actions on `EditorContext` and `SceneEditorView` (`save`, `undo`, `redo`, `launch_debug_simulation`, `open_scene_switcher`).
+  * [ ] AC-3: Buttons are visually grouped with dividers separating File, Playback, and Overlay toggles.
 
 ---
 
@@ -52,10 +53,11 @@ prefix: REQ-EDT4A
   - Level 1: Category Branches (Scenery, Navigation/Player, Hotspots).
   - Level 2: Concrete Elements (Hotspots, Scenery Objects, Start Point, Walkbox).
   - Level 3: Action Event Handlers under Hotspots (look, use, talk, items).
+  - Visual affordances: distinct category icons (`🏠`, `🖼️`, `🚶`, `📦`, `⚡`), 16px level indentation, and row hover feedback.
   - Expand/collapse states (`►` collapsed, `▼` expanded) per branch node.
   - Clicking a node row sets `context.selection` and synchronizes the Property Inspector and canvas gizmos.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: Tree panel renders on the left edge with 260px width and supports collapsing/expanding via toggle.
+  * [ ] AC-1: Tree panel renders on the left edge with 260px width, row hover feedback, and supports collapsing/expanding via toggle.
   * [ ] AC-2: Expanding and collapsing nodes adjusts child visibility dynamically without altering selection.
   * [ ] AC-3: Selecting a node updates `context.selection`, visually highlights the row, and scrolls into view if needed.
 
@@ -66,32 +68,30 @@ prefix: REQ-EDT4A
 * **Type:** Functional
 * **References:** `DOC-SCENE-EDITOR-ECOSYSTEM`, `ARC-EDITOR-UI-SUBSYSTEM`
 * **Technical Description:**
-  A right-docked panel built using `arcade.gui` must present the attributes of the currently selected element in read-only mode:
+  A right-docked panel built using `arcade.gui` must present the attributes of the currently selected element in read-only mode organized into distinct visual Cards:
   - Width: 280px (with a toggle button to collapse/expand the panel to 0px to maximize canvas space).
-  - When nothing is selected, displays a placeholder message ("No component selected").
-  - When a Hotspot is selected: displays ID, type, walk_to coordinates, action list summaries, polygon vertex count.
-  - When Walkbox is selected: displays polygon point count, bounding box dimensions, and list of vertex coordinates.
-  - When Start Point / Entrance is selected: displays entrance ID, direction, and target point.
-  - When Scenery is selected: displays asset path, z-order, position, and scale.
+  - Empty state displays a formatted card with guide text: `No component selected. Click an object in the Scene Tree or canvas.`
+  - When an element is selected, attributes are grouped into cards (Identification, Geometry/Vertices, Action Handlers, Asset Info) with subtle borders.
+  - All coordinate tuples are rendered as compact flow sequences `[<x>, <y>]`.
 * **Technical Acceptance Criteria:**
   * [ ] AC-1: Inspector panel docks on the right edge with 280px width, supports collapsing, and updates dynamically upon selection changes.
-  * [ ] AC-2: Accurately reflects details from `context.selected_element` without throwing errors when selections change.
-  * [ ] AC-3: Cleanly formats coordinate tuples as compact flow sequences `[<x>, <y>]`.
+  * [ ] AC-2: Displays a formatted empty-state card when selection is empty.
+  * [ ] AC-3: Groups properties into visual cards for Hotspot, Walkbox, Entrance, and Scenery selections without throwing errors.
 
 ---
 
-## REQ-EDT4-004: Responsive Viewport Canvas Bounding & Bidirectional Selection Sync
+## REQ-EDT4-004: Responsive Viewport Canvas Scissor Clipping & Bidirectional Selection Sync
 * **Status:** Draft
 * **Type:** Functional
 * **References:** `DOC-SCENE-EDITOR-ECOSYSTEM`, `ARC-EDITOR-UI-SUBSYSTEM`
 * **Technical Description:**
   The interactive scene canvas (`EditorCamera`, scenery renderer, grid, and gizmos) must occupy the center region dynamically bounded by the active docks:
+  - Center canvas uses an explicit OpenGL scissor box matching the active viewport rect ($[x_{\text{left}}, y_{\text{bottom}}, \text{width}, \text{height}]$) to prevent background artwork or gizmo handles from bleeding behind side docks.
   - Left bound adjusts when the Left Dock is collapsed or expanded.
   - Right bound adjusts when the Right Dock is collapsed or expanded.
-  - Viewport camera and scissor test prevent canvas rendering behind side panels.
   - Canvas clicks on gizmos automatically select the corresponding node in the tree and update the inspector.
   - Clicks within docked UI panels do not trigger canvas panning or gizmo dragging.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: Viewport canvas does not draw behind or overlap the left and right docking panels.
+  * [ ] AC-1: Central canvas renders with scissor clipping, preventing draw bleed behind the left and right docking panels.
   * [ ] AC-2: Clicks and drags on UI buttons or tree nodes do not trigger canvas panning or gizmo vertex moves.
   * [ ] AC-3: Resizing the window recalculates panel layouts and canvas viewport dimensions accurately.

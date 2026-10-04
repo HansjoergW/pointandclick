@@ -2,7 +2,7 @@
 id: TASK-158
 title: Implement Visual Scene Editor Main UI Shell, Docked Component Tree, and Property Inspector Layout
 type: task
-status: planned
+status: UNDER_REVIEW
 task_type: FEATURE_IMPLEMENTATION
 description: Establish the production arcade.gui main UI shell for the Visual Scene Editor, featuring a top action toolbar, a left docked hierarchical SceneTreeWidget with expandable/collapsible nodes, a right docked PropertyInspectorPanel showing read-only selection details, and a responsive central viewport canvas layout.
 tags: [task, editor, scene-editor, arcade-gui, ui-shell, component-tree, property-inspector, ui-layout]
@@ -16,7 +16,7 @@ references:
 # TASK-158: Implement Visual Scene Editor Main UI Shell, Docked Component Tree, and Property Inspector Layout
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** UNDER_REVIEW
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Requirement: [docs/product/requirements/REQ-EDT-scene-editor-phase4a-ui-frame.md](../../../product/requirements/REQ-EDT-scene-editor-phase4a-ui-frame.md)
