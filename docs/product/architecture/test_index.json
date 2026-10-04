@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-04T05:40:19.304222+00:00",
+  "generated_at": "2026-10-04T05:58:00.778184+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -441,6 +441,34 @@
       "compliance_rules": [],
       "test_cases": [
         "test_guideline_test_coverage"
+      ]
+    },
+    "tests/compliance/test_tool_config_compliance.py": {
+      "summary": "Meta-compliance test verifying tool configurations in pyproject.toml against engineering guidelines.",
+      "category": "compliance",
+      "hash": "sha256:f0f55aa4a5739e38d3de63831d654bbc50a52ba6c381013e2ef35adf550f6aed",
+      "compliance_rules": [
+        "CDE-PYT-001-C-01",
+        "CDE-PYT-002-C-01",
+        "CDE-PYT-002-C-02",
+        "CDE-PYT-002-C-03",
+        "CDE-PYT-003-C-01",
+        "CDE-PYT-006-C-01",
+        "CDE-PYT-006-C-02",
+        "CDE-PYT-006-C-03",
+        "CDE-PYT-006-C-04",
+        "CDE-PYT-006-C-05",
+        "CDE-PYT-007-C-01",
+        "CDE-PYT-012-C-01",
+        "CDE-PYT-012-C-02",
+        "CDE-PYT-014-C-01",
+        "CDE-TST-008-C-01",
+        "CDE-TST-009-C-01"
+      ],
+      "test_cases": [
+        "test_pyright_configuration_present",
+        "test_ruff_format_configuration",
+        "test_ruff_lint_configuration_enforces_guideline_rules"
       ]
     },
     "tests/functional/core/navigation/test_pathfinding_edge_cases.py": {

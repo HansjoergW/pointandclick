@@ -43,7 +43,7 @@ class featureLifecycle:
 ---
 
 ## CDE-PYT-002 Mandatory Typing and Linting
-**Description:** Type hints are required for all function signatures (args + return). Code must pass `mypy`, `ruff check`, and `ruff format`.
+**Description:** Type hints are required for all function signatures (args + return). Code must pass `pyright`, `ruff check`, and `ruff format`.
 
 ### Examples
 #### Good
@@ -65,7 +65,7 @@ def calculate_velocity(distance, time_sec):  # ERROR
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-PYT-002-C-01 | Verify `mypy src/` returns exit code 0. | Tool | `mypy --strict` |
+| CDE-PYT-002-C-01 | Verify `pyright src/` returns exit code 0. | Tool | `poetry run pyright src/` |
 | CDE-PYT-002-C-02 | Verify `ruff check src/` returns exit code 0. | Tool | `ruff check` |
 | CDE-PYT-002-C-03 | Verify `ruff format --check src/` returns exit code 0. | Tool | `ruff format --check` |
 
