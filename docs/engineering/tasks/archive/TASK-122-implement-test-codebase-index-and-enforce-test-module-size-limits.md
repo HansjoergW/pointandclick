@@ -3,7 +3,7 @@ id: TASK-122
 title: Implement Test Codebase Index and Enforce Test Module Size Limits
 type: task
 status: validating
-task_type: FEATURE_IMPLEMENTATION
+task_type: HARNESS_OPTIMIZATION
 description: Establish an automated test codebase index (docs/product/architecture/test_index.json) mapping test suites, cases, and compliance markers, and enforce test module size limits with rule CDE-TST-011.
 tags: [task, test-index, compliance, test-structure, module-size, agentic-efficiency]
 conversation_id: "b03fb9ca-0482-45a6-91ab-1b84eb0ef72d"
@@ -18,7 +18,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** FEATURE_IMPLEMENTATION
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Requirement: null
   - Bug Report: null

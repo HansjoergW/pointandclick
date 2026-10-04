@@ -3,7 +3,7 @@ id: TASK-144
 title: Actionable Failure Messages for Core Compliance Tests & Dedicated Compliance QA Output Parsing
 type: task
 status: validating
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: Improve developer and agent ergonomics by transforming compliance test assertion errors into self-contained, actionable guidance (including rule IDs, failing file/line, and exact fix instructions) and introducing dedicated compliance vs functional test failure output parsing in run_qa.py.
 tags: [task, compliance, run-qa, ergonomics, docstring, keyword-only, parameter-encapsulation]
 conversation_id: "529879df-1ca5-4a6e-9eb2-d4f6c7d5541d"
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: null
   - Bug Report: null

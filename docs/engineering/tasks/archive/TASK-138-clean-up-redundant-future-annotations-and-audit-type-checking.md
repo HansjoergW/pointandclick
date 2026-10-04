@@ -3,7 +3,7 @@ id: TASK-138
 title: Clean Up Redundant Future Annotations and Audit Type Checking Guards
 type: task
 status: COMPLETED
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: Audit and eliminate redundant `from __future__ import annotations` across modules where runtime evaluation is not needed, and streamline `if TYPE_CHECKING` guards to only legitimate circular dependency prevention.
 tags: [task, refactoring, type-checking, future-annotations, imports, code-hygiene]
 conversation_id: "96449e91-3a93-4b13-bb64-5c3c6cda92a0"
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
   - Bug Report: None

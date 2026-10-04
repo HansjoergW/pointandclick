@@ -3,7 +3,7 @@ id: TASK-145
 title: Provision Arcade 3.x Agent Guide Skill & Dynamic API Inspector
 type: task
 status: COMPLETED
-task_type: FEATURE_IMPLEMENTATION
+task_type: HARNESS_OPTIMIZATION
 description: Create a specialized local agent skill 'arcade-guide' with curated reference sheets for Arcade 3.x paradigms (Canvas, Shapes, Camera2D, GUI, Text, Events), version-pinned online docs, and a dynamic CLI inspection helper (--doc, --source) to eliminate API hallucination and signature mismatch errors during development.
 tags: [task, skill, arcade, tooling, developer-experience]
 conversation_id: "b55ca924-d224-49c5-bdc6-28ae800101c1"
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** FEATURE_IMPLEMENTATION
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: null
   - Bug Report: null

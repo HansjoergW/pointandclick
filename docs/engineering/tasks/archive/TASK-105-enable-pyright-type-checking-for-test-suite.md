@@ -3,7 +3,7 @@ id: TASK-105
 title: Enable Pyright Type Checking for Test Suite and Clean Test Type Annotations
 type: task
 status: in_progress
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: Configure Pyright to check the entire test suite (tests/ and demo_game/tests/) alongside src/, introduce CDE-TST-009 guideline, add explicit type guards and mock signatures, and integrate test type checking into run_qa.py.
 tags: [task, pyright, typechecking, tests, quality-gate, refactoring]
 conversation_id: "2b3dc8a8-5903-48cd-87b1-d360430ece5c"
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Requirement: None
   - Bug Report: None

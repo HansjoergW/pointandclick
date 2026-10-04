@@ -13,6 +13,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from formatters import format_report_json, format_report_markdown  # noqa: E402
+from generate_efficiency_dashboard import generate_dashboard_html  # noqa: E402
 from log_parser import TranscriptAnalyzer, clean_arg_value  # noqa: E402
 from models import FileInspectionStat, TaskEfficiencyReport  # noqa: E402
 from table_manager import TableManager  # noqa: E402
@@ -99,6 +100,11 @@ def parse_args(*, argv: list[str]) -> argparse.Namespace:
         action="store_true",
         help="Incrementally sync task_efficiency_index.json and task_efficiency_table.md",
     )
+    group.add_argument(
+        "--dashboard",
+        action="store_true",
+        help="Generate the visual HTML task efficiency dashboard",
+    )
 
     parser.add_argument(
         "--force",
@@ -161,6 +167,11 @@ def main(*, argv: list[str] | None = None) -> int:
         mgr = TableManager(repo_root=repo_root)
         count = mgr.sync_all(force=args.force)
         print(f"Synced {count} tasks into table: {mgr.table_path}")
+        return 0
+
+    if args.dashboard:
+        out_file = args.output_file if args.output_file else Path("docs/engineering/reports/task_efficiency_dashboard.html")
+        generate_dashboard_html(out_html=out_file)
         return 0
 
     targets = _resolve_target_archives(args=args, archive_dir=archive_dir)

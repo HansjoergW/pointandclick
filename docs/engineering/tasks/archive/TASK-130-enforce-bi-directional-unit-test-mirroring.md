@@ -3,7 +3,7 @@ id: TASK-130
 title: Enforce Bi-Directional Unit Test Mirroring Across Source Tree
 type: task
 status: in_progress
-task_type: FEATURE_IMPLEMENTATION
+task_type: HARNESS_OPTIMIZATION
 description: Enforce bi-directional unit test mirroring and complete missing dedicated unit test modules across pacframework core and presentation packages.
 tags: [task, compliance, testing, unit-tests, mirrored-structure, test-coverage]
 conversation_id: "c74f456e-131d-4864-b872-a14edcdb267a"
@@ -18,7 +18,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** FEATURE_IMPLEMENTATION
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Requirement: null
   - Bug Report: null

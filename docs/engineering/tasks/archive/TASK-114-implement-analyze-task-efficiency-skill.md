@@ -3,7 +3,7 @@ id: TASK-114
 title: Implement analyze-task-efficiency Skill and Transcript Log Analysis Tooling
 type: task
 status: active
-task_type: FEATURE_IMPLEMENTATION
+task_type: HARNESS_OPTIMIZATION
 description: Implement a specialized ASE skill and script to audit archived conversation logs (transcript.jsonl in TASK-XXX-logs.zip), detecting redundant file inspections, cognitive bottlenecks, error loops, and optimization potentials for new skills, indices, or model allocations.
 tags: [task, skill, efficiency, token-optimization, transcript-analysis, ase-framework]
 conversation_id: "facd0a1b-6e40-45b7-99b2-391a1f7e55d0"
@@ -18,7 +18,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** FEATURE_IMPLEMENTATION
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: null
   - Bug Report: null

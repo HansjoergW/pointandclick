@@ -3,7 +3,7 @@ id: TASK-142
 title: Implement Meta-Compliance Test for Tool Configurations Against Engineering Guidelines
 type: task
 status: planned
-task_type: FEATURE_IMPLEMENTATION
+task_type: HARNESS_OPTIMIZATION
 description: Implement automated meta-compliance tests that verify tool configurations in pyproject.toml (e.g. Ruff rules, limits, Pyright modes) strictly enforce the checks declared as Type Tool in engineering guidelines.
 tags: [task, compliance, guidelines, tooling, ruff, pyright, pyproject]
 conversation_id: "cdda0bf7-2f45-4b2d-aba3-8ea7e602c0db"
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 - **Status:** PLANNED
-- **Task Type:** FEATURE_IMPLEMENTATION
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None (Internal Developer Tooling / Compliance Infrastructure)
   - Bug Report: None

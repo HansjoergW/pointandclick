@@ -3,7 +3,7 @@ id: TASK-097
 title: Split Functional and Compliance Test Execution in QA Pipeline and Convert Coverage Check to Compliance Test
 type: task
 status: completed
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: Separate functional test execution (with coverage calculation) and compliance test execution, converting the coverage threshold evaluation into a formal compliance test and streamlining run_qa.py into a pure test runner.
 tags: [task, qa, compliance, functional-tests, coverage, pipeline]
 conversation_id: "94e50578-3be3-4a4b-90a4-0ad6f64d07d3"
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Requirement: None
   - Bug Report: None

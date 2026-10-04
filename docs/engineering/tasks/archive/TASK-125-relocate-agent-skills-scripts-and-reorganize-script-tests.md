@@ -3,7 +3,7 @@ id: TASK-125
 title: Relocate Agent Skill Scripts and Reorganize Script Tests
 type: task
 status: in_progress
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: Move agent-dedicated scripts (inspect_ast.py, refactor_symbol.py) into their respective skills (.agents/skills/*/scripts/), establish tests/scripts/ alongside tests/skills/, update guidelines, compliance tests, and documentation.
 tags: [task, refactoring, skills, scripts, test-structure, guidelines, compliance]
 conversation_id: "e435d4d7-19db-4c00-9b2f-4a84163ed591"
@@ -18,7 +18,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Requirement: null
   - Bug Report: null

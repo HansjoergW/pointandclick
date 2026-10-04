@@ -3,7 +3,7 @@ id: TASK-152
 title: Enforce English Language Policy Across All Skills and Migrate Legacy German Templates
 type: task
 status: COMPLETED
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: Audit and update skill guidelines, skills documentation, and local SKILL.md templates to strictly enforce English across all agent skills, eliminating German prompt/response drift.
 tags: [task, skills, language-policy, english, localization, constitution]
 conversation_id: "32d842f5-fa20-41b6-a0a0-bca9f9fab064"
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Active Guidelines: [docs/engineering/guidelines/document/general_guideline.md](../../guidelines/document/general_guideline.md) (DOC-GEN-003)
 - **Traceability & History (For Analysis):**

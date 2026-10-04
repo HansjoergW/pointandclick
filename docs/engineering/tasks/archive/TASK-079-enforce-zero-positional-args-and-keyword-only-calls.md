@@ -3,7 +3,7 @@ id: TASK-079
 title: Enforce Zero Positional Arguments and Keyword-Only Invocation Compliance
 type: task
 status: completed
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: "Enforce strict keyword-only parameter definitions (`max-positional-args = 0`) across all framework functions and methods in `src/` to prevent parameter order hallucinations by LLMs. In addition, intro."
 tags: [task, refactoring, enforce, zero, positional, args]
 conversation_id: 510efd61-0ea8-49c2-bdb2-95e3c62452a1
@@ -13,7 +13,7 @@ conversation_id: 510efd61-0ea8-49c2-bdb2-95e3c62452a1
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Requirement:
   - Bug Report:

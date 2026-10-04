@@ -3,7 +3,7 @@ id: TASK-121
 title: Enforce English Language Policy Across Documentation and Schemas
 type: task
 status: in_progress
-task_type: FEATURE_IMPLEMENTATION
+task_type: HARNESS_OPTIMIZATION
 description: Establish automated compliance checks and guideline enforcement to ensure all architectural, engineering, and domain documentation under docs/ is written consistently in English.
 tags: [task, documentation, compliance, language-policy, english]
 conversation_id: "7527a3a5-9c46-4fd1-b3b5-798b1ffc536b"
@@ -18,7 +18,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** FEATURE_IMPLEMENTATION
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: null
   - Bug Report: null

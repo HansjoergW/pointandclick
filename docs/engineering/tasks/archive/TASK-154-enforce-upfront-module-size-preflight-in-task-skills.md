@@ -3,7 +3,7 @@ id: TASK-154
 title: Enforce Upfront Module Size Pre-Flight and Decomposition in Task Planning and Review Skills
 type: task
 status: validating
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: Update create-task and review-task skills to mandate pre-flight line count checks on modified files and require upfront architectural decomposition for modules approaching limits per CDE-PYT-018 and CDE-TST-011.
 tags: [task, skills, create-task, review-task, module-size, decomposition, architecture, compliance]
 conversation_id: "9b28a7e3-8cf6-4543-acf2-65ac3938459d"
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Requirement: null
   - Bug Report: null

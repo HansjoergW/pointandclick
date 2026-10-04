@@ -3,7 +3,7 @@ id: TASK-020
 title: Run Full MVP Game Loop QA
 type: task
 status: completed
-task_type: INTEGRATION_TESTING
+task_type: HARNESS_OPTIMIZATION
 description: Execute full automated QA checks (Ruff Format, Ruff Lint, Pyright Type Check, Pytest unit/integration test suite) and run a full end-to-end headless Pytest integration test covering the entire MVP gam.
 tags: [task, integration_testing, run, full, mvp, game]
 conversation_id: c2c29c7e-bca4-4498-b9ce-fb82fde9176a
@@ -13,7 +13,7 @@ conversation_id: c2c29c7e-bca4-4498-b9ce-fb82fde9176a
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** INTEGRATION_TESTING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [mvp_backlog.md](../../../mvpgame/mvp_backlog.md) (Task 6.1)
   - Active Guidelines: [python_coding_guideline.md](../../guidelines/code/python_coding_guideline.md), [game_architecture_guideline.md](../../guidelines/architecture/game_architecture_guideline.md)

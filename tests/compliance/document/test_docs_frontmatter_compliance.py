@@ -33,6 +33,13 @@ VALID_STATUSES = {
     "deprecated",
 }
 
+VALID_TASK_TYPES = {
+    "FEATURE_IMPLEMENTATION",
+    "REFACTORING",
+    "BUG_FIX",
+    "HARNESS_OPTIMIZATION",
+}
+
 
 def parse_frontmatter_simple(content: str) -> dict[str, Any] | None:
     """Parse YAML frontmatter without external dependencies."""
@@ -111,6 +118,16 @@ def _validate_doc_frontmatter(
     if not isinstance(doc_tags, list) or len(doc_tags) == 0:
         errors.append(f"{rel_path}: Field 'tags' must be a non-empty list of keywords")
 
+    if doc_type == "task":
+        if "task_type" not in frontmatter:
+            errors.append(f"{rel_path}: Missing mandatory task field 'task_type' (DOC-TSK-002)")
+        else:
+            task_type = str(frontmatter.get("task_type", "")).strip()
+            if task_type not in VALID_TASK_TYPES:
+                errors.append(
+                    f"{rel_path}: Field 'task_type' '{task_type}' is invalid. Allowed: {sorted(VALID_TASK_TYPES)}"
+                )
+
     return errors
 
 
@@ -141,3 +158,42 @@ def test_all_docs_have_valid_frontmatter() -> None:
         errors.extend(_validate_doc_frontmatter(rel_path=rel_path, frontmatter=frontmatter))
 
     assert not errors, f"Frontmatter compliance failures ({len(errors)}):\n" + "\n".join(errors[:30])
+
+
+@pytest.mark.compliance("DOC-TSK-002-C-01")
+def test_tasks_have_standardized_task_type() -> None:
+    """Verifies that all task documents define a valid task_type adhering to DOC-TSK-002."""
+    tasks_dir = DOCS_ROOT / "engineering" / "tasks"
+    task_files = [f for f in tasks_dir.rglob("*.md") if f.is_file() and not f.name.endswith(".zip")]
+
+    assert task_files, f"No task markdown files found under {tasks_dir}"
+
+    errors: list[str] = []
+
+    for task_file in task_files:
+        rel_path = task_file.relative_to(PROJECT_ROOT).as_posix()
+        try:
+            content = task_file.read_text(encoding="utf-8")
+        except Exception as e:
+            errors.append(f"{rel_path}: Failed to read file ({e})")
+            continue
+
+        frontmatter = parse_frontmatter_simple(content)
+        if frontmatter is None:
+            errors.append(f"{rel_path}: Missing or malformed YAML frontmatter block")
+            continue
+
+        doc_type = frontmatter.get("type")
+        if doc_type != "task":
+            continue
+
+        if "task_type" not in frontmatter:
+            errors.append(f"{rel_path}: Missing mandatory task field 'task_type' (DOC-TSK-002)")
+        else:
+            task_type = str(frontmatter.get("task_type", "")).strip()
+            if task_type not in VALID_TASK_TYPES:
+                errors.append(
+                    f"{rel_path}: Field 'task_type' '{task_type}' is invalid. Allowed: {sorted(VALID_TASK_TYPES)}"
+                )
+
+    assert not errors, f"Task type compliance failures ({len(errors)}):\n" + "\n".join(errors[:30])

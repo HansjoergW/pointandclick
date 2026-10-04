@@ -3,7 +3,7 @@ id: TASK-155
 title: Enforce Pre-Write Symbol Verification, Fast Preflight Loops, and Modernize Implementation Skills
 type: task
 status: validating
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: Eliminate agent implementation friction and loop delays by modernizing implement-python-logic and implement-functional-test skills, establishing a binding Pre-Write Checklist in implement-task, and mandating fast preflight verification prior to full QA execution in AGENTS.md.
 tags: [task, harness, efficiency, implement-skills, pre-write-check, preflight-loop]
 conversation_id: "ec1fd811-6589-49fb-99fd-db96a6e6695c"
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: null
   - Bug Report: null

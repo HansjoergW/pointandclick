@@ -3,7 +3,7 @@ id: TASK-140
 title: Optimize QA Runner Output for Agent Parsing and Token Efficiency
 type: task
 status: COMPLETED
-task_type: FEATURE_IMPLEMENTATION
+task_type: HARNESS_OPTIMIZATION
 description: Streamline and structure run_qa.py output for agents by suppressing verbose pass noise, surfacing condensed summaries when green, and providing structured machine-readable error diagnostics upon failures.
 tags: [task, qa, tooling, run-qa, token-efficiency, agent-optimization]
 conversation_id: "02e916ba-8720-42c6-a2ea-1ee85d634578"
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** FEATURE_IMPLEMENTATION
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None (Internal Developer Tooling / Agent Efficiency)
   - Bug Report: None

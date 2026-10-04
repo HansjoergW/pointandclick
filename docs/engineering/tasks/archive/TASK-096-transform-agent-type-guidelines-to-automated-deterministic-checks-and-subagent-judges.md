@@ -3,7 +3,7 @@ id: TASK-096
 title: Transform Agent-Type Guidelines to Automated Deterministic Checks and SubAgent Judges
 type: task
 status: completed
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: Analyze all existing 'Agent' checklist rules across engineering guidelines, evaluate automated alternatives (AST/Linters/OS scripts vs. SubAgent LLM Judges), and implement deterministic/AI-as-a-judge compliance tests.
 tags: [task, compliance, guidelines, agent-judge, ast-analysis, automation]
 conversation_id: "b62e54f7-ccfb-497a-a7d3-4319ff6f6e2f"
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: null
   - Bug Report: null
