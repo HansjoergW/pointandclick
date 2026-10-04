@@ -20,6 +20,7 @@ Features:
 - Chart 3: Code Churn & Precision (Lines Added, Lines Deleted, Net Lines Changed)
 - Chart 4: Quality & Efficiency Guardrails (Edit Thrashing Re-Edits & Failed Commands)
 - Chart 5: Read-to-Write Ratio & Orientation Calls
+- Chart 6: Normalized Rework & Failure Rates (Re-Edits / 10 Steps & Failed Cmds / 10 Steps)
 - Milestone markers indicating key project optimizations
 - Interactive Summary Cards & Filterable Data Table with Task Type badges
 """
@@ -531,6 +532,19 @@ def generate_dashboard_html(
             </div>
         </div>
 
+        <!-- Chart 6: Normalized Rework & Failure Rates per 10 Steps -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <div class="chart-title">6. Normalized Rework & Failure Rates (per 10 Steps)</div>
+                    <div class="chart-desc">Relative friction normalized against task scale: Re-Edits / 10 Steps and Failed Commands / 10 Steps.</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="chartNormalized"></canvas>
+            </div>
+        </div>
+
     </div>
 
     <!-- Detail Table Section -->
@@ -596,7 +610,7 @@ def generate_dashboard_html(
             grid: {{ display: false }}
         }};
 
-        let chart1, chart2, chart3, chart4, chart5;
+        let chart1, chart2, chart3, chart4, chart5, chart6;
 
         function getFilteredTasks() {{
             return allTasks.filter(t => {{
@@ -680,11 +694,22 @@ def generate_dashboard_html(
             const failedCmds = filtered.map(t => t.failed_cmds);
             const orientationCalls = filtered.map(t => t.orientation_calls);
 
+            // Normalized rates per 10 steps
+            const reEditsPer10Steps = filtered.map(t => {{
+                const steps = t.total_steps || 1;
+                return Math.round((t.re_edits / steps) * 100) / 10;
+            }});
+            const failedCmdsPer10Steps = filtered.map(t => {{
+                const steps = t.total_steps || 1;
+                return Math.round((t.failed_cmds / steps) * 100) / 10;
+            }});
+
             if (chart1) chart1.destroy();
             if (chart2) chart2.destroy();
             if (chart3) chart3.destroy();
             if (chart4) chart4.destroy();
             if (chart5) chart5.destroy();
+            if (chart6) chart6.destroy();
 
             // Chart 1: Codebase & Density
             chart1 = new Chart(document.getElementById('chartCodebaseAndDensity'), {{
@@ -911,6 +936,49 @@ def generate_dashboard_html(
                     maintainAspectRatio: false,
                     interaction: {{ mode: 'index', intersect: false }},
                     scales: {{
+                        x: commonXOptions,
+                        yRW: {{
+                            position: 'left',
+                            title: {{ display: true, text: 'Lines Read / Line Written' }}
+                        }},
+                        yOrient: {{
+                            position: 'right',
+                            grid: {{ drawOnChartArea: false }},
+                            title: {{ display: true, text: 'Orientation Calls' }}
+                        }}
+                    }}
+                }}
+            }});
+
+            // Chart 6: Normalized Rework & Failure Rates per 10 Steps
+            chart6 = new Chart(document.getElementById('chartNormalized'), {{
+                type: 'line',
+                data: {{
+                    labels: labels,
+                    datasets: [
+                        {{
+                            label: 'Re-Edits per 10 Steps',
+                            data: reEditsPer10Steps,
+                            borderColor: '#ec4899',
+                            backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                            fill: true,
+                            tension: 0.2,
+                            pointRadius: 2.5
+                        }},
+                        {{
+                            label: 'Failed Commands per 10 Steps',
+                            data: failedCmdsPer10Steps,
+                            borderColor: '#ef4444',
+                            borderWidth: 1.5,
+                            pointRadius: 2
+                        }}
+                    ]
+                }},
+                options: {{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {{ mode: 'index', intersect: false }},
+                    scales: {{
                         x: {{
                             display: true,
                             ticks: {{
@@ -923,14 +991,10 @@ def generate_dashboard_html(
                             }},
                             title: {{ display: true, text: 'Chronological Tasks', color: '#94a3b8' }}
                         }},
-                        yRW: {{
-                            position: 'left',
-                            title: {{ display: true, text: 'Lines Read / Line Written' }}
-                        }},
-                        yOrient: {{
-                            position: 'right',
-                            grid: {{ drawOnChartArea: false }},
-                            title: {{ display: true, text: 'Orientation Calls' }}
+                        y: {{
+                            type: 'linear',
+                            display: true,
+                            title: {{ display: true, text: 'Rate per 10 Steps' }}
                         }}
                     }}
                 }}
