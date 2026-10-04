@@ -10,16 +10,11 @@ next steps:
   -> compliance test nur auf veränderte files? als optimierung für preflight?
   -
 
-- analyse: re-edited und failed commands sollten im verhältnis zu Netto änderungen oder steps dargestellt werden..
-
 - für den editor benötigen wir unter umständen auch richtige visuelle tests, so dass wir automatisiert testen können.
   eventuell dann nur bei änderungen i eidot code
 
 - übersicht harness optimierungen erstellen, als Tabelle
 
-
-
-- analyse letzte impl tasks bezüglich fehlgeschlagene befehle
 
 Sonst:
 

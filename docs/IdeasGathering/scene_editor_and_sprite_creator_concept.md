@@ -272,9 +272,11 @@ Das Editor-Fenster (Standard: 1280x720 oder skalierbar) teilt sich in vier Haupt
 ├─────────────────────────────────────────────────────────────────────────────┤
 │ Phase 2: In-Engine Debug Mode & State Mocks (Headless HUD, Undo/Redo)   [x] │
 ├─────────────────────────────────────────────────────────────────────────────┤
-│ Phase 3: Project Root Context & Scene Selection / Scene Switcher Dialog     │
+│ Phase 3: Project Root Context & Scene Selection / Scene Switcher Dialog [x] │
 ├─────────────────────────────────────────────────────────────────────────────┤
-│ Phase 4: Komponenten-Tree, Dynamic Registries & Full YAML Two-Way Edit      │
+│ Phase 4A: Main UI Shell, Docked Component Tree & Property Inspector Frame   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Phase 4B: Two-Way YAML Editing, Dynamic Registries & Component Mutation     │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │ Phase 5: LPC Sprite Creator Integration (Layer Stack, Preview & Export)     │
 ├─────────────────────────────────────────────────────────────────────────────┤
