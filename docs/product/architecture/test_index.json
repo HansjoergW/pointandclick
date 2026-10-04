@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-04T07:23:06.867146+00:00",
+  "generated_at": "2026-10-04T15:56:50.507990+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -713,9 +713,9 @@
       ]
     },
     "tests/functional/unit/pacframework/cli/commands/test_editor.py": {
-      "summary": "Unit tests for CLI editor commands.",
+      "summary": "Unit tests for CLI editor commands and scene subcommand execution.",
       "category": "unit",
-      "hash": "sha256:b7b9d68df79340a70087359dbe2484c92f4062083fd26fd94fb0fb6e37aa6434",
+      "hash": "sha256:a26469c51764089a30f99e74f1d82af2bd2884f5a68182725d540cc5d458e46f",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_editor_help",
@@ -2593,6 +2593,20 @@
         "test_validate_i18n_parity_errors",
         "test_validate_i18n_parity_success",
         "test_validate_ink_knots"
+      ]
+    },
+    "tests/scripts/test_loop_detector.py": {
+      "summary": "Multi-tier unit tests for loop_detector.py hook and real-world log replay.",
+      "category": "scripts",
+      "hash": "sha256:e6d6c402a497beb54f700184af44f870fa0fb4040e9c059b4bcd9d537cde6e1a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_loop_detector_live_cli_tier_if_available",
+        "test_loop_detector_negative_scenario",
+        "test_loop_detector_positive_scenario_triggers_deny",
+        "test_loop_detector_resets_on_code_edit",
+        "test_loop_detector_subprocess_contract",
+        "test_loop_detector_task158_logs_replay"
       ]
     },
     "tests/scripts/test_run_qa.py": {

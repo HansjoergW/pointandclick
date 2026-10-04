@@ -1,0 +1,17 @@
+{
+  "anti-loop-watchdog": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "view_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python scripts/loop_detector.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -450,9 +450,23 @@ def main() -> int:
     callers_parser.add_argument("symbol", help="Name of the function or method.")
     callers_parser.add_argument("--path", default="src", help="Directory or file path to search (default: src).")
 
+    # Subcommand: test-func
+    test_func_parser = subparsers.add_parser(
+        "test-func",
+        help="Extract a test function body directly from a test file to avoid full-file inspection.",
+    )
+    test_func_parser.add_argument("path", help="Path to test file (e.g. tests/.../test_editor.py).")
+    test_func_parser.add_argument("func_name", help="Name of the test function (e.g. test_cli_editor_help).")
+
     args = parser.parse_args()
 
     try:
+        if args.command == "test-func":
+            file_path = _resolve_file_path(raw_path=args.path)
+            output = get_body_markdown(file_path=file_path, symbol_name=args.func_name)
+            print(output)
+            return 0
+
         if args.command == "signature":
             file_path = _resolve_file_path(raw_path=args.path)
             output = get_signature_markdown(file_path=file_path, symbol_name=args.symbol)
