@@ -3,7 +3,7 @@ id: TASK-083
 title: Implement Code Quality Guidelines, Tooling Configurations, Compliance Tests, and Code Standardization
 type: task
 status: completed
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: "Implement the end-to-end code quality enhancement identified in [code_quality_assessment_report.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/reports/code_quality_assessment_report.md) an."
 tags: [task, refactoring, code, quality, guidelines, compliance]
 conversation_id: 40ab1372-3d0f-493e-9f12-6c9c136a4d45
@@ -13,7 +13,7 @@ conversation_id: 40ab1372-3d0f-493e-9f12-6c9c136a4d45
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
   - Bug Report: None

@@ -3,7 +3,7 @@ id: TASK-082
 title: Code-Level Quality Assessment and Rule Engineering Report
 type: task
 status: completed
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: "Perform a comprehensive, senior-level code quality assessment across the Python codebase (`src/pacframework/`, `demo_game/`, and `tests/`) specifically optimized for **Agentic Software Engineering (AS."
 tags: [task, refactoring, code, quality, assessment, rules]
 conversation_id: 1829120d-92bd-448b-a3f0-f6cf06e09f5e
@@ -13,7 +13,7 @@ conversation_id: 1829120d-92bd-448b-a3f0-f6cf06e09f5e
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
   - Bug Report: None

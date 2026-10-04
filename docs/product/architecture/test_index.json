@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-03T16:55:54.033675+00:00",
+  "generated_at": "2026-10-04T05:40:19.304222+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -378,12 +378,14 @@
     "tests/compliance/document/test_docs_frontmatter_compliance.py": {
       "summary": "Compliance test for Markdown frontmatter standardization (DOC-GEN-002).",
       "category": "compliance",
-      "hash": "sha256:97c1231b4f925a974ef0ea93ddf2e31461502ccede71a1eee4ca508923456b4a",
+      "hash": "sha256:6bac185d0cb45674fd95eabfd2d63ab67ce096b2ae25cdf001b4c7cf69db5e96",
       "compliance_rules": [
-        "DOC-GEN-002-C-01"
+        "DOC-GEN-002-C-01",
+        "DOC-TSK-002-C-01"
       ],
       "test_cases": [
-        "test_all_docs_have_valid_frontmatter"
+        "test_all_docs_have_valid_frontmatter",
+        "test_tasks_have_standardized_task_type"
       ]
     },
     "tests/compliance/document/test_language_policy.py": {

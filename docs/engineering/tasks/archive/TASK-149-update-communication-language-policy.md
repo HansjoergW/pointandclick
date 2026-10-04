@@ -3,7 +3,7 @@ id: TASK-149
 title: Update Communication and Chat Language Policy for Token Efficiency
 type: task
 status: COMPLETED
-task_type: FEATURE_IMPLEMENTATION
+task_type: HARNESS_OPTIMIZATION
 description: Formalize the chat language policy in AGENTS.md allowing user prompts in German while mandating agent responses in English to optimize token consumption and latency, aligning relevant agent skills.
 tags: [task, documentation, compliance, language-policy, token-efficiency]
 conversation_id: "1e09b4de-c5f7-4105-abcc-8c9e0b8169f9"
@@ -18,7 +18,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** FEATURE_IMPLEMENTATION
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: null
   - Bug Report: null

@@ -3,7 +3,7 @@ id: TASK-084
 title: Standardize Markdown Frontmatter Across Docs
 type: task
 status: completed
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: "Introduce a mandatory, minimal YAML frontmatter schema across all Markdown files under `docs/` to enable token-efficient discovery, automated compliance checks, and clear semantic indexing for AI agents."
 tags: [task, refactoring, standardize, markdown, frontmatter]
 conversation_id: 02ba704a-18f5-49ed-baf2-fcebb918bace
@@ -13,7 +13,7 @@ conversation_id: 02ba704a-18f5-49ed-baf2-fcebb918bace
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
   - Bug Report: None

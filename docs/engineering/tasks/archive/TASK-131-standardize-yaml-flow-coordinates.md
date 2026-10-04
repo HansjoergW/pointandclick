@@ -3,7 +3,7 @@ id: TASK-131
 title: Standardize YAML Flow Coordinates and Editor Formatting
 type: task
 status: in_progress
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: Standardize all 2D coordinates in YAML files to compact flow sequences [x, y], configure VS Code YAML formatting, enforce via compliance test and document in guidelines.
 tags: [task, yaml, coordinates, formatting, compliance, vscode]
 conversation_id: "b4d86b6a-0900-4d6d-80d1-8ba845efa33e"
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: null
   - Bug Report: null

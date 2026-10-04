@@ -3,7 +3,7 @@ id: TASK-124
 title: Track Central Skill and Efficiency Script Usage in Task Efficiency Audit
 type: task
 status: in_progress
-task_type: FEATURE_IMPLEMENTATION
+task_type: HARNESS_OPTIMIZATION
 description: Extend analyze-task-efficiency skill and CLI to measure the invocation and utilization of central efficiency skills and helper scripts (such as inspect_ast, refactor_symbol, update_code_index).
 tags: [task, analyze-task-efficiency, metrics, skill-usage, ast-inspection, audit]
 conversation_id: "8fba8f33-a920-494b-b3ef-d3cdef503719"
@@ -18,7 +18,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** FEATURE_IMPLEMENTATION
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Requirement: null
   - Bug Report: null

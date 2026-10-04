@@ -3,7 +3,7 @@ id: TASK-095
 title: Integrate Semantic AST Refactoring Tooling (Rope), Agent Skills, and Engineering Guidelines for Safe Symbol Renamings
 type: task
 status: completed
-task_type: FEATURE_IMPLEMENTATION
+task_type: HARNESS_OPTIMIZATION
 description: Add rope as a dev dependency, create a dedicated refactoring CLI script/helper, provide an agent skill for AST-based symbol renaming, and update engineering guidelines and AGENTS.md to mandate AST-based refactorings over manual string replacements.
 tags: [task, tooling, refactoring, ast, rope, skills, guidelines]
 conversation_id: "08de8236-cd8e-429b-ae88-22477546a334"
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** FEATURE_IMPLEMENTATION
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
   - Bug Report: None

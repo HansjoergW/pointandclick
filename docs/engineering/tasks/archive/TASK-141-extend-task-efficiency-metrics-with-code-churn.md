@@ -3,7 +3,7 @@ id: TASK-141
 title: Extend Task Efficiency Audit with Code Churn, Rework Thrashing, and Efficiency Ratios
 type: task
 status: validating
-task_type: FEATURE_IMPLEMENTATION
+task_type: HARNESS_OPTIMIZATION
 description: Enhance the analyze-task-efficiency skill and script with code-churn (lines added/deleted, net change), read-to-write ratio, effort-to-churn ratio, file re-edit thrashing, and edit failure diagnostics.
 tags: [task, efficiency, tooling, analyze-task-efficiency, metrics, code-churn]
 conversation_id: "43d205b4-676e-4e54-939c-2e3ed9b479b1"
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** FEATURE_IMPLEMENTATION
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None (Internal Developer Tooling / Agent Efficiency)
   - Bug Report: None

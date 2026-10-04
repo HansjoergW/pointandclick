@@ -53,6 +53,46 @@ class TableManager:
         self.reports_dir.mkdir(parents=True, exist_ok=True)
         self.index_path.write_text(json.dumps(index, indent=2), encoding="utf-8")
 
+    def _resolve_task_frontmatter_metadata(self, *, task_id: str) -> tuple[str, str]:
+        """Extract title and task_type from archived or active task markdown file.
+
+        Args:
+            task_id: Task identifier (e.g. TASK-119).
+
+        Returns:
+            Tuple of (task_title, task_type).
+        """
+        import re
+
+        clean_id = task_id.upper().strip()
+        num_part = clean_id[5:] if clean_id.startswith("TASK-") or clean_id.startswith("TASK_") else clean_id
+        patterns = [f"*{clean_id}*.md"]
+        if num_part.isdigit():
+            patterns.append(f"*TASK-{int(num_part):03d}*.md")
+            patterns.append(f"*TASK-{int(num_part)}*.md")
+
+        for search_dir in (
+            self.archive_dir,
+            self.repo_root / "docs" / "engineering" / "tasks" / "active",
+            self.repo_root / "docs" / "engineering" / "tasks" / "planned",
+        ):
+            for pat in patterns:
+                for p in search_dir.glob(pat):
+                    try:
+                        content = p.read_text(encoding="utf-8")
+                        title = task_id
+                        task_type = "REFACTORING"
+                        m_title = re.search(r"^title:\s*(.+)$", content, re.MULTILINE)
+                        if m_title:
+                            title = m_title.group(1).strip()
+                        m_type = re.search(r"^task_type:\s*(\w+)", content, re.MULTILINE)
+                        if m_type:
+                            task_type = m_type.group(1).strip()
+                        return title, task_type
+                    except OSError:
+                        pass
+        return task_id, "REFACTORING"
+
     def _resolve_task_title(self, *, task_id: str) -> str:
         """Extract title from archived or active task markdown file.
 
@@ -62,18 +102,8 @@ class TableManager:
         Returns:
             Task title string.
         """
-        import re
-
-        for search_dir in (self.archive_dir, self.repo_root / "docs" / "engineering" / "tasks" / "active"):
-            for p in search_dir.glob(f"*{task_id}*.md"):
-                try:
-                    content = p.read_text(encoding="utf-8")
-                    m = re.search(r"^title:\s*(.+)$", content, re.MULTILINE)
-                    if m:
-                        return m.group(1).strip()
-                except OSError:
-                    pass
-        return task_id
+        title, _ = self._resolve_task_frontmatter_metadata(task_id=task_id)
+        return title
 
     def _resolve_archive_commit_info(self, *, task_id: str) -> tuple[str | None, str | None]:
         """Find the git commit hash and commit ISO timestamp where the task archive was created.
@@ -142,11 +172,14 @@ class TableManager:
             cm = measure_working_tree_codebase(repo_root=self.repo_root)
             rep_dict["codebase_size"] = asdict(cm)
 
-        # Populate commit and title metadata
+        # Populate commit, title and task_type metadata
+        f_title, f_type = self._resolve_task_frontmatter_metadata(task_id=report.task_id)
         if task_title:
             rep_dict["task_title"] = task_title
         elif "task_title" not in rep_dict or not rep_dict["task_title"]:
-            rep_dict["task_title"] = self._resolve_task_title(task_id=report.task_id)
+            rep_dict["task_title"] = f_title
+
+        rep_dict["task_type"] = f_type
 
         if commit_hash:
             rep_dict["commit_hash"] = commit_hash
@@ -195,6 +228,13 @@ class TableManager:
             task_id = analyzer.task_id
 
             if not force and task_id in index:
+                # Refresh title and task_type from frontmatter to ensure synchronicity
+                f_title, f_type = self._resolve_task_frontmatter_metadata(task_id=task_id)
+                cur_row = index[task_id]
+                if cur_row.get("task_title") != f_title or cur_row.get("task_type") != f_type:
+                    cur_row["task_title"] = f_title
+                    cur_row["task_type"] = f_type
+                    updated_count += 1
                 continue
 
             rep = analyzer.analyze()
@@ -210,7 +250,9 @@ class TableManager:
 
             rep_dict = asdict(rep)
             rep_dict["codebase_size"] = asdict(cm)
-            rep_dict["task_title"] = self._resolve_task_title(task_id=task_id)
+            f_title, f_type = self._resolve_task_frontmatter_metadata(task_id=task_id)
+            rep_dict["task_title"] = f_title
+            rep_dict["task_type"] = f_type
             rep_dict["commit_hash"] = c_hash or ""
             rep_dict["commit_timestamp"] = c_time or ""
 

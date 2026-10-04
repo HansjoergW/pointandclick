@@ -3,7 +3,7 @@ id: TASK-133
 title: Enhance AST Inspection Tooling, Test Mapping and Agent Verification Ergonomics
 type: task
 status: COMPLETED
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: Improve developer and agent efficiency tooling by adding symbol lookup and test-mapping capabilities to inspect-ast, resilient CLI aliases, and pre-flight validation to prevent common QA failures.
 tags: [task, ast, tooling, inspect-ast, test-index, developer-ergonomics, efficiency]
 conversation_id: "00e6bfb1-46b4-4bb0-b19a-7fe742faa0eb"
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
   - Bug Report: None

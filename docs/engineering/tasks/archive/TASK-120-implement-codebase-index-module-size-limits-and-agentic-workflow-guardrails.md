@@ -3,7 +3,7 @@ id: TASK-120
 title: Implement Codebase Index, Module Size Limits, and Agentic Workflow Guardrails
 type: task
 status: validating
-task_type: FEATURE_IMPLEMENTATION
+task_type: HARNESS_OPTIMIZATION
 description: Implement an automated codebase index with SHA-256 hash-based sync compliance verification, enforce module size limits to prevent god-modules, and introduce agentic workflow guardrails for task scoping, work packages, and targeted testing.
 tags: [task, architecture, code-index, compliance, ruff, guidelines, agentic-efficiency, task-scoping]
 conversation_id: "7b36e2e4-e7df-4848-a576-89f9991c5a8e"
@@ -18,7 +18,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** FEATURE_IMPLEMENTATION
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: null
   - Bug Report: null

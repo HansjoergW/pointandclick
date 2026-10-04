@@ -3,7 +3,7 @@ id: TASK-011
 title: Integrate Gameplay Guidelines and Asset Directory
 type: task
 status: completed
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: Integrate new guideline rules for asset cataloging, game architecture, narrative integration, and document the open-source asset directory.
 tags: [task, refactoring, integrate, gameplay, guidelines, asset]
 conversation_id: eec255bc-cb99-4366-86da-39b845bb095f
@@ -13,7 +13,7 @@ conversation_id: eec255bc-cb99-4366-86da-39b845bb095f
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Active Guidelines: [layers_module_guideline.md](../../guidelines/architecture/layers_module_guideline.md), [python_coding_guideline.md](../../guidelines/code/python_coding_guideline.md)
 - **Traceability & History (For Analysis):**

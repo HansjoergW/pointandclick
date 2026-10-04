@@ -3,7 +3,7 @@ id: TASK-086
 title: Standardize Pydantic Schemas and Implement CLI Schema Exporter
 type: task
 status: completed
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: Establish Pydantic models as Single Source of Truth for all data formats, remove static schema files, and implement 'pac schema export' CLI command for on-demand JSON schema generation.
 tags: [task, refactoring, schemas, pydantic, export, cli, pacframework]
 conversation_id: "a2261e9b-904b-4195-90e0-65b3fd0453db"
@@ -17,7 +17,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
   - Bug Report: None

@@ -99,7 +99,8 @@
     },
     "task_title": "Ink Parser Library Installation & Setup",
     "commit_hash": "79006ca2e3f1c8cbc3c10ac18e1ce27eca3a80b7",
-    "commit_timestamp": "2026-07-26T07:05:47+02:00"
+    "commit_timestamp": "2026-07-26T07:05:47+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-007": {
     "task_id": "TASK-007",
@@ -205,7 +206,8 @@
     },
     "task_title": "Implement InkRunner Class",
     "commit_hash": "09b3baf8da5a933f8a2ba929d05634f1eacbfd21",
-    "commit_timestamp": "2026-07-26T07:32:12+02:00"
+    "commit_timestamp": "2026-07-26T07:32:12+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-008": {
     "task_id": "TASK-008",
@@ -312,7 +314,8 @@
     },
     "task_title": "Provide Background & Foreground Placeholder Assets",
     "commit_hash": "2cf6e6502272a869cf2323107c3678c4ea06c2a2",
-    "commit_timestamp": "2026-07-26T07:39:09+02:00"
+    "commit_timestamp": "2026-07-26T07:39:09+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-009": {
     "task_id": "TASK-009",
@@ -420,7 +423,8 @@
     },
     "task_title": "Provide Player Sprite Sheet & Manifest",
     "commit_hash": "c9e0b8dcbb691e505a8760a2845c41efc8bc254c",
-    "commit_timestamp": "2026-07-26T07:44:47+02:00"
+    "commit_timestamp": "2026-07-26T07:44:47+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-010": {
     "task_id": "TASK-010",
@@ -531,7 +535,8 @@
     },
     "task_title": "Render Background & Foreground Layers",
     "commit_hash": "d7ca634c7eb7df970d08b306991258296ae78d2d",
-    "commit_timestamp": "2026-07-26T07:51:17+02:00"
+    "commit_timestamp": "2026-07-26T07:51:17+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-011": {
     "task_id": "TASK-011",
@@ -629,7 +634,8 @@
     },
     "task_title": "Integrate Gameplay Guidelines and Asset Directory",
     "commit_hash": "8f2cb52b99bccea4a66608f981d9b266af6c6270",
-    "commit_timestamp": "2026-07-27T08:23:40+02:00"
+    "commit_timestamp": "2026-07-27T08:23:40+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-012": {
     "task_id": "TASK-012",
@@ -729,7 +735,8 @@
     },
     "task_title": "Asset Catalog Schema and Database",
     "commit_hash": "ab02fc88752610a437136fbd8411d73a98887e95",
-    "commit_timestamp": "2026-07-27T08:29:08+02:00"
+    "commit_timestamp": "2026-07-27T08:29:08+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-013": {
     "task_id": "TASK-013",
@@ -834,7 +841,8 @@
     },
     "task_title": "Draw Walkbox and Hotspots (Debug Mode)",
     "commit_hash": "35176ee12d2981309989e650b5f2177871f70f0e",
-    "commit_timestamp": "2026-07-27T08:50:43+02:00"
+    "commit_timestamp": "2026-07-27T08:50:43+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-014": {
     "task_id": "TASK-014",
@@ -940,7 +948,8 @@
     },
     "task_title": "Implement Dialog Textbox UI",
     "commit_hash": "0904392f5198255de1c121c686538e7637201ea2",
-    "commit_timestamp": "2026-07-27T08:58:17+02:00"
+    "commit_timestamp": "2026-07-27T08:58:17+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-015": {
     "task_id": "TASK-015",
@@ -1047,7 +1056,8 @@
     },
     "task_title": "Refactor Architecture to Arcade View and Section Standard",
     "commit_hash": "520e006011bc83dda0a1c036032a46e482130196",
-    "commit_timestamp": "2026-07-27T09:17:08+02:00"
+    "commit_timestamp": "2026-07-27T09:17:08+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-016": {
     "task_id": "TASK-016",
@@ -1156,7 +1166,8 @@
     },
     "task_title": "Implement Inventory UI Bar Component",
     "commit_hash": "f035cc10f74d52e4a12466b4fc07c16ee5b4c88f",
-    "commit_timestamp": "2026-07-27T09:26:59+02:00"
+    "commit_timestamp": "2026-07-27T09:26:59+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-017": {
     "task_id": "TASK-017",
@@ -1265,7 +1276,8 @@
     },
     "task_title": "Implement Player Character Movement & Pathfinding",
     "commit_hash": "4193d27aeac9a39c960257cd4d69f7e9e9a83b85",
-    "commit_timestamp": "2026-07-27T09:32:35+02:00"
+    "commit_timestamp": "2026-07-27T09:32:35+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-018": {
     "task_id": "TASK-018",
@@ -1375,7 +1387,8 @@
     },
     "task_title": "Handle Hotspot Clicks & Action Dispatching",
     "commit_hash": "d8df0e70d19204352b223a18d8a8eea97afd10f2",
-    "commit_timestamp": "2026-07-27T09:37:51+02:00"
+    "commit_timestamp": "2026-07-27T09:37:51+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-019": {
     "task_id": "TASK-019",
@@ -1485,7 +1498,8 @@
     },
     "task_title": "Implement Item Use on Hotspots",
     "commit_hash": "96be23febb193242dc81735ca0ac6dfcb08ee73e",
-    "commit_timestamp": "2026-07-27T09:47:44+02:00"
+    "commit_timestamp": "2026-07-27T09:47:44+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-020": {
     "task_id": "TASK-020",
@@ -1596,7 +1610,8 @@
     },
     "task_title": "Run Full MVP Game Loop QA",
     "commit_hash": "075cc0cda954723b8f5aa964a68fce41c941134e",
-    "commit_timestamp": "2026-07-27T16:11:21+02:00"
+    "commit_timestamp": "2026-07-27T16:11:21+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-021": {
     "task_id": "TASK-021",
@@ -1707,7 +1722,8 @@
     },
     "task_title": "Integrate Player Character Sprite & Animation",
     "commit_hash": "3ca419433fa4c781da4d41942611a3bdb423f4b7",
-    "commit_timestamp": "2026-07-27T16:19:32+02:00"
+    "commit_timestamp": "2026-07-27T16:19:32+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-023": {
     "task_id": "TASK-023",
@@ -1795,7 +1811,8 @@
     },
     "task_title": "Define Art Style, Viewpoint, and Perspective",
     "commit_hash": "27b10890c9203578b24392dc788530b43519838f",
-    "commit_timestamp": "2026-07-28T08:16:51+02:00"
+    "commit_timestamp": "2026-07-28T08:16:51+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-024": {
     "task_id": "TASK-024",
@@ -1892,7 +1909,8 @@
     },
     "task_title": "Define Era, Setting, and Atmosphere (Task 8.2)",
     "commit_hash": "c43d0bc68bc144af33734f4b1fe46adbe3494ae4",
-    "commit_timestamp": "2026-07-28T08:20:04+02:00"
+    "commit_timestamp": "2026-07-28T08:20:04+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-025": {
     "task_id": "TASK-025",
@@ -1993,7 +2011,8 @@
     },
     "task_title": "Document Scene Layouts and Assets (scenes.md)",
     "commit_hash": "2a4a659824cdaa598676b0203b95c860d5479874",
-    "commit_timestamp": "2026-07-28T08:26:59+02:00"
+    "commit_timestamp": "2026-07-28T08:26:59+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-026": {
     "task_id": "TASK-026",
@@ -2096,7 +2115,8 @@
     },
     "task_title": "Integrate 4-Way LPC Player Character Sprites",
     "commit_hash": "e33abf0961649d2bcdc3db05136c80b0a23ee908",
-    "commit_timestamp": "2026-07-28T14:56:27+02:00"
+    "commit_timestamp": "2026-07-28T14:56:27+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-027": {
     "task_id": "TASK-027",
@@ -2206,7 +2226,8 @@
     },
     "task_title": "Define Generic Resource Loading Rule and Test",
     "commit_hash": "f061b9936f13a4b02bb16e0bad95b411bbc0eb51",
-    "commit_timestamp": "2026-07-29T09:42:35+02:00"
+    "commit_timestamp": "2026-07-29T09:42:35+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-028": {
     "task_id": "TASK-028",
@@ -2311,7 +2332,8 @@
     },
     "task_title": "Inventory Icons and Tooltips",
     "commit_hash": "9b95c4735e673dcf91ec82e9934a934f758d50a6",
-    "commit_timestamp": "2026-07-29T14:56:15+02:00"
+    "commit_timestamp": "2026-07-29T14:56:15+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-029": {
     "task_id": "TASK-029",
@@ -2417,7 +2439,8 @@
     },
     "task_title": "Fix Inventory Hover Dispatch",
     "commit_hash": "378052aac40bebc88eae654190ed73fd7aa79dd5",
-    "commit_timestamp": "2026-07-29T14:58:23+02:00"
+    "commit_timestamp": "2026-07-29T14:58:23+02:00",
+    "task_type": "BUG_FIX"
   },
   "TASK-039": {
     "task_id": "TASK-039",
@@ -2530,7 +2553,8 @@
     },
     "task_title": "Refactor Scene Models and Rendering Responsibilities",
     "commit_hash": "c29f7fa6e37e04c68963dce624af9404341cde16",
-    "commit_timestamp": "2026-08-07T10:26:03+02:00"
+    "commit_timestamp": "2026-08-07T10:26:03+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-040": {
     "task_id": "TASK-040",
@@ -2648,7 +2672,8 @@
     },
     "task_title": "Implement Moving Scenery Character (Old Man) and Sprite Hierarchy Refactoring",
     "commit_hash": "e9f4a425316214d3f1a84f5ebcff52699cef6fc5",
-    "commit_timestamp": "2026-08-07T11:26:24+02:00"
+    "commit_timestamp": "2026-08-07T11:26:24+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-042": {
     "task_id": "TASK-042",
@@ -2756,7 +2781,8 @@
     },
     "task_title": "Refactor Character to Entities and Separate Rendering",
     "commit_hash": "6acf00c5ce30e41281b2846eb95a989ed528eea9",
-    "commit_timestamp": "2026-08-07T14:00:28+02:00"
+    "commit_timestamp": "2026-08-07T14:00:28+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-043": {
     "task_id": "TASK-043",
@@ -2869,7 +2895,8 @@
     },
     "task_title": "Dynamic Hotspots Linked to Entities via IDs",
     "commit_hash": "127a2133dd165a7b522afbca758cab1d0a99359a",
-    "commit_timestamp": "2026-08-07T16:12:37+02:00"
+    "commit_timestamp": "2026-08-07T16:12:37+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-048": {
     "task_id": "TASK-048",
@@ -2972,7 +2999,8 @@
     },
     "task_title": "Decouple Movement Logic into Movement Controller",
     "commit_hash": "47744d6fcaae7d7247c4ac796b65ca400efe6df6",
-    "commit_timestamp": "2026-08-14T15:04:17+02:00"
+    "commit_timestamp": "2026-08-14T15:04:17+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-050": {
     "task_id": "TASK-050",
@@ -3079,7 +3107,8 @@
     },
     "task_title": "Add Render Y-Offset for Flying Entities and Orbiting Behavior",
     "commit_hash": "283f3e0933b91f69dba32d224b05658f6ffa38c3",
-    "commit_timestamp": "2026-08-14T15:41:02+02:00"
+    "commit_timestamp": "2026-08-14T15:41:02+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-051": {
     "task_id": "TASK-051",
@@ -3189,7 +3218,8 @@
     },
     "task_title": "Add Perspective Scaling to Moving Characters",
     "commit_hash": "58e1d74c4fd83e1bc0eacefa2d16bdd6f38bfc28",
-    "commit_timestamp": "2026-08-14T15:57:52+02:00"
+    "commit_timestamp": "2026-08-14T15:57:52+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-052": {
     "task_id": "TASK-052",
@@ -3300,7 +3330,8 @@
     },
     "task_title": "Fix Perspective Scaling Popping with Linear Scale Interpolation",
     "commit_hash": "48aab324612a61521ca8204d431b9e3ffb1fdc41",
-    "commit_timestamp": "2026-08-14T16:13:38+02:00"
+    "commit_timestamp": "2026-08-14T16:13:38+02:00",
+    "task_type": "BUG_FIX"
   },
   "TASK-053": {
     "task_id": "TASK-053",
@@ -3415,7 +3446,8 @@
     },
     "task_title": "Add Perspective Scaling to Player Character",
     "commit_hash": "09ee645cc9739d42044df69f04425d0a2cfbf122",
-    "commit_timestamp": "2026-08-14T16:35:35+02:00"
+    "commit_timestamp": "2026-08-14T16:35:35+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-054": {
     "task_id": "TASK-054",
@@ -3520,7 +3552,8 @@
     },
     "task_title": "Dynamic Stochastic Y-Drift for Ellipse Movement Controller",
     "commit_hash": "bde67b46a6c5631f57c5e635e45decade04ee074",
-    "commit_timestamp": "2026-08-15T08:20:02+02:00"
+    "commit_timestamp": "2026-08-15T08:20:02+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-055": {
     "task_id": "TASK-055",
@@ -3625,7 +3658,8 @@
     },
     "task_title": "Stationary Movement Pattern and Animated Scenery Objects",
     "commit_hash": "2c2c55bfe400d3f2aaf0aa84bfb080bb3731d218",
-    "commit_timestamp": "2026-08-16T08:45:32+02:00"
+    "commit_timestamp": "2026-08-16T08:45:32+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-056": {
     "task_id": "TASK-056",
@@ -3738,7 +3772,8 @@
     },
     "task_title": "Conditional Drawings, Dynamic Ring Pickup and Inventory Integration",
     "commit_hash": "6c8d351d8d967d93fd3a364a914b0b59f2f0be36",
-    "commit_timestamp": "2026-08-16T15:56:07+02:00"
+    "commit_timestamp": "2026-08-16T15:56:07+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-059": {
     "task_id": "TASK-059",
@@ -3851,7 +3886,8 @@
     },
     "task_title": "Decouple Drawables and MovementControllers via Component Registry Pattern",
     "commit_hash": "cdc6b16adfcb713ab1d1f838d3e4bd38ecd85b69",
-    "commit_timestamp": "2026-08-21T15:12:25+02:00"
+    "commit_timestamp": "2026-08-21T15:12:25+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-060": {
     "task_id": "TASK-060",
@@ -3964,7 +4000,8 @@
     },
     "task_title": "Reorganize Functional Unit Tests to Mirror Source Structure",
     "commit_hash": "c868aaff024a9fc0ca42602f626339818d6c885c",
-    "commit_timestamp": "2026-08-22T11:29:31+02:00"
+    "commit_timestamp": "2026-08-22T11:29:31+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-061": {
     "task_id": "TASK-061",
@@ -4066,7 +4103,8 @@
     },
     "task_title": "Decouple Character Entities from Concrete Movement Controllers via Registry & Interfaces",
     "commit_hash": "7edea238faa371b31b09988f170d433e3b630acb",
-    "commit_timestamp": "2026-08-23T08:44:51+02:00"
+    "commit_timestamp": "2026-08-23T08:44:51+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-062": {
     "task_id": "TASK-062",
@@ -4176,7 +4214,8 @@
     },
     "task_title": "Refactoring - Naming and Structure",
     "commit_hash": "8a4c00c05bea039c0e20660c9b79db6e50a86e18",
-    "commit_timestamp": "2026-08-22T08:10:10+02:00"
+    "commit_timestamp": "2026-08-22T08:10:10+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-063": {
     "task_id": "TASK-063",
@@ -4284,7 +4323,8 @@
     },
     "task_title": "Configure Code Complexity and Function Metrics in Ruff",
     "commit_hash": "239dcc23b2ae0fca7db384d4e7ed2e6f3785de4d",
-    "commit_timestamp": "2026-08-31T17:38:07+02:00"
+    "commit_timestamp": "2026-08-31T17:38:07+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-064": {
     "task_id": "TASK-064",
@@ -4392,7 +4432,8 @@
     },
     "task_title": "Abstract Standard UI Components (Inventory & Menu) for Extensibility",
     "commit_hash": "140e3bd2dfc88f4cd46f8e6a44cc359ec010e5ae",
-    "commit_timestamp": "2026-08-23T09:35:35+02:00"
+    "commit_timestamp": "2026-08-23T09:35:35+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-065": {
     "task_id": "TASK-065",
@@ -4497,7 +4538,8 @@
     },
     "task_title": "Move and Refactor GameplayView into Framework as Configurable PACGameplayView",
     "commit_hash": "573a5d7516847de248dcb7f2f625f76e9e077c23",
-    "commit_timestamp": "2026-08-23T10:42:16+02:00"
+    "commit_timestamp": "2026-08-23T10:42:16+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-066": {
     "task_id": "TASK-066",
@@ -4603,7 +4645,8 @@
     },
     "task_title": "Synthetic Test Resources and Color-Coded Frame Verification",
     "commit_hash": "43c1c42159e5a0490d61e9e100e18e1451a266c0",
-    "commit_timestamp": "2026-08-23T19:03:46+02:00"
+    "commit_timestamp": "2026-08-23T19:03:46+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-067": {
     "task_id": "TASK-067",
@@ -4712,7 +4755,8 @@
     },
     "task_title": "Enhance Pathfinding for Obstacles and Non-Convex Walkboxes",
     "commit_hash": "e296cbd10474f145aa45ffd6ffd4436aa21b7abf",
-    "commit_timestamp": "2026-08-24T17:41:55+02:00"
+    "commit_timestamp": "2026-08-24T17:41:55+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-068": {
     "task_id": "TASK-068",
@@ -4824,7 +4868,8 @@
     },
     "task_title": "Dynamic Character Clearance Margin for Obstacle Avoidance",
     "commit_hash": "3529ffcc5a8a2a5e98d9d19de79f4c16af802d1a",
-    "commit_timestamp": "2026-08-24T21:10:23+02:00"
+    "commit_timestamp": "2026-08-24T21:10:23+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-069": {
     "task_id": "TASK-069",
@@ -4930,7 +4975,8 @@
     },
     "task_title": "Viewport, Virtual Resolution, Window Scaling & Fullscreen",
     "commit_hash": "936af4274f976f5ad37ef4f8ee9ea7c1ee9695d0",
-    "commit_timestamp": "2026-08-25T18:41:52+02:00"
+    "commit_timestamp": "2026-08-25T18:41:52+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-070": {
     "task_id": "TASK-070",
@@ -5037,7 +5083,8 @@
     },
     "task_title": "Smooth Scrolling Camera & Multi-Screen Scene Boundaries",
     "commit_hash": "7d07c358c0cd4fd1e3e08c1a07d6754acc25293f",
-    "commit_timestamp": "2026-08-25T20:36:45+02:00"
+    "commit_timestamp": "2026-08-25T20:36:45+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-073": {
     "task_id": "TASK-073",
@@ -5142,7 +5189,8 @@
     },
     "task_title": "Architecture Review, Package Taxonomy & Subsystem Naming Matrix",
     "commit_hash": "4f90faa5d3050047ab88ef0e7ea1398cceee0e47",
-    "commit_timestamp": "2026-08-29T08:28:49+02:00"
+    "commit_timestamp": "2026-08-29T08:28:49+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-074": {
     "task_id": "TASK-074",
@@ -5247,7 +5295,8 @@
     },
     "task_title": "Modular GameConfig Structure with Nested Sub-Configs and Defaults",
     "commit_hash": "fe4fb29ff29f90a69c8b9ba4407c90d47252b4a3",
-    "commit_timestamp": "2026-08-30T07:19:47+02:00"
+    "commit_timestamp": "2026-08-30T07:19:47+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-075": {
     "task_id": "TASK-075",
@@ -5353,7 +5402,8 @@
     },
     "task_title": "Streamline GameWindow & Encapsulate High-DPI Viewport Logic in Framework",
     "commit_hash": "5bb2aef993d91acce4884d9c97e8c7010434e9ad",
-    "commit_timestamp": "2026-08-30T07:26:53+02:00"
+    "commit_timestamp": "2026-08-30T07:26:53+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-076": {
     "task_id": "TASK-076",
@@ -5461,7 +5511,8 @@
     },
     "task_title": "Enforce Single Active Task & Branch Name Matching in QA Suite",
     "commit_hash": "97903be852194ece7ab969aba062dd94a42018aa",
-    "commit_timestamp": "2026-08-30T07:39:18+02:00"
+    "commit_timestamp": "2026-08-30T07:39:18+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-077": {
     "task_id": "TASK-077",
@@ -5573,7 +5624,8 @@
     },
     "task_title": "Decouple Demo Game into Standalone Subfolder with Dedicated Assets & Project Configuration",
     "commit_hash": "6f8de7aacdef0dbb981b3025b9e061caff831014",
-    "commit_timestamp": "2026-08-30T08:17:44+02:00"
+    "commit_timestamp": "2026-08-30T08:17:44+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-079": {
     "task_id": "TASK-079",
@@ -5687,7 +5739,8 @@
     },
     "task_title": "Enforce Zero Positional Arguments and Keyword-Only Invocation Compliance",
     "commit_hash": "1c22dadafbc8f772d9ecdba692c8d85611c2873c",
-    "commit_timestamp": "2026-08-31T18:58:05+02:00"
+    "commit_timestamp": "2026-08-31T18:58:05+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-080": {
     "task_id": "TASK-080",
@@ -5799,7 +5852,8 @@
     },
     "task_title": "Introduce Point and Dimension Value Objects for Coordinates and Sizes",
     "commit_hash": "a19af1ca3af3d5edceb9adca3acf50a7c2090b8a",
-    "commit_timestamp": "2026-09-01T17:18:40+02:00"
+    "commit_timestamp": "2026-09-01T17:18:40+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-081": {
     "task_id": "TASK-081",
@@ -5913,7 +5967,8 @@
     },
     "task_title": "Eliminate Backwards Compatibility Shims and Enforce No-Shim Policy",
     "commit_hash": "e6676dda4ee23ee9be01a56d13f71de2057bf0dc",
-    "commit_timestamp": "2026-09-01T17:55:53+02:00"
+    "commit_timestamp": "2026-09-01T17:55:53+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-082": {
     "task_id": "TASK-082",
@@ -6027,7 +6082,8 @@
     },
     "task_title": "Code-Level Quality Assessment and Rule Engineering Report",
     "commit_hash": "9b45501e26b03b805ef0cab7962b6ec1c00caa61",
-    "commit_timestamp": "2026-09-01T18:21:15+02:00"
+    "commit_timestamp": "2026-09-01T18:21:15+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-083": {
     "task_id": "TASK-083",
@@ -6134,7 +6190,8 @@
     },
     "task_title": "Implement Code Quality Guidelines, Tooling Configurations, Compliance Tests, and Code Standardization",
     "commit_hash": "048d5a0718d6a59a9165afccb2f11f04496a1411",
-    "commit_timestamp": "2026-09-02T17:02:58+02:00"
+    "commit_timestamp": "2026-09-02T17:02:58+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-084": {
     "task_id": "TASK-084",
@@ -6239,7 +6296,8 @@
     },
     "task_title": "Standardize Markdown Frontmatter Across Docs",
     "commit_hash": "cb8f9c2e053dd8644bdcace2c60a92acbe369675",
-    "commit_timestamp": "2026-09-03T18:59:42+02:00"
+    "commit_timestamp": "2026-09-03T18:59:42+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-085": {
     "task_id": "TASK-085",
@@ -6354,7 +6412,8 @@
     },
     "task_title": "Establish PACFramework CLI Architecture with Click",
     "commit_hash": "ce74e25751becfbfe5f59ad21b23d4d6e0d5d57b",
-    "commit_timestamp": "2026-09-04T11:46:29+02:00"
+    "commit_timestamp": "2026-09-04T11:46:29+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-086": {
     "task_id": "TASK-086",
@@ -6473,7 +6532,8 @@
     },
     "task_title": "Standardize Pydantic Schemas and Implement CLI Schema Exporter",
     "commit_hash": "2c51ccaef0dc109aa6c82c29a8277b04fddd049d",
-    "commit_timestamp": "2026-09-04T12:03:30+02:00"
+    "commit_timestamp": "2026-09-04T12:03:30+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-087": {
     "task_id": "TASK-087",
@@ -6594,7 +6654,8 @@
     },
     "task_title": "Support Dual YAML and JSON Configuration and Data Files",
     "commit_hash": "072a9bb88be0ce230f83465e3eb0234028bd7bbb",
-    "commit_timestamp": "2026-09-04T13:54:45+02:00"
+    "commit_timestamp": "2026-09-04T13:54:45+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-088": {
     "task_id": "TASK-088",
@@ -6716,7 +6777,8 @@
     },
     "task_title": "Enforce Google Docstring Completeness for Public Functions and Methods",
     "commit_hash": "cec05f28311b39de2c1830fd9403533e339be081",
-    "commit_timestamp": "2026-09-04T14:15:28+02:00"
+    "commit_timestamp": "2026-09-04T14:15:28+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-089": {
     "task_id": "TASK-089",
@@ -6831,7 +6893,8 @@
     },
     "task_title": "Migrate Demo Game Configurations, Scene Data, and Localization to YAML",
     "commit_hash": "9244199a4595e57dbb3712cf6038c068291defdc",
-    "commit_timestamp": "2026-09-04T15:06:07+02:00"
+    "commit_timestamp": "2026-09-04T15:06:07+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-090": {
     "task_id": "TASK-090",
@@ -6944,7 +7007,8 @@
     },
     "task_title": "Implement Save and Load Game State System",
     "commit_hash": "376d23233ff8e7b9c2f4361a68fd05f6b91ea6a0",
-    "commit_timestamp": "2026-09-05T06:37:21+02:00"
+    "commit_timestamp": "2026-09-05T06:37:21+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-091": {
     "task_id": "TASK-091",
@@ -7059,7 +7123,8 @@
     },
     "task_title": "Implement Audio and Sound Subsystem with Example Sound Assets",
     "commit_hash": "2ac3f412f0f82acfca736495091efe73e2525a1e",
-    "commit_timestamp": "2026-09-05T18:41:36+02:00"
+    "commit_timestamp": "2026-09-05T18:41:36+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-092": {
     "task_id": "TASK-092",
@@ -7175,7 +7240,8 @@
     },
     "task_title": "Implement Positional Audio Emitters, Stereo Panning, and Entity Proximity Tracking",
     "commit_hash": "2a93bae10bfa468f516e8834d91c25058bf80d0e",
-    "commit_timestamp": "2026-09-08T16:28:25+02:00"
+    "commit_timestamp": "2026-09-08T16:28:25+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-093": {
     "task_id": "TASK-093",
@@ -7290,7 +7356,8 @@
     },
     "task_title": "Optimize Audio Subsystem, Fix Scene Transitions, Audio Buffering and Configure Sound Matrix",
     "commit_hash": "4adb56c0333f05c1c8408db72725a279f1ce5f7d",
-    "commit_timestamp": "2026-09-08T15:48:14+02:00"
+    "commit_timestamp": "2026-09-08T15:48:14+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-094": {
     "task_id": "TASK-094",
@@ -7397,7 +7464,8 @@
     },
     "task_title": "Fix Pathfinding Degenerate Target Navigation, Ink Dialog Event Sequence, and Post-Dialog Scene Transitions",
     "commit_hash": "eb81917bfe408c8038f2fc47cf04147373dbc4d8",
-    "commit_timestamp": "2026-09-06T08:16:21+02:00"
+    "commit_timestamp": "2026-09-06T08:16:21+02:00",
+    "task_type": "BUG_FIX"
   },
   "TASK-095": {
     "task_id": "TASK-095",
@@ -7501,7 +7569,8 @@
     },
     "task_title": "Integrate Semantic AST Refactoring Tooling (Rope), Agent Skills, and Engineering Guidelines for Safe Symbol Renamings",
     "commit_hash": "60d461cedc0e8ecdfd911febd3ddd36dca0debcd",
-    "commit_timestamp": "2026-09-06T18:38:44+02:00"
+    "commit_timestamp": "2026-09-06T18:38:44+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-096": {
     "task_id": "TASK-096",
@@ -7609,7 +7678,8 @@
     },
     "task_title": "Transform Agent-Type Guidelines to Automated Deterministic Checks and SubAgent Judges",
     "commit_hash": "08f5e0bbcb31ab5d816d7e3b11b77a3a8ffa7a1c",
-    "commit_timestamp": "2026-09-06T19:24:12+02:00"
+    "commit_timestamp": "2026-09-06T19:24:12+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-097": {
     "task_id": "TASK-097",
@@ -7715,7 +7785,8 @@
     },
     "task_title": "Split Functional and Compliance Test Execution in QA Pipeline and Convert Coverage Check to Compliance Test",
     "commit_hash": "a5d0140770f4a5c47be26c7b4a631e50bf2d2d1f",
-    "commit_timestamp": "2026-09-07T09:05:42+02:00"
+    "commit_timestamp": "2026-09-07T09:05:42+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-099": {
     "task_id": "TASK-099",
@@ -7831,7 +7902,8 @@
     },
     "task_title": "Cutscenes 2.0 - Cutscene Step Registry, Parallel/Sequential Flow Execution and State Machine Architecture",
     "commit_hash": "98a2bbd2a20da225bab8cf7263105026e3f2a142",
-    "commit_timestamp": "2026-09-08T13:48:23+02:00"
+    "commit_timestamp": "2026-09-08T13:48:23+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-100": {
     "task_id": "TASK-100",
@@ -7944,7 +8016,8 @@
     },
     "task_title": "Implement Ink Narrative Event Handler Registry",
     "commit_hash": "83bf6f0dbb2a15bc1e2d449b4f8b3b77c48c3f94",
-    "commit_timestamp": "2026-09-07T16:42:18+02:00"
+    "commit_timestamp": "2026-09-07T16:42:18+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-101": {
     "task_id": "TASK-101",
@@ -8049,7 +8122,8 @@
     },
     "task_title": "Implement Hotspot Action Dispatcher and Prefix Registry",
     "commit_hash": "6215cd6640e028fa2a77021aa96e57073136d6a9",
-    "commit_timestamp": "2026-09-07T16:39:55+02:00"
+    "commit_timestamp": "2026-09-07T16:39:55+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-102": {
     "task_id": "TASK-102",
@@ -8165,7 +8239,8 @@
     },
     "task_title": "Implement Priority UI Manager, Modal Focus Stack and Dual GUI Architecture",
     "commit_hash": "ac5c2ae5d0bcd00eabdb2a9b71ea03a2188cc0c2",
-    "commit_timestamp": "2026-09-08T09:17:01+02:00"
+    "commit_timestamp": "2026-09-08T09:17:01+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-103": {
     "task_id": "TASK-103",
@@ -8270,7 +8345,8 @@
     },
     "task_title": "Implement Keybinding and Input Action Registry",
     "commit_hash": "27c8eb6346316350fa8c4c3d2b42beb79307b696",
-    "commit_timestamp": "2026-09-08T07:54:16+02:00"
+    "commit_timestamp": "2026-09-08T07:54:16+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-104": {
     "task_id": "TASK-104",
@@ -8382,7 +8458,8 @@
     },
     "task_title": "Introduce Central Direction Enum and Replace AnimationDirection",
     "commit_hash": "b331b5a97c8c5be721162d45d0d4323f1aef01d5",
-    "commit_timestamp": "2026-09-07T15:45:47+02:00"
+    "commit_timestamp": "2026-09-07T15:45:47+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-105": {
     "task_id": "TASK-105",
@@ -8489,7 +8566,8 @@
     },
     "task_title": "Enable Pyright Type Checking for Test Suite and Clean Test Type Annotations",
     "commit_hash": "0989245329d67c9a1763449157ce76d84846e2e3",
-    "commit_timestamp": "2026-09-08T10:14:27+02:00"
+    "commit_timestamp": "2026-09-08T10:14:27+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-106": {
     "task_id": "TASK-106",
@@ -8603,7 +8681,8 @@
     },
     "task_title": "Decouple Dialog UI Modal Status from Camera and Cutscene World Update",
     "commit_hash": "9afc17b474b1602c88b03f4ae9e75eff9614ad16",
-    "commit_timestamp": "2026-09-08T10:01:14+02:00"
+    "commit_timestamp": "2026-09-08T10:01:14+02:00",
+    "task_type": "BUG_FIX"
   },
   "TASK-107": {
     "task_id": "TASK-107",
@@ -8712,7 +8791,8 @@
     },
     "task_title": "Replace About Menu Button with Gameplay Pause Menu Action and Modal Pause Overlay",
     "commit_hash": "bc842e8361c80678460b27afd22601f80434d2f2",
-    "commit_timestamp": "2026-09-08T10:44:36+02:00"
+    "commit_timestamp": "2026-09-08T10:44:36+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-108": {
     "task_id": "TASK-108",
@@ -8829,7 +8909,8 @@
     },
     "task_title": "Refactor PACGameplayView into Focused Coordinators for Agent-Driven Development",
     "commit_hash": "84cb3314fc7cc6862bb686f07c50f727f970b243",
-    "commit_timestamp": "2026-09-09T11:11:28+02:00"
+    "commit_timestamp": "2026-09-09T11:11:28+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-109": {
     "task_id": "TASK-109",
@@ -8942,7 +9023,8 @@
     },
     "task_title": "Reset Camera Target to Player on Scene Change and Camera Reset",
     "commit_hash": "a9b957dc308ee9f5ea56d7442b7d284e9c793555",
-    "commit_timestamp": "2026-09-09T10:22:15+02:00"
+    "commit_timestamp": "2026-09-09T10:22:15+02:00",
+    "task_type": "BUG_FIX"
   },
   "TASK-110": {
     "task_id": "TASK-110",
@@ -9057,7 +9139,8 @@
     },
     "task_title": "Implement EventBus Registry and Radically Decouple PACGameplayView",
     "commit_hash": "6a179a8ab645f7d252457d5df7d0217c745fe0ef",
-    "commit_timestamp": "2026-09-09T15:51:00+02:00"
+    "commit_timestamp": "2026-09-09T15:51:00+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-111": {
     "task_id": "TASK-111",
@@ -9169,7 +9252,8 @@
     },
     "task_title": "Introduce GameContext and GameEnvironmentBuilder to Decouple System Assembly from PACGameplayView",
     "commit_hash": "ac3da3410b12fbda68b9c0baa20f749f4b38dc45",
-    "commit_timestamp": "2026-09-10T08:18:09+02:00"
+    "commit_timestamp": "2026-09-10T08:18:09+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-112": {
     "task_id": "TASK-112",
@@ -9267,7 +9351,8 @@
     },
     "task_title": "Extract Narrative and Dialogue Orchestration to NarrativeCoordinator",
     "commit_hash": "d5e73629dad9bbfcef74559a7aa3c6f4c4562a4c",
-    "commit_timestamp": "2026-09-10T08:55:31+02:00"
+    "commit_timestamp": "2026-09-10T08:55:31+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-113": {
     "task_id": "TASK-113",
@@ -9385,7 +9470,8 @@
     },
     "task_title": "Decouple UI Components, HUD Visibility, and Item Selection from PACGameplayView",
     "commit_hash": "6348a90882678de5362cdaa4802863c888ec24f7",
-    "commit_timestamp": "2026-09-10T11:33:00+02:00"
+    "commit_timestamp": "2026-09-10T11:33:00+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-114": {
     "task_id": "TASK-114",
@@ -9494,7 +9580,8 @@
     },
     "task_title": "Implement analyze-task-efficiency Skill and Transcript Log Analysis Tooling",
     "commit_hash": "d200076946b635ae2ac106c1358872b5c1f2aba0",
-    "commit_timestamp": "2026-09-20T09:05:45+02:00"
+    "commit_timestamp": "2026-09-20T09:05:45+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-115": {
     "task_id": "TASK-115",
@@ -9594,7 +9681,8 @@
     },
     "task_title": "Establish Event-Driven Action Architecture and Decouple Handlers from PACGameplayView",
     "commit_hash": "6013996fc8ce34d26e20434a7ad132c4f2cf0b14",
-    "commit_timestamp": "2026-09-18T19:03:45+02:00"
+    "commit_timestamp": "2026-09-18T19:03:45+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-116": {
     "task_id": "TASK-116",
@@ -9697,7 +9785,8 @@
     },
     "task_title": "Introduce PresentationContext to Encapsulate Presentation Dependencies for PACGameplayView",
     "commit_hash": "526f997d3f49f07f539d6bdd7c2d323a7d3b1f14",
-    "commit_timestamp": "2026-09-20T08:48:20+02:00"
+    "commit_timestamp": "2026-09-20T08:48:20+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-117": {
     "task_id": "TASK-117",
@@ -9813,7 +9902,8 @@
     },
     "task_title": "Enforce Strict Context Typing and Eliminate Untyped Any and False Optionality",
     "commit_hash": "d2688d6570272dc960895d0410c6617c5336ef08",
-    "commit_timestamp": "2026-09-19T08:53:17+02:00"
+    "commit_timestamp": "2026-09-19T08:53:17+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-118": {
     "task_id": "TASK-118",
@@ -9927,7 +10017,8 @@
     },
     "task_title": "Eliminate Defensive hasattr and getattr Calls and Enforce Canonical Access",
     "commit_hash": "6899ed016834a84ade77928e4823139d2bdd1833",
-    "commit_timestamp": "2026-09-20T08:39:45+02:00"
+    "commit_timestamp": "2026-09-20T08:39:45+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-119": {
     "task_id": "TASK-119",
@@ -10041,7 +10132,8 @@
     },
     "task_title": "Enforce Reactive Encapsulation and Eliminate Direct Mutation Calls on Event Consuming Components",
     "commit_hash": "532d0ca5cea73c5bd83abe5ba44f0b8b5f7cce2a",
-    "commit_timestamp": "2026-09-19T08:26:14+02:00"
+    "commit_timestamp": "2026-09-19T08:26:14+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-120": {
     "task_id": "TASK-120",
@@ -10155,7 +10247,8 @@
     },
     "task_title": "Implement Codebase Index, Module Size Limits, and Agentic Workflow Guardrails",
     "commit_hash": "e9e4082c7706c6946bb20595a8e1b27482a2d7ae",
-    "commit_timestamp": "2026-09-21T21:50:28+02:00"
+    "commit_timestamp": "2026-09-21T21:50:28+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-121": {
     "task_id": "TASK-121",
@@ -10268,7 +10361,8 @@
     },
     "task_title": "Enforce English Language Policy Across Documentation and Schemas",
     "commit_hash": "2d75e37e3df4c59942a129120221ef12bd374514",
-    "commit_timestamp": "2026-09-22T08:57:44+02:00"
+    "commit_timestamp": "2026-09-22T08:57:44+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-122": {
     "task_id": "TASK-122",
@@ -10385,7 +10479,8 @@
     },
     "task_title": "Implement Test Codebase Index and Enforce Test Module Size Limits",
     "commit_hash": "c7af22bc9865e59389fc6b7dea6c34e74474b5ed",
-    "commit_timestamp": "2026-09-24T08:27:52+02:00"
+    "commit_timestamp": "2026-09-24T08:27:52+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-123": {
     "task_id": "TASK-123",
@@ -10496,7 +10591,8 @@
     },
     "task_title": "Implement Standalone AST Code Inspector CLI and Agent Skill",
     "commit_hash": "f368e122f3792b703fc7416954c8b033f026f000",
-    "commit_timestamp": "2026-09-24T09:00:21+02:00"
+    "commit_timestamp": "2026-09-24T09:00:21+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-124": {
     "task_id": "TASK-124",
@@ -10606,7 +10702,8 @@
     },
     "task_title": "Track Central Skill and Efficiency Script Usage in Task Efficiency Audit",
     "commit_hash": "92b2d628549a871de11d79cc4656315ea391c820",
-    "commit_timestamp": "2026-09-24T10:05:49+02:00"
+    "commit_timestamp": "2026-09-24T10:05:49+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-125": {
     "task_id": "TASK-125",
@@ -10724,7 +10821,8 @@
     },
     "task_title": "Relocate Agent Skill Scripts and Reorganize Script Tests",
     "commit_hash": "08b031af9d3582bb4163c7474f2df670c307dcc8",
-    "commit_timestamp": "2026-09-24T13:15:08+02:00"
+    "commit_timestamp": "2026-09-24T13:15:08+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-126": {
     "task_id": "TASK-126",
@@ -10840,7 +10938,8 @@
     },
     "task_title": "Modularize Moderate Oversized Modules and Eliminate Whitelist Entries",
     "commit_hash": "aad57bbd88a8d53f245b5662c67b09a62295a985",
-    "commit_timestamp": "2026-09-24T18:36:53+02:00"
+    "commit_timestamp": "2026-09-24T18:36:53+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-127": {
     "task_id": "TASK-127",
@@ -10945,7 +11044,8 @@
     },
     "task_title": "Modularize Pathfinding Subsystem and Decompose Navigation Graph",
     "commit_hash": "09b5b1b3416cd3d1653c42d5aac48ce843a73bda",
-    "commit_timestamp": "2026-09-25T08:25:35+02:00"
+    "commit_timestamp": "2026-09-25T08:25:35+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-128": {
     "task_id": "TASK-128",
@@ -11056,7 +11156,8 @@
     },
     "task_title": "Decompose GameplayView into Focused Coordinators and Render Pipeline",
     "commit_hash": "6d072d18d0767e8f7f82e64f11cda1a09f8bfdbc",
-    "commit_timestamp": "2026-09-25T09:16:12+02:00"
+    "commit_timestamp": "2026-09-25T09:16:12+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-129": {
     "task_id": "TASK-129",
@@ -11165,7 +11266,8 @@
     },
     "task_title": "Modularize AudioManager into Dedicated Sound Subsystem Controllers",
     "commit_hash": "ff0ed5c2a4ae24956c02186f1ded9d9053de2241",
-    "commit_timestamp": "2026-09-25T10:09:19+02:00"
+    "commit_timestamp": "2026-09-25T10:09:19+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-130": {
     "task_id": "TASK-130",
@@ -11279,7 +11381,8 @@
     },
     "task_title": "Enforce Bi-Directional Unit Test Mirroring Across Source Tree",
     "commit_hash": "9d35c0e068bcc023b313a0283ac936d8f65b2278",
-    "commit_timestamp": "2026-09-25T11:25:42+02:00"
+    "commit_timestamp": "2026-09-25T11:25:42+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-131": {
     "task_id": "TASK-131",
@@ -11387,7 +11490,8 @@
     },
     "task_title": "Standardize YAML Flow Coordinates and Editor Formatting",
     "commit_hash": "4eb8b039939a3ace8afa10da92cc1734d7bca6a2",
-    "commit_timestamp": "2026-09-25T14:11:57+02:00"
+    "commit_timestamp": "2026-09-25T14:11:57+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-132": {
     "task_id": "TASK-132",
@@ -11509,7 +11613,8 @@
     },
     "task_title": "Decouple Subsystems and Coordinators via EventBus",
     "commit_hash": "15ca2423cbe8e0cfabc2349fe00cdd84803371ad",
-    "commit_timestamp": "2026-09-26T19:10:01+02:00"
+    "commit_timestamp": "2026-09-26T19:10:01+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-133": {
     "task_id": "TASK-133",
@@ -11619,7 +11724,8 @@
     },
     "task_title": "Enhance AST Inspection Tooling, Test Mapping and Agent Verification Ergonomics",
     "commit_hash": "101bbd603593b2d6f05ae0d8b25af10a03c6da3f",
-    "commit_timestamp": "2026-09-27T09:54:42+02:00"
+    "commit_timestamp": "2026-09-27T09:54:42+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-134": {
     "task_id": "TASK-134",
@@ -11731,7 +11837,8 @@
     },
     "task_title": "Enforce Submodule Encapsulation Guidelines and Relocate GameplayView Submodules",
     "commit_hash": "18992dc2a526f34d9462e5d6f1e7ea5c465448d2",
-    "commit_timestamp": "2026-09-27T10:12:12+02:00"
+    "commit_timestamp": "2026-09-27T10:12:12+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-135": {
     "task_id": "TASK-135",
@@ -11840,7 +11947,8 @@
     },
     "task_title": "Eliminate Remaining Bidirectional Module Dependencies and Enforce Strict Acyclic Architecture",
     "commit_hash": "bfda163140f6635fab478b83d4adce3f77983fa1",
-    "commit_timestamp": "2026-09-27T12:12:39+02:00"
+    "commit_timestamp": "2026-09-27T12:12:39+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-136": {
     "task_id": "TASK-136",
@@ -11962,7 +12070,8 @@
     },
     "task_title": "Enforce Static Import Integrity (No Importlib Cycle Bypasses) and Prevent Raw Index Inspections",
     "commit_hash": "6f6c7b33648611c0401ed01962f6d14d3f8a0da2",
-    "commit_timestamp": "2026-09-27T18:31:49+02:00"
+    "commit_timestamp": "2026-09-27T18:31:49+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-137": {
     "task_id": "TASK-137",
@@ -12065,7 +12174,8 @@
     },
     "task_title": "Refactor GameEnvironmentBuilder to Fluent API and Eliminate Legacy Aliases",
     "commit_hash": "da70ee7b9e13ba39eae328d95ec37e72aae119d0",
-    "commit_timestamp": "2026-09-29T18:37:49+02:00"
+    "commit_timestamp": "2026-09-29T18:37:49+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-138": {
     "task_id": "TASK-138",
@@ -12176,7 +12286,8 @@
     },
     "task_title": "Clean Up Redundant Future Annotations and Audit Type Checking Guards",
     "commit_hash": "335d7ea1c99a5908194686ceb0ae6f327a62d11b",
-    "commit_timestamp": "2026-09-29T15:53:07+02:00"
+    "commit_timestamp": "2026-09-29T15:53:07+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-139": {
     "task_id": "TASK-139",
@@ -12293,7 +12404,8 @@
     },
     "task_title": "Eliminate Problematic Isinstance Type-Dispatching in Renderers, Movement Configs, and Cutscenes",
     "commit_hash": "57413d339a796f1f6b620994e06e77569e5f5745",
-    "commit_timestamp": "2026-09-28T19:00:19+02:00"
+    "commit_timestamp": "2026-09-28T19:00:19+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-140": {
     "task_id": "TASK-140",
@@ -12403,7 +12515,8 @@
     },
     "task_title": "Optimize QA Runner Output for Agent Parsing and Token Efficiency",
     "commit_hash": "15e7c7e2b57877bcbbcd5c1a1f0aa9aacc6484c4",
-    "commit_timestamp": "2026-09-30T17:32:00+02:00"
+    "commit_timestamp": "2026-09-30T17:32:00+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-141": {
     "task_id": "TASK-141",
@@ -12519,7 +12632,8 @@
     },
     "task_title": "Extend Task Efficiency Audit with Code Churn, Rework Thrashing, and Efficiency Ratios",
     "commit_hash": "267c2a83c85e5117cda4c30d5e83ee2ccad5adb4",
-    "commit_timestamp": "2026-10-01T19:06:12+02:00"
+    "commit_timestamp": "2026-10-01T19:06:12+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-143": {
     "task_id": "TASK-143",
@@ -12637,7 +12751,8 @@
     },
     "task_title": "Implement Visual Scene Editor Subsystem Architecture and Phase 1 MVP",
     "commit_hash": "cc51212e18b2056721af97337c6e01cec92d9d32",
-    "commit_timestamp": "2026-10-02T15:52:33+02:00"
+    "commit_timestamp": "2026-10-02T15:52:33+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-144": {
     "task_id": "TASK-144",
@@ -12751,7 +12866,8 @@
     },
     "task_title": "Actionable Failure Messages for Core Compliance Tests & Dedicated Compliance QA Output Parsing",
     "commit_hash": "1b13faf60fcaad15884e581e8da3602a2c6276f5",
-    "commit_timestamp": "2026-10-02T16:44:58+02:00"
+    "commit_timestamp": "2026-10-02T16:44:58+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-145": {
     "task_id": "TASK-145",
@@ -12865,7 +12981,8 @@
     },
     "task_title": "Provision Arcade 3.x Agent Guide Skill & Dynamic API Inspector",
     "commit_hash": "91329e0c76933357ef2ebd08fd2caa3c82ebd08d",
-    "commit_timestamp": "2026-10-02T17:15:59+02:00"
+    "commit_timestamp": "2026-10-02T17:15:59+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-146": {
     "task_id": "TASK-146",
@@ -12986,7 +13103,8 @@
     },
     "task_title": "Implement Visual Scene Editor Phase 2 (Debug Simulation Mode, Undo/Redo & Layer Visibility)",
     "commit_hash": "82f2517358a62fff228034b69b1b389a8e578334",
-    "commit_timestamp": "2026-10-02T18:45:09+02:00"
+    "commit_timestamp": "2026-10-02T18:45:09+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-149": {
     "task_id": "TASK-149",
@@ -13089,7 +13207,8 @@
     },
     "task_title": "Update Communication and Chat Language Policy for Token Efficiency",
     "commit_hash": "d579c082ef99d10b56cd00c01d5ed6cb2e8eee47",
-    "commit_timestamp": "2026-10-03T06:43:13+02:00"
+    "commit_timestamp": "2026-10-03T06:43:13+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-148": {
     "task_id": "TASK-148",
@@ -13213,7 +13332,8 @@
     },
     "task_title": "Implement Visual Scene Editor Phase 3 (Project Root Context, Asset Alignment & Scene Switcher)",
     "commit_hash": "59758f9944bd2ace0b9c0dfc18180a7d5f7bb984",
-    "commit_timestamp": "2026-10-03T08:57:23+02:00"
+    "commit_timestamp": "2026-10-03T08:57:23+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-151": {
     "task_id": "TASK-151",
@@ -13274,7 +13394,8 @@
     },
     "task_title": "Enforce High-Confidence Action Bias and Anti-Over-Exploration Directive",
     "commit_hash": "4de594664b8ae46a132a7c960a39b7afff9c6b44",
-    "commit_timestamp": "2026-10-03T09:09:48+02:00"
+    "commit_timestamp": "2026-10-03T09:09:48+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-150": {
     "task_id": "TASK-150",
@@ -13391,7 +13512,8 @@
     },
     "task_title": "Refactor Visual Scene Editor UI to arcade.gui System",
     "commit_hash": "fff36d7238221b9434fa8a3045f1c9cc4509f68f",
-    "commit_timestamp": "2026-10-03T09:58:38+02:00"
+    "commit_timestamp": "2026-10-03T09:58:38+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-147": {
     "task_id": "TASK-147",
@@ -13504,7 +13626,8 @@
     },
     "task_title": "Modularize SceneSection by Extracting ParallaxSceneryRenderer and SceneInteractionHandler",
     "commit_hash": "2199a8f4182dbdfcf74070b85c4bf86343127794",
-    "commit_timestamp": "2026-10-03T18:23:42+02:00"
+    "commit_timestamp": "2026-10-03T18:23:42+02:00",
+    "task_type": "REFACTORING"
   },
   "TASK-152": {
     "task_id": "TASK-152",
@@ -13621,7 +13744,8 @@
     },
     "task_title": "Enforce English Language Policy Across All Skills and Migrate Legacy German Templates",
     "commit_hash": "b063f3e32422a4d9a2f0ea8bc932cb6ffacc4fea",
-    "commit_timestamp": "2026-10-03T17:55:28+02:00"
+    "commit_timestamp": "2026-10-03T17:55:28+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-153": {
     "task_id": "TASK-153",
@@ -13729,7 +13853,8 @@
     },
     "task_title": "Provide Headless Arcade GUI Test Fixtures and Expand Arcade 3.x GUI Guidance",
     "commit_hash": "ffbf4ba2d0cd541e91c5fd65263d21de4d44dfb8",
-    "commit_timestamp": "2026-10-03T19:05:17+02:00"
+    "commit_timestamp": "2026-10-03T19:05:17+02:00",
+    "task_type": "FEATURE_IMPLEMENTATION"
   },
   "TASK-156": {
     "task_id": "TASK-156",
@@ -13841,7 +13966,8 @@
     },
     "task_title": "Enforce English Language Policy in AGENTS.md and Interactive Skills",
     "commit_hash": "cd7143c3aa620bd8c0db6de6562f9c21c9d8f8b4",
-    "commit_timestamp": "2026-10-03T19:17:11+02:00"
+    "commit_timestamp": "2026-10-03T19:17:11+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-154": {
     "task_id": "TASK-154",
@@ -13949,7 +14075,8 @@
     },
     "task_title": "Enforce Upfront Module Size Pre-Flight and Decomposition in Task Planning and Review Skills",
     "commit_hash": "1e2d33cd7b09bbbcc7c2f506ba6b5b328cf05244",
-    "commit_timestamp": "2026-10-03T19:30:13+02:00"
+    "commit_timestamp": "2026-10-03T19:30:13+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   },
   "TASK-155": {
     "task_id": "TASK-155",
@@ -14058,6 +14185,7 @@
     },
     "task_title": "Enforce Pre-Write Symbol Verification, Fast Preflight Loops, and Modernize Implementation Skills",
     "commit_hash": "01e7e17102fdfdb5b5a01b3a4759882eaa0ba91f",
-    "commit_timestamp": "2026-10-04T06:59:58+02:00"
+    "commit_timestamp": "2026-10-04T06:59:58+02:00",
+    "task_type": "HARNESS_OPTIMIZATION"
   }
 }

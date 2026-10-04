@@ -30,6 +30,14 @@ python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py
 
 # Save report directly to file:
 python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --recent 5 --output-file docs/engineering/reports/efficiency_audit.md
+
+# Synchronize task efficiency index (JSON & Markdown table):
+python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --sync-table
+
+# Generate interactive visual HTML dashboard:
+python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --dashboard
+# or run the dedicated generator script:
+python .agents/skills/analyze-task-efficiency/scripts/generate_efficiency_dashboard.py
 ```
 
 ---

@@ -3,7 +3,7 @@ id: TASK-123
 title: Implement Standalone AST Code Inspector CLI and Agent Skill
 type: task
 status: in_progress
-task_type: FEATURE_IMPLEMENTATION
+task_type: HARNESS_OPTIMIZATION
 description: Build a standalone developer CLI script (scripts/inspect_ast.py) using Python's AST and Rope to inspect symbol signatures, bodies, call-hierarchies, and references without reading full source files, backed by an agent skill (.agents/skills/inspect-ast/).
 tags: [task, ast, tooling, inspect-ast, token-efficiency, agent-efficiency]
 conversation_id: "f843e116-f4e1-4beb-98fb-42885bc2dfb9"
@@ -18,7 +18,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** FEATURE_IMPLEMENTATION
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Requirement: null
   - Bug Report: null

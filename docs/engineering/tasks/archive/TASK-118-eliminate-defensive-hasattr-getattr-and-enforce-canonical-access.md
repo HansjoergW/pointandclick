@@ -3,7 +3,7 @@ id: TASK-118
 title: Eliminate Defensive hasattr and getattr Calls and Enforce Canonical Access
 type: task
 status: active
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: Eliminate defensive dynamic checks using hasattr and getattr across src/, extend rule CDE-PYT-009 with automated compliance checks, and enforce explicit canonical object contracts.
 tags: [task, refactoring, code-quality, compliance, clean-code, backwards-compatibility]
 conversation_id: "a08546a2-05c9-472c-b856-1d31871ce3e5"
@@ -18,7 +18,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: null
   - Bug Report: null

@@ -17,7 +17,11 @@ Before creating the file, scan both `doc/engineering/tasks/planned/` and `doc/en
 When creating a new task from the template below, fill in the following fields immediately (all task text, descriptions, and criteria must be written strictly in **English**):
 - **Language Directive:** The planning dialogue with the user and the task content must be in **English**, regardless of whether the user prompts in German or English.
 - **Status:** Set to `PLANNED`.
-- **Task Type:** Set to the correct type based on the Work Item (`FEATURE_IMPLEMENTATION`, `BUG_FIX`, or `REFACTORING`).
+- **Task Type:** Set to the correct type based on the Work Item (`DOC-TSK-002`):
+  - `FEATURE_IMPLEMENTATION`: New user-facing gameplay features, narrative systems, or engine capabilities.
+  - `REFACTORING`: Structural enhancement of engine architecture and domain logic (EventBus, Coordinators, Submodules).
+  - `BUG_FIX`: Correcting unintended defects or regressions.
+  - `HARNESS_OPTIMIZATION`: Developer tooling, agent skills, prompt constitutions (`AGENTS.md`), compact QA tooling, or code/test/doc compliance rules designed for agent efficiency and anti-hallucination (even when broad `src/` sweeps are involved).
 - **Requirement / Bug Report Reference:** Link to the relevant source document if available.
 - **Active Guidelines:** Link to `doc/engineering/guidelines/` (must always be populated).
 - **Conversation ID:** Insert the current session's Conversation ID.
@@ -40,7 +44,7 @@ id: TASK-[ID]
 title: [Title]
 type: task
 status: planned
-task_type: FEATURE_IMPLEMENTATION | BUG_FIX | REFACTORING
+task_type: FEATURE_IMPLEMENTATION | BUG_FIX | REFACTORING | HARNESS_OPTIMIZATION
 description: [Brief 1-2 sentence description of the task goal and purpose]
 tags: [task, [slug-keywords]]
 conversation_id: "[Insert Current Conversation ID here]"
@@ -54,7 +58,7 @@ references:
 
 ## metadata
 - **Status:** PLANNED
-- **Task Type:** FEATURE_IMPLEMENTATION | BUG_FIX | REFACTORING
+- **Task Type:** FEATURE_IMPLEMENTATION | BUG_FIX | REFACTORING | HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [Link to doc/product/requirements/...] (Optional, e.g., empty for pure refactorings)
   - Bug Report: [Link to bug description / issue] (Optional)

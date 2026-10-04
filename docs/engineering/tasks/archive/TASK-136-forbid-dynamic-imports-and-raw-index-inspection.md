@@ -3,7 +3,7 @@ id: TASK-136
 title: Enforce Static Import Integrity (No Importlib Cycle Bypasses) and Prevent Raw Index Inspections
 type: task
 status: COMPLETED
-task_type: REFACTORING
+task_type: HARNESS_OPTIMIZATION
 description: Forbid dynamic importlib bypasses used to circumvent circular import detection in framework code, enforce compliance via automated tests, and anchor inspect_ast find usage to prevent token-heavy view_file operations on code_index.json.
 tags: [task, compliance, guidelines, importlib, token-efficiency, inspect-ast, code-index]
 conversation_id: "7453693a-3be6-404c-8a62-726e2fdc84d6"
@@ -18,7 +18,7 @@ references:
 
 ## metadata
 - **Status:** COMPLETED
-- **Task Type:** REFACTORING
+- **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
   - Bug Report: None
