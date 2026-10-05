@@ -1,0 +1,153 @@
+---
+id: REQ-DSN1-SCENE-DESIGNER-PHASE1
+title: "Technical Requirements: Standalone Scene Designer (Phase 1 MVP)"
+type: requirement
+status: approved
+description: Technical requirements specification for the Standalone PySide6 Scene Designer Phase 1 MVP, covering package isolation, desktop shell, QGraphicsView canvas, interactive walkbox and hotspot vertex manipulation, synchronized property inspector, and YAML serialization.
+tags: [requirement, technical, designer, scene-editor, pyside6, qgraphicsview, walkbox, hotspots, pacdesigner]
+prefix: REQ-DSN1
+---
+
+# Technical Requirements: Standalone Scene Designer (Phase 1 MVP)
+
+## Metadata
+- **Status:** APPROVED
+- **Category:** TECHNICAL & FUNCTIONAL
+- **References:**
+  - PRD: [PRD: Standalone Visual Scene Editor (docs/product/prd/scene-editor.md)](../prd/scene-editor.md) (`PRD-EDT-001`, `PRD-EDT-002`, `PRD-EDT-003`, `PRD-EDT-004`)
+  - Architectural Decision Record: [ADR-009: Standalone PySide6 Scene Editor Architecture (docs/product/architecture/adr/ADR-009-scene-editor-pyside6-architecture.md)](../architecture/adr/ADR-009-scene-editor-pyside6-architecture.md)
+  - Domain Glossary: [docs/domain/glossary.md](../../domain/glossary.md) (`Room / Scene`, `Walkbox`, `Hotspot`)
+  - Domain Rules: [docs/domain/domain_rules.md](../../domain/domain_rules.md) (`DR-004`, `DR-005`)
+
+---
+
+## REQ-DSN1-001: Package Architecture, Isolation & Tooling Dependency
+* **Status:** Draft
+* **Type:** Technical / Compliance
+* **References:** `PRD-EDT-004`, `ADR-009`
+* **Technical Description:**
+  The new application must reside in a dedicated top-level package `src/pacdesigner/`. It is completely separated from the game engine runtime `src/pacframework/`.
+  `PySide6` must be added as a dependency in `pyproject.toml` under a dedicated tooling/dev dependency group (or declared package) so that the engine runtime remains lightweight and free of Qt bindings.
+  Static compliance checks must enforce that zero modules under `src/pacframework/` or `demo_game/` import from `pacdesigner`.
+* **Technical Acceptance Criteria:**
+  * [ ] AC-1: All application code lives strictly under `src/pacdesigner/` (`app/`, `canvas/`, `canvas/items/`, `hierarchy/`, `inspector/`, `state/`, `preview/`).
+  * [ ] AC-2: `pyproject.toml` includes `pyside6` in a dedicated `[tool.poetry.group.tools.dependencies]` section and registers `pacdesigner` in `[tool.poetry.packages]`.
+  * [ ] AC-3: A console script `pac-designer` is declared pointing to `pacdesigner.main:main`.
+  * [ ] AC-4: An AST compliance test verifies that no module in `src/pacframework/` imports from `pacdesigner`.
+
+---
+
+## REQ-DSN1-002: Standalone Three-Panel Desktop Application Shell
+* **Status:** Draft
+* **Type:** Functional
+* **References:** `PRD-EDT-001`, `ADR-009`
+* **Technical Description:**
+  `pacdesigner.app.main_window.MainWindow` (inheriting from `PySide6.QtWidgets.QMainWindow`) must provide the primary desktop workspace with a menu bar (`File` with Open, Save, Save As, Exit; `View` with Zoom In, Zoom Out, Reset Zoom, Grid/Overlay toggles), a toolbar with primary actions (Open, Save, Zoom), a left-docked Scene Hierarchy Tree (`QTreeView`), a central interactive 2D Canvas (`QGraphicsView`), and a right-docked Property Inspector panel (`QWidget` / `QScrollArea`).
+  The application must accept a `--scene` / `-s` CLI argument specifying a scene YAML/JSON path to load immediately upon startup.
+* **Technical Acceptance Criteria:**
+  * [ ] AC-1: Launching `poetry run pac-designer` opens the PySide6 main window with the three-panel layout (`Hierarchy`, `Canvas`, `Inspector`) and menu/toolbars.
+  * [ ] AC-2: Launching with `--scene <path_to_room_yaml>` automatically loads and displays the specified scene.
+  * [ ] AC-3: Selecting `File -> Open` opens a native `QFileDialog` filtering for `*.yaml` and `*.json` scene files.
+  * [ ] AC-4: The bottom status bar displays current mouse coordinates in both Viewport pixels and Scene/World coordinates, along with current zoom level and dirty state (`*`).
+
+---
+
+## REQ-DSN1-003: Interactive 2D Canvas with Layer Rendering & Navigation
+* **Status:** Draft
+* **Type:** Functional
+* **References:** `PRD-EDT-002`, `ADR-009`
+* **Technical Description:**
+  `pacdesigner.canvas.scene_canvas_view.SceneCanvasView` (subclassing `QGraphicsView`) and `SceneGraphicsScene` (subclassing `QGraphicsScene`) must render scene visual assets and geometry:
+  1. **Background Layer:** The scene's background image loaded as a `QGraphicsPixmapItem` at coordinate `(0, 0)`.
+  2. **Parallax/Foreground Layers:** Displayed in correct visual stacking order.
+  3. **Canvas Navigation:** Smooth panning via middle-mouse-button drag (or Space + left-mouse drag) and cursor-centered zooming via mouse wheel (bounded between 25% and 800%).
+* **Technical Acceptance Criteria:**
+  * [ ] AC-1: Canvas displays the scene background image loaded from relative or absolute paths.
+  * [ ] AC-2: Middle-click drag pans the viewport smoothly.
+  * [ ] AC-3: Mouse wheel zooms in and out centered on the cursor position without coordinate drift.
+  * [ ] AC-4: Panning and zooming accurately preserve alignment between background graphics and geometric items.
+
+---
+
+## REQ-DSN1-004: Interactive Walkbox Polygon & Vertex Node Manipulation
+* **Status:** Draft
+* **Type:** Functional
+* **References:** `PRD-EDT-002`, `ADR-009`
+* **Technical Description:**
+  `pacdesigner.canvas.items.walkbox_item.WalkboxGraphicsItem` must render the scene's Walkbox polygon with semi-transparent fill and distinct colored boundary lines.
+  Each vertex of the polygon must be represented by an interactive, draggable vertex handle (`QGraphicsEllipseItem`).
+  Authors can click and drag any vertex handle to adjust the polygon shape in real time. Dragging a vertex updates the active document's Walkbox coordinates and flags the document as modified/dirty.
+* **Technical Acceptance Criteria:**
+  * [ ] AC-1: Walkbox polygon is rendered over the background using the coordinates defined in the loaded scene.
+  * [ ] AC-2: Every polygon vertex has an interactive, visual handle.
+  * [ ] AC-3: Dragging a vertex handle with the left mouse button updates the polygon geometry in real-time and reflects the new `(x, y)` coordinate.
+  * [ ] AC-4: Double-clicking an edge adds a new vertex at that position; selecting a vertex and pressing `Delete` removes the vertex (provided $\ge 3$ vertices remain).
+
+---
+
+## REQ-DSN1-005: Interactive Hotspot Outlines & Bounding Box Manipulation
+* **Status:** Draft
+* **Type:** Functional
+* **References:** `PRD-EDT-002`, `ADR-009`
+* **Technical Description:**
+  `pacdesigner.canvas.items.hotspot_item.HotspotGraphicsItem` must render all hotspots defined in the scene. Each hotspot is rendered as an outline (polygon or bounding box) with a subtle text label displaying its ID.
+  Clicking a hotspot selects it (rendering selection bounding handles). Authors can drag the hotspot to reposition it on the canvas, or drag its bounding handles to resize its interaction zone.
+* **Technical Acceptance Criteria:**
+  * [ ] AC-1: All scene hotspots are rendered on the canvas with distinct color outlines and ID labels.
+  * [ ] AC-2: Clicking a hotspot selects it, showing resize/move bounding handles.
+  * [ ] AC-3: Dragging the body of the hotspot moves its entire position and updates all internal vertex/bounding coordinates.
+  * [ ] AC-4: Dragging boundary resize handles updates the dimensions of the hotspot.
+
+---
+
+## REQ-DSN1-006: Scene Hierarchy Tree & Bi-Directional Selection Synchronization
+* **Status:** Draft
+* **Type:** Functional
+* **References:** `PRD-EDT-001`, `PRD-EDT-003`, `ADR-009`
+* **Technical Description:**
+  `pacdesigner.hierarchy.scene_tree_view.SceneTreeView` and its model (`SceneTreeModel`) must represent the structural components of the scene:
+  - Root: Scene ID
+    - Scenery (Background, Foreground layers, sprites)
+    - Navigation (Walkbox)
+    - Hotspots (List of hotspot IDs)
+    - Player Setup (Start point, Entrances)
+  Selection must be strictly bi-directional: selecting an item in the tree highlights and selects its item on the Canvas; clicking an item on the Canvas selects the corresponding node in the Tree.
+* **Technical Acceptance Criteria:**
+  * [ ] AC-1: Tree populates with all entities present in the loaded scene.
+  * [ ] AC-2: Selecting "Walkbox" in the tree selects the Walkbox item on the canvas and highlights its vertex handles.
+  * [ ] AC-3: Selecting a hotspot in the tree focuses and highlights that hotspot on the canvas.
+  * [ ] AC-4: Clicking a hotspot or walkbox on the canvas immediately updates the selected item in the Scene Tree.
+
+---
+
+## REQ-DSN1-007: Property Inspector Panel
+* **Status:** Draft
+* **Type:** Functional
+* **References:** `PRD-EDT-001`, `PRD-EDT-003`, `ADR-009`
+* **Technical Description:**
+  `pacdesigner.inspector.inspector_panel.InspectorPanel` dynamically displays and edits the properties of the currently selected scene entity:
+  - **Walkbox Selected:** Shows name, vertex count, and a list of numeric coordinate pairs `[x, y]` with spinners. Editing a spinner updates the canvas vertex immediately.
+  - **Hotspot Selected:** Shows ID, Name (localized string key), Walk-to point `[x, y]`, Cursor type (dropdown: `default`, `look`, `use`, `door`, `talk`), Target scene (if door), and Actions mapping.
+  - **Scene Metadata Selected:** Shows scene ID, background image path, dimensions, audio tracks.
+* **Technical Acceptance Criteria:**
+  * [ ] AC-1: Selecting an entity populates the Property Inspector with its typed attributes.
+  * [ ] AC-2: Changing numeric values in the inspector immediately repositions the corresponding graphic element on the canvas.
+  * [ ] AC-3: Updating text fields (e.g. Hotspot ID or Name) updates the tree and label on the canvas.
+
+---
+
+## REQ-DSN1-008: Schema-Compliant YAML Load & Save Preservation
+* **Status:** Draft
+* **Type:** Functional / Reliability
+* **References:** `PRD-EDT-001`, `PRD-EDT-004`, `DR-005`
+* **Technical Description:**
+  `pacdesigner.state.scene_io.SceneIO` must handle loading and saving scene YAML/JSON using `pacframework`'s canonical schema definitions and PyYAML.
+  Saving must strictly preserve:
+  1. The canonical YAML structure conforming to `data/schemas/scene.schema.json`.
+  2. The mandatory compact flow sequence format for all 2D coordinates (`[<x>, <y>]` or `- [<x>, <y>]`), strictly avoiding multi-line sequence syntax.
+  3. Dirty flag clearing and visual update on save.
+* **Technical Acceptance Criteria:**
+  * [ ] AC-1: Saving a modified scene produces valid YAML matching `scene.schema.json`.
+  * [ ] AC-2: All coordinate pairs in the output file format as compact flow sequences `[<x>, <y>]`.
+  * [ ] AC-3: Saving clears the dirty flag `(*)` in the main window title and status bar.
+  * [ ] AC-4: Re-opening the saved YAML in `pacframework` or running the demo game loads the edited scene without schema or runtime validation errors.

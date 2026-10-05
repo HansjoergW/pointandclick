@@ -1,0 +1,148 @@
+---
+id: PRD-EDT
+title: "PRD: Standalone Visual Scene Editor"
+type: prd
+status: approved
+description: "Business and product requirements for the standalone PySide6-based Point & Click Visual Scene Editor"
+tags: [prd, product, scene-editor, authoring-tool, pyside6, qgraphicsview, walkbox, hotspot]
+prefix: PRD-EDT
+---
+
+# PRD: Standalone Visual Scene Editor
+
+## Overview & Vision
+The Visual Scene Editor provides game authors with an interactive desktop tool to create, configure, inspect, and fine-tune Point & Click Adventure scenes (`room_*.yaml` / `*.json`).
+
+Following [ADR-009](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/adr/ADR-009-scene-editor-pyside6-architecture.md), the editor is developed as a standalone desktop application based on **PySide6** and **`QGraphicsView`**. It replaces the legacy in-game Arcade GUI editor (`src/pacframework/editor/`), which will be completely removed once this tool reaches MVP feature parity.
+
+---
+
+## Phased Delivery Roadmap
+
+```mermaid
+graph TD
+    P1["Phase 1 (MVP): Core Desktop Shell & Direct Visual Canvas Editing"]
+    P2["Phase 2: Subprocess Game Preview & Simulation Context Launcher"]
+    P3["Phase 3: Scene Creation, Component Mutation & Dynamic Registries"]
+    P4["Phase 4: Legacy Deprecation & Full Removal of pacframework.editor"]
+    P5["Phase 5: LPC Sprite Creator Integration & Asset Browser"]
+
+    P1 --> P2 --> P3 --> P4 --> P5
+```
+
+- **Phase 1 (MVP - Fast Value):**
+  - Launchable PySide6 application shell in dedicated top-level package (`src/pacdesigner/`).
+  - Three-panel layout: Scene Hierarchy Tree (`QTreeView`), Interactive 2D Canvas (`QGraphicsView`), and Property Inspector.
+  - Load existing scene YAML/JSON.
+  - Interactive mouse editing of existing **Walkboxes** (dragging polygon vertex nodes, moving points) and **Hotspots** (dragging bounding rectangles/polygons).
+  - Synchronized selection between Tree, Canvas, and Inspector.
+  - Save scene back to YAML preserving canonical coordinate flow format (`[<x>, <y>]`).
+- **Phase 2 (Subprocess Game Preview):**
+  - 1-Click Game Preview (`F5` / Play button) launching the actual game in a child process with temporary scene overrides.
+  - State injection setup (initial Ink flags, inventory items).
+- **Phase 3 (Creation & Mutation):**
+  - Add/delete new Hotspots, Walkboxes, Entrances, Waypoints, and Scenery objects.
+  - Dynamic registry component inspection.
+  - Multi-level Undo/Redo stack.
+- **Phase 4 (Legacy Deprecation & Cleanup):**
+  - Verify complete feature parity against legacy editor.
+  - Remove `src/pacframework/editor/` entirely from the framework core.
+  - Update CLI (`pac editor scene`) to point directly to `pacdesigner`.
+- **Phase 5 (Sprite Creator & Advanced Tooling):**
+  - LPC character layer assembly and animation preview inside `pacdesigner.sprite_creator`.
+  - Grid snap, audio emitter radius gizmos, and asset browser.
+
+---
+
+## Target Package Architecture (`src/pacdesigner/`)
+
+The authoring suite lives in a new top-level package **`pacdesigner`**, completely decoupled from `pacframework`'s runtime display loop:
+
+```
+src/pacdesigner/
+├── __init__.py
+├── main.py                     # Application entry point (QApplication setup, theme, CLI args)
+├── app/                        # Main Window & Application Shell
+│   ├── __init__.py
+│   ├── main_window.py          # QMainWindow hosting Tree, Canvas, Inspector, Menus
+│   ├── actions.py              # Global actions (Save, Undo, Redo, Run Preview F5)
+│   └── layout_manager.py       # Docking & layout state persistence (QDockWidget / QSplitter)
+├── canvas/                     # 2D Visual Scene Viewport (QGraphicsView & Scene Graph)
+│   ├── __init__.py
+│   ├── scene_canvas_view.py    # Custom QGraphicsView (pan, zoom, coordinate mapping)
+│   ├── scene_graphics_scene.py # QGraphicsScene managing layers, backgrounds & items
+│   ├── items/                  # Visual QGraphicsItem representations
+│   │   ├── __init__.py
+│   │   ├── walkbox_item.py     # Interactive Walkbox polygon & vertex draggable handles
+│   │   ├── hotspot_item.py     # Hotspot bounding polygon / rectangle item
+│   │   ├── entrance_item.py    # Entrance marker with direction arrow
+│   │   └── waypoint_item.py    # Waypoint node & path connector
+│   └── overlays/               # Visual grid, guide lines & visibility toggles
+│       ├── __init__.py
+│       └── grid_overlay.py
+├── hierarchy/                  # Scene Component Tree (QTreeView & Models)
+│   ├── __init__.py
+│   ├── scene_tree_view.py      # QTreeView with filtering & context menus
+│   └── scene_tree_model.py     # QAbstractItemModel mapping scene entities
+├── inspector/                  # Dynamic Property Inspector (Right Panel)
+│   ├── __init__.py
+│   ├── inspector_panel.py      # Main container hosting dynamic forms based on selection
+│   ├── walkbox_inspector.py    # Dedicated editor for walkbox vertices & properties
+│   ├── hotspot_inspector.py    # Dedicated editor for hotspot actions, target, cursor
+│   └── widgets/                # Reusable form widgets (coordinate spinner, color picker, etc.)
+├── state/                      # In-Memory Document State, IO & History
+│   ├── __init__.py
+│   ├── document_context.py     # Active Scene document, dirty flags, selection model
+│   ├── scene_io.py             # Load/Save YAML/JSON using pacframework Pydantic schemas
+│   └── undo_stack.py           # QUndoStack and QUndoCommand wrappers
+└── preview/                    # In-Engine Game Simulation Launcher
+    ├── __init__.py
+    └── subprocess_runner.py    # Spawns game preview child process (F5) with state injection
+```
+
+### Architectural Dependency Rules:
+1. **One-Way Dependency:** `pacdesigner` may import canonical data models, schemas, and serialization utilities from `pacframework.core.scene.models`.
+2. **No Reverse Imports:** `pacframework` must NEVER import anything from `pacdesigner`.
+3. **Legacy Isolation:** `pacdesigner` is completely independent of `src/pacframework/editor/`, allowing safe side-by-side execution until Phase 4 removal.
+
+---
+
+## PRD Entries
+
+## PRD-EDT-001: Standalone Three-Panel Desktop Application Shell
+* **Status:** Draft
+* **Business Goal:** Provide a desktop authoring interface that displays the entire scene state in a standard, dockable, three-panel layout (Hierarchy Tree, 2D Viewport Canvas, and Property Inspector) with file load/save capabilities.
+* **Acceptance Criteria:**
+  * [ ] The editor launches as a standalone PySide6 desktop application via CLI or script.
+  * [ ] The layout contains a Menu/Toolbar at the top, a Scene Hierarchy Tree on the left, an interactive 2D Canvas in the center, and a Property Inspector on the right.
+  * [ ] The author can open any valid scene YAML/JSON file from the file system.
+  * [ ] The author can save modifications back to disk, strictly preserving schema validity and flow sequence coordinate formatting (`[<x>, <y>]`).
+
+## PRD-EDT-002: Interactive 2D Scene Canvas for Walkboxes and Hotspots
+* **Status:** Draft
+* **Business Goal:** Allow authors to visually inspect and manipulate scene spatial geometry directly in a 2D canvas with mouse drag-and-drop instead of manually editing raw numeric coordinates.
+* **Acceptance Criteria:**
+  * [ ] The canvas renders the scene background image and parallax layers in correct Z-order.
+  * [ ] The canvas renders the active Walkbox polygon with distinct vertex nodes and boundary lines.
+  * [ ] Authors can click and drag individual Walkbox vertices using the mouse to reshape the walkable area in real time.
+  * [ ] The canvas renders all Hotspots as labeled outlines (polygons or bounding rectangles).
+  * [ ] Authors can select and drag Hotspot boundaries or reposition them on the canvas.
+  * [ ] Canvas supports smooth panning and zooming with mouse wheel / middle click.
+
+## PRD-EDT-003: Bi-Directional Synchronized Selection & Property Inspector
+* **Status:** Draft
+* **Business Goal:** Ensure immediate visual feedback and editing ergonomics by tightly synchronizing selection across the Hierarchy Tree, Canvas, and Property Inspector.
+* **Acceptance Criteria:**
+  * [ ] Selecting an entity (Walkbox, Hotspot, Scenery) in the Scene Tree immediately highlights it on the Canvas and displays its attributes in the Property Inspector.
+  * [ ] Clicking an entity on the Canvas immediately highlights the corresponding node in the Scene Tree and updates the Property Inspector.
+  * [ ] Modifying coordinate values or names in the Property Inspector instantly updates the visual representation on the Canvas.
+  * [ ] Moving vertices on the Canvas instantly updates the numeric values in the Property Inspector.
+
+## PRD-EDT-004: Independent Package Isolation and Legacy Deprecation Path
+* **Status:** Draft
+* **Business Goal:** Build the new editor in an isolated authoring package (`src/pactools/editor/`) so it can be developed and validated in parallel with zero impact on runtime engine stability, followed by the complete removal of the legacy Arcade GUI editor package (`src/pacframework/editor/`).
+* **Acceptance Criteria:**
+  * [ ] The new editor code resides outside `src/pacframework/` in `src/pactools/editor/`.
+  * [ ] PySide6 dependencies are isolated to a tooling dependency group in `pyproject.toml` and do not leak into engine runtime distributions.
+  * [ ] Existing serialization and geometric conversion utilities are cleanly reused.
+  * [ ] A defined milestone triggers the complete deletion of `src/pacframework/editor/` once the PySide6 MVP achieves parity for scene editing.
