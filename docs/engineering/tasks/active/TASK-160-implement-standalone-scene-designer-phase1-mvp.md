@@ -145,7 +145,7 @@ Implement the Phase 1 MVP of the standalone Point & Click Scene Designer (`pacde
   - [NEW] `.agents/skills/pyside6-guide/SKILL.md`
   - [NEW] `.agents/skills/pyside6-guide/scripts/inspect_pyside6.py`
   - [NEW] `docs/engineering/guidelines/architecture/designer_architecture_guideline.md`
-- [ ] **Component: pacdesigner.state (WP1)**
+- [x] **Component: pacdesigner.state (WP1)**
   - [NEW] `src/pacdesigner/state/document_context.py`
   - [NEW] `src/pacdesigner/state/scene_io.py`
 - [ ] **Component: pacdesigner.canvas (WP2)**
@@ -169,7 +169,7 @@ Implement the Phase 1 MVP of the standalone Point & Click Scene Designer (`pacde
 - [x] **Shared Test Fixtures & Compliance (WP0)**
   - [NEW] `tests/designer/conftest.py`
   - [NEW] `tests/compliance/architecture/test_designer_layer_isolation.py`
-- [ ] **State & IO Tests (WP1)**
+- [x] **State & IO Tests (WP1)**
   - [NEW] `tests/designer/test_scene_io.py`
   - [NEW] `tests/designer/test_document_context.py`
 - [ ] **Canvas & Item Tests (WP2)**
