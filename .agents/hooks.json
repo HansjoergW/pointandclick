@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python scripts/loop_detector.py",
+            "command": "python -c \"import sys, os, runpy; p = 'scripts/loop_detector.py' if os.path.exists('scripts/loop_detector.py') else '../scripts/loop_detector.py'; runpy.run_path(p, run_name='__main__')\"",
             "timeout": 5
           }
         ]

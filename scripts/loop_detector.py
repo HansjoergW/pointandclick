@@ -25,12 +25,21 @@ EDIT_TOOL_NAMES = {
 }
 
 
-def _get_history_file(*, conversation_id: str, base_dir: Path | None = None) -> Path:
+def _get_history_file(
+    *,
+    conversation_id: str,
+    base_dir: Path | None = None,
+    workspace_paths: list[str] | None = None,
+) -> Path:
     """Determine transient history file path for a given conversation ID."""
     if base_dir is not None:
         root = base_dir
     elif os.environ.get("TOOL_HISTORY_DIR"):
         root = Path(os.environ["TOOL_HISTORY_DIR"])
+    elif workspace_paths and len(workspace_paths) > 0:
+        root = Path(workspace_paths[0]) / "build"
+    elif Path.cwd().name == ".agents":
+        root = Path.cwd().parent / "build"
     else:
         root = Path.cwd() / "build"
     root.mkdir(parents=True, exist_ok=True)
@@ -99,7 +108,15 @@ def evaluate_tool_call(
         args = {}
 
     conversation_id = str(payload.get("conversationId", "default"))
-    hist_path = history_file if history_file is not None else _get_history_file(conversation_id=conversation_id)
+    workspace_paths = payload.get("workspacePaths")
+    if not isinstance(workspace_paths, list):
+        workspace_paths = None
+
+    hist_path = (
+        history_file
+        if history_file is not None
+        else _get_history_file(conversation_id=conversation_id, workspace_paths=workspace_paths)
+    )
 
     # 1. If an edit tool is invoked, reset or clear repetition history
     if tool_name in EDIT_TOOL_NAMES:
