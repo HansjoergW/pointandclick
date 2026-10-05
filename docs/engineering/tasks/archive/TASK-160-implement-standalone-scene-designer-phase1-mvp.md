@@ -2,7 +2,7 @@
 id: TASK-160
 title: Implement Standalone Scene Designer Phase 1 MVP (PySide6 Desktop Shell, Canvas & Direct Editing)
 type: task
-status: planned
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: Build the standalone PySide6-based Point & Click Scene Designer (pacdesigner) Phase 1 MVP featuring a 3-panel desktop layout, QGraphicsView canvas with interactive walkbox and hotspot vertex manipulation, synchronized property inspector, and schema-compliant YAML serialization.
 tags: [task, designer, pacdesigner, scene-editor, pyside6, qgraphicsview, walkbox, hotspot, phase1-mvp]
@@ -16,7 +16,7 @@ references:
 # TASK-160: Implement Standalone Scene Designer Phase 1 MVP (PySide6 Desktop Shell, Canvas & Direct Editing)
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [REQ-DSN1-scene-designer-phase1.md](../../../product/requirements/REQ-DSN1-scene-designer-phase1.md)
@@ -133,53 +133,53 @@ Implement the Phase 1 MVP of the standalone Point & Click Scene Designer (`pacde
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Dependency & Packaging**
+- [x] **Component: Dependency & Packaging**
   - [MODIFY] `pyproject.toml`
-- [ ] **Component: Skills & Guidelines (WP0)**
+- [x] **Component: Skills & Guidelines (WP0)**
   - [NEW] `.agents/skills/pyside6-guide/SKILL.md`
   - [NEW] `.agents/skills/pyside6-guide/scripts/inspect_pyside6.py`
   - [NEW] `docs/engineering/guidelines/architecture/designer_architecture_guideline.md`
-- [ ] **Component: pacdesigner.state (WP1)**
+- [x] **Component: pacdesigner.state (WP1)**
   - [NEW] `src/pacdesigner/state/document_context.py`
   - [NEW] `src/pacdesigner/state/scene_io.py`
-- [ ] **Component: pacdesigner.canvas (WP2)**
+- [x] **Component: pacdesigner.canvas (WP2)**
   - [NEW] `src/pacdesigner/canvas/scene_canvas_view.py`
   - [NEW] `src/pacdesigner/canvas/scene_graphics_scene.py`
   - [NEW] `src/pacdesigner/canvas/items/walkbox_item.py`
   - [NEW] `src/pacdesigner/canvas/items/hotspot_item.py`
-- [ ] **Component: pacdesigner.hierarchy (WP3)**
+- [x] **Component: pacdesigner.hierarchy (WP3)**
   - [NEW] `src/pacdesigner/hierarchy/scene_tree_model.py`
   - [NEW] `src/pacdesigner/hierarchy/scene_tree_view.py`
-- [ ] **Component: pacdesigner.inspector (WP3)**
+- [x] **Component: pacdesigner.inspector (WP3)**
   - [NEW] `src/pacdesigner/inspector/inspector_panel.py`
   - [NEW] `src/pacdesigner/inspector/walkbox_inspector.py`
   - [NEW] `src/pacdesigner/inspector/hotspot_inspector.py`
-- [ ] **Component: pacdesigner.app & main (WP4)**
+- [x] **Component: pacdesigner.app & main (WP4)**
   - [NEW] `src/pacdesigner/app/main_window.py`
   - [NEW] `src/pacdesigner/app/layout_manager.py`
   - [NEW] `src/pacdesigner/main.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Shared Test Fixtures & Compliance (WP0)**
+- [x] **Shared Test Fixtures & Compliance (WP0)**
   - [NEW] `tests/designer/conftest.py`
   - [NEW] `tests/compliance/architecture/test_designer_layer_isolation.py`
-- [ ] **State & IO Tests (WP1)**
+- [x] **State & IO Tests (WP1)**
   - [NEW] `tests/designer/test_scene_io.py`
   - [NEW] `tests/designer/test_document_context.py`
-- [ ] **Canvas & Item Tests (WP2)**
+- [x] **Canvas & Item Tests (WP2)**
   - [NEW] `tests/designer/test_walkbox_item.py`
   - [NEW] `tests/designer/test_hotspot_item.py`
   - [NEW] `tests/designer/test_canvas_view.py`
-- [ ] **Tree & Inspector Tests (WP3)**
+- [x] **Tree & Inspector Tests (WP3)**
   - [NEW] `tests/designer/test_scene_tree.py`
   - [NEW] `tests/designer/test_inspector.py`
-- [ ] **MainWindow & Integration Tests (WP4)**
+- [x] **MainWindow & Integration Tests (WP4)**
   - [NEW] `tests/designer/test_main_window.py`
 
 ### 3. Execution Log / Notes
@@ -189,18 +189,37 @@ Implement the Phase 1 MVP of the standalone Point & Click Scene Designer (`pacde
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/designer/`
-- [ ] **Compliance Tests:** `poetry run pytest tests/compliance/architecture/test_designer_layer_isolation.py`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py --preflight`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/designer/` (19 passed)
+- [x] **Compliance Tests:** `poetry run pytest tests/compliance/architecture/test_designer_layer_isolation.py` (Passed)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py --preflight` (Passed)
+- [x] **Full QA Suite:** `poetry run python run_qa.py` (All checks passed, 115.97s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected (`pacframework` never imports `pacdesigner`).
-- [ ] Test coverage meets the framework's threshold requirements (>90%).
+- [x] Layer boundaries are respected (`pacframework` never imports `pacdesigner`).
+- [x] Test coverage meets the framework's threshold requirements (>90% overall, 94% achieved, all modules $\ge 80\%$).
 
 ### 3. Test & Verification Output
-```bash
-# Output from successful test runs
+```
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  SUMMARY (115.97s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework) (602 passed, 94% coverage)
+  [PASS]  Pytest Compliance (Framework) (77 passed)
+  [PASS]  Pytest Repository Scripts (17 passed)
+  [PASS]  Pytest Agent Skills (11 passed)
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

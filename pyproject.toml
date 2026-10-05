@@ -3,7 +3,7 @@ name = "pacframework"
 version = "0.1.0"
 description = "A data-driven Point & Click Adventure Engine — Python (Arcade) + Ink + JSON"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.15"
 license = { text = "MIT" }
 
 dependencies = [
@@ -17,11 +17,20 @@ dependencies = [
 
 [project.scripts]
 pac = "pacframework.cli.main:main"
+pac-designer = "pacdesigner.main:main"
 
 [tool.poetry]
 packages = [
     { include = "pacframework", from = "src" },
+    { include = "pacdesigner", from = "src" },
 ]
+
+[tool.poetry.group.tools]
+optional = false
+
+[tool.poetry.group.tools.dependencies]
+pyside6 = ">=6.10.1,<7.0.0"
+pytest-qt = "^4.4.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = ">=8.0"

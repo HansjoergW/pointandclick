@@ -1,0 +1,74 @@
+"""Unit tests for InspectorPanel, WalkboxInspector, and HotspotInspector."""
+
+from pacdesigner.inspector.hotspot_inspector import HotspotInspector
+from pacdesigner.inspector.inspector_panel import InspectorPanel
+from pacdesigner.inspector.walkbox_inspector import WalkboxInspector
+from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.interactions.models import HotspotModel
+from pacframework.core.navigation.geometry import Point
+
+
+def test_walkbox_inspector_spinners(qapp: object) -> None:
+    """Verify WalkboxInspector updates document context when spinner changes."""
+    ctx = DocumentContext()
+    inspector = WalkboxInspector(context=ctx)
+
+    assert len(inspector._spinners) == 4
+
+    # Change spinner value
+    x_spin, _ = inspector._spinners[0]
+    x_spin.setValue(150.0)
+
+    assert ctx.is_dirty
+    assert ctx.scene.player.walkbox.vertices[0].x == 150.0
+
+
+def test_hotspot_inspector_fields(qapp: object) -> None:
+    """Verify HotspotInspector updates hotspot properties."""
+    ctx = DocumentContext()
+    ctx.scene.hotspots.append(
+        HotspotModel(
+            id="hs_safe",
+            name="Old Safe",
+            walk_to=Point(x=200, y=100),
+            actions={},
+        )
+    )
+    inspector = HotspotInspector(hotspot_id="hs_safe", context=ctx)
+
+    inspector._name_edit.setText("Cracked Safe")
+    inspector._name_edit.textEdited.emit("Cracked Safe")
+
+    assert ctx.is_dirty
+    hs = ctx.get_hotspot(hotspot_id="hs_safe")
+    assert hs is not None
+    assert hs.name == "Cracked Safe"
+
+
+def test_inspector_panel_switching(qapp: object) -> None:
+    """Verify InspectorPanel switches editor widgets on context selection."""
+    ctx = DocumentContext()
+    ctx.scene.hotspots.append(
+        HotspotModel(
+            id="hs_lamp",
+            name="Desk Lamp",
+            walk_to=Point(x=10, y=10),
+            actions={},
+        )
+    )
+    panel = InspectorPanel(context=ctx)
+
+    # Initially empty/placeholder
+    assert not isinstance(panel._current_widget, (WalkboxInspector, HotspotInspector))
+
+    # Select walkbox
+    ctx.set_selection(item_id="walkbox")
+    assert isinstance(panel._current_widget, WalkboxInspector)
+
+    # Select hotspot
+    ctx.set_selection(item_id="hs_lamp")
+    assert isinstance(panel._current_widget, HotspotInspector)
+
+    # Deselect
+    ctx.set_selection(item_id=None)
+    assert not isinstance(panel._current_widget, (WalkboxInspector, HotspotInspector))
