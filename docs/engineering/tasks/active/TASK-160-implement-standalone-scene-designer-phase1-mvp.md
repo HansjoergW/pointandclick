@@ -160,7 +160,7 @@ Implement the Phase 1 MVP of the standalone Point & Click Scene Designer (`pacde
   - [NEW] `src/pacdesigner/inspector/inspector_panel.py`
   - [NEW] `src/pacdesigner/inspector/walkbox_inspector.py`
   - [NEW] `src/pacdesigner/inspector/hotspot_inspector.py`
-- [ ] **Component: pacdesigner.app & main (WP4)**
+- [x] **Component: pacdesigner.app & main (WP4)**
   - [NEW] `src/pacdesigner/app/main_window.py`
   - [NEW] `src/pacdesigner/app/layout_manager.py`
   - [NEW] `src/pacdesigner/main.py`
@@ -179,7 +179,7 @@ Implement the Phase 1 MVP of the standalone Point & Click Scene Designer (`pacde
 - [x] **Tree & Inspector Tests (WP3)**
   - [NEW] `tests/designer/test_scene_tree.py`
   - [NEW] `tests/designer/test_inspector.py`
-- [ ] **MainWindow & Integration Tests (WP4)**
+- [x] **MainWindow & Integration Tests (WP4)**
   - [NEW] `tests/designer/test_main_window.py`
 
 ### 3. Execution Log / Notes
