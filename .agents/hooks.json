@@ -3,11 +3,11 @@
     "enabled": true,
     "PreToolUse": [
       {
-        "matcher": "view_file|run_command",
+        "matcher": "run_command|view_file",
         "hooks": [
           {
             "type": "command",
-            "command": "python -c \"import sys, os, runpy; p = 'scripts/loop_detector.py' if os.path.exists('scripts/loop_detector.py') else '../scripts/loop_detector.py'; runpy.run_path(p, run_name='__main__')\"",
+            "command": "python ../scripts/loop_detector.py",
             "timeout": 5
           }
         ]
