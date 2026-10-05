@@ -33,10 +33,10 @@ def get_imports_from_file(file_path: Path) -> list[str]:
 @pytest.mark.compliance("ARC-LAY-001-C-02")
 def test_framework_root_cleanliness() -> None:
     """Verifies that framework root contains only engine code, schemas, and tests with no demo game assets."""
-    # 1. Verify src/ contains ONLY pacframework
+    # 1. Verify src/ contains ONLY pacframework and pacdesigner
     src_subdirs = [p.name for p in SRC_DIR.iterdir() if p.is_dir() and p.name != "__pycache__"]
-    assert src_subdirs == ["pacframework"], (
-        f"Framework root src/ must only contain 'pacframework', found: {src_subdirs}"
+    assert set(src_subdirs).issubset({"pacframework", "pacdesigner"}), (
+        f"Framework root src/ must only contain 'pacframework' and 'pacdesigner', found: {src_subdirs}"
     )
 
     # 2. Verify data/ contains ONLY schemas/
@@ -85,6 +85,7 @@ def test_framework_tests_do_not_reference_demo_game() -> None:
             "test_layers_dependencies.py",
             "test_tasks.py",
             "test_guideline_coverage.py",
+            "test_designer_layer_isolation.py",
         ):
             continue
 

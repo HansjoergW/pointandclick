@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-04T15:56:50.507990+00:00",
+  "generated_at": "2026-10-05T15:50:15.767863+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -12,6 +12,17 @@
       "test_cases": [
         "test_codebase_index_file_exists",
         "test_codebase_index_synchronized_with_disk"
+      ]
+    },
+    "tests/compliance/architecture/test_designer_layer_isolation.py": {
+      "summary": "Compliance test ensuring pacframework and demo_game never import from pacdesigner.",
+      "category": "compliance",
+      "hash": "sha256:d725559aa73a2624f4dd65465cecac4584a2a832e32e7632dbee40e9da3e8f74",
+      "compliance_rules": [
+        "DES-ARC-001"
+      ],
+      "test_cases": [
+        "test_pacframework_never_imports_pacdesigner"
       ]
     },
     "tests/compliance/architecture/test_event_driven_architecture.py": {
@@ -49,7 +60,7 @@
     "tests/compliance/architecture/test_layers_cleanliness.py": {
       "summary": "Compliance tests for framework root cleanliness and game isolation (ARC-LAY-001, ARC-LAY-002, ARC-LAY-003).",
       "category": "compliance",
-      "hash": "sha256:892a56ac70f587ef53ec0f299cf8e5e656e7fc3f00d9be9c156d1cbaf919aa62",
+      "hash": "sha256:c452a15b3b14251e5afda274c43a84cfd6b832b3ce71c40561ecc900d6eb567d",
       "compliance_rules": [
         "ARC-LAY-001-C-02",
         "ARC-LAY-002-C-01",
@@ -197,7 +208,7 @@
     "tests/compliance/code/test_keyword_only_calls.py": {
       "summary": "Compliance tests for keyword-only argument invocations across the codebase.",
       "category": "compliance",
-      "hash": "sha256:970696b8a5a1e4d0e4f3a193cfbb32f207889858d74c209d2625ef32322a6be6",
+      "hash": "sha256:74d513300d3b85c9922ccca269803d35207654132d02b0606abb39d2196f8139",
       "compliance_rules": [
         "CDE-PYT-007-C-02"
       ],
@@ -469,6 +480,89 @@
         "test_pyright_configuration_present",
         "test_ruff_format_configuration",
         "test_ruff_lint_configuration_enforces_guideline_rules"
+      ]
+    },
+    "tests/designer/test_canvas_view.py": {
+      "summary": "Unit tests for SceneCanvasView and SceneGraphicsScene.",
+      "category": "designer",
+      "hash": "sha256:2bfff0da442e45c42afe45c8ed70b05137ba261eeffe582065df952fa41a8865",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_scene_canvas_view_navigation",
+        "test_scene_canvas_view_panning",
+        "test_scene_graphics_scene_synchronization"
+      ]
+    },
+    "tests/designer/test_document_context.py": {
+      "summary": "Tests for DocumentContext state management and event subscriptions.",
+      "category": "designer",
+      "hash": "sha256:08cd5e69c08b42aafe141cd16a0222049a62cc88c7b6ded71e194108ddab9572",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_document_context_initialization",
+        "test_document_context_mutations",
+        "test_document_context_selection"
+      ]
+    },
+    "tests/designer/test_hotspot_item.py": {
+      "summary": "Unit tests for HotspotGraphicsItem.",
+      "category": "designer",
+      "hash": "sha256:9d73bb2b6b132443c5bf8beef9e0b56429f7b9143153a4e6930e72d74b090ac9",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_hotspot_graphics_item_interaction"
+      ]
+    },
+    "tests/designer/test_inspector.py": {
+      "summary": "Unit tests for InspectorPanel, WalkboxInspector, and HotspotInspector.",
+      "category": "designer",
+      "hash": "sha256:787614c1d4075ab3f02cad1ee5cc54df80461e1a557b479654c34319801e8fbf",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_hotspot_inspector_fields",
+        "test_inspector_panel_switching",
+        "test_walkbox_inspector_spinners"
+      ]
+    },
+    "tests/designer/test_main_window.py": {
+      "summary": "Unit tests for MainWindow and application shell wiring.",
+      "category": "designer",
+      "hash": "sha256:815f0580dfaa5d700bca94e9446645239c177648dfd3b7306473843fbbab38cd",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_main_window_initialization",
+        "test_main_window_save_action",
+        "test_main_window_title_dirty_update",
+        "test_pacdesigner_main_cli"
+      ]
+    },
+    "tests/designer/test_scene_io.py": {
+      "summary": "Tests for SceneIO YAML serialization and coordinate formatting.",
+      "category": "designer",
+      "hash": "sha256:c1324aa34df643aca59a6d535eb5fb8d032ebcde5a24b5f6688b2c7a69c71bcf",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_create_empty_scene",
+        "test_scene_to_dict_flow_coordinates"
+      ]
+    },
+    "tests/designer/test_scene_tree.py": {
+      "summary": "Unit tests for SceneTreeModel and SceneTreeView.",
+      "category": "designer",
+      "hash": "sha256:d7e1d178c629b487425cf40d2beed4da5035cbb5c832fbe3243aa7ebe0f24123",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_scene_tree_model_structure",
+        "test_scene_tree_view_sync"
+      ]
+    },
+    "tests/designer/test_walkbox_item.py": {
+      "summary": "Unit tests for WalkboxGraphicsItem and VertexHandleItem.",
+      "category": "designer",
+      "hash": "sha256:647128e52ea94586ec4682d6d255924c3263029529db8fc679e8aa69681d7ca5",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_walkbox_graphics_item_handles"
       ]
     },
     "tests/functional/core/navigation/test_pathfinding_edge_cases.py": {

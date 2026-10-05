@@ -524,6 +524,7 @@ def main() -> None:
                         "-m",
                         "pytest",
                         "tests/functional/",
+                        "tests/designer/",
                         "-v",
                         "--tb=short",
                         "--cov=src",
