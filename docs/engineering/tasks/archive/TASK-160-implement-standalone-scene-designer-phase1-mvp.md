@@ -2,7 +2,7 @@
 id: TASK-160
 title: Implement Standalone Scene Designer Phase 1 MVP (PySide6 Desktop Shell, Canvas & Direct Editing)
 type: task
-status: in_progress
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: Build the standalone PySide6-based Point & Click Scene Designer (pacdesigner) Phase 1 MVP featuring a 3-panel desktop layout, QGraphicsView canvas with interactive walkbox and hotspot vertex manipulation, synchronized property inspector, and schema-compliant YAML serialization.
 tags: [task, designer, pacdesigner, scene-editor, pyside6, qgraphicsview, walkbox, hotspot, phase1-mvp]
@@ -16,7 +16,7 @@ references:
 # TASK-160: Implement Standalone Scene Designer Phase 1 MVP (PySide6 Desktop Shell, Canvas & Direct Editing)
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [REQ-DSN1-scene-designer-phase1.md](../../../product/requirements/REQ-DSN1-scene-designer-phase1.md)
