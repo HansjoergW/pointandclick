@@ -1,0 +1,59 @@
+"""InspectorPanel hosting dynamic property forms based on active selection."""
+
+from PySide6.QtWidgets import QLabel, QScrollArea, QVBoxLayout, QWidget
+
+from pacdesigner.inspector.hotspot_inspector import HotspotInspector
+from pacdesigner.inspector.walkbox_inspector import WalkboxInspector
+from pacdesigner.state.document_context import DocumentContext
+
+
+class InspectorPanel(QWidget):
+    """Container panel dynamically switching inspector forms based on DocumentContext selection."""
+
+    def __init__(self, *, context: DocumentContext, parent: QWidget | None = None) -> None:
+        """Initialize InspectorPanel.
+
+        Args:
+            context: Document state manager.
+            parent: Parent widget.
+        """
+        super().__init__(parent)
+        self._context: DocumentContext = context
+
+        self._layout = QVBoxLayout(self)
+        self._layout.setContentsMargins(4, 4, 4, 4)
+
+        self._scroll = QScrollArea(self)
+        self._scroll.setWidgetResizable(True)
+        self._layout.addWidget(self._scroll)
+
+        self._current_widget: QWidget | None = None
+        self._context.subscribe_selection_changed(callback=lambda item_id: self._on_selection_changed(item_id=item_id))
+        self._context.subscribe_scene_changed(callback=self._refresh_current_inspector)
+
+        self._show_empty()
+
+    def _on_selection_changed(self, *, item_id: str | None) -> None:
+        """Switch inspector form according to selected entity."""
+        if item_id == "walkbox":
+            self._set_editor_widget(widget=WalkboxInspector(context=self._context))
+        elif item_id and self._context.get_hotspot(hotspot_id=item_id):
+            self._set_editor_widget(widget=HotspotInspector(hotspot_id=item_id, context=self._context))
+        else:
+            self._show_empty()
+
+    def _show_empty(self) -> None:
+        """Display placeholder when no editable element is selected."""
+        placeholder = QLabel("Select an entity (Walkbox or Hotspot) to edit properties.", self)
+        placeholder.setWordWrap(True)
+        self._set_editor_widget(widget=placeholder)
+
+    def _set_editor_widget(self, *, widget: QWidget) -> None:
+        """Set active scroll widget."""
+        self._current_widget = widget
+        self._scroll.setWidget(widget)
+
+    def _refresh_current_inspector(self) -> None:
+        """Refresh active inspector widget if it has a refresh method."""
+        if isinstance(self._current_widget, (WalkboxInspector, HotspotInspector)):
+            self._current_widget.refresh()

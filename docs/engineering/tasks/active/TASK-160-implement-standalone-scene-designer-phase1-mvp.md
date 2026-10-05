@@ -153,10 +153,10 @@ Implement the Phase 1 MVP of the standalone Point & Click Scene Designer (`pacde
   - [NEW] `src/pacdesigner/canvas/scene_graphics_scene.py`
   - [NEW] `src/pacdesigner/canvas/items/walkbox_item.py`
   - [NEW] `src/pacdesigner/canvas/items/hotspot_item.py`
-- [ ] **Component: pacdesigner.hierarchy (WP3)**
+- [x] **Component: pacdesigner.hierarchy (WP3)**
   - [NEW] `src/pacdesigner/hierarchy/scene_tree_model.py`
   - [NEW] `src/pacdesigner/hierarchy/scene_tree_view.py`
-- [ ] **Component: pacdesigner.inspector (WP3)**
+- [x] **Component: pacdesigner.inspector (WP3)**
   - [NEW] `src/pacdesigner/inspector/inspector_panel.py`
   - [NEW] `src/pacdesigner/inspector/walkbox_inspector.py`
   - [NEW] `src/pacdesigner/inspector/hotspot_inspector.py`
@@ -176,7 +176,7 @@ Implement the Phase 1 MVP of the standalone Point & Click Scene Designer (`pacde
   - [NEW] `tests/designer/test_walkbox_item.py`
   - [NEW] `tests/designer/test_hotspot_item.py`
   - [NEW] `tests/designer/test_canvas_view.py`
-- [ ] **Tree & Inspector Tests (WP3)**
+- [x] **Tree & Inspector Tests (WP3)**
   - [NEW] `tests/designer/test_scene_tree.py`
   - [NEW] `tests/designer/test_inspector.py`
 - [ ] **MainWindow & Integration Tests (WP4)**
