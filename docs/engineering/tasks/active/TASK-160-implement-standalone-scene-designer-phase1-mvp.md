@@ -148,7 +148,7 @@ Implement the Phase 1 MVP of the standalone Point & Click Scene Designer (`pacde
 - [x] **Component: pacdesigner.state (WP1)**
   - [NEW] `src/pacdesigner/state/document_context.py`
   - [NEW] `src/pacdesigner/state/scene_io.py`
-- [ ] **Component: pacdesigner.canvas (WP2)**
+- [x] **Component: pacdesigner.canvas (WP2)**
   - [NEW] `src/pacdesigner/canvas/scene_canvas_view.py`
   - [NEW] `src/pacdesigner/canvas/scene_graphics_scene.py`
   - [NEW] `src/pacdesigner/canvas/items/walkbox_item.py`
@@ -172,7 +172,7 @@ Implement the Phase 1 MVP of the standalone Point & Click Scene Designer (`pacde
 - [x] **State & IO Tests (WP1)**
   - [NEW] `tests/designer/test_scene_io.py`
   - [NEW] `tests/designer/test_document_context.py`
-- [ ] **Canvas & Item Tests (WP2)**
+- [x] **Canvas & Item Tests (WP2)**
   - [NEW] `tests/designer/test_walkbox_item.py`
   - [NEW] `tests/designer/test_hotspot_item.py`
   - [NEW] `tests/designer/test_canvas_view.py`
