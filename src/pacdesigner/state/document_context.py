@@ -20,12 +20,14 @@ class DocumentContext:
         """
         self._scene: SceneModel = scene or SceneIO.create_empty_scene(scene_id="new_scene")
         self._file_path: Path | None = Path(file_path).resolve() if file_path else None
+        self._project_root: Path | None = None
         self._is_dirty: bool = False
         self._selected_item_id: str | None = None
 
         self._on_scene_changed_callbacks: list[Callable[[], None]] = []
         self._on_dirty_changed_callbacks: list[Callable[[bool], None]] = []
         self._on_selection_changed_callbacks: list[Callable[[str | None], None]] = []
+        self._on_project_root_changed_callbacks: list[Callable[[Path | None], None]] = []
 
     @property
     def scene(self) -> SceneModel:
@@ -38,6 +40,11 @@ class DocumentContext:
         return self._file_path
 
     @property
+    def project_root(self) -> Path | None:
+        """Get the active project root directory."""
+        return self._project_root
+
+    @property
     def is_dirty(self) -> bool:
         """Return True if document has unsaved modifications."""
         return self._is_dirty
@@ -46,6 +53,79 @@ class DocumentContext:
     def selected_item_id(self) -> str | None:
         """Get the currently selected item identifier."""
         return self._selected_item_id
+
+    def set_project_root(self, *, project_root: Path | str | None) -> None:
+        """Set the active project root directory and notify subscribers.
+
+        Args:
+            project_root: Project root folder path or None.
+        """
+        resolved = Path(project_root).resolve() if project_root else None
+        if self._project_root == resolved:
+            return
+        self._project_root = resolved
+        for cb in self._on_project_root_changed_callbacks:
+            cb(self._project_root)
+
+    def resolve_asset_path(self, *, relative_path: Path | str) -> Path | None:
+        """Resolve a relative asset path against project_root or current scene directory.
+
+        Args:
+            relative_path: Relative path string or Path.
+
+        Returns:
+            Resolved absolute Path if found or constructed, or None if path is empty.
+        """
+        path_str = str(relative_path).strip()
+        if not path_str:
+            return None
+        candidate = Path(path_str)
+        if candidate.is_absolute():
+            return candidate
+
+        # 1. Try resolving against explicit project root
+        if self._project_root:
+            p = (self._project_root / candidate).resolve()
+            if p.exists():
+                return p
+
+        # 2. Try resolving against file_path parent
+        if self._file_path:
+            p = (self._file_path.parent / candidate).resolve()
+            if p.exists():
+                return p
+
+        # 3. Default fallback to project root or file parent even if not yet existing
+        if self._project_root:
+            return (self._project_root / candidate).resolve()
+        if self._file_path:
+            return (self._file_path.parent / candidate).resolve()
+        return candidate.resolve()
+
+    def discover_scenes(self) -> list[Path]:
+        """Scan active project root for available scene YAML files.
+
+        Returns:
+            Sorted list of resolved scene file paths.
+        """
+        if not self._project_root or not self._project_root.exists():
+            return []
+
+        scenes_dir = self._project_root / "assets" / "data" / "scenes"
+        search_dirs = [scenes_dir] if scenes_dir.exists() else [self._project_root / "assets", self._project_root]
+
+        found_scenes: set[Path] = set()
+        for s_dir in search_dirs:
+            if s_dir.exists():
+                for p in s_dir.glob("**/*.yaml"):
+                    if p.name.startswith("room_") or "scene" in p.name.lower():
+                        found_scenes.add(p.resolve())
+
+        return sorted(found_scenes, key=lambda p: p.name)
+
+    def subscribe_project_root_changed(self, *, callback: Callable[[Path | None], None]) -> None:
+        """Subscribe to project root changes."""
+        self._on_project_root_changed_callbacks.append(callback)
 
     def subscribe_scene_changed(self, *, callback: Callable[[], None]) -> None:
         """Subscribe to scene modifications."""

@@ -64,3 +64,41 @@ def test_document_context_mutations(tmp_path: Path) -> None:
     ctx.save(path=save_path)
     assert not ctx.is_dirty
     assert save_path.exists()
+
+
+def test_document_context_project_root_and_scene_discovery(tmp_path: Path) -> None:
+    """Test project root setting, asset resolution, and scene file discovery."""
+    ctx = DocumentContext()
+    root_events: list[Path | None] = []
+    ctx.subscribe_project_root_changed(callback=lambda r: root_events.append(r))
+
+    # Create dummy project structure
+    project_root = tmp_path / "my_game"
+    scenes_dir = project_root / "assets" / "data" / "scenes"
+    scenes_dir.mkdir(parents=True)
+    bg_dir = project_root / "assets" / "backgrounds"
+    bg_dir.mkdir(parents=True)
+    dummy_bg = bg_dir / "test_bg.png"
+    dummy_bg.write_bytes(b"dummy")
+
+    scene_1 = scenes_dir / "room_intro.yaml"
+    scene_2 = scenes_dir / "room_street.yaml"
+    scene_1.write_text("id: room_intro\n")
+    scene_2.write_text("id: room_street\n")
+
+    # Set root
+    ctx.set_project_root(project_root=project_root)
+    assert ctx.project_root == project_root.resolve()
+    assert len(root_events) == 1
+
+    # Asset resolution against project root
+    resolved_bg = ctx.resolve_asset_path(relative_path="assets/backgrounds/test_bg.png")
+    assert resolved_bg is not None
+    assert resolved_bg.exists()
+    assert resolved_bg == dummy_bg.resolve()
+
+    # Discover scenes
+    discovered = ctx.discover_scenes()
+    assert len(discovered) == 2
+    assert [p.name for p in discovered] == ["room_intro.yaml", "room_street.yaml"]
+

@@ -14,6 +14,13 @@ def main() -> None:
     """Launch the standalone pacdesigner application."""
     parser = argparse.ArgumentParser(description="pacdesigner — Point & Click Scene Designer")
     parser.add_argument(
+        "-p",
+        "--project",
+        type=str,
+        default=None,
+        help="Path to game project root directory.",
+    )
+    parser.add_argument(
         "-s",
         "--scene",
         type=str,
@@ -27,6 +34,19 @@ def main() -> None:
         app = QApplication(sys.argv)
 
     context = DocumentContext()
+
+    # Determine project root
+    project_root = Path(args.project).resolve() if args.project else None
+    if not project_root:
+        cwd = Path.cwd().resolve()
+        if (cwd / "assets").exists():
+            project_root = cwd
+        elif (cwd / "demo_game" / "assets").exists():
+            project_root = (cwd / "demo_game").resolve()
+
+    if project_root and project_root.exists():
+        context.set_project_root(project_root=project_root)
+
     if args.scene:
         target_path = Path(args.scene).resolve()
         if target_path.exists():
