@@ -22,8 +22,13 @@ class SceneGraphicsScene(QGraphicsScene):
         super().__init__()
         self._context: DocumentContext = context
         self._bg_item: QGraphicsPixmapItem = QGraphicsPixmapItem()
+        self._fg_item: QGraphicsPixmapItem = QGraphicsPixmapItem()
         self.addItem(self._bg_item)
+        self.addItem(self._fg_item)
         self._bg_item.setZValue(0.0)
+        self._fg_item.setZValue(30.0)
+
+        self._scene_height: float = 720.0  # Default fallback height
 
         self._walkbox_item: WalkboxGraphicsItem | None = None
         self._hotspot_items: dict[str, HotspotGraphicsItem] = {}
@@ -32,6 +37,19 @@ class SceneGraphicsScene(QGraphicsScene):
         self._context.subscribe_selection_changed(callback=lambda item_id: self.sync_selection(item_id=item_id))
         self.rebuild_scene_items()
 
+    @property
+    def scene_height(self) -> float:
+        """Get the reference scene height for coordinate inversion."""
+        return self._scene_height
+
+    def to_qt_coords(self, *, x: float, y: float) -> tuple[float, float]:
+        """Convert game coordinates (origin bottom-left, Y up) to Qt scene (origin top-left, Y down)."""
+        return x, self._scene_height - y
+
+    def to_game_coords(self, *, x: float, y: float) -> tuple[float, float]:
+        """Convert Qt scene coordinates (origin top-left, Y down) to game space (origin bottom-left, Y up)."""
+        return x, self._scene_height - y
+
     def rebuild_scene_items(self) -> None:
         """Clear and recreate graphic items from current document scene."""
         scene_model = self._context.scene
@@ -39,16 +57,26 @@ class SceneGraphicsScene(QGraphicsScene):
         # Load background pixmap if path is valid
         bg_path_str = scene_model.scenery.background_image
         if bg_path_str:
-            resolved_path = Path(bg_path_str)
-            if not resolved_path.is_absolute() and self._context.file_path:
-                resolved_path = (self._context.file_path.parent / resolved_path).resolve()
-            if resolved_path.exists():
-                pix = QPixmap(str(resolved_path))
+            resolved_bg = self._context.resolve_asset_path(relative_path=bg_path_str)
+            if resolved_bg and resolved_bg.exists():
+                pix = QPixmap(str(resolved_bg))
                 self._bg_item.setPixmap(pix)
                 self.setSceneRect(self._bg_item.boundingRect())
+                self._scene_height = float(pix.height()) if pix.height() > 0 else 720.0
 
-        # Build Walkbox
-        wb_coords = [(v.x, v.y) for v in scene_model.player.walkbox.vertices]
+        # Load foreground pixmap if present
+        fg_path_str = scene_model.scenery.foreground_image
+        if fg_path_str:
+            resolved_fg = self._context.resolve_asset_path(relative_path=fg_path_str)
+            if resolved_fg and resolved_fg.exists():
+                self._fg_item.setPixmap(QPixmap(str(resolved_fg)))
+            else:
+                self._fg_item.setPixmap(QPixmap())
+        else:
+            self._fg_item.setPixmap(QPixmap())
+
+        # Build Walkbox in Qt coordinates
+        wb_coords = [self.to_qt_coords(x=v.x, y=v.y) for v in scene_model.player.walkbox.vertices]
         if self._walkbox_item is None:
             self._walkbox_item = WalkboxGraphicsItem(
                 vertices=wb_coords,
@@ -58,7 +86,7 @@ class SceneGraphicsScene(QGraphicsScene):
         else:
             self._walkbox_item.set_vertices(vertices=wb_coords)
 
-        # Build Hotspots
+        # Build Hotspots in Qt coordinates
         existing_ids = set(self._hotspot_items.keys())
         current_ids = {hs.id for hs in scene_model.hotspots}
 
@@ -67,7 +95,11 @@ class SceneGraphicsScene(QGraphicsScene):
             self.removeItem(item)
 
         for hs in scene_model.hotspots:
-            poly_coords = [(v.x, v.y) for v in hs.polygon.vertices] if hs.polygon else []
+            poly_coords = (
+                [self.to_qt_coords(x=v.x, y=v.y) for v in hs.polygon.vertices]
+                if hs.polygon and hs.polygon.vertices
+                else []
+            )
             if hs.id in self._hotspot_items:
                 self._hotspot_items[hs.id].set_polygon(polygon=poly_coords)
             else:
@@ -89,13 +121,15 @@ class SceneGraphicsScene(QGraphicsScene):
             item.setSelected(hs_id == item_id)
 
     def _on_walkbox_vertices_changed(self, *, vertices: list[tuple[float, float]]) -> None:
-        """Handle walkbox vertex move."""
-        self._context.update_walkbox_vertices(vertices=vertices)
+        """Handle walkbox vertex move, converting Qt coords back to game coords."""
+        game_coords = [self.to_game_coords(x=vx, y=vy) for vx, vy in vertices]
+        self._context.update_walkbox_vertices(vertices=game_coords)
 
     def _on_hotspot_selected(self, *, hotspot_id: str) -> None:
         """Handle hotspot click selection."""
         self._context.set_selection(item_id=hotspot_id)
 
     def _on_hotspot_polygon_changed(self, *, hotspot_id: str, coords: list[tuple[float, float]]) -> None:
-        """Handle hotspot reposition/resize."""
-        self._context.update_hotspot_polygon(hotspot_id=hotspot_id, polygon=coords)
+        """Handle hotspot reposition/resize, converting Qt coords back to game coords."""
+        game_coords = [self.to_game_coords(x=px, y=py) for px, py in coords]
+        self._context.update_hotspot_polygon(hotspot_id=hotspot_id, polygon=game_coords)
