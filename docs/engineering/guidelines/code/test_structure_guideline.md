@@ -12,7 +12,7 @@ prefix: CDE-TST
 # Test Structure Guidelines
 
 ## CDE-TST-001 Mirrored Source Structure and Naming for Unit Tests
-**Description:** Unit tests under `tests/functional/unit/` must strictly mirror the package and module structure of `src/` in a bi-directional manner. Every unit test file must correspond to a valid source module (`test_<modulename>.py` or `test_<modulename>_<subcase>.py`), and conversely, every non-entrypoint source module in `src/pacframework/` (excluding `__init__.py`) must have at least one dedicated matching unit test file.
+**Description:** Unit tests under `tests/functional/unit/` must strictly mirror the package and module structure of `src/` in a bi-directional manner. Every unit test file must correspond to a valid source module (`test_<modulename>.py` or `test_<modulename>_<subcase>.py`), and conversely, every non-entrypoint source module in `src/pacframework/` and `src/pacdesigner/` (excluding `__init__.py`) must have at least one dedicated matching unit test file.
 
 ### Examples
 #### Good
@@ -21,7 +21,8 @@ prefix: CDE-TST
 ```text
 src/pacframework/core/scene/scene_manager.py
 tests/functional/unit/pacframework/core/scene/test_scene_manager.py
-tests/functional/unit/pacframework/core/scene/test_scene_manager_z_order.py
+src/pacdesigner/state/scene_io.py
+tests/functional/unit/pacdesigner/state/test_scene_io.py
 ```
 
 #### Bad
@@ -30,7 +31,7 @@ tests/functional/unit/pacframework/core/scene/test_scene_manager_z_order.py
 ```text
 tests/functional/test_scene_manager.py
 tests/functional/unit/test_scene_manager.py
-tests/functional/unit/pacframework/core/scene/test_unrelated_feature.py
+tests/designer/test_scene_io.py
 src/pacframework/core/navigation/astar.py (without matching tests/functional/unit/pacframework/core/navigation/test_astar.py)
 ```
 
@@ -38,12 +39,12 @@ src/pacframework/core/navigation/astar.py (without matching tests/functional/uni
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | CDE-TST-001-C-01 | Verify all unit test files under `tests/functional/unit/` follow `test_<module>[_<subcase>].py` matching a valid `src/` module. | Test | `tests/compliance/code/test_test_structure.py::test_unit_tests_mirror_source_structure` |
-| CDE-TST-001-C-02 | Verify every source module under `src/pacframework/` (excluding `__init__.py`) has a corresponding unit test file under `tests/functional/unit/`. | Test | `tests/compliance/code/test_test_structure.py::test_source_modules_have_mirrored_unit_tests` |
+| CDE-TST-001-C-02 | Verify every source module under `src/pacframework/` and `src/pacdesigner/` (excluding `__init__.py`) has a corresponding unit test file under `tests/functional/unit/`. | Test | `tests/compliance/code/test_test_structure.py::test_source_modules_have_mirrored_unit_tests` |
 
 ---
 
-## CDE-TST-002 No Loose Test Files in Functional Root
-**Description:** All functional tests must be organized into `unit/`, `integration/`, or `e2e/` subdirectories. No `test_*.py` files are allowed directly in the root of `tests/functional/`.
+## CDE-TST-002 Functional Directory Whitelist and Cleanliness
+**Description:** All functional tests must be organized into `unit/`, `integration/`, `e2e/`, or `support/` subdirectories. No `test_*.py` files and no legacy architectural directories (such as `core/`, `presentation/`, `rendering/`) are allowed directly in the root of `tests/functional/`.
 
 ### Examples
 #### Good
@@ -51,48 +52,51 @@ src/pacframework/core/navigation/astar.py (without matching tests/functional/uni
 > Tests located inside designated categorization subdirectories.
 ```text
 tests/functional/unit/pacframework/core/navigation/test_pathfinding.py
-tests/functional/integration/test_gameplay_loop.py
+tests/functional/integration/pacframework/core/scene/test_scene_transition_flow.py
+tests/functional/support/helpers/pixel_assert.py
 ```
 
 #### Bad
 > [!WARNING]
-> Test files placed directly in functional root directory.
+> Test files placed directly in functional root directory or in legacy architectural subdirectories.
 ```text
 tests/functional/test_movement_controllers.py
-tests/functional/test_perspective_scaling.py
+tests/functional/core/navigation/test_pathfinding.py  # VIOLATION: legacy folder
+tests/functional/rendering/test_parallax_layering.py  # VIOLATION: legacy folder
 ```
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | CDE-TST-002-C-01 | Verify that no `test_*.py` files exist directly in `tests/functional/`. | Test | `tests/compliance/code/test_test_structure.py::test_no_loose_tests_in_functional_root` |
+| CDE-TST-002-C-02 | Verify that only `unit`, `integration`, `e2e`, and `support` subdirectories exist directly under `tests/functional/`. | Test | `tests/compliance/code/test_test_structure.py::test_functional_subdirectories_whitelist` |
 
 ---
 
 ## CDE-TST-003 Hierarchical Organization of Integration Tests
-**Description:** Integration tests under `tests/functional/integration/` must be categorized according to the main subsystem or feature under test. The top-level directory must strictly match the root source package (`game/` or `pacframework/`). Subdirectories within the root package must align with the primary module or component area being tested (e.g. `tests/functional/integration/game/views/test_gameplay_loop.py` or `tests/functional/integration/pacframework/core/scene/test_scene_transition_flow.py`). Loose test files directly in `tests/functional/integration/` are prohibited.
+**Description:** Integration tests under `tests/functional/integration/` must be categorized according to the main subsystem or feature under test. The top-level directory must strictly match an engine source root package (`pacframework/` or `pacdesigner/`). Subdirectories within the root package must align with the primary module or component area being tested. Loose test files directly in `tests/functional/integration/` are prohibited. Demo game tests must reside in `demo_game/tests/`.
 
 ### Examples
 #### Good
 > [!TIP]
-> Integration tests structured under `game/` or `pacframework/` based on the primary module under test.
+> Integration tests structured under `pacframework/` or `pacdesigner/` based on the primary module under test.
 ```text
-tests/functional/integration/game/views/test_gameplay_loop.py
 tests/functional/integration/pacframework/core/narrative/test_cutscene_dialog_flow.py
+tests/functional/integration/pacdesigner/canvas/test_canvas_interaction_flow.py
 ```
 
 #### Bad
 > [!WARNING]
-> Integration tests placed directly in integration root or missing the mandatory top-level root package (`game` or `pacframework`).
+> Integration tests placed directly in integration root or containing demo game tests.
 ```text
 tests/functional/integration/test_gameplay_loop.py
-tests/functional/integration/views/test_gameplay_loop.py
+tests/functional/integration/game/views/test_gameplay_loop.py  # VIOLATION: demo_game tests belong in demo_game/tests/
 ```
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-TST-003-C-01 | Verify integration tests reside under `game/` or `pacframework/` subdirectories and follow `test_*.py`. | Test | `tests/compliance/code/test_test_structure.py::test_integration_tests_naming_and_scope` |
+| CDE-TST-003-C-01 | Verify integration tests reside under `pacframework/` or `pacdesigner/` subdirectories and follow `test_*.py`. | Test | `tests/compliance/code/test_test_structure.py::test_integration_tests_naming_and_scope` |
 
 ---
 
@@ -205,14 +209,14 @@ def test_scene_transition_flow():
 ---
 
 ## CDE-TST-007 Test Resource Isolation
-**Description:** All data, configurations, scene JSONs, stories, or image assets used by functional unit and integration tests must reside inside `tests/resources/` (or be created via pytest fixtures / mocks). Functional tests under `tests/functional/` must not directly reference production assets from `assets/` or production data from `data/`.
+**Description:** All data, configurations, scene JSONs, stories, or image assets used by functional unit and integration tests must reside inside `tests/functional/support/resources/` (or be created via pytest fixtures / mocks). Functional tests under `tests/functional/` must not directly reference production assets from `assets/` or production data from `data/`.
 
 ### Examples
 #### Good
 > [!TIP]
-> Tests reference test fixtures located under `tests/resources/`.
+> Tests reference test fixtures located under `tests/functional/support/resources/`.
 ```python
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
 SCENES_PATH = TEST_RESOURCES_DIR / "scenes"
 ITEMS_FILE = TEST_RESOURCES_DIR / "items.json"
 ```
@@ -368,5 +372,37 @@ tests/functional/unit/scripts/test_script.py  # VIOLATION
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | CDE-TST-012-C-01 | Verify that no scripts directory exists under `tests/functional/` and script tests reside in `tests/scripts/`. | Test | `tests/compliance/code/test_test_structure.py::test_no_scripts_tests_in_functional` |
+
+---
+
+## CDE-TST-013 Root Test Directory Whitelist
+**Description:** The root `tests/` directory must contain ONLY the following designated subdirectories: `compliance/`, `functional/`, `scripts/`, `skills/` (and the pytest root configuration `conftest.py` / `__pycache__`). No test support directories (`fixtures/`, `helpers/`, `resources/`), component directories (`designer/`), or loose files are permitted in `tests/` root.
+
+### Examples
+#### Good
+> [!TIP]
+> Only authorized categorization subdirectories in root `tests/`.
+```text
+tests/compliance/
+tests/functional/
+tests/scripts/
+tests/skills/
+tests/conftest.py
+```
+
+#### Bad
+> [!WARNING]
+> Placing component test folders or support directories in tests/ root.
+```text
+tests/designer/   # VIOLATION: belongs under tests/functional/
+tests/fixtures/   # VIOLATION: belongs under tests/functional/support/
+tests/helpers/    # VIOLATION: belongs under tests/functional/support/
+tests/resources/  # VIOLATION: belongs under tests/functional/support/
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-013-C-01 | Verify that only approved whitelisted directories (`compliance`, `functional`, `scripts`, `skills`) exist directly under `tests/`. | Test | `tests/compliance/code/test_test_structure.py::test_root_test_directory_whitelist` |
 
 
