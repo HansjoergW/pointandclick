@@ -119,42 +119,42 @@ src/pacdesigner/
 ## PRD Entries
 
 ## PRD-EDT-001: Standalone Three-Panel Desktop Application Shell
-* **Status:** Draft
+* **Status:** Implemented
 * **Business Goal:** Provide a desktop authoring interface that displays the entire scene state in a standard, dockable, three-panel layout (Hierarchy Tree, 2D Viewport Canvas, and Property Inspector) with file load/save capabilities.
 * **Acceptance Criteria:**
-  * [ ] The editor launches as a standalone PySide6 desktop application via CLI or script.
-  * [ ] The layout contains a Menu/Toolbar at the top, a Scene Hierarchy Tree on the left, an interactive 2D Canvas in the center, and a Property Inspector on the right.
-  * [ ] The author can open any valid scene YAML/JSON file from the file system.
-  * [ ] The author can save modifications back to disk, strictly preserving schema validity and flow sequence coordinate formatting (`[<x>, <y>]`).
+  * [x] The editor launches as a standalone PySide6 desktop application via CLI or script.
+  * [x] The layout contains a Menu/Toolbar at the top, a Scene Hierarchy Tree on the left, an interactive 2D Canvas in the center, and a Property Inspector on the right.
+  * [x] The author can open any valid scene YAML/JSON file from the file system.
+  * [x] The author can save modifications back to disk, strictly preserving schema validity and flow sequence coordinate formatting (`[<x>, <y>]`).
 
 ## PRD-EDT-002: Interactive 2D Scene Canvas for Walkboxes and Hotspots
-* **Status:** Draft
+* **Status:** Implemented
 * **Business Goal:** Allow authors to visually inspect and manipulate scene spatial geometry directly in a 2D canvas with mouse drag-and-drop instead of manually editing raw numeric coordinates.
 * **Acceptance Criteria:**
-  * [ ] The canvas renders the scene background image and parallax layers in correct Z-order.
-  * [ ] The canvas renders the active Walkbox polygon with distinct vertex nodes and boundary lines.
-  * [ ] Authors can click and drag individual Walkbox vertices using the mouse to reshape the walkable area in real time.
-  * [ ] The canvas renders all Hotspots as labeled outlines (polygons or bounding rectangles).
-  * [ ] Authors can select and drag Hotspot boundaries or reposition them on the canvas.
-  * [ ] Canvas supports smooth panning and zooming with mouse wheel / middle click.
+  * [x] The canvas renders the scene background image and parallax layers in correct Z-order.
+  * [x] The canvas renders the active Walkbox polygon with distinct vertex nodes and boundary lines.
+  * [x] Authors can click and drag individual Walkbox vertices using the mouse to reshape the walkable area in real time.
+  * [x] The canvas renders all Hotspots as labeled outlines (polygons or bounding rectangles).
+  * [x] Authors can select and drag Hotspot boundaries or reposition them on the canvas.
+  * [x] Canvas supports smooth panning and zooming with mouse wheel / middle click.
 
 ## PRD-EDT-003: Bi-Directional Synchronized Selection & Property Inspector
-* **Status:** Draft
+* **Status:** Implemented
 * **Business Goal:** Ensure immediate visual feedback and editing ergonomics by tightly synchronizing selection across the Hierarchy Tree, Canvas, and Property Inspector.
 * **Acceptance Criteria:**
-  * [ ] Selecting an entity (Walkbox, Hotspot, Scenery) in the Scene Tree immediately highlights it on the Canvas and displays its attributes in the Property Inspector.
-  * [ ] Clicking an entity on the Canvas immediately highlights the corresponding node in the Scene Tree and updates the Property Inspector.
-  * [ ] Modifying coordinate values or names in the Property Inspector instantly updates the visual representation on the Canvas.
-  * [ ] Moving vertices on the Canvas instantly updates the numeric values in the Property Inspector.
+  * [x] Selecting an entity (Walkbox, Hotspot, Scenery) in the Scene Tree immediately highlights it on the Canvas and displays its attributes in the Property Inspector.
+  * [x] Clicking an entity on the Canvas immediately highlights the corresponding node in the Scene Tree and updates the Property Inspector.
+  * [x] Modifying coordinate values or names in the Property Inspector instantly updates the visual representation on the Canvas.
+  * [x] Moving vertices on the Canvas instantly updates the numeric values in the Property Inspector.
 
 ## PRD-EDT-004: Independent Package Isolation and Legacy Deprecation Path
-* **Status:** Draft
+* **Status:** Implemented
 * **Business Goal:** Build the new editor in an isolated authoring package (`src/pacdesigner/`) so it can be developed and validated in parallel with zero impact on runtime engine stability, followed by the complete removal of the legacy Arcade GUI editor package (`src/pacframework/editor/`).
 * **Acceptance Criteria:**
-  * [ ] The new editor code resides outside `src/pacframework/` in `src/pacdesigner/`.
-  * [ ] PySide6 dependencies are isolated to a tooling dependency group in `pyproject.toml` and do not leak into engine runtime distributions.
-  * [ ] Existing serialization and geometric conversion utilities are cleanly reused.
-  * [ ] A defined milestone triggers the complete deletion of `src/pacframework/editor/` once the PySide6 MVP achieves parity for scene editing.
+  * [x] The new editor code resides outside `src/pacframework/` in `src/pacdesigner/`.
+  * [x] PySide6 dependencies are isolated to a tooling dependency group in `pyproject.toml` and do not leak into engine runtime distributions.
+  * [x] Existing serialization and geometric conversion utilities are cleanly reused.
+  * [x] A defined milestone triggers the complete deletion of `src/pacframework/editor/` once the PySide6 MVP achieves parity for scene editing.
 
 ## PRD-EDT-005: In-Canvas Live Entity Animation, Trajectory Preview & Z-Order Parity
 * **Status:** Draft

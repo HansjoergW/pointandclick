@@ -63,3 +63,67 @@ def test_pacdesigner_main_cli(monkeypatch: object, tmp_path: object) -> None:
         monkeypatch.setattr(app, "exec", lambda: 0)
 
     designer_main.main()
+
+
+def test_main_window_project_and_scene_selector(qapp: object, tmp_path: object, monkeypatch: object) -> None:
+    """Verify project root setting updates scene selector combobox and loads scene on selection."""
+    from pathlib import Path
+
+    from PySide6.QtWidgets import QFileDialog
+
+    ctx = DocumentContext()
+    window = MainWindow(context=ctx)
+
+    project_root = Path(str(tmp_path)) / "game_proj"
+    scenes_dir = project_root / "assets" / "data" / "scenes"
+    scenes_dir.mkdir(parents=True)
+    scene_file = scenes_dir / "room_diner.yaml"
+    from pacdesigner.state.scene_io import SceneIO
+
+    SceneIO.save_scene(scene=SceneIO.create_empty_scene(scene_id="room_diner"), target_path=scene_file)
+
+    # Mock QFileDialog.getExistingDirectory
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args, **kwargs: str(project_root))
+    window.action_open_project()
+
+    assert ctx.project_root == project_root.resolve()
+    assert window._scene_selector.count() == 1
+    assert window._scene_selector.itemText(0) == "room_diner.yaml"
+
+    # Verify Zoom to Fit action is bound and triggers
+    window._zoom_fit_action.trigger()
+
+    # Selecting item from combobox triggers load_scene
+    window._on_scene_selected_from_combobox(index=0)
+    assert ctx.file_path == scene_file.resolve()
+
+
+def test_main_window_open_and_save_as_dialogs(qapp: object, tmp_path: object, monkeypatch: object) -> None:
+    """Verify action_open_scene and action_save_as_scene dialog handling."""
+    from pathlib import Path
+
+    from PySide6.QtWidgets import QFileDialog
+
+    from pacdesigner.state.scene_io import SceneIO
+
+    ctx = DocumentContext()
+    window = MainWindow(context=ctx)
+
+    scene_file = Path(str(tmp_path)) / "custom_scene.yaml"
+    SceneIO.save_scene(scene=SceneIO.create_empty_scene(scene_id="custom_scene"), target_path=scene_file)
+
+    # Mock open file dialog
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args, **kwargs: (str(scene_file), "yaml"))
+    window.action_open_scene()
+    assert ctx.file_path == scene_file.resolve()
+
+    # Mock save as dialog
+    save_target = Path(str(tmp_path)) / "saved_copy.yaml"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args, **kwargs: (str(save_target), "yaml"))
+    window.action_save_as_scene()
+    assert save_target.exists()
+
+    # Dialog cancelled (empty string) does not raise, and leaves active file_path unchanged
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args, **kwargs: ("", ""))
+    window.action_open_scene()
+    assert ctx.file_path == save_target.resolve()

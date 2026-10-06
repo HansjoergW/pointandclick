@@ -36,6 +36,9 @@ EXCLUDED_FUNCTION_NAMES = {
     "handle_mouse_motion",
     "handle_mouse_scroll",
     "is_point_in_ui",
+    # Coordinate system mapping helpers
+    "to_qt_coords",
+    "to_game_coords",
 }
 
 

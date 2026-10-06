@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-06T14:46:20.751774+00:00",
+  "generated_at": "2026-10-06T17:22:09.062366+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -208,7 +208,7 @@
     "tests/compliance/code/test_keyword_only_calls.py": {
       "summary": "Compliance tests for keyword-only argument invocations across the codebase.",
       "category": "compliance",
-      "hash": "sha256:74d513300d3b85c9922ccca269803d35207654132d02b0606abb39d2196f8139",
+      "hash": "sha256:876fc74d47a3b510f661ef8922863246b0c98e54da873aaf32a4e6e0e6ff95fd",
       "compliance_rules": [
         "CDE-PYT-007-C-02"
       ],
@@ -276,7 +276,7 @@
     "tests/compliance/code/test_parameter_encapsulation.py": {
       "summary": "Compliance tests for Geometric and Positional Parameter Encapsulation (CDE-PYT-008).",
       "category": "compliance",
-      "hash": "sha256:0299894322e142411f5177c729c727966dd1af36a27a95aa93ff62ebac3e1cf8",
+      "hash": "sha256:7ccad7c260206506a3d17a324401c0e65221caada68c2d415143c2494dcf32b6",
       "compliance_rules": [
         "CDE-PYT-008-C-01"
       ],
@@ -559,10 +559,12 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:815f0580dfaa5d700bca94e9446645239c177648dfd3b7306473843fbbab38cd",
+      "hash": "sha256:44333a426730f861bb42b1df26387d87415cbb4e263cfb3ab4fcfcf40875a468",
       "compliance_rules": [],
       "test_cases": [
         "test_main_window_initialization",
+        "test_main_window_open_and_save_as_dialogs",
+        "test_main_window_project_and_scene_selector",
         "test_main_window_save_action",
         "test_main_window_title_dirty_update",
         "test_pacdesigner_main_cli"
@@ -589,11 +591,13 @@
     "tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py": {
       "summary": "Unit tests for SceneCanvasView and SceneGraphicsScene.",
       "category": "unit",
-      "hash": "sha256:2bfff0da442e45c42afe45c8ed70b05137ba261eeffe582065df952fa41a8865",
+      "hash": "sha256:45e8d5d96bb4e95cedd5dad5f69017344bab28edb46cc137c4f4ef1ce07a7cb1",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_canvas_view_navigation",
         "test_scene_canvas_view_panning",
+        "test_scene_canvas_view_zoom_to_fit",
+        "test_scene_graphics_scene_coordinate_inversion",
         "test_scene_graphics_scene_synchronization"
       ]
     },
@@ -621,11 +625,12 @@
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
       "summary": "Tests for DocumentContext state management and event subscriptions.",
       "category": "unit",
-      "hash": "sha256:08cd5e69c08b42aafe141cd16a0222049a62cc88c7b6ded71e194108ddab9572",
+      "hash": "sha256:c4cf828c008b9def5a72d826faabbbf9d229c25e98006a97f261dd9dc89abd8b",
       "compliance_rules": [],
       "test_cases": [
         "test_document_context_initialization",
         "test_document_context_mutations",
+        "test_document_context_project_root_and_scene_discovery",
         "test_document_context_selection"
       ]
     },

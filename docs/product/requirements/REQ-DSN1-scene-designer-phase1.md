@@ -22,7 +22,7 @@ prefix: REQ-DSN1
 ---
 
 ## REQ-DSN1-001: Package Architecture, Isolation & Tooling Dependency
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Technical / Compliance
 * **References:** `PRD-EDT-004`, `ADR-009`
 * **Technical Description:**
@@ -30,15 +30,15 @@ prefix: REQ-DSN1
   `PySide6` must be added as a dependency in `pyproject.toml` under a dedicated tooling/dev dependency group (or declared package) so that the engine runtime remains lightweight and free of Qt bindings.
   Static compliance checks must enforce that zero modules under `src/pacframework/` or `demo_game/` import from `pacdesigner`.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: All application code lives strictly under `src/pacdesigner/` (`app/`, `canvas/`, `canvas/items/`, `hierarchy/`, `inspector/`, `state/`, `preview/`).
-  * [ ] AC-2: `pyproject.toml` includes `pyside6` in a dedicated `[tool.poetry.group.tools.dependencies]` section and registers `pacdesigner` in `[tool.poetry.packages]`.
-  * [ ] AC-3: A console script `pac-designer` is declared pointing to `pacdesigner.main:main`.
-  * [ ] AC-4: An AST compliance test verifies that no module in `src/pacframework/` imports from `pacdesigner`.
+  * [x] AC-1: All application code lives strictly under `src/pacdesigner/` (`app/`, `canvas/`, `canvas/items/`, `hierarchy/`, `inspector/`, `state/`, `preview/`).
+  * [x] AC-2: `pyproject.toml` includes `pyside6` in a dedicated `[tool.poetry.group.tools.dependencies]` section and registers `pacdesigner` in `[tool.poetry.packages]`.
+  * [x] AC-3: A console script `pac-designer` is declared pointing to `pacdesigner.main:main`.
+  * [x] AC-4: An AST compliance test verifies that no module in `src/pacframework/` imports from `pacdesigner`.
 
 ---
 
 ## REQ-DSN1-002: Standalone Three-Panel Desktop Application Shell & Project Management
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Functional
 * **References:** `PRD-EDT-001`, `ADR-009`
 * **Technical Description:**
@@ -49,17 +49,17 @@ prefix: REQ-DSN1
   2. The toolbar scene dropdown combobox populates with all detected scenes, allowing 1-click scene switching.
   3. All relative asset paths (background and foreground images) resolve deterministically against `project_root`.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: Launching `poetry run pac-designer` opens the PySide6 main window with the three-panel layout (`Hierarchy`, `Canvas`, `Inspector`) and menu/toolbars.
-  * [ ] AC-2: Launching with `--project <path_to_project_root>` sets the active project root and populates available scenes.
-  * [ ] AC-3: Selecting `File -> Open Project...` opens a folder selection dialog, updates the project root, resolves relative asset paths against it, and refreshes the scene selector dropdown.
-  * [ ] AC-4: Selecting a scene from the main toolbar scene combobox loads and displays that scene immediately.
-  * [ ] AC-5: Selecting `File -> Open Scene...` opens a native `QFileDialog` filtering for `*.yaml` and `*.json` scene files.
-  * [ ] AC-6: The bottom status bar displays current mouse coordinates in both Viewport pixels and Scene/World coordinates, along with current zoom level and dirty state (`*`).
+  * [x] AC-1: Launching `poetry run pac-designer` opens the PySide6 main window with the three-panel layout (`Hierarchy`, `Canvas`, `Inspector`) and menu/toolbars.
+  * [x] AC-2: Launching with `--project <path_to_project_root>` sets the active project root and populates available scenes.
+  * [x] AC-3: Selecting `File -> Open Project...` opens a folder selection dialog, updates the project root, resolves relative asset paths against it, and refreshes the scene selector dropdown.
+  * [x] AC-4: Selecting a scene from the main toolbar scene combobox loads and displays that scene immediately.
+  * [x] AC-5: Selecting `File -> Open Scene...` opens a native `QFileDialog` filtering for `*.yaml` and `*.json` scene files.
+  * [x] AC-6: The bottom status bar displays current mouse coordinates in both Viewport pixels and Scene/World coordinates, along with current zoom level and dirty state (`*`).
 
 ---
 
 ## REQ-DSN1-003: Interactive 2D Canvas with Layer Rendering, Coordinate Mapping & Navigation
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Functional
 * **References:** `PRD-EDT-002`, `ADR-009`
 * **Technical Description:**
@@ -69,17 +69,17 @@ prefix: REQ-DSN1
   3. **Canvas Navigation:** Smooth viewport panning via right-mouse-button drag (or middle-mouse-button drag) without triggering unexpected context menus.
   4. **Cursor-Centered & Fit-To-View Zooming:** Mouse wheel zooms in and out centered on the cursor position (bounded between 25% and 1000%). A dedicated "Zoom to Fit" (Full Zoom) action scales the entire scene to maximize viewport utilization while strictly maintaining the scene's defined aspect ratio (letterboxing/pillarboxing with margins as needed).
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: Canvas displays the scene background image loaded from relative paths resolved against the active `project_root`.
-  * [ ] AC-2: Walkbox and Hotspot polygons correctly overlay background graphics with 1:1 orientation parity with the in-game Arcade viewport (no upside-down vertical inversion).
-  * [ ] AC-3: Right-click dragging (and middle-click dragging) smoothly pans the viewport.
-  * [ ] AC-4: Mouse wheel zooms centered on cursor position without coordinate drift.
-  * [ ] AC-5: Triggering "Zoom to Fit" (via toolbar button, View menu, or shortcut) scales the scene to fully fit within the current canvas viewport while preserving the aspect ratio.
-  * [ ] AC-6: Panning and zooming accurately preserve alignment between background graphics and geometric items.
+  * [x] AC-1: Canvas displays the scene background image loaded from relative paths resolved against the active `project_root`.
+  * [x] AC-2: Walkbox and Hotspot polygons correctly overlay background graphics with 1:1 orientation parity with the in-game Arcade viewport (no upside-down vertical inversion).
+  * [x] AC-3: Right-click dragging (and middle-click dragging) smoothly pans the viewport.
+  * [x] AC-4: Mouse wheel zooms centered on cursor position without coordinate drift.
+  * [x] AC-5: Triggering "Zoom to Fit" (via toolbar button, View menu, or shortcut) scales the scene to fully fit within the current canvas viewport while preserving the aspect ratio.
+  * [x] AC-6: Panning and zooming accurately preserve alignment between background graphics and geometric items.
 
 ---
 
 ## REQ-DSN1-004: Interactive Walkbox Polygon & Vertex Node Manipulation
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Functional
 * **References:** `PRD-EDT-002`, `ADR-009`
 * **Technical Description:**
@@ -87,30 +87,30 @@ prefix: REQ-DSN1
   Each vertex of the polygon must be represented by an interactive, draggable vertex handle (`QGraphicsEllipseItem`).
   Authors can click and drag any vertex handle to adjust the polygon shape in real time. Dragging a vertex updates the active document's Walkbox coordinates and flags the document as modified/dirty.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: Walkbox polygon is rendered over the background using the coordinates defined in the loaded scene.
-  * [ ] AC-2: Every polygon vertex has an interactive, visual handle.
-  * [ ] AC-3: Dragging a vertex handle with the left mouse button updates the polygon geometry in real-time and reflects the new `(x, y)` coordinate.
-  * [ ] AC-4: Double-clicking an edge adds a new vertex at that position; selecting a vertex and pressing `Delete` removes the vertex (provided $\ge 3$ vertices remain).
+  * [x] AC-1: Walkbox polygon is rendered over the background using the coordinates defined in the loaded scene.
+  * [x] AC-2: Every polygon vertex has an interactive, visual handle.
+  * [x] AC-3: Dragging a vertex handle with the left mouse button updates the polygon geometry in real-time and reflects the new `(x, y)` coordinate.
+  * [x] AC-4: Double-clicking an edge adds a new vertex at that position; selecting a vertex and pressing `Delete` removes the vertex (provided $\ge 3$ vertices remain).
 
 ---
 
 ## REQ-DSN1-005: Interactive Hotspot Outlines & Bounding Box Manipulation
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Functional
 * **References:** `PRD-EDT-002`, `ADR-009`
 * **Technical Description:**
   `pacdesigner.canvas.items.hotspot_item.HotspotGraphicsItem` must render all hotspots defined in the scene. Each hotspot is rendered as an outline (polygon or bounding box) with a subtle text label displaying its ID.
   Clicking a hotspot selects it (rendering selection bounding handles). Authors can drag the hotspot to reposition it on the canvas, or drag its bounding handles to resize its interaction zone.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: All scene hotspots are rendered on the canvas with distinct color outlines and ID labels.
-  * [ ] AC-2: Clicking a hotspot selects it, showing resize/move bounding handles.
-  * [ ] AC-3: Dragging the body of the hotspot moves its entire position and updates all internal vertex/bounding coordinates.
-  * [ ] AC-4: Dragging boundary resize handles updates the dimensions of the hotspot.
+  * [x] AC-1: All scene hotspots are rendered on the canvas with distinct color outlines and ID labels.
+  * [x] AC-2: Clicking a hotspot selects it, showing resize/move bounding handles.
+  * [x] AC-3: Dragging the body of the hotspot moves its entire position and updates all internal vertex/bounding coordinates.
+  * [x] AC-4: Dragging boundary resize handles updates the dimensions of the hotspot.
 
 ---
 
 ## REQ-DSN1-006: Scene Hierarchy Tree & Bi-Directional Selection Synchronization
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Functional
 * **References:** `PRD-EDT-001`, `PRD-EDT-003`, `ADR-009`
 * **Technical Description:**
@@ -122,15 +122,15 @@ prefix: REQ-DSN1
     - Player Setup (Start point, Entrances)
   Selection must be strictly bi-directional: selecting an item in the tree highlights and selects its item on the Canvas; clicking an item on the Canvas selects the corresponding node in the Tree.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: Tree populates with all entities present in the loaded scene.
-  * [ ] AC-2: Selecting "Walkbox" in the tree selects the Walkbox item on the canvas and highlights its vertex handles.
-  * [ ] AC-3: Selecting a hotspot in the tree focuses and highlights that hotspot on the canvas.
-  * [ ] AC-4: Clicking a hotspot or walkbox on the canvas immediately updates the selected item in the Scene Tree.
+  * [x] AC-1: Tree populates with all entities present in the loaded scene.
+  * [x] AC-2: Selecting "Walkbox" in the tree selects the Walkbox item on the canvas and highlights its vertex handles.
+  * [x] AC-3: Selecting a hotspot in the tree focuses and highlights that hotspot on the canvas.
+  * [x] AC-4: Clicking a hotspot or walkbox on the canvas immediately updates the selected item in the Scene Tree.
 
 ---
 
 ## REQ-DSN1-007: Property Inspector Panel
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Functional
 * **References:** `PRD-EDT-001`, `PRD-EDT-003`, `ADR-009`
 * **Technical Description:**
@@ -139,14 +139,14 @@ prefix: REQ-DSN1
   - **Hotspot Selected:** Shows ID, Name (localized string key), Walk-to point `[x, y]`, Cursor type (dropdown: `default`, `look`, `use`, `door`, `talk`), Target scene (if door), and Actions mapping.
   - **Scene Metadata Selected:** Shows scene ID, background image path, dimensions, audio tracks.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: Selecting an entity populates the Property Inspector with its typed attributes.
-  * [ ] AC-2: Changing numeric values in the inspector immediately repositions the corresponding graphic element on the canvas.
-  * [ ] AC-3: Updating text fields (e.g. Hotspot ID or Name) updates the tree and label on the canvas.
+  * [x] AC-1: Selecting an entity populates the Property Inspector with its typed attributes.
+  * [x] AC-2: Changing numeric values in the inspector immediately repositions the corresponding graphic element on the canvas.
+  * [x] AC-3: Updating text fields (e.g. Hotspot ID or Name) updates the tree and label on the canvas.
 
 ---
 
 ## REQ-DSN1-008: Schema-Compliant YAML Load & Save Preservation
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Functional / Reliability
 * **References:** `PRD-EDT-001`, `PRD-EDT-004`, `DR-005`
 * **Technical Description:**
@@ -156,7 +156,7 @@ prefix: REQ-DSN1
   2. The mandatory compact flow sequence format for all 2D coordinates (`[<x>, <y>]` or `- [<x>, <y>]`), strictly avoiding multi-line sequence syntax.
   3. Dirty flag clearing and visual update on save.
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: Saving a modified scene produces valid YAML matching `scene.schema.json`.
-  * [ ] AC-2: All coordinate pairs in the output file format as compact flow sequences `[<x>, <y>]`.
-  * [ ] AC-3: Saving clears the dirty flag `(*)` in the main window title and status bar.
-  * [ ] AC-4: Re-opening the saved YAML in `pacframework` or running the demo game loads the edited scene without schema or runtime validation errors.
+  * [x] AC-1: Saving a modified scene produces valid YAML matching `scene.schema.json`.
+  * [x] AC-2: All coordinate pairs in the output file format as compact flow sequences `[<x>, <y>]`.
+  * [x] AC-3: Saving clears the dirty flag `(*)` in the main window title and status bar.
+  * [x] AC-4: Re-opening the saved YAML in `pacframework` or running the demo game loads the edited scene without schema or runtime validation errors.

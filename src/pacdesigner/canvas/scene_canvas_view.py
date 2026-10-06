@@ -41,6 +41,15 @@ class SceneCanvasView(QGraphicsView):
         """Get current zoom level."""
         return self._current_zoom
 
+    def zoom_to_fit(self) -> None:
+        """Fit scene rectangle completely inside viewport while preserving aspect ratio."""
+        rect = self.scene().sceneRect()
+        if not rect.isEmpty():
+            self.fitInView(rect, Qt.AspectRatioMode.KeepAspectRatio)
+            # Synchronize internal zoom factor approximation
+            current_transform = self.transform()
+            self._current_zoom = current_transform.m11()
+
     @override
     def wheelEvent(self, event: QWheelEvent) -> None:
         """Handle zoom centered on cursor."""
@@ -59,8 +68,8 @@ class SceneCanvasView(QGraphicsView):
 
     @override
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        """Handle middle click to start panning."""
-        if event.button() == Qt.MouseButton.MiddleButton:
+        """Handle middle or right click to start panning."""
+        if event.button() in (Qt.MouseButton.MiddleButton, Qt.MouseButton.RightButton):
             self._is_panning = True
             self._last_pan_pos = event.position()
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
@@ -70,7 +79,7 @@ class SceneCanvasView(QGraphicsView):
 
     @override
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
-        """Handle middle drag panning."""
+        """Handle middle or right drag panning."""
         if self._is_panning:
             delta = event.position() - self._last_pan_pos
             self._last_pan_pos = event.position()
@@ -86,7 +95,7 @@ class SceneCanvasView(QGraphicsView):
     @override
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
         """Handle mouse release to stop panning."""
-        if event.button() == Qt.MouseButton.MiddleButton and self._is_panning:
+        if event.button() in (Qt.MouseButton.MiddleButton, Qt.MouseButton.RightButton) and self._is_panning:
             self._is_panning = False
             self.setCursor(Qt.CursorShape.ArrowCursor)
             event.accept()
