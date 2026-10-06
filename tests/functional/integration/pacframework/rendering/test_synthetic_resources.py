@@ -2,18 +2,18 @@
 
 from pathlib import Path
 
-from tests.helpers.pixel_assert import (
+from tests.functional.support.helpers.pixel_assert import (
     assert_pixel_color,
     calculate_lpc_expected_color,
     get_pixel_color,
 )
-from tests.resources.generator import (
+from tests.functional.support.resources.generator import (
     create_lpc_spritesheet,
     create_manifest_spritesheet,
     create_solid_image,
     generate_all_synthetic_test_resources,
 )
-from tests.resources.test_constants import (
+from tests.functional.support.resources.test_constants import (
     CHARACTER_BLUE_PLAYER,
     COLOR_FG_PRIMARY,
     COLOR_GROUND_PIVOT_ANCHOR,
@@ -25,7 +25,7 @@ from tests.resources.test_constants import (
     LPC_MAX_ROWS,
 )
 
-TEST_RESOURCES = Path(__file__).resolve().parents[4] / "resources"
+TEST_RESOURCES = Path(__file__).resolve().parents[3] / "support" / "resources"
 
 
 def test_generator_creates_all_expected_assets(tmp_path: Path):

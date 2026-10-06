@@ -10,7 +10,7 @@ import arcade
 import arcade.gui
 import pytest
 
-pytest_plugins = ["tests.fixtures.editor_fixtures"]
+pytest_plugins = ["tests.functional.support.fixtures.editor_fixtures"]
 
 
 @pytest.fixture(scope="session")

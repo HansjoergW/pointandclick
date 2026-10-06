@@ -10,7 +10,7 @@ Generates deterministic, lossless PNG images for testing:
 from pathlib import Path
 
 from PIL import Image, ImageDraw
-from tests.resources.test_constants import (
+from tests.functional.support.resources.test_constants import (
     CHARACTER_BLUE_NPC,
     CHARACTER_BLUE_PLAYER,
     COLOR_BG_PRIMARY,
