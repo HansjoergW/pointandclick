@@ -26,7 +26,9 @@ next steps:
 
 - müsste man für den codeindex oder auch den task-efficiency index langsam eine kleine sqlite DB anlegen?
 
-
+Task 162
+- es werden wieder compliance tests code analyisirt (keyword only, coverage, )
+- konfig für keywordonly calls compliance test -> wird sonst langsam etwas gross
 
 Takeaways TAsk 161
 - Central Resource Path Constant: Introduce a centralized SUPPORT_RESOURCES_DIR in tests/conftest.py or tests.functional.support.resources so tests never have to calculate .parents[N].

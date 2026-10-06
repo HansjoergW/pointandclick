@@ -1,7 +1,5 @@
 """SceneGraphicsScene managing background pixmap, walkbox, and hotspot graphics items."""
 
-from pathlib import Path
-
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QGraphicsPixmapItem, QGraphicsScene
 

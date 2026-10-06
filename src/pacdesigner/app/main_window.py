@@ -50,6 +50,9 @@ class MainWindow(QMainWindow):
         self._status_label = QLabel(self)
         self.statusBar().addWidget(self._status_label)
 
+        self._scene_selector = QComboBox(self)
+        self._scene_selector.setMinimumWidth(200)
+
         self._setup_actions()
         self._setup_menus()
         self._setup_toolbar()
@@ -110,9 +113,7 @@ class MainWindow(QMainWindow):
         toolbar.addSeparator()
 
         toolbar.addWidget(QLabel(" Scene: "))
-        self._scene_selector = QComboBox(self)
-        self._scene_selector.setMinimumWidth(200)
-        self._scene_selector.currentIndexChanged.connect(self._on_scene_selected_from_combobox)
+        self._scene_selector.currentIndexChanged.connect(lambda idx: self._on_scene_selected_from_combobox(index=idx))
         toolbar.addWidget(self._scene_selector)
 
         toolbar.addAction(self._open_action)
@@ -175,7 +176,7 @@ class MainWindow(QMainWindow):
 
     def _refresh_scene_selector(self) -> None:
         """Refresh items in the toolbar scene combobox."""
-        if not hasattr(self, "_scene_selector"):
+        if self._scene_selector is None:
             return
         self._scene_selector.blockSignals(True)
         self._scene_selector.clear()
@@ -198,7 +199,7 @@ class MainWindow(QMainWindow):
                 self._scene_selector.setCurrentIndex(0)
         self._scene_selector.blockSignals(False)
 
-    def _on_scene_selected_from_combobox(self, index: int) -> None:
+    def _on_scene_selected_from_combobox(self, *, index: int) -> None:
         """Handle scene choice from toolbar dropdown."""
         data = self._scene_selector.itemData(index)
         if data:

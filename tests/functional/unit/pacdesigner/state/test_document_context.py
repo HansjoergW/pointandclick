@@ -101,4 +101,3 @@ def test_document_context_project_root_and_scene_discovery(tmp_path: Path) -> No
     discovered = ctx.discover_scenes()
     assert len(discovered) == 2
     assert [p.name for p in discovered] == ["room_intro.yaml", "room_street.yaml"]
-

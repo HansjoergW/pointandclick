@@ -172,4 +172,3 @@ def test_scene_graphics_scene_synchronization(qapp: object, tmp_path: object) ->
     assert ctx.scene.hotspots[0].polygon is not None
     assert ctx.scene.hotspots[0].polygon.vertices[0].x == 5.0
     assert ctx.scene.hotspots[0].polygon.vertices[0].y == 5.0
-
