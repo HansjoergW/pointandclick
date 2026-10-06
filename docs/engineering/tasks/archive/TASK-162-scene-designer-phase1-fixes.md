@@ -2,7 +2,7 @@
 id: TASK-162
 title: Scene Designer Phase 1 Fixes - Project Root, Scene Selector, Coordinate Parity, Right-Click Pan & Fit Zoom
 type: task
-status: in_progress
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: Enhance pacdesigner with project root management and scene discovery dropdown, resolve Y-axis inversion between Arcade and Qt canvas, add right-click canvas panning, and provide zoom-to-fit with aspect ratio preservation.
 tags: [task, designer, pacdesigner, project-root, coordinates, pan, zoom, bugfix, feature]
@@ -16,7 +16,7 @@ references:
 # TASK-162: Scene Designer Phase 1 Fixes - Project Root, Scene Selector, Coordinate Parity, Right-Click Pan & Fit Zoom
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [REQ-DSN1-scene-designer-phase1.md](../../../product/requirements/REQ-DSN1-scene-designer-phase1.md)
