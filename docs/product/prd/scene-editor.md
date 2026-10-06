@@ -23,16 +23,20 @@ Following [ADR-009](file:///c:/ieu/projects/pointAndClick/docs/product/architect
 graph TD
     P1["Phase 1 (MVP): Core Desktop Shell & Direct Visual Canvas Editing"]
     P2["Phase 2: Subprocess Game Preview & Simulation Context Launcher"]
-    P3["Phase 3: Scene Creation, Component Mutation & Dynamic Registries"]
-    P4["Phase 4: Legacy Deprecation & Full Removal of pacframework.editor"]
-    P5["Phase 5: LPC Sprite Creator Integration & Asset Browser"]
+    P3["Phase 3: In-Canvas Live Entity Animation, Trajectory Preview & Z-Order Parity"]
+    P4["Phase 4: Scene Creation, Component Mutation & Dynamic Registries"]
+    P5["Phase 5: Legacy Deprecation & Full Removal of pacframework.editor"]
+    P6["Phase 6: LPC Sprite Creator Integration & Asset Browser"]
 
-    P1 --> P2 --> P3 --> P4 --> P5
+    P1 --> P2 --> P3 --> P4 --> P5 --> P6
 ```
 
 - **Phase 1 (MVP - Fast Value):**
   - Launchable PySide6 application shell in dedicated top-level package (`src/pacdesigner/`).
   - Three-panel layout: Scene Hierarchy Tree (`QTreeView`), Interactive 2D Canvas (`QGraphicsView`), and Property Inspector.
+  - Project root management (`Open Project`, default scan of `<project_root>/assets/`) with toolbar scene selector dropdown.
+  - 1:1 Coordinate alignment with engine (Y-axis inversion mapping between Arcade bottom-left and Qt top-left space).
+  - Canvas navigation with right-click/middle-click panning, cursor-centered zooming, and Zoom to Fit (aspect-ratio preserved).
   - Load existing scene YAML/JSON.
   - Interactive mouse editing of existing **Walkboxes** (dragging polygon vertex nodes, moving points) and **Hotspots** (dragging bounding rectangles/polygons).
   - Synchronized selection between Tree, Canvas, and Inspector.
@@ -40,15 +44,20 @@ graph TD
 - **Phase 2 (Subprocess Game Preview):**
   - 1-Click Game Preview (`F5` / Play button) launching the actual game in a child process with temporary scene overrides.
   - State injection setup (initial Ink flags, inventory items).
-- **Phase 3 (Creation & Mutation):**
+- **Phase 3 (In-Canvas Live Animation, Trajectory Preview & Z-Order Parity):**
+  - Live in-editor preview of character and animated scenery movement directly in the 2D canvas without launching a separate process or switching modes.
+  - Entity-isolated playback (e.g. previewing a bat's elliptical flight path or a patrol walk sequence in a loop).
+  - Trajectory and path visualization (rendering movement curves, ellipse guides, or waypoint paths as vector gizmos).
+  - Shared domain z-sorting calculation ensuring 1:1 depth parity between `pacframework` rendering and `pacdesigner` canvas `zValue`.
+- **Phase 4 (Creation & Mutation):**
   - Add/delete new Hotspots, Walkboxes, Entrances, Waypoints, and Scenery objects.
   - Dynamic registry component inspection.
   - Multi-level Undo/Redo stack.
-- **Phase 4 (Legacy Deprecation & Cleanup):**
+- **Phase 5 (Legacy Deprecation & Cleanup):**
   - Verify complete feature parity against legacy editor.
   - Remove `src/pacframework/editor/` entirely from the framework core.
   - Update CLI (`pac editor scene`) to point directly to `pacdesigner`.
-- **Phase 5 (Sprite Creator & Advanced Tooling):**
+- **Phase 6 (Sprite Creator & Advanced Tooling):**
   - LPC character layer assembly and animation preview inside `pacdesigner.sprite_creator`.
   - Grid snap, audio emitter radius gizmos, and asset browser.
 
@@ -140,9 +149,20 @@ src/pacdesigner/
 
 ## PRD-EDT-004: Independent Package Isolation and Legacy Deprecation Path
 * **Status:** Draft
-* **Business Goal:** Build the new editor in an isolated authoring package (`src/pactools/editor/`) so it can be developed and validated in parallel with zero impact on runtime engine stability, followed by the complete removal of the legacy Arcade GUI editor package (`src/pacframework/editor/`).
+* **Business Goal:** Build the new editor in an isolated authoring package (`src/pacdesigner/`) so it can be developed and validated in parallel with zero impact on runtime engine stability, followed by the complete removal of the legacy Arcade GUI editor package (`src/pacframework/editor/`).
 * **Acceptance Criteria:**
-  * [ ] The new editor code resides outside `src/pacframework/` in `src/pactools/editor/`.
+  * [ ] The new editor code resides outside `src/pacframework/` in `src/pacdesigner/`.
   * [ ] PySide6 dependencies are isolated to a tooling dependency group in `pyproject.toml` and do not leak into engine runtime distributions.
   * [ ] Existing serialization and geometric conversion utilities are cleanly reused.
   * [ ] A defined milestone triggers the complete deletion of `src/pacframework/editor/` once the PySide6 MVP achieves parity for scene editing.
+
+## PRD-EDT-005: In-Canvas Live Entity Animation, Trajectory Preview & Z-Order Parity
+* **Status:** Draft
+* **Business Goal:** Enable scene designers to preview and calibrate character movements, path trajectories, and sprite animation sequences directly in the 2D canvas without switching to a full game preview, while guaranteeing mathematical depth (Z-order) sorting parity with the engine.
+* **Acceptance Criteria:**
+  * [ ] **Direct Canvas Animation Playback:** The editor provides a transport control toolbar / button (Play, Pause, Scrub Timeline) allowing single-entity or scene-wide live animation loops directly in `QGraphicsScene` via a lightweight timer (`QTimer`), updating spritesheet frame coordinates and positions in real time.
+  * [ ] **Isolated Entity Preview:** Authors can toggle live playback for an individual selected entity (e.g. an elliptical-flying bat or patrolling NPC) while the rest of the canvas remains completely static and editable.
+  * [ ] **Trajectory & Path Vector Gizmos:** Path curves, elliptical flight bounding boxes, drift radii, and waypoint connector lines are rendered as interactive vector gizmos on the canvas, updating dynamically when parameters in the Inspector are adjusted.
+  * [ ] **Shared Domain Z-Sorting Logic:** Canvas items set their `zValue` using the exact mathematical ground-pivot depth calculation (`get_ground_pivot()` / `ground_offset` / `z_index`) shared with `pacframework.core.scene`, eliminating any discrepancy between editor layering and runtime engine rendering.
+  * [ ] **Automated Parity Verification:** A dedicated test suite validates that layering order for dynamic entities on the editor canvas matches the rendering order in `pacframework.presentation.ui.scene_section` for identical scene definitions.
+

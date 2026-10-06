@@ -19,6 +19,20 @@ next steps:
   Momentan sieht es so aus, als prüft dieser einfach ein paar Beispiel Kommentare, aber eigentlich wollen wir 
   in mutierten Dateien nach schlechten Docstrings suchen.
 
+
+- neuer editor
+  - hotspots/walkbox sind noch upside down gezeichnet
+  - anzahl testzeilen in task 160 sind falsch, dadiese am falschen ort leigen
+
+- müsste man für den codeindex oder auch den task-efficiency index langsam eine kleine sqlite DB anlegen?
+
+
+
+Takeaways TAsk 161
+- Central Resource Path Constant: Introduce a centralized SUPPORT_RESOURCES_DIR in tests/conftest.py or tests.functional.support.resources so tests never have to calculate .parents[N].
+- Favor Dedicated Helper Scripts on Windows: When batch-processing files, write a temporary Python script instead of complex inline PowerShell -replace commands.
+- AST-First on Compliance Test Files: Always inspect test files with inspect-ast rather than viewing entire 300+ line compliance suites.
+
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.

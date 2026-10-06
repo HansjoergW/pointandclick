@@ -37,35 +37,44 @@ prefix: REQ-DSN1
 
 ---
 
-## REQ-DSN1-002: Standalone Three-Panel Desktop Application Shell
+## REQ-DSN1-002: Standalone Three-Panel Desktop Application Shell & Project Management
 * **Status:** Draft
 * **Type:** Functional
 * **References:** `PRD-EDT-001`, `ADR-009`
 * **Technical Description:**
-  `pacdesigner.app.main_window.MainWindow` (inheriting from `PySide6.QtWidgets.QMainWindow`) must provide the primary desktop workspace with a menu bar (`File` with Open, Save, Save As, Exit; `View` with Zoom In, Zoom Out, Reset Zoom, Grid/Overlay toggles), a toolbar with primary actions (Open, Save, Zoom), a left-docked Scene Hierarchy Tree (`QTreeView`), a central interactive 2D Canvas (`QGraphicsView`), and a right-docked Property Inspector panel (`QWidget` / `QScrollArea`).
-  The application must accept a `--scene` / `-s` CLI argument specifying a scene YAML/JSON path to load immediately upon startup.
+  `pacdesigner.app.main_window.MainWindow` (inheriting from `PySide6.QtWidgets.QMainWindow`) must provide the primary desktop workspace with a menu bar (`File` with Open Project, Open Scene, Save, Save As, Exit; `View` with Zoom In, Zoom Out, Zoom to Fit, Reset Zoom, Grid/Overlay toggles), a toolbar with primary actions (Open Project, Scene selector dropdown, Open Scene, Save, Zoom controls), a left-docked Scene Hierarchy Tree (`QTreeView`), a central interactive 2D Canvas (`QGraphicsView`), and a right-docked Property Inspector panel (`QWidget` / `QScrollArea`).
+  The application must accept a `--project` / `-p` CLI argument (defaulting to current working directory or explicit project root) specifying the game project root.
+  When a project root is set:
+  1. The application scans `<project_root>/assets/` (or default scene paths `<project_root>/assets/data/scenes/*.yaml`) for available scene files.
+  2. The toolbar scene dropdown combobox populates with all detected scenes, allowing 1-click scene switching.
+  3. All relative asset paths (background and foreground images) resolve deterministically against `project_root`.
 * **Technical Acceptance Criteria:**
   * [ ] AC-1: Launching `poetry run pac-designer` opens the PySide6 main window with the three-panel layout (`Hierarchy`, `Canvas`, `Inspector`) and menu/toolbars.
-  * [ ] AC-2: Launching with `--scene <path_to_room_yaml>` automatically loads and displays the specified scene.
-  * [ ] AC-3: Selecting `File -> Open` opens a native `QFileDialog` filtering for `*.yaml` and `*.json` scene files.
-  * [ ] AC-4: The bottom status bar displays current mouse coordinates in both Viewport pixels and Scene/World coordinates, along with current zoom level and dirty state (`*`).
+  * [ ] AC-2: Launching with `--project <path_to_project_root>` sets the active project root and populates available scenes.
+  * [ ] AC-3: Selecting `File -> Open Project...` opens a folder selection dialog, updates the project root, resolves relative asset paths against it, and refreshes the scene selector dropdown.
+  * [ ] AC-4: Selecting a scene from the main toolbar scene combobox loads and displays that scene immediately.
+  * [ ] AC-5: Selecting `File -> Open Scene...` opens a native `QFileDialog` filtering for `*.yaml` and `*.json` scene files.
+  * [ ] AC-6: The bottom status bar displays current mouse coordinates in both Viewport pixels and Scene/World coordinates, along with current zoom level and dirty state (`*`).
 
 ---
 
-## REQ-DSN1-003: Interactive 2D Canvas with Layer Rendering & Navigation
+## REQ-DSN1-003: Interactive 2D Canvas with Layer Rendering, Coordinate Mapping & Navigation
 * **Status:** Draft
 * **Type:** Functional
 * **References:** `PRD-EDT-002`, `ADR-009`
 * **Technical Description:**
   `pacdesigner.canvas.scene_canvas_view.SceneCanvasView` (subclassing `QGraphicsView`) and `SceneGraphicsScene` (subclassing `QGraphicsScene`) must render scene visual assets and geometry:
-  1. **Background Layer:** The scene's background image loaded as a `QGraphicsPixmapItem` at coordinate `(0, 0)`.
-  2. **Parallax/Foreground Layers:** Displayed in correct visual stacking order.
-  3. **Canvas Navigation:** Smooth panning via middle-mouse-button drag (or Space + left-mouse drag) and cursor-centered zooming via mouse wheel (bounded between 25% and 800%).
+  1. **Y-Axis Inversion Mapping:** Correctly map between Point & Click engine coordinates (origin `(0, 0)` at bottom-left, Y increasing upwards) and Qt Canvas coordinates (origin `(0, 0)` at top-left, Y increasing downwards) based on background height $H$ ($y_{\text{qt}} = H - y_{\text{game}}$ and $y_{\text{game}} = H - y_{\text{qt}}$) so that walkboxes and hotspots visually overlay background elements accurately.
+  2. **Background & Foreground Layer Rendering:** The scene's background image rendered at `(0, 0)` with foreground images optionally layered above walkboxes/hotspots.
+  3. **Canvas Navigation:** Smooth viewport panning via right-mouse-button drag (or middle-mouse-button drag) without triggering unexpected context menus.
+  4. **Cursor-Centered & Fit-To-View Zooming:** Mouse wheel zooms in and out centered on the cursor position (bounded between 25% and 1000%). A dedicated "Zoom to Fit" (Full Zoom) action scales the entire scene to maximize viewport utilization while strictly maintaining the scene's defined aspect ratio (letterboxing/pillarboxing with margins as needed).
 * **Technical Acceptance Criteria:**
-  * [ ] AC-1: Canvas displays the scene background image loaded from relative or absolute paths.
-  * [ ] AC-2: Middle-click drag pans the viewport smoothly.
-  * [ ] AC-3: Mouse wheel zooms in and out centered on the cursor position without coordinate drift.
-  * [ ] AC-4: Panning and zooming accurately preserve alignment between background graphics and geometric items.
+  * [ ] AC-1: Canvas displays the scene background image loaded from relative paths resolved against the active `project_root`.
+  * [ ] AC-2: Walkbox and Hotspot polygons correctly overlay background graphics with 1:1 orientation parity with the in-game Arcade viewport (no upside-down vertical inversion).
+  * [ ] AC-3: Right-click dragging (and middle-click dragging) smoothly pans the viewport.
+  * [ ] AC-4: Mouse wheel zooms centered on cursor position without coordinate drift.
+  * [ ] AC-5: Triggering "Zoom to Fit" (via toolbar button, View menu, or shortcut) scales the scene to fully fit within the current canvas viewport while preserving the aspect ratio.
+  * [ ] AC-6: Panning and zooming accurately preserve alignment between background graphics and geometric items.
 
 ---
 
