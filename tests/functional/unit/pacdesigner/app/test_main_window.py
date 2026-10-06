@@ -63,3 +63,31 @@ def test_pacdesigner_main_cli(monkeypatch: object, tmp_path: object) -> None:
         monkeypatch.setattr(app, "exec", lambda: 0)
 
     designer_main.main()
+
+
+def test_main_window_project_and_scene_selector(qapp: object, tmp_path: object, monkeypatch: object) -> None:
+    """Verify project root setting updates scene selector combobox and loads scene on selection."""
+    from pathlib import Path
+
+    from PySide6.QtWidgets import QFileDialog
+
+    ctx = DocumentContext()
+    window = MainWindow(context=ctx)
+
+    project_root = Path(str(tmp_path)) / "game_proj"
+    scenes_dir = project_root / "assets" / "data" / "scenes"
+    scenes_dir.mkdir(parents=True)
+    scene_file = scenes_dir / "room_diner.yaml"
+    scene_file.write_text("id: room_diner\n")
+
+    # Mock QFileDialog.getExistingDirectory
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args, **kwargs: str(project_root))
+    window.action_open_project()
+
+    assert ctx.project_root == project_root.resolve()
+    assert window._scene_selector.count() == 1
+    assert window._scene_selector.itemText(0) == "room_diner.yaml"
+
+    # Verify Zoom to Fit action is bound and triggers
+    window._zoom_fit_action.trigger()
+

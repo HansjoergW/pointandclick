@@ -1,7 +1,9 @@
 """MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations."""
 
+from pathlib import Path
+
 from PySide6.QtGui import QAction, QKeySequence
-from PySide6.QtWidgets import QFileDialog, QLabel, QMainWindow, QMessageBox, QWidget
+from PySide6.QtWidgets import QComboBox, QFileDialog, QLabel, QMainWindow, QMessageBox, QWidget
 
 from pacdesigner.app.layout_manager import LayoutManager
 from pacdesigner.canvas.scene_canvas_view import SceneCanvasView
@@ -54,11 +56,17 @@ class MainWindow(QMainWindow):
 
         self._context.subscribe_dirty_changed(callback=lambda is_dirty: self._update_title(is_dirty=is_dirty))
         self._context.subscribe_scene_changed(callback=self._update_status)
+        self._context.subscribe_project_root_changed(callback=lambda _: self._refresh_scene_selector())
         self._update_title(is_dirty=self._context.is_dirty)
         self._update_status()
+        self._refresh_scene_selector()
 
     def _setup_actions(self) -> None:
         """Create menu and toolbar QActions."""
+        self._open_project_action = QAction("Open &Project...", self)
+        self._open_project_action.setShortcut(QKeySequence("Ctrl+Shift+O"))
+        self._open_project_action.triggered.connect(self.action_open_project)
+
         self._open_action = QAction("&Open Scene...", self)
         self._open_action.setShortcut(QKeySequence.StandardKey.Open)
         self._open_action.triggered.connect(self.action_open_scene)
@@ -71,6 +79,10 @@ class MainWindow(QMainWindow):
         self._save_as_action.setShortcut(QKeySequence.StandardKey.SaveAs)
         self._save_as_action.triggered.connect(self.action_save_as_scene)
 
+        self._zoom_fit_action = QAction("Zoom to &Fit", self)
+        self._zoom_fit_action.setShortcut(QKeySequence("Ctrl+0"))
+        self._zoom_fit_action.triggered.connect(self._canvas_view.zoom_to_fit)
+
         self._exit_action = QAction("E&xit", self)
         self._exit_action.setShortcut(QKeySequence.StandardKey.Quit)
         self._exit_action.triggered.connect(self.close)
@@ -79,25 +91,56 @@ class MainWindow(QMainWindow):
         """Create application menu bar."""
         menubar = self.menuBar()
         file_menu = menubar.addMenu("&File")
+        file_menu.addAction(self._open_project_action)
+        file_menu.addSeparator()
         file_menu.addAction(self._open_action)
         file_menu.addAction(self._save_action)
         file_menu.addAction(self._save_as_action)
         file_menu.addSeparator()
         file_menu.addAction(self._exit_action)
 
+        view_menu = menubar.addMenu("&View")
+        view_menu.addAction(self._zoom_fit_action)
+
     def _setup_toolbar(self) -> None:
         """Create top action toolbar."""
         toolbar = self.addToolBar("Main Toolbar")
         toolbar.setMovable(False)
+        toolbar.addAction(self._open_project_action)
+        toolbar.addSeparator()
+
+        toolbar.addWidget(QLabel(" Scene: "))
+        self._scene_selector = QComboBox(self)
+        self._scene_selector.setMinimumWidth(200)
+        self._scene_selector.currentIndexChanged.connect(self._on_scene_selected_from_combobox)
+        toolbar.addWidget(self._scene_selector)
+
         toolbar.addAction(self._open_action)
         toolbar.addAction(self._save_action)
+        toolbar.addSeparator()
+        toolbar.addAction(self._zoom_fit_action)
+
+    def action_open_project(self) -> None:
+        """Prompt user with folder dialog to set game project root."""
+        dir_path = QFileDialog.getExistingDirectory(
+            self,
+            "Select Game Project Root",
+            str(self._context.project_root) if self._context.project_root else "",
+        )
+        if dir_path:
+            self._context.set_project_root(project_root=dir_path)
 
     def action_open_scene(self) -> None:
         """Prompt user with file dialog to open scene YAML/JSON."""
+        start_dir = ""
+        if self._context.project_root:
+            scenes_dir = self._context.project_root / "assets" / "data" / "scenes"
+            start_dir = str(scenes_dir if scenes_dir.exists() else self._context.project_root)
+
         file_path, _ = QFileDialog.getOpenFileName(
             self,
             "Open Scene",
-            "",
+            start_dir,
             "Scene Definitions (*.yaml *.json);;All Files (*)",
         )
         if file_path:
@@ -130,6 +173,42 @@ class MainWindow(QMainWindow):
             except Exception as exc:
                 QMessageBox.critical(self, "Error Saving Scene", f"Failed to save scene:\n{exc}")
 
+    def _refresh_scene_selector(self) -> None:
+        """Refresh items in the toolbar scene combobox."""
+        if not hasattr(self, "_scene_selector"):
+            return
+        self._scene_selector.blockSignals(True)
+        self._scene_selector.clear()
+
+        scenes = self._context.discover_scenes()
+        if not scenes:
+            self._scene_selector.addItem("(No scenes found)", None)
+            self._scene_selector.setEnabled(False)
+        else:
+            self._scene_selector.setEnabled(True)
+            current_active = self._context.file_path.resolve() if self._context.file_path else None
+            active_index = -1
+            for i, p in enumerate(scenes):
+                self._scene_selector.addItem(p.name, str(p))
+                if current_active and p == current_active:
+                    active_index = i
+            if active_index >= 0:
+                self._scene_selector.setCurrentIndex(active_index)
+            else:
+                self._scene_selector.setCurrentIndex(0)
+        self._scene_selector.blockSignals(False)
+
+    def _on_scene_selected_from_combobox(self, index: int) -> None:
+        """Handle scene choice from toolbar dropdown."""
+        data = self._scene_selector.itemData(index)
+        if data:
+            target_path = Path(data)
+            if target_path.exists() and target_path != self._context.file_path:
+                try:
+                    self._context.load_scene(path=target_path)
+                except Exception as exc:
+                    QMessageBox.critical(self, "Error Loading Scene", f"Failed to load scene:\n{exc}")
+
     def _update_title(self, *, is_dirty: bool) -> None:
         """Update window title with filename and dirty indicator."""
         doc_name = self._context.file_path.name if self._context.file_path else "Untitled"
@@ -140,4 +219,5 @@ class MainWindow(QMainWindow):
         """Update status bar information."""
         scene_id = self._context.scene.id
         hotspots_cnt = len(self._context.scene.hotspots)
-        self._status_label.setText(f"Scene: {scene_id} | Hotspots: {hotspots_cnt}")
+        proj_name = self._context.project_root.name if self._context.project_root else "None"
+        self._status_label.setText(f"Project: {proj_name} | Scene: {scene_id} | Hotspots: {hotspots_cnt}")
