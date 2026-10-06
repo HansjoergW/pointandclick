@@ -15,7 +15,7 @@ from pacframework.core.events import SceneChangeRequestedEvent
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "tests" / "functional" / "support" / "resources"
 
 
 @pytest.fixture

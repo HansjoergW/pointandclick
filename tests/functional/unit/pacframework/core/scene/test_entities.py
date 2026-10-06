@@ -8,7 +8,7 @@ from pacframework.rendering.animation.lpc import LPCSpriteSheet
 from pacframework.rendering.drawables.player import PlayerDrawable
 from pacframework.rendering.entity_sprite_renderer import EntitySpriteRenderer
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
 SHEET_PATH = TEST_RESOURCES_DIR / "sprites" / "player" / "player_sheet.png"
 
 

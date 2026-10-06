@@ -5,7 +5,7 @@ from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.entities import Entity
 from pacframework.core.scene.scene_manager import SceneManager
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
 SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
 ASSETS_PATH = TEST_RESOURCES_DIR
 

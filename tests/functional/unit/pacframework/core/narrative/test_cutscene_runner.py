@@ -20,8 +20,8 @@ from pacframework.core.scene.scene_manager import SceneManager
 
 def test_cutscene_runner_step_execution():
     """Test step execution sequence (pause, face, walk, dialog, resume)."""
-    scenes_path = Path(__file__).resolve().parents[5] / "resources" / "data" / "scenes"
-    assets_path = Path(__file__).resolve().parents[5] / "resources"
+    scenes_path = Path(__file__).resolve().parents[4] / "support" / "resources" / "data" / "scenes"
+    assets_path = Path(__file__).resolve().parents[4] / "support" / "resources"
     scene_manager = SceneManager(scenes_path=scenes_path, assets_path=assets_path)
     scene_manager.load_scene(scene_id="scene_primary")
 
@@ -99,8 +99,8 @@ def test_cutscene_runner_step_execution():
 
 def test_cutscene_runner_subscribes_to_cutscene_start_requested_event() -> None:
     """Verifies that CutsceneRunner handles CutsceneStartRequestedEvent directly from EventBus."""
-    scenes_path = Path(__file__).resolve().parents[5] / "resources" / "data" / "scenes"
-    assets_path = Path(__file__).resolve().parents[5] / "resources"
+    scenes_path = Path(__file__).resolve().parents[4] / "support" / "resources" / "data" / "scenes"
+    assets_path = Path(__file__).resolve().parents[4] / "support" / "resources"
     scene_manager = SceneManager(scenes_path=scenes_path, assets_path=assets_path)
     scene_manager.load_scene(scene_id="scene_primary")
 

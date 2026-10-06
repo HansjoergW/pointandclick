@@ -9,16 +9,19 @@ This skill guides the implementation of high-quality, maintainable, and complian
 
 ## 1. Directory Structure & Bi-Directional Mirroring (`CDE-TST-001`)
 
-Unit tests must strictly mirror the package and file layout of `src/pacframework/` and `demo_game/src/game/`:
-- **Framework Unit Tests:**
+Unit tests must strictly mirror the package and file layout of `src/pacframework/` and `src/pacdesigner/`:
+- **PACFramework Unit Tests:**
   `tests/functional/unit/pacframework/<subsystem>/test_<module>.py`
   (e.g. `src/pacframework/presentation/rendering/parallax_scenery_renderer.py` $\leftrightarrow$ `tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py`).
-- **Demo Game Unit Tests:**
-  `tests/functional/unit/demo_game/<subsystem>/test_<module>.py`.
-- **Integration Tests:** `tests/functional/integration/test_it_*.py` (subsystem orchestration, scene loading, event flow).
-- **E2E / CLI Tests:** `tests/functional/e2e/test_e2e_*.py` (full CLI schema exports or end-to-end game loop execution).
+- **PACDesigner Unit Tests:**
+  `tests/functional/unit/pacdesigner/<subsystem>/test_<module>.py`
+  (e.g. `src/pacdesigner/state/scene_io.py` $\leftrightarrow$ `tests/functional/unit/pacdesigner/state/test_scene_io.py`).
+- **Demo Game Tests:**
+  `demo_game/tests/unit/test_<module>.py` and `demo_game/tests/integration/views/test_<flow>.py`.
+- **Integration Tests:** `tests/functional/integration/<package>/<subsystem>/test_<flow>.py` (subsystem orchestration, scene loading, event flow).
+- **E2E / CLI Tests:** `tests/functional/e2e/<package>/test_<scenario>.py` (full CLI schema exports or end-to-end authoring workflows).
 
-Every new or refactored source module under `src/pacframework/` must have an exact 1:1 mirrored unit test file.
+Every non-entrypoint source module under `src/pacframework/` and `src/pacdesigner/` must have an exact 1:1 mirrored unit test file.
 
 ## 2. Mandatory Test Guardrails & Failure Prevention
 
@@ -27,7 +30,7 @@ Every new or refactored source module under `src/pacframework/` must have an exa
 - Before adding tests to an existing test file, check its line count. If it exceeds 250–300 lines, decompose the test suite into focused sub-test modules (e.g. `test_<module>_rendering.py`, `test_<module>_events.py`) or extract shared synthetic test fixtures.
 
 ### B. Canonical Fixture Helpers & Model Factories
-- Reuse shared test helpers and factories from `tests/fixtures/` and headless Arcade fixtures rather than creating ad-hoc, incomplete mocks.
+- Reuse shared test helpers and factories from `tests/functional/support/` (`fixtures/`, `helpers/`, `resources/`) and headless Arcade/Qt fixtures rather than creating ad-hoc, incomplete mocks.
 - Ensure all created domain models (e.g. `SceneModel`, `Point`, `Dimension`) are initialized with valid canonical types and keyword arguments (`*`).
 
 ### C. Traceability & Categorization Markers (`TST-PYT`)

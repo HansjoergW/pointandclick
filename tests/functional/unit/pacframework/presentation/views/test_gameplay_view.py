@@ -26,7 +26,7 @@ from pacframework.presentation.ui.pause_dialog import PauseModalUI
 from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
 
 
 @pytest.fixture

@@ -10,7 +10,7 @@ Provides utilities for:
 from pathlib import Path
 
 from PIL import Image
-from tests.resources.test_constants import (
+from tests.functional.support.resources.test_constants import (
     CHARACTER_BLUE_PLAYER,
     COLOR_GROUND_PIVOT_ANCHOR,
     LPC_COL_STEP_MULTIPLIER,

@@ -15,7 +15,7 @@ from pacframework.core.engine.window import WindowConfig
 from pacframework.presentation.ui.container import UIContainer
 from pacframework.presentation.ui.manager import PriorityUIManager
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[3] / "support" / "resources"
 
 
 @pytest.fixture

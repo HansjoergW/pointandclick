@@ -20,6 +20,21 @@ def test_no_loose_tests_in_functional_root() -> None:
     )
 
 
+@pytest.mark.compliance("CDE-TST-002-C-02")
+def test_functional_subdirectories_whitelist() -> None:
+    """Verifies that only whitelisted subdirectories exist directly under tests/functional/."""
+    allowed_dirs = {"unit", "integration", "e2e", "support", "__pycache__"}
+    if not FUNCTIONAL_TESTS_DIR.exists():
+        return
+
+    subdirs = {p.name for p in FUNCTIONAL_TESTS_DIR.iterdir() if p.is_dir()}
+    disallowed = sorted(subdirs - allowed_dirs)
+    assert not disallowed, (
+        f"Forbidden directories directly under '{FUNCTIONAL_TESTS_DIR.relative_to(PROJECT_ROOT)}': {disallowed}. "
+        f"Only {sorted(allowed_dirs - {'__pycache__'})} are permitted."
+    )
+
+
 @pytest.mark.compliance("CDE-TST-001-C-01")
 def test_unit_tests_mirror_source_structure() -> None:
     """Verifies that each unit test under tests/functional/unit/ mirrors a valid module or package in src/."""
@@ -300,4 +315,17 @@ def test_no_scripts_tests_in_functional() -> None:
         f"Forbidden directory '{functional_scripts_dir.relative_to(PROJECT_ROOT)}' exists. "
         "Tests for general repository scripts must reside under 'tests/scripts/', "
         "and tests for agent skills must reside under 'tests/skills/'."
+    )
+
+
+@pytest.mark.compliance("CDE-TST-013-C-01")
+def test_root_test_directory_whitelist() -> None:
+    """Verifies that only whitelisted directories exist directly under tests/."""
+    allowed_dirs = {"compliance", "functional", "scripts", "skills", "__pycache__"}
+    tests_root = PROJECT_ROOT / "tests"
+    subdirs = {p.name for p in tests_root.iterdir() if p.is_dir()}
+    disallowed = sorted(subdirs - allowed_dirs)
+    assert not disallowed, (
+        f"Forbidden directories directly under '{tests_root.relative_to(PROJECT_ROOT)}': {disallowed}. "
+        f"Only {sorted(allowed_dirs - {'__pycache__'})} are permitted in tests/ root."
     )

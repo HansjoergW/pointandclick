@@ -12,7 +12,7 @@ from pacframework.core.engine.gameplay_config import GameplayConfig
 from pacframework.core.engine.resolution import ResolutionConfig
 from pacframework.core.engine.window import WindowConfig
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[3] / "support" / "resources"
 
 
 @pytest.fixture

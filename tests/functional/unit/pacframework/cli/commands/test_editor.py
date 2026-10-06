@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from click.testing import CliRunner
-from tests.fixtures.editor_fixtures import MockedEditorWindowHarness
+from tests.functional.support.fixtures.editor_fixtures import MockedEditorWindowHarness
 
 import pacframework.cli.commands.editor as editor_cmd_module
 from pacframework.cli.main import cli

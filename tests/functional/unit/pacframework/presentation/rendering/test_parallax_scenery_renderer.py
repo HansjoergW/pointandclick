@@ -15,7 +15,7 @@ from pacframework.core.scene.models import (
 from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.rendering.parallax_scenery_renderer import ParallaxSceneryRenderer
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
 ASSETS_PATH = TEST_RESOURCES_DIR
 
 

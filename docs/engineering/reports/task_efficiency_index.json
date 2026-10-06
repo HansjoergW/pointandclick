@@ -14752,15 +14752,132 @@
       "src_files": 198,
       "src_lines": 22745,
       "src_avg_lines_per_module": 114.9,
-      "test_files": 169,
-      "test_lines": 14530,
-      "test_avg_lines_per_module": 86.0,
-      "total_code_lines": 37275,
-      "test_to_code_ratio": 0.64
+      "test_files": 178,
+      "test_lines": 15038,
+      "test_avg_lines_per_module": 84.5,
+      "total_code_lines": 37783,
+      "test_to_code_ratio": 0.66
     },
     "task_title": "Implement Standalone Scene Designer Phase 1 MVP (PySide6 Desktop Shell, Canvas & Direct Editing)",
     "task_type": "FEATURE_IMPLEMENTATION",
     "commit_hash": "32aa397be9672df60d0d5d21fece8e02f29be764",
     "commit_timestamp": "2026-10-05T16:38:23+02:00"
+  },
+  "TASK-161": {
+    "task_id": "TASK-161",
+    "total_steps": 551,
+    "user_turns": 8,
+    "planner_turns": 272,
+    "total_tool_calls": 258,
+    "tool_frequencies": {
+      "view_file": 83,
+      "run_command": 101,
+      "list_dir": 33,
+      "grep_search": 9,
+      "write_to_file": 4,
+      "replace_file_content": 28
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_test_structure.py",
+        "inspection_count": 10
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/test_structure_guideline.md",
+        "inspection_count": 8
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/scripts/codebase_metrics.py",
+        "inspection_count": 4
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/build/qa_last_run.log",
+        "inspection_count": 4
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-160-implement-standalone-scene-designer-phase1-mvp.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/reports/task_efficiency_index.json",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/demo_game/tests/test_main.py",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-functional-test/SKILL.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-161-reorganize-test-directory-structure-and-compliance-rules.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/conftest.py",
+        "inspection_count": 2
+      }
+    ],
+    "failed_commands_count": 13,
+    "orientation_tool_calls_before_first_edit": 32,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "create-task": 1,
+      "implement-functional-test": 2,
+      "create-compliance-test": 1,
+      "analyze-task-efficiency": 5,
+      "review-task": 1,
+      "implement-task": 1,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_code_index.py": 2,
+      "update_test_index.py": 2,
+      "inspect_ast.py": 6
+    },
+    "ast_inspection_count": 6,
+    "ast_to_view_ratio": 0.07,
+    "targeted_inspection_ratio": 0.07,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (10x on 'test_test_structure.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (8x on 'test_structure_guideline.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (4x on 'codebase_metrics.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (4x on 'qa_last_run.log'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (32 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Multiple failed commands detected (13 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+      "Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Extensive file inspections (83 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 475,
+    "lines_deleted": 270,
+    "net_lines_changed": 205,
+    "modified_files_count": 20,
+    "inspected_lines_count": 3533,
+    "read_to_write_ratio": 4.7,
+    "effort_to_churn_ratio": 34.6,
+    "re_edited_files_count": 6,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 198,
+      "src_lines": 22745,
+      "src_avg_lines_per_module": 114.9,
+      "test_files": 180,
+      "test_lines": 15095,
+      "test_avg_lines_per_module": 83.9,
+      "total_code_lines": 37840,
+      "test_to_code_ratio": 0.66
+    },
+    "task_title": "Reorganize and Standardize Test Suite Directory Hierarchy and Compliance Rules",
+    "task_type": "REFACTORING",
+    "commit_hash": "7bfcfa81c7ccca018d65a17a680f05d135104bd8",
+    "commit_timestamp": "2026-10-06T16:48:29+02:00"
   }
 }
