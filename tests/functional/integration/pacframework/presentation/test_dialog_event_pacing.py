@@ -26,7 +26,22 @@ class TestDialogEventPacing:
         return view
 
     def test_dialog_with_change_scene_defers_scene_change_until_advance(self, gameplay_view: PACGameplayView) -> None:
-        """When an Ink knot returns text and CHANGE_SCENE, CHANGE_SCENE must only fire on dialog advance."""
+        """Scenario: Deferred scene change when Ink dialogue knot contains dialogue text.
+
+        Components:
+            - PACGameplayView
+            - NarrativeCoordinator
+            - SceneCoordinator
+
+        Given:
+            - Active gameplay view with mocked narrative knot returning text and CHANGE_SCENE.
+
+        When:
+            - Dialogue knot is triggered and subsequently advanced by user input.
+
+        Then:
+            - Scene change is deferred until dialogue is advanced and closed.
+        """
         gameplay_view.scene_coordinator.change_scene = MagicMock()
         gameplay_view.ink_runner.evaluate_knot.return_value = (
             "The lock clicks loudly.",
@@ -54,7 +69,22 @@ class TestDialogEventPacing:
         assert gameplay_view.scene_coordinator.change_scene.call_args.kwargs["target_scene"] == "room_inside"
 
     def test_knot_with_only_change_scene_executes_immediately(self, gameplay_view: PACGameplayView) -> None:
-        """When an Ink knot returns no text but CHANGE_SCENE, it should execute immediately."""
+        """Scenario: Immediate scene change execution for non-textual knots.
+
+        Components:
+            - PACGameplayView
+            - NarrativeCoordinator
+            - SceneCoordinator
+
+        Given:
+            - Active gameplay view with knot returning empty text and CHANGE_SCENE.
+
+        When:
+            - Dialogue knot is triggered.
+
+        Then:
+            - Scene change executes immediately without opening dialogue UI.
+        """
         gameplay_view.scene_coordinator.change_scene = MagicMock()
         gameplay_view.ink_runner.evaluate_knot.return_value = (
             "",
