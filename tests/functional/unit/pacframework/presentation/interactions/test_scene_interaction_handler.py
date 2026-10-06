@@ -9,7 +9,7 @@ from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.interactions.scene_interaction_handler import SceneInteractionHandler
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
 SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
 ASSETS_PATH = TEST_RESOURCES_DIR
 

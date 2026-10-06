@@ -329,4 +329,3 @@ def test_root_test_directory_whitelist() -> None:
         f"Forbidden directories directly under '{tests_root.relative_to(PROJECT_ROOT)}': {disallowed}. "
         f"Only {sorted(allowed_dirs - {'__pycache__'})} are permitted in tests/ root."
     )
-

@@ -5,7 +5,7 @@ import pytest
 from pacframework.core.narrative.ink_runner import InkRunner, parse_ink_events
 from pacframework.exceptions import InkEvaluationError
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
 STORY_FILE = TEST_RESOURCES_DIR / "story" / "main_story.json"
 
 

@@ -6,7 +6,7 @@ from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.navigation.pathfinding import find_path
 
 
-@pytest.mark.functional
+@pytest.mark.core
 class TestPathfindingEdgeCases:
     """Test suite for boundary conditions and edge cases in the A* pathfinder."""
 

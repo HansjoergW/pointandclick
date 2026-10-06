@@ -5,7 +5,7 @@ import arcade
 from pacframework.core.inventory import InventoryManager
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
 ITEMS_FILE = TEST_RESOURCES_DIR / "data" / "items.json"
 
 

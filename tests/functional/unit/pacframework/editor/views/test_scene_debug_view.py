@@ -15,7 +15,7 @@ from pacframework.core.engine.window import WindowConfig
 from pacframework.editor.state.debug_config import DebugLaunchConfig
 from pacframework.editor.views.scene_debug_view import SceneDebugView
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
 
 
 @pytest.fixture

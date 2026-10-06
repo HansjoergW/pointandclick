@@ -13,7 +13,7 @@ from pacframework.rendering.animation import (
 )
 from pacframework.rendering.animation.lpc import LPCSpriteSheet
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
 TEST_SHEET_PATH = TEST_RESOURCES_DIR / "sprites" / "player" / "player_sheet.png"
 
 

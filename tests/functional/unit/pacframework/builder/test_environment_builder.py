@@ -16,7 +16,7 @@ from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[3] / "support" / "resources"
 
 
 @pytest.fixture

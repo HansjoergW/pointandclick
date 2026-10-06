@@ -10,7 +10,7 @@ from pacframework.core.json.loader import SceneLoader, load_data_file
 from pacframework.core.scene.models import SceneModel
 from pacframework.exceptions import SceneNotFoundError
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
 SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
 
 

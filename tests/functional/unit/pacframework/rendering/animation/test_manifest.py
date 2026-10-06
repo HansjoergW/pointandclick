@@ -13,7 +13,7 @@ from pacframework.rendering.animation import (
 )
 from pacframework.rendering.animation.manifest import ManifestSpriteSheet
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
 MANIFEST_PATH = TEST_RESOURCES_DIR / "sprites" / "animated" / "patrol_sprite.json"
 
 

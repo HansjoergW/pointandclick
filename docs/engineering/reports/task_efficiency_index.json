@@ -14752,11 +14752,11 @@
       "src_files": 198,
       "src_lines": 22745,
       "src_avg_lines_per_module": 114.9,
-      "test_files": 169,
-      "test_lines": 14530,
-      "test_avg_lines_per_module": 86.0,
-      "total_code_lines": 37275,
-      "test_to_code_ratio": 0.64
+      "test_files": 178,
+      "test_lines": 15038,
+      "test_avg_lines_per_module": 84.5,
+      "total_code_lines": 37783,
+      "test_to_code_ratio": 0.66
     },
     "task_title": "Implement Standalone Scene Designer Phase 1 MVP (PySide6 Desktop Shell, Canvas & Direct Editing)",
     "task_type": "FEATURE_IMPLEMENTATION",

@@ -20,7 +20,7 @@ from pacframework.core.navigation.geometry import Polygon
 from pacframework.core.scene.models import HotspotModel
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
 
 
 @pytest.fixture(scope="module")

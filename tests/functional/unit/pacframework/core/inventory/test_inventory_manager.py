@@ -2,7 +2,7 @@ from pathlib import Path
 
 from pacframework.core.inventory.inventory_manager import InventoryManager
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[5] / "resources"
+TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
 ITEMS_FILE = TEST_RESOURCES_DIR / "data" / "items.json"
 
 
