@@ -305,6 +305,8 @@ ALLOWED_METHODS = {
     "setEnabled",
     "itemData",
     "fitInView",
+    "scaled",
+    "isNull",
     "setCurrentIndex",
     "clearSelection",
     "setContentsMargins",

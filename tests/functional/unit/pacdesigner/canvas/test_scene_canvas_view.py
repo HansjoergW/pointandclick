@@ -144,6 +144,9 @@ def test_scene_graphics_scene_synchronization(qapp: object, tmp_path: object) ->
     scene._scene_height = 1000.0
 
     # Add hotspot to scene and rebuild
+    from pacframework.core.scene.models import WorldBoundsModel
+
+    ctx.scene.scenery.world_bounds = WorldBoundsModel(width=1000, height=1000)
     ctx.scene.hotspots.append(
         HotspotModel(
             id="hs_test",

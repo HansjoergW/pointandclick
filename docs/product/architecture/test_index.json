@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-06T17:08:40.125058+00:00",
+  "generated_at": "2026-10-06T17:22:09.062366+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -208,7 +208,7 @@
     "tests/compliance/code/test_keyword_only_calls.py": {
       "summary": "Compliance tests for keyword-only argument invocations across the codebase.",
       "category": "compliance",
-      "hash": "sha256:93ee946172b29b6cf151c56e3cc5668fc06620fb60ccbeb70826bc52bc6ce75e",
+      "hash": "sha256:876fc74d47a3b510f661ef8922863246b0c98e54da873aaf32a4e6e0e6ff95fd",
       "compliance_rules": [
         "CDE-PYT-007-C-02"
       ],
@@ -591,7 +591,7 @@
     "tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py": {
       "summary": "Unit tests for SceneCanvasView and SceneGraphicsScene.",
       "category": "unit",
-      "hash": "sha256:ff683de34d142ad285e9014e9c372efb0879a2889f4296700f306d8b1b23e344",
+      "hash": "sha256:45e8d5d96bb4e95cedd5dad5f69017344bab28edb46cc137c4f4ef1ce07a7cb1",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_canvas_view_navigation",

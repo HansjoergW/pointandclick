@@ -1,11 +1,13 @@
 """SceneGraphicsScene managing background pixmap, walkbox, and hotspot graphics items."""
 
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QGraphicsPixmapItem, QGraphicsScene
 
 from pacdesigner.canvas.items.hotspot_item import HotspotGraphicsItem
 from pacdesigner.canvas.items.walkbox_item import WalkboxGraphicsItem
 from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.scene.models import SceneModel
 
 
 class SceneGraphicsScene(QGraphicsScene):
@@ -51,29 +53,44 @@ class SceneGraphicsScene(QGraphicsScene):
     def rebuild_scene_items(self) -> None:
         """Clear and recreate graphic items from current document scene."""
         scene_model = self._context.scene
+        target_w, target_h = self._context.target_dimensions
+        self._scene_height = float(target_h)
 
-        # Load background pixmap if path is valid
-        bg_path_str = scene_model.scenery.background_image
-        if bg_path_str:
-            resolved_bg = self._context.resolve_asset_path(relative_path=bg_path_str)
-            if resolved_bg and resolved_bg.exists():
-                pix = QPixmap(str(resolved_bg))
-                self._bg_item.setPixmap(pix)
-                self.setSceneRect(self._bg_item.boundingRect())
-                self._scene_height = float(pix.height()) if pix.height() > 0 else 720.0
+        self._load_background_layer(path_str=scene_model.scenery.background_image, target_w=target_w, target_h=target_h)
+        self._load_foreground_layer(path_str=scene_model.scenery.foreground_image, target_w=target_w, target_h=target_h)
+        self._update_walkbox_item(scene_model=scene_model)
+        self._update_hotspot_items(scene_model=scene_model)
 
-        # Load foreground pixmap if present
-        fg_path_str = scene_model.scenery.foreground_image
-        if fg_path_str:
-            resolved_fg = self._context.resolve_asset_path(relative_path=fg_path_str)
-            if resolved_fg and resolved_fg.exists():
-                self._fg_item.setPixmap(QPixmap(str(resolved_fg)))
-            else:
-                self._fg_item.setPixmap(QPixmap())
-        else:
-            self._fg_item.setPixmap(QPixmap())
+    def _resolve_scaled_pixmap(self, *, path_str: str | None, target_w: int, target_h: int) -> QPixmap:
+        """Resolve and scale an image asset to the target dimensions."""
+        if not path_str:
+            return QPixmap()
+        resolved_path = self._context.resolve_asset_path(relative_path=path_str)
+        if not resolved_path or not resolved_path.exists():
+            return QPixmap()
+        pix = QPixmap(str(resolved_path))
+        if pix.isNull():
+            return pix
+        return pix.scaled(
+            target_w,
+            target_h,
+            Qt.AspectRatioMode.IgnoreAspectRatio,
+            Qt.TransformationMode.SmoothTransformation,
+        )
 
-        # Build Walkbox in Qt coordinates
+    def _load_background_layer(self, *, path_str: str | None, target_w: int, target_h: int) -> None:
+        """Load and scale the background layer."""
+        pixmap = self._resolve_scaled_pixmap(path_str=path_str, target_w=target_w, target_h=target_h)
+        self._bg_item.setPixmap(pixmap)
+        self.setSceneRect(0, 0, target_w, target_h)
+
+    def _load_foreground_layer(self, *, path_str: str | None, target_w: int, target_h: int) -> None:
+        """Load and scale the foreground layer."""
+        pixmap = self._resolve_scaled_pixmap(path_str=path_str, target_w=target_w, target_h=target_h)
+        self._fg_item.setPixmap(pixmap)
+
+    def _update_walkbox_item(self, *, scene_model: SceneModel) -> None:
+        """Update or create walkbox item with Qt coordinates."""
         wb_coords = [self.to_qt_coords(x=v.x, y=v.y) for v in scene_model.player.walkbox.vertices]
         if self._walkbox_item is None:
             self._walkbox_item = WalkboxGraphicsItem(
@@ -84,7 +101,8 @@ class SceneGraphicsScene(QGraphicsScene):
         else:
             self._walkbox_item.set_vertices(vertices=wb_coords)
 
-        # Build Hotspots in Qt coordinates
+    def _update_hotspot_items(self, *, scene_model: SceneModel) -> None:
+        """Update or create hotspot items with Qt coordinates."""
         existing_ids = set(self._hotspot_items.keys())
         current_ids = {hs.id for hs in scene_model.hotspots}
 

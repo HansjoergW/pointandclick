@@ -23,6 +23,7 @@ class DocumentContext:
         self._project_root: Path | None = None
         self._is_dirty: bool = False
         self._selected_item_id: str | None = None
+        self._target_dimensions: tuple[int, int] = (1280, 720)
 
         self._on_scene_changed_callbacks: list[Callable[[], None]] = []
         self._on_dirty_changed_callbacks: list[Callable[[bool], None]] = []
@@ -45,6 +46,13 @@ class DocumentContext:
         return self._project_root
 
     @property
+    def target_dimensions(self) -> tuple[int, int]:
+        """Get (width, height) target scene dimension in game coordinates."""
+        if self._scene.scenery.world_bounds:
+            return self._scene.scenery.world_bounds.width, self._scene.scenery.world_bounds.height
+        return self._target_dimensions
+
+    @property
     def is_dirty(self) -> bool:
         """Return True if document has unsaved modifications."""
         return self._is_dirty
@@ -64,6 +72,25 @@ class DocumentContext:
         if self._project_root == resolved:
             return
         self._project_root = resolved
+
+        # Try loading target virtual resolution from game config if present
+        if self._project_root:
+            cfg_candidates = [
+                self._project_root / "assets" / "config" / "game_config.yaml",
+                self._project_root / "assets" / "config" / "game_config.json",
+                self._project_root / "config" / "game_config.yaml",
+            ]
+            for cfg_path in cfg_candidates:
+                if cfg_path.exists():
+                    try:
+                        from pacframework.core.engine.game_config import PACGameConfig
+
+                        cfg = PACGameConfig.from_file(path=cfg_path, base_dir=self._project_root)
+                        self._target_dimensions = (cfg.resolution.virtual_width, cfg.resolution.virtual_height)
+                        break
+                    except Exception:
+                        pass
+
         for cb in self._on_project_root_changed_callbacks:
             cb(self._project_root)
 
