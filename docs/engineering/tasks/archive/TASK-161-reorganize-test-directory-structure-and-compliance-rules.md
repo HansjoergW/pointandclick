@@ -2,7 +2,7 @@
 id: TASK-161
 title: Reorganize and Standardize Test Suite Directory Hierarchy and Compliance Rules
 type: task
-status: IN_PROGRESS
+status: COMPLETED
 task_type: REFACTORING
 description: Clean up and standardize the test directory hierarchy by restricting tests/ root to compliance, functional, scripts, and skills, relocating test support (fixtures, helpers, resources) under tests/functional/, organizing functional tests strictly into unit, integration, and e2e prefixed by root package (pacframework, pacdesigner), migrating legacy demo_game integration tests to demo_game/tests/, and enforcing via automated compliance rules.
 tags: [task, refactoring, tests, test-structure, compliance, pacframework, pacdesigner, demo_game]
@@ -17,7 +17,7 @@ references:
 # TASK-161: Reorganize and Standardize Test Suite Directory Hierarchy and Compliance Rules
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
