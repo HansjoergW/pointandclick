@@ -42,8 +42,8 @@ tags: [lessons-learned, retrospective, efficiency, engineering]
 ## 3. Implementation & Verification
 
 ### LL-IMP-001: Central Resource Path Constant in Test Fixtures
-- **Status:** [GRADUATED -> CDE-TST-014] | **Occurrences:** 5 | **Last Seen:** TASK-168
-- **Tasks:** TASK-159, TASK-161, TASK-162, TASK-168
+- **Status:** [GRADUATED] | **Occurrences:** 6 | **Last Seen:** TASK-169
+- **Tasks:** TASK-159, TASK-161, TASK-162, TASK-168, TASK-169
 - **Summary:** Test files computing relative resources via multiple `.parents[N]` break when reorganized or moved across subdirectories.
 - **Actionable Rule:** Always import and use `SUPPORT_RESOURCES_DIR` from test fixtures or support modules rather than computing directory ancestry.
 - **Examples:**

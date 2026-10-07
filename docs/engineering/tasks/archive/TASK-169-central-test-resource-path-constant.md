@@ -2,7 +2,7 @@
 id: TASK-169
 title: Central Test Resource Path Constant (Escalate LL-IMP-001)
 type: task
-status: in_progress
+status: validating
 task_type: HARNESS_OPTIMIZATION
 description: Escalate lesson LL-IMP-001 into guideline rule CDE-TST-014 by introducing a single central SUPPORT_RESOURCES_DIR constant, enforcing it via a compliance test, and migrating all tests that compute resource paths via Path(__file__).parents[N].
 tags: [task, testing, fixtures, resources, compliance, lessons-learned, harness-optimization]
@@ -16,7 +16,7 @@ references:
 # TASK-169: Central Test Resource Path Constant (Escalate LL-IMP-001)
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Requirement: None
@@ -168,27 +168,28 @@ All checks passed!
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Automatically populated by finalize-task or filled out during task closing.
-Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
--->
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 8 user turns / 96 agent steps
+- **Total Tool Invocations:** 116
+- **Top Tools:** `run_command`: 44 (37.9%), `view_file`: 23 (19.8%), `grep_search`: 20 (17.2%), `replace_file_content`: 11 (9.5%), `list_dir`: 6 (5.2%)
+- **Code Churn:** +265 / -53 lines (Net: +212, Total: 318 across 16 files)
+- **Read-to-Write Ratio:** 3.20 | **AST-to-View Ratio:** 0.00 | **Targeted Inspection Ratio:** 0.00
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 High orientation overhead (23 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (5 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (23 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-169-logs.zip` and place it in the same directory as this file.
