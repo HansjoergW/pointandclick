@@ -430,6 +430,7 @@ poetry run pytest tests/compliance/architecture/test_code_index_sync.py
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | ARC-LAY-012-C-01 | Verify `docs/product/architecture/code_index.json` exists and matches disk state and SHA-256 hashes for all framework modules. | Test | tests/compliance/architecture/test_code_index_sync.py |
+| ARC-LAY-012-C-02 | Verify `docs/product/architecture/module_map.md` exists and is up-to-date with all packages and subsystems. | Test | tests/compliance/architecture/test_module_map_sync.py |
 
 ---
 
