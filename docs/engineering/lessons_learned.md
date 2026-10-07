@@ -1,3 +1,12 @@
+---
+id: DOC-LESSONS-LEARNED
+title: Repository Lessons Learned and Operational Knowledge
+type: general
+status: approved
+description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
+tags: [lessons-learned, retrospective, efficiency, engineering]
+---
+
 # Repository Lessons Learned & Operational Knowledge
 
 > Fast-cycle buffer for operational learnings, pitfalls, and heuristics before formal graduation into guidelines.
