@@ -15239,5 +15239,119 @@
     "task_type": "HARNESS_OPTIMIZATION",
     "commit_hash": "96cc8bae198fe50e3431c87afe5eb75c2156290e",
     "commit_timestamp": "2026-10-07T16:48:39+02:00"
+  },
+  "TASK-163": {
+    "task_id": "TASK-163",
+    "total_steps": 218,
+    "user_turns": 9,
+    "planner_turns": 107,
+    "total_tool_calls": 93,
+    "tool_frequencies": {
+      "view_file": 25,
+      "run_command": 46,
+      "list_dir": 7,
+      "ask_question": 1,
+      "manage_task": 1,
+      "write_to_file": 6,
+      "replace_file_content": 7
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_keyword_only_calls.py",
+        "inspection_count": 6
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/pyproject.toml",
+        "inspection_count": 5
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-163-externalize-compliance-test-configuration.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_parameter_encapsulation.py",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-163-externalize-compliance-test-configuration.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-task/SKILL.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/conftest.py",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/test_tool_config_compliance.py",
+        "inspection_count": 1
+      }
+    ],
+    "failed_commands_count": 9,
+    "orientation_tool_calls_before_first_edit": 39,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "module_map_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "implement-task": 1,
+      "review-task": 1,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_module_map.py": 1,
+      "update_code_index.py": 1,
+      "update_test_index.py": 2,
+      "inspect_ast.py": 7
+    },
+    "ast_inspection_count": 7,
+    "ast_to_view_ratio": 0.28,
+    "targeted_inspection_ratio": 0.28,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (6x on 'test_keyword_only_calls.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (5x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (39 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Multiple failed commands detected (9 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+      "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Extensive file inspections (25 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 355,
+    "lines_deleted": 89,
+    "net_lines_changed": 266,
+    "modified_files_count": 8,
+    "inspected_lines_count": 1390,
+    "read_to_write_ratio": 3.1,
+    "effort_to_churn_ratio": 20.9,
+    "re_edited_files_count": 4,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 198,
+      "src_lines": 23012,
+      "src_avg_lines_per_module": 116.2,
+      "test_files": 180,
+      "test_lines": 15254,
+      "test_avg_lines_per_module": 84.7,
+      "total_code_lines": 38266,
+      "test_to_code_ratio": 0.66
+    },
+    "task_title": "Externalize Compliance Configuration and Streamline Keyword/Parameter Rules",
+    "task_type": "HARNESS_OPTIMIZATION",
+    "commit_hash": "dc8eb4b67e872d53f78e4506931fd6c58b32c3b0",
+    "commit_timestamp": "2026-10-07T17:05:23+02:00"
   }
 }
