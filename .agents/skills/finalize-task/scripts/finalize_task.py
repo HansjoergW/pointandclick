@@ -251,11 +251,66 @@ def finalize_task(
     else:
         print("⚠️ Warning: No conversation_id found in task metadata.")
 
-    # Step 2: Update content
+    # Step 2: Analyze efficiency and generate retrospective section
+    report = None
+    if target_zip_file.exists():
+        print("📊 Analyzing task session logs for retrospective...")
+        try:
+            eff_script_dir = repo_root / ".agents" / "skills" / "analyze-task-efficiency" / "scripts"
+            if str(eff_script_dir) not in sys.path:
+                sys.path.insert(0, str(eff_script_dir))
+            from log_parser import TranscriptAnalyzer
+            from retrospective_formatter import format_retrospective_section
+            from table_manager import TableManager
+
+            analyzer = TranscriptAnalyzer(archive_path=target_zip_file)
+            report = analyzer.analyze()
+            if report:
+                table_mgr = TableManager(repo_root=repo_root)
+                table_mgr.record_task_report(report=report)
+                print(f"✅ Updated efficiency table & dashboard: {table_mgr.table_path.relative_to(repo_root)}")
+
+                # Check if task already has Section IV and replace or insert it
+                retro_md = format_retrospective_section(report=report)
+                if "## IV. Retrospective & Efficiency Analysis" in content:
+                    # Replace existing section IV up to section V
+                    sec_pattern = re.compile(
+                        r"## IV\. Retrospective & Efficiency Analysis.*?(?=\n## V\. Post-Implementation|\Z)",
+                        re.DOTALL,
+                    )
+                    content = sec_pattern.sub(retro_md.strip() + "\n\n", content, count=1)
+                elif "## IV. Post-Implementation & Archiving" in content:
+                    # Legacy template without section IV
+                    content = content.replace(
+                        "## IV. Post-Implementation & Archiving",
+                        retro_md.strip() + "\n\n---\n\n## V. Post-Implementation & Archiving",
+                    )
+
+                # Sync lessons learned counters
+                lessons_mgr_dir = repo_root / ".agents" / "skills" / "manage-lessons-learned" / "scripts"
+                if str(lessons_mgr_dir) not in sys.path:
+                    sys.path.insert(0, str(lessons_mgr_dir))
+                from manage_lessons import increment_lesson_occurrence, parse_lessons_file
+
+                lessons_file = repo_root / "docs" / "engineering" / "lessons_learned.md"
+                known_lessons = parse_lessons_file(file_path=lessons_file)
+                # Check if task mentions any known lesson ID (e.g. LL-IMP-001)
+                for lesson in known_lessons:
+                    if lesson.entry_id in content and lesson.entry_id not in lesson.tasks:
+                        increment_lesson_occurrence(
+                            file_path=lessons_file,
+                            entry_id=lesson.entry_id,
+                            task_id=task_id,
+                        )
+                        print(f"📈 Incremented lesson counter for {lesson.entry_id} in {task_id}")
+        except Exception as exc:
+            print(f"⚠️ Warning: Could not complete retrospective analysis: {exc}")
+
+    # Step 3: Update content
     print("📝 Updating task status to COMPLETED...")
     updated_content = update_task_metadata(task_content=content, task_id=task_id)
 
-    # Step 3: Move/Write to archive directory
+    # Step 4: Move/Write to archive directory
     print(f"🚚 Moving task file to archive: {target_task_file.relative_to(repo_root)}")
     if task_file.resolve() != target_task_file.resolve():
         target_task_file.write_text(updated_content, encoding="utf-8")
@@ -263,24 +318,6 @@ def finalize_task(
     else:
         target_task_file.write_text(updated_content, encoding="utf-8")
 
-    # Step 3b: Update task efficiency metrics and reports table
-    print("📊 Updating task efficiency index and summary table...")
-    try:
-        eff_script_dir = repo_root / ".agents" / "skills" / "analyze-task-efficiency" / "scripts"
-        if str(eff_script_dir) not in sys.path:
-            sys.path.insert(0, str(eff_script_dir))
-        from log_parser import TranscriptAnalyzer
-        from table_manager import TableManager
-
-        if target_zip_file.exists():
-            analyzer = TranscriptAnalyzer(archive_path=target_zip_file)
-            report = analyzer.analyze()
-            if report:
-                table_mgr = TableManager(repo_root=repo_root)
-                table_mgr.record_task_report(report=report)
-                print(f"✅ Updated efficiency table & dashboard: {table_mgr.table_path.relative_to(repo_root)}")
-    except Exception as exc:
-        print(f"⚠️ Warning: Could not update task efficiency table: {exc}")
 
     # Step 4: Git stage & commit archive
     print("📌 Staging task archive files in git...")

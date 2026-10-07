@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-07T14:19:32.349719+00:00",
+  "generated_at": "2026-10-07T14:35:15.000347+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2699,6 +2699,27 @@
         "test_loop_detector_resets_on_code_edit",
         "test_loop_detector_subprocess_contract",
         "test_loop_detector_task158_logs_replay"
+      ]
+    },
+    "tests/scripts/test_manage_lessons.py": {
+      "summary": "Unit tests for manage_lessons.py script.",
+      "category": "scripts",
+      "hash": "sha256:5ab37ffc58bc4eac4827e576256474a700cc849a970e2d39bed6e6b4281e5966",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_graduate_lesson",
+        "test_increment_and_escalate_lesson",
+        "test_parse_lessons_file"
+      ]
+    },
+    "tests/scripts/test_retrospective_formatter.py": {
+      "summary": "Unit tests for retrospective_formatter.",
+      "category": "scripts",
+      "hash": "sha256:d9ec9cdc401cb7e2cedd73ba84278d875490028091980080d3e3633825bdb8c2",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_format_retrospective_section_clean",
+        "test_format_retrospective_section_with_hotspots_and_learnings"
       ]
     },
     "tests/scripts/test_run_qa.py": {
