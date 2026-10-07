@@ -337,6 +337,9 @@ def finalize_task(
         run_git_cmd(["add", str(rep_table.relative_to(repo_root))])
     if rep_dashboard.exists():
         run_git_cmd(["add", str(rep_dashboard.relative_to(repo_root))])
+    lessons_file = repo_root / "docs" / "engineering" / "lessons_learned.md"
+    if lessons_file.exists():
+        run_git_cmd(["add", str(lessons_file.relative_to(repo_root))])
 
     # Check if there are staged changes for archiving
     status_res = run_git_cmd(["diff", "--cached", "--name-only"])
