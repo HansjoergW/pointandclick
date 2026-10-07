@@ -156,47 +156,77 @@ The goal of this task is to externalize compliance exemptions, whitelists, and r
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] None (Applies to test harness & developer tooling)
+- [x] None (Applies to test harness & developer tooling)
 
 #### Tool Configuration Changes
-- [ ] **`pyproject.toml`**
+- [x] **`pyproject.toml`**
   - [MODIFY] Add `[tool.compliance.keyword_only_calls]`
   - [MODIFY] Add `[tool.compliance.keyword_only_calls.allowed_methods]`
   - [MODIFY] Add `[tool.compliance.parameter_encapsulation]`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Compliance Support & Loader**
+- [x] **Compliance Support & Loader**
   - [NEW] `tests/compliance/support/__init__.py`
   - [NEW] `tests/compliance/support/config_loader.py`
-  - [NEW] `tests/functional/unit/compliance/test_compliance_config_loader.py`
-- [ ] **Compliance Tests Refactored**
-  - [MODIFY] `tests/compliance/code/test_keyword_only_calls.py`
-  - [MODIFY] `tests/compliance/code/test_parameter_encapsulation.py`
+  - [NEW] `tests/compliance/support/test_compliance_config_loader.py`
+- [x] **Compliance Tests Refactored**
+  - [MODIFY] `tests/compliance/code/test_keyword_only_calls.py` (reduced from 384 LOC to 79 LOC)
+  - [MODIFY] `tests/compliance/code/test_parameter_encapsulation.py` (reduced from 92 LOC to 75 LOC)
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- Externalized all hardcoded exclusions and whitelists into `pyproject.toml` under `[tool.compliance]`.
+- Implemented `tests/compliance/support/config_loader.py` using Python 3.12 stdlib `tomllib` with `@functools.cache`.
+- Supported module/namespace filtering (`allowed_namespaces`) in `PositionalCallChecker` to skip checking calls qualified by libraries (`arcade.*`, `logging.*`, `math.*`, etc.).
+- Supported class constructor prefix filtering (`allowed_constructor_prefixes = ["Q"]`) to skip checking PySide6/Qt constructors cleanly.
+- Relocated config loader tests to `tests/compliance/support/test_compliance_config_loader.py` with `@pytest.mark.compliance` to maintain clean separation from `tests/functional/unit/` and ensure 100% adherence to source mirroring rules.
+- Synchronized `test_index.json` using `scripts/update_test_index.py`.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Targeted Tests:** `poetry run pytest tests/functional/unit/compliance/test_compliance_config_loader.py tests/compliance/code/test_keyword_only_calls.py tests/compliance/code/test_parameter_encapsulation.py`
-- [ ] **Fast Pre-Flight:** `poetry run python run_qa.py --preflight`
-- [ ] **Full QA Check:** `poetry run python run_qa.py`
+- [x] **Targeted Tests:** `poetry run pytest tests/compliance/support/test_compliance_config_loader.py tests/compliance/code/test_keyword_only_calls.py tests/compliance/code/test_parameter_encapsulation.py` (All passed)
+- [x] **Fast Pre-Flight:** `poetry run python run_qa.py --preflight` (All passed)
+- [x] **Full QA Check:** `poetry run python run_qa.py` (All passed)
 
 ### 2. Compliance Check
-- [ ] `tests/compliance/code/test_keyword_only_calls.py` LOC $\le 400$ (target $\le 150$).
-- [ ] All compliance tests pass without hardcoded exclusions in Python code.
+- [x] `tests/compliance/code/test_keyword_only_calls.py` LOC $\le 400$ (actual: 79 LOC).
+- [x] All compliance tests pass without hardcoded exclusions in Python code.
 
 ### 3. Test & Verification Output
-*(To be populated during QA execution)*
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (104.02s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
+```
 
 ---
 
