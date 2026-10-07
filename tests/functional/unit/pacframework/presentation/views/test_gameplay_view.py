@@ -4,6 +4,7 @@ from pathlib import Path
 
 import arcade
 import pytest
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.builder.environment_builder import GameEnvironmentBuilder
 from pacframework.core.engine.asset_config import AssetConfig
@@ -26,12 +27,10 @@ from pacframework.presentation.ui.pause_dialog import PauseModalUI
 from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
-
 
 @pytest.fixture
 def default_config() -> PACGameConfig:
-    assets_path = TEST_RESOURCES_DIR
+    assets_path = SUPPORT_RESOURCES_DIR
     return PACGameConfig(
         assets=AssetConfig(
             assets_dir=assets_path,

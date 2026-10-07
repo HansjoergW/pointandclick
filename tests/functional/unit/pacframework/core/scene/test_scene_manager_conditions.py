@@ -1,4 +1,4 @@
-from pathlib import Path
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.events.bus import EventBus
 from pacframework.core.inventory import InventoryManager
@@ -9,11 +9,10 @@ from pacframework.core.scene.scene_manager import SceneManager, evaluate_conditi
 from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.ui.scene_section import SceneSection
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
-SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
-ASSETS_PATH = TEST_RESOURCES_DIR
-ITEMS_FILE = TEST_RESOURCES_DIR / "data" / "items.json"
-STORY_FILE = TEST_RESOURCES_DIR / "story" / "main_story.json"
+SCENES_PATH = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+ASSETS_PATH = SUPPORT_RESOURCES_DIR
+ITEMS_FILE = SUPPORT_RESOURCES_DIR / "data" / "items.json"
+STORY_FILE = SUPPORT_RESOURCES_DIR / "story" / "main_story.json"
 
 
 def test_evaluate_condition_logic():

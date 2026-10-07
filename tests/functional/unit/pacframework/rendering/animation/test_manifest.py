@@ -1,9 +1,8 @@
 """Headless tests for the ManifestSpriteSheet loader and parser."""
 
-from pathlib import Path
-
 import arcade
 import pytest
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.navigation.geometry import Direction
 from pacframework.exceptions import ActionNotAvailableError
@@ -13,8 +12,7 @@ from pacframework.rendering.animation import (
 )
 from pacframework.rendering.animation.manifest import ManifestSpriteSheet
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
-MANIFEST_PATH = TEST_RESOURCES_DIR / "sprites" / "animated" / "patrol_sprite.json"
+MANIFEST_PATH = SUPPORT_RESOURCES_DIR / "sprites" / "animated" / "patrol_sprite.json"
 
 
 def test_manifest_spritesheet_parsing() -> None:
@@ -63,6 +61,6 @@ def test_manifest_spritesheet_invalid_action() -> None:
 
 def test_manifest_spritesheet_not_found() -> None:
     """Verifies that ManifestSpriteSheet raises FileNotFoundError if path is invalid."""
-    sheet = ManifestSpriteSheet(manifest_path=TEST_RESOURCES_DIR / "sprites" / "animated" / "non_existent.json")
+    sheet = ManifestSpriteSheet(manifest_path=SUPPORT_RESOURCES_DIR / "sprites" / "animated" / "non_existent.json")
     with pytest.raises(FileNotFoundError):
         sheet.get_animation_textures(action=AnimationAction.WALK, direction=Direction.NORTH)

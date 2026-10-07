@@ -1,6 +1,6 @@
 """Unit tests for SceneInteractionHandler."""
 
-from pathlib import Path
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.events import HotspotClickedEvent
 from pacframework.core.events.bus import EventBus
@@ -9,9 +9,8 @@ from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.interactions.scene_interaction_handler import SceneInteractionHandler
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
-SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
-ASSETS_PATH = TEST_RESOURCES_DIR
+SCENES_PATH = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+ASSETS_PATH = SUPPORT_RESOURCES_DIR
 
 
 class TestSceneInteractionHandler:

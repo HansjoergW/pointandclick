@@ -1,12 +1,10 @@
-from pathlib import Path
-
 import arcade
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.inventory import InventoryManager
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
-ITEMS_FILE = TEST_RESOURCES_DIR / "data" / "items.json"
+ITEMS_FILE = SUPPORT_RESOURCES_DIR / "data" / "items.json"
 
 
 class TestInventoryUI:

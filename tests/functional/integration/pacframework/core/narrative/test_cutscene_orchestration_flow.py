@@ -1,6 +1,6 @@
 """Integration tests for Cutscene orchestration with entity movements, dialogues, and story flags."""
 
-from pathlib import Path
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.events.bus import EventBus
 from pacframework.core.narrative.cutscene_runner import CutsceneRunner
@@ -15,10 +15,9 @@ from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
-SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
-ASSETS_PATH = TEST_RESOURCES_DIR
-STORY_PATH = TEST_RESOURCES_DIR / "story" / "main_story.json"
+SCENES_PATH = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+ASSETS_PATH = SUPPORT_RESOURCES_DIR
+STORY_PATH = SUPPORT_RESOURCES_DIR / "story" / "main_story.json"
 
 
 def test_cutscene_orchestration_flow():
