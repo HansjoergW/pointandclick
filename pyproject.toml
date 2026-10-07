@@ -137,6 +137,9 @@ allowed_builtins = [
 ]
 
 [tool.compliance.keyword_only_calls.allowed_methods]
+logging = [
+    "debug", "info", "warning", "error", "exception", "critical", "log", "getLogger", "group"
+]
 collections = [
     "append", "extend", "insert", "remove", "pop", "get", "setdefault", "add", "discard",
     "keys", "values", "items", "update", "copy", "index"
@@ -160,6 +163,7 @@ serialization = [
     "add_representer", "model_validate", "save_state", "load_state"
 ]
 ast_and_typing = ["cast", "generic_visit", "visit"]
+image_and_cli = ["resize", "save", "add_argument", "exit"]
 pyside6_qt = [
     "addWidget", "addLayout", "addRow", "addAction", "addMenu", "addToolBar", "addSeparator",
     "setCentralWidget", "setLayout", "setWidget", "setWidgetResizable", "setWindowTitle", "setText",
