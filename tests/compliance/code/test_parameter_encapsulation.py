@@ -53,6 +53,7 @@ class ParameterEncapsulationChecker(ast.NodeVisitor):
                 )
 
 
+@pytest.mark.compliance(rule="CDE-PYT-008", check="CDE-PYT-008-C-01")
 def test_geometric_and_positional_parameter_encapsulation() -> None:
     """Verifies that functions and methods do not use loose coordinate/dimension pairs."""
     all_errors: list[str] = []

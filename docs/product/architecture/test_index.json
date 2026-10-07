@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-07T14:38:46.434961+00:00",
+  "generated_at": "2026-10-07T14:59:31.687644+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -220,7 +220,7 @@
     "tests/compliance/code/test_keyword_only_calls.py": {
       "summary": "Compliance tests for keyword-only argument invocations across the codebase.",
       "category": "compliance",
-      "hash": "sha256:876fc74d47a3b510f661ef8922863246b0c98e54da873aaf32a4e6e0e6ff95fd",
+      "hash": "sha256:b02ae2575dad9b4ce178cc7cd605f5f9a21ee7140ef39fa134a10cc792be2173",
       "compliance_rules": [
         "CDE-PYT-007-C-02"
       ],
@@ -288,7 +288,7 @@
     "tests/compliance/code/test_parameter_encapsulation.py": {
       "summary": "Compliance tests for Geometric and Positional Parameter Encapsulation (CDE-PYT-008).",
       "category": "compliance",
-      "hash": "sha256:7ccad7c260206506a3d17a324401c0e65221caada68c2d415143c2494dcf32b6",
+      "hash": "sha256:88bab20ecb2bf42e7d636a6d95277c2ffc8be2849b5f507501cbaa14172936b5",
       "compliance_rules": [
         "CDE-PYT-008-C-01"
       ],
@@ -461,6 +461,16 @@
       ],
       "test_cases": [
         "test_yaml_coordinate_flow_format"
+      ]
+    },
+    "tests/compliance/support/test_compliance_config_loader.py": {
+      "summary": "Unit tests for compliance configuration loader.",
+      "category": "compliance",
+      "hash": "sha256:7c4f6ed3a9c41d14462dd446be9d29ba07ca922c64dc8b2890498c0bf3ef7512",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_get_keyword_only_config_loads_populated_config",
+        "test_get_parameter_encapsulation_config_loads_populated_config"
       ]
     },
     "tests/compliance/test_guideline_coverage.py": {

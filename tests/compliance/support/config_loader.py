@@ -4,10 +4,10 @@ Loads compliance exemption configurations from pyproject.toml [tool.compliance]
 using Python standard library tomllib with cached access.
 """
 
-from dataclasses import dataclass
 import functools
-from pathlib import Path
 import tomllib
+from dataclasses import dataclass
+from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 PYPROJECT_PATH = PROJECT_ROOT / "pyproject.toml"

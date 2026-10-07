@@ -46,10 +46,7 @@ class PositionalCallChecker(ast.NodeVisitor):
             return
 
         # Check if whitelisted in builtins or methods
-        if (
-            func_name not in self.config.allowed_builtins
-            and func_name not in self.config.allowed_methods
-        ):
+        if func_name not in self.config.allowed_builtins and func_name not in self.config.allowed_methods:
             self.errors.append(
                 f"[CDE-PYT-007] {self.file_path}:{node.lineno} in call to '{func_name}'\n"
                 f"  Problem: Call uses {len(node.args)} positional arg(s). Guideline mandates keyword-only calls.\n"
