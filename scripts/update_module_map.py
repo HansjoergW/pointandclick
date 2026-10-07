@@ -171,6 +171,15 @@ def generate_module_map_content(*, root_dir: Path | None = None) -> str:
     subsystems = scan_subsystems(root_dir=root_dir)
 
     lines: list[str] = [
+        "---",
+        "id: ARC-MODULE-MAP",
+        "title: Architectural Package and Module Map",
+        "type: architecture",
+        "status: approved",
+        "description: Concise high-level orientation map of framework subsystems, designer packages, and primary entrypoints.",
+        "tags: [architecture, module-map, orientation, subsystems]",
+        "---",
+        "",
         "# Architectural Package & Module Map",
         "",
         "> High-level orientation guide mapping subsystems, architectural layers, and primary entrypoint symbols.",
