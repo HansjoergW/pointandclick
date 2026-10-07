@@ -33,6 +33,8 @@ When creating a new task from the template below, fill in the following fields i
   - Before finalizing Section I.3, check the existing line count of every file planned to be modified.
   - Hard compliance ceilings: 400 lines for source files under `src/` (`CDE-PYT-018`) and 400 lines for test files under `tests/` (`CDE-TST-011`).
   - **Proactive Decomposition Rule:** If any target module already reaches $\ge 200$ LOC, or the planned functionality introduces significant new logic/UI likely to push the file beyond $250$–$300$ LOC, the author **must** decompose the solution upfront into dedicated submodules (e.g., builders, sub-renderers, handlers, coordinators) across separate files within the Work Packages rather than expanding the existing module.
+- **Consult Task Creation Lessons Learned:**
+  - Check `docs/engineering/lessons_learned.md` Section 1 (*Task Creation & Scoping*, e.g. `LL-TSK-001`) to ensure common planning omissions are avoided.
 
 Leave all other sections (HOW, QA, Archiving) as template placeholders.
 

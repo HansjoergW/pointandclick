@@ -30,6 +30,7 @@ This skill ensures that tasks are fully refined, designed, and frozen before the
   - Design patterns to be used.
 - If a new, wide-reaching pattern is introduced, verify that an ADR (Architecture Decision Record) is created under `docs/product/architecture/adr/` and linked.
 - If the implementation requires new general rules, update the coding Guidelines (`docs/engineering/guidelines/`) first.
+- **Consult Task Review Lessons Learned:** Verify design against `docs/engineering/lessons_learned.md` Section 2 (*Task Review & Architecture Freeze*, e.g. `LL-REV-001`) to ensure interfaces, events, and method signatures are completely frozen.
 
 ### 4. Verify Layer Architecture & Module Boundaries (Clean Architecture & ARC-LAY)
 - Explicitly check compliance against architectural layer guidelines (`docs/engineering/guidelines/architecture/layers_module_guideline.md`):

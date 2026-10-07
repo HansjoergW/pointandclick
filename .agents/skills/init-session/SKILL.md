@@ -58,6 +58,10 @@ Execute the following steps sequentially:
    - `Room / Scene`, `Walkbox`, `Hotspot`, `Inventory Item`, `Inventory State`, `Verb Coin`, `ActionList`, `Pathfinding (A*)`, `Point`, `Dimension`.
    - Note forbidden terms (e.g. do not say "Screen/Stage/Level" for Scene, "Trigger/Click Zone" for Hotspot).
 
+### Step 3b: Active Lessons Learned & Escalation Check
+1. Inspect `docs/engineering/lessons_learned.md` (or run `poetry run python .agents/skills/manage-lessons-learned/scripts/manage_lessons.py list --active`).
+2. Note any `[ESCALATE]` items (occurrences >= 3) and top active friction patterns to prevent recurring mistakes during the session.
+
 ### Step 4: Verification & Execution Commands
 Verify the essential developer commands:
 - **Full QA Suite:** `poetry run python run_qa.py` (Linter, Formatter, Pyright Typechecker, Pytest with Coverage; default compact mode <25 lines, full logs in `build/qa_last_run.log`).
