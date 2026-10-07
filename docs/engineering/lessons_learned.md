@@ -31,6 +31,12 @@ tags: [lessons-learned, retrospective, efficiency, engineering]
 - **Summary:** Introducing new global design patterns (e.g. event subscriptions) without freezing the exact interfaces leads to implementation friction.
 - **Actionable Rule:** In Section I.3, list exact method signatures and event names before approving a task.
 
+### LL-REV-002: Visual Geometry and Virtual Resolution Parity in UI Tools
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-162
+- **Tasks:** TASK-160, TASK-162
+- **Summary:** Background/foreground assets authored at high resolutions (e.g. 2752x1536) must immediately be scaled to virtual scene resolution (`scenery.world_bounds`) with smooth transformation (`Qt.TransformationMode.SmoothTransformation`). Never assume visual assets match geometric world units 1:1 natively.
+- **Actionable Rule:** In scene/designer specs, define image scaling to virtual canvas coordinates upfront before placing walkboxes or hotspots.
+
 ---
 
 ## 3. Implementation & Verification
@@ -49,6 +55,29 @@ tags: [lessons-learned, retrospective, efficiency, engineering]
     ```python
     from tests.functional.support.resources import SUPPORT_RESOURCES_DIR
     sample_path = SUPPORT_RESOURCES_DIR / "test.png"
+    ```
+
+### LL-IMP-002: Proactive Method Decomposition in Qt/UI Code
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-162
+- **Tasks:** TASK-160, TASK-162
+- **Summary:** Appending layer rendering, coordinate transformation, walkbox updates, and hotspot item updates inside a single monolithic method (e.g. `rebuild_scene_items()`) quickly breaches the 12-branch and 50-statement thresholds in Ruff.
+- **Actionable Rule:** Decompose UI rebuild routines upfront into small, focused private helper methods (e.g. `_load_background_layer()`, `_load_foreground_layer()`, `_update_walkbox_item()`, `_update_hotspot_items()`).
+
+### LL-IMP-003: Headless Modals and Native Dialogs in PySide6 Tests
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-162
+- **Tasks:** TASK-160, TASK-162
+- **Summary:** Native file/folder dialogs (`QFileDialog.getExistingDirectory`, `QFileDialog.getOpenFileName`) can stall test suites if triggered without mocking in headless CI environments.
+- **Actionable Rule:** Always patch dialog methods via `monkeypatch.setattr(QFileDialog, "...", ...)` in unit tests. Ensure synthetic scenes created in tests define complete dimensions (`WorldBoundsModel(width=..., height=...)`).
+- **Examples:**
+  - ❌ Bad:
+    ```python
+    # Running UI method that directly pops up native QFileDialog
+    window.on_open_project_clicked()
+    ```
+  - ✅ Good:
+    ```python
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args, **kwargs: str(tmp_path))
+    window.on_open_project_clicked()
     ```
 
 ---
