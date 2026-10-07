@@ -443,6 +443,16 @@ def auto_update_test_index() -> None:
         subprocess.run([sys.executable, str(update_script)], cwd=".")
 
 
+def auto_update_module_map() -> None:
+    """Auto-update architectural module map (docs/product/architecture/module_map.md) before verification."""
+    print(f"\n{SEPARATOR}")
+    print("  Pre-Check: Auto-Updating Module Map")
+    print(SEPARATOR)
+    update_script = Path("scripts") / "update_module_map.py"
+    if update_script.exists():
+        subprocess.run([sys.executable, str(update_script)], cwd=".")
+
+
 def main() -> None:
     """Run all QA checks and print a summary."""
     start_time = time.time()
@@ -461,6 +471,7 @@ def main() -> None:
             auto_format_codebase()
             auto_update_code_index()
             auto_update_test_index()
+            auto_update_module_map()
         else:
             # Run pre-checks quietly
             framework_targets = ["src/", "tests/"]
@@ -499,6 +510,10 @@ def main() -> None:
             update_test_script = Path("scripts") / "update_test_index.py"
             if update_test_script.exists():
                 subprocess.run([sys.executable, str(update_test_script)], cwd=".", capture_output=True)
+
+            update_map_script = Path("scripts") / "update_module_map.py"
+            if update_map_script.exists():
+                subprocess.run([sys.executable, str(update_map_script)], cwd=".", capture_output=True)
 
     if not is_json:
         print(f"\n{SEPARATOR}")
