@@ -109,41 +109,60 @@ This task introduces central path constants for both test resources (`SUPPORT_RE
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT" (deviations listed in II.3).
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] None (test harness only)
+- [x] None (test harness only)
+
+#### Documentation Changes
+- [x] [MODIFY] `docs/engineering/guidelines/code/test_structure_guideline.md` — new `CDE-TST-014`; `CDE-TST-007` example updated; `CDE-TST-013` whitelist now includes `support/`.
+- [x] [MODIFY] `docs/engineering/lessons_learned.md` — `LL-IMP-001` graduated -> `CDE-TST-014`, example import path corrected.
+- [x] [MODIFY] `.agents/skills/create-task/SKILL.md` — embedded template replaced by reference to `task_template.md`.
+- [x] [MODIFY] `docs/product/architecture/test_index.json` — regenerated.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Compliance**
-  - [NEW] `tests/compliance/code/test_central_resource_paths.py`
-- [ ] **Support**
-  - [NEW] `tests/functional/support/resources.py`
-- [ ] **Migrated Tests**
-  - [MODIFY] (list during implementation)
+- [x] **Compliance**
+  - [NEW] `tests/compliance/code/test_central_test_paths.py` (`CDE-TST-014-C-01`, AST detector + synthetic self-test)
+  - [MODIFY] `tests/compliance/code/test_test_structure.py` (root whitelist + `support`)
+- [x] **Support**
+  - [NEW] `tests/support/__init__.py`, `tests/support/paths.py` (`REPO_ROOT`, `SUPPORT_RESOURCES_DIR`, `SUPPORT_SCENES_DIR`, `SUPPORT_ITEMS_FILE`, `SUPPORT_STORY_FILE`)
+- [x] **Migrated Tests**
+  - [MODIFY] 27 files under `tests/functional/` (WP3a) and 46 files under `tests/compliance|skills|scripts/` (WP3b) via one-off AST-verified codemod (each replaced ancestor was checked to equal `REPO_ROOT` / `SUPPORT_RESOURCES_DIR` before rewriting), followed by `ruff --fix` (isort/unused imports) and `ruff format`.
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **Deviation 1 (single module):** Design froze two modules (`tests/functional/support/resources.py` + `tests/support/paths.py`). A module `resources.py` next to the existing data directory `resources/` would be ambiguous for the import system, so all constants live in the single canonical module `tests/support/paths.py` (CDE-TST-014 text updated accordingly; compliance exemption covers only this file).
+- **Deviation 2 (CDE-TST-013):** The root whitelist forbade `tests/support/`; extended to allow `support/` exclusively for `paths.py` (anticipated in the design note).
+- **Test-first:** The new compliance test failed with 81 violations in 79 files before migration and passes afterwards.
+- **Local alias for `PROJECT_ROOT`:** Existing modules use `PROJECT_ROOT` widely; they now import `REPO_ROOT as PROJECT_ROOT` (no ancestry arithmetic) to keep the diff minimal.
+- **Intermediate commits:** WP1/WP2 commits intentionally leave `test_central_test_paths.py` red until WP3 (test-first).
+- **Repo-root `.parent.parent` in non-test `__file__` single `.parent` usages** (e.g. `Path(__file__).resolve().parent` in `resources/generator.py`) are intentionally not flagged by the rule.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Compliance Test:** `poetry run pytest tests/compliance/code/test_central_resource_paths.py`
-- [ ] **Fast Pre-Flight:** `poetry run python run_qa.py --preflight`
-- [ ] **Full QA Check:** `poetry run python run_qa.py`
+- [x] **Compliance Test:** `poetry run pytest tests/compliance/code/test_central_test_paths.py` -> 2 passed (failed with 81 violations before WP3).
+- [x] **Fast Pre-Flight:** `poetry run ruff check tests` clean (full pre-flight covered by full QA).
+- [x] **Full QA Check:** `poetry run python run_qa.py` -> all 12 checks PASS.
 
 ### 2. Compliance Check
-- [ ] No `TEST_RESOURCES_DIR` / `parents[N]` resource anchoring remains in `tests/`.
-- [ ] Test coverage meets the framework's threshold requirements.
+- [x] No `TEST_RESOURCES_DIR` / `parents[N]` / chained `.parent` ancestry anchoring remains in `tests/` (enforced by `CDE-TST-014-C-01`).
+- [x] Test coverage meets the framework's threshold requirements (QA gate passed).
 
 ### 3. Test & Verification Output
-```bash
-# To be populated during QA execution
+```text
+SUMMARY (101.20s elapsed)
+[PASS] Ruff Format Check (Framework)    [PASS] Ruff Format Check (Demo Game)
+[PASS] Ruff Lint Check (Framework)      [PASS] Ruff Lint Check (Demo Game)
+[PASS] Pyright Type Check (Framework)   [PASS] Pyright Type Check (Demo Game)
+[PASS] Pytest Functional (Framework)    [PASS] Pytest Functional (Demo Game)
+[PASS] Pytest Compliance (Framework)    [PASS] Pytest Compliance (Demo Game)
+[PASS] Pytest Repository Scripts        [PASS] Pytest Agent Skills
+All checks passed!
 ```
 
 ---

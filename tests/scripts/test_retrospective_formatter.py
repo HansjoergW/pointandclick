@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import sys
 
+from tests.support.paths import REPO_ROOT
+
 # Add analyze-task-efficiency scripts to path
 SCRIPT_DIR = REPO_ROOT / ".agents" / "skills" / "analyze-task-efficiency" / "scripts"
 if str(SCRIPT_DIR) not in sys.path:

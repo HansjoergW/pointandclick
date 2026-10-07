@@ -5,6 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+from tests.support.paths import REPO_ROOT
+
 SCRIPT_DIR = REPO_ROOT / ".agents" / "skills" / "manage-lessons-learned" / "scripts"
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))

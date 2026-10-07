@@ -1,11 +1,11 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-07T14:59:31.687644+00:00",
+  "generated_at": "2026-10-07T15:25:00.329131+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
       "category": "compliance",
-      "hash": "sha256:f9eaafafaca49fc59b3b9b47deb2b2c2e653274e2e91e895d028d149f88869fd",
+      "hash": "sha256:7f6fdf540f9af1d45dd5b34a99280eff176ce85812cd56d94480fc789138d2b3",
       "compliance_rules": [
         "ARC-LAY-012-C-01"
       ],
@@ -17,7 +17,7 @@
     "tests/compliance/architecture/test_designer_layer_isolation.py": {
       "summary": "Compliance test ensuring pacframework and demo_game never import from pacdesigner.",
       "category": "compliance",
-      "hash": "sha256:d725559aa73a2624f4dd65465cecac4584a2a832e32e7632dbee40e9da3e8f74",
+      "hash": "sha256:3cf32b8671df76f72cc85d760eb4172b5978862903ae0156f15a3772598171c2",
       "compliance_rules": [
         "DES-ARC-001"
       ],
@@ -28,7 +28,7 @@
     "tests/compliance/architecture/test_event_driven_architecture.py": {
       "summary": "Compliance tests for Event-Driven Inter-Subsystem Communication (ARC-LAY-009).",
       "category": "compliance",
-      "hash": "sha256:c19b4fd80ad35e2251f2a79e583a07f374c8670867293ee388226b7aa35d9545",
+      "hash": "sha256:075fb3b83db4a290af4f443ff1a398e7324541be5ca2a5125a3d76a419ff9174",
       "compliance_rules": [
         "ARC-LAY-009-C-01",
         "ARC-LAY-009-C-02"
@@ -41,7 +41,7 @@
     "tests/compliance/architecture/test_game_architecture_rules.py": {
       "summary": "Compliance tests for Game Architecture guidelines (ARC-GAM-001, ARC-GAM-002, ARC-GAM-003, ARC-GAM-004).",
       "category": "compliance",
-      "hash": "sha256:a15e4db026a0353151bc8ef27381a6b2f65448b99a7851adb00dcbb4ed2c9e05",
+      "hash": "sha256:4f11a7662fda48c4a37195af3f2d9c50dfd86f10760799584c468a7fb79a7fe6",
       "compliance_rules": [
         "ARC-GAM-001-C-01",
         "ARC-GAM-002-C-01",
@@ -60,7 +60,7 @@
     "tests/compliance/architecture/test_layers_cleanliness.py": {
       "summary": "Compliance tests for framework root cleanliness and game isolation (ARC-LAY-001, ARC-LAY-002, ARC-LAY-003).",
       "category": "compliance",
-      "hash": "sha256:c452a15b3b14251e5afda274c43a84cfd6b832b3ce71c40561ecc900d6eb567d",
+      "hash": "sha256:c72e62e2653db437347c008fa27a40ee0418339c0961b180466005074164a2bd",
       "compliance_rules": [
         "ARC-LAY-001-C-02",
         "ARC-LAY-002-C-01",
@@ -77,7 +77,7 @@
     "tests/compliance/architecture/test_layers_dependencies.py": {
       "summary": "Compliance tests for framework layer dependencies and structure (ARC-LAY-004, 005, 006, 007, 008, 010, 015).",
       "category": "compliance",
-      "hash": "sha256:f5fb464bb22acb83e27a3c33b2fdeb34c203f941dd1bd04a61992cff107a1c53",
+      "hash": "sha256:801c2b0fd86e125146e5c0e624165cb4494932e1f23d21670534357cd880de20",
       "compliance_rules": [
         "ARC-LAY-004-C-01",
         "ARC-LAY-004-C-02",
@@ -104,7 +104,7 @@
     "tests/compliance/architecture/test_module_map_sync.py": {
       "summary": "Compliance tests for Architectural Module Map Synchronization (ARC-LAY-012-C-02).",
       "category": "compliance",
-      "hash": "sha256:d5bd71d73732c8ea40a4dbd556c6b6bacbb9827d9ad7d6ceecf32b8ce162a38f",
+      "hash": "sha256:0c6e309879d1c8e0e19025c5a5633c99d5adc423cc408c6d4dc40c4a6e3a571f",
       "compliance_rules": [
         "ARC-LAY-012-C-02"
       ],
@@ -116,7 +116,7 @@
     "tests/compliance/architecture/test_reactive_encapsulation.py": {
       "summary": "Compliance tests for Reactive Encapsulation of Event-Consuming Components (ARC-LAY-011).",
       "category": "compliance",
-      "hash": "sha256:e083ccc880b1e5ffed160e8b3fb9c83736d750f0cab83a8f5467a99e550c92ae",
+      "hash": "sha256:7e9335b5e844838cbc62b38aaf63962935ad20887c10ca3c0582bfcb0be528b4",
       "compliance_rules": [
         "ARC-LAY-011-C-01",
         "ARC-LAY-011-C-02"
@@ -129,7 +129,7 @@
     "tests/compliance/architecture/test_submodule_encapsulation.py": {
       "summary": "Compliance tests for Submodule Encapsulation (ARC-LAY-013) and Bidirectional Isolation (ARC-LAY-014).",
       "category": "compliance",
-      "hash": "sha256:496f21b441b10dafdb40719a6270f4bc7febbcb3f882758cba06a79363a2f52a",
+      "hash": "sha256:2590b547f1c1b1649f1c0ab6dd31b682c6d3e95dbb5887d7ba8327fc6f6f26c6",
       "compliance_rules": [
         "ARC-LAY-013-C-01",
         "ARC-LAY-014-C-01"
@@ -142,7 +142,7 @@
     "tests/compliance/code/test_ast_refactoring_mandate.py": {
       "summary": "Compliance test for CDE-PYT-017: Semantic AST Refactoring Mandate.",
       "category": "compliance",
-      "hash": "sha256:e50a39ab395e941f380f9b6a4c89f523ce34d038c2cf8b24f88c5c50543c6794",
+      "hash": "sha256:b40c5c8305fd6b91439b45353139caa382c04b4b186d8778279af95ca5c761be",
       "compliance_rules": [
         "CDE-PYT-017-C-01"
       ],
@@ -153,7 +153,7 @@
     "tests/compliance/code/test_atomic_assertions.py": {
       "summary": "Compliance test for CDE-TST-008: Atomic Pytest Assertions.",
       "category": "compliance",
-      "hash": "sha256:4ec35940ebbbfd03c32c0a47419c6c963ef934f0fc23207af250aae7e9bc4e35",
+      "hash": "sha256:fd10bdb96f5606137840aaab4cc15da9ab0311df0fb86b879949bfae0060e899",
       "compliance_rules": [
         "CDE-TST-008-C-02"
       ],
@@ -161,10 +161,22 @@
         "test_no_composite_and_assertions_in_tests"
       ]
     },
+    "tests/compliance/code/test_central_test_paths.py": {
+      "summary": "Compliance test enforcing central test path constants (CDE-TST-014).",
+      "category": "compliance",
+      "hash": "sha256:3fdb6643ccf2d06ea41a7f7b270039c23f53fcc319734f6ed404832f8a5caf25",
+      "compliance_rules": [
+        "CDE-TST-014-C-01"
+      ],
+      "test_cases": [
+        "test_ancestry_detector_flags_only_file_rooted_arithmetic",
+        "test_no_file_ancestry_arithmetic_in_tests"
+      ]
+    },
     "tests/compliance/code/test_code_complexity.py": {
       "summary": "Compliance tests for Python coding complexity and metrics rules.",
       "category": "compliance",
-      "hash": "sha256:05d7d224dcc4b53b74fb786e39e3e5b2e680e21523d6bdc7578dff837a9dff8a",
+      "hash": "sha256:d4435c060341f4817463e5314a74b2200822b16a936e34d251f837cd9f3cdaa7",
       "compliance_rules": [
         "CDE-PYT-006-C-06",
         "CDE-PYT-007-C-02"
@@ -176,7 +188,7 @@
     "tests/compliance/code/test_coverage_compliance.py": {
       "summary": "Compliance test for CDE-TST-005: Test Coverage Thresholds.",
       "category": "compliance",
-      "hash": "sha256:510550a8ce59796d8fe36c86f04d2c4325560f09644adc20a0f309d211c9e440",
+      "hash": "sha256:aacb0da2577a624c1d6b3703564ca97c90d96a6df18a2d037a39cbd7d1a26e85",
       "compliance_rules": [
         "CDE-TST-005-C-01"
       ],
@@ -187,7 +199,7 @@
     "tests/compliance/code/test_docstring_completeness.py": {
       "summary": "Compliance test for CDE-PYT-016: Google-Style Docstring Completeness.",
       "category": "compliance",
-      "hash": "sha256:018f8f980637da7078f28a3d3b3b1da6bd7a7a6ce803c3adb6697177ab8586fd",
+      "hash": "sha256:4bb0b76fcd4c046c7f350e8ffb8cbc1cbf2cdd711574cf80b860f524c87c634c",
       "compliance_rules": [
         "CDE-PYT-016-C-01"
       ],
@@ -198,7 +210,7 @@
     "tests/compliance/code/test_docstring_exceptions.py": {
       "summary": "Compliance test for CDE-PYT-010: Mandatory Exception Documentation in Docstrings.",
       "category": "compliance",
-      "hash": "sha256:03e03ab8580a78698be34c38e4e9f321e5210f337350a07dd0ea40eb701faf56",
+      "hash": "sha256:fae4078266907c09f18e708f4f6114bfba9589c4ae49b90e42ed79a4d98de93c",
       "compliance_rules": [
         "CDE-PYT-010-C-01"
       ],
@@ -209,7 +221,7 @@
     "tests/compliance/code/test_exception_hierarchy_and_naming.py": {
       "summary": "Compliance tests for CDE-PYT-011 and CDE-PYT-012.",
       "category": "compliance",
-      "hash": "sha256:5ecd5dba9c8f7f5d51c68b4f03291aac318a13853a639f29ef150accda5f5767",
+      "hash": "sha256:f782817ff60a4af83a2f32cfc4b70309929e915770a3dca610925329ff4c5b85",
       "compliance_rules": [
         "CDE-PYT-011-C-01"
       ],
@@ -220,7 +232,7 @@
     "tests/compliance/code/test_keyword_only_calls.py": {
       "summary": "Compliance tests for keyword-only argument invocations across the codebase.",
       "category": "compliance",
-      "hash": "sha256:b02ae2575dad9b4ce178cc7cd605f5f9a21ee7140ef39fa134a10cc792be2173",
+      "hash": "sha256:626c6211b923c2364c71bda4f02831c429f47d75b4889ceca85fe30a941f14e4",
       "compliance_rules": [
         "CDE-PYT-007-C-02"
       ],
@@ -231,7 +243,7 @@
     "tests/compliance/code/test_module_size.py": {
       "summary": "Compliance tests for Module Size Limits (CDE-PYT-018).",
       "category": "compliance",
-      "hash": "sha256:2c6e76cfb980e5c212cb02a989e4609fa28959791b3329824309da2507d57612",
+      "hash": "sha256:b554be4baaf33543b1d1c00d639a4b283fcf0650484bcb389ba0b87ba2322277",
       "compliance_rules": [
         "CDE-PYT-018-C-01"
       ],
@@ -243,7 +255,7 @@
     "tests/compliance/code/test_narrative_rules.py": {
       "summary": "Compliance tests for narrative integration rules (CDE-INK-001, CDE-INK-002, ARC-LAY-001).",
       "category": "compliance",
-      "hash": "sha256:44239b849109629e36bfee142a25bcba54aa8ca40d0ff36be977d94ae077b57a",
+      "hash": "sha256:7f6d30025979bbc1ab5b80b0d8922ae308d24b5d8d795734ebe090aa8bb51398",
       "compliance_rules": [
         "ARC-LAY-001-C-01",
         "CDE-INK-001-C-01",
@@ -258,7 +270,7 @@
     "tests/compliance/code/test_no_backwards_compatibility_shims.py": {
       "summary": "Compliance tests for No Backwards Compatibility Shims or Legacy Aliases (CDE-PYT-009).",
       "category": "compliance",
-      "hash": "sha256:6ed06fe07b9c70ec73e4c46bcf89a5e3d5f32a38ea6b367630c479864e2c5f60",
+      "hash": "sha256:b0ab423df6948dea82038817792464e10cd8444143955559f1bc06193f79c0b1",
       "compliance_rules": [
         "CDE-PYT-009-C-01",
         "CDE-PYT-009-C-02",
@@ -273,7 +285,7 @@
     "tests/compliance/code/test_packaging_compliance.py": {
       "summary": "Compliance tests for CDE-PYT-004: Python Packaging and Dependency Hygiene.",
       "category": "compliance",
-      "hash": "sha256:691be00a0ebd570761684cfd135edd67909ef64189fae3fc7654da643066fddd",
+      "hash": "sha256:deb7a0af5ebb57ec9547c375fbcf342986fe1fd2b5f4f4d129aafafe6c409fb8",
       "compliance_rules": [
         "CDE-PYT-004-C-01",
         "CDE-PYT-004-C-02",
@@ -288,7 +300,7 @@
     "tests/compliance/code/test_parameter_encapsulation.py": {
       "summary": "Compliance tests for Geometric and Positional Parameter Encapsulation (CDE-PYT-008).",
       "category": "compliance",
-      "hash": "sha256:88bab20ecb2bf42e7d636a6d95277c2ffc8be2849b5f507501cbaa14172936b5",
+      "hash": "sha256:6c3bf68e4328d39ed22e395870b3b75198fcecde0c44eaa5c4eafd1b0721b826",
       "compliance_rules": [
         "CDE-PYT-008-C-01"
       ],
@@ -299,7 +311,7 @@
     "tests/compliance/code/test_pathlib_usage.py": {
       "summary": "Compliance test for CDE-PYT-014: Idiomatic Pathlib Operations.",
       "category": "compliance",
-      "hash": "sha256:13c7d353146681a1bc07e8a0bcd6114ae14dbd900ee53ba86962bf7f4e20633c",
+      "hash": "sha256:b405de9c9f7d781824e81d15d08787f210d76b023d2c24b321359f5c5c57ac54",
       "compliance_rules": [
         "CDE-PYT-014-C-02"
       ],
@@ -310,7 +322,7 @@
     "tests/compliance/code/test_python_ast_rules.py": {
       "summary": "Compliance tests for AST-level Python coding rules.",
       "category": "compliance",
-      "hash": "sha256:921b2538824a478e793b9ea202d4ab287aa42fe584e3df4578482f1e1ae7f6fe",
+      "hash": "sha256:9e6e3322a23c3046eca5abb806dfa857341fc648b19e1f8bcb25ecc22a2ecf74",
       "compliance_rules": [
         "CDE-PYT-003-C-02",
         "CDE-PYT-013-C-01",
@@ -329,7 +341,7 @@
     "tests/compliance/code/test_semantic_docstring_judge.py": {
       "summary": "Compliance test using an AI-as-a-Judge / SubAgent harness to evaluate semantic docstring depth.",
       "category": "compliance",
-      "hash": "sha256:949f1682e2d08a58a3affbf0315c26bb1f0ffae0f586b43ab33d37382b70336e",
+      "hash": "sha256:dc31f8ab5a14fd34fac798dea7a9908f9fd1fc5ec86cefed0d1684cb234cc4e4",
       "compliance_rules": [
         "CDE-PYT-016-C-02"
       ],
@@ -340,7 +352,7 @@
     "tests/compliance/code/test_test_index_sync.py": {
       "summary": "Compliance tests for Test Codebase Index Synchronization (CDE-TST-012).",
       "category": "compliance",
-      "hash": "sha256:88f8185ca5ceb09c3b7546f61f5b33b231dd9732c7f3e17f889bb59e476f07b2",
+      "hash": "sha256:1ec2be176d051456905f06523f774af044792b33fcb46ee72442c6e5fe7fd012",
       "compliance_rules": [
         "CDE-TST-012-C-01"
       ],
@@ -352,7 +364,7 @@
     "tests/compliance/code/test_test_module_size.py": {
       "summary": "Compliance tests for Test Module Size Limits (CDE-TST-011).",
       "category": "compliance",
-      "hash": "sha256:f2803c22e9d868e3b31213ac3e8e035af34b1db7f5dba6f90073dc5f524e3298",
+      "hash": "sha256:bd01cc9035da8370b4f42626f0b7bd70df3dd97ff18996d3df5fc819b9c6c897",
       "compliance_rules": [
         "CDE-TST-011-C-01"
       ],
@@ -363,7 +375,7 @@
     "tests/compliance/code/test_test_structure.py": {
       "summary": "Compliance tests for functional and unit test directory and file structure.",
       "category": "compliance",
-      "hash": "sha256:f4a9076ef87138b6854f6a65279bfbd3cfc570f60beb83356cdfe0ce4450f41c",
+      "hash": "sha256:2b53394f7326caedf1a97aaca309617eaebf4ab89f7ab0455e3e8bd0d034f8ec",
       "compliance_rules": [
         "CDE-TST-001-C-01",
         "CDE-TST-001-C-02",
@@ -394,7 +406,7 @@
     "tests/compliance/document/test_asset_catalog.py": {
       "summary": "Compliance tests for asset catalog and schema validation.",
       "category": "compliance",
-      "hash": "sha256:07ba69517dc140cf3a888b07cdcfd55d6e0acfe16864784614780a9d94f67eeb",
+      "hash": "sha256:863aeff7d240bfe099e58712aff7b891eee26aac2f61b22e45c22c1f1d9b1115",
       "compliance_rules": [
         "DOC-AST-002-C-01"
       ],
@@ -405,7 +417,7 @@
     "tests/compliance/document/test_docs_frontmatter_compliance.py": {
       "summary": "Compliance test for Markdown frontmatter standardization (DOC-GEN-002).",
       "category": "compliance",
-      "hash": "sha256:6bac185d0cb45674fd95eabfd2d63ab67ce096b2ae25cdf001b4c7cf69db5e96",
+      "hash": "sha256:095d6a9eb3b151910a5f1fa07e6c68f0452c2ee9d3d2556e50b1fec81640eecd",
       "compliance_rules": [
         "DOC-GEN-002-C-01",
         "DOC-TSK-002-C-01"
@@ -418,7 +430,7 @@
     "tests/compliance/document/test_language_policy.py": {
       "summary": "Compliance test enforcing English language policy across all documentation (DOC-GEN-003).",
       "category": "compliance",
-      "hash": "sha256:4ea8c226b016046bc9045a2da38b3b2ceada3c5a2c47cacfb0a5a58194d3d8bc",
+      "hash": "sha256:3333dd0a9ee5a1cfbe752a722272ebda43422e3b9afc2f17f53ca9648c3e918b",
       "compliance_rules": [
         "DOC-GEN-003-C-01",
         "DOC-GEN-003-C-02"
@@ -431,7 +443,7 @@
     "tests/compliance/document/test_markdown_svg.py": {
       "summary": "Compliance tests for SVG embedding in markdown files.",
       "category": "compliance",
-      "hash": "sha256:4888dc9a3806161a820c8871577db051d8ad9a699b14d43409ceca861e89f286",
+      "hash": "sha256:03f78dda41b2be190c4cfdd6f1c5c8ca581124572847163bcda3c1cf6749deee",
       "compliance_rules": [
         "DOC-GEN-001-C-01"
       ],
@@ -442,7 +454,7 @@
     "tests/compliance/document/test_tasks.py": {
       "summary": "Compliance tests for task lifecycle and git branch hygiene (DOC-TSK-001).",
       "category": "compliance",
-      "hash": "sha256:43a905d46c3e16ae74e1128362cf529bffc2b503fc40694e6b62cd87932ef6bd",
+      "hash": "sha256:43394201e25dfeb4d1c25fb6f75e111edb2207e0367aca4737597a5cb3f034d4",
       "compliance_rules": [
         "DOC-TSK-001-C-01",
         "DOC-TSK-001-C-02"
@@ -455,7 +467,7 @@
     "tests/compliance/document/test_yaml_coordinate_format.py": {
       "summary": "Compliance tests for YAML coordinate flow formatting (DOC-AST-003).",
       "category": "compliance",
-      "hash": "sha256:bab34067ee9a0e8809ea66ccdad6efd258f7e8ee4cb92bbbb1ed84c4800d438c",
+      "hash": "sha256:9a147e227da7cd7beaf0f4533cc92b5b268629dddef28f72167dc10f6f5a95cc",
       "compliance_rules": [
         "DOC-AST-003-C-01"
       ],
@@ -476,7 +488,7 @@
     "tests/compliance/test_guideline_coverage.py": {
       "summary": "Meta-test verifying that all guideline rules of Type: Test are covered by a compliance test.",
       "category": "compliance",
-      "hash": "sha256:15d8f93bca330a5b8d4fdd0e83728aa8517a295cb39103dfcdcbe1f379d49b32",
+      "hash": "sha256:e1bba563266fb88cfd772f58e283178384a0fcdcafd57474eb4a8ecac7eef51e",
       "compliance_rules": [],
       "test_cases": [
         "test_guideline_test_coverage"
@@ -485,7 +497,7 @@
     "tests/compliance/test_tool_config_compliance.py": {
       "summary": "Meta-compliance test verifying tool configurations in pyproject.toml against engineering guidelines.",
       "category": "compliance",
-      "hash": "sha256:f0f55aa4a5739e38d3de63831d654bbc50a52ba6c381013e2ef35adf550f6aed",
+      "hash": "sha256:80a8af0ee18e735a56c33435be5cb74f3629219962b63c5aa6757af05c6ba4ae",
       "compliance_rules": [
         "CDE-PYT-001-C-01",
         "CDE-PYT-002-C-01",
@@ -513,7 +525,7 @@
     "tests/functional/integration/pacframework/core/components/test_dynamic_scenery_pipeline_flow.py": {
       "summary": "",
       "category": "integration",
-      "hash": "sha256:f2a9c338f7dffdaabd73b7ce653ddab937b2721afe3f1d54a384c691d79ea832",
+      "hash": "sha256:3a75eaf47f4ec96cc536131d9a615998618794052d580cf2ea367d73ae49a574",
       "compliance_rules": [],
       "test_cases": [
         "test_dynamic_scenery_pipeline_flow"
@@ -522,7 +534,7 @@
     "tests/functional/integration/pacframework/core/narrative/test_cutscene_orchestration_flow.py": {
       "summary": "Integration tests for Cutscene orchestration with entity movements, dialogues, and story flags.",
       "category": "integration",
-      "hash": "sha256:d72f314fa0306952d1d92e1daa33a0c01dd58342f2bcd02ddc2420f404e2740b",
+      "hash": "sha256:43467b5ce43cdd0a2cdbe9a0779f0e102007303b2f101106088430bd8f941db3",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_orchestration_flow"
@@ -540,7 +552,7 @@
     "tests/functional/integration/pacframework/core/scene/test_dynamic_hotspot_condition_flow.py": {
       "summary": "Integration tests for dynamic hotspot conditions, story flags, and visibility reactivity.",
       "category": "integration",
-      "hash": "sha256:e02de5fd5752546e2d25bac239b90ee396f35a03400f7c46e89754f4356d8589",
+      "hash": "sha256:d5d7ed11463716dfb8c89d46f372923ae16229675d91fd935240c0eb76f9311d",
       "compliance_rules": [],
       "test_cases": [
         "test_dynamic_hotspot_and_scenery_condition_flow"
@@ -549,7 +561,7 @@
     "tests/functional/integration/pacframework/core/scene/test_scene_transition_flow.py": {
       "summary": "",
       "category": "integration",
-      "hash": "sha256:a3f64fe176ecfb9ee877a235c9dc5c0a4adb9b87b2c90d9da2a085095fd5fa42",
+      "hash": "sha256:7d2830ee9d609545981dc4782f3b6bddeae52aaa3897b5b98c978f25eccc2ca2",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_transition_flow"
@@ -571,7 +583,7 @@
     "tests/functional/integration/pacframework/rendering/test_synthetic_resources.py": {
       "summary": "Unit tests for synthetic test resource generation and pixel assertion helpers.",
       "category": "integration",
-      "hash": "sha256:68dbf9d599cb29b2ed96b0ed4a50fcefd9d4293a17d4dc32c6b15da3a73f8b71",
+      "hash": "sha256:c86df2658c9ffb961e924a69697efc2b84a7ae2cfe6a7fe6b9cb6854ddf4d645",
       "compliance_rules": [],
       "test_cases": [
         "test_generator_creates_all_expected_assets",
@@ -671,7 +683,7 @@
     "tests/functional/unit/pacframework/builder/test_context_builder.py": {
       "summary": "Unit tests for GameContextBuilder.",
       "category": "unit",
-      "hash": "sha256:0a45a24d1c18911eae2f6bae51d94616b5668910ec08c7f51ce478cb2b3e0c52",
+      "hash": "sha256:3f371725500c180415a5683c1c5c5c787d03956d131959220375faf5d386c675",
       "compliance_rules": [],
       "test_cases": [
         "test_config",
@@ -681,7 +693,7 @@
     "tests/functional/unit/pacframework/builder/test_environment_builder.py": {
       "summary": "Unit tests for GameEnvironmentBuilder.",
       "category": "unit",
-      "hash": "sha256:115d3f971b6c5a89b303a5060af791a96159a61363b2fab006425b3a4512ccef",
+      "hash": "sha256:db59bcfc0959b7244dc7b2427cdd0e8ee84b5068399d06945d3a488708611026",
       "compliance_rules": [],
       "test_cases": [
         "test_build_context_defaults",
@@ -694,7 +706,7 @@
     "tests/functional/unit/pacframework/builder/test_ui_builder.py": {
       "summary": "Unit tests for GameUIBuilder.",
       "category": "unit",
-      "hash": "sha256:a870bae067d3d668dd0173ecda449bf1c620a7139fc670fb32c3f51bdda66f08",
+      "hash": "sha256:ee3a336bec6b6af71fcb2176971176e1dc379b26cb88c860c8eee4495562b3e4",
       "compliance_rules": [],
       "test_cases": [
         "test_config",
@@ -1097,7 +1109,7 @@
     "tests/functional/unit/pacframework/core/inventory/test_inventory_manager.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:6e2b97eafc5c42a78253260d4142a88efc8eb075cee56903dd1d04694f499338",
+      "hash": "sha256:1f837295a8c229c156a733cf3cc6e2063e4e640108b6fd7cefe01ce79ca4008e",
       "compliance_rules": [],
       "test_cases": [
         "TestInventory",
@@ -1126,7 +1138,7 @@
     "tests/functional/unit/pacframework/core/json/test_loader.py": {
       "summary": "Unit tests for universal data loading and SceneLoader (JSON and YAML).",
       "category": "unit",
-      "hash": "sha256:90ea1dbf51a0a17d1dfb8fd95d5c8f21e9750ececfcdcae9a0cca26de5f18d9f",
+      "hash": "sha256:fbbcfc0e7a1782a666c5b4952800510d0f4e637c0b52a0a1a62e0a96362d87a0",
       "compliance_rules": [],
       "test_cases": [
         "test_load_data_file_errors",
@@ -1160,7 +1172,7 @@
     "tests/functional/unit/pacframework/core/narrative/test_cutscene_runner.py": {
       "summary": "Unit tests for CutsceneRunner and declarative action sequences.",
       "category": "unit",
-      "hash": "sha256:721a8ae6d7acbfbd46ab3bacb9f6bb7778d3f3b510679bf8e2d2d59f552df977",
+      "hash": "sha256:49dab60e4d7ab8bad261a63dee286a7d25268887d4d435b88602e63741852cbd",
       "compliance_rules": [],
       "test_cases": [
         "test_cutscene_runner_step_execution",
@@ -1170,7 +1182,7 @@
     "tests/functional/unit/pacframework/core/narrative/test_ink_runner.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:e7fd9a440e6b69d114579c63b7a317af16b17263d129a04d48e841c29e0fbdd5",
+      "hash": "sha256:c7f42662553451316ab40cd2bae9fbb70f72e90042ed2c446c02b0a7700d0c9e",
       "compliance_rules": [],
       "test_cases": [
         "TestInkRunner",
@@ -1528,7 +1540,7 @@
     "tests/functional/unit/pacframework/core/scene/test_entities.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:941612901137dd2ffac9fbdd37e5c0b4aae87e273227784e897e99743c8556b1",
+      "hash": "sha256:87c2ab0d450bb9370feb2004618536a4cf35ce92846db538b6e781a886f8ed34",
       "compliance_rules": [],
       "test_cases": [
         "TestMovingEntity",
@@ -1600,7 +1612,7 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:feadcc29bd2b4bfd114d9ac7265c1c85e98420d5371bef9be8bdeccf07964e6d",
+      "hash": "sha256:d01d6093b5ff391af57ec2dc10f425259952f14d4ddfa1766b30ddfc623f0075",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneManager",
@@ -1617,7 +1629,7 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager_conditions.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:0491638627d60f6907ff928cb830410253e937731668a0e77c39c0758f646390",
+      "hash": "sha256:9627ee404bfe09d345c92aac863fb4fa95eeed934552edfcc730ede0ab0871c1",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_logic",
@@ -1919,7 +1931,7 @@
     "tests/functional/unit/pacframework/editor/views/test_scene_debug_view.py": {
       "summary": "Unit tests for SceneDebugView.",
       "category": "unit",
-      "hash": "sha256:b10e1243fa03bde8034d9063e2ca27743c393a7fa068069f8ef25aedd8035a63",
+      "hash": "sha256:e872c9d960c9f2218fb565f44e3d4e137e10d064bb0dbb85fe9585fbabafcd8d",
       "compliance_rules": [],
       "test_cases": [
         "test_game_config",
@@ -2090,7 +2102,7 @@
     "tests/functional/unit/pacframework/presentation/interactions/test_scene_interaction_handler.py": {
       "summary": "Unit tests for SceneInteractionHandler.",
       "category": "unit",
-      "hash": "sha256:3308431872dbeaeb08f98a345665b829550824629f6298ab31dd7a104dc93912",
+      "hash": "sha256:311d57404b8bfa3d00712b810283993adc612d8024f0f5e8ebc64232d537b089",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneInteractionHandler",
@@ -2105,7 +2117,7 @@
     "tests/functional/unit/pacframework/presentation/rendering/test_parallax_scenery_renderer.py": {
       "summary": "Unit tests for ParallaxSceneryRenderer.",
       "category": "unit",
-      "hash": "sha256:a67c9250f56477b760e43020ed64521131adf48701b183ae6050869621a016ea",
+      "hash": "sha256:695f35ed905c55430e523288a6e7dedf1da35a5264f3ae46efa81398eb5b0f75",
       "compliance_rules": [],
       "test_cases": [
         "TestParallaxSceneryRenderer",
@@ -2307,7 +2319,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_inventory_ui.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:dcce882804dacedfc494187ed291556f828dbe614813c1281f58e15839d2b164",
+      "hash": "sha256:85ad83652f2ffc0011653ad04fc377d93311ca104cd85988656406511a4b24d7",
       "compliance_rules": [],
       "test_cases": [
         "TestInventoryUI",
@@ -2442,7 +2454,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_debug_renderer.py": {
       "summary": "Tests for SceneDebugRenderer.",
       "category": "unit",
-      "hash": "sha256:295af35163ff4bab74d4ee6b71d95aa35ca6bdcf94743ac9a058344ca7290298",
+      "hash": "sha256:a2be8e01af7d49a53b5a35a9a9652ac4210a63550ed5c1be5e8b97cbeab454fb",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneDebugRenderer",
@@ -2455,7 +2467,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:b89eb91e57c4b96659d639a094d30c796755cfa4cf8e05eb9f04c18322f76e1a",
+      "hash": "sha256:d9be9ebcf411c3467de89928fd491821cf617f87338b4f0d236fc0de1e1c4454",
       "compliance_rules": [],
       "test_cases": [
         "TestSceneSection",
@@ -2488,7 +2500,7 @@
     "tests/functional/unit/pacframework/presentation/ui/test_scene_section_parallax.py": {
       "summary": "Unit and integration tests for parallax layering in pacframework.",
       "category": "unit",
-      "hash": "sha256:48a3922590753ef80b47007619884140cc301138aeb7695696e2d475678579df",
+      "hash": "sha256:335c3126aebf85debddc88e925d61f3de256b2ad4dc8fd5e492af56fcf0edb0c",
       "compliance_rules": [],
       "test_cases": [
         "TestParallaxLayering",
@@ -2507,7 +2519,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:d51140b25677c0ae58e1659b0ae466a4bdd14e82bdb878922eff71722c2b2494",
+      "hash": "sha256:1162f649a6964f508f739e66e050451a36369fbb1740433f63e9e197bc2dd2de",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",
@@ -2524,7 +2536,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_audio.py": {
       "summary": "Unit tests for audio handling in PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:2eeecd5296a3eda27adb42b80afce50a0f3dd658142a3cd9ec75d57703c95e96",
+      "hash": "sha256:3792dc36b620c102cf74ebfc4ec90a1a6534b5d681603106340d445b2b33d50b",
       "compliance_rules": [],
       "test_cases": [
         "test_gameplay_view_audio_preload_on_setup",
@@ -2538,7 +2550,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_camera.py": {
       "summary": "Unit tests for PACGameplayView camera and viewport lifecycle and transformations.",
       "category": "unit",
-      "hash": "sha256:af75156968a4a614f105a236d42294bb215d475c87574ffc35365e0b6889b12a",
+      "hash": "sha256:c008585d8eef6d6fd71b55d3d6dd05fd9596ce8cd23d3cfd3175369f5e7c3512",
       "compliance_rules": [],
       "test_cases": [
         "test_pac_gameplay_view_camera_setup",
@@ -2560,7 +2572,7 @@
     "tests/functional/unit/pacframework/rendering/animation/test_lpc.py": {
       "summary": "Headless tests for the LPCSpriteSheet loader and parser.",
       "category": "unit",
-      "hash": "sha256:8ce69098c7a8693f37df61d197d4e076b3b52a9a6a256eebc3933629b64075a1",
+      "hash": "sha256:e21c658050fc8aa19c0e141f20e9e664d52678d85578937d3035c6669fdcbfc4",
       "compliance_rules": [],
       "test_cases": [
         "test_lpc_spritesheet_invalid_arguments",
@@ -2571,7 +2583,7 @@
     "tests/functional/unit/pacframework/rendering/animation/test_manifest.py": {
       "summary": "Headless tests for the ManifestSpriteSheet loader and parser.",
       "category": "unit",
-      "hash": "sha256:e100fd1a6ccaae27e7e08416fdc70821660cda534a6b521c7bb4571e77aa4422",
+      "hash": "sha256:a9f9de53ade4bb68b525360e0b7db0cb6042a4c73bd2c07ad3bf9c4aa741e51b",
       "compliance_rules": [],
       "test_cases": [
         "test_manifest_spritesheet_invalid_action",
@@ -2702,7 +2714,7 @@
     "tests/scripts/test_loop_detector.py": {
       "summary": "Multi-tier unit tests for loop_detector.py hook and real-world log replay.",
       "category": "scripts",
-      "hash": "sha256:e6d6c402a497beb54f700184af44f870fa0fb4040e9c059b4bcd9d537cde6e1a",
+      "hash": "sha256:fd9c6976cb7b750608df57611a5ebc4d8d8e516a646453760557caa40afcf7c5",
       "compliance_rules": [],
       "test_cases": [
         "test_loop_detector_live_cli_tier_if_available",
@@ -2716,7 +2728,7 @@
     "tests/scripts/test_manage_lessons.py": {
       "summary": "Unit tests for manage_lessons.py script.",
       "category": "scripts",
-      "hash": "sha256:5ab37ffc58bc4eac4827e576256474a700cc849a970e2d39bed6e6b4281e5966",
+      "hash": "sha256:96a5e4054541148fc177b3268f5de19f3bc737a57ffff780708f5bda87d6ba28",
       "compliance_rules": [],
       "test_cases": [
         "test_graduate_lesson",
@@ -2727,7 +2739,7 @@
     "tests/scripts/test_retrospective_formatter.py": {
       "summary": "Unit tests for retrospective_formatter.",
       "category": "scripts",
-      "hash": "sha256:d9ec9cdc401cb7e2cedd73ba84278d875490028091980080d3e3633825bdb8c2",
+      "hash": "sha256:dcaa91c957dc624a91dba3365aadaaa54eb7e50d68952d44d2cc1d8aaddc64b8",
       "compliance_rules": [],
       "test_cases": [
         "test_format_retrospective_section_clean",
@@ -2771,7 +2783,7 @@
     "tests/skills/test_analyze_task_efficiency.py": {
       "summary": "Unit tests for analyze-task-efficiency skill and log parsing functionality.",
       "category": "skills",
-      "hash": "sha256:15733b9176c59bfb8491e07fa55cea26dc8515dc7ec2d7b7176943a5c21b1073",
+      "hash": "sha256:af3ff59fe1d067eab2c268a78c41f7d0952069bce6979c1aaeb33916c228dfb6",
       "compliance_rules": [],
       "test_cases": [
         "test_clean_arg_value",
@@ -2786,7 +2798,7 @@
     "tests/skills/test_analyze_task_efficiency_churn.py": {
       "summary": "Unit tests for code churn, ratios, and precision metrics in analyze-task-efficiency.",
       "category": "skills",
-      "hash": "sha256:fef7a42c1a23ec3a48414b611207878bc1f42d0af89a280430ed9c57077056da",
+      "hash": "sha256:08f50f2113aeb27560fa7fb86e9e0b0d3e5a473138a58657b42cbb554549853a",
       "compliance_rules": [],
       "test_cases": [
         "test_code_churn_and_precision_metrics",
@@ -2797,7 +2809,7 @@
     "tests/skills/test_analyze_task_efficiency_heuristics.py": {
       "summary": "Additional tests for analyze-task-efficiency skill (heuristics and loops).",
       "category": "skills",
-      "hash": "sha256:172d3743a15a1593dda49be57e4b525dab543bb720c7d7511d64f989443cddea",
+      "hash": "sha256:42af417db5aabf6bba60411eb8d2dcb6701ddcece6a709e7bd44081d356badb2",
       "compliance_rules": [],
       "test_cases": [
         "test_direct_index_view_recommendations",
@@ -2821,7 +2833,7 @@
     "tests/skills/test_inspect_ast.py": {
       "summary": "Functional tests for .agents/skills/inspect-ast/scripts/inspect_ast.py.",
       "category": "skills",
-      "hash": "sha256:e64920d6912bcd75102ee6a6b45ee80f1fe12c21f76d616121a0b3961f86526a",
+      "hash": "sha256:d111948c00ecc74660d6a6e51218dd3dcef242027ef49c7598699610c3c8232a",
       "compliance_rules": [],
       "test_cases": [
         "test_inspect_ast_body_function",
@@ -2838,7 +2850,7 @@
     "tests/skills/test_refactor_symbol.py": {
       "summary": "Functional test for .agents/skills/refactor-symbol/scripts/refactor_symbol.py using synthetic temporary workspace.",
       "category": "skills",
-      "hash": "sha256:eae9b4988473e119f3d7e040bab10ab9f6b028ddaac056de7a4a95628a92846e",
+      "hash": "sha256:afcb828eb24d789ad1f8756fb61e8ae2a5cd0494271b43812466f520cfd1561b",
       "compliance_rules": [],
       "test_cases": [
         "test_refactor_symbol_script_apply",
@@ -2848,7 +2860,7 @@
     "tests/skills/test_table_manager.py": {
       "summary": "Unit tests for TableManager and incremental task efficiency caching.",
       "category": "skills",
-      "hash": "sha256:6e1a372e145da3079b5e836d96a79e099386ff0cc8b11c25b12827aa6dcd345b",
+      "hash": "sha256:73db76cd3e6f6c7cf5423facc07d9b7d24038bb9dd042643248117f68f461729",
       "compliance_rules": [],
       "test_cases": [
         "test_measure_working_tree_codebase",
