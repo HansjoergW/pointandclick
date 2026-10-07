@@ -34,14 +34,16 @@ Execute the following steps sequentially:
    - **Standalone Demo Game:** Implementation in `demo_game/` with `demo_game/src/game/main.py`.
    - **JSON Schemas:** Validation schemas in `data/schemas/`.
    - **Test Suite:** Engine tests in `tests/` (compliance + functional).
-3. **Synchronize & Consult Codebase and Test Indizes:**
+3. **Synchronize & Consult Architectural Module Map and Indizes:**
    - Run index synchronizers to ensure orientation data is fresh:
      ```powershell
+     poetry run python scripts/update_module_map.py
      poetry run python scripts/update_code_index.py
      poetry run python scripts/update_test_index.py
      ```
-   - Consult `docs/product/architecture/code_index.json` as the canonical reference for framework modules, layers, and symbols to avoid exploratory file search overhead.
-   - Consult `docs/product/architecture/test_index.json` to map test suites, cases, and compliance markers.
+   - Consult `docs/product/architecture/module_map.md` (<130 lines) as the primary bird's-eye architectural guide for package responsibilities and key entrypoints.
+   - Consult `docs/product/architecture/code_index.json` via `inspect_ast.py` as the canonical reference for symbols and layers.
+   - Consult `docs/product/architecture/test_index.json` via `inspect_ast.py tests` to map test suites, cases, and compliance markers.
 
 ### Step 2: Check Active, Planned, and Recent Tasks
 1. **Active Tasks:** Inspect `docs/engineering/tasks/active/`.
@@ -73,6 +75,7 @@ After collecting the context, provide a concise, structured status report to the
 
 **Architecture & Core Foundations:**
 - **Framework (`src/pacframework/`):** Python 3.12, Arcade 3.3.3, Ink (`bink`), Pydantic v2.
+- **Architectural Module Map:** `docs/product/architecture/module_map.md` (high-level orientation guide).
 - **Codebase Index:** `docs/product/architecture/code_index.json` (automatically synchronized).
 - **Test Codebase Index:** `docs/product/architecture/test_index.json` (automatically synchronized).
 - **Demo Game (`demo_game/`):** Standalone reference implementation.
