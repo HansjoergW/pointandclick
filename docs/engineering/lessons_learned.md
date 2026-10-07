@@ -1,0 +1,107 @@
+---
+id: DOC-LESSONS-LEARNED
+title: Repository Lessons Learned and Operational Knowledge
+type: general
+status: approved
+description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
+tags: [lessons-learned, retrospective, efficiency, engineering]
+---
+
+# Repository Lessons Learned & Operational Knowledge
+
+> Fast-cycle buffer for operational learnings, pitfalls, and heuristics before formal graduation into guidelines.
+
+---
+
+## 1. Task Creation & Scoping
+
+### LL-TSK-001: Upfront Module Size Check Must Include Test Files
+- **Status:** [ACTIVE] | **Occurrences:** 3 | **Last Seen:** TASK-162
+- **Tasks:** TASK-160, TASK-161, TASK-162
+- **Summary:** Pre-flight sizing checks in Section I.3 often inspect `src/` modules but overlook target test files, causing test modules to exceed 400 LOC unexpectedly.
+- **Actionable Rule:** When planning tests in Section I.3, verify that existing target test files are <200 LOC; decompose upfront into dedicated test suites if approaching thresholds.
+
+---
+
+## 2. Task Review & Architecture Freeze
+
+### LL-REV-001: Prevent Ad-Hoc Pattern Shifts during Review
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-135
+- **Tasks:** TASK-135
+- **Summary:** Introducing new global design patterns (e.g. event subscriptions) without freezing the exact interfaces leads to implementation friction.
+- **Actionable Rule:** In Section I.3, list exact method signatures and event names before approving a task.
+
+### LL-REV-002: Visual Geometry and Virtual Resolution Parity in UI Tools
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-162
+- **Tasks:** TASK-160, TASK-162
+- **Summary:** Background/foreground assets authored at high resolutions (e.g. 2752x1536) must immediately be scaled to virtual scene resolution (`scenery.world_bounds`) with smooth transformation (`Qt.TransformationMode.SmoothTransformation`). Never assume visual assets match geometric world units 1:1 natively.
+- **Actionable Rule:** In scene/designer specs, define image scaling to virtual canvas coordinates upfront before placing walkboxes or hotspots.
+
+---
+
+## 3. Implementation & Verification
+
+### LL-IMP-001: Central Resource Path Constant in Test Fixtures
+- **Status:** [ESCALATE] | **Occurrences:** 5 | **Last Seen:** TASK-168
+- **Tasks:** TASK-159, TASK-161, TASK-162, TASK-168
+- **Summary:** Test files computing relative resources via multiple `.parents[N]` break when reorganized or moved across subdirectories.
+- **Actionable Rule:** Always import and use `SUPPORT_RESOURCES_DIR` from test fixtures or support modules rather than computing directory ancestry.
+- **Examples:**
+  - ❌ Bad:
+    ```python
+    sample_path = Path(__file__).resolve().parent.parent.parent / "resources" / "test.png"
+    ```
+  - ✅ Good:
+    ```python
+    from tests.functional.support.resources import SUPPORT_RESOURCES_DIR
+    sample_path = SUPPORT_RESOURCES_DIR / "test.png"
+    ```
+
+### LL-IMP-002: Proactive Method Decomposition in Qt/UI Code
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-162
+- **Tasks:** TASK-160, TASK-162
+- **Summary:** Appending layer rendering, coordinate transformation, walkbox updates, and hotspot item updates inside a single monolithic method (e.g. `rebuild_scene_items()`) quickly breaches the 12-branch and 50-statement thresholds in Ruff.
+- **Actionable Rule:** Decompose UI rebuild routines upfront into small, focused private helper methods (e.g. `_load_background_layer()`, `_load_foreground_layer()`, `_update_walkbox_item()`, `_update_hotspot_items()`).
+
+### LL-IMP-003: Headless Modals and Native Dialogs in PySide6 Tests
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-162
+- **Tasks:** TASK-160, TASK-162
+- **Summary:** Native file/folder dialogs (`QFileDialog.getExistingDirectory`, `QFileDialog.getOpenFileName`) can stall test suites if triggered without mocking in headless CI environments.
+- **Actionable Rule:** Always patch dialog methods via `monkeypatch.setattr(QFileDialog, "...", ...)` in unit tests. Ensure synthetic scenes created in tests define complete dimensions (`WorldBoundsModel(width=..., height=...)`).
+- **Examples:**
+  - ❌ Bad:
+    ```python
+    # Running UI method that directly pops up native QFileDialog
+    window.on_open_project_clicked()
+    ```
+  - ✅ Good:
+    ```python
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args, **kwargs: str(tmp_path))
+    window.on_open_project_clicked()
+    ```
+
+---
+
+## 4. Tooling & Agent Execution
+
+### LL-TOL-001: Favor Dedicated Python Helper Scripts on Windows
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-161
+- **Tasks:** TASK-125, TASK-161
+- **Summary:** Complex PowerShell string replacement or file piping commands frequently fail or mangle UTF-8 encodings in Windows CI and local shells.
+- **Actionable Rule:** When batch-processing files or running multi-file migrations, write and execute a temporary Python script in `scratch/` rather than complex inline PowerShell commands.
+- **Examples:**
+  - ❌ Bad:
+    ```powershell
+    Get-ChildItem -Recurse *.py | ForEach-Object { (Get-Content $_) -replace 'old','new' | Set-Content $_ }
+    ```
+  - ✅ Good:
+    ```python
+    # Run a scratch Python script with pathlib and utf-8 encoding:
+    # python scratch/migrate_files.py
+    ```
+
+### LL-TOL-002: AST-First on Compliance Test Files
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-161
+- **Tasks:** TASK-158, TASK-161
+- **Summary:** Viewing large (>300 LOC) compliance test suites directly with `view_file` wastes token budget and triggers anti-loop constraints.
+- **Actionable Rule:** Use `inspect_ast.py test-func` or `inspect_ast.py tests <RULE-ID>` instead of reading entire compliance test files.

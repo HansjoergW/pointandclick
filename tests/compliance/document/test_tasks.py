@@ -72,3 +72,18 @@ def test_active_task_and_branch_matching() -> None:
                 f"Uncommitted code modifications detected on branch 'main' without an active task: "
                 f"{dirty_code_files}. Create an active task and branch first."
             )
+
+
+@pytest.mark.compliance("DOC-TSK-001-C-02")
+def test_task_template_structure_compliance() -> None:
+    """Verifies that task_template.md defines Section IV Retrospective and Section V Archiving."""
+    template_path = PROJECT_ROOT / "docs" / "engineering" / "tasks" / "task_template.md"
+    assert template_path.exists(), "task_template.md must exist."
+
+    content = template_path.read_text(encoding="utf-8")
+    assert "## IV. Retrospective & Efficiency Analysis" in content, (
+        "task_template.md must include Section IV: Retrospective & Efficiency Analysis"
+    )
+    assert "## V. Post-Implementation & Archiving" in content, (
+        "task_template.md must include Section V: Post-Implementation & Archiving"
+    )

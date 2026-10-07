@@ -15,15 +15,7 @@ next steps:
   - hotspots/walkbox sind noch upside down gezeichnet
   - anzahl testzeilen in task 160 sind falsch, dadiese am falschen ort leigen
 
-
-Task 162
-- es werden wieder compliance tests code analyisirt (keyword only, coverage, )
-- konfig für keywordonly calls compliance test -> wird sonst langsam etwas gross
-
-Takeaways TAsk 161
-- Central Resource Path Constant: Introduce a centralized SUPPORT_RESOURCES_DIR in tests/conftest.py or tests.functional.support.resources so tests never have to calculate .parents[N].
-- Favor Dedicated Helper Scripts on Windows: When batch-processing files, write a temporary Python script instead of complex inline PowerShell -replace commands.
-- AST-First on Compliance Test Files: Always inspect test files with inspect-ast rather than viewing entire 300+ line compliance suites.
+- refactor run_qa -> ist langsam etwas gross und unaufgeräumt
 
 Sonst:
 

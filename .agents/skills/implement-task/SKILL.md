@@ -25,6 +25,8 @@ Before writing any code:
      Verify line counts of targeted source and test modules. All files must stay $\le 400$ LOC; decompose proactively if approaching threshold.
    - **Step 4: Canonical Contracts & Docstrings:**
      Prepare keyword-only signatures (`*`), `Point`/`Dimension` coordinate encapsulation, canonical attribute access (no `hasattr`/`getattr`), and full Google-style docstrings (`CDE-PYT-004`).
+   - **Step 5: Implementation Lessons Learned Check:**
+     Consult `docs/engineering/lessons_learned.md` Section 3 (*Implementation & Verification*, e.g. `LL-IMP-001`) and Section 4 (*Tooling*, e.g. `LL-TOL-001`, `LL-TOL-002`) to avoid known test path, mock, or Windows shell pitfalls.
 
 ## Rules during Implementation
 

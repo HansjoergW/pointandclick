@@ -44,6 +44,9 @@ If the Markdown document does not fully explain *why* a specific option was chos
 - The script in Step 1 automatically extracts matching transcript steps from `docs/engineering/tasks/archive/TASK-XXX-logs.zip`.
 - If you need full multi-line context around a specific step (e.g. Step 25 or Step 59), run a quick Python one-liner to inspect the exact surrounding lines from the zip in-memory without unzipping to disk.
 
+### Step 4: Check Operational Lessons Learned
+- Cross-reference questions against `docs/engineering/lessons_learned.md` to see if a pattern, rule, or hurdle was documented or escalated in the central operational knowledge base.
+
 ---
 
 ## 2. Response Structure

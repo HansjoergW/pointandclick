@@ -119,10 +119,36 @@ Executed after implementation is complete to demonstrate compliance with quality
 
 ---
 
-## IV. Post-Implementation & Archiving
+## IV. Retrospective & Efficiency Analysis
+<!--
+Automatically populated by finalize-task or filled out during task closing.
+Captures quantitative efficiency metrics, detected hotspots/loops, and actionable learnings.
+-->
+
+### 1. Quantitative Metrics
+<!-- Rendered from TaskEfficiencyReport (Steps, Turns, Tool Breakdown, Ratios) -->
+- **Turns & Steps:** [Turns / Tool Calls]
+- **Tool Distribution:** [Tool Percentages]
+- **Code Churn:** [Lines added/deleted/net]
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Hotspots:** [Files inspected >= 4 times]
+- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+
+### 3. Detected Recurrences & Lessons Evaluated
+- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+
+### 4. Actionable Lessons Learned for Repository
+<!-- Candidate learnings to be synchronized with docs/engineering/lessons_learned.md -->
+- None
+
+---
+
+## V. Post-Implementation & Archiving
 <!--
 Steps to execute when closing the task.
 -->
 - [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-[ID]-logs.zip` and place it in the same directory as this file.
 - [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
 - [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+

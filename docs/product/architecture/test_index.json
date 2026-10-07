@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-07T14:19:32.349719+00:00",
+  "generated_at": "2026-10-07T14:38:46.434961+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -442,12 +442,14 @@
     "tests/compliance/document/test_tasks.py": {
       "summary": "Compliance tests for task lifecycle and git branch hygiene (DOC-TSK-001).",
       "category": "compliance",
-      "hash": "sha256:461f3120c84539c6aa473d3fb190b810e9df2b44476e380b0e19a240ed8cb931",
+      "hash": "sha256:43a905d46c3e16ae74e1128362cf529bffc2b503fc40694e6b62cd87932ef6bd",
       "compliance_rules": [
-        "DOC-TSK-001-C-01"
+        "DOC-TSK-001-C-01",
+        "DOC-TSK-001-C-02"
       ],
       "test_cases": [
-        "test_active_task_and_branch_matching"
+        "test_active_task_and_branch_matching",
+        "test_task_template_structure_compliance"
       ]
     },
     "tests/compliance/document/test_yaml_coordinate_format.py": {
@@ -2699,6 +2701,27 @@
         "test_loop_detector_resets_on_code_edit",
         "test_loop_detector_subprocess_contract",
         "test_loop_detector_task158_logs_replay"
+      ]
+    },
+    "tests/scripts/test_manage_lessons.py": {
+      "summary": "Unit tests for manage_lessons.py script.",
+      "category": "scripts",
+      "hash": "sha256:5ab37ffc58bc4eac4827e576256474a700cc849a970e2d39bed6e6b4281e5966",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_graduate_lesson",
+        "test_increment_and_escalate_lesson",
+        "test_parse_lessons_file"
+      ]
+    },
+    "tests/scripts/test_retrospective_formatter.py": {
+      "summary": "Unit tests for retrospective_formatter.",
+      "category": "scripts",
+      "hash": "sha256:d9ec9cdc401cb7e2cedd73ba84278d875490028091980080d3e3633825bdb8c2",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_format_retrospective_section_clean",
+        "test_format_retrospective_section_with_hotspots_and_learnings"
       ]
     },
     "tests/scripts/test_run_qa.py": {

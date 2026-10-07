@@ -45,6 +45,11 @@ Every guideline file MUST have a **Full Prefix** defined in its YAML frontmatter
 ### Phase C: Generation / Modification
 Construct or update the rule using the following template.
 
+### Phase D: Graduate Lessons Learned (If Applicable)
+If this guideline rule formalizes or resolves an operational lesson from `docs/engineering/lessons_learned.md`:
+- Run `poetry run python .agents/skills/manage-lessons-learned/scripts/manage_lessons.py graduate <LESSON-ID> <RULE-ID>`
+- This marks the entry as `[GRADUATED -> <RULE-ID>]` in `docs/engineering/lessons_learned.md` and retires it from active prompt warnings.
+
 **Token-Efficiency Constraints** (these guidelines are loaded into LLM context for every task — brevity is critical):
 - **Description:** Maximum 2 sentences. State WHAT is required and WHY. No filler words.
 - **Good/Bad examples:** Maximum 5 lines of code each. Show only the essential pattern, not full files.

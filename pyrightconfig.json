@@ -12,7 +12,8 @@
   "extraPaths": [
     ".",
     "src",
-    ".agents/skills/analyze-task-efficiency/scripts"
+    ".agents/skills/analyze-task-efficiency/scripts",
+    ".agents/skills/manage-lessons-learned/scripts"
   ],
   "typeCheckingMode": "standard",
   "executionEnvironments": [
@@ -24,7 +25,8 @@
       "extraPaths": [
         ".",
         "src",
-        ".agents/skills/analyze-task-efficiency/scripts"
+        ".agents/skills/analyze-task-efficiency/scripts",
+        ".agents/skills/manage-lessons-learned/scripts"
       ],
       "reportGeneralTypeIssues": "none",
       "reportPrivateUsage": "none",
