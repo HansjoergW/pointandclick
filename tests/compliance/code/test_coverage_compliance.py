@@ -1,11 +1,11 @@
 """Compliance test for CDE-TST-005: Test Coverage Thresholds."""
 
 import json
-from pathlib import Path
 
 import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
+
 COVERAGE_REPORT_PATH = PROJECT_ROOT / "coverage.json"
 
 

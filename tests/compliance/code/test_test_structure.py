@@ -4,7 +4,8 @@ from pathlib import Path
 
 import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
+
 FUNCTIONAL_TESTS_DIR = PROJECT_ROOT / "tests" / "functional"
 UNIT_TESTS_DIR = FUNCTIONAL_TESTS_DIR / "unit"
 SRC_DIR = PROJECT_ROOT / "src"

@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 
 from tests.compliance.support.config_loader import KeywordOnlyConfig, get_keyword_only_config
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 SRC_DIR = PROJECT_ROOT / "src"
 
 

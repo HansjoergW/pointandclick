@@ -2,13 +2,12 @@
 
 import importlib
 import inspect
-from pathlib import Path
 
 import pytest
 
 from pacframework.exceptions import EngineError
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
 EXCEPTIONS_FILE = PROJECT_ROOT / "src" / "pacframework" / "exceptions.py"
 
 

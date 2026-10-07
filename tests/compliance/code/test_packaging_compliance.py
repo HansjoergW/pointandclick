@@ -1,10 +1,8 @@
 """Compliance tests for CDE-PYT-004: Python Packaging and Dependency Hygiene."""
 
-from pathlib import Path
-
 import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
 
 
 @pytest.mark.compliance(rule="CDE-PYT-004", check="CDE-PYT-004-C-01")

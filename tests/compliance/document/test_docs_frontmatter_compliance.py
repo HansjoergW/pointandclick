@@ -1,12 +1,12 @@
 """Compliance test for Markdown frontmatter standardization (DOC-GEN-002)."""
 
 import re
-from pathlib import Path
 from typing import Any
 
 import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
+
 DOCS_ROOT = PROJECT_ROOT / "docs"
 
 VALID_TYPES = {

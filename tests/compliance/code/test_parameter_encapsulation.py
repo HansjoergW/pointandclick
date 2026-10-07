@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 
 from tests.compliance.support.config_loader import ParameterEncapsulationConfig, get_parameter_encapsulation_config
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 SRC_DIR = PROJECT_ROOT / "src"
 
 # Parameter names that indicate unencapsulated 2D coordinate pairs or size pairs

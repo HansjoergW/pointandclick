@@ -1,10 +1,8 @@
 """Compliance test for CDE-PYT-017: Semantic AST Refactoring Mandate."""
 
-from pathlib import Path
-
 import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
 
 
 @pytest.mark.compliance("CDE-PYT-017-C-01")

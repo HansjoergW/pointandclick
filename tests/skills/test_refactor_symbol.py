@@ -4,9 +4,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-SCRIPT_PATH = (
-    Path(__file__).resolve().parents[2] / ".agents" / "skills" / "refactor-symbol" / "scripts" / "refactor_symbol.py"
-)
+from tests.support.paths import REPO_ROOT
+
+SCRIPT_PATH = REPO_ROOT / ".agents" / "skills" / "refactor-symbol" / "scripts" / "refactor_symbol.py"
 
 
 def test_refactor_symbol_script_dry_run(tmp_path: Path) -> None:

@@ -1,11 +1,11 @@
 """Compliance tests for narrative integration rules (CDE-INK-001, CDE-INK-002, ARC-LAY-001)."""
 
 import ast
-from pathlib import Path
 
 import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
+
 SRC_DIR = PROJECT_ROOT / "src" / "pacframework"
 
 

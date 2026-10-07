@@ -19,8 +19,7 @@ import zipfile
 from pathlib import Path
 
 from scripts.loop_detector import evaluate_tool_call
-
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
 
 
 def test_loop_detector_negative_scenario(tmp_path: Path) -> None:

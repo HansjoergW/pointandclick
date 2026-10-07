@@ -15,12 +15,12 @@ import json
 import os
 import shutil
 import subprocess
-from pathlib import Path
 from typing import Any
 
 import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
+
 SRC_DIR = PROJECT_ROOT / "src" / "pacframework"
 
 
