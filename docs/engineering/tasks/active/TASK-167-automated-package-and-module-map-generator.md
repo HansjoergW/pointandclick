@@ -60,6 +60,7 @@ The goal of this task is to implement an automated generator (`scripts/update_mo
   - A dedicated compliance check in `tests/compliance/architecture/test_module_map_sync.py` verifies rule `ARC-LAY-012-C-02` (asserting `module_map.md` exists and is strictly up-to-date with current source files).
 - [x] **Session & Directive Integration:**
   - `init-session` skill (`.agents/skills/init-session/SKILL.md`) and `.agents/AGENTS.md` (Section 0) reference `module_map.md` as the primary architectural orientation guide.
+- [x] **Efficiency Auditor Tracking (WP5):** `analyze-task-efficiency` skill tracks `module_map.md` inspections and `update_module_map.py` runs, reporting them under Codebase Index Utilization and targeted inspection ratio.
 - [x] All new scripts and tests conform to $\le 400$ LOC (`CDE-PYT-018` / `CDE-TST-011`) and pass `poetry run python run_qa.py`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -78,6 +79,9 @@ The goal of this task is to implement an automated generator (`scripts/update_mo
   - Verifies `docs/product/architecture/module_map.md` exists and has identical content to executing `update_module_map.py` in-memory.
 - **Unit Test Design (`tests/scripts/test_update_module_map.py`):**
   - Tests parsing of docstrings, symbol extraction, submodule filtering, and markdown formatting.
+- **Efficiency Metric Design (`.agents/skills/analyze-task-efficiency/`):**
+  - Update `models.py`, `log_parser.py`, and `formatters.py` to record and display `module_map_inspections`.
+  - Update `tests/skills/test_analyze_task_efficiency.py` to assert correct extraction.
 - **Target Files & Symbol Contracts:**
   - `scripts/update_module_map.py` (NEW): $\le 200$ LOC.
   - `docs/product/architecture/module_map.md` (NEW, generated): $\le 130$ LOC.
@@ -86,6 +90,8 @@ The goal of this task is to implement an automated generator (`scripts/update_mo
   - `docs/engineering/guidelines/architecture/layers_module_guideline.md` (MODIFIED): Check rule `ARC-LAY-012-C-02`.
   - `run_qa.py` (MODIFY): Add `auto_update_module_map()` and hook into pre-flight and full verification.
   - `.agents/skills/init-session/SKILL.md` & `.agents/AGENTS.md` (MODIFY): Reference `module_map.md`.
+  - `.agents/skills/analyze-task-efficiency/scripts/` (MODIFY): Track `module_map.md`.
+  - `tests/skills/test_analyze_task_efficiency.py` (MODIFY): Test module map tracking.
 
 #### Work Packages (WP Heuristic):
 - **WP1: Module Map Generator Script & Unit Tests**
@@ -96,6 +102,8 @@ The goal of this task is to implement an automated generator (`scripts/update_mo
   - Update `AGENTS.md` and `init-session` skill to prioritize `module_map.md` during onboarding.
 - **WP4: Final Quality Gate Verification**
   - Verify all checks pass via `poetry run python run_qa.py`.
+- **WP5: Task Efficiency Auditor Metric for Module Map**
+  - Update `analyze-task-efficiency` skill to record and format `module_map.md` inspections and verify with unit tests.
 
 ---
 
@@ -115,17 +123,22 @@ The goal of this task is to implement an automated generator (`scripts/update_mo
   - [MODIFY] `run_qa.py` (added `auto_update_module_map()` to quiet & verbose verification flows)
   - [MODIFY] `.agents/skills/init-session/SKILL.md` (integrated module map in Step 1 & template)
   - [MODIFY] `.agents/AGENTS.md` (added module_map.md to Directory & Resource Mapping)
+  - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/models.py` (added `module_map_inspections`)
+  - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/log_parser.py` (aggregated `module_map.md` and script execution)
+  - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/formatters.py` (rendered `module_map.md` under index utilization)
 
 #### Test Code Changes
 - [x] **Unit & Compliance Tests**
   - [NEW] `tests/scripts/test_update_module_map.py` (7 tests, 83 LOC)
   - [NEW] `tests/compliance/architecture/test_module_map_sync.py` (2 tests, 33 LOC)
+  - [MODIFY] `tests/skills/test_analyze_task_efficiency.py` (updated synthetic assertions for module_map tracking)
 
 ### 3. Execution Log / Notes
 - **WP1:** Built `scripts/update_module_map.py` parsing packages in `src/pacframework/` and `src/pacdesigner/`. Handled fallback docstrings for packages without explicit `__init__.py` summaries by inspecting direct non-private modules. Authored unit test suite in `tests/scripts/test_update_module_map.py`.
 - **WP2:** Integrated `auto_update_module_map()` into `run_qa.py` (both preflight and full check pipelines). Authored compliance test in `tests/compliance/architecture/test_module_map_sync.py` enforcing `ARC-LAY-012-C-02`.
 - **WP3:** Integrated `module_map.md` into `init-session` skill (`SKILL.md`) and `.agents/AGENTS.md` Section 0 mapping. Added YAML frontmatter block to generated `module_map.md` to satisfy `DOC-GEN-002`.
 - **WP4:** Executed full QA suite (`run_qa.py`). All checks passed (Ruff, Pyright, Functional & Compliance tests).
+- **WP5:** Added `module_map_inspections` metric to `TaskEfficiencyReport`, parser in `log_parser.py`, and rendering in `formatters.py`. Updated `test_analyze_task_efficiency.py` with passing synthetic transcript assertions. All 31 skill tests pass cleanly.
 
 ---
 

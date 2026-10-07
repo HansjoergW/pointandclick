@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-07T14:08:16.266933+00:00",
+  "generated_at": "2026-10-07T14:19:32.349719+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2738,7 +2738,7 @@
     "tests/skills/test_analyze_task_efficiency.py": {
       "summary": "Unit tests for analyze-task-efficiency skill and log parsing functionality.",
       "category": "skills",
-      "hash": "sha256:bcc6d0305323ec0b150a9bcd6252c0accb96f4ec998af1b139bcb564f62ee63d",
+      "hash": "sha256:15733b9176c59bfb8491e07fa55cea26dc8515dc7ec2d7b7176943a5c21b1073",
       "compliance_rules": [],
       "test_cases": [
         "test_clean_arg_value",

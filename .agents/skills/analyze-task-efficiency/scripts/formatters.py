@@ -131,6 +131,7 @@ def format_single_task_markdown(*, rep: TaskEfficiencyReport) -> list[str]:
         lines.append("")
 
     lines.append("### Codebase & Test Index Utilization")
+    lines.append(f"  - `module_map.md`: {rep.module_map_inspections} inspections")
     lines.append(f"  - `code_index.json`: {rep.code_index_inspections} inspections")
     lines.append(f"  - `test_index.json`: {rep.test_index_inspections} inspections")
     lines.append("")
