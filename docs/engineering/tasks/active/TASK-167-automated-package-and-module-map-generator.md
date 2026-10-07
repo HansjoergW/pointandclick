@@ -2,7 +2,7 @@
 id: TASK-167
 title: Implement Automated Package and Module Map Generator with Session Onboarding Integration
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: Create an automated generator for a concise, hierarchical package/module map in Markdown, integrate it with the QA synchronization pipeline, and incorporate it into agent onboarding workflows.
 tags: [task, module-map, architecture, orientation, generator, harness-optimization, onboarding]
@@ -16,7 +16,7 @@ references:
 # TASK-167: Implement Automated Package and Module Map Generator with Session Onboarding Integration
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
