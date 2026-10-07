@@ -59,6 +59,10 @@ def synthetic_transcript_data() -> list[dict[str, object]]:
                 },
                 {
                     "name": "view_file",
+                    "args": {"AbsolutePath": '"docs/product/architecture/module_map.md"'},
+                },
+                {
+                    "name": "view_file",
                     "args": {"AbsolutePath": '".agents/skills/inspect-ast/SKILL.md"'},
                 },
             ],
@@ -75,6 +79,10 @@ def synthetic_transcript_data() -> list[dict[str, object]]:
                 {
                     "name": "run_command",
                     "args": {"CommandLine": "python scripts/update_code_index.py"},
+                },
+                {
+                    "name": "run_command",
+                    "args": {"CommandLine": "poetry run python scripts/update_module_map.py"},
                 },
             ],
         },
@@ -128,26 +136,28 @@ def test_transcript_analyzer_computes_accurate_metrics(synthetic_log_zip: Path) 
     assert report.total_steps == 5
     assert report.user_turns == 1
     assert report.planner_turns == 3
-    assert report.total_tool_calls == 8
-    assert report.tool_frequencies.get("view_file") == 5
-    assert report.tool_frequencies.get("run_command") == 2
+    assert report.total_tool_calls == 10
+    assert report.tool_frequencies.get("view_file") == 6
+    assert report.tool_frequencies.get("run_command") == 3
     assert report.tool_frequencies.get("replace_file_content") == 1
     assert report.failed_commands_count == 1
-    assert report.orientation_tool_calls_before_first_edit == 7
+    assert report.orientation_tool_calls_before_first_edit == 9
     assert report.code_index_inspections == 1
     assert report.test_index_inspections == 1
+    assert report.module_map_inspections == 1
     assert report.skill_consultations == {"inspect-ast": 1}
     assert report.efficiency_script_invocations == {
         "inspect_ast.py": 1,
         "update_code_index.py": 1,
+        "update_module_map.py": 1,
     }
     assert report.ast_inspection_count == 1
-    assert report.ast_to_view_ratio == 0.20  # 1 ast / 5 views
-    assert report.targeted_inspection_ratio == 0.60  # (1 ast + 1 code_idx + 1 test_idx) / 5 views
+    assert report.ast_to_view_ratio == 0.17  # 1 ast / 6 views
+    assert report.targeted_inspection_ratio == 0.67  # (1 ast + 1 code_idx + 1 test_idx + 1 map) / 6 views = 4/6
     assert report.models_used == ["Gemini 3.8 Flash (Low)"]
 
     # Check top inspected files
-    assert len(report.top_inspected_files) == 4
+    assert len(report.top_inspected_files) == 5
     assert report.top_inspected_files[0].inspection_count == 2
     assert "scene_manager.py" in report.top_inspected_files[0].file_path
 
@@ -201,15 +211,17 @@ def test_format_report_markdown(synthetic_log_zip: Path) -> None:
     assert "# Task Execution Efficiency & Audit Report" in md
     assert "## TASK-999" in md
     assert "- **AI Model Selection:** Gemini 3.8 Flash (Low)" in md
-    assert "- `view_file`: 5 (62.5%)" in md
+    assert "- `view_file`: 6 (60.0%)" in md
     assert "### Codebase & Test Index Utilization" in md
+    assert "`module_map.md`: 1 inspections" in md
     assert "`code_index.json`: 1 inspections" in md
     assert "`test_index.json`: 1 inspections" in md
     assert "### Token Efficiency & Tooling Adoption" in md
     assert "`inspect-ast`: 1 lookups" in md
     assert "`inspect_ast.py`: 1 runs" in md
-    assert "- **AST-to-View Ratio:** 0.20" in md
-    assert "- **Targeted Inspection Ratio:** 0.60" in md
+    assert "`update_module_map.py`: 1 runs" in md
+    assert "- **AST-to-View Ratio:** 0.17" in md
+    assert "- **Targeted Inspection Ratio:** 0.67" in md
     assert "### Top Inspected Files" in md
 
 
@@ -236,8 +248,10 @@ def test_main_cli_execution(synthetic_log_zip: Path, tmp_path: Path, capsys: pyt
     assert data[0]["total_steps"] == 5
     assert data[0]["skill_consultations"] == {"inspect-ast": 1}
     assert data[0]["efficiency_script_invocations"]["inspect_ast.py"] == 1
-    assert data[0]["ast_to_view_ratio"] == 0.20
-    assert data[0]["targeted_inspection_ratio"] == 0.60
+    assert data[0]["efficiency_script_invocations"]["update_module_map.py"] == 1
+    assert data[0]["module_map_inspections"] == 1
+    assert data[0]["ast_to_view_ratio"] == 0.17
+    assert data[0]["targeted_inspection_ratio"] == 0.67
 
 
 def test_token_efficiency_script_location_agnostic(tmp_path: Path) -> None:

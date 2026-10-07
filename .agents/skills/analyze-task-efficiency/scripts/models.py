@@ -29,6 +29,7 @@ class TaskEfficiencyReport:
     orientation_tool_calls_before_first_edit: int
     code_index_inspections: int = 0
     test_index_inspections: int = 0
+    module_map_inspections: int = 0
     skill_consultations: dict[str, int] = field(default_factory=dict)
     efficiency_script_invocations: dict[str, int] = field(default_factory=dict)
     ast_inspection_count: int = 0

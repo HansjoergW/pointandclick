@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-06T17:22:09.062366+00:00",
+  "generated_at": "2026-10-07T14:19:32.349719+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -99,6 +99,18 @@
         "test_models_and_entities_have_no_arcade_dependency",
         "test_no_internal_imports_from_cli",
         "test_no_monolithic_root_models_or_config"
+      ]
+    },
+    "tests/compliance/architecture/test_module_map_sync.py": {
+      "summary": "Compliance tests for Architectural Module Map Synchronization (ARC-LAY-012-C-02).",
+      "category": "compliance",
+      "hash": "sha256:d5bd71d73732c8ea40a4dbd556c6b6bacbb9827d9ad7d6ceecf32b8ce162a38f",
+      "compliance_rules": [
+        "ARC-LAY-012-C-02"
+      ],
+      "test_cases": [
+        "test_module_map_file_exists",
+        "test_module_map_synchronized_with_disk"
       ]
     },
     "tests/compliance/architecture/test_reactive_encapsulation.py": {
@@ -2708,10 +2720,25 @@
         "test_parse_ruff_output_lint_violations"
       ]
     },
+    "tests/scripts/test_update_module_map.py": {
+      "summary": "Unit tests for scripts/update_module_map.py.",
+      "category": "scripts",
+      "hash": "sha256:0f0356252b2b43a2d78ff6bf1e5572dbe33117c0644fc7fa21de64b58d5080b2",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_extract_docstring_summary_empty_or_missing",
+        "test_extract_docstring_summary_valid",
+        "test_extract_key_symbols_fallback_classes",
+        "test_extract_key_symbols_with_all",
+        "test_generate_module_map_content_within_bounds",
+        "test_scan_subsystems_finds_project_packages",
+        "test_update_and_verify_module_map_sync"
+      ]
+    },
     "tests/skills/test_analyze_task_efficiency.py": {
       "summary": "Unit tests for analyze-task-efficiency skill and log parsing functionality.",
       "category": "skills",
-      "hash": "sha256:bcc6d0305323ec0b150a9bcd6252c0accb96f4ec998af1b139bcb564f62ee63d",
+      "hash": "sha256:15733b9176c59bfb8491e07fa55cea26dc8515dc7ec2d7b7176943a5c21b1073",
       "compliance_rules": [],
       "test_cases": [
         "test_clean_arg_value",

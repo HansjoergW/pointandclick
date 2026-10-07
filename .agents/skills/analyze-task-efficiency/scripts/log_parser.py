@@ -263,6 +263,7 @@ class TranscriptAnalyzer:
             "refactor_symbol.py",
             "update_code_index.py",
             "update_test_index.py",
+            "update_module_map.py",
         ):
             if script_name in cmd_line:
                 script_counter[script_name] += 1
@@ -468,6 +469,7 @@ class TranscriptAnalyzer:
 
         code_index_inspections = sum(cnt for path, cnt in file_view_counter.items() if path.endswith("code_index.json"))
         test_index_inspections = sum(cnt for path, cnt in file_view_counter.items() if path.endswith("test_index.json"))
+        module_map_inspections = sum(cnt for path, cnt in file_view_counter.items() if path.endswith("module_map.md"))
 
         total_view_calls = tool_counter.get("view_file", 0)
         ast_inspections = script_counter.get("inspect_ast.py", 0)
@@ -475,7 +477,8 @@ class TranscriptAnalyzer:
         if total_view_calls > 0:
             ast_to_view_ratio = round(ast_inspections / total_view_calls, 2)
             targeted_ratio = round(
-                (ast_inspections + code_index_inspections + test_index_inspections) / total_view_calls,
+                (ast_inspections + code_index_inspections + test_index_inspections + module_map_inspections)
+                / total_view_calls,
                 2,
             )
         else:
@@ -512,6 +515,7 @@ class TranscriptAnalyzer:
             orientation_tool_calls_before_first_edit=orientation_calls,
             code_index_inspections=code_index_inspections,
             test_index_inspections=test_index_inspections,
+            module_map_inspections=module_map_inspections,
             skill_consultations=dict(skill_counter),
             efficiency_script_invocations=dict(script_counter),
             ast_inspection_count=ast_inspections,
