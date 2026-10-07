@@ -3,8 +3,9 @@
 import re
 from pathlib import Path
 
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
+
 # Paths
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 GUIDELINES_DIR = PROJECT_ROOT / "docs" / "engineering" / "guidelines"
 COMPLIANCE_TESTS_DIR = PROJECT_ROOT / "tests" / "compliance"
 

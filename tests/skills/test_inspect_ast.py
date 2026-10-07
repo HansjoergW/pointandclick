@@ -6,7 +6,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-SCRIPT_PATH = Path(__file__).resolve().parents[2] / ".agents" / "skills" / "inspect-ast" / "scripts" / "inspect_ast.py"
+from tests.support.paths import REPO_ROOT
+
+SCRIPT_PATH = REPO_ROOT / ".agents" / "skills" / "inspect-ast" / "scripts" / "inspect_ast.py"
 
 
 def test_inspect_ast_signature_function(tmp_path: Path) -> None:

@@ -4,7 +4,8 @@ from pathlib import Path
 
 import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
+
 FUNCTIONAL_TESTS_DIR = PROJECT_ROOT / "tests" / "functional"
 UNIT_TESTS_DIR = FUNCTIONAL_TESTS_DIR / "unit"
 SRC_DIR = PROJECT_ROOT / "src"
@@ -321,7 +322,7 @@ def test_no_scripts_tests_in_functional() -> None:
 @pytest.mark.compliance("CDE-TST-013-C-01")
 def test_root_test_directory_whitelist() -> None:
     """Verifies that only whitelisted directories exist directly under tests/."""
-    allowed_dirs = {"compliance", "functional", "scripts", "skills", "__pycache__"}
+    allowed_dirs = {"compliance", "functional", "scripts", "skills", "support", "__pycache__"}
     tests_root = PROJECT_ROOT / "tests"
     subdirs = {p.name for p in tests_root.iterdir() if p.is_dir()}
     disallowed = sorted(subdirs - allowed_dirs)

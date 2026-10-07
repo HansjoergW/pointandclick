@@ -1,9 +1,8 @@
 """Unit tests for PACGameplayView camera and viewport lifecycle and transformations."""
 
-from pathlib import Path
-
 import arcade
 import pytest
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.builder.environment_builder import GameEnvironmentBuilder
 from pacframework.core.engine import PACGameConfig
@@ -17,12 +16,10 @@ from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 from pacframework.presentation.ui.menu_ui import DefaultMenuUI
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
-
 
 @pytest.fixture
 def default_config() -> PACGameConfig:
-    assets_path = TEST_RESOURCES_DIR
+    assets_path = SUPPORT_RESOURCES_DIR
     return PACGameConfig(
         assets=AssetConfig(
             assets_dir=assets_path,

@@ -1,11 +1,11 @@
 """Compliance test enforcing English language policy across all documentation (DOC-GEN-003)."""
 
 import re
-from pathlib import Path
 
 import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
+
 DOCS_ROOT = PROJECT_ROOT / "docs"
 
 # Unambiguous German stopwords and function words that do not exist in English

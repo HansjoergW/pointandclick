@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
+
 TESTS_DIR = PROJECT_ROOT / "tests"
 MAX_TEST_MODULE_LINES = 400
 

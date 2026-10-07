@@ -1,10 +1,10 @@
 """Unit tests for audio handling in PACGameplayView."""
 
 from collections.abc import Generator
-from pathlib import Path
 
 import arcade
 import pytest
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.builder.environment_builder import GameEnvironmentBuilder
 from pacframework.core.audio.audio_manager import AudioManager
@@ -19,8 +19,6 @@ from pacframework.core.events import SceneChangeRequestedEvent
 from pacframework.core.navigation.geometry import Polygon
 from pacframework.core.scene.models import HotspotModel
 from pacframework.presentation.views.gameplay_view import PACGameplayView
-
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
 
 
 @pytest.fixture(scope="module")
@@ -54,7 +52,7 @@ def audio_manager(audio_driver: HeadlessAudioDriver) -> AudioManager:
 @pytest.fixture
 def audio_game_config() -> PACGameConfig:
     """Config with audio paths configured."""
-    assets_path = TEST_RESOURCES_DIR
+    assets_path = SUPPORT_RESOURCES_DIR
     return PACGameConfig(
         assets=AssetConfig(
             assets_dir=assets_path,

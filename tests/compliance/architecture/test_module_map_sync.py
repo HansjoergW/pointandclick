@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 from scripts.update_module_map import DEFAULT_MODULE_MAP_PATH, verify_module_map_sync
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
 
 
 @pytest.mark.compliance("ARC-LAY-012-C-02")

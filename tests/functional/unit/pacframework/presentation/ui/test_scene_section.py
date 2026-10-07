@@ -1,4 +1,4 @@
-from pathlib import Path
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.events import HotspotClickedEvent
 from pacframework.core.events.bus import EventBus
@@ -12,9 +12,8 @@ from pacframework.rendering.drawables.base import BaseDrawable
 from pacframework.rendering.drawables.player import PlayerDrawable
 from pacframework.rendering.drawables.static_image import StaticImageDrawable, StaticImageDrawingModel
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
-SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
-ASSETS_PATH = TEST_RESOURCES_DIR
+SCENES_PATH = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+ASSETS_PATH = SUPPORT_RESOURCES_DIR
 
 
 def _make_scene_section(

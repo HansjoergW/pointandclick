@@ -1,12 +1,10 @@
-from pathlib import Path
-
 import pytest
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.narrative.ink_runner import InkRunner, parse_ink_events
 from pacframework.exceptions import InkEvaluationError
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
-STORY_FILE = TEST_RESOURCES_DIR / "story" / "main_story.json"
+STORY_FILE = SUPPORT_RESOURCES_DIR / "story" / "main_story.json"
 
 
 class TestInkRunner:
@@ -35,7 +33,7 @@ class TestInkRunner:
 
     def test_load_story_not_found(self):
         with pytest.raises(InkEvaluationError):
-            InkRunner(json_file_path=TEST_RESOURCES_DIR / "story" / "non_existent.json")
+            InkRunner(json_file_path=SUPPORT_RESOURCES_DIR / "story" / "non_existent.json")
 
     def test_evaluate_knot(self):
         runner = InkRunner(json_file_path=STORY_FILE)

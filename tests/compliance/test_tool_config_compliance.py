@@ -6,11 +6,11 @@ enforced in pyproject.toml without forbidden shadowed ignores.
 """
 
 import tomllib
-from pathlib import Path
 
 import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
+
 PYPROJECT_PATH = PROJECT_ROOT / "pyproject.toml"
 
 

@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.paths import REPO_ROOT
+
 
 def _find_designer_import_violations(py_file: Path) -> list[str]:
     """Inspect a single Python file for illegal pacdesigner imports."""
@@ -27,7 +29,7 @@ def _find_designer_import_violations(py_file: Path) -> list[str]:
 @pytest.mark.compliance("DES-ARC-001")
 def test_pacframework_never_imports_pacdesigner() -> None:
     """Verify that no file in src/pacframework or demo_game imports pacdesigner."""
-    root = Path(__file__).resolve().parents[3]
+    root = REPO_ROOT
     search_dirs = [root / "src" / "pacframework", root / "demo_game"]
 
     violations: list[str] = []

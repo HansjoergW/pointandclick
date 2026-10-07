@@ -1,9 +1,8 @@
 """Headless tests for the LPCSpriteSheet loader and parser."""
 
-from pathlib import Path
-
 import arcade
 import pytest
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.navigation.geometry import Direction
 from pacframework.exceptions import ActionNotAvailableError
@@ -13,8 +12,7 @@ from pacframework.rendering.animation import (
 )
 from pacframework.rendering.animation.lpc import LPCSpriteSheet
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
-TEST_SHEET_PATH = TEST_RESOURCES_DIR / "sprites" / "player" / "player_sheet.png"
+TEST_SHEET_PATH = SUPPORT_RESOURCES_DIR / "sprites" / "player" / "player_sheet.png"
 
 
 def test_lpc_spritesheet_parsing() -> None:
@@ -96,6 +94,6 @@ def test_lpc_spritesheet_invalid_arguments() -> None:
 
 def test_lpc_spritesheet_not_found() -> None:
     """Verifies that LPCSpriteSheet raises FileNotFoundError if path is invalid."""
-    sheet = LPCSpriteSheet(sheet_path=TEST_RESOURCES_DIR / "sprites" / "player" / "non_existent.png")
+    sheet = LPCSpriteSheet(sheet_path=SUPPORT_RESOURCES_DIR / "sprites" / "player" / "non_existent.png")
     with pytest.raises(FileNotFoundError):
         sheet.get_animation_textures(action=AnimationAction.WALK, direction=Direction.NORTH)

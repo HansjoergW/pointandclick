@@ -1,15 +1,15 @@
 """Tests for SceneDebugRenderer."""
 
-from pathlib import Path
 from unittest.mock import MagicMock
+
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.ui.scene_debug_renderer import SceneDebugRenderer
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
-SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
-ASSETS_PATH = TEST_RESOURCES_DIR
+SCENES_PATH = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+ASSETS_PATH = SUPPORT_RESOURCES_DIR
 
 
 class TestSceneDebugRenderer:

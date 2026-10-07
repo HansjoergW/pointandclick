@@ -1,8 +1,7 @@
 """Unit tests for ParallaxSceneryRenderer."""
 
-from pathlib import Path
-
 import arcade
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.navigation.geometry import Dimension, Point, Polygon
 from pacframework.core.scene.models import (
@@ -15,8 +14,7 @@ from pacframework.core.scene.models import (
 from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.rendering.parallax_scenery_renderer import ParallaxSceneryRenderer
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
-ASSETS_PATH = TEST_RESOURCES_DIR
+ASSETS_PATH = SUPPORT_RESOURCES_DIR
 
 
 def _make_dummy_scene(

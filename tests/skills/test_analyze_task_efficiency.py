@@ -8,8 +8,9 @@ import zipfile
 from pathlib import Path
 
 import pytest
+from tests.support.paths import REPO_ROOT
 
-SKILL_SCRIPTS_DIR = Path(__file__).resolve().parents[2] / ".agents" / "skills" / "analyze-task-efficiency" / "scripts"
+SKILL_SCRIPTS_DIR = REPO_ROOT / ".agents" / "skills" / "analyze-task-efficiency" / "scripts"
 if str(SKILL_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 

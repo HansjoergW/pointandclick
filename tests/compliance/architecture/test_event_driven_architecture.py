@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
+
 REGISTRIES_DIR = PROJECT_ROOT / "src" / "pacframework" / "core" / "registries"
 
 FORBIDDEN_PRESENTATION_METHODS_ON_CONTEXT = {

@@ -1,11 +1,10 @@
 """Compliance tests for task lifecycle and git branch hygiene (DOC-TSK-001)."""
 
 import subprocess
-from pathlib import Path
 
 import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
 
 
 @pytest.mark.compliance("DOC-TSK-001-C-01")

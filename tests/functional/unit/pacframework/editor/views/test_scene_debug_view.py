@@ -1,10 +1,10 @@
 """Unit tests for SceneDebugView."""
 
-from pathlib import Path
 from unittest.mock import MagicMock
 
 import arcade
 import pytest
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.builder.environment_builder import GameEnvironmentBuilder
 from pacframework.core.engine.asset_config import AssetConfig
@@ -15,12 +15,10 @@ from pacframework.core.engine.window import WindowConfig
 from pacframework.editor.state.debug_config import DebugLaunchConfig
 from pacframework.editor.views.scene_debug_view import SceneDebugView
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
-
 
 @pytest.fixture
 def test_game_config() -> PACGameConfig:
-    assets_path = TEST_RESOURCES_DIR
+    assets_path = SUPPORT_RESOURCES_DIR
     return PACGameConfig(
         assets=AssetConfig(
             assets_dir=assets_path,

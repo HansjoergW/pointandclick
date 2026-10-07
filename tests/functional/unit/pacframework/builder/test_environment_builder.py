@@ -1,9 +1,9 @@
 """Unit tests for GameEnvironmentBuilder."""
 
-from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.builder.environment_builder import GameEnvironmentBuilder
 from pacframework.core.context import GameContext
@@ -16,12 +16,10 @@ from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[3] / "support" / "resources"
-
 
 @pytest.fixture
 def test_config() -> PACGameConfig:
-    assets_path = TEST_RESOURCES_DIR
+    assets_path = SUPPORT_RESOURCES_DIR
     return PACGameConfig(
         assets=AssetConfig(
             assets_dir=assets_path,

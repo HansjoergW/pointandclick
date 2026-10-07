@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 from scripts.update_test_index import DEFAULT_TEST_INDEX_PATH, verify_test_index_sync
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
 
 
 @pytest.mark.compliance("CDE-TST-012-C-01")

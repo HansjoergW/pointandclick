@@ -1,6 +1,6 @@
 """Integration tests for dynamic hotspot conditions, story flags, and visibility reactivity."""
 
-from pathlib import Path
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.core.events.bus import EventBus
 from pacframework.core.navigation.geometry import Dimension, Point
@@ -9,10 +9,9 @@ from pacframework.core.scene.scene_manager import SceneManager
 from pacframework.presentation.camera_controller import CameraController
 from pacframework.presentation.ui.scene_section import SceneSection
 
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
-SCENES_PATH = TEST_RESOURCES_DIR / "data" / "scenes"
-ASSETS_PATH = TEST_RESOURCES_DIR
-STORY_PATH = TEST_RESOURCES_DIR / "story" / "main_story.json"
+SCENES_PATH = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+ASSETS_PATH = SUPPORT_RESOURCES_DIR
+STORY_PATH = SUPPORT_RESOURCES_DIR / "story" / "main_story.json"
 
 
 def test_dynamic_hotspot_and_scenery_condition_flow():

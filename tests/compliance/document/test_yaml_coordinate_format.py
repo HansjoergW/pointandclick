@@ -1,11 +1,10 @@
 """Compliance tests for YAML coordinate flow formatting (DOC-AST-003)."""
 
 import re
-from pathlib import Path
 
 import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
 
 
 @pytest.mark.compliance("DOC-AST-003-C-01")

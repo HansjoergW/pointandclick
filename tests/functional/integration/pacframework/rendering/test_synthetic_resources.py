@@ -24,8 +24,7 @@ from tests.functional.support.resources.test_constants import (
     LPC_MAX_COLS,
     LPC_MAX_ROWS,
 )
-
-TEST_RESOURCES = Path(__file__).resolve().parents[3] / "support" / "resources"
+from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 
 def test_generator_creates_all_expected_assets(tmp_path: Path):
@@ -38,17 +37,17 @@ def test_generator_creates_all_expected_assets(tmp_path: Path):
     """
     generate_all_synthetic_test_resources()
 
-    assert (TEST_RESOURCES / "backgrounds" / "bg_scene_primary.png").exists()
-    assert (TEST_RESOURCES / "backgrounds" / "bg_scene_secondary.png").exists()
-    assert (TEST_RESOURCES / "backgrounds" / "fg_scene_primary.png").exists()
-    assert (TEST_RESOURCES / "sprites" / "player" / "player_sheet.png").exists()
-    assert (TEST_RESOURCES / "sprites" / "characters" / "npc_sheet.png").exists()
-    assert (TEST_RESOURCES / "sprites" / "animated" / "ellipse_sprite.png").exists()
-    assert (TEST_RESOURCES / "sprites" / "animated" / "patrol_sprite.png").exists()
-    assert (TEST_RESOURCES / "sprites" / "animated" / "stationary_sprite.png").exists()
-    assert (TEST_RESOURCES / "sprites" / "animated" / "pickup_sprite.png").exists()
-    assert (TEST_RESOURCES / "objects" / "static_box.png").exists()
-    assert (TEST_RESOURCES / "data" / "inventory" / "item_key_primary.png").exists()
+    assert (SUPPORT_RESOURCES_DIR / "backgrounds" / "bg_scene_primary.png").exists()
+    assert (SUPPORT_RESOURCES_DIR / "backgrounds" / "bg_scene_secondary.png").exists()
+    assert (SUPPORT_RESOURCES_DIR / "backgrounds" / "fg_scene_primary.png").exists()
+    assert (SUPPORT_RESOURCES_DIR / "sprites" / "player" / "player_sheet.png").exists()
+    assert (SUPPORT_RESOURCES_DIR / "sprites" / "characters" / "npc_sheet.png").exists()
+    assert (SUPPORT_RESOURCES_DIR / "sprites" / "animated" / "ellipse_sprite.png").exists()
+    assert (SUPPORT_RESOURCES_DIR / "sprites" / "animated" / "patrol_sprite.png").exists()
+    assert (SUPPORT_RESOURCES_DIR / "sprites" / "animated" / "stationary_sprite.png").exists()
+    assert (SUPPORT_RESOURCES_DIR / "sprites" / "animated" / "pickup_sprite.png").exists()
+    assert (SUPPORT_RESOURCES_DIR / "objects" / "static_box.png").exists()
+    assert (SUPPORT_RESOURCES_DIR / "data" / "inventory" / "item_key_primary.png").exists()
 
 
 def test_solid_image_and_cutouts(tmp_path: Path):
