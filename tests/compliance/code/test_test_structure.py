@@ -321,7 +321,7 @@ def test_no_scripts_tests_in_functional() -> None:
 @pytest.mark.compliance("CDE-TST-013-C-01")
 def test_root_test_directory_whitelist() -> None:
     """Verifies that only whitelisted directories exist directly under tests/."""
-    allowed_dirs = {"compliance", "functional", "scripts", "skills", "__pycache__"}
+    allowed_dirs = {"compliance", "functional", "scripts", "skills", "support", "__pycache__"}
     tests_root = PROJECT_ROOT / "tests"
     subdirs = {p.name for p in tests_root.iterdir() if p.is_dir()}
     disallowed = sorted(subdirs - allowed_dirs)

@@ -216,9 +216,9 @@ def test_scene_transition_flow():
 > [!TIP]
 > Tests reference test fixtures located under `tests/functional/support/resources/`.
 ```python
-TEST_RESOURCES_DIR = Path(__file__).resolve().parents[4] / "support" / "resources"
-SCENES_PATH = TEST_RESOURCES_DIR / "scenes"
-ITEMS_FILE = TEST_RESOURCES_DIR / "items.json"
+from tests.support.paths import SUPPORT_RESOURCES_DIR
+SCENES_PATH = SUPPORT_RESOURCES_DIR / "data" / "scenes"
+ITEMS_FILE = SUPPORT_RESOURCES_DIR / "data" / "items.json"
 ```
 
 #### Bad
@@ -376,7 +376,7 @@ tests/functional/unit/scripts/test_script.py  # VIOLATION
 ---
 
 ## CDE-TST-013 Root Test Directory Whitelist
-**Description:** The root `tests/` directory must contain ONLY the following designated subdirectories: `compliance/`, `functional/`, `scripts/`, `skills/` (and the pytest root configuration `conftest.py` / `__pycache__`). No test support directories (`fixtures/`, `helpers/`, `resources/`), component directories (`designer/`), or loose files are permitted in `tests/` root.
+**Description:** The root `tests/` directory must contain ONLY the following designated subdirectories: `compliance/`, `functional/`, `scripts/`, `skills/`, `support/` (and the pytest root configuration `conftest.py` / `__pycache__`). `support/` is reserved exclusively for the canonical cross-category path module (`paths.py`, see `CDE-TST-014`); no fixtures, helpers, resources, component directories (`designer/`), or loose files are permitted in `tests/` root.
 
 ### Examples
 #### Good
@@ -387,6 +387,7 @@ tests/compliance/
 tests/functional/
 tests/scripts/
 tests/skills/
+tests/support/paths.py
 tests/conftest.py
 ```
 
@@ -403,6 +404,35 @@ tests/resources/  # VIOLATION: belongs under tests/functional/support/
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-TST-013-C-01 | Verify that only approved whitelisted directories (`compliance`, `functional`, `scripts`, `skills`) exist directly under `tests/`. | Test | `tests/compliance/code/test_test_structure.py::test_root_test_directory_whitelist` |
+| CDE-TST-013-C-01 | Verify that only approved whitelisted directories (`compliance`, `functional`, `scripts`, `skills`, `support`) exist directly under `tests/`. | Test | `tests/compliance/code/test_test_structure.py::test_root_test_directory_whitelist` |
+
+---
+
+## CDE-TST-014 Central Test Path Constants
+**Description:** Test modules must obtain repository and test-resource locations from `tests/support/paths.py` (`REPO_ROOT`, `SUPPORT_RESOURCES_DIR`, ...) instead of computing directory ancestry from `__file__`. Ancestry arithmetic (`parents[N]`, chained `.parent.parent`) silently breaks when a test module is moved.
+
+### Examples
+#### Good
+> [!TIP]
+> Import the central constant; location is independent of the module's directory depth.
+```python
+from tests.support.paths import REPO_ROOT, SUPPORT_RESOURCES_DIR
+sample = SUPPORT_RESOURCES_DIR / "sprites" / "player" / "player_sheet.png"
+src_dir = REPO_ROOT / "src"
+```
+
+#### Bad
+> [!WARNING]
+> Test module derives the path from `__file__` with a depth-dependent `parents[N]` or chained `.parent`.
+```python
+RES = Path(__file__).resolve().parents[4] / "support" / "resources"  # VIOLATION
+ROOT = Path(__file__).resolve().parent.parent.parent  # VIOLATION
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-014-C-01 | Verify that no module under `tests/` (except `tests/support/paths.py`) uses `parents[N]` or chained `.parent.parent` on a `__file__`-rooted path. | Test | `tests/compliance/code/test_central_test_paths.py::test_no_file_ancestry_arithmetic_in_tests` |
+
 
 
