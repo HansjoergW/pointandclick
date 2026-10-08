@@ -62,12 +62,12 @@ tags: [architecture, module-map, orientation, subsystems]
 | Package / Subsystem | Primary Responsibility | Key Entrypoint Symbols |
 | :--- | :--- | :--- |
 | [`pacdesigner`](file:///src/pacdesigner) | Entry point and application lifecycle for pacdesigner. | `main` |
-| [`app`](file:///src/pacdesigner/app) | Application shell and window management for pacdesigner. | `LayoutManager`, `MainWindow` |
+| [`app`](file:///src/pacdesigner/app) | Application shell and window management for pacdesigner. | `LayoutManager`, `MainWindow`, `PreviewActionsCoordinator` |
 | [`canvas`](file:///src/pacdesigner/canvas) | Canvas and GraphicsItems for pacdesigner. | `SceneCanvasView`, `SceneGraphicsScene` |
 | [`items`](file:///src/pacdesigner/canvas/items) | Canvas items for pacdesigner. | `HotspotGraphicsItem`, `VertexHandleItem`, `WalkboxGraphicsItem` |
 | [`hierarchy`](file:///src/pacdesigner/hierarchy) | Hierarchy tree components for pacdesigner. | `SceneTreeModel`, `SceneTreeView`, `TreeNode` |
 | [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `HotspotInspector`, `InspectorPanel`, `WalkboxInspector` |
-| [`preview`](file:///src/pacdesigner/preview) | Preview package for pacdesigner. | `PreviewConfigModel`, `PreviewStateBuilder` |
+| [`preview`](file:///src/pacdesigner/preview) | Preview package for pacdesigner. | `PreviewConfigModel`, `PreviewStateBuilder`, `RunConfigurationDialog`, `SubprocessPreviewRunner` |
 | [`state`](file:///src/pacdesigner/state) | State and Document model for pacdesigner. | `CustomYamlDumper`, `DocumentContext`, `FlowSequence`, `SceneIO` |
 
 ### 5. Testing & Verification Alignment

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-08T17:32:09.208036+00:00",
+  "generated_at": "2026-10-08T17:48:28.361353+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -606,6 +606,16 @@
         "test_pacdesigner_main_cli"
       ]
     },
+    "tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py": {
+      "summary": "Unit tests for PreviewActionsCoordinator.",
+      "category": "unit",
+      "hash": "sha256:44900285a54c2858128da5bf469ff6cf40e62e68ba04dae3dd4d360a50a293c0",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_preview_actions_coordinator_run",
+        "test_preview_actions_coordinator_setup"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvas/items/test_hotspot_item.py": {
       "summary": "Unit tests for HotspotGraphicsItem.",
       "category": "unit",
@@ -658,6 +668,16 @@
         "test_walkbox_inspector_spinners"
       ]
     },
+    "tests/functional/unit/pacdesigner/preview/test_run_dialog.py": {
+      "summary": "Unit tests for pacdesigner RunConfigurationDialog.",
+      "category": "unit",
+      "hash": "sha256:21a07f78c02265c2cb2e2ad59e9a298a25b3b1a7de05c5e494ea8811ab2932ae",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_run_configuration_dialog_defaults",
+        "test_run_configuration_dialog_with_items_and_vars"
+      ]
+    },
     "tests/functional/unit/pacdesigner/preview/test_state_builder.py": {
       "summary": "Unit tests for pacdesigner PreviewStateBuilder.",
       "category": "unit",
@@ -666,6 +686,17 @@
       "test_cases": [
         "test_build_savegame_payload_with_custom_values",
         "test_write_state_file"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py": {
+      "summary": "Unit tests for pacdesigner SubprocessPreviewRunner.",
+      "category": "unit",
+      "hash": "sha256:93593c6ef7adcee4333be687c167458885524630e13ded64ffc2afa7cb08cb14",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_runner_initial_state",
+        "test_runner_launch_emits_started",
+        "test_runner_stop_without_running"
       ]
     },
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
@@ -2208,6 +2239,15 @@
       "compliance_rules": [],
       "test_cases": [
         "test_presentation_context_initialization"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/test_interaction_isolation.py": {
+      "summary": "Unit tests for scene preview isolation and exit suppression.",
+      "category": "unit",
+      "hash": "sha256:ac862d3aa52d989b791520f0c138765edb37dc5285e6ba494156d191d6f54c77",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_scene_change_suppression_when_isolated"
       ]
     },
     "tests/functional/unit/pacframework/presentation/test_viewport.py": {

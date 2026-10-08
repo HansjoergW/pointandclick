@@ -49,12 +49,20 @@ def create_preview_environment(
     if isolate_scene:
 
         def _suppress_scene_change(*, event: SceneChangeRequestedEvent) -> None:
-            logger.info("Scene transition to '%s' suppressed in preview mode.", event.target_scene)
+            # Only suppress if a scene is already active and the event wants to navigate to another scene
+            current_scene = gameplay_view.context.scene_manager.current_scene
+            if current_scene is not None and event.target_scene != current_scene.id:
+                object.__setattr__(event, "suppressed", True)
+                logger.info(
+                    "Scene transition from '%s' to '%s' suppressed in preview mode.",
+                    current_scene.id,
+                    event.target_scene,
+                )
 
-        # Higher priority subscription or replacement handler
         gameplay_view.event_bus.subscribe(
             event_type=SceneChangeRequestedEvent,
             handler=_suppress_scene_change,
+            priority=100,
         )
 
     # Apply injected state payload if provided

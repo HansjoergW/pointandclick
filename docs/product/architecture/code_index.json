@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-08T17:33:07.558177+00:00",
+  "generated_at": "2026-10-08T17:47:54.411365+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -385,7 +385,7 @@
     "src/pacframework/core/events/scene.py": {
       "summary": "Scene-related event definitions.",
       "layer": "core",
-      "hash": "sha256:d19425a97d6c9deb01f6bc0cdb6531eb4f9645f36b3ab3ba2950261080cd453d",
+      "hash": "sha256:cfa52b1a15008af86cf9831755ec2faa46e1b89bab24d9649caf284b880978b6",
       "symbols": [
         "SceneChangeRequestedEvent",
         "SceneChangedEvent"
@@ -1360,7 +1360,7 @@
     "src/pacframework/presentation/coordinators/scene_coordinator.py": {
       "summary": "Coordinator for scene navigation, entrances, camera bounds and initial cutscenes.",
       "layer": "presentation",
-      "hash": "sha256:81f6c206b265d216886dc61279a1129915ae104e30ed5532f7463d43cf3dd7a7",
+      "hash": "sha256:0cf75f9a7c994ea5f53e26aaa434c5d5deda05ed2064311c9bf77bd50bd81014",
       "symbols": [
         "SceneTransitionCoordinator"
       ]
@@ -1392,7 +1392,7 @@
     "src/pacframework/presentation/preview_bootstrap.py": {
       "summary": "Preview bootstrap helper configuring and launching Arcade window for preview mode.",
       "layer": "presentation",
-      "hash": "sha256:06b3b8b2396e8328605ac121ca4ac6dc2ceac86ac3cfcfd71d14897f247daa0d",
+      "hash": "sha256:39656d49833d221624f45dc33832b4618f51714122504e0e48ea74bb5c882dcf",
       "symbols": [
         "create_preview_environment",
         "launch_preview_window"

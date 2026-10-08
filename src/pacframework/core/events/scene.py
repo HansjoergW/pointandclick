@@ -12,6 +12,7 @@ class SceneChangeRequestedEvent:
 
     target_scene: str
     player_pos: Point | None = None
+    suppressed: bool = False
 
 
 @dataclass(frozen=True, kw_only=True)
