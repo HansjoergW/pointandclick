@@ -2,7 +2,7 @@
 id: TASK-171
 title: scene-designer-phase2-subprocess-preview-and-simulation-launcher
 type: task
-status: in_progress
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Implement Scene Designer Phase 2: Subprocess game preview runner, run configuration dialog, exit hotspot suppression, and state injection via SaveGameDataModel."
 tags: [task, feature_implementation, scene-editor, pacdesigner, subprocess, preview, savegame, pyside6]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, scene-editor, pacdesigner, subprocess, prev
 # TASK-171: Standalone Scene Designer Phase 2 — Subprocess Game Preview & Simulation Launcher
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [docs/product/requirements/REQ-DSN2-scene-designer-phase2.md](../../../product/requirements/REQ-DSN2-scene-designer-phase2.md)
@@ -87,55 +87,83 @@ Provide the standalone Scene Designer (`pacdesigner`) with a fail-safe, 1-click 
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Preview Models & State Builder**
+- [x] **Component: Preview Models & State Builder**
   - [NEW] `src/pacdesigner/preview/models.py`
   - [NEW] `src/pacdesigner/preview/state_builder.py`
-- [ ] **Component: Subprocess Runner**
+- [x] **Component: Subprocess Runner**
   - [NEW] `src/pacdesigner/preview/subprocess_runner.py`
-- [ ] **Component: Run Configuration Dialog & Actions Coordinator**
+- [x] **Component: Run Configuration Dialog & Actions Coordinator**
   - [NEW] `src/pacdesigner/preview/run_dialog.py`
   - [NEW] `src/pacdesigner/app/preview_actions_coordinator.py`
   - [MODIFY] `src/pacdesigner/app/main_window.py`
-- [ ] **Component: Engine CLI Preview Command & Isolation**
+- [x] **Component: Engine CLI Preview Command & Isolation**
   - [NEW] `src/pacframework/cli/commands/preview.py`
   - [NEW] `src/pacframework/presentation/preview_bootstrap.py`
   - [MODIFY] `src/pacframework/cli/main.py`
-  - [MODIFY] `src/pacframework/presentation/coordinators/interaction_coordinator.py`
+  - [MODIFY] `src/pacframework/core/events/scene.py`
+  - [MODIFY] `src/pacframework/presentation/coordinators/scene_coordinator.py`
+  - [MODIFY] `src/pacframework/core/engine/game_config.py`
 
 #### Test Code Changes
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [NEW] `tests/functional/unit/pacdesigner/preview/test_state_builder.py`
   - [NEW] `tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py`
   - [NEW] `tests/functional/unit/pacdesigner/preview/test_run_dialog.py`
   - [NEW] `tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py`
-  - [NEW] `tests/functional/unit/pacframework/cli/test_preview_cmd.py`
-  - [NEW] `tests/functional/unit/pacframework/presentation/test_interaction_isolation.py`
+  - [NEW] `tests/functional/unit/pacframework/cli/commands/test_preview.py`
+  - [NEW] `tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- WP1: State serialization via `SaveGameDataModel` & `pac preview` CLI command (`6d10d65`).
+- WP2: Subprocess preview runner with asynchronous `QProcess` lifecycle management (`0bf3696`).
+- WP3: `RunConfigurationDialog` and decoupled `PreviewActionsCoordinator` integrated into MainWindow toolbar and Run menu (`f977e55`).
+- WP4: Scene isolation via `is_suppressed` flag on `SceneChangeRequestedEvent` and `preview_bootstrap.py` (`7b308d1`).
+- WP5: Quality Gate & Compliance alignment:
+  - Migrated unit test locations to strictly mirror source structure (`commands/test_preview.py`, `presentation/test_preview_bootstrap.py`).
+  - Directly imported and invoked `preview_cmd` and `PreviewActionsCoordinator` in unit tests to prevent unused import removal during Ruff fix.
+  - Zero imports from deprecated `pacframework.editor`. All tests and compliance checks pass 100%.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/`
-- [ ] **Full Static & QA Gate:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/ tests/functional/unit/pacframework/cli/commands/test_preview.py tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py`
+- [x] **Full Static & QA Gate:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected (`pacframework` does NOT import `pacdesigner`).
-- [ ] Module size limits enforced ($\le 400$ LOC).
-- [ ] Test coverage meets threshold (90%+).
+- [x] Layer boundaries are respected (`pacframework` does NOT import `pacdesigner`).
+- [x] Module size limits enforced ($\le 400$ LOC).
+- [x] Test coverage meets threshold (90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# Output of run_qa.py
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  SUMMARY (103.80s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
@@ -143,21 +171,46 @@ Provide the standalone Scene Designer (`pacdesigner`) with a fail-safe, 1-click 
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** TBD
-- **Tool Distribution:** TBD
-- **Code Churn:** TBD
+- **User Turns / Agent Steps:** 13 user turns / 504 agent steps
+- **Total Tool Invocations:** 469
+- **Top Tools:** `view_file`: 180 (38.4%), `run_command`: 140 (29.9%), `replace_file_content`: 80 (17.1%), `schedule`: 27 (5.8%), `manage_task`: 16 (3.4%)
+- **Code Churn:** +1848 / -885 lines (Net: +963, Total: 2733 across 28 files)
+- **Read-to-Write Ratio:** 2.60 | **AST-to-View Ratio:** 0.23 | **Targeted Inspection Ratio:** 0.24
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** TBD
-- **Inspection Loops:** TBD
+- **Inspection Hotspots (>=4 views):**
+  - `preview_bootstrap.py` (18 views): `c:/ieu/projects/pointAndClick/src/pacframework/presentation/preview_bootstrap.py`
+  - `test_preview.py` (11 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/cli/commands/test_preview.py`
+  - `main_window.py` (10 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py`
+  - `game_config.py` (8 views): `c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py`
+  - `test_preview_actions_coordinator.py` (8 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py`
+  - `pyproject.toml` (8 views): `c:/ieu/projects/pointAndClick/pyproject.toml`
+  - `scene.py` (8 views): `c:/ieu/projects/pointAndClick/src/pacframework/core/events/scene.py`
+  - `run_dialog.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/preview/run_dialog.py`
+  - `scene_coordinator.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacframework/presentation/coordinators/scene_coordinator.py`
+  - `bus.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacframework/core/events/bus.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- TBD
+- 💡 Direct view_file calls on 'code_index.json' detected (1x). Use 'inspect_ast.py find <symbol>' instead of reading raw index JSON files.
+- 💡 Frequent file inspection (18x on 'preview_bootstrap.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (11x on 'test_preview.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (10x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'game_config.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'test_preview_actions_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'run_dialog.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'scene_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'bus.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (62 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (27 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (19 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Direct Target Module Invocations in Unit Tests:** When writing unit tests conforming to `CDE-TST-004-C-01` (target module import rule), always invoke/instantiate target symbols or functions directly (e.g. `isinstance(...)`, `runner.invoke(target_cmd, ...)`) rather than exclusively through facade classes (like `MainWindow` or `cli`), preventing `ruff check --fix` from pruning required imports as unused (`F401`).
+- **Declarative Isolation Over Runtime Mutation:** Avoid `object.__setattr__` mutation on `frozen=True` dataclass event instances (`SceneChangeRequestedEvent`). Configure behavior declaratively via engine configuration models (`GameplayConfig.allow_scene_transitions`) and coordinate through domain coordinators (`SceneTransitionCoordinator`).
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip conversation log folder to `TASK-171-logs.zip`.
