@@ -2,7 +2,7 @@
 id: TASK-171
 title: scene-designer-phase2-subprocess-preview-and-simulation-launcher
 type: task
-status: under_review
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Implement Scene Designer Phase 2: Subprocess game preview runner, run configuration dialog, exit hotspot suppression, and state injection via SaveGameDataModel."
 tags: [task, feature_implementation, scene-editor, pacdesigner, subprocess, preview, savegame, pyside6]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, scene-editor, pacdesigner, subprocess, prev
 # TASK-171: Standalone Scene Designer Phase 2 — Subprocess Game Preview & Simulation Launcher
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [docs/product/requirements/REQ-DSN2-scene-designer-phase2.md](../../../product/requirements/REQ-DSN2-scene-designer-phase2.md)

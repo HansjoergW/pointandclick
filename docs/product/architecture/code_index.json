@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-04T07:15:21.987447+00:00",
+  "generated_at": "2026-10-08T17:33:07.558177+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -85,6 +85,14 @@
         "info_cmd"
       ]
     },
+    "src/pacframework/cli/commands/preview.py": {
+      "summary": "Subcommand 'pac preview' to run a scene preview with state injection.",
+      "layer": "cli",
+      "hash": "sha256:93dfbd99be5a6a27ff150432d3e5b9be441a3e7630d47fe59b29ae255b8a3dad",
+      "symbols": [
+        "preview_cmd"
+      ]
+    },
     "src/pacframework/cli/commands/schema.py": {
       "summary": "",
       "layer": "cli",
@@ -98,7 +106,7 @@
     "src/pacframework/cli/main.py": {
       "summary": "Main entry point and root command group for the PACFramework CLI.",
       "layer": "cli",
-      "hash": "sha256:3524f79abff4b3559211284308f8dc3785fdd66532f3d6d0c5d2108540ff5853",
+      "hash": "sha256:8c6a26505b6c3978b9b087f447b974933d423836cd961a98b47e6a72745ec941",
       "symbols": [
         "cli",
         "main"
@@ -1379,6 +1387,15 @@
       "hash": "sha256:b448070c49ce7e9b2e05b1f3195868ee632a876a721c309a848eb74f7607670a",
       "symbols": [
         "SceneInteractionHandler"
+      ]
+    },
+    "src/pacframework/presentation/preview_bootstrap.py": {
+      "summary": "Preview bootstrap helper configuring and launching Arcade window for preview mode.",
+      "layer": "presentation",
+      "hash": "sha256:06b3b8b2396e8328605ac121ca4ac6dc2ceac86ac3cfcfd71d14897f247daa0d",
+      "symbols": [
+        "create_preview_environment",
+        "launch_preview_window"
       ]
     },
     "src/pacframework/presentation/rendering/parallax_scenery_renderer.py": {

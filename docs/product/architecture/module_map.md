@@ -67,6 +67,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`items`](file:///src/pacdesigner/canvas/items) | Canvas items for pacdesigner. | `HotspotGraphicsItem`, `VertexHandleItem`, `WalkboxGraphicsItem` |
 | [`hierarchy`](file:///src/pacdesigner/hierarchy) | Hierarchy tree components for pacdesigner. | `SceneTreeModel`, `SceneTreeView`, `TreeNode` |
 | [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `HotspotInspector`, `InspectorPanel`, `WalkboxInspector` |
+| [`preview`](file:///src/pacdesigner/preview) | Preview package for pacdesigner. | `PreviewConfigModel`, `PreviewStateBuilder` |
 | [`state`](file:///src/pacdesigner/state) | State and Document model for pacdesigner. | `CustomYamlDumper`, `DocumentContext`, `FlowSequence`, `SceneIO` |
 
 ### 5. Testing & Verification Alignment

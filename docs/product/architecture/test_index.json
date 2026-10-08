@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-08T12:26:32.368408+00:00",
+  "generated_at": "2026-10-08T17:32:09.208036+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -658,6 +658,16 @@
         "test_walkbox_inspector_spinners"
       ]
     },
+    "tests/functional/unit/pacdesigner/preview/test_state_builder.py": {
+      "summary": "Unit tests for pacdesigner PreviewStateBuilder.",
+      "category": "unit",
+      "hash": "sha256:3e5dbf088f2889a9e2d114ba6f19490bcc3fc527a702c88430a1342db2dbe5b0",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_build_savegame_payload_with_custom_values",
+        "test_write_state_file"
+      ]
+    },
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
       "summary": "Tests for DocumentContext state management and event subscriptions.",
       "category": "unit",
@@ -767,6 +777,17 @@
         "test_cli_help",
         "test_cli_main_wrapper",
         "test_cli_version"
+      ]
+    },
+    "tests/functional/unit/pacframework/cli/test_preview_cmd.py": {
+      "summary": "Unit tests for 'pac preview' CLI command.",
+      "category": "unit",
+      "hash": "sha256:f62ef90cd45903f37407af7b39a69b3180c1c2f6233a82a8ecb756797807d6e3",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_preview_cmd_missing_scene_and_state",
+        "test_preview_cmd_with_scene",
+        "test_preview_cmd_with_state_file"
       ]
     },
     "tests/functional/unit/pacframework/core/assets/test_models.py": {
