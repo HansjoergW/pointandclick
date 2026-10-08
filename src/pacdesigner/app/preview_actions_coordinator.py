@@ -1,0 +1,129 @@
+"""Coordinator managing preview actions, toolbar triggers, and runner lifecycle for MainWindow."""
+
+import logging
+from typing import TYPE_CHECKING
+
+from PySide6.QtGui import QAction, QKeySequence
+from PySide6.QtWidgets import QMenu, QMessageBox, QToolBar
+
+from pacdesigner.preview.models import PreviewConfigModel
+from pacdesigner.preview.run_dialog import RunConfigurationDialog
+from pacdesigner.preview.subprocess_runner import SubprocessPreviewRunner
+from pacdesigner.state.document_context import DocumentContext
+
+if TYPE_CHECKING:
+    from pacdesigner.app.main_window import MainWindow
+
+logger = logging.getLogger(__name__)
+
+
+class PreviewActionsCoordinator:
+    """Manages scene preview actions, runner synchronization, and dialogs."""
+
+    def __init__(
+        self,
+        *,
+        window: "MainWindow",
+        context: DocumentContext,
+    ) -> None:
+        """Initialize coordinator.
+
+        Args:
+            window: Host MainWindow.
+            context: Active DocumentContext.
+        """
+        self._window = window
+        self._context = context
+        self._runner = SubprocessPreviewRunner(parent=window)
+
+        self._preview_config: PreviewConfigModel | None = None
+
+        self._setup_actions()
+        self._connect_runner_signals()
+
+    @property
+    def runner(self) -> SubprocessPreviewRunner:
+        """Return the underlying preview runner."""
+        return self._runner
+
+    def _setup_actions(self) -> None:
+        """Create preview actions."""
+        self._run_action = QAction("&Run Preview", self._window)
+        self._run_action.setShortcut(QKeySequence("F5"))
+        self._run_action.triggered.connect(self.action_run_preview)
+
+        self._stop_action = QAction("&Stop Preview", self._window)
+        self._stop_action.setEnabled(False)
+        self._stop_action.triggered.connect(self.action_stop_preview)
+
+        self._config_action = QAction("&Run Configuration...", self._window)
+        self._config_action.triggered.connect(self.action_open_run_config)
+
+    def attach_to_menu_and_toolbar(
+        self,
+        *,
+        run_menu: QMenu,
+        toolbar: QToolBar,
+    ) -> None:
+        """Attach preview actions to the host window's menu and toolbar."""
+        run_menu.addAction(self._run_action)
+        run_menu.addAction(self._stop_action)
+        run_menu.addSeparator()
+        run_menu.addAction(self._config_action)
+
+        toolbar.addSeparator()
+        toolbar.addAction(self._run_action)
+        toolbar.addAction(self._stop_action)
+        toolbar.addAction(self._config_action)
+
+    def _connect_runner_signals(self) -> None:
+        """Connect runner lifecycle signals."""
+        self._runner.started.connect(self._on_preview_started)
+        self._runner.finished.connect(lambda exit_code: self._on_preview_finished(exit_code=exit_code))
+        self._runner.error_occurred.connect(lambda msg: self._on_preview_error(error_message=msg))
+
+    def action_run_preview(self) -> None:
+        """Launch the engine preview for the currently open scene."""
+        if not self._context.project_root:
+            QMessageBox.warning(
+                self._window,
+                "Project Root Required",
+                "Please open a game project before launching the preview.",
+            )
+            return
+
+        if self._preview_config is None or self._preview_config.scene_id != self._context.scene.id:
+            self._preview_config = PreviewConfigModel(
+                scene_id=self._context.scene.id,
+                scene_file_path=str(self._context.file_path.resolve()) if self._context.file_path else None,
+            )
+
+        self._runner.launch(
+            project_root=self._context.project_root,
+            config=self._preview_config,
+        )
+
+    def action_stop_preview(self) -> None:
+        """Stop the running engine preview child process."""
+        self._runner.stop()
+
+    def action_open_run_config(self) -> None:
+        """Open the modal RunConfigurationDialog."""
+        dialog = RunConfigurationDialog(context=self._context, parent=self._window)
+        if dialog.exec():
+            self._preview_config = dialog.get_preview_config()
+
+    def _on_preview_started(self) -> None:
+        self._run_action.setEnabled(False)
+        self._stop_action.setEnabled(True)
+        self._window.statusBar().showMessage("Engine preview running...", 4000)
+
+    def _on_preview_finished(self, *, exit_code: int) -> None:
+        self._run_action.setEnabled(True)
+        self._stop_action.setEnabled(False)
+        self._window.statusBar().showMessage(f"Engine preview finished (exit code {exit_code}).", 4000)
+
+    def _on_preview_error(self, *, error_message: str) -> None:
+        self._run_action.setEnabled(True)
+        self._stop_action.setEnabled(False)
+        QMessageBox.critical(self._window, "Preview Error", f"Failed to execute preview:\n{error_message}")
