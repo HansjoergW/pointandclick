@@ -107,8 +107,8 @@ tags: [lessons-learned, retrospective, efficiency, engineering]
 - **Actionable Rule:** Use `inspect_ast.py test-func` or `inspect_ast.py tests <RULE-ID>` instead of reading entire compliance test files.
 
 ### LL-TOL-003: Targeted Search and Test Index Lookups for Batch Migrations
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-169
-- **Tasks:** TASK-169
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-170
+- **Tasks:** TASK-169, TASK-170
 - **Summary:** Broad exploratory file view calls across dozens of test files during cross-suite migrations create high orientation overhead (>20 tool calls).
 - **Actionable Rule:** When discovering target test locations or pattern usages for batch migration, use `test_index.json` or `grep_search` with targeted path globs rather than full-file exploratory reads.
 
