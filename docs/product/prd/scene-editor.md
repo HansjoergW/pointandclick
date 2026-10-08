@@ -166,3 +166,23 @@ src/pacdesigner/
   * [ ] **Shared Domain Z-Sorting Logic:** Canvas items set their `zValue` using the exact mathematical ground-pivot depth calculation (`get_ground_pivot()` / `ground_offset` / `z_index`) shared with `pacframework.core.scene`, eliminating any discrepancy between editor layering and runtime engine rendering.
   * [ ] **Automated Parity Verification:** A dedicated test suite validates that layering order for dynamic entities on the editor canvas matches the rendering order in `pacframework.presentation.ui.scene_section` for identical scene definitions.
 
+## PRD-EDT-006: Subprocess Scene Preview Runner & Process Lifecycle
+* **Status:** Draft
+* **Business Goal:** Enable game designers to execute the currently selected scene in an isolated, fail-safe engine subprocess with 1-click ergonomics, ensuring that engine errors or crashes do not impact the editor or cause data loss.
+* **Acceptance Criteria:**
+  * [ ] **1-Click Launch & Hotkey:** The editor provides a "Run Preview" action in the toolbar and menu (bound to `F5`) that starts the currently active scene in an Arcade game engine process.
+  * [ ] **Process Isolation & Safety:** The engine runs as an independent child process (`QProcess`). Uncaught game exceptions, script failures, or asset loading errors never crash or freeze the editor.
+  * [ ] **Exit Hotspot Suppression / Boundary Override:** In preview mode, hotspots triggering scene transitions (`exit_to` / `change_scene`) can be suppressed or overridden so the player remains inside the previewed scene.
+  * [ ] **Headless & Chrome Deactivation Options:** Author can launch preview with standard in-game menus deactivated to focus testing purely on scene navigation, camera behavior, and hotspot mechanics.
+  * [ ] **Clean Termination:** Closing the editor, re-running preview, or pressing a Stop button terminates the running preview child process without orphaned lingering background tasks.
+
+## PRD-EDT-007: Simulation Context & State Injection Dialog
+* **Status:** Draft
+* **Business Goal:** Allow designers to calibrate and test complex scene conditions by injecting arbitrary simulation state (inventory items, Ink narrative variables, and player spawn point) into the scene launch configuration without manually playing through the rest of the game.
+* **Acceptance Criteria:**
+  * [ ] **Run Configuration Dialog:** The editor provides a dedicated modal or popover configuration dialog accessible before launching preview (or configured via toolbar dropdown / settings).
+  * [ ] **Inventory Selection:** Designers can toggle and select items from the project's item database to populate the initial player inventory upon launch.
+  * [ ] **Narrative State & Variable Overrides:** Designers can define initial Ink state flags (boolean, integer, string story variables such as `gem_taken`, `talked_to_old_man`) to simulate specific story checkpoints.
+  * [ ] **Spawn Point & Player Facing:** Designers can choose between defined scene entrances or override the player's initial spawn coordinates `[x, y]` and facing direction.
+  * [ ] **Save State Pipeline Integration:** Simulation context is serialized into a standard `SaveGameDataModel` payload and injected at launch, seamlessly reusing the engine's battle-tested game load mechanisms.
+

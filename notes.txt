@@ -17,6 +17,7 @@ next steps:
 
 - refactor run_qa -> ist langsam etwas gross und unaufgeräumt
 
+
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.
