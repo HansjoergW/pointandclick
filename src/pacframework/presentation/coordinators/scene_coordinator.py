@@ -59,8 +59,8 @@ class SceneTransitionCoordinator:
 
     def _handle_scene_change_request(self, *, event: SceneChangeRequestedEvent) -> None:
         """Handle incoming SceneChangeRequestedEvent from EventBus."""
-        if event.suppressed:
-            logger.info("Scene transition to '%s' ignored (suppressed).", event.target_scene)
+        if not self.config.gameplay.allow_scene_transitions and self.scene_manager.current_scene is not None:
+            logger.info("Scene transition to '%s' ignored (allow_scene_transitions=False).", event.target_scene)
             return
         self.change_scene(target_scene=event.target_scene, player_pos=event.player_pos)
 

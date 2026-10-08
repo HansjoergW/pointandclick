@@ -6,13 +6,13 @@ from unittest.mock import MagicMock, patch
 
 from click.testing import CliRunner
 
-from pacframework.cli.main import cli
+from pacframework.cli.commands.preview import preview_cmd
 
 
 def test_preview_cmd_missing_scene_and_state(tmp_path: Path) -> None:
     """Test preview command raises error if neither scene nor state-file provided."""
     runner = CliRunner()
-    result = runner.invoke(cli, ["preview", "--project", str(tmp_path)])
+    result = runner.invoke(preview_cmd, ["--project", str(tmp_path)])
     assert result.exit_code != 0
     assert "Must specify either --scene or provide a --state-file" in result.output
 
@@ -21,7 +21,7 @@ def test_preview_cmd_missing_scene_and_state(tmp_path: Path) -> None:
 def test_preview_cmd_with_scene(mock_launch: MagicMock, tmp_path: Path) -> None:
     """Test preview command with explicit scene."""
     runner = CliRunner()
-    result = runner.invoke(cli, ["preview", "--project", str(tmp_path), "--scene", "scene_test"])
+    result = runner.invoke(preview_cmd, ["--project", str(tmp_path), "--scene", "scene_test"])
     assert result.exit_code == 0
     mock_launch.assert_called_once()
     kwargs = mock_launch.call_args.kwargs
@@ -52,7 +52,7 @@ def test_preview_cmd_with_state_file(mock_launch: MagicMock, tmp_path: Path) -> 
     state_file.write_text(json.dumps(state_data), encoding="utf-8")
 
     runner = CliRunner()
-    result = runner.invoke(cli, ["preview", "--project", str(tmp_path), "--state-file", str(state_file)])
+    result = runner.invoke(preview_cmd, ["--project", str(tmp_path), "--state-file", str(state_file)])
     assert result.exit_code == 0
     mock_launch.assert_called_once()
     kwargs = mock_launch.call_args.kwargs

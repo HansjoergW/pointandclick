@@ -7,7 +7,6 @@ import arcade
 
 from pacframework.builder.environment_builder import GameEnvironmentBuilder
 from pacframework.core.engine.game_config import PACGameConfig
-from pacframework.core.events.scene import SceneChangeRequestedEvent
 from pacframework.core.events.system import GameLoadedEvent
 from pacframework.core.savegame.models import SaveGameDataModel
 from pacframework.presentation.views.gameplay_view import PACGameplayView
@@ -35,35 +34,16 @@ def create_preview_environment(
     Returns:
         Tuple of (PACGameConfig, PACGameplayView).
     """
-    config_yaml = project_root / "assets" / "config" / "game_config.yaml"
-    config_file = config_yaml if config_yaml.is_file() else (project_root / "assets" / "config" / "game_config.json")
+    config_file = PACGameConfig.find_config_in_project(project_root=project_root)
     config = PACGameConfig.from_file(path=config_file, base_dir=project_root)
 
-    # Override starting scene with preview scene
+    # Override starting scene and configure scene isolation via config
     config.gameplay.starting_scene = scene_id
+    if isolate_scene:
+        config.gameplay.allow_scene_transitions = False
 
     # Build gameplay view
     gameplay_view = GameEnvironmentBuilder.build_default(config=config)
-
-    # Configure isolation if requested
-    if isolate_scene:
-
-        def _suppress_scene_change(*, event: SceneChangeRequestedEvent) -> None:
-            # Only suppress if a scene is already active and the event wants to navigate to another scene
-            current_scene = gameplay_view.context.scene_manager.current_scene
-            if current_scene is not None and event.target_scene != current_scene.id:
-                object.__setattr__(event, "suppressed", True)
-                logger.info(
-                    "Scene transition from '%s' to '%s' suppressed in preview mode.",
-                    current_scene.id,
-                    event.target_scene,
-                )
-
-        gameplay_view.event_bus.subscribe(
-            event_type=SceneChangeRequestedEvent,
-            handler=_suppress_scene_change,
-            priority=100,
-        )
 
     # Apply injected state payload if provided
     if state_payload is not None:

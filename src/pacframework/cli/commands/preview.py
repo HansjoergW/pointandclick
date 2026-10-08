@@ -53,7 +53,15 @@ def preview_cmd(
     isolate_scene: bool,
     disable_menu: bool,
 ) -> None:
-    """Run scene preview with simulation context injection."""
+    """Run scene preview with simulation context injection.
+
+    Args:
+        project: Project root directory.
+        scene: Target scene ID to preview.
+        state_file: Optional path to SaveGameDataModel JSON.
+        isolate_scene: Suppress scene exit transitions.
+        disable_menu: Disable in-game menu modals and ESC hotkey.
+    """
     from pacframework.presentation.preview_bootstrap import launch_preview_window
 
     state_payload: SaveGameDataModel | None = None
