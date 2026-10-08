@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-07T15:25:00.329131+00:00",
+  "generated_at": "2026-10-08T12:26:32.368408+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2739,9 +2739,11 @@
     "tests/scripts/test_retrospective_formatter.py": {
       "summary": "Unit tests for retrospective_formatter.",
       "category": "scripts",
-      "hash": "sha256:dcaa91c957dc624a91dba3365aadaaa54eb7e50d68952d44d2cc1d8aaddc64b8",
+      "hash": "sha256:74b0d7b04b15da5f1bb8c1bc1afbbf1478579a108ce8d349120051309d39dc15",
       "compliance_rules": [],
       "test_cases": [
+        "test_extract_existing_learnings_default_none",
+        "test_extract_existing_learnings_with_custom_entries",
         "test_format_retrospective_section_clean",
         "test_format_retrospective_section_with_hotspots_and_learnings"
       ]

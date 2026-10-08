@@ -9,12 +9,28 @@ This skill automates the archiving and closing of a task to guarantee determinis
 
 ---
 
-## 1. Prerequisites
+## 1. Prerequisites & Mandatory Retrospective Synthesis
 
-Before running the finalization script, verify that:
-- The task is in status `VALIDATING` or `READY_TO_IMPLEMENT`.
-- All QA checks in Section III (QA Gate) have passed (`poetry run python run_qa.py`).
-- The working tree contains no unrelated uncommitted changes.
+Before running the finalization script, complete the following steps in sequence:
+
+1. **Verify Quality Gate:**
+   - The task is in status `VALIDATING` or `READY_TO_IMPLEMENT`.
+   - All QA checks in Section III (QA Gate) have passed (`poetry run python run_qa.py`).
+   - The working tree contains no unrelated uncommitted changes.
+
+2. **Mandatory Retrospective Synthesis & Lessons Learned Review (Non-Negotiable):**
+   - Run the efficiency analysis for the active conversation or task:
+     ```bash
+     python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --task TASK-[ID]
+     ```
+   - Evaluate friction points from the current session (e.g. repeated file inspections, test retries, orientation overhead, or shell issues).
+   - Check `docs/engineering/lessons_learned.md`:
+     - If an existing entry explains the friction, increment its counter:
+       ```bash
+       poetry run python .agents/skills/manage-lessons-learned/scripts/manage_lessons.py increment LL-[CAT]-[NUM] TASK-[ID]
+       ```
+     - If an actionable new pitfall or architectural pattern emerged, add a new entry to `docs/engineering/lessons_learned.md` under the appropriate category (*Task Creation*, *Review*, *Implementation*, or *Tooling*).
+   - Record the concrete, actionable findings under **Section IV.4 (Actionable Lessons Learned for Repository)** in the active task document. `finalize_task.py` will automatically preserve these custom bullet points when computing quantitative metrics.
 
 ---
 

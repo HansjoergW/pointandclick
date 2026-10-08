@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from models import TaskEfficiencyReport
@@ -52,6 +53,40 @@ def _format_recurrences_and_learnings(
         lines.append("- None")
     lines.append("")
     return lines
+
+
+def extract_existing_learnings(*, task_content: str) -> list[str]:
+    """Extract existing actionable learnings from a task document.
+
+    Parses markdown bullet points under '### 4. Actionable Lessons Learned for Repository'.
+    Ignores default placeholders like '- None'.
+
+    Args:
+        task_content: Raw markdown content of the task file.
+
+    Returns:
+        List of bullet point strings.
+    """
+    marker = "### 4. Actionable Lessons Learned for Repository"
+    if marker not in task_content:
+        return []
+
+    tail = task_content.split(marker, 1)[1]
+    # Stop at the next markdown section header (## or ###) or end
+    section_match = re.search(r"\n(?=#{2,3}\s+|\Z)", tail)
+    block = tail[: section_match.start()] if section_match else tail
+
+    learnings: list[str] = []
+    for line in block.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("-"):
+            continue
+        item_text = stripped.lstrip("-").strip()
+        if not item_text or item_text.lower() == "none":
+            continue
+        learnings.append(stripped)
+
+    return learnings
 
 
 def format_retrospective_section(
