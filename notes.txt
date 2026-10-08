@@ -17,6 +17,8 @@ next steps:
 
 - refactor run_qa -> ist langsam etwas gross und unaufgeräumt
 
+- module übersicht (grafisch) muss angepasst werden
+- editor wohl besser entfernen
 
 Sonst:
 

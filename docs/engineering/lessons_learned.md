@@ -80,6 +80,46 @@ tags: [lessons-learned, retrospective, efficiency, engineering]
     window.on_open_project_clicked()
     ```
 
+### LL-IMP-004: Direct Target Module Invocations in Unit Tests
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-171
+- **Tasks:** TASK-171
+- **Summary:** Unit tests complying with `CDE-TST-004-C-01` (target module import rule) that test solely through higher-level facades (such as `cli` or `MainWindow`) do not actively reference the imported target symbols. Running `run_qa.py` triggers `ruff check --fix`, which prunes the imports as unused (`F401`), immediately breaking compliance checks on subsequent runs in an iterative loop.
+- **Actionable Rule:** When authoring unit tests, always explicitly invoke, instantiate, or type-assert the target class or function directly (e.g. `assert isinstance(coord, PreviewActionsCoordinator)`, `runner.invoke(target_cmd, ...)`). Never leave imported target symbols unreferenced in the test body.
+- **Examples:**
+  - ❌ Bad:
+    ```python
+    from pacframework.cli.commands.preview import preview_cmd
+    from pacframework.cli.main import cli
+
+    def test_preview(runner):
+        # Target preview_cmd is imported but never referenced in the test body; ruff --fix removes it!
+        runner.invoke(cli, ["preview", ...])
+    ```
+  - ✅ Good:
+    ```python
+    from pacframework.cli.commands.preview import preview_cmd
+
+    def test_preview(runner):
+        runner.invoke(preview_cmd, [...])
+    ```
+
+### LL-IMP-005: Declarative Engine Configuration Over Runtime Event Mutation
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-171
+- **Tasks:** TASK-171
+- **Summary:** Intercepting or suppressing core engine behavior (e.g. room transitions during scene preview) by mutating `frozen=True` dataclass event instances via `object.__setattr__` or subscription priority hacks breaks domain immutability and causes runtime fragility.
+- **Actionable Rule:** Expose declarative configuration flags on the engine configuration models (`GameplayConfig`, `AssetConfig`) and enforce them centrally in domain coordinators (`SceneTransitionCoordinator`), rather than mutating events in transit.
+- **Examples:**
+  - ❌ Bad:
+    ```python
+    # Mutating a frozen domain event via object.__setattr__
+    object.__setattr__(event, "is_suppressed", True)
+    ```
+  - ✅ Good:
+    ```python
+    # Configure behavior declaratively via configuration
+    config.gameplay.allow_scene_transitions = False
+    ```
+
 ---
 
 ## 4. Tooling & Agent Execution
