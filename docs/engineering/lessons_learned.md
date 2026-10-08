@@ -105,3 +105,17 @@ tags: [lessons-learned, retrospective, efficiency, engineering]
 - **Tasks:** TASK-158, TASK-161
 - **Summary:** Viewing large (>300 LOC) compliance test suites directly with `view_file` wastes token budget and triggers anti-loop constraints.
 - **Actionable Rule:** Use `inspect_ast.py test-func` or `inspect_ast.py tests <RULE-ID>` instead of reading entire compliance test files.
+
+### LL-TOL-003: Targeted Search and Test Index Lookups for Batch Migrations
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-170
+- **Tasks:** TASK-169, TASK-170
+- **Summary:** Broad exploratory file view calls across dozens of test files during cross-suite migrations create high orientation overhead (>20 tool calls).
+- **Actionable Rule:** When discovering target test locations or pattern usages for batch migration, use `test_index.json` or `grep_search` with targeted path globs rather than full-file exploratory reads.
+
+### LL-TOL-004: Parse and Preserve Existing Custom Learnings in Auto-Formatters
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-170
+- **Tasks:** TASK-170
+- **Summary:** Automated task retrospective generators clobbered human/agent-written findings with default placeholders when calculating metrics.
+- **Actionable Rule:** Auto-formatters that replace task sections must parse and preserve existing non-default bullet items from the target markdown block before rewriting it.
+
+

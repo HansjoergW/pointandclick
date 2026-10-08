@@ -260,7 +260,7 @@ def finalize_task(
             if str(eff_script_dir) not in sys.path:
                 sys.path.insert(0, str(eff_script_dir))
             from log_parser import TranscriptAnalyzer
-            from retrospective_formatter import format_retrospective_section
+            from retrospective_formatter import extract_existing_learnings, format_retrospective_section
             from table_manager import TableManager
 
             analyzer = TranscriptAnalyzer(archive_path=target_zip_file)
@@ -270,8 +270,9 @@ def finalize_task(
                 table_mgr.record_task_report(report=report)
                 print(f"✅ Updated efficiency table & dashboard: {table_mgr.table_path.relative_to(repo_root)}")
 
-                # Check if task already has Section IV and replace or insert it
-                retro_md = format_retrospective_section(report=report)
+                # Preserve any user/agent-written learnings before regenerating Section IV
+                existing_learnings = extract_existing_learnings(task_content=content)
+                retro_md = format_retrospective_section(report=report, custom_learnings=existing_learnings)
                 if "## IV. Retrospective & Efficiency Analysis" in content:
                     # Replace existing section IV up to section V
                     sec_pattern = re.compile(

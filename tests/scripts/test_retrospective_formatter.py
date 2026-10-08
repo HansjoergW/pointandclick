@@ -88,3 +88,37 @@ def test_format_retrospective_section_with_hotspots_and_learnings() -> None:
     assert "Decompose src/heavy_module.py" in markdown
     assert "LL-IMP-001: Centralize test fixtures" in markdown
     assert "LL-TSK-002: Check test file size" in markdown
+
+
+def test_extract_existing_learnings_default_none() -> None:
+    """Tests extracting learnings when only placeholder '- None' is present."""
+    from retrospective_formatter import extract_existing_learnings
+
+    content = """
+## IV. Retrospective & Efficiency Analysis
+
+### 4. Actionable Lessons Learned for Repository
+- None
+
+## V. Post-Implementation & Archiving
+"""
+    assert extract_existing_learnings(task_content=content) == []
+
+
+def test_extract_existing_learnings_with_custom_entries() -> None:
+    """Tests extracting customized bullet points."""
+    from retrospective_formatter import extract_existing_learnings
+
+    content = """
+## IV. Retrospective & Efficiency Analysis
+
+### 4. Actionable Lessons Learned for Repository
+- LL-IMP-001: Centralize test fixture paths.
+- LL-TOL-003: Use targeted AST searches for path constants.
+
+## V. Post-Implementation & Archiving
+"""
+    learnings = extract_existing_learnings(task_content=content)
+    assert len(learnings) == 2
+    assert "- LL-IMP-001: Centralize test fixture paths." in learnings
+    assert "- LL-TOL-003: Use targeted AST searches for path constants." in learnings

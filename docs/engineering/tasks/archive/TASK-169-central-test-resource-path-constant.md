@@ -188,7 +188,9 @@ All checks passed!
 - 💡 Extensive file inspections (23 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- LL-IMP-001 (Incremented & Graduated): Centralizing test resource constants eliminates broken path ancestry calculations across restructured test subdirectories.
+- LL-TOL-001 (Reaffirmed): Batch file migrations across dozens of files should be executed via a dedicated scratch Python script (`scratch/migrate_test_paths.py`) with UTF-8 encoding rather than multi-step inline shell replace commands.
+- LL-TOL-003 (New Candidate): Cross-suite migrations should leverage `test_index.json` or `grep_search` with targeted path filters instead of broad exploratory `view_file` calls to keep orientation overhead low.
 
 
 ## V. Post-Implementation & Archiving
