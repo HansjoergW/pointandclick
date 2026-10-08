@@ -227,3 +227,28 @@ class PACGameConfig(BaseModel):
         effective_base_dir = base_dir or config_path.parent
 
         return cls.from_dict(data=data, base_dir=effective_base_dir)
+
+    @classmethod
+    def find_config_in_project(cls, *, project_root: Path) -> Path:
+        """Locate the canonical game configuration file in a project directory.
+
+        Args:
+            project_root: Root directory of the game project.
+
+        Returns:
+            Resolved Path to game_config.yaml or game_config.json.
+
+        Raises:
+            FileNotFoundError: If no configuration file can be found.
+        """
+        for rel_candidate in [
+            Path("assets") / "config" / "game_config.yaml",
+            Path("assets") / "config" / "game_config.json",
+            Path("config") / "game_config.yaml",
+            Path("config") / "game_config.json",
+        ]:
+            candidate = project_root / rel_candidate
+            if candidate.is_file():
+                return candidate
+        msg = f"No game_config.(yaml|json) found under project root: {project_root}"
+        raise FileNotFoundError(msg)

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-08T12:26:32.368408+00:00",
+  "generated_at": "2026-10-08T18:12:43.990364+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -606,6 +606,19 @@
         "test_pacdesigner_main_cli"
       ]
     },
+    "tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py": {
+      "summary": "Unit tests for PreviewActionsCoordinator.",
+      "category": "unit",
+      "hash": "sha256:3e3ae478d470be8b624e3cdca2060e7f013048694ebd0ad6852c31e8a4a0fd17",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_preview_actions_coordinator_no_project_root",
+        "test_preview_actions_coordinator_run",
+        "test_preview_actions_coordinator_setup",
+        "test_preview_actions_coordinator_signals_and_run_config",
+        "test_preview_actions_coordinator_stop"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvas/items/test_hotspot_item.py": {
       "summary": "Unit tests for HotspotGraphicsItem.",
       "category": "unit",
@@ -656,6 +669,39 @@
         "test_hotspot_inspector_fields",
         "test_inspector_panel_switching",
         "test_walkbox_inspector_spinners"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/preview/test_run_dialog.py": {
+      "summary": "Unit tests for pacdesigner RunConfigurationDialog.",
+      "category": "unit",
+      "hash": "sha256:21a07f78c02265c2cb2e2ad59e9a298a25b3b1a7de05c5e494ea8811ab2932ae",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_run_configuration_dialog_defaults",
+        "test_run_configuration_dialog_with_items_and_vars"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/preview/test_state_builder.py": {
+      "summary": "Unit tests for pacdesigner PreviewStateBuilder.",
+      "category": "unit",
+      "hash": "sha256:3e5dbf088f2889a9e2d114ba6f19490bcc3fc527a702c88430a1342db2dbe5b0",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_build_savegame_payload_with_custom_values",
+        "test_write_state_file"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py": {
+      "summary": "Unit tests for pacdesigner SubprocessPreviewRunner.",
+      "category": "unit",
+      "hash": "sha256:032ede12bbfce944df210900feb68fc094908c620407ef9191d7a702bb59dad4",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_runner_initial_state",
+        "test_runner_launch_emits_started",
+        "test_runner_slots_and_signals",
+        "test_runner_stop_when_running",
+        "test_runner_stop_without_running"
       ]
     },
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
@@ -734,6 +780,17 @@
       "compliance_rules": [],
       "test_cases": [
         "test_cli_info_command"
+      ]
+    },
+    "tests/functional/unit/pacframework/cli/commands/test_preview.py": {
+      "summary": "Unit tests for 'pac preview' CLI command.",
+      "category": "unit",
+      "hash": "sha256:752f87778e84f962e6069e0f825022c49488629e1cebb7776941c0687b236597",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_preview_cmd_missing_scene_and_state",
+        "test_preview_cmd_with_scene",
+        "test_preview_cmd_with_state_file"
       ]
     },
     "tests/functional/unit/pacframework/cli/commands/test_schema.py": {
@@ -2187,6 +2244,16 @@
       "compliance_rules": [],
       "test_cases": [
         "test_presentation_context_initialization"
+      ]
+    },
+    "tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py": {
+      "summary": "Unit tests for scene preview isolation and exit suppression.",
+      "category": "unit",
+      "hash": "sha256:69842957519ef1e5fe507af031d1cda4735889a2f2ea8fd6038f251ab5bb4ba9",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_preview_state_payload_restoration",
+        "test_scene_change_suppression_when_isolated"
       ]
     },
     "tests/functional/unit/pacframework/presentation/test_viewport.py": {

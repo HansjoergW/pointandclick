@@ -2,10 +2,11 @@
 
 from pathlib import Path
 
-from PySide6.QtGui import QAction, QKeySequence
-from PySide6.QtWidgets import QComboBox, QFileDialog, QLabel, QMainWindow, QMessageBox, QWidget
+from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
+from PySide6.QtWidgets import QComboBox, QFileDialog, QLabel, QMainWindow, QMessageBox, QToolBar, QWidget
 
 from pacdesigner.app.layout_manager import LayoutManager
+from pacdesigner.app.preview_actions_coordinator import PreviewActionsCoordinator
 from pacdesigner.canvas.scene_canvas_view import SceneCanvasView
 from pacdesigner.canvas.scene_graphics_scene import SceneGraphicsScene
 from pacdesigner.hierarchy.scene_tree_view import SceneTreeView
@@ -52,6 +53,8 @@ class MainWindow(QMainWindow):
 
         self._scene_selector = QComboBox(self)
         self._scene_selector.setMinimumWidth(200)
+
+        self._preview_coordinator = PreviewActionsCoordinator(window=self, context=self._context)
 
         self._setup_actions()
         self._setup_menus()
@@ -105,10 +108,16 @@ class MainWindow(QMainWindow):
         view_menu = menubar.addMenu("&View")
         view_menu.addAction(self._zoom_fit_action)
 
-    def _setup_toolbar(self) -> None:
-        """Create top action toolbar."""
+        run_menu = menubar.addMenu("&Run")
         toolbar = self.addToolBar("Main Toolbar")
         toolbar.setMovable(False)
+        self._preview_coordinator.attach_to_menu_and_toolbar(run_menu=run_menu, toolbar=toolbar)
+
+    def _setup_toolbar(self) -> None:
+        """Create top action toolbar."""
+        # Find already created main toolbar
+        toolbars = self.findChildren(QToolBar)
+        toolbar = toolbars[0] if toolbars else self.addToolBar("Main Toolbar")
         toolbar.addAction(self._open_project_action)
         toolbar.addSeparator()
 
@@ -120,6 +129,11 @@ class MainWindow(QMainWindow):
         toolbar.addAction(self._save_action)
         toolbar.addSeparator()
         toolbar.addAction(self._zoom_fit_action)
+
+    def closeEvent(self, event: QCloseEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
+        """Ensure preview child process is terminated on window exit."""
+        self._preview_coordinator.action_stop_preview()
+        super().closeEvent(event)
 
     def action_open_project(self) -> None:
         """Prompt user with folder dialog to set game project root."""

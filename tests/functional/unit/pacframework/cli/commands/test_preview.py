@@ -1,0 +1,60 @@
+"""Unit tests for 'pac preview' CLI command."""
+
+import json
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+from click.testing import CliRunner
+
+from pacframework.cli.commands.preview import preview_cmd
+
+
+def test_preview_cmd_missing_scene_and_state(tmp_path: Path) -> None:
+    """Test preview command raises error if neither scene nor state-file provided."""
+    runner = CliRunner()
+    result = runner.invoke(preview_cmd, ["--project", str(tmp_path)])
+    assert result.exit_code != 0
+    assert "Must specify either --scene or provide a --state-file" in result.output
+
+
+@patch("pacframework.presentation.preview_bootstrap.launch_preview_window")
+def test_preview_cmd_with_scene(mock_launch: MagicMock, tmp_path: Path) -> None:
+    """Test preview command with explicit scene."""
+    runner = CliRunner()
+    result = runner.invoke(preview_cmd, ["--project", str(tmp_path), "--scene", "scene_test"])
+    assert result.exit_code == 0
+    mock_launch.assert_called_once()
+    kwargs = mock_launch.call_args.kwargs
+    assert kwargs["scene_id"] == "scene_test"
+    assert kwargs["isolate_scene"] is True
+    assert kwargs["disable_menu"] is True
+
+
+@patch("pacframework.presentation.preview_bootstrap.launch_preview_window")
+def test_preview_cmd_with_state_file(mock_launch: MagicMock, tmp_path: Path) -> None:
+    """Test preview command reading scene from state file."""
+    state_file = tmp_path / "preview_state.json"
+    state_data = {
+        "metadata": {
+            "slot_id": "slot_test",
+            "scene_id": "scene_from_file",
+            "scene_title": "Test",
+            "timestamp": "2026-10-08T12:00:00Z",
+            "playtime_seconds": 0.0,
+        },
+        "scene_id": "scene_from_file",
+        "player_position": [120.0, 150.0],
+        "player_facing": "up",
+        "inventory": ["coin"],
+        "ink_state": "{}",
+        "custom_data": {},
+    }
+    state_file.write_text(json.dumps(state_data), encoding="utf-8")
+
+    runner = CliRunner()
+    result = runner.invoke(preview_cmd, ["--project", str(tmp_path), "--state-file", str(state_file)])
+    assert result.exit_code == 0
+    mock_launch.assert_called_once()
+    kwargs = mock_launch.call_args.kwargs
+    assert kwargs["scene_id"] == "scene_from_file"
+    assert kwargs["state_payload"].inventory == ["coin"]

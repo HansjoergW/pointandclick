@@ -16,3 +16,6 @@ class GameplayConfig(BaseModel):
     )
     save_directory: str = Field(default="saves", description="Directory path for storing savegame files.")
     max_slots: int = Field(default=10, description="Maximum number of player savegame slots.")
+    allow_scene_transitions: bool = Field(
+        default=True, description="Whether runtime scene transitions between rooms are permitted."
+    )

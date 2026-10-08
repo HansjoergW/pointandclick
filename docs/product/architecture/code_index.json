@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-04T07:15:21.987447+00:00",
+  "generated_at": "2026-10-08T18:18:46.703607+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -85,6 +85,14 @@
         "info_cmd"
       ]
     },
+    "src/pacframework/cli/commands/preview.py": {
+      "summary": "Subcommand 'pac preview' to run a scene preview with state injection.",
+      "layer": "cli",
+      "hash": "sha256:c1fb537b0b2389afb3fc7d935da489f43fed8d5305c783604a8b0603ff80776a",
+      "symbols": [
+        "preview_cmd"
+      ]
+    },
     "src/pacframework/cli/commands/schema.py": {
       "summary": "",
       "layer": "cli",
@@ -98,7 +106,7 @@
     "src/pacframework/cli/main.py": {
       "summary": "Main entry point and root command group for the PACFramework CLI.",
       "layer": "cli",
-      "hash": "sha256:3524f79abff4b3559211284308f8dc3785fdd66532f3d6d0c5d2108540ff5853",
+      "hash": "sha256:8c6a26505b6c3978b9b087f447b974933d423836cd961a98b47e6a72745ec941",
       "symbols": [
         "cli",
         "main"
@@ -255,7 +263,7 @@
     "src/pacframework/core/engine/game_config.py": {
       "summary": "Top-level game configuration model compositing modular sub-configurations.",
       "layer": "core",
-      "hash": "sha256:726ce6cce1bc4f40b916bce503a2c5079557d8c49c7582f77b8ca429b6e86610",
+      "hash": "sha256:0a942f85b7d60318d9b0b4a974d7aef594355ae91b05516436c1ce7d2e676b42",
       "symbols": [
         "PACGameConfig"
       ]
@@ -263,7 +271,7 @@
     "src/pacframework/core/engine/gameplay_config.py": {
       "summary": "Gameplay rules and initial state configuration model.",
       "layer": "core",
-      "hash": "sha256:3f343ba57e440c3e15440632faab08fbad9073ab97aff97fff29b548bc82022f",
+      "hash": "sha256:414f328395e16cf52a5b5f6992f43f41d8e66216332f3cb00a03007ead051e71",
       "symbols": [
         "GameplayConfig"
       ]
@@ -1352,7 +1360,7 @@
     "src/pacframework/presentation/coordinators/scene_coordinator.py": {
       "summary": "Coordinator for scene navigation, entrances, camera bounds and initial cutscenes.",
       "layer": "presentation",
-      "hash": "sha256:81f6c206b265d216886dc61279a1129915ae104e30ed5532f7463d43cf3dd7a7",
+      "hash": "sha256:a0dfd3f73ff886a1aedd7c5f5eb31e08a68db4064a3aa58e149f468a0f8cc48e",
       "symbols": [
         "SceneTransitionCoordinator"
       ]
@@ -1379,6 +1387,15 @@
       "hash": "sha256:b448070c49ce7e9b2e05b1f3195868ee632a876a721c309a848eb74f7607670a",
       "symbols": [
         "SceneInteractionHandler"
+      ]
+    },
+    "src/pacframework/presentation/preview_bootstrap.py": {
+      "summary": "Preview bootstrap helper configuring and launching Arcade window for preview mode.",
+      "layer": "presentation",
+      "hash": "sha256:c52c52a3af0d64c5e6b7ed17bc471bdb9ef3f2a53a7baaa059ba2dff0a61a05c",
+      "symbols": [
+        "create_preview_environment",
+        "launch_preview_window"
       ]
     },
     "src/pacframework/presentation/rendering/parallax_scenery_renderer.py": {
