@@ -46,6 +46,7 @@ class RunConfigurationDialog(QDialog):
         super().__init__(parent)
         self._context = context
         self._initial_config = initial_config
+        self._catalog: dict[str, str] = {}
         self.setWindowTitle("Run Preview Configuration")
         self.resize(550, 600)
 
@@ -179,8 +180,7 @@ class RunConfigurationDialog(QDialog):
             detected_vars.update(self._initial_config.narrative_variables)
 
         # Exclude variables that canonically belong to inventory items (DR-006)
-        catalog = getattr(self, "_catalog", None) or {}
-        item_var_names = {item_id_to_var_name(item_id=i_id) for i_id in catalog}
+        item_var_names = {item_id_to_var_name(item_id=i_id) for i_id in self._catalog}
 
         for var_name, default_val in detected_vars.items():
             if var_name in item_var_names:

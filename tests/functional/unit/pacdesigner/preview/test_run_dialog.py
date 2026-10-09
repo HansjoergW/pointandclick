@@ -83,8 +83,6 @@ def test_run_configuration_dialog_with_items_and_vars(tmp_path: Path, qtbot) -> 
     assert config.narrative_variables["door_open"] is True
 
 
-
-
 def test_run_configuration_dialog_persistence_and_spawn(tmp_path: Path, qtbot) -> None:
     """Test dialog restores pre-existing configuration and resolves spawn coordinates."""
     from pacdesigner.preview.models import PreviewConfigModel

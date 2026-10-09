@@ -1,5 +1,6 @@
 """PACGameplayView — Core gameplay orchestration view in the PAC Framework."""
 
+import contextlib
 import logging
 from typing import override
 
@@ -207,11 +208,9 @@ class PACGameplayView(arcade.View):
 
             for item_id in self.inventory.item_db:
                 var_name = item_id_to_var_name(item_id=item_id)
-                try:
+                with contextlib.suppress(Exception):
                     if self.ink_runner.story and bool(self.ink_runner.get_variable(var_name=var_name)):
                         self.inventory.add_item(item_id=item_id)
-                except Exception:
-                    pass
 
         # Fallback for initial_items configured directly on game_config
         for item_id in self.config.initial_items:

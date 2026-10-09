@@ -155,4 +155,3 @@ def discover_item_catalog(*, project_root: Path | None) -> dict[str, str]:
                 logger.warning("Failed parsing item catalog %s: %s", candidate, e)
 
     return {}
-

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-09T12:04:14.894812+00:00",
+  "generated_at": "2026-10-09T12:52:29.691737+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -677,7 +677,7 @@
     "tests/functional/unit/pacdesigner/preview/test_run_dialog.py": {
       "summary": "Unit tests for pacdesigner RunConfigurationDialog.",
       "category": "unit",
-      "hash": "sha256:ed78caf9dbc6b069cb3bb602e6a08fdb0277d083ffb0a9b262b3141086d33f38",
+      "hash": "sha256:0d044ac9b399c4c9d59d6a74f3583c04050972fcce44ba08e5c71768fbaf7ed3",
       "compliance_rules": [],
       "test_cases": [
         "test_run_configuration_dialog_defaults",
@@ -711,11 +711,12 @@
     "tests/functional/unit/pacdesigner/preview/test_variable_extractor.py": {
       "summary": "Unit tests for story variable and item catalog extraction.",
       "category": "unit",
-      "hash": "sha256:16b957200fe2590a7de6d642989731e0cb2d9e39c89060c988baf76012c2609f",
+      "hash": "sha256:0ab39c6c9a9cbba5233596fdfe2f6a1d1da3ac3d0691d5ee054e17e32bef10d5",
       "compliance_rules": [],
       "test_cases": [
         "test_discover_item_catalog",
         "test_discover_item_catalog_missing_or_corrupt",
+        "test_discover_item_catalog_yaml",
         "test_extract_story_variables_from_ink_source",
         "test_extract_story_variables_from_json",
         "test_extract_story_variables_from_scene_hotspots"
@@ -1194,6 +1195,16 @@
       "test_cases": [
         "test_inventory_database_and_state_models",
         "test_item_model_instantiation"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/inventory/test_naming.py": {
+      "summary": "Unit tests for inventory naming conventions (DR-006).",
+      "category": "unit",
+      "hash": "sha256:1a3dad9d3f9222a443360fd91ed3efa7b79980a6648a1abd3087d5dd03e2ce99",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_item_id_to_var_name",
+        "test_var_name_to_item_id"
       ]
     },
     "tests/functional/unit/pacframework/core/json/test_loader.py": {
@@ -2422,7 +2433,7 @@
     "tests/functional/unit/pacframework/rendering/test_entity_sprite_renderer.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:0b1a2da4a1df1eb3f8ed887284b2ed971992d50c5abdda0098dcd275f6b09300",
+      "hash": "sha256:d19aad3708f18809a1f4fbde9d134416c5e6683f73eaee3d1ff92e9c8148969a",
       "compliance_rules": [],
       "test_cases": [
         "test_draw_entity_vector_fallback",
