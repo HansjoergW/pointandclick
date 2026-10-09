@@ -20,6 +20,7 @@ class KeywordOnlyConfig:
     allowed_builtins: frozenset[str]
     allowed_namespaces: frozenset[str]
     allowed_constructor_prefixes: tuple[str, ...]
+    allowed_method_prefixes: tuple[str, ...]
     allowed_methods: frozenset[str]
 
 
@@ -70,6 +71,10 @@ def get_keyword_only_config() -> KeywordOnlyConfig:
     if not isinstance(prefixes_list, list):
         raise TypeError("tool.compliance.keyword_only_calls.allowed_constructor_prefixes must be a list")
 
+    method_prefixes_list = kw_section.get("allowed_method_prefixes", [])
+    if not isinstance(method_prefixes_list, list):
+        raise TypeError("tool.compliance.keyword_only_calls.allowed_method_prefixes must be a list")
+
     methods_section = kw_section.get("allowed_methods", {})
     if not isinstance(methods_section, dict):
         raise TypeError("tool.compliance.keyword_only_calls.allowed_methods must be a table")
@@ -86,6 +91,7 @@ def get_keyword_only_config() -> KeywordOnlyConfig:
         allowed_builtins=frozenset(builtins_list),
         allowed_namespaces=frozenset(namespaces_list),
         allowed_constructor_prefixes=tuple(prefixes_list),
+        allowed_method_prefixes=tuple(method_prefixes_list),
         allowed_methods=frozenset(all_methods),
     )
 

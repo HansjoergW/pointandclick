@@ -2,7 +2,7 @@
 id: TASK-172
 title: optimize-keyword-only-compliance-whitelisting-for-qt-and-framework
 type: task
-status: planned
+status: IN_PROGRESS
 task_type: HARNESS_OPTIMIZATION
 description: "Optimize keyword-only compliance checker (CDE-PYT-007) with wildcard, prefix, and namespace rules for PySide6 Qt methods, avoiding repetitive manual whitelisting in pyproject.toml."
 tags: [task, harness_optimization, compliance, keyword-only, pyproject, pyside6, ast]
@@ -41,28 +41,63 @@ The goal of this task is to enhance the keyword-only compliance checker to suppo
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] `tests/compliance/code/test_keyword_only_calls.py` recognizes method calls on Qt objects without requiring every individual Qt method name to be listed in `pyproject.toml`.
-- [ ] Supported heuristics include:
-  - Whitelisting calls on expressions typed or named as Qt widgets/objects (or calls starting with common Qt method prefixes, or modules under `pacdesigner`).
-  - Namespace awareness for `PySide6` / `QtCore` / `QtWidgets` / `QtGui`.
-  - Signal `.emit()` calls and Qt event handlers (`closeEvent`, `paintEvent`, etc.).
-- [ ] Redundant individual Qt method names in `pyproject.toml` (`[tool.compliance.keyword_only_calls.allowed_methods.pyside6_qt]`) are consolidated and cleaned up.
+- [ ] Supported heuristics and configuration include:
+  - `allowed_method_prefixes` in `[tool.compliance.keyword_only_calls]` for standard prefixes (e.g. `set`, `add`, `mouse`, `wheel`, `key`, `drag`, `drop`, `paint`, `close`, `resize`, `change`).
+  - Native recognition for signal `.emit()` calls and Qt event handler overrides (methods ending in `Event`, e.g. `closeEvent`, `mousePressEvent`).
+  - Addition of PySide6 namespaces (`QtCore`, `QtWidgets`, `QtGui`, `PySide6`) to `allowed_namespaces`.
+- [ ] `KeywordOnlyConfig` in `tests/compliance/support/config_loader.py` is updated to load and type `allowed_method_prefixes: tuple[str, ...]`.
+- [ ] Redundant individual Qt method names in `pyproject.toml` (`[tool.compliance.keyword_only_calls.allowed_methods.pyside6_qt]`) are pruned and consolidated to ~15-20 non-prefixed core methods.
 - [ ] Keyword-only enforcement on `pacframework` core domain objects, models, entities, and services remains 100% strict (no regressions on internal code).
 - [ ] Preflight (`run_qa.py --preflight`) and full QA gate (`run_qa.py`) pass cleanly.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Target Files:**
   - `tests/compliance/code/test_keyword_only_calls.py` (Current: ~80 LOC)
-  - `tests/compliance/support/config_loader.py` (Current: ~80 LOC)
+  - `tests/compliance/support/config_loader.py` (Current: ~108 LOC)
   - `pyproject.toml` (`[tool.compliance.keyword_only_calls]`)
+- **Schema & Configuration Specification in `pyproject.toml`:**
+  ```toml
+  [tool.compliance.keyword_only_calls]
+  allowed_namespaces = [
+      "arcade", "logging", "math", "re", "time", "dataclasses", "operator",
+      "QtCore", "QtWidgets", "QtGui", "PySide6"
+  ]
+  allowed_constructor_prefixes = ["Q"]
+  allowed_method_prefixes = [
+      "set", "add", "mouse", "wheel", "key", "drag", "drop", "paint", "close", "resize"
+  ]
+  allowed_builtins = [ ... ]
+
+  [tool.compliance.keyword_only_calls.allowed_methods]
+  pyside6_qt = [
+      "emit", "connect", "disconnect", "exec", "show", "hide", "close",
+      "scale", "fitInView", "expandAll", "itemData", "data", "findChildren",
+      "beginResetModel", "endResetModel", "createIndex", "hasIndex",
+      "blockSignals", "insertRow", "removeRow", "setItem", "item"
+  ]
+  ```
+- **AST Visitor Heuristics in `PositionalCallChecker`:**
+  1. **Namespace Check:** Calls qualified by `allowed_namespaces` (e.g. `QtWidgets.QMessageBox.warning(...)`).
+  2. **Constructor Prefix:** Constructor calls starting with `allowed_constructor_prefixes` (`Q*`).
+  3. **Method Prefix Check:** Method attribute calls starting with any prefix in `allowed_method_prefixes` (e.g. `.setText(...)`, `.addWidget(...)`, `.setSectionResizeMode(...)`).
+  4. **Qt Event & Signal Heuristics:**
+     - Calls to `.emit(...)` on attributes are permitted.
+     - Calls to methods ending in `Event` (e.g. `super().closeEvent(...)`, `mousePressEvent`) are permitted.
+  5. **Exact Match:** Existing check against `allowed_builtins` and `allowed_methods`.
 - **Work Packages:**
-  - **WP1: Enhance `PositionalCallChecker` in `test_keyword_only_calls.py`**
-    - Support caller object prefix heuristics (e.g. methods invoked on `self`, receiver widgets, or recognized Qt patterns).
-    - Whitelist `.emit()` on Qt signals natively.
-    - Consolidate config schema in `config_loader.py`.
-  - **WP2: Consolidate `pyproject.toml` Whitelists**
-    - Prune unnecessary individual Qt method entries from `pyside6_qt` while keeping builtins and standard library functions intact.
-  - **WP3: Verification & QA Gate**
-    - Verify compliance suite and full QA run (`poetry run python run_qa.py`).
+  - **WP1: Update `config_loader.py`**
+    - Add `allowed_method_prefixes: tuple[str, ...]` to `KeywordOnlyConfig` dataclass.
+    - Parse `allowed_method_prefixes` from `[tool.compliance.keyword_only_calls]` with type validation.
+  - **WP2: Enhance `PositionalCallChecker` in `test_keyword_only_calls.py`**
+    - Integrate prefix matching (`allowed_method_prefixes`).
+    - Add native check for `.emit(...)` and `*Event` methods.
+    - Add dedicated unit tests for the checker logic with sample AST snippets (Qt calls vs. domain calls).
+  - **WP3: Consolidate `pyproject.toml` Whitelists**
+    - Add `allowed_method_prefixes` and updated `allowed_namespaces`.
+    - Prune redundant entries from `pyside6_qt` while keeping standard library / collections intact.
+  - **WP4: Verification & QA Gate**
+    - Run `poetry run pytest tests/compliance/code/test_keyword_only_calls.py`.
+    - Run `poetry run python run_qa.py`.
 
 ---
 

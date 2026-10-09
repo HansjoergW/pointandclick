@@ -122,6 +122,7 @@ known-first-party = ["pacframework", "game"]
 [tool.compliance.keyword_only_calls]
 allowed_namespaces = ["arcade", "logging", "math", "re", "time", "dataclasses", "operator"]
 allowed_constructor_prefixes = ["Q"]
+allowed_method_prefixes = []
 allowed_builtins = [
     "len", "str", "int", "float", "bool", "list", "dict", "set", "tuple", "bytes",
     "range", "enumerate", "zip", "min", "max", "sum", "any", "all", "isinstance",
