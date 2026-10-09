@@ -109,6 +109,16 @@ def format_retrospective_section(
         "",
         "### 1. Quantitative Metrics",
         f"- **User Turns / Agent Steps:** {report.user_turns} user turns / {report.planner_turns} agent steps",
+        (
+            f"- **Phases (Tools & Turns):** "
+            f"Prep: {report.prep_tool_calls} tools ({report.prep_user_turns} user turns) | "
+            f"Impl: {report.impl_tool_calls} tools ({report.impl_user_turns} user turns)"
+        ),
+        (
+            f"- **Orientation Overhead:** "
+            f"Impl Orient: {report.impl_orientation_calls} calls (before first code edit) | "
+            f"Prep Orient: {report.prep_orientation_calls} calls"
+        ),
         f"- **Total Tool Invocations:** {report.total_tool_calls}",
     ]
 

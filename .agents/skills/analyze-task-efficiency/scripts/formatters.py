@@ -107,10 +107,28 @@ def format_single_task_markdown(*, rep: TaskEfficiencyReport) -> list[str]:
     lines: list[str] = [
         f"## {rep.task_id}",
         f"- **Total Steps / Turns:** {rep.total_steps} (User: {rep.user_turns}, Agent: {rep.planner_turns})",
+        (
+            f"- **Phases (Steps & Tools):** "
+            f"Prep: {rep.prep_tool_calls} tools ({rep.prep_user_turns} user turns) | "
+            f"Impl: {rep.impl_tool_calls} tools ({rep.impl_user_turns} user turns)"
+        ),
         f"- **Total Tool Calls:** {rep.total_tool_calls}",
-        f"- **Orientation Overhead:** {rep.orientation_tool_calls_before_first_edit} calls before first code edit",
-        f"- **Failed Commands:** {rep.failed_commands_count}",
+        (
+            f"- **Orientation Overhead:** "
+            f"Impl Orient: {rep.impl_orientation_calls} calls (before first code edit) | "
+            f"Prep Orient: {rep.prep_orientation_calls} calls"
+        ),
+        (
+            f"- **Failed Commands:** Total {rep.failed_commands_count} "
+            f"(Prep: {rep.prep_failed_commands_count}, Impl: {rep.impl_failed_commands_count})"
+        ),
+        (
+            f"- **Failed Edits:** Total {rep.failed_edits_count} "
+            f"(Prep: {rep.prep_failed_edits_count}, Impl: {rep.impl_failed_edits_count})"
+        ),
     ]
+    if rep.has_separate_prep_log:
+        lines.append("- **Log Lineage:** Combined multi-archive logs (separate preparation log included)")
     if rep.models_used:
         lines.append(f"- **AI Model Selection:** {', '.join(rep.models_used)}")
     lines.append("")

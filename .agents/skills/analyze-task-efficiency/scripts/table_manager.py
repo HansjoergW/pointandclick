@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from dataclasses import asdict
 from pathlib import Path
@@ -144,6 +145,37 @@ class TableManager:
                 return chash.strip(), ctime.strip()
         return None, None
 
+    def _resolve_companion_preparation_archive(self, *, task_id: str) -> Path | None:
+        """Find companion preparation archive for a given task ID if it exists.
+
+        Handles exact matches (e.g. TASK-143-preparation-logs.zip) and grouped
+        archives (e.g. TASK-115_117_118-preparation-logs.zip).
+
+        Args:
+            task_id: Task identifier (e.g. TASK-143).
+
+        Returns:
+            Path to companion preparation log zip if found, None otherwise.
+        """
+        exact = self.archive_dir / f"{task_id}-preparation-logs.zip"
+        if exact.exists():
+            return exact
+
+        # Extract number if format is TASK-117
+        m = re.search(r"TASK-(\d+)", task_id)
+        num_str = m.group(1) if m else task_id
+
+        # Search for compound archives containing task_id or num_str, e.g. TASK-115_117_118-preparation-logs.zip
+        for p in self.archive_dir.glob("TASK-*-preparation-logs.zip"):
+            tokens = re.split(r"[_.-]", p.name)
+            if task_id in p.name or num_str in tokens:
+                return p
+        for p in self.archive_dir.glob("TASK-*-preparing-logs.zip"):
+            tokens = re.split(r"[_.-]", p.name)
+            if task_id in p.name or num_str in tokens:
+                return p
+        return None
+
     def record_task_report(
         self,
         *,
@@ -211,7 +243,7 @@ class TableManager:
         all_zips = [
             p
             for p in self.archive_dir.glob("TASK-*-logs.zip")
-            if not p.name.endswith("-preparation-logs.zip")
+            if not p.name.endswith("-preparation-logs.zip") and not p.name.endswith("-preparing-logs.zip")
         ]
 
         def _sort_key(p: Path) -> int:
@@ -224,8 +256,11 @@ class TableManager:
         updated_count = 0
 
         for zip_path in all_zips:
-            analyzer = TranscriptAnalyzer(archive_path=zip_path)
-            task_id = analyzer.task_id
+            task_id_match = re.search(r"(TASK-\d+)", zip_path.name)
+            task_id = task_id_match.group(1) if task_id_match else zip_path.stem
+
+            prep_zip = self._resolve_companion_preparation_archive(task_id=task_id)
+            analyzer = TranscriptAnalyzer(archive_path=zip_path, preparation_archive_path=prep_zip)
 
             if not force and task_id in index:
                 # Refresh title and task_type from frontmatter to ensure synchronicity

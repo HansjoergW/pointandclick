@@ -90,6 +90,8 @@ def generate_dashboard_html(
                 "src_avg_loc": round(cs.get("src_avg_lines_per_module", 0.0), 1),
                 "test_avg_loc": round(cs.get("test_avg_lines_per_module", 0.0), 1),
                 "total_tools": row.get("total_tool_calls", 0),
+                "prep_tools": row.get("prep_tool_calls", 0),
+                "impl_tools": row.get("impl_tool_calls", 0),
                 "total_steps": row.get("total_steps", 0),
                 "lines_added": lines_add,
                 "lines_deleted": lines_del,
@@ -98,6 +100,9 @@ def generate_dashboard_html(
                 "re_edits": row.get("re_edited_files_count", 0),
                 "failed_cmds": row.get("failed_commands_count", 0),
                 "orientation_calls": row.get("orientation_tool_calls_before_first_edit", 0),
+                "prep_orient": row.get("prep_orientation_calls", 0),
+                "impl_orient": row.get("impl_orientation_calls", row.get("orientation_tool_calls_before_first_edit", 0)),
+                "has_separate_prep_log": bool(row.get("has_separate_prep_log", False)),
                 "commit_hash": str(row.get("commit_hash") or "-")[:7],
             }
         )
@@ -444,6 +449,16 @@ def generate_dashboard_html(
             <div class="kpi-sub" id="kpiToolsSub">Stable across timeline</div>
         </div>
         <div class="kpi-card">
+            <div class="kpi-title">Avg Implementation Orientation</div>
+            <div class="kpi-value" id="kpiImplOrient">0 <span style="font-size: 13px; color: var(--text-secondary);">calls</span></div>
+            <div class="kpi-sub" id="kpiImplOrientSub">Exploration before first code edit</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Avg Preparation Calls</div>
+            <div class="kpi-value" id="kpiPrepCalls">0 <span style="font-size: 13px; color: var(--text-secondary);">calls</span></div>
+            <div class="kpi-sub" id="kpiPrepCallsSub">Task planning & scoping</div>
+        </div>
+        <div class="kpi-card">
             <div class="kpi-title">File Re-Edits (Thrashing)</div>
             <div class="kpi-value" id="kpiReEdits">0 <span style="font-size: 13px; color: var(--text-secondary);">files</span></div>
             <div class="kpi-sub" id="kpiReEditsSub">Ø re-edited files per task</div>
@@ -565,7 +580,8 @@ def generate_dashboard_html(
                         <th>Scope</th>
                         <th>Title</th>
                         <th>Steps</th>
-                        <th>Tools</th>
+                        <th>Tools (Prep/Impl)</th>
+                        <th>Impl Orient</th>
                         <th>Added</th>
                         <th>Deleted</th>
                         <th>Net</th>
@@ -658,6 +674,12 @@ def generate_dashboard_html(
                 const avgTools = Math.round(tasks.reduce((sum, t) => sum + t.total_tools, 0) / count * 10) / 10;
                 document.getElementById('kpiTools').textContent = avgTools;
 
+                const avgImplOrient = Math.round(tasks.reduce((sum, t) => sum + (t.impl_orient || 0), 0) / count * 10) / 10;
+                document.getElementById('kpiImplOrient').innerHTML = `${{avgImplOrient}} <span style="font-size: 13px; color: var(--text-secondary);">calls</span>`;
+
+                const avgPrepCalls = Math.round(tasks.reduce((sum, t) => sum + (t.prep_tools || 0), 0) / count * 10) / 10;
+                document.getElementById('kpiPrepCalls').innerHTML = `${{avgPrepCalls}} <span style="font-size: 13px; color: var(--text-secondary);">calls</span>`;
+
                 const avgReEdits = Math.round(tasks.reduce((sum, t) => sum + t.re_edits, 0) / count * 10) / 10;
                 document.getElementById('kpiReEdits').innerHTML = `${{avgReEdits}} <span style="font-size: 13px; color: var(--text-secondary);">files</span>`;
 
@@ -669,6 +691,8 @@ def generate_dashboard_html(
                 document.getElementById('kpiDensity').innerHTML = `0`;
                 document.getElementById('kpiDensitySub').textContent = `0`;
                 document.getElementById('kpiTools').textContent = `0`;
+                document.getElementById('kpiImplOrient').innerHTML = `0 <span style="font-size: 13px; color: var(--text-secondary);">calls</span>`;
+                document.getElementById('kpiPrepCalls').innerHTML = `0 <span style="font-size: 13px; color: var(--text-secondary);">calls</span>`;
                 document.getElementById('kpiReEdits').innerHTML = `0`;
                 document.getElementById('kpiRW').textContent = `0:1`;
             }}
@@ -919,12 +943,19 @@ def generate_dashboard_html(
                             borderColor: '#a78bfa',
                             yAxisID: 'yRW',
                             tension: 0.2,
-                            pointRadius: 2
+                        {{
+                            label: 'Impl Orient (Before 1st Code Edit)',
+                            data: filtered.map(t => t.impl_orient),
+                            borderColor: '#06b6d4',
+                            yAxisID: 'yOrient',
+                            tension: 0.2,
+                            pointRadius: 2.5
                         }},
                         {{
-                            label: 'Orientation Calls (Before 1st Edit)',
-                            data: orientationCalls,
-                            borderColor: '#06b6d4',
+                            label: 'Prep Calls (Planning & Scoping)',
+                            data: filtered.map(t => t.prep_tools),
+                            borderColor: '#38bdf8',
+                            borderDash: [4, 4],
                             yAxisID: 'yOrient',
                             tension: 0.2,
                             pointRadius: 2
@@ -944,7 +975,7 @@ def generate_dashboard_html(
                         yOrient: {{
                             position: 'right',
                             grid: {{ drawOnChartArea: false }},
-                            title: {{ display: true, text: 'Orientation Calls' }}
+                            title: {{ display: true, text: 'Calls (Prep / Impl Orient)' }}
                         }}
                     }}
                 }}
@@ -1030,14 +1061,17 @@ def generate_dashboard_html(
                 else if (item.task_type === 'BUG_FIX') typeBadge = '<span class="badge badge-red">Bugfix</span>';
                 else if (item.task_type === 'HARNESS_OPTIMIZATION') typeBadge = '<span class="badge badge-purple">Harness</span>';
 
+                const toolsDetail = item.prep_tools > 0 ? `${{item.total_tools}} <span style="font-size: 11px; color: var(--text-secondary);">(${{item.prep_tools}}/${{item.impl_tools}})</span>` : `${{item.total_tools}}`;
+                const separateLogMark = item.has_separate_prep_log ? ' <span title="Separate preparation log included" style="color: var(--accent-cyan); font-size: 11px;">[Split]</span>' : '';
                 tr.innerHTML = `
                     <td style="color: var(--text-secondary);">${{item.date}}</td>
-                    <td><span class="badge badge-cyan">${{item.task_id}}</span></td>
+                    <td><span class="badge badge-cyan">${{item.task_id}}</span>${{separateLogMark}}</td>
                     <td>${{typeBadge}}</td>
                     <td>${{scopeBadge}}</td>
                     <td style="max-width: 280px; overflow: hidden; text-overflow: ellipsis;" title="${{item.title}}">${{item.title}}</td>
                     <td>${{item.total_steps}}</td>
-                    <td><strong>${{item.total_tools}}</strong></td>
+                    <td><strong>${{toolsDetail}}</strong></td>
+                    <td style="color: var(--accent-cyan);">${{item.impl_orient}}</td>
                     <td style="color: #10b981;">+${{item.lines_added}}</td>
                     <td style="color: #ef4444;">-${{item.lines_deleted}}</td>
                     <td><span class="badge ${{netBadge}}">${{netStr}}</span></td>
