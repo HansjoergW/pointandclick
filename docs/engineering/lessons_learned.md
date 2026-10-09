@@ -81,8 +81,8 @@ tags: [lessons-learned, retrospective, efficiency, engineering]
     ```
 
 ### LL-IMP-004: Direct Target Module Invocations in Unit Tests
-- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-175
-- **Tasks:** TASK-171, TASK-175
+- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-172
+- **Tasks:** TASK-171, TASK-175, TASK-172
 - **Summary:** Unit tests complying with `CDE-TST-004-C-01` (target module import rule) that test solely through higher-level facades (such as `cli` or `MainWindow`) do not actively reference the imported target symbols. Running `run_qa.py` triggers `ruff check --fix`, which prunes the imports as unused (`F401`), immediately breaking compliance checks on subsequent runs in an iterative loop.
 - **Actionable Rule:** When authoring unit tests, always explicitly invoke, instantiate, or type-assert the target class or function directly (e.g. `assert isinstance(coord, PreviewActionsCoordinator)`, `runner.invoke(target_cmd, ...)`). Never leave imported target symbols unreferenced in the test body.
 - **Examples:**

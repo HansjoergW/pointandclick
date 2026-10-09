@@ -2,7 +2,7 @@
 id: TASK-172
 title: optimize-keyword-only-compliance-whitelisting-for-qt-and-framework
 type: task
-status: IN_PROGRESS
+status: COMPLETED
 task_type: HARNESS_OPTIMIZATION
 description: "Optimize keyword-only compliance checker (CDE-PYT-007) with wildcard, prefix, and namespace rules for PySide6 Qt methods, avoiding repetitive manual whitelisting in pyproject.toml."
 tags: [task, harness_optimization, compliance, keyword-only, pyproject, pyside6, ast]
@@ -11,13 +11,14 @@ tags: [task, harness_optimization, compliance, keyword-only, pyproject, pyside6,
 # TASK-172: Optimize Keyword-Only Compliance Whitelisting for Qt and Framework
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Active Guidelines: [docs/engineering/guidelines/code/python_coding_guideline.md](../../guidelines/code/python_coding_guideline.md) (`CDE-PYT-007`)
   - Lessons Learned: [docs/engineering/lessons_learned.md](../../lessons_learned.md) (`LL-IMP-004`)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `a5b6bdfa-71cd-4c9e-8862-15032b47346e`
+  - **Conversation ID:** `734628b2-3990-4a58-a33b-67f8a1c78cff`
+  - **Preparation Conversation ID:** `a5b6bdfa-71cd-4c9e-8862-15032b47346e`
   - **Design & Thought Log:** [TASK-172-thoughts.md](../../../scratch/TASK-172-thoughts.md)
   - **Execution Logs Archive:** [TASK-172-logs.zip](./TASK-172-logs.zip)
 
@@ -171,21 +172,30 @@ The goal of this task is to enhance the keyword-only compliance checker to suppo
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** TBD
-- **Tool Distribution:** TBD
-- **Code Churn:** TBD
+- **User Turns / Agent Steps:** 7 user turns / 107 agent steps
+- **Phases (Tools & Turns):** Prep: 33 tools (6 user turns) | Impl: 60 tools (1 user turns)
+- **Orientation Overhead:** Impl Orient: 6 calls (before first code edit) | Prep Orient: 33 calls
+- **Total Tool Invocations:** 93
+- **Top Tools:** `run_command`: 41 (44.1%), `view_file`: 22 (23.7%), `replace_file_content`: 11 (11.8%), `manage_task`: 8 (8.6%), `schedule`: 8 (8.6%)
+- **Code Churn:** +254 / -197 lines (Net: +57, Total: 451 across 6 files)
+- **Read-to-Write Ratio:** 3.40 | **AST-to-View Ratio:** 0.23 | **Targeted Inspection Ratio:** 0.23
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** TBD
-- **Inspection Loops:** TBD
+- **Inspection Hotspots (>=4 views):**
+  - `pyproject.toml` (4 views): `c:/ieu/projects/pointAndClick/pyproject.toml`
+  - `TASK-172-optimize-keyword-only-compliance-whitelisting-for-qt-and-framework.md` (4 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-172-optimize-keyword-only-compliance-whitelisting-for-qt-and-framework.md`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- TBD
+- 💡 Frequent file inspection (4x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'TASK-172-optimize-keyword-only-compliance-whitelisting-for-qt-and-framework.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (22 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip conversation log folder to `TASK-172-logs.zip`.
