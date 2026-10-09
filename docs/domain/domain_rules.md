@@ -17,6 +17,8 @@ This document details the core business policies, rules, and mathematical formul
 - **DR-003 (Inventory Exclusivity):** An item can only exist in the inventory once. Duplicate additions must be ignored by the engine.
 - **DR-004 (Scene Editor Isolation):** The authoring tools (`pacframework.editor`) operate strictly as an outward consumer of engine domain models and must never introduce backward dependencies from engine subsystems into the editor.
 - **DR-005 (Debug View HUD Suppression):** When executing a scene in Scene Debug View, ambient game HUD elements (specifically main menu buttons and the inventory bar) are suppressed by default to maintain an unobstructed view of the scene geometry and hotspot interactions.
+- **DR-006 (Inventory Item Naming & Narrative Variable Duality):** Every inventory item ID must canonically follow the prefix pattern `item.<identifier>` (e.g. `item.small_key`). Each inventory item must possess a corresponding boolean story variable in the compiled Ink narrative, formatted as `has_<item_id_with_underscores>` (e.g. `has_item_small_key`). Default possession is declared via the variable's initial value in Ink (`VAR has_item_<id> = true`). The engine maintains the invariant that an item is in inventory if and only if its narrative variable is true ($item \in inventory \iff has\_item\_<id> = true$).
+
 
 ## 2. Workflows & Computations
 - **Point-in-Polygon Check:** The engine uses the Ray-Casting algorithm to check if a player's destination is walkable.

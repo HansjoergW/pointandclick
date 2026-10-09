@@ -6,7 +6,7 @@
     {
       "pickup_ring": [
         "ev",
-        { "VAR?": "has_gem_ring" },
+        { "VAR?": "has_item_gem_ring" },
         "!",
         "/ev",
         [
@@ -19,9 +19,9 @@
               "ev",
               true,
               "/ev",
-              { "VAR=": "has_gem_ring", "re": true },
+              { "VAR=": "has_item_gem_ring", "re": true },
               "#",
-              "^EVENT: ADD_ITEM(gem_ring)",
+              "^EVENT: ADD_ITEM(item.gem_ring)",
               "/#",
               { "->": ".^.^.^.6" },
               null
@@ -64,7 +64,7 @@
       "search_alley": [
         "ev",
         { "VAR?": "knows_key_location" },
-        { "VAR?": "has_key" },
+        { "VAR?": "has_item_key" },
         "!",
         "&&",
         "/ev",
@@ -78,9 +78,9 @@
               "ev",
               true,
               "/ev",
-              { "VAR=": "has_key", "re": true },
+              { "VAR=": "has_item_key", "re": true },
               "#",
-              "^EVENT: ADD_ITEM(key)",
+              "^EVENT: ADD_ITEM(item.key)",
               "/#",
               { "->": ".^.^.^.8" },
               null
@@ -193,10 +193,12 @@
         "ev",
         false,
         { "VAR=": "knows_key_location" },
+        true,
+        { "VAR=": "has_item_small_key" },
         false,
-        { "VAR=": "has_key" },
+        { "VAR=": "has_item_key" },
         false,
-        { "VAR=": "has_gem_ring" },
+        { "VAR=": "has_item_gem_ring" },
         false,
         { "VAR=": "door_unlocked" },
         "/ev",
