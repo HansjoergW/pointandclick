@@ -92,59 +92,83 @@ Remove the obsolete Arcade-based legacy editor package (`src/pacframework/editor
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: pacframework.editor**
+- [x] **Component: pacframework.editor**
   - [DELETE] `src/pacframework/editor/`
-- [ ] **Component: pacframework.cli**
+- [x] **Component: pacframework.cli**
   - [MODIFY] [main.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/cli/main.py)
   - [DELETE] [editor.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/cli/commands/editor.py)
-- [ ] **Configuration**
+- [x] **Configuration**
   - [MODIFY] [pyproject.toml](file:///c:/ieu/projects/pointAndClick/pyproject.toml)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [DELETE] `tests/functional/unit/pacframework/editor/`
   - [DELETE] `tests/functional/unit/pacframework/cli/commands/test_editor.py`
   - [DELETE] `tests/functional/support/fixtures/editor_fixtures.py`
   - [MODIFY] [conftest.py](file:///c:/ieu/projects/pointAndClick/tests/conftest.py)
-- [ ] **Compliance Tests & Guidelines**
+- [x] **Compliance Tests & Guidelines**
   - [MODIFY] [test_layers_dependencies.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/architecture/test_layers_dependencies.py)
   - [MODIFY] [test_layers_cleanliness.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/architecture/test_layers_cleanliness.py)
   - [MODIFY] [layers_module_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/layers_module_guideline.md)
 
 #### Documentation Changes
-- [ ] **Subsystems**
+- [x] **Subsystems**
   - [DELETE] `docs/product/architecture/subsystems/editor.md`
   - [DELETE] `docs/product/architecture/subsystems/editor_ui.md`
-- [ ] **Requirements**
+- [x] **Requirements**
   - [DELETE] `docs/product/requirements/REQ-EDT-scene-editor-phase1.md`
   - [DELETE] `docs/product/requirements/REQ-EDT-scene-editor-phase2.md`
   - [DELETE] `docs/product/requirements/REQ-EDT-scene-editor-phase3.md`
   - [DELETE] `docs/product/requirements/REQ-EDT-scene-editor-phase4a-ui-frame.md`
 
 ### 3. Execution Log / Notes
-None yet.
+- WP1: Completely removed legacy Arcade-based `pacframework.editor` package (35 files, ~4,700 LOC), removed legacy `editor` CLI command group, and pruned whitelisted callback names from `pyproject.toml`.
+- WP2: Cleaned up 28 legacy unit test modules, `test_editor.py`, `editor_fixtures.py`, updated `conftest.py` plugin list, retired `ARC-LAY-015` in guidelines and `test_layers_dependencies.py`, and removed `"editor"` special-casing in `test_layers_cleanliness.py`.
+- WP3: Deleted legacy subsystem documents (`editor.md`, `editor_ui.md`) and legacy requirement specifications (`REQ-EDT-scene-editor-phase*.md`). Regenerated `module_map.md`, `code_index.json`, and `test_index.json`. Kept `docs/product/prd/scene-editor.md` intact for `pacdesigner`.
+- WP4: Full QA suite (`poetry run python run_qa.py`) passed cleanly with 100% pass rate across framework and demo game test suites and 93% framework test coverage.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/` -> 528 passed
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` -> 100% PASS
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+): Measured at 93%.
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (96.80s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework) (528 passed, 93% coverage)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
