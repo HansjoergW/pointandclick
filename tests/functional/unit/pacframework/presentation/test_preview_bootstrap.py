@@ -133,3 +133,7 @@ def test_preview_state_payload_restoration(tmp_path: Path) -> None:
             visible=False,
         )
         mock_run.assert_not_called()
+
+    # Verify background_color is set and view.clear() executes without AttributeError
+    assert gameplay_view.background_color is not None
+    gameplay_view.clear()

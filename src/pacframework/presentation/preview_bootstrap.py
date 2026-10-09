@@ -105,6 +105,7 @@ def launch_preview_window(
             )
             arcade.set_background_color(color=arcade.color.BLACK)
             self.gameplay_view = gameplay_view
+            self.gameplay_view.background_color = arcade.color.BLACK
 
         def setup(self) -> None:
             self.show_view(new_view=self.gameplay_view)

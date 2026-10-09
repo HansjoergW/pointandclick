@@ -49,6 +49,7 @@ class PACGameplayView(arcade.View):
             super().__init__()
         except RuntimeError:
             self.window = None  # type: ignore[assignment]
+        self.background_color = arcade.color.BLACK
 
         self.context: GameContext = context
         self.presentation: PresentationContext = presentation
@@ -266,6 +267,16 @@ class PACGameplayView(arcade.View):
         virt_x, virt_y = self.screen_to_gui(screen_x=x, screen_y=y)
         self.hud_controller.on_mouse_motion(virt_x=virt_x, virt_y=virt_y, dx=dx, dy=dy)
         self.ui_manager.dispatch_mouse_motion(x=virt_x, y=virt_y, dx=dx, dy=dy)
+
+    def clear(
+        self,
+        color: arcade.types.RGBOrA255 | None = None,
+        color_normalized: arcade.types.RGBANormalized | None = None,
+        viewport: tuple[int, int, int, int] | None = None,
+    ) -> None:
+        """Clear the window if window is attached, otherwise safe-noop for headless tests."""
+        if self.window is not None:
+            super().clear(color=color, color_normalized=color_normalized, viewport=viewport)
 
     def on_draw(self) -> None:
         """Render the scene and UI overlays using dedicated render pipeline."""
