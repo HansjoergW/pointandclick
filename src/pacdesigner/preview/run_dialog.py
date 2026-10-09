@@ -105,6 +105,7 @@ class RunConfigurationDialog(QDialog):
         btn_row.addWidget(add_btn)
         btn_row.addWidget(remove_btn)
         vars_layout.addLayout(btn_row)
+        self._populate_variables()
         layout.addWidget(vars_group)
 
     def _setup_options_section(self, *, layout: QVBoxLayout) -> None:
@@ -120,24 +121,38 @@ class RunConfigurationDialog(QDialog):
 
     def _populate_items(self) -> None:
         """Scan project item database and fill item checklist."""
-        items_file: Path | None = None
-        if self._context.project_root:
-            candidate = self._context.project_root / "assets" / "data" / "items.json"
-            if candidate.exists():
-                items_file = candidate
+        from pacdesigner.preview.variable_extractor import discover_item_catalog
 
-        if items_file is not None:
-            try:
-                data = json.loads(items_file.read_text(encoding="utf-8"))
-                item_dict = data.get("items", {}) if isinstance(data, dict) else {}
-                for item_id, details in item_dict.items():
-                    name = details.get("name", item_id) if isinstance(details, dict) else item_id
-                    widget_item = QListWidgetItem(f"{name} ({item_id})", self._item_list)
-                    widget_item.setFlags(widget_item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-                    widget_item.setCheckState(Qt.CheckState.Unchecked)
-                    widget_item.setData(Qt.ItemDataRole.UserRole, item_id)
-            except Exception:
-                pass
+        catalog = discover_item_catalog(project_root=self._context.project_root)
+        for item_id, name in catalog.items():
+            widget_item = QListWidgetItem(f"{name} ({item_id})", self._item_list)
+            widget_item.setFlags(widget_item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            widget_item.setCheckState(Qt.CheckState.Unchecked)
+            widget_item.setData(Qt.ItemDataRole.UserRole, item_id)
+
+    def _populate_variables(self) -> None:
+        """Scan story files and scene hotspot actions to auto-populate variable table."""
+        from pacdesigner.preview.variable_extractor import extract_story_variables
+
+        story_file: Path | None = None
+        if self._context.project_root:
+            candidates = [
+                self._context.project_root / "assets" / "story" / "main_story.json",
+                self._context.project_root / "assets" / "story" / "main_story.ink",
+                self._context.project_root / "demo_game" / "assets" / "story" / "main_story.json",
+            ]
+            for c in candidates:
+                if c.exists():
+                    story_file = c
+                    break
+
+        detected_vars = extract_story_variables(story_file=story_file, scene_model=self._context.scene)
+        for var_name, default_val in detected_vars.items():
+            row = self._vars_table.rowCount()
+            self._vars_table.insertRow(row)
+            self._vars_table.setItem(row, 0, QTableWidgetItem(var_name))
+            val_text = "true" if default_val is True else ("false" if default_val is False else str(default_val))
+            self._vars_table.setItem(row, 1, QTableWidgetItem(val_text))
 
     def _add_variable_row(self) -> None:
         row = self._vars_table.rowCount()
