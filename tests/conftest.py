@@ -11,7 +11,6 @@ import arcade.gui
 import pytest
 
 pytest_plugins = [
-    "tests.functional.support.fixtures.editor_fixtures",
     "tests.functional.support.fixtures.designer_fixtures",
 ]
 

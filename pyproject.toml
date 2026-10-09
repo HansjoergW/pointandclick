@@ -186,8 +186,8 @@ arcade_and_framework = [
     "LBWH", "LRBT", "XYWH", "Story", "echo", "add_command", "option", "reversed", "Choice",
     "evaluator", "filter_fn", "listener", "handler", "on_hotspot_action", "dispatch_ui_event",
     "on_mouse_press", "on_mouse_release", "on_mouse_motion", "on_key_press", "on_resize", "event",
-    "set_handler", "on_save_slot", "on_load_slot", "set_caption", "_on_scene_selected",
-    "_on_layer_toggle_changed", "_on_node_selected", "_on_selected", "_on_polygon_changed",
+    "set_handler", "on_save_slot", "on_load_slot", "set_caption",
+    "_on_node_selected", "_on_selected", "_on_polygon_changed",
     "_on_moved", "_on_vertices_changed"
 ]
 

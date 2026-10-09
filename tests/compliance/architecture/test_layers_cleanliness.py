@@ -169,12 +169,8 @@ def test_framework_has_no_hardcoded_data_paths() -> None:
     violations: list[str] = []
 
     for py_file in pacframework_dir.rglob("*.py"):
-        # Engine config defaults, CLI tooling, and editor simulation defaults define standard conventions
-        if (
-            ("core" in py_file.parts and "engine" in py_file.parts)
-            or ("cli" in py_file.parts)
-            or ("editor" in py_file.parts)
-        ):
+        # Engine config defaults and CLI tooling define standard conventions
+        if ("core" in py_file.parts and "engine" in py_file.parts) or ("cli" in py_file.parts):
             continue
 
         with Path(py_file).open(encoding="utf-8") as f:
