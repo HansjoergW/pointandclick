@@ -2,7 +2,7 @@
 id: TASK-173
 title: enforce-declarative-behavior-and-prohibit-setattr-event-mutation
 type: task
-status: VALIDATING
+status: COMPLETED
 task_type: HARNESS_OPTIMIZATION
 description: "Enforce declarative engine behavior overrides, update AGENTS.md guardrails against runtime event mutation, and introduce AST compliance check prohibiting object.__setattr__ in production code."
 tags: [task, harness_optimization, compliance, ast, agents-constitution, immutability, architecture]
@@ -11,14 +11,15 @@ tags: [task, harness_optimization, compliance, ast, agents-constitution, immutab
 # TASK-173: Enforce Declarative Behavior and Prohibit Runtime Event Mutation
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Constitution: [.agents/AGENTS.md](../../../../.agents/AGENTS.md)
   - Active Guidelines: [docs/engineering/guidelines/code/python_coding_guideline.md](../../guidelines/code/python_coding_guideline.md)
   - Lessons Learned: [docs/engineering/lessons_learned.md](../../lessons_learned.md) (`LL-IMP-005`)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `a5b6bdfa-71cd-4c9e-8862-15032b47346e`
+  - **Conversation ID:** `6944847b-e4fc-4cd7-99d8-0097d33a0090`
+  - **Preparation Conversation ID:** `a5b6bdfa-71cd-4c9e-8862-15032b47346e`
   - **Design & Thought Log:** [TASK-173-thoughts.md](../../../scratch/TASK-173-thoughts.md)
   - **Execution Logs Archive:** [TASK-173-logs.zip](./TASK-173-logs.zip)
 
@@ -147,21 +148,29 @@ The goal of this task is to prevent this architectural anti-pattern on three lev
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** TBD
-- **Tool Distribution:** TBD
-- **Code Churn:** TBD
+- **User Turns / Agent Steps:** 5 user turns / 92 agent steps
+- **Phases (Tools & Turns):** Prep: 35 tools (4 user turns) | Impl: 49 tools (1 user turns)
+- **Orientation Overhead:** Impl Orient: 13 calls (before first code edit) | Prep Orient: 35 calls
+- **Total Tool Invocations:** 84
+- **Top Tools:** `view_file`: 30 (35.7%), `run_command`: 25 (29.8%), `replace_file_content`: 16 (19.0%), `grep_search`: 4 (4.8%), `schedule`: 4 (4.8%)
+- **Code Churn:** +209 / -110 lines (Net: +99, Total: 319 across 6 files)
+- **Read-to-Write Ratio:** 4.00 | **AST-to-View Ratio:** 0.03 | **Targeted Inspection Ratio:** 0.03
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** TBD
-- **Inspection Loops:** TBD
+- **Inspection Hotspots (>=4 views):**
+  - `TASK-173-enforce-declarative-behavior-and-prohibit-setattr-event-mutation.md` (9 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-173-enforce-declarative-behavior-and-prohibit-setattr-event-mutation.md`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- TBD
+- 💡 Frequent file inspection (9x on 'TASK-173-enforce-declarative-behavior-and-prohibit-setattr-event-mutation.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Extensive file inspections (30 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- Automated AST checks for forbidden introspection or mutation patterns (`object.__setattr__`, dynamic `importlib`) provide immediate, deterministic feedback during test execution and permanently protect immutable domain models without runtime overhead.
+- Keeping compliance visitor checks consolidated in `test_python_ast_rules.py` while respecting the 400 LOC ceiling ensures high maintainability and fast preflight static verification.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip conversation log folder to `TASK-173-logs.zip`.
