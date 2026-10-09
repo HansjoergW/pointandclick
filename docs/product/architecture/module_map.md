@@ -53,7 +53,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | :--- | :--- | :--- |
 | [`builder`](file:///src/pacframework/builder) | Builder package providing builders for context, UI components, and game environments. | `GameContextBuilder`, `GameEnvironmentBuilder`, `GameUIBuilder` |
 | [`cli`](file:///src/pacframework/cli) | Command line interface package for PACFramework. | `cli` |
-| [`commands`](file:///src/pacframework/cli/commands) | Subcommands package for pacframework CLI. | `SCHEMA_REGISTRY`, `editor_group`, `export_cmd`, `info_cmd` |
+| [`commands`](file:///src/pacframework/cli/commands) | Subcommands package for pacframework CLI. | `SCHEMA_REGISTRY`, `export_cmd`, `info_cmd`, `preview_cmd` |
 | [`testing`](file:///src/pacframework/testing) | Testing utilities and validation helpers for PACFramework and game implementations. | `flatten_translation_dict`, `load_language_keys`, `validate_asset_catalog`, `validate_i18n_parity` |
 
 ### 4. Scene Designer Tooling (`src/pacdesigner/`)
