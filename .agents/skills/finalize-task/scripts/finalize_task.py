@@ -307,6 +307,32 @@ def finalize_task(
         except Exception as exc:
             print(f"⚠️ Warning: Could not complete retrospective analysis: {exc}")
 
+    # Mandatory Quality Gate: Verify lessons learned review occurred
+    lessons_file = repo_root / "docs" / "engineering" / "lessons_learned.md"
+    if lessons_file.exists():
+        lessons_text = lessons_file.read_text(encoding="utf-8")
+        task_mentioned_in_body = task_id in lessons_text
+        fm_match = re.match(r"^---\n(.*?)\n---", lessons_text, re.DOTALL)
+        last_audited_task = None
+        if fm_match:
+            last_audited_match = re.search(r"last_audited_task:\s*([A-Za-z0-9_\-]+)", fm_match.group(1))
+            if last_audited_match:
+                last_audited_task = last_audited_match.group(1).strip()
+
+        if not (task_mentioned_in_body or last_audited_task == task_id):
+            print("\n" + "=" * 76)
+            print(f"❌ RETROSPECTIVE GATE FAILED: lessons_learned.md was not updated for {task_id}!")
+            print("=" * 76)
+            print("Before finalizing the task, you MUST perform a retrospective synthesis:")
+            print("  1) If recurring friction occurred, increment its counter:")
+            print(f"     poetry run python .agents/skills/manage-lessons-learned/scripts/manage_lessons.py increment LL-XXX {task_id}")
+            print("  2) If a new operational pitfall or architectural pattern emerged, add it to:")
+            print(f"     {lessons_file.relative_to(repo_root)}")
+            print("  3) If zero friction occurred, acknowledge the audit via:")
+            print(f"     poetry run python .agents/skills/manage-lessons-learned/scripts/manage_lessons.py audit {task_id}")
+            print("=" * 76 + "\n")
+            sys.exit(1)
+
     # Step 3: Update content
     print("📝 Updating task status to COMPLETED...")
     updated_content = update_task_metadata(task_content=content, task_id=task_id)

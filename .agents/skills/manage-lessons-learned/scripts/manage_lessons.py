@@ -168,7 +168,70 @@ def increment_lesson_occurrence(
             block = tasks_regex.sub(new_tasks_line, block, count=1)
 
     new_content = content[:start_pos] + block + content[block_end:]
+    # Automatically update last_audited metadata on increment
+    new_content = update_lessons_metadata(content=new_content, task_id=task_id)
     file_path.write_text(new_content, encoding="utf-8")
+    return True
+
+
+def update_lessons_metadata(
+    *,
+    content: str,
+    task_id: str,
+    conversation_id: str | None = None,
+) -> str:
+    """Update or inject last_audited_task and last_audited_conversation_id in frontmatter."""
+    fm_match = re.match(r"^---\n(.*?)\n---", content, re.DOTALL)
+    if not fm_match:
+        return content
+
+    fm_text = fm_match.group(1)
+    if "last_audited_task:" in fm_text:
+        fm_text = re.sub(r"last_audited_task:\s*.+", f"last_audited_task: {task_id}", fm_text)
+    else:
+        fm_text += f"\nlast_audited_task: {task_id}"
+
+    if conversation_id:
+        if "last_audited_conversation_id:" in fm_text:
+            fm_text = re.sub(
+                r"last_audited_conversation_id:\s*.+",
+                f"last_audited_conversation_id: {conversation_id}",
+                fm_text,
+            )
+        else:
+            fm_text += f"\nlast_audited_conversation_id: {conversation_id}"
+
+    return f"---\n{fm_text.strip()}\n---" + content[fm_match.end() :]
+
+
+def record_task_audit(
+    *,
+    file_path: Path,
+    task_id: str,
+    conversation_id: str | None = None,
+) -> bool:
+    """Record an audit acknowledgment in lessons_learned.md frontmatter.
+
+    Used when a task was evaluated during retrospective synthesis and had zero friction.
+
+    Args:
+        file_path: Path to docs/engineering/lessons_learned.md.
+        task_id: Active task ID (e.g. TASK-178).
+        conversation_id: Optional conversation ID string.
+
+    Returns:
+        True if updated, False otherwise.
+    """
+    if not file_path.exists():
+        return False
+
+    content = file_path.read_text(encoding="utf-8")
+    updated = update_lessons_metadata(
+        content=content,
+        task_id=task_id,
+        conversation_id=conversation_id,
+    )
+    file_path.write_text(updated, encoding="utf-8")
     return True
 
 
@@ -223,6 +286,11 @@ def main() -> None:
     grad_p.add_argument("id", help="Lesson ID")
     grad_p.add_argument("rule_id", help="Target rule ID (e.g. CDE-TST-012)")
 
+    # audit
+    audit_p = subparsers.add_parser("audit", help="Acknowledge task review in lessons_learned.md frontmatter.")
+    audit_p.add_argument("task", help="Task ID (e.g. TASK-178)")
+    audit_p.add_argument("--conversation-id", default=None, help="Optional conversation ID")
+
     args = parser.parse_args()
     repo_root = Path.cwd()
     lessons_file = repo_root / "docs" / "engineering" / "lessons_learned.md"
@@ -254,6 +322,18 @@ def main() -> None:
             print(f"🎓 Graduated {args.id} -> {args.rule_id}.")
         else:
             print(f"❌ Failed to graduate {args.id}.")
+            sys.exit(1)
+
+    elif args.command == "audit":
+        ok = record_task_audit(
+            file_path=lessons_file,
+            task_id=args.task,
+            conversation_id=args.conversation_id,
+        )
+        if ok:
+            print(f"✅ Audited task {args.task} in lessons_learned.md frontmatter.")
+        else:
+            print("❌ Failed to audit task in lessons_learned.md.")
             sys.exit(1)
 
 

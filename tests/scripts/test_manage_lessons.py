@@ -75,3 +75,22 @@ def test_graduate_lesson(tmp_path: Path) -> None:
 
     content = f.read_text(encoding="utf-8")
     assert "[GRADUATED -> CDE-TST-015]" in content
+
+
+def test_record_task_audit(tmp_path: Path) -> None:
+    """Verify recording of task audit acknowledgment in frontmatter."""
+    from manage_lessons import record_task_audit
+
+    f = tmp_path / "lessons.md"
+    f.write_text("---\nid: DOC-LESSONS\n---\n# Content", encoding="utf-8")
+
+    ok = record_task_audit(
+        file_path=f,
+        task_id="TASK-180",
+        conversation_id="conv-12345",
+    )
+    assert ok is True
+
+    content = f.read_text(encoding="utf-8")
+    assert "last_audited_task: TASK-180" in content
+    assert "last_audited_conversation_id: conv-12345" in content

@@ -24,13 +24,18 @@ Before running the finalization script, complete the following steps in sequence
      python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --task TASK-[ID]
      ```
    - Evaluate friction points from the current session (e.g. repeated file inspections, test retries, orientation overhead, or shell issues).
-   - Check `docs/engineering/lessons_learned.md`:
+   - Update `docs/engineering/lessons_learned.md`:
      - If an existing entry explains the friction, increment its counter:
        ```bash
        poetry run python .agents/skills/manage-lessons-learned/scripts/manage_lessons.py increment LL-[CAT]-[NUM] TASK-[ID]
        ```
-     - If an actionable new pitfall or architectural pattern emerged, add a new entry to `docs/engineering/lessons_learned.md` under the appropriate category (*Task Creation*, *Review*, *Implementation*, or *Tooling*).
+     - If an actionable new pitfall or architectural pattern emerged, add a new entry to `docs/engineering/lessons_learned.md`.
+     - If the task completed smoothly with zero friction or new learnings, explicitly record the audit:
+       ```bash
+       poetry run python .agents/skills/manage-lessons-learned/scripts/manage_lessons.py audit TASK-[ID]
+       ```
    - Record the concrete, actionable findings under **Section IV.4 (Actionable Lessons Learned for Repository)** in the active task document. `finalize_task.py` will automatically preserve these custom bullet points when computing quantitative metrics.
+   - *Note: `finalize_task.py` enforces a hard quality gate; if `lessons_learned.md` was not updated or audited for `TASK-[ID]`, finalization will fail.*
 
 ---
 

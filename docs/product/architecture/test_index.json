@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-09T12:52:29.691737+00:00",
+  "generated_at": "2026-10-09T13:43:56.033650+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2499,12 +2499,13 @@
     "tests/scripts/test_manage_lessons.py": {
       "summary": "Unit tests for manage_lessons.py script.",
       "category": "scripts",
-      "hash": "sha256:96a5e4054541148fc177b3268f5de19f3bc737a57ffff780708f5bda87d6ba28",
+      "hash": "sha256:0da594a561785b1622e324ba6f49fb4e3ea20e66d4370b2dd908bc011ab251f0",
       "compliance_rules": [],
       "test_cases": [
         "test_graduate_lesson",
         "test_increment_and_escalate_lesson",
-        "test_parse_lessons_file"
+        "test_parse_lessons_file",
+        "test_record_task_audit"
       ]
     },
     "tests/scripts/test_retrospective_formatter.py": {
