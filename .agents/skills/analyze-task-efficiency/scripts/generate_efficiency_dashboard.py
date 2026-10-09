@@ -943,6 +943,7 @@ def generate_dashboard_html(
                             borderColor: '#a78bfa',
                             yAxisID: 'yRW',
                             tension: 0.2,
+                        }},
                         {{
                             label: 'Impl Orient (Before 1st Code Edit)',
                             data: filtered.map(t => t.impl_orient),

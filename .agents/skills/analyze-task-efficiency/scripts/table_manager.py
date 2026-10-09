@@ -335,11 +335,11 @@ class TableManager:
             f"Total Tasks Tracked: **{len(sorted_task_ids)}** (Chronologically sorted by completion date)",
             "",
             (
-                "| Date | Task | Title | Steps | Tools | Added | Deleted | Net | "
+                "| Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | "
                 "Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |"
             ),
             (
-                "| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |"
+                "| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |"
             ),
         ]
 
@@ -354,6 +354,10 @@ class TableManager:
 
             steps = f"{row.get('total_steps', 0)} ({row.get('user_turns', 0)}/{row.get('planner_turns', 0)})"
             tools = row.get("total_tool_calls", 0)
+            prep_tools = row.get("prep_tool_calls", 0)
+            impl_tools = row.get("impl_tool_calls", tools)
+            tools_str = f"{tools} ({prep_tools}/{impl_tools})"
+            impl_orient = row.get("impl_orientation_calls", row.get("orientation_tool_calls_before_first_edit", 0))
 
             added = f"+{row.get('lines_added', 0)}"
             deleted = f"-{row.get('lines_deleted', 0)}"
@@ -370,7 +374,7 @@ class TableManager:
             chash_short = f"`{chash[:7]}`" if chash else "-"
 
             lines.append(
-                f"| {date_str} | `{tid}` | {title} | {steps} | {tools} | {added} | {deleted} | {net_str} | "
+                f"| {date_str} | `{tid}` | {title} | {steps} | {tools_str} | {impl_orient} | {added} | {deleted} | {net_str} | "
                 f"{rw} | {re_edits} | {src_str} | {test_str} | {chash_short} |"
             )
 

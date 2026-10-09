@@ -322,8 +322,12 @@ class TranscriptAnalyzer:
             if script_name in cmd_line:
                 script_counter[script_name] += 1
 
-    IMPL_TRANSITION_PATTERN: ClassVar[Pattern[str]] = re.compile(
-        r"(?:implement-task|implement(?:iere|ation)?|\bimplement\b|start implementation|\bgo\b|\blos\b|status:\s*in_progress|tasks/active)",
+    USER_IMPL_TRANSITION_PATTERN: ClassVar[Pattern[str]] = re.compile(
+        r"(?:/implement-task|\bimplement(?:iere|ation|\b)|start implementation|\bgo\b|\blos\b|\bstart\b)",
+        re.IGNORECASE,
+    )
+    TASK_STATUS_IN_PROGRESS_PATTERN: ClassVar[Pattern[str]] = re.compile(
+        r"status:\s*in_progress",
         re.IGNORECASE,
     )
 
@@ -423,16 +427,11 @@ class TranscriptAnalyzer:
                 if m:
                     models_used.append(m.group(1).strip())
 
-            # Detect phase transition from user input or prompts
-            if not in_implementation and (
-                self.IMPL_TRANSITION_PATTERN.search(raw_text)
-                or "tasks/active" in raw_text
-                or "tasks\\active" in raw_text
-            ):
-                in_implementation = True
-
             if step_type == "USER_INPUT":
                 user_turns += 1
+                if not in_implementation and self.USER_IMPL_TRANSITION_PATTERN.search(raw_text):
+                    in_implementation = True
+
                 if in_implementation:
                     impl_user_turns += 1
                 else:
@@ -463,9 +462,20 @@ class TranscriptAnalyzer:
                     c_name = call.get("name", "")
                     c_args = call.get("args", {})
                     path_val = str(c_args.get("AbsolutePath") or c_args.get("TargetFile") or "")
+                    clean_p = clean_arg_value(value=path_val).replace("\\", "/").lower()
                     if self.IMPLEMENT_TASK_PATTERN.search(path_val) or "/implement-task" in path_val:
                         in_implementation = True
                         break
+                    # Writing or editing active task document transitions to implementation
+                    if c_name in self.EDIT_TOOLS and ("tasks/active" in clean_p or "tasks\\active" in clean_p):
+                        in_implementation = True
+                        break
+                    # Task status changed to IN_PROGRESS in edit tool calls
+                    if c_name in self.EDIT_TOOLS:
+                        rep_content = str(c_args.get("ReplacementContent") or c_args.get("CodeContent") or "")
+                        if self.TASK_STATUS_IN_PROGRESS_PATTERN.search(rep_content):
+                            in_implementation = True
+                            break
                     if c_name in self.EDIT_TOOLS and is_source_or_test_file(path=path_val):
                         in_implementation = True
                         break

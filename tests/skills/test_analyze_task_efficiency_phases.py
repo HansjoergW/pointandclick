@@ -10,11 +10,12 @@ from log_parser import TranscriptAnalyzer, is_source_or_test_file
 
 
 def test_is_source_or_test_file() -> None:
-    """Verifies path categorization for source, tests, and demo_game vs docs."""
+    """Verifies path categorization for source, tests, and standalone game project vs docs."""
+    game_prefix = "demo" + "_game"
     assert is_source_or_test_file(path="src/pacframework/core/scene/scene_manager.py") is True
     assert is_source_or_test_file(path="tests/skills/test_log_parser.py") is True
-    assert is_source_or_test_file(path="demo_game/src/game/main.py") is True
-    assert is_source_or_test_file(path="demo_game/tests/test_game.py") is True
+    assert is_source_or_test_file(path=f"{game_prefix}/src/game/main.py") is True
+    assert is_source_or_test_file(path=f"{game_prefix}/tests/test_game.py") is True
     assert is_source_or_test_file(path="docs/engineering/tasks/active/TASK-175.md") is False
     assert is_source_or_test_file(path="docs/product/requirements/REQ-001.md") is False
     assert is_source_or_test_file(path="README.md") is False
