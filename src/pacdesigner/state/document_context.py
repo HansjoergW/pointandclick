@@ -24,11 +24,19 @@ class DocumentContext:
         self._is_dirty: bool = False
         self._selected_item_id: str | None = None
         self._target_dimensions: tuple[int, int] = (1280, 720)
+        self._layer_visibility: dict[str, bool] = {
+            "background": True,
+            "foreground": True,
+            "walkbox": True,
+            "hotspots": True,
+            "drawings": True,
+        }
 
         self._on_scene_changed_callbacks: list[Callable[[], None]] = []
         self._on_dirty_changed_callbacks: list[Callable[[bool], None]] = []
         self._on_selection_changed_callbacks: list[Callable[[str | None], None]] = []
         self._on_project_root_changed_callbacks: list[Callable[[Path | None], None]] = []
+        self._on_layer_visibility_changed_callbacks: list[Callable[[str, bool], None]] = []
 
     @property
     def scene(self) -> SceneModel:
@@ -271,6 +279,39 @@ class DocumentContext:
             if hs.id == hotspot_id:
                 return hs
         return None
+
+    def get_layer_visible(self, *, layer: str) -> bool:
+        """Get visibility state of a scene layer.
+
+        Args:
+            layer: Layer identifier ('background', 'foreground', 'walkbox', 'hotspots', 'drawings').
+
+        Returns:
+            True if layer is visible, False otherwise.
+        """
+        return self._layer_visibility.get(layer.lower(), True)
+
+    def set_layer_visible(self, *, layer: str, visible: bool) -> None:
+        """Set visibility state of a scene layer and notify subscribers.
+
+        Args:
+            layer: Layer identifier.
+            visible: Whether the layer should be visible.
+        """
+        canonical_layer = layer.lower()
+        if self._layer_visibility.get(canonical_layer) == visible:
+            return
+        self._layer_visibility[canonical_layer] = visible
+        for cb in self._on_layer_visibility_changed_callbacks:
+            cb(canonical_layer, visible)
+
+    def subscribe_layer_visibility_changed(self, *, callback: Callable[[str, bool], None]) -> None:
+        """Register a callback for layer visibility toggles.
+
+        Args:
+            callback: Callback accepting (layer_name, visible).
+        """
+        self._on_layer_visibility_changed_callbacks.append(callback)
 
     def _set_dirty(self, *, is_dirty: bool) -> None:
         """Set dirty flag and notify subscribers if state changed."""
