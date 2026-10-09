@@ -58,8 +58,8 @@ tags: [lessons-learned, retrospective, efficiency, engineering]
     ```
 
 ### LL-IMP-002: Proactive Method Decomposition in Qt/UI Code
-- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-162
-- **Tasks:** TASK-160, TASK-162
+- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-178
+- **Tasks:** TASK-160, TASK-162, TASK-178
 - **Summary:** Appending layer rendering, coordinate transformation, walkbox updates, and hotspot item updates inside a single monolithic method (e.g. `rebuild_scene_items()`) quickly breaches the 12-branch and 50-statement thresholds in Ruff.
 - **Actionable Rule:** Decompose UI rebuild routines upfront into small, focused private helper methods (e.g. `_load_background_layer()`, `_load_foreground_layer()`, `_update_walkbox_item()`, `_update_hotspot_items()`).
 
@@ -120,6 +120,26 @@ tags: [lessons-learned, retrospective, efficiency, engineering]
     config.gameplay.allow_scene_transitions = False
     ```
 
+### LL-IMP-006: Comprehensive Primitive Mocking for Headless Arcade Tests
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-178
+- **Tasks:** TASK-178
+- **Summary:** Unit tests that test rendering logic by patching only high-level texture functions (`arcade.draw_texture_rect`) fail or silently abort on Windows CI/headless subprocesses without a GPU context when the component also draws shadows (`arcade.draw_rect_filled`) or vector geometry, raising `RuntimeError: No window is active`.
+- **Actionable Rule:** When authoring headless tests that mock Arcade rendering without the `headless_arcade_window` fixture, always patch both texture drawing and underlying primitive shapes (`arcade.draw_rect_filled`, `arcade.draw_line`, `arcade.draw_circle_filled`) together.
+- **Examples:**
+  - ❌ Bad:
+    ```python
+    with patch("arcade.draw_texture_rect") as mock_draw:
+        EntitySpriteRenderer.draw_entity(entity=entity)
+    ```
+  - ✅ Good:
+    ```python
+    with (
+        patch("arcade.draw_rect_filled"),
+        patch("arcade.draw_texture_rect") as mock_draw,
+    ):
+        EntitySpriteRenderer.draw_entity(entity=entity)
+    ```
+
 ---
 
 ## 4. Tooling & Agent Execution
@@ -157,5 +177,20 @@ tags: [lessons-learned, retrospective, efficiency, engineering]
 - **Tasks:** TASK-170
 - **Summary:** Automated task retrospective generators clobbered human/agent-written findings with default placeholders when calculating metrics.
 - **Actionable Rule:** Auto-formatters that replace task sections must parse and preserve existing non-default bullet items from the target markdown block before rewriting it.
+
+### LL-TOL-005: Explicit Sub-Project PYTHONPATH in Root Pytest Invocations
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-178
+- **Tasks:** TASK-178
+- **Summary:** Invoking `poetry run pytest demo_game/tests/...` from the workspace root fails with `ModuleNotFoundError: No module named 'game'` because `demo_game/src` is a standalone project structure and is not in the default pythonpath.
+- **Actionable Rule:** Always pass `-o pythonpath=demo_game/src` when running targeted pytest commands against `demo_game/tests/`, or configure it centrally in pytest options.
+- **Examples:**
+  - ❌ Bad:
+    ```bash
+    poetry run pytest demo_game/tests/
+    ```
+  - ✅ Good:
+    ```bash
+    poetry run pytest -o pythonpath=demo_game/src demo_game/tests/
+    ```
 
 
