@@ -40,7 +40,7 @@ class VertexHandleItem(QGraphicsEllipseItem):
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable, True)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges, True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setZValue(20.0)
+        self.setZValue(50.0)
 
     @property
     def vertex_index(self) -> int:
@@ -83,7 +83,7 @@ class WalkboxGraphicsItem(QGraphicsPolygonItem):
 
         self.setBrush(QBrush(QColor(0, 255, 128, 60)))  # Semi-transparent green
         self.setPen(QPen(QColor(0, 255, 128, 220), 2.0))
-        self.setZValue(10.0)
+        self.setZValue(30.0)
         self.set_vertices(vertices=vertices)
 
     def set_vertices(self, *, vertices: list[tuple[float, float]]) -> None:

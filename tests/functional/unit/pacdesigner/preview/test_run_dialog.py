@@ -78,3 +78,53 @@ def test_run_configuration_dialog_with_items_and_vars(tmp_path: Path, qtbot) -> 
     config = dialog.get_preview_config()
     assert config.inventory == ["key_brass"]
     assert config.narrative_variables == {"door_open": True}
+
+
+def test_run_configuration_dialog_persistence_and_spawn(tmp_path: Path, qtbot) -> None:
+    """Test dialog restores pre-existing configuration and resolves spawn coordinates."""
+    from pacdesigner.preview.models import PreviewConfigModel
+
+    scene = SceneIO.create_empty_scene(scene_id="scene_hall")
+    scene.player.start_point = Point(x=350.0, y=85.0)
+    scene.player.entrances = {
+        "side_door": EntranceModel(position=Point(x=120.0, y=70.0)),
+    }
+    ctx = DocumentContext(scene=scene)
+    ctx.set_project_root(project_root=tmp_path)
+
+    # 1. Test default spawn resolution without entrance
+    dialog_default = RunConfigurationDialog(context=ctx)
+    qtbot.addWidget(dialog_default)
+    config_default = dialog_default.get_preview_config()
+    assert config_default.spawn_position == (350.0, 85.0)
+
+    # 2. Test entrance spawn resolution
+    dialog_default._entrance_combo.setCurrentIndex(1)  # side_door
+    config_entrance = dialog_default.get_preview_config()
+    assert config_entrance.entrance_id == "side_door"
+    assert config_entrance.spawn_position == (120.0, 70.0)
+
+    # 3. Test persistence via initial_config
+    initial = PreviewConfigModel(
+        scene_id="scene_hall",
+        entrance_id="side_door",
+        player_facing="left",
+        inventory=["item_test"],
+        narrative_variables={"knows_secret": True},
+        isolate_scene=False,
+        disable_menu=False,
+    )
+    dialog_persisted = RunConfigurationDialog(context=ctx, initial_config=initial)
+    qtbot.addWidget(dialog_persisted)
+
+    assert dialog_persisted._entrance_combo.currentData() == "side_door"
+    assert dialog_persisted._facing_combo.currentText() == "left"
+    assert dialog_persisted._isolate_check.isChecked() is False
+    assert dialog_persisted._disable_menu_check.isChecked() is False
+
+    re_config = dialog_persisted.get_preview_config()
+    assert re_config.player_facing == "left"
+    assert re_config.isolate_scene is False
+    assert re_config.disable_menu is False
+    assert re_config.narrative_variables.get("knows_secret") is True
+    assert re_config.spawn_position == (120.0, 70.0)

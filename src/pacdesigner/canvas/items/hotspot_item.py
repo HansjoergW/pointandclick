@@ -39,7 +39,7 @@ class HotspotGraphicsItem(QGraphicsPolygonItem):
 
         self.setBrush(QBrush(QColor(0, 150, 255, 40)))  # Semi-transparent blue
         self.setPen(QPen(QColor(0, 150, 255, 200), 1.5))
-        self.setZValue(15.0)
+        self.setZValue(40.0)
 
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, True)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable, True)
@@ -51,7 +51,7 @@ class HotspotGraphicsItem(QGraphicsPolygonItem):
         font.setBold(True)
         self._label.setFont(font)
         self._label.setBrush(QBrush(QColor(255, 255, 255, 230)))
-        self._label.setZValue(16.0)
+        self._label.setZValue(41.0)
 
         self.set_polygon(polygon=polygon)
 

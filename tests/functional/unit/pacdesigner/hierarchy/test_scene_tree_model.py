@@ -45,3 +45,26 @@ def test_scene_tree_view_sync(qapp: object) -> None:
 
     ctx.set_selection(item_id=None)
     assert not view.currentIndex().isValid()
+
+
+def test_scene_tree_model_layer_visibility(qapp: object) -> None:
+    """Verify checkable flags, CheckStateRole querying and updating DocumentContext."""
+    ctx = DocumentContext()
+    model = SceneTreeModel(context=ctx)
+
+    # Check background layer index
+    bg_idx = model.find_index_by_id(item_id="background")
+    assert bg_idx.isValid()
+    flags = model.flags(bg_idx)
+    assert bool(flags & Qt.ItemFlag.ItemIsUserCheckable) is True
+    assert model.data(bg_idx, Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.Checked
+
+    # Uncheck background via setData
+    model.setData(bg_idx, Qt.CheckState.Unchecked, Qt.ItemDataRole.CheckStateRole)
+    assert ctx.get_layer_visible(layer="background") is False
+    assert model.data(bg_idx, Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.Unchecked
+
+    # Re-check background
+    model.setData(bg_idx, Qt.CheckState.Checked, Qt.ItemDataRole.CheckStateRole)
+    assert ctx.get_layer_visible(layer="background") is True
+    assert model.data(bg_idx, Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.Checked

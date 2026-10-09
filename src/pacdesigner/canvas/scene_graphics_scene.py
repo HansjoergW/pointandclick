@@ -26,7 +26,7 @@ class SceneGraphicsScene(QGraphicsScene):
         self.addItem(self._bg_item)
         self.addItem(self._fg_item)
         self._bg_item.setZValue(0.0)
-        self._fg_item.setZValue(30.0)
+        self._fg_item.setZValue(20.0)
 
         self._scene_height: float = 720.0  # Default fallback height
 
@@ -35,6 +35,9 @@ class SceneGraphicsScene(QGraphicsScene):
 
         self._context.subscribe_scene_changed(callback=self.rebuild_scene_items)
         self._context.subscribe_selection_changed(callback=lambda item_id: self.sync_selection(item_id=item_id))
+        self._context.subscribe_layer_visibility_changed(
+            callback=lambda layer, visible: self.set_layer_visible(layer=layer, visible=visible)
+        )
         self.rebuild_scene_items()
 
     @property
@@ -60,6 +63,33 @@ class SceneGraphicsScene(QGraphicsScene):
         self._load_foreground_layer(path_str=scene_model.scenery.foreground_image, target_w=target_w, target_h=target_h)
         self._update_walkbox_item(scene_model=scene_model)
         self._update_hotspot_items(scene_model=scene_model)
+        self._sync_all_layer_visibilities()
+
+    def _sync_all_layer_visibilities(self) -> None:
+        """Apply current visibility states from DocumentContext to all layers."""
+        self.set_layer_visible(layer="background", visible=self._context.get_layer_visible(layer="background"))
+        self.set_layer_visible(layer="foreground", visible=self._context.get_layer_visible(layer="foreground"))
+        self.set_layer_visible(layer="walkbox", visible=self._context.get_layer_visible(layer="walkbox"))
+        self.set_layer_visible(layer="hotspots", visible=self._context.get_layer_visible(layer="hotspots"))
+
+    def set_layer_visible(self, *, layer: str, visible: bool) -> None:
+        """Toggle visibility of a scene layer.
+
+        Args:
+            layer: Name of layer ('background', 'foreground', 'walkbox', 'hotspots').
+            visible: Whether the layer is visible.
+        """
+        canonical_layer = layer.lower()
+        if canonical_layer == "background":
+            self._bg_item.setVisible(visible)
+        elif canonical_layer == "foreground":
+            self._fg_item.setVisible(visible)
+        elif canonical_layer == "walkbox":
+            if self._walkbox_item is not None:
+                self._walkbox_item.setVisible(visible)
+        elif canonical_layer in ("hotspots", "hotspots_group"):
+            for item in self._hotspot_items.values():
+                item.setVisible(visible)
 
     def _resolve_scaled_pixmap(self, *, path_str: str | None, target_w: int, target_h: int) -> QPixmap:
         """Resolve and scale an image asset to the target dimensions."""

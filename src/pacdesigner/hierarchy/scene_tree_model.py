@@ -69,10 +69,33 @@ class SceneTreeModel(QAbstractItemModel):
         scenery_node = TreeNode(title="Scenery", item_id="scenery")
         bg_name = scene.scenery.background_image or "None"
         scenery_node.add_child(child=TreeNode(title=f"Background: {bg_name}", item_id="background"))
+        fg_name = scene.scenery.foreground_image or "(None)"
+        scenery_node.add_child(child=TreeNode(title=f"Foreground: {fg_name}", item_id="foreground"))
+
+        drawings_cnt = len(scene.scenery.drawings) if scene.scenery.drawings else 0
+        drawings_group = TreeNode(title=f"Drawings ({drawings_cnt})", item_id="drawings")
+        if scene.scenery.drawings:
+            for d in scene.scenery.drawings:
+                d_id = d.id or "Drawing"
+                drawings_group.add_child(child=TreeNode(title=f"Drawing: {d_id}", item_id=f"drawing_{d_id}"))
+        scenery_node.add_child(child=drawings_group)
         scene_node.add_child(child=scenery_node)
 
-        # Navigation node
-        nav_node = TreeNode(title="Navigation", item_id="navigation")
+        # Player & Navigation node
+        nav_node = TreeNode(title="Player & Navigation", item_id="navigation")
+        if scene.player.start_point:
+            sp = scene.player.start_point
+            nav_node.add_child(child=TreeNode(title=f"Start Point [{sp.x}, {sp.y}]", item_id="start_point"))
+
+        entrances = scene.player.entrances or {}
+        entrances_group = TreeNode(title=f"Entrances ({len(entrances)})", item_id="entrances")
+        for ent_id, ent in entrances.items():
+            ep = ent.position
+            entrances_group.add_child(
+                child=TreeNode(title=f"Entrance: {ent_id} [{ep.x}, {ep.y}]", item_id=f"entrance_{ent_id}")
+            )
+        nav_node.add_child(child=entrances_group)
+
         wb_vertices_cnt = len(scene.player.walkbox.vertices)
         nav_node.add_child(child=TreeNode(title=f"Walkbox ({wb_vertices_cnt} vertices)", item_id="walkbox"))
         scene_node.add_child(child=nav_node)
@@ -154,6 +177,20 @@ class SceneTreeModel(QAbstractItemModel):
         """Get column count."""
         return 1
 
+    TOGGLEABLE_LAYERS: frozenset[str] = frozenset({"background", "foreground", "walkbox", "hotspots_group", "drawings"})
+
+    @override
+    def flags(self, index: QModelIndex | QPersistentModelIndex) -> Qt.ItemFlag:
+        """Return item flags, adding ItemIsUserCheckable for toggleable layers."""
+        default_flags = super().flags(index)
+        if not isinstance(index, QModelIndex) or not index.isValid():
+            return default_flags
+
+        node: TreeNode = index.internalPointer()  # type: ignore[reportAssignmentType]
+        if node.item_id in self.TOGGLEABLE_LAYERS:
+            return default_flags | Qt.ItemFlag.ItemIsUserCheckable
+        return default_flags
+
     @override
     def data(
         self,
@@ -168,4 +205,33 @@ class SceneTreeModel(QAbstractItemModel):
             return node.title
         if role == Qt.ItemDataRole.UserRole:
             return node.item_id
+        if role == Qt.ItemDataRole.CheckStateRole and node.item_id in self.TOGGLEABLE_LAYERS:
+            layer_key = "hotspots" if node.item_id == "hotspots_group" else node.item_id
+            is_visible = self._context.get_layer_visible(layer=layer_key)
+            return Qt.CheckState.Checked if is_visible else Qt.CheckState.Unchecked
         return None
+
+    @override
+    def setData(
+        self,
+        index: QModelIndex | QPersistentModelIndex,
+        value: Any,
+        role: int = Qt.ItemDataRole.EditRole,
+    ) -> bool:
+        """Update data for index and role."""
+        if not isinstance(index, QModelIndex) or not index.isValid():
+            return False
+
+        node: TreeNode = index.internalPointer()  # type: ignore[reportAssignmentType]
+        if role == Qt.ItemDataRole.CheckStateRole and node.item_id in self.TOGGLEABLE_LAYERS:
+            layer_key = "hotspots" if node.item_id == "hotspots_group" else node.item_id
+            if isinstance(value, Qt.CheckState):
+                is_checked = value == Qt.CheckState.Checked
+            elif isinstance(value, int):
+                is_checked = value == Qt.CheckState.Checked.value
+            else:
+                is_checked = bool(value)
+            self._context.set_layer_visible(layer=layer_key, visible=is_checked)
+            self.dataChanged.emit(index, index, [Qt.ItemDataRole.CheckStateRole])
+            return True
+        return False

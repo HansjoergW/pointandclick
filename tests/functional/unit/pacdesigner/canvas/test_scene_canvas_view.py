@@ -175,3 +175,49 @@ def test_scene_graphics_scene_synchronization(qapp: object, tmp_path: object) ->
     assert ctx.scene.hotspots[0].polygon is not None
     assert ctx.scene.hotspots[0].polygon.vertices[0].x == 5.0
     assert ctx.scene.hotspots[0].polygon.vertices[0].y == 5.0
+
+
+def test_scene_graphics_scene_z_order_and_layer_visibility(qapp: object) -> None:
+    """Verify correct canvas Z-ordering and reactive layer visibility toggling."""
+    from pacframework.core.interactions.models import HotspotModel
+    from pacframework.core.navigation.geometry import Point, Polygon
+
+    ctx = DocumentContext()
+    ctx.scene.hotspots.append(
+        HotspotModel(
+            id="hs_door",
+            name="Door",
+            walk_to=Point(x=10, y=10),
+            polygon=Polygon(vertices=[Point(x=0, y=0), Point(x=10, y=0), Point(x=10, y=10)]),
+            actions={},
+        )
+    )
+    scene = SceneGraphicsScene(context=ctx)
+
+    # 1. Verify Z-Order relationships (Walkbox and Hotspots render over Foreground)
+    assert scene._bg_item.zValue() == 0.0
+    assert scene._fg_item.zValue() == 20.0
+    assert scene._walkbox_item is not None
+    assert scene._walkbox_item.zValue() == 30.0
+    assert scene._hotspot_items["hs_door"].zValue() == 40.0
+
+    # 2. Test Layer Visibility Toggling via DocumentContext
+    assert scene._fg_item.isVisible() is True
+    assert scene._walkbox_item.isVisible() is True
+    assert scene._hotspot_items["hs_door"].isVisible() is True
+
+    # Hide foreground
+    ctx.set_layer_visible(layer="foreground", visible=False)
+    assert scene._fg_item.isVisible() is False
+
+    # Hide walkbox
+    ctx.set_layer_visible(layer="walkbox", visible=False)
+    assert scene._walkbox_item.isVisible() is False
+
+    # Hide hotspots
+    ctx.set_layer_visible(layer="hotspots", visible=False)
+    assert scene._hotspot_items["hs_door"].isVisible() is False
+
+    # Restore visibility
+    ctx.set_layer_visible(layer="foreground", visible=True)
+    assert scene._fg_item.isVisible() is True
