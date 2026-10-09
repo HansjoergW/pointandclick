@@ -46,7 +46,11 @@ class PositionalCallChecker(ast.NodeVisitor):
             return
 
         # Check if method call starts with an allowed method prefix (e.g. 'set', 'add', etc.)
-        if func_name and self.config.allowed_method_prefixes and func_name.startswith(self.config.allowed_method_prefixes):
+        if (
+            func_name
+            and self.config.allowed_method_prefixes
+            and func_name.startswith(self.config.allowed_method_prefixes)
+        ):
             self.generic_visit(node)
             return
 
@@ -121,4 +125,3 @@ domain_service.execute_action(1, 2)
     checker_invalid.visit(tree_invalid)
     assert len(checker_invalid.errors) == 1
     assert "execute_action" in checker_invalid.errors[0]
-

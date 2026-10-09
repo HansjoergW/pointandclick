@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-09T09:19:35.081881+00:00",
+  "generated_at": "2026-10-09T09:19:58.178294+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -232,7 +232,7 @@
     "tests/compliance/code/test_keyword_only_calls.py": {
       "summary": "Compliance tests for keyword-only argument invocations across the codebase.",
       "category": "compliance",
-      "hash": "sha256:4ed1ba45a3b73b74dae496364588fce5d4fc2b0876b067e53d65f2eab2eac95c",
+      "hash": "sha256:9d8061ba1bbf5d4b779fa9266da557b8e215fe911aed9dce9faeb7183b1eddce",
       "compliance_rules": [
         "CDE-PYT-007-C-02"
       ],
