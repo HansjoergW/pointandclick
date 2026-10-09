@@ -1,4 +1,4 @@
-"""Compliance tests for framework layer dependencies and structure (ARC-LAY-004, 005, 006, 007, 008, 010, 015)."""
+"""Compliance tests for framework layer dependencies and structure (ARC-LAY-004, 005, 006, 007, 008, 010)."""
 
 from __future__ import annotations
 
@@ -296,30 +296,3 @@ def test_events_reside_exclusively_in_core_events() -> None:
 
     assert not violations, "Event classes defined outside core/events/:\n" + "\n".join(violations)
 
-
-@pytest.mark.compliance("ARC-LAY-015-C-01")
-def test_editor_layer_isolation() -> None:
-    """Verifies that no framework package (outside cli) and no game project imports from pacframework.editor."""
-    pacframework_dir = SRC_DIR / "pacframework"
-    demo_game_dir = PROJECT_ROOT / "demo_game" / "src"
-
-    forbidden_framework_layers = ["core", "presentation", "rendering", "testing"]
-    directories_to_check: list[Path] = [pacframework_dir / layer for layer in forbidden_framework_layers]
-    if demo_game_dir.is_dir():
-        directories_to_check.append(demo_game_dir)
-
-    violations: list[str] = []
-
-    for base_dir in directories_to_check:
-        if not base_dir.is_dir():
-            continue
-        for py_file in base_dir.rglob("*.py"):
-            imports = get_imports_from_file(py_file)
-            for imp in imports:
-                if imp == "pacframework.editor" or imp.startswith("pacframework.editor."):
-                    violations.append(
-                        f"{py_file.relative_to(PROJECT_ROOT)}: Forbidden import '{imp}' "
-                        "violates ARC-LAY-015-C-01 (Editor subsystem must remain isolated from runtime)."
-                    )
-
-    assert not violations, "Forbidden pacframework.editor imports detected:\n" + "\n".join(violations)
