@@ -209,3 +209,40 @@ def test_no_dynamic_importlib_in_production_code() -> None:
         violations.extend(visitor.violations)
 
     assert not violations, "Dynamic module loader / importlib usage found in production code:\n" + "\n".join(violations)
+
+
+class SetattrVisitor(ast.NodeVisitor):
+    """Scans for object.__setattr__ and direct __setattr__ calls forbidden by CDE-PYT-020."""
+
+    def __init__(self, filepath: Path) -> None:
+        self.filepath = filepath
+        self.violations: list[str] = []
+
+    def visit_Call(self, node: ast.Call) -> None:
+        # Check for object.__setattr__(...) or expr.__setattr__(...)
+        if isinstance(node.func, ast.Attribute) and node.func.attr == "__setattr__":
+            if isinstance(node.func.value, ast.Name) and node.func.value.id == "object":
+                self.violations.append(
+                    f"{self.filepath}:{node.lineno} Call to 'object.__setattr__' forbidden by CDE-PYT-020."
+                )
+            else:
+                self.violations.append(
+                    f"{self.filepath}:{node.lineno} Direct call to '__setattr__' forbidden by CDE-PYT-020."
+                )
+        self.generic_visit(node)
+
+
+@pytest.mark.compliance(rule="CDE-PYT-020", check="CDE-PYT-020-C-01")
+def test_no_object_setattr_in_production_code() -> None:
+    """Verifies production code in src/ contains zero object.__setattr__ or __setattr__ calls."""
+    violations: list[str] = []
+    for py_file in SRC_DIR.rglob("*.py"):
+        try:
+            tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+        except SyntaxError:
+            continue
+        visitor = SetattrVisitor(filepath=py_file.relative_to(PROJECT_ROOT))
+        visitor.visit(tree)
+        violations.extend(visitor.violations)
+
+    assert not violations, "Runtime __setattr__ or object.__setattr__ mutation found in src/:\n" + "\n".join(violations)

@@ -94,11 +94,12 @@ The goal of this task is to prevent this architectural anti-pattern on three lev
   - [MODIFY] `docs/engineering/guidelines/code/python_coding_guideline.md` (Added rule CDE-PYT-020 and checklist CDE-PYT-020-C-01)
 
 #### Test Code Changes
-- [ ] **Compliance Tests**
-  - [MODIFY] `tests/compliance/code/test_python_ast_rules.py`
+- [x] **Compliance Tests**
+  - [MODIFY] `tests/compliance/code/test_python_ast_rules.py` (Added SetattrVisitor and test_no_object_setattr_in_production_code for CDE-PYT-020)
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Updated `.agents/AGENTS.md`, `task_template.md`, and added `CDE-PYT-020` in `python_coding_guideline.md`.
+- **WP2 Completed:** Implemented `SetattrVisitor` and `@pytest.mark.compliance(rule="CDE-PYT-020", check="CDE-PYT-020-C-01") def test_no_object_setattr_in_production_code() -> None` in `tests/compliance/code/test_python_ast_rules.py`. Verified via targeted pytest (6 passed) and preflight static check passed (Ruff + Pyright).
 
 ---
 
