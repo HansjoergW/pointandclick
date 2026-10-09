@@ -11,14 +11,10 @@ next steps:
 
 - übersicht harness optimierungen erstellen, als Tabelle
 
-- neuer editor
-  - hotspots/walkbox sind noch upside down gezeichnet
-  - anzahl testzeilen in task 160 sind falsch, dadiese am falschen ort leigen
-
 - refactor run_qa -> ist langsam etwas gross und unaufgeräumt
 
 - module übersicht (grafisch) muss angepasst werden
-- editor wohl besser entfernen
+
 
 Sonst:
 
