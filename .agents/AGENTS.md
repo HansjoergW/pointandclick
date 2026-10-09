@@ -205,6 +205,7 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 
 ### Defensive Programming & Object Contracts
 - **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- **No Runtime Event/Domain Mutation (`object.__setattr__`):** Production code under `src/` must never mutate immutable `frozen=True` dataclasses or domain events at runtime using `object.__setattr__`, `__setattr__`, or monkey-patching. Engine behaviors and overrides must be modeled declaratively (via config flags, builder options, or coordinator protocols) specified upfront during design freeze.
 - **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
 - **Callable Introspections:** Standard Python callable introspection (e.g. `__name__` for logging/debugging) must use explicit typing or standard helper functions rather than masking missing attributes.
 

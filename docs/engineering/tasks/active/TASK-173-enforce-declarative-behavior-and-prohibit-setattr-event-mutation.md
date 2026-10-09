@@ -2,7 +2,7 @@
 id: TASK-173
 title: enforce-declarative-behavior-and-prohibit-setattr-event-mutation
 type: task
-status: planned
+status: IN_PROGRESS
 task_type: HARNESS_OPTIMIZATION
 description: "Enforce declarative engine behavior overrides, update AGENTS.md guardrails against runtime event mutation, and introduce AST compliance check prohibiting object.__setattr__ in production code."
 tags: [task, harness_optimization, compliance, ast, agents-constitution, immutability, architecture]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, compliance, ast, agents-constitution, immutab
 # TASK-173: Enforce Declarative Behavior and Prohibit Runtime Event Mutation
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Constitution: [.agents/AGENTS.md](../../../../.agents/AGENTS.md)
@@ -51,20 +51,31 @@ The goal of this task is to prevent this architectural anti-pattern on three lev
 - [ ] Full QA gate (`run_qa.py`) passes 100%.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-- **Target Files:**
-  - `.agents/AGENTS.md`
-  - `docs/engineering/tasks/task_template.md`
-  - `tests/compliance/code/test_python_ast_rules.py`
-  - `docs/engineering/guidelines/code/python_coding_guideline.md`
+- **Target Files & Current Line Counts:**
+  - `.agents/AGENTS.md` (268 lines, guideline & constitution)
+  - `docs/engineering/tasks/task_template.md` (155 lines, template)
+  - `docs/engineering/guidelines/code/python_coding_guideline.md` (591 lines, markdown documentation)
+  - `tests/compliance/code/test_python_ast_rules.py` (212 lines, will reach ~245 lines; well below the 400 LOC ceiling)
 - **Work Packages:**
   - **WP1: Update Constitution & Guidelines**
-    - Add rule to `.agents/AGENTS.md` under Section 6 (Code Style & Quality / Defensive Programming & Object Contracts).
-    - Add corresponding guideline rule in `python_coding_guideline.md` (e.g. `CDE-PYT-020: Prohibit Runtime Mutation of Frozen Domain Objects`).
-    - Update `task_template.md` Section I.3 guidance.
+    - In [.agents/AGENTS.md](../../../../.agents/AGENTS.md) under Section 6 (*Defensive Programming & Object Contracts*), add:
+      - **No Runtime Event/Domain Mutation (`object.__setattr__`):** Production code under `src/` must never mutate immutable `frozen=True` dataclasses or domain events at runtime using `object.__setattr__`, `__setattr__`, or monkey-patching. Engine behaviors and overrides must be modeled declaratively (via config flags, builder options, or coordinator protocols) specified upfront during design freeze.
+    - In [docs/engineering/guidelines/code/python_coding_guideline.md](../../guidelines/code/python_coding_guideline.md), add rule:
+      - `CDE-PYT-020 Prohibit Runtime Mutation of Frozen Domain Objects and Events`
+      - Checklist item: `CDE-PYT-020-C-01` | Verify production code under `src/` contains zero calls to `object.__setattr__` or `__setattr__`. | Test | `tests/compliance/code/test_python_ast_rules.py::test_no_object_setattr_in_production_code`
+    - In [docs/engineering/tasks/task_template.md](../../tasks/task_template.md) under Section I.3 (*Architecture & Design Specification*), add guidance:
+      - When suppressing or altering standard engine behaviors (e.g., audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) in the design freeze instead of relying on runtime monkey-patching or event mutation.
   - **WP2: Implement Automated AST Compliance Check**
-    - Add AST visitor rule in `test_python_ast_rules.py` detecting `object.__setattr__` and `__setattr__` calls in `src/`.
+    - In `tests/compliance/code/test_python_ast_rules.py`:
+      - Implement `SetattrVisitor(ast.NodeVisitor)` scanning for:
+        - `ast.Call` where `func` is `object.__setattr__` (attribute `__setattr__` on Name `object`).
+        - `ast.Call` where `func` is attribute `__setattr__` on any expression (excluding `def __setattr__` method definitions).
+      - Add test function `@pytest.mark.compliance(rule="CDE-PYT-020", check="CDE-PYT-020-C-01") def test_no_object_setattr_in_production_code() -> None:`.
+      - Iterate over all Python files in `SRC_DIR.rglob("*.py")` and assert violations list is empty.
   - **WP3: Quality Gate & Verification**
-    - Run targeted tests and full QA suite (`run_qa.py`).
+    - Run targeted compliance test: `poetry run pytest tests/compliance/code/test_python_ast_rules.py`.
+    - Run fast preflight check: `poetry run python run_qa.py --preflight`.
+    - Run full QA gate: `poetry run python run_qa.py`.
 
 ---
 
@@ -77,17 +88,17 @@ The goal of this task is to prevent this architectural anti-pattern on three lev
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Constitution & Guidelines**
-  - [MODIFY] `.agents/AGENTS.md`
-  - [MODIFY] `docs/engineering/tasks/task_template.md`
-  - [MODIFY] `docs/engineering/guidelines/code/python_coding_guideline.md`
+- [x] **Component: Constitution & Guidelines**
+  - [MODIFY] `.agents/AGENTS.md` (Added rule against runtime event/domain mutation and object.__setattr__)
+  - [MODIFY] `docs/engineering/tasks/task_template.md` (Added declarative override specification guidance in Section I.3)
+  - [MODIFY] `docs/engineering/guidelines/code/python_coding_guideline.md` (Added rule CDE-PYT-020 and checklist CDE-PYT-020-C-01)
 
 #### Test Code Changes
 - [ ] **Compliance Tests**
   - [MODIFY] `tests/compliance/code/test_python_ast_rules.py`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 Completed:** Updated `.agents/AGENTS.md`, `task_template.md`, and added `CDE-PYT-020` in `python_coding_guideline.md`.
 
 ---
 
