@@ -2,16 +2,16 @@
 id: TASK-174
 title: scene-designer-phase2-fixes-preview-crash-variables-and-layer-visibility
 type: task
-status: VALIDATING
+status: COMPLETED
 task_type: BUG_FIX
-description: "Fix engine preview window crash, scan ink story variables and items for preview configuration, complete scene tree hierarchy (foreground, drawings) with layer visibility toggles via DocumentContext, and fix canvas z-ordering."
+description: "Fix engine preview window crash, scan ink story variables and items for preview configuration, complete scene tree hierarchy (foreground, drawings) with layer visibility toggles via DocumentContext, fix canvas z-ordering, player spawn position and facing application, Ink variables runtime injection, and dialog configuration persistence."
 tags: [task, bug_fix, pacdesigner, preview, ink, hierarchy, canvas, z-order, document-context]
 ---
 
 # TASK-174: Scene Designer Phase 2 Fixes: Preview Crash, Variables/Items Extraction, Layer Visibility & Z-Ordering
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [docs/product/requirements/REQ-007-scene-designer-mvp.md](../../../product/requirements/REQ-007-scene-designer-mvp.md)
@@ -43,7 +43,9 @@ Address and fix several critical defects and functional gaps discovered during S
 3. **Ink Story Variable Extraction:** Automatically discover and populate story variables in `RunConfigurationDialog` by inspecting compiled Ink story JSON (`main_story.json`) and scene knot/action references, instead of starting with an empty table.
 4. **Complete Scene Tree Hierarchy:** Represent all scene YAML components (Scenery Background, Foreground, Drawings/Sprites, Player/Walkbox, Entrances, Hotspots) in `SceneTreeModel`.
 5. **Layer Visibility State in DocumentContext (Option B):** Track layer visibility flags (`background`, `foreground`, `walkbox`, `hotspots`, `drawings`) directly in `DocumentContext` as reactive state with change notifications, allowing tree view checkboxes (and future toolbar toggles) to synchronize immediately with `SceneGraphicsScene`.
-6. **Canvas Z-Ordering Fix:** Walkbox lines and Hotspot debug overlays must render on top of the Foreground image layer so they remain visible when the foreground is enabled.
+7. **Player Spawn Position & Facing:** Resolve player coordinates from selected entrance or scene `player.start_point` so the player spawns correctly within the walkbox rather than defaulting to generic `(100, 100)`.
+8. **Ink Story Variable Injection:** Explicitly inject custom narrative variables into `ink_runner` during preview setup so state flags like `knows_key_location: true` directly affect story dialogue and NPCs.
+9. **Run Configuration Dialog State Persistence:** Preserve `PreviewConfigModel` across dialog sessions in `PreviewActionsCoordinator` so author modifications are not lost when reopening the configuration dialog.
 
 ### 2. Functional & Technical Acceptance Criteria
 - [x] **AC1 (Preview Window Stability):** `launch_preview_window` runs without `AttributeError` on `_background_color`. The Arcade preview window initializes `gameplay_view.background_color = arcade.color.BLACK` and remains playable until closed.
@@ -59,6 +61,9 @@ Address and fix several critical defects and functional gaps discovered during S
   - `SceneGraphicsScene` subscribes to layer visibility changes and immediately updates item visibility (`setVisible()`).
 - [x] **AC6 (Overlay Z-Ordering):** Walkbox and Hotspots have higher Z-values than the Foreground pixmap:
   - Background = 0.0, Drawings = 10.0, Foreground = 20.0, Walkbox = 30.0, Hotspots = 40.0, Vertex/Control Handles = 50.0.
+- [x] **AC8 (Spawn Position & Facing Application):** Preview correctly spawns the player at the scene `start_point` or chosen entrance coordinates and applies the configured facing direction without being overwritten by scene loading defaults.
+- [x] **AC9 (Ink Story Variable Injection):** Narrative variables passed via `PreviewConfigModel` are injected directly into `ink_runner.set_variable(...)` during preview setup.
+- [x] **AC10 (Run Configuration Persistence):** Reopening `RunConfigurationDialog` preserves and pre-populates previously configured values (entrance, facing, checked items, variables, preview options).
 - [x] **AC7 (Verification):** All existing and new tests pass `run_qa.py` (100% green).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -97,6 +102,23 @@ Address and fix several critical defects and functional gaps discovered during S
       - Helper `extract_story_variables(*, story_file: Path | None, scene_model: SceneModel | None) -> dict[str, Any]` scanning compiled Ink JSON `global decl` and knot/variable references in scene hotspot actions.
       - Populate `_vars_table` in `RunConfigurationDialog` with detected variables and boolean toggles/values.
       - Enhance `_populate_items` to check both `project_root / "assets" / "data" / "items.json"` and demo game fallbacks.
+  - **WP6: Player Spawn Coordinates, Facing & Ink Variable Runtime Injection**
+    - Source:
+      - `src/pacdesigner/preview/run_dialog.py`
+      - `src/pacdesigner/preview/state_builder.py`
+      - `src/pacframework/presentation/preview_bootstrap.py`
+    - Tests: `tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py`, `tests/functional/unit/pacdesigner/preview/test_run_dialog.py`
+    - Design:
+      - In `run_dialog.py`: resolve `spawn_position` from `scene.player.entrances[selected_entrance].position` if entrance is chosen, or `scene.player.start_point` if default.
+      - In `preview_bootstrap.py`: ensure coordinates and facing are restored and `ink_runner.set_variable(...)` is invoked for each entry in `state_payload.custom_data.get("narrative_variables")` or payload.
+  - **WP7: Run Configuration Dialog Persistence Across Sessions**
+    - Source:
+      - `src/pacdesigner/preview/run_dialog.py`
+      - `src/pacdesigner/app/preview_actions_coordinator.py`
+    - Tests: `tests/functional/unit/pacdesigner/preview/test_run_dialog.py`
+    - Design:
+      - `RunConfigurationDialog` accepts `initial_config: PreviewConfigModel | None` to pre-select saved entrance, facing, checked items, and variable values.
+      - `PreviewActionsCoordinator.action_open_run_config` passes `self._preview_config` to dialog.
   - **WP5: Full Verification & QA Gate**
     - Command: `poetry run python run_qa.py`
 
@@ -139,6 +161,8 @@ Address and fix several critical defects and functional gaps discovered during S
 - **WP2 Completed:** Added reactive layer visibility to `DocumentContext` (Option B); realigned Z-values in `SceneGraphicsScene`, `WalkboxGraphicsItem`, and `HotspotGraphicsItem`; verified with `test_scene_canvas_view.py`.
 - **WP3 Completed:** Completed `SceneTreeModel` hierarchy to include Background, Foreground, Drawings, Start Point, Entrances, Walkbox, and Hotspots; added `ItemIsUserCheckable` layer toggles wired to `DocumentContext`; verified with `test_scene_tree_model.py`.
 - **WP4 Completed:** Implemented `variable_extractor.py` (<150 LOC) with 93% test coverage; wired story variable and items catalog auto-population into `RunConfigurationDialog`; verified with `test_variable_extractor.py` and `test_run_dialog.py`.
+- **WP6 Completed:** Implemented player spawn coordinates calculation (from selected entrance or scene `player.start_point`), player facing orientation, and explicit narrative variable runtime injection via `ink_runner.set_variable` in `preview_bootstrap.py` and `state_builder.py`; verified with `test_preview_bootstrap.py`.
+- **WP7 Completed:** Persisted preview configuration in `PreviewActionsCoordinator` and restored all parameters (entrance, facing, checked items, variables table, options) when reopening `RunConfigurationDialog`; verified with `test_run_dialog.py`.
 - **WP5 Completed:** Verified entire project verification suite (`run_qa.py`) 100% green across all static, functional, compliance, script, and demo game checks.
 
 ---
@@ -188,21 +212,46 @@ Address and fix several critical defects and functional gaps discovered during S
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 26 user turns / 626 agent steps
+- **Phases (Tools & Turns):** Prep: 86 tools (5 user turns) | Impl: 489 tools (21 user turns)
+- **Orientation Overhead:** Impl Orient: 1 calls (before first code edit) | Prep Orient: 86 calls
+- **Total Tool Invocations:** 575
+- **Top Tools:** `view_file`: 242 (42.1%), `run_command`: 163 (28.3%), `replace_file_content`: 81 (14.1%), `schedule`: 27 (4.7%), `write_to_file`: 22 (3.8%)
+- **Code Churn:** +2084 / -901 lines (Net: +1183, Total: 2985 across 34 files)
+- **Read-to-Write Ratio:** 3.50 | **AST-to-View Ratio:** 0.18 | **Targeted Inspection Ratio:** 0.19
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `preview_bootstrap.py` (20 views): `c:/ieu/projects/pointAndClick/src/pacframework/presentation/preview_bootstrap.py`
+  - `main_window.py` (11 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py`
+  - `test_preview.py` (11 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/cli/commands/test_preview.py`
+  - `game_config.py` (8 views): `c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py`
+  - `run_dialog.py` (8 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/preview/run_dialog.py`
+  - `test_preview_actions_coordinator.py` (8 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py`
+  - `pyproject.toml` (8 views): `c:/ieu/projects/pointAndClick/pyproject.toml`
+  - `scene.py` (8 views): `c:/ieu/projects/pointAndClick/src/pacframework/core/events/scene.py`
+  - `task_template.md` (6 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md`
+  - `subprocess_runner.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/preview/subprocess_runner.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Direct view_file calls on 'code_index.json' detected (1x). Use 'inspect_ast.py find <symbol>' instead of reading raw index JSON files.
+- 💡 Frequent file inspection (20x on 'preview_bootstrap.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (11x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (11x on 'test_preview.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'game_config.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'run_dialog.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'test_preview_actions_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'task_template.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'subprocess_runner.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Multiple failed commands detected (36 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (20 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip conversation log folder to `TASK-174-logs.zip`.

@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **145** (Chronologically sorted by completion date)
+Total Tasks Tracked: **146** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-10-09 | `TASK-174` | scene-designer-phase2-fixes-preview-c... | 1291 (26/626) | 575 (86/489) | 1 | +2084 | -901 | +1183 | 3.5:1 | 20 | 172 (19504) | 157 (13536) | `73453f7` |
 | 2026-10-09 | `TASK-173` | enforce-declarative-behavior-and-proh... | 189 (5/92) | 84 (35/49) | 13 | +209 | -110 | +99 | 4.0:1 | 2 | 171 (19121) | 156 (13288) | `e40b322` |
 | 2026-10-09 | `TASK-177` | remove-legacy-arcade-scene-editor-sub... | 261 (5/129) | 122 (66/56) | 4 | +135 | -173 | -38 | 5.8:1 | 3 | 171 (19121) | 156 (13288) | `a69692c` |
 | 2026-10-09 | `TASK-172` | optimize-keyword-only-compliance-whit... | 221 (7/107) | 93 (33/60) | 6 | +254 | -197 | +57 | 3.4:1 | 4 | 206 (23845) | 186 (15714) | `b03bb38` |

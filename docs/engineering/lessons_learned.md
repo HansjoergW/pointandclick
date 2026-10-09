@@ -81,8 +81,8 @@ tags: [lessons-learned, retrospective, efficiency, engineering]
     ```
 
 ### LL-IMP-004: Direct Target Module Invocations in Unit Tests
-- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-172
-- **Tasks:** TASK-171, TASK-175, TASK-172
+- **Status:** [ESCALATE] | **Occurrences:** 4 | **Last Seen:** TASK-174
+- **Tasks:** TASK-171, TASK-175, TASK-172, TASK-174
 - **Summary:** Unit tests complying with `CDE-TST-004-C-01` (target module import rule) that test solely through higher-level facades (such as `cli` or `MainWindow`) do not actively reference the imported target symbols. Running `run_qa.py` triggers `ruff check --fix`, which prunes the imports as unused (`F401`), immediately breaking compliance checks on subsequent runs in an iterative loop.
 - **Actionable Rule:** When authoring unit tests, always explicitly invoke, instantiate, or type-assert the target class or function directly (e.g. `assert isinstance(coord, PreviewActionsCoordinator)`, `runner.invoke(target_cmd, ...)`). Never leave imported target symbols unreferenced in the test body.
 - **Examples:**
@@ -104,8 +104,8 @@ tags: [lessons-learned, retrospective, efficiency, engineering]
     ```
 
 ### LL-IMP-005: Declarative Engine Configuration Over Runtime Event Mutation
-- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-173
-- **Tasks:** TASK-171, TASK-173
+- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-174
+- **Tasks:** TASK-171, TASK-173, TASK-174
 - **Summary:** Intercepting or suppressing core engine behavior (e.g. room transitions during scene preview) by mutating `frozen=True` dataclass event instances via `object.__setattr__` or subscription priority hacks breaks domain immutability and causes runtime fragility.
 - **Actionable Rule:** Expose declarative configuration flags on the engine configuration models (`GameplayConfig`, `AssetConfig`) and enforce them centrally in domain coordinators (`SceneTransitionCoordinator`), rather than mutating events in transit.
 - **Examples:**
