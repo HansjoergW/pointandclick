@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-09T09:41:24.295317+00:00",
+  "generated_at": "2026-10-09T10:12:18.834168+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1101,7 +1101,7 @@
     "src/pacframework/presentation/preview_bootstrap.py": {
       "summary": "Preview bootstrap helper configuring and launching Arcade window for preview mode.",
       "layer": "presentation",
-      "hash": "sha256:c52c52a3af0d64c5e6b7ed17bc471bdb9ef3f2a53a7baaa059ba2dff0a61a05c",
+      "hash": "sha256:e119ce330eecd7c848197938803dfd81186f08a2e1e7e81caaf8b7d11687bfdf",
       "symbols": [
         "create_preview_environment",
         "launch_preview_window"
@@ -1281,7 +1281,7 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:8570691c6eea854ef779456d6fdb2130ae3200613a1f57fdbd2f463ed0612a57",
+      "hash": "sha256:06943ea8382687e2e3eb6df93dd704cd908a1abc1d83147becc03c87991cc908",
       "symbols": [
         "PACGameplayView"
       ]

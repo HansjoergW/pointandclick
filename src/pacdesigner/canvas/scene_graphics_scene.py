@@ -91,7 +91,6 @@ class SceneGraphicsScene(QGraphicsScene):
             for item in self._hotspot_items.values():
                 item.setVisible(visible)
 
-
     def _resolve_scaled_pixmap(self, *, path_str: str | None, target_w: int, target_h: int) -> QPixmap:
         """Resolve and scale an image asset to the target dimensions."""
         if not path_str:

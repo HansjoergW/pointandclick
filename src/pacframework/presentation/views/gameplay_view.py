@@ -276,7 +276,13 @@ class PACGameplayView(arcade.View):
         color_normalized: arcade.types.RGBANormalized | None = None,
         viewport: tuple[int, int, int, int] | None = None,
     ) -> None:
-        """Clear the window if window is attached, otherwise safe-noop for headless tests."""
+        """Clear the window if window is attached, otherwise safe-noop for headless tests.
+
+        Args:
+            color: Optional background color override.
+            color_normalized: Optional normalized color override tuple.
+            viewport: Optional viewport rectangle bounds.
+        """
         if self.window is not None:
             super().clear(color=color, color_normalized=color_normalized, viewport=viewport)
 

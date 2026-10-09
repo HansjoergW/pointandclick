@@ -84,3 +84,31 @@ def test_extract_story_variables_from_scene_hotspots(tmp_path: Path) -> None:
     assert "open_safe_knot" in vars_found
     assert "examine_safe" in vars_found
     assert vars_found["open_safe_knot"] is False
+
+
+def test_extract_story_variables_from_ink_source(tmp_path: Path) -> None:
+    """Verify VAR declarations extraction from .ink script file."""
+    story_dir = tmp_path / "assets" / "story"
+    story_dir.mkdir(parents=True, exist_ok=True)
+    ink_file = story_dir / "story.ink"
+    ink_file.write_text(
+        "VAR has_key = false\nVAR counter = 10\nVAR is_open = true\nVAR flag_only\n",
+        encoding="utf-8",
+    )
+
+    vars_found = extract_story_variables(story_file=ink_file)
+    assert vars_found["has_key"] is False
+    assert vars_found["counter"] == 10
+    assert vars_found["is_open"] is True
+    assert vars_found["flag_only"] is False
+
+
+def test_discover_item_catalog_missing_or_corrupt(tmp_path: Path) -> None:
+    """Verify discover_item_catalog gracefully handles corrupt and missing paths."""
+    assert discover_item_catalog(project_root=None) == {}
+
+    # Corrupt items.json
+    items_dir = tmp_path / "assets" / "data"
+    items_dir.mkdir(parents=True, exist_ok=True)
+    (items_dir / "items.json").write_text("invalid json", encoding="utf-8")
+    assert discover_item_catalog(project_root=tmp_path) == {}

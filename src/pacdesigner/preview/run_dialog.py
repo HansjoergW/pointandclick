@@ -1,6 +1,5 @@
 """Dialog allowing authors to configure preview launch parameters and simulation state."""
 
-import json
 from pathlib import Path
 from typing import Any
 

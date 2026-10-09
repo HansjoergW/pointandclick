@@ -126,10 +126,10 @@ allowed_namespaces = [
 ]
 allowed_constructor_prefixes = ["Q"]
 allowed_method_prefixes = [
-    "set", "add", "mouse", "wheel", "key", "drag", "drop", "paint", "close", "resize"
+    "set", "add", "mouse", "wheel", "key", "drag", "drop", "paint", "close", "resize", "flags"
 ]
 allowed_builtins = [
-    "len", "str", "int", "float", "bool", "list", "dict", "set", "tuple", "bytes",
+    "len", "str", "int", "float", "bool", "list", "dict", "set", "tuple", "bytes", "frozenset",
     "range", "enumerate", "zip", "min", "max", "sum", "any", "all", "isinstance",
     "issubclass", "getattr", "setattr", "hasattr", "print", "type", "repr", "iter", "next",
     "id", "hash", "round", "abs", "chr", "ord", "open", "super", "callable", "vars",

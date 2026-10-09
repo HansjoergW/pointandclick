@@ -2,16 +2,16 @@
 id: TASK-174
 title: scene-designer-phase2-fixes-preview-crash-variables-and-layer-visibility
 type: task
-status: planned
+status: VALIDATING
 task_type: BUG_FIX
-description: "Fix engine preview window crash, scan ink story variables and items for preview configuration, complete scene tree hierarchy (foreground, drawings) with layer visibility toggles, and fix canvas z-ordering."
-tags: [task, bug_fix, pacdesigner, preview, ink, hierarchy, canvas, z-order]
+description: "Fix engine preview window crash, scan ink story variables and items for preview configuration, complete scene tree hierarchy (foreground, drawings) with layer visibility toggles via DocumentContext, and fix canvas z-ordering."
+tags: [task, bug_fix, pacdesigner, preview, ink, hierarchy, canvas, z-order, document-context]
 ---
 
 # TASK-174: Scene Designer Phase 2 Fixes: Preview Crash, Variables/Items Extraction, Layer Visibility & Z-Ordering
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** VALIDATING
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [docs/product/requirements/REQ-007-scene-designer-mvp.md](../../../product/requirements/REQ-007-scene-designer-mvp.md)
@@ -39,58 +39,64 @@ tags: [task, bug_fix, pacdesigner, preview, ink, hierarchy, canvas, z-order]
 ### 1. Goal
 Address and fix several critical defects and functional gaps discovered during Scene Designer Phase 2 interactive testing:
 1. **Preview Crash on Startup:** `pac preview` / `SubprocessPreviewRunner` crashes on window draw because `PACGameplayView` in `PreviewWindow` does not have its `_background_color` initialized (`AttributeError: 'PACGameplayView' object has no attribute '_background_color'`).
-2. **Item Checklist Population:** The initial inventory list in `RunConfigurationDialog` remains empty when project root is configured differently or items file isn't loaded properly; it should display all available items from `items.json` as checkable entries.
+2. **Item Checklist Population:** The initial inventory list in `RunConfigurationDialog` remains empty when project root is configured differently or items file isn't loaded properly; it should display all available items from `items.json` as checkable entries with fallback path discovery.
 3. **Ink Story Variable Extraction:** Automatically discover and populate story variables in `RunConfigurationDialog` by inspecting compiled Ink story JSON (`main_story.json`) and scene knot/action references, instead of starting with an empty table.
-4. **Complete Scene Tree Hierarchy:** Represent all scene YAML components (Scenery Background, Foreground, Drawings/Sprites, Player/Walkbox, Hotspots) in `SceneTreeModel`.
-5. **Layer Visibility Toggles in Hierarchy Tree:** Support toggling visibility (Background, Foreground, Walkbox, Hotspots) directly in the tree hierarchy (e.g. eye icon / checkable state or action) with immediate canvas updates.
+4. **Complete Scene Tree Hierarchy:** Represent all scene YAML components (Scenery Background, Foreground, Drawings/Sprites, Player/Walkbox, Entrances, Hotspots) in `SceneTreeModel`.
+5. **Layer Visibility State in DocumentContext (Option B):** Track layer visibility flags (`background`, `foreground`, `walkbox`, `hotspots`, `drawings`) directly in `DocumentContext` as reactive state with change notifications, allowing tree view checkboxes (and future toolbar toggles) to synchronize immediately with `SceneGraphicsScene`.
 6. **Canvas Z-Ordering Fix:** Walkbox lines and Hotspot debug overlays must render on top of the Foreground image layer so they remain visible when the foreground is enabled.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC1 (Preview Window Stability):** `launch_preview_window` runs without `AttributeError` on `_background_color`. The Arcade preview window remains open and playable until manually closed by user.
-- [ ] **AC2 (Item Catalog Discovery):** `RunConfigurationDialog` locates items database (`assets/data/items.json`) through `DocumentContext.project_root` and presents all items with checkboxes.
-- [ ] **AC3 (Relevant Story Variables Extraction):** `RunConfigurationDialog` automatically scans `assets/story/*.json` (and `.ink` if present) to extract story variables (e.g. `global decl` in compiled JSON or knots used by the active scene) and pre-populates the narrative table with current/default values.
-- [ ] **AC4 (Complete Scene Tree Representation):** `SceneTreeModel` displays nodes for:
+- [x] **AC1 (Preview Window Stability):** `launch_preview_window` runs without `AttributeError` on `_background_color`. The Arcade preview window initializes `gameplay_view.background_color = arcade.color.BLACK` and remains playable until closed.
+- [x] **AC2 (Item Catalog Discovery):** `RunConfigurationDialog` locates items database (`assets/data/items.json`) through `DocumentContext.project_root` (and fallback checks) and presents all items with checkboxes.
+- [x] **AC3 (Relevant Story Variables Extraction):** `variable_extractor.py` scans `assets/story/*.json` (and `.ink` if present) to extract story variables (e.g. `global decl` in compiled JSON or knots used by the active scene) and pre-populates the narrative table with current/default values.
+- [x] **AC4 (Complete Scene Tree Representation):** `SceneTreeModel` displays nodes for:
   - Scenery: Background, Foreground (or "(None)"), Drawings / Animated Sprites.
-  - Player: Start Point, Walkbox, Entrances.
-  - Hotspots: All hotspot entities with IDs and names.
-- [ ] **AC5 (Layer Visibility Toggles):** Background, Foreground, Walkbox, and Hotspot layers can be toggled visible/invisible directly in the tree view (using Qt CheckState / Eye status) and immediately hide/show corresponding `QGraphicsItem`s in `SceneGraphicsScene`.
-- [ ] **AC6 (Overlay Z-Ordering):** Walkbox and Hotspots have higher Z-values than the Foreground pixmap (`_fg_item.zValue() < walkbox/hotspots`), ensuring guide lines and polygons are fully visible when foreground is active.
-- [ ] **AC7 (Verification):** All existing and new tests pass `run_qa.py` (100% green).
+  - Player / Navigation: Start Position, Entrances, Walkbox (`N` vertices).
+  - Hotspots: Hotspot group with count, individual hotspot nodes.
+- [x] **AC5 (Layer Visibility via DocumentContext - Option B):**
+  - `DocumentContext` maintains layer visibility state (`show_background: bool`, `show_foreground: bool`, `show_walkbox: bool`, `show_hotspots: bool`, `show_drawings: bool`) with `set_layer_visible(layer_name, visible)` and `subscribe_layer_visibility_changed`.
+  - `SceneTreeModel` exposes `Qt.ItemFlag.ItemIsUserCheckable` for layer nodes and synchronizes check state changes with `DocumentContext`.
+  - `SceneGraphicsScene` subscribes to layer visibility changes and immediately updates item visibility (`setVisible()`).
+- [x] **AC6 (Overlay Z-Ordering):** Walkbox and Hotspots have higher Z-values than the Foreground pixmap:
+  - Background = 0.0, Drawings = 10.0, Foreground = 20.0, Walkbox = 30.0, Hotspots = 40.0, Vertex/Control Handles = 50.0.
+- [x] **AC7 (Verification):** All existing and new tests pass `run_qa.py` (100% green).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Target Files & Work Packages:**
   - **WP1: Preview Engine Window Initialization Fix**
     - Source: `src/pacframework/presentation/preview_bootstrap.py`
     - Tests: `tests/functional/presentation/test_preview_bootstrap.py`
-    - Design: Initialize `gameplay_view.background_color = arcade.color.BLACK` (or pass to view constructor / initialize window attachment) so `PACGameplayView.clear()` succeeds without `AttributeError`.
-  - **WP2: Canvas Z-Ordering and Layer Visibility Support**
+    - Design: Explicitly set `gameplay_view.background_color = arcade.color.BLACK` in `create_preview_environment` or `PreviewWindow.__init__` so `PACGameplayView.clear()` executes safely.
+  - **WP2: Layer Visibility State in DocumentContext (Option B) & Canvas Z-Ordering**
     - Source: 
+      - `src/pacdesigner/state/document_context.py`
       - `src/pacdesigner/canvas/scene_graphics_scene.py`
       - `src/pacdesigner/canvas/items/walkbox_item.py`
       - `src/pacdesigner/canvas/items/hotspot_item.py`
-    - Tests: `tests/functional/designer/test_canvas_layers.py` (or existing `test_scene_graphics_scene.py`)
+    - Tests: `tests/functional/designer/test_document_context_layers.py`, `tests/functional/designer/test_scene_graphics_scene.py`
     - Design: 
-      - Z-Values: Background = 0.0, Drawings = 10.0, Foreground = 20.0, Walkbox = 30.0, Hotspots = 40.0, Vertex Handles = 50.0.
-      - Add visibility methods: `set_layer_visible(layer_name, visible: bool)`.
+      - Add layer visibility dict / properties to `DocumentContext`: `get_layer_visible(layer: str) -> bool`, `set_layer_visible(*, layer: str, visible: bool) -> None`, `subscribe_layer_visibility_changed(callback: Callable[[str, bool], None])`.
+      - In `SceneGraphicsScene`: Re-align Z-values: Background = 0.0, Drawings = 10.0, Foreground = 20.0, Walkbox = 30.0 (handles: 35.0), Hotspots = 40.0 (labels: 41.0).
+      - In `SceneGraphicsScene`: Subscribe to layer visibility changes to toggle `_bg_item`, `_fg_item`, `_walkbox_item`, and `_hotspot_items`.
   - **WP3: Scene Tree Model Completion and In-Tree Visibility Toggles**
     - Source:
       - `src/pacdesigner/hierarchy/scene_tree_model.py`
       - `src/pacdesigner/hierarchy/scene_tree_view.py`
     - Tests: `tests/functional/designer/test_scene_tree.py`
     - Design:
-      - Add tree nodes for Foreground and Drawings.
-      - Implement `Qt.ItemFlag.ItemIsUserCheckable` in `data()` / `setData()` for layer root nodes (Background, Foreground, Walkbox, Hotspots).
-      - On check state change, emit signal or notify `DocumentContext` / `SceneGraphicsScene` to update layer visibility.
+      - Add tree nodes for Foreground, Drawings, Entrances.
+      - Add `Qt.ItemFlag.ItemIsUserCheckable` in `flags()` for toggleable layer nodes (Background, Foreground, Walkbox, Hotspots).
+      - Return `Qt.CheckState.Checked` / `Unchecked` in `data()` for `Qt.ItemDataRole.CheckStateRole` querying `DocumentContext`.
+      - Implement `setData()` for `Qt.ItemDataRole.CheckStateRole` to update `DocumentContext.set_layer_visible(...)`.
   - **WP4: Item Catalog & Ink Story Variable Discovery**
     - Source:
-      - `src/pacdesigner/preview/variable_extractor.py` (new helper module, $<150$ LOC)
+      - `src/pacdesigner/preview/variable_extractor.py` (new helper module, $<120$ LOC)
       - `src/pacdesigner/preview/run_dialog.py`
     - Tests: `tests/functional/designer/test_variable_extractor.py`, `tests/functional/designer/test_run_dialog.py`
     - Design:
-      - Extract story variables from compiled Ink JSON (`"global decl"`) or `.ink` `VAR` declarations.
-      - Identify variables referenced in scene hotspot actions (e.g. knots in `actions.use: ink:<knot_name>`).
+      - Helper `extract_story_variables(*, story_file: Path | None, scene_model: SceneModel | None) -> dict[str, Any]` scanning compiled Ink JSON `global decl` and knot/variable references in scene hotspot actions.
       - Populate `_vars_table` in `RunConfigurationDialog` with detected variables and boolean toggles/values.
-      - Ensure `_populate_items` reliably resolves `items.json` via `project_root`.
+      - Enhance `_populate_items` to check both `project_root / "assets" / "data" / "items.json"` and demo game fallbacks.
   - **WP5: Full Verification & QA Gate**
     - Command: `poetry run python run_qa.py`
 
@@ -99,51 +105,82 @@ Address and fix several critical defects and functional gaps discovered during S
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: pacframework preview**
-  - [MODIFY] `src/pacframework/presentation/preview_bootstrap.py`
-- [ ] **Component: pacdesigner canvas**
-  - [MODIFY] `src/pacdesigner/canvas/scene_graphics_scene.py`
-  - [MODIFY] `src/pacdesigner/canvas/items/walkbox_item.py`
-  - [MODIFY] `src/pacdesigner/canvas/items/hotspot_item.py`
-- [ ] **Component: pacdesigner hierarchy**
-  - [MODIFY] `src/pacdesigner/hierarchy/scene_tree_model.py`
-  - [MODIFY] `src/pacdesigner/hierarchy/scene_tree_view.py`
-- [ ] **Component: pacdesigner preview**
-  - [NEW] `src/pacdesigner/preview/variable_extractor.py`
-  - [MODIFY] `src/pacdesigner/preview/run_dialog.py`
+- [x] **Component: pacframework preview**
+  - [MODIFY] `src/pacframework/presentation/preview_bootstrap.py` (explicit background_color init)
+  - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py` (headless-safe clear override and background_color init)
+- [x] **Component: pacdesigner state**
+  - [MODIFY] `src/pacdesigner/state/document_context.py` (layer visibility state, getters/setters, subscriptions)
+- [x] **Component: pacdesigner canvas**
+  - [MODIFY] `src/pacdesigner/canvas/scene_graphics_scene.py` (Z-values realignment, set_layer_visible subscription)
+  - [MODIFY] `src/pacdesigner/canvas/items/walkbox_item.py` (Z-values: polygon 30.0, handles 50.0)
+  - [MODIFY] `src/pacdesigner/canvas/items/hotspot_item.py` (Z-values: polygon 40.0, label 41.0)
+- [x] **Component: pacdesigner hierarchy**
+  - [MODIFY] `src/pacdesigner/hierarchy/scene_tree_model.py` (complete hierarchy, ItemIsUserCheckable flags, check state data/setData)
+- [x] **Component: pacdesigner preview**
+  - [NEW] `src/pacdesigner/preview/variable_extractor.py` (Ink JSON global decl and hotspot knot variable extractor)
+  - [MODIFY] `src/pacdesigner/preview/run_dialog.py` (auto-population of items catalog and story variables)
 
 #### Test Code Changes
-- [ ] **Unit & Functional Tests**
-  - [NEW/MODIFY] `tests/functional/presentation/test_preview_bootstrap.py`
-  - [NEW/MODIFY] `tests/functional/designer/test_canvas_layers.py`
-  - [NEW/MODIFY] `tests/functional/designer/test_scene_tree.py`
-  - [NEW/MODIFY] `tests/functional/designer/test_variable_extractor.py`
-  - [NEW/MODIFY] `tests/functional/designer/test_run_dialog.py`
+- [x] **Unit & Functional Tests**
+  - [MODIFY] `tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`
+  - [NEW] `tests/functional/unit/pacdesigner/preview/test_variable_extractor.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/preview/test_run_dialog.py`
 
 ### 3. Execution Log / Notes
-*(To be populated during task execution)*
+- **WP1 Completed:** Initialized `self.background_color = arcade.color.BLACK` on `PACGameplayView` and in `preview_bootstrap.py`; added headless-safe `clear()` override; verified with `test_preview_bootstrap.py`.
+- **WP2 Completed:** Added reactive layer visibility to `DocumentContext` (Option B); realigned Z-values in `SceneGraphicsScene`, `WalkboxGraphicsItem`, and `HotspotGraphicsItem`; verified with `test_scene_canvas_view.py`.
+- **WP3 Completed:** Completed `SceneTreeModel` hierarchy to include Background, Foreground, Drawings, Start Point, Entrances, Walkbox, and Hotspots; added `ItemIsUserCheckable` layer toggles wired to `DocumentContext`; verified with `test_scene_tree_model.py`.
+- **WP4 Completed:** Implemented `variable_extractor.py` (<150 LOC) with 93% test coverage; wired story variable and items catalog auto-population into `RunConfigurationDialog`; verified with `test_variable_extractor.py` and `test_run_dialog.py`.
+- **WP5 Completed:** Verified entire project verification suite (`run_qa.py`) 100% green across all static, functional, compliance, script, and demo game checks.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/`
-- [ ] **Static Code Analysis:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/` (533 tests passing)
+- [x] **Static Code Analysis:** `poetry run python run_qa.py --preflight` (Ruff & Pyright pass)
+- [x] **Full Quality Gate:** `poetry run python run_qa.py` (All checks passed)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets framework threshold (>90%).
+- [x] Layer boundaries are respected (pacframework independent, pacdesigner dependent on framework, demo_game standalone).
+- [x] Test coverage meets framework threshold (>90%, variable_extractor at 93%).
+- [x] Module size limits enforced ($\le 400$ LOC ceiling).
 
 ### 3. Test & Verification Output
 ```bash
-# Output from run_qa.py will be placed here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (84.06s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

@@ -76,7 +76,7 @@ class SceneTreeModel(QAbstractItemModel):
         drawings_group = TreeNode(title=f"Drawings ({drawings_cnt})", item_id="drawings")
         if scene.scenery.drawings:
             for d in scene.scenery.drawings:
-                d_id = getattr(d, "id", None) or "Drawing"
+                d_id = d.id or "Drawing"
                 drawings_group.add_child(child=TreeNode(title=f"Drawing: {d_id}", item_id=f"drawing_{d_id}"))
         scenery_node.add_child(child=drawings_group)
         scene_node.add_child(child=scenery_node)

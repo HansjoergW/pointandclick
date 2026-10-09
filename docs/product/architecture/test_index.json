@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-09T09:50:58.437133+00:00",
+  "generated_at": "2026-10-09T10:12:32.023974+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -641,22 +641,24 @@
     "tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py": {
       "summary": "Unit tests for SceneCanvasView and SceneGraphicsScene.",
       "category": "unit",
-      "hash": "sha256:45e8d5d96bb4e95cedd5dad5f69017344bab28edb46cc137c4f4ef1ce07a7cb1",
+      "hash": "sha256:a25902ef660d9ad6548de1975b7fcc73ba7e8a494b161d87ecf668b70928356d",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_canvas_view_navigation",
         "test_scene_canvas_view_panning",
         "test_scene_canvas_view_zoom_to_fit",
         "test_scene_graphics_scene_coordinate_inversion",
-        "test_scene_graphics_scene_synchronization"
+        "test_scene_graphics_scene_synchronization",
+        "test_scene_graphics_scene_z_order_and_layer_visibility"
       ]
     },
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "Unit tests for SceneTreeModel and SceneTreeView.",
       "category": "unit",
-      "hash": "sha256:d7e1d178c629b487425cf40d2beed4da5035cbb5c832fbe3243aa7ebe0f24123",
+      "hash": "sha256:a502babf2cf065c959790e696a14cccda193438c9f4934741447ac730b85eb6a",
       "compliance_rules": [],
       "test_cases": [
+        "test_scene_tree_model_layer_visibility",
         "test_scene_tree_model_structure",
         "test_scene_tree_view_sync"
       ]
@@ -703,6 +705,19 @@
         "test_runner_slots_and_signals",
         "test_runner_stop_when_running",
         "test_runner_stop_without_running"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/preview/test_variable_extractor.py": {
+      "summary": "Unit tests for story variable and item catalog extraction.",
+      "category": "unit",
+      "hash": "sha256:16b957200fe2590a7de6d642989731e0cb2d9e39c89060c988baf76012c2609f",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_discover_item_catalog",
+        "test_discover_item_catalog_missing_or_corrupt",
+        "test_extract_story_variables_from_ink_source",
+        "test_extract_story_variables_from_json",
+        "test_extract_story_variables_from_scene_hotspots"
       ]
     },
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
@@ -1926,7 +1941,7 @@
     "tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py": {
       "summary": "Unit tests for scene preview isolation and exit suppression.",
       "category": "unit",
-      "hash": "sha256:69842957519ef1e5fe507af031d1cda4735889a2f2ea8fd6038f251ab5bb4ba9",
+      "hash": "sha256:fef2ee17f32199356459cba0bfa873fa997279e586b3be595684beecf5070075",
       "compliance_rules": [],
       "test_cases": [
         "test_preview_state_payload_restoration",
