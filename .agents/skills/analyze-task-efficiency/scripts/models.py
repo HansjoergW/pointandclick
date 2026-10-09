@@ -27,6 +27,17 @@ class TaskEfficiencyReport:
     top_inspected_files: list[FileInspectionStat]
     failed_commands_count: int
     orientation_tool_calls_before_first_edit: int
+    prep_tool_calls: int = 0
+    impl_tool_calls: int = 0
+    prep_user_turns: int = 0
+    impl_user_turns: int = 0
+    prep_orientation_calls: int = 0
+    impl_orientation_calls: int = 0
+    prep_failed_commands_count: int = 0
+    impl_failed_commands_count: int = 0
+    prep_failed_edits_count: int = 0
+    impl_failed_edits_count: int = 0
+    has_separate_prep_log: bool = False
     code_index_inspections: int = 0
     test_index_inspections: int = 0
     module_map_inspections: int = 0

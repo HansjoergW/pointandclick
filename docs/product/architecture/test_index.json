@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-08T18:12:43.990364+00:00",
+  "generated_at": "2026-10-09T04:53:53.914968+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2883,6 +2883,17 @@
       "test_cases": [
         "test_direct_index_view_recommendations",
         "test_inspection_loop_detection"
+      ]
+    },
+    "tests/skills/test_analyze_task_efficiency_phases.py": {
+      "summary": "Unit tests for preparation vs. implementation phase detection in TranscriptAnalyzer.",
+      "category": "skills",
+      "hash": "sha256:e10ecbb89e6ed1654ce170fec85542fdc3e439be221b6ff25e85b7351aa38914",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_all_in_one_phase_transition",
+        "test_companion_preparation_archive_ingestion",
+        "test_is_source_or_test_file"
       ]
     },
     "tests/skills/test_arcade_guide.py": {

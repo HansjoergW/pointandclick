@@ -30,6 +30,19 @@ def clean_arg_value(*, value: Any) -> str:
     return val.replace("\\\\", "/").replace("\\", "/")
 
 
+def is_source_or_test_file(*, path: str) -> bool:
+    """Check if target path represents a code source, game source, or test file.
+
+    Args:
+        path: Path string from tool call argument.
+
+    Returns:
+        True if the file is part of src, tests, or demo_game source directories.
+    """
+    clean_p = clean_arg_value(value=path).replace("\\", "/").lower()
+    return any(clean_p.startswith(p) or f"/{p}" in clean_p for p in ("src/", "tests/", "demo_game/src/", "demo_game/tests/"))
+
+
 class TranscriptAnalyzer:
     """Analyzes conversation transcripts from archived zip logs."""
 
@@ -41,13 +54,20 @@ class TranscriptAnalyzer:
         }
     )
 
-    def __init__(self, *, archive_path: Path) -> None:
-        """Initialize analyzer with archive path.
+    def __init__(
+        self,
+        *,
+        archive_path: Path,
+        preparation_archive_path: Path | None = None,
+    ) -> None:
+        """Initialize analyzer with archive path and optional preparation archive path.
 
         Args:
-            archive_path: Path to the task log zip file.
+            archive_path: Path to the main task log zip file.
+            preparation_archive_path: Optional path to a separate preparation log zip file.
         """
         self.archive_path = archive_path
+        self.preparation_archive_path = preparation_archive_path
         self.task_id = self._extract_task_id(path=archive_path)
 
     @staticmethod
@@ -65,26 +85,43 @@ class TranscriptAnalyzer:
             return match.group(1)
         return path.stem
 
-    def analyze(self) -> TaskEfficiencyReport | None:
-        """Parse transcript.jsonl from archive and compute efficiency metrics.
+    @staticmethod
+    def _read_transcript_from_zip(*, zip_path: Path) -> str | None:
+        """Read and decode transcript.jsonl from a zip archive.
+
+        Args:
+            zip_path: Path to zip archive.
 
         Returns:
-            TaskEfficiencyReport if transcript exists and is valid, None otherwise.
+            Decoded string content or None.
         """
-        if not self.archive_path.exists():
+        if not zip_path.exists():
             return None
-
         try:
-            with zipfile.ZipFile(self.archive_path, mode="r") as zf:
+            with zipfile.ZipFile(zip_path, mode="r") as zf:
                 candidate_names = [name for name in zf.namelist() if name.endswith("transcript.jsonl")]
                 if not candidate_names:
                     return None
                 transcript_name = candidate_names[0]
-                content = zf.read(transcript_name).decode("utf-8", errors="replace")
+                return zf.read(transcript_name).decode("utf-8", errors="replace")
         except (zipfile.BadZipFile, OSError):
             return None
 
-        return self._compute_report(content=content)
+    def analyze(self) -> TaskEfficiencyReport | None:
+        """Parse transcript.jsonl from archive(s) and compute efficiency metrics.
+
+        Returns:
+            TaskEfficiencyReport if main transcript exists and is valid, None otherwise.
+        """
+        main_content = self._read_transcript_from_zip(zip_path=self.archive_path)
+        if main_content is None:
+            return None
+
+        prep_content: str | None = None
+        if self.preparation_archive_path:
+            prep_content = self._read_transcript_from_zip(zip_path=self.preparation_archive_path)
+
+        return self._compute_report(main_content=main_content, prep_content=prep_content)
 
     @staticmethod
     def _count_lines_in_text(*, text: str) -> int:
@@ -170,6 +207,10 @@ class TranscriptAnalyzer:
                 pass
         return 50  # Default heuristic slice if unspecific
 
+    IMPLEMENT_TASK_PATTERN: ClassVar[Pattern[str]] = re.compile(
+        r"(?:^|[/\\])\.agents[/\\]skills[/\\]implement-task[/\\]"
+    )
+
     def _process_tool_calls(
         self,
         *,
@@ -178,8 +219,9 @@ class TranscriptAnalyzer:
         file_view_counter: Counter[str],
         skill_counter: Counter[str],
         script_counter: Counter[str],
-        first_edit_encountered: bool,
-    ) -> tuple[bool, int]:
+        in_implementation_phase: bool,
+        first_impl_edit_encountered: bool,
+    ) -> tuple[bool, int, int, int]:
         """Aggregate counters for a list of tool calls in a planner step.
 
         Args:
@@ -188,23 +230,35 @@ class TranscriptAnalyzer:
             file_view_counter: Counter tracking inspected files.
             skill_counter: Counter tracking skill directory lookups.
             script_counter: Counter tracking utility script executions.
-            first_edit_encountered: Flag tracking whether any edit tool occurred.
+            in_implementation_phase: Flag tracking whether implementation phase has started.
+            first_impl_edit_encountered: Flag tracking whether any source/test edit occurred in impl.
 
         Returns:
-            Updated (first_edit_encountered, orientation_calls_added).
+            Tuple of (first_impl_edit_encountered, added_prep_calls, added_impl_calls, added_impl_orientation).
         """
-        added_orientation = 0
+        added_prep = 0
+        added_impl = 0
+        added_impl_ori = 0
+
         for call in tool_calls:
             call_name = call.get("name", "unknown")
+            call_args = call.get("args", {})
             tool_counter[call_name] += 1
 
-            if not first_edit_encountered:
-                if call_name in self.EDIT_TOOLS:
-                    first_edit_encountered = True
-                else:
-                    added_orientation += 1
+            if not in_implementation_phase:
+                added_prep += 1
+            else:
+                added_impl += 1
+                if not first_impl_edit_encountered:
+                    if call_name in self.EDIT_TOOLS:
+                        target_f = str(call_args.get("TargetFile") or call_args.get("AbsolutePath") or "")
+                        if is_source_or_test_file(path=target_f):
+                            first_impl_edit_encountered = True
+                        else:
+                            added_impl_ori += 1
+                    else:
+                        added_impl_ori += 1
 
-            call_args = call.get("args", {})
             if call_name == "view_file":
                 self._record_view_file(
                     call_args=call_args,
@@ -217,7 +271,7 @@ class TranscriptAnalyzer:
                     script_counter=script_counter,
                 )
 
-        return first_edit_encountered, added_orientation
+        return first_impl_edit_encountered, added_prep, added_impl, added_impl_ori
 
     SKILL_PATH_PATTERN: ClassVar[Pattern[str]] = re.compile(r"(?:^|[/\\])\.agents[/\\]skills[/\\](?P<skill>[^/\\.]+)")
 
@@ -268,10 +322,16 @@ class TranscriptAnalyzer:
             if script_name in cmd_line:
                 script_counter[script_name] += 1
 
+    IMPL_TRANSITION_PATTERN: ClassVar[Pattern[str]] = re.compile(
+        r"(?:implement-task|implement(?:iere|ation)?|\bimplement\b|start implementation|\bgo\b|\blos\b|status:\s*in_progress|tasks/active)",
+        re.IGNORECASE,
+    )
+
     def _parse_transcript_lines(
         self,
         *,
         content: str,
+        initial_in_implementation: bool = False,
     ) -> tuple[
         int,
         int,
@@ -282,6 +342,14 @@ class TranscriptAnalyzer:
         Counter[str],
         int,
         int,
+        int,
+        int,
+        int,
+        int,
+        int,
+        int,
+        int,
+        int,
         list[str],
         list[str],
         int,
@@ -290,11 +358,14 @@ class TranscriptAnalyzer:
         int,
         int,
         int,
+        bool,
+        bool,
     ]:
         """Parse lines of transcript.jsonl and aggregate counts and logs.
 
         Args:
             content: Raw string content of transcript.jsonl.
+            initial_in_implementation: Whether to start in implementation phase.
 
         Returns:
             Tuple containing all aggregated metrics and counts.
@@ -302,13 +373,23 @@ class TranscriptAnalyzer:
         total_steps = 0
         user_turns = 0
         planner_turns = 0
+        prep_user_turns = 0
+        impl_user_turns = 0
         tool_counter: Counter[str] = Counter()
         file_view_counter: Counter[str] = Counter()
         skill_counter: Counter[str] = Counter()
         script_counter: Counter[str] = Counter()
         failed_commands = 0
-        first_edit_encountered = False
-        orientation_calls = 0
+        prep_failed_commands = 0
+        impl_failed_commands = 0
+        prep_failed_edits = 0
+        impl_failed_edits = 0
+        prep_tool_calls = 0
+        impl_tool_calls = 0
+        prep_orientation_calls = 0
+        impl_orientation_calls = 0
+        in_implementation = initial_in_implementation
+        first_impl_edit_encountered = False
         models_used: list[str] = []
         detected_loops: list[str] = []
 
@@ -342,20 +423,53 @@ class TranscriptAnalyzer:
                 if m:
                     models_used.append(m.group(1).strip())
 
+            # Detect phase transition from user input or prompts
+            if not in_implementation and (
+                self.IMPL_TRANSITION_PATTERN.search(raw_text)
+                or "tasks/active" in raw_text
+                or "tasks\\active" in raw_text
+            ):
+                in_implementation = True
+
             if step_type == "USER_INPUT":
                 user_turns += 1
+                if in_implementation:
+                    impl_user_turns += 1
+                else:
+                    prep_user_turns += 1
             elif step_type == "PLANNER_RESPONSE":
                 planner_turns += 1
 
+            is_failed_cmd = False
             if step_type == "RUN_COMMAND":
                 text_content = str(entry.get("content", ""))
                 match = re.search(r"exited with code (\d+)", text_content)
                 if match and match.group(1) != "0":
-                    failed_commands += 1
+                    is_failed_cmd = True
             elif step_type == "ERROR_MESSAGE" or step_status == "ERROR":
+                is_failed_cmd = True
+
+            if is_failed_cmd:
                 failed_commands += 1
+                if in_implementation:
+                    impl_failed_commands += 1
+                else:
+                    prep_failed_commands += 1
 
             tool_calls = entry.get("tool_calls", [])
+            # Also check tool calls for transition cues before processing
+            if not in_implementation:
+                for call in tool_calls:
+                    c_name = call.get("name", "")
+                    c_args = call.get("args", {})
+                    path_val = str(c_args.get("AbsolutePath") or c_args.get("TargetFile") or "")
+                    if self.IMPLEMENT_TASK_PATTERN.search(path_val) or "/implement-task" in path_val:
+                        in_implementation = True
+                        break
+                    if c_name in self.EDIT_TOOLS and is_source_or_test_file(path=path_val):
+                        in_implementation = True
+                        break
+
             for call in tool_calls:
                 call_name = call.get("name")
                 call_args = call.get("args", {})
@@ -376,6 +490,10 @@ class TranscriptAnalyzer:
                     # Check for tool errors in response
                     if step_status == "ERROR" or "Error invalid tool call" in raw_text:
                         failed_edits_count += 1
+                        if in_implementation:
+                            impl_failed_edits += 1
+                        else:
+                            prep_failed_edits += 1
 
                 elif call_name == "view_file":
                     total_inspected_lines += self._estimate_viewed_lines(call_args=call_args)
@@ -399,15 +517,20 @@ class TranscriptAnalyzer:
                         last_view_target = current_target
                         consecutive_view_count = 1
 
-            first_edit_encountered, added_ori = self._process_tool_calls(
+            first_impl_edit_encountered, added_prep, added_impl, added_impl_ori = self._process_tool_calls(
                 tool_calls=tool_calls,
                 tool_counter=tool_counter,
                 file_view_counter=file_view_counter,
                 skill_counter=skill_counter,
                 script_counter=script_counter,
-                first_edit_encountered=first_edit_encountered,
+                in_implementation_phase=in_implementation,
+                first_impl_edit_encountered=first_impl_edit_encountered,
             )
-            orientation_calls += added_ori
+            prep_tool_calls += added_prep
+            impl_tool_calls += added_impl
+            impl_orientation_calls += added_impl_ori
+            if not in_implementation:
+                prep_orientation_calls += added_prep
 
         modified_files_count = len(file_edit_turns)
         re_edited_files_count = sum(1 for turns in file_edit_turns.values() if len(turns) >= 2)
@@ -421,7 +544,16 @@ class TranscriptAnalyzer:
             skill_counter,
             script_counter,
             failed_commands,
-            orientation_calls,
+            prep_failed_commands,
+            impl_failed_commands,
+            prep_failed_edits,
+            impl_failed_edits,
+            prep_tool_calls,
+            impl_tool_calls,
+            prep_user_turns,
+            impl_user_turns,
+            prep_orientation_calls,
+            impl_orientation_calls,
             models_used,
             detected_loops,
             total_lines_added,
@@ -430,36 +562,91 @@ class TranscriptAnalyzer:
             total_inspected_lines,
             re_edited_files_count,
             failed_edits_count,
+            in_implementation,
+            first_impl_edit_encountered,
         )
 
-    def _compute_report(self, *, content: str) -> TaskEfficiencyReport:
-        """Process lines of transcript.jsonl and calculate metrics.
+    def _compute_report(
+        self,
+        *,
+        main_content: str,
+        prep_content: str | None = None,
+    ) -> TaskEfficiencyReport:
+        """Process lines of transcript(s) and calculate combined metrics across phases.
 
         Args:
-            content: Raw string content of transcript.jsonl.
+            main_content: Raw string content of main transcript.jsonl.
+            prep_content: Optional raw string content of separate preparation transcript.jsonl.
 
         Returns:
             Populated TaskEfficiencyReport.
         """
-        (
-            total_steps,
-            user_turns,
-            planner_turns,
-            tool_counter,
-            file_view_counter,
-            skill_counter,
-            script_counter,
-            failed_commands,
-            orientation_calls,
-            models_used,
-            detected_loops,
-            lines_added,
-            lines_deleted,
-            modified_files_count,
-            inspected_lines_count,
-            re_edited_files_count,
-            failed_edits_count,
-        ) = self._parse_transcript_lines(content=content)
+        has_separate_prep_log = prep_content is not None
+
+        if prep_content is not None:
+            # Parse companion prep transcript (strictly preparation phase)
+            p_res = self._parse_transcript_lines(content=prep_content, initial_in_implementation=False)
+            # Parse main transcript (starts in implementation phase if prep was in a separate log)
+            m_res = self._parse_transcript_lines(content=main_content, initial_in_implementation=True)
+
+            total_steps = p_res[0] + m_res[0]
+            user_turns = p_res[1] + m_res[1]
+            planner_turns = p_res[2] + m_res[2]
+            tool_counter = p_res[3] + m_res[3]
+            file_view_counter = p_res[4] + m_res[4]
+            skill_counter = p_res[5] + m_res[5]
+            script_counter = p_res[6] + m_res[6]
+            failed_commands = p_res[7] + m_res[7]
+            prep_failed_commands = p_res[8] + m_res[8]
+            impl_failed_commands = p_res[9] + m_res[9]
+            prep_failed_edits = p_res[10] + m_res[10]
+            impl_failed_edits = p_res[11] + m_res[11]
+            prep_tool_calls = p_res[12] + m_res[12]
+            impl_tool_calls = p_res[13] + m_res[13]
+            prep_user_turns = p_res[14] + m_res[14]
+            impl_user_turns = p_res[15] + m_res[15]
+            prep_orientation_calls = p_res[16] + m_res[16]
+            impl_orientation_calls = m_res[17]
+            models_used = p_res[18] + m_res[18]
+            detected_loops = p_res[19] + m_res[19]
+            lines_added = p_res[20] + m_res[20]
+            lines_deleted = p_res[21] + m_res[21]
+            modified_files_count = max(p_res[22], m_res[22], len(set(file_view_counter.keys())))
+            inspected_lines_count = p_res[23] + m_res[23]
+            re_edited_files_count = p_res[24] + m_res[24]
+            failed_edits_count = p_res[25] + m_res[25]
+        else:
+            m_res = self._parse_transcript_lines(content=main_content, initial_in_implementation=False)
+            (
+                total_steps,
+                user_turns,
+                planner_turns,
+                tool_counter,
+                file_view_counter,
+                skill_counter,
+                script_counter,
+                failed_commands,
+                prep_failed_commands,
+                impl_failed_commands,
+                prep_failed_edits,
+                impl_failed_edits,
+                prep_tool_calls,
+                impl_tool_calls,
+                prep_user_turns,
+                impl_user_turns,
+                prep_orientation_calls,
+                impl_orientation_calls,
+                models_used,
+                detected_loops,
+                lines_added,
+                lines_deleted,
+                modified_files_count,
+                inspected_lines_count,
+                re_edited_files_count,
+                failed_edits_count,
+                _,
+                _,
+            ) = m_res
 
         top_files = [
             FileInspectionStat(file_path=path, inspection_count=cnt) for path, cnt in file_view_counter.most_common(10)
@@ -495,7 +682,7 @@ class TranscriptAnalyzer:
             tool_counter=tool_counter,
             top_files=top_files,
             failed_commands=failed_commands,
-            orientation_calls=orientation_calls,
+            orientation_calls=impl_orientation_calls,
             code_index_inspections=code_index_inspections,
             test_index_inspections=test_index_inspections,
             read_to_write_ratio=read_to_write_ratio,
@@ -512,7 +699,18 @@ class TranscriptAnalyzer:
             tool_frequencies=dict(tool_counter),
             top_inspected_files=top_files,
             failed_commands_count=failed_commands,
-            orientation_tool_calls_before_first_edit=orientation_calls,
+            orientation_tool_calls_before_first_edit=impl_orientation_calls,
+            prep_tool_calls=prep_tool_calls,
+            impl_tool_calls=impl_tool_calls,
+            prep_user_turns=prep_user_turns,
+            impl_user_turns=impl_user_turns,
+            prep_orientation_calls=prep_orientation_calls,
+            impl_orientation_calls=impl_orientation_calls,
+            prep_failed_commands_count=prep_failed_commands,
+            impl_failed_commands_count=impl_failed_commands,
+            prep_failed_edits_count=prep_failed_edits,
+            impl_failed_edits_count=impl_failed_edits,
+            has_separate_prep_log=has_separate_prep_log,
             code_index_inspections=code_index_inspections,
             test_index_inspections=test_index_inspections,
             module_map_inspections=module_map_inspections,
