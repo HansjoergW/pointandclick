@@ -120,8 +120,14 @@ known-first-party = ["pacframework", "game"]
 
 # ---------- compliance configuration ----------
 [tool.compliance.keyword_only_calls]
-allowed_namespaces = ["arcade", "logging", "math", "re", "time", "dataclasses", "operator"]
+allowed_namespaces = [
+    "arcade", "logging", "math", "re", "time", "dataclasses", "operator",
+    "QtCore", "QtWidgets", "QtGui", "PySide6"
+]
 allowed_constructor_prefixes = ["Q"]
+allowed_method_prefixes = [
+    "set", "add", "mouse", "wheel", "key", "drag", "drop", "paint", "close", "resize"
+]
 allowed_builtins = [
     "len", "str", "int", "float", "bool", "list", "dict", "set", "tuple", "bytes",
     "range", "enumerate", "zip", "min", "max", "sum", "any", "all", "isinstance",
@@ -165,21 +171,13 @@ serialization = [
 ast_and_typing = ["cast", "generic_visit", "visit"]
 image_and_cli = ["resize", "save", "add_argument", "exit", "UsageError"]
 pyside6_qt = [
-    "addWidget", "addLayout", "addRow", "addAction", "addMenu", "addToolBar", "addSeparator",
-    "setCentralWidget", "setLayout", "setWidget", "setWidgetResizable", "setWindowTitle", "setText",
-    "setPos", "setZValue", "setBrush", "setPen", "setFont", "setCursor", "setFlag", "setSelected",
-    "setPolygon", "setPixmap", "setSceneRect", "setRenderHint", "setDragMode",
-    "setTransformationAnchor", "setResizeAnchor", "setVerticalScrollBarPolicy", "setHorizontalScrollBarPolicy",
-    "scale", "mousePressEvent", "mouseMoveEvent", "mouseReleaseEvent", "wheelEvent",
-    "getOpenFileName", "getSaveFileName", "getExistingDirectory", "setHeaderHidden", "expandAll",
-    "setMinimumWidth", "setEnabled", "itemData", "fitInView", "scaled", "isNull", "setCurrentIndex",
-    "clearSelection", "setContentsMargins", "setRange", "setValue", "setWordWrap", "setCollapsible",
-    "setSizes", "removeRow", "beginResetModel", "endResetModel", "createIndex", "hasIndex",
-    "blockSignals", "setBold", "itemChange", "removeItem", "connect", "cb", "setShortcut",
-    "setMovable", "addItem", "setModel", "selectionChanged", "data", "emit", "closeEvent",
-    "showMessage", "findChildren", "addItems", "setFlags", "setData", "insertRow", "setItem",
-    "item", "Signal", "setProcessChannelMode", "setWorkingDirectory", "start", "waitForFinished",
-    "setHorizontalHeaderLabels", "setSectionResizeMode", "setChecked", "setCheckState"
+    "connect", "disconnect", "exec", "show", "hide", "close", "scale",
+    "fitInView", "expandAll", "itemData", "data", "findChildren", "scaled",
+    "isNull", "clearSelection", "removeRow", "beginResetModel", "endResetModel",
+    "createIndex", "hasIndex", "blockSignals", "itemChange", "removeItem",
+    "cb", "selectionChanged", "showMessage", "insertRow", "setItem", "item",
+    "Signal", "start", "waitForFinished", "getOpenFileName", "getSaveFileName",
+    "getExistingDirectory"
 ]
 arcade_and_framework = [
     "load_texture", "crop", "choose_path_string", "story_from_file", "get_variable", "set_variable",

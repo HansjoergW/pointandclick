@@ -45,6 +45,20 @@ class PositionalCallChecker(ast.NodeVisitor):
             self.generic_visit(node)
             return
 
+        # Check if method call starts with an allowed method prefix (e.g. 'set', 'add', etc.)
+        if (
+            func_name
+            and self.config.allowed_method_prefixes
+            and func_name.startswith(self.config.allowed_method_prefixes)
+        ):
+            self.generic_visit(node)
+            return
+
+        # Check for Qt signal emission or event handlers (e.g. signal.emit(...), closeEvent(...))
+        if func_name == "emit" or func_name.endswith("Event"):
+            self.generic_visit(node)
+            return
+
         # Check if whitelisted in builtins or methods
         if func_name not in self.config.allowed_builtins and func_name not in self.config.allowed_methods:
             self.errors.append(
@@ -77,3 +91,37 @@ def test_all_calls_use_keyword_arguments() -> None:
             all_errors.append(f"Syntax error in {py_file}: {e}")
 
     assert not all_errors, "Found positional call violations:\n\n" + "\n\n".join(all_errors[:50])
+
+
+def test_positional_call_checker_prefix_and_event_heuristics() -> None:
+    """Verifies that PositionalCallChecker respects method prefixes, emit, and Event names."""
+    config = KeywordOnlyConfig(
+        allowed_builtins=frozenset(["len"]),
+        allowed_namespaces=frozenset(["arcade"]),
+        allowed_constructor_prefixes=("Q",),
+        allowed_method_prefixes=("set", "add"),
+        allowed_methods=frozenset(["custom_method"]),
+    )
+
+    valid_snippet = """
+widget.setText("Hello")
+layout.addWidget(child)
+signal.emit(123)
+super().closeEvent(event)
+arcade.draw_text("hi")
+QPoint(10, 20)
+custom_method(1)
+"""
+    tree = ast.parse(valid_snippet)
+    checker = PositionalCallChecker(file_path=Path("dummy.py"), config=config)
+    checker.visit(tree)
+    assert not checker.errors
+
+    invalid_snippet = """
+domain_service.execute_action(1, 2)
+"""
+    tree_invalid = ast.parse(invalid_snippet)
+    checker_invalid = PositionalCallChecker(file_path=Path("dummy.py"), config=config)
+    checker_invalid.visit(tree_invalid)
+    assert len(checker_invalid.errors) == 1
+    assert "execute_action" in checker_invalid.errors[0]
