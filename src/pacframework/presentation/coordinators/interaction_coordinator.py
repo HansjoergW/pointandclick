@@ -75,7 +75,6 @@ class InteractionCoordinator:
             if matched_key is not None:
                 payload = str(actions[matched_key])
             else:
-
                 _clear_item_selection()
                 if (
                     self.context.audio is not None

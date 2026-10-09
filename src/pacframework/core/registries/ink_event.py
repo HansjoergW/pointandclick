@@ -194,7 +194,6 @@ def _handle_add_item(*, event_arg: str, context: InkEventContext, **kwargs: Any)
         context.ink_runner.set_variable(var_name=var_name, value=True)
 
 
-
 @register_ink_event(event_name="CHANGE_SCENE")
 def _handle_change_scene(*, event_arg: str, context: InkEventContext, **kwargs: Any) -> None:
     context.event_bus.publish(event=SceneChangeRequestedEvent(target_scene=event_arg))

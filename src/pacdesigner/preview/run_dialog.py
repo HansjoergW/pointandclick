@@ -210,39 +210,31 @@ class RunConfigurationDialog(QDialog):
         if row >= 0:
             self._vars_table.removeRow(row)
 
-    def get_preview_config(self) -> PreviewConfigModel:
-        """Extract configured parameters into a PreviewConfigModel."""
+    def _collect_inventory_and_item_variables(self) -> tuple[list[str], dict[str, Any]]:
+        """Collect selected inventory item IDs and their corresponding narrative variable flags."""
         from pacframework.core.inventory.naming import item_id_to_var_name
 
-        selected_entrance = self._entrance_combo.currentData()
-        facing = self._facing_combo.currentText()
-
-        # Resolve spawn position from entrance or scene player start_point
-        spawn_pos: tuple[float, float] | None = None
-        entrances = self._context.scene.player.entrances or {}
-        if selected_entrance and str(selected_entrance) in entrances:
-            ent = entrances[str(selected_entrance)]
-            spawn_pos = (float(ent.position.x), float(ent.position.y))
-        elif self._context.scene.player.start_point is not None:
-            sp = self._context.scene.player.start_point
-            spawn_pos = (float(sp.x), float(sp.y))
-
-        # Collect inventory & synchronize corresponding item narrative variables
         selected_items: list[str] = []
         variables: dict[str, Any] = {}
 
         for i in range(self._item_list.count()):
             item = self._item_list.item(i)
-            if item is not None:
-                item_id = str(item.data(Qt.ItemDataRole.UserRole))
-                is_checked = item.checkState() == Qt.CheckState.Checked
-                if is_checked and item_id:
-                    selected_items.append(item_id)
-                if item_id:
-                    var_name = item_id_to_var_name(item_id=item_id)
-                    variables[var_name] = is_checked
+            if item is None:
+                continue
+            item_id = str(item.data(Qt.ItemDataRole.UserRole))
+            if not item_id:
+                continue
+            is_checked = item.checkState() == Qt.CheckState.Checked
+            if is_checked:
+                selected_items.append(item_id)
+            var_name = item_id_to_var_name(item_id=item_id)
+            variables[var_name] = is_checked
 
-        # Collect custom narrative variables from table
+        return selected_items, variables
+
+    def _collect_table_variables(self) -> dict[str, Any]:
+        """Collect custom narrative variables edited in the table widget."""
+        variables: dict[str, Any] = {}
         for r in range(self._vars_table.rowCount()):
             k_item = self._vars_table.item(r, 0)
             if not k_item or not k_item.text().strip():
@@ -264,6 +256,28 @@ class RunConfigurationDialog(QDialog):
                     elif raw_v.isdigit():
                         val = int(raw_v)
                     variables[k_name] = val
+        return variables
+
+    def _resolve_spawn_position(self, *, selected_entrance: Any) -> tuple[float, float] | None:
+        """Resolve spawn position from selected entrance or scene player start_point."""
+        entrances = self._context.scene.player.entrances or {}
+        if selected_entrance and str(selected_entrance) in entrances:
+            ent = entrances[str(selected_entrance)]
+            return (float(ent.position.x), float(ent.position.y))
+        if self._context.scene.player.start_point is not None:
+            sp = self._context.scene.player.start_point
+            return (float(sp.x), float(sp.y))
+        return None
+
+    def get_preview_config(self) -> PreviewConfigModel:
+        """Extract configured parameters into a PreviewConfigModel."""
+        selected_entrance = self._entrance_combo.currentData()
+        facing = self._facing_combo.currentText()
+        spawn_pos = self._resolve_spawn_position(selected_entrance=selected_entrance)
+
+        selected_items, item_vars = self._collect_inventory_and_item_variables()
+        table_vars = self._collect_table_variables()
+        narrative_variables = {**item_vars, **table_vars}
 
         return PreviewConfigModel(
             scene_id=self._context.scene.id,
@@ -272,8 +286,7 @@ class RunConfigurationDialog(QDialog):
             spawn_position=spawn_pos,
             player_facing=facing,
             inventory=selected_items,
-            narrative_variables=variables,
+            narrative_variables=narrative_variables,
             isolate_scene=self._isolate_check.isChecked(),
             disable_menu=self._disable_menu_check.isChecked(),
         )
-

@@ -217,7 +217,6 @@ class PACGameplayView(arcade.View):
         for item_id in self.config.initial_items:
             self.inventory.add_item(item_id=item_id)
 
-
     def on_update(self, delta_time: float) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Update game state, player movement, scenery animations and cutscenes.
 
