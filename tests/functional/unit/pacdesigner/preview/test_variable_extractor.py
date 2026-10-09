@@ -6,7 +6,6 @@ from pathlib import Path
 from pacdesigner.preview.variable_extractor import discover_item_catalog, extract_story_variables
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Point
-from pacframework.core.scene.models import SceneModel
 
 
 def test_discover_item_catalog(tmp_path: Path) -> None:
@@ -15,12 +14,14 @@ def test_discover_item_catalog(tmp_path: Path) -> None:
     items_dir.mkdir(parents=True, exist_ok=True)
     items_file = items_dir / "items.json"
     items_file.write_text(
-        json.dumps({
-            "items": {
-                "key_brass": {"name": "Brass Key"},
-                "coin_gold": {"name": "Gold Coin"},
+        json.dumps(
+            {
+                "items": {
+                    "key_brass": {"name": "Brass Key"},
+                    "coin_gold": {"name": "Gold Coin"},
+                }
             }
-        }),
+        ),
         encoding="utf-8",
     )
 
@@ -34,26 +35,28 @@ def test_extract_story_variables_from_json(tmp_path: Path) -> None:
     story_dir.mkdir(parents=True, exist_ok=True)
     story_file = story_dir / "main_story.json"
     story_file.write_text(
-        json.dumps({
-            "inkVersion": 21,
-            "root": [
-                [{"#n": "g-0"}],
-                "done",
-                {
-                    "global decl": [
-                        "ev",
-                        False,
-                        {"VAR=": "door_unlocked"},
-                        True,
-                        {"VAR=": "talked_to_guard"},
-                        42,
-                        {"VAR=": "coins_count"},
-                        "/ev",
-                        "end",
-                    ]
-                },
-            ],
-        }),
+        json.dumps(
+            {
+                "inkVersion": 21,
+                "root": [
+                    [{"#n": "g-0"}],
+                    "done",
+                    {
+                        "global decl": [
+                            "ev",
+                            False,
+                            {"VAR=": "door_unlocked"},
+                            True,
+                            {"VAR=": "talked_to_guard"},
+                            42,
+                            {"VAR=": "coins_count"},
+                            "/ev",
+                            "end",
+                        ]
+                    },
+                ],
+            }
+        ),
         encoding="utf-8",
     )
 

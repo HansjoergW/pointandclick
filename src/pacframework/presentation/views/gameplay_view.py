@@ -1,6 +1,7 @@
 """PACGameplayView — Core gameplay orchestration view in the PAC Framework."""
 
 import logging
+from typing import override
 
 import arcade
 
@@ -268,6 +269,7 @@ class PACGameplayView(arcade.View):
         self.hud_controller.on_mouse_motion(virt_x=virt_x, virt_y=virt_y, dx=dx, dy=dy)
         self.ui_manager.dispatch_mouse_motion(x=virt_x, y=virt_y, dx=dx, dy=dy)
 
+    @override
     def clear(
         self,
         color: arcade.types.RGBOrA255 | None = None,

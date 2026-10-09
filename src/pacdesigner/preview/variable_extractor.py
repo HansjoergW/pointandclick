@@ -43,16 +43,22 @@ def extract_story_variables(
 
     # 2. Extract references from scene hotspot actions
     if scene_model:
-        for hs in scene_model.hotspots:
-            for action_val in hs.actions.values():
-                val_str = str(action_val).strip()
-                if val_str.startswith("ink:"):
-                    knot_or_var = val_str[4:].strip()
-                    # If this name is not already known, default to False
-                    if knot_or_var and knot_or_var not in variables:
-                        variables[knot_or_var] = False
+        variables.update(_extract_from_scene_hotspots(scene_model=scene_model, existing_vars=set(variables.keys())))
 
     return variables
+
+
+def _extract_from_scene_hotspots(*, scene_model: SceneModel, existing_vars: set[str]) -> dict[str, Any]:
+    """Scan scene hotspot action mappings for referenced Ink knots."""
+    results: dict[str, Any] = {}
+    for hs in scene_model.hotspots:
+        for action_val in hs.actions.values():
+            val_str = str(action_val).strip()
+            if val_str.startswith("ink:"):
+                knot = val_str[4:].strip()
+                if knot and knot not in existing_vars and knot not in results:
+                    results[knot] = False
+    return results
 
 
 def _extract_from_ink_json(*, data: dict[str, Any]) -> dict[str, Any]:
@@ -117,11 +123,13 @@ def discover_item_catalog(*, project_root: Path | None) -> dict[str, str]:
     """
     candidates: list[Path] = []
     if project_root:
-        candidates.extend([
-            project_root / "assets" / "data" / "items.json",
-            project_root / "data" / "items.json",
-            project_root / "demo_game" / "assets" / "data" / "items.json",
-        ])
+        candidates.extend(
+            [
+                project_root / "assets" / "data" / "items.json",
+                project_root / "data" / "items.json",
+                project_root / "demo_game" / "assets" / "data" / "items.json",
+            ]
+        )
 
     for candidate in candidates:
         if candidate.exists():

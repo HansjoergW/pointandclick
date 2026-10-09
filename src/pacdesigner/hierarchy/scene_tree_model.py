@@ -76,7 +76,8 @@ class SceneTreeModel(QAbstractItemModel):
         drawings_group = TreeNode(title=f"Drawings ({drawings_cnt})", item_id="drawings")
         if scene.scenery.drawings:
             for d in scene.scenery.drawings:
-                drawings_group.add_child(child=TreeNode(title=f"Drawing: {d.id} [{d.type}]", item_id=f"drawing_{d.id}"))
+                d_id = getattr(d, "id", None) or "Drawing"
+                drawings_group.add_child(child=TreeNode(title=f"Drawing: {d_id}", item_id=f"drawing_{d_id}"))
         scenery_node.add_child(child=drawings_group)
         scene_node.add_child(child=scenery_node)
 
@@ -90,7 +91,9 @@ class SceneTreeModel(QAbstractItemModel):
         entrances_group = TreeNode(title=f"Entrances ({len(entrances)})", item_id="entrances")
         for ent_id, ent in entrances.items():
             ep = ent.position
-            entrances_group.add_child(child=TreeNode(title=f"Entrance: {ent_id} [{ep.x}, {ep.y}]", item_id=f"entrance_{ent_id}"))
+            entrances_group.add_child(
+                child=TreeNode(title=f"Entrance: {ent_id} [{ep.x}, {ep.y}]", item_id=f"entrance_{ent_id}")
+            )
         nav_node.add_child(child=entrances_group)
 
         wb_vertices_cnt = len(scene.player.walkbox.vertices)
@@ -174,10 +177,10 @@ class SceneTreeModel(QAbstractItemModel):
         """Get column count."""
         return 1
 
-    TOGGLEABLE_LAYERS: set[str] = {"background", "foreground", "walkbox", "hotspots_group", "drawings"}
+    TOGGLEABLE_LAYERS: frozenset[str] = frozenset({"background", "foreground", "walkbox", "hotspots_group", "drawings"})
 
     @override
-    def flags(self, index: QModelIndex | QPersistentModelIndex) -> Qt.ItemFlags:
+    def flags(self, index: QModelIndex | QPersistentModelIndex) -> Qt.ItemFlag:
         """Return item flags, adding ItemIsUserCheckable for toggleable layers."""
         default_flags = super().flags(index)
         if not isinstance(index, QModelIndex) or not index.isValid():
@@ -232,4 +235,3 @@ class SceneTreeModel(QAbstractItemModel):
             self.dataChanged.emit(index, index, [Qt.ItemDataRole.CheckStateRole])
             return True
         return False
-
