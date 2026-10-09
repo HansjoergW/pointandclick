@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-09T09:41:30.819233+00:00",
+  "generated_at": "2026-10-09T09:41:45.449807+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -77,7 +77,7 @@
     "tests/compliance/architecture/test_layers_dependencies.py": {
       "summary": "Compliance tests for framework layer dependencies and structure (ARC-LAY-004, 005, 006, 007, 008, 010).",
       "category": "compliance",
-      "hash": "sha256:d62f9d84f8393e003b26053a7bc953383d9fb58858e575a7425cb427c8a87e73",
+      "hash": "sha256:069a654fd36272c194a40697a53fb6075f47b0382d2c25e7d0b3a78efd3fae72",
       "compliance_rules": [
         "ARC-LAY-004-C-01",
         "ARC-LAY-004-C-02",

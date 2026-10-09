@@ -295,4 +295,3 @@ def test_events_reside_exclusively_in_core_events() -> None:
                 )
 
     assert not violations, "Event classes defined outside core/events/:\n" + "\n".join(violations)
-
