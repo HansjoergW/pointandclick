@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-09T09:41:45.449807+00:00",
+  "generated_at": "2026-10-09T09:50:58.437133+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -321,19 +321,21 @@
     "tests/compliance/code/test_python_ast_rules.py": {
       "summary": "Compliance tests for AST-level Python coding rules.",
       "category": "compliance",
-      "hash": "sha256:9e6e3322a23c3046eca5abb806dfa857341fc648b19e1f8bcb25ecc22a2ecf74",
+      "hash": "sha256:1fe3651a16f0d06229e56238fb8b6864af7d33e7dda5b30fb472bb4d5325bf9a",
       "compliance_rules": [
         "CDE-PYT-003-C-02",
         "CDE-PYT-013-C-01",
         "CDE-PYT-015-C-01",
         "CDE-PYT-017-C-01",
-        "CDE-PYT-019-C-01"
+        "CDE-PYT-019-C-01",
+        "CDE-PYT-020-C-01"
       ],
       "test_cases": [
         "test_ast_refactoring_script_is_valid_and_executable",
         "test_boolean_attributes_use_predicate_naming",
         "test_no_broad_exceptions_without_logging",
         "test_no_dynamic_importlib_in_production_code",
+        "test_no_object_setattr_in_production_code",
         "test_public_methods_favor_abstract_collection_protocols"
       ]
     },

@@ -2,7 +2,7 @@
 id: TASK-173
 title: enforce-declarative-behavior-and-prohibit-setattr-event-mutation
 type: task
-status: IN_PROGRESS
+status: VALIDATING
 task_type: HARNESS_OPTIMIZATION
 description: "Enforce declarative engine behavior overrides, update AGENTS.md guardrails against runtime event mutation, and introduce AST compliance check prohibiting object.__setattr__ in production code."
 tags: [task, harness_optimization, compliance, ast, agents-constitution, immutability, architecture]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, compliance, ast, agents-constitution, immutab
 # TASK-173: Enforce Declarative Behavior and Prohibit Runtime Event Mutation
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Constitution: [.agents/AGENTS.md](../../../../.agents/AGENTS.md)
@@ -44,11 +44,11 @@ The goal of this task is to prevent this architectural anti-pattern on three lev
 3. Introduce an automated AST compliance check in `tests/compliance/code/test_python_ast_rules.py` prohibiting `object.__setattr__` and direct `__setattr__` invocations in `src/`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] `.agents/AGENTS.md` contains an explicit directive prohibiting runtime event mutation, monkey-patching, and `object.__setattr__` on domain objects/events.
-- [ ] `docs/engineering/tasks/task_template.md` includes explicit guidance under Section I.3 to declare behavior override mechanisms (e.g. configuration flags or coordinator methods) during task design freeze.
-- [ ] A new compliance test in `tests/compliance/code/test_python_ast_rules.py` (e.g. `test_no_object_setattr_in_production_code`) fails if any Python module under `src/` calls `object.__setattr__` or uses `setattr` to bypass `frozen=True` dataclasses.
-- [ ] Existing codebase under `src/` complies with the rule (zero violations).
-- [ ] Full QA gate (`run_qa.py`) passes 100%.
+- [x] `.agents/AGENTS.md` contains an explicit directive prohibiting runtime event mutation, monkey-patching, and `object.__setattr__` on domain objects/events.
+- [x] `docs/engineering/tasks/task_template.md` includes explicit guidance under Section I.3 to declare behavior override mechanisms (e.g. configuration flags or coordinator methods) during task design freeze.
+- [x] A new compliance test in `tests/compliance/code/test_python_ast_rules.py` (e.g. `test_no_object_setattr_in_production_code`) fails if any Python module under `src/` calls `object.__setattr__` or uses `setattr` to bypass `frozen=True` dataclasses.
+- [x] Existing codebase under `src/` complies with the rule (zero violations).
+- [x] Full QA gate (`run_qa.py`) passes 100%.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Target Files & Current Line Counts:**
@@ -82,8 +82,8 @@ The goal of this task is to prevent this architectural anti-pattern on three lev
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
@@ -100,22 +100,46 @@ The goal of this task is to prevent this architectural anti-pattern on three lev
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Updated `.agents/AGENTS.md`, `task_template.md`, and added `CDE-PYT-020` in `python_coding_guideline.md`.
 - **WP2 Completed:** Implemented `SetattrVisitor` and `@pytest.mark.compliance(rule="CDE-PYT-020", check="CDE-PYT-020-C-01") def test_no_object_setattr_in_production_code() -> None` in `tests/compliance/code/test_python_ast_rules.py`. Verified via targeted pytest (6 passed) and preflight static check passed (Ruff + Pyright).
+- **WP3 Completed:** Full project verification suite (`run_qa.py`) executed and passed 100% (all formatting, linting, typing, compliance, functional, and repository script tests passed).
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Compliance Tests:** `poetry run pytest tests/compliance/code/test_python_ast_rules.py`
-- [ ] **Full Static & QA Gate:** `poetry run python run_qa.py`
+- [x] **Compliance Tests:** `poetry run pytest tests/compliance/code/test_python_ast_rules.py` (6 passed in 1.15s)
+- [x] **Full Static & QA Gate:** `poetry run python run_qa.py` (All checks passed in 92.96s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Module size limits enforced ($\le 400$ LOC).
+- [x] Layer boundaries are respected.
+- [x] Module size limits enforced ($\le 400$ LOC; `test_python_ast_rules.py` at 248 LOC).
 
 ### 3. Test & Verification Output
-```bash
-# Output of run_qa.py
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (92.96s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
