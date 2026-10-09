@@ -583,6 +583,35 @@ def _resolve_handler():
 | :--- | :--- | :--- | :--- |
 | CDE-PYT-019-C-01 | Verify production code under `src/` contains zero dynamic `importlib` or `__import__` calls. | Test | `tests/compliance/code/test_python_ast_rules.py::test_no_dynamic_importlib_in_production_code` |
 
+---
+
+## CDE-PYT-020 Prohibit Runtime Mutation of Frozen Domain Objects and Events
+**Description:** Production code under `src/` must never mutate immutable `frozen=True` dataclasses or domain events at runtime using `object.__setattr__`, `__setattr__`, or monkey-patching. Bypassing immutability breaks event contracts, introduces unpredictable side effects across subscribers, and circumvents type safety. Engine behavior overrides (such as suppressing audio, cutscenes, or transitions during simulation) must instead be designed declaratively via configuration flags, builder parameters, or coordinator interfaces specified during design freeze.
+
+### Examples
+#### Good
+> [!TIP]
+> Declarative configuration parameter or coordinator option controlling engine side effects.
+```python
+# In src/pacdesigner/preview/scene_simulator.py
+runner = InkRunner(story=story, event_bus=event_bus, suppress_side_effects=True)
+```
+
+#### Bad
+> [!WARNING]
+> Mutating immutable event instances at runtime using object.__setattr__ to disable side effects.
+```python
+# In src/pacdesigner/preview/scene_simulator.py
+def _intercept_event(event: SceneTransitionEvent) -> None:
+    object.__setattr__(event, "suppress_transition", True)  # VIOLATION: mutating frozen event
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-020-C-01 | Verify production code under `src/` contains zero calls to `object.__setattr__` or `__setattr__`. | Test | `tests/compliance/code/test_python_ast_rules.py::test_no_object_setattr_in_production_code` |
+
+
 
 
 

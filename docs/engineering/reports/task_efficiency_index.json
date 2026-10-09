@@ -17709,5 +17709,127 @@
     "task_type": "REFACTORING",
     "commit_hash": "a69692cc0ba16a92c71e1d937e854ec4c99f05b6",
     "commit_timestamp": "2026-10-09T11:44:27+02:00"
+  },
+  "TASK-173": {
+    "task_id": "TASK-173",
+    "total_steps": 189,
+    "user_turns": 5,
+    "planner_turns": 92,
+    "total_tool_calls": 84,
+    "tool_frequencies": {
+      "view_file": 30,
+      "run_command": 25,
+      "list_dir": 3,
+      "grep_search": 4,
+      "replace_file_content": 16,
+      "schedule": 4,
+      "manage_task": 2
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-173-enforce-declarative-behavior-and-prohibit-setattr-event-mutation.md",
+        "inspection_count": 9
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-173-enforce-declarative-behavior-and-prohibit-setattr-event-mutation.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/AGENTS.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_python_ast_rules.py",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-177-remove-legacy-arcade-scene-editor-subsystem.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-175-audit-phase-distinction-for-orientation-metrics-and-recalculation.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-172-optimize-keyword-only-compliance-whitelisting-for-qt-and-framework.md",
+        "inspection_count": 1
+      }
+    ],
+    "failed_commands_count": 0,
+    "orientation_tool_calls_before_first_edit": 13,
+    "prep_tool_calls": 35,
+    "impl_tool_calls": 49,
+    "prep_user_turns": 4,
+    "impl_user_turns": 1,
+    "prep_orientation_calls": 35,
+    "impl_orientation_calls": 13,
+    "prep_failed_commands_count": 0,
+    "impl_failed_commands_count": 0,
+    "prep_failed_edits_count": 0,
+    "impl_failed_edits_count": 0,
+    "has_separate_prep_log": false,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "module_map_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "review-task": 1,
+      "implement-task": 1,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_module_map.py": 1,
+      "update_code_index.py": 1,
+      "update_test_index.py": 1,
+      "inspect_ast.py": 1
+    },
+    "ast_inspection_count": 1,
+    "ast_to_view_ratio": 0.03,
+    "targeted_inspection_ratio": 0.03,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (9x on 'TASK-173-enforce-declarative-behavior-and-prohibit-setattr-event-mutation.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Extensive file inspections (30 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 209,
+    "lines_deleted": 110,
+    "net_lines_changed": 99,
+    "modified_files_count": 6,
+    "inspected_lines_count": 1270,
+    "read_to_write_ratio": 4.0,
+    "effort_to_churn_ratio": 26.3,
+    "re_edited_files_count": 2,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 171,
+      "src_lines": 19121,
+      "src_avg_lines_per_module": 111.8,
+      "test_files": 156,
+      "test_lines": 13288,
+      "test_avg_lines_per_module": 85.2,
+      "total_code_lines": 32409,
+      "test_to_code_ratio": 0.69
+    },
+    "task_title": "enforce-declarative-behavior-and-prohibit-setattr-event-mutation",
+    "task_type": "HARNESS_OPTIMIZATION",
+    "commit_hash": "e40b32272133ed3ada8b055615593c061dbef8fb",
+    "commit_timestamp": "2026-10-09T11:53:45+02:00"
   }
 }
