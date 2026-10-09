@@ -44,7 +44,10 @@ def test_draw_entity_with_animator():
     mock_animator.get_idle_texture.return_value = mock_texture
     entity.animator = mock_animator
 
-    with patch("arcade.draw_texture_rect") as mock_draw:
+    with (
+        patch("arcade.draw_rect_filled"),
+        patch("arcade.draw_texture_rect") as mock_draw,
+    ):
         # 1. Custom action
         entity.current_action = "attack"
         EntitySpriteRenderer.draw_entity(entity=entity)

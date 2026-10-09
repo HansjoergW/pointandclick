@@ -46,6 +46,7 @@ class RunConfigurationDialog(QDialog):
         super().__init__(parent)
         self._context = context
         self._initial_config = initial_config
+        self._catalog: dict[str, str] = {}
         self.setWindowTitle("Run Preview Configuration")
         self.resize(550, 600)
 
@@ -132,97 +133,151 @@ class RunConfigurationDialog(QDialog):
         opt_layout.addWidget(self._disable_menu_check)
         layout.addWidget(options_group)
 
+    def _get_story_file(self) -> Path | None:
+        """Find the main story file in project."""
+        if not self._context.project_root:
+            return None
+        candidates = [
+            self._context.project_root / "assets" / "story" / "main_story.json",
+            self._context.project_root / "assets" / "story" / "main_story.ink",
+            self._context.project_root / "demo_game" / "assets" / "story" / "main_story.json",
+            self._context.project_root / "demo_game" / "assets" / "story" / "main_story.ink",
+        ]
+        return next((c for c in candidates if c.exists()), None)
+
     def _populate_items(self) -> None:
         """Scan project item database and fill item checklist."""
-        from pacdesigner.preview.variable_extractor import discover_item_catalog
+        from pacdesigner.preview.variable_extractor import discover_item_catalog, extract_story_variables
+        from pacframework.core.inventory.naming import item_id_to_var_name
 
-        catalog = discover_item_catalog(project_root=self._context.project_root)
-        initial_inv = set(self._initial_config.inventory) if self._initial_config else set()
-        for item_id, name in catalog.items():
+        self._catalog = discover_item_catalog(project_root=self._context.project_root)
+        story_file = self._get_story_file()
+        story_vars = extract_story_variables(story_file=story_file, scene_model=self._context.scene)
+
+        for item_id, name in self._catalog.items():
             widget_item = QListWidgetItem(f"{name} ({item_id})", self._item_list)
             widget_item.setFlags(widget_item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            state = Qt.CheckState.Checked if item_id in initial_inv else Qt.CheckState.Unchecked
+
+            # Determine initial checked state: from initial_config or story variable default
+            if self._initial_config and self._initial_config.inventory:
+                is_checked = item_id in self._initial_config.inventory
+            else:
+                var_name = item_id_to_var_name(item_id=item_id)
+                is_checked = bool(story_vars.get(var_name, False))
+
+            state = Qt.CheckState.Checked if is_checked else Qt.CheckState.Unchecked
             widget_item.setCheckState(state)
             widget_item.setData(Qt.ItemDataRole.UserRole, item_id)
 
     def _populate_variables(self) -> None:
         """Scan story files and scene hotspot actions to auto-populate variable table."""
         from pacdesigner.preview.variable_extractor import extract_story_variables
+        from pacframework.core.inventory.naming import item_id_to_var_name
 
-        story_file: Path | None = None
-        if self._context.project_root:
-            candidates = [
-                self._context.project_root / "assets" / "story" / "main_story.json",
-                self._context.project_root / "assets" / "story" / "main_story.ink",
-                self._context.project_root / "demo_game" / "assets" / "story" / "main_story.json",
-            ]
-            for c in candidates:
-                if c.exists():
-                    story_file = c
-                    break
-
+        story_file = self._get_story_file()
         detected_vars = extract_story_variables(story_file=story_file, scene_model=self._context.scene)
-        # Overlay variables from initial_config if available
         if self._initial_config and self._initial_config.narrative_variables:
             detected_vars.update(self._initial_config.narrative_variables)
 
+        # Exclude variables that canonically belong to inventory items (DR-006)
+        item_var_names = {item_id_to_var_name(item_id=i_id) for i_id in self._catalog}
+
         for var_name, default_val in detected_vars.items():
+            if var_name in item_var_names:
+                continue
+
             row = self._vars_table.rowCount()
             self._vars_table.insertRow(row)
             self._vars_table.setItem(row, 0, QTableWidgetItem(var_name))
-            val_text = "true" if default_val is True else ("false" if default_val is False else str(default_val))
-            self._vars_table.setItem(row, 1, QTableWidgetItem(val_text))
+
+            if isinstance(default_val, bool):
+                cb = QCheckBox()
+                cb.setChecked(default_val)
+                self._vars_table.setCellWidget(row, 1, cb)
+            else:
+                self._vars_table.setItem(row, 1, QTableWidgetItem(str(default_val)))
 
     def _add_variable_row(self) -> None:
         row = self._vars_table.rowCount()
         self._vars_table.insertRow(row)
         self._vars_table.setItem(row, 0, QTableWidgetItem("variable_name"))
-        self._vars_table.setItem(row, 1, QTableWidgetItem("true"))
+        cb = QCheckBox()
+        cb.setChecked(True)
+        self._vars_table.setCellWidget(row, 1, cb)
 
     def _remove_variable_row(self) -> None:
         row = self._vars_table.currentRow()
         if row >= 0:
             self._vars_table.removeRow(row)
 
+    def _collect_inventory_and_item_variables(self) -> tuple[list[str], dict[str, Any]]:
+        """Collect selected inventory item IDs and their corresponding narrative variable flags."""
+        from pacframework.core.inventory.naming import item_id_to_var_name
+
+        selected_items: list[str] = []
+        variables: dict[str, Any] = {}
+
+        for i in range(self._item_list.count()):
+            item = self._item_list.item(i)
+            if item is None:
+                continue
+            item_id = str(item.data(Qt.ItemDataRole.UserRole))
+            if not item_id:
+                continue
+            is_checked = item.checkState() == Qt.CheckState.Checked
+            if is_checked:
+                selected_items.append(item_id)
+            var_name = item_id_to_var_name(item_id=item_id)
+            variables[var_name] = is_checked
+
+        return selected_items, variables
+
+    def _collect_table_variables(self) -> dict[str, Any]:
+        """Collect custom narrative variables edited in the table widget."""
+        variables: dict[str, Any] = {}
+        for r in range(self._vars_table.rowCount()):
+            k_item = self._vars_table.item(r, 0)
+            if not k_item or not k_item.text().strip():
+                continue
+            k_name = k_item.text().strip()
+
+            cell_widget = self._vars_table.cellWidget(r, 1)
+            if isinstance(cell_widget, QCheckBox):
+                variables[k_name] = cell_widget.isChecked()
+            else:
+                v_item = self._vars_table.item(r, 1)
+                if v_item:
+                    raw_v = v_item.text().strip()
+                    val: Any = raw_v
+                    if raw_v.lower() == "true":
+                        val = True
+                    elif raw_v.lower() == "false":
+                        val = False
+                    elif raw_v.isdigit():
+                        val = int(raw_v)
+                    variables[k_name] = val
+        return variables
+
+    def _resolve_spawn_position(self, *, selected_entrance: Any) -> tuple[float, float] | None:
+        """Resolve spawn position from selected entrance or scene player start_point."""
+        entrances = self._context.scene.player.entrances or {}
+        if selected_entrance and str(selected_entrance) in entrances:
+            ent = entrances[str(selected_entrance)]
+            return (float(ent.position.x), float(ent.position.y))
+        if self._context.scene.player.start_point is not None:
+            sp = self._context.scene.player.start_point
+            return (float(sp.x), float(sp.y))
+        return None
+
     def get_preview_config(self) -> PreviewConfigModel:
         """Extract configured parameters into a PreviewConfigModel."""
         selected_entrance = self._entrance_combo.currentData()
         facing = self._facing_combo.currentText()
+        spawn_pos = self._resolve_spawn_position(selected_entrance=selected_entrance)
 
-        # Resolve spawn position from entrance or scene player start_point
-        spawn_pos: tuple[float, float] | None = None
-        entrances = self._context.scene.player.entrances or {}
-        if selected_entrance and str(selected_entrance) in entrances:
-            ent = entrances[str(selected_entrance)]
-            spawn_pos = (float(ent.position.x), float(ent.position.y))
-        elif self._context.scene.player.start_point is not None:
-            sp = self._context.scene.player.start_point
-            spawn_pos = (float(sp.x), float(sp.y))
-
-        # Collect inventory
-        selected_items: list[str] = []
-        for i in range(self._item_list.count()):
-            item = self._item_list.item(i)
-            if item is not None and item.checkState() == Qt.CheckState.Checked:
-                item_id = item.data(Qt.ItemDataRole.UserRole)
-                if item_id:
-                    selected_items.append(str(item_id))
-
-        # Collect narrative variables
-        variables: dict[str, Any] = {}
-        for r in range(self._vars_table.rowCount()):
-            k_item = self._vars_table.item(r, 0)
-            v_item = self._vars_table.item(r, 1)
-            if k_item and v_item and k_item.text().strip():
-                raw_v = v_item.text().strip()
-                val: Any = raw_v
-                if raw_v.lower() == "true":
-                    val = True
-                elif raw_v.lower() == "false":
-                    val = False
-                elif raw_v.isdigit():
-                    val = int(raw_v)
-                variables[k_item.text().strip()] = val
+        selected_items, item_vars = self._collect_inventory_and_item_variables()
+        table_vars = self._collect_table_variables()
+        narrative_variables = {**item_vars, **table_vars}
 
         return PreviewConfigModel(
             scene_id=self._context.scene.id,
@@ -231,7 +286,7 @@ class RunConfigurationDialog(QDialog):
             spawn_position=spawn_pos,
             player_facing=facing,
             inventory=selected_items,
-            narrative_variables=variables,
+            narrative_variables=narrative_variables,
             isolate_scene=self._isolate_check.isChecked(),
             disable_menu=self._disable_menu_check.isChecked(),
         )

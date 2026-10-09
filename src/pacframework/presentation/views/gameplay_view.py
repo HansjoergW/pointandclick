@@ -1,5 +1,6 @@
 """PACGameplayView — Core gameplay orchestration view in the PAC Framework."""
 
+import contextlib
 import logging
 from typing import override
 
@@ -195,14 +196,25 @@ class PACGameplayView(arcade.View):
         scene_to_load = starting_scene or self.config.starting_scene
         self.event_bus.publish(event=SceneChangeRequestedEvent(target_scene=scene_to_load))
 
-        for item_id in self.config.initial_items:
-            self.inventory.add_item(item_id=item_id)
-
         if self.config.ink_story_file and self.config.ink_story_file.exists() and not self.ink_runner.story:
             try:
                 self.ink_runner.load_story(file_path=self.config.ink_story_file)
             except Exception as e:
                 logger.warning("Could not load Ink story: %s", e)
+
+        # Synchronize initial inventory from Ink story variables (DR-006)
+        if self.inventory.item_db:
+            from pacframework.core.inventory.naming import item_id_to_var_name
+
+            for item_id in self.inventory.item_db:
+                var_name = item_id_to_var_name(item_id=item_id)
+                with contextlib.suppress(Exception):
+                    if self.ink_runner.story and bool(self.ink_runner.get_variable(var_name=var_name)):
+                        self.inventory.add_item(item_id=item_id)
+
+        # Fallback for initial_items configured directly on game_config
+        for item_id in self.config.initial_items:
+            self.inventory.add_item(item_id=item_id)
 
     def on_update(self, delta_time: float) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Update game state, player movement, scenery animations and cutscenes.

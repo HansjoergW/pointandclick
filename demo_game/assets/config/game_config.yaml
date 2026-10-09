@@ -32,6 +32,5 @@ gameplay:
   player_start_position:
   - 160.0
   - 90.0
-  initial_items:
-  - small_key
   fallback_use_item_payload: ink:fallback_use_item
+

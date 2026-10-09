@@ -4,18 +4,19 @@
 // All user-facing text is externalized to data/i18n/{lang}/dialogues/main_story.json
 
 VAR knows_key_location = false
-VAR has_key = false
-VAR has_gem_ring = false
+VAR has_item_small_key = true
+VAR has_item_key = false
+VAR has_item_gem_ring = false
 VAR door_unlocked = false
 
 // ============================================================
 // Street: Pick up the sparkling gem ring
 // ============================================================
 === pickup_ring ===
-{ not has_gem_ring:
+{ not has_item_gem_ring:
     dialogue.pickup_ring.success
-    ~ has_gem_ring = true
-    # EVENT: ADD_ITEM(gem_ring)
+    ~ has_item_gem_ring = true
+    # EVENT: ADD_ITEM(item.gem_ring)
 - else:
     dialogue.pickup_ring.already_taken
 }
@@ -37,10 +38,10 @@ VAR door_unlocked = false
 // Alley: Search near the trash can
 // ============================================================
 === search_alley ===
-{ knows_key_location and not has_key:
+{ knows_key_location and not has_item_key:
     dialogue.search_alley.found
-    ~ has_key = true
-    # EVENT: ADD_ITEM(key)
+    ~ has_item_key = true
+    # EVENT: ADD_ITEM(item.key)
 - else:
     { not knows_key_location:
         dialogue.search_alley.nothing
@@ -49,6 +50,7 @@ VAR door_unlocked = false
     }
 }
 -> END
+
 
 // ============================================================
 // Street: Use key ITEM on tavern door

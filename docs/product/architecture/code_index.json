@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-09T12:08:28.344229+00:00",
+  "generated_at": "2026-10-09T12:44:18.590869+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -465,6 +465,15 @@
         "ItemModel"
       ]
     },
+    "src/pacframework/core/inventory/naming.py": {
+      "summary": "Naming conventions and derivations for inventory items and narrative variables.",
+      "layer": "core",
+      "hash": "sha256:d3337cfa938ee6eba31e05538fbd771f35a214acb83c2c65a820384e4ba5494e",
+      "symbols": [
+        "item_id_to_var_name",
+        "var_name_to_item_id"
+      ]
+    },
     "src/pacframework/core/json/__init__.py": {
       "summary": "",
       "layer": "core",
@@ -766,7 +775,7 @@
     "src/pacframework/core/registries/ink_event.py": {
       "summary": "Ink Narrative Event Registry and Handlers.",
       "layer": "core",
-      "hash": "sha256:4841765ce96216cf23cba872e0499e7037355f4f6398b4c5b58662f7e598c31a",
+      "hash": "sha256:6a8ef9905c1801c493d8b79f969ac795262e163ee97bdea05c4761c58c5459e2",
       "symbols": [
         "InkEventContext",
         "InkEventRegistry",
@@ -1045,7 +1054,7 @@
     "src/pacframework/presentation/coordinators/interaction_coordinator.py": {
       "summary": "Coordinator for hotspot action resolution, fallback dialogs and registry dispatching.",
       "layer": "presentation",
-      "hash": "sha256:ddacd346a26bdf44833e6ea061e707b028315e4c047364d2617a25e417e0eafd",
+      "hash": "sha256:7344f59ea39fe4e0d71202871f8896cc516eca41a549e0e0d3bda7dabb62ad0c",
       "symbols": [
         "InteractionCoordinator"
       ]
@@ -1281,7 +1290,7 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:06943ea8382687e2e3eb6df93dd704cd908a1abc1d83147becc03c87991cc908",
+      "hash": "sha256:d3bf83d2c93425a08bdfb87dda775d36121d5122e615555d00ad7958d79ecbeb",
       "symbols": [
         "PACGameplayView"
       ]

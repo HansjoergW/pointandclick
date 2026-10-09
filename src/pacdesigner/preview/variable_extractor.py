@@ -121,20 +121,30 @@ def discover_item_catalog(*, project_root: Path | None) -> dict[str, str]:
     Returns:
         Dictionary mapping item_id to human-readable item name.
     """
+    from pacframework.core.inventory.models import InventoryDatabaseModel
+    from pacframework.core.json.loader import load_data_file
+
     candidates: list[Path] = []
     if project_root:
-        candidates.extend(
-            [
-                project_root / "assets" / "data" / "items.json",
-                project_root / "data" / "items.json",
-                project_root / "demo_game" / "assets" / "data" / "items.json",
-            ]
-        )
+        for ext in ("yaml", "yml", "json"):
+            candidates.extend(
+                [
+                    project_root / "assets" / "data" / f"items.{ext}",
+                    project_root / "data" / f"items.{ext}",
+                    project_root / "demo_game" / "assets" / "data" / f"items.{ext}",
+                ]
+            )
 
     for candidate in candidates:
         if candidate.exists():
             try:
-                data = json.loads(candidate.read_text(encoding="utf-8"))
+                data = load_data_file(path=candidate)
+                # Parse through InventoryDatabaseModel if it has 'items' list
+                if isinstance(data, dict) and "items" in data and isinstance(data["items"], list):
+                    db = InventoryDatabaseModel.model_validate(data)
+                    return {item.id: item.name for item in db.items}
+
+                # Fallback for dictionary mapping {items: {id: details}}
                 item_dict = data.get("items", {}) if isinstance(data, dict) else {}
                 catalog: dict[str, str] = {}
                 for item_id, details in item_dict.items():

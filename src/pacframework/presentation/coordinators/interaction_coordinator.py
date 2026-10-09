@@ -64,9 +64,16 @@ class InteractionCoordinator:
             self.event_bus.publish(event=ClearSelectedItemRequestedEvent())
 
         if selected_item_id:
-            use_key = f"use_item_{selected_item_id}"
-            if use_key in actions:
-                payload = str(actions[use_key])
+            clean_item_id = selected_item_id.replace(".", "_")
+            candidates = [
+                f"use_item_{selected_item_id}",
+                f"use_{selected_item_id}",
+                f"use_item_{clean_item_id}",
+                f"use_{clean_item_id}",
+            ]
+            matched_key = next((k for k in candidates if k in actions), None)
+            if matched_key is not None:
+                payload = str(actions[matched_key])
             else:
                 _clear_item_selection()
                 if (

@@ -186,9 +186,12 @@ def register_ink_event(
 
 @register_ink_event(event_name="ADD_ITEM")
 def _handle_add_item(*, event_arg: str, context: InkEventContext, **kwargs: Any) -> None:
+    from pacframework.core.inventory.naming import item_id_to_var_name
+
     context.inventory.add_item(item_id=event_arg)
     with contextlib.suppress(Exception):
-        context.ink_runner.set_variable(var_name=f"has_{event_arg}", value=True)
+        var_name = item_id_to_var_name(item_id=event_arg)
+        context.ink_runner.set_variable(var_name=var_name, value=True)
 
 
 @register_ink_event(event_name="CHANGE_SCENE")

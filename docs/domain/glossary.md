@@ -29,9 +29,10 @@ This glossary defines the single source of truth for all domain terms used in pr
 - **Example:** The tavern door is a hotspot that triggers a transition to the inside scene when unlocked.
 
 ### Inventory Item
-- **Definition:** An object collected by the player (e.g., rusty key) that is stored in the inventory database and can be used on hotspots.
+- **Definition:** An object collected by the player (e.g., rusty key) that is stored in the inventory database and can be used on hotspots. Canonical IDs follow `item.<identifier>`.
 - **Synonyms / Forbidden Terms:** Object, Loot, Tool.
-- **Example:** The player uses the "key" inventory item on the tavern door hotspot.
+- **Example:** The player uses the "item.key" inventory item on the tavern door hotspot.
+
 
 ### Inventory State
 - **Definition:** The global data structure and state tracker that stores all collected inventory items and their combinations or states.
