@@ -1,17 +1,55 @@
 """Preview bootstrap helper configuring and launching Arcade window for preview mode."""
 
+import json
 import logging
 from pathlib import Path
+from typing import Any
 
 import arcade
 
 from pacframework.builder.environment_builder import GameEnvironmentBuilder
 from pacframework.core.engine.game_config import PACGameConfig
 from pacframework.core.events.system import GameLoadedEvent
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.savegame.models import SaveGameDataModel
 from pacframework.presentation.views.gameplay_view import PACGameplayView
 
 logger = logging.getLogger(__name__)
+
+
+def _inject_preview_state(*, gameplay_view: PACGameplayView, state_payload: SaveGameDataModel) -> None:
+    """Restore coordinates, facing, inventory, and narrative variables for preview simulation."""
+    # Publish GameLoadedEvent to restore inventory and facing
+    gameplay_view.event_bus.publish(event=GameLoadedEvent(slot_id="preview", state=state_payload))
+
+    # Override player coordinates and facing directly if specified
+    spawn_x, spawn_y = state_payload.player_position
+    gameplay_view.player.set_position(position=Point(x=float(spawn_x), y=float(spawn_y)))
+    gameplay_view.player.current_direction = str(state_payload.player_facing)
+
+    # Explicitly inject narrative variables into Ink story runner
+    if not gameplay_view.ink_runner.story:
+        return
+
+    narrative_vars: dict[str, Any] = {}
+    if state_payload.custom_data and "narrative_variables" in state_payload.custom_data:
+        raw_vars = state_payload.custom_data["narrative_variables"]
+        if isinstance(raw_vars, dict):
+            narrative_vars = raw_vars
+    elif state_payload.ink_state and isinstance(state_payload.ink_state, str):
+        try:
+            parsed = json.loads(state_payload.ink_state)
+            if isinstance(parsed, dict):
+                narrative_vars = parsed
+        except (json.JSONDecodeError, ValueError) as parse_err:
+            logger.debug("Could not parse ink_state as JSON dictionary: %s", parse_err)
+
+    for var_name, var_val in narrative_vars.items():
+        try:
+            gameplay_view.ink_runner.set_variable(var_name=var_name, value=var_val)
+            logger.info("Injected preview Ink variable '%s' = %s", var_name, var_val)
+        except Exception as err:
+            logger.warning("Could not set preview Ink variable '%s': %s", var_name, err)
 
 
 def create_preview_environment(
@@ -47,20 +85,11 @@ def create_preview_environment(
 
     # Apply injected state payload if provided
     if state_payload is not None:
-
-        def _restore_on_setup() -> None:
-            # Publish GameLoadedEvent to restore inventory and facing
-            gameplay_view.event_bus.publish(event=GameLoadedEvent(slot_id="preview", state=state_payload))
-            # Override player coordinates directly if specified
-            spawn_x, spawn_y = state_payload.player_position
-            gameplay_view.player.x = float(spawn_x)
-            gameplay_view.player.y = float(spawn_y)
-
         original_setup = gameplay_view.setup
 
         def _wrapped_setup() -> None:
             original_setup()
-            _restore_on_setup()
+            _inject_preview_state(gameplay_view=gameplay_view, state_payload=state_payload)
 
         gameplay_view.setup = _wrapped_setup  # type: ignore[method-assign]
 

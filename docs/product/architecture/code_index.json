@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-09T10:12:18.834168+00:00",
+  "generated_at": "2026-10-09T12:08:28.344229+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1101,7 +1101,7 @@
     "src/pacframework/presentation/preview_bootstrap.py": {
       "summary": "Preview bootstrap helper configuring and launching Arcade window for preview mode.",
       "layer": "presentation",
-      "hash": "sha256:e119ce330eecd7c848197938803dfd81186f08a2e1e7e81caaf8b7d11687bfdf",
+      "hash": "sha256:10b9b834d00870bc44b7ba8f90c4cc46d6ef5ffd9b563772e8f88320cf62752f",
       "symbols": [
         "create_preview_environment",
         "launch_preview_window"

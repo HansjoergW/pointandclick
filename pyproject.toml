@@ -177,7 +177,7 @@ pyside6_qt = [
     "createIndex", "hasIndex", "blockSignals", "itemChange", "removeItem",
     "cb", "selectionChanged", "showMessage", "insertRow", "setItem", "item",
     "Signal", "start", "waitForFinished", "getOpenFileName", "getSaveFileName",
-    "getExistingDirectory"
+    "getExistingDirectory", "findData", "findText"
 ]
 arcade_and_framework = [
     "load_texture", "crop", "choose_path_string", "story_from_file", "get_variable", "set_variable",

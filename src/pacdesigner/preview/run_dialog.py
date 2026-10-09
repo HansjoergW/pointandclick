@@ -33,16 +33,19 @@ class RunConfigurationDialog(QDialog):
         self,
         *,
         context: DocumentContext,
+        initial_config: PreviewConfigModel | None = None,
         parent: QWidget | None = None,
     ) -> None:
         """Initialize dialog.
 
         Args:
             context: DocumentContext holding active scene and project root.
+            initial_config: Optional pre-existing configuration to restore.
             parent: Optional Qt parent widget.
         """
         super().__init__(parent)
         self._context = context
+        self._initial_config = initial_config
         self.setWindowTitle("Run Preview Configuration")
         self.resize(550, 600)
 
@@ -71,8 +74,17 @@ class RunConfigurationDialog(QDialog):
             pos = entrance.position
             self._entrance_combo.addItem(f"Entrance: {ent_id} [{pos.x}, {pos.y}]", ent_id)
 
+        if self._initial_config and self._initial_config.entrance_id:
+            idx = self._entrance_combo.findData(self._initial_config.entrance_id)
+            if idx >= 0:
+                self._entrance_combo.setCurrentIndex(idx)
+
         self._facing_combo = QComboBox(self)
         self._facing_combo.addItems(["down", "up", "left", "right"])
+        if self._initial_config:
+            facing_idx = self._facing_combo.findText(self._initial_config.player_facing)
+            if facing_idx >= 0:
+                self._facing_combo.setCurrentIndex(facing_idx)
 
         loc_form.addRow("Entrance:", self._entrance_combo)
         loc_form.addRow("Facing:", self._facing_combo)
@@ -111,9 +123,11 @@ class RunConfigurationDialog(QDialog):
         options_group = QGroupBox("Preview Options", self)
         opt_layout = QVBoxLayout(options_group)
         self._isolate_check = QCheckBox("Isolate Scene (suppress room exits)", self)
-        self._isolate_check.setChecked(True)
+        default_isolate = self._initial_config.isolate_scene if self._initial_config else True
+        self._isolate_check.setChecked(default_isolate)
         self._disable_menu_check = QCheckBox("Disable in-game menu chrome", self)
-        self._disable_menu_check.setChecked(True)
+        default_disable_menu = self._initial_config.disable_menu if self._initial_config else True
+        self._disable_menu_check.setChecked(default_disable_menu)
         opt_layout.addWidget(self._isolate_check)
         opt_layout.addWidget(self._disable_menu_check)
         layout.addWidget(options_group)
@@ -123,10 +137,12 @@ class RunConfigurationDialog(QDialog):
         from pacdesigner.preview.variable_extractor import discover_item_catalog
 
         catalog = discover_item_catalog(project_root=self._context.project_root)
+        initial_inv = set(self._initial_config.inventory) if self._initial_config else set()
         for item_id, name in catalog.items():
             widget_item = QListWidgetItem(f"{name} ({item_id})", self._item_list)
             widget_item.setFlags(widget_item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            widget_item.setCheckState(Qt.CheckState.Unchecked)
+            state = Qt.CheckState.Checked if item_id in initial_inv else Qt.CheckState.Unchecked
+            widget_item.setCheckState(state)
             widget_item.setData(Qt.ItemDataRole.UserRole, item_id)
 
     def _populate_variables(self) -> None:
@@ -146,6 +162,10 @@ class RunConfigurationDialog(QDialog):
                     break
 
         detected_vars = extract_story_variables(story_file=story_file, scene_model=self._context.scene)
+        # Overlay variables from initial_config if available
+        if self._initial_config and self._initial_config.narrative_variables:
+            detected_vars.update(self._initial_config.narrative_variables)
+
         for var_name, default_val in detected_vars.items():
             row = self._vars_table.rowCount()
             self._vars_table.insertRow(row)
@@ -168,6 +188,16 @@ class RunConfigurationDialog(QDialog):
         """Extract configured parameters into a PreviewConfigModel."""
         selected_entrance = self._entrance_combo.currentData()
         facing = self._facing_combo.currentText()
+
+        # Resolve spawn position from entrance or scene player start_point
+        spawn_pos: tuple[float, float] | None = None
+        entrances = self._context.scene.player.entrances or {}
+        if selected_entrance and str(selected_entrance) in entrances:
+            ent = entrances[str(selected_entrance)]
+            spawn_pos = (float(ent.position.x), float(ent.position.y))
+        elif self._context.scene.player.start_point is not None:
+            sp = self._context.scene.player.start_point
+            spawn_pos = (float(sp.x), float(sp.y))
 
         # Collect inventory
         selected_items: list[str] = []
@@ -198,6 +228,7 @@ class RunConfigurationDialog(QDialog):
             scene_id=self._context.scene.id,
             scene_file_path=str(self._context.file_path.resolve()) if self._context.file_path else None,
             entrance_id=str(selected_entrance) if selected_entrance else None,
+            spawn_position=spawn_pos,
             player_facing=facing,
             inventory=selected_items,
             narrative_variables=variables,

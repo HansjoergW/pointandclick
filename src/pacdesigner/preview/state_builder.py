@@ -44,6 +44,7 @@ class PreviewStateBuilder:
             "preview_mode": True,
             "isolate_scene": config.isolate_scene,
             "disable_menu": config.disable_menu,
+            "narrative_variables": dict(config.narrative_variables),
         }
         if config.entrance_id:
             custom_data["entrance_id"] = config.entrance_id

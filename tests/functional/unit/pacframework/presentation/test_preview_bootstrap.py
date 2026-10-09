@@ -109,7 +109,8 @@ def test_preview_state_payload_restoration(tmp_path: Path) -> None:
         player_position=(42.0, 84.0),
         player_facing="up",
         inventory=["key_1"],
-        ink_state={},
+        ink_state='{"knows_key": true}',
+        custom_data={"narrative_variables": {"knows_key": True, "coins": 5}},
     )
 
     _, gameplay_view = create_preview_environment(
@@ -118,11 +119,21 @@ def test_preview_state_payload_restoration(tmp_path: Path) -> None:
         state_payload=state_payload,
         isolate_scene=False,
     )
+    # Mock ink runner story to verify variable injection
+    from unittest.mock import MagicMock
+
+    mock_story = MagicMock()
+    gameplay_view.ink_runner.story = mock_story
+
     gameplay_view.setup()
 
     assert gameplay_view.player.x == 42.0
     assert gameplay_view.player.y == 84.0
+    assert str(gameplay_view.player.current_direction) in ("up", "north")
     assert gameplay_view.context.inventory.has_item(item_id="key_1")
+
+    # Verify ink_runner.set_variable was called for the injected narrative variables
+    assert mock_story.set_variable.call_count >= 2
 
     # Also test launch_preview_window (non-visible / headless mock run)
     with patch("arcade.run") as mock_run, patch("arcade.Window.show_view"):

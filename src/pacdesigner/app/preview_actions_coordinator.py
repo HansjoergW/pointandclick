@@ -109,7 +109,11 @@ class PreviewActionsCoordinator:
 
     def action_open_run_config(self) -> None:
         """Open the modal RunConfigurationDialog."""
-        dialog = RunConfigurationDialog(context=self._context, parent=self._window)
+        dialog = RunConfigurationDialog(
+            context=self._context,
+            initial_config=self._preview_config,
+            parent=self._window,
+        )
         if dialog.exec():
             self._preview_config = dialog.get_preview_config()
 

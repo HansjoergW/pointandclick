@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-09T10:12:32.023974+00:00",
+  "generated_at": "2026-10-09T12:04:14.894812+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -677,10 +677,11 @@
     "tests/functional/unit/pacdesigner/preview/test_run_dialog.py": {
       "summary": "Unit tests for pacdesigner RunConfigurationDialog.",
       "category": "unit",
-      "hash": "sha256:21a07f78c02265c2cb2e2ad59e9a298a25b3b1a7de05c5e494ea8811ab2932ae",
+      "hash": "sha256:ed78caf9dbc6b069cb3bb602e6a08fdb0277d083ffb0a9b262b3141086d33f38",
       "compliance_rules": [],
       "test_cases": [
         "test_run_configuration_dialog_defaults",
+        "test_run_configuration_dialog_persistence_and_spawn",
         "test_run_configuration_dialog_with_items_and_vars"
       ]
     },
@@ -1941,7 +1942,7 @@
     "tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py": {
       "summary": "Unit tests for scene preview isolation and exit suppression.",
       "category": "unit",
-      "hash": "sha256:fef2ee17f32199356459cba0bfa873fa997279e586b3be595684beecf5070075",
+      "hash": "sha256:a2f0c9707bdf87d4d156071f6f1df59f511e05a69e39fe75521282a1517ca52d",
       "compliance_rules": [],
       "test_cases": [
         "test_preview_state_payload_restoration",
