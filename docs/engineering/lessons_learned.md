@@ -16,8 +16,8 @@ tags: [lessons-learned, retrospective, efficiency, engineering]
 ## 1. Task Creation & Scoping
 
 ### LL-TSK-001: Upfront Module Size Check Must Include Test Files
-- **Status:** [ACTIVE] | **Occurrences:** 3 | **Last Seen:** TASK-162
-- **Tasks:** TASK-160, TASK-161, TASK-162
+- **Status:** [ESCALATE] | **Occurrences:** 4 | **Last Seen:** TASK-175
+- **Tasks:** TASK-160, TASK-161, TASK-162, TASK-175
 - **Summary:** Pre-flight sizing checks in Section I.3 often inspect `src/` modules but overlook target test files, causing test modules to exceed 400 LOC unexpectedly.
 - **Actionable Rule:** When planning tests in Section I.3, verify that existing target test files are <200 LOC; decompose upfront into dedicated test suites if approaching thresholds.
 
@@ -81,8 +81,8 @@ tags: [lessons-learned, retrospective, efficiency, engineering]
     ```
 
 ### LL-IMP-004: Direct Target Module Invocations in Unit Tests
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-171
-- **Tasks:** TASK-171
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-175
+- **Tasks:** TASK-171, TASK-175
 - **Summary:** Unit tests complying with `CDE-TST-004-C-01` (target module import rule) that test solely through higher-level facades (such as `cli` or `MainWindow`) do not actively reference the imported target symbols. Running `run_qa.py` triggers `ruff check --fix`, which prunes the imports as unused (`F401`), immediately breaking compliance checks on subsequent runs in an iterative loop.
 - **Actionable Rule:** When authoring unit tests, always explicitly invoke, instantiate, or type-assert the target class or function directly (e.g. `assert isinstance(coord, PreviewActionsCoordinator)`, `runner.invoke(target_cmd, ...)`). Never leave imported target symbols unreferenced in the test body.
 - **Examples:**
