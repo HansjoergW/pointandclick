@@ -2,7 +2,7 @@
 id: TASK-177
 title: remove-legacy-arcade-scene-editor-subsystem
 type: task
-status: in_progress
+status: COMPLETED
 task_type: REFACTORING
 description: "Task TASK-177: Remove legacy arcade-based pacframework.editor package, legacy tests, subsystem documentation, and legacy REQ-EDT requirement files."
 tags: [task, refactoring, editor, cleanup]
@@ -11,7 +11,7 @@ tags: [task, refactoring, editor, cleanup]
 # TASK-177: Remove Legacy Arcade Scene Editor Subsystem
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: [REQ-DSN1-scene-designer-phase1.md](../../../product/requirements/REQ-DSN1-scene-designer-phase1.md), [REQ-DSN2-scene-designer-phase2.md](../../../product/requirements/REQ-DSN2-scene-designer-phase2.md)
@@ -20,7 +20,7 @@ tags: [task, refactoring, editor, cleanup]
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `807e0df7-1e74-4238-971a-c8a4ab8e6378`
   - **Design & Thought Log:** [TASK-177-thoughts.md](../../../scratch/TASK-177-thoughts.md) (Optional)
-  - **Execution Logs Archive:** [TASK-177-logs.zip](./[Optional-relative-path-to-zip]) (Created during archiving)
+  - **Execution Logs Archive:** [TASK-177-logs.zip](./TASK-177-logs.zip) (Created during archiving)
 
 ## Mandatory Task Guardrails (Non-Negotiable)
 - 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
@@ -176,21 +176,29 @@ Remove the obsolete Arcade-based legacy editor package (`src/pacframework/editor
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 5 user turns / 129 agent steps
+- **Phases (Tools & Turns):** Prep: 66 tools (4 user turns) | Impl: 56 tools (1 user turns)
+- **Orientation Overhead:** Impl Orient: 4 calls (before first code edit) | Prep Orient: 66 calls
+- **Total Tool Invocations:** 122
+- **Top Tools:** `run_command`: 39 (32.0%), `view_file`: 35 (28.7%), `list_dir`: 16 (13.1%), `grep_search`: 14 (11.5%), `replace_file_content`: 11 (9.0%)
+- **Code Churn:** +135 / -173 lines (Net: -38, Total: 308 across 8 files)
+- **Read-to-Write Ratio:** 5.80 | **AST-to-View Ratio:** 0.00 | **Targeted Inspection Ratio:** 0.03
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `test_layers_dependencies.py` (8 views): `c:/ieu/projects/pointAndClick/tests/compliance/architecture/test_layers_dependencies.py`
+- **Detected Friction Loops:**
+  - ⚠️ Repetitive file inspection loop on 'qa_last_run.log' (queried 3+ times consecutively without intervening edits).
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Frequent file inspection (8x on 'test_layers_dependencies.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (35 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-177-logs.zip` and place it in the same directory as this file.
