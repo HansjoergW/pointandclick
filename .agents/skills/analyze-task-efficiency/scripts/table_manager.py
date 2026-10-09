@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from dataclasses import asdict
 from pathlib import Path
@@ -144,6 +145,37 @@ class TableManager:
                 return chash.strip(), ctime.strip()
         return None, None
 
+    def _resolve_companion_preparation_archive(self, *, task_id: str) -> Path | None:
+        """Find companion preparation archive for a given task ID if it exists.
+
+        Handles exact matches (e.g. TASK-143-preparation-logs.zip) and grouped
+        archives (e.g. TASK-115_117_118-preparation-logs.zip).
+
+        Args:
+            task_id: Task identifier (e.g. TASK-143).
+
+        Returns:
+            Path to companion preparation log zip if found, None otherwise.
+        """
+        exact = self.archive_dir / f"{task_id}-preparation-logs.zip"
+        if exact.exists():
+            return exact
+
+        # Extract number if format is TASK-117
+        m = re.search(r"TASK-(\d+)", task_id)
+        num_str = m.group(1) if m else task_id
+
+        # Search for compound archives containing task_id or num_str, e.g. TASK-115_117_118-preparation-logs.zip
+        for p in self.archive_dir.glob("TASK-*-preparation-logs.zip"):
+            tokens = re.split(r"[_.-]", p.name)
+            if task_id in p.name or num_str in tokens:
+                return p
+        for p in self.archive_dir.glob("TASK-*-preparing-logs.zip"):
+            tokens = re.split(r"[_.-]", p.name)
+            if task_id in p.name or num_str in tokens:
+                return p
+        return None
+
     def record_task_report(
         self,
         *,
@@ -211,7 +243,7 @@ class TableManager:
         all_zips = [
             p
             for p in self.archive_dir.glob("TASK-*-logs.zip")
-            if not p.name.endswith("-preparation-logs.zip")
+            if not p.name.endswith("-preparation-logs.zip") and not p.name.endswith("-preparing-logs.zip")
         ]
 
         def _sort_key(p: Path) -> int:
@@ -224,8 +256,11 @@ class TableManager:
         updated_count = 0
 
         for zip_path in all_zips:
-            analyzer = TranscriptAnalyzer(archive_path=zip_path)
-            task_id = analyzer.task_id
+            task_id_match = re.search(r"(TASK-\d+)", zip_path.name)
+            task_id = task_id_match.group(1) if task_id_match else zip_path.stem
+
+            prep_zip = self._resolve_companion_preparation_archive(task_id=task_id)
+            analyzer = TranscriptAnalyzer(archive_path=zip_path, preparation_archive_path=prep_zip)
 
             if not force and task_id in index:
                 # Refresh title and task_type from frontmatter to ensure synchronicity
@@ -300,11 +335,11 @@ class TableManager:
             f"Total Tasks Tracked: **{len(sorted_task_ids)}** (Chronologically sorted by completion date)",
             "",
             (
-                "| Date | Task | Title | Steps | Tools | Added | Deleted | Net | "
+                "| Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | "
                 "Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |"
             ),
             (
-                "| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |"
+                "| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |"
             ),
         ]
 
@@ -319,6 +354,10 @@ class TableManager:
 
             steps = f"{row.get('total_steps', 0)} ({row.get('user_turns', 0)}/{row.get('planner_turns', 0)})"
             tools = row.get("total_tool_calls", 0)
+            prep_tools = row.get("prep_tool_calls", 0)
+            impl_tools = row.get("impl_tool_calls", tools)
+            tools_str = f"{tools} ({prep_tools}/{impl_tools})"
+            impl_orient = row.get("impl_orientation_calls", row.get("orientation_tool_calls_before_first_edit", 0))
 
             added = f"+{row.get('lines_added', 0)}"
             deleted = f"-{row.get('lines_deleted', 0)}"
@@ -335,7 +374,7 @@ class TableManager:
             chash_short = f"`{chash[:7]}`" if chash else "-"
 
             lines.append(
-                f"| {date_str} | `{tid}` | {title} | {steps} | {tools} | {added} | {deleted} | {net_str} | "
+                f"| {date_str} | `{tid}` | {title} | {steps} | {tools_str} | {impl_orient} | {added} | {deleted} | {net_str} | "
                 f"{rw} | {re_edits} | {src_str} | {test_str} | {chash_short} |"
             )
 

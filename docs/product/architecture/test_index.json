@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-08T18:12:43.990364+00:00",
+  "generated_at": "2026-10-09T05:13:01.003579+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2875,6 +2875,17 @@
         "test_zero_churn_and_failed_edits_safety"
       ]
     },
+    "tests/skills/test_analyze_task_efficiency_formatters.py": {
+      "summary": "Unit tests for efficiency report formatters and table manager phase columns.",
+      "category": "skills",
+      "hash": "sha256:d8b04d2f466f44945f01dcbbdb38f3363066b9a56e60c2c6d497871faa3435cd",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_format_retrospective_section_includes_phase_metrics",
+        "test_format_single_task_markdown_includes_phase_metrics",
+        "test_table_manager_companion_archive_resolution"
+      ]
+    },
     "tests/skills/test_analyze_task_efficiency_heuristics.py": {
       "summary": "Additional tests for analyze-task-efficiency skill (heuristics and loops).",
       "category": "skills",
@@ -2883,6 +2894,17 @@
       "test_cases": [
         "test_direct_index_view_recommendations",
         "test_inspection_loop_detection"
+      ]
+    },
+    "tests/skills/test_analyze_task_efficiency_phases.py": {
+      "summary": "Unit tests for preparation vs. implementation phase detection in TranscriptAnalyzer.",
+      "category": "skills",
+      "hash": "sha256:399930f033d351cfd5052412df878ced75903687cb02b6b0c2377d1dd4f3ae83",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_all_in_one_phase_transition",
+        "test_companion_preparation_archive_ingestion",
+        "test_is_source_or_test_file"
       ]
     },
     "tests/skills/test_arcade_guide.py": {
@@ -2929,7 +2951,7 @@
     "tests/skills/test_table_manager.py": {
       "summary": "Unit tests for TableManager and incremental task efficiency caching.",
       "category": "skills",
-      "hash": "sha256:73db76cd3e6f6c7cf5423facc07d9b7d24038bb9dd042643248117f68f461729",
+      "hash": "sha256:639043df29af1d89847b3a645288e74c7fba50be68b6a1e62ca8d222831964d9",
       "compliance_rules": [],
       "test_cases": [
         "test_measure_working_tree_codebase",
