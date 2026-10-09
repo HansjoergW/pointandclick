@@ -29,6 +29,30 @@ def test_discover_item_catalog(tmp_path: Path) -> None:
     assert catalog == {"key_brass": "Brass Key", "coin_gold": "Gold Coin"}
 
 
+def test_discover_item_catalog_yaml(tmp_path: Path) -> None:
+    """Verify items.yaml discovery using InventoryDatabaseModel list format."""
+    import yaml
+
+    items_dir = tmp_path / "demo_game" / "assets" / "data"
+    items_dir.mkdir(parents=True, exist_ok=True)
+    items_file = items_dir / "items.yaml"
+    items_file.write_text(
+        yaml.dump(
+            {
+                "items": [
+                    {"id": "item.small_key", "name": "Small Key"},
+                    {"id": "item.key", "name": "Key"},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    catalog = discover_item_catalog(project_root=tmp_path)
+    assert catalog == {"item.small_key": "Small Key", "item.key": "Key"}
+
+
+
 def test_extract_story_variables_from_json(tmp_path: Path) -> None:
     """Verify global decl extraction from compiled Ink story JSON."""
     story_dir = tmp_path / "assets" / "story"

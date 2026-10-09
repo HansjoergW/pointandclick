@@ -69,15 +69,20 @@ def test_run_configuration_dialog_with_items_and_vars(tmp_path: Path, qtbot) -> 
     # Add a variable
     dialog._add_variable_row()
     var_name_item = dialog._vars_table.item(0, 0)
-    var_val_item = dialog._vars_table.item(0, 1)
     assert var_name_item is not None
-    assert var_val_item is not None
     var_name_item.setText("door_open")
-    var_val_item.setText("true")
+    cell_widget = dialog._vars_table.cellWidget(0, 1)
+    assert cell_widget is not None
+    cell_widget.setChecked(True)
 
     config = dialog.get_preview_config()
     assert config.inventory == ["key_brass"]
-    assert config.narrative_variables == {"door_open": True}
+    # Verify narrative variable duality: has_key_brass is True, has_journal is False, door_open is True
+    assert config.narrative_variables["has_key_brass"] is True
+    assert config.narrative_variables["has_journal"] is False
+    assert config.narrative_variables["door_open"] is True
+
+
 
 
 def test_run_configuration_dialog_persistence_and_spawn(tmp_path: Path, qtbot) -> None:
