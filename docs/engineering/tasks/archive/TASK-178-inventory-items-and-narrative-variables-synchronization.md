@@ -2,7 +2,7 @@
 id: TASK-178
 title: inventory-items-and-narrative-variables-synchronization
 type: task
-status: IN_PROGRESS
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Synchronize inventory items with narrative state variables, enforce canonical item.<identifier> naming and has_<item_id_with_underscores> variable duality with Ink as the single source of truth for initial possession, add compliance test for item naming and variable definition, and unify RunConfigurationDialog item selection."
 tags: [task, feature_implementation, inventory, narrative, ink, preview, pacdesigner, run-dialog, compliance]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, inventory, narrative, ink, preview, pacdesi
 # TASK-178: Inventory Items and Narrative Variables Synchronization
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
@@ -204,21 +204,46 @@ $ poetry run pytest tests/compliance/
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** 4 Work Packages delivered incrementally with atomic commits.
-- **Tool Distribution:** AST inspection tools used for symbol checks, targeted pytest executions for fast feedback loop.
-- **Code Churn:** Clean replacement across demo game assets, framework coordinators, and designer preview without backwards compatibility shims.
+- **User Turns / Agent Steps:** 15 user turns / 446 agent steps
+- **Phases (Tools & Turns):** Prep: 46 tools (5 user turns) | Impl: 369 tools (10 user turns)
+- **Orientation Overhead:** Impl Orient: 10 calls (before first code edit) | Prep Orient: 46 calls
+- **Total Tool Invocations:** 415
+- **Top Tools:** `view_file`: 196 (47.2%), `run_command`: 111 (26.7%), `replace_file_content`: 62 (14.9%), `schedule`: 22 (5.3%), `list_dir`: 10 (2.4%)
+- **Code Churn:** +1310 / -810 lines (Net: +500, Total: 2120 across 22 files)
+- **Read-to-Write Ratio:** 5.10 | **AST-to-View Ratio:** 0.18 | **Targeted Inspection Ratio:** 0.18
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** `run_dialog.py` refactoring into sub-methods to comply with cognitive complexity limit ($\le 15$).
-- **Inspection Loops:** Resolved by using AST queries and pinpointed line range edits.
+- **Inspection Hotspots (>=4 views):**
+  - `run_dialog.py` (24 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/preview/run_dialog.py`
+  - `gameplay_view.py` (20 views): `c:/ieu/projects/pointAndClick/src/pacframework/presentation/views/gameplay_view.py`
+  - `TASK-174-scene-designer-phase2-fixes-preview-crash-variables-and-layer-visibility.md` (14 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-174-scene-designer-phase2-fixes-preview-crash-variables-and-layer-visibility.md`
+  - `preview_bootstrap.py` (12 views): `c:/ieu/projects/pointAndClick/src/pacframework/presentation/preview_bootstrap.py`
+  - `scene_tree_model.py` (12 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_model.py`
+  - `pyproject.toml` (6 views): `c:/ieu/projects/pointAndClick/pyproject.toml`
+  - `test_run_dialog.py` (5 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/preview/test_run_dialog.py`
+  - `variable_extractor.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/preview/variable_extractor.py`
+  - `ink_event.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacframework/core/registries/ink_event.py`
+  - `state_builder.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/preview/state_builder.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Frequent file inspection (24x on 'run_dialog.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (20x on 'gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (14x on 'TASK-174-scene-designer-phase2-fixes-preview-crash-variables-and-layer-visibility.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (12x on 'preview_bootstrap.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (12x on 'scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'test_run_dialog.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'variable_extractor.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'ink_event.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'state_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Multiple failed commands detected (22 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (196 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - Ensure Pytest unit tests mocking renderer functions patch both texture drawing and underlying primitive shapes (`arcade.draw_rect_filled`) when running in headless environments without a display driver.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-178-logs.zip` and place it in the same directory as this file.
