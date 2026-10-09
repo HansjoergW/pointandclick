@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-09T05:13:01.003579+00:00",
+  "generated_at": "2026-10-09T09:19:35.081881+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -232,12 +232,13 @@
     "tests/compliance/code/test_keyword_only_calls.py": {
       "summary": "Compliance tests for keyword-only argument invocations across the codebase.",
       "category": "compliance",
-      "hash": "sha256:626c6211b923c2364c71bda4f02831c429f47d75b4889ceca85fe30a941f14e4",
+      "hash": "sha256:4ed1ba45a3b73b74dae496364588fce5d4fc2b0876b067e53d65f2eab2eac95c",
       "compliance_rules": [
         "CDE-PYT-007-C-02"
       ],
       "test_cases": [
-        "test_all_calls_use_keyword_arguments"
+        "test_all_calls_use_keyword_arguments",
+        "test_positional_call_checker_prefix_and_event_heuristics"
       ]
     },
     "tests/compliance/code/test_module_size.py": {
@@ -478,7 +479,7 @@
     "tests/compliance/support/test_compliance_config_loader.py": {
       "summary": "Unit tests for compliance configuration loader.",
       "category": "compliance",
-      "hash": "sha256:7c4f6ed3a9c41d14462dd446be9d29ba07ca922c64dc8b2890498c0bf3ef7512",
+      "hash": "sha256:f8d335ca5d3f7afab2ef93a4af4bd93a4bcce8936c03ec266bbb18ce4bed0935",
       "compliance_rules": [],
       "test_cases": [
         "test_get_keyword_only_config_loads_populated_config",

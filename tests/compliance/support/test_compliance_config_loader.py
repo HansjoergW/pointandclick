@@ -20,6 +20,10 @@ def test_get_keyword_only_config_loads_populated_config() -> None:
     # Check constructor prefixes
     assert "Q" in config.allowed_constructor_prefixes
 
+    # Check method prefixes
+    assert "set" in config.allowed_method_prefixes
+    assert "add" in config.allowed_method_prefixes
+
     # Check builtins
     assert "len" in config.allowed_builtins
     assert "isinstance" in config.allowed_builtins
@@ -27,7 +31,7 @@ def test_get_keyword_only_config_loads_populated_config() -> None:
     # Check grouped methods
     assert "append" in config.allowed_methods
     assert "split" in config.allowed_methods
-    assert "addWidget" in config.allowed_methods
+    assert "connect" in config.allowed_methods
 
 
 def test_get_parameter_encapsulation_config_loads_populated_config() -> None:
