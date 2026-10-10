@@ -127,7 +127,7 @@ Introduce a first-class Undo/Redo framework into `pacdesigner` using PySide6's `
 - [x] **Component: pacdesigner.commands**
   - [NEW] [base_command.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/base_command.py)
   - [NEW] [vertex_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/vertex_commands.py)
-  - [ ] [hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/hotspot_commands.py)
+  - [x] [hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/hotspot_commands.py)
 - [ ] **Component: pacdesigner.state**
   - [MODIFY] [document_context.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py)
 - [ ] **Component: pacdesigner.canvas**
@@ -144,7 +144,7 @@ Introduce a first-class Undo/Redo framework into `pacdesigner` using PySide6's `
   - [MODIFY] [test_pyside6_guidelines.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/code/test_pyside6_guidelines.py)
 - [ ] **Unit Tests**
   - [x] [test_vertex_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_vertex_commands.py)
-  - [ ] [test_hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py)
+  - [x] [test_hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py)
   - [ ] [test_vertex_drag_undo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_vertex_drag_undo.py)
   - [ ] [test_main_window_undo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window_undo.py)
 
@@ -159,6 +159,10 @@ Introduce a first-class Undo/Redo framework into `pacdesigner` using PySide6's `
   - Implemented `MoveWalkboxVertexCommand`, `MoveHotspotVertexCommand`, and `MovePolygonCommand` in `pacdesigner.commands.vertex_commands`.
   - Implemented comprehensive unit tests in `tests/functional/unit/pacdesigner/commands/test_vertex_commands.py` (`3 passed`).
   - Verified PySide6 compliance tests (`6 passed`), Ruff linter/formatter (clean), and Pyright (0 errors).
+- **WP2 Completed:**
+  - Implemented `UpdateHotspotPropertyCommand`, `AddHotspotCommand`, and `RemoveHotspotCommand` in `pacdesigner.commands.hotspot_commands`.
+  - Implemented unit tests in `tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py` (`3 passed`).
+  - Verified PySide6 compliance tests (`6 passed`), Ruff check/format (clean), and Pyright (0 errors).
 
 ---
 

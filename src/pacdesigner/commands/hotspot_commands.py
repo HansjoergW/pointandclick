@@ -1,0 +1,154 @@
+"""Reversible commands for hotspot entity creation, deletion, and property updates."""
+
+from typing import TYPE_CHECKING, override
+
+from pacdesigner.commands.base_command import BaseCommand
+from pacframework.core.interactions.models import HotspotModel
+from pacframework.core.navigation.geometry import Point
+
+if TYPE_CHECKING:
+    from pacdesigner.state.document_context import DocumentContext
+
+
+class UpdateHotspotPropertyCommand(BaseCommand):
+    """Reversible command for updating hotspot properties (name, walk_to, actions)."""
+
+    def __init__(
+        self,
+        *,
+        context: "DocumentContext",
+        hotspot_id: str,
+        name: str | None = None,
+        walk_to: Point | None = None,
+        actions: dict[str, str] | None = None,
+        text: str = "Update Hotspot Properties",
+    ) -> None:
+        """Initialize UpdateHotspotPropertyCommand.
+
+        Args:
+            context: Reference to DocumentContext.
+            hotspot_id: Target hotspot identifier.
+            name: New name (or None to leave unchanged).
+            walk_to: New walk_to Point (or None to leave unchanged).
+            actions: New actions dictionary (or None to leave unchanged).
+            text: Command description text.
+        """
+        super().__init__(context=context, text=text)
+        self._hotspot_id: str = hotspot_id
+
+        # Capture old values
+        hs = context.get_hotspot(hotspot_id=hotspot_id)
+        self._old_name: str | None = hs.name if hs else None
+        self._old_walk_to: Point | None = hs.walk_to if hs else None
+        self._old_actions: dict[str, str] | None = dict(hs.actions) if hs and hs.actions is not None else None
+
+        self._new_name: str | None = name
+        self._new_walk_to: Point | None = walk_to
+        self._new_actions: dict[str, str] | None = dict(actions) if actions is not None else None
+
+    @override
+    def redo(self) -> None:
+        """Apply modified properties to target hotspot."""
+        self._apply_properties(name=self._new_name, walk_to=self._new_walk_to, actions=self._new_actions)
+
+    @override
+    def undo(self) -> None:
+        """Revert properties back to original values."""
+        self._apply_properties(name=self._old_name, walk_to=self._old_walk_to, actions=self._old_actions)
+
+    def _apply_properties(
+        self,
+        *,
+        name: str | None,
+        walk_to: Point | None,
+        actions: dict[str, str] | None,
+    ) -> None:
+        """Update hotspot attributes on scene model and emit notification signal."""
+        hs = self._context.get_hotspot(hotspot_id=self._hotspot_id)
+        if not hs:
+            return
+        if name is not None:
+            hs.name = name
+        if walk_to is not None:
+            hs.walk_to = walk_to
+        if actions is not None:
+            hs.actions = actions
+        self._context.hotspot_changed.emit(self._hotspot_id)
+
+
+class AddHotspotCommand(BaseCommand):
+    """Reversible command for adding a new hotspot to the scene."""
+
+    def __init__(
+        self,
+        *,
+        context: "DocumentContext",
+        hotspot: HotspotModel,
+        text: str = "Add Hotspot",
+    ) -> None:
+        """Initialize AddHotspotCommand.
+
+        Args:
+            context: Reference to DocumentContext.
+            hotspot: HotspotModel instance to add.
+            text: Command description text.
+        """
+        super().__init__(context=context, text=text)
+        self._hotspot: HotspotModel = hotspot
+
+    @override
+    def redo(self) -> None:
+        """Add hotspot to scene and notify."""
+        if self._hotspot not in self._context.scene.hotspots:
+            self._context.scene.hotspots.append(self._hotspot)
+        self._context.hotspot_changed.emit(self._hotspot.id)
+
+    @override
+    def undo(self) -> None:
+        """Remove hotspot from scene and notify."""
+        self._context.scene.hotspots = [hs for hs in self._context.scene.hotspots if hs.id != self._hotspot.id]
+        if self._context.selected_item_id == self._hotspot.id:
+            self._context.set_selection(item_id=None)
+        self._context.hotspot_changed.emit(self._hotspot.id)
+
+
+class RemoveHotspotCommand(BaseCommand):
+    """Reversible command for removing a hotspot from the scene."""
+
+    def __init__(
+        self,
+        *,
+        context: "DocumentContext",
+        hotspot_id: str,
+        text: str = "Remove Hotspot",
+    ) -> None:
+        """Initialize RemoveHotspotCommand.
+
+        Args:
+            context: Reference to DocumentContext.
+            hotspot_id: Identifier of hotspot to remove.
+            text: Command description text.
+        """
+        super().__init__(context=context, text=text)
+        self._hotspot_id: str = hotspot_id
+        target = context.get_hotspot(hotspot_id=hotspot_id)
+        self._saved_hotspot: HotspotModel | None = target.model_copy(deep=True) if target else None
+
+    @override
+    def redo(self) -> None:
+        """Remove hotspot from scene."""
+        if not self._saved_hotspot:
+            return
+        self._context.scene.hotspots = [hs for hs in self._context.scene.hotspots if hs.id != self._hotspot_id]
+        if self._context.selected_item_id == self._hotspot_id:
+            self._context.set_selection(item_id=None)
+        self._context.hotspot_changed.emit(self._hotspot_id)
+
+    @override
+    def undo(self) -> None:
+        """Restore deleted hotspot to scene."""
+        if not self._saved_hotspot:
+            return
+        if not any(hs.id == self._saved_hotspot.id for hs in self._context.scene.hotspots):
+            self._context.scene.hotspots.append(self._saved_hotspot)
+        self._context.hotspot_changed.emit(self._saved_hotspot.id)
