@@ -23,6 +23,7 @@ next steps:
 
 - inspect ast -> Ausgabe der Klassen und Funktionen, die im Modul definiert sind?
 
+- undo multi_point verschieben geht immer noch nocht
   
 
 Sonst:
