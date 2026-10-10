@@ -75,7 +75,9 @@ def test_state_managers_use_signals_over_callback_lists() -> None:
     # Check that manual callback lists are not used as attributes
     for node in ast.walk(doc_class):
         if isinstance(node, ast.Attribute) and node.attr.endswith("_callbacks"):
-            pytest.fail(f"Found manual callback list attribute '{node.attr}' in DocumentContext (violates CDE-QT6-004).")
+            pytest.fail(
+                f"Found manual callback list attribute '{node.attr}' in DocumentContext (violates CDE-QT6-004)."
+            )
 
 
 @pytest.mark.compliance(rule="CDE-QT6-005", check="CDE-QT6-005-C-01")
@@ -102,4 +104,3 @@ def test_tree_models_do_not_call_reset_model_in_fine_grained_updates() -> None:
                     pytest.fail(
                         f"Found beginResetModel call in method '{item.name}' of SceneTreeModel (violates CDE-QT6-005)."
                     )
-

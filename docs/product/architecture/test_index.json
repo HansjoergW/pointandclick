@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-10T05:40:44.119937+00:00",
+  "generated_at": "2026-10-10T06:00:47.909881+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -321,15 +321,19 @@
     "tests/compliance/code/test_pyside6_guidelines.py": {
       "summary": "Compliance tests for PySide6 desktop guidelines (CDE-QT6).",
       "category": "compliance",
-      "hash": "sha256:f9f1f14c601f00c0e48d5c9420c1700fa3de2fd3dc24826f181fcc2d2e3726c7",
+      "hash": "sha256:8170c2bd106fe431fe960c676843d3c31830c6e855fea9d62f67d191170acabb",
       "compliance_rules": [
         "CDE-QT6-001-C-01",
         "CDE-QT6-002-C-01",
-        "CDE-QT6-003-C-01"
+        "CDE-QT6-003-C-01",
+        "CDE-QT6-004-C-01",
+        "CDE-QT6-005-C-01"
       ],
       "test_cases": [
         "test_interactive_items_coordinate_origin_discipline",
         "test_interactive_items_handle_in_flight_tear_down_guard",
+        "test_state_managers_use_signals_over_callback_lists",
+        "test_tree_models_do_not_call_reset_model_in_fine_grained_updates",
         "test_walkbox_inspector_in_place_updates"
       ]
     },
@@ -672,9 +676,10 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "Unit tests for SceneTreeModel and SceneTreeView.",
       "category": "unit",
-      "hash": "sha256:a502babf2cf065c959790e696a14cccda193438c9f4934741447ac730b85eb6a",
+      "hash": "sha256:ab142545787b5b25ebde97d0f655ebeb82c7a5c7847b31923fd174422acb5bcb",
       "compliance_rules": [],
       "test_cases": [
+        "test_scene_tree_model_granular_hotspot_update",
         "test_scene_tree_model_layer_visibility",
         "test_scene_tree_model_structure",
         "test_scene_tree_view_sync"
@@ -740,9 +745,9 @@
       ]
     },
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
-      "summary": "Tests for DocumentContext state management and event subscriptions.",
+      "summary": "Tests for DocumentContext state management and native Qt Signals.",
       "category": "unit",
-      "hash": "sha256:c4cf828c008b9def5a72d826faabbbf9d229c25e98006a97f261dd9dc89abd8b",
+      "hash": "sha256:c5cce95a439f16777feffb5ee678698c0b313aee9415658c96c7a90793003a70",
       "compliance_rules": [],
       "test_cases": [
         "test_document_context_initialization",
