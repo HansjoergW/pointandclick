@@ -79,3 +79,35 @@ task_type: INTEGRATION_TESTING
 | :--- | :--- | :--- | :--- |
 | DOC-TSK-002-C-01 | Ensure all task documents under docs/engineering/tasks/ specify a valid task_type from the allowed set (FEATURE_IMPLEMENTATION, REFACTORING, BUG_FIX, HARNESS_OPTIMIZATION). | Test | tests/compliance/document/test_docs_frontmatter_compliance.py |
 
+---
+
+## DOC-TSK-003 Per-Work-Package Preflight Verification and Atomic Commit
+**Description:** Complex tasks decomposed into sequential Work Packages (`WP1`, `WP2`, ...) must treat each Work Package as an incremental development unit. Each completed Work Package must be verified via targeted tests and the fast preflight check (`poetry run python run_qa.py --preflight`), followed immediately by an atomic Git commit. Deferring all commits and QA runs to the end of a multi-package task is prohibited, as it compounds syntax, linting, and regression errors across packages and distorts rework metrics.
+
+### Examples
+#### Good
+> [!TIP]
+> Executing targeted unit tests and fast preflight check before committing each completed Work Package.
+```bash
+# WP1 implemented
+poetry run pytest tests/skills/test_analyze_task_efficiency.py
+poetry run python run_qa.py --preflight
+git commit -m "feat(efficiency): implement scoped re-edit tracking"
+
+# Proceed to WP2
+```
+
+#### Bad
+> [!WARNING]
+> Accumulating changes across multiple Work Packages without intermediate tests, preflight checks, or commits.
+```bash
+# Editing 10 files across WP1, WP2, WP3 without committing or running preflight
+# Monolithic commit at the very end of the task
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| DOC-TSK-003-C-01 | Ensure multi-package tasks verify each completed WP via targeted tests and preflight before atomic commit. | Agent | docs/engineering/guidelines/document/task_workflow_guideline.md |
+
+

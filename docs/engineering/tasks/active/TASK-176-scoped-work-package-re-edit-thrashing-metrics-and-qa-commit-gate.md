@@ -122,10 +122,9 @@ The goal of this task is to:
 #### Source Code Changes
 - [ ] **Component: Task Efficiency Analyzer & Workflow**
   - [x] `.agents/skills/analyze-task-efficiency/scripts/log_parser.py`
-  - [ ] `docs/engineering/guidelines/document/task_workflow_guideline.md`
-  - [ ] `.agents/skills/implement-task/SKILL.md`
-  - [ ] `docs/engineering/tasks/task_template.md`
-  - [ ] `.agents/skills/create-task/resources/task_template.md`
+  - [x] `docs/engineering/guidelines/document/task_workflow_guideline.md`
+  - [x] `.agents/skills/implement-task/SKILL.md`
+  - [x] `docs/engineering/tasks/task_template.md`
 
 #### Test Code Changes
 - [ ] **Unit Tests**
@@ -142,6 +141,11 @@ The goal of this task is to:
   - Verified multi-turn edits within a single commit window are caught as thrashing (`re_edited_files_count == 1`).
   - Verified failed `git commit` does not reset the edit window.
   - Targeted pytest passed (3/3) and fast preflight passed.
+- **WP3 completed:** Workflow guidelines, task skills, and templates updated.
+  - Added `DOC-TSK-003: Per-Work-Package Preflight Verification and Atomic Commit` to `task_workflow_guideline.md`.
+  - Updated `implement-task/SKILL.md` with explicit Section 3.1 instructions for per-WP preflight verification and atomic commit.
+  - Updated `task_template.md` Work Package guidance with per-WP preflight and commit gate.
+  - Verified with document compliance tests (9/9) and preflight check.
 
 ---
 

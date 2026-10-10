@@ -60,15 +60,17 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Design Decisions & Patterns:** [e.g., "Using Strategy Pattern for Gateway integration", "Adding new service to DI container"]
 - **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
 - **Target Files & Work Packages:**
-  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages:
+  - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
     - **WP1: [Subsystem / Component Name]**
       - Source: `src/pacframework/...`
       - Tests: `tests/functional/unit/...`
+      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
     - **WP2: [Integration / Facade / View]**
       - Source: `src/pacframework/...`
       - Tests: `tests/functional/...`
-    - **WP3: [Compliance & Quality Gate]**
-      - Verification: `poetry run python run_qa.py`
+      - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+    - **WP3: [Compliance & Full Quality Gate]**
+      - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final atomic commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   <!--
   Mandatory line count check for all targeted source AND test files.
