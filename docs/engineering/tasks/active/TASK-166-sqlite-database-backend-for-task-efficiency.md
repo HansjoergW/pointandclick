@@ -230,19 +230,24 @@ The goal of this task is to introduce an indexed SQLite backend (`.agents/skills
 
 #### Script & Database Changes
 - [ ] **Component: Task Efficiency Database Backend**
-  - [NEW] `.agents/skills/analyze-task-efficiency/scripts/db_manager.py`
-  - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/table_manager.py`
-  - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/generate_efficiency_dashboard.py`
-  - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
+  - [x] [NEW] `.agents/skills/analyze-task-efficiency/scripts/db_manager.py`
+  - [ ] [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/table_manager.py`
+  - [ ] [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/generate_efficiency_dashboard.py`
+  - [ ] [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
 
 #### Test Code Changes
-- [ ] **Unit Tests**
-  - [NEW] `tests/skills/test_analyze_task_efficiency_db.py`
+- [x] **Unit Tests**
+  - [x] [NEW] `tests/skills/test_analyze_task_efficiency_db.py`
 
 ### 3. Execution Log / Notes
 - **WP2 (Documentation & Skill Guide):**
   - Created `.agents/skills/analyze-task-efficiency/references/database_schema.md` defining all tables (`tasks`, `tool_usage`, `file_inspections`, `codebase_snapshots`), column definitions, constraints, indexes, and analytical query recipes.
   - Updated `.agents/skills/analyze-task-efficiency/SKILL.md` with CLI query recipes and reference links.
+- **WP1 (SQLite Database Engine & Data Access Methods):**
+  - Implemented `EfficiencyDatabase` in `.agents/skills/analyze-task-efficiency/scripts/db_manager.py`.
+  - Added schema creation with WAL mode, foreign keys, and indexes.
+  - Added methods `upsert_task_report`, `get_task`, `get_all_tasks`, `get_dashboard_dataset`, `query_top_inspected_files`, `query_tool_distribution`, and `export_markdown_table`.
+  - Added unit test suite `tests/skills/test_analyze_task_efficiency_db.py` (5 tests passing). Verified with `ruff check`.
 
 ---
 
