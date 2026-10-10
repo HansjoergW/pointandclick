@@ -50,6 +50,7 @@ Graduate both `LL-IMP-002` and `LL-IMP-004` to `[GRADUATED]`.
 - [x] Compliance test provides an actionable failure message directing the developer/agent to either invoke the target directly or move the test to `tests/functional/integration/`.
 - [x] Rule `CDE-TST-004` in `docs/engineering/guidelines/code/test_structure_guideline.md` is updated with explicit Good/Bad examples explaining the AST usage requirement and the temporal relationship with `ruff check --fix`.
 - [x] `.agents/skills/pyside6-guide/SKILL.md` contains an explicit section on proactive UI method decomposition and helper dispatching.
+- [x] `.agents/skills/create-task/SKILL.md` and `.agents/skills/review-task/SKILL.md` are updated to enforce UI method decomposition checks (`CDE-PYT-021`) during task planning and review.
 - [x] `.agents/skills/implement-functional-test/SKILL.md` includes instructions for direct target symbol invocations in `tests/functional/unit/` and proper integration routing.
 - [x] Both `LL-IMP-002` and `LL-IMP-004` in `docs/engineering/lessons_learned.md` are graduated (`[GRADUATED]`) referencing TASK-180 and the corresponding rules/tests.
 - [x] All QA gates (`run_qa.py` and compliance tests) pass cleanly.
@@ -59,10 +60,13 @@ Graduate both `LL-IMP-002` and `LL-IMP-004` to `[GRADUATED]`.
   - `run_qa.py` runs `ruff check --fix` during the initial pre-check phase. Any import in a test file that is not referenced in the code body is pruned (`F401`).
   - Unit test compliance (`CDE-TST-004-C-01`) runs later during the compliance phase.
   - Therefore, unit tests MUST actively reference imported target symbols in their AST. Decorative imports are structurally incompatible with the QA pipeline.
-- **WP1: Python Coding Guideline & PySide6 Guide (LL-IMP-002)**
+- **WP1: Python Coding Guideline & UI Decomposition in Skills (LL-IMP-002)**
   - Target: `docs/engineering/guidelines/code/python_coding_guideline.md`
   - Target: `.agents/skills/pyside6-guide/SKILL.md`
+  - Target: `.agents/skills/create-task/SKILL.md`
+  - Target: `.agents/skills/review-task/SKILL.md`
   - Define `CDE-PYT-021`: Proactively decompose UI update/rebuild routines into dedicated private helpers (e.g. `_load_background_layer()`, `_update_walkbox_item()`) to keep branch count $\le 12$ and statement count $\le 50$.
+  - Enforce upfront UI method decomposition checks in `create-task` and `review-task` skills.
 - **WP2: Compliance Test AST Refinement & Test Structure Guideline (LL-IMP-004)**
   - Target: `tests/compliance/code/test_test_structure.py`
   - Target: `docs/engineering/guidelines/code/test_structure_guideline.md`
@@ -82,6 +86,8 @@ Graduate both `LL-IMP-002` and `LL-IMP-004` to `[GRADUATED]`.
 | `docs/engineering/guidelines/code/test_structure_guideline.md` | Guideline Doc | 439 | +25 | Keep (Standard guideline catalog document) |
 | `tests/compliance/code/test_test_structure.py` | Compliance Test | 258 | +35 | Keep (<300 LOC, focused AST validation helper) |
 | `.agents/skills/pyside6-guide/SKILL.md` | Skill Doc | 19 | +20 | Keep (Well under threshold) |
+| `.agents/skills/create-task/SKILL.md` | Skill Doc | 52 | +10 | Keep (Well under threshold) |
+| `.agents/skills/review-task/SKILL.md` | Skill Doc | 65 | +10 | Keep (Well under threshold) |
 | `.agents/skills/implement-functional-test/SKILL.md` | Skill Doc | 52 | +15 | Keep (Well under threshold) |
 | `docs/engineering/lessons_learned.md` | Lessons Doc | 199 | +10 | Keep (Registry document) |
 
@@ -104,6 +110,8 @@ Graduate both `LL-IMP-002` and `LL-IMP-004` to `[GRADUATED]`.
   - [MODIFY] [test___main__.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/cli/test___main__.py) (directly asserted target module to replace decorative unused import)
 - [x] **Skills**
   - [MODIFY] [pyside6-guide/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/pyside6-guide/SKILL.md) (added section 5 on UI Method Decomposition & Helper Patterns)
+  - [MODIFY] [create-task/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md) (added UI Method Decomposition Check `CDE-PYT-021` to task planning)
+  - [MODIFY] [review-task/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md) (added UI Method Decomposition Gate `CDE-PYT-021` to Step 6)
   - [MODIFY] [implement-functional-test/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/implement-functional-test/SKILL.md) (added section 2.E on target symbol invocation vs. integration routing)
 - [x] **Lessons Learned**
   - [MODIFY] [lessons_learned.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/lessons_learned.md) (graduated `LL-IMP-002` and `LL-IMP-004`)
@@ -113,6 +121,7 @@ Graduate both `LL-IMP-002` and `LL-IMP-004` to `[GRADUATED]`.
 - In `test_unit_tests_import_target_module()`, verified that each unit test actively references at least one symbol from candidate target modules, preventing unreferenced decorative imports from getting pruned by `ruff check --fix` in pre-checks.
 - Fixed `test___main__.py` where `pacframework.cli.__main__` was previously imported with `# ruff: ignore[unused-import]`. Added explicit assertion `assert cli_pkg_main is not None` to fulfill AST invocation.
 - Both `LL-IMP-002` and `LL-IMP-004` graduated with references to TASK-180 and corresponding guideline rules.
+- Extended `create-task` and `review-task` skills to enforce UI method decomposition checks (`CDE-PYT-021`) proactively during task planning and review.
 
 ---
 

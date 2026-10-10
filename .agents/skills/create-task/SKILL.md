@@ -34,6 +34,8 @@ When creating a new task from the template below, fill in the following fields i
   - Populate the `Module Size Pre-Flight Check` markdown table in Section I.3 with exact current line counts and estimated additions.
   - Hard compliance ceilings: 400 lines for source files under `src/` (`CDE-PYT-018`) and 400 lines for test files under `tests/` (`CDE-TST-011`).
   - **Proactive Decomposition Rule:** If any target module or test file already reaches $\ge 200$ LOC, or planned functionality/test cases are likely to push the file beyond $250$–$300$ LOC, the author **must** decompose the solution upfront into dedicated submodules or dedicated scenario test files across the Work Packages rather than expanding the existing file.
+- **UI Method Decomposition Check (CDE-PYT-021):**
+  - If the task creates or modifies UI / Qt components (such as canvas redraws, item renderers, or inspectors in `pacdesigner`), the design in Section I.3 must explicitly specify decomposed private helper methods per visual layer/concern (e.g. `_load_background_layer()`, `_update_walkbox_item()`) rather than accumulating logic in monolithic update routines, preventing Ruff complexity violations (`PLR0912`, `PLR0915`).
 - **Consult Task Creation Lessons Learned:**
   - Check `docs/engineering/lessons_learned.md` Section 1 (*Task Creation & Scoping*, e.g. `LL-TSK-001`) to ensure common planning omissions are avoided.
 
