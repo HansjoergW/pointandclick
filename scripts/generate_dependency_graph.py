@@ -79,7 +79,10 @@ def generate_mermaid_graph(
         for group, group_mods in sorted(groups.items()):
             lines.append(f"    subgraph {group.upper()} [{group}]")
             for mod in group_mods:
-                short_label = mod.replace("pacframework.", "").replace("pacdesigner.", "designer.")
+                if mod.startswith("pacdesigner."):
+                    short_label = f"🎨 {mod.replace('pacdesigner.', '')}"
+                else:
+                    short_label = mod.replace("pacframework.", "")
                 lines.append(f'        {node_id(mod)}["{short_label}"]')
             lines.append("    end")
 

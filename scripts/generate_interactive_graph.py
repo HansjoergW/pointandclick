@@ -112,12 +112,18 @@ def generate_interactive_html(
 
     for mod in sorted(node_set):
         parts = mod.split(".")
-        if mod.startswith("pacdesigner."):
+        is_designer = mod.startswith("pacdesigner.")
+        if is_designer:
             group = parts[1] if len(parts) > 1 else "designer"
-            short_name = mod.replace("pacdesigner.", "")
+            short_name = f"🎨 {mod.replace('pacdesigner.', '')}"
+            border_color = "#c084fc"
+            border_width = 2
         else:
             group = parts[1] if len(parts) > 1 else "root"
             short_name = mod.replace("pacframework.", "")
+            border_color = "#1e293b"
+            border_width = 1
+
         bg_color = color_palette.get(group, color_palette.get("designer", "#64748b"))
         is_leaf_only = (out_degree_map[mod] == 0 and in_degree_map[mod] > 0)
         is_root_only = (in_degree_map[mod] == 0 and out_degree_map[mod] > 0)
@@ -135,9 +141,10 @@ def generate_interactive_html(
             "isRootOnly": is_root_only,
             "isHubUtil": is_hub_util,
             "hasBidirectional": has_bidirectional,
+            "borderWidth": border_width,
             "color": {
                 "background": bg_color,
-                "border": "#1e293b",
+                "border": border_color,
                 "highlight": {"background": "#ef4444", "border": "#b91c1c"},
             },
             "font": {"color": "#ffffff", "size": 13, "face": "Inter, system-ui, sans-serif"},
@@ -463,7 +470,9 @@ def generate_interactive_html(
             outEdges.forEach(e => {{
                 const li = document.createElement("li");
                 const isBidi = e.isBidirectional ? " <b style='color:#f87171'>[⇄ Zyklus]</b>" : "";
-                const cleanTo = e.to.replace("pacframework.", "").replace("pacdesigner.", "designer.");
+                const cleanTo = e.to.startsWith("pacdesigner.") 
+                    ? "🎨 " + e.to.replace("pacdesigner.", "") 
+                    : e.to.replace("pacframework.", "");
                 li.innerHTML = "➔ " + cleanTo + isBidi;
                 li.style.cursor = "pointer";
                 li.onclick = () => {{
@@ -477,7 +486,9 @@ def generate_interactive_html(
             inEdges.forEach(e => {{
                 const li = document.createElement("li");
                 const isBidi = e.isBidirectional ? " <b style='color:#f87171'>[⇄ Zyklus]</b>" : "";
-                const cleanFrom = e.from.replace("pacframework.", "").replace("pacdesigner.", "designer.");
+                const cleanFrom = e.from.startsWith("pacdesigner.") 
+                    ? "🎨 " + e.from.replace("pacdesigner.", "") 
+                    : e.from.replace("pacframework.", "");
                 li.innerHTML = "🠔 " + cleanFrom + isBidi;
                 li.style.cursor = "pointer";
                 li.onclick = () => {{
