@@ -1,15 +1,26 @@
 """Document context managing active scene, selection state, and change signals."""
 
-from collections.abc import Callable
 from pathlib import Path
+
+from PySide6.QtCore import QObject, Signal
 
 from pacdesigner.state.scene_io import SceneIO
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.scene.models import HotspotModel, SceneModel
 
 
-class DocumentContext:
-    """State manager for active scene document in pacdesigner."""
+class DocumentContext(QObject):
+    """State manager for active scene document in pacdesigner using native Qt Signals."""
+
+    # Class-level Qt Signals
+    scene_loaded = Signal()
+    scene_saved = Signal()
+    dirty_changed = Signal(bool)
+    selection_changed = Signal(object)  # payload: str | None
+    project_root_changed = Signal(object)  # payload: Path | None
+    layer_visibility_changed = Signal(str, bool)
+    walkbox_changed = Signal()
+    hotspot_changed = Signal(str)  # payload: hotspot_id
 
     def __init__(self, *, scene: SceneModel | None = None, file_path: Path | str | None = None) -> None:
         """Initialize DocumentContext with an optional SceneModel and path.
@@ -18,6 +29,7 @@ class DocumentContext:
             scene: Active SceneModel or None.
             file_path: File path on disk.
         """
+        super().__init__()
         self._scene: SceneModel = scene or SceneIO.create_empty_scene(scene_id="new_scene")
         self._file_path: Path | None = Path(file_path).resolve() if file_path else None
         self._project_root: Path | None = None
@@ -31,12 +43,6 @@ class DocumentContext:
             "hotspots": True,
             "drawings": True,
         }
-
-        self._on_scene_changed_callbacks: list[Callable[[], None]] = []
-        self._on_dirty_changed_callbacks: list[Callable[[bool], None]] = []
-        self._on_selection_changed_callbacks: list[Callable[[str | None], None]] = []
-        self._on_project_root_changed_callbacks: list[Callable[[Path | None], None]] = []
-        self._on_layer_visibility_changed_callbacks: list[Callable[[str, bool], None]] = []
 
     @property
     def scene(self) -> SceneModel:
@@ -99,8 +105,7 @@ class DocumentContext:
                     except Exception:
                         pass
 
-        for cb in self._on_project_root_changed_callbacks:
-            cb(self._project_root)
+        self.project_root_changed.emit(self._project_root)
 
     def resolve_asset_path(self, *, relative_path: Path | str) -> Path | None:
         """Resolve a relative asset path against project_root or current scene directory.
@@ -158,24 +163,8 @@ class DocumentContext:
 
         return sorted(found_scenes, key=lambda p: p.name)
 
-    def subscribe_project_root_changed(self, *, callback: Callable[[Path | None], None]) -> None:
-        """Subscribe to project root changes."""
-        self._on_project_root_changed_callbacks.append(callback)
-
-    def subscribe_scene_changed(self, *, callback: Callable[[], None]) -> None:
-        """Subscribe to scene modifications."""
-        self._on_scene_changed_callbacks.append(callback)
-
-    def subscribe_dirty_changed(self, *, callback: Callable[[bool], None]) -> None:
-        """Subscribe to dirty state changes."""
-        self._on_dirty_changed_callbacks.append(callback)
-
-    def subscribe_selection_changed(self, *, callback: Callable[[str | None], None]) -> None:
-        """Subscribe to selection changes."""
-        self._on_selection_changed_callbacks.append(callback)
-
     def set_selection(self, *, item_id: str | None) -> None:
-        """Update active selection and notify subscribers.
+        """Update active selection and emit selection_changed.
 
         Args:
             item_id: ID of selected element ('walkbox', hotspot id, etc.) or None.
@@ -183,8 +172,7 @@ class DocumentContext:
         if self._selected_item_id == item_id:
             return
         self._selected_item_id = item_id
-        for cb in self._on_selection_changed_callbacks:
-            cb(item_id)
+        self.selection_changed.emit(item_id)
 
     def load_scene(self, *, path: Path | str) -> None:
         """Load a scene from file path and reset dirty state.
@@ -196,7 +184,7 @@ class DocumentContext:
         self._file_path = Path(path).resolve()
         self._set_dirty(is_dirty=False)
         self.set_selection(item_id=None)
-        self._notify_scene_changed()
+        self.scene_loaded.emit()
 
     def save(self, *, path: Path | str | None = None) -> None:
         """Save active scene to file.
@@ -210,6 +198,7 @@ class DocumentContext:
         SceneIO.save_scene(scene=self._scene, target_path=target)
         self._file_path = target
         self._set_dirty(is_dirty=False)
+        self.scene_saved.emit()
 
     def update_walkbox_vertices(self, *, vertices: list[tuple[float, float]]) -> None:
         """Update the walkbox polygon vertices.
@@ -220,7 +209,7 @@ class DocumentContext:
         points = [Point(x=x, y=y) for x, y in vertices]
         self._scene.player.walkbox = Polygon(vertices=points)
         self._set_dirty(is_dirty=True)
-        self._notify_scene_changed()
+        self.walkbox_changed.emit()
 
     def update_hotspot_polygon(self, *, hotspot_id: str, polygon: list[tuple[float, float]]) -> None:
         """Update polygon bounds of a hotspot.
@@ -235,7 +224,7 @@ class DocumentContext:
         points = [Point(x=x, y=y) for x, y in polygon]
         target.polygon = Polygon(vertices=points)
         self._set_dirty(is_dirty=True)
-        self._notify_scene_changed()
+        self.hotspot_changed.emit(hotspot_id)
 
     def update_hotspot_properties(
         self,
@@ -264,7 +253,7 @@ class DocumentContext:
             target.actions = actions
 
         self._set_dirty(is_dirty=True)
-        self._notify_scene_changed()
+        self.hotspot_changed.emit(hotspot_id)
 
     def get_hotspot(self, *, hotspot_id: str) -> HotspotModel | None:
         """Find a hotspot by ID in the active scene.
@@ -292,7 +281,7 @@ class DocumentContext:
         return self._layer_visibility.get(layer.lower(), True)
 
     def set_layer_visible(self, *, layer: str, visible: bool) -> None:
-        """Set visibility state of a scene layer and notify subscribers.
+        """Set visibility state of a scene layer and emit layer_visibility_changed.
 
         Args:
             layer: Layer identifier.
@@ -302,26 +291,11 @@ class DocumentContext:
         if self._layer_visibility.get(canonical_layer) == visible:
             return
         self._layer_visibility[canonical_layer] = visible
-        for cb in self._on_layer_visibility_changed_callbacks:
-            cb(canonical_layer, visible)
-
-    def subscribe_layer_visibility_changed(self, *, callback: Callable[[str, bool], None]) -> None:
-        """Register a callback for layer visibility toggles.
-
-        Args:
-            callback: Callback accepting (layer_name, visible).
-        """
-        self._on_layer_visibility_changed_callbacks.append(callback)
+        self.layer_visibility_changed.emit(canonical_layer, visible)
 
     def _set_dirty(self, *, is_dirty: bool) -> None:
-        """Set dirty flag and notify subscribers if state changed."""
+        """Set dirty flag and emit dirty_changed if state changed."""
         if self._is_dirty == is_dirty:
             return
         self._is_dirty = is_dirty
-        for cb in self._on_dirty_changed_callbacks:
-            cb(is_dirty)
-
-    def _notify_scene_changed(self) -> None:
-        """Notify all subscribers that scene content has been modified."""
-        for cb in self._on_scene_changed_callbacks:
-            cb()
+        self.dirty_changed.emit(is_dirty)
