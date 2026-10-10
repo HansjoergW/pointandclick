@@ -43,7 +43,18 @@ class WalkboxInspector(QWidget):
         walkbox = self._context.scene.player.walkbox
         self._info_label.setText(f"Total Vertices: {len(walkbox.vertices)}")
 
-        # Clear existing rows
+        # In-place update when vertex count matches to prevent deleting active event dispatchers
+        if len(self._spinners) == len(walkbox.vertices):
+            for (x_spin, y_spin), vertex in zip(self._spinners, walkbox.vertices, strict=False):
+                x_spin.blockSignals(True)
+                y_spin.blockSignals(True)
+                x_spin.setValue(vertex.x)
+                y_spin.setValue(vertex.y)
+                x_spin.blockSignals(False)
+                y_spin.blockSignals(False)
+            return
+
+        # Reconstruct rows only when vertex count actually changed
         while self._vertices_layout.rowCount() > 0:
             self._vertices_layout.removeRow(0)
         self._spinners.clear()
