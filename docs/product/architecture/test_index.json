@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-09T13:43:56.033650+00:00",
+  "generated_at": "2026-10-10T04:53:37.576903+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -376,7 +376,7 @@
     "tests/compliance/code/test_test_structure.py": {
       "summary": "Compliance tests for functional and unit test directory and file structure.",
       "category": "compliance",
-      "hash": "sha256:2b53394f7326caedf1a97aaca309617eaebf4ab89f7ab0455e3e8bd0d034f8ec",
+      "hash": "sha256:16839df77a0998362f39130f8552d426d94f366a09458e5880671478ceb088f7",
       "compliance_rules": [
         "CDE-TST-001-C-01",
         "CDE-TST-001-C-02",
@@ -814,7 +814,7 @@
     "tests/functional/unit/pacframework/cli/test___main__.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:2abc7fffcabff49cde20599aa2b039c400188a9c8490ed02b94b9f00dff22282",
+      "hash": "sha256:ed89dc580220619db6809d7b3c936c4d860d17a7d4809f5d42c73b3aa92bd800",
       "compliance_rules": [],
       "test_cases": [
         "test_cli_module_execution"
