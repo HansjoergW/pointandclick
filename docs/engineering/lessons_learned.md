@@ -5,7 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
-last_audited_task: TASK-182
+last_audited_task: TASK-183
 ---
 
 # Repository Lessons Learned & Operational Knowledge
@@ -146,8 +146,8 @@ last_audited_task: TASK-182
     ```
 
 ### LL-IMP-007: Keyword-Only Qt Slot Signatures and Lambda Signal Adapters
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-182
-- **Tasks:** TASK-182
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-183
+- **Tasks:** TASK-182, TASK-183
 - **Summary:** Qt signal emissions pass arguments positionally to connected slots. In our codebase, Ruff enforces strict zero-positional arguments (`COD-PYT-004` / `PLR0913`). Defining internal slot methods with positional arguments (`def _on_event(self, item_id: str)`) triggers lint failures, whereas defining them keyword-only (`def _on_event(self, *, item_id: str)`) breaks direct signal connection syntax (`signal.connect(self._on_event)`).
 - **Actionable Rule:** When connecting multi-argument Qt signals to internal receiver methods, always define receiver slots as keyword-only (`*, <param>: <type>`) and connect them via an explicit lambda adapter (`signal.connect(lambda val: self._on_event(param=val))`).
 - **Examples:**

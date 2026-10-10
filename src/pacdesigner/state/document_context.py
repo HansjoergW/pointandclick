@@ -255,6 +255,28 @@ class DocumentContext(QObject):
         self._set_dirty(is_dirty=True)
         self.hotspot_changed.emit(hotspot_id)
 
+    def add_hotspot(self, *, hotspot: HotspotModel) -> None:
+        """Add a new hotspot to the scene.
+
+        Args:
+            hotspot: HotspotModel to add.
+        """
+        self._scene.hotspots.append(hotspot)
+        self._set_dirty(is_dirty=True)
+        self.hotspot_changed.emit(hotspot.id)
+
+    def delete_hotspot(self, *, hotspot_id: str) -> None:
+        """Remove a hotspot from the scene.
+
+        Args:
+            hotspot_id: Identifier of hotspot to remove.
+        """
+        self._scene.hotspots = [hs for hs in self._scene.hotspots if hs.id != hotspot_id]
+        if self._selected_item_id == hotspot_id:
+            self.set_selection(item_id=None)
+        self._set_dirty(is_dirty=True)
+        self.hotspot_changed.emit(hotspot_id)
+
     def get_hotspot(self, *, hotspot_id: str) -> HotspotModel | None:
         """Find a hotspot by ID in the active scene.
 

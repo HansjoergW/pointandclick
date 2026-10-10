@@ -39,6 +39,7 @@ class VertexHandleItem(QGraphicsEllipseItem):
         self.setPen(QPen(QColor(0, 0, 0), 1.5))
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable, True)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges, True)
+        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setZValue(50.0)
 
@@ -86,6 +87,16 @@ class WalkboxGraphicsItem(QGraphicsPolygonItem):
         self.setPen(QPen(QColor(0, 255, 128, 220), 2.0))
         self.setZValue(30.0)
         self.set_vertices(vertices=vertices)
+
+    @property
+    def handles(self) -> list[VertexHandleItem]:
+        """Get the vertex handle items."""
+        return self._handles
+
+    @property
+    def current_vertices(self) -> list[tuple[float, float]]:
+        """Get current Qt vertex coordinates."""
+        return list(self._current_vertices)
 
     def set_vertices(self, *, vertices: list[tuple[float, float]]) -> None:
         """Update polygon geometry and vertex handles.

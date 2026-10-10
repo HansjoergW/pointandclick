@@ -177,7 +177,7 @@ pyside6_qt = [
     "createIndex", "hasIndex", "blockSignals", "itemChange", "removeItem",
     "cb", "selectionChanged", "showMessage", "insertRow", "setItem", "item",
     "Signal", "start", "waitForFinished", "getOpenFileName", "getSaveFileName",
-    "getExistingDirectory", "findData", "findText", "cellWidget"
+    "getExistingDirectory", "findData", "findText", "cellWidget", "mapToScene", "itemAt"
 ]
 
 arcade_and_framework = [

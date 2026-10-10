@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-10T06:00:47.909881+00:00",
+  "generated_at": "2026-10-10T06:30:09.392686+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -615,7 +615,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:44333a426730f861bb42b1df26387d87415cbb4e263cfb3ab4fcfcf40875a468",
+      "hash": "sha256:6f8bf93e0250d36b16839e226e71085f5de566f6e5c1d53d7edb42a0dac905f5",
       "compliance_rules": [],
       "test_cases": [
         "test_main_window_initialization",
@@ -623,6 +623,7 @@
         "test_main_window_project_and_scene_selector",
         "test_main_window_save_action",
         "test_main_window_title_dirty_update",
+        "test_main_window_tool_actions",
         "test_pacdesigner_main_cli"
       ]
     },
@@ -660,7 +661,7 @@
     "tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py": {
       "summary": "Unit tests for SceneCanvasView and SceneGraphicsScene.",
       "category": "unit",
-      "hash": "sha256:2d6d51d800bf082dc6be52b8dfe6d447f6e7d5fe3925c6c97a44661df2bb84da",
+      "hash": "sha256:043ea92ad00a39a86b293874a7fd8a8aa956ec7fcd06c0fced114818ba4438e4",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_vertex_handles_and_drag_discipline",
@@ -671,6 +672,46 @@
         "test_scene_graphics_scene_synchronization",
         "test_scene_graphics_scene_z_order_and_layer_visibility",
         "test_walkbox_handles_and_in_place_reuse"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvas/tools/test_hotspot_creation_tool.py": {
+      "summary": "Unit tests for HotspotCreationTool.",
+      "category": "unit",
+      "hash": "sha256:a5e49212fc0eb7965cf02b424d315f1d161c4b4eeac5bf8d88bb9e71550a4f96",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_hotspot_creation_tool_workflow"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvas/tools/test_select_tool.py": {
+      "summary": "Unit tests for SelectTool.",
+      "category": "unit",
+      "hash": "sha256:d4e46e0783821ede12e19c2f61a4f7f7a6bf84cada49eb915907a99873bffb0b",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_select_tool_activation_and_selection",
+        "test_select_tool_vertex_deletion"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvas/tools/test_tool_manager.py": {
+      "summary": "Unit tests for ToolManager and CanvasTool lifecycle.",
+      "category": "unit",
+      "hash": "sha256:f191b4274b8c6a44f64faffa40e7da14af984ee61da2732f7474f1c47902b7a1",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_tool_manager_event_delegation",
+        "test_tool_manager_registration_and_activation",
+        "test_tool_manager_unknown_tool_raises"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvas/tools/test_vertex_tool.py": {
+      "summary": "Unit tests for AddVertexTool.",
+      "category": "unit",
+      "hash": "sha256:dbc5c71019080161396ea5824a476318020ffeb1c78a642a886b5ad35fc8deac",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_add_vertex_tool_inserts_point_on_hotspot",
+        "test_add_vertex_tool_inserts_point_on_walkbox"
       ]
     },
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {

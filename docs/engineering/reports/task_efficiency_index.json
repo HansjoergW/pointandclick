@@ -18598,5 +18598,136 @@
     "task_type": "REFACTORING",
     "commit_hash": "2c4364379e7cdb0fc7693eda8baf5b390f4150e0",
     "commit_timestamp": "2026-10-10T08:05:51+02:00"
+  },
+  "TASK-183": {
+    "task_id": "TASK-183",
+    "total_steps": 456,
+    "user_turns": 6,
+    "planner_turns": 222,
+    "total_tool_calls": 201,
+    "tool_frequencies": {
+      "view_file": 70,
+      "run_command": 52,
+      "list_dir": 4,
+      "replace_file_content": 38,
+      "schedule": 18,
+      "write_to_file": 11,
+      "manage_task": 8
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_canvas_view.py",
+        "inspection_count": 6
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py",
+        "inspection_count": 6
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py",
+        "inspection_count": 6
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py",
+        "inspection_count": 5
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py",
+        "inspection_count": 5
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/tools/vertex_tool.py",
+        "inspection_count": 4
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-183-modularize-canvas-tool-architecture-and-interaction-modes.md",
+        "inspection_count": 4
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-183-modularize-canvas-tool-architecture-and-interaction-modes.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/tools/hotspot_creation_tool.py",
+        "inspection_count": 3
+      }
+    ],
+    "failed_commands_count": 6,
+    "orientation_tool_calls_before_first_edit": 17,
+    "prep_tool_calls": 37,
+    "impl_tool_calls": 164,
+    "prep_user_turns": 5,
+    "impl_user_turns": 1,
+    "prep_orientation_calls": 37,
+    "impl_orientation_calls": 17,
+    "prep_failed_commands_count": 3,
+    "impl_failed_commands_count": 3,
+    "prep_failed_edits_count": 0,
+    "impl_failed_edits_count": 0,
+    "has_separate_prep_log": false,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "module_map_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "review-task": 1,
+      "pyside6-guide": 2,
+      "implement-task": 1,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_module_map.py": 2,
+      "update_code_index.py": 2,
+      "update_test_index.py": 2,
+      "inspect_ast.py": 8
+    },
+    "ast_inspection_count": 8,
+    "ast_to_view_ratio": 0.11,
+    "targeted_inspection_ratio": 0.11,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (6x on 'scene_canvas_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (6x on 'document_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (6x on 'scene_graphics_scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (5x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (5x on 'walkbox_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (4x on 'vertex_tool.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (4x on 'TASK-183-modularize-canvas-tool-architecture-and-interaction-modes.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (17 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Multiple failed commands detected (6 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+      "Frequent file re-editing detected (12 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Extensive file inspections (70 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 1325,
+    "lines_deleted": 491,
+    "net_lines_changed": 834,
+    "modified_files_count": 24,
+    "inspected_lines_count": 3859,
+    "read_to_write_ratio": 2.1,
+    "effort_to_churn_ratio": 11.1,
+    "re_edited_files_count": 12,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 179,
+      "src_lines": 20480,
+      "src_avg_lines_per_module": 114.4,
+      "test_files": 162,
+      "test_lines": 14292,
+      "test_avg_lines_per_module": 88.2,
+      "total_code_lines": 34772,
+      "test_to_code_ratio": 0.7
+    },
+    "task_title": "modularize-canvas-tool-architecture-and-interaction-modes",
+    "task_type": "REFACTORING",
+    "commit_hash": "91d502e047015278432e16291724216c9f5e13c4",
+    "commit_timestamp": "2026-10-10T09:11:22+02:00"
   }
 }

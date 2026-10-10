@@ -69,6 +69,16 @@ class HotspotGraphicsItem(QGraphicsPolygonItem):
         """Get the hotspot identifier."""
         return self._hotspot_id
 
+    @property
+    def current_polygon(self) -> list[tuple[float, float]]:
+        """Get current Qt polygon vertex coordinates."""
+        return list(self._current_polygon)
+
+    @property
+    def handles(self) -> list[VertexHandleItem]:
+        """Get active vertex handles."""
+        return self._handles
+
     def set_polygon(self, *, polygon: list[tuple[float, float]]) -> None:
         """Update polygon geometry.
 

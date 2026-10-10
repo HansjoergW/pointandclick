@@ -26,5 +26,7 @@ This skill provides ground-truth guidance for writing PySide6 (Qt 6.10+) applica
    - **`CDE-QT6-003`**: In model synchronization routines, update existing vertex handles in-place when vertex counts match rather than tearing down active items during mouse interactions.
    - **`CDE-QT6-004`**: Use native Qt `Signal`s on `QObject` subclasses instead of manual callback lists; use `Signal(object)` for nullable parameters (`str | None`, `Path | None`).
    - **`CDE-QT6-005`**: Restrict `beginResetModel()` strictly to whole-document resets; emit `dataChanged` or row operations for granular updates.
+   - **`CDE-QT6-006`**: Canvas tools / interaction modes must implement explicit `activate()` / `deactivate()` lifecycles, manage viewport cursor shapes cleanly, and isolate temporary drawing previews from persistent state.
+   - **Slot Adapters & Zero-Positional Args (`LL-IMP-007` / `COD-PYT-004`)**: Define multi-argument receiver slots as keyword-only (`*, param: type`) and connect Qt signals via lambda adapters (`signal.connect(lambda val: self._slot(param=val))`).
 
 
