@@ -1,11 +1,18 @@
-"""HotspotGraphicsItem rendering polygon boundary, ID label, and drag manipulation."""
+"""HotspotGraphicsItem rendering polygon boundary, ID label, vertex handles, and drag manipulation."""
 
 from collections.abc import Callable
 from typing import override
 
 from PySide6.QtCore import QPointF, QRectF
 from PySide6.QtGui import QBrush, QColor, QFont, QPen, QPolygonF
-from PySide6.QtWidgets import QGraphicsItem, QGraphicsPolygonItem, QGraphicsSimpleTextItem
+from PySide6.QtWidgets import (
+    QGraphicsItem,
+    QGraphicsPolygonItem,
+    QGraphicsSceneMouseEvent,
+    QGraphicsSimpleTextItem,
+)
+
+from pacdesigner.canvas.items.walkbox_item import VertexHandleItem
 
 
 class HotspotGraphicsItem(QGraphicsPolygonItem):
@@ -36,15 +43,17 @@ class HotspotGraphicsItem(QGraphicsPolygonItem):
         self._name: str | None = name
         self._on_selected: Callable[[str], None] = on_selected
         self._on_polygon_changed: Callable[[str, list[tuple[float, float]]], None] = on_polygon_changed
+        self._handles: list[VertexHandleItem] = []
+        self._current_polygon: list[tuple[float, float]] = list(polygon)
+        self._drag_start_pos: QPointF | None = None
+        self._drag_start_polygon: list[tuple[float, float]] | None = None
 
         self.setBrush(QBrush(QColor(0, 150, 255, 40)))  # Semi-transparent blue
         self.setPen(QPen(QColor(0, 150, 255, 200), 1.5))
         self.setZValue(40.0)
 
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, True)
-        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable, True)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges, True)
-        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemSendsScenePositionChanges, True)
 
         self._label = QGraphicsSimpleTextItem(f"[{hotspot_id}]", self)
         font = QFont("Arial", 9)
@@ -66,45 +75,92 @@ class HotspotGraphicsItem(QGraphicsPolygonItem):
         Args:
             polygon: Coordinate pairs.
         """
-        self._current_polygon: list[tuple[float, float]] = list(polygon)
+        self._current_polygon = list(polygon)
         poly = QPolygonF([QPointF(x, y) for x, y in polygon])
         self.setPolygon(poly)
         bounds: QRectF = poly.boundingRect()
         self._label.setPos(bounds.topLeft() + QPointF(4, 4))
 
+        if self.isSelected():
+            self._update_vertex_handles()
+        else:
+            self._clear_vertex_handles()
+
+    def _update_vertex_handles(self) -> None:
+        """Create or update vertex handles in-place."""
+        if len(self._handles) == len(self._current_polygon):
+            for handle, (x, y) in zip(self._handles, self._current_polygon, strict=False):
+                handle.setPos(QPointF(x, y))
+            return
+
+        self._clear_vertex_handles()
+        for i, (x, y) in enumerate(self._current_polygon):
+            handle = VertexHandleItem(
+                index=i,
+                pos=QPointF(x, y),
+                on_moved=lambda idx, p: self._handle_vertex_moved(index=idx, new_pos=p),
+                parent=self,
+            )
+            self._handles.append(handle)
+
+    def _clear_vertex_handles(self) -> None:
+        """Remove and clean up vertex handles."""
+        for h in self._handles:
+            sc = h.scene()
+            if sc:
+                sc.removeItem(h)
+        self._handles.clear()
+
+    def _handle_vertex_moved(self, *, index: int, new_pos: QPointF) -> None:
+        """Handle individual vertex repositioning."""
+        if 0 <= index < len(self._current_polygon):
+            self._current_polygon[index] = (new_pos.x(), new_pos.y())
+            poly = QPolygonF([QPointF(x, y) for x, y in self._current_polygon])
+            self.setPolygon(poly)
+            bounds: QRectF = poly.boundingRect()
+            self._label.setPos(bounds.topLeft() + QPointF(4, 4))
+            self._on_polygon_changed(self._hotspot_id, list(self._current_polygon))
+
     @override
     def setSelected(self, selected: bool) -> None:
-        """Override setSelected to ensure visual styling and selection callbacks trigger."""
+        """Override setSelected to ensure visual styling, handles, and callbacks trigger."""
         super().setSelected(selected)
         if selected:
             self.setPen(QPen(QColor(255, 100, 0, 255), 2.5))  # Orange on selection
+            self._update_vertex_handles()
             self._on_selected(self._hotspot_id)
         else:
             self.setPen(QPen(QColor(0, 150, 255, 200), 1.5))
+            self._clear_vertex_handles()
 
     @override
-    def itemChange(
-        self,
-        change: QGraphicsItem.GraphicsItemChange,
-        value: object,
-    ) -> object:
-        """Handle selection and position changes."""
-        if change in (
-            QGraphicsItem.GraphicsItemChange.ItemSelectedChange,
-            QGraphicsItem.GraphicsItemChange.ItemSelectedHasChanged,
-        ) and isinstance(value, (bool, int)):
-            if bool(value):
-                self.setPen(QPen(QColor(255, 100, 0, 255), 2.5))
-                self._on_selected(self._hotspot_id)
-            else:
-                self.setPen(QPen(QColor(0, 150, 255, 200), 1.5))
+    def mousePressEvent(self, event: QGraphicsSceneMouseEvent) -> None:
+        """Record drag start origin in scene coordinates."""
+        self._drag_start_pos = event.scenePos()
+        self._drag_start_polygon = list(self._current_polygon)
+        super().mousePressEvent(event)
 
-        if change in (
-            QGraphicsItem.GraphicsItemChange.ItemPositionChange,
-            QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged,
-        ) and isinstance(value, QPointF):
-            offset = value if change == QGraphicsItem.GraphicsItemChange.ItemPositionChange else self.pos()
-            coords = [(x + offset.x(), y + offset.y()) for x, y in self._current_polygon]
-            self._on_polygon_changed(self._hotspot_id, coords)
+    @override
+    def mouseMoveEvent(self, event: QGraphicsSceneMouseEvent) -> None:
+        """Drag whole polygon without shifting item origin."""
+        if self._drag_start_pos is not None and self._drag_start_polygon is not None:
+            delta = event.scenePos() - self._drag_start_pos
+            translated = [(x + delta.x(), y + delta.y()) for x, y in self._drag_start_polygon]
+            self._current_polygon = translated
+            poly = QPolygonF([QPointF(x, y) for x, y in translated])
+            self.setPolygon(poly)
+            bounds: QRectF = poly.boundingRect()
+            self._label.setPos(bounds.topLeft() + QPointF(4, 4))
+            for handle, (x, y) in zip(self._handles, translated, strict=False):
+                handle.setPos(QPointF(x, y))
+            self._on_polygon_changed(self._hotspot_id, list(translated))
+            event.accept()
+            return
+        super().mouseMoveEvent(event)
 
-        return super().itemChange(change, value)
+    @override
+    def mouseReleaseEvent(self, event: QGraphicsSceneMouseEvent) -> None:
+        """Reset drag state on mouse release."""
+        self._drag_start_pos = None
+        self._drag_start_polygon = None
+        super().mouseReleaseEvent(event)

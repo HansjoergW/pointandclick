@@ -54,6 +54,11 @@ This skill ensures that tasks are fully refined, designed, and frozen before the
   - Tasks that propose appending substantial test cases directly into existing test files already approaching or exceeding 200 LOC without a decomposition plan must NOT be approved.
 - **UI Method Decomposition Gate (CDE-PYT-021):**
   - If the task touches UI / Qt components in `pacdesigner` or framework presentation, verify that Section I.3 explicitly specifies decomposed helper methods per concern for canvas redraws or inspectors (e.g. `_load_background_layer()`, `_update_walkbox_item()`) to prevent late Ruff complexity violations (`PLR0912`, `PLR0915`). Reject any task proposing monolithic redraw routines.
+- **PySide6 Signal Lifecycle & Handle Stability Gate (CDE-QT6):**
+  - If the task modifies `pacdesigner` inspectors, forms, or interactive graphics items, verify compliance with `docs/engineering/guidelines/code/python_pyside6_guideline.md`:
+    - Inspectors must update form widgets in-place with `blockSignals(True)` rather than deleting rows inside event handlers (`CDE-QT6-001`).
+    - Interactive canvas items must maintain `pos()` at scene origin `(0, 0)` or decouple drag offsets (`CDE-QT6-002`).
+    - Model refresh routines must update active vertex handles in-place when vertex count matches to prevent tearing down handles during mouse drag dispatch (`CDE-QT6-003`).
 
 
 ### 7. Present Review Results to User for Approval

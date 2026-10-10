@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-10T04:53:37.576903+00:00",
+  "generated_at": "2026-10-10T05:40:44.119937+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -318,6 +318,21 @@
         "test_no_builtin_open_in_src"
       ]
     },
+    "tests/compliance/code/test_pyside6_guidelines.py": {
+      "summary": "Compliance tests for PySide6 desktop guidelines (CDE-QT6).",
+      "category": "compliance",
+      "hash": "sha256:f9f1f14c601f00c0e48d5c9420c1700fa3de2fd3dc24826f181fcc2d2e3726c7",
+      "compliance_rules": [
+        "CDE-QT6-001-C-01",
+        "CDE-QT6-002-C-01",
+        "CDE-QT6-003-C-01"
+      ],
+      "test_cases": [
+        "test_interactive_items_coordinate_origin_discipline",
+        "test_interactive_items_handle_in_flight_tear_down_guard",
+        "test_walkbox_inspector_in_place_updates"
+      ]
+    },
     "tests/compliance/code/test_python_ast_rules.py": {
       "summary": "Compliance tests for AST-level Python coding rules.",
       "category": "compliance",
@@ -623,7 +638,7 @@
     "tests/functional/unit/pacdesigner/canvas/items/test_hotspot_item.py": {
       "summary": "Unit tests for HotspotGraphicsItem.",
       "category": "unit",
-      "hash": "sha256:9d73bb2b6b132443c5bf8beef9e0b56429f7b9143153a4e6930e72d74b090ac9",
+      "hash": "sha256:d6703a42916ae6abe49b47dfe12cb08b8cdf24bbfeaba7509cba686987da47c1",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_graphics_item_interaction"
@@ -641,15 +656,17 @@
     "tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py": {
       "summary": "Unit tests for SceneCanvasView and SceneGraphicsScene.",
       "category": "unit",
-      "hash": "sha256:a25902ef660d9ad6548de1975b7fcc73ba7e8a494b161d87ecf668b70928356d",
+      "hash": "sha256:2d6d51d800bf082dc6be52b8dfe6d447f6e7d5fe3925c6c97a44661df2bb84da",
       "compliance_rules": [],
       "test_cases": [
+        "test_hotspot_vertex_handles_and_drag_discipline",
         "test_scene_canvas_view_navigation",
         "test_scene_canvas_view_panning",
         "test_scene_canvas_view_zoom_to_fit",
         "test_scene_graphics_scene_coordinate_inversion",
         "test_scene_graphics_scene_synchronization",
-        "test_scene_graphics_scene_z_order_and_layer_visibility"
+        "test_scene_graphics_scene_z_order_and_layer_visibility",
+        "test_walkbox_handles_and_in_place_reuse"
       ]
     },
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
@@ -666,7 +683,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py": {
       "summary": "Unit tests for InspectorPanel, WalkboxInspector, and HotspotInspector.",
       "category": "unit",
-      "hash": "sha256:787614c1d4075ab3f02cad1ee5cc54df80461e1a557b479654c34319801e8fbf",
+      "hash": "sha256:101cb23c0ed01b9189a0cfcc264e933f5fe8c4a852e2ae28bd424987de632f06",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_inspector_fields",

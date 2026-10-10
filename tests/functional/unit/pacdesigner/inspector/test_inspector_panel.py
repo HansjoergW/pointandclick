@@ -9,11 +9,12 @@ from pacframework.core.navigation.geometry import Point
 
 
 def test_walkbox_inspector_spinners(qapp: object) -> None:
-    """Verify WalkboxInspector updates document context when spinner changes."""
+    """Verify WalkboxInspector updates document context when spinner changes and updates in-place."""
     ctx = DocumentContext()
     inspector = WalkboxInspector(context=ctx)
 
     assert len(inspector._spinners) == 4
+    initial_spinners = list(inspector._spinners)
 
     # Change spinner value
     x_spin, _ = inspector._spinners[0]
@@ -21,6 +22,12 @@ def test_walkbox_inspector_spinners(qapp: object) -> None:
 
     assert ctx.is_dirty
     assert ctx.scene.player.walkbox.vertices[0].x == 150.0
+
+    # In-place refresh must keep the exact same QDoubleSpinBox instances alive
+    inspector.refresh()
+    assert len(inspector._spinners) == 4
+    assert inspector._spinners == initial_spinners
+    assert inspector._spinners[0][0].value() == 150.0
 
 
 def test_hotspot_inspector_fields(qapp: object) -> None:
