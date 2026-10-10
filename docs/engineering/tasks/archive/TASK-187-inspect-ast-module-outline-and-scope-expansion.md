@@ -2,7 +2,7 @@
 id: TASK-187
 title: inspect-ast-module-outline-and-scope-expansion
 type: task
-status: in_progress
+status: COMPLETED
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-187: inspect-ast-module-outline-and-scope-expansion."
 tags: [task, harness_optimization, inspect_ast, cli, ast, tooling, code_index]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, inspect_ast, cli, ast, tooling, code_index]
 # TASK-187: Add Module Outline Command, Expand Codebase Index Scope & Modularize inspect-ast
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -193,21 +193,30 @@ Address four core friction and maintainability points identified during recent t
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 10 user turns / 135 agent steps
+- **Phases (Tools & Turns):** Prep: 25 tools (8 user turns) | Impl: 96 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 22 calls (before first code edit) | Prep Orient: 25 calls
+- **Total Tool Invocations:** 121
+- **Top Tools:** `run_command`: 62 (51.2%), `view_file`: 20 (16.5%), `replace_file_content`: 14 (11.6%), `manage_task`: 13 (10.7%), `write_to_file`: 6 (5.0%)
+- **Code Churn:** +654 / -302 lines (Net: +352, Total: 956 across 10 files)
+- **Read-to-Write Ratio:** 1.60 | **AST-to-View Ratio:** 1.40 | **Targeted Inspection Ratio:** 1.40
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `inspect_ast.py` (5 views): `c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/scripts/inspect_ast.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Frequent file inspection (5x on 'inspect_ast.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (22 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (20 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-187-logs.zip` and place it in the same directory as this file.
