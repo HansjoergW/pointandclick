@@ -242,22 +242,35 @@ def generate_interactive_html(
         <div class="filter-group">
             <label><input type="checkbox" id="chk-hide-hubs"> Zentrale Utilities ausblenden (Events, Geometry, Models)</label>
         </div>
-        <span style="color: #475569;">|</span>
-        <span style="font-weight: 600; color: #cbd5e1;">Packages:</span>
+        <span id="hidden-counter" style="display: none;" class="hidden-badge">0 manuell ausgeblendet</span>
+    </div>
+
+    <div class="filter-bar" style="background: #111a28; border-bottom: 1px solid #1e293b; padding: 6px 16px;">
+        <span style="font-weight: 600; color: #10b981; min-width: 140px; display: inline-flex; align-items: center; gap: 6px;">
+            <span>📦 Framework:</span>
+        </span>
         <div class="filter-group">
             <label><input type="checkbox" class="pkg-filter" value="core" checked> Core</label>
             <label><input type="checkbox" class="pkg-filter" value="presentation" checked> Presentation</label>
             <label><input type="checkbox" class="pkg-filter" value="rendering" checked> Rendering</label>
             <label><input type="checkbox" class="pkg-filter" value="builder" checked> Builder</label>
             <label><input type="checkbox" class="pkg-filter" value="cli" checked> CLI</label>
-            <label><input type="checkbox" class="pkg-filter" value="canvas" checked> Canvas</label>
+            <label><input type="checkbox" class="pkg-filter" value="testing" checked> Testing</label>
+        </div>
+    </div>
+
+    <div class="filter-bar" style="background: #14162e; border-bottom: 1px solid #2d264f; padding: 6px 16px;">
+        <span style="font-weight: 600; color: #c084fc; min-width: 140px; display: inline-flex; align-items: center; gap: 6px;">
+            <span>🎨 Designer:</span>
+        </span>
+        <div class="filter-group">
+            <label><input type="checkbox" class="pkg-filter" value="canvas" checked> Canvas & Tools</label>
             <label><input type="checkbox" class="pkg-filter" value="inspector" checked> Inspector</label>
             <label><input type="checkbox" class="pkg-filter" value="hierarchy" checked> Hierarchy</label>
-            <label><input type="checkbox" class="pkg-filter" value="state" checked> State</label>
+            <label><input type="checkbox" class="pkg-filter" value="state" checked> State & Model</label>
             <label><input type="checkbox" class="pkg-filter" value="preview" checked> Preview</label>
-            <label><input type="checkbox" class="pkg-filter" value="app" checked> App</label>
+            <label><input type="checkbox" class="pkg-filter" value="app" checked> App Shell</label>
         </div>
-        <span id="hidden-counter" style="display: none;" class="hidden-badge">0 manuell ausgeblendet</span>
     </div>
 
     <div id="network"></div>

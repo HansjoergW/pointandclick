@@ -73,22 +73,35 @@
         <div class="filter-group">
             <label><input type="checkbox" id="chk-hide-hubs"> Zentrale Utilities ausblenden (Events, Geometry, Models)</label>
         </div>
-        <span style="color: #475569;">|</span>
-        <span style="font-weight: 600; color: #cbd5e1;">Packages:</span>
+        <span id="hidden-counter" style="display: none;" class="hidden-badge">0 manuell ausgeblendet</span>
+    </div>
+
+    <div class="filter-bar" style="background: #111a28; border-bottom: 1px solid #1e293b; padding: 6px 16px;">
+        <span style="font-weight: 600; color: #10b981; min-width: 140px; display: inline-flex; align-items: center; gap: 6px;">
+            <span>📦 Framework:</span>
+        </span>
         <div class="filter-group">
             <label><input type="checkbox" class="pkg-filter" value="core" checked> Core</label>
             <label><input type="checkbox" class="pkg-filter" value="presentation" checked> Presentation</label>
             <label><input type="checkbox" class="pkg-filter" value="rendering" checked> Rendering</label>
             <label><input type="checkbox" class="pkg-filter" value="builder" checked> Builder</label>
             <label><input type="checkbox" class="pkg-filter" value="cli" checked> CLI</label>
-            <label><input type="checkbox" class="pkg-filter" value="canvas" checked> Canvas</label>
+            <label><input type="checkbox" class="pkg-filter" value="testing" checked> Testing</label>
+        </div>
+    </div>
+
+    <div class="filter-bar" style="background: #14162e; border-bottom: 1px solid #2d264f; padding: 6px 16px;">
+        <span style="font-weight: 600; color: #c084fc; min-width: 140px; display: inline-flex; align-items: center; gap: 6px;">
+            <span>🎨 Designer:</span>
+        </span>
+        <div class="filter-group">
+            <label><input type="checkbox" class="pkg-filter" value="canvas" checked> Canvas & Tools</label>
             <label><input type="checkbox" class="pkg-filter" value="inspector" checked> Inspector</label>
             <label><input type="checkbox" class="pkg-filter" value="hierarchy" checked> Hierarchy</label>
-            <label><input type="checkbox" class="pkg-filter" value="state" checked> State</label>
+            <label><input type="checkbox" class="pkg-filter" value="state" checked> State & Model</label>
             <label><input type="checkbox" class="pkg-filter" value="preview" checked> Preview</label>
-            <label><input type="checkbox" class="pkg-filter" value="app" checked> App</label>
+            <label><input type="checkbox" class="pkg-filter" value="app" checked> App Shell</label>
         </div>
-        <span id="hidden-counter" style="display: none;" class="hidden-badge">0 manuell ausgeblendet</span>
     </div>
 
     <div id="network"></div>
@@ -1027,12 +1040,12 @@
   {
     "id": "pacframework.core.audio.audio_manager",
     "label": "core.audio.audio_manager",
-    "title": "<b>pacframework.core.audio.audio_manager</b><br>Out (Imports): 6<br>In (Imported by): 6",
+    "title": "<b>pacframework.core.audio.audio_manager</b><br>Out (Imports): 6<br>In (Imported by): 0",
     "group": "core",
     "outDegree": 6,
-    "inDegree": 6,
+    "inDegree": 0,
     "isLeafOnly": false,
-    "isRootOnly": false,
+    "isRootOnly": true,
     "isHubUtil": false,
     "hasBidirectional": false,
     "color": {
@@ -1135,10 +1148,10 @@
   {
     "id": "pacframework.core.audio.fade_controller",
     "label": "core.audio.fade_controller",
-    "title": "<b>pacframework.core.audio.fade_controller</b><br>Out (Imports): 2<br>In (Imported by): 1",
+    "title": "<b>pacframework.core.audio.fade_controller</b><br>Out (Imports): 2<br>In (Imported by): 7",
     "group": "core",
     "outDegree": 2,
-    "inDegree": 1,
+    "inDegree": 7,
     "isLeafOnly": false,
     "isRootOnly": false,
     "isHubUtil": false,
@@ -1324,10 +1337,10 @@
   {
     "id": "pacframework.core.engine.gameplay_config",
     "label": "core.engine.gameplay_config",
-    "title": "<b>pacframework.core.engine.gameplay_config</b><br>Out (Imports): 0<br>In (Imported by): 1",
+    "title": "<b>pacframework.core.engine.gameplay_config</b><br>Out (Imports): 0<br>In (Imported by): 5",
     "group": "core",
     "outDegree": 0,
-    "inDegree": 1,
+    "inDegree": 5,
     "isLeafOnly": true,
     "isRootOnly": false,
     "isHubUtil": false,
@@ -1405,10 +1418,10 @@
   {
     "id": "pacframework.core.engine.window",
     "label": "core.engine.window",
-    "title": "<b>pacframework.core.engine.window</b><br>Out (Imports): 0<br>In (Imported by): 5",
+    "title": "<b>pacframework.core.engine.window</b><br>Out (Imports): 0<br>In (Imported by): 1",
     "group": "core",
     "outDegree": 0,
-    "inDegree": 5,
+    "inDegree": 1,
     "isLeafOnly": true,
     "isRootOnly": false,
     "isHubUtil": false,
@@ -1486,12 +1499,12 @@
   {
     "id": "pacframework.core.events.cutscene",
     "label": "core.events.cutscene",
-    "title": "<b>pacframework.core.events.cutscene</b><br>Out (Imports): 1<br>In (Imported by): 0",
+    "title": "<b>pacframework.core.events.cutscene</b><br>Out (Imports): 1<br>In (Imported by): 19",
     "group": "core",
     "outDegree": 1,
-    "inDegree": 0,
+    "inDegree": 19,
     "isLeafOnly": false,
-    "isRootOnly": true,
+    "isRootOnly": false,
     "isHubUtil": true,
     "hasBidirectional": false,
     "color": {
@@ -1540,11 +1553,11 @@
   {
     "id": "pacframework.core.events.inventory",
     "label": "core.events.inventory",
-    "title": "<b>pacframework.core.events.inventory</b><br>Out (Imports): 0<br>In (Imported by): 19",
+    "title": "<b>pacframework.core.events.inventory</b><br>Out (Imports): 0<br>In (Imported by): 0",
     "group": "core",
     "outDegree": 0,
-    "inDegree": 19,
-    "isLeafOnly": true,
+    "inDegree": 0,
+    "isLeafOnly": false,
     "isRootOnly": false,
     "isHubUtil": true,
     "hasBidirectional": false,
@@ -1729,10 +1742,10 @@
   {
     "id": "pacframework.core.inventory.inventory_manager",
     "label": "core.inventory.inventory_manager",
-    "title": "<b>pacframework.core.inventory.inventory_manager</b><br>Out (Imports): 3<br>In (Imported by): 1",
+    "title": "<b>pacframework.core.inventory.inventory_manager</b><br>Out (Imports): 3<br>In (Imported by): 6",
     "group": "core",
     "outDegree": 3,
-    "inDegree": 1,
+    "inDegree": 6,
     "isLeafOnly": false,
     "isRootOnly": false,
     "isHubUtil": false,
@@ -1756,10 +1769,10 @@
   {
     "id": "pacframework.core.inventory.models",
     "label": "core.inventory.models",
-    "title": "<b>pacframework.core.inventory.models</b><br>Out (Imports): 0<br>In (Imported by): 8",
+    "title": "<b>pacframework.core.inventory.models</b><br>Out (Imports): 0<br>In (Imported by): 3",
     "group": "core",
     "outDegree": 0,
-    "inDegree": 8,
+    "inDegree": 3,
     "isLeafOnly": true,
     "isRootOnly": false,
     "isHubUtil": true,
@@ -5230,7 +5243,7 @@
   {
     "id": 75,
     "from": "pacframework.builder.context_builder",
-    "to": "pacframework.core.audio.audio_manager",
+    "to": "pacframework.core.audio.fade_controller",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -5264,7 +5277,7 @@
   {
     "id": 77,
     "from": "pacframework.builder.context_builder",
-    "to": "pacframework.core.engine.window",
+    "to": "pacframework.core.engine.gameplay_config",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -5315,7 +5328,7 @@
   {
     "id": 80,
     "from": "pacframework.builder.context_builder",
-    "to": "pacframework.core.inventory.models",
+    "to": "pacframework.core.inventory.inventory_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -5536,7 +5549,7 @@
   {
     "id": 93,
     "from": "pacframework.builder.environment_builder",
-    "to": "pacframework.core.audio.audio_manager",
+    "to": "pacframework.core.audio.fade_controller",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -5570,7 +5583,7 @@
   {
     "id": 95,
     "from": "pacframework.builder.environment_builder",
-    "to": "pacframework.core.engine.window",
+    "to": "pacframework.core.engine.gameplay_config",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -5604,7 +5617,7 @@
   {
     "id": 97,
     "from": "pacframework.builder.environment_builder",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -5638,7 +5651,7 @@
   {
     "id": 99,
     "from": "pacframework.builder.environment_builder",
-    "to": "pacframework.core.inventory.models",
+    "to": "pacframework.core.inventory.inventory_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -5944,7 +5957,7 @@
   {
     "id": 117,
     "from": "pacframework.builder.ui_builder",
-    "to": "pacframework.core.engine.window",
+    "to": "pacframework.core.engine.gameplay_config",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -5961,7 +5974,7 @@
   {
     "id": 118,
     "from": "pacframework.builder.ui_builder",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -6590,7 +6603,7 @@
   {
     "id": 155,
     "from": "pacframework.core.context",
-    "to": "pacframework.core.audio.audio_manager",
+    "to": "pacframework.core.audio.fade_controller",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -6658,7 +6671,7 @@
   {
     "id": 159,
     "from": "pacframework.core.context",
-    "to": "pacframework.core.inventory.models",
+    "to": "pacframework.core.inventory.inventory_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -7185,7 +7198,7 @@
   {
     "id": 190,
     "from": "pacframework.core.narrative.cutscene_runner",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -7848,7 +7861,7 @@
   {
     "id": 229,
     "from": "pacframework.core.registries.hotspot_action",
-    "to": "pacframework.core.audio.audio_manager",
+    "to": "pacframework.core.audio.fade_controller",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -7899,7 +7912,7 @@
   {
     "id": 232,
     "from": "pacframework.core.registries.hotspot_action",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -7933,7 +7946,7 @@
   {
     "id": 234,
     "from": "pacframework.core.registries.ink_event",
-    "to": "pacframework.core.audio.audio_manager",
+    "to": "pacframework.core.audio.fade_controller",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -7984,7 +7997,7 @@
   {
     "id": 237,
     "from": "pacframework.core.registries.ink_event",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -8001,7 +8014,7 @@
   {
     "id": 238,
     "from": "pacframework.core.registries.ink_event",
-    "to": "pacframework.core.inventory.models",
+    "to": "pacframework.core.inventory.inventory_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -8086,7 +8099,7 @@
   {
     "id": 243,
     "from": "pacframework.core.registries.input",
-    "to": "pacframework.core.audio.audio_manager",
+    "to": "pacframework.core.audio.fade_controller",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -8137,7 +8150,7 @@
   {
     "id": 246,
     "from": "pacframework.core.registries.input",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -8154,7 +8167,7 @@
   {
     "id": 247,
     "from": "pacframework.core.registries.input",
-    "to": "pacframework.core.inventory.models",
+    "to": "pacframework.core.inventory.inventory_manager",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -8715,7 +8728,7 @@
   {
     "id": 280,
     "from": "pacframework.presentation.commands.gameplay_control_commands",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -8749,7 +8762,7 @@
   {
     "id": 282,
     "from": "pacframework.presentation.commands.save_load_commands",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -8783,7 +8796,7 @@
   {
     "id": 284,
     "from": "pacframework.presentation.commands.scene_commands",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -8936,7 +8949,7 @@
   {
     "id": 293,
     "from": "pacframework.presentation.coordinators.audio_coordinator",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -9021,7 +9034,7 @@
   {
     "id": 298,
     "from": "pacframework.presentation.coordinators.interaction_coordinator",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -9089,7 +9102,7 @@
   {
     "id": 302,
     "from": "pacframework.presentation.coordinators.narrative_coordinator",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -9174,7 +9187,7 @@
   {
     "id": 307,
     "from": "pacframework.presentation.coordinators.save_load_coordinator",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -9293,7 +9306,7 @@
   {
     "id": 314,
     "from": "pacframework.presentation.coordinators.scene_coordinator",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -9480,7 +9493,7 @@
   {
     "id": 325,
     "from": "pacframework.presentation.coordinators.window_coordinator",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -9582,7 +9595,7 @@
   {
     "id": 331,
     "from": "pacframework.presentation.interactions.scene_interaction_handler",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -9939,7 +9952,7 @@
   {
     "id": 352,
     "from": "pacframework.presentation.ui.inventory_ui",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -10381,7 +10394,7 @@
   {
     "id": 378,
     "from": "pacframework.presentation.ui.scene_section",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -10585,7 +10598,7 @@
   {
     "id": 390,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.core.engine.window",
+    "to": "pacframework.core.engine.gameplay_config",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
@@ -10602,7 +10615,7 @@
   {
     "id": 391,
     "from": "pacframework.presentation.views.gameplay_view",
-    "to": "pacframework.core.events.inventory",
+    "to": "pacframework.core.events.cutscene",
     "isBidirectional": false,
     "arrows": "to",
     "color": {
