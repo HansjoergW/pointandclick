@@ -177,7 +177,8 @@ poetry run python run_qa.py
 - [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Pipeline Timing Awareness in Compliance Design:** When writing compliance rules that check static imports, verify whether early pre-checks (such as `ruff check --fix`) mutate the codebase before compliance tests execute. Rules must enforce active usage, not just decorative declarations.
+- **Function/Method Complexity Checks in Skill Gates:** Module sizing (LOC limits) is necessary but insufficient on its own to prevent cyclomatic complexity violations. Review and creation skills must also evaluate method decomposition for UI renderers.
 
 ---
 
