@@ -3,10 +3,12 @@
 from pathlib import Path
 
 from PySide6.QtCore import QObject, Signal
+from PySide6.QtGui import QUndoCommand, QUndoStack
 
 from pacdesigner.state.scene_io import SceneIO
+from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Point, Polygon
-from pacframework.core.scene.models import HotspotModel, SceneModel
+from pacframework.core.scene.models import SceneModel
 
 
 class DocumentContext(QObject):
@@ -34,6 +36,8 @@ class DocumentContext(QObject):
         self._file_path: Path | None = Path(file_path).resolve() if file_path else None
         self._project_root: Path | None = None
         self._is_dirty: bool = False
+        self._undo_stack: QUndoStack = QUndoStack(self)
+        self._undo_stack.cleanChanged.connect(lambda is_clean: self._on_undo_clean_changed(is_clean=is_clean))
         self._selected_item_id: str | None = None
         self._target_dimensions: tuple[int, int] = (1280, 720)
         self._layer_visibility: dict[str, bool] = {
@@ -43,6 +47,26 @@ class DocumentContext(QObject):
             "hotspots": True,
             "drawings": True,
         }
+
+    @property
+    def undo_stack(self) -> QUndoStack:
+        """Get the central QUndoStack for command execution."""
+        return self._undo_stack
+
+    def push_command(self, *, command: QUndoCommand) -> None:
+        """Push and execute a reversible command on the undo stack.
+
+        Args:
+            command: QUndoCommand instance to push.
+        """
+        self._undo_stack.push(command)
+
+    def _on_undo_clean_changed(self, *, is_clean: bool) -> None:
+        """Synchronize is_dirty state with QUndoStack cleanliness."""
+        import shiboken6
+
+        if shiboken6.isValid(self):
+            self._set_dirty(is_dirty=not is_clean)
 
     @property
     def scene(self) -> SceneModel:
@@ -182,6 +206,7 @@ class DocumentContext(QObject):
         """
         self._scene = SceneIO.load_scene(path=path)
         self._file_path = Path(path).resolve()
+        self._undo_stack.clear()
         self._set_dirty(is_dirty=False)
         self.set_selection(item_id=None)
         self.scene_loaded.emit()
@@ -197,6 +222,7 @@ class DocumentContext(QObject):
             raise ValueError("Cannot save without specifying a file path.")
         SceneIO.save_scene(scene=self._scene, target_path=target)
         self._file_path = target
+        self._undo_stack.setClean()
         self._set_dirty(is_dirty=False)
         self.scene_saved.emit()
 

@@ -27,6 +27,7 @@ This skill provides ground-truth guidance for writing PySide6 (Qt 6.10+) applica
    - **`CDE-QT6-004`**: Use native Qt `Signal`s on `QObject` subclasses instead of manual callback lists; use `Signal(object)` for nullable parameters (`str | None`, `Path | None`).
    - **`CDE-QT6-005`**: Restrict `beginResetModel()` strictly to whole-document resets; emit `dataChanged` or row operations for granular updates.
    - **`CDE-QT6-006`**: Canvas tools / interaction modes must implement explicit `activate()` / `deactivate()` lifecycles, manage viewport cursor shapes cleanly, and isolate temporary drawing previews from persistent state.
+   - **`CDE-QT6-007`**: Execute scene mutations via `QUndoCommand`s on a central `QUndoStack`; commit discrete commands on mouse release (`mouseReleaseEvent`), preventing intermediate drag coordinates from flooding the undo stack. Symmetrically implement `redo()` and `undo()`, emitting `DocumentContext` signals to synchronize canvas and inspector views.
    - **Slot Adapters & Zero-Positional Args (`LL-IMP-007` / `COD-PYT-004`)**: Define multi-argument receiver slots as keyword-only (`*, param: type`) and connect Qt signals via lambda adapters (`signal.connect(lambda val: self._slot(param=val))`).
 
 ## Coordinate System Mapping (Arcade vs. Qt)

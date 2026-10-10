@@ -197,4 +197,45 @@ def mousePressEvent(self, event):
 | :--- | :--- | :--- | :--- |
 | CDE-QT6-006-C-01 | Verify canvas tools provide activate/deactivate lifecycle methods and clean up preview items. | Test | `tests/compliance/code/test_pyside6_guidelines.py` |
 
+---
 
+## CDE-QT6-007 QUndoCommand Architecture & Discrete Gesture Commit
+**Description:** Scene mutations in `pacdesigner` must be executed as reversible command objects inheriting from `QUndoCommand` and managed by a centralized `QUndoStack`. Interactive mouse drags (such as moving vertex handles or translating polygons) must provide continuous visual feedback during movement without pushing commands onto the stack on every mouse-move event. Instead, a single discrete command must be pushed upon mouse button release (`mouseReleaseEvent`), preventing intermediate coordinate shifts from polluting undo history. Undoing or redoing any command must update underlying scene models and emit granular Qt signals to maintain bi-directional synchrony between canvas and inspector panels.
+
+### Examples
+#### Good
+> [!TIP]
+> Recording drag start position and committing exactly one reversible command on mouse release.
+```python
+def mousePressEvent(self, event: QGraphicsSceneMouseEvent) -> None:
+    self._drag_start_pos = self.pos()
+    super().mousePressEvent(event)
+
+def mouseReleaseEvent(self, event: QGraphicsSceneMouseEvent) -> None:
+    super().mouseReleaseEvent(event)
+    if self._drag_start_pos is not None and self.pos() != self._drag_start_pos:
+        cmd = MoveVertexCommand(
+            context=self._context,
+            index=self._index,
+            old_pos=self._drag_start_pos,
+            new_pos=self.pos(),
+        )
+        self._context.push_command(command=cmd)
+        self._drag_start_pos = None
+```
+
+#### Bad
+> [!WARNING]
+> Pushing a new undo command on every single pixel delta during dragging.
+```python
+def itemChange(self, change, value):
+    if change == ItemPositionChange:
+        # Floods QUndoStack with hundreds of micro-commands!
+        self.context.undo_stack.push(MoveVertexCommand(...))
+    return super().itemChange(change, value)
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-QT6-007-C-01 | Verify command classes inherit from QUndoCommand and implement undo and redo methods. | Test | `tests/compliance/code/test_pyside6_guidelines.py` |

@@ -104,3 +104,24 @@ def test_tree_models_do_not_call_reset_model_in_fine_grained_updates() -> None:
                     pytest.fail(
                         f"Found beginResetModel call in method '{item.name}' of SceneTreeModel (violates CDE-QT6-005)."
                     )
+
+
+@pytest.mark.compliance(rule="CDE-QT6-007", check="CDE-QT6-007-C-01")
+def test_qundo_command_classes_inherit_and_implement_methods() -> None:
+    """Verify that command classes in pacdesigner/commands inherit from QUndoCommand and implement undo/redo."""
+    commands_dir = Path("src/pacdesigner/commands")
+    if not commands_dir.exists():
+        # Directory will be populated in WP1
+        return
+
+    for py_file in commands_dir.glob("*.py"):
+        if py_file.name == "__init__.py":
+            continue
+        tree = ast.parse(py_file.read_text(encoding="utf-8"))
+        for node in tree.body:
+            if isinstance(node, ast.ClassDef) and node.name.endswith("Command"):
+                method_names = {item.name for item in node.body if isinstance(item, ast.FunctionDef)}
+                # BaseCommand wraps QUndoCommand; concrete commands must implement undo and redo
+                if node.name != "BaseCommand":
+                    assert "undo" in method_names, f"Class {node.name} in {py_file} must implement undo() method."
+                    assert "redo" in method_names, f"Class {node.name} in {py_file} must implement redo() method."

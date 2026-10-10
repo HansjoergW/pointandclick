@@ -45,7 +45,7 @@ class HotspotInspector(QWidget):
 
         self._name_edit = QLineEdit(self)
         self._form.addRow("Name / Key:", self._name_edit)
-        self._name_edit.textEdited.connect(lambda txt: self._on_name_edited(new_text=txt))
+        self._name_edit.editingFinished.connect(self._on_name_committed)
 
         # Walk-to coordinates
         walk_to_widget = QWidget(self)
@@ -57,8 +57,8 @@ class HotspotInspector(QWidget):
         self._walk_y_spin = QDoubleSpinBox(walk_to_widget)
         self._walk_y_spin.setRange(-9999.0, 9999.0)
 
-        self._walk_x_spin.valueChanged.connect(self._on_walk_to_changed)
-        self._walk_y_spin.valueChanged.connect(self._on_walk_to_changed)
+        self._walk_x_spin.editingFinished.connect(self._on_walk_to_committed)
+        self._walk_y_spin.editingFinished.connect(self._on_walk_to_committed)
 
         walk_to_layout.addWidget(QLabel("X:", walk_to_widget))
         walk_to_layout.addWidget(self._walk_x_spin)
@@ -86,11 +86,36 @@ class HotspotInspector(QWidget):
         self._walk_x_spin.blockSignals(False)
         self._walk_y_spin.blockSignals(False)
 
-    def _on_name_edited(self, *, new_text: str) -> None:
-        """Dispatch name changes to DocumentContext."""
-        self._context.update_hotspot_properties(hotspot_id=self._hotspot_id, name=new_text)
+    def _on_name_committed(self) -> None:
+        """Dispatch name changes to DocumentContext via QUndoCommand."""
+        from pacdesigner.commands.hotspot_commands import UpdateHotspotPropertyCommand
 
-    def _on_walk_to_changed(self) -> None:
-        """Dispatch walk-to coordinate changes to DocumentContext."""
+        hs = self._context.get_hotspot(hotspot_id=self._hotspot_id)
+        new_name = self._name_edit.text()
+        if hs and hs.name == new_name:
+            return
+
+        cmd = UpdateHotspotPropertyCommand(
+            context=self._context,
+            hotspot_id=self._hotspot_id,
+            name=new_name,
+            text=f"Rename Hotspot {self._hotspot_id}",
+        )
+        self._context.push_command(command=cmd)
+
+    def _on_walk_to_committed(self) -> None:
+        """Dispatch walk-to coordinate changes to DocumentContext via QUndoCommand."""
+        from pacdesigner.commands.hotspot_commands import UpdateHotspotPropertyCommand
+
         pt = Point(x=self._walk_x_spin.value(), y=self._walk_y_spin.value())
-        self._context.update_hotspot_properties(hotspot_id=self._hotspot_id, walk_to=pt)
+        hs = self._context.get_hotspot(hotspot_id=self._hotspot_id)
+        if hs and hs.walk_to and hs.walk_to.x == pt.x and hs.walk_to.y == pt.y:
+            return
+
+        cmd = UpdateHotspotPropertyCommand(
+            context=self._context,
+            hotspot_id=self._hotspot_id,
+            walk_to=pt,
+            text=f"Update Hotspot {self._hotspot_id} Walk-To",
+        )
+        self._context.push_command(command=cmd)

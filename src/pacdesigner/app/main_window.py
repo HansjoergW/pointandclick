@@ -123,6 +123,14 @@ class MainWindow(QMainWindow):
         file_menu.addSeparator()
         file_menu.addAction(self._exit_action)
 
+        edit_menu = menubar.addMenu("&Edit")
+        undo_action = self._context.undo_stack.createUndoAction(self, "&Undo")
+        undo_action.setShortcut(QKeySequence.StandardKey.Undo)
+        redo_action = self._context.undo_stack.createRedoAction(self, "&Redo")
+        redo_action.setShortcut(QKeySequence.StandardKey.Redo)
+        edit_menu.addAction(undo_action)
+        edit_menu.addAction(redo_action)
+
         view_menu = menubar.addMenu("&View")
         view_menu.addAction(self._zoom_fit_action)
 

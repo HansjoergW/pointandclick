@@ -186,3 +186,13 @@ src/pacdesigner/
   * [x] **Spawn Point & Player Facing:** Designers can choose between defined scene entrances or override the player's initial spawn coordinates `[x, y]` and facing direction.
   * [x] **Save State Pipeline Integration:** Simulation context is serialized into a standard `SaveGameDataModel` payload and injected at launch, seamlessly reusing the engine's battle-tested game load mechanisms.
 
+## PRD-EDT-008: Multi-Level Undo/Redo Stack & Command Pattern
+* **Status:** In Progress
+* **Business Goal:** Provide resilient, multi-level undo/redo capabilities (`Ctrl+Z`, `Ctrl+Y`) for all scene mutations—including vertex manipulation, property changes in inspectors, and entity creation/deletion—guaranteeing discrete command generation per user gesture and synchronized state across canvas, inspector, and file dirty tracking.
+* **Acceptance Criteria:**
+  * [ ] **Native QUndoStack Integration:** A central `QUndoStack` manages reversible commands for walkbox/hotspot geometry, inspector property edits, and entity additions/removals.
+  * [ ] **Discrete Gesture Commit:** Interactive drag-and-drop operations (e.g. moving a walkbox vertex or translating a hotspot) generate exactly one discrete command upon mouse button release, preventing intermediate drag coordinates from flooding the undo stack.
+  * [ ] **Canvas and Inspector Bi-Directional Synchrony:** Undoing or redoing any command restores the scene model in `DocumentContext` and triggers granular Qt signals, automatically updating both the canvas geometry/handles and the inspector form fields.
+  * [ ] **Dirty State Synchronization:** The document dirty flag automatically aligns with `QUndoStack.isClean()`, setting `cleanIndex` when saving or loading a scene.
+
+

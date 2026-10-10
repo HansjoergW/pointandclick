@@ -66,6 +66,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`canvas`](file:///src/pacdesigner/canvas) | Canvas and GraphicsItems for pacdesigner. | `SceneCanvasView`, `SceneGraphicsScene` |
 | [`items`](file:///src/pacdesigner/canvas/items) | Canvas items for pacdesigner. | `HotspotGraphicsItem`, `VertexHandleItem`, `WalkboxGraphicsItem` |
 | [`tools`](file:///src/pacdesigner/canvas/tools) | Base interface and protocol for canvas interaction tools. | `AddVertexTool`, `CanvasTool`, `HotspotCreationTool`, `SelectTool` |
+| [`commands`](file:///src/pacdesigner/commands) | Base command wrapper inheriting from PySide6 QUndoCommand. | `AddHotspotCommand`, `BaseCommand`, `MoveHotspotVertexCommand`, `MovePolygonCommand` |
 | [`hierarchy`](file:///src/pacdesigner/hierarchy) | Hierarchy tree components for pacdesigner. | `SceneTreeModel`, `SceneTreeView`, `TreeNode` |
 | [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `HotspotInspector`, `InspectorPanel`, `WalkboxInspector` |
 | [`preview`](file:///src/pacdesigner/preview) | Preview package for pacdesigner. | `PreviewConfigModel`, `PreviewStateBuilder`, `RunConfigurationDialog`, `SubprocessPreviewRunner` |

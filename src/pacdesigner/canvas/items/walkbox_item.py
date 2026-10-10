@@ -19,6 +19,7 @@ class VertexHandleItem(QGraphicsEllipseItem):
         index: int,
         pos: QPointF,
         on_moved: Callable[[int, QPointF], None],
+        on_committed: Callable[[int, QPointF, QPointF], None] | None = None,
         parent: QGraphicsItem | None = None,
     ) -> None:
         """Initialize vertex handle.
@@ -27,12 +28,15 @@ class VertexHandleItem(QGraphicsEllipseItem):
             index: Vertex index in polygon.
             pos: Initial position in parent coordinates.
             on_moved: Callback invoked when handle moves.
+            on_committed: Optional callback invoked on mouse release when moved.
             parent: Parent graphics item.
         """
         r = self.HANDLE_RADIUS
         super().__init__(-r, -r, 2 * r, 2 * r, parent)
         self._index: int = index
         self._on_moved: Callable[[int, QPointF], None] = on_moved
+        self._on_committed: Callable[[int, QPointF, QPointF], None] | None = on_committed
+        self._drag_start_pos: QPointF | None = None
 
         self.setPos(pos)
         self.setBrush(QBrush(QColor(255, 255, 0, 220)))  # Yellow
@@ -47,6 +51,20 @@ class VertexHandleItem(QGraphicsEllipseItem):
     def vertex_index(self) -> int:
         """Get the index of the vertex."""
         return self._index
+
+    @override
+    def mousePressEvent(self, event: object) -> None:
+        """Record start position on mouse press."""
+        self._drag_start_pos = self.pos()
+        super().mousePressEvent(event)  # type: ignore[arg-type]
+
+    @override
+    def mouseReleaseEvent(self, event: object) -> None:
+        """Commit final position on mouse release if changed."""
+        super().mouseReleaseEvent(event)  # type: ignore[arg-type]
+        if self._drag_start_pos is not None and self._on_committed is not None and self.pos() != self._drag_start_pos:
+            self._on_committed(self._index, self._drag_start_pos, self.pos())
+        self._drag_start_pos = None
 
     @override
     def itemChange(
@@ -68,6 +86,7 @@ class WalkboxGraphicsItem(QGraphicsPolygonItem):
         *,
         vertices: list[tuple[float, float]],
         on_vertices_changed: Callable[[list[tuple[float, float]]], None],
+        on_vertex_committed: Callable[[int, tuple[float, float], tuple[float, float]], None] | None = None,
         parent: QGraphicsItem | None = None,
     ) -> None:
         """Initialize WalkboxGraphicsItem.
@@ -75,10 +94,14 @@ class WalkboxGraphicsItem(QGraphicsPolygonItem):
         Args:
             vertices: List of (x, y) coordinates.
             on_vertices_changed: Callback invoked when any vertex changes.
+            on_vertex_committed: Optional callback invoked on mouse release when vertex moved.
             parent: Parent graphics item.
         """
         super().__init__(parent)
         self._on_vertices_changed: Callable[[list[tuple[float, float]]], None] = on_vertices_changed
+        self._on_vertex_committed: Callable[[int, tuple[float, float], tuple[float, float]], None] | None = (
+            on_vertex_committed
+        )
         self._handles: list[VertexHandleItem] = []
         self._current_vertices: list[tuple[float, float]] = list(vertices)
         self._updating_handles: bool = False
@@ -133,6 +156,13 @@ class WalkboxGraphicsItem(QGraphicsPolygonItem):
                 index=i,
                 pos=pt,
                 on_moved=lambda idx, p: self._handle_vertex_moved(index=idx, new_pos=p),
+                on_committed=(
+                    lambda idx, p_old, p_new: (
+                        self._on_vertex_committed(idx, (p_old.x(), p_old.y()), (p_new.x(), p_new.y()))
+                        if self._on_vertex_committed
+                        else None
+                    )
+                ),
                 parent=self,
             )
             self._handles.append(handle)

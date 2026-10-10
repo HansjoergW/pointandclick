@@ -19,6 +19,7 @@ def test_walkbox_inspector_spinners(qapp: object) -> None:
     # Change spinner value
     x_spin, _ = inspector._spinners[0]
     x_spin.setValue(150.0)
+    x_spin.editingFinished.emit()
 
     assert ctx.is_dirty
     assert ctx.scene.player.walkbox.vertices[0].x == 150.0
@@ -44,7 +45,7 @@ def test_hotspot_inspector_fields(qapp: object) -> None:
     inspector = HotspotInspector(hotspot_id="hs_safe", context=ctx)
 
     inspector._name_edit.setText("Cracked Safe")
-    inspector._name_edit.textEdited.emit("Cracked Safe")
+    inspector._name_edit.editingFinished.emit()
 
     assert ctx.is_dirty
     hs = ctx.get_hotspot(hotspot_id="hs_safe")
