@@ -15,9 +15,23 @@ if str(SCRIPT_DIR) not in sys.path:
 from db_manager import DEFAULT_DB_PATH, EfficiencyDatabase  # ruff: ignore[module-import-not-at-top-of-file]
 from formatters import format_report_json, format_report_markdown  # ruff: ignore[module-import-not-at-top-of-file]
 from generate_efficiency_dashboard import generate_dashboard_html  # ruff: ignore[module-import-not-at-top-of-file]
-from log_parser import TranscriptAnalyzer  # ruff: ignore[module-import-not-at-top-of-file]
+from log_parser import TranscriptAnalyzer, clean_arg_value  # ruff: ignore[module-import-not-at-top-of-file]
 from models import TaskEfficiencyReport  # ruff: ignore[module-import-not-at-top-of-file]
 from table_manager import TableManager  # ruff: ignore[module-import-not-at-top-of-file]
+
+__all__ = [
+    "DEFAULT_DB_PATH",
+    "EfficiencyDatabase",
+    "TableManager",
+    "TaskEfficiencyReport",
+    "TranscriptAnalyzer",
+    "clean_arg_value",
+    "find_archive_path",
+    "format_report_json",
+    "format_report_markdown",
+    "generate_dashboard_html",
+    "main",
+]
 
 
 def find_archive_path(*, archive_dir: Path, task_id: str) -> Path | None:
