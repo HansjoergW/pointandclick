@@ -144,6 +144,65 @@ last_audited_task: TASK-186
     spin.editingFinished.connect(self._commit_command)
     ```
 
+### LL-IMP-010: Reentrancy Guards on Bidirectional Canvas Handle Synchronization
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-186
+- **Tasks:** TASK-186
+- **Summary:** When composite graphics items (e.g. `HotspotGraphicsItem`, `WalkboxGraphicsItem`) synchronize handle positions (`VertexHandleItem.setPos`) from external model updates, moving the handle emits `ItemPositionChange`. If handle movement callbacks trigger model updates, an infinite re-entrant cycle occurs, crashing the Qt event loop with `RecursionError: maximum recursion depth exceeded`.
+- **Actionable Rule:** Always guard programmatic handle repositioning loops with an explicit reentrancy boolean flag (`self._updating_handles = True/False`). Callbacks triggered during handle movement must exit early when the flag is set.
+- **Examples:**
+  - ❌ Bad:
+    ```python
+    def _update_vertex_handles(self) -> None:
+        for handle, (x, y) in zip(self._handles, self._current_polygon):
+            handle.setPos(QPointF(x, y))  # Triggers handle moved callback -> model update -> recursion loop!
+    ```
+  - ✅ Good:
+    ```python
+    def _update_vertex_handles(self) -> None:
+        self._updating_handles = True
+        try:
+            for handle, (x, y) in zip(self._handles, self._current_polygon):
+                handle.setPos(QPointF(x, y))
+        finally:
+            self._updating_handles = False
+
+    def _handle_vertex_moved(self, *, index: int, new_pos: QPointF) -> None:
+        if self._updating_handles:
+            return
+        # Proceed with model update
+    ```
+
+### LL-IMP-011: Explicit Redo/Undo Declarations for AST-Checked Command Classes
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-186
+- **Tasks:** TASK-186
+- **Summary:** Static AST compliance tests (such as `test_qundo_command_classes_inherit_and_implement_methods`) inspect individual `ast.ClassDef` bodies without resolving runtime Python class inheritance hierarchies. Subclassing a command from an intermediate parent command that already implements `redo()` and `undo()` causes the AST rule to fail if the subclass does not explicitly define those functions.
+- **Actionable Rule:** Whenever defining subclasses in AST-monitored packages (`src/pacdesigner/commands`), explicitly define `redo()` and `undo()` (calling `super().redo()` and `super().undo()`), or update the compliance test to inspect the class inheritance tree.
+- **Examples:**
+  - ❌ Bad:
+    ```python
+    class MoveWalkboxVertexCommand(MoveMultipleVerticesCommand):
+        # Relies entirely on parent implementation of redo() and undo()
+        # Fails AST compliance check because 'redo' and 'undo' are not in ClassDef.body!
+        def __init__(self, ...):
+            super().__init__(...)
+    ```
+  - ✅ Good:
+    ```python
+    class MoveWalkboxVertexCommand(MoveMultipleVerticesCommand):
+        def __init__(self, ...):
+            super().__init__(...)
+
+        @override
+        def redo(self) -> None:
+            super().redo()
+
+        @override
+        def undo(self) -> None:
+            super().undo()
+    ```
+
 ---
 
 ## 4. Tooling & Agent Execution
