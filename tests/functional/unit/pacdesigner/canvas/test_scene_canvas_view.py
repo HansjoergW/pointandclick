@@ -1,6 +1,6 @@
 """Unit tests for SceneCanvasView and SceneGraphicsScene."""
 
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QWheelEvent
 
 from pacdesigner.canvas.items.hotspot_item import HotspotGraphicsItem
@@ -246,7 +246,7 @@ def test_walkbox_handles_and_in_place_reuse(qapp: object) -> None:
     # 2. Moving handle updates polygon without shifting item position
     assert item.pos().x() == 0.0
     assert item.pos().y() == 0.0
-    item._handle_vertex_moved(index=1, new_pos=QPoint(130, 10))
+    item._handle_vertex_moved(index=1, new_pos=QPointF(130.0, 10.0))
     assert len(changed_records) == 1
     assert changed_records[0][1] == (130.0, 10.0)
     assert item.pos().x() == 0.0
