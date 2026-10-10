@@ -106,52 +106,74 @@ Fix three critical usability and stability defects in `pacdesigner` identified d
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Guidelines & Skills
-- [ ] **Component: docs.engineering.guidelines.code**
+- [x] **Component: docs.engineering.guidelines.code**
   - [NEW] [python_pyside6_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_pyside6_guideline.md)
-- [ ] **Component: .agents.skills**
+- [x] **Component: .agents.skills**
   - [MODIFY] [pyside6-guide/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/pyside6-guide/SKILL.md)
   - [MODIFY] [review-task/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md)
   - [MODIFY] [create-task/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md)
 
 #### Source Code Changes
-- [ ] **Component: pacdesigner.canvas.items**
+- [x] **Component: pacdesigner.canvas.items**
   - [MODIFY] [walkbox_item.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py)
   - [MODIFY] [hotspot_item.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py)
-  - [MODIFY] [scene_graphics_scene.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py)
-- [ ] **Component: pacdesigner.inspector**
+- [x] **Component: pacdesigner.inspector**
   - [MODIFY] [walkbox_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/walkbox_inspector.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Compliance Tests**
+- [x] **Compliance Tests**
   - [NEW] [test_pyside6_guidelines.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/code/test_pyside6_guidelines.py)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [MODIFY] [test_scene_canvas_view.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py)
   - [MODIFY] [test_inspector_panel.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py)
+  - [MODIFY] [test_hotspot_item.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/items/test_hotspot_item.py)
 
 ### 3. Execution Log / Notes
-*(To be recorded during implementation)*
+- **WP1**: Created `docs/engineering/guidelines/code/python_pyside6_guideline.md` (`CDE-QT6`), established AST compliance tests in `tests/compliance/code/test_pyside6_guidelines.py`, and updated skills (`pyside6-guide`, `review-task`, `create-task`).
+- **WP2**: Implemented in-flight handle tear-down guard and `_updating_handles` recursion lock in `walkbox_item.py`. Introduced interactive `VertexHandleItem` creation, boundary reshaping, and whole-item drag scene offset discipline to `hotspot_item.py`. Verified via unit tests in `test_scene_canvas_view.py` and `test_hotspot_item.py`.
+- **WP3**: Refactored `WalkboxInspector.refresh()` to update spinner values in-place with `blockSignals(True/False)` when vertex count is invariant, preventing widget deletion inside Qt event dispatch. Verified via `test_inspector_panel.py`.
+- **WP4**: Executed fast preflight check and full `run_qa.py` suite. All 12 QA pipeline checks passed cleanly with coverage >= 90%.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
-```bash
-# Terminal output will be pasted here upon task completion
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  SUMMARY (81.73s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
