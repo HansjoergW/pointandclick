@@ -6,6 +6,11 @@ from PySide6.QtWidgets import QGraphicsPixmapItem, QGraphicsScene
 
 from pacdesigner.canvas.items.hotspot_item import HotspotGraphicsItem
 from pacdesigner.canvas.items.walkbox_item import WalkboxGraphicsItem
+from pacdesigner.commands.vertex_commands import (
+    MoveHotspotVertexCommand,
+    MovePolygonCommand,
+    MoveWalkboxVertexCommand,
+)
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.scene.models import SceneModel
 
@@ -143,6 +148,9 @@ class SceneGraphicsScene(QGraphicsScene):
             self._walkbox_item = WalkboxGraphicsItem(
                 vertices=wb_coords,
                 on_vertices_changed=lambda coords: self._on_walkbox_vertices_changed(vertices=coords),
+                on_vertex_committed=lambda idx, p_old, p_new: self._on_walkbox_vertex_committed(
+                    index=idx, old_qt=p_old, new_qt=p_new
+                ),
             )
             self.addItem(self._walkbox_item)
         else:
@@ -174,6 +182,12 @@ class SceneGraphicsScene(QGraphicsScene):
                     on_polygon_changed=lambda h_id, coords: self._on_hotspot_polygon_changed(
                         hotspot_id=h_id, coords=coords
                     ),
+                    on_polygon_committed=lambda h_id, old_c, new_c: self._on_hotspot_polygon_committed(
+                        hotspot_id=h_id, old_qt=old_c, new_qt=new_c
+                    ),
+                    on_vertex_committed=lambda h_id, idx, old_p, new_p: self._on_hotspot_vertex_committed(
+                        hotspot_id=h_id, index=idx, old_qt=old_p, new_qt=new_p
+                    ),
                 )
                 self.addItem(item)
                 self._hotspot_items[hs.id] = item
@@ -188,6 +202,24 @@ class SceneGraphicsScene(QGraphicsScene):
         game_coords = [self.to_game_coords(x=vx, y=vy) for vx, vy in vertices]
         self._context.update_walkbox_vertices(vertices=game_coords)
 
+    def _on_walkbox_vertex_committed(
+        self,
+        *,
+        index: int,
+        old_qt: tuple[float, float],
+        new_qt: tuple[float, float],
+    ) -> None:
+        """Push reversible MoveWalkboxVertexCommand on mouse release."""
+        old_game = self.to_game_coords(x=old_qt[0], y=old_qt[1])
+        new_game = self.to_game_coords(x=new_qt[0], y=new_qt[1])
+        cmd = MoveWalkboxVertexCommand(
+            context=self._context,
+            index=index,
+            old_coord=old_game,
+            new_coord=new_game,
+        )
+        self._context.push_command(command=cmd)
+
     def _on_hotspot_selected(self, *, hotspot_id: str) -> None:
         """Handle hotspot click selection."""
         self._context.set_selection(item_id=hotspot_id)
@@ -196,6 +228,45 @@ class SceneGraphicsScene(QGraphicsScene):
         """Handle hotspot reposition/resize, converting Qt coords back to game coords."""
         game_coords = [self.to_game_coords(x=px, y=py) for px, py in coords]
         self._context.update_hotspot_polygon(hotspot_id=hotspot_id, polygon=game_coords)
+
+    def _on_hotspot_polygon_committed(
+        self,
+        *,
+        hotspot_id: str,
+        old_qt: list[tuple[float, float]],
+        new_qt: list[tuple[float, float]],
+    ) -> None:
+        """Push reversible MovePolygonCommand for hotspot translation on mouse release."""
+        old_game = [self.to_game_coords(x=x, y=y) for x, y in old_qt]
+        new_game = [self.to_game_coords(x=x, y=y) for x, y in new_qt]
+        cmd = MovePolygonCommand(
+            context=self._context,
+            target_type="hotspot",
+            target_id=hotspot_id,
+            old_polygon=old_game,
+            new_polygon=new_game,
+        )
+        self._context.push_command(command=cmd)
+
+    def _on_hotspot_vertex_committed(
+        self,
+        *,
+        hotspot_id: str,
+        index: int,
+        old_qt: tuple[float, float],
+        new_qt: tuple[float, float],
+    ) -> None:
+        """Push reversible MoveHotspotVertexCommand on mouse release."""
+        old_game = self.to_game_coords(x=old_qt[0], y=old_qt[1])
+        new_game = self.to_game_coords(x=new_qt[0], y=new_qt[1])
+        cmd = MoveHotspotVertexCommand(
+            context=self._context,
+            hotspot_id=hotspot_id,
+            index=index,
+            old_coord=old_game,
+            new_coord=new_game,
+        )
+        self._context.push_command(command=cmd)
 
     def _on_context_walkbox_changed(self) -> None:
         """Handle walkbox changes from context fine-grained."""

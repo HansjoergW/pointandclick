@@ -128,24 +128,25 @@ Introduce a first-class Undo/Redo framework into `pacdesigner` using PySide6's `
   - [NEW] [base_command.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/base_command.py)
   - [NEW] [vertex_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/vertex_commands.py)
   - [x] [hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/hotspot_commands.py)
-- [ ] **Component: pacdesigner.state**
-  - [MODIFY] [document_context.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py)
-- [ ] **Component: pacdesigner.canvas**
-  - [MODIFY] [walkbox_item.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py)
-  - [MODIFY] [hotspot_item.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py)
-- [ ] **Component: pacdesigner.inspector**
-  - [MODIFY] [walkbox_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/walkbox_inspector.py)
-  - [MODIFY] [hotspot_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot_inspector.py)
+- [x] **Component: pacdesigner.state**
+  - [x] [document_context.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py)
+- [x] **Component: pacdesigner.canvas**
+  - [x] [walkbox_item.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py)
+  - [x] [hotspot_item.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py)
+  - [x] [scene_graphics_scene.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py)
+- [x] **Component: pacdesigner.inspector**
+  - [x] [walkbox_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/walkbox_inspector.py)
+  - [x] [hotspot_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot_inspector.py)
 - [ ] **Component: pacdesigner.app**
   - [MODIFY] [main_window.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Compliance Tests**
-  - [MODIFY] [test_pyside6_guidelines.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/code/test_pyside6_guidelines.py)
+  - [x] [test_pyside6_guidelines.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/code/test_pyside6_guidelines.py)
 - [ ] **Unit Tests**
   - [x] [test_vertex_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_vertex_commands.py)
   - [x] [test_hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py)
-  - [ ] [test_vertex_drag_undo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_vertex_drag_undo.py)
+  - [x] [test_vertex_drag_undo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_vertex_drag_undo.py)
   - [ ] [test_main_window_undo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window_undo.py)
 
 ### 3. Execution Log / Notes
@@ -163,6 +164,12 @@ Introduce a first-class Undo/Redo framework into `pacdesigner` using PySide6's `
   - Implemented `UpdateHotspotPropertyCommand`, `AddHotspotCommand`, and `RemoveHotspotCommand` in `pacdesigner.commands.hotspot_commands`.
   - Implemented unit tests in `tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py` (`3 passed`).
   - Verified PySide6 compliance tests (`6 passed`), Ruff check/format (clean), and Pyright (0 errors).
+- **WP3 Completed:**
+  - Extended `DocumentContext` with central `QUndoStack`, `push_command()`, `cleanChanged` synchronization, and clean stack lifecycle across load and save.
+  - Integrated discrete drag commit into `WalkboxGraphicsItem` (`VertexHandleItem`) and `HotspotGraphicsItem`, pushing exactly one command upon `mouseReleaseEvent` when delta is non-zero.
+  - Wired `SceneGraphicsScene` commit hooks converting Qt coordinates to game coordinates and pushing commands to `DocumentContext`.
+  - Wired `HotspotInspector` and `WalkboxInspector` to push `UpdateHotspotPropertyCommand` and `MoveWalkboxVertexCommand` upon editing completion.
+  - Added comprehensive test suite `test_vertex_drag_undo.py` and verified all 68 pacdesigner unit tests and preflight checks pass.
 
 ---
 

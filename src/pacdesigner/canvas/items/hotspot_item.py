@@ -26,6 +26,8 @@ class HotspotGraphicsItem(QGraphicsPolygonItem):
         polygon: list[tuple[float, float]],
         on_selected: Callable[[str], None],
         on_polygon_changed: Callable[[str, list[tuple[float, float]]], None],
+        on_polygon_committed: Callable[[str, list[tuple[float, float]], list[tuple[float, float]]], None] | None = None,
+        on_vertex_committed: Callable[[str, int, tuple[float, float], tuple[float, float]], None] | None = None,
         parent: QGraphicsItem | None = None,
     ) -> None:
         """Initialize HotspotGraphicsItem.
@@ -36,6 +38,8 @@ class HotspotGraphicsItem(QGraphicsPolygonItem):
             polygon: Polygon coordinates.
             on_selected: Callback when hotspot is selected.
             on_polygon_changed: Callback when hotspot geometry moves.
+            on_polygon_committed: Optional callback on mouse release when whole polygon moved.
+            on_vertex_committed: Optional callback on mouse release when a vertex moved.
             parent: Parent graphics item.
         """
         super().__init__(parent)
@@ -43,6 +47,12 @@ class HotspotGraphicsItem(QGraphicsPolygonItem):
         self._name: str | None = name
         self._on_selected: Callable[[str], None] = on_selected
         self._on_polygon_changed: Callable[[str, list[tuple[float, float]]], None] = on_polygon_changed
+        self._on_polygon_committed: (
+            Callable[[str, list[tuple[float, float]], list[tuple[float, float]]], None] | None
+        ) = on_polygon_committed
+        self._on_vertex_committed: Callable[[str, int, tuple[float, float], tuple[float, float]], None] | None = (
+            on_vertex_committed
+        )
         self._handles: list[VertexHandleItem] = []
         self._current_polygon: list[tuple[float, float]] = list(polygon)
         self._drag_start_pos: QPointF | None = None
@@ -109,6 +119,13 @@ class HotspotGraphicsItem(QGraphicsPolygonItem):
                 index=i,
                 pos=QPointF(x, y),
                 on_moved=lambda idx, p: self._handle_vertex_moved(index=idx, new_pos=p),
+                on_committed=(
+                    lambda idx, p_old, p_new: (
+                        self._on_vertex_committed(self._hotspot_id, idx, (p_old.x(), p_old.y()), (p_new.x(), p_new.y()))
+                        if self._on_vertex_committed
+                        else None
+                    )
+                ),
                 parent=self,
             )
             self._handles.append(handle)
@@ -170,7 +187,13 @@ class HotspotGraphicsItem(QGraphicsPolygonItem):
 
     @override
     def mouseReleaseEvent(self, event: QGraphicsSceneMouseEvent) -> None:
-        """Reset drag state on mouse release."""
+        """Reset drag state on mouse release and commit if moved."""
+        if (
+            self._drag_start_polygon is not None
+            and self._on_polygon_committed is not None
+            and self._current_polygon != self._drag_start_polygon
+        ):
+            self._on_polygon_committed(self._hotspot_id, self._drag_start_polygon, list(self._current_polygon))
         self._drag_start_pos = None
         self._drag_start_polygon = None
         super().mouseReleaseEvent(event)
