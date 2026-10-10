@@ -6,14 +6,11 @@ next steps:
 - Featureübersicht
 
 
-
 - übersicht harness optimierungen erstellen, als Tabelle
 
 - refactor run_qa -> ist langsam etwas gross und unaufgeräumt
 
-- module übersicht (grafisch) muss angepasst werden
 
--  architektur review "designer"
 
 - "testing" package -> und dann ab game referenzieren
   -> prüfung, ob alle Texte in allen sprachen übersetzt
@@ -30,7 +27,12 @@ next steps:
   -> es sollte eine eigene kleine komponente geben, die sich um polygon detail punkte darstellung kümmert,
      inklusive hinzufügen, löschen, reihenfolge ändern
      seletierter punkt sollte auch im inspector gehighlighted sein
-
+  -> wenn vertexe im inspector verändert werden, sollte das auf dem Canva auch ersichtlich sein, umgekehrt ist es auch so.
+     (z.B. Spinner up/down) kommterst nach Fokus verlust. Spinner sollte direkt reagieren.
+  ->Cursor tasten sollten direkt schritt 1 erhöhen (X+Y)
+  ->Bei MultiSelekt funktioniert undo nicht korrekt (wenn mehrere vertexe ausgewählt sind)
+    -> es wird nur der Vertex zurückgeschoben, auf welchem verschoben wird
+  
 
 - wann entfernen wir GRADUATED Punkte aus lessons-learned?
 
