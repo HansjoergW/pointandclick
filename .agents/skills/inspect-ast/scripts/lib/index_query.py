@@ -64,6 +64,12 @@ def resolve_symbol_file_path(*, symbol_name: str) -> Path | list[Path]:
             if p.is_file() and p not in matched_paths:
                 matched_paths.append(p)
 
+    # If multiple matches and one of them is an __init__.py re-export, prefer non-__init__.py definition
+    if len(matched_paths) > 1:
+        non_init = [p for p in matched_paths if p.name != "__init__.py"]
+        if len(non_init) == 1:
+            return non_init[0]
+
     if len(matched_paths) == 1:
         return matched_paths[0]
     return matched_paths

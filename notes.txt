@@ -11,17 +11,12 @@ next steps:
 - refactor run_qa -> ist langsam etwas gross und unaufgeräumt
 
 
-
 - "testing" package -> und dann ab game referenzieren
   -> prüfung, ob alle Texte in allen sprachen übersetzt
   -> prüfung, ob Gegenstände im Inventar eine Variable haben.
 
-
-
 - für den editor benötigen wir unter umständen auch richtige visuelle tests, so dass wir automatisiert testen können.
   eventuell dann nur bei änderungen im pac-designer code
-
-- inspect ast -> Ausgabe der Klassen und Funktionen, die im Modul definiert sind?
 
 - undo multi_point verschieben geht immer noch nocht
   

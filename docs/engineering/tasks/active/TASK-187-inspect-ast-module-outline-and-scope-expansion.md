@@ -11,7 +11,7 @@ tags: [task, harness_optimization, inspect_ast, cli, ast, tooling, code_index]
 # TASK-187: Add Module Outline Command, Expand Codebase Index Scope & Modularize inspect-ast
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -45,27 +45,27 @@ Address four core friction and maintainability points identified during recent t
 4. **`inspect_ast.py` Monolithic Script Growth (511+ LOC):** Decompose the monolithic script into focused submodules under `.agents/skills/inspect-ast/scripts/lib/` while preserving the exact canonical entry point `.agents/skills/inspect-ast/scripts/inspect_ast.py` (<100 LOC) with 100% CLI invocation compatibility.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Canonical CLI Entrypoint Preserved:** `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py <command>` remains the single canonical entry point with 100% backward compatibility for existing subcommands (`signature`, `symbol`, `body`, `find`, `tests`, `subclasses`, `callers`, `test-func`).
-- [ ] **Internal Modularization of inspect-ast:** Subdivide functionality into focused modules under `.agents/skills/inspect-ast/scripts/lib/`:
+- [x] **Canonical CLI Entrypoint Preserved:** `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py <command>` remains the single canonical entry point with 100% backward compatibility for existing subcommands (`signature`, `symbol`, `body`, `find`, `tests`, `subclasses`, `callers`, `test-func`).
+- [x] **Internal Modularization of inspect-ast:** Subdivide functionality into focused modules under `.agents/skills/inspect-ast/scripts/lib/`:
   - `lib/ast_extractor.py`: AST parsing, signature formatting, docstring extraction, method lists, function bodies, and `outline`.
   - `lib/index_query.py`: `code_index.json` and `test_index.json` lookup functions (`find`, `tests`, path auto-resolution).
   - `lib/workspace_search.py`: AST AST-search functions (`subclasses`, `callers`).
   - `inspect_ast.py`: Thin CLI dispatcher and ArgumentParser (<120 LOC).
-- [ ] **CLI Subcommand `outline`:** `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py outline <path_or_module>` outputs markdown summarizing:
+- [x] **CLI Subcommand `outline`:** `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py outline <path_or_module>` outputs markdown summarizing:
   - Module docstring (first line summary)
   - Top-level constants and type aliases (e.g. `UPPER_SNAKE_CASE` or `TypeAlias` assignments)
   - Top-level classes: Name, base classes, line range `[L<start>-L<end>]`, and docstring summary
   - Top-level functions: Signature, return type annotation, line range `[L<start>-L<end>]`, and docstring summary
-- [ ] **Support File Paths and Dotted Module Names:** Accepts relative paths (e.g. `src/pacdesigner/inspector/coordinate_spinner.py`) or dotted module notation (e.g. `pacdesigner.inspector.coordinate_spinner`).
-- [ ] **Forgiving `symbol` CLI Syntax:** Update `inspect_ast.py symbol` so that if only one argument is supplied (`inspect_ast.py symbol <SymbolName>`), it automatically attempts to look up the file path from `code_index.json` (or prints clear candidate locations) rather than failing with an unhandled argparse error.
-- [ ] **Token-Efficient Compact Output:** Formats output in clean, token-efficient Markdown tables or lists (<50 lines for typical modules) avoiding token bloat.
-- [ ] **Expand Codebase Index Scope:** `scripts/update_code_index.py` scans both `src/pacframework` and `src/pacdesigner` so symbols like `CoordinateDoubleSpinBox` and `WalkboxGraphicsItem` are discoverable via `inspect_ast.py find`.
-- [ ] **Dedicated Unit Tests (`CDE-TST-011`):** Implement comprehensive test suite under dedicated test module `tests/skills/test_inspect_ast_outline.py` (preventing `tests/skills/test_inspect_ast.py` from exceeding the 400 LOC ceiling) verifying:
+- [x] **Support File Paths and Dotted Module Names:** Accepts relative paths (e.g. `src/pacdesigner/inspector/coordinate_spinner.py`) or dotted module notation (e.g. `pacdesigner.inspector.coordinate_spinner`).
+- [x] **Forgiving `symbol` CLI Syntax:** Update `inspect_ast.py symbol` so that if only one argument is supplied (`inspect_ast.py symbol <SymbolName>`), it automatically attempts to look up the file path from `code_index.json` (or prints clear candidate locations) rather than failing with an unhandled argparse error.
+- [x] **Token-Efficient Compact Output:** Formats output in clean, token-efficient Markdown tables or lists (<50 lines for typical modules) avoiding token bloat.
+- [x] **Expand Codebase Index Scope:** `scripts/update_code_index.py` scans both `src/pacframework` and `src/pacdesigner` so symbols like `CoordinateDoubleSpinBox` and `WalkboxGraphicsItem` are discoverable via `inspect_ast.py find`.
+- [x] **Dedicated Unit Tests (`CDE-TST-011`):** Implement comprehensive test suite under dedicated test module `tests/skills/test_inspect_ast_outline.py` (preventing `tests/skills/test_inspect_ast.py` from exceeding the 400 LOC ceiling) verifying:
   - The `outline` output for classes, functions, constants, and edge cases (empty modules, syntax errors).
   - Single-argument auto-resolution for `inspect_ast.py symbol <SymbolName>`.
   - Resolution of dotted module names as well as filesystem paths.
   - Existing `tests/skills/test_inspect_ast.py` continues to pass 100% against the modularized script.
-- [ ] **Documentation & Skill Sync:** Update `.agents/skills/inspect-ast/SKILL.md` to document the new `outline` subcommand and single-argument `symbol` lookup with example usage.
+- [x] **Documentation & Skill Sync:** Update `.agents/skills/inspect-ast/SKILL.md` to document the new `outline` subcommand and single-argument `symbol` lookup with example usage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Interface & API Changes:**
@@ -120,19 +120,19 @@ Address four core friction and maintainability points identified during recent t
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
 - [x] **Component: .agents.skills.inspect_ast**
-  - [NEW] [.agents/skills/inspect-ast/scripts/lib/__init__.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/scripts/lib/__init__.py)
-  - [NEW] [.agents/skills/inspect-ast/scripts/lib/ast_extractor.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/scripts/lib/ast_extractor.py)
-  - [NEW] [.agents/skills/inspect-ast/scripts/lib/index_query.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/scripts/lib/index_query.py)
-  - [NEW] [.agents/skills/inspect-ast/scripts/lib/workspace_search.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/scripts/lib/workspace_search.py)
+  - [x] [NEW] [.agents/skills/inspect-ast/scripts/lib/__init__.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/scripts/lib/__init__.py)
+  - [x] [NEW] [.agents/skills/inspect-ast/scripts/lib/ast_extractor.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/scripts/lib/ast_extractor.py)
+  - [x] [NEW] [.agents/skills/inspect-ast/scripts/lib/index_query.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/scripts/lib/index_query.py)
+  - [x] [NEW] [.agents/skills/inspect-ast/scripts/lib/workspace_search.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/scripts/lib/workspace_search.py)
   - [x] [MODIFY] [.agents/skills/inspect-ast/scripts/inspect_ast.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/scripts/inspect_ast.py)
-  - [ ] [MODIFY] [.agents/skills/inspect-ast/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/SKILL.md)
+  - [x] [MODIFY] [.agents/skills/inspect-ast/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/SKILL.md)
 - [x] **Component: scripts.update_code_index**
   - [x] [MODIFY] [scripts/update_code_index.py](file:///c:/ieu/projects/pointAndClick/scripts/update_code_index.py)
 
@@ -144,24 +144,48 @@ Address four core friction and maintainability points identified during recent t
 - **WP1 Complete:** Modularized `inspect_ast.py` into `.agents/skills/inspect-ast/scripts/lib/` (`ast_extractor.py`, `index_query.py`, `workspace_search.py`). Preserved `inspect_ast.py` entrypoint. Existing 9 unit tests pass 100%, pre-flight check passed cleanly.
 - **WP2 Complete:** Implemented `outline` subcommand in `ast_extractor.py` and forgiving single-arg `symbol <SymbolName>` auto-resolution in `inspect_ast.py`. Added 4 unit tests in `test_inspect_ast_outline.py` (all 13 tests in suite passing). Pre-flight check passed cleanly.
 - **WP3 Complete:** Expanded `scripts/update_code_index.py` to index both `src/pacframework` and `src/pacdesigner` with hierarchical layers (`designer.<subpackage>`). Regenerated `code_index.json`. Verified that designer symbols like `PolygonDetailWidget` are discoverable via `find` and `symbol`. Architectural compliance test `test_code_index_sync.py` passed cleanly. Preflight passed.
+- **WP4 Complete:** Updated `.agents/skills/inspect-ast/SKILL.md` to document the new `outline` subcommand, forgiving single-arg `symbol <SymbolName>` lookups, and fixed section numbering sequence. Moving to full verification gate.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/skills/test_inspect_ast.py`
-- [ ] **Static Code Analysis (Preflight):** `poetry run python run_qa.py --preflight`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/skills/test_inspect_ast.py tests/skills/test_inspect_ast_outline.py`
+- [x] **Static Code Analysis (Preflight):** `poetry run python run_qa.py --preflight`
+- [x] **Full QA Suite:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] All modified source and test files remain <= 400 lines (`CDE-PYT-018` / `CDE-TST-011`).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] All modified source and test files remain <= 400 lines (`CDE-PYT-018` / `CDE-TST-011`).
 
 ### 3. Test & Verification Output
 ```bash
-# Will be recorded upon successful execution
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (90.21s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
