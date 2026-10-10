@@ -86,48 +86,69 @@ Decouple hardcoded mouse manipulation from individual QGraphicsItems by introduc
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines (including `CDE-QT6-006` and `LL-IMP-007`).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines (including `CDE-QT6-006` and `LL-IMP-007`).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: pacdesigner.canvas.tools**
+- [x] **Component: pacdesigner.canvas.tools**
   - [NEW] [base_tool.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/tools/base_tool.py)
   - [NEW] [tool_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/tools/tool_manager.py)
   - [NEW] [select_tool.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/tools/select_tool.py)
   - [NEW] [vertex_tool.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/tools/vertex_tool.py)
   - [NEW] [hotspot_creation_tool.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/tools/hotspot_creation_tool.py)
-- [ ] **Component: pacdesigner.canvas**
+- [x] **Component: pacdesigner.canvas**
   - [MODIFY] [scene_canvas_view.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_canvas_view.py)
-- [ ] **Component: pacdesigner.app**
+- [x] **Component: pacdesigner.app**
   - [MODIFY] [main_window.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [NEW] [test_tool_manager.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/tools/test_tool_manager.py)
   - [NEW] [test_tools.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/tools/test_tools.py)
   - [MODIFY] [test_scene_canvas_view.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py)
-
+  - [MODIFY] [test_main_window.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window.py)
 
 ### 3. Execution Log / Notes
-*(To be recorded during implementation)*
+- WP1: Established `CanvasTool` base protocol and `ToolManager` coordinator with full lifecycle events and test suite.
+- WP2: Implemented `SelectTool` (with vertex deletion on Delete/Backspace, viewport middle/right drag panning, item hit-testing), `AddVertexTool` (with edge distance projection and vertex insertion), and `HotspotCreationTool` (with temporary preview overlay lines and Enter/Escape handling).
+- WP3: Bound `ToolManager` to `SceneCanvasView` and added Tool mode switcher actions (`S`, `A`, `H`) to menu and main toolbar in `MainWindow`.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# Terminal output will be pasted here upon task completion
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  SUMMARY (91.22s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

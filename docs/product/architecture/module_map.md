@@ -65,6 +65,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`app`](file:///src/pacdesigner/app) | Application shell and window management for pacdesigner. | `LayoutManager`, `MainWindow`, `PreviewActionsCoordinator` |
 | [`canvas`](file:///src/pacdesigner/canvas) | Canvas and GraphicsItems for pacdesigner. | `SceneCanvasView`, `SceneGraphicsScene` |
 | [`items`](file:///src/pacdesigner/canvas/items) | Canvas items for pacdesigner. | `HotspotGraphicsItem`, `VertexHandleItem`, `WalkboxGraphicsItem` |
+| [`tools`](file:///src/pacdesigner/canvas/tools) | Base interface and protocol for canvas interaction tools. | `AddVertexTool`, `CanvasTool`, `HotspotCreationTool`, `SelectTool` |
 | [`hierarchy`](file:///src/pacdesigner/hierarchy) | Hierarchy tree components for pacdesigner. | `SceneTreeModel`, `SceneTreeView`, `TreeNode` |
 | [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `HotspotInspector`, `InspectorPanel`, `WalkboxInspector` |
 | [`preview`](file:///src/pacdesigner/preview) | Preview package for pacdesigner. | `PreviewConfigModel`, `PreviewStateBuilder`, `RunConfigurationDialog`, `SubprocessPreviewRunner` |

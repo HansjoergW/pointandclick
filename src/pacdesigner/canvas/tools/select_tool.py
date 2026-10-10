@@ -28,6 +28,11 @@ class SelectTool(CanvasTool):
         """Return tool identifier."""
         return "select"
 
+    @property
+    def is_panning(self) -> bool:
+        """Return True if panning gesture is currently active."""
+        return self._is_panning
+
     @override
     def activate(self, *, view: "SceneCanvasView", scene: "SceneGraphicsScene") -> None:
         """Activate tool and set default arrow cursor."""
