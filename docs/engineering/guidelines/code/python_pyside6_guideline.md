@@ -95,3 +95,66 @@ self._handles = [VertexHandleItem(...) for pt in vertices]
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | CDE-QT6-003-C-01 | Verify graphics items update handle positions in-place when vertex count is invariant. | Test | `tests/compliance/code/test_pyside6_guidelines.py` |
+
+---
+
+## CDE-QT6-004 Native Signals Over Manual Callback Lists
+**Description:** State managers, document contexts, and controllers in `pacdesigner` must inherit from `QObject` and use native Qt `Signal`s for event dispatch instead of custom Python callback lists. Native signals enable queued thread connections, automatic lifetime/disconnection handling upon widget destruction, and idiomatic Qt event delivery.
+
+### Examples
+#### Good
+> [!TIP]
+> Subclassing QObject and exposing class-level typed Qt Signals.
+```python
+class DocumentContext(QObject):
+    scene_loaded = Signal()
+    selection_changed = Signal(object)  # payload: str | None
+    dirty_changed = Signal(bool)
+```
+
+#### Bad
+> [!WARNING]
+> Maintaining manual callback lists and bespoke subscriber methods.
+```python
+class DocumentContext:
+    def __init__(self):
+        self._on_scene_changed_callbacks: list[Callable[[], None]] = []
+
+    def subscribe_scene_changed(self, callback: Callable[[], None]) -> None:
+        self._on_scene_changed_callbacks.append(callback)
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-QT6-004-C-01 | Verify state managers and context classes inherit QObject and use Qt Signals instead of callback lists. | Test | `tests/compliance/code/test_pyside6_guidelines.py` |
+
+---
+
+## CDE-QT6-005 Granular Model Notifications Over ResetModel
+**Description:** Implementations of `QAbstractItemModel` must restrict `beginResetModel()` strictly to whole-document resets (loading a new file or clearing the workspace). Granular property and structural modifications must emit `dataChanged`, `beginInsertRows`, or `beginRemoveRows` to prevent collapsing expanded trees and destroying active selections.
+
+### Examples
+#### Good
+> [!TIP]
+> Emitting dataChanged for updated nodes rather than resetting the model.
+```python
+index = self.createIndex(row, 0, target_node)
+self.dataChanged.emit(index, index, [Qt.ItemDataRole.DisplayRole])
+```
+
+#### Bad
+> [!WARNING]
+> Calling beginResetModel() on every minor coordinate or property adjustment.
+```python
+def update_walkbox(self):
+    self.beginResetModel()  # Collapses tree, clears selection!
+    self._rebuild_nodes()
+    self.endResetModel()
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-QT6-005-C-01 | Verify QAbstractItemModel subclasses do not call beginResetModel in fine-grained update methods. | Test | `tests/compliance/code/test_pyside6_guidelines.py` |
+

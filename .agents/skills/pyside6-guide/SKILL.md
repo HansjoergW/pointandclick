@@ -24,5 +24,7 @@ This skill provides ground-truth guidance for writing PySide6 (Qt 6.10+) applica
    - **`CDE-QT6-001`**: Update inspector widgets in-place with `blockSignals(True)` rather than removing layout rows inside signal callbacks.
    - **`CDE-QT6-002`**: Keep interactive canvas item `pos()` at `(0, 0)` scene origin to prevent runaway offset accumulation during drags.
    - **`CDE-QT6-003`**: In model synchronization routines, update existing vertex handles in-place when vertex counts match rather than tearing down active items during mouse interactions.
+   - **`CDE-QT6-004`**: Use native Qt `Signal`s on `QObject` subclasses instead of manual callback lists; use `Signal(object)` for nullable parameters (`str | None`, `Path | None`).
+   - **`CDE-QT6-005`**: Restrict `beginResetModel()` strictly to whole-document resets; emit `dataChanged` or row operations for granular updates.
 
 

@@ -68,3 +68,33 @@ def test_scene_tree_model_layer_visibility(qapp: object) -> None:
     model.setData(bg_idx, Qt.CheckState.Checked, Qt.ItemDataRole.CheckStateRole)
     assert ctx.get_layer_visible(layer="background") is True
     assert model.data(bg_idx, Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.Checked
+
+
+def test_scene_tree_model_granular_hotspot_update(qapp: object) -> None:
+    """Verify modifying a hotspot emits dataChanged without resetting model."""
+    ctx = DocumentContext()
+    ctx.scene.hotspots.append(
+        HotspotModel(
+            id="hs_door",
+            name="Old Door",
+            walk_to=Point(x=10, y=10),
+            actions={},
+        )
+    )
+    model = SceneTreeModel(context=ctx)
+
+    reset_count = 0
+    model.modelReset.connect(lambda: nonlocal_inc())
+
+    def nonlocal_inc() -> None:
+        nonlocal reset_count
+        reset_count += 1
+
+    hs_idx = model.find_index_by_id(item_id="hs_door")
+    assert hs_idx.isValid()
+    assert model.data(hs_idx, Qt.ItemDataRole.DisplayRole) == "hs_door: Old Door"
+
+    # Granular update
+    ctx.update_hotspot_properties(hotspot_id="hs_door", name="Golden Gate")
+    assert reset_count == 0, "Granular hotspot change must not trigger full modelReset!"
+    assert model.data(hs_idx, Qt.ItemDataRole.DisplayRole) == "hs_door: Golden Gate"

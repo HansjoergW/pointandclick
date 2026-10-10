@@ -1,25 +1,29 @@
-"""Tests for DocumentContext state management and event subscriptions."""
+"""Tests for DocumentContext state management and native Qt Signals."""
 
 from pathlib import Path
+
+from PySide6.QtWidgets import QApplication
 
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.models import HotspotModel
 
 
-def test_document_context_initialization() -> None:
+def test_document_context_initialization(qapp: QApplication) -> None:
     """Test initial state of DocumentContext."""
+    _ = qapp
     ctx = DocumentContext()
     assert ctx.scene.id == "new_scene"
     assert not ctx.is_dirty
     assert ctx.selected_item_id is None
 
 
-def test_document_context_selection() -> None:
-    """Test updating selection notifies subscribers."""
+def test_document_context_selection(qapp: QApplication) -> None:
+    """Test updating selection emits selection_changed signal."""
+    _ = qapp
     ctx = DocumentContext()
     selected: list[str | None] = []
-    ctx.subscribe_selection_changed(callback=lambda item_id: selected.append(item_id))
+    ctx.selection_changed.connect(lambda item_id: selected.append(item_id))
 
     ctx.set_selection(item_id="walkbox")
     assert ctx.selected_item_id == "walkbox"
@@ -30,14 +34,19 @@ def test_document_context_selection() -> None:
     assert len(selected) == 1
 
 
-def test_document_context_mutations(tmp_path: Path) -> None:
-    """Test walkbox and hotspot modifications trigger dirty flag and scene callbacks."""
+def test_document_context_mutations(qapp: QApplication, tmp_path: Path) -> None:
+    """Test walkbox and hotspot modifications trigger dirty flag and granular signals."""
+    _ = qapp
     ctx = DocumentContext()
     dirty_events: list[bool] = []
-    scene_changed: list[bool] = []
+    walkbox_events: list[bool] = []
+    hotspot_events: list[str] = []
+    saved_events: list[bool] = []
 
-    ctx.subscribe_dirty_changed(callback=lambda d: dirty_events.append(d))
-    ctx.subscribe_scene_changed(callback=lambda: scene_changed.append(True))
+    ctx.dirty_changed.connect(lambda d: dirty_events.append(d))
+    ctx.walkbox_changed.connect(lambda: walkbox_events.append(True))
+    ctx.hotspot_changed.connect(lambda hs_id: hotspot_events.append(hs_id))
+    ctx.scene_saved.connect(lambda: saved_events.append(True))
 
     # Add a hotspot to the scene
     ctx.scene.hotspots.append(
@@ -51,26 +60,35 @@ def test_document_context_mutations(tmp_path: Path) -> None:
 
     ctx.update_walkbox_vertices(vertices=[(0, 0), (200, 0), (200, 200), (0, 200)])
     assert ctx.is_dirty
+    assert len(walkbox_events) == 1
     assert len(ctx.scene.player.walkbox.vertices) == 4
     assert ctx.scene.player.walkbox.vertices[0] == Point(x=0, y=0)
 
     ctx.update_hotspot_properties(hotspot_id="hs_1", name="Secret Door")
+    assert len(hotspot_events) == 1
+    assert hotspot_events[0] == "hs_1"
     hs = ctx.get_hotspot(hotspot_id="hs_1")
     assert hs is not None
     assert hs.name == "Secret Door"
 
-    # Save should clear dirty
+    ctx.update_hotspot_polygon(hotspot_id="hs_1", polygon=[(10, 10), (50, 10), (50, 50), (10, 50)])
+    assert len(hotspot_events) == 2
+    assert hotspot_events[1] == "hs_1"
+
+    # Save should clear dirty and emit scene_saved
     save_path = tmp_path / "saved_scene.yaml"
     ctx.save(path=save_path)
     assert not ctx.is_dirty
+    assert len(saved_events) == 1
     assert save_path.exists()
 
 
-def test_document_context_project_root_and_scene_discovery(tmp_path: Path) -> None:
+def test_document_context_project_root_and_scene_discovery(qapp: QApplication, tmp_path: Path) -> None:
     """Test project root setting, asset resolution, and scene file discovery."""
+    _ = qapp
     ctx = DocumentContext()
     root_events: list[Path | None] = []
-    ctx.subscribe_project_root_changed(callback=lambda r: root_events.append(r))
+    ctx.project_root_changed.connect(lambda r: root_events.append(r))
 
     # Create dummy project structure
     project_root = tmp_path / "my_game"
