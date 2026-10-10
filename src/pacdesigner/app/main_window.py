@@ -90,6 +90,23 @@ class MainWindow(QMainWindow):
         self._zoom_fit_action.setShortcut(QKeySequence("Ctrl+0"))
         self._zoom_fit_action.triggered.connect(self._canvas_view.zoom_to_fit)
 
+        # Tool Mode Actions
+        self._select_tool_action = QAction("&Select / Move", self)
+        self._select_tool_action.setCheckable(True)
+        self._select_tool_action.setChecked(True)
+        self._select_tool_action.setShortcut(QKeySequence("S"))
+        self._select_tool_action.triggered.connect(lambda: self._set_active_tool(tool_id="select"))
+
+        self._add_vertex_tool_action = QAction("&Add Vertex", self)
+        self._add_vertex_tool_action.setCheckable(True)
+        self._add_vertex_tool_action.setShortcut(QKeySequence("A"))
+        self._add_vertex_tool_action.triggered.connect(lambda: self._set_active_tool(tool_id="add_vertex"))
+
+        self._create_hotspot_tool_action = QAction("Create &Hotspot", self)
+        self._create_hotspot_tool_action.setCheckable(True)
+        self._create_hotspot_tool_action.setShortcut(QKeySequence("H"))
+        self._create_hotspot_tool_action.triggered.connect(lambda: self._set_active_tool(tool_id="create_hotspot"))
+
         self._exit_action = QAction("E&xit", self)
         self._exit_action.setShortcut(QKeySequence.StandardKey.Quit)
         self._exit_action.triggered.connect(self.close)
@@ -108,6 +125,11 @@ class MainWindow(QMainWindow):
 
         view_menu = menubar.addMenu("&View")
         view_menu.addAction(self._zoom_fit_action)
+
+        tools_menu = menubar.addMenu("&Tools")
+        tools_menu.addAction(self._select_tool_action)
+        tools_menu.addAction(self._add_vertex_tool_action)
+        tools_menu.addAction(self._create_hotspot_tool_action)
 
         run_menu = menubar.addMenu("&Run")
         toolbar = self.addToolBar("Main Toolbar")
@@ -130,6 +152,27 @@ class MainWindow(QMainWindow):
         toolbar.addAction(self._save_action)
         toolbar.addSeparator()
         toolbar.addAction(self._zoom_fit_action)
+        toolbar.addSeparator()
+
+        # Canvas tools in toolbar
+        toolbar.addAction(self._select_tool_action)
+        toolbar.addAction(self._add_vertex_tool_action)
+        toolbar.addAction(self._create_hotspot_tool_action)
+
+        # Sync checked state when tool changes in ToolManager
+        self._canvas_view.tool_manager.tool_changed.connect(
+            lambda tool_id: self._on_active_tool_changed(tool_id=tool_id)
+        )
+
+    def _set_active_tool(self, *, tool_id: str) -> None:
+        """Switch active canvas tool via ToolManager."""
+        self._canvas_view.tool_manager.set_active_tool(tool_id=tool_id)
+
+    def _on_active_tool_changed(self, *, tool_id: str) -> None:
+        """Synchronize checked states of toolbar/menu actions."""
+        self._select_tool_action.setChecked(tool_id == "select")
+        self._add_vertex_tool_action.setChecked(tool_id == "add_vertex")
+        self._create_hotspot_tool_action.setChecked(tool_id == "create_hotspot")
 
     def closeEvent(self, event: QCloseEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Ensure preview child process is terminated on window exit."""

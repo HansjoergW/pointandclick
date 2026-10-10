@@ -63,7 +63,7 @@ def test_scene_canvas_view_panning(qapp: object) -> None:
         Qt.KeyboardModifier.NoModifier,
     )
     view.mousePressEvent(press_event)
-    assert view._is_panning
+    assert view.is_panning
 
     move_event = QMouseEvent(
         QMouseEvent.Type.MouseMove,
@@ -82,7 +82,7 @@ def test_scene_canvas_view_panning(qapp: object) -> None:
         Qt.KeyboardModifier.NoModifier,
     )
     view.mouseReleaseEvent(release_event)
-    assert not view._is_panning
+    assert not view.is_panning
 
     # Verify RightButton panning as well
     right_press = QMouseEvent(
@@ -93,7 +93,7 @@ def test_scene_canvas_view_panning(qapp: object) -> None:
         Qt.KeyboardModifier.NoModifier,
     )
     view.mousePressEvent(right_press)
-    assert view._is_panning
+    assert view.is_panning
 
     right_release = QMouseEvent(
         QMouseEvent.Type.MouseButtonRelease,
@@ -103,7 +103,7 @@ def test_scene_canvas_view_panning(qapp: object) -> None:
         Qt.KeyboardModifier.NoModifier,
     )
     view.mouseReleaseEvent(right_release)
-    assert not view._is_panning
+    assert not view.is_panning
 
 
 def test_scene_canvas_view_zoom_to_fit(qapp: object) -> None:

@@ -127,3 +127,35 @@ def test_main_window_open_and_save_as_dialogs(qapp: object, tmp_path: object, mo
     monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args, **kwargs: ("", ""))
     window.action_open_scene()
     assert ctx.file_path == save_target.resolve()
+
+
+def test_main_window_tool_actions(qapp: object) -> None:
+    """Verify tool action switching and sync in MainWindow."""
+    ctx = DocumentContext()
+    window = MainWindow(context=ctx)
+
+    # Initial tool: select
+    assert window._canvas_view.tool_manager.active_tool_id == "select"
+    assert window._select_tool_action.isChecked()
+    assert not window._add_vertex_tool_action.isChecked()
+    assert not window._create_hotspot_tool_action.isChecked()
+
+    # Trigger Add Vertex action
+    window._add_vertex_tool_action.trigger()
+    assert window._canvas_view.tool_manager.active_tool_id == "add_vertex"
+    assert not window._select_tool_action.isChecked()
+    assert window._add_vertex_tool_action.isChecked()
+    assert not window._create_hotspot_tool_action.isChecked()
+
+    # Trigger Create Hotspot action
+    window._create_hotspot_tool_action.trigger()
+    assert window._canvas_view.tool_manager.active_tool_id == "create_hotspot"
+    assert not window._select_tool_action.isChecked()
+    assert not window._add_vertex_tool_action.isChecked()
+    assert window._create_hotspot_tool_action.isChecked()
+
+    # Programmatic tool change in ToolManager triggers UI sync
+    window._canvas_view.tool_manager.set_active_tool(tool_id="select")
+    assert window._select_tool_action.isChecked()
+    assert not window._add_vertex_tool_action.isChecked()
+    assert not window._create_hotspot_tool_action.isChecked()
