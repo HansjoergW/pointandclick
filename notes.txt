@@ -30,6 +30,8 @@ next steps:
 - verwendne von up und down crashed die applikation. erster click ok, danach crash
 
 
+- wann entfernen wir GRADUATED Punkte aus lessons-learned?
+
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.
