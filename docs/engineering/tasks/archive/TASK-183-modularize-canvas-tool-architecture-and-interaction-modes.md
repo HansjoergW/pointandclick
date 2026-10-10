@@ -2,7 +2,7 @@
 id: TASK-183
 title: modularize-canvas-tool-architecture-and-interaction-modes
 type: task
-status: in_progress
+status: COMPLETED
 task_type: REFACTORING
 description: "Task TASK-183: Modularize canvas interactions into an explicit Tool / Interaction Mode architecture under pacdesigner/canvas/tools/ supporting point addition, deletion, and polygon creation."
 tags: [task, refactoring, pacdesigner, canvas, tools, interaction-mode]
@@ -11,7 +11,7 @@ tags: [task, refactoring, pacdesigner, canvas, tools, interaction-mode]
 # TASK-183: Modularize Canvas Tool Architecture and Interaction Modes
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: [docs/product/requirements/](file:///c:/ieu/projects/pointAndClick/docs/product/requirements/)
@@ -19,7 +19,7 @@ tags: [task, refactoring, pacdesigner, canvas, tools, interaction-mode]
   - ADR (Architecture Decision Record): [docs/product/architecture/adr/](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/adr/)
   - Active Guidelines: [docs/engineering/guidelines/code/python_coding_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `0b9c6be2-ca6f-42ea-a9ca-52cdee1e393e`
+  - **Conversation ID:** `63744655-5da4-4ca2-b537-0aafe23791c7`
   - **Design & Thought Log:** [TASK-183-thoughts.md](file:///c:/ieu/projects/pointAndClick/scratch/TASK-183-thoughts.md) (Optional)
   - **Execution Logs Archive:** [TASK-183-logs.zip](./TASK-183-logs.zip) (Created during archiving)
 
@@ -156,21 +156,43 @@ Decouple hardcoded mouse manipulation from individual QGraphicsItems by introduc
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 6 user turns / 222 agent steps
+- **Phases (Tools & Turns):** Prep: 37 tools (5 user turns) | Impl: 164 tools (1 user turns)
+- **Orientation Overhead:** Impl Orient: 17 calls (before first code edit) | Prep Orient: 37 calls
+- **Total Tool Invocations:** 201
+- **Top Tools:** `view_file`: 70 (34.8%), `run_command`: 52 (25.9%), `replace_file_content`: 38 (18.9%), `schedule`: 18 (9.0%), `write_to_file`: 11 (5.5%)
+- **Code Churn:** +1325 / -491 lines (Net: +834, Total: 1816 across 24 files)
+- **Read-to-Write Ratio:** 2.10 | **AST-to-View Ratio:** 0.11 | **Targeted Inspection Ratio:** 0.11
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots (>=4 views):**
+  - `scene_canvas_view.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_canvas_view.py`
+  - `document_context.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py`
+  - `scene_graphics_scene.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py`
+  - `main_window.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py`
+  - `walkbox_item.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py`
+  - `vertex_tool.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/tools/vertex_tool.py`
+  - `TASK-183-modularize-canvas-tool-architecture-and-interaction-modes.md` (4 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-183-modularize-canvas-tool-architecture-and-interaction-modes.md`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Frequent file inspection (6x on 'scene_canvas_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'document_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'scene_graphics_scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'walkbox_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'vertex_tool.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'TASK-183-modularize-canvas-tool-architecture-and-interaction-modes.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (17 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (6 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (12 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (70 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Bi-Directional Unit Test Mirroring (`CDE-TST-001`) with Multi-Tool Packages:** When authoring new subpackages with multiple tools (`select_tool.py`, `vertex_tool.py`, `hotspot_creation_tool.py`), author matching 1:1 unit test files (`test_select_tool.py`, `test_vertex_tool.py`, etc.) upfront instead of bundling tests into a monolithic `test_tools.py` to prevent compliance re-work.
+- **PySide6 Qt Methods in Keyword Whitelist:** Standard Qt QGraphicsView conversion methods such as `mapToScene()` and `itemAt()` accept positional arguments from native Qt APIs and must be registered in `pyproject.toml` under `[tool.compliance.keyword_only_calls]`.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-183-logs.zip` and place it in the same directory as this file.
