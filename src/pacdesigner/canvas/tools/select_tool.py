@@ -112,12 +112,96 @@ class SelectTool(CanvasTool):
 
         if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace):
             return self._delete_selected_vertex()
+
+        if event.key() in (Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Up, Qt.Key.Key_Down):
+            return self._nudge_selected_vertices(event=event)
+
         return False
+
+    def _calculate_nudge_delta(self, *, event: QKeyEvent) -> tuple[float, float]:
+        """Calculate (dx, dy) in Qt scene coordinates from arrow key event."""
+        step = 10.0 if (event.modifiers() & Qt.KeyboardModifier.ShiftModifier) else 1.0
+        key = Qt.Key(event.key())
+        delta_map: dict[Qt.Key, tuple[float, float]] = {
+            Qt.Key.Key_Left: (-step, 0.0),
+            Qt.Key.Key_Right: (step, 0.0),
+            Qt.Key.Key_Up: (0.0, -step),
+            Qt.Key.Key_Down: (0.0, step),
+        }
+        return delta_map.get(key, (0.0, 0.0))
+
+    def _nudge_handles(
+        self,
+        *,
+        handles: list[VertexHandleItem],
+        dx: float,
+        dy: float,
+        target_type: str,
+        target_id: str | None = None,
+    ) -> None:
+        """Apply nudge offset to a group of vertex handles and push command."""
+        if not self._scene or not handles:
+            return
+
+        from pacdesigner.commands.vertex_commands import MoveMultipleVerticesCommand
+
+        displacements: list[tuple[int, tuple[float, float], tuple[float, float]]] = []
+        for h in handles:
+            cur_pos = h.pos()
+            new_pos = QPointF(cur_pos.x() + dx, cur_pos.y() + dy)
+            og = self._scene.to_game_coords(x=cur_pos.x(), y=cur_pos.y())
+            ng = self._scene.to_game_coords(x=new_pos.x(), y=new_pos.y())
+            displacements.append((h.vertex_index, og, ng))
+            h.setPos(new_pos)
+
+        text = "Nudge Walkbox Vertices" if target_type == "walkbox" else f"Nudge Hotspot {target_id} Vertices"
+        cmd = MoveMultipleVerticesCommand(
+            context=self._scene.context,
+            target_type=target_type,
+            target_id=target_id,
+            displacements=displacements,
+            text=text,
+        )
+        self._scene.context.push_command(command=cmd)
+
+    def _nudge_selected_vertices(self, *, event: QKeyEvent) -> bool:
+        """Nudge selected vertex handles by 1.0 (or 10.0 with Shift) in scene coordinates."""
+        if not self._scene:
+            return False
+
+        selected_handles = [h for h in self._scene.selectedItems() if isinstance(h, VertexHandleItem)]
+        if not selected_handles:
+            return False
+
+        dx, dy = self._calculate_nudge_delta(event=event)
+        if dx == 0.0 and dy == 0.0:
+            return False
+
+        # Group handles by target type/id
+        walkbox_handles: list[VertexHandleItem] = []
+        hotspot_handles: dict[str, list[VertexHandleItem]] = {}
+
+        for h in selected_handles:
+            parent = h.parentItem()
+            if isinstance(parent, WalkboxGraphicsItem):
+                walkbox_handles.append(h)
+            elif isinstance(parent, HotspotGraphicsItem):
+                hotspot_handles.setdefault(parent.hotspot_id, []).append(h)
+
+        if walkbox_handles:
+            self._nudge_handles(handles=walkbox_handles, dx=dx, dy=dy, target_type="walkbox")
+
+        for hs_id, handles in hotspot_handles.items():
+            self._nudge_handles(handles=handles, dx=dx, dy=dy, target_type="hotspot", target_id=hs_id)
+
+        return True
 
     def _delete_selected_vertex(self) -> bool:
         """Delete vertex handle if currently selected, maintaining minimum 3 vertices."""
         if not self._scene:
             return False
+
+        from pacdesigner.commands.vertex_commands import DeleteVertexCommand
 
         selected_items = self._scene.selectedItems()
         for item in selected_items:
@@ -127,15 +211,28 @@ class SelectTool(CanvasTool):
                 if isinstance(parent, WalkboxGraphicsItem):
                     verts = parent.current_vertices
                     if len(verts) > 3:
-                        verts.pop(idx)
-                        game_coords = [self._scene.to_game_coords(x=vx, y=vy) for vx, vy in verts]
-                        self._scene.context.update_walkbox_vertices(vertices=game_coords)
+                        del_qt = verts[idx]
+                        del_game = self._scene.to_game_coords(x=del_qt[0], y=del_qt[1])
+                        cmd = DeleteVertexCommand(
+                            context=self._scene.context,
+                            target_type="walkbox",
+                            index=idx,
+                            deleted_coord=del_game,
+                        )
+                        self._scene.context.push_command(command=cmd)
                         return True
                 elif isinstance(parent, HotspotGraphicsItem):
                     verts = parent.current_polygon
                     if len(verts) > 3:
-                        verts.pop(idx)
-                        game_coords = [self._scene.to_game_coords(x=vx, y=vy) for vx, vy in verts]
-                        self._scene.context.update_hotspot_polygon(hotspot_id=parent.hotspot_id, polygon=game_coords)
+                        del_qt = verts[idx]
+                        del_game = self._scene.to_game_coords(x=del_qt[0], y=del_qt[1])
+                        cmd = DeleteVertexCommand(
+                            context=self._scene.context,
+                            target_type="hotspot",
+                            target_id=parent.hotspot_id,
+                            index=idx,
+                            deleted_coord=del_game,
+                        )
+                        self._scene.context.push_command(command=cmd)
                         return True
         return False

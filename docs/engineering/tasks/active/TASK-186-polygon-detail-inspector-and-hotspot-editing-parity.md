@@ -114,7 +114,7 @@ Provide a universal, reusable `PolygonDetailWidget` in `pacdesigner.inspector` f
 - [x] **Component: pacdesigner.commands**
   - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/__init__.py)
   - [MODIFY] [vertex_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/vertex_commands.py) (MoveMultipleVerticesCommand, InsertVertexCommand, DeleteVertexCommand, ReorderVertexCommand)
-- [ ] **Component: pacdesigner.canvas**
+- [x] **Component: pacdesigner.canvas**
   - [MODIFY] [walkbox_item.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py)
   - [MODIFY] [hotspot_item.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py)
   - [MODIFY] [scene_graphics_scene.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py)
@@ -124,10 +124,16 @@ Provide a universal, reusable `PolygonDetailWidget` in `pacdesigner.inspector` f
 - [x] **Unit Tests**
   - [NEW] [test_polygon_detail_widget.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_polygon_detail_widget.py)
   - [MODIFY] [test_vertex_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_vertex_commands.py)
-  - [ ] [MODIFY] [test_select_tool.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/tools/test_select_tool.py)
+  - [x] [MODIFY] [test_select_tool.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/tools/test_select_tool.py)
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented universal `PolygonDetailWidget` and `polygon_adapters.py` (`WalkboxPolygonAdapter`, `HotspotPolygonAdapter`). Extended `vertex_commands.py` with `MoveMultipleVerticesCommand`, `InsertVertexCommand`, `DeleteVertexCommand`, and `ReorderVertexCommand`. Refactored `WalkboxInspector` to embed `PolygonDetailWidget` and equipped `HotspotInspector` with full polygon editing capabilities. All WP1 unit tests pass cleanly, and `--preflight` static check passed with 0 errors.
+- **WP2 Completed:** Implemented canvas & selection parity:
+  - Enhanced `VertexHandleItem` with visual selection feedback (orange/red brush and white border when `ItemSelectedHasChanged`).
+  - Added multi-vertex drag detection in `SceneGraphicsScene` (`_on_walkbox_vertex_committed` and `_on_hotspot_vertex_committed`) to dispatch a single atomic `MoveMultipleVerticesCommand` instead of individual commands.
+  - Implemented arrow key nudging in `SelectTool` (1.0 unit per tap, 10.0 units with Shift) with coordinate space conversion, pushing `MoveMultipleVerticesCommand`.
+  - Routed canvas Delete/Backspace key to `DeleteVertexCommand` respecting minimum 3 vertices topology guard.
+  - Verified with 21 unit tests across `pacdesigner/canvas/` and 0 errors in `--preflight` static checks. All modules strictly <= 400 LOC.
 
 
 ---

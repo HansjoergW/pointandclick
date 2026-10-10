@@ -72,9 +72,17 @@ class VertexHandleItem(QGraphicsEllipseItem):
         change: QGraphicsItem.GraphicsItemChange,
         value: object,
     ) -> object:
-        """Handle position changes and notify parent."""
+        """Handle position and selection changes and notify parent."""
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionChange and isinstance(value, QPointF):
             self._on_moved(self._index, value)
+        elif change == QGraphicsItem.GraphicsItemChange.ItemSelectedHasChanged:
+            is_selected = bool(value)
+            if is_selected:
+                self.setBrush(QBrush(QColor(255, 60, 0, 255)))  # Red/Orange when selected
+                self.setPen(QPen(QColor(255, 255, 255), 2.0))
+            else:
+                self.setBrush(QBrush(QColor(255, 255, 0, 220)))  # Yellow default
+                self.setPen(QPen(QColor(0, 0, 0), 1.5))
         return super().itemChange(change, value)
 
 

@@ -114,3 +114,37 @@ def test_select_tool_vertex_deletion(qapp: object) -> None:
     handled_second = manager.handle_key_press(event=del_event)
     assert not handled_second
     assert len(ctx.scene.player.walkbox.vertices) == 3
+
+
+def test_select_tool_arrow_key_nudge(qapp: object) -> None:
+    """Verify SelectTool nudges selected vertex handles with arrow keys and supports undo."""
+    ctx, scene, view, manager = _create_test_view()
+    select_tool = SelectTool()
+    manager.register_tool(tool=select_tool)
+    manager.set_active_tool(tool_id="select")
+
+    ctx.set_selection(item_id="walkbox")
+    wb_item = scene.walkbox_item
+    assert wb_item is not None
+    assert len(wb_item.handles) == 4
+
+    # Select first handle at (100, 100) game space
+    handle = wb_item.handles[0]
+    handle.setSelected(True)
+
+    # Nudge Right by 1
+    right_event = QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_Right, Qt.KeyboardModifier.NoModifier)
+    handled = manager.handle_key_press(event=right_event)
+    assert handled
+    assert ctx.scene.player.walkbox.vertices[0].x == 101.0
+
+    # Nudge Up with Shift (+10 in game space, -10 in Qt space)
+    shift_up_event = QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_Up, Qt.KeyboardModifier.ShiftModifier)
+    handled_up = manager.handle_key_press(event=shift_up_event)
+    assert handled_up
+    assert ctx.scene.player.walkbox.vertices[0].y == 110.0
+
+    # Test Undo
+    assert ctx.undo_stack.count() >= 2
+    ctx.undo_stack.undo()
+    assert ctx.scene.player.walkbox.vertices[0].y == 100.0
