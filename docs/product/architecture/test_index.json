@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-10T06:30:09.392686+00:00",
+  "generated_at": "2026-10-10T09:29:02.023368+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2673,6 +2673,17 @@
         "test_all_in_one_phase_transition",
         "test_companion_preparation_archive_ingestion",
         "test_is_source_or_test_file"
+      ]
+    },
+    "tests/skills/test_analyze_task_efficiency_scoped_edits.py": {
+      "summary": "Unit tests verifying scoped file re-edit metrics across git commit windows.",
+      "category": "skills",
+      "hash": "sha256:10a38d40748612273e7116d796ff5fea13fb552a20d376af3c010f68b1effb20",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_failed_git_commit_does_not_reset_window",
+        "test_intra_window_multi_turn_edits_count_as_thrashing",
+        "test_multi_commit_progression_does_not_count_as_re_edit"
       ]
     },
     "tests/skills/test_arcade_guide.py": {

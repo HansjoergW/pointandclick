@@ -205,7 +205,7 @@
     "recommendations": [
       "High orientation overhead (81 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
-      "Frequent file re-editing detected (10 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (37 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -216,7 +216,7 @@
     "inspected_lines_count": 1700,
     "read_to_write_ratio": 1.9,
     "effort_to_churn_ratio": 17.4,
-    "re_edited_files_count": 10,
+    "re_edited_files_count": 8,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 15,
@@ -325,7 +325,7 @@
     "recommendations": [
       "High orientation overhead (81 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
-      "Frequent file re-editing detected (11 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (39 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -336,7 +336,7 @@
     "inspected_lines_count": 1736,
     "read_to_write_ratio": 1.7,
     "effort_to_churn_ratio": 17.8,
-    "re_edited_files_count": 11,
+    "re_edited_files_count": 8,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 15,
@@ -446,7 +446,7 @@
     "recommendations": [
       "High orientation overhead (81 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
-      "Frequent file re-editing detected (12 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (41 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -457,7 +457,7 @@
     "inspected_lines_count": 1798,
     "read_to_write_ratio": 1.5,
     "effort_to_churn_ratio": 18.4,
-    "re_edited_files_count": 12,
+    "re_edited_files_count": 8,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 15,
@@ -570,7 +570,7 @@
       "Frequent file inspection (4x on 'scene_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "High orientation overhead (81 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
-      "Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (9 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (49 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -581,7 +581,7 @@
     "inspected_lines_count": 2087,
     "read_to_write_ratio": 1.4,
     "effort_to_churn_ratio": 16.7,
-    "re_edited_files_count": 13,
+    "re_edited_files_count": 9,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 15,
@@ -1027,7 +1027,7 @@
       "Gemini 3.6 Flash (High)"
     ],
     "recommendations": [
-      "Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (22 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -1038,7 +1038,7 @@
     "inspected_lines_count": 1013,
     "read_to_write_ratio": 1.4,
     "effort_to_churn_ratio": 14.5,
-    "re_edited_files_count": 7,
+    "re_edited_files_count": 5,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 17,
@@ -1145,7 +1145,7 @@
       "Gemini 3.6 Flash (High)"
     ],
     "recommendations": [
-      "Frequent file re-editing detected (11 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (27 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -1156,7 +1156,7 @@
     "inspected_lines_count": 1263,
     "read_to_write_ratio": 0.8,
     "effort_to_churn_ratio": 9.7,
-    "re_edited_files_count": 11,
+    "re_edited_files_count": 8,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 20,
@@ -1265,7 +1265,7 @@
     "recommendations": [
       "Frequent file inspection (5x on 'test_gameplay.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'main.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
-      "Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (9 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (33 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -1276,7 +1276,7 @@
     "inspected_lines_count": 1573,
     "read_to_write_ratio": 0.7,
     "effort_to_churn_ratio": 8.9,
-    "re_edited_files_count": 13,
+    "re_edited_files_count": 9,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 21,
@@ -1385,7 +1385,7 @@
     "recommendations": [
       "Frequent file inspection (7x on 'test_gameplay.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'main.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
-      "Frequent file re-editing detected (15 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (11 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (36 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -1396,7 +1396,7 @@
     "inspected_lines_count": 1674,
     "read_to_write_ratio": 0.6,
     "effort_to_churn_ratio": 7.9,
-    "re_edited_files_count": 15,
+    "re_edited_files_count": 11,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 22,
@@ -1506,7 +1506,7 @@
       "Frequent file inspection (8x on 'test_gameplay.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'main.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'module_dependencies.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
-      "Frequent file re-editing detected (17 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (12 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (41 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -1517,7 +1517,7 @@
     "inspected_lines_count": 1906,
     "read_to_write_ratio": 0.5,
     "effort_to_churn_ratio": 7.7,
-    "re_edited_files_count": 17,
+    "re_edited_files_count": 12,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 22,
@@ -1627,7 +1627,7 @@
       "Frequent file inspection (9x on 'test_gameplay.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'main.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'module_dependencies.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
-      "Frequent file re-editing detected (20 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (44 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -1638,7 +1638,7 @@
     "inspected_lines_count": 2012,
     "read_to_write_ratio": 0.5,
     "effort_to_churn_ratio": 7.6,
-    "re_edited_files_count": 20,
+    "re_edited_files_count": 14,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 22,
@@ -1749,7 +1749,7 @@
       "Frequent file inspection (11x on 'test_gameplay.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'main.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'module_dependencies.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
-      "Frequent file re-editing detected (23 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (15 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (52 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -1760,7 +1760,7 @@
     "inspected_lines_count": 2388,
     "read_to_write_ratio": 0.5,
     "effort_to_churn_ratio": 7.8,
-    "re_edited_files_count": 23,
+    "re_edited_files_count": 15,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 22,
@@ -1871,7 +1871,7 @@
       "Frequent file inspection (11x on 'test_gameplay.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'main.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'module_dependencies.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
-      "Frequent file re-editing detected (25 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (17 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (53 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -1882,7 +1882,7 @@
     "inspected_lines_count": 2418,
     "read_to_write_ratio": 0.5,
     "effort_to_churn_ratio": 8.1,
-    "re_edited_files_count": 25,
+    "re_edited_files_count": 17,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 22,
@@ -2672,7 +2672,7 @@
       "Frequent file inspection (5x on 'test_gameplay.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
-      "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (30 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -2683,7 +2683,7 @@
     "inspected_lines_count": 1817,
     "read_to_write_ratio": 4.4,
     "effort_to_churn_ratio": 21.8,
-    "re_edited_files_count": 5,
+    "re_edited_files_count": 4,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 25,
@@ -3172,7 +3172,7 @@
       "High orientation overhead (26 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
       "Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (17 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (15 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (83 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -3183,7 +3183,7 @@
     "inspected_lines_count": 3888,
     "read_to_write_ratio": 1.8,
     "effort_to_churn_ratio": 11.4,
-    "re_edited_files_count": 17,
+    "re_edited_files_count": 15,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 33,
@@ -3408,7 +3408,7 @@
       "Frequent file inspection (6x on 'room_street.json'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
-      "Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (10 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (68 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -3419,7 +3419,7 @@
     "inspected_lines_count": 3233,
     "read_to_write_ratio": 2.0,
     "effort_to_churn_ratio": 11.8,
-    "re_edited_files_count": 13,
+    "re_edited_files_count": 10,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 36,
@@ -3531,7 +3531,7 @@
       "Frequent file inspection (4x on 'TASK-051-add-perspective-scaling-to-moving-characters.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
-      "Frequent file re-editing detected (16 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (91 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -3542,7 +3542,7 @@
     "inspected_lines_count": 4095,
     "read_to_write_ratio": 1.9,
     "effort_to_churn_ratio": 12.0,
-    "re_edited_files_count": 16,
+    "re_edited_files_count": 13,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 36,
@@ -3655,7 +3655,7 @@
       "Frequent file inspection (5x on 'TASK-052-fix-perspective-scaling-pop-with-linear-interpolation.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
-      "Frequent file re-editing detected (18 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (100 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -3666,7 +3666,7 @@
     "inspected_lines_count": 4425,
     "read_to_write_ratio": 1.9,
     "effort_to_churn_ratio": 12.3,
-    "re_edited_files_count": 18,
+    "re_edited_files_count": 14,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 36,
@@ -3783,7 +3783,7 @@
       "High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
       "Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (19 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (15 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (139 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -3794,7 +3794,7 @@
     "inspected_lines_count": 5959,
     "read_to_write_ratio": 2.3,
     "effort_to_churn_ratio": 15.0,
-    "re_edited_files_count": 19,
+    "re_edited_files_count": 15,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 36,
@@ -4391,7 +4391,7 @@
       "Frequent file inspection (5x on 'animated_sprite.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (5x on 'cutscene_runner.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Multiple failed commands detected (25 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (26 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (21 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (172 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -4402,7 +4402,7 @@
     "inspected_lines_count": 10285,
     "read_to_write_ratio": 2.6,
     "effort_to_churn_ratio": 11.1,
-    "re_edited_files_count": 26,
+    "re_edited_files_count": 21,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 53,
@@ -4627,7 +4627,7 @@
       "Frequent file inspection (5x on 'scene.schema.json'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'module_dependencies.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Multiple failed commands detected (6 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (18 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (15 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (128 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -4638,7 +4638,7 @@
     "inspected_lines_count": 7103,
     "read_to_write_ratio": 1.7,
     "effort_to_churn_ratio": 6.5,
-    "re_edited_files_count": 18,
+    "re_edited_files_count": 15,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 53,
@@ -4746,7 +4746,7 @@
       "Frequent file inspection (4x on 'dialog_ui.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'protocols.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Multiple failed commands detected (6 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (15 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (96 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -4757,7 +4757,7 @@
     "inspected_lines_count": 5387,
     "read_to_write_ratio": 1.9,
     "effort_to_churn_ratio": 8.4,
-    "re_edited_files_count": 15,
+    "re_edited_files_count": 14,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 72,
@@ -4865,7 +4865,7 @@
       "Frequent file inspection (4x on 'dialog_ui.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'protocols.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Multiple failed commands detected (6 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (15 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (95 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -4876,7 +4876,7 @@
     "inspected_lines_count": 5327,
     "read_to_write_ratio": 1.9,
     "effort_to_churn_ratio": 8.3,
-    "re_edited_files_count": 15,
+    "re_edited_files_count": 14,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 56,
@@ -6054,7 +6054,7 @@
       "Frequent file inspection (5x on 'asset_config.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'test_layers.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'run_qa.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
-      "Frequent file re-editing detected (10 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (9 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (54 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -6065,7 +6065,7 @@
     "inspected_lines_count": 2603,
     "read_to_write_ratio": 1.8,
     "effort_to_churn_ratio": 10.2,
-    "re_edited_files_count": 10,
+    "re_edited_files_count": 9,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 72,
@@ -6177,7 +6177,7 @@
       "Frequent file inspection (4x on 'layers_module_guideline.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Multiple failed commands detected (9 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (21 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (15 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (104 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -6188,7 +6188,7 @@
     "inspected_lines_count": 5245,
     "read_to_write_ratio": 2.0,
     "effort_to_churn_ratio": 10.9,
-    "re_edited_files_count": 21,
+    "re_edited_files_count": 15,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 70,
@@ -6304,7 +6304,7 @@
       "High orientation overhead (19 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
       "Multiple failed commands detected (14 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (50 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (49 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (219 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -6315,7 +6315,7 @@
     "inspected_lines_count": 10687,
     "read_to_write_ratio": 0.9,
     "effort_to_churn_ratio": 4.3,
-    "re_edited_files_count": 50,
+    "re_edited_files_count": 49,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 72,
@@ -6560,7 +6560,7 @@
       "High orientation overhead (34 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
       "Multiple failed commands detected (11 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (26 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (25 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (191 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -6571,7 +6571,7 @@
     "inspected_lines_count": 8892,
     "read_to_write_ratio": 1.8,
     "effort_to_churn_ratio": 7.8,
-    "re_edited_files_count": 26,
+    "re_edited_files_count": 25,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 72,
@@ -6689,7 +6689,7 @@
       "High orientation overhead (34 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
       "Multiple failed commands detected (16 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (31 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (28 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (238 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -6700,7 +6700,7 @@
     "inspected_lines_count": 11194,
     "read_to_write_ratio": 2.0,
     "effort_to_churn_ratio": 8.9,
-    "re_edited_files_count": 31,
+    "re_edited_files_count": 28,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 72,
@@ -6809,7 +6809,7 @@
       "High orientation overhead (23 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
       "Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (12 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (62 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -6820,7 +6820,7 @@
     "inspected_lines_count": 3032,
     "read_to_write_ratio": 1.9,
     "effort_to_churn_ratio": 9.5,
-    "re_edited_files_count": 13,
+    "re_edited_files_count": 12,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 72,
@@ -7183,7 +7183,7 @@
       "High orientation overhead (32 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
       "Multiple failed commands detected (19 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (18 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (137 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [
@@ -7198,7 +7198,7 @@
     "inspected_lines_count": 6565,
     "read_to_write_ratio": 3.1,
     "effort_to_churn_ratio": 13.5,
-    "re_edited_files_count": 18,
+    "re_edited_files_count": 13,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 81,
@@ -7317,7 +7317,7 @@
       "High orientation overhead (32 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
       "Multiple failed commands detected (24 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (24 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (18 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (183 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [
@@ -7332,7 +7332,7 @@
     "inspected_lines_count": 8507,
     "read_to_write_ratio": 2.5,
     "effort_to_churn_ratio": 11.7,
-    "re_edited_files_count": 24,
+    "re_edited_files_count": 18,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 81,
@@ -7452,7 +7452,7 @@
       "High orientation overhead (32 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
       "Multiple failed commands detected (28 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (34 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (26 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (258 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [
@@ -7467,7 +7467,7 @@
     "inspected_lines_count": 12496,
     "read_to_write_ratio": 2.0,
     "effort_to_churn_ratio": 8.8,
-    "re_edited_files_count": 34,
+    "re_edited_files_count": 26,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 81,
@@ -7710,7 +7710,7 @@
       "Frequent file inspection (4x on 'test_layers.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'test_keyword_only_calls.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Multiple failed commands detected (13 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (12 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (213 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -7721,7 +7721,7 @@
     "inspected_lines_count": 10755,
     "read_to_write_ratio": 3.7,
     "effort_to_churn_ratio": 12.0,
-    "re_edited_files_count": 13,
+    "re_edited_files_count": 12,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 85,
@@ -11046,7 +11046,7 @@
       "High orientation overhead (45 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
       "Multiple failed commands detected (24 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (30 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (28 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (488 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -11057,7 +11057,7 @@
     "inspected_lines_count": 18912,
     "read_to_write_ratio": 3.9,
     "effort_to_churn_ratio": 16.0,
-    "re_edited_files_count": 30,
+    "re_edited_files_count": 28,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 121,
@@ -11303,7 +11303,7 @@
       "Frequent file inspection (4x on 'SKILL.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "High orientation overhead (44 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "Multiple failed commands detected (7 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+      "Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
     ],
     "inspection_loops": [],
     "lines_added": 904,
@@ -11313,7 +11313,7 @@
     "inspected_lines_count": 5881,
     "read_to_write_ratio": 4.4,
     "effort_to_churn_ratio": 18.1,
-    "re_edited_files_count": 7,
+    "re_edited_files_count": 6,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 122,
@@ -11686,7 +11686,7 @@
       "Frequent file inspection (6x on 'TASK-123-implement-ast-code-inspector-tool-and-skill.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "High orientation overhead (31 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "Multiple failed commands detected (9 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+      "Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
     ],
     "inspection_loops": [],
     "lines_added": 680,
@@ -11696,7 +11696,7 @@
     "inspected_lines_count": 2562,
     "read_to_write_ratio": 2.5,
     "effort_to_churn_ratio": 14.8,
-    "re_edited_files_count": 4,
+    "re_edited_files_count": 3,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 122,
@@ -12304,7 +12304,7 @@
       "Frequent file inspection (6x on 'test_reactive_encapsulation.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'test_docstring_completeness.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Multiple failed commands detected (8 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (144 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -12315,7 +12315,7 @@
     "inspected_lines_count": 7912,
     "read_to_write_ratio": 5.7,
     "effort_to_churn_ratio": 16.2,
-    "re_edited_files_count": 5,
+    "re_edited_files_count": 4,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 132,
@@ -12807,7 +12807,7 @@
       "Frequent file inspection (7x on 'environment_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "High orientation overhead (23 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "Multiple failed commands detected (47 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (33 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+      "Frequent file re-editing detected (30 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
     ],
     "inspection_loops": [],
     "lines_added": 3061,
@@ -12817,7 +12817,7 @@
     "inspected_lines_count": 15154,
     "read_to_write_ratio": 2.7,
     "effort_to_churn_ratio": 18.3,
-    "re_edited_files_count": 33,
+    "re_edited_files_count": 30,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 135,
@@ -14448,7 +14448,7 @@
       "High orientation overhead (21 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
       "Multiple failed commands detected (25 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (15 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (164 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -14459,7 +14459,7 @@
     "inspected_lines_count": 6972,
     "read_to_write_ratio": 2.4,
     "effort_to_churn_ratio": 12.7,
-    "re_edited_files_count": 15,
+    "re_edited_files_count": 13,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 162,
@@ -14699,7 +14699,7 @@
       "Frequent file inspection (5x on 'editor_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (5x on 'project_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Multiple failed commands detected (25 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (11 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (241 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -14710,7 +14710,7 @@
     "inspected_lines_count": 11486,
     "read_to_write_ratio": 3.3,
     "effort_to_churn_ratio": 13.5,
-    "re_edited_files_count": 13,
+    "re_edited_files_count": 11,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 165,
@@ -16025,7 +16025,7 @@
       "High orientation overhead (40 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
       "Multiple failed commands detected (38 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (22 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (20 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (374 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -16036,7 +16036,7 @@
     "inspected_lines_count": 12672,
     "read_to_write_ratio": 2.6,
     "effort_to_churn_ratio": 13.6,
-    "re_edited_files_count": 22,
+    "re_edited_files_count": 20,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 177,
@@ -16402,7 +16402,7 @@
       "High orientation overhead (17 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
       "Multiple failed commands detected (13 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (83 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -16413,7 +16413,7 @@
     "inspected_lines_count": 3533,
     "read_to_write_ratio": 4.7,
     "effort_to_churn_ratio": 34.6,
-    "re_edited_files_count": 6,
+    "re_edited_files_count": 4,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 198,
@@ -16532,7 +16532,7 @@
       "Frequent file inspection (4x on 'scene-editor.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'game_config.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Multiple failed commands detected (16 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (10 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (99 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -16543,7 +16543,7 @@
     "inspected_lines_count": 5055,
     "read_to_write_ratio": 3.2,
     "effort_to_churn_ratio": 18.3,
-    "re_edited_files_count": 10,
+    "re_edited_files_count": 6,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 198,
@@ -16794,7 +16794,7 @@
       "High orientation overhead (15 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
       "Multiple failed commands detected (10 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (76 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -16805,7 +16805,7 @@
     "inspected_lines_count": 3338,
     "read_to_write_ratio": 3.4,
     "effort_to_churn_ratio": 20.3,
-    "re_edited_files_count": 7,
+    "re_edited_files_count": 5,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 198,
@@ -16917,7 +16917,6 @@
       "Frequent file inspection (6x on 'test_keyword_only_calls.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (5x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Multiple failed commands detected (9 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (25 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -16928,7 +16927,7 @@
     "inspected_lines_count": 1390,
     "read_to_write_ratio": 3.1,
     "effort_to_churn_ratio": 20.9,
-    "re_edited_files_count": 4,
+    "re_edited_files_count": 2,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 198,
@@ -17301,7 +17300,7 @@
       "Frequent file inspection (6x on 'scene_coordinator.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (6x on 'bus.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Multiple failed commands detected (27 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (19 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+      "Frequent file re-editing detected (18 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
     ],
     "inspection_loops": [],
     "lines_added": 1848,
@@ -17311,7 +17310,7 @@
     "inspected_lines_count": 7008,
     "read_to_write_ratio": 2.6,
     "effort_to_churn_ratio": 17.2,
-    "re_edited_files_count": 19,
+    "re_edited_files_count": 18,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 206,
@@ -17460,8 +17459,8 @@
     },
     "task_title": "audit-phase-distinction-for-orientation-metrics-and-recalculation",
     "task_type": "HARNESS_OPTIMIZATION",
-    "commit_hash": "a204eaf73776113d6f720b01970a2a8f196bc579",
-    "commit_timestamp": "2026-10-09T07:34:21+02:00"
+    "commit_hash": "575fbbc311e8d693200ccc30409094e4332b4b02",
+    "commit_timestamp": "2026-10-09T07:34:23+02:00"
   },
   "TASK-172": {
     "task_id": "TASK-172",
@@ -17557,7 +17556,6 @@
       "Frequent file inspection (4x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (4x on 'TASK-172-optimize-keyword-only-compliance-whitelisting-for-qt-and-framework.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (22 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -17568,7 +17566,7 @@
     "inspected_lines_count": 1547,
     "read_to_write_ratio": 3.4,
     "effort_to_churn_ratio": 20.6,
-    "re_edited_files_count": 4,
+    "re_edited_files_count": 2,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 206,
@@ -17582,8 +17580,8 @@
     },
     "task_title": "optimize-keyword-only-compliance-whitelisting-for-qt-and-framework",
     "task_type": "HARNESS_OPTIMIZATION",
-    "commit_hash": "b03bb382de0bfb9b60a1ec2d1236b5b70a0d0ba1",
-    "commit_timestamp": "2026-10-09T11:22:47+02:00"
+    "commit_hash": "5d33157166d716f6bc362328d8af9fdf978dd66e",
+    "commit_timestamp": "2026-10-09T11:24:07+02:00"
   },
   "TASK-177": {
     "task_id": "TASK-177",
@@ -17680,7 +17678,6 @@
     "recommendations": [
       "Frequent file inspection (8x on 'test_layers_dependencies.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (35 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [
@@ -17693,7 +17690,7 @@
     "inspected_lines_count": 1800,
     "read_to_write_ratio": 5.8,
     "effort_to_churn_ratio": 39.6,
-    "re_edited_files_count": 3,
+    "re_edited_files_count": 2,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 171,
@@ -17707,8 +17704,8 @@
     },
     "task_title": "remove-legacy-arcade-scene-editor-subsystem",
     "task_type": "REFACTORING",
-    "commit_hash": "a69692cc0ba16a92c71e1d937e854ec4c99f05b6",
-    "commit_timestamp": "2026-10-09T11:44:27+02:00"
+    "commit_hash": "540a1ba4f0742a2ca5eac9ac743b6601c85b7fce",
+    "commit_timestamp": "2026-10-09T11:44:29+02:00"
   },
   "TASK-173": {
     "task_id": "TASK-173",
@@ -17829,8 +17826,8 @@
     },
     "task_title": "enforce-declarative-behavior-and-prohibit-setattr-event-mutation",
     "task_type": "HARNESS_OPTIMIZATION",
-    "commit_hash": "e40b32272133ed3ada8b055615593c061dbef8fb",
-    "commit_timestamp": "2026-10-09T11:53:45+02:00"
+    "commit_hash": "3dd50d972a0db4611faf434daf09a0869b66115b",
+    "commit_timestamp": "2026-10-09T11:54:20+02:00"
   },
   "TASK-174": {
     "task_id": "TASK-174",
@@ -17937,7 +17934,7 @@
       "Frequent file inspection (6x on 'task_template.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (6x on 'subprocess_runner.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Multiple failed commands detected (36 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (20 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
+      "Frequent file re-editing detected (19 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan."
     ],
     "inspection_loops": [],
     "lines_added": 2084,
@@ -17947,7 +17944,7 @@
     "inspected_lines_count": 10359,
     "read_to_write_ratio": 3.5,
     "effort_to_churn_ratio": 19.3,
-    "re_edited_files_count": 20,
+    "re_edited_files_count": 19,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 172,
@@ -17961,8 +17958,8 @@
     },
     "task_title": "scene-designer-phase2-fixes-preview-crash-variables-and-layer-visibility",
     "task_type": "BUG_FIX",
-    "commit_hash": "73453f70fb219ef9d36ad0322da196ad3be7f1c9",
-    "commit_timestamp": "2026-10-09T14:15:05+02:00"
+    "commit_hash": "d8b0bc0a3ebb10d99204e06a6c9586b986a9524c",
+    "commit_timestamp": "2026-10-09T14:15:07+02:00"
   },
   "TASK-178": {
     "task_id": "TASK-178",
@@ -18069,7 +18066,7 @@
       "Frequent file inspection (5x on 'ink_event.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Frequent file inspection (5x on 'state_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "Multiple failed commands detected (22 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (196 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -18080,7 +18077,7 @@
     "inspected_lines_count": 10876,
     "read_to_write_ratio": 5.1,
     "effort_to_churn_ratio": 19.6,
-    "re_edited_files_count": 14,
+    "re_edited_files_count": 13,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 173,
@@ -18094,8 +18091,8 @@
     },
     "task_title": "inventory-items-and-narrative-variables-synchronization",
     "task_type": "FEATURE_IMPLEMENTATION",
-    "commit_hash": "e27d1f4359f22b4524a2e0527f456f1f9d1b58cf",
-    "commit_timestamp": "2026-10-09T14:53:31+02:00"
+    "commit_hash": "5e744d2bd1080b04bac73234710f91c31c472f90",
+    "commit_timestamp": "2026-10-09T14:53:46+02:00"
   },
   "TASK-179": {
     "task_id": "TASK-179",
@@ -18218,8 +18215,8 @@
     },
     "task_title": "enforce-upfront-test-module-size-checks-and-graduate-ll-tsk-001",
     "task_type": "HARNESS_OPTIMIZATION",
-    "commit_hash": "6eb65bc65027afa44c0c9268f717dbc447c68061",
-    "commit_timestamp": "2026-10-10T06:37:26+02:00"
+    "commit_hash": "c73b3327ef850daf1a969132e315f3128c1ef1b7",
+    "commit_timestamp": "2026-10-10T06:37:28+02:00"
   },
   "TASK-180": {
     "task_id": "TASK-180",
@@ -18343,8 +18340,8 @@
     },
     "task_title": "graduate-lessons-learned-ll-imp-002-and-ll-imp-004",
     "task_type": "HARNESS_OPTIMIZATION",
-    "commit_hash": "a602b08151529ecf709c69506da6827f71713098",
-    "commit_timestamp": "2026-10-10T07:00:59+02:00"
+    "commit_hash": "eef11ff1d6c9a4b7ba1b7db66700574db319985a",
+    "commit_timestamp": "2026-10-10T07:01:06+02:00"
   },
   "TASK-181": {
     "task_id": "TASK-181",
@@ -18473,8 +18470,8 @@
     },
     "task_title": "fix-scene-designer-usability-and-editor-bugs",
     "task_type": "BUG_FIX",
-    "commit_hash": "9a22fd1d916b53f89a5e780b71fe06e2b4fc21d0",
-    "commit_timestamp": "2026-10-10T07:51:13+02:00"
+    "commit_hash": "dfd090d4aa98e3adc4a64ba396c82d95ae1a4798",
+    "commit_timestamp": "2026-10-10T07:51:15+02:00"
   },
   "TASK-182": {
     "task_id": "TASK-182",
@@ -18596,8 +18593,8 @@
     },
     "task_title": "refactor-document-context-to-qt-signals-and-incremental-events",
     "task_type": "REFACTORING",
-    "commit_hash": "2c4364379e7cdb0fc7693eda8baf5b390f4150e0",
-    "commit_timestamp": "2026-10-10T08:05:51+02:00"
+    "commit_hash": "cf3b5fca0cae0404c8897084df987041a748e255",
+    "commit_timestamp": "2026-10-10T08:05:52+02:00"
   },
   "TASK-183": {
     "task_id": "TASK-183",
@@ -18702,7 +18699,7 @@
       "High orientation overhead (17 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
       "Multiple failed commands detected (6 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
-      "Frequent file re-editing detected (12 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (11 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (70 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -18713,7 +18710,7 @@
     "inspected_lines_count": 3859,
     "read_to_write_ratio": 2.1,
     "effort_to_churn_ratio": 11.1,
-    "re_edited_files_count": 12,
+    "re_edited_files_count": 11,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 179,
@@ -18727,8 +18724,8 @@
     },
     "task_title": "modularize-canvas-tool-architecture-and-interaction-modes",
     "task_type": "REFACTORING",
-    "commit_hash": "91d502e047015278432e16291724216c9f5e13c4",
-    "commit_timestamp": "2026-10-10T09:11:22+02:00"
+    "commit_hash": "cba4b1cd694175a9d17b8fcb2e337672d98a5682",
+    "commit_timestamp": "2026-10-10T09:11:24+02:00"
   },
   "TASK-184": {
     "task_id": "TASK-184",
@@ -18829,7 +18826,7 @@
       "Frequent file inspection (4x on 'TASK-184-document-pacdesigner-architecture-and-expand-pyside6-skill.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
       "High orientation overhead (117 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
       "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
-      "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
       "Extensive file inspections (67 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
     ],
     "inspection_loops": [],
@@ -18840,7 +18837,7 @@
     "inspected_lines_count": 2998,
     "read_to_write_ratio": 2.6,
     "effort_to_churn_ratio": 13.4,
-    "re_edited_files_count": 5,
+    "re_edited_files_count": 3,
     "failed_edits_count": 0,
     "codebase_size": {
       "src_files": 179,
@@ -18854,7 +18851,135 @@
     },
     "task_title": "document-pacdesigner-architecture-and-expand-pyside6-skill",
     "task_type": "HARNESS_OPTIMIZATION",
-    "commit_hash": "d11aaff54403fb3005ba4b16e00372f46c94017e",
-    "commit_timestamp": "2026-10-10T11:16:34+02:00"
+    "commit_hash": "3445f77eec3c266ab67e5ff80b8dd75fececb7d2",
+    "commit_timestamp": "2026-10-10T11:16:35+02:00"
+  },
+  "TASK-176": {
+    "task_id": "TASK-176",
+    "total_steps": 493,
+    "user_turns": 6,
+    "planner_turns": 236,
+    "total_tool_calls": 230,
+    "tool_frequencies": {
+      "view_file": 75,
+      "run_command": 57,
+      "list_dir": 8,
+      "grep_search": 2,
+      "replace_file_content": 13,
+      "manage_task": 61,
+      "schedule": 12,
+      "write_to_file": 2
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/scripts/log_parser.py",
+        "inspection_count": 37
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-176-scoped-work-package-re-edit-thrashing-metrics-and-qa-commit-gate.md",
+        "inspection_count": 13
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/skills/test_analyze_task_efficiency.py",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-task/SKILL.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/document/task_workflow_guideline.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/tests/test_analyze_task_efficiency.py",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+        "inspection_count": 1
+      }
+    ],
+    "failed_commands_count": 14,
+    "orientation_tool_calls_before_first_edit": 82,
+    "prep_tool_calls": 36,
+    "impl_tool_calls": 194,
+    "prep_user_turns": 5,
+    "impl_user_turns": 1,
+    "prep_orientation_calls": 36,
+    "impl_orientation_calls": 82,
+    "prep_failed_commands_count": 2,
+    "impl_failed_commands_count": 12,
+    "prep_failed_edits_count": 0,
+    "impl_failed_edits_count": 0,
+    "has_separate_prep_log": false,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "module_map_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "review-task": 2,
+      "analyze-task-efficiency": 42,
+      "implement-task": 2,
+      "create-task": 2,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_module_map.py": 1,
+      "update_code_index.py": 1,
+      "update_test_index.py": 1,
+      "inspect_ast.py": 4
+    },
+    "ast_inspection_count": 4,
+    "ast_to_view_ratio": 0.05,
+    "targeted_inspection_ratio": 0.05,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (37x on 'log_parser.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (13x on 'TASK-176-scoped-work-package-re-edit-thrashing-metrics-and-qa-commit-gate.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (82 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Multiple failed commands detected (14 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+      "Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Extensive file inspections (75 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 423,
+    "lines_deleted": 222,
+    "net_lines_changed": 201,
+    "modified_files_count": 6,
+    "inspected_lines_count": 3374,
+    "read_to_write_ratio": 5.2,
+    "effort_to_churn_ratio": 35.7,
+    "re_edited_files_count": 3,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 179,
+      "src_lines": 20480,
+      "src_avg_lines_per_module": 114.4,
+      "test_files": 162,
+      "test_lines": 14292,
+      "test_avg_lines_per_module": 88.2,
+      "total_code_lines": 34772,
+      "test_to_code_ratio": 0.7
+    },
+    "task_title": "scoped-work-package-re-edit-thrashing-metrics-and-qa-commit-gate",
+    "task_type": "HARNESS_OPTIMIZATION",
+    "commit_hash": "403eaba91205da852379e89e005db24d806d4771",
+    "commit_timestamp": "2026-10-10T11:35:21+02:00"
   }
 }

@@ -51,6 +51,15 @@ Before writing any code:
   2. Fast static preflight check: `poetry run python run_qa.py --preflight` (~15s)
 - This catches syntax, typing, linting, and docstring errors in seconds without token-heavy QA runs.
 
+### 3.1 Per-Work-Package Preflight Gate & Atomic Commit (`DOC-TSK-003`)
+- For tasks decomposed into sequential Work Packages (`WP1`, `WP2`, ...):
+  1. Implement the package's source and test changes.
+  2. Run targeted tests and verify they pass cleanly.
+  3. Execute `poetry run python run_qa.py --preflight` to catch formatting, typing, or lint regressions early.
+  4. Log completion in Section II.3 (Execution Log / Notes).
+  5. Perform an atomic Git commit (e.g. `git commit -m "feat(<scope>): <package summary>"`).
+- **Rationale:** Intermediate commits establish clean re-edit windows for efficiency analysis and prevent cross-package cascading errors.
+
 ### 4. Verify via Quality Gate (Section III: QA)
 - Set the task status to `VALIDATING`.
 - Only after targeted tests and `--preflight` pass, run the full project verification suite: `poetry run python run_qa.py` (Linter, Formatter, Pyright Typechecker, Pytest with Coverage).
