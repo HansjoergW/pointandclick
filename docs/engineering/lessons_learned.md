@@ -167,8 +167,47 @@ last_audited_task: TASK-185
     def _on_hotspot_changed(self, *, hotspot_id: str) -> None: ...
     self._context.hotspot_changed.connect(lambda hs_id: self._on_hotspot_changed(hotspot_id=hs_id))
     ```
+### LL-IMP-008: Inverted Coordinate Mapping and Mock Scene Heights in Qt Canvas Tests
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-185
+- **Tasks:** TASK-185
+- **Summary:** PySide6 `QGraphicsScene` / `QGraphicsItem` interactions reconcile Arcade Game Space (origin bottom-left, Y up) and Qt Space (origin top-left, Y down) by flipping Y against scene height: $y_{\text{qt}} = H_{\text{scene}} - y_{\text{game}}$. In tests, simulating mouse events with naive game coordinates (e.g. `(100, 10)`) triggers assertion mismatches against Qt item positions (e.g. `QPointF(100, 710)`).
+- **Actionable Rule:** When authoring canvas item tests involving coordinate conversion, always use `scene.to_qt_coords(x=..., y=...)` or explicitly calculate with the mock's `scene_height` when constructing `QGraphicsSceneMouseEvent` positions, rather than hardcoding raw numbers.
+- **Examples:**
+  - ❌ Bad:
+    ```python
+    press_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMousePress)
+    press_event.setScenePos(QPointF(100.0, 10.0))  # Game space coord used in Qt scene space!
+    ```
+  - ✅ Good:
+    ```python
+    qt_x, qt_y = scene.to_qt_coords(x=100.0, y=10.0)
+    press_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMousePress)
+    press_event.setScenePos(QPointF(qt_x, qt_y))
+    ```
+
+### LL-IMP-009: Two-Tier Dispatch for Responsive Qt Spinners with Atomic Undo
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-185
+- **Tasks:** TASK-185
+- **Summary:** Binding numeric property fields (`QDoubleSpinBox`) solely to `editingFinished` guarantees atomic `QUndoCommand` entries, but produces sluggish UI feedback because clicking up/down arrow buttons or typing does not update the visual canvas until focus is lost. Conversely, binding `valueChanged` directly to commands floods the undo history.
+- **Actionable Rule:** Implement a two-tier dispatch pattern for inspector spinners:
+  1. **Visual Tier (`valueChanged`):** Dispatches real-time visual updates to the document context / canvas without pushing commands.
+  2. **Commit Tier (`editingFinished`):** Compares start vs. end values and pushes a single `QUndoCommand` onto `QUndoStack`.
+- **Examples:**
+  - ❌ Bad:
+    ```python
+    # Only updates on blur; no real-time visual feedback while clicking arrows
+    spin.editingFinished.connect(self._commit_command)
+    ```
+  - ✅ Good:
+    ```python
+    # Tier 1: Real-time visual feedback
+    spin.valueChanged.connect(self._preview_change)
+    # Tier 2: Atomic command commit on blur / Enter
+    spin.editingFinished.connect(self._commit_command)
+    ```
 
 ---
+
 
 
 ## 4. Tooling & Agent Execution
