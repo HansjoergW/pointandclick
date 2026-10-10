@@ -129,7 +129,7 @@ The goal of this task is to:
 
 #### Test Code Changes
 - [ ] **Unit Tests**
-  - [ ] `tests/skills/test_analyze_task_efficiency_scoped_edits.py`
+  - [x] `tests/skills/test_analyze_task_efficiency_scoped_edits.py`
 
 ### 3. Execution Log / Notes
 - **WP1 completed:** Scoped re-edit tracking implemented in `log_parser.py`.
@@ -137,6 +137,11 @@ The goal of this task is to:
   - Window-based tracking via `current_window_file_edits` and `re_edited_files_set`.
   - Detecting successful `git commit` commands finalizes intra-window re-edits and clears current window.
   - Verified with existing test suite (13 passing) and preflight check.
+- **WP2 completed:** Dedicated unit test suite created in `tests/skills/test_analyze_task_efficiency_scoped_edits.py`.
+  - Verified multi-commit progression across separate WPs does not count as thrashing (`re_edited_files_count == 0`).
+  - Verified multi-turn edits within a single commit window are caught as thrashing (`re_edited_files_count == 1`).
+  - Verified failed `git commit` does not reset the edit window.
+  - Targeted pytest passed (3/3) and fast preflight passed.
 
 ---
 
