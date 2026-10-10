@@ -124,10 +124,10 @@ Introduce a first-class Undo/Redo framework into `pacdesigner` using PySide6's `
 - [x] [test_pyside6_guidelines.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/code/test_pyside6_guidelines.py) (`CDE-QT6-007-C-01`)
 
 #### Source Code Changes
-- [ ] **Component: pacdesigner.commands**
+- [x] **Component: pacdesigner.commands**
   - [NEW] [base_command.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/base_command.py)
   - [NEW] [vertex_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/vertex_commands.py)
-  - [NEW] [hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/hotspot_commands.py)
+  - [ ] [hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/hotspot_commands.py)
 - [ ] **Component: pacdesigner.state**
   - [MODIFY] [document_context.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py)
 - [ ] **Component: pacdesigner.canvas**
@@ -143,10 +143,10 @@ Introduce a first-class Undo/Redo framework into `pacdesigner` using PySide6's `
 - [x] **Compliance Tests**
   - [MODIFY] [test_pyside6_guidelines.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/code/test_pyside6_guidelines.py)
 - [ ] **Unit Tests**
-  - [NEW] [test_vertex_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_vertex_commands.py)
-  - [NEW] [test_hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py)
-  - [NEW] [test_vertex_drag_undo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_vertex_drag_undo.py)
-  - [NEW] [test_main_window_undo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window_undo.py)
+  - [x] [test_vertex_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_vertex_commands.py)
+  - [ ] [test_hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py)
+  - [ ] [test_vertex_drag_undo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_vertex_drag_undo.py)
+  - [ ] [test_main_window_undo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window_undo.py)
 
 ### 3. Execution Log / Notes
 - **WP0 Completed:**
@@ -154,6 +154,11 @@ Introduce a first-class Undo/Redo framework into `pacdesigner` using PySide6's `
   - Updated skill `.agents/skills/pyside6-guide/SKILL.md` with QUndoStack architecture and discrete gesture commit rule.
   - Added compliance check `test_qundo_command_classes_inherit_and_implement_methods` in `tests/compliance/code/test_pyside6_guidelines.py`.
   - Verified targeted compliance test (`6 passed`) and fast preflight static check (`run_qa.py --preflight`).
+- **WP1 Completed:**
+  - Created `pacdesigner.commands.base_command.BaseCommand` wrapping `QUndoCommand`.
+  - Implemented `MoveWalkboxVertexCommand`, `MoveHotspotVertexCommand`, and `MovePolygonCommand` in `pacdesigner.commands.vertex_commands`.
+  - Implemented comprehensive unit tests in `tests/functional/unit/pacdesigner/commands/test_vertex_commands.py` (`3 passed`).
+  - Verified PySide6 compliance tests (`6 passed`), Ruff linter/formatter (clean), and Pyright (0 errors).
 
 ---
 
