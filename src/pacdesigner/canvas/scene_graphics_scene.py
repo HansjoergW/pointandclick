@@ -43,6 +43,21 @@ class SceneGraphicsScene(QGraphicsScene):
         self.rebuild_scene_items()
 
     @property
+    def context(self) -> DocumentContext:
+        """Get the bound DocumentContext."""
+        return self._context
+
+    @property
+    def walkbox_item(self) -> WalkboxGraphicsItem | None:
+        """Get the WalkboxGraphicsItem if present."""
+        return self._walkbox_item
+
+    @property
+    def hotspot_items(self) -> dict[str, HotspotGraphicsItem]:
+        """Get the active HotspotGraphicsItem map."""
+        return self._hotspot_items
+
+    @property
     def scene_height(self) -> float:
         """Get the reference scene height for coordinate inversion."""
         return self._scene_height
