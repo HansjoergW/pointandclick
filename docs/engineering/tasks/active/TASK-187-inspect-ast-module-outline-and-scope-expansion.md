@@ -137,11 +137,12 @@ Address four core friction and maintainability points identified during recent t
   - [MODIFY] [scripts/update_code_index.py](file:///c:/ieu/projects/pointAndClick/scripts/update_code_index.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [NEW] [test_inspect_ast_outline.py](file:///c:/ieu/projects/pointAndClick/tests/skills/test_inspect_ast_outline.py)
+- [x] **Unit Tests**
+  - [x] [NEW] [test_inspect_ast_outline.py](file:///c:/ieu/projects/pointAndClick/tests/skills/test_inspect_ast_outline.py)
 
 ### 3. Execution Log / Notes
 - **WP1 Complete:** Modularized `inspect_ast.py` into `.agents/skills/inspect-ast/scripts/lib/` (`ast_extractor.py`, `index_query.py`, `workspace_search.py`). Preserved `inspect_ast.py` entrypoint. Existing 9 unit tests pass 100%, pre-flight check passed cleanly.
+- **WP2 Complete:** Implemented `outline` subcommand in `ast_extractor.py` and forgiving single-arg `symbol <SymbolName>` auto-resolution in `inspect_ast.py`. Added 4 unit tests in `test_inspect_ast_outline.py` (all 13 tests in suite passing). Pre-flight check passed cleanly.
 
 ---
 
