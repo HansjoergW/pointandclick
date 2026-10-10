@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-10T12:28:07.487084+00:00",
+  "generated_at": "2026-10-10T13:01:33.568372+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -741,12 +741,15 @@
     "tests/functional/unit/pacdesigner/commands/test_vertex_commands.py": {
       "summary": "Tests for pacdesigner vertex and polygon commands.",
       "category": "unit",
-      "hash": "sha256:5a04813424145db3d0f6d31ab7c17d73ada272576f9cd8dbe9d6d160888b4aa5",
+      "hash": "sha256:5edcb394254f81df6ecc886233c941d38183708d97960320c9bd31fc14f0ed87",
       "compliance_rules": [],
       "test_cases": [
+        "test_insert_and_delete_vertex_commands",
         "test_move_hotspot_vertex_command_redo_and_undo",
+        "test_move_multiple_vertices_command_walkbox_and_hotspot",
         "test_move_polygon_command_walkbox_and_hotspot",
-        "test_move_walkbox_vertex_command_redo_and_undo"
+        "test_move_walkbox_vertex_command_redo_and_undo",
+        "test_reorder_vertex_command"
       ]
     },
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
@@ -770,6 +773,17 @@
         "test_hotspot_inspector_fields",
         "test_inspector_panel_switching",
         "test_walkbox_inspector_spinners"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/test_polygon_detail_widget.py": {
+      "summary": "Unit tests for PolygonDetailWidget, WalkboxPolygonAdapter, and HotspotPolygonAdapter.",
+      "category": "unit",
+      "hash": "sha256:354996a67a0788d69dca04b24470fd55ba0ff38ba43a633eba7c1536ae4832df",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_hotspot_polygon_adapter_operations",
+        "test_polygon_detail_widget_table_and_actions",
+        "test_walkbox_polygon_adapter_operations"
       ]
     },
     "tests/functional/unit/pacdesigner/preview/test_run_dialog.py": {
