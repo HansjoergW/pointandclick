@@ -31,14 +31,27 @@ python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py
 # Save report directly to file:
 python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --recent 5 --output-file docs/engineering/reports/efficiency_audit.md
 
-# Synchronize task efficiency index (JSON & Markdown table):
+# Synchronize SQLite database and render Markdown table:
 python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --sync-table
+
+# Bootstrap or rebuild SQLite database from archive logs / existing index:
+python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --bootstrap-db
+
+# Query file inspection hotspots across tasks:
+python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --query-hotspots
+
+# Query aggregate tool distribution by task type:
+python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --query-tools
 
 # Generate interactive visual HTML dashboard:
 python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --dashboard
 # or run the dedicated generator script:
 python .agents/skills/analyze-task-efficiency/scripts/generate_efficiency_dashboard.py
 ```
+
+### Relational Database Schema & Reference:
+The metrics storage and analytical query interface are documented in detail under:
+- [Database Schema Reference](references/database_schema.md)
 
 ---
 
