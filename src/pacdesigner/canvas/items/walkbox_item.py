@@ -80,6 +80,7 @@ class WalkboxGraphicsItem(QGraphicsPolygonItem):
         self._on_vertices_changed: Callable[[list[tuple[float, float]]], None] = on_vertices_changed
         self._handles: list[VertexHandleItem] = []
         self._current_vertices: list[tuple[float, float]] = list(vertices)
+        self._updating_handles: bool = False
 
         self.setBrush(QBrush(QColor(0, 255, 128, 60)))  # Semi-transparent green
         self.setPen(QPen(QColor(0, 255, 128, 220), 2.0))
@@ -93,16 +94,30 @@ class WalkboxGraphicsItem(QGraphicsPolygonItem):
             vertices: New vertex coordinate pairs.
         """
         self._current_vertices = list(vertices)
+        poly = QPolygonF([QPointF(x, y) for x, y in vertices])
+        self.setPolygon(poly)
+
+        # In-flight tear-down guard: reuse handles if count matches
+        if len(self._handles) == len(vertices):
+            self._updating_handles = True
+            try:
+                for handle, (x, y) in zip(self._handles, vertices, strict=False):
+                    target_pt = QPointF(x, y)
+                    if handle.pos() != target_pt:
+                        handle.setPos(target_pt)
+            finally:
+                self._updating_handles = False
+            return
+
+        # If vertex count changed, cleanly remove and recreate handles
         for h in self._handles:
             sc = h.scene()
             if sc:
                 sc.removeItem(h)
         self._handles.clear()
 
-        poly = QPolygonF()
         for i, (x, y) in enumerate(vertices):
             pt = QPointF(x, y)
-            poly.append(pt)
             handle = VertexHandleItem(
                 index=i,
                 pos=pt,
@@ -111,11 +126,13 @@ class WalkboxGraphicsItem(QGraphicsPolygonItem):
             )
             self._handles.append(handle)
 
-        self.setPolygon(poly)
-
     def _handle_vertex_moved(self, *, index: int, new_pos: QPointF) -> None:
         """Update polygon when handle is moved."""
+        if self._updating_handles:
+            return
         if 0 <= index < len(self._current_vertices):
+            if self._current_vertices[index] == (new_pos.x(), new_pos.y()):
+                return
             self._current_vertices[index] = (new_pos.x(), new_pos.y())
             poly = QPolygonF([QPointF(x, y) for x, y in self._current_vertices])
             self.setPolygon(poly)
