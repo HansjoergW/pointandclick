@@ -9,12 +9,13 @@ from typing import Any
 
 from codebase_metrics import measure_git_commit_codebase, measure_working_tree_codebase
 from db_manager import DEFAULT_DB_PATH, EfficiencyDatabase
+from generate_efficiency_dashboard import generate_dashboard_html
 from log_parser import TranscriptAnalyzer
 from models import TaskEfficiencyReport
 
 
 class TableManager:
-    """Manages incremental task metrics indexing and markdown table generation."""
+    """Manages incremental task metrics indexing, markdown table generation, and dashboard sync."""
 
     def __init__(self, *, repo_root: Path, db_path: Path | None = None) -> None:
         """Initialize TableManager with repository root and SQLite database.
@@ -26,9 +27,11 @@ class TableManager:
         self.repo_root = repo_root
         self.reports_dir = repo_root / "docs" / "engineering" / "reports"
         self.table_path = self.reports_dir / "task_efficiency_table.md"
+        self.dashboard_path = self.reports_dir / "task_efficiency_dashboard.html"
         self.archive_dir = repo_root / "docs" / "engineering" / "tasks" / "archive"
 
         actual_db_path = db_path if db_path is not None else (repo_root / DEFAULT_DB_PATH)
+        self.db_path = actual_db_path
         self.db = EfficiencyDatabase(db_path=actual_db_path)
 
     def _resolve_task_frontmatter_metadata(self, *, task_id: str) -> tuple[str, str]:
@@ -235,7 +238,7 @@ class TableManager:
         return updated_count
 
     def render_markdown_table(self, *, index: dict[str, dict[str, Any]] | None = None) -> str:
-        """Render markdown table from SQLite and write to table_path.
+        """Render markdown table from SQLite, update HTML dashboard, and write to table_path.
 
         Args:
             index: Ignored for backwards compatibility; queries SQLite directly.
@@ -244,4 +247,12 @@ class TableManager:
             Rendered markdown string.
         """
         del index
-        return self.db.export_markdown_table(output_path=self.table_path)
+        rendered = self.db.export_markdown_table(output_path=self.table_path)
+        try:
+            generate_dashboard_html(
+                db_path=self.db_path,
+                out_html=self.dashboard_path,
+            )
+        except Exception as exc:  # noqa: BLE001
+            print(f"⚠️ Warning: Failed to regenerate dashboard HTML: {exc}")
+        return rendered
