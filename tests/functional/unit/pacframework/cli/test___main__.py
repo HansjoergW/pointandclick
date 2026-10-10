@@ -1,10 +1,11 @@
 import runpy
 
-import pacframework.cli.__main__  # ruff: ignore[unused-import]
+import pacframework.cli.__main__ as cli_pkg_main
 
 
 def test_cli_module_execution(monkeypatch: object) -> None:
     """Test that running the package module invokes main()."""
+    assert cli_pkg_main is not None
     called = False
 
     def fake_main() -> None:

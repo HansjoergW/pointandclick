@@ -46,12 +46,15 @@ This skill ensures that tasks are fully refined, designed, and frozen before the
   - If the task scope is excessively broad or bundles unrelated features/refactorings, recommend splitting it into separate focused tasks.
 - **Target File & Symbol Specificity:** Ensure Section I.3 lists concrete target file paths, symbol names, and test suites rather than vague descriptions, consulting `docs/product/architecture/code_index.json`, `docs/product/architecture/test_index.json`, and using `inspect_ast.py` to eliminate exploratory search overhead during coding. Tasks with vague target files must NOT be approved.
 
-### 6. Module Sizing & Proactive Decomposition Review (CDE-PYT-018 & CDE-TST-011)
+### 6. Module Sizing & Proactive Decomposition Review (CDE-PYT-018, CDE-TST-011, & CDE-PYT-021)
 - **Verify Line Counts & Table Presence:** Verify that the `Module Size Pre-Flight Check` table in Section I.3 is present and completely filled out for all target files—**explicitly including all test files** under `tests/` and `demo_game/tests/`.
 - **Hard Ceiling Enforcement:** All source modules under `src/` must remain $\le 400$ lines (`CDE-PYT-018`), and all test files under `tests/` must remain $\le 400$ lines (`CDE-TST-011`).
 - **Proactive Decomposition Gate:**
   - If any target file (source module OR test module) already reaches $\ge 200$ LOC, or the planned changes/test cases are substantial enough to push the file beyond $250$–$300$ LOC, the reviewer **must reject or return** the task for redesign unless Section I.3 explicitly decomposes the feature into new dedicated submodules (e.g., builders, sub-renderers, handlers, coordinators) or dedicated scenario test files (e.g. splitting into `test_<feature>_scenarios.py`).
   - Tasks that propose appending substantial test cases directly into existing test files already approaching or exceeding 200 LOC without a decomposition plan must NOT be approved.
+- **UI Method Decomposition Gate (CDE-PYT-021):**
+  - If the task touches UI / Qt components in `pacdesigner` or framework presentation, verify that Section I.3 explicitly specifies decomposed helper methods per concern for canvas redraws or inspectors (e.g. `_load_background_layer()`, `_update_walkbox_item()`) to prevent late Ruff complexity violations (`PLR0912`, `PLR0915`). Reject any task proposing monolithic redraw routines.
+
 
 ### 7. Present Review Results to User for Approval
 - Present findings, review summaries, and recommendations to the user strictly in **English** (regardless of the user's prompt language, in accordance with the project's language policy).

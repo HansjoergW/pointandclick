@@ -101,32 +101,41 @@ tests/functional/integration/game/views/test_gameplay_loop.py  # VIOLATION: demo
 ---
 
 
-## CDE-TST-004 Target Module Import Isolation in Unit Tests
-**Description:** A unit test in `tests/functional/unit/` must import and test its dedicated target module (or its direct dependencies/data models). It must not import unrelated high-level presentation or game-layer orchestrators unless that is the module under test.
+## CDE-TST-004 Target Module Import and Direct Invocation in Unit Tests
+**Description:** A unit test in `tests/functional/unit/` must import and directly invoke or instantiate its dedicated target module (or its direct dependencies/data models). It must not import unrelated high-level presentation or game-layer orchestrators unless that is the module under test. Furthermore, unit tests must actively reference imported target symbols in the test AST body; adding decorative imports solely to pass import checks causes `ruff check --fix` (executed during `run_qa.py` pre-checks) to automatically strip them as unused (`F401`), triggering compliance failure loops. If a test exercises behavior purely through a top-level facade (e.g. `cli` runner or `MainWindow`) without directly referencing the target unit, it is an integration test and must reside under `tests/functional/integration/`.
 
 ### Examples
 #### Good
 > [!TIP]
-> Unit test imports its corresponding module under test.
+> Unit test imports and directly invokes the target command/class under test.
 ```python
-# In tests/functional/unit/pacframework/core/scene/test_scene_manager.py
-from pacframework.core.scene.scene_manager import SceneManager
+# In tests/functional/unit/pacframework/cli/commands/test_preview.py
+from pacframework.cli.commands.preview import preview_cmd
+
+def test_preview_command(runner: CliRunner) -> None:
+    result = runner.invoke(preview_cmd, ["--help"])
+    assert result.exit_code == 0
 ```
 
 #### Bad
 > [!WARNING]
-> Unit test for a core module imports unrelated game main loop or UI components.
+> Unit test imports target symbol but only tests via parent facade; ruff --fix prunes the unused import and breaks compliance!
 ```python
-# In tests/functional/unit/pacframework/core/scene/test_inventory.py
-from game.main import PointAndClickGame  # ERROR: should be an integration test
+# In tests/functional/unit/pacframework/cli/commands/test_preview.py
+from pacframework.cli.commands.preview import preview_cmd  # VIOLATION: unused in test body!
+from pacframework.cli.main import cli
+
+def test_preview_command(runner: CliRunner) -> None:
+    result = runner.invoke(cli, ["preview", "--help"])  # preview_cmd is pruned by ruff!
 ```
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-TST-004-C-01 | Verify that unit tests import their corresponding target source module. | Test | `tests/compliance/code/test_test_structure.py::test_unit_tests_import_target_module` |
+| CDE-TST-004-C-01 | Verify that unit tests import and directly reference/invoke their corresponding target module. | Test | `tests/compliance/code/test_test_structure.py::test_unit_tests_import_target_module` |
 
 ---
+
 
 ## CDE-TST-005 Test Coverage Thresholds
 
