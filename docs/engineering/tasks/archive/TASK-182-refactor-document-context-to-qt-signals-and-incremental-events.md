@@ -2,7 +2,7 @@
 id: TASK-182
 title: refactor-document-context-to-qt-signals-and-incremental-events
 type: task
-status: in_progress
+status: COMPLETED
 task_type: REFACTORING
 description: "Task TASK-182: Refactor DocumentContext to inherit from QObject with native Qt Signals, add CDE-QT6-004/005 guidelines and compliance tests, and replace monolithic scene resets with granular incremental events."
 tags: [task, refactoring, pacdesigner, pyside6, signals, event-driven]
@@ -11,7 +11,7 @@ tags: [task, refactoring, pacdesigner, pyside6, signals, event-driven]
 # TASK-182: Refactor DocumentContext to Native Qt Signals and Incremental Events
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: [docs/product/requirements/](file:///c:/ieu/projects/pointAndClick/docs/product/requirements/)
@@ -21,7 +21,7 @@ tags: [task, refactoring, pacdesigner, pyside6, signals, event-driven]
     - [docs/engineering/guidelines/code/python_coding_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md)
     - [docs/engineering/guidelines/code/python_pyside6_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_pyside6_guideline.md)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `0b9c6be2-ca6f-42ea-a9ca-52cdee1e393e`
+  - **Conversation ID:** `323d19f3-22a8-4387-b785-6c1b671cc3ce`
   - **Design & Thought Log:** [TASK-182-thoughts.md](file:///c:/ieu/projects/pointAndClick/scratch/TASK-182-thoughts.md) (Optional)
   - **Execution Logs Archive:** [TASK-182-logs.zip](./TASK-182-logs.zip) (Created during archiving)
 
@@ -205,21 +205,34 @@ Modernize `DocumentContext` by replacing manual Python callback lists with nativ
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 6 user turns / 134 agent steps
+- **Phases (Tools & Turns):** Prep: 40 tools (5 user turns) | Impl: 83 tools (1 user turns)
+- **Orientation Overhead:** Impl Orient: 9 calls (before first code edit) | Prep Orient: 40 calls
+- **Total Tool Invocations:** 123
+- **Top Tools:** `view_file`: 49 (39.8%), `run_command`: 27 (22.0%), `replace_file_content`: 23 (18.7%), `schedule`: 10 (8.1%), `manage_task`: 6 (4.9%)
+- **Code Churn:** +459 / -143 lines (Net: +316, Total: 602 across 13 files)
+- **Read-to-Write Ratio:** 4.10 | **AST-to-View Ratio:** 0.00 | **Targeted Inspection Ratio:** 0.00
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots (>=4 views):**
+  - `scene_graphics_scene.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py`
+  - `scene_tree_model.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_model.py`
+  - `SKILL.md` (4 views): `c:/ieu/projects/pointAndClick/.agents/skills/pyside6-guide/SKILL.md`
+  - `main_window.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Frequent file inspection (5x on 'scene_graphics_scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'SKILL.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (49 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- Native Qt Signals and granular model notifications cleanly decoupled the canvas views, tree models, and property inspectors without requiring full scene resets or layout rebuilding.
+- Declaring nullable signal parameters as `Signal(object)` prevents PySide6 meta-object union type registration errors across C++ runtime boundaries.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-182-logs.zip` and place it in the same directory as this file.
