@@ -18096,5 +18096,129 @@
     "task_type": "FEATURE_IMPLEMENTATION",
     "commit_hash": "e27d1f4359f22b4524a2e0527f456f1f9d1b58cf",
     "commit_timestamp": "2026-10-09T14:53:31+02:00"
+  },
+  "TASK-179": {
+    "task_id": "TASK-179",
+    "total_steps": 195,
+    "user_turns": 6,
+    "planner_turns": 95,
+    "total_tool_calls": 82,
+    "tool_frequencies": {
+      "view_file": 29,
+      "run_command": 24,
+      "list_dir": 4,
+      "schedule": 6,
+      "grep_search": 4,
+      "write_to_file": 2,
+      "manage_task": 2,
+      "replace_file_content": 11
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-179-enforce-upfront-test-module-size-checks-and-graduate-ll-tsk-001.md",
+        "inspection_count": 4
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/lessons_learned.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-task/SKILL.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-162-scene-designer-phase1-fixes.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/workflow/task_workflow_guideline.md",
+        "inspection_count": 1
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/document/task_workflow_guideline.md",
+        "inspection_count": 1
+      }
+    ],
+    "failed_commands_count": 4,
+    "orientation_tool_calls_before_first_edit": 64,
+    "prep_tool_calls": 18,
+    "impl_tool_calls": 64,
+    "prep_user_turns": 2,
+    "impl_user_turns": 4,
+    "prep_orientation_calls": 18,
+    "impl_orientation_calls": 64,
+    "prep_failed_commands_count": 0,
+    "impl_failed_commands_count": 4,
+    "prep_failed_edits_count": 0,
+    "impl_failed_edits_count": 0,
+    "has_separate_prep_log": false,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "module_map_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "create-task": 3,
+      "review-task": 3,
+      "implement-task": 2,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_module_map.py": 1,
+      "update_code_index.py": 1,
+      "update_test_index.py": 1
+    },
+    "ast_inspection_count": 0,
+    "ast_to_view_ratio": 0.0,
+    "targeted_inspection_ratio": 0.0,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (4x on 'TASK-179-enforce-upfront-test-module-size-checks-and-graduate-ll-tsk-001.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (64 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+      "Extensive file inspections (29 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 202,
+    "lines_deleted": 120,
+    "net_lines_changed": 82,
+    "modified_files_count": 6,
+    "inspected_lines_count": 1724,
+    "read_to_write_ratio": 5.4,
+    "effort_to_churn_ratio": 25.5,
+    "re_edited_files_count": 2,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 173,
+      "src_lines": 19620,
+      "src_avg_lines_per_module": 113.4,
+      "test_files": 158,
+      "test_lines": 13585,
+      "test_avg_lines_per_module": 86.0,
+      "total_code_lines": 33205,
+      "test_to_code_ratio": 0.69
+    },
+    "task_title": "enforce-upfront-test-module-size-checks-and-graduate-ll-tsk-001",
+    "task_type": "HARNESS_OPTIMIZATION",
+    "commit_hash": "6eb65bc65027afa44c0c9268f717dbc447c68061",
+    "commit_timestamp": "2026-10-10T06:37:26+02:00"
   }
 }

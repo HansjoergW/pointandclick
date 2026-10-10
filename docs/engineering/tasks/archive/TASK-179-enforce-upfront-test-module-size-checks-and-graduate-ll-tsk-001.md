@@ -2,7 +2,7 @@
 id: TASK-179
 title: enforce-upfront-test-module-size-checks-and-graduate-ll-tsk-001
 type: task
-status: ready_to_implement
+status: validating
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-179: Enforce upfront test module size checks in task template and skills, and graduate LL-TSK-001."
 tags: [task, harness_optimization, module_size, lessons_learned, compliance]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, module_size, lessons_learned, compliance]
 # TASK-179: Enforce Upfront Test Module Size Checks and Graduate LL-TSK-001
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Guideline: [test_structure_guideline.md](../../../engineering/guidelines/code/test_structure_guideline.md) (Rule `CDE-TST-011`)
@@ -83,38 +83,64 @@ Address recurrent friction identified in `LL-TSK-001` (4 occurrences across task
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Documentation & Skills Changes
-- [ ] **Templates & Skills**
+- [x] **Templates & Skills**
   - [MODIFY] [task_template.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md)
   - [MODIFY] [create-task/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md)
   - [MODIFY] [review-task/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md)
-- [ ] **Lessons Learned**
+- [x] **Lessons Learned**
   - [MODIFY] [lessons_learned.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/lessons_learned.md)
 
 ### 3. Execution Log / Notes
-[Developer/Agent notes on any unexpected behavior, technical hurdles, or insights gained during coding]
+- Updated `task_template.md` Section I.3 to embed the mandatory `Module Size Pre-Flight Check` table for both source and test files.
+- Updated `create-task/SKILL.md` to instruct agents to measure and record line counts of target test files under `tests/` and `demo_game/tests/` into the pre-flight table.
+- Updated `review-task/SKILL.md` Step 6 to mandate verifying the presence of the pre-flight check table and enforcing the rejection/return of tasks adding tests to files approaching $\ge 200$ LOC without an upfront test split.
+- Updated `lessons_learned.md` graduating `LL-TSK-001` to `[GRADUATED]`, referencing TASK-179 and updated guidelines/skills.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Compliance Tests:** `poetry run pytest tests/compliance/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py --preflight`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Compliance Tests:** `poetry run pytest tests/compliance/` (All passed)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py --preflight` (Passed, 19.77s)
+- [x] **Full QA Suite:** `poetry run python run_qa.py` (Passed, 104.16s)
 
 ### 2. Compliance Check
-- [ ] Guideline rules `CDE-PYT-018` and `CDE-TST-011` remain strictly adhered to.
-- [ ] Frontmatter compliance passes for all task and guideline files.
+- [x] Guideline rules `CDE-PYT-018` and `CDE-TST-011` remain strictly adhered to.
+- [x] Frontmatter compliance passes for all task and guideline files.
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (104.16s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
@@ -122,21 +148,29 @@ Address recurrent friction identified in `LL-TSK-001` (4 occurrences across task
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 6 user turns / 95 agent steps
+- **Phases (Tools & Turns):** Prep: 18 tools (2 user turns) | Impl: 64 tools (4 user turns)
+- **Orientation Overhead:** Impl Orient: 64 calls (before first code edit) | Prep Orient: 18 calls
+- **Total Tool Invocations:** 82
+- **Top Tools:** `view_file`: 29 (35.4%), `run_command`: 24 (29.3%), `replace_file_content`: 11 (13.4%), `schedule`: 6 (7.3%), `list_dir`: 4 (4.9%)
+- **Code Churn:** +202 / -120 lines (Net: +82, Total: 322 across 6 files)
+- **Read-to-Write Ratio:** 5.40 | **AST-to-View Ratio:** 0.00 | **Targeted Inspection Ratio:** 0.00
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `TASK-179-enforce-upfront-test-module-size-checks-and-graduate-ll-tsk-001.md` (4 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-179-enforce-upfront-test-module-size-checks-and-graduate-ll-tsk-001.md`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (4x on 'TASK-179-enforce-upfront-test-module-size-checks-and-graduate-ll-tsk-001.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (64 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Extensive file inspections (29 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Upfront Pre-Flight Table Enforcement:** Embedding concrete markdown tables in canonical task templates (`task_template.md`) ensures that agents systematically check, measure, and record line counts of existing test modules before task review approval, avoiding late QA gate surprises under `CDE-TST-011`.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-179-logs.zip` and place it in the same directory as this file.
