@@ -137,17 +137,17 @@ Introduce a first-class Undo/Redo framework into `pacdesigner` using PySide6's `
 - [x] **Component: pacdesigner.inspector**
   - [x] [walkbox_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/walkbox_inspector.py)
   - [x] [hotspot_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot_inspector.py)
-- [ ] **Component: pacdesigner.app**
-  - [MODIFY] [main_window.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py)
+- [x] **Component: pacdesigner.app**
+  - [x] [main_window.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Compliance Tests**
   - [x] [test_pyside6_guidelines.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/code/test_pyside6_guidelines.py)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [x] [test_vertex_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_vertex_commands.py)
   - [x] [test_hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py)
   - [x] [test_vertex_drag_undo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_vertex_drag_undo.py)
-  - [ ] [test_main_window_undo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window_undo.py)
+  - [x] [test_main_window_undo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window_undo.py)
 
 ### 3. Execution Log / Notes
 - **WP0 Completed:**
@@ -170,6 +170,11 @@ Introduce a first-class Undo/Redo framework into `pacdesigner` using PySide6's `
   - Wired `SceneGraphicsScene` commit hooks converting Qt coordinates to game coordinates and pushing commands to `DocumentContext`.
   - Wired `HotspotInspector` and `WalkboxInspector` to push `UpdateHotspotPropertyCommand` and `MoveWalkboxVertexCommand` upon editing completion.
   - Added comprehensive test suite `test_vertex_drag_undo.py` and verified all 68 pacdesigner unit tests and preflight checks pass.
+- **WP4 Completed:**
+  - Added standard `Edit` menu to `MainWindow` with `Undo` and `Redo` actions created directly from `context.undo_stack`.
+  - Bound standard shortcuts (`Ctrl+Z` / `Ctrl+Y` via `QKeySequence.StandardKey.Undo` and `Redo`).
+  - Added unit test `test_main_window_undo.py` validating action lifecycle, enabling/disabling, and trigger behavior.
+  - Verified targeted test (`1 passed`), preflight checks (all passed).
 
 ---
 
