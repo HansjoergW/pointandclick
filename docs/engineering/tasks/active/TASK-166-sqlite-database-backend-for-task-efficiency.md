@@ -1,0 +1,271 @@
+---
+id: TASK-166
+title: SQLite Database Backend for Task Efficiency Index and Analytical Querying
+type: task
+status: in_progress
+task_type: HARNESS_OPTIMIZATION
+description: Implement a fast, relational SQLite storage backend for task efficiency metrics, enabling sub-millisecond analytical queries and eliminating the 600KB+ JSON monolith.
+tags: [task, sqlite, efficiency-index, analytics, harness-optimization, database]
+conversation_id: "98ad305a-e13e-40c4-8d79-59ba49bea3e6"
+references:
+  requirement: null
+  bug_report: null
+  adr: null
+---
+
+# TASK-166: SQLite Database Backend for Task Efficiency Index and Analytical Querying
+
+## metadata
+- **Status:** IN_PROGRESS
+- **Task Type:** HARNESS_OPTIMIZATION
+- **References:** 
+  - Requirement: None
+  - Bug Report: None
+  - ADR (Architecture Decision Record): None
+  - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
+- **Traceability & History (For Analysis):**
+  - **Conversation ID:** `98ad305a-e13e-40c4-8d79-59ba49bea3e6`
+  - **Design & Thought Log:** None
+  - **Execution Logs Archive:** [TASK-166-logs.zip](./TASK-166-logs.zip) (Created during archiving)
+
+## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
+- 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
+- 🔍 **AST- & Index-First Code Exploration:** Investigating, navigating, or inspecting symbol signatures, bodies, inheritance, and test mappings must strictly use AST inspection tools (`inspect-ast` / `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py`) and indices (`code_index.json`, `test_index.json`). Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited.
+- 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
+- 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
+
+---
+
+## I. WHAT (Definition & Scope)
+
+### 1. Goal
+The task efficiency reporting system currently stores all metrics, tool breakdowns, and file inspection records across 160+ tasks in a single JSON file (`docs/engineering/reports/task_efficiency_index.json`). At over 640 KB and 18,000+ lines, this monolithic JSON structure is inefficient to query, consumes heavy memory when running analyses, and suffers from git merge conflicts.
+
+The goal of this task is to introduce an indexed SQLite backend (`.agents/skills/analyze-task-efficiency/scripts/db_manager.py` writing to `build/task_efficiency.db` or `.cache/task_efficiency.db`) using Python's standard library `sqlite3`. 
+
+**Architectural Placement & Skill Encapsulation:**
+- **Skill-First Encapsulation:** The SQLite database initialization, schema DDL, indexing, migrations, and all database access/query methods MUST reside entirely inside the `analyze-task-efficiency` skill (`.agents/skills/analyze-task-efficiency/scripts/db_manager.py`). Core framework modules (`src/pacframework/`) must remain completely decoupled from task efficiency storage.
+- **Skill Documentation:** A dedicated markdown schema reference (`.agents/skills/analyze-task-efficiency/references/database_schema.md`) will document all tables, fields, relationships, and analytical query examples. The skill guide (`SKILL.md`) will be updated to document the database and its query commands.
+- **Reporting & Markdown Export:** The database will store relational tables (`tasks`, `tool_usage`, `file_inspections`, `codebase_snapshots`), provide instant analytical queries (hotspot detection, tool distribution by task type, regressions), and seamlessly export the human-readable Markdown summary table (`task_efficiency_table.md`) without requiring the monolithic JSON index.
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] Relational schema implemented using Python's standard `sqlite3`:
+  - `tasks`: Full metadata (id, title, type, commit hash/time), step/turn counts, churn metrics, and ratio indicators.
+  - `tool_usage`: (task_id, tool_name, call_count) with foreign key on tasks(task_id).
+  - `file_inspections`: (task_id, file_path, inspection_count) with foreign key on tasks(task_id).
+  - `codebase_snapshots`: (task_id, source_lines, test_lines, total_lines) with foreign key on tasks(task_id).
+- [ ] Sub-millisecond indexed queries: Primary keys and indices on `task_id`, `task_type`, `file_path`, and `tool_name`.
+- [ ] Incremental ingestion: Only parses new/modified `TASK-*-logs.zip` archives, updating SQLite records transactionally (WAL mode enabled).
+- [ ] Comprehensive data access layer: Encapsulated in `EfficiencyDatabase` within `.agents/skills/analyze-task-efficiency/scripts/db_manager.py`.
+- [ ] CLI query commands added to `analyze_task_efficiency.py`:
+  - E.g., `--query-hotspots` (top inspected files across tasks), `--query-tools` (aggregate tool usage by task type), `--summary`, `--bootstrap-db`.
+- [ ] Schema documentation artifact created at `.agents/skills/analyze-task-efficiency/references/database_schema.md` and linked in `SKILL.md`.
+- [ ] Automatic sync and export of `docs/engineering/reports/task_efficiency_table.md` directly from SQLite.
+- [ ] Database file path configured in non-tracked cache (`build/task_efficiency.db` or `.cache/`), with automatic bootstrap/rebuild capability from existing JSON / `docs/engineering/tasks/archive/`.
+- [ ] All new code strictly conforms to $\le 400$ LOC (`CDE-PYT-018` / `CDE-TST-011`) and passes `poetry run python run_qa.py`.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+- **Encapsulation & Skill Layout:**
+  ```text
+  .agents/skills/analyze-task-efficiency/
+  ├── SKILL.md                                  # Updated with DB query commands & references
+  ├── references/
+  │   └── database_schema.md                    # [NEW] Full Markdown schema reference & query guide
+  └── scripts/
+      ├── db_manager.py                         # [NEW] Schema DDL, EfficiencyDatabase access layer
+      ├── table_manager.py                      # [MODIFY] Delegates persistence to EfficiencyDatabase
+      ├── analyze_task_efficiency.py            # [MODIFY] Added CLI query flags
+      ├── models.py                             # Existing dataclass models
+      └── ...
+  ```
+
+- **Database Engine & Pragmas:**
+  - File: `.agents/skills/analyze-task-efficiency/scripts/db_manager.py`
+  - Engine: Python standard library `sqlite3` (no 3rd-party dependencies).
+  - Pragmas:
+    - `PRAGMA journal_mode = WAL;`
+    - `PRAGMA foreign_keys = ON;`
+    - `PRAGMA synchronous = NORMAL;`
+
+- **Relational Schema DDL (Frozen):**
+  ```sql
+  CREATE TABLE IF NOT EXISTS tasks (
+      task_id TEXT PRIMARY KEY,
+      task_title TEXT,
+      task_type TEXT,
+      commit_hash TEXT,
+      commit_timestamp TEXT,
+      total_steps INTEGER NOT NULL,
+      user_turns INTEGER NOT NULL,
+      planner_turns INTEGER NOT NULL,
+      total_tool_calls INTEGER NOT NULL,
+      failed_commands_count INTEGER NOT NULL,
+      failed_edits_count INTEGER NOT NULL,
+      orientation_tool_calls_before_first_edit INTEGER NOT NULL,
+      prep_tool_calls INTEGER NOT NULL DEFAULT 0,
+      impl_tool_calls INTEGER NOT NULL DEFAULT 0,
+      prep_user_turns INTEGER NOT NULL DEFAULT 0,
+      impl_user_turns INTEGER NOT NULL DEFAULT 0,
+      prep_orientation_calls INTEGER NOT NULL DEFAULT 0,
+      impl_orientation_calls INTEGER NOT NULL DEFAULT 0,
+      prep_failed_commands_count INTEGER NOT NULL DEFAULT 0,
+      impl_failed_commands_count INTEGER NOT NULL DEFAULT 0,
+      prep_failed_edits_count INTEGER NOT NULL DEFAULT 0,
+      impl_failed_edits_count INTEGER NOT NULL DEFAULT 0,
+      has_separate_prep_log INTEGER NOT NULL DEFAULT 0,
+      lines_added INTEGER NOT NULL DEFAULT 0,
+      lines_deleted INTEGER NOT NULL DEFAULT 0,
+      net_lines_changed INTEGER NOT NULL DEFAULT 0,
+      modified_files_count INTEGER NOT NULL DEFAULT 0,
+      inspected_lines_count INTEGER NOT NULL DEFAULT 0,
+      read_to_write_ratio REAL NOT NULL DEFAULT 0.0,
+      effort_to_churn_ratio REAL NOT NULL DEFAULT 0.0,
+      re_edited_files_count INTEGER NOT NULL DEFAULT 0,
+      code_index_inspections INTEGER NOT NULL DEFAULT 0,
+      test_index_inspections INTEGER NOT NULL DEFAULT 0,
+      module_map_inspections INTEGER NOT NULL DEFAULT 0,
+      ast_inspection_count INTEGER NOT NULL DEFAULT 0,
+      ast_to_view_ratio REAL NOT NULL DEFAULT 0.0,
+      targeted_inspection_ratio REAL NOT NULL DEFAULT 0.0,
+      models_used_json TEXT,
+      recommendations_json TEXT,
+      inspection_loops_json TEXT
+  );
+
+  CREATE TABLE IF NOT EXISTS tool_usage (
+      task_id TEXT NOT NULL,
+      tool_name TEXT NOT NULL,
+      call_count INTEGER NOT NULL,
+      PRIMARY KEY (task_id, tool_name),
+      FOREIGN KEY (task_id) REFERENCES tasks(task_id) ON DELETE CASCADE
+  );
+
+  CREATE TABLE IF NOT EXISTS file_inspections (
+      task_id TEXT NOT NULL,
+      file_path TEXT NOT NULL,
+      inspection_count INTEGER NOT NULL,
+      PRIMARY KEY (task_id, file_path),
+      FOREIGN KEY (task_id) REFERENCES tasks(task_id) ON DELETE CASCADE
+  );
+
+  CREATE TABLE IF NOT EXISTS codebase_snapshots (
+      task_id TEXT PRIMARY KEY,
+      source_lines INTEGER NOT NULL,
+      test_lines INTEGER NOT NULL,
+      total_lines INTEGER NOT NULL,
+      framework_lines INTEGER NOT NULL DEFAULT 0,
+      demo_lines INTEGER NOT NULL DEFAULT 0,
+      FOREIGN KEY (task_id) REFERENCES tasks(task_id) ON DELETE CASCADE
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_tasks_type ON tasks(task_type);
+  CREATE INDEX IF NOT EXISTS idx_file_inspections_path ON file_inspections(file_path);
+  CREATE INDEX IF NOT EXISTS idx_tool_usage_tool ON tool_usage(tool_name);
+  ```
+
+- **Canonical Path & Configuration:**
+  - Define `DEFAULT_DB_PATH = Path("build/task_efficiency.db")` in `db_manager.py`. All callers (`analyze_task_efficiency.py`, `table_manager.py`, `generate_efficiency_dashboard.py`) import and default to this canonical constant.
+  - The SQLite database file resides under `build/` (gitignored), ensuring no large binary artifacts enter git while allowing zero-friction regeneration via `--bootstrap-db` or normal task archiving.
+
+- **Refactoring & Logic Relocation into Skill:**
+  1. **SQL-Driven Dashboard Dataset (`EfficiencyDatabase.get_dashboard_dataset`):**
+     - Relocate data normalization, categorization (`classify_task_category`), LOC formatting, and chronological sorting from `generate_efficiency_dashboard.py` into `db_manager.py`.
+     - `generate_efficiency_dashboard.py` becomes a thin presentation generator that simply requests pre-shaped task records from `EfficiencyDatabase` and embeds them into the Chart.js HTML template.
+  2. **SQL-Driven Markdown Table Export (`EfficiencyDatabase.export_markdown_table`):**
+     - Replace regex-based in-memory sorting and manual JSON traversal in `table_manager.py` with SQL queries (`ORDER BY commit_timestamp DESC, task_id DESC`).
+     - Moves report rendering logic into `EfficiencyDatabase` or a dedicated export helper, reducing `table_manager.py` from 401 LOC down to ~250 LOC (`CDE-PYT-018`).
+  3. **Seamless Downstream Compatibility with `finalize-task`:**
+     - `TableManager.record_task_report(report=report)` maintains its existing method signature and transparently delegates upsert and export to `EfficiencyDatabase`.
+     - Existing workflow in `.agents/skills/finalize-task/scripts/finalize_task.py` continues to work out-of-the-box without requiring changes.
+
+- **Target Files & Symbol Contracts:**
+  - *Module Size Pre-Flight Check:*
+    - `table_manager.py`: Currently 401 LOC. Offloading JSON storage, regex sorting, and indexing into `db_manager.py` (~180 LOC) will shrink `table_manager.py` to ~250 LOC, resolving the 400 LOC ceiling constraint (`CDE-PYT-018`).
+    - `db_manager.py` (NEW): ~220 LOC (schema DDL, connection factory, upsert, analytical queries, markdown export).
+    - `generate_efficiency_dashboard.py`: Currently 1128 LOC (single standalone HTML generator). Modify data loading to read directly from `EfficiencyDatabase` without expanding module logic.
+    - `test_analyze_task_efficiency_db.py` (NEW): ~150 LOC.
+  - **WP1: SQLite Database Engine & Data Access Methods (`db_manager.py`)**
+    - File: `.agents/skills/analyze-task-efficiency/scripts/db_manager.py`
+    - Constant: `DEFAULT_DB_PATH: Path = Path("build/task_efficiency.db")`
+    - Class `EfficiencyDatabase`:
+      - `__init__(*, db_path: Path | None = None)`
+      - `init_schema() -> None`
+      - `upsert_task_report(*, report: TaskEfficiencyReport, codebase_size: dict[str, Any] | None = None, commit_hash: str | None = None, commit_timestamp: str | None = None, task_title: str | None = None, task_type: str | None = None) -> None`
+      - `get_task(*, task_id: str) -> dict[str, Any] | None`
+      - `get_all_tasks() -> list[dict[str, Any]]`
+      - `get_dashboard_dataset() -> list[dict[str, Any]]` (chronologically sorted records with precomputed churn/metrics for Chart.js)
+      - `query_top_inspected_files(*, limit: int = 20) -> list[tuple[str, int]]`
+      - `query_tool_distribution(*, task_type: str | None = None) -> dict[str, int]`
+      - `export_markdown_table(*, output_path: Path) -> None`
+  - **WP2: Documentation & Skill Guide**
+    - File: `.agents/skills/analyze-task-efficiency/references/database_schema.md`
+    - Documents table designs, schema rationale, relations, and common analytical query snippets.
+    - Update `.agents/skills/analyze-task-efficiency/SKILL.md` with database query commands and reference links.
+  - **WP3: Ingestion, Dashboard Visualization & Incremental Sync Integration**
+    - Update `table_manager.py` to use `EfficiencyDatabase` for storage instead of reading/writing `task_efficiency_index.json`.
+    - Update `generate_efficiency_dashboard.py` to source task records directly from `EfficiencyDatabase.get_dashboard_dataset()`.
+    - Provide `--bootstrap-db` command in `analyze_task_efficiency.py` to import existing JSON index or archive logs into SQLite.
+  - **WP4: Unit Tests & QA Gate**
+    - Add tests in `tests/skills/test_analyze_task_efficiency_db.py`.
+    - Run `poetry run python run_qa.py`.
+
+---
+
+## II. HOW (Implementation Log)
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked Guidelines.
+- [ ] The database schema and all access methods are completely self-contained in the `analyze-task-efficiency` skill.
+
+### 2. Implementation Checklist & Files Changed
+
+#### Documentation & Skill Reference
+- [x] [NEW] `.agents/skills/analyze-task-efficiency/references/database_schema.md`
+- [x] [MODIFY] `.agents/skills/analyze-task-efficiency/SKILL.md`
+
+#### Script & Database Changes
+- [ ] **Component: Task Efficiency Database Backend**
+  - [NEW] `.agents/skills/analyze-task-efficiency/scripts/db_manager.py`
+  - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/table_manager.py`
+  - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/generate_efficiency_dashboard.py`
+  - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
+
+#### Test Code Changes
+- [ ] **Unit Tests**
+  - [NEW] `tests/skills/test_analyze_task_efficiency_db.py`
+
+### 3. Execution Log / Notes
+- **WP2 (Documentation & Skill Guide):**
+  - Created `.agents/skills/analyze-task-efficiency/references/database_schema.md` defining all tables (`tasks`, `tool_usage`, `file_inspections`, `codebase_snapshots`), column definitions, constraints, indexes, and analytical query recipes.
+  - Updated `.agents/skills/analyze-task-efficiency/SKILL.md` with CLI query recipes and reference links.
+
+---
+
+## III. QA (Validation & Quality Gate)
+
+### 1. Automated Verification
+- [ ] **Targeted Tests:** `poetry run pytest tests/skills/test_analyze_task_efficiency_db.py`
+- [ ] **Sync Verification:** `poetry run python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --sync-table`
+- [ ] **Dashboard Verification:** `poetry run python .agents/skills/analyze-task-efficiency/scripts/generate_efficiency_dashboard.py` (verifies HTML generation directly from SQLite)
+- [ ] **Full QA Check:** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] All new files remain strictly $\le 400$ LOC.
+- [ ] Zero third-party database dependencies introduced (pure `sqlite3`).
+- [ ] Schema documentation exists under `.agents/skills/analyze-task-efficiency/references/database_schema.md`.
+
+### 3. Test & Verification Output
+*(To be populated during QA execution)*
+
+---
+
+## IV. Post-Implementation & Archiving
+- [ ] Zip the conversation log folder to `TASK-166-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+
