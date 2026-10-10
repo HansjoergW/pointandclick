@@ -1,8 +1,9 @@
-"""HotspotInspector providing field editors for hotspot attributes."""
+"""HotspotInspector providing field and polygon editors for hotspot attributes."""
 
 from PySide6.QtWidgets import (
     QDoubleSpinBox,
     QFormLayout,
+    QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -10,6 +11,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from pacdesigner.inspector.polygon_adapters import HotspotPolygonAdapter
+from pacdesigner.inspector.polygon_detail_widget import PolygonDetailWidget
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.geometry import Point
 
@@ -34,11 +37,11 @@ class HotspotInspector(QWidget):
         super().__init__(parent)
         self._hotspot_id: str = hotspot_id
         self._context: DocumentContext = context
+        self._adapter: HotspotPolygonAdapter = HotspotPolygonAdapter(hotspot_id=hotspot_id, context=context)
 
         self._layout = QVBoxLayout(self)
         self._form = QFormLayout()
         self._layout.addLayout(self._form)
-        self._layout.addStretch()
 
         self._id_label = QLabel(hotspot_id, self)
         self._form.addRow("Hotspot ID:", self._id_label)
@@ -66,7 +69,20 @@ class HotspotInspector(QWidget):
         walk_to_layout.addWidget(self._walk_y_spin)
         self._form.addRow("Walk To:", walk_to_widget)
 
+        # Polygon Boundary Detail Widget
+        self._polygon_group = QGroupBox("Polygon Boundary", self)
+        group_layout = QVBoxLayout(self._polygon_group)
+        self._polygon_detail = PolygonDetailWidget(adapter=self._adapter, parent=self._polygon_group)
+        group_layout.addWidget(self._polygon_detail)
+        self._layout.addWidget(self._polygon_group)
+
+        self._layout.addStretch()
         self.refresh()
+
+    @property
+    def polygon_detail(self) -> PolygonDetailWidget:
+        """Get embedded PolygonDetailWidget."""
+        return self._polygon_detail
 
     def refresh(self) -> None:
         """Reload form fields from active hotspot model."""
@@ -85,6 +101,8 @@ class HotspotInspector(QWidget):
             self._walk_y_spin.setValue(hs.walk_to.y)
         self._walk_x_spin.blockSignals(False)
         self._walk_y_spin.blockSignals(False)
+
+        self._polygon_detail.refresh()
 
     def _on_name_committed(self) -> None:
         """Dispatch name changes to DocumentContext via QUndoCommand."""

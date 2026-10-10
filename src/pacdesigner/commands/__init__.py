@@ -5,17 +5,25 @@ from pacdesigner.commands.hotspot_commands import (
     UpdateHotspotPropertyCommand,
 )
 from pacdesigner.commands.vertex_commands import (
+    DeleteVertexCommand,
+    InsertVertexCommand,
     MoveHotspotVertexCommand,
+    MoveMultipleVerticesCommand,
     MovePolygonCommand,
     MoveWalkboxVertexCommand,
+    ReorderVertexCommand,
 )
 
 __all__ = [
     "AddHotspotCommand",
     "BaseCommand",
+    "DeleteVertexCommand",
+    "InsertVertexCommand",
     "MoveHotspotVertexCommand",
+    "MoveMultipleVerticesCommand",
     "MovePolygonCommand",
     "MoveWalkboxVertexCommand",
     "RemoveHotspotCommand",
+    "ReorderVertexCommand",
     "UpdateHotspotPropertyCommand",
 ]

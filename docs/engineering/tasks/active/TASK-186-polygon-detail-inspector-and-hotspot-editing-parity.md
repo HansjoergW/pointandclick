@@ -106,12 +106,14 @@ Provide a universal, reusable `PolygonDetailWidget` in `pacdesigner.inspector` f
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: pacdesigner.inspector**
+- [x] **Component: pacdesigner.inspector**
+  - [NEW] [polygon_adapters.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/polygon_adapters.py) (PolygonAdapterProtocol, WalkboxPolygonAdapter, HotspotPolygonAdapter)
   - [NEW] [polygon_detail_widget.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/polygon_detail_widget.py)
   - [MODIFY] [walkbox_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/walkbox_inspector.py)
   - [MODIFY] [hotspot_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot_inspector.py)
-- [ ] **Component: pacdesigner.commands**
-  - [MODIFY] [vertex_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/vertex_commands.py)
+- [x] **Component: pacdesigner.commands**
+  - [MODIFY] [__init__.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/__init__.py)
+  - [MODIFY] [vertex_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/vertex_commands.py) (MoveMultipleVerticesCommand, InsertVertexCommand, DeleteVertexCommand, ReorderVertexCommand)
 - [ ] **Component: pacdesigner.canvas**
   - [MODIFY] [walkbox_item.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py)
   - [MODIFY] [hotspot_item.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py)
@@ -119,13 +121,14 @@ Provide a universal, reusable `PolygonDetailWidget` in `pacdesigner.inspector` f
   - [MODIFY] [select_tool.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/tools/select_tool.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [NEW] [test_polygon_detail_widget.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_polygon_detail_widget.py)
   - [MODIFY] [test_vertex_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_vertex_commands.py)
-  - [MODIFY] [test_select_tool.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/tools/test_select_tool.py)
+  - [ ] [MODIFY] [test_select_tool.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/tools/test_select_tool.py)
 
 ### 3. Execution Log / Notes
-*(To be filled during implementation)*
+- **WP1 Completed:** Implemented universal `PolygonDetailWidget` and `polygon_adapters.py` (`WalkboxPolygonAdapter`, `HotspotPolygonAdapter`). Extended `vertex_commands.py` with `MoveMultipleVerticesCommand`, `InsertVertexCommand`, `DeleteVertexCommand`, and `ReorderVertexCommand`. Refactored `WalkboxInspector` to embed `PolygonDetailWidget` and equipped `HotspotInspector` with full polygon editing capabilities. All WP1 unit tests pass cleanly, and `--preflight` static check passed with 0 errors.
+
 
 ---
 
