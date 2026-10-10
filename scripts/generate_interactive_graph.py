@@ -23,8 +23,8 @@ from pathlib import Path
 
 def generate_interactive_html(
     *,
-    source_root: Path = Path("src/pacframework"),
-    package_prefix: str = "pacframework.",
+    source_roots: tuple[Path, ...] = (Path("src/pacframework"), Path("src/pacdesigner")),
+    package_prefixes: tuple[str, ...] = ("pacframework.", "pacdesigner."),
     out_html: Path = Path("docs/product/architecture/dependency_graph.html"),
 ) -> None:
     """Analyze Python files and generate an interactive standalone HTML with Vis.js."""
@@ -41,16 +41,31 @@ def generate_interactive_html(
         "cli": "#ec4899",           # Pink
         "testing": "#6b7280",       # Gray
         "root": "#06b6d4",          # Cyan
+        "designer": "#a855f7",      # Violet/Purple
+        "canvas": "#8b5cf6",        # Indigo/Purple
+        "items": "#9333ea",         # Deep Purple
+        "tools": "#c084fc",         # Light Purple
+        "hierarchy": "#38bdf8",     # Sky Blue
+        "inspector": "#f97316",     # Orange
+        "preview": "#06b6d4",       # Teal
+        "state": "#14b8a6",         # Teal Green
+        "app": "#6366f1",           # Indigo
     }
 
-    py_files = sorted(source_root.rglob("*.py"))
+    py_files: list[Path] = []
+    for s_root in source_roots:
+        py_files.extend(sorted(s_root.rglob("*.py")))
 
     for py_file in py_files:
         if py_file.name == "__init__.py":
             continue
 
-        rel_path = py_file.relative_to(source_root.parent)
-        mod_name = rel_path.with_suffix("").as_posix().replace("/", ".")
+        if "src" in py_file.parts:
+            src_idx = py_file.parts.index("src")
+            mod_parts = py_file.parts[src_idx + 1 :]
+            mod_name = ".".join(mod_parts).replace(".py", "")
+        else:
+            mod_name = py_file.stem
         node_set.add(mod_name)
 
         try:
@@ -61,11 +76,11 @@ def generate_interactive_html(
         for node in ast.walk(tree):
             if isinstance(node, ast.ImportFrom) and node.module:
                 target = node.module
-                if target.startswith(package_prefix):
+                if any(target.startswith(pfx) for pfx in package_prefixes):
                     raw_edges.add((mod_name, target))
             elif isinstance(node, ast.Import):
                 for alias in node.names:
-                    if alias.name.startswith(package_prefix):
+                    if any(alias.name.startswith(pfx) for pfx in package_prefixes):
                         raw_edges.add((mod_name, alias.name))
 
     # Pre-calculate degrees and resolve edges
@@ -97,9 +112,19 @@ def generate_interactive_html(
 
     for mod in sorted(node_set):
         parts = mod.split(".")
-        group = parts[1] if len(parts) > 1 else "root"
-        short_name = mod.replace("pacframework.", "")
-        bg_color = color_palette.get(group, "#64748b")
+        is_designer = mod.startswith("pacdesigner.")
+        if is_designer:
+            group = parts[1] if len(parts) > 1 else "designer"
+            short_name = f"🎨 {mod.replace('pacdesigner.', '')}"
+            border_color = "#c084fc"
+            border_width = 2
+        else:
+            group = parts[1] if len(parts) > 1 else "root"
+            short_name = mod.replace("pacframework.", "")
+            border_color = "#1e293b"
+            border_width = 1
+
+        bg_color = color_palette.get(group, color_palette.get("designer", "#64748b"))
         is_leaf_only = (out_degree_map[mod] == 0 and in_degree_map[mod] > 0)
         is_root_only = (in_degree_map[mod] == 0 and out_degree_map[mod] > 0)
         is_hub_util = any(k in mod for k in hub_keywords)
@@ -116,9 +141,10 @@ def generate_interactive_html(
             "isRootOnly": is_root_only,
             "isHubUtil": is_hub_util,
             "hasBidirectional": has_bidirectional,
+            "borderWidth": border_width,
             "color": {
                 "background": bg_color,
-                "border": "#1e293b",
+                "border": border_color,
                 "highlight": {"background": "#ef4444", "border": "#b91c1c"},
             },
             "font": {"color": "#ffffff", "size": 13, "face": "Inter, system-ui, sans-serif"},
@@ -223,16 +249,35 @@ def generate_interactive_html(
         <div class="filter-group">
             <label><input type="checkbox" id="chk-hide-hubs"> Zentrale Utilities ausblenden (Events, Geometry, Models)</label>
         </div>
-        <span style="color: #475569;">|</span>
-        <span style="font-weight: 600; color: #cbd5e1;">Packages:</span>
+        <span id="hidden-counter" style="display: none;" class="hidden-badge">0 manuell ausgeblendet</span>
+    </div>
+
+    <div class="filter-bar" style="background: #111a28; border-bottom: 1px solid #1e293b; padding: 6px 16px;">
+        <span style="font-weight: 600; color: #10b981; min-width: 140px; display: inline-flex; align-items: center; gap: 6px;">
+            <span>📦 Framework:</span>
+        </span>
         <div class="filter-group">
             <label><input type="checkbox" class="pkg-filter" value="core" checked> Core</label>
             <label><input type="checkbox" class="pkg-filter" value="presentation" checked> Presentation</label>
             <label><input type="checkbox" class="pkg-filter" value="rendering" checked> Rendering</label>
             <label><input type="checkbox" class="pkg-filter" value="builder" checked> Builder</label>
             <label><input type="checkbox" class="pkg-filter" value="cli" checked> CLI</label>
+            <label><input type="checkbox" class="pkg-filter" value="testing" checked> Testing</label>
         </div>
-        <span id="hidden-counter" style="display: none;" class="hidden-badge">0 manuell ausgeblendet</span>
+    </div>
+
+    <div class="filter-bar" style="background: #14162e; border-bottom: 1px solid #2d264f; padding: 6px 16px;">
+        <span style="font-weight: 600; color: #c084fc; min-width: 140px; display: inline-flex; align-items: center; gap: 6px;">
+            <span>🎨 Designer:</span>
+        </span>
+        <div class="filter-group">
+            <label><input type="checkbox" class="pkg-filter" value="canvas" checked> Canvas & Tools</label>
+            <label><input type="checkbox" class="pkg-filter" value="inspector" checked> Inspector</label>
+            <label><input type="checkbox" class="pkg-filter" value="hierarchy" checked> Hierarchy</label>
+            <label><input type="checkbox" class="pkg-filter" value="state" checked> State & Model</label>
+            <label><input type="checkbox" class="pkg-filter" value="preview" checked> Preview</label>
+            <label><input type="checkbox" class="pkg-filter" value="app" checked> App Shell</label>
+        </div>
     </div>
 
     <div id="network"></div>
@@ -425,7 +470,10 @@ def generate_interactive_html(
             outEdges.forEach(e => {{
                 const li = document.createElement("li");
                 const isBidi = e.isBidirectional ? " <b style='color:#f87171'>[⇄ Zyklus]</b>" : "";
-                li.innerHTML = "➔ " + e.to.replace("pacframework.", "") + isBidi;
+                const cleanTo = e.to.startsWith("pacdesigner.") 
+                    ? "🎨 " + e.to.replace("pacdesigner.", "") 
+                    : e.to.replace("pacframework.", "");
+                li.innerHTML = "➔ " + cleanTo + isBidi;
                 li.style.cursor = "pointer";
                 li.onclick = () => {{
                     if (visibleNodes.get(e.to)) {{
@@ -438,7 +486,10 @@ def generate_interactive_html(
             inEdges.forEach(e => {{
                 const li = document.createElement("li");
                 const isBidi = e.isBidirectional ? " <b style='color:#f87171'>[⇄ Zyklus]</b>" : "";
-                li.innerHTML = "🠔 " + e.from.replace("pacframework.", "") + isBidi;
+                const cleanFrom = e.from.startsWith("pacdesigner.") 
+                    ? "🎨 " + e.from.replace("pacdesigner.", "") 
+                    : e.from.replace("pacframework.", "");
+                li.innerHTML = "🠔 " + cleanFrom + isBidi;
                 li.style.cursor = "pointer";
                 li.onclick = () => {{
                     if (visibleNodes.get(e.from)) {{

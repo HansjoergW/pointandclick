@@ -18729,5 +18729,132 @@
     "task_type": "REFACTORING",
     "commit_hash": "91d502e047015278432e16291724216c9f5e13c4",
     "commit_timestamp": "2026-10-10T09:11:22+02:00"
+  },
+  "TASK-184": {
+    "task_id": "TASK-184",
+    "total_steps": 341,
+    "user_turns": 10,
+    "planner_turns": 168,
+    "total_tool_calls": 156,
+    "tool_frequencies": {
+      "view_file": 67,
+      "run_command": 47,
+      "list_dir": 5,
+      "grep_search": 6,
+      "write_to_file": 2,
+      "replace_file_content": 19,
+      "manage_task": 10
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/scripts/generate_interactive_graph.py",
+        "inspection_count": 22
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_dependencies_graph.md",
+        "inspection_count": 6
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/scripts/generate_dependency_graph.py",
+        "inspection_count": 5
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/README.md",
+        "inspection_count": 4
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-184-document-pacdesigner-architecture-and-expand-pyside6-skill.md",
+        "inspection_count": 4
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/module_dependencies.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/pyside6-guide/SKILL.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-184-document-pacdesigner-architecture-and-expand-pyside6-skill.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/product/architecture/tools.md",
+        "inspection_count": 2
+      }
+    ],
+    "failed_commands_count": 1,
+    "orientation_tool_calls_before_first_edit": 117,
+    "prep_tool_calls": 39,
+    "impl_tool_calls": 117,
+    "prep_user_turns": 5,
+    "impl_user_turns": 5,
+    "prep_orientation_calls": 39,
+    "impl_orientation_calls": 117,
+    "prep_failed_commands_count": 0,
+    "impl_failed_commands_count": 1,
+    "prep_failed_edits_count": 0,
+    "impl_failed_edits_count": 0,
+    "has_separate_prep_log": false,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "module_map_inspections": 2,
+    "skill_consultations": {
+      "init-session": 1,
+      "review-task": 1,
+      "pyside6-guide": 3,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_module_map.py": 1,
+      "update_code_index.py": 1,
+      "update_test_index.py": 1,
+      "inspect_ast.py": 2
+    },
+    "ast_inspection_count": 2,
+    "ast_to_view_ratio": 0.03,
+    "targeted_inspection_ratio": 0.06,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (22x on 'generate_interactive_graph.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (6x on 'module_dependencies_graph.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (5x on 'generate_dependency_graph.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (4x on 'README.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (4x on 'TASK-184-document-pacdesigner-architecture-and-expand-pyside6-skill.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (117 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Extensive file inspections (67 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 664,
+    "lines_deleted": 499,
+    "net_lines_changed": 165,
+    "modified_files_count": 10,
+    "inspected_lines_count": 2998,
+    "read_to_write_ratio": 2.6,
+    "effort_to_churn_ratio": 13.4,
+    "re_edited_files_count": 5,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 179,
+      "src_lines": 20480,
+      "src_avg_lines_per_module": 114.4,
+      "test_files": 162,
+      "test_lines": 14292,
+      "test_avg_lines_per_module": 88.2,
+      "total_code_lines": 34772,
+      "test_to_code_ratio": 0.7
+    },
+    "task_title": "document-pacdesigner-architecture-and-expand-pyside6-skill",
+    "task_type": "HARNESS_OPTIMIZATION",
+    "commit_hash": "d11aaff54403fb3005ba4b16e00372f46c94017e",
+    "commit_timestamp": "2026-10-10T11:16:34+02:00"
   }
 }

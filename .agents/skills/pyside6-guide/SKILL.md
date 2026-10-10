@@ -29,4 +29,29 @@ This skill provides ground-truth guidance for writing PySide6 (Qt 6.10+) applica
    - **`CDE-QT6-006`**: Canvas tools / interaction modes must implement explicit `activate()` / `deactivate()` lifecycles, manage viewport cursor shapes cleanly, and isolate temporary drawing previews from persistent state.
    - **Slot Adapters & Zero-Positional Args (`LL-IMP-007` / `COD-PYT-004`)**: Define multi-argument receiver slots as keyword-only (`*, param: type`) and connect Qt signals via lambda adapters (`signal.connect(lambda val: self._slot(param=val))`).
 
+## Coordinate System Mapping (Arcade vs. Qt)
+- **Arcade / Game Space:** Bottom-left origin `(0, 0)`, Y axis points **UP**.
+- **Qt GraphicsView Space:** Top-left origin `(0, 0)`, Y axis points **DOWN**.
+- **Transformation Formulae:**
+  ```python
+  def to_qt_coords(x: float, y: float, scene_height: float) -> tuple[float, float]:
+      """Convert Arcade bottom-left game coords to Qt top-left canvas coords."""
+      return (x, scene_height - y)
 
+  def to_game_coords(x: float, y: float, scene_height: float) -> tuple[float, float]:
+      """Convert Qt top-left canvas coords to Arcade bottom-left game coords."""
+      return (x, scene_height - y)
+  ```
+- **Origin Invariant:** Always anchor interactive `QGraphicsItem` instances at `(0, 0)` in scene space (`CDE-QT6-002`) and compute polygon/vertex coordinates in absolute scene coordinates.
+
+## Headless Testing Patterns (`pytest-qt`)
+- **Fixtures:** Always use `qapp` and `qtbot` fixtures from `pytest-qt` in tests under `tests/functional/unit/pacdesigner/`.
+- **Headless Environment:** Ensure tests run cleanly in headless CI without display errors (`QT_QPA_PLATFORM=offscreen`).
+- **Modal Dialog Mocking (`LL-IMP-003`):**
+  - Never call blocking modal `exec()` methods (like `QFileDialog.getOpenFileName`, `QMessageBox.warning`, or `QDialog.exec()`) directly in automated test paths.
+  - Mock native dialogs using `unittest.mock.patch.object` returning predictable responses (e.g. `mock_box.warning.return_value = QMessageBox.StandardButton.Ok`).
+- **Signal Verification:** Use `qtbot.waitSignal()` or `with qtbot.waitSignals([...]):` to assert asynchronous Qt signal emission deterministically.
+
+## Teardown & Memory Safety
+- **Signal Callback Re-entrancy:** Never delete (`deleteLater()`), remove from layout, or destroy widgets/items directly from inside their own signal callbacks or while an event loop cycle is active.
+- **Block Signals During Programmatic Updates:** When updating forms/inspectors from model events, wrap assignments with `widget.blockSignals(True)` / `widget.blockSignals(False)` to avoid firing unintended feedback loops (`CDE-QT6-001`).

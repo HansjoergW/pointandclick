@@ -20,6 +20,15 @@ graph TD
         GameMain["main.py (GameWindow)"]
     end
 
+    subgraph Designer_Tooling ["Scene Designer Tooling (src/pacdesigner/)"]
+        DesignerApp["app (MainWindow, LayoutManager)"]
+        DesignerState["state (DocumentContext, SceneIO)"]
+        DesignerCanvas["canvas (CanvasView, GraphicsScene, Items, Tools)"]
+        DesignerHierarchy["hierarchy (SceneTreeModel, SceneTreeView)"]
+        DesignerInspector["inspector (InspectorPanel, Property Inspectors)"]
+        DesignerPreview["preview (SubprocessPreviewRunner)"]
+    end
+
     subgraph Framework_Layer ["Point & Click Framework (src/pacframework/)"]
         CLIMod["cli (Click CLI & commands)"]
         BuilderMod["builder (GameEnvironmentBuilder)"]
@@ -40,7 +49,6 @@ graph TD
         ExceptionsMod["exceptions (Custom Engine Errors)"]
         JsonMod["json (SceneLoader, models)"]
         CoreConfig["core.config (PACGameConfig)"]
-        EditorMod["editor (SceneEditorView, Gizmos, Canvas, State)"]
     end
 
     %% Dependencies
@@ -53,8 +61,18 @@ graph TD
     CLIMod --> CoreConfig
     CLIMod --> SceneMod
     CLIMod --> ViewsMod
-    CLIMod --> EditorMod
-    EditorMod --> SceneMod
+    
+    %% Designer Tooling Dependencies
+    DesignerApp --> DesignerState
+    DesignerApp --> DesignerCanvas
+    DesignerApp --> DesignerHierarchy
+    DesignerApp --> DesignerInspector
+    DesignerApp --> DesignerPreview
+    DesignerState --> SceneMod
+    DesignerState --> JsonMod
+    DesignerCanvas --> NavMod
+    DesignerPreview --> CLIMod
+
     ViewsMod --> ContextMod
     ViewsMod --> CoordMod
     ViewsMod --> HUDCtrlMod
@@ -81,7 +99,9 @@ graph TD
     %% Styling
     classDef game fill:#1f77b4,stroke:#fff,stroke-width:2px,color:#fff;
     classDef framework fill:#2ca02c,stroke:#fff,stroke-width:2px,color:#fff;
+    classDef designer fill:#9333ea,stroke:#fff,stroke-width:2px,color:#fff;
     class GameMain game;
+    class DesignerApp,DesignerState,DesignerCanvas,DesignerHierarchy,DesignerInspector,DesignerPreview designer;
     class CLIMod,SceneMod,UIMod,NavMod,NarrativeMod,AnimMod,AudioMod,ExceptionsMod,JsonMod,ViewsMod,CoordMod,CmdMod,EventMod framework;
 ```
 

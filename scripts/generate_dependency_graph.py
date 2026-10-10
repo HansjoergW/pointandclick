@@ -8,16 +8,16 @@ from pathlib import Path
 
 def generate_mermaid_graph(
     *,
-    source_root: Path = Path("src/pacframework"),
-    package_prefix: str = "pacframework.",
+    source_roots: tuple[Path, ...] = (Path("src/pacframework"), Path("src/pacdesigner")),
+    package_prefixes: tuple[str, ...] = ("pacframework.", "pacdesigner."),
     include_init: bool = False,
     group_by_subpackage: bool = True,
 ) -> str:
-    """Analyze Python files in source_root and build a Mermaid flowchart.
+    """Analyze Python files in source_roots and build a Mermaid flowchart.
 
     Args:
-        source_root: Path to the root directory containing source code.
-        package_prefix: Prefix to identify internal project imports.
+        source_roots: Paths to the root directories containing source code.
+        package_prefixes: Prefixes to identify internal project imports.
         include_init: Whether to include __init__.py files in the graph.
         group_by_subpackage: Whether to cluster modules into Mermaid subgraphs by top package.
 
@@ -28,14 +28,20 @@ def generate_mermaid_graph(
     modules: set[str] = set()
 
     # Find all python files
-    py_files = sorted(source_root.rglob("*.py"))
+    py_files: list[Path] = []
+    for s_root in source_roots:
+        py_files.extend(sorted(s_root.rglob("*.py")))
 
     for py_file in py_files:
         if not include_init and py_file.name == "__init__.py":
             continue
 
-        rel_path = py_file.relative_to(source_root.parent)
-        mod_name = rel_path.with_suffix("").as_posix().replace("/", ".")
+        if "src" in py_file.parts:
+            src_idx = py_file.parts.index("src")
+            mod_parts = py_file.parts[src_idx + 1 :]
+            mod_name = ".".join(mod_parts).replace(".py", "")
+        else:
+            mod_name = py_file.stem
         modules.add(mod_name)
 
         try:
@@ -46,12 +52,11 @@ def generate_mermaid_graph(
         for node in ast.walk(tree):
             if isinstance(node, ast.ImportFrom) and node.module:
                 target = node.module
-                if target.startswith(package_prefix):
-                    # Check if target is a module or submodule
+                if any(target.startswith(pfx) for pfx in package_prefixes):
                     edges.add((mod_name, target))
             elif isinstance(node, ast.Import):
                 for alias in node.names:
-                    if alias.name.startswith(package_prefix):
+                    if any(alias.name.startswith(pfx) for pfx in package_prefixes):
                         edges.add((mod_name, alias.name))
 
     lines: list[str] = ["```mermaid", "graph TD"]
@@ -60,18 +65,24 @@ def generate_mermaid_graph(
     def node_id(name: str) -> str:
         return name.replace(".", "_")
 
-    # Optional: group by subpackage (e.g. core, presentation, builder, cli)
+    # Optional: group by subpackage (e.g. core, presentation, builder, cli, pacdesigner)
     if group_by_subpackage:
         groups: dict[str, list[str]] = {}
         for mod in sorted(modules):
             parts = mod.split(".")
-            group_name = parts[1] if len(parts) > 1 else "root"
+            if mod.startswith("pacdesigner."):
+                group_name = f"designer_{parts[1]}" if len(parts) > 1 else "designer"
+            else:
+                group_name = parts[1] if len(parts) > 1 else "root"
             groups.setdefault(group_name, []).append(mod)
 
         for group, group_mods in sorted(groups.items()):
             lines.append(f"    subgraph {group.upper()} [{group}]")
             for mod in group_mods:
-                short_label = mod.replace("pacframework.", "")
+                if mod.startswith("pacdesigner."):
+                    short_label = f"🎨 {mod.replace('pacdesigner.', '')}"
+                else:
+                    short_label = mod.replace("pacframework.", "")
                 lines.append(f'        {node_id(mod)}["{short_label}"]')
             lines.append("    end")
 
@@ -95,11 +106,11 @@ id: ARC-MODULE-DEPENDENCIES-GRAPH
 title: Module Dependencies Graph
 type: architecture
 status: draft
-description: Complete automatically generated module dependency graph across pacframework source code.
+description: Complete automatically generated module dependency graph across pacframework and pacdesigner source code.
 tags: [architecture, module, dependencies, graph, mermaid]
 ---
 
-# Module Dependency Graph (pacframework)
+# Module Dependency Graph (pacframework & pacdesigner)
 
 """
     full_doc = f"{frontmatter}{graph_content}\n"
