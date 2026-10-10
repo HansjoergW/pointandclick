@@ -330,6 +330,10 @@ class TranscriptAnalyzer:
         r"status:\s*in_progress",
         re.IGNORECASE,
     )
+    GIT_COMMIT_PATTERN: ClassVar[Pattern[str]] = re.compile(
+        r"\bgit\s+commit\b",
+        re.IGNORECASE,
+    )
 
     def _parse_transcript_lines(
         self,
@@ -402,7 +406,9 @@ class TranscriptAnalyzer:
         total_lines_deleted = 0
         total_inspected_lines = 0
         failed_edits_count = 0
-        file_edit_turns: defaultdict[str, set[int]] = defaultdict(set)
+        all_edited_files: set[str] = set()
+        current_window_file_edits: defaultdict[str, set[int]] = defaultdict(set)
+        re_edited_files_set: set[str] = set()
 
         last_view_target: tuple[str, Any, Any] | None = None
         consecutive_view_count = 0
@@ -491,7 +497,8 @@ class TranscriptAnalyzer:
                         value=call_args.get("TargetFile") or call_args.get("AbsolutePath") or ""
                     )
                     if target_file:
-                        file_edit_turns[target_file].add(planner_turns)
+                        all_edited_files.add(target_file)
+                        current_window_file_edits[target_file].add(planner_turns)
 
                     added, deleted = self._extract_edit_churn(call_name=call_name, call_args=call_args)
                     total_lines_added += added
@@ -527,6 +534,14 @@ class TranscriptAnalyzer:
                         last_view_target = current_target
                         consecutive_view_count = 1
 
+                elif call_name == "run_command" and not is_failed_cmd and step_status != "ERROR":
+                    cmd_line = clean_arg_value(value=call_args.get("CommandLine", ""))
+                    if self.GIT_COMMIT_PATTERN.search(cmd_line):
+                        for f_path, turns in current_window_file_edits.items():
+                            if len(turns) >= 2:
+                                re_edited_files_set.add(f_path)
+                        current_window_file_edits.clear()
+
             first_impl_edit_encountered, added_prep, added_impl, added_impl_ori = self._process_tool_calls(
                 tool_calls=tool_calls,
                 tool_counter=tool_counter,
@@ -542,8 +557,12 @@ class TranscriptAnalyzer:
             if not in_implementation:
                 prep_orientation_calls += added_prep
 
-        modified_files_count = len(file_edit_turns)
-        re_edited_files_count = sum(1 for turns in file_edit_turns.values() if len(turns) >= 2)
+        for f_path, turns in current_window_file_edits.items():
+            if len(turns) >= 2:
+                re_edited_files_set.add(f_path)
+
+        modified_files_count = len(all_edited_files)
+        re_edited_files_count = len(re_edited_files_set)
 
         return (
             total_steps,
