@@ -2,7 +2,7 @@
 id: TASK-181
 title: fix-scene-designer-usability-and-editor-bugs
 type: task
-status: in_progress
+status: COMPLETED
 task_type: BUG_FIX
 description: "Task TASK-181: Fix critical usability and editor bugs in pacdesigner including vertex handle jumping, missing hotspot vertex editing, and inspector spinner crash."
 tags: [task, bug_fix, pacdesigner, pyside6, canvas, inspector]
@@ -11,7 +11,7 @@ tags: [task, bug_fix, pacdesigner, pyside6, canvas, inspector]
 # TASK-181: Fix Scene Designer Usability and Editor Bugs
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [docs/product/requirements/](file:///c:/ieu/projects/pointAndClick/docs/product/requirements/)
@@ -21,7 +21,7 @@ tags: [task, bug_fix, pacdesigner, pyside6, canvas, inspector]
     - [docs/engineering/guidelines/code/python_coding_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md)
     - [docs/engineering/guidelines/code/python_pyside6_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_pyside6_guideline.md)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `0b9c6be2-ca6f-42ea-a9ca-52cdee1e393e`
+  - **Conversation ID:** `48d6da7d-480c-4066-bc9c-1ca32ae7b9f8`
   - **Design & Thought Log:** [TASK-181-thoughts.md](file:///c:/ieu/projects/pointAndClick/scratch/TASK-181-thoughts.md) (Optional)
   - **Execution Logs Archive:** [TASK-181-logs.zip](./TASK-181-logs.zip) (Created during archiving)
 
@@ -181,21 +181,35 @@ Fix three critical usability and stability defects in `pacdesigner` identified d
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 7 user turns / 179 agent steps
+- **Phases (Tools & Turns):** Prep: 52 tools (5 user turns) | Impl: 105 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 13 calls (before first code edit) | Prep Orient: 52 calls
+- **Total Tool Invocations:** 157
+- **Top Tools:** `run_command`: 62 (39.5%), `view_file`: 59 (37.6%), `replace_file_content`: 25 (15.9%), `list_dir`: 6 (3.8%), `write_to_file`: 3 (1.9%)
+- **Code Churn:** +732 / -476 lines (Net: +256, Total: 1208 across 13 files)
+- **Read-to-Write Ratio:** 2.20 | **AST-to-View Ratio:** 0.03 | **Targeted Inspection Ratio:** 0.03
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots (>=4 views):**
+  - `walkbox_item.py` (9 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py`
+  - `test_scene_canvas_view.py` (6 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
+  - `hotspot_item.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Frequent file inspection (9x on 'walkbox_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'test_scene_canvas_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'hotspot_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (8 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (59 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Formalized PySide6 Invariant Guideline (CDE-QT6):** In-place form inspector updates with signal blocking prevent fatal C++ widget deletions, and maintaining item origin at scene (0, 0) eliminates coordinate compounding drift.
+- **In-Flight GraphicsItem Tear-Down Guards:** When models synchronize, checking existing handle count and updating `setPos()` prevents mouse-drag gesture interruptions and infinite signal recursion.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-181-logs.zip` and place it in the same directory as this file.

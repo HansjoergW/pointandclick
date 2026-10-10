@@ -18345,5 +18345,135 @@
     "task_type": "HARNESS_OPTIMIZATION",
     "commit_hash": "a602b08151529ecf709c69506da6827f71713098",
     "commit_timestamp": "2026-10-10T07:00:59+02:00"
+  },
+  "TASK-181": {
+    "task_id": "TASK-181",
+    "total_steps": 362,
+    "user_turns": 7,
+    "planner_turns": 179,
+    "total_tool_calls": 157,
+    "tool_frequencies": {
+      "view_file": 59,
+      "run_command": 62,
+      "list_dir": 6,
+      "replace_file_content": 25,
+      "grep_search": 1,
+      "write_to_file": 3,
+      "git_status": 1
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py",
+        "inspection_count": 9
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py",
+        "inspection_count": 6
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py",
+        "inspection_count": 5
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-181-fix-scene-designer-usability-and-editor-bugs.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-181-fix-scene-designer-usability-and-editor-bugs.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/notes.txt",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/walkbox_inspector.py",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot_inspector.py",
+        "inspection_count": 2
+      }
+    ],
+    "failed_commands_count": 8,
+    "orientation_tool_calls_before_first_edit": 13,
+    "prep_tool_calls": 52,
+    "impl_tool_calls": 105,
+    "prep_user_turns": 5,
+    "impl_user_turns": 2,
+    "prep_orientation_calls": 52,
+    "impl_orientation_calls": 13,
+    "prep_failed_commands_count": 3,
+    "impl_failed_commands_count": 5,
+    "prep_failed_edits_count": 0,
+    "impl_failed_edits_count": 0,
+    "has_separate_prep_log": false,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "module_map_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "review-task": 3,
+      "pyside6-guide": 2,
+      "create-guideline-rule": 1,
+      "create-compliance-test": 1,
+      "create-task": 2,
+      "implement-task": 1,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_module_map.py": 1,
+      "update_code_index.py": 1,
+      "update_test_index.py": 1,
+      "inspect_ast.py": 2
+    },
+    "ast_inspection_count": 2,
+    "ast_to_view_ratio": 0.03,
+    "targeted_inspection_ratio": 0.03,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (9x on 'walkbox_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (6x on 'test_scene_canvas_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (5x on 'hotspot_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Multiple failed commands detected (8 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+      "Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Extensive file inspections (59 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 732,
+    "lines_deleted": 476,
+    "net_lines_changed": 256,
+    "modified_files_count": 13,
+    "inspected_lines_count": 2685,
+    "read_to_write_ratio": 2.2,
+    "effort_to_churn_ratio": 13.0,
+    "re_edited_files_count": 7,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 173,
+      "src_lines": 19704,
+      "src_avg_lines_per_module": 113.9,
+      "test_files": 158,
+      "test_lines": 13685,
+      "test_avg_lines_per_module": 86.6,
+      "total_code_lines": 33389,
+      "test_to_code_ratio": 0.69
+    },
+    "task_title": "fix-scene-designer-usability-and-editor-bugs",
+    "task_type": "BUG_FIX",
+    "commit_hash": "9a22fd1d916b53f89a5e780b71fe06e2b4fc21d0",
+    "commit_timestamp": "2026-10-10T07:51:13+02:00"
   }
 }
