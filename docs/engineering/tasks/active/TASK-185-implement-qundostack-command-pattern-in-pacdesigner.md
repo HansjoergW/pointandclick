@@ -176,21 +176,52 @@ Introduce a first-class Undo/Redo framework into `pacdesigner` using PySide6's `
   - Added unit test `test_main_window_undo.py` validating action lifecycle, enabling/disabling, and trigger behavior.
   - Verified targeted test (`1 passed`), preflight checks (all passed).
 
+- **WP5 Completed:**
+  - Added Section 6 "Undo / Redo Command Architecture" to `docs/product/architecture/subsystems/scene_designer.md` with Mermaid diagram and component explanations.
+  - Refactored canvas item unit tests into `test_walkbox_item.py` and `test_hotspot_item.py` conforming to `CDE-TST-001` bi-directional directory mirroring.
+  - Updated `pyproject.toml` keyword-only calls allowed methods (`createUndoAction`, `createRedoAction`, `push`, `isValid`, and canvas commit callbacks).
+  - Fixed Mermaid diagram parse error by quoting label text with parentheses.
+  - Executed full QA verification suite (`poetry run python run_qa.py`), passing all 12 quality checks.
+
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/` (70 passed)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (ALL PASSED)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] QUndoCommand guidelines (`CDE-QT6-007`) and discrete gesture commit rules verified.
 
 ### 3. Test & Verification Output
 ```bash
-# Terminal output will be pasted here upon task completion
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (98.02s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

@@ -177,7 +177,8 @@ pyside6_qt = [
     "createIndex", "hasIndex", "blockSignals", "itemChange", "removeItem",
     "cb", "selectionChanged", "showMessage", "insertRow", "setItem", "item",
     "Signal", "start", "waitForFinished", "getOpenFileName", "getSaveFileName",
-    "getExistingDirectory", "findData", "findText", "cellWidget", "mapToScene", "itemAt"
+    "getExistingDirectory", "findData", "findText", "cellWidget", "mapToScene", "itemAt",
+    "createUndoAction", "createRedoAction", "push", "isValid"
 ]
 
 arcade_and_framework = [
@@ -189,7 +190,7 @@ arcade_and_framework = [
     "on_mouse_press", "on_mouse_release", "on_mouse_motion", "on_key_press", "on_resize", "event",
     "set_handler", "on_save_slot", "on_load_slot", "set_caption",
     "_on_node_selected", "_on_selected", "_on_polygon_changed",
-    "_on_moved", "_on_vertices_changed"
+    "_on_moved", "_on_vertices_changed", "_on_committed", "_on_vertex_committed", "_on_polygon_committed"
 ]
 
 [tool.compliance.parameter_encapsulation]

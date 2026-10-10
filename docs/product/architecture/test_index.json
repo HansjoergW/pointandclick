@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-10T09:29:02.023368+00:00",
+  "generated_at": "2026-10-10T10:17:20.418173+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -321,17 +321,19 @@
     "tests/compliance/code/test_pyside6_guidelines.py": {
       "summary": "Compliance tests for PySide6 desktop guidelines (CDE-QT6).",
       "category": "compliance",
-      "hash": "sha256:8170c2bd106fe431fe960c676843d3c31830c6e855fea9d62f67d191170acabb",
+      "hash": "sha256:7c05fd873efaf860ab1b0ba3c06ecf99724986b82d902d3a5371309333b66a9a",
       "compliance_rules": [
         "CDE-QT6-001-C-01",
         "CDE-QT6-002-C-01",
         "CDE-QT6-003-C-01",
         "CDE-QT6-004-C-01",
-        "CDE-QT6-005-C-01"
+        "CDE-QT6-005-C-01",
+        "CDE-QT6-007-C-01"
       ],
       "test_cases": [
         "test_interactive_items_coordinate_origin_discipline",
         "test_interactive_items_handle_in_flight_tear_down_guard",
+        "test_qundo_command_classes_inherit_and_implement_methods",
         "test_state_managers_use_signals_over_callback_lists",
         "test_tree_models_do_not_call_reset_model_in_fine_grained_updates",
         "test_walkbox_inspector_in_place_updates"
@@ -627,6 +629,15 @@
         "test_pacdesigner_main_cli"
       ]
     },
+    "tests/functional/unit/pacdesigner/app/test_main_window_undo.py": {
+      "summary": "Unit tests for Undo/Redo integration in MainWindow.",
+      "category": "unit",
+      "hash": "sha256:bc52343dc02ff0a950da8a83bf652134e43cabac9ccd0071623f176d6e409a1a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_main_window_edit_menu_actions"
+      ]
+    },
     "tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py": {
       "summary": "Unit tests for PreviewActionsCoordinator.",
       "category": "unit",
@@ -643,19 +654,21 @@
     "tests/functional/unit/pacdesigner/canvas/items/test_hotspot_item.py": {
       "summary": "Unit tests for HotspotGraphicsItem.",
       "category": "unit",
-      "hash": "sha256:d6703a42916ae6abe49b47dfe12cb08b8cdf24bbfeaba7509cba686987da47c1",
+      "hash": "sha256:c2882f5a43ac39dc99027197afe47f898ee7c4807929f004b99d15b6b52f6791",
       "compliance_rules": [],
       "test_cases": [
+        "test_hotspot_graphics_item_discrete_commit",
         "test_hotspot_graphics_item_interaction"
       ]
     },
     "tests/functional/unit/pacdesigner/canvas/items/test_walkbox_item.py": {
       "summary": "Unit tests for WalkboxGraphicsItem and VertexHandleItem.",
       "category": "unit",
-      "hash": "sha256:647128e52ea94586ec4682d6d255924c3263029529db8fc679e8aa69681d7ca5",
+      "hash": "sha256:2a69a7c4529b4450c86ea99c01dec7e61d28e8dc15a92f9bdea048289353c0fe",
       "compliance_rules": [],
       "test_cases": [
-        "test_walkbox_graphics_item_handles"
+        "test_walkbox_graphics_item_handles",
+        "test_walkbox_vertex_handle_discrete_commit"
       ]
     },
     "tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py": {
@@ -714,6 +727,28 @@
         "test_add_vertex_tool_inserts_point_on_walkbox"
       ]
     },
+    "tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py": {
+      "summary": "Tests for pacdesigner hotspot property and entity commands.",
+      "category": "unit",
+      "hash": "sha256:df8c971e69d97b8818267c143899919b4464719b6e7b1af79621f5949b2deec6",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_add_hotspot_command_redo_and_undo",
+        "test_remove_hotspot_command_redo_and_undo",
+        "test_update_hotspot_property_command_redo_and_undo"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/commands/test_vertex_commands.py": {
+      "summary": "Tests for pacdesigner vertex and polygon commands.",
+      "category": "unit",
+      "hash": "sha256:5a04813424145db3d0f6d31ab7c17d73ada272576f9cd8dbe9d6d160888b4aa5",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_move_hotspot_vertex_command_redo_and_undo",
+        "test_move_polygon_command_walkbox_and_hotspot",
+        "test_move_walkbox_vertex_command_redo_and_undo"
+      ]
+    },
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "Unit tests for SceneTreeModel and SceneTreeView.",
       "category": "unit",
@@ -729,7 +764,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py": {
       "summary": "Unit tests for InspectorPanel, WalkboxInspector, and HotspotInspector.",
       "category": "unit",
-      "hash": "sha256:101cb23c0ed01b9189a0cfcc264e933f5fe8c4a852e2ae28bd424987de632f06",
+      "hash": "sha256:691762e5743987768eed3031a7f2e451cd29a87bb4d1fb4ce331ca1ee7cbfa4d",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_inspector_fields",

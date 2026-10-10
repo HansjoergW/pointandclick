@@ -130,3 +130,36 @@ To test scene configurations without running the entire game or risking OpenGL c
 1. `SubprocessPreviewRunner` serializes the current unsaved or saved scene to a temporary or disk YAML/JSON file.
 2. Spawns `python -m pacdesigner.preview.runner` in a decoupled `QProcess`.
 3. Monitors the child process stdout/stderr and signals termination or exit code status back to `MainWindow`.
+
+---
+
+## 6. Undo / Redo Command Architecture (`pacdesigner.commands`)
+
+To ensure robust history management, `pacdesigner` incorporates Qt's Command pattern through PySide6's `QUndoStack` and `QUndoCommand` (`REQ-DSN4-001`, `CDE-QT6-007`):
+
+```mermaid
+graph TD
+    UI["Inspector / Canvas Drag"] -->|"Pushes Command"| Ctx["DocumentContext.push_command()"]
+    Ctx --> Stack["QUndoStack"]
+    Stack -->|"executes redo() / undo()"| Cmd["BaseCommand (QUndoCommand)"]
+    Cmd -->|"updates"| Model["SceneModel / Entities"]
+    Cmd -->|"emits"| Signals["Qt Signals (walkbox_changed, hotspot_changed)"]
+    Stack -->|"cleanChanged"| DirtyState["DocumentContext.is_dirty"]
+```
+
+### Core Architecture Components:
+- **`BaseCommand(QUndoCommand)`**: Abstract base command bound to `DocumentContext` defining standard `redo()` and `undo()` execution.
+- **`pacdesigner.commands.vertex_commands`**:
+  - `MoveWalkboxVertexCommand`: Modifies a specific walkbox vertex coordinate.
+  - `MoveHotspotVertexCommand`: Modifies an individual hotspot vertex coordinate.
+  - `MovePolygonCommand`: Moves an entire polygon (walkbox or hotspot) maintaining relative vertex offsets.
+- **`pacdesigner.commands.hotspot_commands`**:
+  - `UpdateHotspotPropertyCommand`: Reversible modifications to hotspot metadata (`name`, `walk_to`, `actions`).
+  - `AddHotspotCommand`: Inserts a newly authored hotspot entity.
+  - `RemoveHotspotCommand`: Deletes a hotspot entity, retaining state for restoration on undo.
+- **Discrete Drag Commit Discipline:**
+  - In canvas items (`WalkboxGraphicsItem`, `HotspotGraphicsItem`), dragging updates visual items and temporary polygon coordinates smoothly in real-time.
+  - Exactly one `QUndoCommand` is constructed and pushed onto `DocumentContext.undo_stack` on mouse release (`mouseReleaseEvent`), preventing micro-movement command flooding.
+- **Global Actions & Menus:**
+  - `MainWindow` exposes an `Edit` menu binding `undo_stack.createUndoAction()` and `undo_stack.createRedoAction()` with standard shortcuts (`Ctrl+Z`, `Ctrl+Y`).
+

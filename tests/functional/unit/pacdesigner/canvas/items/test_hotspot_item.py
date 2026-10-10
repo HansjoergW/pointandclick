@@ -45,3 +45,52 @@ def test_hotspot_graphics_item_interaction(qapp: object) -> None:
     assert item.pos().x() == 0.0
     assert item.pos().y() == 0.0
     assert changed_coords[-1][1][0] == (17.0, 19.0)  # 12+5, 14+5
+
+
+def test_hotspot_graphics_item_discrete_commit(qapp: object) -> None:
+    """Verify HotspotGraphicsItem invokes commit callbacks on mouse release."""
+    from PySide6.QtWidgets import QGraphicsSceneMouseEvent
+
+    committed_polygons: list[tuple[str, list[tuple[float, float]], list[tuple[float, float]]]] = []
+    committed_vertices: list[tuple[str, int, tuple[float, float], tuple[float, float]]] = []
+
+    initial_poly = [(10.0, 10.0), (50.0, 10.0), (50.0, 50.0)]
+    item = HotspotGraphicsItem(
+        hotspot_id="hs_test",
+        polygon=initial_poly,
+        on_selected=lambda _: None,
+        on_polygon_changed=lambda _h, _p: None,
+        on_polygon_committed=lambda h_id, p_old, p_new: committed_polygons.append((h_id, p_old, p_new)),
+        on_vertex_committed=lambda h_id, idx, p_old, p_new: committed_vertices.append((h_id, idx, p_old, p_new)),
+    )
+    item.setSelected(True)
+
+    # 1. Whole item translation commit
+    press_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMousePress)
+    press_event.setScenePos(QPointF(10.0, 10.0))
+    item.mousePressEvent(press_event)
+
+    move_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMouseMove)
+    move_event.setScenePos(QPointF(20.0, 20.0))  # delta: (+10, +10)
+    item.mouseMoveEvent(move_event)
+    assert len(committed_polygons) == 0
+
+    release_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMouseRelease)
+    item.mouseReleaseEvent(release_event)
+
+    assert len(committed_polygons) == 1
+    assert committed_polygons[0][0] == "hs_test"
+    assert committed_polygons[0][2][0] == (20.0, 20.0)
+
+    # 2. Individual vertex handle commit
+    handle = item._handles[0]
+    h_press = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMousePress)
+    h_press.setScenePos(QPointF(20.0, 20.0))
+    handle.mousePressEvent(h_press)
+
+    handle.setPos(QPointF(25.0, 25.0))
+    h_release = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMouseRelease)
+    handle.mouseReleaseEvent(h_release)
+
+    assert len(committed_vertices) == 1
+    assert committed_vertices[0] == ("hs_test", 0, (20.0, 20.0), (25.0, 25.0))
