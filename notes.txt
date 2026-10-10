@@ -21,20 +21,10 @@ next steps:
 - für den editor benötigen wir unter umständen auch richtige visuelle tests, so dass wir automatisiert testen können.
   eventuell dann nur bei änderungen im pac-designer code
 
-- hotspots können gar nicht editiert werden
-- keine möglichkeit, neue punkte hinzuzfügen
-- hotspots müssen ihr poylgon auch im insspector view haben
-  -> es sollte eine eigene kleine komponente geben, die sich um polygon detail punkte darstellung kümmert,
-     inklusive hinzufügen, löschen, reihenfolge ändern
-     seletierter punkt sollte auch im inspector gehighlighted sein
-  -> wenn vertexe im inspector verändert werden, sollte das auf dem Canva auch ersichtlich sein, umgekehrt ist es auch so.
-     (z.B. Spinner up/down) kommterst nach Fokus verlust. Spinner sollte direkt reagieren.
-  ->Cursor tasten sollten direkt schritt 1 erhöhen (X+Y)
-  ->Bei MultiSelekt funktioniert undo nicht korrekt (wenn mehrere vertexe ausgewählt sind)
-    -> es wird nur der Vertex zurückgeschoben, auf welchem verschoben wird
-  
+- inspect ast -> Ausgabe der Klassen und Funktionen, die im Modul definiert sind?
 
-- wann entfernen wir GRADUATED Punkte aus lessons-learned?
+- undo multi_point verschieben geht immer noch nocht
+  
 
 Sonst:
 

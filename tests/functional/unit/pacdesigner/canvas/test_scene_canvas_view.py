@@ -298,3 +298,86 @@ def test_hotspot_vertex_handles_and_drag_discipline(qapp: object) -> None:
     release_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMouseRelease)
     hs_item.mouseReleaseEvent(release_event)
     assert hs_item._drag_start_pos is None
+
+
+def test_scene_graphics_scene_vertex_commits(qapp: object) -> None:
+    """Verify single and multi-vertex commit handling in SceneGraphicsScene."""
+    from pacframework.core.interactions.models import HotspotModel
+    from pacframework.core.navigation.geometry import Point, Polygon
+    from pacframework.core.scene.models import WorldBoundsModel
+
+    ctx = DocumentContext()
+    ctx.scene.scenery.world_bounds = WorldBoundsModel(width=1000, height=1000)
+    ctx.scene.player.walkbox = Polygon(
+        vertices=[Point(x=100, y=100), Point(x=200, y=100), Point(x=200, y=200), Point(x=100, y=200)]
+    )
+    ctx.scene.hotspots.append(
+        HotspotModel(
+            id="hs_bench",
+            name="Bench",
+            walk_to=Point(x=10, y=10),
+            polygon=Polygon(vertices=[Point(x=0, y=0), Point(x=50, y=0), Point(x=50, y=50)]),
+            actions={},
+        )
+    )
+
+    scene = SceneGraphicsScene(context=ctx)
+    scene._scene_height = 1000.0
+    scene.rebuild_scene_items()
+
+    # 1. Single walkbox vertex committed
+    assert ctx.undo_stack.count() == 0
+    scene._on_walkbox_vertex_committed(index=0, old_qt=(100.0, 900.0), new_qt=(110.0, 900.0))
+    assert ctx.undo_stack.count() == 1
+    assert ctx.scene.player.walkbox.vertices[0].x == 110.0
+
+    # 2. Single hotspot vertex committed
+    scene._on_hotspot_vertex_committed(hotspot_id="hs_bench", index=1, old_qt=(50.0, 1000.0), new_qt=(60.0, 1000.0))
+    assert ctx.undo_stack.count() == 2
+    assert ctx.scene.hotspots[0].polygon is not None
+    assert ctx.scene.hotspots[0].polygon.vertices[1].x == 60.0
+
+    # 3. Hotspot whole polygon committed
+    scene._on_hotspot_polygon_committed(
+        hotspot_id="hs_bench",
+        old_qt=[(0.0, 1000.0), (60.0, 1000.0), (50.0, 950.0)],
+        new_qt=[(10.0, 1000.0), (70.0, 1000.0), (60.0, 950.0)],
+    )
+    assert ctx.undo_stack.count() == 3
+    assert ctx.scene.hotspots[0].polygon.vertices[0].x == 10.0
+
+    # 4. Multi-vertex walkbox drag commit
+    wb_item = scene.walkbox_item
+    assert wb_item is not None
+    h0 = wb_item.handles[0]
+    h1 = wb_item.handles[1]
+    h0.setSelected(True)
+    h1.setSelected(True)
+    h0._drag_start_pos = QPointF(110.0, 900.0)
+    h0.setPos(QPointF(115.0, 900.0))
+    h1._drag_start_pos = QPointF(200.0, 900.0)
+    h1.setPos(QPointF(205.0, 900.0))
+
+    scene._on_walkbox_vertex_committed(index=0, old_qt=(110.0, 900.0), new_qt=(115.0, 900.0))
+    assert ctx.undo_stack.count() == 4
+
+    # 5. Multi-vertex hotspot drag commit
+    hs_item = scene._hotspot_items["hs_bench"]
+    hs_item.setSelected(True)
+    assert len(hs_item._handles) == 3
+    hh0 = hs_item._handles[0]
+    hh1 = hs_item._handles[1]
+    hh0.setSelected(True)
+    hh1.setSelected(True)
+    hh0._drag_start_pos = QPointF(10.0, 1000.0)
+    hh0.setPos(QPointF(15.0, 1000.0))
+    hh1._drag_start_pos = QPointF(70.0, 1000.0)
+    hh1.setPos(QPointF(75.0, 1000.0))
+
+    scene._on_hotspot_vertex_committed(
+        hotspot_id="hs_bench",
+        index=0,
+        old_qt=(10.0, 1000.0),
+        new_qt=(15.0, 1000.0),
+    )
+    assert ctx.undo_stack.count() == 5

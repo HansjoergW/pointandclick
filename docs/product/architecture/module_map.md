@@ -66,9 +66,9 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`canvas`](file:///src/pacdesigner/canvas) | Canvas and GraphicsItems for pacdesigner. | `SceneCanvasView`, `SceneGraphicsScene` |
 | [`items`](file:///src/pacdesigner/canvas/items) | Canvas items for pacdesigner. | `HotspotGraphicsItem`, `VertexHandleItem`, `WalkboxGraphicsItem` |
 | [`tools`](file:///src/pacdesigner/canvas/tools) | Base interface and protocol for canvas interaction tools. | `AddVertexTool`, `CanvasTool`, `HotspotCreationTool`, `SelectTool` |
-| [`commands`](file:///src/pacdesigner/commands) | Base command wrapper inheriting from PySide6 QUndoCommand. | `AddHotspotCommand`, `BaseCommand`, `MoveHotspotVertexCommand`, `MovePolygonCommand` |
+| [`commands`](file:///src/pacdesigner/commands) | Base command wrapper inheriting from PySide6 QUndoCommand. | `AddHotspotCommand`, `BaseCommand`, `DeleteVertexCommand`, `InsertVertexCommand` |
 | [`hierarchy`](file:///src/pacdesigner/hierarchy) | Hierarchy tree components for pacdesigner. | `SceneTreeModel`, `SceneTreeView`, `TreeNode` |
-| [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `HotspotInspector`, `InspectorPanel`, `WalkboxInspector` |
+| [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `HotspotInspector`, `HotspotPolygonAdapter`, `InspectorPanel`, `PolygonAdapterProtocol` |
 | [`preview`](file:///src/pacdesigner/preview) | Preview package for pacdesigner. | `PreviewConfigModel`, `PreviewStateBuilder`, `RunConfigurationDialog`, `SubprocessPreviewRunner` |
 | [`state`](file:///src/pacdesigner/state) | State and Document model for pacdesigner. | `CustomYamlDumper`, `DocumentContext`, `FlowSequence`, `SceneIO` |
 

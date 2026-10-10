@@ -57,6 +57,7 @@ class HotspotGraphicsItem(QGraphicsPolygonItem):
         self._current_polygon: list[tuple[float, float]] = list(polygon)
         self._drag_start_pos: QPointF | None = None
         self._drag_start_polygon: list[tuple[float, float]] | None = None
+        self._updating_handles: bool = False
 
         self.setBrush(QBrush(QColor(0, 150, 255, 40)))  # Semi-transparent blue
         self.setPen(QPen(QColor(0, 150, 255, 200), 1.5))
@@ -109,8 +110,14 @@ class HotspotGraphicsItem(QGraphicsPolygonItem):
     def _update_vertex_handles(self) -> None:
         """Create or update vertex handles in-place."""
         if len(self._handles) == len(self._current_polygon):
-            for handle, (x, y) in zip(self._handles, self._current_polygon, strict=False):
-                handle.setPos(QPointF(x, y))
+            self._updating_handles = True
+            try:
+                for handle, (x, y) in zip(self._handles, self._current_polygon, strict=False):
+                    target_pt = QPointF(x, y)
+                    if handle.pos() != target_pt:
+                        handle.setPos(target_pt)
+            finally:
+                self._updating_handles = False
             return
 
         self._clear_vertex_handles()
@@ -140,7 +147,11 @@ class HotspotGraphicsItem(QGraphicsPolygonItem):
 
     def _handle_vertex_moved(self, *, index: int, new_pos: QPointF) -> None:
         """Handle individual vertex repositioning."""
+        if self._updating_handles:
+            return
         if 0 <= index < len(self._current_polygon):
+            if self._current_polygon[index] == (new_pos.x(), new_pos.y()):
+                return
             self._current_polygon[index] = (new_pos.x(), new_pos.y())
             poly = QPolygonF([QPointF(x, y) for x, y in self._current_polygon])
             self.setPolygon(poly)

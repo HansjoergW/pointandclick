@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-10T12:28:07.487084+00:00",
+  "generated_at": "2026-10-10T13:14:45.181131+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -674,7 +674,7 @@
     "tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py": {
       "summary": "Unit tests for SceneCanvasView and SceneGraphicsScene.",
       "category": "unit",
-      "hash": "sha256:043ea92ad00a39a86b293874a7fd8a8aa956ec7fcd06c0fced114818ba4438e4",
+      "hash": "sha256:836c31ef2c420b04655262723c1e3d943fd1d2faab906088977edcdae7059891",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_vertex_handles_and_drag_discipline",
@@ -683,6 +683,7 @@
         "test_scene_canvas_view_zoom_to_fit",
         "test_scene_graphics_scene_coordinate_inversion",
         "test_scene_graphics_scene_synchronization",
+        "test_scene_graphics_scene_vertex_commits",
         "test_scene_graphics_scene_z_order_and_layer_visibility",
         "test_walkbox_handles_and_in_place_reuse"
       ]
@@ -699,10 +700,11 @@
     "tests/functional/unit/pacdesigner/canvas/tools/test_select_tool.py": {
       "summary": "Unit tests for SelectTool.",
       "category": "unit",
-      "hash": "sha256:d4e46e0783821ede12e19c2f61a4f7f7a6bf84cada49eb915907a99873bffb0b",
+      "hash": "sha256:ae020cd657f10119e9fcde175cf85f15fed4f07767d10eaf389585e416087305",
       "compliance_rules": [],
       "test_cases": [
         "test_select_tool_activation_and_selection",
+        "test_select_tool_arrow_key_nudge",
         "test_select_tool_vertex_deletion"
       ]
     },
@@ -741,12 +743,15 @@
     "tests/functional/unit/pacdesigner/commands/test_vertex_commands.py": {
       "summary": "Tests for pacdesigner vertex and polygon commands.",
       "category": "unit",
-      "hash": "sha256:5a04813424145db3d0f6d31ab7c17d73ada272576f9cd8dbe9d6d160888b4aa5",
+      "hash": "sha256:5edcb394254f81df6ecc886233c941d38183708d97960320c9bd31fc14f0ed87",
       "compliance_rules": [],
       "test_cases": [
+        "test_insert_and_delete_vertex_commands",
         "test_move_hotspot_vertex_command_redo_and_undo",
+        "test_move_multiple_vertices_command_walkbox_and_hotspot",
         "test_move_polygon_command_walkbox_and_hotspot",
-        "test_move_walkbox_vertex_command_redo_and_undo"
+        "test_move_walkbox_vertex_command_redo_and_undo",
+        "test_reorder_vertex_command"
       ]
     },
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
@@ -770,6 +775,17 @@
         "test_hotspot_inspector_fields",
         "test_inspector_panel_switching",
         "test_walkbox_inspector_spinners"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/test_polygon_detail_widget.py": {
+      "summary": "Unit tests for PolygonDetailWidget, WalkboxPolygonAdapter, and HotspotPolygonAdapter.",
+      "category": "unit",
+      "hash": "sha256:354996a67a0788d69dca04b24470fd55ba0ff38ba43a633eba7c1536ae4832df",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_hotspot_polygon_adapter_operations",
+        "test_polygon_detail_widget_table_and_actions",
+        "test_walkbox_polygon_adapter_operations"
       ]
     },
     "tests/functional/unit/pacdesigner/preview/test_run_dialog.py": {

@@ -209,7 +209,31 @@ class SceneGraphicsScene(QGraphicsScene):
         old_qt: tuple[float, float],
         new_qt: tuple[float, float],
     ) -> None:
-        """Push reversible MoveWalkboxVertexCommand on mouse release."""
+        """Push reversible MoveWalkboxVertexCommand or MoveMultipleVerticesCommand on mouse release."""
+        from pacdesigner.canvas.items.walkbox_item import VertexHandleItem
+        from pacdesigner.commands.vertex_commands import MoveMultipleVerticesCommand
+
+        # Check if multiple walkbox handles were moved together
+        selected_handles = [h for h in self.selectedItems() if isinstance(h, VertexHandleItem)]
+        moved_handles = [h for h in selected_handles if h._drag_start_pos is not None and h.pos() != h._drag_start_pos]
+
+        if len(moved_handles) > 1:
+            displacements: list[tuple[int, tuple[float, float], tuple[float, float]]] = []
+            for h in moved_handles:
+                start_p = h._drag_start_pos
+                if start_p is not None:
+                    og = self.to_game_coords(x=start_p.x(), y=start_p.y())
+                    ng = self.to_game_coords(x=h.pos().x(), y=h.pos().y())
+                    displacements.append((h.vertex_index, og, ng))
+                    h._drag_start_pos = None  # Consume to prevent duplicate commands
+            cmd = MoveMultipleVerticesCommand(
+                context=self._context,
+                target_type="walkbox",
+                displacements=displacements,
+            )
+            self._context.push_command(command=cmd)
+            return
+
         old_game = self.to_game_coords(x=old_qt[0], y=old_qt[1])
         new_game = self.to_game_coords(x=new_qt[0], y=new_qt[1])
         cmd = MoveWalkboxVertexCommand(
@@ -256,7 +280,31 @@ class SceneGraphicsScene(QGraphicsScene):
         old_qt: tuple[float, float],
         new_qt: tuple[float, float],
     ) -> None:
-        """Push reversible MoveHotspotVertexCommand on mouse release."""
+        """Push reversible MoveHotspotVertexCommand or MoveMultipleVerticesCommand on mouse release."""
+        from pacdesigner.canvas.items.walkbox_item import VertexHandleItem
+        from pacdesigner.commands.vertex_commands import MoveMultipleVerticesCommand
+
+        selected_handles = [h for h in self.selectedItems() if isinstance(h, VertexHandleItem)]
+        moved_handles = [h for h in selected_handles if h._drag_start_pos is not None and h.pos() != h._drag_start_pos]
+
+        if len(moved_handles) > 1:
+            displacements: list[tuple[int, tuple[float, float], tuple[float, float]]] = []
+            for h in moved_handles:
+                start_p = h._drag_start_pos
+                if start_p is not None:
+                    og = self.to_game_coords(x=start_p.x(), y=start_p.y())
+                    ng = self.to_game_coords(x=h.pos().x(), y=h.pos().y())
+                    displacements.append((h.vertex_index, og, ng))
+                    h._drag_start_pos = None  # Consume to prevent duplicate commands
+            cmd = MoveMultipleVerticesCommand(
+                context=self._context,
+                target_type="hotspot",
+                target_id=hotspot_id,
+                displacements=displacements,
+            )
+            self._context.push_command(command=cmd)
+            return
+
         old_game = self.to_game_coords(x=old_qt[0], y=old_qt[1])
         new_game = self.to_game_coords(x=new_qt[0], y=new_qt[1])
         cmd = MoveHotspotVertexCommand(

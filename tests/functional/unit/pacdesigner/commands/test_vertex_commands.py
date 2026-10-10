@@ -3,9 +3,13 @@
 from unittest.mock import MagicMock
 
 from pacdesigner.commands.vertex_commands import (
+    DeleteVertexCommand,
+    InsertVertexCommand,
     MoveHotspotVertexCommand,
+    MoveMultipleVerticesCommand,
     MovePolygonCommand,
     MoveWalkboxVertexCommand,
+    ReorderVertexCommand,
 )
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.scene.models import HotspotModel, PlayerSceneModel, SceneModel
@@ -113,3 +117,74 @@ def test_move_polygon_command_walkbox_and_hotspot() -> None:
 
     cmd_hs.undo()
     assert hs.polygon.vertices[0].x == 10.0
+
+
+def test_move_multiple_vertices_command_walkbox_and_hotspot() -> None:
+    """Verify MoveMultipleVerticesCommand updates and restores all displaced vertices simultaneously."""
+    context = _create_mock_context()
+
+    cmd_wb = MoveMultipleVerticesCommand(
+        context=context,
+        target_type="walkbox",
+        displacements=[
+            (0, (0.0, 0.0), (5.0, 5.0)),
+            (2, (100.0, 100.0), (105.0, 105.0)),
+        ],
+    )
+    cmd_wb.redo()
+    assert context.scene.player.walkbox.vertices[0].x == 5.0
+    assert context.scene.player.walkbox.vertices[2].x == 105.0
+
+    cmd_wb.undo()
+    assert context.scene.player.walkbox.vertices[0].x == 0.0
+    assert context.scene.player.walkbox.vertices[2].x == 100.0
+
+
+def test_insert_and_delete_vertex_commands() -> None:
+    """Verify InsertVertexCommand and DeleteVertexCommand insert and remove coordinates."""
+    context = _create_mock_context()
+
+    # Insert
+    insert_cmd = InsertVertexCommand(
+        context=context,
+        target_type="walkbox",
+        index=1,
+        coord=(50.0, 50.0),
+    )
+    insert_cmd.redo()
+    assert len(context.scene.player.walkbox.vertices) == 4
+    assert context.scene.player.walkbox.vertices[1].x == 50.0
+
+    insert_cmd.undo()
+    assert len(context.scene.player.walkbox.vertices) == 3
+
+    # Delete
+    del_cmd = DeleteVertexCommand(
+        context=context,
+        target_type="walkbox",
+        index=1,
+        deleted_coord=(100.0, 0.0),
+    )
+    del_cmd.redo()
+    assert len(context.scene.player.walkbox.vertices) == 2
+
+    del_cmd.undo()
+    assert len(context.scene.player.walkbox.vertices) == 3
+    assert context.scene.player.walkbox.vertices[1].x == 100.0
+
+
+def test_reorder_vertex_command() -> None:
+    """Verify ReorderVertexCommand shifts vertex positions."""
+    context = _create_mock_context()
+
+    reorder_cmd = ReorderVertexCommand(
+        context=context,
+        target_type="walkbox",
+        from_index=0,
+        to_index=2,
+    )
+    reorder_cmd.redo()
+    assert context.scene.player.walkbox.vertices[2].x == 0.0
+
+    reorder_cmd.undo()
+    assert context.scene.player.walkbox.vertices[0].x == 0.0
