@@ -611,6 +611,41 @@ def _intercept_event(event: SceneTransitionEvent) -> None:
 | :--- | :--- | :--- | :--- |
 | CDE-PYT-020-C-01 | Verify production code under `src/` contains zero calls to `object.__setattr__` or `__setattr__`. | Test | `tests/compliance/code/test_python_ast_rules.py::test_no_object_setattr_in_production_code` |
 
+---
+
+## CDE-PYT-021 UI Method Decomposition by Concern
+**Description:** Methods that render, coordinate, or update visual elements in UI components (such as Qt canvas redraws or inspectors in `pacdesigner`) must be proactively decomposed by layer or visual concern. Combining background loading, coordinate transforms, walkbox geometry, and hotspot item updates inside a single monolithic method quickly breaches cyclomatic complexity thresholds (Ruff `PLR0912` branches > 12, `PLR0915` statements > 50). Complex UI routines must be structured into focused private helper methods (e.g. `_load_background_layer()`, `_update_walkbox_item()`, `_update_hotspot_items()`).
+
+### Examples
+#### Good
+> [!TIP]
+> Decomposing scene canvas rebuilds into focused private helpers.
+```python
+def rebuild_scene(self) -> None:
+    """Orchestrate rebuilding canvas items from active scene model."""
+    self._clear_items()
+    self._rebuild_background_layer()
+    self._rebuild_walkbox_items()
+    self._rebuild_hotspot_items()
+```
+
+#### Bad
+> [!WARNING]
+> Monolithic method performing layer setup, coordinate mapping, and item creation sequentially.
+```python
+def rebuild_scene(self) -> None:
+    # 80+ lines doing background loading, walkbox pen calculations,
+    # hotspot iteration, and transform math inline in one method.
+    ...
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-021-C-01 | Verify that UI methods adhere to Ruff complexity thresholds (max 12 branches, max 50 statements). | Tool | `ruff` (`PLR0912`, `PLR0915`) |
+| CDE-PYT-021-C-02 | Verify that complex UI canvas rebuilds are decomposed into helper methods per concern. | Agent | Manual Review |
+
+
 
 
 
