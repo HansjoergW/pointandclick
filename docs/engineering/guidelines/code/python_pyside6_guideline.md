@@ -158,3 +158,43 @@ def update_walkbox(self):
 | :--- | :--- | :--- | :--- |
 | CDE-QT6-005-C-01 | Verify QAbstractItemModel subclasses do not call beginResetModel in fine-grained update methods. | Test | `tests/compliance/code/test_pyside6_guidelines.py` |
 
+---
+
+## CDE-QT6-006 Canvas Tool Lifecycle & Preview Encapsulation
+**Description:** Interactive canvas manipulation modes (selection, point manipulation, polygon drawing) must be encapsulated in dedicated tool objects implementing explicit `activate()` and `deactivate()` lifecycle methods. Tools must manage viewport cursor shapes cleanly on transitions, calculate geometry in Scene coordinates, and keep temporary drawing previews out of persistent document state until explicitly committed.
+
+### Examples
+#### Good
+> [!TIP]
+> Encapsulating tool activation with cursor management and cleaning up temporary preview items on deactivation.
+```python
+class CreateHotspotTool(CanvasTool):
+    def activate(self, *, view: SceneCanvasView, scene: SceneGraphicsScene) -> None:
+        self._view = view
+        self._scene = scene
+        self._view.setCursor(Qt.CursorShape.CrossCursor)
+
+    def deactivate(self) -> None:
+        self._cleanup_preview_items()
+        if self._view is not None:
+            self._view.unsetCursor()
+        self._view = None
+        self._scene = None
+```
+
+#### Bad
+> [!WARNING]
+> Hardcoding disparate mode branches directly inside viewport mouse events or leaving preview items orphaned across mode switches.
+```python
+def mousePressEvent(self, event):
+    if self.mode == "draw":
+        # inlined drawing logic inside view without cleanup lifecycle
+        pass
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-QT6-006-C-01 | Verify canvas tools provide activate/deactivate lifecycle methods and clean up preview items. | Test | `tests/compliance/code/test_pyside6_guidelines.py` |
+
+
