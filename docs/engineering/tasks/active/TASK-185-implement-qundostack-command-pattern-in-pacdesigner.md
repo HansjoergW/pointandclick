@@ -2,7 +2,7 @@
 id: TASK-185
 title: implement-qundostack-command-pattern-in-pacdesigner
 type: task
-status: planned
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-185: Integrate PySide6 QUndoStack and QUndoCommand framework into pacdesigner for robust undo/redo support across vertex moving, property editing, and item operations."
 tags: [task, feature_implementation, pacdesigner, pyside6, undo-redo, command-pattern]
@@ -11,15 +11,16 @@ tags: [task, feature_implementation, pacdesigner, pyside6, undo-redo, command-pa
 # TASK-185: Implement QUndoStack Command Pattern in pacdesigner
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
-  - Requirement: [docs/product/requirements/](file:///c:/ieu/projects/pointAndClick/docs/product/requirements/)
+  - Requirement: [docs/product/requirements/REQ-DSN4-scene-designer-phase4.md](file:///c:/ieu/projects/pointAndClick/docs/product/requirements/REQ-DSN4-scene-designer-phase4.md) (`REQ-DSN4-001`)
+  - PRD: [docs/product/prd/scene-editor.md](file:///c:/ieu/projects/pointAndClick/docs/product/prd/scene-editor.md) (`PRD-EDT-008`)
   - Bug Report: None
-  - ADR (Architecture Decision Record): [docs/product/architecture/adr/](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/adr/)
-  - Active Guidelines: [docs/engineering/guidelines/code/python_coding_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md)
+  - ADR (Architecture Decision Record): [docs/product/architecture/adr/ADR-009-scene-editor-pyside6-architecture.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/adr/ADR-009-scene-editor-pyside6-architecture.md)
+  - Active Guidelines: [docs/engineering/guidelines/code/python_coding_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md), [docs/engineering/guidelines/code/python_pyside6_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_pyside6_guideline.md)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `0b9c6be2-ca6f-42ea-a9ca-52cdee1e393e`
+  - **Conversation ID:** `f99c34fe-92e7-4f16-99b7-adba42578336`
   - **Design & Thought Log:** [TASK-185-thoughts.md](file:///c:/ieu/projects/pointAndClick/scratch/TASK-185-thoughts.md) (Optional)
   - **Execution Logs Archive:** [TASK-185-logs.zip](./TASK-185-logs.zip) (Created during archiving)
 
@@ -41,11 +42,14 @@ tags: [task, feature_implementation, pacdesigner, pyside6, undo-redo, command-pa
 Introduce a first-class Undo/Redo framework into `pacdesigner` using PySide6's `QUndoStack` and `QUndoCommand`. All scene mutating operations—including moving walkbox/hotspot vertices, editing inspector properties (names, walk-to points), and adding/deleting hotspots—will be executed as reversible commands, supporting standard `Ctrl+Z` (Undo) and `Ctrl+Y` / `Ctrl+Shift+Z` (Redo) with automated dirty flag synchronization.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] A central `QUndoStack` is hosted inside or managed by `DocumentContext`.
+- [ ] A central `QUndoStack` is hosted inside and managed by `DocumentContext`.
 - [ ] Edit menu in `MainWindow` provides standard "Undo" and "Redo" actions bound to `Ctrl+Z` and `Ctrl+Y` with dynamic text (e.g. "Undo Move Walkbox Vertex").
 - [ ] The document dirty flag automatically aligns with `QUndoStack.isClean()`, setting `cleanIndex` when saving or loading a scene.
+- [ ] **Discrete Gesture Commit:** Interactive drag-and-drop operations on vertices or polygons update geometry visually during dragging, but register exactly **one** discrete `QUndoCommand` onto `QUndoStack` upon mouse button release (`mouseReleaseEvent`), preventing intermediate drag coordinates from flooding the undo history.
+- [ ] **Bi-Directional Canvas & Inspector Synchrony:** Undoing or redoing any command restores the scene models in `DocumentContext` and emits fine-grained Qt signals (`walkbox_changed`, `hotspot_changed`), seamlessly synchronizing both canvas items/handles and inspector widgets.
 - [ ] The following `QUndoCommand` implementations exist:
-  - `MoveVertexCommand`: Reversible coordinate changes on walkbox or hotspot polygons (with command merging during active drag gestures).
+  - `MoveVertexCommand`: Reversible coordinate changes on walkbox or hotspot polygons.
+  - `MovePolygonCommand`: Reversible translation of entire walkbox or hotspot polygons.
   - `UpdateHotspotPropertyCommand`: Reversible changes to hotspot name, walk_to, and actions.
   - `AddHotspotCommand` / `RemoveHotspotCommand`: Reversible creation and deletion of hotspots.
 - [ ] All commands correctly notify canvas, inspector, and tree views via `DocumentContext` signals when executed or undone.
@@ -54,36 +58,55 @@ Introduce a first-class Undo/Redo framework into `pacdesigner` using PySide6's `
 - **Package Layout:**
   Create package `src/pacdesigner/commands/`:
   - `__init__.py`
-  - `base_command.py`: Convenience base class wrapping `QUndoCommand`.
-  - `vertex_commands.py`: `MoveVertexCommand`, `MovePolygonCommand` with `id()` and `mergeWith()` for smooth drag operations.
+  - `base_command.py`: Base class inheriting from `QUndoCommand` with typed access to `DocumentContext`.
+  - `vertex_commands.py`: `MoveVertexCommand`, `MovePolygonCommand` implementing `redo()` and `undo()` by modifying vertices and emitting `walkbox_changed` or `hotspot_changed`.
   - `hotspot_commands.py`: `UpdateHotspotPropertyCommand`, `AddHotspotCommand`, `RemoveHotspotCommand`.
+- **Drag Lifecycle & Gesture Commit Pattern:**
+  - `VertexHandleItem` / `HotspotGraphicsItem` store `_drag_start_pos: QPointF` on `mousePressEvent`.
+  - During drag (`itemChange(ItemPositionChange)` or `mouseMoveEvent`), the item applies immediate visual feedback without pushing commands to `QUndoStack`.
+  - On `mouseReleaseEvent`, if `end_pos != start_pos`, a single `MoveVertexCommand` (or `MovePolygonCommand`) is pushed onto `DocumentContext.undo_stack`.
 - **DocumentContext Integration:**
   - `DocumentContext` exposes `undo_stack: QUndoStack`.
-  - Calling mutation helpers pushes commands onto `undo_stack.push(cmd)`.
-  - `undo_stack.cleanChanged.connect(...)` synchronizes dirty indicator.
+  - `DocumentContext` provides `push_command(*, command: QUndoCommand) -> None` which pushes to `undo_stack`.
+  - `undo_stack.cleanChanged.connect(...)` synchronizes dirty indicator with `is_dirty` and emits `dirty_changed`.
+  - `load_scene()` and `save()` clear / reset `undo_stack.setClean()`.
 - **Target Files & Work Packages:**
+  - **WP0: Guidelines, Skill & Compliance Test (Guideline-First)**
+    - Guidelines: `docs/engineering/guidelines/code/python_pyside6_guideline.md` (`CDE-QT6-007`)
+    - Skill: `.agents/skills/pyside6-guide/SKILL.md`
+    - Compliance Test: `tests/compliance/code/test_pyside6_guidelines.py` (`CDE-QT6-007-C-01`)
   - **WP1: Command Infrastructure & Vertex Commands**
     - Source: `src/pacdesigner/commands/base_command.py`, `src/pacdesigner/commands/vertex_commands.py`
     - Tests: `tests/functional/unit/pacdesigner/commands/test_vertex_commands.py`
   - **WP2: Property & Entity Commands**
     - Source: `src/pacdesigner/commands/hotspot_commands.py`
     - Tests: `tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py`
-  - **WP3: DocumentContext & MainWindow Integration**
+  - **WP3: Discrete Drag Gesture Integration & Bi-Directional Synchrony**
+    - Source: `src/pacdesigner/canvas/items/walkbox_item.py`, `src/pacdesigner/canvas/items/hotspot_item.py`, `src/pacdesigner/canvas/tools/select_tool.py`, `src/pacdesigner/inspector/hotspot_inspector.py`, `src/pacdesigner/inspector/walkbox_inspector.py`
+    - Tests: `tests/functional/unit/pacdesigner/canvas/test_vertex_drag_undo.py`
+  - **WP4: DocumentContext & MainWindow Integration**
     - Source: `src/pacdesigner/state/document_context.py`, `src/pacdesigner/app/main_window.py`
-    - Tests: `tests/functional/unit/pacdesigner/app/test_main_window.py`
-  - **WP4: Verification & Documentation**
+    - Tests: `tests/functional/unit/pacdesigner/app/test_main_window_undo.py`
+  - **WP5: Verification & Documentation**
     - Documentation: Update `docs/product/architecture/subsystems/scene_designer.md`
     - Verification: `poetry run python run_qa.py`
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>200 LOC: Decompose upfront) |
   | :--- | :--- | :--- | :--- | :--- |
+  | `docs/engineering/guidelines/code/python_pyside6_guideline.md` | Doc | 201 | +35 | Keep |
+  | `.agents/skills/pyside6-guide/SKILL.md` | Skill | 58 | +15 | Keep |
+  | `tests/compliance/code/test_pyside6_guidelines.py` | Test | 107 | +25 | Keep (<400 LOC ceiling) |
   | `src/pacdesigner/commands/base_command.py` | Source | 0 (New) | ~30 | Keep |
   | `src/pacdesigner/commands/vertex_commands.py` | Source | 0 (New) | ~110 | Keep |
   | `src/pacdesigner/commands/hotspot_commands.py` | Source | 0 (New) | ~120 | Keep |
-  | `src/pacdesigner/state/document_context.py` | Source | 327 | +35 | Keep (<400 LOC ceiling) |
-  | `src/pacdesigner/app/main_window.py` | Source | 238 | +25 | Keep (<400 LOC ceiling) |
+  | `src/pacdesigner/state/document_context.py` | Source | 323 | +25 | Keep (<400 LOC ceiling) |
+  | `src/pacdesigner/app/main_window.py` | Source | 282 | +25 | Keep (<400 LOC ceiling) |
+  | `src/pacdesigner/canvas/items/walkbox_item.py` | Source | 151 | +20 | Keep (<400 LOC ceiling) |
+  | `src/pacdesigner/canvas/items/hotspot_item.py` | Source | 177 | +25 | Keep (<400 LOC ceiling) |
   | `tests/functional/unit/pacdesigner/commands/test_vertex_commands.py` | Test | 0 (New) | ~90 | Keep |
   | `tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py` | Test | 0 (New) | ~90 | Keep |
+  | `tests/functional/unit/pacdesigner/canvas/test_vertex_drag_undo.py` | Test | 0 (New) | ~100 | Keep |
+  | `tests/functional/unit/pacdesigner/app/test_main_window_undo.py` | Test | 0 (New) | ~90 | Keep |
 
 ---
 
@@ -95,6 +118,11 @@ Introduce a first-class Undo/Redo framework into `pacdesigner` using PySide6's `
 
 ### 2. Implementation Checklist & Files Changed
 
+#### Documentation & Guideline Changes (WP0)
+- [x] [python_pyside6_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_pyside6_guideline.md) (`CDE-QT6-007`)
+- [x] [SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/pyside6-guide/SKILL.md) (Section 6 & Undo Stack pattern)
+- [x] [test_pyside6_guidelines.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/code/test_pyside6_guidelines.py) (`CDE-QT6-007-C-01`)
+
 #### Source Code Changes
 - [ ] **Component: pacdesigner.commands**
   - [NEW] [base_command.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/base_command.py)
@@ -102,16 +130,30 @@ Introduce a first-class Undo/Redo framework into `pacdesigner` using PySide6's `
   - [NEW] [hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/hotspot_commands.py)
 - [ ] **Component: pacdesigner.state**
   - [MODIFY] [document_context.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py)
+- [ ] **Component: pacdesigner.canvas**
+  - [MODIFY] [walkbox_item.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py)
+  - [MODIFY] [hotspot_item.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py)
+- [ ] **Component: pacdesigner.inspector**
+  - [MODIFY] [walkbox_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/walkbox_inspector.py)
+  - [MODIFY] [hotspot_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/hotspot_inspector.py)
 - [ ] **Component: pacdesigner.app**
   - [MODIFY] [main_window.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py)
 
 #### Test Code Changes (New & Modified Tests)
+- [x] **Compliance Tests**
+  - [MODIFY] [test_pyside6_guidelines.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/code/test_pyside6_guidelines.py)
 - [ ] **Unit Tests**
   - [NEW] [test_vertex_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_vertex_commands.py)
   - [NEW] [test_hotspot_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py)
+  - [NEW] [test_vertex_drag_undo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_vertex_drag_undo.py)
+  - [NEW] [test_main_window_undo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/app/test_main_window_undo.py)
 
 ### 3. Execution Log / Notes
-*(To be recorded during implementation)*
+- **WP0 Completed:**
+  - Added guideline `CDE-QT6-007` to `docs/engineering/guidelines/code/python_pyside6_guideline.md`.
+  - Updated skill `.agents/skills/pyside6-guide/SKILL.md` with QUndoStack architecture and discrete gesture commit rule.
+  - Added compliance check `test_qundo_command_classes_inherit_and_implement_methods` in `tests/compliance/code/test_pyside6_guidelines.py`.
+  - Verified targeted compliance test (`6 passed`) and fast preflight static check (`run_qa.py --preflight`).
 
 ---
 
