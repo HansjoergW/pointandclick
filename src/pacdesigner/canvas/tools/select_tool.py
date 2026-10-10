@@ -121,14 +121,14 @@ class SelectTool(CanvasTool):
     def _calculate_nudge_delta(self, *, event: QKeyEvent) -> tuple[float, float]:
         """Calculate (dx, dy) in Qt scene coordinates from arrow key event."""
         step = 10.0 if (event.modifiers() & Qt.KeyboardModifier.ShiftModifier) else 1.0
-        key = Qt.Key(event.key())
-        delta_map: dict[Qt.Key, tuple[float, float]] = {
-            Qt.Key.Key_Left: (-step, 0.0),
-            Qt.Key.Key_Right: (step, 0.0),
-            Qt.Key.Key_Up: (0.0, -step),
-            Qt.Key.Key_Down: (0.0, step),
+        raw_key = event.key()
+        delta_map: dict[int, tuple[float, float]] = {
+            int(Qt.Key.Key_Left): (-step, 0.0),
+            int(Qt.Key.Key_Right): (step, 0.0),
+            int(Qt.Key.Key_Up): (0.0, -step),
+            int(Qt.Key.Key_Down): (0.0, step),
         }
-        return delta_map.get(key, (0.0, 0.0))
+        return delta_map.get(raw_key, (0.0, 0.0))
 
     def _nudge_handles(
         self,

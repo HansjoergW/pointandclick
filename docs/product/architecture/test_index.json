@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-10T13:06:04.392718+00:00",
+  "generated_at": "2026-10-10T13:14:45.181131+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -674,7 +674,7 @@
     "tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py": {
       "summary": "Unit tests for SceneCanvasView and SceneGraphicsScene.",
       "category": "unit",
-      "hash": "sha256:043ea92ad00a39a86b293874a7fd8a8aa956ec7fcd06c0fced114818ba4438e4",
+      "hash": "sha256:836c31ef2c420b04655262723c1e3d943fd1d2faab906088977edcdae7059891",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_vertex_handles_and_drag_discipline",
@@ -683,6 +683,7 @@
         "test_scene_canvas_view_zoom_to_fit",
         "test_scene_graphics_scene_coordinate_inversion",
         "test_scene_graphics_scene_synchronization",
+        "test_scene_graphics_scene_vertex_commits",
         "test_scene_graphics_scene_z_order_and_layer_visibility",
         "test_walkbox_handles_and_in_place_reuse"
       ]

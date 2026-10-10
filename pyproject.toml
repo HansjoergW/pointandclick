@@ -178,7 +178,7 @@ pyside6_qt = [
     "cb", "selectionChanged", "showMessage", "insertRow", "setItem", "item",
     "Signal", "start", "waitForFinished", "getOpenFileName", "getSaveFileName",
     "getExistingDirectory", "findData", "findText", "cellWidget", "mapToScene", "itemAt",
-    "createUndoAction", "createRedoAction", "push", "isValid"
+    "createUndoAction", "createRedoAction", "push", "isValid", "selectRow"
 ]
 
 arcade_and_framework = [

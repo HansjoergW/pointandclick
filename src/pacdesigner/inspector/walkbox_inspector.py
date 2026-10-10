@@ -53,6 +53,9 @@ class WalkboxInspector(QWidget):
     def refresh(self) -> None:
         """Reload form data from current walkbox model."""
         walkbox = self._context.scene.player.walkbox
-        count = len(walkbox.vertices) if walkbox and walkbox.vertices else 0
-        self._info_label.setText(f"Total Vertices: {count}")
-        self._polygon_detail.refresh()
+        if walkbox is not None:
+            count = len(walkbox.vertices) if walkbox.vertices else 0
+            self._info_label.setText(f"Total Vertices: {count}")
+            self._polygon_detail.refresh()
+        else:
+            self._info_label.setText("Total Vertices: 0")
