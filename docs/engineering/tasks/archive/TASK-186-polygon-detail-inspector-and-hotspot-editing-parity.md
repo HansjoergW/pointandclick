@@ -2,7 +2,7 @@
 id: TASK-186
 title: polygon-detail-inspector-and-hotspot-editing-parity
 type: task
-status: in_progress
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-186: polygon-detail-inspector-and-hotspot-editing-parity."
 tags: [task, feature_implementation, pacdesigner, inspector, polygon, hotspot, walkbox, qundo, canvas]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, pacdesigner, inspector, polygon, hotspot, w
 # TASK-186: Polygon Detail Inspector Component & Multi-Vertex Editing Parity in pacdesigner
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [REQ-DSN4-SCENE-DESIGNER-PHASE4 (REQ-DSN4-001, REQ-DSN4-002, REQ-DSN4-003)](../../../product/requirements/REQ-DSN4-scene-designer-phase4.md)
@@ -179,21 +179,47 @@ Provide a universal, reusable `PolygonDetailWidget` in `pacdesigner.inspector` f
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 10 user turns / 362 agent steps
+- **Phases (Tools & Turns):** Prep: 84 tools (3 user turns) | Impl: 255 tools (7 user turns)
+- **Orientation Overhead:** Impl Orient: 34 calls (before first code edit) | Prep Orient: 84 calls
+- **Total Tool Invocations:** 339
+- **Top Tools:** `view_file`: 168 (49.6%), `run_command`: 104 (30.7%), `replace_file_content`: 41 (12.1%), `list_dir`: 11 (3.2%), `write_to_file`: 8 (2.4%)
+- **Code Churn:** +1293 / -592 lines (Net: +701, Total: 1885 across 18 files)
+- **Read-to-Write Ratio:** 4.00 | **AST-to-View Ratio:** 0.17 | **Targeted Inspection Ratio:** 0.17
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `vertex_commands.py` (25 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/commands/vertex_commands.py`
+  - `walkbox_item.py` (20 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py`
+  - `scene_graphics_scene.py` (11 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py`
+  - `polygon_detail_widget.py` (10 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/polygon_detail_widget.py`
+  - `hotspot_item.py` (9 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py`
+  - `polygon_adapters.py` (9 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/polygon_adapters.py`
+  - `select_tool.py` (8 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/tools/select_tool.py`
+  - `test_scene_canvas_view.py` (7 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
+  - `walkbox_inspector.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/walkbox_inspector.py`
+  - `TASK-186-polygon-detail-inspector-and-hotspot-editing-parity.md` (6 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-186-polygon-detail-inspector-and-hotspot-editing-parity.md`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Direct view_file calls on 'code_index.json' detected (1x). Use 'inspect_ast.py find <symbol>' instead of reading raw index JSON files.
+- 💡 Frequent file inspection (25x on 'vertex_commands.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (20x on 'walkbox_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (11x on 'scene_graphics_scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (10x on 'polygon_detail_widget.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (9x on 'hotspot_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (9x on 'polygon_adapters.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'select_tool.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (7x on 'test_scene_canvas_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'walkbox_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'TASK-186-polygon-detail-inspector-and-hotspot-editing-parity.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (34 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (21 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (10 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-186-logs.zip` and place it in the same directory as this file.
