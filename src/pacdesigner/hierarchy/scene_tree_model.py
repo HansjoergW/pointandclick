@@ -53,7 +53,8 @@ class SceneTreeModel(QAbstractItemModel):
         super().__init__()
         self._context: DocumentContext = context
         self._root: TreeNode = TreeNode(title="Root")
-        self._context.subscribe_scene_changed(callback=self.rebuild_model)
+        self._context.scene_loaded.connect(self.rebuild_model)
+        self._context.hotspot_changed.connect(lambda hs_id: self._on_hotspot_changed(hotspot_id=hs_id))
         self.rebuild_model()
 
     def rebuild_model(self) -> None:
@@ -124,6 +125,18 @@ class SceneTreeModel(QAbstractItemModel):
             if found.isValid():
                 return found
         return QModelIndex()
+
+    def _on_hotspot_changed(self, *, hotspot_id: str) -> None:
+        """Handle fine-grained hotspot property updates without resetting model."""
+        hs = self._context.get_hotspot(hotspot_id=hotspot_id)
+        if not hs:
+            return
+
+        idx = self.find_index_by_id(item_id=hotspot_id)
+        if idx.isValid():
+            node: TreeNode = idx.internalPointer()  # type: ignore[assignment]
+            node.title = f"{hs.id}: {hs.name or '(No Name)'}"
+            self.dataChanged.emit(idx, idx, [Qt.ItemDataRole.DisplayRole])
 
     @override
     def index(

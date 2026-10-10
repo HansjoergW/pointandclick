@@ -31,7 +31,7 @@ class SceneTreeView(QTreeView):
         self._model.modelReset.connect(self.expandAll)
 
         # Context selection subscription
-        self._context.subscribe_selection_changed(callback=lambda item_id: self._sync_view_selection(item_id=item_id))
+        self._context.selection_changed.connect(lambda item_id: self._sync_view_selection(item_id=item_id))
 
     def _sync_view_selection(self, *, item_id: str | None) -> None:
         """Update tree selection from external context change."""

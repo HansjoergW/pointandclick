@@ -60,9 +60,10 @@ class MainWindow(QMainWindow):
         self._setup_menus()
         self._setup_toolbar()
 
-        self._context.subscribe_dirty_changed(callback=lambda is_dirty: self._update_title(is_dirty=is_dirty))
-        self._context.subscribe_scene_changed(callback=self._update_status)
-        self._context.subscribe_project_root_changed(callback=lambda _: self._refresh_scene_selector())
+        self._context.dirty_changed.connect(lambda is_dirty: self._update_title(is_dirty=is_dirty))
+        self._context.scene_loaded.connect(self._update_status)
+        self._context.scene_saved.connect(self._update_status)
+        self._context.project_root_changed.connect(lambda _: self._refresh_scene_selector())
         self._update_title(is_dirty=self._context.is_dirty)
         self._update_status()
         self._refresh_scene_selector()

@@ -143,22 +143,22 @@ Modernize `DocumentContext` by replacing manual Python callback lists with nativ
 #### Source Code Changes
 - [x] **Component: pacdesigner.state**
   - [MODIFY] [document_context.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py)
-- [ ] **Component: pacdesigner.canvas**
+- [x] **Component: pacdesigner.canvas**
   - [MODIFY] [scene_graphics_scene.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py)
-- [ ] **Component: pacdesigner.hierarchy**
+- [x] **Component: pacdesigner.hierarchy**
   - [MODIFY] [scene_tree_model.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_model.py)
-  - [MODIFY] [scene_tree_view.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_view.py)
-- [ ] **Component: pacdesigner.inspector**
+  - [x] [scene_tree_view.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_view.py)
+- [x] **Component: pacdesigner.inspector**
   - [MODIFY] [inspector_panel.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/inspector_panel.py)
-- [ ] **Component: pacdesigner.app**
+- [x] **Component: pacdesigner.app**
   - [MODIFY] [main_window.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [x] [test_document_context.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/state/test_document_context.py)
-  - [MODIFY] [test_scene_canvas_view.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py)
-  - [MODIFY] [test_scene_tree_model.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py)
-  - [MODIFY] [test_inspector_panel.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py)
+  - [x] [test_scene_canvas_view.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py)
+  - [x] [test_scene_tree_model.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py)
+  - [x] [test_inspector_panel.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py)
 
 ### 3. Execution Log / Notes
 *(To be recorded during implementation)*

@@ -28,8 +28,10 @@ class InspectorPanel(QWidget):
         self._layout.addWidget(self._scroll)
 
         self._current_widget: QWidget | None = None
-        self._context.subscribe_selection_changed(callback=lambda item_id: self._on_selection_changed(item_id=item_id))
-        self._context.subscribe_scene_changed(callback=self._refresh_current_inspector)
+        self._context.selection_changed.connect(lambda item_id: self._on_selection_changed(item_id=item_id))
+        self._context.scene_loaded.connect(self._refresh_current_inspector)
+        self._context.walkbox_changed.connect(self._refresh_current_inspector)
+        self._context.hotspot_changed.connect(lambda _: self._refresh_current_inspector())
 
         self._show_empty()
 

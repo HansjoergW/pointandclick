@@ -33,11 +33,13 @@ class SceneGraphicsScene(QGraphicsScene):
         self._walkbox_item: WalkboxGraphicsItem | None = None
         self._hotspot_items: dict[str, HotspotGraphicsItem] = {}
 
-        self._context.subscribe_scene_changed(callback=self.rebuild_scene_items)
-        self._context.subscribe_selection_changed(callback=lambda item_id: self.sync_selection(item_id=item_id))
-        self._context.subscribe_layer_visibility_changed(
-            callback=lambda layer, visible: self.set_layer_visible(layer=layer, visible=visible)
+        self._context.scene_loaded.connect(self.rebuild_scene_items)
+        self._context.selection_changed.connect(lambda item_id: self.sync_selection(item_id=item_id))
+        self._context.layer_visibility_changed.connect(
+            lambda layer, visible: self.set_layer_visible(layer=layer, visible=visible)
         )
+        self._context.walkbox_changed.connect(self._on_context_walkbox_changed)
+        self._context.hotspot_changed.connect(lambda hs_id: self._on_context_hotspot_changed(hotspot_id=hs_id))
         self.rebuild_scene_items()
 
     @property
@@ -179,3 +181,23 @@ class SceneGraphicsScene(QGraphicsScene):
         """Handle hotspot reposition/resize, converting Qt coords back to game coords."""
         game_coords = [self.to_game_coords(x=px, y=py) for px, py in coords]
         self._context.update_hotspot_polygon(hotspot_id=hotspot_id, polygon=game_coords)
+
+    def _on_context_walkbox_changed(self) -> None:
+        """Handle walkbox changes from context fine-grained."""
+        self._update_walkbox_item(scene_model=self._context.scene)
+
+    def _on_context_hotspot_changed(self, *, hotspot_id: str) -> None:
+        """Handle hotspot property or polygon change fine-grained."""
+        hs = self._context.get_hotspot(hotspot_id=hotspot_id)
+        if not hs:
+            # Hotspot removed or not found, update full collection
+            self._update_hotspot_items(scene_model=self._context.scene)
+            return
+
+        poly_coords = (
+            [self.to_qt_coords(x=v.x, y=v.y) for v in hs.polygon.vertices] if hs.polygon and hs.polygon.vertices else []
+        )
+        if hotspot_id in self._hotspot_items:
+            self._hotspot_items[hotspot_id].set_polygon(polygon=poly_coords)
+        else:
+            self._update_hotspot_items(scene_model=self._context.scene)
