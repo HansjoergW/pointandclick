@@ -18853,5 +18853,133 @@
     "task_type": "HARNESS_OPTIMIZATION",
     "commit_hash": "3445f77eec3c266ab67e5ff80b8dd75fececb7d2",
     "commit_timestamp": "2026-10-10T11:16:35+02:00"
+  },
+  "TASK-176": {
+    "task_id": "TASK-176",
+    "total_steps": 493,
+    "user_turns": 6,
+    "planner_turns": 236,
+    "total_tool_calls": 230,
+    "tool_frequencies": {
+      "view_file": 75,
+      "run_command": 57,
+      "list_dir": 8,
+      "grep_search": 2,
+      "replace_file_content": 13,
+      "manage_task": 61,
+      "schedule": 12,
+      "write_to_file": 2
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/scripts/log_parser.py",
+        "inspection_count": 37
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-176-scoped-work-package-re-edit-thrashing-metrics-and-qa-commit-gate.md",
+        "inspection_count": 13
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/skills/test_analyze_task_efficiency.py",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-task/SKILL.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/document/task_workflow_guideline.md",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/analyze-task-efficiency/tests/test_analyze_task_efficiency.py",
+        "inspection_count": 2
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/init-session/SKILL.md",
+        "inspection_count": 1
+      }
+    ],
+    "failed_commands_count": 14,
+    "orientation_tool_calls_before_first_edit": 82,
+    "prep_tool_calls": 36,
+    "impl_tool_calls": 194,
+    "prep_user_turns": 5,
+    "impl_user_turns": 1,
+    "prep_orientation_calls": 36,
+    "impl_orientation_calls": 82,
+    "prep_failed_commands_count": 2,
+    "impl_failed_commands_count": 12,
+    "prep_failed_edits_count": 0,
+    "impl_failed_edits_count": 0,
+    "has_separate_prep_log": false,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "module_map_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "review-task": 2,
+      "analyze-task-efficiency": 42,
+      "implement-task": 2,
+      "create-task": 2,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_module_map.py": 1,
+      "update_code_index.py": 1,
+      "update_test_index.py": 1,
+      "inspect_ast.py": 4
+    },
+    "ast_inspection_count": 4,
+    "ast_to_view_ratio": 0.05,
+    "targeted_inspection_ratio": 0.05,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (37x on 'log_parser.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (13x on 'TASK-176-scoped-work-package-re-edit-thrashing-metrics-and-qa-commit-gate.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (82 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Multiple failed commands detected (14 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.",
+      "Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.",
+      "Extensive file inspections (75 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 423,
+    "lines_deleted": 222,
+    "net_lines_changed": 201,
+    "modified_files_count": 6,
+    "inspected_lines_count": 3374,
+    "read_to_write_ratio": 5.2,
+    "effort_to_churn_ratio": 35.7,
+    "re_edited_files_count": 3,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 179,
+      "src_lines": 20480,
+      "src_avg_lines_per_module": 114.4,
+      "test_files": 162,
+      "test_lines": 14292,
+      "test_avg_lines_per_module": 88.2,
+      "total_code_lines": 34772,
+      "test_to_code_ratio": 0.7
+    },
+    "task_title": "scoped-work-package-re-edit-thrashing-metrics-and-qa-commit-gate",
+    "task_type": "HARNESS_OPTIMIZATION",
+    "commit_hash": "403eaba91205da852379e89e005db24d806d4771",
+    "commit_timestamp": "2026-10-10T11:35:21+02:00"
   }
 }

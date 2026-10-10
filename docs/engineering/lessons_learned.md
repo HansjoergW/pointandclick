@@ -17,8 +17,8 @@ last_audited_task: TASK-176
 ## 1. Task Creation & Scoping
 
 ### LL-TSK-001: Upfront Module Size Check Must Include Test Files
-- **Status:** [GRADUATED] | **Occurrences:** 5 | **Last Seen:** TASK-179
-- **Tasks:** TASK-160, TASK-161, TASK-162, TASK-175, TASK-179
+- **Status:** [GRADUATED] | **Occurrences:** 6 | **Last Seen:** TASK-176
+- **Tasks:** TASK-160, TASK-161, TASK-162, TASK-175, TASK-179, TASK-176
 - **Summary:** Pre-flight sizing checks in Section I.3 often inspected `src/` modules but overlooked target test files, causing test modules to exceed 400 LOC unexpectedly (`CDE-TST-011`).
 - **Actionable Rule:** When planning tests in Section I.3, verify and record existing target test file line counts in the `Module Size Pre-Flight Check` table; decompose upfront into dedicated test scenario files if approaching $\ge 200$ LOC.
 - **Graduated By:** [TASK-179](file:///c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-179-enforce-upfront-test-module-size-checks-and-graduate-ll-tsk-001.md), updating canonical [`task_template.md`](file:///c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md), `.agents/skills/create-task/SKILL.md`, and `.agents/skills/review-task/SKILL.md`.
@@ -84,8 +84,8 @@ last_audited_task: TASK-176
     ```
 
 ### LL-IMP-004: Direct Target Module Invocations in Unit Tests
-- **Status:** [GRADUATED] | **Occurrences:** 5 | **Last Seen:** TASK-180
-- **Tasks:** TASK-171, TASK-175, TASK-172, TASK-174, TASK-180
+- **Status:** [GRADUATED] | **Occurrences:** 6 | **Last Seen:** TASK-176
+- **Tasks:** TASK-171, TASK-175, TASK-172, TASK-174, TASK-180, TASK-176
 - **Summary:** Unit tests complying with `CDE-TST-004-C-01` (target module import rule) that test solely through higher-level facades (such as `cli` or `MainWindow`) do not actively reference the imported target symbols. Running `run_qa.py` triggers `ruff check --fix`, which prunes the imports as unused (`F401`), immediately breaking compliance checks on subsequent runs in an iterative loop.
 - **Actionable Rule:** When authoring unit tests, always explicitly invoke, instantiate, or type-assert the target class or function directly (e.g. `assert isinstance(coord, PreviewActionsCoordinator)`, `runner.invoke(target_cmd, ...)`). Never leave imported target symbols unreferenced in the test body.
 - **Graduated By:** [TASK-180](file:///c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-180-graduate-lessons-learned-ll-imp-002-and-ll-imp-004.md), updating guideline `CDE-TST-004`, enhancing compliance test `CDE-TST-004-C-01` with AST usage checks, and updating `.agents/skills/implement-functional-test/SKILL.md`.
