@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-10T10:17:20.418173+00:00",
+  "generated_at": "2026-10-10T12:28:07.487084+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2678,6 +2678,19 @@
         "test_zero_churn_and_failed_edits_safety"
       ]
     },
+    "tests/skills/test_analyze_task_efficiency_db.py": {
+      "summary": "Unit tests for EfficiencyDatabase SQLite backend.",
+      "category": "skills",
+      "hash": "sha256:e9235be6d892f13aa60a276aaa211ddcf6dfbba471e8c69948aa8c9e77bc92d5",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_analytical_queries",
+        "test_db_initialization_and_schema",
+        "test_export_markdown_table",
+        "test_get_dashboard_dataset",
+        "test_upsert_and_fetch_task_report"
+      ]
+    },
     "tests/skills/test_analyze_task_efficiency_formatters.py": {
       "summary": "Unit tests for efficiency report formatters and table manager phase columns.",
       "category": "skills",
@@ -2765,7 +2778,7 @@
     "tests/skills/test_table_manager.py": {
       "summary": "Unit tests for TableManager and incremental task efficiency caching.",
       "category": "skills",
-      "hash": "sha256:639043df29af1d89847b3a645288e74c7fba50be68b6a1e62ca8d222831964d9",
+      "hash": "sha256:44ad792239bf3a920b66351ebf7ca345cc38e2f5958dd49241392c316a7262f2",
       "compliance_rules": [],
       "test_cases": [
         "test_measure_working_tree_codebase",
