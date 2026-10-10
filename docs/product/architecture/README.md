@@ -15,21 +15,22 @@ This document serves as the central entry point into the architecture of the Poi
 
 ## 1. Layer-First Clean Architecture
 
-The framework is organized into 5 strict horizontal layers with downward-only dependency flow:
+The engine framework is organized into 4 strict horizontal layers with downward-only dependency flow, accompanied by standalone developer tooling:
 
 ```mermaid
 graph TD
-    Game["Game Application: src/game/"] --> Presentation["Presentation Layer: pacframework/presentation/"]
+    Game["Game Application: demo_game/"] --> Presentation["Presentation Layer: pacframework/presentation/"]
     Game --> Rendering["Rendering Layer: pacframework/rendering/"]
     Game --> Core["Core Layer: pacframework/core/ - 100% Headless"]
+    
+    Designer["Visual Tooling: src/pacdesigner/"] --> Core
     
     Presentation --> Rendering
     Presentation --> Core
     
     Rendering --> Core
     
-    Debug["Debug Layer: pacframework/debug/"] --> Core
-    Editor["Editor Layer: pacframework/editor/"] --> Core
+    Debug["Debug Diagnostics: pacframework/presentation/"] --> Core
 ```
 
 ### Layer Definitions:
@@ -39,11 +40,10 @@ graph TD
 2. **`pacframework/rendering/` (Layer 2 - Graphics & Textures):**
    - Manages textures, sprites, animations, and executes Arcade/OpenGL draw calls (`*Renderer`, `*Drawable`).
 3. **`pacframework/presentation/` (Layer 3 - Views & UI):**
-   - Orchestrates game screens (`arcade.View`) and modal user interfaces (`arcade.Section`).
-4. **`pacframework/debug/` (Layer 4 - Diagnostics):**
-   - Passive diagnostic overlays (`*Overlay`) for walkboxes, hitboxes, pivots, and paths.
-5. **`pacframework/editor/` (Layer 5 - Tooling):**
-   - Visual editors and interactive manipulators (`*Gizmo`) for scene creation.
+   - Orchestrates game screens (`arcade.View`), modal user interfaces (`arcade.gui`), camera coordinators, and diagnostic debug overlays.
+4. **`pacdesigner/` (Standalone Developer Tooling):**
+   - Standalone PySide6 desktop visual editor for scenes, walkboxes, and interactive hotspots. Operates directly on `core` data models without loading Arcade views.
+
 
 ### 1.1 Package and Module Structure
 
@@ -110,15 +110,13 @@ src/pacframework/
 │       ├── inventory_section.py          # Inventory Bar (Arcade.Section)
 │       └── scene_section.py              # Scene Layer & Interaction Section (Arcade.Section)
 │
-├── debug/                                # [LAYER 4] Runtime Diagnostics & Overlays
-│   ├── walkbox_overlay.py                # Visualization of Walkable Polygons & Obstacles
-│   ├── hotspot_overlay.py                # Visualization of Hotspots & Walk-To Points
-│   └── entity_bounds_overlay.py          # Visualization of Hitboxes, Pivots & Footprints
-│
-└── editor/                               # [LAYER 5] (Future) Visual Tooling / GUI
-    ├── gizmos/                           # Interactive Handles for Polygons, Walkboxes & Entrances
-    ├── inspectors/                       # Dynamic Property Inspectors from Pydantic Schemas
-    └── scene_editor_view.py              # Dedicated Arcade.View for Visual Scene Editor
+└── presentation/                         # [LAYER 3] Arcade Views, UI Sections & Inputs
+    ├── views/
+    │   └── gameplay_view.py              # PACGameplayView (View Orchestration)
+    ├── coordinators/                     # Focused Subsystem Coordinators
+    └── ui/
+        ├── modal_dialog.py               # Modal Stack & Blocking UI
+        └── inventory_bar.py              # Inventory Bar & UI Elements
 ```
 
 ---
@@ -127,18 +125,19 @@ src/pacframework/
 
 Each subsystem is reflected across layers with clear semantic roles:
 
-| Subsystem | Model / Config (`pacframework.core.*`) | Logic / Controller / Entity (`pacframework.core.*`) | Game View & Renderer (`pacframework.rendering.*`, `presentation.*`) | Debug & Editor (`pacframework.debug.*`, `editor.*`) |
+| Subsystem | Model / Config (`pacframework.core.*`) | Logic / Controller / Entity (`pacframework.core.*`) | Game View & Renderer (`pacframework.rendering.*`, `presentation.*`) | Visual Editor Tooling (`pacdesigner.*`) |
 | :--- | :--- | :--- | :--- | :--- |
-| **[Scene & Scenery](subsystems/scene_and_scenery.md)** | `SceneModel`, `SceneryModel`, `SceneryLayerModel`, `PerspectiveScalingModel` | `SceneManager`, `Scene`, `SceneryEntity` | `SceneRenderer`, `LayerRenderer`, `PacGameplayView` | `SceneDebugOverlay`, `SceneEditorView` |
-| **[Drawables & Rendering](subsystems/drawables_and_rendering.md)** | `DrawingBaseModel` (Plugins: `AnimatedSpriteDrawingModel`, `StaticImageDrawingModel`) | Entity Kinematics & State (integrated in Drawable) | `*Drawable`, `*Renderer` | `DrawboxGizmo`, `PivotGizmo` |
-| **[Navigation & Movement](subsystems/navigation_and_movement.md)** | `*MovementConfig` (`PatrolMovementConfig`, `EllipseMovementConfig`), `Point`, `Polygon`, `BoundingBox` | `*MovementController` (`PatrolMovementController`, `EllipseMovementController`), `Pathfinder` | Viewport Movement | `WalkboxDebugOverlay`, `NavMeshGizmo` |
-| **[Interactions & Hotspots](subsystems/interactions_and_hotspots.md)** | `HotspotModel`, `EntranceModel` | `HotspotController`, `InteractionManager` | `HotspotCursorView`, `InteractionFeedbackView` | `HotspotPolygonGizmo`, `WalkToPointGizmo` |
-| **[Narrative & Cutscenes](subsystems/narrative_and_cutscenes.md)** | `CutsceneModel`, `CutsceneStep*Model` | `InkRunner`, `CutsceneRunner` | `DialogueSection`, `DialogueBoxView` | `CutsceneTimelineView` |
-| **[Viewport & Cameras](subsystems/viewport_and_cameras.md)** | `CameraConfigModel`, `ViewportConfigModel` | `CameraController`, `ViewportManager` | `CameraRenderer`, Parallax Scroll Layering | `CameraBoundsGizmo`, `ParallaxGuideOverlay` |
-| **[UI & Inventory](subsystems/ui_and_inventory.md)** | `ItemModel`, `InventoryStateModel` | `InventoryManager`, `UIStateManager` | `InventorySection`, `ItemSlotView` | `UILayoutOverlay`, `WidgetBoundsGizmo` |
+| **[Scene & Scenery](subsystems/scene_and_scenery.md)** | `SceneModel`, `SceneryModel`, `SceneryLayerModel`, `PerspectiveScalingModel` | `SceneManager`, `Scene`, `SceneryEntity` | `SceneRenderer`, `LayerRenderer`, `PACGameplayView` | `SceneCanvasView`, `SceneGraphicsScene` |
+| **[Drawables & Rendering](subsystems/drawables_and_rendering.md)** | `DrawingBaseModel` (Plugins: `AnimatedSpriteDrawingModel`, `StaticImageDrawingModel`) | Entity Kinematics & State (integrated in Drawable) | `*Drawable`, `*Renderer` | Canvas GraphicsItems |
+| **[Navigation & Movement](subsystems/navigation_and_movement.md)** | `*MovementConfig` (`PatrolMovementConfig`, `EllipseMovementConfig`), `Point`, `Polygon`, `BoundingBox` | `*MovementController` (`PatrolMovementController`, `EllipseMovementController`), `Pathfinder` | Viewport Movement | `WalkboxGraphicsItem`, `VertexHandleItem` |
+| **[Interactions & Hotspots](subsystems/interactions_and_hotspots.md)** | `HotspotModel`, `EntranceModel` | `HotspotController`, `InteractionManager` | `HotspotCursorView`, `InteractionFeedbackView` | `HotspotGraphicsItem`, `HotspotInspector` |
+| **[Scene Designer](subsystems/scene_designer.md)** | `SceneModel`, `WalkboxModel`, `HotspotModel` | `DocumentContext`, `SceneIO` | - | `MainWindow`, `InspectorPanel`, `SceneTreeView` |
+| **[Narrative & Cutscenes](subsystems/narrative_and_cutscenes.md)** | `CutsceneModel`, `CutsceneStep*Model` | `InkRunner`, `CutsceneRunner` | `DialogueSection`, `DialogueBoxView` | - |
+| **[Viewport & Cameras](subsystems/viewport_and_cameras.md)** | `CameraConfigModel`, `ViewportConfigModel` | `CameraController`, `ViewportManager` | `CameraRenderer`, Parallax Scroll Layering | Canvas Zoom & Pan |
+| **[UI & Inventory](subsystems/ui_and_inventory.md)** | `ItemModel`, `InventoryStateModel` | `InventoryManager`, `UIStateManager` | `InventorySection`, `ItemSlotView` | - |
 | **[Save & Load](subsystems/save_and_load.md)** | `SaveGameData`, `SaveMetadata` | `SaveGameManager` | `SaveLoadCoordinator`, `SaveLoadModalUI` | - |
-| **[EventBus & Messaging](subsystems/event_bus.md)** | `*RequestedEvent`, `*Event` Dataclasses | `EventBus` | Coordinators, View Handlers | - |
-| **Engine Config** | `WindowConfig`, `ResolutionConfig` | `ConfigManager` | - | `ConfigEditorPanel` |
+| **[EventBus & Messaging](subsystems/event_bus.md)** | `*RequestedEvent`, `*Event` Dataclasses | `EventBus` | Coordinators, View Handlers | Qt Signals on `DocumentContext` |
+| **Engine Config** | `WindowConfig`, `ResolutionConfig` | `ConfigManager` | - | Run Configuration Dialog |
 
 ### 2.1 Semantic Naming Rules & Class Suffixes
 
