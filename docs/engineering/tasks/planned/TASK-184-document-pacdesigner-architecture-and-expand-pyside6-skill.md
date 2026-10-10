@@ -4,8 +4,8 @@ title: document-pacdesigner-architecture-and-expand-pyside6-skill
 type: task
 status: planned
 task_type: HARNESS_OPTIMIZATION
-description: "Task TASK-184: Document pacdesigner in architecture specifications and tools guide, and expand pyside6-guide skill with Qt best practices and inspection commands."
-tags: [task, harness_optimization, documentation, pacdesigner, pyside6, skills]
+description: "Task TASK-184: Document pacdesigner in architecture specifications, update dependency graphs, tools guide, and expand pyside6-guide skill with Qt best practices and inspection commands."
+tags: [task, harness_optimization, documentation, pacdesigner, pyside6, skills, architecture]
 ---
 
 # TASK-184: Document pacdesigner Architecture and Expand PySide6 Skill
@@ -15,11 +15,11 @@ tags: [task, harness_optimization, documentation, pacdesigner, pyside6, skills]
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [docs/product/requirements/](file:///c:/ieu/projects/pointAndClick/docs/product/requirements/)
-  - Bug Report: None
+  - Bug Report: [notes.txt: line 16](file:///c:/ieu/projects/pointAndClick/notes.txt#L16)
   - ADR (Architecture Decision Record): [docs/product/architecture/adr/](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/adr/)
   - Active Guidelines: [docs/engineering/guidelines/document/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/document/)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `0b9c6be2-ca6f-42ea-a9ca-52cdee1e393e`
+  - **Conversation ID:** `44ac0d66-ee8a-41ab-898a-9ccc3f97b322`
   - **Design & Thought Log:** [TASK-184-thoughts.md](file:///c:/ieu/projects/pointAndClick/scratch/TASK-184-thoughts.md) (Optional)
   - **Execution Logs Archive:** [TASK-184-logs.zip](./TASK-184-logs.zip) (Created during archiving)
 
@@ -38,7 +38,7 @@ tags: [task, harness_optimization, documentation, pacdesigner, pyside6, skills]
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Complete missing architectural documentation for `pacdesigner` and expand the local `pyside6-guide` skill. Provide comprehensive guidance on coordinate conversion (Arcade Y-up vs. Qt Y-down), DocumentContext state flow, subprocess preview execution, and Qt signal/slot best practices for agents and developers.
+Complete missing architectural documentation for `pacdesigner`, update dependency graphs and generators to encompass both `pacframework` and `pacdesigner`, and expand the local `pyside6-guide` skill. Provide comprehensive guidance on coordinate conversion (Arcade Y-up vs. Qt Y-down), DocumentContext state flow, subprocess preview execution, and Qt signal/slot best practices for agents and developers.
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] Create `docs/product/architecture/subsystems/scene_designer.md` describing:
@@ -46,7 +46,20 @@ Complete missing architectural documentation for `pacdesigner` and expand the lo
   - Coordinate system mapping (Game space bottom-left origin vs. Qt GraphicsView top-left origin)
   - 3-panel layout (Hierarchy Tree, Canvas Viewport, Inspector Panel)
   - Subprocess simulation and game preview execution
+  - Modular Canvas Tool Architecture (`CanvasTool`, `SelectTool`, `AddVertexTool`, `HotspotCreationTool`)
 - [ ] Update `docs/product/architecture/tools.md` with a dedicated section on `pacdesigner`, detailing launch commands, arguments (`--project`, `--scene`), and workflow.
+- [ ] Update `docs/product/architecture/tech_stack.md`:
+  - Add PySide6 (`pyside6>=6.8`) and pytest-qt (`pytest-qt>=4.4`) to Core and Testing tables.
+  - Add `src/pacdesigner/` to Directory Structure diagram.
+- [ ] Update `docs/product/architecture/README.md`:
+  - Remove legacy `pacframework/editor/` layer.
+  - Document `pacdesigner` as standalone PySide6 scene editor tooling.
+- [ ] Update `docs/product/architecture/module_dependencies.md`:
+  - Remove legacy `editor` references from Mermaid diagram and descriptions.
+  - Add `pacdesigner` subsystem structure and its dependencies on `pacframework.core`.
+- [ ] Update dependency graph generators and output artifacts:
+  - Update `scripts/generate_interactive_graph.py` and `scripts/generate_dependency_graph.py` to support analyzing `pacdesigner` alongside `pacframework`.
+  - Regenerate `docs/product/architecture/dependency_graph.html` and `docs/product/architecture/module_dependencies_graph.md` with full `pacdesigner` package representation.
 - [ ] Expand `.agents/skills/pyside6-guide/SKILL.md` with:
   - Coordinate inversion best practices (`to_qt_coords`, `to_game_coords`)
   - Signal/slot connection patterns and lifetime rules
@@ -57,14 +70,31 @@ Complete missing architectural documentation for `pacdesigner` and expand the lo
 - **Documentation Alignment:**
   - Standard frontmatter on all markdown documents (`id`, `title`, `type`, `status`).
   - No broken links; embed ASCII or valid SVG diagrams following AGENTS.md SVG embedding rules.
+- **Module Size Pre-Flight Check:**
+  | Target File | Current LOC | Est. Post LOC | Decomposition Strategy |
+  | :--- | :--- | :--- | :--- |
+  | `docs/product/architecture/subsystems/scene_designer.md` | 0 (New) | ~180 | Modular markdown sections |
+  | `docs/product/architecture/tools.md` | 84 | ~130 | Section additions |
+  | `docs/product/architecture/tech_stack.md` | 83 | ~105 | Table updates |
+  | `docs/product/architecture/README.md` | 204 | ~200 | Text cleanup & modernization |
+  | `docs/product/architecture/module_dependencies.md` | 356 | ~370 | Mermaid diagram update |
+  | `scripts/generate_interactive_graph.py` | 475 | ~390 (Decompose if needed) | Script update for multi-root analysis |
+  | `scripts/generate_dependency_graph.py` | 110 | ~140 | Script update for multi-root analysis |
+  | `.agents/skills/pyside6-guide/SKILL.md` | 33 | ~100 | Content expansion |
+
 - **Target Files & Work Packages:**
   - **WP1: Subsystem Architecture Specification**
     - Target: `docs/product/architecture/subsystems/scene_designer.md`
-  - **WP2: Developer Tools Documentation**
-    - Target: `docs/product/architecture/tools.md`
-  - **WP3: PySide6 Agent Guide Expansion**
+  - **WP2: Developer Tools & Tech Stack Updates**
+    - Target: `docs/product/architecture/tools.md`, `docs/product/architecture/tech_stack.md`
+  - **WP3: Engine Architecture README & Module Dependencies**
+    - Target: `docs/product/architecture/README.md`, `docs/product/architecture/module_dependencies.md`
+  - **WP4: Dependency Graph Generators & HTML/Mermaid Updates**
+    - Target: `scripts/generate_interactive_graph.py`, `scripts/generate_dependency_graph.py`
+    - Artifacts: `docs/product/architecture/dependency_graph.html`, `docs/product/architecture/module_dependencies_graph.md`
+  - **WP5: PySide6 Agent Guide Expansion**
     - Target: `.agents/skills/pyside6-guide/SKILL.md`
-  - **WP4: Verification & Quality Gate**
+  - **WP6: Verification & Quality Gate**
     - Verification: `poetry run python run_qa.py --preflight`
 
 ---
@@ -77,10 +107,18 @@ Complete missing architectural documentation for `pacdesigner` and expand the lo
 
 ### 2. Implementation Checklist & Files Changed
 
-#### Documentation Changes
+#### Documentation & Scripts Changes
 - [ ] **Architecture Subsystem Docs**
   - [NEW] [scene_designer.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer.md)
   - [MODIFY] [tools.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/tools.md)
+  - [MODIFY] [tech_stack.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/tech_stack.md)
+  - [MODIFY] [README.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/README.md)
+  - [MODIFY] [module_dependencies.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/module_dependencies.md)
+- [ ] **Dependency Graph Generators & Artifacts**
+  - [MODIFY] [generate_interactive_graph.py](file:///c:/ieu/projects/pointAndClick/scripts/generate_interactive_graph.py)
+  - [MODIFY] [generate_dependency_graph.py](file:///c:/ieu/projects/pointAndClick/scripts/generate_dependency_graph.py)
+  - [REGEN] [dependency_graph.html](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/dependency_graph.html)
+  - [REGEN] [module_dependencies_graph.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/module_dependencies_graph.md)
 - [ ] **Skills & Guides**
   - [MODIFY] [SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/pyside6-guide/SKILL.md)
 
