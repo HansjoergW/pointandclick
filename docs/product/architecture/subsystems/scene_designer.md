@@ -1,0 +1,132 @@
+---
+id: ARC-SCENE-DESIGNER
+title: Scene Designer Subsystem (pacdesigner)
+type: architecture
+status: approved
+description: Architectural specification for the standalone pacdesigner visual editor, document model, canvas tool architecture, and preview execution.
+tags: [architecture, subsystem, designer, pacdesigner, pyside6, tools, editor]
+---
+
+# Subsystem: Scene Designer (`pacdesigner`)
+
+## 1. Overview & Motivation
+
+`pacdesigner` is a standalone, desktop visual editor built with **PySide6 (Qt 6.8+)** for authoring and visually editing adventure game scenes, walkboxes, interactive hotspots, and scenery layers.
+
+### Architectural Goals:
+1. **Separation of Concerns:**
+   - Lives outside `pacframework` under `src/pacdesigner/` to keep the runtime framework lightweight, 100% headless-friendly, and free of Qt dependencies.
+   - Operates directly on the canonical scene JSON/YAML files conforming to `data/schemas/scene.schema.json`.
+2. **Deterministic State Synchronization:**
+   - Central `DocumentContext` acts as the single source of truth for the loaded scene, project paths, and dirty tracking.
+   - Emits granular Qt signals (`document_changed`, `scene_modified`, `walkbox_modified`, `hotspot_modified`, `selection_changed`) to drive reactive UI updates without tight coupling.
+3. **Dual Coordinate Space Mapping:**
+   - Reconciles the impedance mismatch between **Game Space** (Arcade 2D: bottom-left origin `(0, 0)`, Y increasing upwards) and **Qt GraphicsView Space** (top-left origin `(0, 0)`, Y increasing downwards).
+4. **Subprocess Preview Execution:**
+   - Spawns isolated game previews as child processes using `QProcess`, preventing Arcade OpenGL contexts from conflicting with Qt GUI threads.
+
+---
+
+## 2. Architecture & Component Structure
+
+```mermaid
+graph TD
+    App["pacdesigner.app (MainWindow, LayoutManager)"] --> DocCtx["pacdesigner.state (DocumentContext, SceneIO)"]
+    App --> Hierarchy["pacdesigner.hierarchy (SceneTreeModel, SceneTreeView)"]
+    App --> Canvas["pacdesigner.canvas (SceneCanvasView, SceneGraphicsScene)"]
+    App --> Inspector["pacdesigner.inspector (InspectorPanel, HotspotInspector, WalkboxInspector)"]
+    App --> Preview["pacdesigner.preview (SubprocessPreviewRunner)"]
+
+    Canvas --> Tools["pacdesigner.canvas.tools (CanvasTool, SelectTool, AddVertexTool, HotspotCreationTool)"]
+    Canvas --> Items["pacdesigner.canvas.items (WalkboxGraphicsItem, HotspotGraphicsItem, VertexHandleItem)"]
+
+    DocCtx -.->|Qt Signals| Hierarchy
+    DocCtx -.->|Qt Signals| Canvas
+    DocCtx -.->|Qt Signals| Inspector
+```
+
+### Key Subpackages:
+- **`pacdesigner.app`**: Application entry point, `MainWindow`, and dockable 3-panel UI layout manager.
+- **`pacdesigner.state`**: `DocumentContext`, `SceneIO` (YAML/JSON serialization with flow sequences for coordinates), and dirty-state tracking.
+- **`pacdesigner.canvas`**: `SceneCanvasView` (interactive viewport with zoom/pan) and `SceneGraphicsScene` (visual display).
+- **`pacdesigner.canvas.items`**: Graphics items for walkboxes, hotspots, and draggable polygon vertex handles.
+- **`pacdesigner.canvas.tools`**: Modular interaction modes implementing the `CanvasTool` protocol (`SelectTool`, `AddVertexTool`, `HotspotCreationTool`).
+- **`pacdesigner.hierarchy`**: QAbstractItemModel tree view representing layers, walkboxes, and hotspots.
+- **`pacdesigner.inspector`**: Tabbed and contextual attribute editors for selected scene entities.
+- **`pacdesigner.preview`**: Subprocess runner configuring and launching Arcade previews (`run_preview_window`).
+
+---
+
+## 3. Coordinate System Inversion
+
+Arcade and Qt GraphicsView operate with inverted Y-axes. `pacdesigner` converts coordinates explicitly at the view/item boundaries:
+
+$$\begin{aligned}
+y_{\text{qt}} &= H_{\text{scene}} - y_{\text{game}} \\
+y_{\text{game}} &= H_{\text{scene}} - y_{\text{qt}}
+\end{aligned}$$
+
+```python
+def to_qt_coords(x: float, y: float, scene_height: float) -> tuple[float, float]:
+    """Convert Arcade bottom-left game coords to Qt top-left canvas coords."""
+    return (x, scene_height - y)
+
+def to_game_coords(x: float, y: float, scene_height: float) -> tuple[float, float]:
+    """Convert Qt top-left canvas coords to Arcade bottom-left game coords."""
+    return (x, scene_height - y)
+```
+
+Interactive canvas items maintain their `pos()` anchored at scene origin `(0, 0)`. Vertices and polygon coordinates are translated directly in scene coordinates (`CDE-QT6-002`), eliminating coordinate accumulation bugs during drag operations.
+
+---
+
+## 4. Canvas Tool Architecture (`pacdesigner.canvas.tools`)
+
+Canvas interactions are decoupled from graphics items using the Strategy / State pattern:
+
+```mermaid
+classDiagram
+    class CanvasTool {
+        <<protocol>>
+        +activate() None
+        +deactivate() None
+        +mouse_press(event: QGraphicsSceneMouseEvent) bool
+        +mouse_move(event: QGraphicsSceneMouseEvent) bool
+        +mouse_release(event: QGraphicsSceneMouseEvent) bool
+        +key_press(event: QKeyEvent) bool
+    }
+
+    class SelectTool {
+        +mouse_press() bool
+        +mouse_move() bool
+        +mouse_release() bool
+    }
+
+    class AddVertexTool {
+        +mouse_press() bool
+        +mouse_move() bool
+    }
+
+    class HotspotCreationTool {
+        +mouse_press() bool
+        +mouse_move() bool
+        +key_press() bool
+    }
+
+    CanvasTool <|.. SelectTool
+    CanvasTool <|.. AddVertexTool
+    CanvasTool <|.. HotspotCreationTool
+```
+
+- **`SelectTool`**: Default tool for selecting items, dragging existing polygon vertex handles, and panning the viewport.
+- **`AddVertexTool`**: Click on an edge of a selected polygon to insert a new vertex point.
+- **`HotspotCreationTool`**: Interactive multi-click polygon creator for defining new hotspots with temporary preview lines and Escape/Enter commit lifecycle.
+
+---
+
+## 5. Subprocess Preview Architecture
+
+To test scene configurations without running the entire game or risking OpenGL context corruption within the PySide6 Qt event loop:
+1. `SubprocessPreviewRunner` serializes the current unsaved or saved scene to a temporary or disk YAML/JSON file.
+2. Spawns `python -m pacdesigner.preview.runner` in a decoupled `QProcess`.
+3. Monitors the child process stdout/stderr and signals termination or exit code status back to `MainWindow`.
