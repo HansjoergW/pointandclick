@@ -26,6 +26,7 @@ This document serves as the single source of truth for all technologies, framewo
 | **Data Validation** | Pydantic & jsonschema | `pydantic>=2.13`, `jsonschema>=4.0` | Validation of scenes, sprites, models, and configuration. |
 | **YAML Parser** | PyYAML | `pyyaml>=6.0` | Transparent YAML file parsing for configuration, scenes, items, and manifests. |
 | **CLI Framework** | Click | `>=8.1` | Command Line Interface framework for framework tools and developer commands (`pac`). |
+| **GUI Framework (Editor)** | PySide6 | `>=6.8` | Qt 6 bindings used for the standalone scene designer visual editor (`pacdesigner`). |
 
 
 ---
@@ -38,6 +39,7 @@ This document serves as the single source of truth for all technologies, framewo
 | **Linter / Formatter** | Ruff | `ruff check`, `ruff format` | Code style enforcement (rules: pyflakes, pycodestyle, isort, bugbear, etc.). |
 | **Type Checker** | Pyright | `pyrightconfig.json` | Static type checker running in `standard` mode (disabled rules in `tests/`). |
 | **Test Framework** | pytest | `tests/` | Unit, integration, and compliance test runner. |
+| **Qt Test Extension** | pytest-qt | `>=4.4` | Headless widget testing harness and `qtbot` fixtures for PySide6 components. |
 | **Coverage Tool** | pytest-cov | `>=90%` | Test coverage enforcement. |
 | **Codebase Indexer** | update_code_index.py | `docs/product/architecture/code_index.json` | AST-based codebase symbol, layer, docstring and integrity hash index generator. |
 | **Test Indexer** | update_test_index.py | `docs/product/architecture/test_index.json` | AST-based test codebase index generator (suites, cases, markers, hashes). |
@@ -68,12 +70,16 @@ This document serves as the single source of truth for all technologies, framewo
 ├── data/                       # Source configs and validation schemas
 │   ├── characters/             # Character LPCG layout files (build source)
 │   └── schemas/                # JSON schemas for scenes, sprites, assets validation
+├── demo_game/                  # Standalone reference demo game project
+│   ├── assets/                 # Demo game specific assets and configs
+│   ├── src/                    # Demo game application entry
+│   └── tests/                  # Demo game specific tests
 ├── dialogue/                   # Narrative dialogue sources
 │   └── main_story.ink          # Raw Ink narrative story script
 ├── localtools/                 # Local binaries and resources (inklecate, spritesheets)
 ├── scripts/                    # Asset compilation and helper developer tools
 ├── src/                        # Python codebase
-│   ├── game/                   # Game application entry, gameplay view and resources
+│   ├── pacdesigner/            # Standalone visual scene designer tooling (PySide6)
 │   └── pacframework/           # Generic reusable point-and-click engine framework
 └── tests/                      # pytest test suite
     ├── compliance/             # Guidelines enforcement and architecture compliance tests

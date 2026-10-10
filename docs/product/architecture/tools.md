@@ -26,6 +26,29 @@ python -m pacframework.cli --help
 
 ---
 
+## Scene Designer (`pacdesigner`)
+
+`pacdesigner` is a standalone PySide6 visual editor for scenes, walkboxes, interactive hotspots, and scenery layers.
+
+### Invocations
+```bash
+# Launch without arguments (opens with empty or default document)
+poetry run python -m pacdesigner
+
+# Launch directly opening a scene file
+poetry run python -m pacdesigner --scene demo_game/assets/data/scenes/room_mansion.json
+
+# Launch specifying project root and scene file
+poetry run python -m pacdesigner --project demo_game --scene demo_game/assets/data/scenes/room_mansion.json
+```
+
+### Key Workflow Capabilities
+- **Visual Walkbox & Hotspot Editing:** Create, select, translate, and drag polygon vertices directly on the graphical canvas.
+- **Dedicated Canvas Tools:** Switch between Selection (`SelectTool`), Edge Vertex Insertion (`AddVertexTool`), and Hotspot Polygon Creation (`HotspotCreationTool`).
+- **Subprocess Simulation Preview:** Press `Preview` to run an isolated Arcade game simulation window of the current scene without blocking Qt.
+- **Granular Property Inspectors:** Edit hotspot actions, target scenes, walk-to positions, and walkbox attributes.
+
+
 ## Developer Scripts & Codebase Indexing
 
 ### Codebase Index Generator (`scripts/update_code_index.py`)
