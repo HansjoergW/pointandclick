@@ -45,14 +45,14 @@ Address and graduate two recurrent friction patterns identified in `docs/enginee
 Graduate both `LL-IMP-002` and `LL-IMP-004` to `[GRADUATED]`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Rule `CDE-PYT-021: UI Method Decomposition by Concern` is added to `docs/engineering/guidelines/code/python_coding_guideline.md` with explicit Good/Bad examples and checklist.
-- [ ] Compliance test `test_unit_tests_import_target_module` for `CDE-TST-004-C-01` in `tests/compliance/code/test_test_structure.py` is refined to check that at least one imported target symbol is actively referenced or invoked in the test file AST (preventing decorative imports that get pruned by `ruff check --fix`).
-- [ ] Compliance test provides an actionable failure message directing the developer/agent to either invoke the target directly or move the test to `tests/functional/integration/`.
-- [ ] Rule `CDE-TST-004` in `docs/engineering/guidelines/code/test_structure_guideline.md` is updated with explicit Good/Bad examples explaining the AST usage requirement and the temporal relationship with `ruff check --fix`.
-- [ ] `.agents/skills/pyside6-guide/SKILL.md` contains an explicit section on proactive UI method decomposition and helper dispatching.
-- [ ] `.agents/skills/implement-functional-test/SKILL.md` includes instructions for direct target symbol invocations in `tests/functional/unit/` and proper integration routing.
-- [ ] Both `LL-IMP-002` and `LL-IMP-004` in `docs/engineering/lessons_learned.md` are graduated (`[GRADUATED]`) referencing TASK-180 and the corresponding rules/tests.
-- [ ] All QA gates (`run_qa.py` and compliance tests) pass cleanly.
+- [x] Rule `CDE-PYT-021: UI Method Decomposition by Concern` is added to `docs/engineering/guidelines/code/python_coding_guideline.md` with explicit Good/Bad examples and checklist.
+- [x] Compliance test `test_unit_tests_import_target_module` for `CDE-TST-004-C-01` in `tests/compliance/code/test_test_structure.py` is refined to check that at least one imported target symbol is actively referenced or invoked in the test file AST (preventing decorative imports that get pruned by `ruff check --fix`).
+- [x] Compliance test provides an actionable failure message directing the developer/agent to either invoke the target directly or move the test to `tests/functional/integration/`.
+- [x] Rule `CDE-TST-004` in `docs/engineering/guidelines/code/test_structure_guideline.md` is updated with explicit Good/Bad examples explaining the AST usage requirement and the temporal relationship with `ruff check --fix`.
+- [x] `.agents/skills/pyside6-guide/SKILL.md` contains an explicit section on proactive UI method decomposition and helper dispatching.
+- [x] `.agents/skills/implement-functional-test/SKILL.md` includes instructions for direct target symbol invocations in `tests/functional/unit/` and proper integration routing.
+- [x] Both `LL-IMP-002` and `LL-IMP-004` in `docs/engineering/lessons_learned.md` are graduated (`[GRADUATED]`) referencing TASK-180 and the corresponding rules/tests.
+- [x] All QA gates (`run_qa.py` and compliance tests) pass cleanly.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Temporal Context in `run_qa.py`:**
@@ -121,7 +121,7 @@ Graduate both `LL-IMP-002` and `LL-IMP-004` to `[GRADUATED]`.
 ### 1. Automated Verification
 - [x] **Compliance Tests:** `poetry run pytest tests/compliance/code/test_test_structure.py` (11 passed)
 - [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py --preflight` (PASSED)
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Full QA Suite:** `poetry run python run_qa.py` (12 checks PASSED)
 
 ### 2. Compliance Check
 - [x] New guideline `CDE-PYT-021` conforms to guideline format with verified checklist items.
@@ -130,8 +130,25 @@ Graduate both `LL-IMP-002` and `LL-IMP-004` to `[GRADUATED]`.
 
 ### 3. Test & Verification Output
 ```bash
-poetry run pytest tests/compliance/code/test_test_structure.py -v
-====================== 11 passed, 116 warnings in 0.78s =======================
+poetry run python run_qa.py
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
