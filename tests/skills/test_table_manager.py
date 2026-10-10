@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -39,7 +38,7 @@ def test_measure_working_tree_codebase(tmp_path: Path) -> None:
 
 
 def test_table_manager_record_and_render(tmp_path: Path) -> None:
-    """Verifies that TableManager correctly writes JSON index and renders Markdown table."""
+    """Verifies that TableManager correctly writes to SQLite and renders Markdown table."""
     mgr = TableManager(repo_root=tmp_path)
 
     report = TaskEfficiencyReport(
@@ -73,24 +72,19 @@ def test_table_manager_record_and_render(tmp_path: Path) -> None:
 
     mgr.record_task_report(report=report, codebase_override=codebase_override)
 
-    # Check index JSON
-    assert mgr.index_path.exists()
-    index_data = json.loads(mgr.index_path.read_text(encoding="utf-8"))
-    assert "TASK-999" in index_data
-    assert index_data["TASK-999"]["lines_added"] == 50
-    assert index_data["TASK-999"]["codebase_size"]["src_lines"] == 1200
+    # Check SQLite database record
+    task_row = mgr.db.get_task(task_id="TASK-999")
+    assert task_row is not None
+    assert task_row["task_id"] == "TASK-999"
+    assert task_row["lines_added"] == 50
+    assert task_row["codebase_size"]["src_lines"] == 1200
 
     # Check Markdown table
     assert mgr.table_path.exists()
     table_content = mgr.table_path.read_text(encoding="utf-8")
     assert "# Task Efficiency & Codebase Growth Table" in table_content
     expected_row = (
-        "| - | `TASK-999` | TASK-999 | 50 (5/20) | 35 (0/0) | 0 | "
+        "| - | `TASK-999` | TASK-999 | 50 (5/20) | 35 (0/35) | 4 | "
         "+50 | -20 | +30 | 7.1:1 | 1 | 10 (1200) | 8 (800) | - |"
     )
     assert expected_row in table_content
-
-    # Check HTML dashboard
-    dashboard_path = mgr.reports_dir / "task_efficiency_dashboard.html"
-    assert dashboard_path.exists()
-    assert "Task Efficiency & Codebase Growth Dashboard" in dashboard_path.read_text(encoding="utf-8")

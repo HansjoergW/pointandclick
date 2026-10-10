@@ -218,9 +218,9 @@ The goal of this task is to introduce an indexed SQLite backend (`.agents/skills
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
-- [ ] The database schema and all access methods are completely self-contained in the `analyze-task-efficiency` skill.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
+- [x] The database schema and all access methods are completely self-contained in the `analyze-task-efficiency` skill.
 
 ### 2. Implementation Checklist & Files Changed
 
@@ -229,15 +229,16 @@ The goal of this task is to introduce an indexed SQLite backend (`.agents/skills
 - [x] [MODIFY] `.agents/skills/analyze-task-efficiency/SKILL.md`
 
 #### Script & Database Changes
-- [ ] **Component: Task Efficiency Database Backend**
+- [x] **Component: Task Efficiency Database Backend**
   - [x] [NEW] `.agents/skills/analyze-task-efficiency/scripts/db_manager.py`
-  - [ ] [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/table_manager.py`
-  - [ ] [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/generate_efficiency_dashboard.py`
-  - [ ] [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
+  - [x] [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/table_manager.py`
+  - [x] [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/generate_efficiency_dashboard.py`
+  - [x] [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
 
 #### Test Code Changes
 - [x] **Unit Tests**
   - [x] [NEW] `tests/skills/test_analyze_task_efficiency_db.py`
+  - [x] [MODIFY] `tests/skills/test_table_manager.py`
 
 ### 3. Execution Log / Notes
 - **WP2 (Documentation & Skill Guide):**
@@ -246,8 +247,14 @@ The goal of this task is to introduce an indexed SQLite backend (`.agents/skills
 - **WP1 (SQLite Database Engine & Data Access Methods):**
   - Implemented `EfficiencyDatabase` in `.agents/skills/analyze-task-efficiency/scripts/db_manager.py`.
   - Added schema creation with WAL mode, foreign keys, and indexes.
-  - Added methods `upsert_task_report`, `get_task`, `get_all_tasks`, `get_dashboard_dataset`, `query_top_inspected_files`, `query_tool_distribution`, and `export_markdown_table`.
+  - Added methods `upsert_task_report`, `get_task`, `get_all_tasks`, `get_dashboard_dataset`, `query_top_inspected_files`, `query_tool_distribution`, `export_markdown_table`, and `bootstrap_from_json`.
   - Added unit test suite `tests/skills/test_analyze_task_efficiency_db.py` (5 tests passing). Verified with `ruff check`.
+- **WP3 (Ingestion, Dashboard Visualization & Incremental Sync Integration):**
+  - Refactored `TableManager` in `table_manager.py` to persist reports into `EfficiencyDatabase` and delegate markdown table generation. File shrunk from 401 LOC to 248 LOC, satisfying `CDE-PYT-018`.
+  - Updated `generate_efficiency_dashboard.py` to read dataset directly from `EfficiencyDatabase.get_dashboard_dataset()`.
+  - Enhanced `analyze_task_efficiency.py` with CLI options `--bootstrap-db`, `--query-hotspots`, `--query-tools`, and `--db-path`.
+  - Successfully bootstrapped 155 tasks into `build/task_efficiency.db` and verified sub-millisecond query results for hotspots and tool breakdown.
+  - Updated `tests/skills/test_table_manager.py` to verify SQLite database assertions; all 7 tests passing.
 
 ---
 

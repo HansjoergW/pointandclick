@@ -33,6 +33,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from db_manager import DEFAULT_DB_PATH, EfficiencyDatabase
+
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
@@ -47,65 +49,69 @@ def classify_task_category(*, task_type: str | None = None) -> str:
 
 def generate_dashboard_html(
     *,
+    db_path: Path = DEFAULT_DB_PATH,
     index_path: Path = Path("docs/engineering/reports/task_efficiency_index.json"),
     out_html: Path = Path("docs/engineering/reports/task_efficiency_dashboard.html"),
 ) -> None:
-    """Read task_efficiency_index.json and generate standalone interactive dashboard HTML."""
-    if not index_path.exists():
-        raise FileNotFoundError(f"Index file not found: {index_path}")
-
-    index_data: dict[str, dict[str, Any]] = json.loads(index_path.read_text(encoding="utf-8"))
-
-    # Sort tasks chronologically ascending for timeline charts
-    def _sort_key(item: tuple[str, dict[str, Any]]) -> str:
-        ts = str(item[1].get("commit_timestamp") or "")
-        return ts if ts else f"9999-{item[0]}"
-
-    sorted_items = sorted(index_data.items(), key=_sort_key)
-
+    """Generate standalone interactive dashboard HTML directly from EfficiencyDatabase."""
     tasks_records: list[dict[str, Any]] = []
 
-    for tid, row in sorted_items:
-        raw_ts = str(row.get("commit_timestamp") or "")
-        date_str = raw_ts[:10] if len(raw_ts) >= 10 else "-"
-        title = str(row.get("task_title") or tid)
-        cs = row.get("codebase_size") or {}
-        task_type = str(row.get("task_type") or "REFACTORING")
-        category = classify_task_category(task_type=task_type)
-        lines_add = row.get("lines_added", 0)
-        lines_del = row.get("lines_deleted", 0)
-        total_churn = lines_add + lines_del
+    if db_path.exists():
+        db = EfficiencyDatabase(db_path=db_path)
+        tasks_records = db.get_dashboard_dataset()
+    elif index_path.exists():
+        index_data: dict[str, dict[str, Any]] = json.loads(index_path.read_text(encoding="utf-8"))
 
-        tasks_records.append(
-            {
-                "task_id": tid,
-                "label": f"{tid} ({date_str})",
-                "title": title,
-                "date": date_str,
-                "task_type": task_type,
-                "category": category,  # 'framework' or 'harness'
-                "total_churn": total_churn,  # churn volume for filtering
-                "src_lines": cs.get("src_lines", 0),
-                "test_lines": cs.get("test_lines", 0),
-                "src_avg_loc": round(cs.get("src_avg_lines_per_module", 0.0), 1),
-                "test_avg_loc": round(cs.get("test_avg_lines_per_module", 0.0), 1),
-                "total_tools": row.get("total_tool_calls", 0),
-                "prep_tools": row.get("prep_tool_calls", 0),
-                "impl_tools": row.get("impl_tool_calls", 0),
-                "total_steps": row.get("total_steps", 0),
-                "lines_added": lines_add,
-                "lines_deleted": lines_del,
-                "net_lines": row.get("net_lines_changed", 0),
-                "read_write_ratio": round(row.get("read_to_write_ratio", 0.0), 1),
-                "re_edits": row.get("re_edited_files_count", 0),
-                "failed_cmds": row.get("failed_commands_count", 0),
-                "orientation_calls": row.get("orientation_tool_calls_before_first_edit", 0),
-                "prep_orient": row.get("prep_orientation_calls", 0),
-                "impl_orient": row.get("impl_orientation_calls", row.get("orientation_tool_calls_before_first_edit", 0)),
-                "has_separate_prep_log": bool(row.get("has_separate_prep_log", False)),
-                "commit_hash": str(row.get("commit_hash") or "-")[:7],
-            }
-        )
+        def _sort_key(item: tuple[str, dict[str, Any]]) -> str:
+            ts = str(item[1].get("commit_timestamp") or "")
+            return ts if ts else f"9999-{item[0]}"
+
+        sorted_items = sorted(index_data.items(), key=_sort_key)
+        for tid, row in sorted_items:
+            raw_ts = str(row.get("commit_timestamp") or "")
+            date_str = raw_ts[:10] if len(raw_ts) >= 10 else "-"
+            title = str(row.get("task_title") or tid)
+            cs = row.get("codebase_size") or {}
+            task_type = str(row.get("task_type") or "REFACTORING")
+            category = classify_task_category(task_type=task_type)
+            lines_add = row.get("lines_added", 0)
+            lines_del = row.get("lines_deleted", 0)
+            total_churn = lines_add + lines_del
+
+            tasks_records.append(
+                {
+                    "task_id": tid,
+                    "label": f"{tid} ({date_str})",
+                    "title": title,
+                    "date": date_str,
+                    "task_type": task_type,
+                    "category": category,
+                    "total_churn": total_churn,
+                    "src_lines": cs.get("src_lines", 0),
+                    "test_lines": cs.get("test_lines", 0),
+                    "src_avg_loc": round(cs.get("src_avg_lines_per_module", 0.0), 1),
+                    "test_avg_loc": round(cs.get("test_avg_lines_per_module", 0.0), 1),
+                    "total_tools": row.get("total_tool_calls", 0),
+                    "prep_tools": row.get("prep_tool_calls", 0),
+                    "impl_tools": row.get("impl_tool_calls", 0),
+                    "total_steps": row.get("total_steps", 0),
+                    "lines_added": lines_add,
+                    "lines_deleted": lines_del,
+                    "net_lines": row.get("net_lines_changed", 0),
+                    "read_write_ratio": round(row.get("read_to_write_ratio", 0.0), 1),
+                    "re_edits": row.get("re_edited_files_count", 0),
+                    "failed_cmds": row.get("failed_commands_count", 0),
+                    "orientation_calls": row.get("orientation_tool_calls_before_first_edit", 0),
+                    "prep_orient": row.get("prep_orientation_calls", 0),
+                    "impl_orient": row.get(
+                        "impl_orientation_calls", row.get("orientation_tool_calls_before_first_edit", 0)
+                    ),
+                    "has_separate_prep_log": bool(row.get("has_separate_prep_log", False)),
+                    "commit_hash": str(row.get("commit_hash") or "-")[:7],
+                }
+            )
+    else:
+        raise FileNotFoundError(f"Neither SQLite database ({db_path}) nor index ({index_path}) found.")
 
     milestones = [
         {"id": "TASK-082", "name": "Guidelines & Clean Arch", "color": "#10b981"},

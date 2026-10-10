@@ -7,7 +7,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from models import TaskEfficiencyReport
+from models import FileInspectionStat, TaskEfficiencyReport
 
 DEFAULT_DB_PATH = Path("build/task_efficiency.db")
 
@@ -242,11 +242,17 @@ class EfficiencyDatabase:
                     "failed_edits_count": report.failed_edits_count,
                     "orientation_tool_calls_before_first_edit": report.orientation_tool_calls_before_first_edit,
                     "prep_tool_calls": report.prep_tool_calls,
-                    "impl_tool_calls": report.impl_tool_calls,
+                    "impl_tool_calls": report.impl_tool_calls
+                    if (report.impl_tool_calls > 0 or report.has_separate_prep_log)
+                    else report.total_tool_calls,
                     "prep_user_turns": report.prep_user_turns,
-                    "impl_user_turns": report.impl_user_turns,
+                    "impl_user_turns": report.impl_user_turns
+                    if (report.impl_user_turns > 0 or report.has_separate_prep_log)
+                    else report.user_turns,
                     "prep_orientation_calls": report.prep_orientation_calls,
-                    "impl_orientation_calls": report.impl_orientation_calls,
+                    "impl_orientation_calls": report.impl_orientation_calls
+                    if (report.impl_orientation_calls > 0 or report.has_separate_prep_log)
+                    else report.orientation_tool_calls_before_first_edit,
                     "prep_failed_commands_count": report.prep_failed_commands_count,
                     "impl_failed_commands_count": report.impl_failed_commands_count,
                     "prep_failed_edits_count": report.prep_failed_edits_count,
@@ -616,3 +622,81 @@ class EfficiencyDatabase:
             output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(content, encoding="utf-8")
         return content
+
+    def bootstrap_from_json(self, *, json_path: Path) -> int:
+        """Seed SQLite database directly from an existing task_efficiency_index.json file.
+
+        Args:
+            json_path: Path to existing JSON index file.
+
+        Returns:
+            Number of task records ingested into SQLite.
+        """
+        if not json_path.exists():
+            return 0
+
+        data: dict[str, dict[str, Any]] = json.loads(json_path.read_text(encoding="utf-8"))
+        count = 0
+        for tid, row in data.items():
+            top_files = [
+                FileInspectionStat(
+                    file_path=item.get("file_path", ""),
+                    inspection_count=item.get("inspection_count", 0),
+                )
+                for item in row.get("top_inspected_files", [])
+            ]
+            rep = TaskEfficiencyReport(
+                task_id=tid,
+                total_steps=row.get("total_steps", 0),
+                user_turns=row.get("user_turns", 0),
+                planner_turns=row.get("planner_turns", 0),
+                total_tool_calls=row.get("total_tool_calls", 0),
+                tool_frequencies=row.get("tool_frequencies", {}),
+                top_inspected_files=top_files,
+                failed_commands_count=row.get("failed_commands_count", 0),
+                orientation_tool_calls_before_first_edit=row.get("orientation_tool_calls_before_first_edit", 0),
+                prep_tool_calls=row.get("prep_tool_calls", 0),
+                impl_tool_calls=row.get("impl_tool_calls", row.get("total_tool_calls", 0)),
+                prep_user_turns=row.get("prep_user_turns", 0),
+                impl_user_turns=row.get("impl_user_turns", 0),
+                prep_orientation_calls=row.get("prep_orientation_calls", 0),
+                impl_orientation_calls=row.get(
+                    "impl_orientation_calls", row.get("orientation_tool_calls_before_first_edit", 0)
+                ),
+                prep_failed_commands_count=row.get("prep_failed_commands_count", 0),
+                impl_failed_commands_count=row.get("impl_failed_commands_count", 0),
+                prep_failed_edits_count=row.get("prep_failed_edits_count", 0),
+                impl_failed_edits_count=row.get("impl_failed_edits_count", 0),
+                has_separate_prep_log=bool(row.get("has_separate_prep_log", False)),
+                code_index_inspections=row.get("code_index_inspections", 0),
+                test_index_inspections=row.get("test_index_inspections", 0),
+                module_map_inspections=row.get("module_map_inspections", 0),
+                skill_consultations=row.get("skill_consultations", {}),
+                efficiency_script_invocations=row.get("efficiency_script_invocations", {}),
+                ast_inspection_count=row.get("ast_inspection_count", 0),
+                ast_to_view_ratio=float(row.get("ast_to_view_ratio", 0.0)),
+                targeted_inspection_ratio=float(row.get("targeted_inspection_ratio", 0.0)),
+                models_used=row.get("models_used", []),
+                recommendations=row.get("recommendations", []),
+                inspection_loops=row.get("inspection_loops", []),
+                lines_added=row.get("lines_added", 0),
+                lines_deleted=row.get("lines_deleted", 0),
+                net_lines_changed=row.get("net_lines_changed", 0),
+                modified_files_count=row.get("modified_files_count", 0),
+                inspected_lines_count=row.get("inspected_lines_count", 0),
+                read_to_write_ratio=float(row.get("read_to_write_ratio", 0.0)),
+                effort_to_churn_ratio=float(row.get("effort_to_churn_ratio", 0.0)),
+                re_edited_files_count=row.get("re_edited_files_count", 0),
+                failed_edits_count=row.get("failed_edits_count", 0),
+                codebase_size=row.get("codebase_size", {}),
+            )
+            self.upsert_task_report(
+                report=rep,
+                codebase_size=row.get("codebase_size"),
+                commit_hash=row.get("commit_hash"),
+                commit_timestamp=row.get("commit_timestamp"),
+                task_title=row.get("task_title"),
+                task_type=row.get("task_type"),
+            )
+            count += 1
+        return count
