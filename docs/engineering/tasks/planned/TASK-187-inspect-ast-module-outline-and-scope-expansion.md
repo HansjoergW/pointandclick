@@ -38,7 +38,10 @@ tags: [task, harness_optimization, inspect_ast, cli, ast, tooling, code_index]
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Add a dedicated `outline` (or `module`) command to `.agents/skills/inspect-ast/scripts/inspect_ast.py` that lists all top-level symbols (classes with inheritance, functions with signatures/return types, and module constants/type aliases) of a target Python file without viewing the whole file. Additionally, expand `scripts/update_code_index.py` so that `code_index.json` indexes `src/pacdesigner/` in addition to `src/pacframework/`, ensuring `inspect_ast.py find <symbol>` resolves symbols across the entire editor and engine codebase.
+Address three core friction points identified during the execution and efficiency audit of TASK-186:
+1. **Lack of Whole-Module Overview (The motivation behind `outline`):** When agents need to inspect all classes defined in a module (e.g. `vertex_commands.py`) or inspect an unfamiliar module's layout, `inspect-ast` previously required knowing symbol names upfront (`inspect_ast.py symbol <path> <symbol>`). Without `outline`, agents had to fall back to raw `view_file` calls, causing loop-prevention friction (e.g. 25 view calls on `vertex_commands.py`).
+2. **Argument Syntax Friction (Forgiving / Auto-Resolving CLI):** Running `inspect_ast.py symbol MoveWalkboxVertexCommand` failed because `symbol` strictly required both `<path>` and `<symbol>`. If only a symbol name is passed (single positional argument) or if `<path>` is omitted, `inspect_ast.py` should automatically resolve the path via `code_index.json` or search across the workspace.
+3. **`code_index.json` Scope Limitation:** Currently, `scripts/update_code_index.py` only indexes `src/pacframework`, leaving `src/pacdesigner` unindexed. This prevented `inspect_ast.py find` from resolving designer symbols like `CoordinateDoubleSpinBox` or `WalkboxGraphicsItem`.
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] **CLI Subcommand `outline`:** `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py outline <path_or_module>` outputs markdown summarizing:
@@ -47,16 +50,20 @@ Add a dedicated `outline` (or `module`) command to `.agents/skills/inspect-ast/s
   - Top-level classes: Name, base classes, line range `[L<start>-L<end>]`, and docstring summary
   - Top-level functions: Signature, return type annotation, line range `[L<start>-L<end>]`, and docstring summary
 - [ ] **Support File Paths and Dotted Module Names:** Accepts relative paths (e.g. `src/pacdesigner/inspector/coordinate_spinner.py`) or dotted module notation (e.g. `pacdesigner.inspector.coordinate_spinner`).
+- [ ] **Forgiving `symbol` CLI Syntax:** Update `inspect_ast.py symbol` so that if only one argument is supplied (`inspect_ast.py symbol <SymbolName>`), it automatically attempts to look up the file path from `code_index.json` (or prints clear candidate locations) rather than failing with an unhandled argparse error.
 - [ ] **Token-Efficient Compact Output:** Formats output in clean, token-efficient Markdown tables or lists (<50 lines for typical modules) avoiding token bloat.
-- [ ] **Expand Codebase Index Scope:** `scripts/update_code_index.py` scans both `src/pacframework` and `src/pacdesigner` so symbols like `CoordinateDoubleSpinBox` are discoverable via `inspect_ast.py find`.
-- [ ] **Unit Tests:** Comprehensive test suite under `tests/functional/unit/skills/test_inspect_ast.py` verifying the `outline` output for classes, functions, constants, and edge cases (empty modules, syntax errors).
-- [ ] **Documentation & Skill Sync:** Update `.agents/skills/inspect-ast/SKILL.md` to document the new `outline` subcommand with example usage.
+- [ ] **Expand Codebase Index Scope:** `scripts/update_code_index.py` scans both `src/pacframework` and `src/pacdesigner` so symbols like `CoordinateDoubleSpinBox` and `WalkboxGraphicsItem` are discoverable via `inspect_ast.py find`.
+- [ ] **Unit Tests:** Comprehensive test suite under `tests/functional/unit/skills/test_inspect_ast.py` verifying:
+  - The `outline` output for classes, functions, constants, and edge cases (empty modules, syntax errors).
+  - Single-argument auto-resolution for `inspect_ast.py symbol <SymbolName>`.
+- [ ] **Documentation & Skill Sync:** Update `.agents/skills/inspect-ast/SKILL.md` to document the new `outline` subcommand and single-argument `symbol` lookup with example usage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Interface & API Changes:**
   - `inspect_ast.py`:
     - New function `get_module_outline_markdown(*, file_path: Path) -> str`
     - Subparser `outline` with argument `path`
+    - Subparser `symbol` updated: make `path` optional when `symbol` is provided, with fallback auto-resolution via `code_index.json`
   - `update_code_index.py`:
     - Update `build_code_index` to scan `SRC_DIRS = [Path("src/pacframework"), Path("src/pacdesigner")]`
     - Layer resolution adapted for `pacdesigner` (e.g. layer `designer` or sub-packages `inspector`, `canvas`, `commands`)
