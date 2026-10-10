@@ -2,7 +2,7 @@
 id: TASK-185
 title: implement-qundostack-command-pattern-in-pacdesigner
 type: task
-status: in_progress
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-185: Integrate PySide6 QUndoStack and QUndoCommand framework into pacdesigner for robust undo/redo support across vertex moving, property editing, and item operations."
 tags: [task, feature_implementation, pacdesigner, pyside6, undo-redo, command-pattern]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, pacdesigner, pyside6, undo-redo, command-pa
 # TASK-185: Implement QUndoStack Command Pattern in pacdesigner
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [docs/product/requirements/REQ-DSN4-scene-designer-phase4.md](file:///c:/ieu/projects/pointAndClick/docs/product/requirements/REQ-DSN4-scene-designer-phase4.md) (`REQ-DSN4-001`)
@@ -229,21 +229,49 @@ Introduce a first-class Undo/Redo framework into `pacdesigner` using PySide6's `
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 10 user turns / 410 agent steps
+- **Phases (Tools & Turns):** Prep: 0 tools (0 user turns) | Impl: 384 tools (10 user turns)
+- **Orientation Overhead:** Impl Orient: 81 calls (before first code edit) | Prep Orient: 0 calls
+- **Total Tool Invocations:** 384
+- **Top Tools:** `view_file`: 152 (39.6%), `run_command`: 116 (30.2%), `replace_file_content`: 55 (14.3%), `manage_task`: 23 (6.0%), `schedule`: 18 (4.7%)
+- **Code Churn:** +1758 / -1003 lines (Net: +755, Total: 2761 across 27 files)
+- **Read-to-Write Ratio:** 2.50 | **AST-to-View Ratio:** 0.17 | **Targeted Inspection Ratio:** 0.17
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots (>=4 views):**
+  - `walkbox_item.py` (18 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py`
+  - `scene_graphics_scene.py` (16 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py`
+  - `document_context.py` (15 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py`
+  - `hotspot_item.py` (13 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py`
+  - `test_scene_canvas_view.py` (13 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
+  - `SKILL.md` (8 views): `c:/ieu/projects/pointAndClick/.agents/skills/pyside6-guide/SKILL.md`
+  - `TASK-185-implement-qundostack-command-pattern-in-pacdesigner.md` (8 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-185-implement-qundostack-command-pattern-in-pacdesigner.md`
+  - `TASK-185-implement-qundostack-command-pattern-in-pacdesigner.md` (5 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-185-implement-qundostack-command-pattern-in-pacdesigner.md`
+  - `scene-editor.md` (4 views): `c:/ieu/projects/pointAndClick/docs/product/prd/scene-editor.md`
+  - `main_window.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Frequent file inspection (18x on 'walkbox_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (16x on 'scene_graphics_scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (15x on 'document_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (13x on 'hotspot_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (13x on 'test_scene_canvas_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'SKILL.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'TASK-185-implement-qundostack-command-pattern-in-pacdesigner.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'TASK-185-implement-qundostack-command-pattern-in-pacdesigner.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'scene-editor.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (81 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (28 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (15 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (152 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Discrete Gesture Commits in Qt Views:** In interactive canvas items (like `WalkboxGraphicsItem` and `HotspotGraphicsItem`), mouse movement events must update temporary positions for responsive feedback, but command creation and dispatch must be strictly deferred to `mouseReleaseEvent` with a non-zero delta guard to avoid flooding the undo stack.
+- **Bi-Directional Command Mirroring:** When both property inspectors and canvas items manipulate shared entities, connect inspector field commit signals (`editingFinished` on LineEdit/SpinBoxes) to `push_command` rather than real-time text/value change signals, ensuring equal undo/redo fidelity across all input surfaces.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-185-logs.zip` and place it in the same directory as this file.
