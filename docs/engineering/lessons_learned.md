@@ -145,7 +145,31 @@ last_audited_task: TASK-182
         EntitySpriteRenderer.draw_entity(entity=entity)
     ```
 
+### LL-IMP-007: Keyword-Only Qt Slot Signatures and Lambda Signal Adapters
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-182
+- **Tasks:** TASK-182
+- **Summary:** Qt signal emissions pass arguments positionally to connected slots. In our codebase, Ruff enforces strict zero-positional arguments (`COD-PYT-004` / `PLR0913`). Defining internal slot methods with positional arguments (`def _on_event(self, item_id: str)`) triggers lint failures, whereas defining them keyword-only (`def _on_event(self, *, item_id: str)`) breaks direct signal connection syntax (`signal.connect(self._on_event)`).
+- **Actionable Rule:** When connecting multi-argument Qt signals to internal receiver methods, always define receiver slots as keyword-only (`*, <param>: <type>`) and connect them via an explicit lambda adapter (`signal.connect(lambda val: self._on_event(param=val))`).
+- **Examples:**
+  - ❌ Bad:
+    ```python
+    # Violates Ruff COD-PYT-004 (too many positional arguments):
+    def _on_hotspot_changed(self, hotspot_id: str) -> None: ...
+    self._context.hotspot_changed.connect(self._on_hotspot_changed)
+
+    # Or breaks at runtime:
+    def _on_hotspot_changed(self, *, hotspot_id: str) -> None: ...
+    self._context.hotspot_changed.connect(self._on_hotspot_changed)  # TypeError: takes 0 positional arguments but 1 was given
+    ```
+  - ✅ Good:
+    ```python
+    # Keyword-only slot with explicit lambda adapter:
+    def _on_hotspot_changed(self, *, hotspot_id: str) -> None: ...
+    self._context.hotspot_changed.connect(lambda hs_id: self._on_hotspot_changed(hotspot_id=hs_id))
+    ```
+
 ---
+
 
 ## 4. Tooling & Agent Execution
 
