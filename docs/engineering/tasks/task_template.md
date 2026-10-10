@@ -69,6 +69,17 @@ If a decision affects the global architecture, write an ADR first or update the 
       - Tests: `tests/functional/...`
     - **WP3: [Compliance & Quality Gate]**
       - Verification: `poetry run python run_qa.py`
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  <!--
+  Mandatory line count check for all targeted source AND test files.
+  Hard ceiling: <= 400 lines (CDE-PYT-018 for src/, CDE-TST-011 for tests/).
+  Proactive decomposition: If any target file is >= 200 LOC or new additions will push it >250-300 LOC,
+  decompose into dedicated submodules or split test scenario files upfront.
+  -->
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>200 LOC: Decompose upfront) |
+  | :--- | :--- | :--- | :--- | :--- |
+  | `src/...` | Source | ... | ... | Keep / Split |
+  | `tests/...` | Test | ... | ... | Keep / Split |
 - **ADR Reference:** [Link to ADR if a complex/wide-reaching architecture change is introduced]
 
 ---

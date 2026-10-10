@@ -5,6 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
+last_audited_task: TASK-179
 ---
 
 # Repository Lessons Learned & Operational Knowledge
@@ -16,10 +17,11 @@ tags: [lessons-learned, retrospective, efficiency, engineering]
 ## 1. Task Creation & Scoping
 
 ### LL-TSK-001: Upfront Module Size Check Must Include Test Files
-- **Status:** [ESCALATE] | **Occurrences:** 4 | **Last Seen:** TASK-175
-- **Tasks:** TASK-160, TASK-161, TASK-162, TASK-175
-- **Summary:** Pre-flight sizing checks in Section I.3 often inspect `src/` modules but overlook target test files, causing test modules to exceed 400 LOC unexpectedly.
-- **Actionable Rule:** When planning tests in Section I.3, verify that existing target test files are <200 LOC; decompose upfront into dedicated test suites if approaching thresholds.
+- **Status:** [GRADUATED] | **Occurrences:** 4 | **Last Seen:** TASK-175
+- **Tasks:** TASK-160, TASK-161, TASK-162, TASK-175, TASK-179
+- **Summary:** Pre-flight sizing checks in Section I.3 often inspected `src/` modules but overlooked target test files, causing test modules to exceed 400 LOC unexpectedly (`CDE-TST-011`).
+- **Actionable Rule:** When planning tests in Section I.3, verify and record existing target test file line counts in the `Module Size Pre-Flight Check` table; decompose upfront into dedicated test scenario files if approaching $\ge 200$ LOC.
+- **Graduated By:** [TASK-179](file:///c:/ieu/projects/pointAndClick/docs/engineering/tasks/archive/TASK-179-enforce-upfront-test-module-size-checks-and-graduate-ll-tsk-001.md), updating canonical [`task_template.md`](file:///c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md), `.agents/skills/create-task/SKILL.md`, and `.agents/skills/review-task/SKILL.md`.
 
 ---
 
