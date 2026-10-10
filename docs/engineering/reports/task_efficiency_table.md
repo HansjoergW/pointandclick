@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **157** (Chronologically sorted by completion date)
+Total Tasks Tracked: **158** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-10-10 | `TASK-187` | inspect-ast-module-outline-and-scope-... | 281 (10/135) | 121 (25/96) | 22 | +654 | -302 | +352 | 1.6:1 | 4 | 185 (21929) | 166 (14988) | `9a5a35e` |
 | 2026-10-10 | `TASK-186` | polygon-detail-inspector-and-hotspot-... | 730 (10/362) | 339 (84/255) | 34 | +1293 | -592 | +701 | 4.0:1 | 10 | 185 (21929) | 166 (14988) | `a987280` |
 | 2026-10-10 | `TASK-166` | SQLite Database Backend for Task Effi... | 567 (20/276) | 249 (102/147) | 13 | +1161 | -605 | +556 | 3.4:1 | 6 | 183 (21063) | 165 (14636) | `24c9311` |
 | 2026-10-10 | `TASK-185` | implement-qundostack-command-pattern-... | 846 (10/410) | 384 (0/384) | 81 | +1758 | -1003 | +755 | 2.5:1 | 15 | 183 (21063) | 165 (14636) | `55eeaaf` |

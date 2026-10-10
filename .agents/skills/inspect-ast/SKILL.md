@@ -28,7 +28,21 @@ This skill provides targeted, on-the-fly AST code inspection using `scripts/insp
 
 All commands run via `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py <subcommand>`.
 
-### A. Extract Symbol Signature & Docstring
+### A. Extract Module Outline (Whole-Module Overview)
+Extracts a token-efficient high-level overview of a module including docstring, top-level constants, classes (with base classes and line ranges), and functions:
+```bash
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py outline <file_or_module>
+```
+*Examples:*
+```bash
+# Relative file path
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py outline src/pacdesigner/inspector/polygon_detail_widget.py
+
+# Dotted module notation
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py outline pacframework.exceptions
+```
+
+### B. Extract Symbol Signature & Docstring
 Extracts function, method, or class definition headers (including all keyword-only parameters, type annotations, and return types) and docstrings without method bodies:
 ```bash
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py signature <file_or_module> <symbol>
@@ -42,17 +56,23 @@ poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py signature sr
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py signature src/pacframework/builder/environment_builder.py GameEnvironmentBuilder.build
 ```
 
-### B. Extract Symbol Overview (Signature + Docstring + Class Methods)
-Extracts definition headers, docstring, line numbers, and for classes, lists all methods with line ranges:
+### C. Extract Symbol Overview (Signature + Docstring + Class Methods)
+Extracts definition headers, docstring, line numbers, and for classes, lists all methods with line ranges.
+Supports forgiving single-argument auto-resolution via `code_index.json`:
 ```bash
+# With explicit path:
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py symbol <file_or_module> <symbol>
+
+# Auto-resolving path via code_index.json:
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py symbol <symbol_name>
 ```
-*Example:*
+*Examples:*
 ```bash
-poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py symbol src/pacframework/builder/environment_builder.py GameEnvironmentBuilder
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py symbol GameEnvironmentBuilder
+poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py symbol PolygonDetailWidget
 ```
 
-### C. Global Symbol Lookup via `code_index.json`
+### D. Global Symbol Lookup via `code_index.json`
 Searches `docs/product/architecture/code_index.json` across the entire project for `<symbol_name>`, displaying module path(s), architecture layer, docstring summary, and AST details.
 
 > [!CAUTION]
@@ -65,7 +85,7 @@ poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py find <symbol
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py find GameEnvironmentBuilder
 ```
 
-### D. Find Covering Tests via `test_index.json`
+### E. Find Covering Tests via `test_index.json`
 Queries `docs/product/architecture/test_index.json` to find all test suites and test cases covering a module, test file, or symbol:
 ```bash
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py tests <target_name>
@@ -79,7 +99,7 @@ poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py tests enviro
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py tests build_context
 ```
 
-### E. Extract Symbol Source Body
+### F. Extract Symbol Source Body
 Extracts the exact source lines of a symbol with line range metadata `[L<start>-L<end>]`:
 ```bash
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body <file_or_module> <symbol>
@@ -89,7 +109,7 @@ poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body <file_o
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body src/pacframework/builder/environment_builder.py GameEnvironmentBuilder.build
 ```
 
-### F. Find Class Subclasses
+### G. Find Class Subclasses
 Scans Python files under `--path` (default: `src`) to find all classes inheriting from `<base_class>`:
 ```bash
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py subclasses <base_class> [--path PATH]
@@ -99,7 +119,7 @@ poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py subclasses <
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py subclasses PriorityUIModal --path src/pacframework
 ```
 
-### G. Find Callers / Call Sites
+### H. Find Callers / Call Sites
 Scans Python files under `--path` (default: `src`) for AST `Call` sites:
 ```bash
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py callers <symbol_name> [--path PATH]
@@ -109,7 +129,7 @@ poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py callers <sym
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py callers set_target --path src/pacframework
 ```
 
-### H. Extract Test Function Body (`test-func`)
+### I. Extract Test Function Body (`test-func`)
 Directly extracts a test function body from a test file to avoid repeatedly viewing entire test files during debugging:
 ```bash
 poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py test-func <test_file_path> <test_func_name>

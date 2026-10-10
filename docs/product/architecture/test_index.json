@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-10T13:14:45.181131+00:00",
+  "generated_at": "2026-10-10T15:18:48.091698+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2779,6 +2779,18 @@
         "test_inspect_ast_subclasses",
         "test_inspect_ast_symbol_not_found",
         "test_inspect_ast_symbol_overview"
+      ]
+    },
+    "tests/skills/test_inspect_ast_outline.py": {
+      "summary": "Functional tests for inspect_ast outline command and auto-resolving symbol lookups.",
+      "category": "skills",
+      "hash": "sha256:642c36ccf0c014d7f01b774dcf1b8f9332d9465553c41c31052d1518deee3c7c",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_inspect_ast_outline_dotted_module",
+        "test_inspect_ast_outline_empty_module",
+        "test_inspect_ast_outline_file_path",
+        "test_inspect_ast_symbol_single_arg_auto_resolution"
       ]
     },
     "tests/skills/test_refactor_symbol.py": {

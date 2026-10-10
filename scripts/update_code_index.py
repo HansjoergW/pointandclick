@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_INDEX_PATH = Path("docs/product/architecture/code_index.json")
-FRAMEWORK_SRC_DIR = Path("src/pacframework")
+SOURCE_DIRS = [Path("src/pacframework"), Path("src/pacdesigner")]
 
 
 def compute_normalized_sha256(*, file_path: Path) -> str:
@@ -87,15 +87,22 @@ def extract_exported_symbols(*, tree: ast.Module) -> list[str]:
     return sorted(symbols)
 
 
-def determine_layer(*, relative_path: Path) -> str:
-    """Determine architectural layer from path relative to src/pacframework.
+def determine_layer(*, source_root: Path, relative_path: Path) -> str:
+    """Determine architectural layer from path relative to source directory.
 
     Args:
-        relative_path: Relative path under src/pacframework.
+        source_root: Source root (e.g. src/pacframework or src/pacdesigner).
+        relative_path: Relative path under source root.
 
     Returns:
-        Layer name string (e.g. 'core', 'presentation', 'rendering', 'cli').
+        Layer name string (e.g. 'core', 'presentation', 'designer', 'inspector').
     """
+    if "pacdesigner" in source_root.parts:
+        parts = relative_path.parts
+        if len(parts) <= 1:
+            return "designer"
+        return f"designer.{parts[0]}"
+
     parts = relative_path.parts
     if len(parts) <= 1:
         return "core"
@@ -103,7 +110,7 @@ def determine_layer(*, relative_path: Path) -> str:
 
 
 def build_code_index(*, root_dir: Path | None = None) -> dict[str, Any]:
-    """Scan framework source and construct the complete codebase index.
+    """Scan framework and designer source and construct the complete codebase index.
 
     Args:
         root_dir: Workspace root directory (defaults to current working directory).
@@ -112,40 +119,44 @@ def build_code_index(*, root_dir: Path | None = None) -> dict[str, Any]:
         Dictionary containing index metadata and module dictionary.
     """
     root = (root_dir or Path(".")).resolve()
-    framework_dir = root / FRAMEWORK_SRC_DIR
-
     modules_dict: dict[str, Any] = {}
-    py_files = sorted(
-        [
-            p
-            for p in framework_dir.rglob("*.py")
-            if "__pycache__" not in p.parts and not p.name.startswith(".#")
-        ]
-    )
 
-    for py_file in py_files:
-        rel_to_root = py_file.relative_to(root).as_posix()
-        rel_to_framework = py_file.relative_to(framework_dir)
+    for src_dir_rel in SOURCE_DIRS:
+        target_dir = root / src_dir_rel
+        if not target_dir.is_dir():
+            continue
 
-        file_hash = compute_normalized_sha256(file_path=py_file)
+        py_files = sorted(
+            [
+                p
+                for p in target_dir.rglob("*.py")
+                if "__pycache__" not in p.parts and not p.name.startswith(".#")
+            ]
+        )
 
-        raw_content = py_file.read_text(encoding="utf-8")
-        try:
-            tree = ast.parse(raw_content, filename=str(py_file))
-            summary = extract_module_summary(tree=tree)
-            symbols = extract_exported_symbols(tree=tree)
-        except SyntaxError:
-            summary = ""
-            symbols = []
+        for py_file in py_files:
+            rel_to_root = py_file.relative_to(root).as_posix()
+            rel_to_src = py_file.relative_to(target_dir)
 
-        layer = determine_layer(relative_path=rel_to_framework)
+            file_hash = compute_normalized_sha256(file_path=py_file)
 
-        modules_dict[rel_to_root] = {
-            "summary": summary,
-            "layer": layer,
-            "hash": file_hash,
-            "symbols": symbols,
-        }
+            raw_content = py_file.read_text(encoding="utf-8")
+            try:
+                tree = ast.parse(raw_content, filename=str(py_file))
+                summary = extract_module_summary(tree=tree)
+                symbols = extract_exported_symbols(tree=tree)
+            except SyntaxError:
+                summary = ""
+                symbols = []
+
+            layer = determine_layer(source_root=src_dir_rel, relative_path=rel_to_src)
+
+            modules_dict[rel_to_root] = {
+                "summary": summary,
+                "layer": layer,
+                "hash": file_hash,
+                "symbols": symbols,
+            }
 
     iso_timestamp = datetime.datetime.now(datetime.timezone.utc).isoformat()
     return {
