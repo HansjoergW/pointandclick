@@ -17,7 +17,7 @@ last_audited_task: TASK-179
 ## 1. Task Creation & Scoping
 
 ### LL-TSK-001: Upfront Module Size Check Must Include Test Files
-- **Status:** [GRADUATED] | **Occurrences:** 4 | **Last Seen:** TASK-175
+- **Status:** [GRADUATED] | **Occurrences:** 5 | **Last Seen:** TASK-179
 - **Tasks:** TASK-160, TASK-161, TASK-162, TASK-175, TASK-179
 - **Summary:** Pre-flight sizing checks in Section I.3 often inspected `src/` modules but overlooked target test files, causing test modules to exceed 400 LOC unexpectedly (`CDE-TST-011`).
 - **Actionable Rule:** When planning tests in Section I.3, verify and record existing target test file line counts in the `Module Size Pre-Flight Check` table; decompose upfront into dedicated test scenario files if approaching $\ge 200$ LOC.
