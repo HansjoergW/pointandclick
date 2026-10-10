@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-09T12:44:18.590869+00:00",
+  "generated_at": "2026-10-10T15:19:35.331836+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1443,6 +1443,339 @@
         "validate_asset_catalog",
         "validate_i18n_parity",
         "validate_ink_knots"
+      ]
+    },
+    "src/pacdesigner/__init__.py": {
+      "summary": "pacdesigner package initialization.",
+      "layer": "designer",
+      "hash": "sha256:6762faa1915ea748a74b9d008c7a21b37226e8bc1d54eb12c5d7c1016d26fda5",
+      "symbols": []
+    },
+    "src/pacdesigner/app/__init__.py": {
+      "summary": "Application shell and window management for pacdesigner.",
+      "layer": "designer.app",
+      "hash": "sha256:4bde04c4dd5bd1f28e0cca4e1dc7f3e3b003e0f2094f52d9de12a08450f1c793",
+      "symbols": []
+    },
+    "src/pacdesigner/app/layout_manager.py": {
+      "summary": "LayoutManager responsible for structuring panels into QSplitter layouts.",
+      "layer": "designer.app",
+      "hash": "sha256:953e68210daca09e3554624d64095a9b193d604e1efc81effbd089821f86916c",
+      "symbols": [
+        "LayoutManager"
+      ]
+    },
+    "src/pacdesigner/app/main_window.py": {
+      "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
+      "layer": "designer.app",
+      "hash": "sha256:d4f522bdf8c5652907330d64e4fb6e533a327fdf1f432d0055065355b8d6b2b1",
+      "symbols": [
+        "MainWindow"
+      ]
+    },
+    "src/pacdesigner/app/preview_actions_coordinator.py": {
+      "summary": "Coordinator managing preview actions, toolbar triggers, and runner lifecycle for MainWindow.",
+      "layer": "designer.app",
+      "hash": "sha256:06925e2474f118782ce7c8ef0d552874d0287cf34578557f5b581388c8652291",
+      "symbols": [
+        "PreviewActionsCoordinator"
+      ]
+    },
+    "src/pacdesigner/canvas/__init__.py": {
+      "summary": "Canvas and GraphicsItems for pacdesigner.",
+      "layer": "designer.canvas",
+      "hash": "sha256:c0efc9d780fd13d33e3e7efbf8d1366cfb3345a17c64d359bf8c6d6b98298fb2",
+      "symbols": []
+    },
+    "src/pacdesigner/canvas/items/__init__.py": {
+      "summary": "Canvas items for pacdesigner.",
+      "layer": "designer.canvas",
+      "hash": "sha256:89011345a69d8b0910ceaff36494f322caea28a5822feca27076699bf9108496",
+      "symbols": []
+    },
+    "src/pacdesigner/canvas/items/hotspot_item.py": {
+      "summary": "HotspotGraphicsItem rendering polygon boundary, ID label, vertex handles, and drag manipulation.",
+      "layer": "designer.canvas",
+      "hash": "sha256:96253a3dcd4997b670c0edef62db7b7e4301131c8db4e0f266db36f7aa9aaec6",
+      "symbols": [
+        "HotspotGraphicsItem"
+      ]
+    },
+    "src/pacdesigner/canvas/items/walkbox_item.py": {
+      "summary": "WalkboxGraphicsItem rendering polygon and draggable vertex handles.",
+      "layer": "designer.canvas",
+      "hash": "sha256:0807b9902d03702e6f4b517273278689b237fc885b6c53512380bcfa61f05e55",
+      "symbols": [
+        "VertexHandleItem",
+        "WalkboxGraphicsItem"
+      ]
+    },
+    "src/pacdesigner/canvas/scene_canvas_view.py": {
+      "summary": "SceneCanvasView providing smooth middle-drag panning and cursor-centered wheel zoom.",
+      "layer": "designer.canvas",
+      "hash": "sha256:d7ebc20e86a1d6317a2d292ef883177dbd51131abc1a60814461cbd6615b85af",
+      "symbols": [
+        "SceneCanvasView"
+      ]
+    },
+    "src/pacdesigner/canvas/scene_graphics_scene.py": {
+      "summary": "SceneGraphicsScene managing background pixmap, walkbox, and hotspot graphics items.",
+      "layer": "designer.canvas",
+      "hash": "sha256:7e286a3e93475678a4a00bfa4e6ed6f444c5fc44e1c110bb9e1839f52c0d7ff9",
+      "symbols": [
+        "SceneGraphicsScene"
+      ]
+    },
+    "src/pacdesigner/canvas/tools/__init__.py": {
+      "summary": "Package initialization for pacdesigner canvas tools.",
+      "layer": "designer.canvas",
+      "hash": "sha256:1a98b95e8b726aa1287b22d27611cb4d89cfebde50c79c09f65fb6d42a4612ae",
+      "symbols": [
+        "AddVertexTool",
+        "CanvasTool",
+        "HotspotCreationTool",
+        "SelectTool",
+        "ToolManager"
+      ]
+    },
+    "src/pacdesigner/canvas/tools/base_tool.py": {
+      "summary": "Base interface and protocol for canvas interaction tools.",
+      "layer": "designer.canvas",
+      "hash": "sha256:debef21e20708bfaf7f5beda2d49adbeb332049699091f111490c9b92f5473ce",
+      "symbols": [
+        "CanvasTool"
+      ]
+    },
+    "src/pacdesigner/canvas/tools/hotspot_creation_tool.py": {
+      "summary": "HotspotCreationTool for drawing new hotspot polygons directly on the canvas.",
+      "layer": "designer.canvas",
+      "hash": "sha256:ed767164fbae67d28451cefb26d3fdbb545aa4b901392bcadddb46bd79267c90",
+      "symbols": [
+        "HotspotCreationTool"
+      ]
+    },
+    "src/pacdesigner/canvas/tools/select_tool.py": {
+      "summary": "SelectTool providing standard selection, vertex dragging, and deletion.",
+      "layer": "designer.canvas",
+      "hash": "sha256:e95eafb0f3c09b511c8d1bed86a0db63221e8d822e9174f164414b2b928f531f",
+      "symbols": [
+        "SelectTool"
+      ]
+    },
+    "src/pacdesigner/canvas/tools/tool_manager.py": {
+      "summary": "ToolManager coordinating active interaction modes for SceneCanvasView.",
+      "layer": "designer.canvas",
+      "hash": "sha256:5bff20fc3a9563beaf04d246af7563fbe9ed74dd264d74ef82fe3c99e3990b49",
+      "symbols": [
+        "ToolManager"
+      ]
+    },
+    "src/pacdesigner/canvas/tools/vertex_tool.py": {
+      "summary": "AddVertexTool allowing inserting vertices on walkbox and hotspot polygon edges.",
+      "layer": "designer.canvas",
+      "hash": "sha256:c243f36cb9b53a6171f0dfe5b8885314f3bf0d2bcd6b898a2c12c1b6386be6a1",
+      "symbols": [
+        "AddVertexTool"
+      ]
+    },
+    "src/pacdesigner/commands/__init__.py": {
+      "summary": "",
+      "layer": "designer.commands",
+      "hash": "sha256:2c0945a89a5166ac63d912c3adff4fc146a48f064bddc2c837e68a8a6cb7ba0e",
+      "symbols": [
+        "AddHotspotCommand",
+        "BaseCommand",
+        "DeleteVertexCommand",
+        "InsertVertexCommand",
+        "MoveHotspotVertexCommand",
+        "MoveMultipleVerticesCommand",
+        "MovePolygonCommand",
+        "MoveWalkboxVertexCommand",
+        "RemoveHotspotCommand",
+        "ReorderVertexCommand",
+        "UpdateHotspotPropertyCommand"
+      ]
+    },
+    "src/pacdesigner/commands/base_command.py": {
+      "summary": "Base command wrapper inheriting from PySide6 QUndoCommand.",
+      "layer": "designer.commands",
+      "hash": "sha256:afe0497f666a90899aa2a19a64c9468343a2ee6e50b4396cb8b4852b8c9e7c05",
+      "symbols": [
+        "BaseCommand"
+      ]
+    },
+    "src/pacdesigner/commands/hotspot_commands.py": {
+      "summary": "Reversible commands for hotspot entity creation, deletion, and property updates.",
+      "layer": "designer.commands",
+      "hash": "sha256:0fdee599e9656c40a076ed098bbbe3888e20568e46c084eb2d0e382051c9928f",
+      "symbols": [
+        "AddHotspotCommand",
+        "RemoveHotspotCommand",
+        "UpdateHotspotPropertyCommand"
+      ]
+    },
+    "src/pacdesigner/commands/vertex_commands.py": {
+      "summary": "Reversible commands for walkbox and hotspot vertex and polygon manipulations.",
+      "layer": "designer.commands",
+      "hash": "sha256:29737b1f4affb0ec3fc4678d6c644aae73b2b5593037c90482cd2228fa80ca30",
+      "symbols": [
+        "DeleteVertexCommand",
+        "InsertVertexCommand",
+        "MoveHotspotVertexCommand",
+        "MoveMultipleVerticesCommand",
+        "MovePolygonCommand",
+        "MoveWalkboxVertexCommand",
+        "ReorderVertexCommand"
+      ]
+    },
+    "src/pacdesigner/hierarchy/__init__.py": {
+      "summary": "Hierarchy tree components for pacdesigner.",
+      "layer": "designer.hierarchy",
+      "hash": "sha256:ec42fc282732922f830b2b077d13ecce6c94fd4dc82994ca43aaee77f226d5a0",
+      "symbols": []
+    },
+    "src/pacdesigner/hierarchy/scene_tree_model.py": {
+      "summary": "SceneTreeModel representing scene structure in a hierarchical QAbstractItemModel.",
+      "layer": "designer.hierarchy",
+      "hash": "sha256:08e292263aed0d30794f2c127919ac8932001d8c9ae800d4dc9e96206fbbdd4f",
+      "symbols": [
+        "SceneTreeModel",
+        "TreeNode"
+      ]
+    },
+    "src/pacdesigner/hierarchy/scene_tree_view.py": {
+      "summary": "SceneTreeView presenting scene hierarchy and synchronizing selection with DocumentContext.",
+      "layer": "designer.hierarchy",
+      "hash": "sha256:1b6c0a5d41781d39e1968f243b7a88ca2b0e04a3a07fed5591a34b0217b2aab3",
+      "symbols": [
+        "SceneTreeView"
+      ]
+    },
+    "src/pacdesigner/inspector/__init__.py": {
+      "summary": "Property inspector components for pacdesigner.",
+      "layer": "designer.inspector",
+      "hash": "sha256:f2aaddd17629b122f6441e5158db7d65761278eeccbdc21157c63661f01e269c",
+      "symbols": []
+    },
+    "src/pacdesigner/inspector/hotspot_inspector.py": {
+      "summary": "HotspotInspector providing field and polygon editors for hotspot attributes.",
+      "layer": "designer.inspector",
+      "hash": "sha256:a31d45afa3c65222517f8cb8a16e1942ee93e55fc4df8328018c0bf4b4e0f387",
+      "symbols": [
+        "HotspotInspector"
+      ]
+    },
+    "src/pacdesigner/inspector/inspector_panel.py": {
+      "summary": "InspectorPanel hosting dynamic property forms based on active selection.",
+      "layer": "designer.inspector",
+      "hash": "sha256:cf198574a08c7527e9572bb545a2e0acf0958a3d8276c3d9843df382368c0b4c",
+      "symbols": [
+        "InspectorPanel"
+      ]
+    },
+    "src/pacdesigner/inspector/polygon_adapters.py": {
+      "summary": "Adapters for adapting DocumentContext scene entities to PolygonAdapterProtocol.",
+      "layer": "designer.inspector",
+      "hash": "sha256:4d99eaae68ffaead6a8c828e7575685deb757cc8e10a9c856daeb0b288f46228",
+      "symbols": [
+        "HotspotPolygonAdapter",
+        "PolygonAdapterProtocol",
+        "WalkboxPolygonAdapter"
+      ]
+    },
+    "src/pacdesigner/inspector/polygon_detail_widget.py": {
+      "summary": "Reusable widget for inspecting, reordering, and editing polygon vertices.",
+      "layer": "designer.inspector",
+      "hash": "sha256:2db4f3d354dcd5b2f46758783e6b61d29add8ea16f001bc92b9a4db5e41387f0",
+      "symbols": [
+        "PolygonDetailWidget"
+      ]
+    },
+    "src/pacdesigner/inspector/walkbox_inspector.py": {
+      "summary": "WalkboxInspector providing numeric coordinate editors for walkbox polygon.",
+      "layer": "designer.inspector",
+      "hash": "sha256:14f2d814d2b48992ff6f71b952184744ead753571b52f18641e77dfe52357789",
+      "symbols": [
+        "WalkboxInspector"
+      ]
+    },
+    "src/pacdesigner/main.py": {
+      "summary": "Entry point and application lifecycle for pacdesigner.",
+      "layer": "designer",
+      "hash": "sha256:33e0617465f2b2bbc4b776f10dfe5124c6b65b6bf29491e167ca115e0121c4e4",
+      "symbols": [
+        "main"
+      ]
+    },
+    "src/pacdesigner/preview/__init__.py": {
+      "summary": "Preview package for pacdesigner.",
+      "layer": "designer.preview",
+      "hash": "sha256:09410a287990e6362e019d9e78b74a0cd633d1a235cdce98d9dba6ab85e3c272",
+      "symbols": []
+    },
+    "src/pacdesigner/preview/models.py": {
+      "summary": "Data models for scene designer preview configuration.",
+      "layer": "designer.preview",
+      "hash": "sha256:dc42f2c8fbc4b83e6cd449e816a47d865dc9dd60d79bee26630a05eb1b43800f",
+      "symbols": [
+        "PreviewConfigModel"
+      ]
+    },
+    "src/pacdesigner/preview/run_dialog.py": {
+      "summary": "Dialog allowing authors to configure preview launch parameters and simulation state.",
+      "layer": "designer.preview",
+      "hash": "sha256:61e6acf517058e70ef8394f542b029bc9d01e2e0fa83a14bff7e55963dbd8053",
+      "symbols": [
+        "RunConfigurationDialog"
+      ]
+    },
+    "src/pacdesigner/preview/state_builder.py": {
+      "summary": "Builder transforming PreviewConfigModel into SaveGameDataModel payload.",
+      "layer": "designer.preview",
+      "hash": "sha256:fe5b67fbd7d0d2173564aae9147c142ad36a77923a416f822697b3336e0518bd",
+      "symbols": [
+        "PreviewStateBuilder"
+      ]
+    },
+    "src/pacdesigner/preview/subprocess_runner.py": {
+      "summary": "Subprocess runner managing QProcess lifecycle for scene preview.",
+      "layer": "designer.preview",
+      "hash": "sha256:9c9dcf5f78910d1a26405e62437db0bd46ceaec9b720fd1ec31d785703bab85a",
+      "symbols": [
+        "SubprocessPreviewRunner"
+      ]
+    },
+    "src/pacdesigner/preview/variable_extractor.py": {
+      "summary": "Helper extracting Ink story variables and item catalog for preview configuration.",
+      "layer": "designer.preview",
+      "hash": "sha256:298722f94e05ab43bda5f20cb3e3de6a9b539c22194dc1d692438b4e0c28dbbf",
+      "symbols": [
+        "discover_item_catalog",
+        "extract_story_variables"
+      ]
+    },
+    "src/pacdesigner/state/__init__.py": {
+      "summary": "State and Document model for pacdesigner.",
+      "layer": "designer.state",
+      "hash": "sha256:090b7442d3728479f0f3ea1b10b81aa5372abcbb1c7ca7a7002352ff6a97ec59",
+      "symbols": []
+    },
+    "src/pacdesigner/state/document_context.py": {
+      "summary": "Document context managing active scene, selection state, and change signals.",
+      "layer": "designer.state",
+      "hash": "sha256:a7f0f8e10cc80bdd895069cee5866f20d45e1c68f5ff4d6495de585227fbba91",
+      "symbols": [
+        "DocumentContext"
+      ]
+    },
+    "src/pacdesigner/state/scene_io.py": {
+      "summary": "Deterministic YAML serialization for scene models preserving coordinate flow sequences.",
+      "layer": "designer.state",
+      "hash": "sha256:ce926232a980fbc4e47763458b613d7732cbe1ebd71296682beb6b21acf53d88",
+      "symbols": [
+        "CustomYamlDumper",
+        "FlowSequence",
+        "SceneIO"
       ]
     }
   }

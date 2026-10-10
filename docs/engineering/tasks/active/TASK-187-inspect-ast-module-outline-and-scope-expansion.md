@@ -133,8 +133,8 @@ Address four core friction and maintainability points identified during recent t
   - [NEW] [.agents/skills/inspect-ast/scripts/lib/workspace_search.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/scripts/lib/workspace_search.py)
   - [x] [MODIFY] [.agents/skills/inspect-ast/scripts/inspect_ast.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/scripts/inspect_ast.py)
   - [ ] [MODIFY] [.agents/skills/inspect-ast/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/inspect-ast/SKILL.md)
-- [ ] **Component: scripts.update_code_index**
-  - [MODIFY] [scripts/update_code_index.py](file:///c:/ieu/projects/pointAndClick/scripts/update_code_index.py)
+- [x] **Component: scripts.update_code_index**
+  - [x] [MODIFY] [scripts/update_code_index.py](file:///c:/ieu/projects/pointAndClick/scripts/update_code_index.py)
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
@@ -143,6 +143,7 @@ Address four core friction and maintainability points identified during recent t
 ### 3. Execution Log / Notes
 - **WP1 Complete:** Modularized `inspect_ast.py` into `.agents/skills/inspect-ast/scripts/lib/` (`ast_extractor.py`, `index_query.py`, `workspace_search.py`). Preserved `inspect_ast.py` entrypoint. Existing 9 unit tests pass 100%, pre-flight check passed cleanly.
 - **WP2 Complete:** Implemented `outline` subcommand in `ast_extractor.py` and forgiving single-arg `symbol <SymbolName>` auto-resolution in `inspect_ast.py`. Added 4 unit tests in `test_inspect_ast_outline.py` (all 13 tests in suite passing). Pre-flight check passed cleanly.
+- **WP3 Complete:** Expanded `scripts/update_code_index.py` to index both `src/pacframework` and `src/pacdesigner` with hierarchical layers (`designer.<subpackage>`). Regenerated `code_index.json`. Verified that designer symbols like `PolygonDetailWidget` are discoverable via `find` and `symbol`. Architectural compliance test `test_code_index_sync.py` passed cleanly. Preflight passed.
 
 ---
 
