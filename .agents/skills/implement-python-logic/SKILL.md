@@ -46,8 +46,12 @@ Every Python implementation must strictly adhere to the following rules:
 - Never use defensive `hasattr` or `getattr` fallbacks to inspect domain models or context objects.
 - Rely on explicit canonical contracts. Optional attributes must be typed as `T | None = None` and checked via `if obj.field is not None:`.
 
-### E. Static Import Integrity & No Dynamic Imports (`CDE-PYT-020`)
+### E. Static Import Integrity & No Dynamic Imports (`CDE-PYT-019`)
 - All imports must be static top-level imports. Never use `importlib.import_module` or `__import__` to bypass circular dependency checks. Decouple via interfaces/protocols or the `EventBus`.
+
+### F. No Runtime Mutation of Frozen Domain Objects or Events (`CDE-PYT-020`)
+- Production code under `src/` must never mutate immutable `frozen=True` dataclasses or domain events at runtime using `object.__setattr__`, `__setattr__`, or monkey-patching.
+- Model behavior overrides and suppressions declaratively via engine configuration flags or coordinator options.
 
 ## 4. Execution Workflow
 

@@ -109,7 +109,7 @@ last_audited_task: TASK-176
 
 
 ### LL-IMP-005: Declarative Engine Configuration Over Runtime Event Mutation
-- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-174
+- **Status:** [GRADUATED -> CDE-PYT-020] | **Occurrences:** 3 | **Last Seen:** TASK-174
 - **Tasks:** TASK-171, TASK-173, TASK-174
 - **Summary:** Intercepting or suppressing core engine behavior (e.g. room transitions during scene preview) by mutating `frozen=True` dataclass event instances via `object.__setattr__` or subscription priority hacks breaks domain immutability and causes runtime fragility.
 - **Actionable Rule:** Expose declarative configuration flags on the engine configuration models (`GameplayConfig`, `AssetConfig`) and enforce them centrally in domain coordinators (`SceneTransitionCoordinator`), rather than mutating events in transit.
