@@ -2,7 +2,7 @@
 id: TASK-182
 title: refactor-document-context-to-qt-signals-and-incremental-events
 type: task
-status: planned
+status: in_progress
 task_type: REFACTORING
 description: "Task TASK-182: Refactor DocumentContext to inherit from QObject with native Qt Signals, add CDE-QT6-004/005 guidelines and compliance tests, and replace monolithic scene resets with granular incremental events."
 tags: [task, refactoring, pacdesigner, pyside6, signals, event-driven]
@@ -11,7 +11,7 @@ tags: [task, refactoring, pacdesigner, pyside6, signals, event-driven]
 # TASK-182: Refactor DocumentContext to Native Qt Signals and Incremental Events
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** IN_PROGRESS
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: [docs/product/requirements/](file:///c:/ieu/projects/pointAndClick/docs/product/requirements/)
@@ -131,13 +131,13 @@ Modernize `DocumentContext` by replacing manual Python callback lists with nativ
 ### 2. Implementation Checklist & Files Changed
 
 #### Guidelines & Skills
-- [ ] **Component: docs.engineering.guidelines.code**
+- [x] **Component: docs.engineering.guidelines.code**
   - [MODIFY] [python_pyside6_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_pyside6_guideline.md)
-- [ ] **Component: .agents.skills**
+- [x] **Component: .agents.skills**
   - [MODIFY] [pyside6-guide/SKILL.md](file:///c:/ieu/projects/pointAndClick/.agents/skills/pyside6-guide/SKILL.md)
 
 #### Compliance Tests
-- [ ] **Component: tests.compliance.code**
+- [x] **Component: tests.compliance.code**
   - [MODIFY] [test_pyside6_guidelines.py](file:///c:/ieu/projects/pointAndClick/tests/compliance/code/test_pyside6_guidelines.py)
 
 #### Source Code Changes

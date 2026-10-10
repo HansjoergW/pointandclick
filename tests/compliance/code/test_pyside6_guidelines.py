@@ -59,3 +59,47 @@ def test_interactive_items_handle_in_flight_tear_down_guard() -> None:
     # Must contain conditional check (e.g. len check) to update handles in-place
     has_condition = any(isinstance(child, ast.If) for child in set_vertices.body)
     assert has_condition, "set_vertices() must conditionally guard handle reuse during model synchronization."
+
+
+@pytest.mark.compliance(rule="CDE-QT6-004", check="CDE-QT6-004-C-01")
+def test_state_managers_use_signals_over_callback_lists() -> None:
+    """Verify that DocumentContext does not define manual callback list attributes."""
+    context_file = Path("src/pacdesigner/state/document_context.py")
+    assert context_file.exists(), f"Missing file: {context_file}"
+
+    tree = ast.parse(context_file.read_text(encoding="utf-8"))
+    classes = [node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "DocumentContext"]
+    assert len(classes) == 1, "Expected DocumentContext class definition."
+    doc_class = classes[0]
+
+    # Check that manual callback lists are not used as attributes
+    for node in ast.walk(doc_class):
+        if isinstance(node, ast.Attribute) and node.attr.endswith("_callbacks"):
+            pytest.fail(f"Found manual callback list attribute '{node.attr}' in DocumentContext (violates CDE-QT6-004).")
+
+
+@pytest.mark.compliance(rule="CDE-QT6-005", check="CDE-QT6-005-C-01")
+def test_tree_models_do_not_call_reset_model_in_fine_grained_updates() -> None:
+    """Verify that SceneTreeModel only calls beginResetModel in rebuild_model, not fine-grained slots."""
+    model_file = Path("src/pacdesigner/hierarchy/scene_tree_model.py")
+    assert model_file.exists(), f"Missing file: {model_file}"
+
+    tree = ast.parse(model_file.read_text(encoding="utf-8"))
+    classes = [node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "SceneTreeModel"]
+    assert len(classes) == 1, "Expected SceneTreeModel class definition."
+    model_class = classes[0]
+
+    for item in model_class.body:
+        if isinstance(item, ast.FunctionDef) and item.name not in ("rebuild_model", "__init__"):
+            calls = [n for n in ast.walk(item) if isinstance(n, ast.Call)]
+            for call in calls:
+                func_name = ""
+                if isinstance(call.func, ast.Attribute):
+                    func_name = call.func.attr
+                elif isinstance(call.func, ast.Name):
+                    func_name = call.func.id
+                if func_name == "beginResetModel":
+                    pytest.fail(
+                        f"Found beginResetModel call in method '{item.name}' of SceneTreeModel (violates CDE-QT6-005)."
+                    )
+
