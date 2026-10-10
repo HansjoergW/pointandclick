@@ -60,8 +60,8 @@ last_audited_task: TASK-180
     ```
 
 ### LL-IMP-002: Proactive Method Decomposition in Qt/UI Code
-- **Status:** [GRADUATED] | **Occurrences:** 3 | **Last Seen:** TASK-178
-- **Tasks:** TASK-160, TASK-162, TASK-178
+- **Status:** [GRADUATED] | **Occurrences:** 4 | **Last Seen:** TASK-180
+- **Tasks:** TASK-160, TASK-162, TASK-178, TASK-180
 - **Summary:** Appending layer rendering, coordinate transformation, walkbox updates, and hotspot item updates inside a single monolithic method (e.g. `rebuild_scene_items()`) quickly breaches the 12-branch and 50-statement thresholds in Ruff.
 - **Actionable Rule:** Decompose UI rebuild routines upfront into small, focused private helper methods (e.g. `_load_background_layer()`, `_load_foreground_layer()`, `_update_walkbox_item()`, `_update_hotspot_items()`).
 - **Graduated By:** [TASK-180](file:///c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-180-graduate-lessons-learned-ll-imp-002-and-ll-imp-004.md), adding guideline rule `CDE-PYT-021` to `python_coding_guideline.md` and updating `.agents/skills/pyside6-guide/SKILL.md`.
@@ -84,8 +84,8 @@ last_audited_task: TASK-180
     ```
 
 ### LL-IMP-004: Direct Target Module Invocations in Unit Tests
-- **Status:** [GRADUATED] | **Occurrences:** 4 | **Last Seen:** TASK-174
-- **Tasks:** TASK-171, TASK-175, TASK-172, TASK-174
+- **Status:** [GRADUATED] | **Occurrences:** 5 | **Last Seen:** TASK-180
+- **Tasks:** TASK-171, TASK-175, TASK-172, TASK-174, TASK-180
 - **Summary:** Unit tests complying with `CDE-TST-004-C-01` (target module import rule) that test solely through higher-level facades (such as `cli` or `MainWindow`) do not actively reference the imported target symbols. Running `run_qa.py` triggers `ruff check --fix`, which prunes the imports as unused (`F401`), immediately breaking compliance checks on subsequent runs in an iterative loop.
 - **Actionable Rule:** When authoring unit tests, always explicitly invoke, instantiate, or type-assert the target class or function directly (e.g. `assert isinstance(coord, PreviewActionsCoordinator)`, `runner.invoke(target_cmd, ...)`). Never leave imported target symbols unreferenced in the test body.
 - **Graduated By:** [TASK-180](file:///c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-180-graduate-lessons-learned-ll-imp-002-and-ll-imp-004.md), updating guideline `CDE-TST-004`, enhancing compliance test `CDE-TST-004-C-01` with AST usage checks, and updating `.agents/skills/implement-functional-test/SKILL.md`.

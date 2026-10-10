@@ -2,7 +2,7 @@
 id: TASK-180
 title: graduate-lessons-learned-ll-imp-002-and-ll-imp-004
 type: task
-status: in_progress
+status: COMPLETED
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-180: Graduate escalated lessons learned LL-IMP-002 (UI method decomposition) and LL-IMP-004 (direct target invocations in unit tests) with enhanced compliance AST validation."
 tags: [task, harness_optimization, lessons_learned, guidelines, compliance, testing, ui, ast]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, lessons_learned, guidelines, compliance, test
 # TASK-180: Graduate Lessons Learned LL-IMP-002 and LL-IMP-004
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Guideline: [python_coding_guideline.md](../../../engineering/guidelines/code/python_coding_guideline.md) (`CDE-PYT-021`)
@@ -165,22 +165,35 @@ poetry run python run_qa.py
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 12 user turns / 122 agent steps
+- **Phases (Tools & Turns):** Prep: 38 tools (9 user turns) | Impl: 67 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 14 calls (before first code edit) | Prep Orient: 38 calls
+- **Total Tool Invocations:** 105
+- **Top Tools:** `view_file`: 44 (41.9%), `run_command`: 40 (38.1%), `replace_file_content`: 15 (14.3%), `list_dir`: 3 (2.9%), `write_to_file`: 2 (1.9%)
+- **Code Churn:** +356 / -240 lines (Net: +116, Total: 596 across 11 files)
+- **Read-to-Write Ratio:** 3.60 | **AST-to-View Ratio:** 0.00 | **Targeted Inspection Ratio:** 0.00
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `TASK-180-graduate-lessons-learned-ll-imp-002-and-ll-imp-004.md` (6 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-180-graduate-lessons-learned-ll-imp-002-and-ll-imp-004.md`
+  - `test_test_structure.py` (5 views): `c:/ieu/projects/pointAndClick/tests/compliance/code/test_test_structure.py`
+  - `run_qa.py` (5 views): `c:/ieu/projects/pointAndClick/run_qa.py`
+  - `test_structure_guideline.md` (4 views): `c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/test_structure_guideline.md`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- [Known operational friction patterns cross-referenced against docs/engineering/lessons_learned.md]
+- 💡 Frequent file inspection (6x on 'TASK-180-graduate-lessons-learned-ll-imp-002-and-ll-imp-004.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'test_test_structure.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'run_qa.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'test_structure_guideline.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (14 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Extensive file inspections (44 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - **Pipeline Timing Awareness in Compliance Design:** When writing compliance rules that check static imports, verify whether early pre-checks (such as `ruff check --fix`) mutate the codebase before compliance tests execute. Rules must enforce active usage, not just decorative declarations.
 - **Function/Method Complexity Checks in Skill Gates:** Module sizing (LOC limits) is necessary but insufficient on its own to prevent cyclomatic complexity violations. Review and creation skills must also evaluate method decomposition for UI renderers.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-180-logs.zip` and place it in the same directory as this file.

@@ -18220,5 +18220,130 @@
     "task_type": "HARNESS_OPTIMIZATION",
     "commit_hash": "6eb65bc65027afa44c0c9268f717dbc447c68061",
     "commit_timestamp": "2026-10-10T06:37:26+02:00"
+  },
+  "TASK-180": {
+    "task_id": "TASK-180",
+    "total_steps": 247,
+    "user_turns": 12,
+    "planner_turns": 122,
+    "total_tool_calls": 105,
+    "tool_frequencies": {
+      "view_file": 44,
+      "run_command": 40,
+      "list_dir": 3,
+      "grep_search": 1,
+      "write_to_file": 2,
+      "replace_file_content": 15
+    },
+    "top_inspected_files": [
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-180-graduate-lessons-learned-ll-imp-002-and-ll-imp-004.md",
+        "inspection_count": 6
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/tests/compliance/code/test_test_structure.py",
+        "inspection_count": 5
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/run_qa.py",
+        "inspection_count": 5
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/test_structure_guideline.md",
+        "inspection_count": 4
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/lessons_learned.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/create-task/SKILL.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/review-task/SKILL.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/.agents/skills/implement-functional-test/SKILL.md",
+        "inspection_count": 3
+      },
+      {
+        "file_path": "c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-179-enforce-upfront-test-module-size-checks-and-graduate-ll-tsk-001.md",
+        "inspection_count": 2
+      }
+    ],
+    "failed_commands_count": 1,
+    "orientation_tool_calls_before_first_edit": 14,
+    "prep_tool_calls": 38,
+    "impl_tool_calls": 67,
+    "prep_user_turns": 9,
+    "impl_user_turns": 3,
+    "prep_orientation_calls": 38,
+    "impl_orientation_calls": 14,
+    "prep_failed_commands_count": 0,
+    "impl_failed_commands_count": 1,
+    "prep_failed_edits_count": 0,
+    "impl_failed_edits_count": 0,
+    "has_separate_prep_log": false,
+    "code_index_inspections": 0,
+    "test_index_inspections": 0,
+    "module_map_inspections": 0,
+    "skill_consultations": {
+      "init-session": 1,
+      "pyside6-guide": 2,
+      "create-task": 3,
+      "review-task": 3,
+      "implement-functional-test": 3,
+      "finalize-task": 1
+    },
+    "efficiency_script_invocations": {
+      "update_module_map.py": 1,
+      "update_code_index.py": 1,
+      "update_test_index.py": 1
+    },
+    "ast_inspection_count": 0,
+    "ast_to_view_ratio": 0.0,
+    "targeted_inspection_ratio": 0.0,
+    "models_used": [
+      "Gemini 3.8 Flash (Low)"
+    ],
+    "recommendations": [
+      "Frequent file inspection (6x on 'TASK-180-graduate-lessons-learned-ll-imp-002-and-ll-imp-004.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (5x on 'test_test_structure.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (5x on 'run_qa.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "Frequent file inspection (4x on 'test_structure_guideline.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.",
+      "High orientation overhead (14 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.",
+      "High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.",
+      "Extensive file inspections (44 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+    ],
+    "inspection_loops": [],
+    "lines_added": 356,
+    "lines_deleted": 240,
+    "net_lines_changed": 116,
+    "modified_files_count": 11,
+    "inspected_lines_count": 2175,
+    "read_to_write_ratio": 3.6,
+    "effort_to_churn_ratio": 17.6,
+    "re_edited_files_count": 2,
+    "failed_edits_count": 0,
+    "codebase_size": {
+      "src_files": 173,
+      "src_lines": 19620,
+      "src_avg_lines_per_module": 113.4,
+      "test_files": 158,
+      "test_lines": 13586,
+      "test_avg_lines_per_module": 86.0,
+      "total_code_lines": 33206,
+      "test_to_code_ratio": 0.69
+    },
+    "task_title": "graduate-lessons-learned-ll-imp-002-and-ll-imp-004",
+    "task_type": "HARNESS_OPTIMIZATION",
+    "commit_hash": "a602b08151529ecf709c69506da6827f71713098",
+    "commit_timestamp": "2026-10-10T07:00:59+02:00"
   }
 }
