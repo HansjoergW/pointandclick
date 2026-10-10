@@ -42,7 +42,13 @@ Every non-entrypoint source module under `src/pacframework/` and `src/pacdesigne
 ### D. No `__init__.py` Files in `tests/`
 - Never place `__init__.py` inside any directory under `tests/` to prevent pytest collection namespace clashes.
 
+### E. Direct Target Symbol Invocations vs. Integration Routing (`CDE-TST-004`)
+- Unit tests under `tests/functional/unit/` must directly instantiate, call, or type-assert the imported target class/function in the test body.
+- Never add decorative imports solely to pass compliance checks: `run_qa.py` runs `ruff check --fix` *prior* to compliance checks, automatically pruning unused imports (`F401`) and breaking compliance in a loop.
+- If a test exercises behavior purely via a high-level facade (e.g. `CliRunner().invoke(cli, ...)` or `MainWindow()`), it is an integration test and must be placed in `tests/functional/integration/` where target isolation does not apply.
+
 ## 3. Execution Workflow
+
 
 ### Step 1: Pre-Write Check
 - Check test index via `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py tests <target_module>` or `test_index.json`.

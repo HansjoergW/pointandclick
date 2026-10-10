@@ -153,34 +153,50 @@ def test_integration_tests_naming_and_scope() -> None:
     assert not violations, "Integration test organization violations:\n" + "\n".join(violations)
 
 
-def _get_imports_from_file(file_path: Path) -> list[str]:
-    """Statically parse a Python file and return all imported module names."""
+def _get_module_imports_and_references(file_path: Path) -> tuple[dict[str, str], set[str]]:
+    """Statically parse a Python file and return imported modules/symbols and referenced identifiers.
+
+    Returns:
+        tuple containing:
+            - dict mapping imported local name -> original module/symbol path
+            - set of all identifier names referenced in the file's AST bodies
+    """
     import ast
 
-    imports: list[str] = []
+    imported_names: dict[str, str] = {}
+    referenced_identifiers: set[str] = set()
+
     with Path(file_path).open(encoding="utf-8") as f:
         try:
             tree = ast.parse(f.read(), filename=str(file_path))
         except SyntaxError:
-            return []
+            return {}, set()
 
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
-                imports.append(alias.name)
+                local_name = alias.asname or alias.name
+                imported_names[local_name] = alias.name
         elif isinstance(node, ast.ImportFrom) and node.module:
-            imports.append(node.module)
+            for alias in node.names:
+                local_name = alias.asname or alias.name
+                imported_names[local_name] = f"{node.module}.{alias.name}"
+        elif isinstance(node, ast.Name):
+            referenced_identifiers.add(node.id)
+        elif isinstance(node, ast.Attribute) and isinstance(node.attr, str):
+            referenced_identifiers.add(node.attr)
 
-    return imports
+    return imported_names, referenced_identifiers
 
 
 @pytest.mark.compliance("CDE-TST-004-C-01")
 def test_unit_tests_import_target_module() -> None:
-    """Verifies that each unit test in tests/functional/unit/ imports its corresponding target module."""
+    """Verifies that each unit test in tests/functional/unit/ imports and directly references its target module."""
     if not UNIT_TESTS_DIR.exists():
         return
 
-    violations: list[str] = []
+    missing_imports: list[str] = []
+    unreferenced_targets: list[str] = []
 
     for test_file in UNIT_TESTS_DIR.rglob("test_*.py"):
         rel_to_unit = test_file.relative_to(UNIT_TESTS_DIR)
@@ -198,18 +214,44 @@ def test_unit_tests_import_target_module() -> None:
             sub_target = f"{parent_module_prefix}.{base_name}" if parent_module_prefix else base_name
             candidate_targets.append(sub_target)
 
-        imports = _get_imports_from_file(test_file)
-        imported_target = any(
-            any(imp == cand or imp.startswith(f"{cand}.") for cand in candidate_targets) for imp in imports
-        )
+        imported_names, referenced_ids = _get_module_imports_and_references(test_file)
 
-        if not imported_target:
-            violations.append(
+        # Match imported candidate targets
+        matched_imports = {
+            local_name: target_path
+            for local_name, target_path in imported_names.items()
+            if any(target_path == cand or target_path.startswith(f"{cand}.") for cand in candidate_targets)
+        }
+
+        if not matched_imports:
+            missing_imports.append(
                 f"Unit test '{rel_to_unit}' does not import its expected target module "
                 f"(expected one of: {candidate_targets})"
             )
+            continue
 
-    assert not violations, "Unit tests must import their target module under test:\n" + "\n".join(violations)
+        # Verify that at least one of the imported target symbols is actively referenced in the AST body.
+        # This prevents decorative imports that get stripped by 'ruff check --fix' during pre-checks.
+        has_active_reference = any(local_name in referenced_ids for local_name in matched_imports)
+
+        if not has_active_reference:
+            unreferenced_targets.append(
+                f"Unit test '{rel_to_unit}' imports target '{list(matched_imports.values())}' "
+                f"as '{list(matched_imports.keys())}', but never references or invokes it in the test body.\n"
+                "  --> Direct Action: Directly instantiate/invoke the target symbol in the test, "
+                "or move this test to 'tests/functional/integration/' if testing purely via high-level facades."
+            )
+
+    errors = []
+    if missing_imports:
+        errors.append("Unit tests must import their target module under test:\n" + "\n".join(missing_imports))
+    if unreferenced_targets:
+        errors.append(
+            "Unit tests must actively reference and invoke their imported target symbols:\n"
+            + "\n".join(unreferenced_targets)
+        )
+
+    assert not errors, "\n\n".join(errors)
 
 
 @pytest.mark.compliance("CDE-TST-006-C-01")
