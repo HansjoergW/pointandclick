@@ -19,4 +19,10 @@ This skill provides ground-truth guidance for writing PySide6 (Qt 6.10+) applica
 5. **UI Method Decomposition & Helper Patterns (CDE-PYT-021):**
    - Canvas/Inspector update routines (e.g. `rebuild_scene_items()`) must proactively decompose layer loading, item creation, and coordinate transforms into dedicated private helper methods (e.g. `_load_background_layer()`, `_update_walkbox_item()`, `_update_hotspot_items()`).
    - Monolithic render methods combining multiple visual concerns violate Ruff complexity rules (max 12 branches `PLR0912`, max 50 statements `PLR0915`).
+6. **PySide6 Coding Standards & Lifecycle Invariants (CDE-QT6):**
+   - Adhere to [python_pyside6_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_pyside6_guideline.md).
+   - **`CDE-QT6-001`**: Update inspector widgets in-place with `blockSignals(True)` rather than removing layout rows inside signal callbacks.
+   - **`CDE-QT6-002`**: Keep interactive canvas item `pos()` at `(0, 0)` scene origin to prevent runaway offset accumulation during drags.
+   - **`CDE-QT6-003`**: In model synchronization routines, update existing vertex handles in-place when vertex counts match rather than tearing down active items during mouse interactions.
+
 
