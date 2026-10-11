@@ -19,6 +19,9 @@ dependencies = [
 pac = "pacframework.cli.main:main"
 pac-designer = "pacdesigner.main:main"
 
+[project.entry-points.pytest11]
+pacframework = "pacframework.testing.pytest_plugin"
+
 [tool.poetry]
 packages = [
     { include = "pacframework", from = "src" },
@@ -119,6 +122,7 @@ known-first-party = ["pacframework", "pacdesigner", "game", "tools"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["too-many-positional-arguments"]  # Tests focus on assertion setups, fixtures, and test helpers
+"src/pacframework/testing/pytest_plugin.py" = ["too-many-positional-arguments"]  # Pytest hooks and fixtures enforce fixed positional signatures
 
 # ---------- compliance configuration ----------
 [tool.compliance.keyword_only_calls]
@@ -193,6 +197,10 @@ arcade_and_framework = [
     "set_handler", "on_save_slot", "on_load_slot", "set_caption",
     "_on_node_selected", "_on_selected", "_on_polygon_changed",
     "_on_moved", "_on_vertices_changed", "_on_committed", "_on_vertex_committed", "_on_polygon_committed"
+]
+
+pytest_plugin = [
+    "getgroup", "addoption", "getoption", "from_parent", "compliance"
 ]
 
 [tool.compliance.parameter_encapsulation]

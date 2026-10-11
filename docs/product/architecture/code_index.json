@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-11T06:01:08.309913+00:00",
+  "generated_at": "2026-10-11T13:41:54.738448+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1424,24 +1424,69 @@
     "src/pacframework/testing/__init__.py": {
       "summary": "Testing utilities and validation helpers for PACFramework and game implementations.",
       "layer": "testing",
-      "hash": "sha256:e97cef7c2a5ab0bc06dc379ee6fe45d14efff9b92d1b14b28c6874f1c9ebbf6b",
+      "hash": "sha256:809159afe33904788a5ff4f22d95ce30dc94e6f658e7f310c05c0399fff10e2a",
       "symbols": [
+        "PACComplianceFile",
+        "PACComplianceItem",
         "flatten_translation_dict",
         "load_language_keys",
+        "pac_game_config",
+        "pac_game_root",
+        "pytest_addoption",
+        "pytest_collect_file",
         "validate_asset_catalog",
+        "validate_game_config_paths",
         "validate_i18n_parity",
-        "validate_ink_knots"
+        "validate_ink_knots",
+        "validate_item_narrative_duality"
       ]
     },
-    "src/pacframework/testing/validators.py": {
-      "summary": "Reusable testing utilities, validators, and test helpers for point-and-click adventure games.",
+    "src/pacframework/testing/pytest_plugin.py": {
+      "summary": "Pytest plugin providing automated zero-boilerplate compliance checks for PAC games.",
       "layer": "testing",
-      "hash": "sha256:746cf340f6c2e7c0fc3e792c2a02aad536af6dbcdc571aaff72306e5888361d5",
+      "hash": "sha256:5f82ab258b58c31ddb4f542597e9c41d5baac6aed5b8c6ea718f5af74d548cb7",
+      "symbols": [
+        "PACComplianceFile",
+        "PACComplianceItem",
+        "pac_game_config",
+        "pac_game_root",
+        "pytest_addoption",
+        "pytest_collect_file",
+        "pytest_collection_modifyitems"
+      ]
+    },
+    "src/pacframework/testing/validators_config.py": {
+      "summary": "Validation helpers for game configuration paths and asset catalogs.",
+      "layer": "testing",
+      "hash": "sha256:996491db3e7155ec5c0e3fee0f09e17fad38d18a7a4d5acfd2674a4e38cf88a0",
+      "symbols": [
+        "validate_asset_catalog",
+        "validate_game_config_paths"
+      ]
+    },
+    "src/pacframework/testing/validators_i18n.py": {
+      "summary": "Validation helpers for internationalization (i18n) catalogs.",
+      "layer": "testing",
+      "hash": "sha256:5567e4a872e760440956ce85f538375e91468cd3186ebbac1925ad79be497028",
       "symbols": [
         "flatten_translation_dict",
         "load_language_keys",
-        "validate_asset_catalog",
-        "validate_i18n_parity",
+        "validate_i18n_parity"
+      ]
+    },
+    "src/pacframework/testing/validators_items.py": {
+      "summary": "Validation helpers for inventory item conventions and story variable duality (DR-006).",
+      "layer": "testing",
+      "hash": "sha256:5271a773ae9156ee3c67914e2233df6c51195ff46163e79db337820d859928e1",
+      "symbols": [
+        "validate_item_narrative_duality"
+      ]
+    },
+    "src/pacframework/testing/validators_story.py": {
+      "summary": "Validation helpers for Ink narrative story knots referenced across scenes.",
+      "layer": "testing",
+      "hash": "sha256:704d62ce7bc0ae273814017e3c7e9e44929c98f4b090f4a120b5ffb7ee6c94e5",
+      "symbols": [
         "validate_ink_knots"
       ]
     },

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-11T12:15:41.668408+00:00",
+  "generated_at": "2026-10-11T13:41:55.348463+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -60,7 +60,7 @@
     "tests/compliance/architecture/test_layers_cleanliness.py": {
       "summary": "Compliance tests for framework root cleanliness and game isolation (ARC-LAY-001, ARC-LAY-002, ARC-LAY-003).",
       "category": "compliance",
-      "hash": "sha256:17916f4394f3fdda32bfca253a9bcecdec8ec3b56a8b22faab07eb5fae1013f5",
+      "hash": "sha256:f975235ba9f00b9de17f4278747959a8f4d165aa70eacfa8c464aa343021eedb",
       "compliance_rules": [
         "ARC-LAY-001-C-02",
         "ARC-LAY-002-C-01",
@@ -2636,18 +2636,61 @@
         "test_schema_validation_error"
       ]
     },
-    "tests/functional/unit/pacframework/testing/test_validators.py": {
-      "summary": "Unit tests for pacframework.testing validation utilities.",
+    "tests/functional/unit/pacframework/testing/test_pytest_plugin.py": {
+      "summary": "Unit tests for pacframework.testing pytest plugin.",
       "category": "unit",
-      "hash": "sha256:9b749858aafea0c8f14e496d882d5589720b53b869f442de461c0b5a334b33ca",
+      "hash": "sha256:1e6e56b9f91fe3bad0b89052499fb06a7ce56943452e4e699d897223e74ca11a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_find_pac_game_root",
+        "test_pac_compliance_file_collection",
+        "test_pytest_addoption",
+        "test_pytest_collect_file_disabled",
+        "test_resolve_game_config_file"
+      ]
+    },
+    "tests/functional/unit/pacframework/testing/test_validators_config.py": {
+      "summary": "Unit tests for pacframework.testing config and asset catalog validation utilities.",
+      "category": "unit",
+      "hash": "sha256:784f08ebef2173eba04edcddb6a573bd1855d2e179e2e15a0af1a0de00400fbc",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_validate_asset_catalog",
+        "test_validate_game_config_paths"
+      ]
+    },
+    "tests/functional/unit/pacframework/testing/test_validators_i18n.py": {
+      "summary": "Unit tests for pacframework.testing i18n validation utilities.",
+      "category": "unit",
+      "hash": "sha256:eafe7fecea55a930bf204355a5d59670e1c39710637b06ddf8c004024cb620d9",
       "compliance_rules": [],
       "test_cases": [
         "test_flatten_translation_dict",
         "test_load_language_keys",
-        "test_validate_asset_catalog",
         "test_validate_i18n_parity_errors",
-        "test_validate_i18n_parity_success",
-        "test_validate_ink_knots"
+        "test_validate_i18n_parity_success"
+      ]
+    },
+    "tests/functional/unit/pacframework/testing/test_validators_items.py": {
+      "summary": "Unit tests for pacframework.testing items validation utilities (DR-006).",
+      "category": "unit",
+      "hash": "sha256:726c4f3ff6ebef5b3f267dcdb3c53f0ec444002814a3177a82789fc7c16089f4",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_validate_item_narrative_duality_empty_items",
+        "test_validate_item_narrative_duality_invalid_story_structure",
+        "test_validate_item_narrative_duality_missing_files",
+        "test_validate_item_narrative_duality_naming_and_missing_var"
+      ]
+    },
+    "tests/functional/unit/pacframework/testing/test_validators_story.py": {
+      "summary": "Unit tests for pacframework.testing story and knot validation utilities.",
+      "category": "unit",
+      "hash": "sha256:55c179f4c3ff5d84745b70fab52f40bf4c08588bc2a2d921ee48044e377f19c2",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_validate_ink_knots_missing_paths",
+        "test_validate_ink_knots_success_and_failure"
       ]
     },
     "tests/scripts/test_loop_detector.py": {
