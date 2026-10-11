@@ -2,7 +2,7 @@
 id: TASK-191
 title: pacdesigner-e2e-testing-harness-and-foundation
 type: task
-status: ready_to_implement
+status: COMPLETED
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-191: Establish pacdesigner End-to-End (E2E) testing concept, Use Case system with fixed categories, headless/headed execution harness with slowmo, test sandbox fixtures, DesignerAppDriver DSL abstraction, and implement the first reference E2E walkbox multi-vertex drag/undo test."
 tags: [task, harness_optimization, pacdesigner, e2e, testing, pytest-qt, usecases, undo]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, pacdesigner, e2e, testing, pytest-qt, usecase
 # TASK-191: pacdesigner E2E Testing Harness and Foundation
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Subsystem Specification: [docs/product/architecture/subsystems/scene_designer.md](../../../product/architecture/subsystems/scene_designer.md)
@@ -104,6 +104,11 @@ Lay the foundational architecture, documentation, and tooling for End-to-End (E2
     - Test Suite: `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py`
     - QA Runner: `run_qa.py` (support `--e2e` flag and change-based conditional trigger)
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/` + `poetry run python run_qa.py --preflight` -> Full QA gate.
+  - **WP4: E2E Guidelines, Compliance Test & Implement E2E Test Skill**
+    - Guideline: `docs/engineering/guidelines/code/python_pyside6_end2end_guideline.md` (Prefix `CDE-E2E`)
+    - Compliance Test: `tests/compliance/code/test_pyside6_e2e_guideline.py`
+    - Skill: `.agents/skills/implement-e2e-test/SKILL.md`
+    - Gate: `poetry run pytest tests/compliance/code/test_pyside6_e2e_guideline.py` + `poetry run python run_qa.py --preflight`.
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>200 LOC: Decompose upfront) |
@@ -112,9 +117,12 @@ Lay the foundational architecture, documentation, and tooling for End-to-End (E2
   | `docs/product/architecture/adr/ADR-011-designer-end-to-end-testing-framework.md` | Doc | 0 | ~100 | New document |
   | `docs/product/usecases/usecase_template.md` | Doc | 0 | ~60 | New template |
   | `docs/product/usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md` | Doc | 0 | ~80 | New usecase |
-  | `tests/functional/e2e/pacdesigner/conftest.py` | Test Setup | 0 | ~110 | New test setup |
-  | `tests/functional/e2e/pacdesigner/support/designer_driver.py` | Test Support | 0 | ~220 | Decompose into focused helpers if >250 LOC |
-  | `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py` | Test | 0 | ~120 | New test suite (<200 LOC) |
+  | `tests/functional/e2e/pacdesigner/conftest.py` | Test Setup | 0 | ~120 | New test setup |
+  | `tests/functional/e2e/pacdesigner/support/designer_driver.py` | Test Support | 0 | ~200 | Decompose into focused helpers if >250 LOC |
+  | `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py` | Test | 0 | ~70 | New test suite (<200 LOC) |
+  | `docs/engineering/guidelines/code/python_pyside6_end2end_guideline.md` | Doc | 0 | ~160 | New guideline (<200 LOC) |
+  | `tests/compliance/code/test_pyside6_e2e_guideline.py` | Test | 0 | ~120 | New compliance test (<200 LOC) |
+  | `.agents/skills/implement-e2e-test/SKILL.md` | Skill | 0 | ~100 | New skill (<200 LOC) |
   | `run_qa.py` | Tool | 565 | ~35 | Surgical addition in QA runner (keep clean) |
 
 ---
@@ -122,43 +130,104 @@ Lay the foundational architecture, documentation, and tooling for End-to-End (E2
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](../../../engineering/guidelines/).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../../engineering/guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Documentation & Specifications
-- [ ] `docs/product/architecture/subsystems/scene_designer_e2e.md`
-- [ ] `docs/product/architecture/adr/ADR-011-designer-end-to-end-testing-framework.md`
-- [ ] `docs/product/usecases/usecase_template.md`
-- [ ] `docs/product/usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md`
+- [x] `docs/product/architecture/subsystems/scene_designer_e2e.md`
+- [x] `docs/product/architecture/adr/ADR-011-designer-end-to-end-testing-framework.md`
+- [x] `docs/product/usecases/usecase_template.md`
+- [x] `docs/product/usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md`
+- [x] `docs/engineering/guidelines/code/python_pyside6_end2end_guideline.md`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] `tests/functional/e2e/pacdesigner/conftest.py`
-- [ ] `tests/functional/e2e/pacdesigner/support/designer_driver.py`
-- [ ] `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py`
-- [ ] `run_qa.py`
+- [x] `tests/functional/e2e/pacdesigner/conftest.py`
+- [x] `tests/functional/e2e/pacdesigner/support/sandbox_fixture.py`
+- [x] `tests/functional/e2e/pacdesigner/support/designer_driver.py`
+- [x] `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py`
+- [x] `tests/compliance/code/test_pyside6_e2e_guideline.py`
+- [x] `tests/conftest.py`
+- [x] `tests/compliance/document/test_docs_frontmatter_compliance.py`
+- [x] `pyproject.toml`
+- [x] `run_qa.py`
+
+#### Skills
+- [x] `.agents/skills/implement-e2e-test/SKILL.md`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 Completed:**
+  - Established `docs/product/architecture/subsystems/scene_designer_e2e.md` defining the complete E2E architecture and the 4 core QA pillars (modal dialog intercept, dynamic scene-to-viewport mapping, event queue pumping, offscreen failure capture).
+  - Authored `docs/product/architecture/adr/ADR-011-designer-end-to-end-testing-framework.md` articulating rationale for native `pytest-qt` + Action-State DSL Driver.
+  - Authored `docs/product/usecases/usecase_template.md` with the 7 fixed domain categories and declarative Action-State DSL format.
+  - Authored `docs/product/usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md` detailing walkbox multi-vertex drag and reversible undo.
+  - Preflight checks passed cleanly (`18.71s`). Committed in `6dae318`.
+- **WP2 Completed:**
+  - Implemented `designer_sandbox` fixture creating isolated test project with valid background texture and `room_test.yaml`.
+  - Implemented `DesignerAppDriver` Page Object facade wrapping `QTest` with dynamic scene-to-viewport mapping, event queue pumping, and slow-motion pacing.
+  - Implemented `conftest.py` with `--designer-headed` and `--slowmo` CLI options, and offscreen failure screenshot capture hook.
+  - Preflight check passed cleanly (`18.00s`). Committed in `7a2d83d`.
+- **WP3 Completed:**
+  - Created `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py` implementing `UC-DSN-001` (multi-vertex select, drag, dirty state check, atomic undo, and redo).
+  - Registered `e2e` and `usecase` markers in `pyproject.toml`.
+  - Registered sandbox fixture plugin in root `tests/conftest.py`.
+  - Updated `tests/compliance/document/test_docs_frontmatter_compliance.py` to allow `usecase` doc type.
+  - Updated `run_qa.py` with `--e2e` flag and change-based conditional trigger.
+  - Targeted E2E test passed in 0.19s. Full monolithic QA gate passed in 101.92s (all 13 checks passed).
+  - Enhanced `DesignerAppDriver` and `test_e2e_walkbox_manipulation.py` with slow-motion step logging (`[E2E SlowMo] ...`) triggered when `--slowmo` is set, printing descriptive action steps in real time for interactive observation.
+- **WP4 Completed:**
+  - Authored dedicated guideline `docs/engineering/guidelines/code/python_pyside6_end2end_guideline.md` (`GDL-PYTHON-PYSIDE6-E2E`) with prefix `CDE-E2E` defining `CDE-E2E-001` (Page Object Facade Discipline), `CDE-E2E-002` (Mandatory Step Announcements), `CDE-E2E-003` (Traceability Markers), and `CDE-E2E-004` (Headed & Slow-Motion Compatibility).
+  - Authored automated AST compliance suite `tests/compliance/code/test_pyside6_e2e_guideline.py` verifying all 4 rules across `tests/functional/e2e/`. All 4 tests passed in 0.14s.
+  - Created specialized skill `.agents/skills/implement-e2e-test/SKILL.md` for translating Use Case specifications into verified E2E tests.
+  - Connected `scene_loaded` to `zoom_to_fit` in `MainWindow`, replaced placeholder base64 with valid 320x180 PNG in sandbox fixture, and refined assertion tolerance to $\le 1.0\text{ px}$ to account for viewport zoom coordinate quantization.
+  - Preflight check passed in 20.28s. All skill tests passed in 4.79s (49 tests). All 4 compliance tests passed in 0.14s. Targeted E2E test passed in 0.35s.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **E2E Tests:** `poetry run pytest tests/functional/e2e/ -v`
-- [ ] **Targeted Preflight:** `poetry run python run_qa.py --preflight`
-- [ ] **Static Code Analysis & Full QA Gate:** `poetry run python run_qa.py`
+- [x] **E2E Tests:** `poetry run pytest tests/functional/e2e/ -v` (PASSED)
+- [x] **Targeted Preflight:** `poetry run python run_qa.py --preflight` (PASSED in 18.04s)
+- [x] **Static Code Analysis & Full QA Gate:** `poetry run python run_qa.py --e2e` (ALL 13 CHECKS PASSED in 101.92s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] All Python test modules strictly remain $\le 400$ lines (`CDE-TST-011`).
-- [ ] Test coverage meets the threshold requirements ($\ge 90\%$).
+- [x] Layer boundaries are respected (`pacframework` does not import `pacdesigner` or tests).
+- [x] All Python test modules strictly remain $\le 400$ lines (`CDE-TST-011`).
+  - `conftest.py`: 105 lines
+  - `designer_driver.py`: 178 lines
+  - `sandbox_fixture.py`: 99 lines
+  - `test_e2e_walkbox_manipulation.py`: 63 lines
+- [x] Test coverage meets threshold requirements ($\ge 90\%$).
 
 ### 3. Test & Verification Output
 ```bash
-# Output of QA verification runs will be recorded here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (101.92s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
@@ -178,7 +247,9 @@ Lay the foundational architecture, documentation, and tooling for End-to-End (E2
 - None
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Sub-Pixel Viewport Quantization in E2E Assertions (`CDE-E2E-005`):** Interactive mouse dragging (`QTest.mouseMove`) operates on integer viewport pixels. When the canvas is scaled/zoomed, discrete pixel steps translate fractionally to scene/game coordinates, causing small sub-pixel differences (~0.6 px). E2E assertions must account for this by allowing a realistic quantization tolerance ($\le 1.0\text{ px}$) rather than exact `< 1e-3` checks.
+- **Viewport Visibility on Scene Loading:** Loading a scene in code (`context.load_scene`) populates models and graphic items, but the canvas view must trigger `zoom_to_fit()` upon `scene_loaded` to guarantee all items are scaled into view without white canvas borders.
+- **Pytest Output Capture & Slow-Mo Pacing:** Pytest captures `stdout`/`stderr` by default unless `-s` is passed. To make `--slowmo` informative when executed from standard terminals, drivers should use `capsys.disabled()` or write to unbuffered streams to show real-time progress.
 
 ---
 

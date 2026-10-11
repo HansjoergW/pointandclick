@@ -12,6 +12,7 @@ import pytest
 
 pytest_plugins = [
     "tests.functional.support.fixtures.designer_fixtures",
+    "tests.functional.e2e.pacdesigner.support.sandbox_fixture",
 ]
 
 
