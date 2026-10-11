@@ -203,6 +203,43 @@ last_audited_task: TASK-190
             super().undo()
     ```
 
+### LL-IMP-012: Decompose Qt Event Overrides to Prevent Deep Nesting and Coordinate Multi-Selection
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-190
+- **Tasks:** TASK-190
+- **Summary:** In `QGraphicsItem` hierarchies, overriding interaction events like `mousePressEvent` to coordinate multi-item states (e.g. iterating sibling handles across `parentItem().childItems()` or `scene().selectedItems()`) quickly exceeds Ruff's nested block complexity threshold (`PLR1702`: >4 nested blocks). Furthermore, using `@property.setter` for coordinate setters often trips zero-positional argument rules or type-checker constraints.
+- **Actionable Rule:** When implementing multi-item drag coordination or scene traversals in Qt event overrides:
+  1. **Private Helper Extraction:** Immediately extract sibling item traversal loops into dedicated private helper methods (e.g. `_coordinate_selected_sibling_drag()`), keeping the primary event override flat (<= 2 levels).
+  2. **Explicit Keyword-Only Setters:** Favor explicit methods like `set_drag_start_pos(*, pos: QPointF | None)` over `@property.setter` when internal item state needs explicit invocation from sibling coordination loops.
+- **Examples:**
+  - ❌ Bad:
+    ```python
+    def mousePressEvent(self, event: object) -> None:
+        super().mousePressEvent(event)
+        if self.isSelected():
+            if self.parentItem():
+                for child in self.parentItem().childItems():
+                    if isinstance(child, VertexHandleItem):
+                        if child.isSelected():
+                            child.drag_start_pos = child.pos()  # 5 levels of nesting! (PLR1702)
+    ```
+  - ✅ Good:
+    ```python
+    def _coordinate_selected_sibling_drag(self) -> None:
+        parent = self.parentItem()
+        if parent is None:
+            return
+        for child in parent.childItems():
+            if isinstance(child, VertexHandleItem) and child.isSelected():
+                child.set_drag_start_pos(pos=child.pos())
+
+    def mousePressEvent(self, event: object) -> None:
+        self.set_drag_start_pos(pos=self.pos())
+        super().mousePressEvent(event)
+        if self.isSelected():
+            self._coordinate_selected_sibling_drag()
+    ```
+
 ---
 
 ## 4. Tooling & Agent Execution
