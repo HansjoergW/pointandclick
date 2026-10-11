@@ -5,8 +5,6 @@ next steps:
 
 - Featureübersicht
 
-- übersicht harness optimierungen erstellen, als Tabelle
-
 
 
 Sonst:
