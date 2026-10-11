@@ -127,7 +127,7 @@ Currently, adventure game compliance tests (such as validating i18n translation 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Testing Validators & Plugin (`src/pacframework/testing`)**
+- [x] **Component: Testing Validators & Plugin (`src/pacframework/testing`)**
   - [x] `src/pacframework/testing/validators_i18n.py`
   - [x] `src/pacframework/testing/validators_items.py`
   - [x] `src/pacframework/testing/validators_story.py`
@@ -136,20 +136,21 @@ Currently, adventure game compliance tests (such as validating i18n translation 
   - [x] `src/pacframework/testing/__init__.py`
   - [x] `src/pacframework/testing/validators.py` (DELETED)
   - [x] `pyproject.toml`
-  - [ ] `demo_game/pyproject.toml`
+  - [x] `demo_game/pyproject.toml`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit & Integration Tests**
   - [x] `tests/functional/unit/pacframework/testing/test_validators_i18n.py`
   - [x] `tests/functional/unit/pacframework/testing/test_validators_items.py`
   - [x] `tests/functional/unit/pacframework/testing/test_validators_story.py`
   - [x] `tests/functional/unit/pacframework/testing/test_validators_config.py`
   - [x] `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
-  - [ ] `demo_game/tests/`
+  - [x] `demo_game/tests/compliance/test_game_compliance.py` (replaced 5 boilerplate files with single fixture assertion test)
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Decomposed monolithic `src/pacframework/testing/validators.py` into focused submodules (`validators_i18n.py`, `validators_items.py`, `validators_story.py`, `validators_config.py`) and updated `__init__.py`. Replaced `test_validators.py` with 4 dedicated test files (`test_validators_i18n.py`, `test_validators_items.py`, `test_validators_story.py`, `test_validators_config.py`). All 12 unit tests passed and preflight static checks (Ruff format, Ruff lint, Pyright) passed with 0 errors.
 - **WP2 Completed:** Implemented `pytest_plugin.py` with `PACComplianceFile` and `PACComplianceItem` automated zero-boilerplate collector, registered entry point `[project.entry-points.pytest11]` in `pyproject.toml`, exported plugin symbols in `pacframework.testing`, added unit tests in `test_pytest_plugin.py` (all 5 passed), and verified preflight check (Ruff format, Ruff lint, Pyright all passed).
+- **WP3 Completed:** Streamlined `demo_game/tests/compliance/` by replacing the 5 duplicate boilerplate test files with `test_game_compliance.py` verifying plugin fixture resolution, verified that pytest automatic collection runs and passes all 5 game compliance checks directly from `game_config.yaml`, and confirmed all 16 demo game tests pass cleanly. Synchronized `code_index.json` and `test_index.json`. Preflight static checks passed with 0 errors.
 
 ---
 

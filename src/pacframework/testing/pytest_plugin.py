@@ -217,6 +217,30 @@ def pytest_collect_file(file_path: Path, parent: pytest.Collector) -> pytest.Col
     return None
 
 
+def pytest_collection_modifyitems(session: pytest.Session, config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Automatically ensure PAC compliance items are collected when running tests for a PAC game."""
+    if config.getoption("--disable-pac-compliance", default=False):
+        return
+
+    # Check if compliance items are already present
+    if any(isinstance(item, PACComplianceItem) for item in items):
+        return
+
+    # Resolve game root from CLI option or config rootpath
+    explicit_root = config.getoption("--pac-game-root", default=None)
+    game_root = Path(explicit_root).resolve() if explicit_root else _find_pac_game_root(start_dir=Path(config.rootpath))
+    if game_root is None:
+        return
+
+    config_file = _resolve_game_config_file(game_root=game_root)
+    if config_file is None:
+        return
+
+    collector = PACComplianceFile.from_parent(session, path=config_file)
+    compliance_items = collector.collect()
+    items.extend(compliance_items)
+
+
 @pytest.fixture
 def pac_game_root(request: pytest.FixtureRequest) -> Path:
     """Fixture resolving the root directory of the tested PAC game."""

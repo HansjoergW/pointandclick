@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-11T13:29:13.266768+00:00",
+  "generated_at": "2026-10-11T13:33:13.014557+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1444,14 +1444,15 @@
     "src/pacframework/testing/pytest_plugin.py": {
       "summary": "Pytest plugin providing automated zero-boilerplate compliance checks for PAC games.",
       "layer": "testing",
-      "hash": "sha256:b9bbab0159481b44f38a39170fe87089787447d46403cfa9d8e61e5f7436efc2",
+      "hash": "sha256:b9d06e34c3ba65b6b369ac5b92dce5894e92eabfb8df31f4167e62e871a8e217",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
         "pac_game_config",
         "pac_game_root",
         "pytest_addoption",
-        "pytest_collect_file"
+        "pytest_collect_file",
+        "pytest_collection_modifyitems"
       ]
     },
     "src/pacframework/testing/validators_config.py": {
