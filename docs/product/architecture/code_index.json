@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-10T15:19:35.331836+00:00",
+  "generated_at": "2026-10-11T04:37:27.229524+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1487,6 +1487,15 @@
       "hash": "sha256:c0efc9d780fd13d33e3e7efbf8d1366cfb3345a17c64d359bf8c6d6b98298fb2",
       "symbols": []
     },
+    "src/pacdesigner/canvas/canvas_command_dispatcher.py": {
+      "summary": "CanvasCommandDispatcher coordinating QUndoCommand construction for vertex and polygon manipulations.",
+      "layer": "designer.canvas",
+      "hash": "sha256:ac15b8f03e53fd9f19271bc273591b8e60393ac4fc90aaafe3fb8841788582a9",
+      "symbols": [
+        "CanvasCommandDispatcher",
+        "CoordinateConverter"
+      ]
+    },
     "src/pacdesigner/canvas/items/__init__.py": {
       "summary": "Canvas items for pacdesigner.",
       "layer": "designer.canvas",
@@ -1504,7 +1513,7 @@
     "src/pacdesigner/canvas/items/walkbox_item.py": {
       "summary": "WalkboxGraphicsItem rendering polygon and draggable vertex handles.",
       "layer": "designer.canvas",
-      "hash": "sha256:0807b9902d03702e6f4b517273278689b237fc885b6c53512380bcfa61f05e55",
+      "hash": "sha256:593f6861bb14b84348a9fd4f4e2b7aad0ffec691ba373857552fe0ed8e9326c1",
       "symbols": [
         "VertexHandleItem",
         "WalkboxGraphicsItem"
@@ -1519,11 +1528,19 @@
       ]
     },
     "src/pacdesigner/canvas/scene_graphics_scene.py": {
-      "summary": "SceneGraphicsScene managing background pixmap, walkbox, and hotspot graphics items.",
+      "summary": "SceneGraphicsScene managing walkbox and hotspot graphics items and delegating layers/commands.",
       "layer": "designer.canvas",
-      "hash": "sha256:7e286a3e93475678a4a00bfa4e6ed6f444c5fc44e1c110bb9e1839f52c0d7ff9",
+      "hash": "sha256:9f8f5496b90aad8c5adf9ea4b8a92f4f37268a9e956fdff1eaf792fea85d5240",
       "symbols": [
         "SceneGraphicsScene"
+      ]
+    },
+    "src/pacdesigner/canvas/scene_layer_manager.py": {
+      "summary": "SceneLayerManager managing background and foreground pixmap items and visibility.",
+      "layer": "designer.canvas",
+      "hash": "sha256:8ac6a79430702790e8f37e37f3f1644bbf4fb6a0b2dbc925983791e25842c2fb",
+      "symbols": [
+        "SceneLayerManager"
       ]
     },
     "src/pacdesigner/canvas/tools/__init__.py": {

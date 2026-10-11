@@ -52,3 +52,41 @@ def test_walkbox_vertex_handle_discrete_commit(qapp: object) -> None:
 
     assert len(committed) == 1
     assert committed[0] == (1, (100.0, 0.0), (110.0, 5.0))
+
+
+def test_walkbox_multi_vertex_drag_start_coordination(qapp: object) -> None:
+    """Verify that clicking a selected vertex coordinates drag_start_pos across all selected sibling handles."""
+    from PySide6.QtWidgets import QGraphicsScene, QGraphicsSceneMouseEvent
+
+    scene = QGraphicsScene()
+    item = WalkboxGraphicsItem(
+        vertices=[(0.0, 0.0), (100.0, 0.0), (100.0, 100.0), (0.0, 100.0)],
+        on_vertices_changed=lambda _: None,
+    )
+    scene.addItem(item)
+
+    h0 = item.handles[0]
+    h1 = item.handles[1]
+    h2 = item.handles[2]
+
+    # Select h0 and h1, leave h2 unselected
+    h0.setSelected(True)
+    h1.setSelected(True)
+    assert h0.isSelected()
+    assert h1.isSelected()
+    assert not h2.isSelected()
+
+    assert h0.drag_start_pos is None
+    assert h1.drag_start_pos is None
+    assert h2.drag_start_pos is None
+
+    # Simulate mouse press on h0
+    press_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMousePress)
+    press_event.setScenePos(h0.pos())
+    h0.mousePressEvent(press_event)
+
+    # Both selected handles (h0 and h1) must record their respective drag_start_pos concurrently
+    assert h0.drag_start_pos == h0.pos()
+    assert h1.drag_start_pos == h1.pos()
+    # Unselected handle h2 must remain untouched
+    assert h2.drag_start_pos is None

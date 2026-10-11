@@ -94,3 +94,45 @@ def test_hotspot_graphics_item_discrete_commit(qapp: object) -> None:
 
     assert len(committed_vertices) == 1
     assert committed_vertices[0] == ("hs_test", 0, (20.0, 20.0), (25.0, 25.0))
+
+
+def test_hotspot_multi_vertex_drag_start_coordination(qapp: object) -> None:
+    """Verify that clicking a selected vertex coordinates drag_start_pos across all selected sibling handles."""
+    from PySide6.QtWidgets import QGraphicsScene, QGraphicsSceneMouseEvent
+
+    scene = QGraphicsScene()
+    item = HotspotGraphicsItem(
+        hotspot_id="door",
+        name="Door",
+        polygon=[(0.0, 0.0), (50.0, 0.0), (50.0, 50.0), (0.0, 50.0)],
+        on_selected=lambda _: None,
+        on_polygon_changed=lambda *_: None,
+    )
+    scene.addItem(item)
+    item.setSelected(True)  # Populates handles
+
+    assert len(item.handles) == 4
+    h0 = item.handles[0]
+    h1 = item.handles[1]
+    h2 = item.handles[2]
+
+    # Select h0 and h1, leave h2 unselected
+    h0.setSelected(True)
+    h1.setSelected(True)
+    assert h0.isSelected()
+    assert h1.isSelected()
+    assert not h2.isSelected()
+
+    assert h0.drag_start_pos is None
+    assert h1.drag_start_pos is None
+    assert h2.drag_start_pos is None
+
+    # Simulate mouse press on h0
+    press_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMousePress)
+    press_event.setScenePos(h0.pos())
+    h0.mousePressEvent(press_event)
+
+    # Both selected handles must record drag_start_pos
+    assert h0.drag_start_pos == h0.pos()
+    assert h1.drag_start_pos == h1.pos()
+    assert h2.drag_start_pos is None
