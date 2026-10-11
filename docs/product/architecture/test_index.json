@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-10T15:18:48.091698+00:00",
+  "generated_at": "2026-10-11T04:34:40.420300+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -671,10 +671,22 @@
         "test_walkbox_vertex_handle_discrete_commit"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py": {
+      "summary": "Unit tests for CanvasCommandDispatcher.",
+      "category": "unit",
+      "hash": "sha256:1b1f36d8191aa9e797c143698af0b04aeeba55adb3a4727656f96d9b55c6d995",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_dispatcher_hotspot_polygon_commit",
+        "test_dispatcher_multi_walkbox_vertices_commit",
+        "test_dispatcher_single_hotspot_vertex_commit",
+        "test_dispatcher_single_walkbox_vertex_commit"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py": {
       "summary": "Unit tests for SceneCanvasView and SceneGraphicsScene.",
       "category": "unit",
-      "hash": "sha256:836c31ef2c420b04655262723c1e3d943fd1d2faab906088977edcdae7059891",
+      "hash": "sha256:a4f5563c7f6f60ba3924d768f60c1fb9bb3c2d0b33075b1a9a12396267bcbb56",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_vertex_handles_and_drag_discipline",

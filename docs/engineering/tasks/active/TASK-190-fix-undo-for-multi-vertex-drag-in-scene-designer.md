@@ -2,7 +2,7 @@
 id: TASK-190
 title: modularize-scene-graphics-scene-and-fix-multi-vertex-drag-undo
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: REFACTORING
 description: "Task TASK-190: Modularize SceneGraphicsScene responsibilities (command dispatching & layer management) and fix atomic undo for multi-vertex drag manipulation in scene designer."
 tags: [task, refactoring, bug_fix, pacdesigner, undo_redo, vertex_manipulation, canvas, modularization]
@@ -11,7 +11,7 @@ tags: [task, refactoring, bug_fix, pacdesigner, undo_redo, vertex_manipulation, 
 # TASK-190: Modularize SceneGraphicsScene & Fix Multi-Vertex Drag Undo
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
@@ -125,22 +125,27 @@ The goal of this task is two-fold:
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Canvas Architecture & Command Dispatch (`pacdesigner/canvas`)**
+- [x] **Component: Canvas Architecture & Command Dispatch (`pacdesigner/canvas`)**
   - [NEW] `src/pacdesigner/canvas/scene_layer_manager.py`
   - [NEW] `src/pacdesigner/canvas/canvas_command_dispatcher.py`
   - [MODIFY] `src/pacdesigner/canvas/scene_graphics_scene.py`
-  - [MODIFY] `src/pacdesigner/canvas/items/walkbox_item.py`
-  - [MODIFY] `src/pacdesigner/canvas/items/hotspot_item.py`
+  - [ ] `src/pacdesigner/canvas/items/walkbox_item.py`
+  - [ ] `src/pacdesigner/canvas/items/hotspot_item.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [NEW] `tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
-  - [MODIFY] `tests/functional/unit/pacdesigner/canvas/items/test_walkbox_item.py`
-  - [MODIFY] `tests/functional/unit/pacdesigner/canvas/items/test_hotspot_item.py`
+  - [ ] `tests/functional/unit/pacdesigner/canvas/items/test_walkbox_item.py`
+  - [ ] `tests/functional/unit/pacdesigner/canvas/items/test_hotspot_item.py`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP0 Completed:**
+  - Extracted `SceneLayerManager` (85 LOC) for background/foreground pixmap loading, scaling, and layer visibility toggling.
+  - Extracted `CanvasCommandDispatcher` (163 LOC) for constructing and pushing reversible commands (`MoveWalkboxVertexCommand`, `MoveHotspotVertexCommand`, `MovePolygonCommand`, `MoveMultipleVerticesCommand`).
+  - Refactored `SceneGraphicsScene` to delegate layer management and command dispatching.
+  - Extracted commit assertions from `test_scene_canvas_view.py` into `test_canvas_command_dispatcher.py` (123 LOC), safely maintaining `test_scene_canvas_view.py` at 338 LOC.
+  - Targeted unit tests pass (26 passed). Preflight static checks pass.
 
 ---
 

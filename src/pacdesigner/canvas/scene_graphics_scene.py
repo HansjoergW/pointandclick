@@ -1,16 +1,11 @@
-"""SceneGraphicsScene managing background pixmap, walkbox, and hotspot graphics items."""
+"""SceneGraphicsScene managing walkbox and hotspot graphics items and delegating layers/commands."""
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QGraphicsPixmapItem, QGraphicsScene
 
+from pacdesigner.canvas.canvas_command_dispatcher import CanvasCommandDispatcher
 from pacdesigner.canvas.items.hotspot_item import HotspotGraphicsItem
-from pacdesigner.canvas.items.walkbox_item import WalkboxGraphicsItem
-from pacdesigner.commands.vertex_commands import (
-    MoveHotspotVertexCommand,
-    MovePolygonCommand,
-    MoveWalkboxVertexCommand,
-)
+from pacdesigner.canvas.items.walkbox_item import VertexHandleItem, WalkboxGraphicsItem
+from pacdesigner.canvas.scene_layer_manager import SceneLayerManager
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.scene.models import SceneModel
 
@@ -26,12 +21,11 @@ class SceneGraphicsScene(QGraphicsScene):
         """
         super().__init__()
         self._context: DocumentContext = context
-        self._bg_item: QGraphicsPixmapItem = QGraphicsPixmapItem()
-        self._fg_item: QGraphicsPixmapItem = QGraphicsPixmapItem()
-        self.addItem(self._bg_item)
-        self.addItem(self._fg_item)
-        self._bg_item.setZValue(0.0)
-        self._fg_item.setZValue(20.0)
+        self._layer_manager: SceneLayerManager = SceneLayerManager(scene=self)
+        self._dispatcher: CanvasCommandDispatcher = CanvasCommandDispatcher(
+            context=self._context,
+            converter=self,
+        )
 
         self._scene_height: float = 720.0  # Default fallback height
 
@@ -51,6 +45,16 @@ class SceneGraphicsScene(QGraphicsScene):
     def context(self) -> DocumentContext:
         """Get the bound DocumentContext."""
         return self._context
+
+    @property
+    def bg_item(self) -> QGraphicsPixmapItem:
+        """Get the background pixmap item."""
+        return self._layer_manager.bg_item
+
+    @property
+    def fg_item(self) -> QGraphicsPixmapItem:
+        """Get the foreground pixmap item."""
+        return self._layer_manager.fg_item
 
     @property
     def walkbox_item(self) -> WalkboxGraphicsItem | None:
@@ -81,8 +85,20 @@ class SceneGraphicsScene(QGraphicsScene):
         target_w, target_h = self._context.target_dimensions
         self._scene_height = float(target_h)
 
-        self._load_background_layer(path_str=scene_model.scenery.background_image, target_w=target_w, target_h=target_h)
-        self._load_foreground_layer(path_str=scene_model.scenery.foreground_image, target_w=target_w, target_h=target_h)
+        bg_path = (
+            self._context.resolve_asset_path(relative_path=scene_model.scenery.background_image)
+            if scene_model.scenery.background_image
+            else None
+        )
+        self._layer_manager.load_background(path=bg_path, target_w=target_w, target_h=target_h)
+
+        fg_path = (
+            self._context.resolve_asset_path(relative_path=scene_model.scenery.foreground_image)
+            if scene_model.scenery.foreground_image
+            else None
+        )
+        self._layer_manager.load_foreground(path=fg_path, target_w=target_w, target_h=target_h)
+
         self._update_walkbox_item(scene_model=scene_model)
         self._update_hotspot_items(scene_model=scene_model)
         self._sync_all_layer_visibilities()
@@ -101,45 +117,16 @@ class SceneGraphicsScene(QGraphicsScene):
             layer: Name of layer ('background', 'foreground', 'walkbox', 'hotspots').
             visible: Whether the layer is visible.
         """
+        if self._layer_manager.set_layer_visible(layer=layer, visible=visible):
+            return
+
         canonical_layer = layer.lower()
-        if canonical_layer == "background":
-            self._bg_item.setVisible(visible)
-        elif canonical_layer == "foreground":
-            self._fg_item.setVisible(visible)
-        elif canonical_layer == "walkbox":
+        if canonical_layer == "walkbox":
             if self._walkbox_item is not None:
                 self._walkbox_item.setVisible(visible)
         elif canonical_layer in ("hotspots", "hotspots_group"):
             for item in self._hotspot_items.values():
                 item.setVisible(visible)
-
-    def _resolve_scaled_pixmap(self, *, path_str: str | None, target_w: int, target_h: int) -> QPixmap:
-        """Resolve and scale an image asset to the target dimensions."""
-        if not path_str:
-            return QPixmap()
-        resolved_path = self._context.resolve_asset_path(relative_path=path_str)
-        if not resolved_path or not resolved_path.exists():
-            return QPixmap()
-        pix = QPixmap(str(resolved_path))
-        if pix.isNull():
-            return pix
-        return pix.scaled(
-            target_w,
-            target_h,
-            Qt.AspectRatioMode.IgnoreAspectRatio,
-            Qt.TransformationMode.SmoothTransformation,
-        )
-
-    def _load_background_layer(self, *, path_str: str | None, target_w: int, target_h: int) -> None:
-        """Load and scale the background layer."""
-        pixmap = self._resolve_scaled_pixmap(path_str=path_str, target_w=target_w, target_h=target_h)
-        self._bg_item.setPixmap(pixmap)
-        self.setSceneRect(0, 0, target_w, target_h)
-
-    def _load_foreground_layer(self, *, path_str: str | None, target_w: int, target_h: int) -> None:
-        """Load and scale the foreground layer."""
-        pixmap = self._resolve_scaled_pixmap(path_str=path_str, target_w=target_w, target_h=target_h)
-        self._fg_item.setPixmap(pixmap)
 
     def _update_walkbox_item(self, *, scene_model: SceneModel) -> None:
         """Update or create walkbox item with Qt coordinates."""
@@ -209,40 +196,14 @@ class SceneGraphicsScene(QGraphicsScene):
         old_qt: tuple[float, float],
         new_qt: tuple[float, float],
     ) -> None:
-        """Push reversible MoveWalkboxVertexCommand or MoveMultipleVerticesCommand on mouse release."""
-        from pacdesigner.canvas.items.walkbox_item import VertexHandleItem
-        from pacdesigner.commands.vertex_commands import MoveMultipleVerticesCommand
-
-        # Check if multiple walkbox handles were moved together
+        """Delegate reversible walkbox command dispatching."""
         selected_handles = [h for h in self.selectedItems() if isinstance(h, VertexHandleItem)]
-        moved_handles = [h for h in selected_handles if h._drag_start_pos is not None and h.pos() != h._drag_start_pos]
-
-        if len(moved_handles) > 1:
-            displacements: list[tuple[int, tuple[float, float], tuple[float, float]]] = []
-            for h in moved_handles:
-                start_p = h._drag_start_pos
-                if start_p is not None:
-                    og = self.to_game_coords(x=start_p.x(), y=start_p.y())
-                    ng = self.to_game_coords(x=h.pos().x(), y=h.pos().y())
-                    displacements.append((h.vertex_index, og, ng))
-                    h._drag_start_pos = None  # Consume to prevent duplicate commands
-            cmd = MoveMultipleVerticesCommand(
-                context=self._context,
-                target_type="walkbox",
-                displacements=displacements,
-            )
-            self._context.push_command(command=cmd)
-            return
-
-        old_game = self.to_game_coords(x=old_qt[0], y=old_qt[1])
-        new_game = self.to_game_coords(x=new_qt[0], y=new_qt[1])
-        cmd = MoveWalkboxVertexCommand(
-            context=self._context,
+        self._dispatcher.commit_walkbox_vertex(
             index=index,
-            old_coord=old_game,
-            new_coord=new_game,
+            old_qt=old_qt,
+            new_qt=new_qt,
+            selected_handles=selected_handles,
         )
-        self._context.push_command(command=cmd)
 
     def _on_hotspot_selected(self, *, hotspot_id: str) -> None:
         """Handle hotspot click selection."""
@@ -260,17 +221,12 @@ class SceneGraphicsScene(QGraphicsScene):
         old_qt: list[tuple[float, float]],
         new_qt: list[tuple[float, float]],
     ) -> None:
-        """Push reversible MovePolygonCommand for hotspot translation on mouse release."""
-        old_game = [self.to_game_coords(x=x, y=y) for x, y in old_qt]
-        new_game = [self.to_game_coords(x=x, y=y) for x, y in new_qt]
-        cmd = MovePolygonCommand(
-            context=self._context,
-            target_type="hotspot",
-            target_id=hotspot_id,
-            old_polygon=old_game,
-            new_polygon=new_game,
+        """Delegate reversible hotspot polygon command dispatching."""
+        self._dispatcher.commit_hotspot_polygon(
+            hotspot_id=hotspot_id,
+            old_qt=old_qt,
+            new_qt=new_qt,
         )
-        self._context.push_command(command=cmd)
 
     def _on_hotspot_vertex_committed(
         self,
@@ -280,41 +236,15 @@ class SceneGraphicsScene(QGraphicsScene):
         old_qt: tuple[float, float],
         new_qt: tuple[float, float],
     ) -> None:
-        """Push reversible MoveHotspotVertexCommand or MoveMultipleVerticesCommand on mouse release."""
-        from pacdesigner.canvas.items.walkbox_item import VertexHandleItem
-        from pacdesigner.commands.vertex_commands import MoveMultipleVerticesCommand
-
+        """Delegate reversible hotspot vertex command dispatching."""
         selected_handles = [h for h in self.selectedItems() if isinstance(h, VertexHandleItem)]
-        moved_handles = [h for h in selected_handles if h._drag_start_pos is not None and h.pos() != h._drag_start_pos]
-
-        if len(moved_handles) > 1:
-            displacements: list[tuple[int, tuple[float, float], tuple[float, float]]] = []
-            for h in moved_handles:
-                start_p = h._drag_start_pos
-                if start_p is not None:
-                    og = self.to_game_coords(x=start_p.x(), y=start_p.y())
-                    ng = self.to_game_coords(x=h.pos().x(), y=h.pos().y())
-                    displacements.append((h.vertex_index, og, ng))
-                    h._drag_start_pos = None  # Consume to prevent duplicate commands
-            cmd = MoveMultipleVerticesCommand(
-                context=self._context,
-                target_type="hotspot",
-                target_id=hotspot_id,
-                displacements=displacements,
-            )
-            self._context.push_command(command=cmd)
-            return
-
-        old_game = self.to_game_coords(x=old_qt[0], y=old_qt[1])
-        new_game = self.to_game_coords(x=new_qt[0], y=new_qt[1])
-        cmd = MoveHotspotVertexCommand(
-            context=self._context,
+        self._dispatcher.commit_hotspot_vertex(
             hotspot_id=hotspot_id,
             index=index,
-            old_coord=old_game,
-            new_coord=new_game,
+            old_qt=old_qt,
+            new_qt=new_qt,
+            selected_handles=selected_handles,
         )
-        self._context.push_command(command=cmd)
 
     def _on_context_walkbox_changed(self) -> None:
         """Handle walkbox changes from context fine-grained."""
@@ -324,7 +254,6 @@ class SceneGraphicsScene(QGraphicsScene):
         """Handle hotspot property or polygon change fine-grained."""
         hs = self._context.get_hotspot(hotspot_id=hotspot_id)
         if not hs:
-            # Hotspot removed or not found, update full collection
             self._update_hotspot_items(scene_model=self._context.scene)
             return
 
