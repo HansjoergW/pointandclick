@@ -2,7 +2,7 @@
 id: TASK-191
 title: pacdesigner-e2e-testing-harness-and-foundation
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-191: Establish pacdesigner End-to-End (E2E) testing concept, Use Case system with fixed categories, headless/headed execution harness with slowmo, test sandbox fixtures, DesignerAppDriver DSL abstraction, and implement the first reference E2E walkbox multi-vertex drag/undo test."
 tags: [task, harness_optimization, pacdesigner, e2e, testing, pytest-qt, usecases, undo]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, pacdesigner, e2e, testing, pytest-qt, usecase
 # TASK-191: pacdesigner E2E Testing Harness and Foundation
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Subsystem Specification: [docs/product/architecture/subsystems/scene_designer.md](../../../product/architecture/subsystems/scene_designer.md)
@@ -122,16 +122,16 @@ Lay the foundational architecture, documentation, and tooling for End-to-End (E2
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](../../../engineering/guidelines/).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](../../../engineering/guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Documentation & Specifications
-- [ ] `docs/product/architecture/subsystems/scene_designer_e2e.md`
-- [ ] `docs/product/architecture/adr/ADR-011-designer-end-to-end-testing-framework.md`
-- [ ] `docs/product/usecases/usecase_template.md`
-- [ ] `docs/product/usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md`
+- [x] `docs/product/architecture/subsystems/scene_designer_e2e.md`
+- [x] `docs/product/architecture/adr/ADR-011-designer-end-to-end-testing-framework.md`
+- [x] `docs/product/usecases/usecase_template.md`
+- [x] `docs/product/usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md`
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] `tests/functional/e2e/pacdesigner/conftest.py`
@@ -140,7 +140,12 @@ Lay the foundational architecture, documentation, and tooling for End-to-End (E2
 - [ ] `run_qa.py`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 Completed:**
+  - Established `docs/product/architecture/subsystems/scene_designer_e2e.md` defining the complete E2E architecture and the 4 core QA pillars (modal dialog intercept, dynamic scene-to-viewport mapping, event queue pumping, offscreen failure capture).
+  - Authored `docs/product/architecture/adr/ADR-011-designer-end-to-end-testing-framework.md` articulating rationale for native `pytest-qt` + Action-State DSL Driver.
+  - Authored `docs/product/usecases/usecase_template.md` with the 7 fixed domain categories and declarative Action-State DSL format.
+  - Authored `docs/product/usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md` detailing walkbox multi-vertex drag and reversible undo.
+  - Preflight checks passed cleanly (`18.71s`). Ready for WP1 commit.
 
 ---
 
