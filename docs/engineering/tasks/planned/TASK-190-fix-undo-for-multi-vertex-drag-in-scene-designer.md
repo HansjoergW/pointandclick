@@ -1,23 +1,23 @@
 ---
 id: TASK-190
-title: fix-undo-for-multi-vertex-drag-in-scene-designer
+title: modularize-scene-graphics-scene-and-fix-multi-vertex-drag-undo
 type: task
-status: planned
-task_type: BUG_FIX
-description: "Task TASK-190: Fix undo for multi-vertex drag manipulation in scene designer so all selected vertices revert simultaneously."
-tags: [task, bug_fix, pacdesigner, undo_redo, vertex_manipulation, canvas]
+status: ready_to_implement
+task_type: REFACTORING
+description: "Task TASK-190: Modularize SceneGraphicsScene responsibilities (command dispatching & layer management) and fix atomic undo for multi-vertex drag manipulation in scene designer."
+tags: [task, refactoring, bug_fix, pacdesigner, undo_redo, vertex_manipulation, canvas, modularization]
 ---
 
-# TASK-190: Fix Undo for Multi-Vertex Drag in Scene Designer
+# TASK-190: Modularize SceneGraphicsScene & Fix Multi-Vertex Drag Undo
 
 ## metadata
-- **Status:** PLANNED
-- **Task Type:** BUG_FIX
+- **Status:** READY_TO_IMPLEMENT
+- **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
   - Bug Report: User reported defect: When multiple vertices of a walkbox or hotspot are selected and one is dragged, all vertices move correctly, but executing undo only reverts the single dragged vertex instead of all selected vertices.
   - ADR (Architecture Decision Record): None
-  - Active Guidelines: [docs/engineering/guidelines/code/python_pyside6_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_pyside6_guideline.md), [docs/engineering/guidelines/code/test_structure_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/test_structure_guideline.md)
+  - Active Guidelines: [docs/engineering/guidelines/code/python_pyside6_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_pyside6_guideline.md), [docs/engineering/guidelines/code/test_structure_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/test_structure_guideline.md), [docs/engineering/guidelines/architecture/layers_module_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/layers_module_guideline.md)
 - **Traceability & History (For Analysis):**
   - **Conversation ID:** `6aae51bf-6e47-4ea4-becd-1fb402fe925a`
   - **Design & Thought Log:** [TASK-190-thoughts.md](../../../scratch/TASK-190-thoughts.md)
@@ -25,7 +25,7 @@ tags: [task, bug_fix, pacdesigner, undo_redo, vertex_manipulation, canvas]
 
 ## Mandatory Task Guardrails (Non-Negotiable)
 - 🚫 **No Defensive hasattr/getattr Fallbacks:** Production and testing code must never use dynamic existence checks (`hasattr`, `getattr`).
-- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly fix the root event handling mechanism without introducing unused fallbacks.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly extract helper components without leaving deprecated duplicate methods.
 - 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts.
 - 🛠️ **Semantic Symbol Refactoring:** Always use AST-based tooling or precise symbol relocations.
 - 🔒 **Zero Positional Arguments Policy:** Public methods, runner functions, and dataclasses/constructors must enforce keyword-only arguments (`*`).
@@ -38,52 +38,77 @@ tags: [task, bug_fix, pacdesigner, undo_redo, vertex_manipulation, canvas]
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-When multiple vertices of a walkbox or hotspot polygon are selected in `pacdesigner` and one vertex handle is grabbed and dragged, Qt translates all selected handles in parallel. However, when the mouse button is released, only the explicitly clicked handle receives `mousePressEvent` / `mouseReleaseEvent`, meaning non-clicked selected handles never populated `_drag_start_pos`. Consequently, `scene_graphics_scene.py` falls back to pushing a single-vertex command (`MoveWalkboxVertexCommand` or `MoveHotspotVertexCommand`) instead of `MoveMultipleVerticesCommand`. Undoing then reverts only the single clicked vertex. The goal of this task is to ensure start positions of all currently selected vertex handles are captured simultaneously upon drag initiation, ensuring `MoveMultipleVerticesCommand` is dispatched with all displacements upon release, so `undo()` atomically restores every moved vertex while preserving the selection.
+`SceneGraphicsScene` has grown to 338 lines, accumulating multiple distinct responsibilities: background/foreground pixmap loading, scaling, layer visibility toggling, coordinate conversions, and constructing reversible QUndoCommands for single and multi-vertex manipulations. At the same time, its companion test file `test_scene_canvas_view.py` is at 384 LOC, dangerously close to the 400 LOC ceiling (`CDE-TST-011`). Furthermore, multi-vertex drag operations fail to undo atomically because only the directly clicked handle captures `_drag_start_pos` during `mousePressEvent`, causing the scene to fall back to a single-vertex command.
+The goal of this task is two-fold:
+1. **Refactor & Modularize `SceneGraphicsScene`:** Extract command construction into a dedicated `CanvasCommandDispatcher` and layer management into `SceneLayerManager`, shrinking `SceneGraphicsScene` to ~160 LOC and decomposing test assertions out of `test_scene_canvas_view.py` into `test_canvas_command_dispatcher.py`.
+2. **Fix Multi-Vertex Drag Undo:** Coordinate `_drag_start_pos` recording across all selected handles upon drag press so that `CanvasCommandDispatcher` dispatches `MoveMultipleVerticesCommand` with all displacements, allowing `undo()` to restore all selected vertices simultaneously.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] When multiple walkbox vertex handles are selected and one is dragged with the mouse, releasing the mouse pushes a `MoveMultipleVerticesCommand` containing displacements for **all** moved selected handles.
-- [ ] Executing `undo()` reverts **all** moved walkbox vertices back to their respective pre-drag coordinates in a single undo step.
-- [ ] Executing `redo()` reapplies the translation to **all** displaced vertices.
-- [ ] The exact same multi-vertex drag undo/redo behavior functions correctly for hotspot polygon vertices.
-- [ ] Single-vertex drag operations continue to dispatch and undo correctly without regression.
-- [ ] Arrow-key nudging of multiple vertices (`select_tool.py`) remains functional and properly atomic.
-- [ ] Vertex handle selection remains intact after drag and after undo/redo.
-- [ ] Headless unit/integration tests in `tests/functional/unit/pacdesigner/` verify multi-vertex drag, release, undo, and redo for both walkbox and hotspot items.
+- [ ] **Modularization of Canvas Subsystem:**
+  - Create `src/pacdesigner/canvas/scene_layer_manager.py`: Handles background and foreground QGraphicsPixmapItem creation, asset resolution, scaling, and visibility toggling.
+  - Create `src/pacdesigner/canvas/canvas_command_dispatcher.py`: Encapsulates all reversible command creation (`MoveWalkboxVertexCommand`, `MoveHotspotVertexCommand`, `MovePolygonCommand`, `MoveMultipleVerticesCommand`) and multi-handle displacement aggregation.
+  - Streamline `src/pacdesigner/canvas/scene_graphics_scene.py`: Focuses purely on coordinating scene items, signals, and coordinate conversion (~160 LOC).
+- [ ] **Multi-Vertex Drag Coordination:**
+  - When multiple walkbox or hotspot vertex handles are selected and one is clicked and dragged, all selected handles of the polygon record their respective `_drag_start_pos`.
+  - On mouse release, `CanvasCommandDispatcher.commit_walkbox_vertex` and `commit_hotspot_vertex` detect all moved selected handles and dispatch a unified `MoveMultipleVerticesCommand`.
+- [ ] **Undo / Redo Behavior:**
+  - Executing `undo()` after a multi-vertex drag reverts **all** displaced vertices back to their original coordinates in a single step.
+  - Executing `redo()` re-applies the displacement to all vertices.
+  - Vertex handle selections remain preserved after drag, undo, and redo.
+  - Single-vertex drag and keyboard arrow nudging remain fully functional.
+- [ ] **Test Decomposition & Compliance:**
+  - Command commit tests are moved from `test_scene_canvas_view.py` to `test_canvas_command_dispatcher.py`, bringing `test_scene_canvas_view.py` down from 384 to ~280 LOC.
+  - All source and test modules strictly stay $\le 300$ LOC, well below the 400 LOC ceiling (`CDE-PYT-018` / `CDE-TST-011`).
+  - All targeted unit tests and full QA suite pass.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-- **Root Cause Analysis:**
-  1. In `VertexHandleItem` (`walkbox_item.py`), `_drag_start_pos` is only recorded in `mousePressEvent` on the single item that received the press.
-  2. When Qt moves a multi-selection (`ItemIsMovable`), Qt translates all selected items internally, but does **not** invoke `mousePressEvent` on the other selected items.
-  3. On `mouseReleaseEvent`, `scene._on_walkbox_vertex_committed` checks:
-     `moved_handles = [h for h in selected_handles if h._drag_start_pos is not None and h.pos() != h._drag_start_pos]`
-     Because only the clicked handle has `_drag_start_pos != None`, `len(moved_handles)` is `1`.
-     Thus, the multi-vertex branch is skipped and a single `MoveWalkboxVertexCommand` is pushed!
-- **Fix Architecture:**
-  - When `mousePressEvent` occurs on any `VertexHandleItem`:
-    - If `self.isSelected()`: query the scene for all currently selected `VertexHandleItem`s belonging to the same parent polygon, and record `_drag_start_pos = h.pos()` on **all** of them.
-    - If `not self.isSelected()`: only record on `self` (standard single drag).
-  - On `mouseReleaseEvent`:
-    - All selected handles now have valid `_drag_start_pos` and their current `pos()` reflects the Qt translation.
-    - `_on_walkbox_vertex_committed` / `_on_hotspot_vertex_committed` detects `len(moved_handles) > 1` and dispatches `MoveMultipleVerticesCommand` with displacements for every moved vertex.
-    - All `_drag_start_pos` entries are reset cleanly.
+- **Component Decomposition:**
+  ```text
+  src/pacdesigner/canvas/
+  ├── items/
+  │   ├── walkbox_item.py         <- VertexHandleItem: captures drag_start_pos for all selected handles in polygon
+  │   └── hotspot_item.py         <- HotspotGraphicsItem
+  ├── scene_layer_manager.py      <- NEW: Manages _bg_item, _fg_item, pixmap scaling, layer visibilities
+  ├── canvas_command_dispatcher.py<- NEW: Dispatches MoveWalkboxVertexCommand, MoveHotspotVertexCommand,
+  │                                  MovePolygonCommand, and MoveMultipleVerticesCommand
+  ├── scene_graphics_scene.py     <- Lean coordinator: coordinate conversion & scene lifecycle
+  └── scene_canvas_view.py        <- QGraphicsView with zoom & pan
+  ```
+- **Displacement Dispatch Flow:**
+  ```text
+  User drags selected handle ->
+  VertexHandleItem.mousePressEvent() sets _drag_start_pos for all selected sibling handles ->
+  Qt translates selected handles ->
+  VertexHandleItem.mouseReleaseEvent() ->
+  SceneGraphicsScene delegates to CanvasCommandDispatcher ->
+  CanvasCommandDispatcher queries moved_handles:
+    if len(moved_handles) > 1:
+      push MoveMultipleVerticesCommand(displacements=[(idx, old, new), ...])
+    else:
+      push MoveWalkboxVertexCommand / MoveHotspotVertexCommand
+  ```
 - **Target Files & Work Packages:**
-  - **WP1: Multi-Handle Drag Start Coordination & Release in `walkbox_item.py` & `scene_graphics_scene.py`**
-    - Source: `src/pacdesigner/canvas/items/walkbox_item.py`, `src/pacdesigner/canvas/scene_graphics_scene.py`
-    - Tests: `tests/functional/unit/pacdesigner/canvas/test_walkbox_item.py`, `tests/functional/unit/pacdesigner/canvas/test_scene_graphics_scene.py`
+  - **WP1: Extract `SceneLayerManager` and `CanvasCommandDispatcher`**
+    - Source: `src/pacdesigner/canvas/scene_layer_manager.py`, `src/pacdesigner/canvas/canvas_command_dispatcher.py`, `src/pacdesigner/canvas/scene_graphics_scene.py`
+    - Tests: `tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py`, `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight`
-  - **WP2: Hotspot Multi-Handle Verification and Regression Tests**
-    - Source: `src/pacdesigner/canvas/items/hotspot_item.py`, `src/pacdesigner/canvas/scene_graphics_scene.py`
-    - Tests: `tests/functional/unit/pacdesigner/canvas/test_hotspot_item.py`
+  - **WP2: Implement Coordinated Drag Start on `VertexHandleItem` & Atomic Multi-Undo**
+    - Source: `src/pacdesigner/canvas/items/walkbox_item.py`, `src/pacdesigner/canvas/items/hotspot_item.py`, `src/pacdesigner/canvas/canvas_command_dispatcher.py`
+    - Tests: `tests/functional/unit/pacdesigner/canvas/items/test_walkbox_item.py`, `tests/functional/unit/pacdesigner/canvas/items/test_hotspot_item.py`, `tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py`
     - Gate: Full `poetry run python run_qa.py`
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  | Target File | Type | Current LOC | Est. Additions | Action Required (>200 LOC: Decompose upfront) |
+  | Target File | Type | Current LOC | Est. Additions / Delta | Action Required (>200 LOC: Decompose upfront) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `src/pacdesigner/canvas/items/walkbox_item.py` | Source | 189 | +15 | Keep (<210 LOC) |
-  | `src/pacdesigner/canvas/items/hotspot_item.py` | Source | 211 | +10 | Keep (<230 LOC) |
-  | `src/pacdesigner/canvas/scene_graphics_scene.py` | Source | 338 | +10 | Keep (<350 LOC, $\le 400$) |
-  | `tests/functional/unit/pacdesigner/canvas/test_walkbox_item.py` | Test | ~160 | +30 | Keep (<200 LOC) |
-  | `tests/functional/unit/pacdesigner/canvas/test_scene_graphics_scene.py` | Test | ~190 | +40 | Keep (<250 LOC) |
-- **ADR Reference:** None needed; bug fix in editor canvas interaction layer.
+  | `src/pacdesigner/canvas/scene_graphics_scene.py` | Source | 338 | -170 (shrink to ~168) | Decomposed into 2 submodules |
+  | `src/pacdesigner/canvas/scene_layer_manager.py` | Source | 0 (New) | ~80 | Keep (<100 LOC) |
+  | `src/pacdesigner/canvas/canvas_command_dispatcher.py` | Source | 0 (New) | ~110 | Keep (<150 LOC) |
+  | `src/pacdesigner/canvas/items/walkbox_item.py` | Source | 189 | +20 | Keep (<210 LOC) |
+  | `src/pacdesigner/canvas/items/hotspot_item.py` | Source | 211 | +10 | Keep (<225 LOC) |
+  | `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py` | Test | 384 | -90 (shrink to ~294) | Offloaded commit tests |
+  | `tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py` | Test | 0 (New) | ~140 | Keep (<160 LOC) |
+  | `tests/functional/unit/pacdesigner/canvas/items/test_walkbox_item.py` | Test | 55 | +30 | Keep (<90 LOC) |
+  | `tests/functional/unit/pacdesigner/canvas/items/test_hotspot_item.py` | Test | 97 | +30 | Keep (<130 LOC) |
+- **ADR Reference:** None needed.
 
 ---
 
@@ -96,15 +121,19 @@ When multiple vertices of a walkbox or hotspot polygon are selected in `pacdesig
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Canvas Vertex Drag & Undo (`pacdesigner/canvas`)**
+- [ ] **Component: Canvas Architecture & Command Dispatch (`pacdesigner/canvas`)**
+  - [NEW] `src/pacdesigner/canvas/scene_layer_manager.py`
+  - [NEW] `src/pacdesigner/canvas/canvas_command_dispatcher.py`
+  - [MODIFY] `src/pacdesigner/canvas/scene_graphics_scene.py`
   - [MODIFY] `src/pacdesigner/canvas/items/walkbox_item.py`
   - [MODIFY] `src/pacdesigner/canvas/items/hotspot_item.py`
-  - [MODIFY] `src/pacdesigner/canvas/scene_graphics_scene.py`
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Unit Tests**
-  - [MODIFY] `tests/functional/unit/pacdesigner/canvas/test_walkbox_item.py`
-  - [MODIFY] `tests/functional/unit/pacdesigner/canvas/test_scene_graphics_scene.py`
+  - [NEW] `tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/canvas/items/test_walkbox_item.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/canvas/items/test_hotspot_item.py`
 
 ### 3. Execution Log / Notes
 *(To be populated during implementation)*
@@ -114,14 +143,15 @@ When multiple vertices of a walkbox or hotspot polygon are selected in `pacdesig
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/`
+- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/canvas/`
 - [ ] **Static Code Analysis (Preflight):** `poetry run python run_qa.py --preflight`
 - [ ] **Full Monolithic QA Gate:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
 - [ ] Layer boundaries are respected.
 - [ ] Test coverage meets threshold requirements (90%+).
-- [ ] All modified source and test files strictly remain $\le 400$ LOC.
+- [ ] All source modules remain $\le 400$ LOC (and $<250$ LOC).
+- [ ] All test files remain $\le 400$ LOC (and $<300$ LOC).
 
 ### 3. Test & Verification Output
 ```bash
