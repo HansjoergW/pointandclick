@@ -132,10 +132,10 @@ Currently, adventure game compliance tests (such as validating i18n translation 
   - [x] `src/pacframework/testing/validators_items.py`
   - [x] `src/pacframework/testing/validators_story.py`
   - [x] `src/pacframework/testing/validators_config.py`
-  - [ ] `src/pacframework/testing/pytest_plugin.py`
+  - [x] `src/pacframework/testing/pytest_plugin.py`
   - [x] `src/pacframework/testing/__init__.py`
   - [x] `src/pacframework/testing/validators.py` (DELETED)
-  - [ ] `pyproject.toml`
+  - [x] `pyproject.toml`
   - [ ] `demo_game/pyproject.toml`
 
 #### Test Code Changes (New & Modified Tests)
@@ -144,11 +144,12 @@ Currently, adventure game compliance tests (such as validating i18n translation 
   - [x] `tests/functional/unit/pacframework/testing/test_validators_items.py`
   - [x] `tests/functional/unit/pacframework/testing/test_validators_story.py`
   - [x] `tests/functional/unit/pacframework/testing/test_validators_config.py`
-  - [ ] `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
+  - [x] `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
   - [ ] `demo_game/tests/`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Decomposed monolithic `src/pacframework/testing/validators.py` into focused submodules (`validators_i18n.py`, `validators_items.py`, `validators_story.py`, `validators_config.py`) and updated `__init__.py`. Replaced `test_validators.py` with 4 dedicated test files (`test_validators_i18n.py`, `test_validators_items.py`, `test_validators_story.py`, `test_validators_config.py`). All 12 unit tests passed and preflight static checks (Ruff format, Ruff lint, Pyright) passed with 0 errors.
+- **WP2 Completed:** Implemented `pytest_plugin.py` with `PACComplianceFile` and `PACComplianceItem` automated zero-boilerplate collector, registered entry point `[project.entry-points.pytest11]` in `pyproject.toml`, exported plugin symbols in `pacframework.testing`, added unit tests in `test_pytest_plugin.py` (all 5 passed), and verified preflight check (Ruff format, Ruff lint, Pyright all passed).
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-11T13:25:17.438067+00:00",
+  "generated_at": "2026-10-11T13:27:36.524936+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2634,6 +2634,19 @@
         "test_savegame_errors",
         "test_scene_not_found_error",
         "test_schema_validation_error"
+      ]
+    },
+    "tests/functional/unit/pacframework/testing/test_pytest_plugin.py": {
+      "summary": "Unit tests for pacframework.testing pytest plugin.",
+      "category": "unit",
+      "hash": "sha256:1e6e56b9f91fe3bad0b89052499fb06a7ce56943452e4e699d897223e74ca11a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_find_pac_game_root",
+        "test_pac_compliance_file_collection",
+        "test_pytest_addoption",
+        "test_pytest_collect_file_disabled",
+        "test_resolve_game_config_file"
       ]
     },
     "tests/functional/unit/pacframework/testing/test_validators_config.py": {
