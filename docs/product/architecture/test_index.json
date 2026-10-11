@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-11T05:28:08.938780+00:00",
+  "generated_at": "2026-10-11T06:01:08.927698+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -318,6 +318,23 @@
         "test_no_builtin_open_in_src"
       ]
     },
+    "tests/compliance/code/test_pyside6_e2e_guideline.py": {
+      "summary": "Compliance tests for PySide6 End-to-End Testing Guidelines (GDL-PYTHON-PYSIDE6-E2E).",
+      "category": "compliance",
+      "hash": "sha256:9226eea757d5d556587a8d5a006c8991c1168b5ece02d61cbe3be3f1a737e20e",
+      "compliance_rules": [
+        "CDE-E2E-001-C-01",
+        "CDE-E2E-002-C-01",
+        "CDE-E2E-003-C-01",
+        "CDE-E2E-004-C-01"
+      ],
+      "test_cases": [
+        "test_driver_uses_qtbot_pacing",
+        "test_e2e_functions_announce_steps",
+        "test_e2e_functions_have_traceability_markers",
+        "test_e2e_modules_do_not_import_qtest"
+      ]
+    },
     "tests/compliance/code/test_pyside6_guidelines.py": {
       "summary": "Compliance tests for PySide6 desktop guidelines (CDE-QT6).",
       "category": "compliance",
@@ -547,7 +564,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py": {
       "summary": "End-to-End test for walkbox multi-vertex manipulation and undo/redo.",
       "category": "e2e",
-      "hash": "sha256:8e79092c2dcf9cf09d4022fb63f44d0ff1a10adf8493c8222aabf3de1f39b3c7",
+      "hash": "sha256:8ff4e9b270b08f05a9c4215174494d474b4d923e45fd46b3048d19dcc621e48c",
       "compliance_rules": [],
       "test_cases": [
         "test_walkbox_multi_vertex_drag_and_undo"

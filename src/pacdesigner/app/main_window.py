@@ -62,6 +62,7 @@ class MainWindow(QMainWindow):
 
         self._context.dirty_changed.connect(lambda is_dirty: self._update_title(is_dirty=is_dirty))
         self._context.scene_loaded.connect(self._update_status)
+        self._context.scene_loaded.connect(self._canvas_view.zoom_to_fit)
         self._context.scene_saved.connect(self._update_status)
         self._context.project_root_changed.connect(lambda _: self._refresh_scene_selector())
         self._update_title(is_dirty=self._context.is_dirty)

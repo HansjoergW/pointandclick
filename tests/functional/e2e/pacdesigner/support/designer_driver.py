@@ -24,6 +24,7 @@ class DesignerAppDriver:
         window: MainWindow,
         qtbot: "QtBot",
         slowmo_ms: int = 0,
+        capsys: object = None,
     ) -> None:
         """Initialize DesignerAppDriver.
 
@@ -31,10 +32,12 @@ class DesignerAppDriver:
             window: Running MainWindow instance.
             qtbot: Pytest-qt interaction bot.
             slowmo_ms: Optional millisecond pacing delay between user actions.
+            capsys: Optional pytest capsys fixture to suspend capture and output live to terminal.
         """
         self._window: MainWindow = window
         self._qtbot: QtBot = qtbot
         self._slowmo_ms: int = slowmo_ms
+        self._capsys = capsys
 
         self._context: DocumentContext = window._context
         self._canvas_view: SceneCanvasView = window._canvas_view
@@ -60,22 +63,39 @@ class DesignerAppDriver:
         """Get the SceneGraphicsScene instance."""
         return self._graphics_scene
 
-    def _pace(self) -> None:
-        """Inject slow-motion pacing delay if requested."""
+    def _pace(self, message: str | None = None) -> None:
+        """Inject slow-motion pacing delay and print step if requested."""
         if self._slowmo_ms > 0:
+            if message:
+                if self._capsys is not None and hasattr(self._capsys, "disabled"):
+                    with self._capsys.disabled():
+                        print(f"[E2E SlowMo] {message}", flush=True)
+                else:
+                    import sys
+
+                    sys.stderr.write(f"[E2E SlowMo] {message}\n")
+                    sys.stderr.flush()
             self._qtbot.wait(self._slowmo_ms)
         QApplication.processEvents()
+
+    def step(self, description: str) -> None:
+        """Log a high-level test step if running in slow-motion mode.
+
+        Args:
+            description: Narrative step description.
+        """
+        self._pace(message=description)
 
     def select_tool(self, *, tool_id: str) -> None:
         """Switch active canvas tool (e.g. 'select', 'add_vertex', 'create_hotspot')."""
         self._canvas_view.tool_manager.set_active_tool(tool_id=tool_id)
-        self._pace()
+        self._pace(f"Selected canvas tool: '{tool_id}'")
 
     def select_walkbox(self) -> None:
         """Select the walkbox item in the scene and context."""
         self._context.set_selection(item_id="walkbox")
         self._graphics_scene.sync_selection(item_id="walkbox")
-        self._pace()
+        self._pace("Selected Walkbox entity")
 
     def select_vertices(self, *, indices: list[int]) -> None:
         """Select specific vertex handles on the walkbox.
@@ -96,7 +116,7 @@ class DesignerAppDriver:
             if 0 <= idx < len(walkbox_item.handles):
                 walkbox_item.handles[idx].setSelected(True)
 
-        self._pace()
+        self._pace(f"Selected vertex handles: {indices}")
 
     def drag_selection(
         self,
@@ -136,7 +156,9 @@ class DesignerAppDriver:
             Qt.KeyboardModifier.NoModifier,
             start_viewport_pos,
         )
-        self._pace()
+        self._pace(
+            f"Mouse press on vertex {primary_index} at scene pos ({start_scene_pos.x():.1f}, {start_scene_pos.y():.1f})"
+        )
 
         # 2. Mouse Move with target viewport coordinates
         # QGraphicsView handles the interactive drag displacement for ItemIsMovable handles
@@ -144,7 +166,7 @@ class DesignerAppDriver:
             viewport,
             target_viewport_pos,
         )
-        self._pace()
+        self._pace(f"Mouse move drag by (dx={delta_dx:.1f}, dy={delta_dy:.1f})")
 
         # 3. Mouse Release (commits atomic QUndoCommand)
         QTest.mouseRelease(
@@ -153,17 +175,17 @@ class DesignerAppDriver:
             Qt.KeyboardModifier.NoModifier,
             target_viewport_pos,
         )
-        self._pace()
+        self._pace("Mouse release: committed drag command")
 
     def undo(self) -> None:
         """Trigger undo on DocumentContext undo stack."""
         self._context.undo_stack.undo()
-        self._pace()
+        self._pace("Triggered Undo")
 
     def redo(self) -> None:
         """Trigger redo on DocumentContext undo stack."""
         self._context.undo_stack.redo()
-        self._pace()
+        self._pace("Triggered Redo")
 
     def get_walkbox_coordinates(self) -> list[tuple[float, float]]:
         """Get the current walkbox coordinates from DocumentContext in game coordinates."""

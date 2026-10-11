@@ -104,6 +104,11 @@ Lay the foundational architecture, documentation, and tooling for End-to-End (E2
     - Test Suite: `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py`
     - QA Runner: `run_qa.py` (support `--e2e` flag and change-based conditional trigger)
     - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/` + `poetry run python run_qa.py --preflight` -> Full QA gate.
+  - **WP4: E2E Guidelines, Compliance Test & Implement E2E Test Skill**
+    - Guideline: `docs/engineering/guidelines/code/python_pyside6_end2end_guideline.md` (Prefix `CDE-E2E`)
+    - Compliance Test: `tests/compliance/code/test_pyside6_e2e_guideline.py`
+    - Skill: `.agents/skills/implement-e2e-test/SKILL.md`
+    - Gate: `poetry run pytest tests/compliance/code/test_pyside6_e2e_guideline.py` + `poetry run python run_qa.py --preflight`.
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>200 LOC: Decompose upfront) |
@@ -112,9 +117,12 @@ Lay the foundational architecture, documentation, and tooling for End-to-End (E2
   | `docs/product/architecture/adr/ADR-011-designer-end-to-end-testing-framework.md` | Doc | 0 | ~100 | New document |
   | `docs/product/usecases/usecase_template.md` | Doc | 0 | ~60 | New template |
   | `docs/product/usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md` | Doc | 0 | ~80 | New usecase |
-  | `tests/functional/e2e/pacdesigner/conftest.py` | Test Setup | 0 | ~110 | New test setup |
-  | `tests/functional/e2e/pacdesigner/support/designer_driver.py` | Test Support | 0 | ~220 | Decompose into focused helpers if >250 LOC |
-  | `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py` | Test | 0 | ~120 | New test suite (<200 LOC) |
+  | `tests/functional/e2e/pacdesigner/conftest.py` | Test Setup | 0 | ~120 | New test setup |
+  | `tests/functional/e2e/pacdesigner/support/designer_driver.py` | Test Support | 0 | ~200 | Decompose into focused helpers if >250 LOC |
+  | `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py` | Test | 0 | ~70 | New test suite (<200 LOC) |
+  | `docs/engineering/guidelines/code/python_pyside6_end2end_guideline.md` | Doc | 0 | ~160 | New guideline (<200 LOC) |
+  | `tests/compliance/code/test_pyside6_e2e_guideline.py` | Test | 0 | ~120 | New compliance test (<200 LOC) |
+  | `.agents/skills/implement-e2e-test/SKILL.md` | Skill | 0 | ~100 | New skill (<200 LOC) |
   | `run_qa.py` | Tool | 565 | ~35 | Surgical addition in QA runner (keep clean) |
 
 ---
@@ -132,16 +140,21 @@ Lay the foundational architecture, documentation, and tooling for End-to-End (E2
 - [x] `docs/product/architecture/adr/ADR-011-designer-end-to-end-testing-framework.md`
 - [x] `docs/product/usecases/usecase_template.md`
 - [x] `docs/product/usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md`
+- [x] `docs/engineering/guidelines/code/python_pyside6_end2end_guideline.md`
 
 #### Test Code Changes (New & Modified Tests)
 - [x] `tests/functional/e2e/pacdesigner/conftest.py`
 - [x] `tests/functional/e2e/pacdesigner/support/sandbox_fixture.py`
 - [x] `tests/functional/e2e/pacdesigner/support/designer_driver.py`
 - [x] `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py`
+- [x] `tests/compliance/code/test_pyside6_e2e_guideline.py`
 - [x] `tests/conftest.py`
 - [x] `tests/compliance/document/test_docs_frontmatter_compliance.py`
 - [x] `pyproject.toml`
 - [x] `run_qa.py`
+
+#### Skills
+- [x] `.agents/skills/implement-e2e-test/SKILL.md`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:**
@@ -162,6 +175,13 @@ Lay the foundational architecture, documentation, and tooling for End-to-End (E2
   - Updated `tests/compliance/document/test_docs_frontmatter_compliance.py` to allow `usecase` doc type.
   - Updated `run_qa.py` with `--e2e` flag and change-based conditional trigger.
   - Targeted E2E test passed in 0.19s. Full monolithic QA gate passed in 101.92s (all 13 checks passed).
+  - Enhanced `DesignerAppDriver` and `test_e2e_walkbox_manipulation.py` with slow-motion step logging (`[E2E SlowMo] ...`) triggered when `--slowmo` is set, printing descriptive action steps in real time for interactive observation.
+- **WP4 Completed:**
+  - Authored dedicated guideline `docs/engineering/guidelines/code/python_pyside6_end2end_guideline.md` (`GDL-PYTHON-PYSIDE6-E2E`) with prefix `CDE-E2E` defining `CDE-E2E-001` (Page Object Facade Discipline), `CDE-E2E-002` (Mandatory Step Announcements), `CDE-E2E-003` (Traceability Markers), and `CDE-E2E-004` (Headed & Slow-Motion Compatibility).
+  - Authored automated AST compliance suite `tests/compliance/code/test_pyside6_e2e_guideline.py` verifying all 4 rules across `tests/functional/e2e/`. All 4 tests passed in 0.14s.
+  - Created specialized skill `.agents/skills/implement-e2e-test/SKILL.md` for translating Use Case specifications into verified E2E tests.
+  - Connected `scene_loaded` to `zoom_to_fit` in `MainWindow`, replaced placeholder base64 with valid 320x180 PNG in sandbox fixture, and refined assertion tolerance to $\le 1.0\text{ px}$ to account for viewport zoom coordinate quantization.
+  - Preflight check passed in 20.28s. All skill tests passed in 4.79s (49 tests). All 4 compliance tests passed in 0.14s. Targeted E2E test passed in 0.35s.
 
 ---
 

@@ -22,12 +22,14 @@ def designer_sandbox(tmp_path: Path) -> Path:
         Path pointing to the root of the isolated project.
     """
     project_root = tmp_path / "sandbox_game"
+    config_dir = project_root / "assets" / "config"
     scenes_dir = project_root / "assets" / "data" / "scenes"
     bg_dir = project_root / "assets" / "backgrounds"
+    config_dir.mkdir(parents=True, exist_ok=True)
     scenes_dir.mkdir(parents=True, exist_ok=True)
     bg_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. game_config.yaml
+    # 1. assets/config/game_config.yaml
     config_data = {
         "title": "Sandbox Test Game",
         "version": "1.0.0",
@@ -36,6 +38,9 @@ def designer_sandbox(tmp_path: Path) -> Path:
         "starting_scene": "room_test",
         "default_locale": "en",
     }
+    with (config_dir / "game_config.yaml").open("w", encoding="utf-8") as f:
+        yaml.safe_dump(config_data, f)
+    # Also write to root for root-level discovery fallback
     with (project_root / "game_config.yaml").open("w", encoding="utf-8") as f:
         yaml.safe_dump(config_data, f)
 
@@ -43,9 +48,15 @@ def designer_sandbox(tmp_path: Path) -> Path:
     import base64
 
     png_base64 = (
-        "iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAAACXBIWXMAAA9hAAAPYQGoP6dpAAAAvklEQVR4nO3BMQEAAADCoPVPbQwfo"
-        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4GOj0gABFJKdrgAAAABJRU5ErkJggg=="
+        "iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAAACXBIWXMAAA7EAAAOxAGVKw4bAAACJklEQVR4nO3TMQ0AIADAMEAX"
+        "IvCvBg88ZEmrYM/m3mcATet3APDOwBBmYAgzMIQZGMIMDGEGhjADQ5iBIczAEGZgCDMwhBkYwgwMYQaGMANDmIEhzMAQZmAIMzCE"
+        "GRjCDAxhBoYwA0OYgSHMwBBmYAgzMIQZGMIMDGEGhjADQ5iBIczAEGZgCDMwhBkYwgwMYQaGMANDmIEhzMAQZmAIMzCEGRjCDAxh"
+        "BoYwA0OYgSHMwBBmYAgzMIQZGMIMDGEGhjADQ5iBIczAEGZgCDMwhBkYwgwMYQaGMANDmIEhzMAQZmAIMzCEGRjCDAxhBoYwA0OY"
+        "gSHMwBBmYAgzMIQZGMIMDGEGhjADQ5iBIczAEGZgCDMwhBkYwgwMYQaGMANDmIEhzMAQZmAIMzCEGRjCDAxhBoYwA0OYgSHMwBBm"
+        "YAgzMIQZGMIMDGEGhjADQ5iBIczAEGZgCDMwhBkYwgwMYQaGMANDmIEhzMAQZmAIMzCEGRjCDAxhBoYwA0OYgSHMwBBmYAgzMIQZ"
+        "GMIMDGEGhjADQ5iBIczAEGZgCDMwhBkYwgwMYQaGMANDmIEhzMAQZmAIMzCEGRjCDAxhBoYwA0OYgSHMwBBmYAgzMIQZGMIMDGEG"
+        "hjADQ5iBIczAEGZgCDMwhBkYwgwMYQaGMANDmIEhzMAQZmAIMzCEGRjCDAxhBoYwA0OYgSHMwBBmYAgzMIQZGMIMDGEGhjADQ5iB"
+        "IczAEGZgCLvcIwIw2UawiAAAAABJRU5ErkJggg=="
     )
     with (bg_dir / "room_test.png").open("wb") as f:
         f.write(base64.b64decode(png_base64))

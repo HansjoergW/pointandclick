@@ -30,6 +30,19 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     )
 
 
+def pytest_configure(config: pytest.Config) -> None:
+    """Configure pytest environment.
+
+    When --slowmo is active (> 0), automatically disable pytest stdout capture (-s / --capture=no)
+    so step progress prints directly to the console in real time without requiring manual -s flag.
+    """
+    raw_slowmo = config.getoption("--slowmo", default=0)
+    slowmo_ms = int(raw_slowmo) if raw_slowmo is not None else 0
+    if slowmo_ms > 0:
+        # Disable capture so prints appear live during the test run
+        config.option.capture = "no"
+
+
 @pytest.fixture(scope="session")
 def qapp(request: pytest.FixtureRequest) -> QApplication:
     """Initialize or reuse QApplication for E2E tests.
@@ -58,7 +71,7 @@ def designer_app(
     context = DocumentContext()
     window = MainWindow(context=context)
 
-    # Open sandbox project and load room_test.yaml
+    # Set project root and load scene
     scene_file = designer_sandbox / "assets" / "data" / "scenes" / "room_test.yaml"
     context.set_project_root(project_root=str(designer_sandbox))
     context.load_scene(path=str(scene_file))
@@ -66,6 +79,11 @@ def designer_app(
     if is_headed:
         window.show()
         window.raise_()
+        window.activateWindow()
+
+    # Fit canvas to scene content and flush Qt event queue so graphics items are visible
+    window._canvas_view.zoom_to_fit()
+    QApplication.processEvents()
 
     yield window
 
@@ -76,9 +94,10 @@ def designer_app(
 def designer_driver(
     designer_app: MainWindow,
     qtbot: object,
+    capsys: pytest.CaptureFixture[str],
     request: pytest.FixtureRequest,
 ) -> DesignerAppDriver:
-    """Create a DesignerAppDriver wrapping MainWindow and qtbot."""
+    """Create a DesignerAppDriver wrapping MainWindow, qtbot, and capsys."""
     raw_slowmo = request.config.getoption("--slowmo", default=0)
     slowmo_ms = int(raw_slowmo) if raw_slowmo is not None else 0
     from pytestqt.qtbot import QtBot
@@ -88,6 +107,7 @@ def designer_driver(
         window=designer_app,
         qtbot=qtbot,
         slowmo_ms=slowmo_ms,
+        capsys=capsys,
     )
 
 

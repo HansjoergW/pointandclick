@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-11T04:37:27.229524+00:00",
+  "generated_at": "2026-10-11T06:01:08.309913+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1468,7 +1468,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:d4f522bdf8c5652907330d64e4fb6e533a327fdf1f432d0055065355b8d6b2b1",
+      "hash": "sha256:15b4cb857a95ea9146dc0bf473a6fc40a9b91e7e33c2961355861c831f926039",
       "symbols": [
         "MainWindow"
       ]
