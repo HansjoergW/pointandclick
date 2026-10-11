@@ -24,6 +24,10 @@ E2E tests must strictly follow `GDL-PYTHON-PYSIDE6-E2E` (`docs/engineering/guide
   ```
 - **Viewport Visibility & Auto-Fit:**
   - When loading scenes in tests, ensure `zoom_to_fit()` is invoked to guarantee graphics items and background pixmaps are scaled into view without white canvas borders.
+- **Synthetic Texture Integrity (`CDE-E2E-006`):**
+  - Fixtures generating images/textures must produce valid binary files loadable into non-null `QImage`s. Corrupt or truncated base64 payloads trigger silent Qt `libpng` read errors.
+- **Root-Level pytest_plugins Exclusivity (`CDE-TST-015`):**
+  - `pytest_plugins` must be declared exclusively in root `tests/conftest.py`. Never declare `pytest_plugins` in sub-directory test conftests.
 - **Module Size Limits (`CDE-TST-011`):** All E2E test files must remain $\le 400$ lines of code.
 
 ---

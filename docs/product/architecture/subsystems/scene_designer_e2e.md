@@ -59,6 +59,44 @@ graph TD
     DocCtx --> SceneFiles
 ```
 
+### Component & Signal Data-Flow Map (Load, Rebuild & Viewport Lifecycle)
+
+To eliminate exploratory call-graph inspection overhead during test authoring and maintenance, this map details the exact sequence triggered by `context.load_scene(...)`:
+
+```text
+[ Test / Conftest Setup ]
+        │
+        ▼
+DocumentContext.load_scene(path)
+        │
+        ├─► SceneIO.load_scene(path) -> SceneModel
+        │
+        ├─► Sets self._current_scene = scene_model
+        │
+        └─► Emits scene_loaded(SceneModel)
+                │
+                ├────────────────────────────────────────┐
+                ▼                                        ▼
+   MainWindow._on_scene_loaded()          SceneGraphicsScene._on_scene_loaded()
+        │                                        │
+        ├─► Sets window title (scene id)          ├─► Clears existing QGraphicsItems
+        │                                        │
+        ├─► Updates Inspector / Tree panels      ├─► SceneLayerManager.rebuild_scene_items()
+        │                                        │      ├─► Background QGraphicsPixmapItem
+        │                                        │      ├─► Scenery / Drawings QGraphicsItems
+        │                                        │      ├─► Walkbox QGraphicsPolygonItem & handles
+        │                                        │      └─► Hotspot QGraphicsPolygonItems & handles
+        │                                        │
+        │                                        └─► Updates scene rect bounds (320x180)
+        │
+        ▼
+   SceneCanvasView.zoom_to_fit()
+        │
+        ├─► Computes scale factor to fit sceneRect into viewport widget
+        ├─► Centers viewport on scene center (QGraphicsView.centerOn)
+        └─► Ready for QTest / DesignerAppDriver interaction
+```
+
 ---
 
 ## 3. Four Core QA Pillars for UI E2E Testing

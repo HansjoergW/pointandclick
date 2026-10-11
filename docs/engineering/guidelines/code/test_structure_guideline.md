@@ -443,5 +443,36 @@ ROOT = Path(__file__).resolve().parent.parent.parent  # VIOLATION
 | :--- | :--- | :--- | :--- |
 | CDE-TST-014-C-01 | Verify that no module under `tests/` (except `tests/support/paths.py`) uses `parents[N]` or chained `.parent.parent` on a `__file__`-rooted path. | Test | `tests/compliance/code/test_central_test_paths.py::test_no_file_ancestry_arithmetic_in_tests` |
 
+---
+
+## CDE-TST-015 Root-Level pytest_plugins Exclusivity
+**Description:** In accordance with Pytest deprecation policies and determinism rules, `pytest_plugins` must be declared exclusively in the root configuration file (`tests/conftest.py`). Declaring `pytest_plugins` in nested sub-directory `conftest.py` files (e.g. `tests/functional/e2e/pacdesigner/conftest.py`) causes pytest runtime warnings or errors and is strictly forbidden. Shared fixtures must either be loaded via root `tests/conftest.py` or defined directly within the relevant `conftest.py` scope.
+
+### Examples
+#### Good
+> [!TIP]
+> Plugins declared centrally in the root test configuration.
+```python
+# tests/conftest.py
+pytest_plugins = [
+    "tests.functional.support.fixtures.designer_fixtures",
+    "tests.functional.e2e.pacdesigner.support.sandbox_fixture",
+]
+```
+
+#### Bad
+> [!WARNING]
+> Nested sub-conftest declaring pytest_plugins.
+```python
+# tests/functional/e2e/pacdesigner/conftest.py
+pytest_plugins = ["tests.functional.e2e.pacdesigner.support.sandbox_fixture"]  # VIOLATION: Pytest deprecation
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-015-C-01 | Verify that no nested `conftest.py` file under `tests/` declares `pytest_plugins`. | Test | `tests/compliance/code/test_pytest_plugins_location.py::test_pytest_plugins_only_in_root_conftest` |
+
+
 
 

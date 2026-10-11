@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-11T06:01:08.927698+00:00",
+  "generated_at": "2026-10-11T06:16:08.704761+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -321,18 +321,20 @@
     "tests/compliance/code/test_pyside6_e2e_guideline.py": {
       "summary": "Compliance tests for PySide6 End-to-End Testing Guidelines (GDL-PYTHON-PYSIDE6-E2E).",
       "category": "compliance",
-      "hash": "sha256:9226eea757d5d556587a8d5a006c8991c1168b5ece02d61cbe3be3f1a737e20e",
+      "hash": "sha256:352a6acee36e84b9ebbcf5d1bb18c1fca860acf7cc2ce3b93e3a26e39a2e70f8",
       "compliance_rules": [
         "CDE-E2E-001-C-01",
         "CDE-E2E-002-C-01",
         "CDE-E2E-003-C-01",
-        "CDE-E2E-004-C-01"
+        "CDE-E2E-004-C-01",
+        "CDE-E2E-006-C-01"
       ],
       "test_cases": [
         "test_driver_uses_qtbot_pacing",
         "test_e2e_functions_announce_steps",
         "test_e2e_functions_have_traceability_markers",
-        "test_e2e_modules_do_not_import_qtest"
+        "test_e2e_modules_do_not_import_qtest",
+        "test_synthetic_textures_are_valid"
       ]
     },
     "tests/compliance/code/test_pyside6_guidelines.py": {
@@ -354,6 +356,17 @@
         "test_state_managers_use_signals_over_callback_lists",
         "test_tree_models_do_not_call_reset_model_in_fine_grained_updates",
         "test_walkbox_inspector_in_place_updates"
+      ]
+    },
+    "tests/compliance/code/test_pytest_plugins_location.py": {
+      "summary": "Compliance test for Pytest Plugin Location (CDE-TST-015).",
+      "category": "compliance",
+      "hash": "sha256:2ddd12f647a34d7e86b92ba2106873c04d78fda7a7715e9f3ae5820b23b8894a",
+      "compliance_rules": [
+        "CDE-TST-015-C-01"
+      ],
+      "test_cases": [
+        "test_pytest_plugins_only_in_root_conftest"
       ]
     },
     "tests/compliance/code/test_python_ast_rules.py": {

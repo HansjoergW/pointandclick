@@ -578,8 +578,8 @@ def main() -> None:
             ]
         )
 
-        # E2E Tests (Executed when --e2e is requested or pacdesigner files are modified)
-        if should_run_designer_e2e() and Path("tests/functional/e2e/pacdesigner").exists():
+        # E2E Tests (Always executed unconditionally during full QA runs due to fast sub-second offscreen execution)
+        if Path("tests/functional/e2e/pacdesigner").exists():
             checks.append(
                 (
                     "Pytest E2E (Scene Designer)",

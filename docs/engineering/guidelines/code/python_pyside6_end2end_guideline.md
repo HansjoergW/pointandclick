@@ -151,3 +151,32 @@ assert abs(v0_moved[0] - (v0_init[0] + 20.0)) < 1e-3  # Fails due to zoom quanti
 | :--- | :--- | :--- | :--- |
 | CDE-E2E-005-C-01 | Verify that E2E geometric drag assertions avoid strict `< 1e-3` float checks on mouse-displaced coordinates. | Agent | Verified in E2E test reviews and test suites. |
 
+---
+
+## CDE-E2E-006 Synthetic Texture & Asset Integrity
+**Description:** Synthetic fixtures generating temporary images or background textures for E2E sandbox projects must create fully valid binary images verified via `QImage.isNull() == False`. Truncated, hand-crafted, or invalid base64 payloads trigger silent Qt `libpng` read errors and leave viewports empty.
+
+### Examples
+#### Good
+> [!TIP]
+> Generate valid PNG programmatically via QImage or verified base64 payload.
+```python
+img = QImage(320, 180, QImage.Format.Format_RGB32)
+img.fill(QColor(60, 60, 80))
+img.save(str(bg_dir / "room_test.png"), "PNG")
+```
+
+#### Bad
+> [!WARNING]
+> Hand-crafted truncated base64 string causing libpng read error.
+```python
+with open("bg.png", "wb") as f:
+    f.write(base64.b64decode("iVBORw0KGgoAAAANSUh...truncated"))  # libpng read error!
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-E2E-006-C-01 | Verify that synthetic image files generated in test fixtures produce non-null QImage instances. | Test | `tests/compliance/code/test_pyside6_e2e_guideline.py::test_synthetic_textures_are_valid` |
+
+

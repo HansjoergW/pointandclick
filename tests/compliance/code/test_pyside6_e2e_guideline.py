@@ -127,3 +127,20 @@ def test_driver_uses_qtbot_pacing() -> None:
                 violations.append(f"{driver_file.name}:{node.lineno} uses raw time.sleep()")
 
     assert not violations, "E2E drivers must not use raw time.sleep():\n" + "\n".join(violations)
+
+
+@pytest.mark.compliance("CDE-E2E-006-C-01")
+def test_synthetic_textures_are_valid(designer_sandbox: Path) -> None:
+    """Verify that synthetic image fixtures generate valid, non-null textures (CDE-E2E-006)."""
+    from PySide6.QtGui import QImage
+
+    png_files = list(designer_sandbox.rglob("*.png"))
+    assert png_files, "Expected sandbox fixture to produce at least one PNG texture."
+
+    for png_file in png_files:
+        img = QImage(str(png_file))
+        assert not img.isNull(), (
+            f"Synthetic PNG file '{png_file.name}' failed to load into QImage (corrupt or invalid)."
+        )
+        assert img.width() > 0, f"Synthetic PNG file '{png_file.name}' has non-positive width."
+        assert img.height() > 0, f"Synthetic PNG file '{png_file.name}' has non-positive height."
