@@ -80,13 +80,18 @@ def test_framework_tests_do_not_reference_demo_game() -> None:
     tests_dir = PROJECT_ROOT / "tests"
 
     for py_file in tests_dir.rglob("*.py"):
-        # Allow compliance meta-tests that specifically check architecture cleanliness or test coverage across projects
-        if py_file.name in (
-            "test_layers_cleanliness.py",
-            "test_layers_dependencies.py",
-            "test_tasks.py",
-            "test_guideline_coverage.py",
-            "test_designer_layer_isolation.py",
+        # Allow compliance meta-tests that specifically check architecture cleanliness or test coverage across projects,
+        # and allow repository tooling tests (tests/tools/) which orchestrate both framework and demo_game checks.
+        if (
+            py_file.name
+            in (
+                "test_layers_cleanliness.py",
+                "test_layers_dependencies.py",
+                "test_tasks.py",
+                "test_guideline_coverage.py",
+                "test_designer_layer_isolation.py",
+            )
+            or "tests/tools" in py_file.as_posix()
         ):
             continue
 

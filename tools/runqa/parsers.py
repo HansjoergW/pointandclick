@@ -32,9 +32,9 @@ def parse_ruff_output(*, raw: str) -> str:
                 violations.append(f"{location}: {stripped}")
                 i += 1
         # Ruff format check pattern: Would reformat: file.py or file would be reformatted
-        elif stripped.startswith("Would reformat:"):
-            violations.append(stripped)
-        elif "would be reformatted" in stripped and not stripped.startswith("Found"):
+        elif stripped.startswith("Would reformat:") or (
+            "would be reformatted" in stripped and not stripped.startswith("Found")
+        ):
             violations.append(stripped)
         i += 1
 
@@ -124,9 +124,8 @@ def parse_pytest_functional_output(*, raw: str) -> str:
 
         if in_failures and not in_warnings:
             failure_lines.append(line)
-        elif in_summary:
-            if stripped.startswith("FAILED ") or stripped.startswith("ERROR "):
-                summary_lines.append(stripped)
+        elif in_summary and (stripped.startswith("FAILED ") or stripped.startswith("ERROR ")):
+            summary_lines.append(stripped)
 
     # Combine failure details and summary
     parts: list[str] = []

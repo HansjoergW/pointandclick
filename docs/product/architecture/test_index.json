@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-11T06:16:08.704761+00:00",
+  "generated_at": "2026-10-11T12:15:41.668408+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -60,7 +60,7 @@
     "tests/compliance/architecture/test_layers_cleanliness.py": {
       "summary": "Compliance tests for framework root cleanliness and game isolation (ARC-LAY-001, ARC-LAY-002, ARC-LAY-003).",
       "category": "compliance",
-      "hash": "sha256:8739b80a2ad0355a4c341c5c44d4b43bbdb2a63027efdea2f5a3d931b8cbb797",
+      "hash": "sha256:17916f4394f3fdda32bfca253a9bcecdec8ec3b56a8b22faab07eb5fae1013f5",
       "compliance_rules": [
         "ARC-LAY-001-C-02",
         "ARC-LAY-002-C-01",
@@ -427,7 +427,7 @@
     "tests/compliance/code/test_test_structure.py": {
       "summary": "Compliance tests for functional and unit test directory and file structure.",
       "category": "compliance",
-      "hash": "sha256:16839df77a0998362f39130f8552d426d94f366a09458e5880671478ceb088f7",
+      "hash": "sha256:0402a33053dd4729a54a2ccec09de26739fe7fd0eb0cbb8add951173f3977031",
       "compliance_rules": [
         "CDE-TST-001-C-01",
         "CDE-TST-001-C-02",
@@ -2688,25 +2688,6 @@
         "test_format_retrospective_section_with_hotspots_and_learnings"
       ]
     },
-    "tests/scripts/test_run_qa.py": {
-      "summary": "Unit tests for run_qa.py output parsers, CheckResult data model, and runner flags.",
-      "category": "scripts",
-      "hash": "sha256:a16feef28fb3b5248195552d2d67551343ca2e49822cd27e1a3f51d7a784470e",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_check_result_defaults",
-        "test_parse_coverage_output_below_threshold",
-        "test_parse_pyright_output_clean",
-        "test_parse_pyright_output_errors",
-        "test_parse_pytest_compliance_output_extracts_rules_and_actions",
-        "test_parse_pytest_functional_and_alias",
-        "test_parse_pytest_output_clean",
-        "test_parse_pytest_output_failures",
-        "test_parse_ruff_output_empty_or_clean",
-        "test_parse_ruff_output_formatting_violations",
-        "test_parse_ruff_output_lint_violations"
-      ]
-    },
     "tests/scripts/test_update_module_map.py": {
       "summary": "Unit tests for scripts/update_module_map.py.",
       "category": "scripts",
@@ -2865,6 +2846,53 @@
       "test_cases": [
         "test_measure_working_tree_codebase",
         "test_table_manager_record_and_render"
+      ]
+    },
+    "tests/tools/runqa/test_cli.py": {
+      "summary": "Unit tests for CLI dispatcher and reporter in tools.runqa.",
+      "category": "tools",
+      "hash": "sha256:a1e0ed4b5089f443af0bbfa0ab81188ce537c44f31be5950ac88dc804d4a000e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cli_main_failure_exit",
+        "test_cli_main_success_exit",
+        "test_format_json_report",
+        "test_print_summary_table_all_passed",
+        "test_print_summary_table_failed"
+      ]
+    },
+    "tests/tools/runqa/test_parsers.py": {
+      "summary": "Unit tests for tools.runqa output parsers and CheckResult data model.",
+      "category": "tools",
+      "hash": "sha256:fbdb7ef988bacbdcdf1f130466dbad1e8656810b2e79441c0bac66e51140eedf",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_check_result_defaults",
+        "test_parse_coverage_output_below_threshold",
+        "test_parse_pyright_output_clean",
+        "test_parse_pyright_output_errors",
+        "test_parse_pytest_compliance_output_extracts_rules_and_actions",
+        "test_parse_pytest_functional_and_alias",
+        "test_parse_pytest_output_clean",
+        "test_parse_pytest_output_failures",
+        "test_parse_ruff_output_empty_or_clean",
+        "test_parse_ruff_output_formatting_violations",
+        "test_parse_ruff_output_lint_violations"
+      ]
+    },
+    "tests/tools/runqa/test_runner.py": {
+      "summary": "Unit tests for check execution, environment detection, and suite building in tools.runqa.runner.",
+      "category": "tools",
+      "hash": "sha256:ebf0e21e82daa2c2c2ac69a2d27da143b421b77faa34b956d13f27e9fb70dbe5",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_build_check_suite_full",
+        "test_build_check_suite_preflight",
+        "test_get_demo_game_python_falls_back",
+        "test_run_check_failure_with_diagnostics",
+        "test_run_check_success",
+        "test_should_run_designer_e2e_explicit_flag",
+        "test_should_run_designer_e2e_git_status"
       ]
     }
   }

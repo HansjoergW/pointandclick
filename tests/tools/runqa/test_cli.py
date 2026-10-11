@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+
 from tools.runqa.cli import main
 from tools.runqa.models import CheckResult
 from tools.runqa.reporter import format_json_report, print_summary_table
