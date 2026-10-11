@@ -88,14 +88,18 @@ The goal of this task is two-fold:
       push MoveWalkboxVertexCommand / MoveHotspotVertexCommand
   ```
 - **Target Files & Work Packages:**
-  - **WP1: Extract `SceneLayerManager` and `CanvasCommandDispatcher`**
+  - **WP0: Modularize `SceneGraphicsScene` (Extract Layer Manager & Command Dispatcher)**
     - Source: `src/pacdesigner/canvas/scene_layer_manager.py`, `src/pacdesigner/canvas/canvas_command_dispatcher.py`, `src/pacdesigner/canvas/scene_graphics_scene.py`
     - Tests: `tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py`, `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
-    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight`
-  - **WP2: Implement Coordinated Drag Start on `VertexHandleItem` & Atomic Multi-Undo**
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+  - **WP1: Implement Multi-Handle Drag Start Coordination & Atomic Undo**
     - Source: `src/pacdesigner/canvas/items/walkbox_item.py`, `src/pacdesigner/canvas/items/hotspot_item.py`, `src/pacdesigner/canvas/canvas_command_dispatcher.py`
     - Tests: `tests/functional/unit/pacdesigner/canvas/items/test_walkbox_item.py`, `tests/functional/unit/pacdesigner/canvas/items/test_hotspot_item.py`, `tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py`
-    - Gate: Full `poetry run python run_qa.py`
+    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+  - **WP2: Hotspot Parity, Full Regression Suite & Monolithic QA Gate**
+    - Source: `src/pacdesigner/canvas/...`
+    - Tests: `tests/functional/unit/pacdesigner/canvas/`
+    - Gate: Full `poetry run python run_qa.py` (all checks pass) -> final commit
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions / Delta | Action Required (>200 LOC: Decompose upfront) |
   | :--- | :--- | :--- | :--- | :--- |
