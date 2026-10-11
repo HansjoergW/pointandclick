@@ -149,10 +149,10 @@ The current root verification script `run_qa.py` has grown into a monolithic 677
   - [x] **`tools/runqa/models.py`**
   - [x] **`tools/runqa/logging.py`**
   - [x] **`tools/runqa/parsers.py`**
-  - [ ] `tools/runqa/prechecks.py`
-  - [ ] `tools/runqa/runner.py`
-  - [ ] `tools/runqa/reporter.py`
-  - [ ] `tools/runqa/cli.py`
+  - [x] **`tools/runqa/prechecks.py`**
+  - [x] **`tools/runqa/runner.py`**
+  - [x] **`tools/runqa/reporter.py`**
+  - [x] **`tools/runqa/cli.py`**
   - [MODIFY] `run_qa.py`
   - [MODIFY] `pyproject.toml`
 
@@ -160,8 +160,8 @@ The current root verification script `run_qa.py` has grown into a monolithic 677
 - [ ] **Unit Tests (`tests/tools/runqa`)**
   - [x] **`tests/tools/runqa/__init__.py`**
   - [x] **`tests/tools/runqa/test_parsers.py`**
-  - [ ] `tests/tools/runqa/test_runner.py`
-  - [ ] `tests/tools/runqa/test_cli.py`
+  - [x] **`tests/tools/runqa/test_runner.py`**
+  - [x] **`tests/tools/runqa/test_cli.py`**
   - [DELETE] `tests/scripts/test_run_qa.py`
 
 ### 3. Execution Log / Notes
@@ -176,6 +176,13 @@ The current root verification script `run_qa.py` has grown into a monolithic 677
   - Created `tools/runqa/__init__.py` exporting core models and parser routines.
   - Created `tests/tools/runqa/__init__.py` and `tests/tools/runqa/test_parsers.py`.
   - All 11 unit tests in `tests/tools/runqa/test_parsers.py` and preflight static checks passed with 0 errors.
+- **WP3 (Extract Pre-checks, Runner, Reporter, and CLI):**
+  - Created `tools/runqa/prechecks.py` for auto-formatting and index synchronization routines.
+  - Created `tools/runqa/runner.py` with process execution (`run_check`), `get_demo_game_python`, and check suite construction.
+  - Created `tools/runqa/reporter.py` with terminal summary rendering and JSON export formatting.
+  - Created `tools/runqa/cli.py` with argument dispatching and CLI entry point `main`.
+  - Added unit test suites `tests/tools/runqa/test_runner.py` and `tests/tools/runqa/test_cli.py`.
+  - All 23 unit tests across `tests/tools/runqa/` and preflight static checks passed with 0 errors.
 
 ---
 

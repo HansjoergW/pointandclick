@@ -1,0 +1,86 @@
+"""Unit tests for CLI dispatcher and reporter in tools.runqa."""
+
+import json
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+from tools.runqa.cli import main
+from tools.runqa.models import CheckResult
+from tools.runqa.reporter import format_json_report, print_summary_table
+
+
+def test_format_json_report() -> None:
+    """Verify format_json_report serializes CheckResults correctly."""
+    results = [
+        CheckResult(name="Check 1", passed=True, return_code=0),
+        CheckResult(name="Check 2", passed=False, return_code=1, diagnostics="Some diagnostic"),
+    ]
+    raw_json = format_json_report(
+        all_passed=False,
+        elapsed_seconds=1.23,
+        log_file_path=Path("build/qa_last_run.log"),
+        results=results,
+    )
+    data = json.loads(raw_json)
+    assert data["passed"] is False
+    assert data["elapsed_seconds"] == 1.23
+    assert len(data["checks"]) == 2
+    assert data["checks"][0]["passed"] is True
+    assert data["checks"][1]["diagnostics"] == "Some diagnostic"
+
+
+def test_print_summary_table_all_passed(capsys) -> None:
+    """Verify print_summary_table output when all checks pass."""
+    results = [CheckResult(name="Format Check", passed=True, return_code=0)]
+    print_summary_table(
+        results=results,
+        elapsed_seconds=0.5,
+        log_file_path=Path("build/qa.log"),
+        is_preflight=True,
+    )
+    captured = capsys.readouterr().out
+    assert "[PASS]  Format Check" in captured
+    assert "Preflight static checks passed!" in captured
+
+
+def test_print_summary_table_failed(capsys) -> None:
+    """Verify print_summary_table reports failed check count."""
+    results = [
+        CheckResult(name="Lint Check", passed=False, return_code=1),
+    ]
+    print_summary_table(
+        results=results,
+        elapsed_seconds=0.5,
+        log_file_path=Path("build/qa.log"),
+        is_preflight=False,
+    )
+    captured = capsys.readouterr().out
+    assert "[FAIL]  Lint Check" in captured
+    assert "1 check(s) failed: Lint Check" in captured
+
+
+def test_cli_main_success_exit() -> None:
+    """Verify CLI main exits with 0 on all passed checks."""
+    dummy_results = [CheckResult(name="Dummy", passed=True, return_code=0)]
+    with (
+        patch("tools.runqa.cli.build_check_suite", return_value=[("Dummy", ["cmd"], ".")]),
+        patch("tools.runqa.cli.run_check", return_value=dummy_results[0]),
+        patch("tools.runqa.cli.run_quiet_prechecks"),
+        pytest.raises(SystemExit) as exc_info,
+    ):
+        main(args=["--preflight", "--check-only"])
+    assert exc_info.value.code == 0
+
+
+def test_cli_main_failure_exit() -> None:
+    """Verify CLI main exits with 1 on failed checks."""
+    dummy_results = [CheckResult(name="Dummy", passed=False, return_code=1)]
+    with (
+        patch("tools.runqa.cli.build_check_suite", return_value=[("Dummy", ["cmd"], ".")]),
+        patch("tools.runqa.cli.run_check", return_value=dummy_results[0]),
+        patch("tools.runqa.cli.run_quiet_prechecks"),
+        pytest.raises(SystemExit) as exc_info,
+    ):
+        main(args=["--preflight", "--check-only"])
+    assert exc_info.value.code == 1
