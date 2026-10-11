@@ -1,10 +1,18 @@
 """Testing utilities and validation helpers for PACFramework and game implementations."""
 
-from pacframework.testing.validators import (
+from pacframework.testing.validators_config import (
+    validate_asset_catalog,
+    validate_game_config_paths,
+)
+from pacframework.testing.validators_i18n import (
     flatten_translation_dict,
     load_language_keys,
-    validate_asset_catalog,
     validate_i18n_parity,
+)
+from pacframework.testing.validators_items import (
+    validate_item_narrative_duality,
+)
+from pacframework.testing.validators_story import (
     validate_ink_knots,
 )
 
@@ -12,6 +20,8 @@ __all__ = [
     "flatten_translation_dict",
     "load_language_keys",
     "validate_asset_catalog",
+    "validate_game_config_paths",
     "validate_i18n_parity",
     "validate_ink_knots",
+    "validate_item_narrative_duality",
 ]

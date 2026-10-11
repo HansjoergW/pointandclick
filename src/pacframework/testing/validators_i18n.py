@@ -1,9 +1,7 @@
-"""Reusable testing utilities, validators, and test helpers for point-and-click adventure games."""
+"""Validation helpers for internationalization (i18n) catalogs."""
 
 from pathlib import Path
 from typing import Any
-
-from bink.story import Story
 
 
 def flatten_translation_dict(*, data: dict[str, Any], prefix: str = "") -> dict[str, str]:
@@ -126,79 +124,3 @@ def validate_i18n_parity(*, i18n_dir: Path, default_language: str = "en") -> Non
         if extra:
             msg = f"Language '{lang}' has extra keys not in default '{default_language}': {sorted(extra)}"
             raise AssertionError(msg)
-
-
-def validate_asset_catalog(*, assets_json_path: Path, schema_path: Path | None = None) -> None:
-    """Validate an assets database (YAML or JSON) against the asset catalog Pydantic model.
-
-    Args:
-        assets_json_path: Path to assets.yaml or assets.json.
-        schema_path: Optional path to schema (deprecated, kept for compatibility).
-
-    Raises:
-        FileNotFoundError: If the asset database file does not exist (or provided schema_path does not exist).
-        pydantic.ValidationError: If the asset database file fails Pydantic schema validation.
-    """
-    if schema_path is not None and not schema_path.is_file():
-        msg = f"Asset schema not found at: {schema_path}"
-        raise FileNotFoundError(msg)
-    if not assets_json_path.is_file():
-        msg = f"Asset database not found at: {assets_json_path}"
-        raise FileNotFoundError(msg)
-
-    from pacframework.core.assets.models import AssetCatalogModel
-    from pacframework.core.json.loader import load_data_file
-
-    assets_data = load_data_file(path=assets_json_path)
-    AssetCatalogModel.model_validate(assets_data)
-
-
-def _extract_knots_from_file(*, file_path: Path, referenced_knots: set[str]) -> None:
-    from pacframework.core.json.loader import load_data_file
-
-    try:
-        data = load_data_file(path=file_path)
-    except Exception:
-        return
-
-    if not isinstance(data, dict):
-        return
-
-    for hotspot in data.get("hotspots", []):
-        for action_val in hotspot.get("actions", {}).values():
-            if isinstance(action_val, str) and action_val.startswith("ink_knot:"):
-                referenced_knots.add(action_val.split(":", 1)[1])
-
-
-def validate_ink_knots(*, story_json_path: Path, scenes_dir: Path) -> None:
-    """Validate that all Ink knots referenced in scene definitions exist in the compiled story.
-
-    Args:
-        story_json_path: Path to compiled main_story.json.
-        scenes_dir: Directory containing scene YAML/JSON definitions.
-
-    Raises:
-        FileNotFoundError: If the compiled story file or scenes directory is missing.
-        AssertionError: If a referenced knot is missing from the compiled story.
-    """
-    if not story_json_path.is_file():
-        msg = f"Compiled story JSON not found at {story_json_path}"
-        raise FileNotFoundError(msg)
-    if not scenes_dir.is_dir():
-        msg = f"Scenes directory not found at {scenes_dir}"
-        raise FileNotFoundError(msg)
-
-    referenced_knots: set[str] = set()
-    for ext in ("*.yaml", "*.yml", "*.json"):
-        for scene_file in scenes_dir.glob(ext):
-            _extract_knots_from_file(file_path=scene_file, referenced_knots=referenced_knots)
-
-    story_content = story_json_path.read_text(encoding="utf-8")
-    story = Story(story_content)
-
-    for knot in referenced_knots:
-        try:
-            story.choose_path_string(knot)
-        except Exception as e:
-            msg = f"Referenced Ink knot '{knot}' does not exist in story: {e}"
-            raise AssertionError(msg) from e

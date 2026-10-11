@@ -2,7 +2,7 @@
 id: TASK-189
 title: implement-pacframework-testing-package-and-pytest-plugin
 type: task
-status: planned
+status: IN_PROGRESS
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-189: Establish reusable pacframework.testing validation library and zero-boilerplate pytest plugin for game projects."
 tags: [task, feature_implementation, testing, pytest_plugin, validation, game_compliance]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, testing, pytest_plugin, validation, game_co
 # TASK-189: Implement `pacframework.testing` Validation Package & Pytest Plugin
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: None (Framework capability & testing infrastructure)
@@ -38,7 +38,7 @@ tags: [task, feature_implementation, testing, pytest_plugin, validation, game_co
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Currently, adventure game compliance tests (such as validating i18n translation key parity, item narrative variable duality according to DR-006, ink knots references, and asset catalog validity) reside as duplicated boilerplate tests inside `demo_game/tests/compliance/`. The goal of this task is to enhance `pacframework.testing` with a comprehensive set of game asset validators and provide a built-in `pacframework.testing.pytest_plugin` registered via entry points. Any game built with `pacframework` can then activate these checks with zero boilerplate test code (or by declaring `plugins = ["pacframework.testing.pytest_plugin"]` in `pytest.ini_options`), while `demo_game` tests are streamlined to verify this plugin in action.
+Currently, adventure game compliance tests (such as validating i18n translation key parity, item narrative variable duality according to DR-006, ink knots references, and asset catalog validity) reside as duplicated boilerplate tests inside `demo_game/tests/compliance/`. The goal of this task is to enhance `pacframework.testing` with a comprehensive set of game asset validators and provide a built-in `pacframework.testing.pytest_plugin` registered via entry points. Any game built with `pacframework` can then activate these checks with zero boilerplate test code (via Option A automatic test collection when a PAC game configuration is detected), while `demo_game` tests are streamlined to verify this plugin in action.
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] **Core Validator Library in `pacframework.testing`:**
@@ -47,15 +47,24 @@ Currently, adventure game compliance tests (such as validating i18n translation 
   - `validate_ink_knots`: Validates that all `ink_knot:` action targets in scene YAML/JSON files exist in the compiled story.
   - `validate_asset_catalog`: Validates that the game asset catalog matches schema constraints.
   - `validate_game_config_paths`: Validates that all paths referenced in `game_config.yaml` exist.
-- [ ] **Pytest Plugin Implementation (`pacframework.testing.pytest_plugin`):**
-  - Implements standard pytest hooks (`pytest_collect_file` or programmatic test generation) to automatically generate compliance test cases when running against a game root containing a PAC configuration.
-  - Provides configurable fixtures (`pac_game_root`, `pac_game_config`) with automatic discovery fallback for game repositories.
-  - Respects `@pytest.mark.compliance` so reports seamlessly tag compliance rules (e.g., `I18N-PAR-001`, `CDE-ITM-001-C-01`).
+- [ ] **Pytest Plugin Implementation (`pacframework.testing.pytest_plugin` - Option A: Zero-Boilerplate Auto-Collection):**
+  - Implements standard pytest collection hooks (`pytest_collect_file` returning a custom `pytest.File` / `pytest.Item` collector or dynamic generation during session start) when a PAC game configuration (`game_config.yaml` or `game_config.json`) is discovered in or above the test root.
+  - Auto-generates the compliance tests without requiring any test `.py` file inside the game repository:
+    1. `test_game_config_paths` (`DOC-CFG-001`)
+    2. `test_i18n_parity` (`I18N-PAR-001`)
+    3. `test_item_narrative_compliance` (`CDE-ITM-001-C-01`)
+    4. `test_ink_knots` (`CDE-INK-003-C-01`)
+    5. `test_asset_catalog` (`DOC-AST-001-C-01`)
+  - Correctly marks each auto-generated test item with `@pytest.mark.compliance("<RULE-ID>")` so existing compliance reporting and filtering work seamlessly.
+  - Exposes pytest CLI options and configuration flags:
+    - `--pac-game-root`: Explicit override for the game project root directory (defaults to auto-discovery).
+    - `--disable-pac-compliance`: Flag to disable automatic test generation if a game project chooses to opt out.
+  - Provides reusable fixtures (`pac_game_root`, `pac_game_config`) for custom game tests.
 - [ ] **Entry Point Registration in `pyproject.toml`:**
   - Register `pytest11` entry point: `pacframework = "pacframework.testing.pytest_plugin"`.
 - [ ] **Streamline `demo_game`:**
-  - Enable the plugin in `demo_game/pyproject.toml` or via pytest configuration.
-  - Remove redundant duplicate compliance test files from `demo_game/tests/compliance/` or reduce them to thin configuration validations if explicit invocation is preferred.
+  - Enable the plugin for `demo_game` via poetry entrypoint discovery or pytest config.
+  - Remove redundant duplicate compliance test files from `demo_game/tests/compliance/` (or replace with a single test asserting plugin auto-collection status if desired).
   - Ensure all demo game compliance tests run and pass cleanly via `poetry run python run_qa.py`.
 - [ ] **Unit Tests for the Plugin and Validators:**
   - Unit tests in `tests/functional/unit/pacframework/testing/` verifying validators on valid and intentionally broken synthetic fixtures.
@@ -72,12 +81,15 @@ Currently, adventure game compliance tests (such as validating i18n translation 
   ├── validators_items.py       <- validate_item_narrative_duality, item_id_to_var_name checks
   ├── validators_story.py       <- validate_ink_knots
   ├── validators_config.py      <- validate_game_config_paths, validate_asset_catalog
-  └── pytest_plugin.py          <- Pytest hooks, fixtures, and auto-generated compliance test suite
+  └── pytest_plugin.py          <- Pytest hooks (pytest_addoption, pytest_collect_file/session), fixtures, and auto-generated compliance items
   ```
-- **Pytest Plugin Mechanics:**
-  - Hooks into pytest collection or defines a reusable test suite class / module that games can include with a single line:
-    `pytest_plugins = ["pacframework.testing.pytest_plugin"]`
-  - Automatically identifies game root via `game_config.yaml` / `game_config.json` or respects `--pac-game-root` CLI option.
+- **Pytest Plugin Mechanics (Option A - Zero Boilerplate):**
+  - **Hook Strategy:**
+    - Use `pytest_addoption` to register `--pac-game-root` and `--disable-pac-compliance`.
+    - Use `pytest_collect_file` (matching `game_config.yaml` / `game_config.json` or a synthetic virtual collection file) to instantiate a `PACComplianceCollector(pytest.File)` which yields `PACComplianceItem(pytest.Item)` for each standard game compliance rule.
+    - Each `PACComplianceItem` is initialized with the proper compliance marker and executes the respective validator function against the detected game context.
+  - **Markers & Reporting:**
+    - Each item assigns `item.add_marker(pytest.mark.compliance(rule_id))`.
 - **Target Files & Work Packages:**
   - **WP1: Decompose & Expand Validators in `pacframework.testing`**
     - Source: `src/pacframework/testing/validators_*.py`
@@ -116,26 +128,27 @@ Currently, adventure game compliance tests (such as validating i18n translation 
 
 #### Source Code Changes
 - [ ] **Component: Testing Validators & Plugin (`src/pacframework/testing`)**
-  - [NEW] `src/pacframework/testing/validators_i18n.py`
-  - [NEW] `src/pacframework/testing/validators_items.py`
-  - [NEW] `src/pacframework/testing/validators_story.py`
-  - [NEW] `src/pacframework/testing/validators_config.py`
-  - [NEW] `src/pacframework/testing/pytest_plugin.py`
-  - [MODIFY] `src/pacframework/testing/__init__.py`
-  - [DELETE] `src/pacframework/testing/validators.py`
-  - [MODIFY] `pyproject.toml`
-  - [MODIFY] `demo_game/pyproject.toml`
+  - [x] `src/pacframework/testing/validators_i18n.py`
+  - [x] `src/pacframework/testing/validators_items.py`
+  - [x] `src/pacframework/testing/validators_story.py`
+  - [x] `src/pacframework/testing/validators_config.py`
+  - [ ] `src/pacframework/testing/pytest_plugin.py`
+  - [x] `src/pacframework/testing/__init__.py`
+  - [x] `src/pacframework/testing/validators.py` (DELETED)
+  - [ ] `pyproject.toml`
+  - [ ] `demo_game/pyproject.toml`
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Unit Tests**
-  - [NEW] `tests/functional/unit/pacframework/testing/test_validators_i18n.py`
-  - [NEW] `tests/functional/unit/pacframework/testing/test_validators_items.py`
-  - [NEW] `tests/functional/unit/pacframework/testing/test_validators_story.py`
-  - [NEW] `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
-  - [MODIFY] `demo_game/tests/`
+  - [x] `tests/functional/unit/pacframework/testing/test_validators_i18n.py`
+  - [x] `tests/functional/unit/pacframework/testing/test_validators_items.py`
+  - [x] `tests/functional/unit/pacframework/testing/test_validators_story.py`
+  - [x] `tests/functional/unit/pacframework/testing/test_validators_config.py`
+  - [ ] `tests/functional/unit/pacframework/testing/test_pytest_plugin.py`
+  - [ ] `demo_game/tests/`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 Completed:** Decomposed monolithic `src/pacframework/testing/validators.py` into focused submodules (`validators_i18n.py`, `validators_items.py`, `validators_story.py`, `validators_config.py`) and updated `__init__.py`. Replaced `test_validators.py` with 4 dedicated test files (`test_validators_i18n.py`, `test_validators_items.py`, `test_validators_story.py`, `test_validators_config.py`). All 12 unit tests passed and preflight static checks (Ruff format, Ruff lint, Pyright) passed with 0 errors.
 
 ---
 
