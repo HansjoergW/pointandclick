@@ -11,7 +11,7 @@ tags: [task, refactoring, bug_fix, pacdesigner, undo_redo, vertex_manipulation, 
 # TASK-190: Modularize SceneGraphicsScene & Fix Multi-Vertex Drag Undo
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
@@ -193,21 +193,43 @@ The goal of this task is two-fold:
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:**
-- **Tool Distribution:**
-- **Code Churn:**
+- **User Turns / Agent Steps:** 13 user turns / 187 agent steps
+- **Phases (Tools & Turns):** Prep: 53 tools (5 user turns) | Impl: 115 tools (8 user turns)
+- **Orientation Overhead:** Impl Orient: 52 calls (before first code edit) | Prep Orient: 53 calls
+- **Total Tool Invocations:** 168
+- **Top Tools:** `view_file`: 73 (43.5%), `run_command`: 49 (29.2%), `replace_file_content`: 21 (12.5%), `list_dir`: 13 (7.7%), `write_to_file`: 10 (6.0%)
+- **Code Churn:** +921 / -323 lines (Net: +598, Total: 1244 across 12 files)
+- **Read-to-Write Ratio:** 3.10 | **AST-to-View Ratio:** 0.08 | **Targeted Inspection Ratio:** 0.08
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:**
-- **Inspection Loops:**
+- **Inspection Hotspots (>=4 views):**
+  - `walkbox_item.py` (12 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py`
+  - `scene_graphics_scene.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py`
+  - `test_scene_canvas_view.py` (5 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
+  - `run_qa.py` (4 views): `c:/ieu/projects/pointAndClick/run_qa.py`
+  - `test_test_structure.py` (4 views): `c:/ieu/projects/pointAndClick/tests/compliance/code/test_test_structure.py`
+  - `hotspot_item.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py`
+  - `test_canvas_command_dispatcher.py` (4 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Frequent file inspection (12x on 'walkbox_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'scene_graphics_scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'test_scene_canvas_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'run_qa.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'test_test_structure.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'hotspot_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'test_canvas_command_dispatcher.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (52 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (7 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (73 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Multi-Selection Graphics Item Drag Dispatch:** When QGraphicsItem elements are movable via `ItemIsMovable`, Qt translates all selected items in parallel during mouse drag without delivering `mousePressEvent` to non-clicked items. Coordinating `_drag_start_pos` across all selected sibling items on press ensures command dispatchers capture complete displacement vectors on release.
+- **Proactive Graphics Scene Decomposition:** Separating pixmap asset lifecycle/scaling (`SceneLayerManager`) and reversible QUndoCommand assembly (`CanvasCommandDispatcher`) from `SceneGraphicsScene` keeps the scene coordinator focused and decouples test suites from monolithic line count ceilings.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-190-logs.zip` and place it in the same directory as this file.
