@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-11T04:34:03.403524+00:00",
+  "generated_at": "2026-10-11T04:37:27.229524+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1513,7 +1513,7 @@
     "src/pacdesigner/canvas/items/walkbox_item.py": {
       "summary": "WalkboxGraphicsItem rendering polygon and draggable vertex handles.",
       "layer": "designer.canvas",
-      "hash": "sha256:0807b9902d03702e6f4b517273278689b237fc885b6c53512380bcfa61f05e55",
+      "hash": "sha256:593f6861bb14b84348a9fd4f4e2b7aad0ffec691ba373857552fe0ed8e9326c1",
       "symbols": [
         "VertexHandleItem",
         "WalkboxGraphicsItem"

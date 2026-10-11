@@ -124,3 +124,48 @@ def test_dispatcher_multi_walkbox_vertices_commit(qapp: object) -> None:
     ctx.undo_stack.undo()
     assert ctx.scene.player.walkbox.vertices[0].x == 110.0
     assert ctx.scene.player.walkbox.vertices[1].x == 200.0
+
+
+def test_dispatcher_multi_hotspot_vertices_commit(qapp: object) -> None:
+    """Verify multiple moved hotspot handles create MoveMultipleVerticesCommand."""
+    ctx = DocumentContext()
+    ctx.scene.hotspots.append(
+        HotspotModel(
+            id="hs_bench",
+            name="Bench",
+            walk_to=Point(x=0, y=0),
+            polygon=Polygon(vertices=[Point(x=10, y=10), Point(x=50, y=10), Point(x=50, y=50)]),
+            actions={},
+        )
+    )
+    dispatcher = CanvasCommandDispatcher(context=ctx, converter=MockConverter())
+
+    h0 = VertexHandleItem(index=0, pos=QPointF(15.0, 990.0), on_moved=lambda *_: None)
+    h1 = VertexHandleItem(index=1, pos=QPointF(55.0, 990.0), on_moved=lambda *_: None)
+    h0.set_drag_start_pos(pos=QPointF(10.0, 990.0))
+    h1.set_drag_start_pos(pos=QPointF(50.0, 990.0))
+
+    dispatcher.commit_hotspot_vertex(
+        hotspot_id="hs_bench",
+        index=0,
+        old_qt=(10.0, 990.0),
+        new_qt=(15.0, 990.0),
+        selected_handles=[h0, h1],
+    )
+
+    assert ctx.undo_stack.count() == 1
+    assert ctx.scene.hotspots[0].polygon is not None
+    assert ctx.scene.hotspots[0].polygon.vertices[0].x == 15.0
+    assert ctx.scene.hotspots[0].polygon.vertices[1].x == 55.0
+
+    # Test atomic undo
+    ctx.undo_stack.undo()
+    assert ctx.scene.hotspots[0].polygon is not None
+    assert ctx.scene.hotspots[0].polygon.vertices[0].x == 10.0
+    assert ctx.scene.hotspots[0].polygon.vertices[1].x == 50.0
+
+    # Test redo
+    ctx.undo_stack.redo()
+    assert ctx.scene.hotspots[0].polygon is not None
+    assert ctx.scene.hotspots[0].polygon.vertices[0].x == 15.0
+    assert ctx.scene.hotspots[0].polygon.vertices[1].x == 55.0

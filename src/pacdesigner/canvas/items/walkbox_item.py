@@ -52,11 +52,42 @@ class VertexHandleItem(QGraphicsEllipseItem):
         """Get the index of the vertex."""
         return self._index
 
+    @property
+    def drag_start_pos(self) -> QPointF | None:
+        """Get the recorded drag start position."""
+        return self._drag_start_pos
+
+    def set_drag_start_pos(self, *, pos: QPointF | None) -> None:
+        """Set the recorded drag start position.
+
+        Args:
+            pos: Starting coordinate point or None.
+        """
+        self._drag_start_pos = pos
+
+    def _coordinate_selected_sibling_drag(self) -> None:
+        """Coordinate drag start positions across all selected sibling handles."""
+        parent_item = self.parentItem()
+        if parent_item is not None:
+            for child in parent_item.childItems():
+                if isinstance(child, VertexHandleItem) and child.isSelected():
+                    child.set_drag_start_pos(pos=child.pos())
+            return
+
+        scene = self.scene()
+        if scene is not None:
+            for item in scene.selectedItems():
+                if isinstance(item, VertexHandleItem):
+                    item.set_drag_start_pos(pos=item.pos())
+
     @override
     def mousePressEvent(self, event: object) -> None:
-        """Record start position on mouse press."""
+        """Record start position on mouse press for self and any selected sibling handles."""
         self._drag_start_pos = self.pos()
         super().mousePressEvent(event)  # type: ignore[arg-type]
+
+        if self.isSelected():
+            self._coordinate_selected_sibling_drag()
 
     @override
     def mouseReleaseEvent(self, event: object) -> None:

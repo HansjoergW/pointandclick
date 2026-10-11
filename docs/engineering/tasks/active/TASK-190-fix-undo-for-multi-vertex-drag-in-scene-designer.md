@@ -129,15 +129,15 @@ The goal of this task is two-fold:
   - [NEW] `src/pacdesigner/canvas/scene_layer_manager.py`
   - [NEW] `src/pacdesigner/canvas/canvas_command_dispatcher.py`
   - [MODIFY] `src/pacdesigner/canvas/scene_graphics_scene.py`
-  - [ ] `src/pacdesigner/canvas/items/walkbox_item.py`
-  - [ ] `src/pacdesigner/canvas/items/hotspot_item.py`
+  - [x] `src/pacdesigner/canvas/items/walkbox_item.py`
+  - [x] `src/pacdesigner/canvas/items/hotspot_item.py`
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit Tests**
   - [NEW] `tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
-  - [ ] `tests/functional/unit/pacdesigner/canvas/items/test_walkbox_item.py`
-  - [ ] `tests/functional/unit/pacdesigner/canvas/items/test_hotspot_item.py`
+  - [x] `tests/functional/unit/pacdesigner/canvas/items/test_walkbox_item.py`
+  - [x] `tests/functional/unit/pacdesigner/canvas/items/test_hotspot_item.py`
 
 ### 3. Execution Log / Notes
 - **WP0 Completed:**
@@ -146,6 +146,12 @@ The goal of this task is two-fold:
   - Refactored `SceneGraphicsScene` to delegate layer management and command dispatching.
   - Extracted commit assertions from `test_scene_canvas_view.py` into `test_canvas_command_dispatcher.py` (123 LOC), safely maintaining `test_scene_canvas_view.py` at 338 LOC.
   - Targeted unit tests pass (26 passed). Preflight static checks pass.
+- **WP1 Completed:**
+  - Updated `VertexHandleItem` in `walkbox_item.py` to coordinate drag start recording across all selected sibling handles on `mousePressEvent`.
+  - Added public `drag_start_pos` getter and `set_drag_start_pos(*, pos)` method.
+  - Verified multi-handle drag start and commit behavior in unit tests for both Walkbox (`test_walkbox_item.py`) and Hotspots (`test_hotspot_item.py`).
+  - Added unit test in `test_canvas_command_dispatcher.py` verifying multi-hotspot vertex commit with full atomic undo/redo cycle.
+  - Targeted pytest passes (29 passed). Preflight static checks pass.
 
 ---
 
