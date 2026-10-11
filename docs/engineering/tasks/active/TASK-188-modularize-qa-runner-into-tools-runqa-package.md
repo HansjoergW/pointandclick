@@ -145,23 +145,23 @@ The current root verification script `run_qa.py` has grown into a monolithic 677
 
 #### Source Code Changes
 - [ ] **Component: QA Runner Tooling (`tools/runqa`)**
-  - [NEW] `tools/runqa/__init__.py`
-  - [NEW] `tools/runqa/models.py`
-  - [NEW] `tools/runqa/logging.py`
-  - [NEW] `tools/runqa/parsers.py`
-  - [NEW] `tools/runqa/prechecks.py`
-  - [NEW] `tools/runqa/runner.py`
-  - [NEW] `tools/runqa/reporter.py`
-  - [NEW] `tools/runqa/cli.py`
+  - [x] **`tools/runqa/__init__.py`**
+  - [x] **`tools/runqa/models.py`**
+  - [x] **`tools/runqa/logging.py`**
+  - [x] **`tools/runqa/parsers.py`**
+  - [ ] `tools/runqa/prechecks.py`
+  - [ ] `tools/runqa/runner.py`
+  - [ ] `tools/runqa/reporter.py`
+  - [ ] `tools/runqa/cli.py`
   - [MODIFY] `run_qa.py`
   - [MODIFY] `pyproject.toml`
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Unit Tests (`tests/tools/runqa`)**
-  - [NEW] `tests/tools/runqa/__init__.py`
-  - [NEW] `tests/tools/runqa/test_parsers.py`
-  - [NEW] `tests/tools/runqa/test_runner.py`
-  - [NEW] `tests/tools/runqa/test_cli.py`
+  - [x] **`tests/tools/runqa/__init__.py`**
+  - [x] **`tests/tools/runqa/test_parsers.py`**
+  - [ ] `tests/tools/runqa/test_runner.py`
+  - [ ] `tests/tools/runqa/test_cli.py`
   - [DELETE] `tests/scripts/test_run_qa.py`
 
 ### 3. Execution Log / Notes
@@ -169,6 +169,13 @@ The current root verification script `run_qa.py` has grown into a monolithic 677
   - Updated `CDE-TST-013` in `docs/engineering/guidelines/code/test_structure_guideline.md` to authorize `tools/` as a valid root test directory category alongside `compliance`, `functional`, `scripts`, `skills`, and `support`.
   - Updated `test_root_test_directory_whitelist` in `tests/compliance/code/test_test_structure.py` to include `"tools"`.
   - Targeted pytest (`test_root_test_directory_whitelist`) and preflight static checks passed cleanly.
+- **WP2 (Create tools.runqa Core Models, Logging, and Parsers):**
+  - Created `tools/runqa/models.py` with keyword-only `CheckResult` dataclass.
+  - Created `tools/runqa/logging.py` with `LOG_FILE_PATH` and `append_to_raw_log`.
+  - Created `tools/runqa/parsers.py` extracting `parse_ruff_output`, `parse_pyright_output`, `parse_pytest_functional_output`, `parse_pytest_compliance_output`, `parse_coverage_output`, and `parse_pytest_output`.
+  - Created `tools/runqa/__init__.py` exporting core models and parser routines.
+  - Created `tests/tools/runqa/__init__.py` and `tests/tools/runqa/test_parsers.py`.
+  - All 11 unit tests in `tests/tools/runqa/test_parsers.py` and preflight static checks passed with 0 errors.
 
 ---
 
