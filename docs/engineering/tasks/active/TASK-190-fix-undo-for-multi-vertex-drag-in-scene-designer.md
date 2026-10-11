@@ -2,7 +2,7 @@
 id: TASK-190
 title: modularize-scene-graphics-scene-and-fix-multi-vertex-drag-undo
 type: task
-status: in_progress
+status: validating
 task_type: REFACTORING
 description: "Task TASK-190: Modularize SceneGraphicsScene responsibilities (command dispatching & layer management) and fix atomic undo for multi-vertex drag manipulation in scene designer."
 tags: [task, refactoring, bug_fix, pacdesigner, undo_redo, vertex_manipulation, canvas, modularization]
@@ -11,7 +11,7 @@ tags: [task, refactoring, bug_fix, pacdesigner, undo_redo, vertex_manipulation, 
 # TASK-190: Modularize SceneGraphicsScene & Fix Multi-Vertex Drag Undo
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
@@ -158,19 +158,34 @@ The goal of this task is two-fold:
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/canvas/`
-- [ ] **Static Code Analysis (Preflight):** `poetry run python run_qa.py --preflight`
-- [ ] **Full Monolithic QA Gate:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/` (83 passed)
+- [x] **Static Code Analysis (Preflight):** `poetry run python run_qa.py --preflight` (All pass)
+- [x] **Full Monolithic QA Gate:** `poetry run python run_qa.py` (All 12 checks passed)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets threshold requirements (90%+).
-- [ ] All source modules remain $\le 400$ LOC (and $<250$ LOC).
-- [ ] All test files remain $\le 400$ LOC (and $<300$ LOC).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets threshold requirements (90%+).
+- [x] All source modules remain $\le 400$ LOC (and $<250$ LOC).
+- [x] All test files remain $\le 400$ LOC (and $<300$ LOC).
 
 ### 3. Test & Verification Output
 ```bash
-# Terminal output of the successful verification run
+========================================================================
+  SUMMARY (116.58s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
 ```
 
 ---
@@ -198,3 +213,4 @@ The goal of this task is two-fold:
 - [ ] Zip the conversation log folder to `TASK-190-logs.zip` and place it in the same directory as this file.
 - [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
 - [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+
