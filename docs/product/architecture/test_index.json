@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-11T04:37:27.946828+00:00",
+  "generated_at": "2026-10-11T05:28:08.938780+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -439,7 +439,7 @@
     "tests/compliance/document/test_docs_frontmatter_compliance.py": {
       "summary": "Compliance test for Markdown frontmatter standardization (DOC-GEN-002).",
       "category": "compliance",
-      "hash": "sha256:095d6a9eb3b151910a5f1fa07e6c68f0452c2ee9d3d2556e50b1fec81640eecd",
+      "hash": "sha256:60d5e8271290bb068584468f5678445e7a62db1da3ec6f5fd94092579167db0e",
       "compliance_rules": [
         "DOC-GEN-002-C-01",
         "DOC-TSK-002-C-01"
@@ -542,6 +542,15 @@
         "test_pyright_configuration_present",
         "test_ruff_format_configuration",
         "test_ruff_lint_configuration_enforces_guideline_rules"
+      ]
+    },
+    "tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py": {
+      "summary": "End-to-End test for walkbox multi-vertex manipulation and undo/redo.",
+      "category": "e2e",
+      "hash": "sha256:8e79092c2dcf9cf09d4022fb63f44d0ff1a10adf8493c8222aabf3de1f39b3c7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_walkbox_multi_vertex_drag_and_undo"
       ]
     },
     "tests/functional/integration/pacframework/core/components/test_dynamic_scenery_pipeline_flow.py": {

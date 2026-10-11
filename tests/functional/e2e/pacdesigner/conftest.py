@@ -60,7 +60,7 @@ def designer_app(
 
     # Open sandbox project and load room_test.yaml
     scene_file = designer_sandbox / "assets" / "data" / "scenes" / "room_test.yaml"
-    context.open_project(project_path=str(designer_sandbox))
+    context.set_project_root(project_root=str(designer_sandbox))
     context.load_scene(path=str(scene_file))
 
     if is_headed:

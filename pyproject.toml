@@ -49,6 +49,8 @@ addopts = "--import-mode=importlib"
 markers = [
     "compliance: marks tests verifying engineering compliance rules",
     "agent_judge: marks compliance tests that evaluate semantic quality via an AI/SubAgent judge",
+    "e2e: marks end-to-end tests across the full application stack",
+    "usecase: marks tests verifying a specific documented use case scenario",
 ]
 
 

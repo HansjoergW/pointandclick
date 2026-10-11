@@ -3,6 +3,7 @@ id: UC-DSN-000
 title: usecase_template
 type: usecase
 status: approved
+description: "Template for pacdesigner End-to-End Use Cases with Action-State DSL."
 subsystem: pacdesigner
 category: CANVAS_GEOMETRY_AND_TOOLS
 actor: Game Designer

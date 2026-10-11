@@ -73,7 +73,7 @@ class DesignerAppDriver:
 
     def select_walkbox(self) -> None:
         """Select the walkbox item in the scene and context."""
-        self._context.select_item(item_id="walkbox")
+        self._context.set_selection(item_id="walkbox")
         self._graphics_scene.sync_selection(item_id="walkbox")
         self._pace()
 
@@ -138,9 +138,8 @@ class DesignerAppDriver:
         )
         self._pace()
 
-        # 2. Mouse Move with intermediate delta
-        # Displace the primary handle in scene space to emulate interactive dragging
-        primary_handle.setPos(primary_handle.pos() + QPointF(delta_dx, delta_dy))
+        # 2. Mouse Move with target viewport coordinates
+        # QGraphicsView handles the interactive drag displacement for ItemIsMovable handles
         QTest.mouseMove(
             viewport,
             target_viewport_pos,
@@ -168,10 +167,10 @@ class DesignerAppDriver:
 
     def get_walkbox_coordinates(self) -> list[tuple[float, float]]:
         """Get the current walkbox coordinates from DocumentContext in game coordinates."""
-        scene = self._context.current_scene
-        if scene is None or scene.walkbox is None:
+        scene = self._context.scene
+        if scene.player is None or scene.player.walkbox is None:
             return []
-        return [(float(p[0]), float(p[1])) for p in scene.walkbox]
+        return [(float(pt.x), float(pt.y)) for pt in scene.player.walkbox.vertices]
 
     def is_dirty(self) -> bool:
         """Return True if document currently has unsaved changes."""

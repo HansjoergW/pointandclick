@@ -137,8 +137,11 @@ Lay the foundational architecture, documentation, and tooling for End-to-End (E2
 - [x] `tests/functional/e2e/pacdesigner/conftest.py`
 - [x] `tests/functional/e2e/pacdesigner/support/sandbox_fixture.py`
 - [x] `tests/functional/e2e/pacdesigner/support/designer_driver.py`
-- [ ] `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py`
-- [ ] `run_qa.py`
+- [x] `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py`
+- [x] `tests/conftest.py`
+- [x] `tests/compliance/document/test_docs_frontmatter_compliance.py`
+- [x] `pyproject.toml`
+- [x] `run_qa.py`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:**
@@ -151,25 +154,60 @@ Lay the foundational architecture, documentation, and tooling for End-to-End (E2
   - Implemented `designer_sandbox` fixture creating isolated test project with valid background texture and `room_test.yaml`.
   - Implemented `DesignerAppDriver` Page Object facade wrapping `QTest` with dynamic scene-to-viewport mapping, event queue pumping, and slow-motion pacing.
   - Implemented `conftest.py` with `--designer-headed` and `--slowmo` CLI options, and offscreen failure screenshot capture hook.
-  - Preflight check passed cleanly (`18.00s`). Ready for WP2 commit.
+  - Preflight check passed cleanly (`18.00s`). Committed in `7a2d83d`.
+- **WP3 Completed:**
+  - Created `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py` implementing `UC-DSN-001` (multi-vertex select, drag, dirty state check, atomic undo, and redo).
+  - Registered `e2e` and `usecase` markers in `pyproject.toml`.
+  - Registered sandbox fixture plugin in root `tests/conftest.py`.
+  - Updated `tests/compliance/document/test_docs_frontmatter_compliance.py` to allow `usecase` doc type.
+  - Updated `run_qa.py` with `--e2e` flag and change-based conditional trigger.
+  - Targeted E2E test passed in 0.19s. Full monolithic QA gate passed in 101.92s (all 13 checks passed).
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **E2E Tests:** `poetry run pytest tests/functional/e2e/ -v`
-- [ ] **Targeted Preflight:** `poetry run python run_qa.py --preflight`
-- [ ] **Static Code Analysis & Full QA Gate:** `poetry run python run_qa.py`
+- [x] **E2E Tests:** `poetry run pytest tests/functional/e2e/ -v` (PASSED)
+- [x] **Targeted Preflight:** `poetry run python run_qa.py --preflight` (PASSED in 18.04s)
+- [x] **Static Code Analysis & Full QA Gate:** `poetry run python run_qa.py --e2e` (ALL 13 CHECKS PASSED in 101.92s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] All Python test modules strictly remain $\le 400$ lines (`CDE-TST-011`).
-- [ ] Test coverage meets the threshold requirements ($\ge 90\%$).
+- [x] Layer boundaries are respected (`pacframework` does not import `pacdesigner` or tests).
+- [x] All Python test modules strictly remain $\le 400$ lines (`CDE-TST-011`).
+  - `conftest.py`: 105 lines
+  - `designer_driver.py`: 178 lines
+  - `sandbox_fixture.py`: 99 lines
+  - `test_e2e_walkbox_manipulation.py`: 63 lines
+- [x] Test coverage meets threshold requirements ($\ge 90\%$).
 
 ### 3. Test & Verification Output
 ```bash
-# Output of QA verification runs will be recorded here
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (101.92s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

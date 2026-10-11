@@ -39,25 +39,36 @@ def designer_sandbox(tmp_path: Path) -> Path:
     with (project_root / "game_config.yaml").open("w", encoding="utf-8") as f:
         yaml.safe_dump(config_data, f)
 
-    # 2. Minimal valid 1x1 PNG file
-    png_bytes = (
-        b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15c4"
-        b"\x00\x00\x00\rIDATx\x9cc`\x00\x00\x00\x02\x00\x01H\xaf\xa4q\x00\x00\x00\x00IEND\xaeB`\x82"
+    # 2. Minimal valid 320x180 PNG file
+    import base64
+
+    png_base64 = (
+        "iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAAACXBIWXMAAA9hAAAPYQGoP6dpAAAAvklEQVR4nO3BMQEAAADCoPVPbQwfo"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4GOj0gABFJKdrgAAAABJRU5ErkJggg=="
     )
     with (bg_dir / "room_test.png").open("wb") as f:
-        f.write(png_bytes)
+        f.write(base64.b64decode(png_base64))
 
-    # 3. assets/data/scenes/room_test.yaml
+    # 3. assets/data/scenes/room_test.yaml conforming to SceneModel
     scene_data = {
         "id": "room_test",
         "name": "Test Room",
-        "background": "assets/backgrounds/room_test.png",
-        "walkbox": [
-            [10.0, 10.0],
-            [100.0, 10.0],
-            [100.0, 100.0],
-            [10.0, 100.0],
-        ],
+        "scenery": {
+            "background_image": "assets/backgrounds/room_test.png",
+            "foreground_image": None,
+            "drawings": [],
+        },
+        "player": {
+            "start_point": [50.0, 50.0],
+            "walkbox": [
+                [10.0, 10.0],
+                [100.0, 10.0],
+                [100.0, 100.0],
+                [10.0, 100.0],
+            ],
+            "initial_action": "wait",
+        },
         "hotspots": [
             {
                 "id": "door_1",

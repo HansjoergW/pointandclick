@@ -17,6 +17,7 @@ VALID_TYPES = {
     "requirement",
     "task",
     "userguide",
+    "usecase",
     "general",
 }
 

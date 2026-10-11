@@ -46,6 +46,29 @@ def get_demo_game_python() -> str:
     return sys.executable
 
 
+def should_run_designer_e2e() -> bool:
+    """Determine whether pacdesigner E2E tests should be executed."""
+    if "--e2e" in sys.argv:
+        return True
+
+    # Check git status for changes in src/pacdesigner or tests/functional/e2e/pacdesigner
+    try:
+        res = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=".",
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        for line in res.stdout.splitlines():
+            path_str = line[3:].strip()
+            if "src/pacdesigner" in path_str or "tests/functional/e2e" in path_str:
+                return True
+    except Exception:
+        pass
+    return False
+
+
 LOG_FILE_PATH = Path("build") / "qa_last_run.log"
 
 
@@ -554,6 +577,23 @@ def main() -> None:
                 ),
             ]
         )
+
+        # E2E Tests (Executed when --e2e is requested or pacdesigner files are modified)
+        if should_run_designer_e2e() and Path("tests/functional/e2e/pacdesigner").exists():
+            checks.append(
+                (
+                    "Pytest E2E (Scene Designer)",
+                    [
+                        sys.executable,
+                        "-m",
+                        "pytest",
+                        "tests/functional/e2e/pacdesigner/",
+                        "-v",
+                        "--tb=short",
+                    ],
+                    ".",
+                )
+            )
 
         # Script Tests (Executed when tests/scripts/ exists)
         if Path("tests/scripts").exists() and any(Path("tests/scripts").glob("test_*.py")):
