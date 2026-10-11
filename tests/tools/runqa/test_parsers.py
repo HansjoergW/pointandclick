@@ -1,7 +1,7 @@
-"""Unit tests for run_qa.py output parsers, CheckResult data model, and runner flags."""
+"""Unit tests for tools.runqa output parsers and CheckResult data model."""
 
-from run_qa import (
-    CheckResult,
+from tools.runqa.models import CheckResult
+from tools.runqa.parsers import (
     parse_coverage_output,
     parse_pyright_output,
     parse_pytest_compliance_output,
@@ -137,7 +137,6 @@ def test_parse_coverage_output_below_threshold() -> None:
     assert "Required test coverage of 90% not reached" in diagnostics
     assert "src/pacframework/core/bad.py" in diagnostics
     assert "70%" in diagnostics
-    # Passing file (95%) should not clutter the failure diagnostic
     assert "src/pacframework/core/scene.py" not in diagnostics
 
 
@@ -165,7 +164,6 @@ def test_parse_pytest_compliance_output_extracts_rules_and_actions() -> None:
     assert "[CDE-PYT-016] src/pacframework/core/scene.py:42 in 'render'" in diagnostics
     assert "Problem: Public function/method has no docstring." in diagnostics
     assert "Fix: Add a Google-style docstring" in diagnostics
-    # Internal assertion frame shouldn't be dumped
     assert "assert not all_violations" not in diagnostics
     assert "FAILED tests/compliance/code/test_docstring_completeness.py" in diagnostics
 

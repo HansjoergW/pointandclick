@@ -1,0 +1,78 @@
+"""Command-line interface and execution entrypoint for QA runner."""
+
+import sys
+import time
+
+from tools.runqa.logging import LOG_FILE_PATH, append_to_raw_log
+from tools.runqa.models import CheckResult
+from tools.runqa.prechecks import (
+    auto_format_codebase,
+    auto_update_code_index,
+    auto_update_module_map,
+    auto_update_test_index,
+    run_quiet_prechecks,
+)
+from tools.runqa.reporter import SEPARATOR, format_json_report, print_summary_table
+from tools.runqa.runner import build_check_suite, get_demo_game_python, run_check
+
+
+def main(args: list[str] | None = None) -> None:
+    """Run all QA checks and print a summary.
+
+    Args:
+        args: Command-line arguments list (defaults to sys.argv[1:]).
+    """
+    argv = sys.argv[1:] if args is None else args
+    start_time = time.time()
+    is_preflight = "--preflight" in argv or "--fast" in argv
+    is_verbose = "--verbose" in argv or "-v" in argv
+    is_json = "--json" in argv
+
+    # Initialize log file
+    timestamp_str = time.strftime("%Y-%m-%d %H:%M:%S")
+    mode_str = "PRE-FLIGHT STATIC CHECK" if is_preflight else "FULL QA CHECK"
+    append_to_raw_log(content=f"QA Run Started: {timestamp_str} | Mode: {mode_str}\n", mode="w")
+
+    demo_python = get_demo_game_python()
+
+    # Pre-checks: formatting & index updates
+    if "--check-only" not in argv:
+        if is_verbose:
+            auto_format_codebase(separator=SEPARATOR, demo_python=demo_python)
+            auto_update_code_index(separator=SEPARATOR)
+            auto_update_test_index(separator=SEPARATOR)
+            auto_update_module_map(separator=SEPARATOR)
+        else:
+            run_quiet_prechecks(demo_python=demo_python)
+
+    if not is_json:
+        print(f"\n{SEPARATOR}")
+        print(f"  Point & Click Adventure — {mode_str}")
+        print(SEPARATOR)
+
+    checks = build_check_suite(is_preflight=is_preflight, demo_python=demo_python)
+
+    results: list[CheckResult] = []
+    for name, command, cwd in checks:
+        results.append(run_check(name=name, command=command, cwd=cwd, verbose=is_verbose, separator=SEPARATOR))
+
+    elapsed = time.time() - start_time
+    all_passed = all(res.passed for res in results)
+
+    if is_json:
+        payload = format_json_report(
+            all_passed=all_passed,
+            elapsed_seconds=elapsed,
+            log_file_path=LOG_FILE_PATH,
+            results=results,
+        )
+        print(payload)
+        sys.exit(0 if all_passed else 1)
+
+    print_summary_table(
+        results=results,
+        elapsed_seconds=elapsed,
+        log_file_path=LOG_FILE_PATH,
+        is_preflight=is_preflight,
+    )
+    sys.exit(0 if all_passed else 1)

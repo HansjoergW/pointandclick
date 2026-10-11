@@ -385,7 +385,7 @@ tests/functional/unit/scripts/test_script.py  # VIOLATION
 ---
 
 ## CDE-TST-013 Root Test Directory Whitelist
-**Description:** The root `tests/` directory must contain ONLY the following designated subdirectories: `compliance/`, `functional/`, `scripts/`, `skills/`, `support/` (and the pytest root configuration `conftest.py` / `__pycache__`). `support/` is reserved exclusively for the canonical cross-category path module (`paths.py`, see `CDE-TST-014`); no fixtures, helpers, resources, component directories (`designer/`), or loose files are permitted in `tests/` root.
+**Description:** The root `tests/` directory must contain ONLY the following designated subdirectories: `compliance/`, `functional/`, `scripts/`, `skills/`, `support/`, `tools/` (and the pytest root configuration `conftest.py` / `__pycache__`). `support/` is reserved exclusively for the canonical cross-category path module (`paths.py`, see `CDE-TST-014`); no fixtures, helpers, resources, component directories (`designer/`), or loose files are permitted in `tests/` root.
 
 ### Examples
 #### Good
@@ -397,6 +397,7 @@ tests/functional/
 tests/scripts/
 tests/skills/
 tests/support/paths.py
+tests/tools/
 tests/conftest.py
 ```
 
@@ -413,7 +414,7 @@ tests/resources/  # VIOLATION: belongs under tests/functional/support/
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-TST-013-C-01 | Verify that only approved whitelisted directories (`compliance`, `functional`, `scripts`, `skills`, `support`) exist directly under `tests/`. | Test | `tests/compliance/code/test_test_structure.py::test_root_test_directory_whitelist` |
+| CDE-TST-013-C-01 | Verify that only approved whitelisted directories (`compliance`, `functional`, `scripts`, `skills`, `support`, `tools`) exist directly under `tests/`. | Test | `tests/compliance/code/test_test_structure.py::test_root_test_directory_whitelist` |
 
 ---
 

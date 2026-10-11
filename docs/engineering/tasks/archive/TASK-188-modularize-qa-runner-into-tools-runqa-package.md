@@ -2,7 +2,7 @@
 id: TASK-188
 title: modularize-qa-runner-into-tools-runqa-package
 type: task
-status: planned
+status: COMPLETED
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-188: Refactor and modularize monolithic run_qa.py into a decoupled tools/runqa package and introduce tests/tools/ test category with updated test structure guidelines."
 tags: [task, harness_optimization, qa_runner, modularization, tools, test_structure]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, qa_runner, modularization, tools, test_struct
 # TASK-188: Modularize QA Runner into `tools/runqa` Package & Introduce `tests/tools/`
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None (Internal developer harness optimization)
@@ -19,7 +19,7 @@ tags: [task, harness_optimization, qa_runner, modularization, tools, test_struct
   - ADR (Architecture Decision Record): None
   - Active Guidelines: [docs/engineering/guidelines/code/test_structure_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/test_structure_guideline.md)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `6aae51bf-6e47-4ea4-becd-1fb402fe925a`
+  - **Conversation ID:** `c0d98a39-fa9e-4c96-989f-1795a8416387`
   - **Design & Thought Log:** [TASK-188-thoughts.md](../../../scratch/TASK-188-thoughts.md)
   - **Execution Logs Archive:** [TASK-188-logs.zip](./TASK-188-logs.zip)
 
@@ -139,52 +139,100 @@ The current root verification script `run_qa.py` has grown into a monolithic 677
 ### 2. Implementation Checklist & Files Changed
 
 #### Documentation & Guideline Changes
-- [ ] **Guidelines & Compliance**
+- [x] **Guidelines & Compliance**
   - [MODIFY] `docs/engineering/guidelines/code/test_structure_guideline.md`
   - [MODIFY] `tests/compliance/code/test_test_structure.py`
 
 #### Source Code Changes
-- [ ] **Component: QA Runner Tooling (`tools/runqa`)**
-  - [NEW] `tools/runqa/__init__.py`
-  - [NEW] `tools/runqa/models.py`
-  - [NEW] `tools/runqa/logging.py`
-  - [NEW] `tools/runqa/parsers.py`
-  - [NEW] `tools/runqa/prechecks.py`
-  - [NEW] `tools/runqa/runner.py`
-  - [NEW] `tools/runqa/reporter.py`
-  - [NEW] `tools/runqa/cli.py`
-  - [MODIFY] `run_qa.py`
-  - [MODIFY] `pyproject.toml`
+- [x] **Component: QA Runner Tooling (`tools/runqa`)**
+  - [x] `tools/runqa/__init__.py`
+  - [x] `tools/runqa/models.py`
+  - [x] `tools/runqa/logging.py`
+  - [x] `tools/runqa/parsers.py`
+  - [x] `tools/runqa/prechecks.py`
+  - [x] `tools/runqa/runner.py`
+  - [x] `tools/runqa/reporter.py`
+  - [x] `tools/runqa/cli.py`
+  - [x] `run_qa.py`
+  - [x] `pyproject.toml`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests (`tests/tools/runqa`)**
-  - [NEW] `tests/tools/runqa/__init__.py`
-  - [NEW] `tests/tools/runqa/test_parsers.py`
-  - [NEW] `tests/tools/runqa/test_runner.py`
-  - [NEW] `tests/tools/runqa/test_cli.py`
-  - [DELETE] `tests/scripts/test_run_qa.py`
+- [x] **Unit Tests (`tests/tools/runqa`)**
+  - [x] `tests/tools/runqa/__init__.py`
+  - [x] `tests/tools/runqa/test_parsers.py`
+  - [x] `tests/tools/runqa/test_runner.py`
+  - [x] `tests/tools/runqa/test_cli.py`
+  - [x] `tests/scripts/test_run_qa.py` (Deleted, migrated to tests/tools/runqa/)
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 (Guideline & Compliance Update):**
+  - Updated `CDE-TST-013` in `docs/engineering/guidelines/code/test_structure_guideline.md` to authorize `tools/` as a valid root test directory category alongside `compliance`, `functional`, `scripts`, `skills`, and `support`.
+  - Updated `test_root_test_directory_whitelist` in `tests/compliance/code/test_test_structure.py` to include `"tools"`.
+  - Targeted pytest (`test_root_test_directory_whitelist`) and preflight static checks passed cleanly.
+- **WP2 (Create tools.runqa Core Models, Logging, and Parsers):**
+  - Created `tools/runqa/models.py` with keyword-only `CheckResult` dataclass.
+  - Created `tools/runqa/logging.py` with `LOG_FILE_PATH` and `append_to_raw_log`.
+  - Created `tools/runqa/parsers.py` extracting `parse_ruff_output`, `parse_pyright_output`, `parse_pytest_functional_output`, `parse_pytest_compliance_output`, `parse_coverage_output`, and `parse_pytest_output`.
+  - Created `tools/runqa/__init__.py` exporting core models and parser routines.
+  - Created `tests/tools/runqa/__init__.py` and `tests/tools/runqa/test_parsers.py`.
+  - All 11 unit tests in `tests/tools/runqa/test_parsers.py` and preflight static checks passed with 0 errors.
+- **WP3 (Extract Pre-checks, Runner, Reporter, and CLI):**
+  - Created `tools/runqa/prechecks.py` for auto-formatting and index synchronization routines.
+  - Created `tools/runqa/runner.py` with process execution (`run_check`), `get_demo_game_python`, and check suite construction.
+  - Created `tools/runqa/reporter.py` with terminal summary rendering and JSON export formatting.
+  - Created `tools/runqa/cli.py` with argument dispatching and CLI entry point `main`.
+  - Added unit test suites `tests/tools/runqa/test_runner.py` and `tests/tools/runqa/test_cli.py`.
+  - All 23 unit tests across `tests/tools/runqa/` and preflight static checks passed with 0 errors.
+- **WP4 (Streamline run_qa.py, Config Updates, Clean Legacy Tests & Full QA Gate):**
+  - Reduced `run_qa.py` from 717 LOC to a 34 LOC thin CLI shim forwarding to `tools.runqa.cli:main`.
+  - Deleted obsolete `tests/scripts/test_run_qa.py`.
+  - Added `"tools"` to `tool.ruff.lint.isort.known-first-party` in `pyproject.toml`.
+  - Updated `ARC-LAY-002-C-02` in `docs/engineering/guidelines/architecture/layers_module_guideline.md` and `test_framework_tests_do_not_reference_demo_game` in `tests/compliance/architecture/test_layers_cleanliness.py` to exempt repository-level orchestration tooling tests under `tests/tools/`.
+  - Ran full QA verification suite (`poetry run python run_qa.py`): 100% checks passed across framework and demo_game.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Guideline Compliance:** `poetry run pytest tests/compliance/code/test_test_structure.py`
-- [ ] **Unit Tests:** `poetry run pytest tests/tools/runqa/`
-- [ ] **Static Code Analysis (Preflight):** `poetry run python run_qa.py --preflight`
-- [ ] **Full Monolithic QA Gate:** `poetry run python run_qa.py`
+- [x] **Guideline Compliance:** `poetry run pytest tests/compliance/code/test_test_structure.py`
+- [x] **Unit Tests:** `poetry run pytest tests/tools/runqa/`
+- [x] **Static Code Analysis (Preflight):** `poetry run python run_qa.py --preflight`
+- [x] **Full Monolithic QA Gate:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets threshold requirements (90%+).
-- [ ] All modules under `tools/runqa/` and test files under `tests/tools/` strictly remain $\le 400$ LOC.
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets threshold requirements (90%+).
+- [x] All modules under `tools/runqa/` and test files under `tests/tools/` strictly remain $\le 400$ LOC.
 
 ### 3. Test & Verification Output
-```bash
-# Terminal output of the successful verification run
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (95.72s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
@@ -192,21 +240,37 @@ The current root verification script `run_qa.py` has grown into a monolithic 677
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:**
-- **Tool Distribution:**
-- **Code Churn:**
+- **User Turns / Agent Steps:** 7 user turns / 153 agent steps
+- **Phases (Tools & Turns):** Prep: 30 tools (4 user turns) | Impl: 109 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 9 calls (before first code edit) | Prep Orient: 30 calls
+- **Total Tool Invocations:** 139
+- **Top Tools:** `run_command`: 53 (38.1%), `view_file`: 44 (31.7%), `write_to_file`: 14 (10.1%), `replace_file_content`: 13 (9.4%), `manage_task`: 9 (6.5%)
+- **Code Churn:** +852 / -203 lines (Net: +649, Total: 1055 across 20 files)
+- **Read-to-Write Ratio:** 2.30 | **AST-to-View Ratio:** 0.11 | **Targeted Inspection Ratio:** 0.11
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:**
-- **Inspection Loops:**
+- **Inspection Hotspots (>=4 views):**
+  - `run_qa.py` (10 views): `c:/ieu/projects/pointAndClick/run_qa.py`
+  - `pyproject.toml` (6 views): `c:/ieu/projects/pointAndClick/pyproject.toml`
+  - `TASK-188-modularize-qa-runner-into-tools-runqa-package.md` (5 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-188-modularize-qa-runner-into-tools-runqa-package.md`
+  - `test_structure_guideline.md` (4 views): `c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/test_structure_guideline.md`
+  - `test_layers_cleanliness.py` (4 views): `c:/ieu/projects/pointAndClick/tests/compliance/architecture/test_layers_cleanliness.py`
+  - `layers_module_guideline.md` (4 views): `c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/layers_module_guideline.md`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Frequent file inspection (10x on 'run_qa.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'TASK-188-modularize-qa-runner-into-tools-runqa-package.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'test_structure_guideline.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'test_layers_cleanliness.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'layers_module_guideline.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Extensive file inspections (44 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-188-logs.zip` and place it in the same directory as this file.
