@@ -1,0 +1,188 @@
+---
+id: TASK-191
+title: pacdesigner-e2e-testing-harness-and-foundation
+type: task
+status: ready_to_implement
+task_type: HARNESS_OPTIMIZATION
+description: "Task TASK-191: Establish pacdesigner End-to-End (E2E) testing concept, Use Case system with fixed categories, headless/headed execution harness with slowmo, test sandbox fixtures, DesignerAppDriver DSL abstraction, and implement the first reference E2E walkbox multi-vertex drag/undo test."
+tags: [task, harness_optimization, pacdesigner, e2e, testing, pytest-qt, usecases, undo]
+---
+
+# TASK-191: pacdesigner E2E Testing Harness and Foundation
+
+## metadata
+- **Status:** READY_TO_IMPLEMENT
+- **Task Type:** HARNESS_OPTIMIZATION
+- **References:** 
+  - Subsystem Specification: [docs/product/architecture/subsystems/scene_designer.md](../../../product/architecture/subsystems/scene_designer.md)
+  - E2E Concept Document: `docs/product/architecture/subsystems/scene_designer_e2e.md` (to be created in WP1)
+  - ADR: `docs/product/architecture/adr/ADR-011-designer-end-to-end-testing-framework.md` (to be created in WP1)
+  - Active Guidelines: [docs/engineering/guidelines/](../../../engineering/guidelines/)
+- **Traceability & History (For Analysis):**
+  - **Conversation ID:** `ad91d602-e166-4221-9c85-f781aa27428f`
+  - **Design & Thought Log:** [TASK-191-thoughts.md](../../../scratch/TASK-191-thoughts.md)
+  - **Execution Logs Archive:** [TASK-191-logs.zip](./TASK-191-logs.zip)
+
+## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
+- 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
+- 🔍 **AST- & Index-First Code Exploration:** Investigating, navigating, or inspecting symbol signatures, bodies, inheritance, and test mappings must strictly use AST inspection tools (`inspect-ast` / `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py`) and indices (`code_index.json`, `test_index.json`). Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited.
+- 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
+- 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
+
+---
+
+## I. WHAT (Definition & Scope)
+
+### 1. Goal
+Lay the foundational architecture, documentation, and tooling for End-to-End (E2E) testing of `pacdesigner`. This includes introducing a dedicated `docs/product/usecases/` catalog with fixed domain categories, a complete E2E concept document, an isolated sandbox test environment, headless/headed execution with configurable slow-motion (`--slowmo`), a Page Object / Driver abstraction (`DesignerAppDriver`), and a concrete reference E2E test verifying multi-vertex selection, dragging, and undo/redo (`UC-DSN-001`).
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] AC-1: A dedicated E2E architecture concept document is established at `docs/product/architecture/subsystems/scene_designer_e2e.md` defining the PySide6/`pytest-qt` architecture, headless vs headed execution, driver pattern, sandbox lifecycle, and the 4 E2E QA pillars (modal interception, dynamic viewport mapping, event queue pumping, offscreen failure capture).
+- [ ] AC-2: An Architectural Decision Record is created at `docs/product/architecture/adr/ADR-011-designer-end-to-end-testing-framework.md` documenting decisions around framework selection (`pytest-qt` vs external automation) and execution modes.
+- [ ] AC-3: A dedicated directory `docs/product/usecases/` is established with `usecase_template.md` containing frontmatter metadata with an enumerated `category` field (`PROJECT_AND_SCENE_LIFECYCLE`, `SCENE_HIERARCHY_TREE`, `CANVAS_GEOMETRY_AND_TOOLS`, `ENTITY_AND_HOTSPOT_AUTHORING`, `INSPECTOR_AND_PROPERTIES`, `UNDO_REDO_COMMANDS`, `SIMULATION_AND_PREVIEW`) and an Action-State DSL table.
+- [ ] AC-4: The first concrete Use Case `docs/product/usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md` is authored under category `CANVAS_GEOMETRY_AND_TOOLS`.
+- [ ] AC-5: `tests/functional/e2e/pacdesigner/conftest.py` implements pytest options (`--designer-headed`, `--slowmo`) and fixtures (`designer_sandbox`, `designer_app`, `designer_driver`).
+- [ ] AC-6: `DesignerAppDriver` in `tests/functional/e2e/pacdesigner/support/designer_driver.py` provides high-level semantic actions (`select_tool`, `select_vertices`, `drag_selection`, `undo`, `redo`, `get_walkbox_coordinates`) cleanly wrapping `qtbot` and `QTest`.
+- [ ] AC-7: A reference E2E test in `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py` executes `UC-DSN-001` (selecting multiple walkbox vertices, dragging them together, committing on mouse release, verifying geometry update, and executing undo/redo).
+- [ ] AC-8: The QA runner `run_qa.py` supports running E2E tests via an explicit flag (`--e2e`) and conditionally executes them when changes in `src/pacdesigner/` or `tests/functional/e2e/pacdesigner/` are detected.
+- [ ] AC-9 (Modal Dialog Interception): `DesignerAppDriver` provides deterministic interception/mocking for modal file pickers (`QFileDialog`) and message boxes (`QMessageBox`) preventing headless event loop deadlocks (`LL-IMP-003`).
+- [ ] AC-10 (Dynamic Scene-to-Viewport Coordinate Mapping): All canvas interactions in `DesignerAppDriver` compute click coordinates dynamically via `canvas_view.mapFromScene(handle.scenePos())` rather than hardcoded pixel offsets, ensuring resilience against zoom, pan, and DPI scaling.
+- [ ] AC-11 (Event Queue Pumping): Drag gestures in `DesignerAppDriver` explicitly process the Qt event queue between `mousePress`, `mouseMove`, and `mouseRelease` ensuring reliable gesture commitment.
+- [ ] AC-12 (Offscreen Failure Capture): A pytest hook in `tests/functional/e2e/pacdesigner/conftest.py` automatically captures an offscreen PNG screenshot of `MainWindow` to `build/e2e_failures/<test_name>.png` whenever an E2E test fails.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+- **Use Case System & Directory Layout:**
+  - `docs/product/usecases/`: Central catalog for all end-to-end user workflows.
+  - `usecase_template.md`: Enforces mandatory frontmatter:
+    - `id`: e.g. `UC-DSN-001`
+    - `title`: Human-readable summary
+    - `type`: `usecase`
+    - `status`: `draft` | `approved`
+    - `subsystem`: `pacdesigner`
+    - `category`: Strictly one of the 7 fixed categories:
+      1. `PROJECT_AND_SCENE_LIFECYCLE`
+      2. `SCENE_HIERARCHY_TREE`
+      3. `CANVAS_GEOMETRY_AND_TOOLS`
+      4. `ENTITY_AND_HOTSPOT_AUTHORING`
+      5. `INSPECTOR_AND_PROPERTIES`
+      6. `UNDO_REDO_COMMANDS`
+      7. `SIMULATION_AND_PREVIEW`
+    - `traceability`: Mapping to `test_file` and `test_marker`.
+- **E2E Driver Pattern (`DesignerAppDriver`):**
+  - Lives in `tests/functional/e2e/pacdesigner/support/designer_driver.py`.
+  - Implements the Page Object / Facade pattern over `MainWindow`, `SceneCanvasView`, `SceneGraphicsScene`, `DocumentContext`, and `QUndoStack`.
+  - Coordinates user interactions using `QTest.mouseClick`, `QTest.mousePress`, `QTest.mouseMove`, `QTest.mouseRelease`, and `QTest.keyClicks`.
+  - **Dynamic Viewport Mapping:** Maps handle items to viewport points via `view.mapFromScene(item.scenePos())` to withstand pan, zoom, and display scaling.
+  - **Event Queue Pumping:** Calls `qtbot.wait(10)` or `QApplication.processEvents()` between discrete drag steps.
+  - **Modal Interception:** Injects non-blocking mocks/adapters for `QFileDialog` and `QMessageBox` during tests.
+  - Injects configurable delays (`slowmo`) when running in headed mode so visual progress is human-observable.
+- **Pytest Configuration & Fixtures:**
+  - `conftest.py` adds CLI options:
+    - `--designer-headed`: Runs with a visible window without setting `QT_QPA_PLATFORM=offscreen`.
+    - `--slowmo`: Milliseconds delay (e.g. `100`) between driver actions.
+  - `pytest_runtest_makereport` hook: Detects failures and writes `widget.grab().save("build/e2e_failures/<test_name>.png")`.
+  - `designer_sandbox(tmp_path)`: Creates an isolated temporary project with synthetic background assets and a baseline `room_test.yaml`.
+  - `designer_app(qapp, designer_sandbox, request)`: Launches `MainWindow` connected to the sandbox project.
+  - `designer_driver(designer_app, qtbot, request)`: Instantiates the high-level `DesignerAppDriver`.
+- **Target Files & Work Packages:**
+  - **WP1: Documentation, Concept, ADR & Use Case Catalog**
+    - Concept: `docs/product/architecture/subsystems/scene_designer_e2e.md` (defining architecture, execution modes, and the 4 QA pillars)
+    - ADR: `docs/product/architecture/adr/ADR-011-designer-end-to-end-testing-framework.md`
+    - Template: `docs/product/usecases/usecase_template.md`
+    - Concrete Use Case: `docs/product/usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md`
+    - Gate: Review markdown documents.
+  - **WP2: E2E Test Infrastructure, Sandbox Fixtures & Driver**
+    - Fixtures & CLI options & Failure Screenshot Hook: `tests/functional/e2e/pacdesigner/conftest.py`
+    - High-Level Driver: `tests/functional/e2e/pacdesigner/support/designer_driver.py`
+    - Synthetic Data: `tests/functional/support/fixtures/designer_fixtures.py`
+    - Gate: Targeted pytest on harness initialization.
+  - **WP3: Reference Walkbox E2E Test & QA Integration**
+    - Test Suite: `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py`
+    - QA Runner: `run_qa.py` (support `--e2e` flag and change-based conditional trigger)
+    - Gate: `poetry run pytest tests/functional/e2e/pacdesigner/` + `poetry run python run_qa.py --preflight` -> Full QA gate.
+
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>200 LOC: Decompose upfront) |
+  | :--- | :--- | :--- | :--- | :--- |
+  | `docs/product/architecture/subsystems/scene_designer_e2e.md` | Doc | 0 | ~220 | New document |
+  | `docs/product/architecture/adr/ADR-011-designer-end-to-end-testing-framework.md` | Doc | 0 | ~100 | New document |
+  | `docs/product/usecases/usecase_template.md` | Doc | 0 | ~60 | New template |
+  | `docs/product/usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md` | Doc | 0 | ~80 | New usecase |
+  | `tests/functional/e2e/pacdesigner/conftest.py` | Test Setup | 0 | ~110 | New test setup |
+  | `tests/functional/e2e/pacdesigner/support/designer_driver.py` | Test Support | 0 | ~220 | Decompose into focused helpers if >250 LOC |
+  | `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py` | Test | 0 | ~120 | New test suite (<200 LOC) |
+  | `run_qa.py` | Tool | 565 | ~35 | Surgical addition in QA runner (keep clean) |
+
+---
+
+## II. HOW (Implementation Log)
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked [Guidelines](../../../engineering/guidelines/).
+
+### 2. Implementation Checklist & Files Changed
+
+#### Documentation & Specifications
+- [ ] `docs/product/architecture/subsystems/scene_designer_e2e.md`
+- [ ] `docs/product/architecture/adr/ADR-011-designer-end-to-end-testing-framework.md`
+- [ ] `docs/product/usecases/usecase_template.md`
+- [ ] `docs/product/usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md`
+
+#### Test Code Changes (New & Modified Tests)
+- [ ] `tests/functional/e2e/pacdesigner/conftest.py`
+- [ ] `tests/functional/e2e/pacdesigner/support/designer_driver.py`
+- [ ] `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py`
+- [ ] `run_qa.py`
+
+### 3. Execution Log / Notes
+*(To be populated during implementation)*
+
+---
+
+## III. QA (Validation & Quality Gate)
+
+### 1. Automated Verification
+- [ ] **E2E Tests:** `poetry run pytest tests/functional/e2e/ -v`
+- [ ] **Targeted Preflight:** `poetry run python run_qa.py --preflight`
+- [ ] **Static Code Analysis & Full QA Gate:** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] Layer boundaries are respected.
+- [ ] All Python test modules strictly remain $\le 400$ lines (`CDE-TST-011`).
+- [ ] Test coverage meets the threshold requirements ($\ge 90\%$).
+
+### 3. Test & Verification Output
+```bash
+# Output of QA verification runs will be recorded here
+```
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+
+### 1. Quantitative Metrics
+- **Turns & Steps:** [Turns / Tool Calls]
+- **Tool Distribution:** [Tool Percentages]
+- **Code Churn:** [Lines added/deleted/net]
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Hotspots:** [Files inspected >= 4 times]
+- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+
+### 3. Detected Recurrences & Lessons Evaluated
+- None
+
+### 4. Actionable Lessons Learned for Repository
+- None
+
+---
+
+## V. Post-Implementation & Archiving
+- [ ] Zip the conversation log folder to `TASK-191-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
