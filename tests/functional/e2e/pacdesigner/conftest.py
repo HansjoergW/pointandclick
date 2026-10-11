@@ -1,0 +1,106 @@
+"""Pytest fixtures and configuration for pacdesigner End-to-End (E2E) tests."""
+
+import os
+from collections.abc import Generator
+from pathlib import Path
+
+import pytest
+from PySide6.QtWidgets import QApplication
+from tests.functional.e2e.pacdesigner.support.designer_driver import DesignerAppDriver
+
+from pacdesigner.app.main_window import MainWindow
+from pacdesigner.state.document_context import DocumentContext
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    """Register CLI options for pacdesigner E2E testing."""
+    group = parser.getgroup("pacdesigner-e2e")
+    group.addoption(
+        "--designer-headed",
+        action="store_true",
+        default=False,
+        help="Run pacdesigner E2E tests with a visible desktop window instead of offscreen mode.",
+    )
+    group.addoption(
+        "--slowmo",
+        action="store",
+        type=int,
+        default=0,
+        help="Pacing delay in milliseconds between E2E user actions (useful with --designer-headed).",
+    )
+
+
+@pytest.fixture(scope="session")
+def qapp(request: pytest.FixtureRequest) -> QApplication:
+    """Initialize or reuse QApplication for E2E tests.
+
+    Enforces offscreen platform by default unless --designer-headed is explicitly supplied.
+    """
+    is_headed = request.config.getoption("--designer-headed", default=False)
+    if not is_headed:
+        os.environ["QT_QPA_PLATFORM"] = "offscreen"
+
+    app = QApplication.instance()
+    if isinstance(app, QApplication):
+        return app
+    return QApplication([])
+
+
+@pytest.fixture
+def designer_app(
+    qapp: QApplication,
+    designer_sandbox: Path,
+    request: pytest.FixtureRequest,
+) -> Generator[MainWindow, None, None]:
+    """Launch a MainWindow instance connected to the synthetic sandbox project."""
+    is_headed = request.config.getoption("--designer-headed", default=False)
+
+    context = DocumentContext()
+    window = MainWindow(context=context)
+
+    # Open sandbox project and load room_test.yaml
+    scene_file = designer_sandbox / "assets" / "data" / "scenes" / "room_test.yaml"
+    context.open_project(project_path=str(designer_sandbox))
+    context.load_scene(path=str(scene_file))
+
+    if is_headed:
+        window.show()
+        window.raise_()
+
+    yield window
+
+    window.close()
+
+
+@pytest.fixture
+def designer_driver(
+    designer_app: MainWindow,
+    qtbot: object,
+    request: pytest.FixtureRequest,
+) -> DesignerAppDriver:
+    """Create a DesignerAppDriver wrapping MainWindow and qtbot."""
+    raw_slowmo = request.config.getoption("--slowmo", default=0)
+    slowmo_ms = int(raw_slowmo) if raw_slowmo is not None else 0
+    from pytestqt.qtbot import QtBot
+
+    assert isinstance(qtbot, QtBot)
+    return DesignerAppDriver(
+        window=designer_app,
+        qtbot=qtbot,
+        slowmo_ms=slowmo_ms,
+    )
+
+
+@pytest.hookimpl(tryfirst=True, hookwrapper=True)
+def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo) -> Generator[None, None, None]:
+    """Capture offscreen PNG screenshot of MainWindow upon E2E test failure."""
+    outcome = yield
+    report = outcome.get_result()
+
+    if report.when == "call" and report.failed and "designer_app" in item.funcargs:
+        window = item.funcargs["designer_app"]
+        if isinstance(window, MainWindow):
+            failure_dir = Path("build") / "e2e_failures"
+            failure_dir.mkdir(parents=True, exist_ok=True)
+            screenshot_path = failure_dir / f"{item.name}.png"
+            window.grab().save(str(screenshot_path))

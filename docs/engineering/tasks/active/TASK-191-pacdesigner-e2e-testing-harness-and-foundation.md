@@ -134,8 +134,9 @@ Lay the foundational architecture, documentation, and tooling for End-to-End (E2
 - [x] `docs/product/usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] `tests/functional/e2e/pacdesigner/conftest.py`
-- [ ] `tests/functional/e2e/pacdesigner/support/designer_driver.py`
+- [x] `tests/functional/e2e/pacdesigner/conftest.py`
+- [x] `tests/functional/e2e/pacdesigner/support/sandbox_fixture.py`
+- [x] `tests/functional/e2e/pacdesigner/support/designer_driver.py`
 - [ ] `tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py`
 - [ ] `run_qa.py`
 
@@ -145,7 +146,12 @@ Lay the foundational architecture, documentation, and tooling for End-to-End (E2
   - Authored `docs/product/architecture/adr/ADR-011-designer-end-to-end-testing-framework.md` articulating rationale for native `pytest-qt` + Action-State DSL Driver.
   - Authored `docs/product/usecases/usecase_template.md` with the 7 fixed domain categories and declarative Action-State DSL format.
   - Authored `docs/product/usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md` detailing walkbox multi-vertex drag and reversible undo.
-  - Preflight checks passed cleanly (`18.71s`). Ready for WP1 commit.
+  - Preflight checks passed cleanly (`18.71s`). Committed in `6dae318`.
+- **WP2 Completed:**
+  - Implemented `designer_sandbox` fixture creating isolated test project with valid background texture and `room_test.yaml`.
+  - Implemented `DesignerAppDriver` Page Object facade wrapping `QTest` with dynamic scene-to-viewport mapping, event queue pumping, and slow-motion pacing.
+  - Implemented `conftest.py` with `--designer-headed` and `--slowmo` CLI options, and offscreen failure screenshot capture hook.
+  - Preflight check passed cleanly (`18.00s`). Ready for WP2 commit.
 
 ---
 
