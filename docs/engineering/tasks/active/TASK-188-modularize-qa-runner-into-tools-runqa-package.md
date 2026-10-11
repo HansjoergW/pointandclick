@@ -2,7 +2,7 @@
 id: TASK-188
 title: modularize-qa-runner-into-tools-runqa-package
 type: task
-status: planned
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-188: Refactor and modularize monolithic run_qa.py into a decoupled tools/runqa package and introduce tests/tools/ test category with updated test structure guidelines."
 tags: [task, harness_optimization, qa_runner, modularization, tools, test_structure]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, qa_runner, modularization, tools, test_struct
 # TASK-188: Modularize QA Runner into `tools/runqa` Package & Introduce `tests/tools/`
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None (Internal developer harness optimization)
@@ -139,7 +139,7 @@ The current root verification script `run_qa.py` has grown into a monolithic 677
 ### 2. Implementation Checklist & Files Changed
 
 #### Documentation & Guideline Changes
-- [ ] **Guidelines & Compliance**
+- [x] **Guidelines & Compliance**
   - [MODIFY] `docs/engineering/guidelines/code/test_structure_guideline.md`
   - [MODIFY] `tests/compliance/code/test_test_structure.py`
 
@@ -165,7 +165,10 @@ The current root verification script `run_qa.py` has grown into a monolithic 677
   - [DELETE] `tests/scripts/test_run_qa.py`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 (Guideline & Compliance Update):**
+  - Updated `CDE-TST-013` in `docs/engineering/guidelines/code/test_structure_guideline.md` to authorize `tools/` as a valid root test directory category alongside `compliance`, `functional`, `scripts`, `skills`, and `support`.
+  - Updated `test_root_test_directory_whitelist` in `tests/compliance/code/test_test_structure.py` to include `"tools"`.
+  - Targeted pytest (`test_root_test_directory_whitelist`) and preflight static checks passed cleanly.
 
 ---
 
