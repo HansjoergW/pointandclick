@@ -199,6 +199,10 @@ arcade_and_framework = [
     "_on_moved", "_on_vertices_changed", "_on_committed", "_on_vertex_committed", "_on_polygon_committed"
 ]
 
+pytest_plugin = [
+    "getgroup", "addoption", "getoption", "from_parent", "compliance"
+]
+
 [tool.compliance.parameter_encapsulation]
 excluded_function_names = [
     "validate_before", "create_ground_obstacle", "on_mouse_press", "on_mouse_release",

@@ -1,4 +1,9 @@
-"""Game compliance suite verifying that pacframework pytest plugin auto-discovery is active."""
+"""Game compliance suite verifying that pacframework pytest plugin auto-discovery is active.
+
+Verifies plugin compliance checks coverage for:
+- DOC-AST-001-C-01: Asset catalog schema validation
+- CDE-INK-003-C-01: Ink story knot verification across scenes
+"""
 
 from pathlib import Path
 

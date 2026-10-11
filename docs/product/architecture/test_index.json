@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-11T13:27:36.524936+00:00",
+  "generated_at": "2026-10-11T13:41:55.348463+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -60,7 +60,7 @@
     "tests/compliance/architecture/test_layers_cleanliness.py": {
       "summary": "Compliance tests for framework root cleanliness and game isolation (ARC-LAY-001, ARC-LAY-002, ARC-LAY-003).",
       "category": "compliance",
-      "hash": "sha256:17916f4394f3fdda32bfca253a9bcecdec8ec3b56a8b22faab07eb5fae1013f5",
+      "hash": "sha256:f975235ba9f00b9de17f4278747959a8f4d165aa70eacfa8c464aa343021eedb",
       "compliance_rules": [
         "ARC-LAY-001-C-02",
         "ARC-LAY-002-C-01",

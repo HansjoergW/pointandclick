@@ -23,7 +23,11 @@ from pacframework.testing.validators_story import (
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
-    """Register command-line options and configuration ini options for pacframework testing."""
+    """Register command-line options and configuration ini options for pacframework testing.
+
+    Args:
+        parser: The pytest CLI command-line parser instance.
+    """
     group = parser.getgroup("pacframework", "PACFramework testing options")
     group.addoption(
         "--pac-game-root",
@@ -88,11 +92,23 @@ class PACComplianceItem(pytest.Item):
         excinfo: pytest.ExceptionInfo[BaseException],
         style: Any | None = None,
     ) -> str:
-        """Format test failure output."""
+        """Format test failure output.
+
+        Args:
+            excinfo: Exception information for the failure.
+            style: Optional traceback display style formatting.
+
+        Returns:
+            Formatted failure string with compliance ID context.
+        """
         return f"PAC Compliance [{self.compliance_id}] failed: {excinfo.value}"
 
     def reportinfo(self) -> tuple[Path, int, str]:
-        """Return reporting coordinates."""
+        """Return reporting coordinates.
+
+        Returns:
+            Tuple containing file path, line number offset, and human-readable test name.
+        """
         return self.path, 0, f"PAC Compliance: {self.name} [{self.compliance_id}]"
 
 
@@ -100,7 +116,11 @@ class PACComplianceFile(pytest.File):
     """Pytest file collector yielding standard PAC compliance test items."""
 
     def collect(self) -> list[pytest.Item]:
-        """Collect compliance test items for the game configuration."""
+        """Collect compliance test items for the game configuration.
+
+        Returns:
+            List of PACComplianceItem instances to be executed.
+        """
         game_root = self.path.parent.parent.parent if self.path.parent.name == "config" else self.path.parent
         config_path = self.path
 
@@ -199,7 +219,15 @@ class PACComplianceFile(pytest.File):
 
 
 def pytest_collect_file(file_path: Path, parent: pytest.Collector) -> pytest.Collector | None:
-    """Collect game_config.yaml or game_config.json as PACComplianceFile."""
+    """Collect game_config.yaml or game_config.json as PACComplianceFile.
+
+    Args:
+        file_path: Path of the candidate test/config file.
+        parent: The parent pytest collector node.
+
+    Returns:
+        PACComplianceFile collector instance if path matches game config, else None.
+    """
     if parent.config.getoption("--disable-pac-compliance", default=False):
         return None
 
@@ -218,7 +246,13 @@ def pytest_collect_file(file_path: Path, parent: pytest.Collector) -> pytest.Col
 
 
 def pytest_collection_modifyitems(session: pytest.Session, config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Automatically ensure PAC compliance items are collected when running tests for a PAC game."""
+    """Automatically ensure PAC compliance items are collected when running tests for a PAC game.
+
+    Args:
+        session: The active pytest test session.
+        config: The pytest configuration object.
+        items: The list of currently collected test items.
+    """
     if config.getoption("--disable-pac-compliance", default=False):
         return
 
@@ -243,7 +277,14 @@ def pytest_collection_modifyitems(session: pytest.Session, config: pytest.Config
 
 @pytest.fixture
 def pac_game_root(request: pytest.FixtureRequest) -> Path:
-    """Fixture resolving the root directory of the tested PAC game."""
+    """Fixture resolving the root directory of the tested PAC game.
+
+    Args:
+        request: The active pytest fixture request.
+
+    Returns:
+        Absolute Path to the resolved PAC game project root.
+    """
     explicit = request.config.getoption("--pac-game-root", default=None)
     if explicit:
         return Path(explicit).resolve()
@@ -257,7 +298,17 @@ def pac_game_root(request: pytest.FixtureRequest) -> Path:
 
 @pytest.fixture
 def pac_game_config(pac_game_root: Path) -> PACGameConfig:
-    """Fixture loading the PACGameConfig instance for the current game root."""
+    """Fixture loading the PACGameConfig instance for the current game root.
+
+    Args:
+        pac_game_root: The root directory of the PAC game.
+
+    Returns:
+        The validated PACGameConfig instance.
+
+    Raises:
+        FileNotFoundError: If no game configuration file exists in the game root.
+    """
     config_file = _resolve_game_config_file(game_root=pac_game_root)
     if config_file is None:
         msg = f"No game_config file found in game root: {pac_game_root}"
