@@ -2,7 +2,7 @@
 id: TASK-191
 title: pacdesigner-e2e-testing-harness-and-foundation
 type: task
-status: in_progress
+status: COMPLETED
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-191: Establish pacdesigner End-to-End (E2E) testing concept, Use Case system with fixed categories, headless/headed execution harness with slowmo, test sandbox fixtures, DesignerAppDriver DSL abstraction, and implement the first reference E2E walkbox multi-vertex drag/undo test."
 tags: [task, harness_optimization, pacdesigner, e2e, testing, pytest-qt, usecases, undo]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, pacdesigner, e2e, testing, pytest-qt, usecase
 # TASK-191: pacdesigner E2E Testing Harness and Foundation
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Subsystem Specification: [docs/product/architecture/subsystems/scene_designer.md](../../../product/architecture/subsystems/scene_designer.md)
@@ -247,7 +247,9 @@ Lay the foundational architecture, documentation, and tooling for End-to-End (E2
 - None
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Sub-Pixel Viewport Quantization in E2E Assertions (`CDE-E2E-005`):** Interactive mouse dragging (`QTest.mouseMove`) operates on integer viewport pixels. When the canvas is scaled/zoomed, discrete pixel steps translate fractionally to scene/game coordinates, causing small sub-pixel differences (~0.6 px). E2E assertions must account for this by allowing a realistic quantization tolerance ($\le 1.0\text{ px}$) rather than exact `< 1e-3` checks.
+- **Viewport Visibility on Scene Loading:** Loading a scene in code (`context.load_scene`) populates models and graphic items, but the canvas view must trigger `zoom_to_fit()` upon `scene_loaded` to guarantee all items are scaled into view without white canvas borders.
+- **Pytest Output Capture & Slow-Mo Pacing:** Pytest captures `stdout`/`stderr` by default unless `-s` is passed. To make `--slowmo` informative when executed from standard terminals, drivers should use `capsys.disabled()` or write to unbuffered streams to show real-time progress.
 
 ---
 
