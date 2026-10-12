@@ -44,11 +44,26 @@ graph TD
 - **Phase 2 (Subprocess Game Preview):**
   - 1-Click Game Preview (`F5` / Play button) launching the actual game in a child process with temporary scene overrides.
   - State injection setup (initial Ink flags, inventory items).
-- **Phase 3 (In-Canvas Live Animation, Trajectory Preview & Z-Order Parity):**
-  - Live in-editor preview of character and animated scenery movement directly in the 2D canvas without launching a separate process or switching modes.
-  - Entity-isolated playback (e.g. previewing a bat's elliptical flight path or a patrol walk sequence in a loop).
-  - Trajectory and path visualization (rendering movement curves, ellipse guides, or waypoint paths as vector gizmos).
-  - Shared domain z-sorting calculation ensuring 1:1 depth parity between `pacframework` rendering and `pacdesigner` canvas `zValue`.
+- **Phase 3 (In-Canvas Live Entity Animation, Trajectory Preview & Z-Order Parity):**
+  - **Phase 3.1: Static & Stationary Drawables (Rendering, Z-Pivot & Blocking Gizmos)**
+    - Render static scenery objects (`static_img_object`) and stationary animated sprites on the 2D canvas.
+    - Display Ground Pivot Gizmo (`ground_offset`, anchor crosshair at base $(x, y)$ determining Z-order).
+    - Display Blocking Area Gizmo (visual collision outline for `blocks_movement: true` / drawbox).
+    - Add, delete, and inspect static drawable properties in Inspector and Scene Hierarchy Tree.
+  - **Phase 3.2: Movement Trajectory Gizmo Registry & Visual Path Guides**
+    - Extensible `pacdesigner` Movement Gizmo Registry mapping movement controller types to canvas vector gizmos.
+    - Specialized gizmo for `patrol` movement (connected waypoint paths, loop/pingpong directional indicators).
+    - Specialized gizmo for `ellipse` movement (ground orbital ellipse, vertical flight offset stem for `render_y_offset`, drift bands).
+    - Draggable canvas gizmo handles for direct visual manipulation of center, radii, and waypoints.
+    - Safe fallback gizmo for custom/third-party movement patterns registered in engine `movement_registry`.
+  - **Phase 3.3: In-Canvas Live Animation & Entity-Isolated Playback**
+    - Transport control toolbar (Play, Pause, Reset, Speed/Scrub) driving `QGraphicsScene` via lightweight `QTimer`.
+    - Real-time sprite-sheet frame advancement and trajectory coordinate evaluation.
+    - Entity-isolated "Solo Preview" toggle (run animation for selected bat/NPC while rest of canvas remains static and editable).
+  - **Phase 3.4: Shared Depth / Z-Sorting Parity Engine**
+    - Shared mathematical depth calculation (`get_ground_pivot()` / `ground_offset` / `z_index`) unified between `pacframework` and `pacdesigner`.
+    - Dynamic `zValue` updates on canvas during live entity movement and interactive dragging.
+    - Automated parity test suite verifying identical render order between `pacdesigner` and `pacframework.presentation.ui.scene_section`.
 - **Phase 4 (Creation & Mutation):**
   - Add/delete new Hotspots, Walkboxes, Entrances, Waypoints, and Scenery objects.
   - Dynamic registry component inspection.
@@ -85,7 +100,14 @@ src/pacdesigner/
 │   │   ├── walkbox_item.py     # Interactive Walkbox polygon & vertex draggable handles
 │   │   ├── hotspot_item.py     # Hotspot bounding polygon / rectangle item
 │   │   ├── entrance_item.py    # Entrance marker with direction arrow
-│   │   └── waypoint_item.py    # Waypoint node & path connector
+│   │   ├── waypoint_item.py    # Waypoint node & path connector
+│   │   ├── drawable_item.py    # Static/animated scene scenery & characters (textures, sprites)
+│   │   └── gizmos/             # Movement and spatial anchor visual gizmos
+│   │       ├── __init__.py
+│   │       ├── base_gizmo.py   # Base gizmo and Ground Pivot / Blocking Area markers
+│   │       ├── registry.py     # Movement Gizmo Registry (mapping movement types to gizmos)
+│   │       ├── ellipse_gizmo.py# Ellipse orbit guide, altitude stem & drift band
+│   │       └── patrol_gizmo.py # Patrol waypoint lines and directional arrows
 │   └── overlays/               # Visual grid, guide lines & visibility toggles
 │       ├── __init__.py
 │       └── grid_overlay.py
@@ -156,15 +178,42 @@ src/pacdesigner/
   * [x] Existing serialization and geometric conversion utilities are cleanly reused.
   * [x] A defined milestone triggers the complete deletion of `src/pacframework/editor/` once the PySide6 MVP achieves parity for scene editing.
 
-## PRD-EDT-005: In-Canvas Live Entity Animation, Trajectory Preview & Z-Order Parity
+## PRD-EDT-005A: Static & Stationary Drawables, Ground Pivots & Obstacle Gizmos
 * **Status:** Draft
-* **Business Goal:** Enable scene designers to preview and calibrate character movements, path trajectories, and sprite animation sequences directly in the 2D canvas without switching to a full game preview, while guaranteeing mathematical depth (Z-order) sorting parity with the engine.
+* **Business Goal:** Enable scene authors to visualize, position, and inspect static and stationary scenery elements (e.g., street lanterns, background props, chimney smoke) directly on the 2D canvas, clearly visualizing their logical ground-level anchor point ("Nullpunkt") and any movement-blocking collision footprints.
 * **Acceptance Criteria:**
-  * [ ] **Direct Canvas Animation Playback:** The editor provides a transport control toolbar / button (Play, Pause, Scrub Timeline) allowing single-entity or scene-wide live animation loops directly in `QGraphicsScene` via a lightweight timer (`QTimer`), updating spritesheet frame coordinates and positions in real time.
-  * [ ] **Isolated Entity Preview:** Authors can toggle live playback for an individual selected entity (e.g. an elliptical-flying bat or patrolling NPC) while the rest of the canvas remains completely static and editable.
-  * [ ] **Trajectory & Path Vector Gizmos:** Path curves, elliptical flight bounding boxes, drift radii, and waypoint connector lines are rendered as interactive vector gizmos on the canvas, updating dynamically when parameters in the Inspector are adjusted.
-  * [ ] **Shared Domain Z-Sorting Logic:** Canvas items set their `zValue` using the exact mathematical ground-pivot depth calculation (`get_ground_pivot()` / `ground_offset` / `z_index`) shared with `pacframework.core.scene`, eliminating any discrepancy between editor layering and runtime engine rendering.
-  * [ ] **Automated Parity Verification:** A dedicated test suite validates that layering order for dynamic entities on the editor canvas matches the rendering order in `pacframework.presentation.ui.scene_section` for identical scene definitions.
+  * [ ] **Canvas Drawable Rendering:** The canvas loads and renders static image scenery (`static_img_object` with `drawbox`/image) and stationary sprites with accurate scaling, opacity, and coordinate positioning.
+  * [ ] **Ground Pivot Gizmo ("Nullpunkt"):** Renders a distinct interactive visual anchor crosshair/marker at the entity's logical base coordinate `[x, y]` (derived from `ground_offset`). This pivot represents the exact simulation origin used for depth sorting.
+  * [ ] **Blocking Area Gizmo ("Blockierender Bereich"):** If an object has `blocks_movement: true` (e.g. street lantern base), the editor renders a distinct colored/hatched obstacle outline indicating the area that blocks player pathfinding.
+  * [ ] **Hierarchy & Inspector Integration:** Drawables appear in the Scene Hierarchy Tree under a dedicated `Drawables / Scenery` branch. Selecting a drawable highlights it on the canvas and populates the Property Inspector (with image path, scale, `ground_offset`, `blocks_movement`, and coordinates).
+  * [ ] **Canvas Repositioning:** Authors can select and drag the drawable or its ground pivot to reposition it, with numeric coordinates updating in real time.
+
+## PRD-EDT-005B: Movement Trajectory Gizmo Registry & Visual Path Guides
+* **Status:** Draft
+* **Business Goal:** Provide dedicated visual trajectory guides (orbits, waypoints, altitudes) for moving scene entities on the canvas via an extensible gizmo registry, allowing authors to understand and edit entity paths without guessing raw numerical parameters.
+* **Acceptance Criteria:**
+  * [ ] **Movement Gizmo Registry:** An extensible editor registry (`MovementGizmoRegistry`) maps movement configuration types (`ellipse`, `patrol`, etc.) to dedicated `QGraphicsItem` gizmo renderers, completely decoupled from engine runtime controllers.
+  * [ ] **Patrol Path Gizmo:** Renders connected line paths between waypoints with directional flow arrows and numbered waypoint nodes for `patrol` movement. Authors can drag waypoint handles directly on the canvas.
+  * [ ] **Ellipse Orbit & Altitude Gizmo:** Renders the ground orbital ellipse (`center`, `radius_x`, `radius_y`) alongside a vertical altitude stem leading to the elevated flight orbit for flying entities (e.g. bat with `render_y_offset`), including visual guide bands for vertical drift (`render_y_offset_random`).
+  * [ ] **Extensible Fallback:** Custom movement types dynamically registered in `movement_registry` without a specialized editor gizmo automatically fall back to a safe generic trajectory/spawn gizmo querying `get_initial_spawn_position()`.
+  * [ ] **Inspector & Handle Bi-Directionality:** Editing radii, center, or waypoints in the Inspector immediately reshapes the canvas gizmos; dragging canvas handles immediately updates Inspector input fields.
+
+## PRD-EDT-005C: In-Canvas Live Animation & Entity-Isolated Playback
+* **Status:** Draft
+* **Business Goal:** Allow authors to preview sprite animations and trajectory motions directly inside the editor canvas in real time—with global playback or isolated single-entity inspection—without starting the full game subprocess.
+* **Acceptance Criteria:**
+  * [ ] **Canvas Transport Controls:** A dedicated transport toolbar (Play, Pause, Reset, Scrub/Step) drives the active scene in `QGraphicsScene` using a lightweight `QTimer` tick.
+  * [ ] **Sprite-Sheet Frame Advancement:** Animated sprites (`animated_sprite`, LPC characters) advance through their manifest animation frames in sync with elapsed time while playing.
+  * [ ] **Entity-Isolated "Solo Preview":** Authors can activate live playback for a single selected entity (e.g., test only the bat's flight loop or NPC walk cycle) while all other entities remain static and interactive for editing.
+  * [ ] **Trajectory Following:** Moving entities update their canvas position along their configured movement controller path during playback.
+
+## PRD-EDT-005D: Engine-Parity Z-Order Depth Calculation
+* **Status:** Draft
+* **Business Goal:** Guarantee 100% visual depth parity between the editor canvas and the runtime game engine by sharing the exact ground-pivot depth sorting calculation, eliminating visual discrepancy between design time and game execution.
+* **Acceptance Criteria:**
+  * [ ] **Shared Ground-Pivot Formula:** Canvas items compute their `zValue` using the exact ground-pivot depth formula (`get_ground_pivot()` / `ground_offset` / `z_index`) shared with `pacframework.core.scene`.
+  * [ ] **Dynamic Depth Re-Sorting:** As moving entities traverse paths during live preview or when authors drag entities interactively across the canvas, `zValue` updates dynamically, correctly weaving entities in front of or behind static scenery (e.g. walking behind a street lantern).
+  * [ ] **Automated Parity Verification:** A dedicated automated test suite verifies that the stacking order (`zValue`) of all scene entities on the editor canvas matches the draw order produced by `pacframework.presentation.ui.scene_section` for identical scene definitions.
 
 ## PRD-EDT-006: Subprocess Scene Preview Runner & Process Lifecycle
 * **Status:** Implemented
