@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-11T13:41:55.348463+00:00",
+  "generated_at": "2026-10-12T15:12:14.467089+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2639,24 +2639,33 @@
     "tests/functional/unit/pacframework/testing/test_pytest_plugin.py": {
       "summary": "Unit tests for pacframework.testing pytest plugin.",
       "category": "unit",
-      "hash": "sha256:1e6e56b9f91fe3bad0b89052499fb06a7ce56943452e4e699d897223e74ca11a",
+      "hash": "sha256:1445423dce7feb7cd47f2f4852d525d170c40b6a6537c0a00e96309aeed03a90",
       "compliance_rules": [],
       "test_cases": [
         "test_find_pac_game_root",
         "test_pac_compliance_file_collection",
+        "test_pac_compliance_file_with_asset_catalog",
+        "test_pac_compliance_item_repr_and_reportinfo",
+        "test_pac_fixtures",
         "test_pytest_addoption",
+        "test_pytest_collect_file_auto_discovery",
         "test_pytest_collect_file_disabled",
+        "test_pytest_collect_file_with_explicit_root",
+        "test_pytest_collection_modifyitems",
         "test_resolve_game_config_file"
       ]
     },
     "tests/functional/unit/pacframework/testing/test_validators_config.py": {
       "summary": "Unit tests for pacframework.testing config and asset catalog validation utilities.",
       "category": "unit",
-      "hash": "sha256:784f08ebef2173eba04edcddb6a573bd1855d2e179e2e15a0af1a0de00400fbc",
+      "hash": "sha256:06552a14490afe87718d05994a480e39dc4a6d1fe6f08a42d0b9cbfef77437f8",
       "compliance_rules": [],
       "test_cases": [
         "test_validate_asset_catalog",
-        "test_validate_game_config_paths"
+        "test_validate_game_config_paths_default_base_dir",
+        "test_validate_game_config_paths_missing_config_file",
+        "test_validate_game_config_paths_missing_targets",
+        "test_validate_game_config_paths_success"
       ]
     },
     "tests/functional/unit/pacframework/testing/test_validators_i18n.py": {
