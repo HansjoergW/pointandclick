@@ -98,3 +98,22 @@ def test_scene_tree_model_granular_hotspot_update(qapp: object) -> None:
     ctx.update_hotspot_properties(hotspot_id="hs_door", name="Golden Gate")
     assert reset_count == 0, "Granular hotspot change must not trigger full modelReset!"
     assert model.data(hs_idx, Qt.ItemDataRole.DisplayRole) == "hs_door: Golden Gate"
+
+
+def test_scene_tree_model_drawings(qapp: object) -> None:
+    """Verify drawings are listed under scenery and update fine-grained."""
+    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+    ctx = DocumentContext()
+    ctx.scene.scenery.drawings.append(
+        StaticImageDrawingModel(
+            id="lantern_1",
+            image="objects/lantern.png",
+        )
+    )
+    model = SceneTreeModel(context=ctx)
+
+    drawing_idx = model.find_index_by_id(item_id="lantern_1")
+    assert drawing_idx.isValid()
+    assert model.data(drawing_idx, Qt.ItemDataRole.DisplayRole) == "Drawing: lantern_1"
+    assert model.data(drawing_idx, Qt.ItemDataRole.UserRole) == "lantern_1"

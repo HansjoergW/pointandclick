@@ -1,0 +1,161 @@
+"""DrawingInspector providing property controls and spinboxes for scenery drawings."""
+
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QDoubleSpinBox,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QSpinBox,
+    QVBoxLayout,
+    QWidget,
+)
+
+from pacdesigner.state.document_context import DocumentContext
+
+
+class DrawingInspector(QWidget):
+    """Property editor form for selected scenery Drawing."""
+
+    def __init__(
+        self,
+        *,
+        drawing_id: str,
+        context: DocumentContext,
+        parent: QWidget | None = None,
+    ) -> None:
+        """Initialize DrawingInspector.
+
+        Args:
+            drawing_id: Target drawing identifier.
+            context: Document state manager.
+            parent: Parent widget.
+        """
+        super().__init__(parent)
+        self._drawing_id: str = drawing_id
+        self._context: DocumentContext = context
+
+        self._layout = QVBoxLayout(self)
+        self._form = QFormLayout()
+        self._layout.addLayout(self._form)
+
+        # ID display
+        self._id_label = QLabel(drawing_id, self)
+        self._form.addRow("Drawing ID:", self._id_label)
+
+        # Type display
+        self._type_label = QLabel("", self)
+        self._form.addRow("Type:", self._type_label)
+
+        # Image resource path
+        self._image_edit = QLineEdit(self)
+        self._image_edit.setReadOnly(True)
+        self._form.addRow("Image Asset:", self._image_edit)
+
+        # Ground offset spinbox
+        self._ground_offset_spin = QSpinBox(self)
+        self._ground_offset_spin.setRange(-9999, 9999)
+        self._ground_offset_spin.setToolTip("Visual Y draw offset for depth sorting and ground pivot")
+        self._form.addRow("Ground Offset:", self._ground_offset_spin)
+        self._ground_offset_spin.valueChanged.connect(lambda val: self._on_ground_offset_changed(value=val))
+
+        # Blocks movement checkbox
+        self._blocks_movement_check = QCheckBox("Blocks Movement", self)
+        self._blocks_movement_check.setToolTip("Whether this drawing blocks character pathfinding")
+        self._form.addRow("Collision:", self._blocks_movement_check)
+        self._blocks_movement_check.toggled.connect(lambda chk: self._on_blocks_movement_toggled(checked=chk))
+
+        # Obstacle depth Y
+        self._obstacle_depth_spin = QDoubleSpinBox(self)
+        self._obstacle_depth_spin.setRange(1.0, 999.0)
+        self._obstacle_depth_spin.setSingleStep(1.0)
+        self._obstacle_depth_spin.setToolTip("Vertical thickness (+/- depth / 2) of obstacle footprint")
+        self._form.addRow("Obstacle Depth Y:", self._obstacle_depth_spin)
+        self._obstacle_depth_spin.valueChanged.connect(lambda val: self._on_obstacle_depth_changed(value=val))
+
+        # Obstacle width (optional override)
+        self._obstacle_width_spin = QDoubleSpinBox(self)
+        self._obstacle_width_spin.setRange(0.0, 9999.0)
+        self._obstacle_width_spin.setSingleStep(2.0)
+        self._obstacle_width_spin.setSpecialValueText("Auto (Drawbox Width)")
+        self._obstacle_width_spin.setToolTip("Explicit horizontal width or 0 for auto")
+        self._form.addRow("Obstacle Width:", self._obstacle_width_spin)
+        self._obstacle_width_spin.valueChanged.connect(lambda val: self._on_obstacle_width_changed(value=val))
+
+        # Drawbox coordinate readouts
+        drawbox_widget = QWidget(self)
+        drawbox_layout = QHBoxLayout(drawbox_widget)
+        drawbox_layout.setContentsMargins(0, 0, 0, 0)
+        self._drawbox_min_label = QLabel("BL: -", drawbox_widget)
+        self._drawbox_max_label = QLabel("TR: -", drawbox_widget)
+        drawbox_layout.addWidget(self._drawbox_min_label)
+        drawbox_layout.addWidget(self._drawbox_max_label)
+        self._form.addRow("Drawbox (Game):", drawbox_widget)
+
+        self.refresh()
+
+    def refresh(self) -> None:
+        """Update form controls in-place from current drawing model, blocking signals."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if not drawing:
+            return
+
+        draw_type = getattr(drawing, "draw_type", "static_img_object")
+        self._type_label.setText(str(draw_type))
+
+        image = getattr(drawing, "image", "")
+        self._image_edit.setText(str(image))
+
+        self._ground_offset_spin.blockSignals(True)
+        self._ground_offset_spin.setValue(int(drawing.ground_offset))
+        self._ground_offset_spin.blockSignals(False)
+
+        self._blocks_movement_check.blockSignals(True)
+        self._blocks_movement_check.setChecked(bool(drawing.blocks_movement))
+        self._blocks_movement_check.blockSignals(False)
+
+        self._obstacle_depth_spin.blockSignals(True)
+        self._obstacle_depth_spin.setValue(float(drawing.obstacle_depth_y))
+        self._obstacle_depth_spin.blockSignals(False)
+
+        self._obstacle_width_spin.blockSignals(True)
+        custom_w = drawing.obstacle_width
+        self._obstacle_width_spin.setValue(float(custom_w) if custom_w is not None else 0.0)
+        self._obstacle_width_spin.blockSignals(False)
+
+        drawbox = getattr(drawing, "drawbox", None)
+        if drawbox is not None:
+            self._drawbox_min_label.setText(f"BL: [{drawbox.bottom_left.x:.0f}, {drawbox.bottom_left.y:.0f}]")
+            self._drawbox_max_label.setText(f"TR: [{drawbox.top_right.x:.0f}, {drawbox.top_right.y:.0f}]")
+        else:
+            self._drawbox_min_label.setText("BL: N/A")
+            self._drawbox_max_label.setText("TR: N/A")
+
+    def _on_ground_offset_changed(self, *, value: int) -> None:
+        """Handle ground offset change."""
+        self._context.update_drawing_properties(
+            drawing_id=self._drawing_id,
+            ground_offset=value,
+        )
+
+    def _on_blocks_movement_toggled(self, *, checked: bool) -> None:
+        """Handle blocks movement toggle."""
+        self._context.update_drawing_properties(
+            drawing_id=self._drawing_id,
+            blocks_movement=checked,
+        )
+
+    def _on_obstacle_depth_changed(self, *, value: float) -> None:
+        """Handle obstacle depth change."""
+        self._context.update_drawing_properties(
+            drawing_id=self._drawing_id,
+            obstacle_depth_y=value,
+        )
+
+    def _on_obstacle_width_changed(self, *, value: float) -> None:
+        """Handle obstacle width change."""
+        self._context.update_drawing_properties(
+            drawing_id=self._drawing_id,
+            obstacle_width=value,
+        )

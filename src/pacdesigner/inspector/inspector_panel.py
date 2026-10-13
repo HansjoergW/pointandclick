@@ -2,6 +2,7 @@
 
 from PySide6.QtWidgets import QLabel, QScrollArea, QVBoxLayout, QWidget
 
+from pacdesigner.inspector.drawing_inspector import DrawingInspector
 from pacdesigner.inspector.hotspot_inspector import HotspotInspector
 from pacdesigner.inspector.walkbox_inspector import WalkboxInspector
 from pacdesigner.state.document_context import DocumentContext
@@ -32,6 +33,7 @@ class InspectorPanel(QWidget):
         self._context.scene_loaded.connect(self._refresh_current_inspector)
         self._context.walkbox_changed.connect(self._refresh_current_inspector)
         self._context.hotspot_changed.connect(lambda _: self._refresh_current_inspector())
+        self._context.drawing_changed.connect(lambda _: self._refresh_current_inspector())
 
         self._show_empty()
 
@@ -41,12 +43,14 @@ class InspectorPanel(QWidget):
             self._set_editor_widget(widget=WalkboxInspector(context=self._context))
         elif item_id and self._context.get_hotspot(hotspot_id=item_id):
             self._set_editor_widget(widget=HotspotInspector(hotspot_id=item_id, context=self._context))
+        elif item_id and self._context.get_drawing(drawing_id=item_id):
+            self._set_editor_widget(widget=DrawingInspector(drawing_id=item_id, context=self._context))
         else:
             self._show_empty()
 
     def _show_empty(self) -> None:
         """Display placeholder when no editable element is selected."""
-        placeholder = QLabel("Select an entity (Walkbox or Hotspot) to edit properties.", self)
+        placeholder = QLabel("Select an entity (Walkbox, Hotspot, or Drawing) to edit properties.", self)
         placeholder.setWordWrap(True)
         self._set_editor_widget(widget=placeholder)
 
@@ -57,5 +61,5 @@ class InspectorPanel(QWidget):
 
     def _refresh_current_inspector(self) -> None:
         """Refresh active inspector widget if it has a refresh method."""
-        if isinstance(self._current_widget, (WalkboxInspector, HotspotInspector)):
+        if isinstance(self._current_widget, (WalkboxInspector, HotspotInspector, DrawingInspector)):
             self._current_widget.refresh()
