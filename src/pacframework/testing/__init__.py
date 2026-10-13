@@ -20,6 +20,9 @@ from pacframework.testing.validators_i18n import (
 from pacframework.testing.validators_items import (
     validate_item_narrative_duality,
 )
+from pacframework.testing.validators_scenes import (
+    validate_scene_drawing_ids,
+)
 from pacframework.testing.validators_story import (
     validate_ink_knots,
 )
@@ -38,4 +41,5 @@ __all__ = [
     "validate_i18n_parity",
     "validate_ink_knots",
     "validate_item_narrative_duality",
+    "validate_scene_drawing_ids",
 ]

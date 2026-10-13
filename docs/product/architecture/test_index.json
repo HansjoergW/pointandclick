@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-13T14:11:23.103651+00:00",
+  "generated_at": "2026-10-13T15:14:59.835807+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2722,6 +2722,20 @@
         "test_validate_item_narrative_duality_invalid_story_structure",
         "test_validate_item_narrative_duality_missing_files",
         "test_validate_item_narrative_duality_naming_and_missing_var"
+      ]
+    },
+    "tests/functional/unit/pacframework/testing/test_validators_scenes.py": {
+      "summary": "Unit tests for scene drawing validation helpers (ARC-GAM-005).",
+      "category": "unit",
+      "hash": "sha256:29e572b1b892c8cca40234885ea993cca5a31c629afa6e3f5a2147f73b806b34",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_validate_scene_drawing_ids_fails_on_duplicate_ids",
+        "test_validate_scene_drawing_ids_fails_on_missing_or_empty_id",
+        "test_validate_scene_drawing_ids_handles_scenes_without_drawings",
+        "test_validate_scene_drawing_ids_passes_when_all_ids_valid_and_unique",
+        "test_validate_scene_drawing_ids_raises_when_directory_missing",
+        "test_validate_scene_drawing_ids_raises_when_no_scene_files_found"
       ]
     },
     "tests/functional/unit/pacframework/testing/test_validators_story.py": {

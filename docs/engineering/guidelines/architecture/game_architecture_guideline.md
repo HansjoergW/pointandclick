@@ -130,4 +130,48 @@ elif drawing.draw_type == "static_img":
 | ARC-GAM-004-C-01 | Ensure new extensible components register with `ComponentRegistry` rather than adding `if/elif` branches. | Test | tests/compliance/architecture/test_game_architecture_rules.py::test_component_registry_usage |
 | ARC-GAM-004-C-02 | Verify that the component's Pydantic data model and its runtime logic/renderer are co-located in the same module. | Test | tests/compliance/architecture/test_game_architecture_rules.py::test_component_model_and_logic_colocation |
 
+---
+
+## ARC-GAM-005: Unique Scene Drawing Identifiers
+
+Every scenery drawing defined within a scene configuration file (`.yaml`, `.yml`, `.json`) must possess a non-empty, unique identifier (`id`) scoped to that scene.
+
+### Rationale
+Drawings represent individual scene elements (static images, stationary sprites, animated entities, or custom renderables). Duplicate or omitted drawing identifiers prevent deterministic object addressing, break inspector selections in Scene Designer, cause ambiguities during runtime entity queries, and complicate delta-saving or state serialization.
+
+### Examples
+#### Good
+> [!TIP]
+> Each drawing in `scenery.drawings` specifies a descriptive, non-empty, unique `id`.
+```yaml
+scenery:
+  drawings:
+  - id: street_lantern_left
+    type: static_img_object
+    image: assets/objects/lantern.png
+  - id: street_lantern_right
+    type: static_img_object
+    image: assets/objects/lantern.png
+```
+
+#### Bad
+> [!WARNING]
+> Omitting the `id` field or duplicating identifiers across drawings in the same scene.
+```yaml
+scenery:
+  drawings:
+  - type: static_img_object
+    image: assets/objects/lantern.png
+  - id: chimney_smoke
+    type: animated_sprite
+  - id: chimney_smoke
+    type: animated_sprite
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-GAM-005-C-01 | Verify all scene drawings have non-empty unique identifiers within their containing scene file. | Test | src/pacframework/testing/pytest_plugin.py::PACComplianceFile |
+
+
 
