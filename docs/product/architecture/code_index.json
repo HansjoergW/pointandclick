@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-13T15:15:46.331333+00:00",
+  "generated_at": "2026-10-13T15:29:24.863712+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1486,7 +1486,7 @@
     "src/pacframework/testing/validators_scenes.py": {
       "summary": "Validation helpers for scene definitions and unique drawing identifiers (ARC-GAM-005).",
       "layer": "testing",
-      "hash": "sha256:e0fa81f4a227309a853cb175b5e2c3f353d0969568c3a5adcf5df2ee854f4e50",
+      "hash": "sha256:5daec8fd020ce04374252ec2fadb687c1170455feafdc42eaef69daeaa5572a4",
       "symbols": [
         "validate_scene_drawing_ids"
       ]

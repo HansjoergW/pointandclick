@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-13T15:14:59.835807+00:00",
+  "generated_at": "2026-10-13T15:29:25.531840+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2727,15 +2727,18 @@
     "tests/functional/unit/pacframework/testing/test_validators_scenes.py": {
       "summary": "Unit tests for scene drawing validation helpers (ARC-GAM-005).",
       "category": "unit",
-      "hash": "sha256:29e572b1b892c8cca40234885ea993cca5a31c629afa6e3f5a2147f73b806b34",
+      "hash": "sha256:7a4b2ec608c0d177a756b74c0d8d6e5c991e4b3c3930e40c762cf6fce722f14c",
       "compliance_rules": [],
       "test_cases": [
         "test_validate_scene_drawing_ids_fails_on_duplicate_ids",
         "test_validate_scene_drawing_ids_fails_on_missing_or_empty_id",
+        "test_validate_scene_drawing_ids_handles_invalid_yaml",
+        "test_validate_scene_drawing_ids_handles_non_dict_and_numeric_drawings",
+        "test_validate_scene_drawing_ids_handles_non_dict_root_yaml",
         "test_validate_scene_drawing_ids_handles_scenes_without_drawings",
         "test_validate_scene_drawing_ids_passes_when_all_ids_valid_and_unique",
         "test_validate_scene_drawing_ids_raises_when_directory_missing",
-        "test_validate_scene_drawing_ids_raises_when_no_scene_files_found"
+        "test_validate_scene_drawing_ids_tolerates_empty_scenes_dir"
       ]
     },
     "tests/functional/unit/pacframework/testing/test_validators_story.py": {

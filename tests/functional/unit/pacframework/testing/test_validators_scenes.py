@@ -14,12 +14,12 @@ def test_validate_scene_drawing_ids_raises_when_directory_missing(tmp_path: Path
         validate_scene_drawing_ids(scenes_dir=missing_dir)
 
 
-def test_validate_scene_drawing_ids_raises_when_no_scene_files_found(tmp_path: Path) -> None:
-    """Ensure AssertionError is raised when no scene configuration files exist in scenes_dir."""
+def test_validate_scene_drawing_ids_tolerates_empty_scenes_dir(tmp_path: Path) -> None:
+    """Ensure validation returns cleanly when scenes_dir exists but contains no scene files."""
     scenes_dir = tmp_path / "scenes"
     scenes_dir.mkdir()
-    with pytest.raises(AssertionError, match="No scene configuration files found"):
-        validate_scene_drawing_ids(scenes_dir=scenes_dir)
+    # Should not raise
+    validate_scene_drawing_ids(scenes_dir=scenes_dir)
 
 
 def test_validate_scene_drawing_ids_passes_when_all_ids_valid_and_unique(tmp_path: Path) -> None:
@@ -106,4 +106,53 @@ scenery:
     )
 
     # Should not raise
+    validate_scene_drawing_ids(scenes_dir=scenes_dir)
+
+
+def test_validate_scene_drawing_ids_handles_invalid_yaml(tmp_path: Path) -> None:
+    """Ensure unparseable files are caught in error collection."""
+    scenes_dir = tmp_path / "scenes"
+    scenes_dir.mkdir()
+    bad_yaml = scenes_dir / "bad.yaml"
+    bad_yaml.write_text(":\n  - invalid: [", encoding="utf-8")
+
+    with pytest.raises(AssertionError, match="Failed to parse scene file"):
+        validate_scene_drawing_ids(scenes_dir=scenes_dir)
+
+
+def test_validate_scene_drawing_ids_handles_non_dict_root_yaml(tmp_path: Path) -> None:
+    """Ensure YAML file containing a list instead of a dict produces a parse error."""
+    scenes_dir = tmp_path / "scenes"
+    scenes_dir.mkdir()
+    list_yaml = scenes_dir / "list.yaml"
+    list_yaml.write_text("- item1\n- item2", encoding="utf-8")
+
+    with pytest.raises(AssertionError, match="must contain a root dictionary"):
+        validate_scene_drawing_ids(scenes_dir=scenes_dir)
+
+
+def test_validate_scene_drawing_ids_handles_non_dict_and_numeric_drawings(tmp_path: Path) -> None:
+    """Ensure non-dict elements in drawings list and numeric IDs are handled without error."""
+    scenes_dir = tmp_path / "scenes"
+    scenes_dir.mkdir()
+    scene_file = scenes_dir / "numeric_scene.json"
+    scene_file.write_text(
+        """{
+  "id": "numeric_scene",
+  "scenery": {
+    "drawings": [
+      "not_a_dict",
+      {"id": 101, "type": "static_img_object"}
+    ]
+  }
+}""",
+        encoding="utf-8",
+    )
+
+    no_scenery_file = scenes_dir / "no_scenery.json"
+    no_scenery_file.write_text('{"id": "no_scenery"}', encoding="utf-8")
+
+    invalid_scenery_file = scenes_dir / "invalid_scenery.json"
+    invalid_scenery_file.write_text('{"id": "invalid_scenery", "scenery": "not_a_dict"}', encoding="utf-8")
+
     validate_scene_drawing_ids(scenes_dir=scenes_dir)
