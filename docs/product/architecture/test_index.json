@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-12T15:12:14.467089+00:00",
+  "generated_at": "2026-10-13T13:52:24.059760+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -688,6 +688,17 @@
         "test_preview_actions_coordinator_setup",
         "test_preview_actions_coordinator_signals_and_run_config",
         "test_preview_actions_coordinator_stop"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvas/items/test_drawable_item.py": {
+      "summary": "Unit tests for DrawableGraphicsItem and child gizmos.",
+      "category": "unit",
+      "hash": "sha256:c4c5ae8c22fe873ca53f50ebeba6812a6a6c2e5cad5d896947aa791071e4a662",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_drawable_graphics_item_lifecycle_and_drag",
+        "test_ground_pivot_gizmo_rendering_and_interaction",
+        "test_obstacle_gizmo_polygon_update"
       ]
     },
     "tests/functional/unit/pacdesigner/canvas/items/test_hotspot_item.py": {

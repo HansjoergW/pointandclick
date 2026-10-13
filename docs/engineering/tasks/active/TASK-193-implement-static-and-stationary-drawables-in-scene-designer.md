@@ -2,7 +2,7 @@
 id: TASK-193
 title: implement-static-and-stationary-drawables-in-scene-designer
 type: task
-status: UNDER_REVIEW
+status: IN_PROGRESS
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-193: Implement static and stationary drawable rendering, ground pivot anchors, and blocking area gizmos in pacdesigner canvas, tree, and inspector (REQ-DSN3-001)."
 tags: [task, feature_implementation, pacdesigner, drawables, scenery, gizmos, ground_pivot, blocks_movement]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, pacdesigner, drawables, scenery, gizmos, gr
 # TASK-193: Implement Static & Stationary Drawables in Scene Designer
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [docs/product/requirements/REQ-DSN3-scene-designer-phase3.md](../../../product/requirements/REQ-DSN3-scene-designer-phase3.md) (`REQ-DSN3-001`)
@@ -107,7 +107,7 @@ The goal of this task is to implement static and stationary drawable rendering o
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Drawable Items & Gizmos**
+- [x] **Component: Drawable Items & Gizmos**
   - [NEW] `src/pacdesigner/canvas/items/drawable_item.py`
   - [NEW] `src/pacdesigner/canvas/items/gizmos/ground_pivot_gizmo.py`
   - [NEW] `src/pacdesigner/canvas/items/gizmos/obstacle_gizmo.py`
@@ -122,13 +122,13 @@ The goal of this task is to implement static and stationary drawable rendering o
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Unit Tests**
-  - [NEW] `tests/functional/unit/pacdesigner/canvas/items/test_drawable_item.py`
+  - [x] `tests/functional/unit/pacdesigner/canvas/items/test_drawable_item.py`
   - [NEW] `tests/functional/unit/pacdesigner/canvas/test_scene_drawing_manager.py`
   - [NEW] `tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 Completed:** Implemented `GroundPivotGizmo`, `ObstacleGizmo`, and `DrawableGraphicsItem` with full drag, selection, and geometry updates. Unit tests passed and `--preflight` verified cleanly (Ruff formatting/linting and Pyright type checking).
 
 ---
 

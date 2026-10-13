@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-11T13:41:54.738448+00:00",
+  "generated_at": "2026-10-13T13:52:23.095586+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1546,6 +1546,36 @@
       "layer": "designer.canvas",
       "hash": "sha256:89011345a69d8b0910ceaff36494f322caea28a5822feca27076699bf9108496",
       "symbols": []
+    },
+    "src/pacdesigner/canvas/items/drawable_item.py": {
+      "summary": "DrawableGraphicsItem for static and stationary drawings with gizmos and drag interaction.",
+      "layer": "designer.canvas",
+      "hash": "sha256:26f700e7649f1c1576a69e170bebc482c9dbe945df59c8e46b04284b506c64bd",
+      "symbols": [
+        "DrawableGraphicsItem"
+      ]
+    },
+    "src/pacdesigner/canvas/items/gizmos/__init__.py": {
+      "summary": "Gizmos module for scene designer canvas items.",
+      "layer": "designer.canvas",
+      "hash": "sha256:a3465ec94dd52df000994010fe342b76c3efa53f5832aa81b65dc1386475b03f",
+      "symbols": []
+    },
+    "src/pacdesigner/canvas/items/gizmos/ground_pivot_gizmo.py": {
+      "summary": "GroundPivotGizmo rendering anchor crosshair/marker and altitude guide on the ground plane.",
+      "layer": "designer.canvas",
+      "hash": "sha256:871aae85bc75d74f63b1dc2c79ccc0810d08c1a166b0ab476c4de73544d76c4f",
+      "symbols": [
+        "GroundPivotGizmo"
+      ]
+    },
+    "src/pacdesigner/canvas/items/gizmos/obstacle_gizmo.py": {
+      "summary": "ObstacleGizmo rendering hatched/colored collision footprint polygon.",
+      "layer": "designer.canvas",
+      "hash": "sha256:f580a9c268919f9e14077b904b8d71ec85401dd27da2b90a0f03b44fa8f35eaa",
+      "symbols": [
+        "ObstacleGizmo"
+      ]
     },
     "src/pacdesigner/canvas/items/hotspot_item.py": {
       "summary": "HotspotGraphicsItem rendering polygon boundary, ID label, vertex handles, and drag manipulation.",
