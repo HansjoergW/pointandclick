@@ -19,9 +19,6 @@ dependencies = [
 pac = "pacframework.cli.main:main"
 pac-designer = "pacdesigner.main:main"
 
-[project.entry-points.pytest11]
-pacframework = "pacframework.testing.pytest_plugin"
-
 [tool.poetry]
 packages = [
     { include = "pacframework", from = "src" },
@@ -56,7 +53,12 @@ markers = [
     "usecase: marks tests verifying a specific documented use case scenario",
 ]
 
-
+# ---------- coverage ----------
+[tool.coverage.run]
+source = ["src"]
+branch = false
+[tool.coverage.report]
+show_missing = true
 
 # ---------- ruff ----------
 [tool.ruff]

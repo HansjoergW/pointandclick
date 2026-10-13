@@ -5,7 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
-last_audited_task: TASK-193
+last_audited_task: TASK-194
 ---
 
 # Repository Lessons Learned & Operational Knowledge
@@ -239,6 +239,12 @@ last_audited_task: TASK-193
         if self.isSelected():
             self._coordinate_selected_sibling_drag()
     ```
+
+### LL-IMP-008: Avoid Global Pytest Entrypoint in Framework Packages
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-194
+- **Tasks:** TASK-194
+- **Summary:** Registering framework pytest plugins under `[project.entry-points.pytest11]` causes pytest to load the entire framework before `pytest-cov` starts tracing, skewing coverage reports down to ~58% or 68%.
+- **Actionable Rule:** Never register testing plugins as global pytest11 entrypoints in library packages. Require consuming applications or test suites to load them explicitly via `pytest_plugins = [...]` in `conftest.py`.
 
 ---
 
