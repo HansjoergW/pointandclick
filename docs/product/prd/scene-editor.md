@@ -179,14 +179,14 @@ src/pacdesigner/
   * [x] A defined milestone triggers the complete deletion of `src/pacframework/editor/` once the PySide6 MVP achieves parity for scene editing.
 
 ## PRD-EDT-005A: Static & Stationary Drawables, Ground Pivots & Obstacle Gizmos
-* **Status:** Draft
+* **Status:** Implemented
 * **Business Goal:** Enable scene authors to visualize, position, and inspect static and stationary scenery elements (e.g., street lanterns, background props, chimney smoke) directly on the 2D canvas, clearly visualizing their logical ground-level anchor point ("Nullpunkt") and any movement-blocking collision footprints.
 * **Acceptance Criteria:**
-  * [ ] **Canvas Drawable Rendering:** The canvas loads and renders static image scenery (`static_img_object` with `drawbox`/image) and stationary sprites with accurate scaling, opacity, and coordinate positioning.
-  * [ ] **Ground Pivot Gizmo ("Nullpunkt"):** Renders a distinct interactive visual anchor crosshair/marker at the entity's logical base coordinate `[x, y]` (derived from `ground_offset`). This pivot represents the exact simulation origin used for depth sorting.
-  * [ ] **Blocking Area Gizmo ("Blockierender Bereich"):** If an object has `blocks_movement: true` (e.g. street lantern base), the editor renders a distinct colored/hatched obstacle outline indicating the area that blocks player pathfinding.
-  * [ ] **Hierarchy & Inspector Integration:** Drawables appear in the Scene Hierarchy Tree under a dedicated `Drawables / Scenery` branch. Selecting a drawable highlights it on the canvas and populates the Property Inspector (with image path, scale, `ground_offset`, `blocks_movement`, and coordinates).
-  * [ ] **Canvas Repositioning:** Authors can select and drag the drawable or its ground pivot to reposition it, with numeric coordinates updating in real time.
+  * [x] **Canvas Drawable Rendering:** The canvas loads and renders static image scenery (`static_img_object` with `drawbox`/image) and stationary sprites with accurate scaling, opacity, and coordinate positioning.
+  * [x] **Ground Pivot Gizmo ("Nullpunkt"):** Renders a distinct interactive visual anchor crosshair/marker at the entity's logical base coordinate `[x, y]` (derived from `ground_offset`). This pivot represents the exact simulation origin used for depth sorting.
+  * [x] **Blocking Area Gizmo ("Blockierender Bereich"):** If an object has `blocks_movement: true` (e.g. street lantern base), the editor renders a distinct colored/hatched obstacle outline indicating the area that blocks player pathfinding.
+  * [x] **Hierarchy & Inspector Integration:** Drawables appear in the Scene Hierarchy Tree under a dedicated `Drawables / Scenery` branch. Selecting a drawable highlights it on the canvas and populates the Property Inspector (with image path, scale, `ground_offset`, `blocks_movement`, and coordinates).
+  * [x] **Canvas Repositioning:** Authors can select and drag the drawable or its ground pivot to reposition it, with numeric coordinates updating in real time.
 
 ## PRD-EDT-005B: Movement Trajectory Gizmo Registry & Visual Path Guides
 * **Status:** Draft

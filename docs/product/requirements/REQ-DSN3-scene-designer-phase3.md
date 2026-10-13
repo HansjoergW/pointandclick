@@ -23,7 +23,7 @@ prefix: REQ-DSN3
 ---
 
 ## REQ-DSN3-001: Static & Stationary Drawable Rendering, Ground Pivot & Blocking Area Gizmos
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Functional / Visual
 * **References:** `PRD-EDT-005A`, `ADR-009`
 * **Technical Description:**
@@ -37,14 +37,14 @@ prefix: REQ-DSN3
   5. **Layer Stacking (Z-Bands):** For Phase 3.1, canvas items follow structured Z-bands: Background at $Z=0.0$, Walkbox at $Z=5.0$, Static Drawables at $Z=10.0$ (fine-tuned by ground-pivot Y), Hotspots at $Z=20.0$, Foreground at $Z=30.0$, and Gizmos/Handles at $Z=50.0$.
   6. **Inspector Calibration:** `DrawingInspector` provides numeric spinboxes and property controls for ID, image path, drawbox coordinates, `ground_offset`, `blocks_movement`, `obstacle_depth_y`, and `obstacle_width`, with changes immediately reflected on the canvas.
 * **Technical Acceptance Criteria:**
-  * [ ] Canvas resolves asset image paths for `static_img_object` and `animated_sprite` from the project assets root and paints them with proper scaling and coordinate inversion.
-  * [ ] `DocumentContext` guarantees that every drawing has a valid, unique `id`, synthesizing stable default names for un-identified drawings in legacy scenes upon load.
-  * [ ] A distinct Ground Pivot Gizmo is painted at the base simulation position $(x, y)$, accurately accounting for `ground_offset`.
-  * [ ] If `blocks_movement: true`, a distinct colored/hatched obstacle outline indicates the exact collision area blocking character pathfinding.
-  * [ ] Drawables appear in `SceneHierarchyTree` under a dedicated category ("Drawables" / "Scenery"). Selecting a node highlights the item and gizmos on the canvas.
-  * [ ] Selecting a drawable opens its property form in `PropertyInspector`, displaying image path, scale, `ground_offset`, `blocks_movement`, `obstacle_depth_y`, `obstacle_width`, and coordinates.
-  * [ ] Dragging the drawbox on the canvas repositions the entity and updates numeric coordinates in real time.
-  * [ ] Changes made to spinboxes in `DrawingInspector` update the canvas item, ground pivot, and obstacle footprint immediately.
+  * [x] Canvas resolves asset image paths for `static_img_object` and `animated_sprite` from the project assets root and paints them with proper scaling and coordinate inversion.
+  * [x] `DocumentContext` guarantees that every drawing has a valid, unique `id`, synthesizing stable default names for un-identified drawings in legacy scenes upon load.
+  * [x] A distinct Ground Pivot Gizmo is painted at the base simulation position $(x, y)$, accurately accounting for `ground_offset`.
+  * [x] If `blocks_movement: true`, a distinct colored/hatched obstacle outline indicates the exact collision area blocking character pathfinding.
+  * [x] Drawables appear in `SceneHierarchyTree` under a dedicated category ("Drawables" / "Scenery"). Selecting a node highlights the item and gizmos on the canvas.
+  * [x] Selecting a drawable opens its property form in `PropertyInspector`, displaying image path, scale, `ground_offset`, `blocks_movement`, `obstacle_depth_y`, `obstacle_width`, and coordinates.
+  * [x] Dragging the drawbox on the canvas repositions the entity and updates numeric coordinates in real time.
+  * [x] Changes made to spinboxes in `DrawingInspector` update the canvas item, ground pivot, and obstacle footprint immediately.
 
 ---
 
