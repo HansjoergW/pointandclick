@@ -17,6 +17,9 @@ from pacframework.testing.validators_i18n import (
 from pacframework.testing.validators_items import (
     validate_item_narrative_duality,
 )
+from pacframework.testing.validators_scenes import (
+    validate_scene_drawing_ids,
+)
 from pacframework.testing.validators_story import (
     validate_ink_knots,
 )
@@ -115,35 +118,9 @@ class PACComplianceItem(pytest.Item):
 class PACComplianceFile(pytest.File):
     """Pytest file collector yielding standard PAC compliance test items."""
 
-    def collect(self) -> list[pytest.Item]:
-        """Collect compliance test items for the game configuration.
-
-        Returns:
-            List of PACComplianceItem instances to be executed.
-        """
-        game_root = self.path.parent.parent.parent if self.path.parent.name == "config" else self.path.parent
-        config_path = self.path
-
+    def _collect_config_items(self, *, config: PACGameConfig) -> list[pytest.Item]:
+        """Collect optional compliance checks dependent on game configuration."""
         items: list[pytest.Item] = []
-
-        # 1. Config paths validation (DOC-CFG-001)
-        def check_config_paths() -> None:
-            validate_game_config_paths(config_path=config_path, base_dir=game_root)
-
-        items.append(
-            PACComplianceItem.from_parent(
-                self,
-                name="test_game_config_paths",
-                compliance_id="DOC-CFG-001",
-                validator_func=check_config_paths,
-            )
-        )
-
-        # Preload config for dependent validators (if loadable)
-        try:
-            config = PACGameConfig.from_file(path=config_path, base_dir=game_root)
-        except Exception:
-            return items
 
         # 2. i18n parity check (I18N-PAR-001)
         if config.i18n_dir is not None and config.i18n_dir.is_dir():
@@ -215,6 +192,55 @@ class PACComplianceFile(pytest.File):
                 )
             )
 
+        # 6. Scene drawing identifiers uniqueness (ARC-GAM-005-C-01)
+        if config.scenes_dir is not None and config.scenes_dir.is_dir():
+
+            def check_scene_drawing_ids() -> None:
+                assert config.scenes_dir is not None
+                validate_scene_drawing_ids(scenes_dir=config.scenes_dir)
+
+            items.append(
+                PACComplianceItem.from_parent(
+                    self,
+                    name="test_scene_drawing_ids",
+                    compliance_id="ARC-GAM-005-C-01",
+                    validator_func=check_scene_drawing_ids,
+                )
+            )
+
+        return items
+
+    def collect(self) -> list[pytest.Item]:
+        """Collect compliance test items for the game configuration.
+
+        Returns:
+            List of PACComplianceItem instances to be executed.
+        """
+        game_root = self.path.parent.parent.parent if self.path.parent.name == "config" else self.path.parent
+        config_path = self.path
+
+        items: list[pytest.Item] = []
+
+        # 1. Config paths validation (DOC-CFG-001)
+        def check_config_paths() -> None:
+            validate_game_config_paths(config_path=config_path, base_dir=game_root)
+
+        items.append(
+            PACComplianceItem.from_parent(
+                self,
+                name="test_game_config_paths",
+                compliance_id="DOC-CFG-001",
+                validator_func=check_config_paths,
+            )
+        )
+
+        # Preload config for dependent validators (if loadable)
+        try:
+            config = PACGameConfig.from_file(path=config_path, base_dir=game_root)
+        except Exception:
+            return items
+
+        items.extend(self._collect_config_items(config=config))
         return items
 
 

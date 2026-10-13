@@ -3,6 +3,7 @@
 Verifies plugin compliance checks coverage for:
 - DOC-AST-001-C-01: Asset catalog schema validation
 - CDE-INK-003-C-01: Ink story knot verification across scenes
+- ARC-GAM-005-C-01: Scene drawing identifiers uniqueness
 """
 
 from pathlib import Path

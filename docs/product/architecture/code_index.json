@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-13T14:17:40.254561+00:00",
+  "generated_at": "2026-10-13T15:29:24.863712+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1424,7 +1424,7 @@
     "src/pacframework/testing/__init__.py": {
       "summary": "Testing utilities and validation helpers for PACFramework and game implementations.",
       "layer": "testing",
-      "hash": "sha256:809159afe33904788a5ff4f22d95ce30dc94e6f658e7f310c05c0399fff10e2a",
+      "hash": "sha256:8f4f4fc265842856ea1f1fae874b82a027acaf2e410285203b38ae6a6efc25a8",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
@@ -1438,13 +1438,14 @@
         "validate_game_config_paths",
         "validate_i18n_parity",
         "validate_ink_knots",
-        "validate_item_narrative_duality"
+        "validate_item_narrative_duality",
+        "validate_scene_drawing_ids"
       ]
     },
     "src/pacframework/testing/pytest_plugin.py": {
       "summary": "Pytest plugin providing automated zero-boilerplate compliance checks for PAC games.",
       "layer": "testing",
-      "hash": "sha256:5f82ab258b58c31ddb4f542597e9c41d5baac6aed5b8c6ea718f5af74d548cb7",
+      "hash": "sha256:e86f6b211666e6b0ba5e43a4c9ca8eea323685aaea033bf7498920a631dcdf8e",
       "symbols": [
         "PACComplianceFile",
         "PACComplianceItem",
@@ -1480,6 +1481,14 @@
       "hash": "sha256:5271a773ae9156ee3c67914e2233df6c51195ff46163e79db337820d859928e1",
       "symbols": [
         "validate_item_narrative_duality"
+      ]
+    },
+    "src/pacframework/testing/validators_scenes.py": {
+      "summary": "Validation helpers for scene definitions and unique drawing identifiers (ARC-GAM-005).",
+      "layer": "testing",
+      "hash": "sha256:5daec8fd020ce04374252ec2fadb687c1170455feafdc42eaef69daeaa5572a4",
+      "symbols": [
+        "validate_scene_drawing_ids"
       ]
     },
     "src/pacframework/testing/validators_story.py": {

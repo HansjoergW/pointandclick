@@ -14,14 +14,16 @@ scenery:
   background_image: assets/backgrounds/street_bg_2.png
   foreground_image: assets/backgrounds/street_scene_fg.png
   drawings:
-  - type: static_img_object
+  - id: lantern_1
+    type: static_img_object
     image: assets/objects/lantern.png
     ground_offset: 0
     blocks_movement: true
     drawbox:
     - [250, 65]
     - [270, 213]
-  - type: static_img_object
+  - id: lantern_2
+    type: static_img_object
     image: assets/objects/lantern.png
     ground_offset: 0
     blocks_movement: true
@@ -72,7 +74,7 @@ scenery:
       - [200, 110]
       - [210, 40]
       mode: pingpong
-  - id: chimney_smoke
+  - id: chimney_smoke_1
     type: animated_sprite
     image: assets/sprites/objects/smoke.yaml
     scale: 1.5
@@ -84,7 +86,7 @@ scenery:
       position: [275, 310]
       action: run
       fps: 4
-  - id: chimney_smoke
+  - id: chimney_smoke_2
     type: animated_sprite
     image: assets/sprites/objects/smoke.yaml
     scale: 1.5
