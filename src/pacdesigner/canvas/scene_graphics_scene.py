@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QGraphicsPixmapItem, QGraphicsScene
 from pacdesigner.canvas.canvas_command_dispatcher import CanvasCommandDispatcher
 from pacdesigner.canvas.items.hotspot_item import HotspotGraphicsItem
 from pacdesigner.canvas.items.walkbox_item import VertexHandleItem, WalkboxGraphicsItem
+from pacdesigner.canvas.scene_drawing_manager import SceneDrawingManager
 from pacdesigner.canvas.scene_layer_manager import SceneLayerManager
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.scene.models import SceneModel
@@ -22,6 +23,7 @@ class SceneGraphicsScene(QGraphicsScene):
         super().__init__()
         self._context: DocumentContext = context
         self._layer_manager: SceneLayerManager = SceneLayerManager(scene=self)
+        self._drawing_manager: SceneDrawingManager = SceneDrawingManager(scene=self, context=self._context)
         self._dispatcher: CanvasCommandDispatcher = CanvasCommandDispatcher(
             context=self._context,
             converter=self,
@@ -39,6 +41,9 @@ class SceneGraphicsScene(QGraphicsScene):
         )
         self._context.walkbox_changed.connect(self._on_context_walkbox_changed)
         self._context.hotspot_changed.connect(lambda hs_id: self._on_context_hotspot_changed(hotspot_id=hs_id))
+        self._context.drawing_changed.connect(
+            lambda _: self._drawing_manager.update_drawings(scene_height=self._scene_height)
+        )
         self.rebuild_scene_items()
 
     @property
@@ -101,6 +106,7 @@ class SceneGraphicsScene(QGraphicsScene):
 
         self._update_walkbox_item(scene_model=scene_model)
         self._update_hotspot_items(scene_model=scene_model)
+        self._drawing_manager.update_drawings(scene_height=self._scene_height)
         self._sync_all_layer_visibilities()
 
     def _sync_all_layer_visibilities(self) -> None:
@@ -109,12 +115,13 @@ class SceneGraphicsScene(QGraphicsScene):
         self.set_layer_visible(layer="foreground", visible=self._context.get_layer_visible(layer="foreground"))
         self.set_layer_visible(layer="walkbox", visible=self._context.get_layer_visible(layer="walkbox"))
         self.set_layer_visible(layer="hotspots", visible=self._context.get_layer_visible(layer="hotspots"))
+        self.set_layer_visible(layer="drawings", visible=self._context.get_layer_visible(layer="drawings"))
 
     def set_layer_visible(self, *, layer: str, visible: bool) -> None:
         """Toggle visibility of a scene layer.
 
         Args:
-            layer: Name of layer ('background', 'foreground', 'walkbox', 'hotspots').
+            layer: Name of layer ('background', 'foreground', 'walkbox', 'hotspots', 'drawings').
             visible: Whether the layer is visible.
         """
         if self._layer_manager.set_layer_visible(layer=layer, visible=visible):
@@ -127,6 +134,8 @@ class SceneGraphicsScene(QGraphicsScene):
         elif canonical_layer in ("hotspots", "hotspots_group"):
             for item in self._hotspot_items.values():
                 item.setVisible(visible)
+        elif canonical_layer == "drawings":
+            self._drawing_manager.set_visible(visible=visible)
 
     def _update_walkbox_item(self, *, scene_model: SceneModel) -> None:
         """Update or create walkbox item with Qt coordinates."""
@@ -183,6 +192,7 @@ class SceneGraphicsScene(QGraphicsScene):
         """Synchronize selection state from DocumentContext."""
         for hs_id, item in self._hotspot_items.items():
             item.setSelected(hs_id == item_id)
+        self._drawing_manager.sync_selection(item_id=item_id)
 
     def _on_walkbox_vertices_changed(self, *, vertices: list[tuple[float, float]]) -> None:
         """Handle walkbox vertex move, converting Qt coords back to game coords."""

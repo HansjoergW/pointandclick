@@ -8,6 +8,9 @@ import yaml
 from pacframework.core.json.loader import load_data_file
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.scene.models import EntranceModel, PlayerSceneModel, SceneModel, SceneryModel
+from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
+from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
 class FlowSequence(list[Any]):
@@ -32,8 +35,8 @@ CustomYamlDumper.add_representer(FlowSequence, _flow_sequence_representer)  # ty
 class SceneIO:
     """Static serializer for loading and saving scene models to/from YAML definitions."""
 
-    @staticmethod
-    def load_scene(*, path: Path | str) -> SceneModel:
+    @classmethod
+    def load_scene(cls, *, path: Path | str) -> SceneModel:
         """Load and validate a SceneModel from a YAML or JSON file path.
 
         Args:
@@ -47,7 +50,21 @@ class SceneIO:
             ValueError: If file content is not valid YAML/JSON dictionary.
         """
         data = load_data_file(path=path)
-        return SceneModel.model_validate(data)
+        scene = SceneModel.model_validate(data)
+        cls._ensure_drawing_ids(scene=scene)
+        return scene
+
+    @staticmethod
+    def _ensure_drawing_ids(*, scene: SceneModel) -> None:
+        """Guarantee all drawings have unique non-empty IDs for editor tracking."""
+        counts: dict[str, int] = {}
+        for drawing in scene.scenery.drawings:
+            draw_type = "drawing"
+            if isinstance(drawing, (StaticImageDrawingModel, AnimatedSpriteDrawingModel, MovingImageDrawingModel)):
+                draw_type = drawing.draw_type
+            counts[draw_type] = counts.get(draw_type, 0) + 1
+            if not drawing.id:
+                drawing.id = f"{draw_type}_{counts[draw_type]}"
 
     @classmethod
     def save_scene(cls, *, scene: SceneModel, target_path: Path | str) -> None:

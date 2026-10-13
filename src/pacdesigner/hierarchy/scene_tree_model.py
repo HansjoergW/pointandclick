@@ -55,6 +55,7 @@ class SceneTreeModel(QAbstractItemModel):
         self._root: TreeNode = TreeNode(title="Root")
         self._context.scene_loaded.connect(self.rebuild_model)
         self._context.hotspot_changed.connect(lambda hs_id: self._on_hotspot_changed(hotspot_id=hs_id))
+        self._context.drawing_changed.connect(lambda d_id: self._on_drawing_changed(drawing_id=d_id))
         self.rebuild_model()
 
     def rebuild_model(self) -> None:
@@ -78,7 +79,7 @@ class SceneTreeModel(QAbstractItemModel):
         if scene.scenery.drawings:
             for d in scene.scenery.drawings:
                 d_id = d.id or "Drawing"
-                drawings_group.add_child(child=TreeNode(title=f"Drawing: {d_id}", item_id=f"drawing_{d_id}"))
+                drawings_group.add_child(child=TreeNode(title=f"Drawing: {d_id}", item_id=d_id))
         scenery_node.add_child(child=drawings_group)
         scene_node.add_child(child=scenery_node)
 
@@ -136,6 +137,18 @@ class SceneTreeModel(QAbstractItemModel):
         if idx.isValid():
             node: TreeNode = idx.internalPointer()  # type: ignore[assignment]
             node.title = f"{hs.id}: {hs.name or '(No Name)'}"
+            self.dataChanged.emit(idx, idx, [Qt.ItemDataRole.DisplayRole])
+
+    def _on_drawing_changed(self, *, drawing_id: str) -> None:
+        """Handle fine-grained drawing updates without resetting model."""
+        drawing = self._context.get_drawing(drawing_id=drawing_id)
+        if not drawing:
+            return
+
+        idx = self.find_index_by_id(item_id=drawing_id)
+        if idx.isValid():
+            node: TreeNode = idx.internalPointer()  # type: ignore[assignment]
+            node.title = f"Drawing: {drawing_id}"
             self.dataChanged.emit(idx, idx, [Qt.ItemDataRole.DisplayRole])
 
     @override
