@@ -1,0 +1,201 @@
+"""SceneDrawingManager coordinating lifecycle, conversion, and updates for drawable graphics items."""
+
+from pathlib import Path
+
+from PySide6.QtCore import QPointF, QRectF
+from PySide6.QtWidgets import QGraphicsScene
+
+from pacdesigner.canvas.items.drawable_item import DrawableGraphicsItem
+from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.scene.drawings import DrawingBaseModel
+
+
+class SceneDrawingManager:
+    """Manages scene drawing graphics items on the QGraphicsScene canvas."""
+
+    def __init__(self, *, scene: QGraphicsScene, context: DocumentContext) -> None:
+        """Initialize SceneDrawingManager.
+
+        Args:
+            scene: Target QGraphicsScene canvas.
+            context: Document state manager.
+        """
+        self._scene: QGraphicsScene = scene
+        self._context: DocumentContext = context
+        self._items: dict[str, DrawableGraphicsItem] = {}
+
+    @property
+    def items(self) -> dict[str, DrawableGraphicsItem]:
+        """Return the dictionary of active DrawableGraphicsItems keyed by drawing_id."""
+        return self._items
+
+    def clear(self) -> None:
+        """Remove and clean up all drawable items from the scene."""
+        for item in self._items.values():
+            self._scene.removeItem(item)
+        self._items.clear()
+
+    def update_drawings(self, *, scene_height: float) -> None:
+        """Recreate and synchronize all drawable items from current scene drawings.
+
+        Args:
+            scene_height: Active scene canvas height for inverted Y coordinate conversions.
+        """
+        self.clear()
+        drawings = self._context.scene.scenery.drawings
+
+        for drawing in drawings:
+            drawing_id = drawing.id
+            if not drawing_id:
+                continue
+
+            draw_type = getattr(drawing, "draw_type", "static_img_object")
+            rect, ground_pivot_pos, base_pos = self._calculate_coordinates(
+                drawing=drawing,
+                scene_height=scene_height,
+            )
+
+            # Resolve local image asset
+            image_rel = getattr(drawing, "image", None)
+            resolved_image: Path | None = (
+                self._context.resolve_asset_path(relative_path=image_rel) if image_rel else None
+            )
+
+            # Calculate obstacle polygon if blocking movement
+            obstacle_poly = self._calculate_obstacle_polygon(
+                drawing=drawing,
+                scene_height=scene_height,
+            )
+
+            item = DrawableGraphicsItem(
+                drawing_id=drawing_id,
+                draw_type=str(draw_type),
+                rect=rect,
+                ground_pivot_pos=ground_pivot_pos,
+                base_pos=base_pos,
+                image_path=resolved_image,
+                blocks_movement=bool(drawing.blocks_movement),
+                obstacle_polygon=obstacle_poly,
+                on_selected=lambda d_id: self._context.set_selection(item_id=d_id),
+                on_moved=lambda d_id, dx, dy: self._handle_drawing_moved(drawing_id=d_id, dx=dx, dy=dy),
+                on_committed=lambda d_id, dx, dy: self._handle_drawing_committed(drawing_id=d_id, dx=dx, dy=dy),
+            )
+            self._scene.addItem(item)
+            self._items[drawing_id] = item
+
+    def set_visible(self, *, visible: bool) -> None:
+        """Toggle visibility across all managed drawable items.
+
+        Args:
+            visible: Whether items should be visible on canvas.
+        """
+        for item in self._items.values():
+            item.setVisible(visible)
+
+    def sync_selection(self, *, item_id: str | None) -> None:
+        """Synchronize selection state for all managed items without re-triggering selection loops.
+
+        Args:
+            item_id: Selected item ID or None.
+        """
+        for d_id, item in self._items.items():
+            should_select = d_id == item_id
+            if item.isSelected() != should_select:
+                item.setSelected(should_select)
+
+    def _calculate_coordinates(
+        self,
+        *,
+        drawing: DrawingBaseModel,
+        scene_height: float,
+    ) -> tuple[QRectF, QPointF, QPointF]:
+        """Compute Qt bounding drawbox rect, ground pivot position, and visual base point.
+
+        Args:
+            drawing: Scenery drawing model.
+            scene_height: Canvas height for inverted Y mapping.
+
+        Returns:
+            Tuple of (rect, ground_pivot_pos, base_pos).
+        """
+        drawbox = drawing.drawbox
+        ground_offset = float(drawing.ground_offset)
+
+        if drawbox is not None:
+            min_x = min(drawbox.bottom_left.x, drawbox.top_right.x)
+            max_x = max(drawbox.bottom_left.x, drawbox.top_right.x)
+            min_y = min(drawbox.bottom_left.y, drawbox.top_right.y)
+            max_y = max(drawbox.bottom_left.y, drawbox.top_right.y)
+
+            # Inverted Y for Qt: top-left has y = scene_height - max_y
+            qt_x = min_x
+            qt_y = scene_height - max_y
+            qt_w = max_x - min_x
+            qt_h = max_y - min_y
+            rect = QRectF(qt_x, qt_y, qt_w, qt_h)
+
+            center_x = (min_x + max_x) / 2.0
+            base_y_game = min_y
+            base_pos = QPointF(center_x, scene_height - base_y_game)
+            pivot_y_game = base_y_game + ground_offset
+            ground_pivot_pos = QPointF(center_x, scene_height - pivot_y_game)
+            return rect, ground_pivot_pos, base_pos
+
+        # Fallback for entities without drawbox
+        fallback_rect = QRectF(100.0, 100.0, 48.0, 48.0)
+        center = fallback_rect.center()
+        return fallback_rect, center, center
+
+    def _calculate_obstacle_polygon(
+        self,
+        *,
+        drawing: DrawingBaseModel,
+        scene_height: float,
+    ) -> list[tuple[float, float]] | None:
+        """Compute obstacle polygon in Qt coordinates if blocks_movement is true.
+
+        Args:
+            drawing: Scenery drawing model.
+            scene_height: Canvas height for inverted Y mapping.
+
+        Returns:
+            List of (x, y) coordinates in Qt scene space, or None.
+        """
+        if not drawing.blocks_movement:
+            return None
+
+        drawbox = drawing.drawbox
+        depth_y = float(drawing.obstacle_depth_y)
+        custom_w = drawing.obstacle_width
+        width = float(custom_w) if custom_w is not None else None
+        ground_offset = float(drawing.ground_offset)
+
+        if drawbox is not None:
+            ground_pivot_y = float(drawbox.bottom_left.y + ground_offset)
+            poly = drawbox.to_obstacle_polygon(ground_pivot_y=ground_pivot_y, depth_y=depth_y, width=width)
+            return [(v.x, scene_height - v.y) for v in poly.vertices]
+        return None
+
+    def _handle_drawing_moved(self, *, drawing_id: str, dx: float, dy: float) -> None:
+        """Update drawing item on canvas interactively during drag."""
+        item = self._items.get(drawing_id)
+        if item is None:
+            return
+        new_rect = item.rect().translated(dx, dy)
+        new_pivot = item.ground_pivot_gizmo.pivot_pos + QPointF(dx, dy)
+        obstacle_poly: list[tuple[float, float]] | None = None
+        if item._obstacle_gizmo is not None:
+            poly = item._obstacle_gizmo.polygon()
+            obstacle_poly = [(poly.at(i).x() + dx, poly.at(i).y() + dy) for i in range(poly.count())]
+
+        item.update_geometry_and_gizmos(
+            rect=new_rect,
+            ground_pivot_pos=new_pivot,
+            blocks_movement=item._blocks_movement,
+            obstacle_polygon=obstacle_poly,
+        )
+
+    def _handle_drawing_committed(self, *, drawing_id: str, dx: float, dy: float) -> None:
+        """Commit final drawing position delta to DocumentContext."""
+        # Convert Qt delta (+dy down) to Game delta (-dy in game Y)
+        self._context.move_drawing(drawing_id=drawing_id, delta_x=dx, delta_y=-dy)

@@ -5,9 +5,11 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QUndoCommand, QUndoStack
 
+from pacdesigner.state.project_resolver import ProjectResolver
 from pacdesigner.state.scene_io import SceneIO
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.models import SceneModel
 
 
@@ -23,6 +25,7 @@ class DocumentContext(QObject):
     layer_visibility_changed = Signal(str, bool)
     walkbox_changed = Signal()
     hotspot_changed = Signal(str)  # payload: hotspot_id
+    drawing_changed = Signal(str)  # payload: drawing_id
 
     def __init__(self, *, scene: SceneModel | None = None, file_path: Path | str | None = None) -> None:
         """Initialize DocumentContext with an optional SceneModel and path.
@@ -111,23 +114,10 @@ class DocumentContext(QObject):
             return
         self._project_root = resolved
 
-        # Try loading target virtual resolution from game config if present
         if self._project_root:
-            cfg_candidates = [
-                self._project_root / "assets" / "config" / "game_config.yaml",
-                self._project_root / "assets" / "config" / "game_config.json",
-                self._project_root / "config" / "game_config.yaml",
-            ]
-            for cfg_path in cfg_candidates:
-                if cfg_path.exists():
-                    try:
-                        from pacframework.core.engine.game_config import PACGameConfig
-
-                        cfg = PACGameConfig.from_file(path=cfg_path, base_dir=self._project_root)
-                        self._target_dimensions = (cfg.resolution.virtual_width, cfg.resolution.virtual_height)
-                        break
-                    except Exception:
-                        pass
+            dims = ProjectResolver.load_target_dimensions(project_root=self._project_root)
+            if dims is not None:
+                self._target_dimensions = dims
 
         self.project_root_changed.emit(self._project_root)
 
@@ -140,31 +130,11 @@ class DocumentContext(QObject):
         Returns:
             Resolved absolute Path if found or constructed, or None if path is empty.
         """
-        path_str = str(relative_path).strip()
-        if not path_str:
-            return None
-        candidate = Path(path_str)
-        if candidate.is_absolute():
-            return candidate
-
-        # 1. Try resolving against explicit project root
-        if self._project_root:
-            p = (self._project_root / candidate).resolve()
-            if p.exists():
-                return p
-
-        # 2. Try resolving against file_path parent
-        if self._file_path:
-            p = (self._file_path.parent / candidate).resolve()
-            if p.exists():
-                return p
-
-        # 3. Default fallback to project root or file parent even if not yet existing
-        if self._project_root:
-            return (self._project_root / candidate).resolve()
-        if self._file_path:
-            return (self._file_path.parent / candidate).resolve()
-        return candidate.resolve()
+        return ProjectResolver.resolve_asset_path(
+            relative_path=relative_path,
+            project_root=self._project_root,
+            file_path=self._file_path,
+        )
 
     def discover_scenes(self) -> list[Path]:
         """Scan active project root for available scene YAML files.
@@ -172,20 +142,7 @@ class DocumentContext(QObject):
         Returns:
             Sorted list of resolved scene file paths.
         """
-        if not self._project_root or not self._project_root.exists():
-            return []
-
-        scenes_dir = self._project_root / "assets" / "data" / "scenes"
-        search_dirs = [scenes_dir] if scenes_dir.exists() else [self._project_root / "assets", self._project_root]
-
-        found_scenes: set[Path] = set()
-        for s_dir in search_dirs:
-            if s_dir.exists():
-                for p in s_dir.glob("**/*.yaml"):
-                    if p.name.startswith("room_") or "scene" in p.name.lower():
-                        found_scenes.add(p.resolve())
-
-        return sorted(found_scenes, key=lambda p: p.name)
+        return ProjectResolver.discover_scenes(project_root=self._project_root)
 
     def set_selection(self, *, item_id: str | None) -> None:
         """Update active selection and emit selection_changed.
@@ -316,6 +273,72 @@ class DocumentContext(QObject):
             if hs.id == hotspot_id:
                 return hs
         return None
+
+    def get_drawing(self, *, drawing_id: str) -> DrawingBaseModel | None:
+        """Find a scenery drawing by ID in the active scene.
+
+        Args:
+            drawing_id: Drawing identifier.
+
+        Returns:
+            The drawing model if found, else None.
+        """
+        for drawing in self._scene.scenery.drawings:
+            if drawing.id == drawing_id:
+                return drawing
+        return None
+
+    def move_drawing(self, *, drawing_id: str, delta_x: float, delta_y: float) -> None:
+        """Translate a drawing's bounding box coordinates in game space.
+
+        Args:
+            drawing_id: Target drawing identifier.
+            delta_x: Horizontal shift in game units.
+            delta_y: Vertical shift in game units.
+        """
+        drawing = self.get_drawing(drawing_id=drawing_id)
+        if drawing is None:
+            return
+        drawbox = getattr(drawing, "drawbox", None)
+        if drawbox is not None:
+            drawbox.bottom_left.x += delta_x
+            drawbox.bottom_left.y += delta_y
+            drawbox.top_right.x += delta_x
+            drawbox.top_right.y += delta_y
+            self._set_dirty(is_dirty=True)
+            self.drawing_changed.emit(drawing_id)
+
+    def update_drawing_properties(
+        self,
+        *,
+        drawing_id: str,
+        ground_offset: int | None = None,
+        blocks_movement: bool | None = None,
+        obstacle_depth_y: float | None = None,
+        obstacle_width: float | None = None,
+    ) -> None:
+        """Update configurable properties of a drawing and emit drawing_changed.
+
+        Args:
+            drawing_id: Target drawing identifier.
+            ground_offset: Optional ground offset in pixels.
+            blocks_movement: Optional blocking pathfinding flag.
+            obstacle_depth_y: Optional vertical obstacle thickness.
+            obstacle_width: Optional explicit horizontal obstacle width.
+        """
+        drawing = self.get_drawing(drawing_id=drawing_id)
+        if drawing is None:
+            return
+        if ground_offset is not None:
+            drawing.ground_offset = ground_offset
+        if blocks_movement is not None:
+            drawing.blocks_movement = blocks_movement
+        if obstacle_depth_y is not None:
+            drawing.obstacle_depth_y = obstacle_depth_y
+        if obstacle_width is not None:
+            drawing.obstacle_width = obstacle_width if obstacle_width > 0 else None
+        self._set_dirty(is_dirty=True)
+        self.drawing_changed.emit(drawing_id)
 
     def get_layer_visible(self, *, layer: str) -> bool:
         """Get visibility state of a scene layer.

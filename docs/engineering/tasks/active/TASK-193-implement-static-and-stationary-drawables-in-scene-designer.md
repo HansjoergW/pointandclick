@@ -111,10 +111,17 @@ The goal of this task is to implement static and stationary drawable rendering o
   - [NEW] `src/pacdesigner/canvas/items/drawable_item.py`
   - [NEW] `src/pacdesigner/canvas/items/gizmos/ground_pivot_gizmo.py`
   - [NEW] `src/pacdesigner/canvas/items/gizmos/obstacle_gizmo.py`
-- [ ] **Component: Canvas Coordinator**
+#### Source Code Changes
+- [x] **Component: Drawable Items & Gizmos**
+  - [NEW] `src/pacdesigner/canvas/items/drawable_item.py`
+  - [NEW] `src/pacdesigner/canvas/items/gizmos/ground_pivot_gizmo.py`
+  - [NEW] `src/pacdesigner/canvas/items/gizmos/obstacle_gizmo.py`
+- [x] **Component: Canvas Coordinator**
   - [NEW] `src/pacdesigner/canvas/scene_drawing_manager.py`
   - [MODIFY] `src/pacdesigner/canvas/scene_graphics_scene.py`
   - [MODIFY] `src/pacdesigner/state/document_context.py`
+  - [NEW] `src/pacdesigner/state/project_resolver.py`
+  - [MODIFY] `src/pacdesigner/state/scene_io.py`
 - [ ] **Component: Hierarchy & Inspector**
   - [MODIFY] `src/pacdesigner/hierarchy/scene_tree_model.py`
   - [NEW] `src/pacdesigner/inspector/drawing_inspector.py`
@@ -123,12 +130,13 @@ The goal of this task is to implement static and stationary drawable rendering o
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Unit Tests**
   - [x] `tests/functional/unit/pacdesigner/canvas/items/test_drawable_item.py`
-  - [NEW] `tests/functional/unit/pacdesigner/canvas/test_scene_drawing_manager.py`
+  - [x] `tests/functional/unit/pacdesigner/canvas/test_scene_drawing_manager.py`
   - [NEW] `tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `GroundPivotGizmo`, `ObstacleGizmo`, and `DrawableGraphicsItem` with full drag, selection, and geometry updates. Unit tests passed and `--preflight` verified cleanly (Ruff formatting/linting and Pyright type checking).
+- **WP2 Completed:** Implemented `SceneDrawingManager` coordinating canvas items, inverted Y calculations, and obstacle polygons. Updated `SceneGraphicsScene` and `DocumentContext` with drawing signals and mutation methods. Proactively extracted `ProjectResolver` to keep `DocumentContext` under 400 LOC (372 LOC). Auto-assigned stable unique IDs to drawings in `SceneIO.load_scene`. Unit tests and `--preflight` pass cleanly.
 
 ---
 

@@ -32,8 +32,8 @@ CustomYamlDumper.add_representer(FlowSequence, _flow_sequence_representer)  # ty
 class SceneIO:
     """Static serializer for loading and saving scene models to/from YAML definitions."""
 
-    @staticmethod
-    def load_scene(*, path: Path | str) -> SceneModel:
+    @classmethod
+    def load_scene(cls, *, path: Path | str) -> SceneModel:
         """Load and validate a SceneModel from a YAML or JSON file path.
 
         Args:
@@ -47,7 +47,19 @@ class SceneIO:
             ValueError: If file content is not valid YAML/JSON dictionary.
         """
         data = load_data_file(path=path)
-        return SceneModel.model_validate(data)
+        scene = SceneModel.model_validate(data)
+        cls._ensure_drawing_ids(scene=scene)
+        return scene
+
+    @staticmethod
+    def _ensure_drawing_ids(*, scene: SceneModel) -> None:
+        """Guarantee all drawings have unique non-empty IDs for editor tracking."""
+        counts: dict[str, int] = {}
+        for drawing in scene.scenery.drawings:
+            draw_type = getattr(drawing, "draw_type", "drawing")
+            counts[draw_type] = counts.get(draw_type, 0) + 1
+            if not drawing.id:
+                drawing.id = f"{draw_type}_{counts[draw_type]}"
 
     @classmethod
     def save_scene(cls, *, scene: SceneModel, target_path: Path | str) -> None:
