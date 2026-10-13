@@ -2,7 +2,7 @@
 id: TASK-193
 title: implement-static-and-stationary-drawables-in-scene-designer
 type: task
-status: IN_PROGRESS
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-193: Implement static and stationary drawable rendering, ground pivot anchors, and blocking area gizmos in pacdesigner canvas, tree, and inspector (REQ-DSN3-001)."
 tags: [task, feature_implementation, pacdesigner, drawables, scenery, gizmos, ground_pivot, blocks_movement]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, pacdesigner, drawables, scenery, gizmos, gr
 # TASK-193: Implement Static & Stationary Drawables in Scene Designer
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [docs/product/requirements/REQ-DSN3-scene-designer-phase3.md](../../../product/requirements/REQ-DSN3-scene-designer-phase3.md) (`REQ-DSN3-001`)
@@ -19,7 +19,7 @@ tags: [task, feature_implementation, pacdesigner, drawables, scenery, gizmos, gr
   - ADR (Architecture Decision Record): [docs/product/architecture/adr/ADR-009-scene-editor-pyside6-architecture.md](../../../product/architecture/adr/ADR-009-scene-editor-pyside6-architecture.md)
   - Active Guidelines: [docs/engineering/guidelines/code/python_coding_guideline.md](../../guidelines/code/python_coding_guideline.md), [docs/engineering/guidelines/code/python_pyside6_guideline.md](../../guidelines/code/python_pyside6_guideline.md), [docs/engineering/guidelines/code/test_structure_guideline.md](../../guidelines/code/test_structure_guideline.md)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `5c6b36dc-f19e-4838-88ba-8bd09112b686`
+  - **Conversation ID:** `ed94235d-54cc-40d7-b770-2162ae8ac728`
   - **Design & Thought Log:** [TASK-193-thoughts.md](../../../scratch/TASK-193-thoughts.md)
   - **Preparation Logs Archive:** [TASK-193-preparation-logs.zip](../archive/TASK-193-preparation-logs.zip)
   - **Execution Logs Archive:** [TASK-193-logs.zip](./TASK-193-logs.zip)
@@ -189,21 +189,48 @@ The goal of this task is to implement static and stationary drawable rendering o
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 6 user turns / 372 agent steps
+- **Phases (Tools & Turns):** Prep: 9 tools (1 user turns) | Impl: 343 tools (5 user turns)
+- **Orientation Overhead:** Impl Orient: 63 calls (before first code edit) | Prep Orient: 9 calls
+- **Total Tool Invocations:** 352
+- **Top Tools:** `view_file`: 142 (40.3%), `run_command`: 129 (36.6%), `replace_file_content`: 63 (17.9%), `write_to_file`: 10 (2.8%), `grep_search`: 4 (1.1%)
+- **Code Churn:** +1407 / -674 lines (Net: +733, Total: 2081 across 21 files)
+- **Read-to-Write Ratio:** 2.80 | **AST-to-View Ratio:** 0.32 | **Targeted Inspection Ratio:** 0.32
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots (>=4 views):**
+  - `document_context.py` (16 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py`
+  - `scene_graphics_scene.py` (16 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py`
+  - `scene_drawing_manager.py` (12 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_drawing_manager.py`
+  - `scene_tree_model.py` (10 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_model.py`
+  - `scene_io.py` (8 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/state/scene_io.py`
+  - `drawing_inspector.py` (8 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py`
+  - `drawings.py` (7 views): `c:/ieu/projects/pointAndClick/src/pacframework/core/scene/drawings.py`
+  - `test_no_backwards_compatibility_shims.py` (6 views): `c:/ieu/projects/pointAndClick/tests/compliance/code/test_no_backwards_compatibility_shims.py`
+  - `test_drawable_item.py` (5 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/items/test_drawable_item.py`
+  - `TASK-193-implement-static-and-stationary-drawables-in-scene-designer.md` (5 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-193-implement-static-and-stationary-drawables-in-scene-designer.md`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Frequent file inspection (16x on 'document_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (16x on 'scene_graphics_scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (12x on 'scene_drawing_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (10x on 'scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'scene_io.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'drawing_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (7x on 'drawings.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'test_no_backwards_compatibility_shims.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'test_drawable_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'TASK-193-implement-static-and-stationary-drawables-in-scene-designer.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (63 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (24 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (15 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (142 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-193-logs.zip` and place it in the same directory as this file.
