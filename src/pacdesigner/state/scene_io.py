@@ -8,6 +8,9 @@ import yaml
 from pacframework.core.json.loader import load_data_file
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.scene.models import EntranceModel, PlayerSceneModel, SceneModel, SceneryModel
+from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
+from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
 class FlowSequence(list[Any]):
@@ -56,7 +59,9 @@ class SceneIO:
         """Guarantee all drawings have unique non-empty IDs for editor tracking."""
         counts: dict[str, int] = {}
         for drawing in scene.scenery.drawings:
-            draw_type = getattr(drawing, "draw_type", "drawing")
+            draw_type = "drawing"
+            if isinstance(drawing, (StaticImageDrawingModel, AnimatedSpriteDrawingModel, MovingImageDrawingModel)):
+                draw_type = drawing.draw_type
             counts[draw_type] = counts.get(draw_type, 0) + 1
             if not drawing.id:
                 drawing.id = f"{draw_type}_{counts[draw_type]}"

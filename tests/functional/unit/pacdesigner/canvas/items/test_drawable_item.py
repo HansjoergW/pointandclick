@@ -1,7 +1,12 @@
 """Unit tests for DrawableGraphicsItem and child gizmos."""
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtWidgets import QGraphicsScene, QGraphicsSceneMouseEvent
+from PySide6.QtGui import QImage, QPainter
+from PySide6.QtWidgets import (
+    QGraphicsScene,
+    QGraphicsSceneMouseEvent,
+    QStyleOptionGraphicsItem,
+)
 
 from pacdesigner.canvas.items.drawable_item import DrawableGraphicsItem
 from pacdesigner.canvas.items.gizmos.ground_pivot_gizmo import GroundPivotGizmo
@@ -31,6 +36,30 @@ def test_ground_pivot_gizmo_rendering_and_interaction(qapp: object) -> None:
     gizmo.update_positions(pivot_pos=QPointF(120.0, 160.0), base_pos=QPointF(120.0, 80.0))
     assert gizmo.pivot_pos.x() == 120.0
     assert gizmo.pivot_pos.y() == 160.0
+
+    # Drag interaction
+    press = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMousePress)
+    press.setButton(Qt.MouseButton.LeftButton)
+    press.setPos(QPointF(120.0, 160.0))
+    gizmo.mousePressEvent(press)
+
+    move = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMouseMove)
+    move.setPos(QPointF(120.0, 175.0))
+    gizmo.mouseMoveEvent(move)
+    assert len(offset_changes) == 1
+    assert offset_changes[0] == 15.0
+
+    release = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMouseRelease)
+    gizmo.mouseReleaseEvent(release)
+    assert gizmo._drag_start_pos is None
+
+    # Paint method coverage
+    img = QImage(200, 200, QImage.Format.Format_ARGB32)
+    img.fill(0)
+    painter = QPainter(img)
+    opt = QStyleOptionGraphicsItem()
+    gizmo.paint(painter, opt)
+    painter.end()
 
 
 def test_obstacle_gizmo_polygon_update(qapp: object) -> None:
@@ -106,3 +135,13 @@ def test_drawable_graphics_item_lifecycle_and_drag(qapp: object) -> None:
     assert item.rect() == QRectF(110.0, 55.0, 40.0, 100.0)
     assert item.obstacle_gizmo is not None
     assert not item.obstacle_gizmo.isVisible()
+
+    # Paint coverage
+    img = QImage(200, 200, QImage.Format.Format_ARGB32)
+    img.fill(0)
+    painter = QPainter(img)
+    opt = QStyleOptionGraphicsItem()
+    item.paint(painter, opt)
+    item.setSelected(True)
+    item.paint(painter, opt)
+    painter.end()

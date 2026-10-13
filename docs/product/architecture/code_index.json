@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-13T13:52:23.095586+00:00",
+  "generated_at": "2026-10-13T14:17:40.254561+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1602,10 +1602,18 @@
         "SceneCanvasView"
       ]
     },
+    "src/pacdesigner/canvas/scene_drawing_manager.py": {
+      "summary": "SceneDrawingManager coordinating lifecycle, conversion, and updates for drawable graphics items.",
+      "layer": "designer.canvas",
+      "hash": "sha256:d68e31458324e203ef60d8865a43224eaa236583c3060021e8805781efe41f13",
+      "symbols": [
+        "SceneDrawingManager"
+      ]
+    },
     "src/pacdesigner/canvas/scene_graphics_scene.py": {
       "summary": "SceneGraphicsScene managing walkbox and hotspot graphics items and delegating layers/commands.",
       "layer": "designer.canvas",
-      "hash": "sha256:9f8f5496b90aad8c5adf9ea4b8a92f4f37268a9e956fdff1eaf792fea85d5240",
+      "hash": "sha256:84d0592af298909db4f88cbac7fada9447b7e3ee6d5375c2cd505d6cb4e1f30e",
       "symbols": [
         "SceneGraphicsScene"
       ]
@@ -1729,7 +1737,7 @@
     "src/pacdesigner/hierarchy/scene_tree_model.py": {
       "summary": "SceneTreeModel representing scene structure in a hierarchical QAbstractItemModel.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:08e292263aed0d30794f2c127919ac8932001d8c9ae800d4dc9e96206fbbdd4f",
+      "hash": "sha256:c54dfb57d79dffea75245217b17a71f87a32352e368abf0cebd191950ef8c7de",
       "symbols": [
         "SceneTreeModel",
         "TreeNode"
@@ -1749,6 +1757,14 @@
       "hash": "sha256:f2aaddd17629b122f6441e5158db7d65761278eeccbdc21157c63661f01e269c",
       "symbols": []
     },
+    "src/pacdesigner/inspector/drawing_inspector.py": {
+      "summary": "DrawingInspector providing property controls and spinboxes for scenery drawings.",
+      "layer": "designer.inspector",
+      "hash": "sha256:de55c4291426a8dbe6ff5c35877d3db913661e271b2e929525fe95bca3c5b75a",
+      "symbols": [
+        "DrawingInspector"
+      ]
+    },
     "src/pacdesigner/inspector/hotspot_inspector.py": {
       "summary": "HotspotInspector providing field and polygon editors for hotspot attributes.",
       "layer": "designer.inspector",
@@ -1760,7 +1776,7 @@
     "src/pacdesigner/inspector/inspector_panel.py": {
       "summary": "InspectorPanel hosting dynamic property forms based on active selection.",
       "layer": "designer.inspector",
-      "hash": "sha256:cf198574a08c7527e9572bb545a2e0acf0958a3d8276c3d9843df382368c0b4c",
+      "hash": "sha256:d7b5ed6e7e7da79ed396c5c8c12e3237b1b0a7500e445a383472eca290e24489",
       "symbols": [
         "InspectorPanel"
       ]
@@ -1855,15 +1871,23 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:a7f0f8e10cc80bdd895069cee5866f20d45e1c68f5ff4d6495de585227fbba91",
+      "hash": "sha256:93df24ec17c255cab66fcb2e283e08b2c34b5d28c0b5f4429068b86117228fbb",
       "symbols": [
         "DocumentContext"
+      ]
+    },
+    "src/pacdesigner/state/project_resolver.py": {
+      "summary": "Project asset resolver and scene discovery utilities for pacdesigner.",
+      "layer": "designer.state",
+      "hash": "sha256:6cde01ea2e282c73e3514f9e5848860a5ef0dc134d033ea981a8f3f4b96f6979",
+      "symbols": [
+        "ProjectResolver"
       ]
     },
     "src/pacdesigner/state/scene_io.py": {
       "summary": "Deterministic YAML serialization for scene models preserving coordinate flow sequences.",
       "layer": "designer.state",
-      "hash": "sha256:ce926232a980fbc4e47763458b613d7732cbe1ebd71296682beb6b21acf53d88",
+      "hash": "sha256:21f7c14dd29880b4c9ee5b98eaf9db1d40d9e26230c5281b8e2cb694d68a6674",
       "symbols": [
         "CustomYamlDumper",
         "FlowSequence",

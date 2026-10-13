@@ -13,6 +13,9 @@ from PySide6.QtWidgets import (
 )
 
 from pacdesigner.state.document_context import DocumentContext
+from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
+from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
 class DrawingInspector(QWidget):
@@ -101,11 +104,13 @@ class DrawingInspector(QWidget):
         if not drawing:
             return
 
-        draw_type = getattr(drawing, "draw_type", "static_img_object")
+        draw_type = "static_img_object"
+        image_str = ""
+        if isinstance(drawing, (StaticImageDrawingModel, AnimatedSpriteDrawingModel, MovingImageDrawingModel)):
+            draw_type = drawing.draw_type
+            image_str = str(drawing.image)
         self._type_label.setText(str(draw_type))
-
-        image = getattr(drawing, "image", "")
-        self._image_edit.setText(str(image))
+        self._image_edit.setText(image_str)
 
         self._ground_offset_spin.blockSignals(True)
         self._ground_offset_spin.setValue(int(drawing.ground_offset))
@@ -124,7 +129,7 @@ class DrawingInspector(QWidget):
         self._obstacle_width_spin.setValue(float(custom_w) if custom_w is not None else 0.0)
         self._obstacle_width_spin.blockSignals(False)
 
-        drawbox = getattr(drawing, "drawbox", None)
+        drawbox = drawing.drawbox
         if drawbox is not None:
             self._drawbox_min_label.setText(f"BL: [{drawbox.bottom_left.x:.0f}, {drawbox.bottom_left.y:.0f}]")
             self._drawbox_max_label.setText(f"TR: [{drawbox.top_right.x:.0f}, {drawbox.top_right.y:.0f}]")

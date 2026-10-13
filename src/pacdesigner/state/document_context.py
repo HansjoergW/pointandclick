@@ -299,7 +299,7 @@ class DocumentContext(QObject):
         drawing = self.get_drawing(drawing_id=drawing_id)
         if drawing is None:
             return
-        drawbox = getattr(drawing, "drawbox", None)
+        drawbox = drawing.drawbox
         if drawbox is not None:
             drawbox.bottom_left.x += delta_x
             drawbox.bottom_left.y += delta_y

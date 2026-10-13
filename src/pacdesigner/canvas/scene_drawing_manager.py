@@ -8,6 +8,9 @@ from PySide6.QtWidgets import QGraphicsScene
 from pacdesigner.canvas.items.drawable_item import DrawableGraphicsItem
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.scene.drawings import DrawingBaseModel
+from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
+from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
 class SceneDrawingManager:
@@ -49,14 +52,18 @@ class SceneDrawingManager:
             if not drawing_id:
                 continue
 
-            draw_type = getattr(drawing, "draw_type", "static_img_object")
+            draw_type = "static_img_object"
+            image_rel: str | None = None
+            if isinstance(drawing, (StaticImageDrawingModel, AnimatedSpriteDrawingModel, MovingImageDrawingModel)):
+                draw_type = drawing.draw_type
+                image_rel = drawing.image
+
             rect, ground_pivot_pos, base_pos = self._calculate_coordinates(
                 drawing=drawing,
                 scene_height=scene_height,
             )
 
             # Resolve local image asset
-            image_rel = getattr(drawing, "image", None)
             resolved_image: Path | None = (
                 self._context.resolve_asset_path(relative_path=image_rel) if image_rel else None
             )

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-13T13:52:24.059760+00:00",
+  "generated_at": "2026-10-13T14:11:23.103651+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -693,7 +693,7 @@
     "tests/functional/unit/pacdesigner/canvas/items/test_drawable_item.py": {
       "summary": "Unit tests for DrawableGraphicsItem and child gizmos.",
       "category": "unit",
-      "hash": "sha256:c4c5ae8c22fe873ca53f50ebeba6812a6a6c2e5cad5d896947aa791071e4a662",
+      "hash": "sha256:918b7cd34d0df32d46c46576f49e3d134ebd3824714e6c329186b608e31e4335",
       "compliance_rules": [],
       "test_cases": [
         "test_drawable_graphics_item_lifecycle_and_drag",
@@ -751,6 +751,16 @@
         "test_scene_graphics_scene_vertex_commits",
         "test_scene_graphics_scene_z_order_and_layer_visibility",
         "test_walkbox_handles_and_in_place_reuse"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvas/test_scene_drawing_manager.py": {
+      "summary": "Unit tests for SceneDrawingManager and canvas integration.",
+      "category": "unit",
+      "hash": "sha256:024a987d22890f22b9f449c4e5d7fd4a74f9d2dca02c41a3d7bbedebeaf54728",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_scene_drawing_manager_drag_commit",
+        "test_scene_drawing_manager_lifecycle"
       ]
     },
     "tests/functional/unit/pacdesigner/canvas/tools/test_hotspot_creation_tool.py": {
@@ -822,13 +832,24 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "Unit tests for SceneTreeModel and SceneTreeView.",
       "category": "unit",
-      "hash": "sha256:ab142545787b5b25ebde97d0f655ebeb82c7a5c7847b31923fd174422acb5bcb",
+      "hash": "sha256:39309cac82d837412241bc14c5f63493264d931f3f4547b52813b23d55ecaca6",
       "compliance_rules": [],
       "test_cases": [
+        "test_scene_tree_model_drawings",
         "test_scene_tree_model_granular_hotspot_update",
         "test_scene_tree_model_layer_visibility",
         "test_scene_tree_model_structure",
         "test_scene_tree_view_sync"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py": {
+      "summary": "Unit tests for DrawingInspector and InspectorPanel integration.",
+      "category": "unit",
+      "hash": "sha256:fa26bf84fb8e41b9fc9d18ee1edf0c50ddd05e84a1c807a74d9ac11f09f219c7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_drawing_inspector_refresh_and_mutations",
+        "test_inspector_panel_drawing_switching"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py": {
