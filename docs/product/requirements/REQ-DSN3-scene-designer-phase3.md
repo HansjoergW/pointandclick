@@ -78,10 +78,12 @@ prefix: REQ-DSN3
   - **Solo Preview (Entity-Isolated Playback):** Authors can toggle solo playback for an individual selected entity (e.g. bat or patrolling NPC). In solo mode, only the selected entity updates its animation and position, while all other canvas elements remain static and editable.
   - **Sprite Manifest Animation:** For `animated_sprite` entities backed by sprite sheets or manifests (`*.yaml` / `*.json`), the renderer advances frame rectangles in sync with elapsed delta time.
   - **Movement Step Advancement:** Moving entities evaluate their movement patterns per tick, updating their canvas $(x, y)$ positions along their trajectories.
+  - **Dynamic Perspective Scaling:** Entities with `perspective_scaling` configured interpolate their visual scale dynamically based on current vertical ground $y$ position relative to $y_{near}$ and $y_{far}$, matching `pacframework.core.scene.entities.current_scale`.
 * **Technical Acceptance Criteria:**
   * [ ] The transport toolbar provides Play, Pause, and Reset actions, triggering a `QTimer` loop in `SceneGraphicsScene`.
   * [ ] During playback, animated sprites advance through animation frames according to frame duration and manifest cycles.
   * [ ] During playback, moving entities advance along their trajectory (e.g. bat flies along ellipse orbit, NPC walks along patrol waypoints).
+  * [ ] During playback, entities with `perspective_scaling` update their canvas scale dynamically as they move along their trajectory.
   * [ ] Activating "Solo Preview" executes movement and animation exclusively for the selected entity while freezing all other scene elements.
   * [ ] Pausing or stopping playback cleanly restores initial preview state or freezes positions for inspection without corrupting document models.
 

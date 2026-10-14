@@ -206,6 +206,7 @@ src/pacdesigner/
   * [ ] **Sprite-Sheet Frame Advancement:** Animated sprites (`animated_sprite`, LPC characters) advance through their manifest animation frames in sync with elapsed time while playing.
   * [ ] **Entity-Isolated "Solo Preview":** Authors can activate live playback for a single selected entity (e.g., test only the bat's flight loop or NPC walk cycle) while all other entities remain static and interactive for editing.
   * [ ] **Trajectory Following:** Moving entities update their canvas position along their configured movement controller path during playback.
+  * [ ] **Dynamic Perspective Scaling:** Moving entities configured with `perspective_scaling` dynamically scale on the canvas during playback based on their vertical depth ($y$-coordinate between $y_{near}$ and $y_{far}$, matching engine interpolation).
 
 ## PRD-EDT-005D: Engine-Parity Z-Order Depth Calculation
 * **Status:** Draft
