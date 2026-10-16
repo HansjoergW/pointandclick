@@ -107,3 +107,16 @@ def test_default_spawn_gizmo_rendering_and_visibility(qtbot) -> None:
 
     gizmo.set_ghost_visible(visible=True)
     assert gizmo.isVisible() is True
+
+    # Test paint and translate
+    from PySide6.QtGui import QImage, QPainter
+    from PySide6.QtWidgets import QStyleOptionGraphicsItem
+
+    image = QImage(100, 100, QImage.Format.Format_ARGB32)
+    painter = QPainter(image)
+    gizmo.paint(painter, QStyleOptionGraphicsItem(), None)
+    gizmo.set_selected(selected=True)
+    gizmo.paint(painter, QStyleOptionGraphicsItem(), None)
+    painter.end()
+
+    gizmo.translate_trajectory(delta_x=10.0, delta_y=10.0)

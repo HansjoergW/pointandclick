@@ -104,13 +104,15 @@ class SceneDrawingManager:
             self._items[drawing_id] = item
 
             # Create trajectory gizmo if entity has movement
-            movement = getattr(drawing, "movement", None)
-            if movement is not None:
+            if (
+                isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel))
+                and drawing.movement is not None
+            ):
                 from pacdesigner.canvas.items.gizmos.movement.registry import default_movement_gizmo_registry
 
                 gizmo = default_movement_gizmo_registry.create_gizmo(
                     drawing_id=drawing_id,
-                    config=movement,
+                    config=drawing.movement,
                     scene_height=scene_height,
                 )
                 self._scene.addItem(gizmo.as_graphics_item())

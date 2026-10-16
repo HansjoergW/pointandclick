@@ -1,7 +1,7 @@
 """Ellipse orbit and altitude trajectory gizmo for pacdesigner canvas."""
 
 from collections.abc import Callable
-from typing import Any, override
+from typing import Any, Protocol, override
 
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QBrush, QColor, QPainterPath, QPen
@@ -14,6 +14,26 @@ from PySide6.QtWidgets import (
 
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
 from pacframework.core.navigation.geometry import Point
+
+
+class EllipseGeometryCommitCallback(Protocol):
+    """Protocol for committing modified ellipse geometry."""
+
+    def __call__(
+        self,
+        *,
+        drawing_id: str,
+        old_center: Point,
+        new_center: Point,
+        old_radius_x: float,
+        new_radius_x: float,
+        old_radius_y: float,
+        new_radius_y: float,
+        old_render_y_offset: float | None = None,
+        new_render_y_offset: float | None = None,
+    ) -> None:
+        """Execute commit callback."""
+        ...
 
 
 class EllipseHandleItem(QGraphicsEllipseItem):
@@ -100,8 +120,7 @@ class EllipseGizmo(QGraphicsItemGroup):
         drawing_id: str,
         config: EllipseMovementConfig,
         scene_height: float,
-        on_geometry_commit: Callable[[str, Point, Point, float, float, float, float, float | None, float | None], None]
-        | None = None,
+        on_geometry_commit: EllipseGeometryCommitCallback | None = None,
         parent: QGraphicsItem | None = None,
     ) -> None:
         """Initialize EllipseGizmo.
@@ -241,15 +260,15 @@ class EllipseGizmo(QGraphicsItemGroup):
             old_offset = max(0.0, c_ground_qt.y() - start_pos.y())
 
         self._on_geometry_commit(
-            self.drawing_id,
-            old_center,
-            self._config.center,
-            old_rx,
-            self._config.radius_x,
-            old_ry,
-            self._config.radius_y,
-            old_offset,
-            self._config.render_y_offset,
+            drawing_id=self.drawing_id,
+            old_center=old_center,
+            new_center=self._config.center,
+            old_radius_x=old_rx,
+            new_radius_x=self._config.radius_x,
+            old_radius_y=old_ry,
+            new_radius_y=self._config.radius_y,
+            old_render_y_offset=old_offset,
+            new_render_y_offset=self._config.render_y_offset,
         )
 
     def _redraw_shapes(self) -> None:

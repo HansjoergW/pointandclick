@@ -1,12 +1,22 @@
 """Registry mapping movement configuration types to inspector sub-widget factories."""
 
 from collections.abc import Callable
+from typing import Protocol
 
 from PySide6.QtWidgets import QWidget
 
 from pacdesigner.inspector.movement.ellipse_section import EllipseMovementSection
 from pacdesigner.inspector.movement.patrol_section import PatrolMovementSection
 from pacdesigner.state.document_context import DocumentContext
+
+
+class MovementSectionWidgetProtocol(Protocol):
+    """Protocol for movement inspector sub-widgets supporting refresh."""
+
+    def refresh(self) -> None:
+        """Synchronize inputs with active drawing model."""
+        ...
+
 
 # Factory type accepting drawing_id, context, and optional parent QWidget
 InspectorSectionFactory = Callable[..., QWidget]

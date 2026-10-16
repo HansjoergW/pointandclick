@@ -69,10 +69,10 @@ def test_ellipse_handle_drag_and_commit(qtbot) -> None:
     assert east_handle._on_committed is not None
     east_handle._on_committed("radius_east", QPointF(250.0, 430.0), QPointF(280.0, 430.0))
     commit_mock.assert_called_once()
-    args, _ = commit_mock.call_args
-    assert args[0] == "bat_2"
-    assert args[3] == pytest.approx(50.0)  # old_rx
-    assert args[4] == pytest.approx(80.0)  # new_rx
+    _, kwargs = commit_mock.call_args
+    assert kwargs["drawing_id"] == "bat_2"
+    assert kwargs["old_radius_x"] == pytest.approx(50.0)
+    assert kwargs["new_radius_x"] == pytest.approx(80.0)
 
 
 def test_ellipse_gizmo_translation(qtbot) -> None:

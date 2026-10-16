@@ -61,6 +61,22 @@ def test_patrol_movement_section_refresh(qtbot) -> None:
     assert section._mode_combo.currentText() == "loop"
     assert section._waypoints_layout.count() == 2
 
+    # Test mode change
+    section._on_mode_changed(mode="pingpong")
+    assert drawing.movement.mode == "pingpong"
+
+    # Test coord change
+    section._on_coord_changed(index=0, x=150, y=None)
+    assert drawing.movement.waypoints[0].x == 150.0
+
+    # Test add waypoint
+    section._on_add_waypoint()
+    assert len(drawing.movement.waypoints) == 3
+
+    # Test delete waypoint
+    section._on_delete_waypoint(index=2)
+    assert len(drawing.movement.waypoints) == 2
+
 
 def test_ellipse_movement_section_refresh(qtbot) -> None:
     """Verify EllipseMovementSection populates numeric spinboxes."""
@@ -90,3 +106,20 @@ def test_ellipse_movement_section_refresh(qtbot) -> None:
     assert section._radius_y_spin.value() == 45.0
     assert section._altitude_spin.value() == 30.0
     assert section._drift_spin.value() == 10.0
+
+    # Test center change
+    section._on_center_changed(x=260, y=None)
+    assert drawing.movement.center.x == 260.0
+
+    # Test radii change
+    section._on_radii_changed(rx=100.0, ry=50.0)
+    assert drawing.movement.radius_x == 100.0
+    assert drawing.movement.radius_y == 50.0
+
+    # Test altitude change
+    section._on_altitude_changed(value=40.0)
+    assert drawing.render_y_offset == 40.0
+
+    # Test drift change
+    section._on_drift_changed(value=15.0)
+    assert drawing.movement.render_y_offset_random == 15.0

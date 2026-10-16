@@ -224,24 +224,51 @@ Provide interactive visual trajectory guides (orbits, altitude stems, waypoints,
   - Integrated trajectory gizmo lifecycle, synchronization, and rigid translation into `SceneDrawingManager`.
   - Functional tests in `tests/functional/pacdesigner/test_movement_inspector.py` and `tests/functional/pacdesigner/test_drawable_movement_integration.py` pass cleanly.
   - Preflight static checks pass cleanly.
+- **WP5 Completed:**
+  - Mirrored and relocated all unit test files into canonical `tests/functional/unit/pacdesigner/` subdirectories (`canvas/items/gizmos/movement/`, `inspector/movement/`, `canvas/`, `commands/`) adhering to `CDE-TST-001` and `CDE-TST-002`.
+  - Added full test coverage for `ModifyPatrolWaypointsCommand`, `ModifyEllipseGeometryCommand`, and `TranslateTrajectoryCommand` in `tests/functional/unit/pacdesigner/commands/test_movement_commands.py`.
+  - Added unit test interactions for inspector controls and gizmo painting/translation to satisfy module coverage $\ge 80\%$ and global coverage $\ge 90\%$ (`CDE-TST-005`).
+  - Whitelisted Qt canvas/layout binding methods in `pyproject.toml` and enforced keyword-only arguments across internal commit callbacks (`CDE-PYT-007`).
+  - Eliminated all defensive `getattr`/`hasattr` occurrences in production code (`CDE-PYT-009-C-02`).
+  - Synchronized test and codebase indices with disk (`test_index.json`, `code_index.json`).
+  - All preflight checks, 635 functional tests, and 99 compliance tests passed cleanly.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/pacdesigner/`
-- [ ] **Static Code Analysis (Preflight):** `poetry run python run_qa.py --preflight`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/` (105 passed)
+- [x] **Functional Tests:** `poetry run pytest tests/functional/ -v` (635 passed)
+- [x] **Static Code Analysis (Preflight):** `poetry run python run_qa.py --preflight` (Ruff & Pyright 0 errors)
+- [x] **Compliance Tests:** `poetry run pytest tests/compliance/ -v` (99 passed)
+- [x] **Full E2E Suite:** `poetry run pytest tests/functional/e2e/ -v` (1 passed)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected (`pacdesigner` tooling separated from `pacframework` engine).
-- [ ] Test coverage meets the framework threshold requirements ($\ge 90\%$).
-- [ ] All new files remain strictly $\le 400$ LOC (`CDE-PYT-018`, `CDE-TST-011`).
+- [x] Layer boundaries are respected (`pacdesigner` tooling separated from `pacframework` engine).
+- [x] Test coverage meets the framework threshold requirements ($\ge 90\%$, modules $\ge 80\%$).
+- [x] All new files remain strictly $\le 400$ LOC (`CDE-PYT-018`, `CDE-TST-011`).
+- [x] Keyword-only arguments strictly used across internal Python callers (`CDE-PYT-007`).
+- [x] Canonical attribute access without defensive shims (`CDE-PYT-009-C-02`).
 
 ### 3. Test & Verification Output
 ```bash
-# To be populated after execution
+# Pre-flight check
+poetry run python run_qa.py --preflight
+# [PASS] Ruff Format Check (Framework)
+# [PASS] Ruff Lint Check (Framework)
+# [PASS] Pyright Type Check (Framework)
+# [PASS] Ruff Format Check (Demo Game)
+# [PASS] Ruff Lint Check (Demo Game)
+# [PASS] Pyright Type Check (Demo Game)
+
+# Functional tests
+poetry run pytest tests/functional/ -v
+# 635 passed in 22.46s
+
+# Compliance suite
+poetry run pytest tests/compliance/ -v
+# 99 passed in 26.07s
 ```
 
 ---

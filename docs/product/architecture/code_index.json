@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-13T15:29:24.863712+00:00",
+  "generated_at": "2026-10-16T09:48:56.299498+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1544,7 +1544,7 @@
     "src/pacdesigner/canvas/canvas_command_dispatcher.py": {
       "summary": "CanvasCommandDispatcher coordinating QUndoCommand construction for vertex and polygon manipulations.",
       "layer": "designer.canvas",
-      "hash": "sha256:ac15b8f03e53fd9f19271bc273591b8e60393ac4fc90aaafe3fb8841788582a9",
+      "hash": "sha256:c688fc88bd322c4a60c8ec4c35fa50f6e58d7e4d5e18e481622aba06cc89768f",
       "symbols": [
         "CanvasCommandDispatcher",
         "CoordinateConverter"
@@ -1576,6 +1576,63 @@
       "hash": "sha256:871aae85bc75d74f63b1dc2c79ccc0810d08c1a166b0ab476c4de73544d76c4f",
       "symbols": [
         "GroundPivotGizmo"
+      ]
+    },
+    "src/pacdesigner/canvas/items/gizmos/movement/__init__.py": {
+      "summary": "Movement trajectory gizmo subsystem for pacdesigner canvas.",
+      "layer": "designer.canvas",
+      "hash": "sha256:72203dd1dff4ade793ea770fbc58218853f0db402074de24591ae6b746d49c9e",
+      "symbols": [
+        "DefaultSpawnGizmo",
+        "EllipseGizmo",
+        "MovementGizmoProtocol",
+        "MovementGizmoRegistry",
+        "PatrolGizmo",
+        "default_movement_gizmo_registry"
+      ]
+    },
+    "src/pacdesigner/canvas/items/gizmos/movement/default_spawn_gizmo.py": {
+      "summary": "Default fallback spawn gizmo rendered for movement configs without custom editor guides.",
+      "layer": "designer.canvas",
+      "hash": "sha256:3a556e59e738278f6007ab04b17159e87df7f80659336dacf6de5d98f453a2c3",
+      "symbols": [
+        "DefaultSpawnGizmo"
+      ]
+    },
+    "src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py": {
+      "summary": "Ellipse orbit and altitude trajectory gizmo for pacdesigner canvas.",
+      "layer": "designer.canvas",
+      "hash": "sha256:791cc7831426244ee716b983816ad6a1002f98be634bb2c2b286276f3910ea23",
+      "symbols": [
+        "EllipseGeometryCommitCallback",
+        "EllipseGizmo",
+        "EllipseHandleItem"
+      ]
+    },
+    "src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py": {
+      "summary": "Patrol trajectory gizmo rendering interactive waypoints, paths, arrows, and loop/pingpong styling.",
+      "layer": "designer.canvas",
+      "hash": "sha256:8721af827a6399444ec94c29f6402179a657cfefed665e209a43062938ac7c5b",
+      "symbols": [
+        "PatrolGizmo",
+        "WaypointCommitCallback",
+        "WaypointHandleItem"
+      ]
+    },
+    "src/pacdesigner/canvas/items/gizmos/movement/protocol.py": {
+      "summary": "Protocol defining the interface for canvas movement trajectory gizmos.",
+      "layer": "designer.canvas",
+      "hash": "sha256:a7d08d21285d8e624bc4570d875e3cf45b5d606e5bc8777bba55eef9bdc76024",
+      "symbols": [
+        "MovementGizmoProtocol"
+      ]
+    },
+    "src/pacdesigner/canvas/items/gizmos/movement/registry.py": {
+      "summary": "Registry mapping movement configuration types to canvas gizmo factory classes.",
+      "layer": "designer.canvas",
+      "hash": "sha256:4337112063a1b5fa17b6aa1dd214d075ee7bdd32b37320e1234ccd721558388e",
+      "symbols": [
+        "MovementGizmoRegistry"
       ]
     },
     "src/pacdesigner/canvas/items/gizmos/obstacle_gizmo.py": {
@@ -1614,7 +1671,7 @@
     "src/pacdesigner/canvas/scene_drawing_manager.py": {
       "summary": "SceneDrawingManager coordinating lifecycle, conversion, and updates for drawable graphics items.",
       "layer": "designer.canvas",
-      "hash": "sha256:d68e31458324e203ef60d8865a43224eaa236583c3060021e8805781efe41f13",
+      "hash": "sha256:31dcde3cefc61e5c32e059451936435bc04201f2ce184d74d8c57d930e814210",
       "symbols": [
         "SceneDrawingManager"
       ]
@@ -1690,18 +1747,21 @@
     "src/pacdesigner/commands/__init__.py": {
       "summary": "",
       "layer": "designer.commands",
-      "hash": "sha256:2c0945a89a5166ac63d912c3adff4fc146a48f064bddc2c837e68a8a6cb7ba0e",
+      "hash": "sha256:f570d1ab35733770b2661494bcae8f957c22c61eecc6837c2682041d6e6ef33d",
       "symbols": [
         "AddHotspotCommand",
         "BaseCommand",
         "DeleteVertexCommand",
         "InsertVertexCommand",
+        "ModifyEllipseGeometryCommand",
+        "ModifyPatrolWaypointsCommand",
         "MoveHotspotVertexCommand",
         "MoveMultipleVerticesCommand",
         "MovePolygonCommand",
         "MoveWalkboxVertexCommand",
         "RemoveHotspotCommand",
         "ReorderVertexCommand",
+        "TranslateTrajectoryCommand",
         "UpdateHotspotPropertyCommand"
       ]
     },
@@ -1721,6 +1781,16 @@
         "AddHotspotCommand",
         "RemoveHotspotCommand",
         "UpdateHotspotPropertyCommand"
+      ]
+    },
+    "src/pacdesigner/commands/movement_commands.py": {
+      "summary": "Commands for modifying drawing entity movement trajectories.",
+      "layer": "designer.commands",
+      "hash": "sha256:53e8a0f744cdce330dc7234b0ed9717546da93a09c31cfc0773368469ff13986",
+      "symbols": [
+        "ModifyEllipseGeometryCommand",
+        "ModifyPatrolWaypointsCommand",
+        "TranslateTrajectoryCommand"
       ]
     },
     "src/pacdesigner/commands/vertex_commands.py": {
@@ -1769,7 +1839,7 @@
     "src/pacdesigner/inspector/drawing_inspector.py": {
       "summary": "DrawingInspector providing property controls and spinboxes for scenery drawings.",
       "layer": "designer.inspector",
-      "hash": "sha256:de55c4291426a8dbe6ff5c35877d3db913661e271b2e929525fe95bca3c5b75a",
+      "hash": "sha256:ba558e01439ed959bd7498996a95e12e95aaaed6acde04b4a44fe06a1c3a38d3",
       "symbols": [
         "DrawingInspector"
       ]
@@ -1788,6 +1858,42 @@
       "hash": "sha256:d7b5ed6e7e7da79ed396c5c8c12e3237b1b0a7500e445a383472eca290e24489",
       "symbols": [
         "InspectorPanel"
+      ]
+    },
+    "src/pacdesigner/inspector/movement/__init__.py": {
+      "summary": "Movement inspector subsystem for pacdesigner.",
+      "layer": "designer.inspector",
+      "hash": "sha256:bcf14172a7acdf6c1c78c8002202b94222762fb17ab29a336542f8cab421f9df",
+      "symbols": [
+        "EllipseMovementSection",
+        "MovementInspectorRegistry",
+        "PatrolMovementSection",
+        "default_movement_inspector_registry"
+      ]
+    },
+    "src/pacdesigner/inspector/movement/ellipse_section.py": {
+      "summary": "Inspector section for editing Ellipse movement trajectory parameters.",
+      "layer": "designer.inspector",
+      "hash": "sha256:ac680af692150e8802a77764733f84deb19d43e5da2e20e5173cdd97d218e157",
+      "symbols": [
+        "EllipseMovementSection"
+      ]
+    },
+    "src/pacdesigner/inspector/movement/patrol_section.py": {
+      "summary": "Inspector section for editing Patrol movement trajectory.",
+      "layer": "designer.inspector",
+      "hash": "sha256:d31377d8d0a7c766099087d9e8798d3062663ea2d97935ff81546bc8008c01f0",
+      "symbols": [
+        "PatrolMovementSection"
+      ]
+    },
+    "src/pacdesigner/inspector/movement/registry.py": {
+      "summary": "Registry mapping movement configuration types to inspector sub-widget factories.",
+      "layer": "designer.inspector",
+      "hash": "sha256:0c308bd47508ee4ca10dab954007334d309297d135664fe3086d1f3dac0826fb",
+      "symbols": [
+        "MovementInspectorRegistry",
+        "MovementSectionWidgetProtocol"
       ]
     },
     "src/pacdesigner/inspector/polygon_adapters.py": {

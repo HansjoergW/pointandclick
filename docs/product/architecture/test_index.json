@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-13T15:29:25.531840+00:00",
+  "generated_at": "2026-10-16T09:56:30.759410+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -690,6 +690,39 @@
         "test_preview_actions_coordinator_stop"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_ellipse_gizmo.py": {
+      "summary": "Functional tests for EllipseGizmo and elliptical orbit manipulation.",
+      "category": "unit",
+      "hash": "sha256:9c4051ef8c06fda11788d48f1eccd55f8b468ec669bf7e4089c8a6934403c554",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_ellipse_gizmo_builds_handles_and_maps_coordinates",
+        "test_ellipse_gizmo_translation",
+        "test_ellipse_handle_drag_and_commit"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_patrol_gizmo.py": {
+      "summary": "Functional tests for PatrolGizmo and waypoint manipulation.",
+      "category": "unit",
+      "hash": "sha256:6601dae900fe9bece82732c78d9b17bfc957caa09ff76350d67aa11abff924fe",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_patrol_gizmo_builds_handles_and_renders_path",
+        "test_patrol_gizmo_translation",
+        "test_patrol_handle_drag_updates_config_and_commits"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_registry.py": {
+      "summary": "Functional tests for MovementGizmoRegistry and DefaultSpawnGizmo fallback.",
+      "category": "unit",
+      "hash": "sha256:446ba50c0361a0d5a6d49e426c8e35f382b76ae9c6a4f5e73afbcd3f9d68062a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_default_spawn_gizmo_rendering_and_visibility",
+        "test_registry_custom_factory_registration",
+        "test_registry_fallback_to_default_spawn"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvas/items/test_drawable_item.py": {
       "summary": "Unit tests for DrawableGraphicsItem and child gizmos.",
       "category": "unit",
@@ -763,6 +796,16 @@
         "test_scene_drawing_manager_lifecycle"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvas/test_scene_drawing_manager_movement.py": {
+      "summary": "Integration test for scene drawing manager, movement gizmos, and inspector.",
+      "category": "unit",
+      "hash": "sha256:60d4d910fbff6ce7de755440d5b73a4e1c141e6909b6d1d5ea9b854f8ce0f7c0",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_drawing_inspector_integrates_movement_sub_widget",
+        "test_scene_drawing_manager_creates_and_syncs_gizmos"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvas/tools/test_hotspot_creation_tool.py": {
       "summary": "Unit tests for HotspotCreationTool.",
       "category": "unit",
@@ -815,6 +858,17 @@
         "test_update_hotspot_property_command_redo_and_undo"
       ]
     },
+    "tests/functional/unit/pacdesigner/commands/test_movement_commands.py": {
+      "summary": "Tests for pacdesigner movement trajectory commands.",
+      "category": "unit",
+      "hash": "sha256:45894642d90875a29c8389b108a157e4ab4a1cd66cdf9db0c03251e04571c151",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_modify_ellipse_geometry_command_redo_and_undo",
+        "test_modify_patrol_waypoints_command_redo_and_undo",
+        "test_translate_trajectory_command_redo_and_undo"
+      ]
+    },
     "tests/functional/unit/pacdesigner/commands/test_vertex_commands.py": {
       "summary": "Tests for pacdesigner vertex and polygon commands.",
       "category": "unit",
@@ -840,6 +894,17 @@
         "test_scene_tree_model_layer_visibility",
         "test_scene_tree_model_structure",
         "test_scene_tree_view_sync"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/movement/test_registry.py": {
+      "summary": "Functional tests for Movement Inspector sub-widgets and registry.",
+      "category": "unit",
+      "hash": "sha256:4f0d378f32f9f20787b1282711c35f949271e353ba8ea8eeb567c786f6a70bb4",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_ellipse_movement_section_refresh",
+        "test_movement_inspector_registry_resolution",
+        "test_patrol_movement_section_refresh"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py": {

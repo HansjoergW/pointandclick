@@ -1,7 +1,7 @@
 """Patrol trajectory gizmo rendering interactive waypoints, paths, arrows, and loop/pingpong styling."""
 
 from collections.abc import Callable
-from typing import Any, override
+from typing import Any, Protocol, override
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen
@@ -16,6 +16,20 @@ from PySide6.QtWidgets import (
 
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.navigation.geometry import Point
+
+
+class WaypointCommitCallback(Protocol):
+    """Protocol for committing modified patrol waypoints."""
+
+    def __call__(
+        self,
+        *,
+        drawing_id: str,
+        old_waypoints: list[Point],
+        new_waypoints: list[Point],
+    ) -> None:
+        """Execute commit callback."""
+        ...
 
 
 class WaypointHandleItem(QGraphicsEllipseItem):
@@ -123,7 +137,7 @@ class PatrolGizmo(QGraphicsItemGroup):
         drawing_id: str,
         config: PatrolMovementConfig,
         scene_height: float,
-        on_waypoint_commit: Callable[[str, list[Point], list[Point]], None] | None = None,
+        on_waypoint_commit: WaypointCommitCallback | None = None,
         parent: QGraphicsItem | None = None,
     ) -> None:
         """Initialize PatrolGizmo.
@@ -187,7 +201,11 @@ class PatrolGizmo(QGraphicsItemGroup):
             old_wps = [Point(x=p.x, y=p.y) for p in self._config.waypoints]
             old_game_y = self._scene_height - start_pos.y()
             old_wps[index] = Point(x=start_pos.x(), y=old_game_y)
-            self._on_waypoint_commit(self.drawing_id, old_wps, self._config.waypoints)
+            self._on_waypoint_commit(
+                drawing_id=self.drawing_id,
+                old_waypoints=old_wps,
+                new_waypoints=self._config.waypoints,
+            )
 
     def _redraw_path(self) -> None:
         """Draw path segments between waypoints with flow arrows."""

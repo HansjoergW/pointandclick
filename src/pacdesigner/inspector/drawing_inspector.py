@@ -146,9 +146,14 @@ class DrawingInspector(QWidget):
 
     def _update_movement_section(self, *, drawing: object) -> None:
         """Instantiate or refresh movement trajectory sub-widget."""
+        from pacdesigner.inspector.movement.ellipse_section import EllipseMovementSection
+        from pacdesigner.inspector.movement.patrol_section import PatrolMovementSection
         from pacdesigner.inspector.movement.registry import default_movement_inspector_registry
 
-        movement = getattr(drawing, "movement", None)
+        movement = None
+        if isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            movement = drawing.movement
+
         if movement is None:
             if self._movement_section_widget is not None:
                 self._movement_layout.removeWidget(self._movement_section_widget)
@@ -156,7 +161,7 @@ class DrawingInspector(QWidget):
                 self._movement_section_widget = None
             return
 
-        m_type = getattr(movement, "type", None) or type(movement).__name__.lower().replace("movementconfig", "")
+        m_type = type(movement).__name__.lower().replace("movementconfig", "")
         if self._movement_section_widget is None:
             section = default_movement_inspector_registry.create_section(
                 movement_type=m_type,
@@ -167,10 +172,8 @@ class DrawingInspector(QWidget):
             if section is not None:
                 self._movement_section_widget = section
                 self._movement_layout.addWidget(section)
-        else:
-            refresh_fn = getattr(self._movement_section_widget, "refresh", None)
-            if callable(refresh_fn):
-                refresh_fn()
+        elif isinstance(self._movement_section_widget, (PatrolMovementSection, EllipseMovementSection)):
+            self._movement_section_widget.refresh()
 
     def _on_ground_offset_changed(self, *, value: int) -> None:
         """Handle ground offset change."""

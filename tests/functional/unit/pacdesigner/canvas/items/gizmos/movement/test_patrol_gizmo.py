@@ -61,10 +61,10 @@ def test_patrol_handle_drag_updates_config_and_commits(qtbot) -> None:
     assert handle._on_committed is not None
     handle._on_committed(0, QPointF(50.0, 450.0), QPointF(60.0, 430.0))
     commit_mock.assert_called_once()
-    args, _ = commit_mock.call_args
-    assert args[0] == "npc"
-    old_wps = args[1]
-    new_wps = args[2]
+    _, kwargs = commit_mock.call_args
+    assert kwargs["drawing_id"] == "npc"
+    old_wps = kwargs["old_waypoints"]
+    new_wps = kwargs["new_waypoints"]
     assert old_wps[0].x == 50.0
     assert old_wps[0].y == 50.0
     assert new_wps[0].x == 60.0

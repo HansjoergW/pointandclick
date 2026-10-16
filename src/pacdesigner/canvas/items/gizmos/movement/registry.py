@@ -54,7 +54,7 @@ class MovementGizmoRegistry:
         Returns:
             MovementGizmoProtocol instance for scene rendering.
         """
-        config_type = getattr(config, "type", None) or type(config).__name__.lower().replace("movementconfig", "")
+        config_type = type(config).__name__.lower().replace("movementconfig", "")
         factory = self._factories.get(config_type)
         if factory is not None:
             return factory(
