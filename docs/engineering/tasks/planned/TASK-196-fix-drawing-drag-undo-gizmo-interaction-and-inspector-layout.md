@@ -2,7 +2,7 @@
 id: TASK-196
 title: fix-drawing-drag-undo-gizmo-interaction-and-inspector-layout
 type: task
-status: planned
+status: READY_TO_IMPLEMENT
 task_type: BUG_FIX
 description: "Task TASK-196: Fix drawing drag undo/redo support, trajectory handle interactions, ellipse altitude mapping, and inspector vertical layout."
 tags: [task, bug_fix, designer, canvas, gizmo, undo, inspector]
@@ -11,7 +11,7 @@ tags: [task, bug_fix, designer, canvas, gizmo, undo, inspector]
 # TASK-196: Fix Drawing Drag Undo, Trajectory Handle Interactions, and Inspector Layout
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [REQ-DSN3-SCENE-DESIGNER-PHASE3](../../../product/requirements/REQ-DSN3-scene-designer-phase3.md) (`REQ-DSN3-001`, `REQ-DSN3-002`)
