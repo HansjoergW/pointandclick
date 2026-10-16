@@ -1,0 +1,75 @@
+"""Unit tests for finalize_task script multi-phase conversation ID and metadata updates."""
+
+from __future__ import annotations
+
+import sys
+
+from tests.support.paths import REPO_ROOT
+
+FINALIZE_SCRIPTS_DIR = REPO_ROOT / ".agents" / "skills" / "finalize-task" / "scripts"
+if str(FINALIZE_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(FINALIZE_SCRIPTS_DIR))
+
+from finalize_task import (  # ruff: ignore[module-import-not-at-top-of-file]
+    extract_conversation_id,
+    update_task_metadata,
+)
+
+
+def test_extract_conversation_id_prefers_implementation_id() -> None:
+    content = """
+## metadata
+- **Preparation Conversation ID:** `conv-prep-1111`
+- **Implementation Conversation ID:** `conv-impl-2222`
+- **Retrospective Conversation ID:** None
+"""
+    cid = extract_conversation_id(content)
+    assert cid == "conv-impl-2222"
+
+
+def test_extract_conversation_id_falls_back_to_preparation_id() -> None:
+    content = """
+## metadata
+- **Preparation Conversation ID:** `conv-prep-1111`
+- **Implementation Conversation ID:** None
+- **Retrospective Conversation ID:** None
+"""
+    cid = extract_conversation_id(content)
+    assert cid == "conv-prep-1111"
+
+
+def test_extract_conversation_id_falls_back_to_legacy_id() -> None:
+    content = """
+## metadata
+- **Conversation ID:** `legacy-conv-3333`
+"""
+    cid = extract_conversation_id(content)
+    assert cid == "legacy-conv-3333"
+
+
+def test_update_task_metadata_updates_implementation_id_and_logs() -> None:
+    content = """---
+status: ready_to_implement
+---
+# TASK-999: Test Task
+
+## metadata
+- **Status:** READY_TO_IMPLEMENT
+- **Preparation Conversation ID:** `conv-prep-1111`
+- **Implementation Conversation ID:** None
+- **Retrospective Conversation ID:** None
+- **Execution Logs Archive:**
+  - Preparation Logs: [TASK-999-preparation-logs.zip](./TASK-999-preparation-logs.zip)
+  - Implementation Logs: None
+  - Retrospective Logs: None
+"""
+    updated = update_task_metadata(
+        task_content=content,
+        task_id="TASK-999",
+        conversation_id="conv-impl-2222",
+    )
+    assert "status: COMPLETED" in updated
+    assert "- **Status:** COMPLETED" in updated
+    assert "- **Implementation Conversation ID:** `conv-impl-2222`" in updated
+    assert "- Implementation Logs: [TASK-999-logs.zip](./TASK-999-logs.zip)" in updated
+    assert "- Preparation Logs: [TASK-999-preparation-logs.zip](./TASK-999-preparation-logs.zip)" in updated

@@ -13,10 +13,21 @@ Task files must be named using the schema: `TASK-[ID]-[slug].md`, where `[ID]` i
 ## Pre-Execution: Determine Next Task ID
 Before creating the file, scan `doc/engineering/tasks/planned/`, `doc/engineering/tasks/active/`, and `doc/engineering/tasks/archive/` for existing `TASK-*` files. Determine the highest existing ID and increment by one.
 
+## Modes: Lightweight Draft vs. Full Elaboration
+When a user asks to create a task (e.g. "erstell mal einen task dafür", "create a task for X"):
+1. **Immediate Draft Creation (Reminder Mode):**
+   - By default or when creating quick tasks/reminders, create the task file with `status: planned` (or `status: draft`).
+   - Populate Title, ID, Metadata (including `Preparation Conversation ID` from the current session), and Section I.1 (Goal) with the rough idea and high-level context.
+   - Leave detailed architecture, acceptance criteria, and work packages as structured placeholders.
+   - **Interactive Prompt:** Prompt the user immediately after creating the draft:
+     > "Draft task `TASK-XXX-[slug]` created in `docs/engineering/tasks/planned/`. Would you like to elaborate the full technical design and work packages now, or keep it as a reminder for later?"
+2. **Detailed Elaboration (When Confirmed or Explicitly Requested):**
+   - If the user confirms or asks for full planning upfront, proceed with full Section I.2 (Acceptance Criteria), Section I.3 (Design-Freeze, Work Packages, Pre-Flight Module Size Check, and Bi-Directional Test Path Mirroring).
+
 ## Fields to Populate on Creation
 When creating a new task from the template below, fill in the following fields immediately (all task text, descriptions, and criteria must be written strictly in **English**):
 - **Language Directive:** The planning dialogue with the user and the task content must be in **English**, regardless of whether the user prompts in German or English.
-- **Status:** Set to `PLANNED`.
+- **Status:** Set to `PLANNED` (or `DRAFT`).
 - **Task Type:** Set to the correct type based on the Work Item (`DOC-TSK-002`):
   - `FEATURE_IMPLEMENTATION`: New user-facing gameplay features, narrative systems, or engine capabilities.
   - `REFACTORING`: Structural enhancement of engine architecture and domain logic (EventBus, Coordinators, Submodules).
@@ -24,7 +35,7 @@ When creating a new task from the template below, fill in the following fields i
   - `HARNESS_OPTIMIZATION`: Developer tooling, agent skills, prompt constitutions (`AGENTS.md`), compact QA tooling, or code/test/doc compliance rules designed for agent efficiency and anti-hallucination (even when broad `src/` sweeps are involved).
 - **Requirement / Bug Report Reference:** Link to the relevant source document if available.
 - **Active Guidelines:** Link to `doc/engineering/guidelines/` (must always be populated).
-- **Conversation ID:** Insert the current session's Conversation ID.
+- **Preparation Conversation ID:** Insert the current session's Conversation ID. Set Implementation and Retrospective IDs to `None`.
 - **Goal (Section I.1):** Fill in the goal based on the user's input or the Work Item.
 - **Scope Evaluation & Work Packages (Section I.3 WP Heuristic):**
   - Evaluate the breadth of the planned task: If touching multiple architectural layers (e.g. `core` + `presentation` + `cli`) or creating/modifying more than 2–3 modules, structure Section I.3 with sequential Work Packages (`WP1`, `WP2`, `WP3`, ...).

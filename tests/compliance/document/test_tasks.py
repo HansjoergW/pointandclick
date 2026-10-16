@@ -86,3 +86,12 @@ def test_task_template_structure_compliance() -> None:
     assert "## V. Post-Implementation & Archiving" in content, (
         "task_template.md must include Section V: Post-Implementation & Archiving"
     )
+    assert "Preparation Conversation ID:" in content, (
+        "task_template.md must include Preparation Conversation ID in metadata"
+    )
+    assert "Implementation Conversation ID:" in content, (
+        "task_template.md must include Implementation Conversation ID in metadata"
+    )
+    assert "Retrospective Conversation ID:" in content, (
+        "task_template.md must include Retrospective Conversation ID in metadata"
+    )

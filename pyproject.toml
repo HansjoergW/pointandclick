@@ -40,11 +40,27 @@ pyright = ">=1.1"
 rope = "^1.14.0"
 google-antigravity = "^0.1.16"
 [tool.pyright]
-extraPaths = [".", "src", ".agents/skills/analyze-task-efficiency/scripts", ".agents/skills/manage-lessons-learned/scripts"]
+extraPaths = [
+    ".",
+    "src",
+    ".agents/skills/analyze-task-efficiency/scripts",
+    ".agents/skills/manage-lessons-learned/scripts",
+    ".agents/skills/finalize-preparation-task/scripts",
+    ".agents/skills/finalize-task/scripts",
+    ".agents/skills/finalize-retro/scripts",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = [".", "src", ".agents/skills/analyze-task-efficiency/scripts", ".agents/skills/manage-lessons-learned/scripts"]
+pythonpath = [
+    ".",
+    "src",
+    ".agents/skills/analyze-task-efficiency/scripts",
+    ".agents/skills/manage-lessons-learned/scripts",
+    ".agents/skills/finalize-preparation-task/scripts",
+    ".agents/skills/finalize-task/scripts",
+    ".agents/skills/finalize-retro/scripts",
+]
 addopts = "--import-mode=importlib"
 markers = [
     "compliance: marks tests verifying engineering compliance rules",
