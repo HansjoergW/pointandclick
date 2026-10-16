@@ -110,3 +110,13 @@ hotspots: []
     assert updated_drawing is not None
     assert updated_drawing.drawbox.bottom_left.x == 220.0  # type: ignore[union-attr]
     assert updated_drawing.drawbox.bottom_left.y == 90.0  # type: ignore[union-attr]
+
+    # Verify undo restores initial position
+    ctx.undo_stack.undo()
+    assert updated_drawing.drawbox.bottom_left.x == 200.0  # type: ignore[union-attr]
+    assert updated_drawing.drawbox.bottom_left.y == 100.0  # type: ignore[union-attr]
+
+    # Verify redo reapplies displacement
+    ctx.undo_stack.redo()
+    assert updated_drawing.drawbox.bottom_left.x == 220.0  # type: ignore[union-attr]
+    assert updated_drawing.drawbox.bottom_left.y == 90.0  # type: ignore[union-attr]

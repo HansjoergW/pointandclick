@@ -2,7 +2,7 @@
 id: TASK-196
 title: fix-drawing-drag-undo-gizmo-interaction-and-inspector-layout
 type: task
-status: READY_TO_IMPLEMENT
+status: IN_PROGRESS
 task_type: BUG_FIX
 description: "Task TASK-196: Fix drawing drag undo/redo support, trajectory handle interactions, ellipse altitude mapping, and inspector vertical layout."
 tags: [task, bug_fix, designer, canvas, gizmo, undo, inspector]
@@ -11,14 +11,16 @@ tags: [task, bug_fix, designer, canvas, gizmo, undo, inspector]
 # TASK-196: Fix Drawing Drag Undo, Trajectory Handle Interactions, and Inspector Layout
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [REQ-DSN3-SCENE-DESIGNER-PHASE3](../../../product/requirements/REQ-DSN3-scene-designer-phase3.md) (`REQ-DSN3-001`, `REQ-DSN3-002`)
   - PRD: [PRD: Standalone Visual Scene Editor](../../../product/prd/scene-editor.md) (`PRD-EDT-005A`, `PRD-EDT-005B`, `PRD-EDT-008`)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (Applies implicitly)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `dedb09af-c429-4043-b76d-39df2f914153`
+  - **Preparation Conversation ID:** `dedb09af-c429-4043-b76d-39df2f914153`
+  - **Implementation Conversation ID:** `f8acadd2-76cd-4bf5-9d00-e5f9724abf25`
+  - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** [TASK-196-thoughts.md](../../../scratch/TASK-196-thoughts.md) (Optional)
   - **Execution Logs Archive:** [TASK-196-logs.zip](./TASK-196-logs.zip) (Created during archiving)
 
@@ -100,10 +102,11 @@ Resolve critical canvas interaction defects and visual layout issues in `pacdesi
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Commands & Dispatcher**
+- [x] **Component: Commands & Dispatcher**
   - [NEW] [src/pacdesigner/commands/drawing_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/drawing_commands.py)
-  - [MODIFY] [src/pacdesigner/canvas/canvas_command_dispatcher.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/canvas_command_dispatcher.py)
-  - [MODIFY] [src/pacdesigner/commands/movement_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/movement_commands.py)
+  - [x] [src/pacdesigner/canvas/canvas_command_dispatcher.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/canvas_command_dispatcher.py)
+  - [MODIFY] [src/pacdesigner/canvas/scene_drawing_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_drawing_manager.py)
+  - [ ] [src/pacdesigner/commands/movement_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/movement_commands.py)
 - [ ] **Component: Canvas Items & Gizmos**
   - [MODIFY] [src/pacdesigner/canvas/items/drawable_item.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/drawable_item.py)
   - [MODIFY] [src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py)
@@ -114,14 +117,21 @@ Resolve critical canvas interaction defects and visual layout issues in `pacdesi
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Unit Tests**
-  - [NEW] [tests/functional/unit/pacdesigner/commands/test_drawing_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_drawing_commands.py)
-  - [MODIFY] [tests/functional/unit/pacdesigner/commands/test_movement_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_movement_commands.py)
-  - [MODIFY] [tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_patrol_gizmo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_patrol_gizmo.py)
-  - [MODIFY] [tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_ellipse_gizmo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_ellipse_gizmo.py)
-  - [MODIFY] [tests/functional/unit/pacdesigner/inspector/movement/test_registry.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/movement/test_registry.py)
+  - [x] [tests/functional/unit/pacdesigner/commands/test_drawing_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_drawing_commands.py)
+  - [x] [tests/functional/unit/pacdesigner/canvas/test_scene_drawing_manager.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_drawing_manager.py)
+  - [ ] [tests/functional/unit/pacdesigner/commands/test_movement_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_movement_commands.py)
+  - [ ] [tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_patrol_gizmo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_patrol_gizmo.py)
+  - [ ] [tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_ellipse_gizmo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_ellipse_gizmo.py)
+  - [ ] [tests/functional/unit/pacdesigner/inspector/movement/test_registry.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/movement/test_registry.py)
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 (Drawing Drag Undo Support & Dispatcher Integration):**
+  - Created `MoveDrawingCommand` under `src/pacdesigner/commands/drawing_commands.py`.
+  - Added `commit_drawing_move` helper to `CanvasCommandDispatcher`.
+  - Integrated `MoveDrawingCommand` into `SceneDrawingManager._handle_drawing_committed` so drag-and-drop on canvas generates discrete, reversible actions on the `undo_stack`.
+  - Added unit test suite in `tests/functional/unit/pacdesigner/commands/test_drawing_commands.py` and updated `tests/functional/unit/pacdesigner/canvas/test_scene_drawing_manager.py` with undo/redo coverage.
+  - All targeted tests pass; `poetry run python run_qa.py --preflight` clean.
+
 
 ---
 

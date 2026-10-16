@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-16T12:10:38.231437+00:00",
+  "generated_at": "2026-10-16T12:44:38.500038+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -789,7 +789,7 @@
     "tests/functional/unit/pacdesigner/canvas/test_scene_drawing_manager.py": {
       "summary": "Unit tests for SceneDrawingManager and canvas integration.",
       "category": "unit",
-      "hash": "sha256:024a987d22890f22b9f449c4e5d7fd4a74f9d2dca02c41a3d7bbedebeaf54728",
+      "hash": "sha256:b469ac46bba3e69d11daf88cdf18c1c8b9c61a8d2007a8c2e0512bc565e071fc",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_drawing_manager_drag_commit",
@@ -845,6 +845,15 @@
       "test_cases": [
         "test_add_vertex_tool_inserts_point_on_hotspot",
         "test_add_vertex_tool_inserts_point_on_walkbox"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/commands/test_drawing_commands.py": {
+      "summary": "Unit tests for MoveDrawingCommand.",
+      "category": "unit",
+      "hash": "sha256:cb00a5de8bbc114586d7fd9e9f9fd5852544ab27061c3a07fd64dc3b914099bb",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_move_drawing_command_redo_and_undo"
       ]
     },
     "tests/functional/unit/pacdesigner/commands/test_hotspot_commands.py": {

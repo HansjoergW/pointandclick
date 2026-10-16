@@ -252,3 +252,27 @@ class CanvasCommandDispatcher:
             delta_y=delta_y,
         )
         self._context.push_command(command=cmd)
+
+    def commit_drawing_move(
+        self,
+        *,
+        drawing_id: str,
+        delta_x: float,
+        delta_y: float,
+    ) -> None:
+        """Commit discrete drawing move command.
+
+        Args:
+            drawing_id: Target drawing identifier.
+            delta_x: Horizontal displacement in game units.
+            delta_y: Vertical displacement in game units.
+        """
+        from pacdesigner.commands.drawing_commands import MoveDrawingCommand
+
+        cmd = MoveDrawingCommand(
+            context=self._context,
+            drawing_id=drawing_id,
+            delta_x=delta_x,
+            delta_y=delta_y,
+        )
+        self._context.push_command(command=cmd)

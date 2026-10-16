@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-16T09:48:56.299498+00:00",
+  "generated_at": "2026-10-16T12:43:55.402959+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1544,7 +1544,7 @@
     "src/pacdesigner/canvas/canvas_command_dispatcher.py": {
       "summary": "CanvasCommandDispatcher coordinating QUndoCommand construction for vertex and polygon manipulations.",
       "layer": "designer.canvas",
-      "hash": "sha256:c688fc88bd322c4a60c8ec4c35fa50f6e58d7e4d5e18e481622aba06cc89768f",
+      "hash": "sha256:5fd2f79c9d0f100571cfd2b549a272ac81dae10436eadaa933ffc3be53d147a5",
       "symbols": [
         "CanvasCommandDispatcher",
         "CoordinateConverter"
@@ -1671,7 +1671,7 @@
     "src/pacdesigner/canvas/scene_drawing_manager.py": {
       "summary": "SceneDrawingManager coordinating lifecycle, conversion, and updates for drawable graphics items.",
       "layer": "designer.canvas",
-      "hash": "sha256:31dcde3cefc61e5c32e059451936435bc04201f2ce184d74d8c57d930e814210",
+      "hash": "sha256:bc768b56e95e30eb01f2d1009a1c84e9c8d23b19dd962438cc64e85a8f2292a2",
       "symbols": [
         "SceneDrawingManager"
       ]
@@ -1771,6 +1771,14 @@
       "hash": "sha256:afe0497f666a90899aa2a19a64c9468343a2ee6e50b4396cb8b4852b8c9e7c05",
       "symbols": [
         "BaseCommand"
+      ]
+    },
+    "src/pacdesigner/commands/drawing_commands.py": {
+      "summary": "Reversible commands for scene drawing manipulations.",
+      "layer": "designer.commands",
+      "hash": "sha256:2b3f0cb460f0f596e4c20a9becad24b9682ddb12970ea23fc21e9aabc8ea8f74",
+      "symbols": [
+        "MoveDrawingCommand"
       ]
     },
     "src/pacdesigner/commands/hotspot_commands.py": {

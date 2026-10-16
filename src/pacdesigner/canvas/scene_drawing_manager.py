@@ -238,6 +238,14 @@ class SceneDrawingManager:
             gizmo.translate_trajectory(delta_x=dx, delta_y=-dy)
 
     def _handle_drawing_committed(self, *, drawing_id: str, dx: float, dy: float) -> None:
-        """Commit final drawing position delta to DocumentContext."""
+        """Commit final drawing position delta to DocumentContext via undo stack."""
+        from pacdesigner.commands.drawing_commands import MoveDrawingCommand
+
         # Convert Qt delta (+dy down) to Game delta (-dy in game Y)
-        self._context.move_drawing(drawing_id=drawing_id, delta_x=dx, delta_y=-dy)
+        cmd = MoveDrawingCommand(
+            context=self._context,
+            drawing_id=drawing_id,
+            delta_x=dx,
+            delta_y=-dy,
+        )
+        self._context.push_command(command=cmd)
