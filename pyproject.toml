@@ -204,8 +204,10 @@ pyside6_qt = [
     "getExistingDirectory", "findData", "findText", "cellWidget", "mapToScene", "itemAt",
     "createUndoAction", "createRedoAction", "push", "isValid", "selectRow",
     "drawLine", "drawEllipse", "drawRect", "drawPixmap", "united", "adjusted", "translated", "at",
-    "removeWidget", "takeAt", "removeFromGroup", "moveTo", "lineTo", "drawText"
+    "removeWidget", "takeAt", "removeFromGroup", "moveTo", "lineTo", "drawText",
+    "addStretch", "addLayout"
 ]
+
 
 arcade_and_framework = [
     "load_texture", "crop", "choose_path_string", "story_from_file", "get_variable", "set_variable",

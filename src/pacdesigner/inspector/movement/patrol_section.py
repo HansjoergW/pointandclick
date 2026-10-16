@@ -64,6 +64,7 @@ class PatrolMovementSection(QWidget):
         btn_layout.addWidget(self._add_btn)
         self._layout.addLayout(btn_layout)
 
+        self._layout.addStretch()
         self.refresh()
 
     def _make_dummy_converter(self):

@@ -118,7 +118,7 @@ def test_ellipse_movement_section_refresh(qtbot) -> None:
 
     # Test altitude change
     section._on_altitude_changed(value=40.0)
-    assert drawing.render_y_offset == 40.0
+    assert drawing.movement.render_y_offset == 40.0
 
     # Test drift change
     section._on_drift_changed(value=15.0)

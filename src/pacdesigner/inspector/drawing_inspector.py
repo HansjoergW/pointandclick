@@ -101,6 +101,7 @@ class DrawingInspector(QWidget):
         self._movement_layout = QVBoxLayout()
         self._layout.addLayout(self._movement_layout)
 
+        self._layout.addStretch()
         self.refresh()
 
     def refresh(self) -> None:

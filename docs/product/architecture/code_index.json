@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-16T12:47:33.439676+00:00",
+  "generated_at": "2026-10-16T12:50:49.032754+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1847,7 +1847,7 @@
     "src/pacdesigner/inspector/drawing_inspector.py": {
       "summary": "DrawingInspector providing property controls and spinboxes for scenery drawings.",
       "layer": "designer.inspector",
-      "hash": "sha256:ba558e01439ed959bd7498996a95e12e95aaaed6acde04b4a44fe06a1c3a38d3",
+      "hash": "sha256:ce1d60d37daffc58e06c89d38d08f1d95e6116f89eb421bb0e5fa42d4f2528e1",
       "symbols": [
         "DrawingInspector"
       ]
@@ -1890,7 +1890,7 @@
     "src/pacdesigner/inspector/movement/patrol_section.py": {
       "summary": "Inspector section for editing Patrol movement trajectory.",
       "layer": "designer.inspector",
-      "hash": "sha256:d31377d8d0a7c766099087d9e8798d3062663ea2d97935ff81546bc8008c01f0",
+      "hash": "sha256:f78e8f0e416b0d91e8e8a39986cd2bcf2d0b3c8dc1c10e0fbf0cbc9618aa9852",
       "symbols": [
         "PatrolMovementSection"
       ]

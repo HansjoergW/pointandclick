@@ -111,18 +111,18 @@ Resolve critical canvas interaction defects and visual layout issues in `pacdesi
   - [MODIFY] [src/pacdesigner/canvas/items/drawable_item.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/drawable_item.py)
   - [x] [src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py)
   - [x] [src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py)
-- [ ] **Component: Property Inspectors**
-  - [MODIFY] [src/pacdesigner/inspector/drawing_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py)
-  - [MODIFY] [src/pacdesigner/inspector/movement/patrol_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/patrol_section.py)
+- [x] **Component: Property Inspectors**
+  - [x] [src/pacdesigner/inspector/drawing_inspector.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py)
+  - [x] [src/pacdesigner/inspector/movement/patrol_section.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/patrol_section.py)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [x] [tests/functional/unit/pacdesigner/commands/test_drawing_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_drawing_commands.py)
   - [x] [tests/functional/unit/pacdesigner/canvas/test_scene_drawing_manager.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_drawing_manager.py)
   - [x] [tests/functional/unit/pacdesigner/commands/test_movement_commands.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/commands/test_movement_commands.py)
   - [x] [tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_patrol_gizmo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_patrol_gizmo.py)
   - [x] [tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_ellipse_gizmo.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_ellipse_gizmo.py)
-  - [ ] [tests/functional/unit/pacdesigner/inspector/movement/test_registry.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/movement/test_registry.py)
+  - [x] [tests/functional/unit/pacdesigner/inspector/movement/test_registry.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/inspector/movement/test_registry.py)
 
 ### 3. Execution Log / Notes
 - **WP1 (Drawing Drag Undo Support & Dispatcher Integration):**
@@ -137,6 +137,12 @@ Resolve critical canvas interaction defects and visual layout issues in `pacdesi
   - Fixed `ModifyEllipseGeometryCommand._apply_geometry` to assign `drawing.movement.render_y_offset` instead of `drawing.render_y_offset`.
   - Updated tests in `test_movement_commands.py`, `test_patrol_gizmo.py`, and `test_ellipse_gizmo.py`.
   - All targeted tests pass; `poetry run python run_qa.py --preflight` clean.
+- **WP3 (Inspector Layout Packing & Full Verification):**
+  - Added `addStretch()` to `DrawingInspector` and `PatrolMovementSection` to compress forms and waypoint lists vertically toward the top.
+  - Registered `addStretch` and `addLayout` in `pyproject.toml` keyword-only exemptions for `pyside6_qt`.
+  - Updated `tests/functional/unit/pacdesigner/inspector/movement/test_registry.py` to assert `drawing.movement.render_y_offset`.
+  - All targeted tests pass; `poetry run python run_qa.py --preflight` clean.
+
 
 
 

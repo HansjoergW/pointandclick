@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-16T12:47:34.282543+00:00",
+  "generated_at": "2026-10-16T12:50:49.893761+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -910,7 +910,7 @@
     "tests/functional/unit/pacdesigner/inspector/movement/test_registry.py": {
       "summary": "Functional tests for Movement Inspector sub-widgets and registry.",
       "category": "unit",
-      "hash": "sha256:4f0d378f32f9f20787b1282711c35f949271e353ba8ea8eeb567c786f6a70bb4",
+      "hash": "sha256:2a5bfa08939644a0f1e1a4faf315c1916c88cf26144b5df797e158a74c749e52",
       "compliance_rules": [],
       "test_cases": [
         "test_ellipse_movement_section_refresh",
