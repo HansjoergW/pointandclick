@@ -15,6 +15,7 @@
     ".agents/skills/analyze-task-efficiency/scripts",
     ".agents/skills/manage-lessons-learned/scripts",
     ".agents/skills/finalize-preparation-task/scripts",
+    ".agents/skills/finalize-task/scripts",
     ".agents/skills/finalize-retro/scripts"
   ],
   "typeCheckingMode": "standard",
@@ -30,6 +31,7 @@
         ".agents/skills/analyze-task-efficiency/scripts",
         ".agents/skills/manage-lessons-learned/scripts",
         ".agents/skills/finalize-preparation-task/scripts",
+        ".agents/skills/finalize-task/scripts",
         ".agents/skills/finalize-retro/scripts"
       ],
       "reportGeneralTypeIssues": "none",

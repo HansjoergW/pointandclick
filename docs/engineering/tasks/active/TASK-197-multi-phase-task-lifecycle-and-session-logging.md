@@ -129,18 +129,20 @@ Task metadata is upgraded to explicitly track `Preparation Conversation ID`, `Im
   - [NEW] `.agents/skills/retro-task/SKILL.md`
   - [NEW] `.agents/skills/finalize-retro/SKILL.md`
   - [NEW] `.agents/skills/finalize-retro/scripts/finalize_retro.py`
-  - [MODIFY] `.agents/skills/finalize-task/scripts/finalize_task.py`
-  - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/log_parser.py`
+  - [x] `.agents/skills/finalize-task/scripts/finalize_task.py`
+  - [ ] `.agents/skills/analyze-task-efficiency/scripts/log_parser.py`
 
 #### Test Code Changes
 - [ ] **Unit Tests & Compliance Tests**
   - [x] `tests/skills/test_finalize_preparation.py`
+  - [x] `tests/skills/test_finalize_task_multiphase.py`
   - [NEW] `tests/skills/test_finalize_retro.py`
   - [x] `tests/compliance/document/test_tasks.py`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Updated `docs/engineering/tasks/task_template.md` with three-phase Conversation IDs (`Preparation Conversation ID`, `Implementation Conversation ID`, `Retrospective Conversation ID`) and three-tier execution log archive links. Updated `tests/compliance/document/test_tasks.py` to assert presence of all three fields in `task_template.md`. Preflight passed.
 - **WP2 Completed:** Added draft vs. elaboration mode to `create-task/SKILL.md`. Created `finalize-preparation-task/SKILL.md` and helper script `finalize_preparation.py`. Added unit tests in `tests/skills/test_finalize_preparation.py` and configured extraPaths in `pyproject.toml` and `pyrightconfig.json`. Targeted pytest and preflight passed cleanly.
+- **WP3 Completed:** Updated `finalize_task.py` with multi-phase conversation ID extraction and update routines (`Implementation Conversation ID` and preserving `Preparation Conversation ID` & archive links). Added unit tests in `tests/skills/test_finalize_task_multiphase.py` and registered `finalize-task/scripts` in pyproject/pyright. Targeted pytest and preflight passed cleanly.
 
 ---
 

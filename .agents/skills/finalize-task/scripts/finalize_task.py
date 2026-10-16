@@ -75,12 +75,25 @@ def locate_task_file(task_id_str: str) -> tuple[Path, str]:
 
 
 def extract_conversation_id(task_content: str) -> str | None:
-    """Extract conversation_id from frontmatter or task body."""
-    match = re.search(r'conversation_id:\s*["\']?([a-zA-Z0-9\-]+)["\']?', task_content)
-    if match:
+    """Extract conversation_id from frontmatter or task body, supporting multi-phase IDs."""
+    # Check Implementation Conversation ID first
+    match = re.search(r'\*\*Implementation Conversation ID:\*\*\s*`([a-zA-Z0-9\-]+)`', task_content)
+    if match and match.group(1).lower() != "none" and not match.group(1).startswith("insert"):
         return match.group(1)
+
+    # Check Preparation Conversation ID next
+    match = re.search(r'\*\*Preparation Conversation ID:\*\*\s*`([a-zA-Z0-9\-]+)`', task_content)
+    if match and match.group(1).lower() != "none" and not match.group(1).startswith("insert"):
+        return match.group(1)
+
+    # Check frontmatter conversation_id
+    match = re.search(r'conversation_id:\s*["\']?([a-zA-Z0-9\-]+)["\']?', task_content)
+    if match and match.group(1).lower() != "none":
+        return match.group(1)
+
+    # Fallback to single Conversation ID
     match = re.search(r'\*\*Conversation ID:\*\*\s*`([a-zA-Z0-9\-]+)`', task_content)
-    if match:
+    if match and match.group(1).lower() != "none" and not match.group(1).startswith("insert"):
         return match.group(1)
     return None
 
@@ -141,11 +154,11 @@ def zip_conversation_logs(
     return True
 
 
-def update_task_metadata(*, task_content: str, task_id: str) -> str:
-    """Update status to COMPLETED and ensure log link is present."""
+def update_task_metadata(*, task_content: str, task_id: str, conversation_id: str | None = None) -> str:
+    """Update status to COMPLETED and ensure log links are present."""
     # 1. Update frontmatter status
     content = re.sub(
-        r"(status:\s*)(READY_TO_IMPLEMENT|PLANNED|IN_PROGRESS|ACTIVE|VALIDATING|DRAFT|in_progress)",
+        r"(status:\s*)(READY_TO_IMPLEMENT|PLANNED|IN_PROGRESS|ACTIVE|VALIDATING|DRAFT|under_review|ready_to_implement|in_progress)",
         r"\1COMPLETED",
         task_content,
         count=1,
@@ -153,20 +166,37 @@ def update_task_metadata(*, task_content: str, task_id: str) -> str:
 
     # 2. Update markdown body status
     content = re.sub(
-        r"(\*\*Status:\*\*\s*)(READY_TO_IMPLEMENT|PLANNED|IN_PROGRESS|ACTIVE|VALIDATING|DRAFT|in_progress)",
+        r"(\*\*Status:\*\*\s*)(READY_TO_IMPLEMENT|PLANNED|IN_PROGRESS|ACTIVE|VALIDATING|DRAFT|UNDER_REVIEW|in_progress)",
         r"\1COMPLETED",
         content,
         count=1,
     )
 
-    # 3. Ensure Execution Logs Archive is linked
+    # 3. Update Implementation Conversation ID if provided
+    if conversation_id and "**Implementation Conversation ID:**" in content:
+        content = re.sub(
+            r"(\*\*Implementation Conversation ID:\*\*\s*)(`.*?`|None)",
+            rf"\1`{conversation_id}`",
+            content,
+            count=1,
+        )
+
+    # 4. Ensure Implementation Logs / Execution Logs Archive is linked
     zip_name = f"{task_id}-logs.zip"
-    content = re.sub(
-        r"(\*\*Execution Logs Archive:\*\*\s*)(None|\[.*?\]\(.*?\)|`.*?`)",
-        rf"\1[{zip_name}](./{zip_name})",
-        content,
-        count=1,
-    )
+    if "Implementation Logs:" in content:
+        content = re.sub(
+            r"(- Implementation Logs:\s*)(None|\[.*?\]\(.*?\)|`.*?`)",
+            rf"\1[{zip_name}](./{zip_name})",
+            content,
+            count=1,
+        )
+    elif "**Execution Logs Archive:**" in content:
+        content = re.sub(
+            r"(\*\*Execution Logs Archive:\*\*\s*)(None|\[.*?\]\(.*?\)|`.*?`)",
+            rf"\1[{zip_name}](./{zip_name})",
+            content,
+            count=1,
+        )
 
     return content
 
@@ -335,7 +365,7 @@ def finalize_task(
 
     # Step 3: Update content
     print("📝 Updating task status to COMPLETED...")
-    updated_content = update_task_metadata(task_content=content, task_id=task_id)
+    updated_content = update_task_metadata(task_content=content, task_id=task_id, conversation_id=conv_id)
 
     # Step 4: Move/Write to archive directory
     print(f"🚚 Moving task file to archive: {target_task_file.relative_to(repo_root)}")
