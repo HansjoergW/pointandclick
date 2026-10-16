@@ -141,7 +141,7 @@ class ModifyEllipseGeometryCommand(BaseCommand):
         drawing.movement.radius_x = radius_x
         drawing.movement.radius_y = radius_y
         if render_y_offset is not None:
-            drawing.render_y_offset = render_y_offset
+            drawing.movement.render_y_offset = render_y_offset
         self._context.drawing_changed.emit(self._drawing_id)
 
 

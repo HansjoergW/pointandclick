@@ -91,3 +91,34 @@ def test_ellipse_gizmo_translation(qtbot) -> None:
 
     assert config.center.x == 130.0
     assert config.center.y == 90.0
+
+
+def test_ellipse_handle_event_acceptance(qtbot) -> None:
+    """Verify EllipseHandleItem accepts left-click mouse press and release events."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QGraphicsSceneMouseEvent
+
+    config = EllipseMovementConfig(
+        center=Point(x=100.0, y=100.0),
+        radius_x=40.0,
+        radius_y=20.0,
+    )
+    gizmo = EllipseGizmo(
+        drawing_id="bat",
+        config=config,
+        scene_height=500.0,
+    )
+    handle = gizmo._handles["center"]
+    assert handle.acceptedMouseButtons() == Qt.MouseButton.LeftButton
+
+    press_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMousePress)
+    press_event.setButton(Qt.MouseButton.LeftButton)
+    press_event.ignore()
+    handle.mousePressEvent(press_event)
+    assert press_event.isAccepted()
+
+    release_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMouseRelease)
+    release_event.setButton(Qt.MouseButton.LeftButton)
+    release_event.ignore()
+    handle.mouseReleaseEvent(release_event)
+    assert release_event.isAccepted()

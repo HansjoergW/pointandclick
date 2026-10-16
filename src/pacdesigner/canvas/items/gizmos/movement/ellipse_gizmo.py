@@ -74,6 +74,7 @@ class EllipseHandleItem(QGraphicsEllipseItem):
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable, True)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges, True)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, True)
+        self.setAcceptedMouseButtons(Qt.MouseButton.LeftButton)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setZValue(50.0)
 
@@ -87,6 +88,7 @@ class EllipseHandleItem(QGraphicsEllipseItem):
         """Record drag start position."""
         if event.button() == Qt.MouseButton.LeftButton:
             self._drag_start_pos = self.pos()
+            event.accept()
         super().mousePressEvent(event)
 
     @override
@@ -101,6 +103,7 @@ class EllipseHandleItem(QGraphicsEllipseItem):
             start = self._drag_start_pos
             self._drag_start_pos = None
             self._on_committed(self._handle_type, start, self.pos())
+        event.accept()
 
     @override
     def itemChange(self, change: QGraphicsItem.GraphicsItemChange, value: Any) -> Any:

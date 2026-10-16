@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-16T12:43:55.402959+00:00",
+  "generated_at": "2026-10-16T12:47:33.439676+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1602,7 +1602,7 @@
     "src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py": {
       "summary": "Ellipse orbit and altitude trajectory gizmo for pacdesigner canvas.",
       "layer": "designer.canvas",
-      "hash": "sha256:791cc7831426244ee716b983816ad6a1002f98be634bb2c2b286276f3910ea23",
+      "hash": "sha256:db32735414ba7837fd6406b20a8f9e8ced9ba288931827678f079e4b7eda44c1",
       "symbols": [
         "EllipseGeometryCommitCallback",
         "EllipseGizmo",
@@ -1612,7 +1612,7 @@
     "src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py": {
       "summary": "Patrol trajectory gizmo rendering interactive waypoints, paths, arrows, and loop/pingpong styling.",
       "layer": "designer.canvas",
-      "hash": "sha256:8721af827a6399444ec94c29f6402179a657cfefed665e209a43062938ac7c5b",
+      "hash": "sha256:768b17a21aad33a85daecadc578b06c308dfb57c547b0289aa1bd65a2f5568fa",
       "symbols": [
         "PatrolGizmo",
         "WaypointCommitCallback",
@@ -1794,7 +1794,7 @@
     "src/pacdesigner/commands/movement_commands.py": {
       "summary": "Commands for modifying drawing entity movement trajectories.",
       "layer": "designer.commands",
-      "hash": "sha256:53e8a0f744cdce330dc7234b0ed9717546da93a09c31cfc0773368469ff13986",
+      "hash": "sha256:60ce9027a4b0d56ecd09d1f1e47550416bc1053c4145c7ce8ca3d520857fc9a6",
       "symbols": [
         "ModifyEllipseGeometryCommand",
         "ModifyPatrolWaypointsCommand",

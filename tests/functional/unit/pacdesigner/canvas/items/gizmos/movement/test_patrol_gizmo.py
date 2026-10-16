@@ -88,3 +88,33 @@ def test_patrol_gizmo_translation(qtbot) -> None:
     assert config.waypoints[0].y == 15.0
     assert config.waypoints[1].x == 45.0
     assert config.waypoints[1].y == 35.0
+
+
+def test_patrol_handle_event_acceptance(qtbot) -> None:
+    """Verify WaypointHandleItem accepts left-click mouse press and release events."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QGraphicsSceneMouseEvent
+
+    config = PatrolMovementConfig(
+        waypoints=[Point(x=50.0, y=50.0), Point(x=150.0, y=50.0)],
+        mode="loop",
+    )
+    gizmo = PatrolGizmo(
+        drawing_id="npc",
+        config=config,
+        scene_height=500.0,
+    )
+    handle = gizmo._handles[0]
+    assert handle.acceptedMouseButtons() == Qt.MouseButton.LeftButton
+
+    press_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMousePress)
+    press_event.setButton(Qt.MouseButton.LeftButton)
+    press_event.ignore()
+    handle.mousePressEvent(press_event)
+    assert press_event.isAccepted()
+
+    release_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMouseRelease)
+    release_event.setButton(Qt.MouseButton.LeftButton)
+    release_event.ignore()
+    handle.mouseReleaseEvent(release_event)
+    assert release_event.isAccepted()

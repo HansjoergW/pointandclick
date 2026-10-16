@@ -85,12 +85,12 @@ def test_modify_ellipse_geometry_command_redo_and_undo() -> None:
     assert isinstance(drawing.movement, EllipseMovementConfig)
     assert drawing.movement.center.x == 120.0
     assert drawing.movement.radius_x == 80.0
-    assert drawing.render_y_offset == 30.0
+    assert drawing.movement.render_y_offset == 30.0
 
     cmd.undo()
     assert drawing.movement.center.x == 100.0
     assert drawing.movement.radius_x == 50.0
-    assert drawing.render_y_offset == 15.0
+    assert drawing.movement.render_y_offset == 15.0
 
 
 def test_translate_trajectory_command_redo_and_undo() -> None:

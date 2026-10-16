@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-16T12:44:38.500038+00:00",
+  "generated_at": "2026-10-16T12:47:34.282543+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -693,23 +693,25 @@
     "tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_ellipse_gizmo.py": {
       "summary": "Functional tests for EllipseGizmo and elliptical orbit manipulation.",
       "category": "unit",
-      "hash": "sha256:9c4051ef8c06fda11788d48f1eccd55f8b468ec669bf7e4089c8a6934403c554",
+      "hash": "sha256:9f8378736f01aaddd68330e0b07323faa37dd433a242a0d0df6fb62585afd8c9",
       "compliance_rules": [],
       "test_cases": [
         "test_ellipse_gizmo_builds_handles_and_maps_coordinates",
         "test_ellipse_gizmo_translation",
-        "test_ellipse_handle_drag_and_commit"
+        "test_ellipse_handle_drag_and_commit",
+        "test_ellipse_handle_event_acceptance"
       ]
     },
     "tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_patrol_gizmo.py": {
       "summary": "Functional tests for PatrolGizmo and waypoint manipulation.",
       "category": "unit",
-      "hash": "sha256:6601dae900fe9bece82732c78d9b17bfc957caa09ff76350d67aa11abff924fe",
+      "hash": "sha256:d7cc987e7e20ad766c5903aecbf9811e712dad31da74be1893f0e23bff506fe7",
       "compliance_rules": [],
       "test_cases": [
         "test_patrol_gizmo_builds_handles_and_renders_path",
         "test_patrol_gizmo_translation",
-        "test_patrol_handle_drag_updates_config_and_commits"
+        "test_patrol_handle_drag_updates_config_and_commits",
+        "test_patrol_handle_event_acceptance"
       ]
     },
     "tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_registry.py": {
@@ -870,7 +872,7 @@
     "tests/functional/unit/pacdesigner/commands/test_movement_commands.py": {
       "summary": "Tests for pacdesigner movement trajectory commands.",
       "category": "unit",
-      "hash": "sha256:45894642d90875a29c8389b108a157e4ab4a1cd66cdf9db0c03251e04571c151",
+      "hash": "sha256:db61ec797d794839bb95ba661f32cb0a9783e4beee59decd2f138a651019fcc0",
       "compliance_rules": [],
       "test_cases": [
         "test_modify_ellipse_geometry_command_redo_and_undo",
