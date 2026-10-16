@@ -180,7 +180,7 @@ Provide interactive visual trajectory guides (orbits, altitude stems, waypoints,
   - [NEW] `src/pacdesigner/canvas/items/gizmos/movement/registry.py`
   - [NEW] `src/pacdesigner/canvas/items/gizmos/movement/default_spawn_gizmo.py`
   - [x] `src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py`
-  - [ ] `src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py`
+  - [x] `src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py`
   - [x] `src/pacdesigner/commands/movement_commands.py`
   - [x] `src/pacdesigner/canvas/canvas_command_dispatcher.py`
   - [ ] `src/pacdesigner/canvas/items/drawable_item.py`
@@ -190,7 +190,7 @@ Provide interactive visual trajectory guides (orbits, altitude stems, waypoints,
 - [x] **Unit & Functional Tests**
   - [NEW] `tests/functional/pacdesigner/test_movement_gizmo_registry.py`
   - [x] `tests/functional/pacdesigner/test_patrol_gizmo.py`
-  - [ ] `tests/functional/pacdesigner/test_ellipse_gizmo.py`
+  - [x] `tests/functional/pacdesigner/test_ellipse_gizmo.py`
   - [ ] `tests/functional/pacdesigner/test_movement_inspector.py`
   - [ ] `tests/functional/pacdesigner/test_drawable_movement_integration.py`
 
@@ -207,6 +207,12 @@ Provide interactive visual trajectory guides (orbits, altitude stems, waypoints,
   - Extended `CanvasCommandDispatcher` with `commit_patrol_waypoints`, `commit_ellipse_geometry`, and `commit_trajectory_translation`.
   - Functional tests in `tests/functional/pacdesigner/test_patrol_gizmo.py` pass cleanly.
   - Preflight checks pass cleanly.
+- **WP3 Completed:**
+  - Implemented `EllipseGizmo` and `EllipseHandleItem` in `src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py`.
+  - Added support for center, cardinal radii, altitude stem, and optional random drift envelope visualization.
+  - Registered `EllipseGizmo` in `MovementGizmoRegistry`.
+  - Functional tests in `tests/functional/pacdesigner/test_ellipse_gizmo.py` pass cleanly.
+  - Preflight static checks pass cleanly.
 
 ---
 

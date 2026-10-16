@@ -72,9 +72,11 @@ class MovementGizmoRegistry:
 
     def register_defaults(self) -> None:
         """Register built-in framework movement gizmos."""
+        from pacdesigner.canvas.items.gizmos.movement.ellipse_gizmo import EllipseGizmo
         from pacdesigner.canvas.items.gizmos.movement.patrol_gizmo import PatrolGizmo
 
         self.register(movement_type="patrol", factory=PatrolGizmo)
+        self.register(movement_type="ellipse", factory=EllipseGizmo)
 
 
 # Global default instance
