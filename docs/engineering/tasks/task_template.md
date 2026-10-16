@@ -19,9 +19,14 @@ tags: [task, feature_implementation, template]
   - ADR (Architecture Decision Record): [Link to docs/engineering/adr/...] (Optional)
   - Active Guidelines: [Link to docs/engineering/guidelines/...] (Always linked, applies implicitly)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `[Insert Conversation ID here]`
+  - **Preparation Conversation ID:** `[Insert Preparation Conversation ID here]`
+  - **Implementation Conversation ID:** `[Insert Implementation Conversation ID here]`
+  - **Retrospective Conversation ID:** `[Insert Retrospective Conversation ID here]`
   - **Design & Thought Log:** [TASK-[ID]-thoughts.md](../../../scratch/TASK-[ID]-thoughts.md) (Optional)
-  - **Execution Logs Archive:** [TASK-[ID]-logs.zip](./[Optional-relative-path-to-zip]) (Created during archiving)
+  - **Execution Logs Archive:**
+    - Preparation Logs: [TASK-[ID]-preparation-logs.zip](./TASK-[ID]-preparation-logs.zip) (Optional)
+    - Implementation Logs: [TASK-[ID]-logs.zip](./TASK-[ID]-logs.zip) (Created during implementation archiving)
+    - Retrospective Logs: [TASK-[ID]-retro-logs.zip](./TASK-[ID]-retro-logs.zip) (Optional)
 
 ## Mandatory Task Guardrails (Non-Negotiable)
 - 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
