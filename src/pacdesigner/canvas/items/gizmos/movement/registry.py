@@ -70,6 +70,13 @@ class MovementGizmoRegistry:
             parent=parent,
         )
 
+    def register_defaults(self) -> None:
+        """Register built-in framework movement gizmos."""
+        from pacdesigner.canvas.items.gizmos.movement.patrol_gizmo import PatrolGizmo
+
+        self.register(movement_type="patrol", factory=PatrolGizmo)
+
 
 # Global default instance
 default_movement_gizmo_registry = MovementGizmoRegistry()
+default_movement_gizmo_registry.register_defaults()

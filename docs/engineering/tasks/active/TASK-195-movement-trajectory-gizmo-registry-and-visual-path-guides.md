@@ -179,17 +179,17 @@ Provide interactive visual trajectory guides (orbits, altitude stems, waypoints,
   - [NEW] `src/pacdesigner/canvas/items/gizmos/movement/protocol.py`
   - [NEW] `src/pacdesigner/canvas/items/gizmos/movement/registry.py`
   - [NEW] `src/pacdesigner/canvas/items/gizmos/movement/default_spawn_gizmo.py`
-  - [ ] `src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py`
+  - [x] `src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py`
   - [ ] `src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py`
-  - [ ] `src/pacdesigner/commands/movement_commands.py`
-  - [ ] `src/pacdesigner/canvas/canvas_command_dispatcher.py`
+  - [x] `src/pacdesigner/commands/movement_commands.py`
+  - [x] `src/pacdesigner/canvas/canvas_command_dispatcher.py`
   - [ ] `src/pacdesigner/canvas/items/drawable_item.py`
   - [ ] `src/pacdesigner/inspector/drawing_inspector.py`
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Unit & Functional Tests**
   - [NEW] `tests/functional/pacdesigner/test_movement_gizmo_registry.py`
-  - [ ] `tests/functional/pacdesigner/test_patrol_gizmo.py`
+  - [x] `tests/functional/pacdesigner/test_patrol_gizmo.py`
   - [ ] `tests/functional/pacdesigner/test_ellipse_gizmo.py`
   - [ ] `tests/functional/pacdesigner/test_movement_inspector.py`
   - [ ] `tests/functional/pacdesigner/test_drawable_movement_integration.py`
@@ -201,6 +201,12 @@ Provide interactive visual trajectory guides (orbits, altitude stems, waypoints,
   - Implemented `DefaultSpawnGizmo` in `src/pacdesigner/canvas/items/gizmos/movement/default_spawn_gizmo.py` with crosshair and inverted-Y coordinate mapping.
   - Unit tests in `tests/functional/pacdesigner/test_movement_gizmo_registry.py` pass cleanly.
   - Preflight static checks pass cleanly.
+- **WP2 Completed:**
+  - Implemented `PatrolGizmo` and `WaypointHandleItem` in `src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py`.
+  - Implemented `ModifyPatrolWaypointsCommand`, `ModifyEllipseGeometryCommand`, and `TranslateTrajectoryCommand` in `src/pacdesigner/commands/movement_commands.py`.
+  - Extended `CanvasCommandDispatcher` with `commit_patrol_waypoints`, `commit_ellipse_geometry`, and `commit_trajectory_translation`.
+  - Functional tests in `tests/functional/pacdesigner/test_patrol_gizmo.py` pass cleanly.
+  - Preflight checks pass cleanly.
 
 ---
 

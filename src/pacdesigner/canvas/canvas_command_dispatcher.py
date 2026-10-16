@@ -160,3 +160,95 @@ class CanvasCommandDispatcher:
             new_polygon=new_game,
         )
         self._context.push_command(command=cmd)
+
+    def commit_patrol_waypoints(
+        self,
+        *,
+        drawing_id: str,
+        old_waypoints: list[tuple[float, float]],
+        new_waypoints: list[tuple[float, float]],
+    ) -> None:
+        """Commit modified patrol waypoints command.
+
+        Args:
+            drawing_id: Identifier of the owner drawing entity.
+            old_waypoints: Previous list of (x, y) game coordinates.
+            new_waypoints: New list of (x, y) game coordinates.
+        """
+        from pacdesigner.commands.movement_commands import ModifyPatrolWaypointsCommand
+        from pacframework.core.navigation.geometry import Point
+
+        cmd = ModifyPatrolWaypointsCommand(
+            context=self._context,
+            drawing_id=drawing_id,
+            old_waypoints=[Point(x=x, y=y) for x, y in old_waypoints],
+            new_waypoints=[Point(x=x, y=y) for x, y in new_waypoints],
+        )
+        self._context.push_command(command=cmd)
+
+    def commit_ellipse_geometry(
+        self,
+        *,
+        drawing_id: str,
+        old_center: tuple[float, float],
+        new_center: tuple[float, float],
+        old_radius_x: float,
+        new_radius_x: float,
+        old_radius_y: float,
+        new_radius_y: float,
+        old_render_y_offset: float | None = None,
+        new_render_y_offset: float | None = None,
+    ) -> None:
+        """Commit modified ellipse geometry command.
+
+        Args:
+            drawing_id: Identifier of the target drawing.
+            old_center: Previous (x, y) center in game coordinates.
+            new_center: New (x, y) center in game coordinates.
+            old_radius_x: Previous radius X.
+            new_radius_x: New radius X.
+            old_radius_y: Previous radius Y.
+            new_radius_y: New radius Y.
+            old_render_y_offset: Optional previous render Y offset.
+            new_render_y_offset: Optional new render Y offset.
+        """
+        from pacdesigner.commands.movement_commands import ModifyEllipseGeometryCommand
+        from pacframework.core.navigation.geometry import Point
+
+        cmd = ModifyEllipseGeometryCommand(
+            context=self._context,
+            drawing_id=drawing_id,
+            old_center=Point(x=old_center[0], y=old_center[1]),
+            new_center=Point(x=new_center[0], y=new_center[1]),
+            old_radius_x=old_radius_x,
+            new_radius_x=new_radius_x,
+            old_radius_y=old_radius_y,
+            new_radius_y=new_radius_y,
+            old_render_y_offset=old_render_y_offset,
+            new_render_y_offset=new_render_y_offset,
+        )
+        self._context.push_command(command=cmd)
+
+    def commit_trajectory_translation(
+        self,
+        *,
+        drawing_id: str,
+        delta_x: float,
+        delta_y: float,
+    ) -> None:
+        """Commit trajectory translation command.
+
+        Args:
+            drawing_id: Target drawing identifier.
+            delta_x: Translation along X in game coordinates.
+            delta_y: Translation along Y in game coordinates.
+        """
+        from pacdesigner.commands.movement_commands import TranslateTrajectoryCommand
+
+        cmd = TranslateTrajectoryCommand(
+            context=self._context,
+            drawing_id=drawing_id,
+            delta_x=delta_x,
+            delta_y=delta_y,
+        )
+        self._context.push_command(command=cmd)
