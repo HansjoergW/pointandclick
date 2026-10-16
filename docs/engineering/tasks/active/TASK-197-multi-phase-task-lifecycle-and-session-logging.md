@@ -120,9 +120,9 @@ Task metadata is upgraded to explicitly track `Preparation Conversation ID`, `Im
 #### Source Code Changes
 - [x] **Component: Task Templates & Metadata**
   - [MODIFY] `docs/engineering/tasks/task_template.md`
-- [ ] **Component: Task Creation Skill**
+- [x] **Component: Task Creation Skill**
   - [MODIFY] `.agents/skills/create-task/SKILL.md`
-- [ ] **Component: Preparation Finalization Skill**
+- [x] **Component: Preparation Finalization Skill**
   - [NEW] `.agents/skills/finalize-preparation-task/SKILL.md`
   - [NEW] `.agents/skills/finalize-preparation-task/scripts/finalize_preparation.py`
 - [ ] **Component: Retrospective & Efficiency Skills**
@@ -134,12 +134,13 @@ Task metadata is upgraded to explicitly track `Preparation Conversation ID`, `Im
 
 #### Test Code Changes
 - [ ] **Unit Tests & Compliance Tests**
-  - [NEW] `tests/functional/unit/skills/test_finalize_preparation.py`
-  - [NEW] `tests/functional/unit/skills/test_finalize_retro.py`
+  - [x] `tests/skills/test_finalize_preparation.py`
+  - [NEW] `tests/skills/test_finalize_retro.py`
   - [x] `tests/compliance/document/test_tasks.py`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Updated `docs/engineering/tasks/task_template.md` with three-phase Conversation IDs (`Preparation Conversation ID`, `Implementation Conversation ID`, `Retrospective Conversation ID`) and three-tier execution log archive links. Updated `tests/compliance/document/test_tasks.py` to assert presence of all three fields in `task_template.md`. Preflight passed.
+- **WP2 Completed:** Added draft vs. elaboration mode to `create-task/SKILL.md`. Created `finalize-preparation-task/SKILL.md` and helper script `finalize_preparation.py`. Added unit tests in `tests/skills/test_finalize_preparation.py` and configured extraPaths in `pyproject.toml` and `pyrightconfig.json`. Targeted pytest and preflight passed cleanly.
 
 ---
 
