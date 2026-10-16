@@ -96,6 +96,11 @@ class DrawingInspector(QWidget):
         drawbox_layout.addWidget(self._drawbox_max_label)
         self._form.addRow("Drawbox (Game):", drawbox_widget)
 
+        # Movement trajectory section container
+        self._movement_section_widget: QWidget | None = None
+        self._movement_layout = QVBoxLayout()
+        self._layout.addLayout(self._movement_layout)
+
         self.refresh()
 
     def refresh(self) -> None:
@@ -136,6 +141,36 @@ class DrawingInspector(QWidget):
         else:
             self._drawbox_min_label.setText("BL: N/A")
             self._drawbox_max_label.setText("TR: N/A")
+
+        self._update_movement_section(drawing=drawing)
+
+    def _update_movement_section(self, *, drawing: object) -> None:
+        """Instantiate or refresh movement trajectory sub-widget."""
+        from pacdesigner.inspector.movement.registry import default_movement_inspector_registry
+
+        movement = getattr(drawing, "movement", None)
+        if movement is None:
+            if self._movement_section_widget is not None:
+                self._movement_layout.removeWidget(self._movement_section_widget)
+                self._movement_section_widget.deleteLater()
+                self._movement_section_widget = None
+            return
+
+        m_type = getattr(movement, "type", None) or type(movement).__name__.lower().replace("movementconfig", "")
+        if self._movement_section_widget is None:
+            section = default_movement_inspector_registry.create_section(
+                movement_type=m_type,
+                drawing_id=self._drawing_id,
+                context=self._context,
+                parent=self,
+            )
+            if section is not None:
+                self._movement_section_widget = section
+                self._movement_layout.addWidget(section)
+        else:
+            refresh_fn = getattr(self._movement_section_widget, "refresh", None)
+            if callable(refresh_fn):
+                refresh_fn()
 
     def _on_ground_offset_changed(self, *, value: int) -> None:
         """Handle ground offset change."""

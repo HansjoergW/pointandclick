@@ -6,6 +6,7 @@ from PySide6.QtCore import QPointF, QRectF
 from PySide6.QtWidgets import QGraphicsScene
 
 from pacdesigner.canvas.items.drawable_item import DrawableGraphicsItem
+from pacdesigner.canvas.items.gizmos.movement.protocol import MovementGizmoProtocol
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
@@ -26,17 +27,29 @@ class SceneDrawingManager:
         self._scene: QGraphicsScene = scene
         self._context: DocumentContext = context
         self._items: dict[str, DrawableGraphicsItem] = {}
+        self._gizmos: dict[str, MovementGizmoProtocol] = {}
 
     @property
     def items(self) -> dict[str, DrawableGraphicsItem]:
         """Return the dictionary of active DrawableGraphicsItems keyed by drawing_id."""
         return self._items
 
+    @property
+    def gizmos(self) -> dict[str, MovementGizmoProtocol]:
+        """Return the dictionary of active movement gizmos keyed by drawing_id."""
+        return self._gizmos
+
     def clear(self) -> None:
-        """Remove and clean up all drawable items from the scene."""
+        """Remove and clean up all drawable items and gizmos from the scene."""
         for item in self._items.values():
             self._scene.removeItem(item)
         self._items.clear()
+
+        for gizmo in self._gizmos.values():
+            g_item = gizmo.as_graphics_item()
+            if g_item.scene():
+                self._scene.removeItem(g_item)
+        self._gizmos.clear()
 
     def update_drawings(self, *, scene_height: float) -> None:
         """Recreate and synchronize all drawable items from current scene drawings.
@@ -90,6 +103,19 @@ class SceneDrawingManager:
             self._scene.addItem(item)
             self._items[drawing_id] = item
 
+            # Create trajectory gizmo if entity has movement
+            movement = getattr(drawing, "movement", None)
+            if movement is not None:
+                from pacdesigner.canvas.items.gizmos.movement.registry import default_movement_gizmo_registry
+
+                gizmo = default_movement_gizmo_registry.create_gizmo(
+                    drawing_id=drawing_id,
+                    config=movement,
+                    scene_height=scene_height,
+                )
+                self._scene.addItem(gizmo.as_graphics_item())
+                self._gizmos[drawing_id] = gizmo
+
     def set_visible(self, *, visible: bool) -> None:
         """Toggle visibility across all managed drawable items.
 
@@ -109,6 +135,9 @@ class SceneDrawingManager:
             should_select = d_id == item_id
             if item.isSelected() != should_select:
                 item.setSelected(should_select)
+
+        for d_id, gizmo in self._gizmos.items():
+            gizmo.set_selected(selected=(d_id == item_id))
 
     def _calculate_coordinates(
         self,
@@ -201,6 +230,10 @@ class SceneDrawingManager:
             blocks_movement=item._blocks_movement,
             obstacle_polygon=obstacle_poly,
         )
+
+        gizmo = self._gizmos.get(drawing_id)
+        if gizmo is not None:
+            gizmo.translate_trajectory(delta_x=dx, delta_y=-dy)
 
     def _handle_drawing_committed(self, *, drawing_id: str, dx: float, dy: float) -> None:
         """Commit final drawing position delta to DocumentContext."""
