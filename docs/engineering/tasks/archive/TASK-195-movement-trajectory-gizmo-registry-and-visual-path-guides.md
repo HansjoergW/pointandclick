@@ -2,7 +2,7 @@
 id: TASK-195
 title: movement-trajectory-gizmo-registry-and-visual-path-guides
 type: task
-status: in_progress
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-195: Implement Movement Trajectory Gizmo Registry and Visual Path Guides (Patrol, Ellipse, Default fallback) in pacdesigner."
 tags: [task, feature_implementation, pacdesigner, gizmos, movement, trajectory, canvas]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, pacdesigner, gizmos, movement, trajectory, 
 # TASK-195: Movement Trajectory Gizmo Registry and Visual Path Guides
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [REQ-DSN3-scene-designer-phase3.md](../../../product/requirements/REQ-DSN3-scene-designer-phase3.md) (`REQ-DSN3-002`)
@@ -21,7 +21,7 @@ tags: [task, feature_implementation, pacdesigner, gizmos, movement, trajectory, 
     - [python_pyside6_guideline.md](../../../engineering/guidelines/code/python_pyside6_guideline.md)
     - [testing_guideline.md](../../../engineering/guidelines/testing/testing_guideline.md)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `e0918f59-2a2d-4716-9089-6c153964f8a5`
+  - **Conversation ID:** `dedb09af-c429-4043-b76d-39df2f914153`
   - **Design & Thought Log:** [TASK-195-thoughts.md](../../../scratch/TASK-195-thoughts.md) (Optional)
   - **Execution Logs Archive:** [TASK-195-logs.zip](./TASK-195-logs.zip) (Created during archiving)
 
@@ -276,21 +276,46 @@ poetry run pytest tests/compliance/ -v
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [To be populated by finalize-task]
-- **Tool Distribution:** [To be populated by finalize-task]
-- **Code Churn:** [To be populated by finalize-task]
+- **User Turns / Agent Steps:** 5 user turns / 457 agent steps
+- **Phases (Tools & Turns):** Prep: 24 tools (4 user turns) | Impl: 368 tools (1 user turns)
+- **Orientation Overhead:** Impl Orient: 9 calls (before first code edit) | Prep Orient: 24 calls
+- **Total Tool Invocations:** 392
+- **Top Tools:** `view_file`: 149 (38.0%), `run_command`: 145 (37.0%), `replace_file_content`: 76 (19.4%), `write_to_file`: 17 (4.3%), `list_dir`: 5 (1.3%)
+- **Code Churn:** +2285 / -1182 lines (Net: +1103, Total: 3467 across 27 files)
+- **Read-to-Write Ratio:** 1.70 | **AST-to-View Ratio:** 0.29 | **Targeted Inspection Ratio:** 0.29
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots (>=4 views):**
+  - `patrol_gizmo.py` (18 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py`
+  - `scene_drawing_manager.py` (14 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_drawing_manager.py`
+  - `ellipse_gizmo.py` (13 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py`
+  - `movement_commands.py` (11 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/commands/movement_commands.py`
+  - `drawing_inspector.py` (10 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py`
+  - `ellipse_section.py` (9 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/ellipse_section.py`
+  - `registry.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/registry.py`
+  - `patrol_section.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/patrol_section.py`
+  - `test_test_structure.py` (5 views): `c:/ieu/projects/pointAndClick/tests/compliance/code/test_test_structure.py`
+  - `default_spawn_gizmo.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/default_spawn_gizmo.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- Note `LL-IMP-008`: Ensure Y-coordinate inverted mapping is correctly handled when rendering Qt canvas gizmos vs scene height.
+- 💡 Frequent file inspection (18x on 'patrol_gizmo.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (14x on 'scene_drawing_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (13x on 'ellipse_gizmo.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (11x on 'movement_commands.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (10x on 'drawing_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (9x on 'ellipse_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'registry.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'patrol_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'test_test_structure.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'default_spawn_gizmo.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Multiple failed commands detected (10 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (17 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (149 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-195-logs.zip` and place it in the same directory as this file.

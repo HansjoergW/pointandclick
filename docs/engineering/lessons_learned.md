@@ -105,8 +105,8 @@ last_audited_task: TASK-195
 
 ### LL-IMP-008: Inverted Coordinate Mapping and Mock Scene Heights in Qt Canvas Tests
 
-- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-194
-- **Tasks:** TASK-185, TASK-194
+- **Status:** [ESCALATE] | **Occurrences:** 5 | **Last Seen:** TASK-195
+- **Tasks:** TASK-185, TASK-194, TASK-195
 - **Summary:** PySide6 `QGraphicsScene` / `QGraphicsItem` interactions reconcile Arcade Game Space (origin bottom-left, Y up) and Qt Space (origin top-left, Y down) by flipping Y against scene height: $y_{\text{qt}} = H_{\text{scene}} - y_{\text{game}}$. In tests, simulating mouse events with naive game coordinates (e.g. `(100, 10)`) triggers assertion mismatches against Qt item positions (e.g. `QPointF(100, 710)`).
 - **Actionable Rule:** When authoring canvas item tests involving coordinate conversion, always use `scene.to_qt_coords(x=..., y=...)` or explicitly calculate with the mock's `scene_height` when constructing `QGraphicsSceneMouseEvent` positions, rather than hardcoding raw numbers.
 - **Examples:**
