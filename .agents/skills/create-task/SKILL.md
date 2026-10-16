@@ -34,12 +34,17 @@ When creating a new task from the template below, fill in the following fields i
   - Populate the `Module Size Pre-Flight Check` markdown table in Section I.3 with exact current line counts and estimated additions.
   - Hard compliance ceilings: 400 lines for source files under `src/` (`CDE-PYT-018`) and 400 lines for test files under `tests/` (`CDE-TST-011`).
   - **Proactive Decomposition Rule:** If any target module or test file already reaches $\ge 200$ LOC, or planned functionality/test cases are likely to push the file beyond $250$–$300$ LOC, the author **must** decompose the solution upfront into dedicated submodules or dedicated scenario test files across the Work Packages rather than expanding the existing file.
+- **Mandatory Bi-Directional Unit Test Path Mirroring (CDE-TST-001 & CDE-TST-002, LL-REV-003):**
+  - When enumerating target test files in Section I.3 and the Pre-Flight Check table, every planned unit test under `tests/functional/unit/` **must strictly mirror** the target module's package path in `src/` (e.g. `src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py` $\leftrightarrow$ `tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_patrol_gizmo.py`).
+  - Never place test files directly into `tests/functional/<package>/` (e.g. `tests/functional/pacdesigner/test_patrol_gizmo.py`), as this breaks `test_functional_subdirectories_whitelist` and `test_unit_tests_mirror_source_structure`.
+- **PySide6 C++ Binding Method Whitelisting Check (CDE-PYT-007, LL-IMP-014):**
+  - If the task creates or modifies Qt visual or layout logic using native C++ methods that do not accept Python keyword arguments (e.g. `QPainterPath.moveTo/lineTo`, `QGraphicsItemGroup.removeFromGroup`, `QBoxLayout.takeAt/removeWidget`, `QPainter.drawText`), verify whether they are listed in `pyproject.toml` under `[tool.compliance.keyword_only_calls]` `pyside6_qt`. If missing, plan the whitelist addition as part of the task design.
 - **UI Method Decomposition Check (CDE-PYT-021):**
   - If the task creates or modifies UI / Qt components (such as canvas redraws, item renderers, or inspectors in `pacdesigner`), the design in Section I.3 must explicitly specify decomposed private helper methods per visual layer/concern (e.g. `_load_background_layer()`, `_update_walkbox_item()`) rather than accumulating logic in monolithic update routines, preventing Ruff complexity violations (`PLR0912`, `PLR0915`).
 - **PySide6 Signal Lifecycle & Handle Stability Check (CDE-QT6):**
   - If the task creates or modifies `pacdesigner` inspectors or interactive canvas items, verify compliance with `docs/engineering/guidelines/code/python_pyside6_guideline.md` (`CDE-QT6-001`, `CDE-QT6-002`, `CDE-QT6-003`) and ensure tests verify signal blocking, stable coordinates, and in-place updates.
 - **Consult Task Creation Lessons Learned:**
-  - Check `docs/engineering/lessons_learned.md` Section 1 (*Task Creation & Scoping*, e.g. `LL-TSK-001`) to ensure common planning omissions are avoided.
+  - Check `docs/engineering/lessons_learned.md` Section 1 (*Task Creation & Scoping*, e.g. `LL-TSK-001`, `LL-REV-003`) to ensure common planning omissions are avoided.
 
 Leave all other sections (HOW, QA, Retrospective, Archiving) as template placeholders.
 

@@ -6,6 +6,16 @@ next steps:
 - Featureübersicht
 
 
+Quick Task skill
+- nur erstellen und notieren dere groben Idee, ohne grosse Abklärungen
+
+Task:
+- Conversation ID für
+  - preparation
+  - implementation
+  - retro
+
+
 
 Sonst:
 

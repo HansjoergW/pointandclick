@@ -189,14 +189,14 @@ src/pacdesigner/
   * [x] **Canvas Repositioning:** Authors can select and drag the drawable or its ground pivot to reposition it, with numeric coordinates updating in real time.
 
 ## PRD-EDT-005B: Movement Trajectory Gizmo Registry & Visual Path Guides
-* **Status:** Draft
+* **Status:** Implemented
 * **Business Goal:** Provide dedicated visual trajectory guides (orbits, waypoints, altitudes) for moving scene entities on the canvas via an extensible gizmo registry, allowing authors to understand and edit entity paths without guessing raw numerical parameters.
 * **Acceptance Criteria:**
-  * [ ] **Movement Gizmo Registry:** An extensible editor registry (`MovementGizmoRegistry`) maps movement configuration types (`ellipse`, `patrol`, etc.) to dedicated `QGraphicsItem` gizmo renderers, completely decoupled from engine runtime controllers.
-  * [ ] **Patrol Path Gizmo:** Renders connected line paths between waypoints with directional flow arrows and numbered waypoint nodes for `patrol` movement. Authors can drag waypoint handles directly on the canvas.
-  * [ ] **Ellipse Orbit & Altitude Gizmo:** Renders the ground orbital ellipse (`center`, `radius_x`, `radius_y`) alongside a vertical altitude stem leading to the elevated flight orbit for flying entities (e.g. bat with `render_y_offset`), including visual guide bands for vertical drift (`render_y_offset_random`).
-  * [ ] **Extensible Fallback:** Custom movement types dynamically registered in `movement_registry` without a specialized editor gizmo automatically fall back to a safe generic trajectory/spawn gizmo querying `get_initial_spawn_position()`.
-  * [ ] **Inspector & Handle Bi-Directionality:** Editing radii, center, or waypoints in the Inspector immediately reshapes the canvas gizmos; dragging canvas handles immediately updates Inspector input fields.
+  * [x] **Movement Gizmo Registry:** An extensible editor registry (`MovementGizmoRegistry`) maps movement configuration types (`ellipse`, `patrol`, etc.) to dedicated `QGraphicsItem` gizmo renderers, completely decoupled from engine runtime controllers.
+  * [x] **Patrol Path Gizmo:** Renders connected line paths between waypoints with directional flow arrows and numbered waypoint nodes for `patrol` movement. Authors can drag waypoint handles directly on the canvas.
+  * [x] **Ellipse Orbit & Altitude Gizmo:** Renders the ground orbital ellipse (`center`, `radius_x`, `radius_y`) alongside a vertical altitude stem leading to the elevated flight orbit for flying entities (e.g. bat with `render_y_offset`), including visual guide bands for vertical drift (`render_y_offset_random`).
+  * [x] **Extensible Fallback:** Custom movement types dynamically registered in `movement_registry` without a specialized editor gizmo automatically fall back to a safe generic trajectory/spawn gizmo querying `get_initial_spawn_position()`.
+  * [x] **Inspector & Handle Bi-Directionality:** Editing radii, center, or waypoints in the Inspector immediately reshapes the canvas gizmos; dragging canvas handles immediately updates Inspector input fields.
 
 ## PRD-EDT-005C: In-Canvas Live Animation & Entity-Isolated Playback
 * **Status:** Draft

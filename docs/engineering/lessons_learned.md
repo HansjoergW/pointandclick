@@ -27,12 +27,21 @@ last_audited_task: TASK-195
 - **Summary:** Introducing new global design patterns (e.g. event subscriptions) without freezing the exact interfaces leads to implementation friction.
 - **Actionable Rule:** In Section I.3, list exact method signatures and event names before approving a task.
 
-### LL-REV-002: Visual Geometry and Virtual Resolution Parity in UI Tools
+### LL-REV-003: Bi-Directional Unit Test Path Mirroring in Task Planning (CDE-TST-001)
 
-- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-162
-- **Tasks:** TASK-160, TASK-162
-- **Summary:** Background/foreground assets authored at high resolutions (e.g. 2752x1536) must immediately be scaled to virtual scene resolution (`scenery.world_bounds`) with smooth transformation (`Qt.TransformationMode.SmoothTransformation`). Never assume visual assets match geometric world units 1:1 natively.
-- **Actionable Rule:** In scene/designer specs, define image scaling to virtual canvas coordinates upfront before placing walkboxes or hotspots.
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-195
+- **Tasks:** TASK-195
+- **Summary:** During task planning and review, test files are often casually placed directly under `tests/functional/<package>/` (e.g. `tests/functional/pacdesigner/test_feature.py`). However, strict compliance rules `CDE-TST-001` and `CDE-TST-002` require all unit tests under `tests/functional/unit/` to strictly mirror the source tree 1:1 (e.g. `src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py` $\leftrightarrow$ `tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_patrol_gizmo.py`), and forbid loose files in `tests/functional/<package>/`. Planning flat test directories forces avoidable file relocations and test imports churn at the QA gate.
+- **Actionable Rule:** During task creation and review (Section I.3 Pre-Flight table), verify that every planned unit test path under `tests/functional/unit/` strictly mirrors the exact target module's package path in `src/`. Never approve flat test paths under `tests/functional/<package>/`.
+- **Examples:**
+  - ❌ Bad:
+    ```markdown
+    | tests/functional/pacdesigner/test_patrol_gizmo.py | Test |
+    ```
+  - ✅ Good:
+    ```markdown
+    | tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_patrol_gizmo.py | Test |
+    ```
 
 ---
 
@@ -240,11 +249,34 @@ last_audited_task: TASK-195
             self._coordinate_selected_sibling_drag()
     ```
 
-### LL-IMP-008: Avoid Global Pytest Entrypoint in Framework Packages
+### LL-IMP-013: Avoid Global Pytest Entrypoint in Framework Packages
+
 - **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-194
 - **Tasks:** TASK-194
 - **Summary:** Registering framework pytest plugins under `[project.entry-points.pytest11]` causes pytest to load the entire framework before `pytest-cov` starts tracing, skewing coverage reports down to ~58% or 68%.
 - **Actionable Rule:** Never register testing plugins as global pytest11 entrypoints in library packages. Require consuming applications or test suites to load them explicitly via `pytest_plugins = [...]` in `conftest.py`.
+
+### LL-IMP-014: Upfront Whitelisting of C++ Qt Binding Methods for Keyword-Only Compliance (CDE-PYT-007)
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-195
+- **Tasks:** TASK-195
+- **Summary:** Native PySide6 C++ binding methods (such as `QPainterPath.moveTo`, `lineTo`, `QGraphicsItemGroup.removeFromGroup`, `QBoxLayout.takeAt`, `removeWidget`, or `QPainter.drawText`) do not support Python keyword arguments at runtime and fail if invoked with kwargs or raise `[CDE-PYT-007]` positional call violations in static AST compliance tests if called positionally. When implementing new Qt graphics/inspector subsystems, forgetting to register these C++ methods in `pyproject.toml` results in late compliance failures during the QA gate.
+- **Actionable Rule:** When a task introduces new Qt visual or layout APIs (e.g. `QPainterPath`, `QGraphicsItemGroup`, `QBoxLayout`), check whether the required native methods are already listed under `[tool.compliance.keyword_only_calls]` `pyside6_qt` in `pyproject.toml`. If missing, whitelist them during task preparation/review before writing implementation code.
+- **Examples:**
+  - ❌ Bad:
+    ```python
+    # Raises [CDE-PYT-007] because moveTo / lineTo are called positionally and missing in pyproject.toml whitelist:
+    path.moveTo(pt1)
+    path.lineTo(pt2)
+    ```
+  - ✅ Good:
+    ```toml
+    # pyproject.toml
+    [tool.compliance.keyword_only_calls]
+    pyside6_qt = [
+        ..., "moveTo", "lineTo", "removeWidget", "takeAt", "removeFromGroup", "drawText"
+    ]
+    ```
 
 ---
 

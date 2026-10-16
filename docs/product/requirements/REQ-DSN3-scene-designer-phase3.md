@@ -49,7 +49,7 @@ prefix: REQ-DSN3
 ---
 
 ## REQ-DSN3-002: Movement Trajectory Gizmo Registry & Visual Path Guides
-* **Status:** Draft
+* **Status:** Implemented
 * **Type:** Architecture / Visual
 * **References:** `PRD-EDT-005B`, `ADR-009`
 * **Technical Description:**
@@ -59,11 +59,11 @@ prefix: REQ-DSN3
   - **Ellipse Gizmo (`EllipseGizmo`):** Renders the ground-plane orbital ellipse based on `center`, `radius_x`, and `radius_y`. For elevated paths (`render_y_offset > 0`, such as the bat), it renders a corresponding elevated orbital ring connected to the ground ellipse via an altitude guide stem, as well as dashed boundary bands visualizing vertical random drift (`render_y_offset_random`).
   - **Fallback Gizmo (`DefaultSpawnGizmo`):** For custom or external movement patterns registered dynamically in the engine's `movement_registry` without a specialized editor gizmo, `pacdesigner` gracefully renders a default spawn marker at `get_initial_spawn_position()`.
 * **Technical Acceptance Criteria:**
-  * [ ] `MovementGizmoRegistry` registers and instantiates gizmo renderers by discriminator type string without coupling `pacframework` to Qt.
-  * [ ] Entities with `movement.type: "patrol"` render numbered waypoint handles connected by directional line segments. Authors can drag waypoint handles to reshape the patrol path.
-  * [ ] Entities with `movement.type: "ellipse"` render the ground orbital ellipse, the elevated orbit ring (when `render_y_offset > 0`), the vertical connection stem, and dashed drift limits (`render_y_offset_random`).
-  * [ ] Dragging ellipse center or radius handles on the canvas updates the configuration model and inspector fields in real time.
-  * [ ] Any movement type without a dedicated gizmo renders the generic fallback spawn gizmo without throwing exceptions or crashing the canvas.
+  * [x] `MovementGizmoRegistry` registers and instantiates gizmo renderers by discriminator type string without coupling `pacframework` to Qt.
+  * [x] Entities with `movement.type: "patrol"` render numbered waypoint handles connected by directional line segments. Authors can drag waypoint handles to reshape the patrol path.
+  * [x] Entities with `movement.type: "ellipse"` render the ground orbital ellipse, the elevated orbit ring (when `render_y_offset > 0`), the vertical connection stem, and dashed drift limits (`render_y_offset_random`).
+  * [x] Dragging ellipse center or radius handles on the canvas updates the configuration model and inspector fields in real time.
+  * [x] Any movement type without a dedicated gizmo renders the generic fallback spawn gizmo without throwing exceptions or crashing the canvas.
 
 ---
 
@@ -103,3 +103,20 @@ prefix: REQ-DSN3
   * [ ] Canvas items compute and set `zValue` using the ground-pivot depth formula consistent with `pacframework.presentation.ui.scene_section`.
   * [ ] Moving or dragging an entity updates its `zValue` in real time, correctly sorting it in front of or behind other scene drawables.
   * [ ] Parity unit tests verify that sorting an arbitrary list of scene entities (including elevated flying objects with high `render_y_offset` and static props with `ground_offset`) yields the identical ordering between `pacdesigner` canvas items and `pacframework` render lists.
+
+---
+
+## REQ-DSN3-005: Individual Drawing Visibility & Simplified Trajectory Display Mode
+* **Status:** Draft
+* **Type:** Functional / Visual
+* **References:** `PRD-EDT-005A`, `PRD-EDT-005B`, `ADR-009`
+* **Technical Description:**
+  `pacdesigner` must support fine-grained authoring visibility controls and a lightweight display mode for drawings and movement trajectories to prevent visual clutter in dense scenes:
+  1. **Individual Entity Visibility Toggle:** Each drawing node in `SceneTreeModel` / `SceneTreeView` features an interactive visibility toggle (eye icon / checkbox). Toggling individual visibility hides or shows the specific `DrawableGraphicsItem` and its associated gizmos on the canvas without altering global layer visibility.
+  2. **Simplified Display Mode ("Show Path / Ghost Trajectory"):** The authoring canvas provides an uncluttered representation for stationary and moving drawables. When unselected or when "Simplified Display" is enabled, movement trajectories render as clean, non-intrusive vector paths/outlines (ghost guides) without interactive vertex manipulation handles, coordinate numbers, or editing clutter. Full editing gizmos and vertex handles appear exclusively when the drawing is actively selected for editing.
+* **Technical Acceptance Criteria:**
+  * [ ] Scene hierarchy tree displays an eye icon or toggle state per drawing item, allowing independent hide/show control on the canvas.
+  * [ ] Hiding an entity hides both the sprite texture item and any associated movement/obstacle gizmos.
+  * [ ] Moving drawables support an unobtrusive "path preview / guide" mode that visualizes the patrol or orbital path as a simple line or curve without interactive resize/vertex handles when unselected.
+  * [ ] Selecting the entity dynamically upgrades the guide to the full interactive gizmo with editable handles.
+
