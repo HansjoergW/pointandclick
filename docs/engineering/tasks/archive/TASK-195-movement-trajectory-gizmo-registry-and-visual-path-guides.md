@@ -2,7 +2,7 @@
 id: TASK-195
 title: movement-trajectory-gizmo-registry-and-visual-path-guides
 type: task
-status: planned
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-195: Implement Movement Trajectory Gizmo Registry and Visual Path Guides (Patrol, Ellipse, Default fallback) in pacdesigner."
 tags: [task, feature_implementation, pacdesigner, gizmos, movement, trajectory, canvas]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, pacdesigner, gizmos, movement, trajectory, 
 # TASK-195: Movement Trajectory Gizmo Registry and Visual Path Guides
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [REQ-DSN3-scene-designer-phase3.md](../../../product/requirements/REQ-DSN3-scene-designer-phase3.md) (`REQ-DSN3-002`)
@@ -21,7 +21,7 @@ tags: [task, feature_implementation, pacdesigner, gizmos, movement, trajectory, 
     - [python_pyside6_guideline.md](../../../engineering/guidelines/code/python_pyside6_guideline.md)
     - [testing_guideline.md](../../../engineering/guidelines/testing/testing_guideline.md)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `e0918f59-2a2d-4716-9089-6c153964f8a5`
+  - **Conversation ID:** `dedb09af-c429-4043-b76d-39df2f914153`
   - **Design & Thought Log:** [TASK-195-thoughts.md](../../../scratch/TASK-195-thoughts.md) (Optional)
   - **Execution Logs Archive:** [TASK-195-logs.zip](./TASK-195-logs.zip) (Created during archiving)
 
@@ -174,43 +174,101 @@ Provide interactive visual trajectory guides (orbits, altitude stems, waypoints,
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Movement Gizmos**
+- [x] **Component: Movement Gizmos**
   - [NEW] `src/pacdesigner/canvas/items/gizmos/movement/__init__.py`
   - [NEW] `src/pacdesigner/canvas/items/gizmos/movement/protocol.py`
   - [NEW] `src/pacdesigner/canvas/items/gizmos/movement/registry.py`
   - [NEW] `src/pacdesigner/canvas/items/gizmos/movement/default_spawn_gizmo.py`
-  - [NEW] `src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py`
-  - [NEW] `src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py`
-  - [MODIFY] `src/pacdesigner/canvas/items/drawable_item.py`
-  - [MODIFY] `src/pacdesigner/inspector/drawing_inspector.py`
+  - [x] `src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py`
+  - [x] `src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py`
+  - [x] `src/pacdesigner/commands/movement_commands.py`
+  - [x] `src/pacdesigner/canvas/canvas_command_dispatcher.py`
+  - [x] `src/pacdesigner/canvas/scene_drawing_manager.py`
+  - [x] `src/pacdesigner/inspector/drawing_inspector.py`
+  - [x] `src/pacdesigner/inspector/movement/__init__.py`
+  - [x] `src/pacdesigner/inspector/movement/registry.py`
+  - [x] `src/pacdesigner/inspector/movement/patrol_section.py`
+  - [x] `src/pacdesigner/inspector/movement/ellipse_section.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit & Functional Tests**
+- [x] **Unit & Functional Tests**
   - [NEW] `tests/functional/pacdesigner/test_movement_gizmo_registry.py`
-  - [NEW] `tests/functional/pacdesigner/test_patrol_gizmo.py`
-  - [NEW] `tests/functional/pacdesigner/test_ellipse_gizmo.py`
-  - [NEW] `tests/functional/pacdesigner/test_drawable_movement_integration.py`
+  - [x] `tests/functional/pacdesigner/test_patrol_gizmo.py`
+  - [x] `tests/functional/pacdesigner/test_ellipse_gizmo.py`
+  - [x] `tests/functional/pacdesigner/test_movement_inspector.py`
+  - [x] `tests/functional/pacdesigner/test_drawable_movement_integration.py`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 Completed:**
+  - Implemented `MovementGizmoProtocol` in `src/pacdesigner/canvas/items/gizmos/movement/protocol.py`.
+  - Implemented `MovementGizmoRegistry` in `src/pacdesigner/canvas/items/gizmos/movement/registry.py` with polymorphic fallback.
+  - Implemented `DefaultSpawnGizmo` in `src/pacdesigner/canvas/items/gizmos/movement/default_spawn_gizmo.py` with crosshair and inverted-Y coordinate mapping.
+  - Unit tests in `tests/functional/pacdesigner/test_movement_gizmo_registry.py` pass cleanly.
+  - Preflight static checks pass cleanly.
+- **WP2 Completed:**
+  - Implemented `PatrolGizmo` and `WaypointHandleItem` in `src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py`.
+  - Implemented `ModifyPatrolWaypointsCommand`, `ModifyEllipseGeometryCommand`, and `TranslateTrajectoryCommand` in `src/pacdesigner/commands/movement_commands.py`.
+  - Extended `CanvasCommandDispatcher` with `commit_patrol_waypoints`, `commit_ellipse_geometry`, and `commit_trajectory_translation`.
+  - Functional tests in `tests/functional/pacdesigner/test_patrol_gizmo.py` pass cleanly.
+  - Preflight checks pass cleanly.
+- **WP3 Completed:**
+  - Implemented `EllipseGizmo` and `EllipseHandleItem` in `src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py`.
+  - Added support for center, cardinal radii, altitude stem, and optional random drift envelope visualization.
+  - Registered `EllipseGizmo` in `MovementGizmoRegistry`.
+  - Functional tests in `tests/functional/pacdesigner/test_ellipse_gizmo.py` pass cleanly.
+  - Preflight static checks pass cleanly.
+- **WP4 Completed:**
+  - Implemented `MovementInspectorRegistry` in `src/pacdesigner/inspector/movement/registry.py`.
+  - Implemented `PatrolMovementSection` and `EllipseMovementSection`.
+  - Integrated movement inspector registry into `DrawingInspector`.
+  - Integrated trajectory gizmo lifecycle, synchronization, and rigid translation into `SceneDrawingManager`.
+  - Functional tests in `tests/functional/pacdesigner/test_movement_inspector.py` and `tests/functional/pacdesigner/test_drawable_movement_integration.py` pass cleanly.
+  - Preflight static checks pass cleanly.
+- **WP5 Completed:**
+  - Mirrored and relocated all unit test files into canonical `tests/functional/unit/pacdesigner/` subdirectories (`canvas/items/gizmos/movement/`, `inspector/movement/`, `canvas/`, `commands/`) adhering to `CDE-TST-001` and `CDE-TST-002`.
+  - Added full test coverage for `ModifyPatrolWaypointsCommand`, `ModifyEllipseGeometryCommand`, and `TranslateTrajectoryCommand` in `tests/functional/unit/pacdesigner/commands/test_movement_commands.py`.
+  - Added unit test interactions for inspector controls and gizmo painting/translation to satisfy module coverage $\ge 80\%$ and global coverage $\ge 90\%$ (`CDE-TST-005`).
+  - Whitelisted Qt canvas/layout binding methods in `pyproject.toml` and enforced keyword-only arguments across internal commit callbacks (`CDE-PYT-007`).
+  - Eliminated all defensive `getattr`/`hasattr` occurrences in production code (`CDE-PYT-009-C-02`).
+  - Synchronized test and codebase indices with disk (`test_index.json`, `code_index.json`).
+  - All preflight checks, 635 functional tests, and 99 compliance tests passed cleanly.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/pacdesigner/`
-- [ ] **Static Code Analysis (Preflight):** `poetry run python run_qa.py --preflight`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/` (105 passed)
+- [x] **Functional Tests:** `poetry run pytest tests/functional/ -v` (635 passed)
+- [x] **Static Code Analysis (Preflight):** `poetry run python run_qa.py --preflight` (Ruff & Pyright 0 errors)
+- [x] **Compliance Tests:** `poetry run pytest tests/compliance/ -v` (99 passed)
+- [x] **Full E2E Suite:** `poetry run pytest tests/functional/e2e/ -v` (1 passed)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected (`pacdesigner` tooling separated from `pacframework` engine).
-- [ ] Test coverage meets the framework threshold requirements ($\ge 90\%$).
-- [ ] All new files remain strictly $\le 400$ LOC (`CDE-PYT-018`, `CDE-TST-011`).
+- [x] Layer boundaries are respected (`pacdesigner` tooling separated from `pacframework` engine).
+- [x] Test coverage meets the framework threshold requirements ($\ge 90\%$, modules $\ge 80\%$).
+- [x] All new files remain strictly $\le 400$ LOC (`CDE-PYT-018`, `CDE-TST-011`).
+- [x] Keyword-only arguments strictly used across internal Python callers (`CDE-PYT-007`).
+- [x] Canonical attribute access without defensive shims (`CDE-PYT-009-C-02`).
 
 ### 3. Test & Verification Output
 ```bash
-# To be populated after execution
+# Pre-flight check
+poetry run python run_qa.py --preflight
+# [PASS] Ruff Format Check (Framework)
+# [PASS] Ruff Lint Check (Framework)
+# [PASS] Pyright Type Check (Framework)
+# [PASS] Ruff Format Check (Demo Game)
+# [PASS] Ruff Lint Check (Demo Game)
+# [PASS] Pyright Type Check (Demo Game)
+
+# Functional tests
+poetry run pytest tests/functional/ -v
+# 635 passed in 22.46s
+
+# Compliance suite
+poetry run pytest tests/compliance/ -v
+# 99 passed in 26.07s
 ```
 
 ---
@@ -218,21 +276,46 @@ Provide interactive visual trajectory guides (orbits, altitude stems, waypoints,
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [To be populated by finalize-task]
-- **Tool Distribution:** [To be populated by finalize-task]
-- **Code Churn:** [To be populated by finalize-task]
+- **User Turns / Agent Steps:** 5 user turns / 457 agent steps
+- **Phases (Tools & Turns):** Prep: 24 tools (4 user turns) | Impl: 368 tools (1 user turns)
+- **Orientation Overhead:** Impl Orient: 9 calls (before first code edit) | Prep Orient: 24 calls
+- **Total Tool Invocations:** 392
+- **Top Tools:** `view_file`: 149 (38.0%), `run_command`: 145 (37.0%), `replace_file_content`: 76 (19.4%), `write_to_file`: 17 (4.3%), `list_dir`: 5 (1.3%)
+- **Code Churn:** +2285 / -1182 lines (Net: +1103, Total: 3467 across 27 files)
+- **Read-to-Write Ratio:** 1.70 | **AST-to-View Ratio:** 0.29 | **Targeted Inspection Ratio:** 0.29
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots (>=4 views):**
+  - `patrol_gizmo.py` (18 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py`
+  - `scene_drawing_manager.py` (14 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_drawing_manager.py`
+  - `ellipse_gizmo.py` (13 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py`
+  - `movement_commands.py` (11 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/commands/movement_commands.py`
+  - `drawing_inspector.py` (10 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py`
+  - `ellipse_section.py` (9 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/ellipse_section.py`
+  - `registry.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/registry.py`
+  - `patrol_section.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/patrol_section.py`
+  - `test_test_structure.py` (5 views): `c:/ieu/projects/pointAndClick/tests/compliance/code/test_test_structure.py`
+  - `default_spawn_gizmo.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/default_spawn_gizmo.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- Note `LL-IMP-008`: Ensure Y-coordinate inverted mapping is correctly handled when rendering Qt canvas gizmos vs scene height.
+- 💡 Frequent file inspection (18x on 'patrol_gizmo.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (14x on 'scene_drawing_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (13x on 'ellipse_gizmo.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (11x on 'movement_commands.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (10x on 'drawing_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (9x on 'ellipse_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'registry.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'patrol_section.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'test_test_structure.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'default_spawn_gizmo.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Multiple failed commands detected (10 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (17 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (149 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-195-logs.zip` and place it in the same directory as this file.

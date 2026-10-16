@@ -187,7 +187,8 @@ pyside6_qt = [
     "Signal", "start", "waitForFinished", "getOpenFileName", "getSaveFileName",
     "getExistingDirectory", "findData", "findText", "cellWidget", "mapToScene", "itemAt",
     "createUndoAction", "createRedoAction", "push", "isValid", "selectRow",
-    "drawLine", "drawEllipse", "drawRect", "drawPixmap", "united", "adjusted", "translated", "at"
+    "drawLine", "drawEllipse", "drawRect", "drawPixmap", "united", "adjusted", "translated", "at",
+    "removeWidget", "takeAt", "removeFromGroup", "moveTo", "lineTo", "drawText"
 ]
 
 arcade_and_framework = [

@@ -66,10 +66,12 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`canvas`](file:///src/pacdesigner/canvas) | Canvas and GraphicsItems for pacdesigner. | `CanvasCommandDispatcher`, `CoordinateConverter`, `SceneCanvasView`, `SceneDrawingManager` |
 | [`items`](file:///src/pacdesigner/canvas/items) | Canvas items for pacdesigner. | `DrawableGraphicsItem`, `HotspotGraphicsItem`, `VertexHandleItem`, `WalkboxGraphicsItem` |
 | [`gizmos`](file:///src/pacdesigner/canvas/items/gizmos) | Gizmos module for scene designer canvas items. | `GroundPivotGizmo`, `ObstacleGizmo` |
+| [`movement`](file:///src/pacdesigner/canvas/items/gizmos/movement) | Movement trajectory gizmo subsystem for pacdesigner canvas. | `DefaultSpawnGizmo`, `EllipseGizmo`, `MovementGizmoProtocol`, `MovementGizmoRegistry` |
 | [`tools`](file:///src/pacdesigner/canvas/tools) | Base interface and protocol for canvas interaction tools. | `AddVertexTool`, `CanvasTool`, `HotspotCreationTool`, `SelectTool` |
 | [`commands`](file:///src/pacdesigner/commands) | Base command wrapper inheriting from PySide6 QUndoCommand. | `AddHotspotCommand`, `BaseCommand`, `DeleteVertexCommand`, `InsertVertexCommand` |
 | [`hierarchy`](file:///src/pacdesigner/hierarchy) | Hierarchy tree components for pacdesigner. | `SceneTreeModel`, `SceneTreeView`, `TreeNode` |
 | [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `DrawingInspector`, `HotspotInspector`, `HotspotPolygonAdapter`, `InspectorPanel` |
+| [`movement`](file:///src/pacdesigner/inspector/movement) | Movement inspector subsystem for pacdesigner. | `EllipseMovementSection`, `MovementInspectorRegistry`, `PatrolMovementSection`, `default_movement_inspector_registry` |
 | [`preview`](file:///src/pacdesigner/preview) | Preview package for pacdesigner. | `PreviewConfigModel`, `PreviewStateBuilder`, `RunConfigurationDialog`, `SubprocessPreviewRunner` |
 | [`state`](file:///src/pacdesigner/state) | State and Document model for pacdesigner. | `CustomYamlDumper`, `DocumentContext`, `FlowSequence`, `ProjectResolver` |
 
