@@ -2,7 +2,7 @@
 id: TASK-196
 title: fix-drawing-drag-undo-gizmo-interaction-and-inspector-layout
 type: task
-status: IN_PROGRESS
+status: COMPLETED
 task_type: BUG_FIX
 description: "Task TASK-196: Fix drawing drag undo/redo support, trajectory handle interactions, ellipse altitude mapping, and inspector vertical layout."
 tags: [task, bug_fix, designer, canvas, gizmo, undo, inspector]
@@ -11,7 +11,7 @@ tags: [task, bug_fix, designer, canvas, gizmo, undo, inspector]
 # TASK-196: Fix Drawing Drag Undo, Trajectory Handle Interactions, and Inspector Layout
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [REQ-DSN3-SCENE-DESIGNER-PHASE3](../../../product/requirements/REQ-DSN3-scene-designer-phase3.md) (`REQ-DSN3-001`, `REQ-DSN3-002`)
@@ -46,11 +46,12 @@ Resolve critical canvas interaction defects and visual layout issues in `pacdesi
 4. Fix property inspector stretching by aligning forms to the top and appending vertical spacers.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Drawing Drag Undo/Redo:** Dragging a `DrawableGraphicsItem` on the canvas commits a single `MoveDrawingCommand` onto the undo stack upon mouse button release. Executing Undo restores the original position; executing Redo reapplies the displacement.
-- [ ] **Handle Picking & Mouse Event Isolation:** Clicking or dragging `WaypointHandleItem` in `PatrolGizmo` and `EllipseHandleItem` in `EllipseGizmo` consumes mouse events (`event.accept()`) without falling through or initiating a drag on underlying scenery items (`DrawableGraphicsItem`).
-- [ ] **Interactive Waypoint Manipulation:** Clicking and dragging waypoint handles in `PatrolGizmo` updates waypoint coordinates and dispatches `ModifyPatrolWaypointsCommand` on release.
-- [ ] **Ellipse Altitude Adjustment:** Changing the altitude / `render_y_offset` spinner or line edit in `EllipseMovementSection` updates `drawing.movement.render_y_offset` via `ModifyEllipseGeometryCommand` and synchronizes with the canvas gizmo.
-- [ ] **Inspector Layout Compression:** In `DrawingInspector` and `PatrolMovementSection`, child controls and waypoint rows are packed toward the top using `addStretch()` or `Qt.AlignmentFlag.AlignTop`, preventing rows from stretching across the full panel height.
+- [x] **Drawing Drag Undo/Redo:** Dragging a `DrawableGraphicsItem` on the canvas commits a single `MoveDrawingCommand` onto the undo stack upon mouse button release. Executing Undo restores the original position; executing Redo reapplies the displacement.
+- [x] **Handle Picking & Mouse Event Isolation:** Clicking or dragging `WaypointHandleItem` in `PatrolGizmo` and `EllipseHandleItem` in `EllipseGizmo` consumes mouse events (`event.accept()`) without falling through or initiating a drag on underlying scenery items (`DrawableGraphicsItem`).
+- [x] **Interactive Waypoint Manipulation:** Clicking and dragging waypoint handles in `PatrolGizmo` updates waypoint coordinates and dispatches `ModifyPatrolWaypointsCommand` on release.
+- [x] **Ellipse Altitude Adjustment:** Changing the altitude / `render_y_offset` spinner or line edit in `EllipseMovementSection` updates `drawing.movement.render_y_offset` via `ModifyEllipseGeometryCommand` and synchronizes with the canvas gizmo.
+- [x] **Inspector Layout Compression:** In `DrawingInspector` and `PatrolMovementSection`, child controls and waypoint rows are packed toward the top using `addStretch()` or `Qt.AlignmentFlag.AlignTop`, preventing rows from stretching across the full panel height.
+
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model Changes:** None. Reuses canonical `Point`, `BaseMovementConfig`, and `DrawingModel` types.
@@ -107,8 +108,8 @@ Resolve critical canvas interaction defects and visual layout issues in `pacdesi
   - [x] [src/pacdesigner/canvas/canvas_command_dispatcher.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/canvas_command_dispatcher.py)
   - [x] [src/pacdesigner/canvas/scene_drawing_manager.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_drawing_manager.py)
   - [x] [src/pacdesigner/commands/movement_commands.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/commands/movement_commands.py)
-- [ ] **Component: Canvas Items & Gizmos**
-  - [MODIFY] [src/pacdesigner/canvas/items/drawable_item.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/drawable_item.py)
+- [x] **Component: Canvas Items & Gizmos**
+  - [x] [src/pacdesigner/canvas/items/drawable_item.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/drawable_item.py)
   - [x] [src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py)
   - [x] [src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py)
 - [x] **Component: Property Inspectors**
@@ -151,27 +152,82 @@ Resolve critical canvas interaction defects and visual layout issues in `pacdesi
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py --preflight`
-- [ ] **Full Project Quality Gate:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py --preflight`
+- [x] **Full Project Quality Gate:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected (`pacdesigner` -> `pacframework`).
-- [ ] Test coverage meets threshold requirements (90%+).
-- [ ] All modified source files remain <= 400 LOC (`CDE-PYT-018`).
-- [ ] All test files remain <= 400 LOC (`CDE-TST-011`).
+- [x] Layer boundaries are respected (`pacdesigner` -> `pacframework`).
+- [x] Test coverage meets threshold requirements (90%+).
+- [x] All modified source files remain <= 400 LOC (`CDE-PYT-018`).
+- [x] All test files remain <= 400 LOC (`CDE-TST-011`).
 
 ### 3. Test & Verification Output
 ```bash
-# Output from verification gate
+========================================================================
+  SUMMARY (107.96s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
+
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-*(Populated during task closing via finalize-task)*
 
----
+### 1. Quantitative Metrics
+- **User Turns / Agent Steps:** 10 user turns / 307 agent steps
+- **Phases (Tools & Turns):** Prep: 41 tools (5 user turns) | Impl: 253 tools (5 user turns)
+- **Orientation Overhead:** Impl Orient: 24 calls (before first code edit) | Prep Orient: 41 calls
+- **Total Tool Invocations:** 294
+- **Top Tools:** `view_file`: 178 (60.5%), `run_command`: 72 (24.5%), `replace_file_content`: 29 (9.9%), `schedule`: 6 (2.0%), `list_dir`: 2 (0.7%)
+- **Code Churn:** +568 / -324 lines (Net: +244, Total: 892 across 17 files)
+- **Read-to-Write Ratio:** 6.00 | **AST-to-View Ratio:** 0.18 | **Targeted Inspection Ratio:** 0.18
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Inspection Hotspots (>=4 views):**
+  - `patrol_gizmo.py` (47 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py`
+  - `walkbox_item.py` (30 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py`
+  - `ellipse_gizmo.py` (17 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py`
+  - `scene_drawing_manager.py` (14 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_drawing_manager.py`
+  - `TASK-196-fix-drawing-drag-undo-gizmo-interaction-and-inspector-layout.md` (13 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-196-fix-drawing-drag-undo-gizmo-interaction-and-inspector-layout.md`
+  - `drawing_inspector.py` (8 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py`
+  - `drawable_item.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/drawable_item.py`
+- **Detected Friction Loops:** None detected.
+
+### 3. Detected Recurrences & Lessons Evaluated
+- 💡 Frequent file inspection (47x on 'patrol_gizmo.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (30x on 'walkbox_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (17x on 'ellipse_gizmo.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (14x on 'scene_drawing_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (13x on 'TASK-196-fix-drawing-drag-undo-gizmo-interaction-and-inspector-layout.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'drawing_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'drawable_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (24 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (14 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (178 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
+
+### 4. Actionable Lessons Learned for Repository
+- None
+
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip conversation log folder to `TASK-196-logs.zip`.
