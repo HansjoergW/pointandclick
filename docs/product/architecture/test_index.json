@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-16T09:56:30.759410+00:00",
+  "generated_at": "2026-10-16T12:10:38.231437+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -506,7 +506,7 @@
     "tests/compliance/document/test_tasks.py": {
       "summary": "Compliance tests for task lifecycle and git branch hygiene (DOC-TSK-001).",
       "category": "compliance",
-      "hash": "sha256:43394201e25dfeb4d1c25fb6f75e111edb2207e0367aca4737597a5cb3f034d4",
+      "hash": "sha256:ea1e2cb206822f9427802f175e310797d7d0210c066158490074f497c3a37531",
       "compliance_rules": [
         "DOC-TSK-001-C-01",
         "DOC-TSK-001-C-02"
@@ -2963,6 +2963,39 @@
         "test_resolve_symbol_empty_raises",
         "test_resolve_symbol_nested_class",
         "test_resolve_symbol_valid_function"
+      ]
+    },
+    "tests/skills/test_finalize_preparation.py": {
+      "summary": "Unit tests for finalize_preparation script.",
+      "category": "skills",
+      "hash": "sha256:4bccde13e06ba2ebb1cea04205fc00acc955eab4ef3622d49570a9bc78605d7e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_extract_prep_conversation_id_fallback_to_single_id",
+        "test_extract_prep_conversation_id_from_three_phase_metadata",
+        "test_update_preparation_metadata_populates_fields"
+      ]
+    },
+    "tests/skills/test_finalize_retro.py": {
+      "summary": "Unit tests for finalize_retro script.",
+      "category": "skills",
+      "hash": "sha256:32562da0dc727dadeec1928988ceca4e36cc8e21338b9295dbc92d334c4fd515",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_extract_retro_conversation_id_from_metadata",
+        "test_update_retro_metadata_populates_fields"
+      ]
+    },
+    "tests/skills/test_finalize_task_multiphase.py": {
+      "summary": "Unit tests for finalize_task script multi-phase conversation ID and metadata updates.",
+      "category": "skills",
+      "hash": "sha256:849341efe76bde7802def935b279fe5df5dcf5cda1cf1992fe8a9ce04696aa33",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_extract_conversation_id_falls_back_to_legacy_id",
+        "test_extract_conversation_id_falls_back_to_preparation_id",
+        "test_extract_conversation_id_prefers_implementation_id",
+        "test_update_task_metadata_updates_implementation_id_and_logs"
       ]
     },
     "tests/skills/test_inspect_ast.py": {
