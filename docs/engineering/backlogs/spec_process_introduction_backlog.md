@@ -179,22 +179,30 @@ This backlog coordinates the introduction of the context-bounded **Specification
 
 ## Implementation Work Packages (Execution Order)
 
-1. **WP-1 (Spec Document Standard & Guideline):**
-   - Create template under `docs/product/specs/_template.md`.
-   - Add engineering guideline rule(s) for specification documents.
-   - Implement `tests/compliance/test_specification_documents.py`.
-2. **WP-2 (Traceability Markers & Tested-Flag Verification):**
-   - Register pytest markers in `pyproject.toml`.
-   - Implement compliance check verifying `tested: true` matches marked tests.
-3. **WP-3 (SpecSession Lifecycle & Skills):**
-   - Create directories `docs/engineering/specs/{planned,active,archive}` and session template.
-   - Implement lean skill set: `create-spec-doc`, `review-spec`, and `finalize-spec-session`.
-4. **WP-4 (Framework & Orientation Integration):**
-   - Update `.agents/AGENTS.md` and `init-session` skill.
-5. **WP-5 (Initial Pilot & Migration):**
-   - Create pilot spec document (e.g. for Designer Canvas / Gizmos / Visibility).
-   - Migrate relevant `REQ-DSN3` items into the new format.
-   - Annotate existing tests with markers.
+1. [x] **WP-1 (Spec Document Standard & Guideline):**
+   - [x] Create template under `.agents/skills/create-spec-doc/resources/spec_template.md`.
+   - [x] Create domain subdirectories: `docs/product/specs/dsn/`, `docs/product/specs/fw/`, `docs/product/specs/game/`.
+   - [x] Add engineering guideline `docs/engineering/guidelines/document/specification_guideline.md` (`DOC-SPC-001`, `DOC-SPC-002`, `DOC-SPC-003`).
+   - [x] Implement compliance test `tests/compliance/document/test_specification_documents.py`.
+2. [x] **WP-2 (Traceability Markers & Tested-Flag Verification):**
+   - [x] Register pytest markers `feature` and `constraint` in `pyproject.toml`.
+   - [x] Implement compliance check verifying `tested: true` matches marked tests (`test_tested_items_have_matching_pytest_markers`).
+3. [x] **WP-3 (SpecSession Lifecycle & Skills):**
+   - [x] Create directories `docs/engineering/specs/{planned,active,archive}`.
+   - [x] Implement lean skill set:
+     - [x] `create-spec-doc` (`.agents/skills/create-spec-doc/SKILL.md`)
+     - [x] `review-spec` (`.agents/skills/review-spec/SKILL.md`)
+     - [x] `finalize-spec-session` (`.agents/skills/finalize-spec-session/SKILL.md`)
+     - [x] `finalize_spec_session.py` automated script (`.agents/skills/finalize-spec-session/scripts/finalize_spec_session.py`)
+     - [x] Unit test suite `tests/skills/test_finalize_spec_session.py`.
+4. [x] **WP-4 (Framework & Orientation Integration):**
+   - [x] Update `.agents/AGENTS.md` (Directory Mapping with `docs/product/specs/` and `docs/engineering/specs/`).
+   - [x] Update `init-session` skill with Step 2b for Specs & SpecSessions.
+5. [ ] **WP-5 (Initial Pilot & Migration):**
+   - [ ] Create pilot spec document `docs/product/specs/dsn/DSN-CANVAS.md` (e.g. for Designer Canvas / Gizmos / Visibility).
+   - [ ] Migrate relevant `REQ-DSN3` items into the new format.
+   - [ ] Annotate existing tests with `@pytest.mark.feature(...)` and `@pytest.mark.constraint(...)`.
+   - [ ] Pilot a `SPEC-SESSION` to validate the full end-to-end lifecycle.
 
 ---
 
