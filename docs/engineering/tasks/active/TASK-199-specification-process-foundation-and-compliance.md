@@ -2,7 +2,7 @@
 id: TASK-199
 title: specification-process-foundation-and-compliance
 type: task
-status: planned
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-199: Implement specification document standard, templates, guidelines, and compliance tests."
 tags: [task, harness_optimization, specification, compliance, guidelines]
@@ -11,14 +11,14 @@ tags: [task, harness_optimization, specification, compliance, guidelines]
 # TASK-199: Specification Process Foundation and Compliance
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Backlog: [spec_process_introduction_backlog.md](../../backlogs/spec_process_introduction_backlog.md) (WP-1 & WP-2)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `a31f0145-9dee-4320-910c-ffb108fbfe57`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `a31f0145-9dee-4320-910c-ffb108fbfe57`
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -90,7 +90,14 @@ Establish the foundational standard and automated compliance framework for conte
 - [ ] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
-- *(To be populated upon implementation)*
+- [x] **WP1: Spec Directories & Template**
+  - Created `docs/product/specs/dsn/.gitkeep`
+  - Created `docs/product/specs/fw/.gitkeep`
+  - Created `docs/product/specs/game/.gitkeep`
+  - Created reusable template `.agents/skills/create-spec-doc/resources/spec_template.md` (clean directory principle: templates outside `docs/product/specs/`)
+- [ ] **WP2: Guideline Definition**
+- [ ] **WP3: Pytest Marker Registration**
+- [ ] **WP4: Compliance Test Suite**
 
 ---
 
