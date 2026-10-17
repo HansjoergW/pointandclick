@@ -46,6 +46,7 @@ To locate information and resources quickly, refer to this mapping:
   - *Game Assets (Backgrounds, Sprites):* `demo_game/assets/`
   - *Game Tests:* `demo_game/tests/`
 - **Specifications & Documentation:**
+  - *Context Specifications:* `docs/product/specs/` (`dsn/`, `fw/`, `game/`)
   - *Subsystem Specifications:* `docs/product/architecture/subsystems/`
   - *Requirements Specifications:* `docs/product/requirements/`
   - *System Architecture:* `docs/product/architecture/`
@@ -57,6 +58,7 @@ To locate information and resources quickly, refer to this mapping:
   - *Active Tasks (WHAT/HOW/QA):* `docs/engineering/tasks/active/`
   - *Planned Tasks:* `docs/engineering/tasks/planned/`
   - *Archived Tasks:* `docs/engineering/tasks/archive/`
+  - *Specification Sessions:* `docs/engineering/specs/` (`planned/`, `active/`, `archive/`)
   - *Engineering Guidelines:* `docs/engineering/guidelines/`
   - *Functional Tests:* `tests/functional/`
   - *Compliance & Architecture Tests:* `tests/compliance/`

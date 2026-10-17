@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-16T12:50:49.893761+00:00",
+  "generated_at": "2026-10-17T04:59:14.740145+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -501,6 +501,29 @@
       ],
       "test_cases": [
         "test_markdown_svg_rules"
+      ]
+    },
+    "tests/compliance/document/test_specification_documents.py": {
+      "summary": "Compliance tests for context-bounded specification documents (DOC-SPC-001, DOC-SPC-002, DOC-SPC-003).",
+      "category": "compliance",
+      "hash": "sha256:81fc007c009357aebb5a9339e28db7edd0e5c34e98fb5a4a548058a84e14feac",
+      "compliance_rules": [
+        "DOC-SPC-001-C-01",
+        "DOC-SPC-001-C-02",
+        "DOC-SPC-002-C-01",
+        "DOC-SPC-002-C-02",
+        "DOC-SPC-003-C-01",
+        "DOC-SPC-003-C-02",
+        "DOC-SPC-003-C-03"
+      ],
+      "test_cases": [
+        "test_implemented_requires_tested_true",
+        "test_spec_document_frontmatter",
+        "test_spec_document_placement_and_naming",
+        "test_spec_feature_and_constraint_hierarchy",
+        "test_spec_feature_and_constraint_statuses",
+        "test_spec_references_resolve",
+        "test_tested_items_have_matching_pytest_markers"
       ]
     },
     "tests/compliance/document/test_tasks.py": {
@@ -2995,6 +3018,18 @@
       "test_cases": [
         "test_extract_retro_conversation_id_from_metadata",
         "test_update_retro_metadata_populates_fields"
+      ]
+    },
+    "tests/skills/test_finalize_spec_session.py": {
+      "summary": "Unit tests for finalize_spec_session script.",
+      "category": "skills",
+      "hash": "sha256:3f07ee87e17868c283d7c1c248320306837addcbac2798ea41c1500ff836b558",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_extract_conversation_id_from_body",
+        "test_extract_conversation_id_from_frontmatter",
+        "test_locate_spec_session_file_in_planned",
+        "test_update_spec_session_metadata_completed"
       ]
     },
     "tests/skills/test_finalize_task_multiphase.py": {

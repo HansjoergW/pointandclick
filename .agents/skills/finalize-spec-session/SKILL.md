@@ -1,0 +1,48 @@
+---
+name: finalize-spec-session
+description: Finalizes and archives an active SpecSession, running compliance verification, archiving raw conversation logs to SPEC-SESSION-<Seq>-logs.zip, moving the session document to docs/engineering/specs/archive/, and committing changes. Trigger when the user mentions "finalize spec session", "schliesse spec session ab", or "archive spec session".
+---
+
+# Finalize SpecSession Skill
+
+This skill automates the closing and archiving of a `SPEC-SESSION-*.md` document.
+
+> [!IMPORTANT]
+> **Strict Language Directive:** All agent interactions, thought processes, status reports, and commits MUST be conducted strictly in **English**, regardless of whether the user prompts in German or English. Never mirror the prompt language to German.
+
+---
+
+## 1. Prerequisites
+
+Before running the finalization:
+1. All modified specification documents in `docs/product/specs/` pass compliance checks:
+   ```bash
+   poetry run pytest tests/compliance/document/test_specification_documents.py
+   ```
+2. The working directory is clean or contains only the session changes.
+
+---
+
+## 2. Archiving Command
+
+Execute the dedicated finalization script from the repository root:
+
+```bash
+poetry run python .agents/skills/finalize-spec-session/scripts/finalize_spec_session.py SPEC-SESSION-[ID]
+```
+*(Example: `poetry run python .agents/skills/finalize-spec-session/scripts/finalize_spec_session.py SPEC-SESSION-001`)*
+
+### Branch-Only Archiving (Without Push)
+```bash
+poetry run python .agents/skills/finalize-spec-session/scripts/finalize_spec_session.py SPEC-SESSION-[ID] --no-push
+```
+
+---
+
+## 3. What the Script Automates Atomically
+
+1. **Runs Specification Compliance Gate:** Executes `pytest tests/compliance/document/test_specification_documents.py`.
+2. **Archives Raw Conversation Logs:** Compresses the IDE brain conversation log folder into `docs/engineering/specs/archive/SPEC-SESSION-[ID]-logs.zip`.
+3. **Updates Session Frontmatter:** Sets `status: COMPLETED` and links the execution logs archive.
+4. **Relocates Session File:** Moves the file from `active/` (or `planned/`) to `docs/engineering/specs/archive/`.
+5. **Git Commit & Push:** Stages the session file and zip archive, commits with `docs(specs): archive SPEC-SESSION-[ID]-[slug]`, and pushes unless `--no-push` is set.
