@@ -48,6 +48,7 @@ extraPaths = [
     ".agents/skills/finalize-preparation-task/scripts",
     ".agents/skills/finalize-task/scripts",
     ".agents/skills/finalize-retro/scripts",
+    ".agents/skills/finalize-spec-session/scripts",
 ]
 
 [tool.pytest.ini_options]
@@ -60,6 +61,7 @@ pythonpath = [
     ".agents/skills/finalize-preparation-task/scripts",
     ".agents/skills/finalize-task/scripts",
     ".agents/skills/finalize-retro/scripts",
+    ".agents/skills/finalize-spec-session/scripts",
 ]
 addopts = "--import-mode=importlib"
 markers = [

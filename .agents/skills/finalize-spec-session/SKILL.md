@@ -23,17 +23,26 @@ Before running the finalization:
 
 ---
 
-## 2. Archiving Workflow
+## 2. Archiving Command
 
-1. **Verify Compliance:** Ensure all specifications under `docs/product/specs/` are compliant (`DOC-SPC`).
-2. **Archive Conversation Logs:**
-   - Locate the conversation log folder under AppData brain logs.
-   - Zip logs to `docs/engineering/specs/archive/SPEC-SESSION-[ID]-logs.zip`.
-3. **Update Frontmatter:**
-   - Set `status: COMPLETED`.
-   - Update `execution_logs_archive` with link to zip.
-4. **Move Session File:**
-   - Move from `docs/engineering/specs/active/` to `docs/engineering/specs/archive/`.
-5. **Git Commit:**
-   - Stage archived session and modified specs.
-   - Commit with message: `docs(specs): archive SPEC-SESSION-[ID]-[slug]`.
+Execute the dedicated finalization script from the repository root:
+
+```bash
+poetry run python .agents/skills/finalize-spec-session/scripts/finalize_spec_session.py SPEC-SESSION-[ID]
+```
+*(Example: `poetry run python .agents/skills/finalize-spec-session/scripts/finalize_spec_session.py SPEC-SESSION-001`)*
+
+### Branch-Only Archiving (Without Push)
+```bash
+poetry run python .agents/skills/finalize-spec-session/scripts/finalize_spec_session.py SPEC-SESSION-[ID] --no-push
+```
+
+---
+
+## 3. What the Script Automates Atomically
+
+1. **Runs Specification Compliance Gate:** Executes `pytest tests/compliance/document/test_specification_documents.py`.
+2. **Archives Raw Conversation Logs:** Compresses the IDE brain conversation log folder into `docs/engineering/specs/archive/SPEC-SESSION-[ID]-logs.zip`.
+3. **Updates Session Frontmatter:** Sets `status: COMPLETED` and links the execution logs archive.
+4. **Relocates Session File:** Moves the file from `active/` (or `planned/`) to `docs/engineering/specs/archive/`.
+5. **Git Commit & Push:** Stages the session file and zip archive, commits with `docs(specs): archive SPEC-SESSION-[ID]-[slug]`, and pushes unless `--no-push` is set.
