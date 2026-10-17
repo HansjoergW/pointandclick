@@ -101,7 +101,9 @@ Establish the foundational standard and automated compliance framework for conte
     - `DOC-SPC-001`: Specification Document Location, Structure, and Domain Separation
     - `DOC-SPC-002`: Feature and Constraint Hierarchy & ID Formatting
     - `DOC-SPC-003`: Traceability and Implementation Integrity
-- [ ] **WP3: Pytest Marker Registration**
+- [x] **WP3: Pytest Marker Registration**
+  - Registered `@pytest.mark.feature` in `pyproject.toml`
+  - Registered `@pytest.mark.constraint` in `pyproject.toml`
 - [ ] **WP4: Compliance Test Suite**
 
 ---

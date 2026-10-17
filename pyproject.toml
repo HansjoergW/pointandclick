@@ -67,6 +67,8 @@ markers = [
     "agent_judge: marks compliance tests that evaluate semantic quality via an AI/SubAgent judge",
     "e2e: marks end-to-end tests across the full application stack",
     "usecase: marks tests verifying a specific documented use case scenario",
+    "feature: marks tests verifying a specific specification feature (e.g. F-DSN-CANVAS-001)",
+    "constraint: marks tests verifying a specific specification constraint (e.g. F-DSN-CANVAS-001-C-001)",
 ]
 
 # ---------- coverage ----------
