@@ -53,6 +53,10 @@ Execute the following steps sequentially:
    - Identify the 3 to 5 highest numbered `TASK-*.md` files (e.g. TASK-082, TASK-083, TASK-084).
    - Briefly inspect their Section I.1 (Goal) and metadata to understand recent changes, refactorings, or added capabilities.
 
+### Step 2b: Check Active Specifications & SpecSessions
+1. **Context Specifications:** Inspect `docs/product/specs/` (`dsn/`, `fw/`, `game/`) to identify established domain specifications.
+2. **Active & Planned SpecSessions:** Check `docs/engineering/specs/active/` and `docs/engineering/specs/planned/` for ongoing specification work.
+
 ### Step 3: Domain Concepts & Ubiquitous Language Quick-Check
 1. Inspect `docs/domain/glossary.md` to refresh memory on core domain terms:
    - `Room / Scene`, `Walkbox`, `Hotspot`, `Inventory Item`, `Inventory State`, `Verb Coin`, `ActionList`, `Pathfinding (A*)`, `Point`, `Dimension`.
