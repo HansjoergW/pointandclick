@@ -1,0 +1,210 @@
+# Backlog: Specification Process & Document Formalization
+
+This backlog coordinates the introduction of the context-bounded **Specification Document** standard, its **Lifecycle Process (`SpecSession`)**, automated **Testing & Traceability Markers**, and its integration into the **ASE Framework**.
+
+---
+
+## Overview & Goals
+
+- **Deprecate & Replace Phase-Bound Requirements:** Phase-oriented requirements (e.g. `REQ-DSN3-*`) are rigid and do not scale with iterative feature refinement. They will be superseded by context-bounded specification documents under `docs/product/specs/`.
+- **Structured Specification Documents:** Specifications are partitioned by cohesive context domains, defining Features (`F-<ContextID>-<Seq>`) and refining Constraints (`<FeatureID>-C-<Seq>`) with clear status tracking and verifiable `tested` attributes.
+- **Formalized Specification Process (`SpecSession`):** Mirrored after the ASE task lifecycle (`planned/` -> `active/` -> `archive/`), ensuring that every specification refinement, addition, or retirement is tracked, documented, and archived with raw conversation logs.
+- **Automated Traceability & Compliance:** Pytest markers connect test functions to features and constraints, enabling automated verification of the `tested` flag via compliance checks.
+
+---
+
+## Epic 1: Specification Document (Format, Structure, Storage)
+
+### 1.1 Document Structure & Schemas
+- **Storage & Directory Structure:**
+  - Standard top-level domain subfolders under `docs/product/specs/`:
+    - `docs/product/specs/dsn/` — Scene Designer & Editor specifications.
+    - `docs/product/specs/fw/` — Engine & Core Framework specifications.
+  - Flat within domain folder (no arbitrarily deep subfolders like `specs/fw/audio/...`).
+- **Filename Convention:**
+  - Filename matches the `context_id` exactly in **uppercase**: `<CONTEXT_ID>.md`
+  - Examples:
+    - `docs/product/specs/dsn/DSN-CANVAS.md`
+    - `docs/product/specs/dsn/DSN-INSPECTOR.md`
+    - `docs/product/specs/fw/FW-AUDIO-EMITTER.md`
+    - `docs/product/specs/fw/FW-SCENE-RUNTIME.md`
+- **ContextID Definition & Rules:**
+  - Format: Uppercase, alphanumeric with hyphens (e.g. `DSN-CANVAS`, `FW-AUDIO-EMITTER`).
+  - Mandatory Domain Prefix:
+    - `DSN-` for Scene Designer contexts.
+    - `FW-` for Framework/Runtime contexts.
+  - Suffix / Domain: Concise domain identifier (e.g. `CANVAS`, `INSPECTOR`, `AUDIO-EMITTER`).
+  - Strict Scope Rule: All Features inside the same specification document MUST use the exact same `context_id` declared in the document frontmatter and filename (e.g. all features in `DSN-CANVAS.md` start with `F-DSN-CANVAS-001`).
+- **Frontmatter:**
+  ```yaml
+  id: SPEC-<CONTEXT_ID>
+  context_id: <CONTEXT_ID>
+  title: <Context Specification Title>
+  status: DRAFT | ACTIVE | DEPRECATED
+  last_updated: YYYY-MM-DD
+  tags: [specification, <domain>]
+  ```
+- **Context Section:**
+  - Scope and boundary definition (what belongs here, what does not).
+  - Optional narrative framing: **User Story** (user-facing workflow: "As a designer, I want...") or **System Story** (internal engine/framework mechanism: "As the scene engine, when transitioning...").
+- **Feature Hierarchy & Visual Representation:**
+  - **Feature Representation (Section / Chapter):** Each feature is represented as a distinct Markdown heading (e.g. `### F-<ContextID>-<Seq:000>: <Title>`).
+    - **Header Metadata / Badges:** Status (`DRAFT` | `DEFINED` | `IMPLEMENTED`), Tested (`true` | `false`).
+    - **Description:** Concise specification (max 3–4 sentences).
+    - **Direct References:** Explicit links to items in the document's References section (e.g. `References: [Mockup Canvas Guides](#ref-mockup-01), [ADR-042](../../architecture/adr/ADR-042-*.md)`).
+  - **Constraints Representation (Table under the Feature):**
+    - Rendered as a clean Markdown table directly underneath the Feature description:
+      | Constraint ID | Description | Status | Tested |
+      | :--- | :--- | :--- | :--- |
+      | `<FeatureID>-C-001` | Precise constraint statement (max 3 sentences). | `DEFINED` | `false` |
+      | `<FeatureID>-C-002` | Precise constraint statement (max 3 sentences). | `IMPLEMENTED` | `true` |
+    - *Independence Principle:* A feature can be `IMPLEMENTED` even if some constraints remain `DRAFT` or `DEFINED` (constraints can evolve and be appended over time).
+- **References Section:**
+  - Anchored section at the end of the document (e.g. `# References` with sub-anchors like `### Ref: REF-CANVAS-01`).
+  - Architecture diagrams (Mermaid, embedded SVG).
+  - UI mockups / screenshots.
+  - Linked ADRs and external documents.
+
+### 1.2 Engineering Guidelines & Tooling
+- Define new engineering guideline rules (e.g. `DOC-SPC-001`: Specification Document Structure, `DOC-SPC-002`: Feature and Constraint ID Formatting).
+- Create compliance test `tests/compliance/test_specification_documents.py` to validate:
+  - Document frontmatter contains `id` and `context_id` matching file naming.
+  - All Features in a document share the identical `context_id` as declared in frontmatter.
+  - Feature & constraint ID formatting and uniqueness (strictly ascending IDs, but numbering gaps are allowed to prevent brittle renumbering on deletions/retirements).
+  - Status values restricted to `DRAFT`, `DEFINED`, `IMPLEMENTED`, `RETIRED`.
+  - Feature direct references resolve to valid anchors in the References section or project paths.
+  - Quality guideline: Focus on concise, fluff-free technical descriptions rather than rigid automated sentence counting.
+
+---
+
+## Epic 2: Specification Process (`SpecSession` Lifecycle & Skills)
+
+### 2.1 Directory Structure & Lifecycle
+- Directory structure:
+  - `docs/engineering/specs/planned/`
+  - `docs/engineering/specs/active/`
+  - `docs/engineering/specs/archive/`
+- SpecSession document format: `SPEC-SESSION-<Seq:000>-<slug>.md`
+  - **Frontmatter:** `id`, `session_id`, `status` (`PLANNED`, `ACTIVE`, `COMPLETED`), `created_at`, `conversation_ids`, `execution_logs_archive`.
+  - **Section I: Context:** Scope and objectives of the specification session.
+  - **Section II: Requirements & Features Delta:**
+    - Created Features/Constraints.
+    - Modified Features/Constraints.
+    - Retired / Deprecated Features/Constraints.
+  - **Section III: Decisions & Architectural Alignment:**
+    - Key design decisions made during the session.
+    - References to new or updated ADRs.
+    - Impact on existing guidelines or domain rules.
+  - **Section IV: Affected Specification Documents:** List of target spec files modified.
+
+### 2.2 Dedicated Agent Skills (Lean 3-Skill Toolset)
+- **`create-spec-doc`:**
+  - Scaffolds a new specification document under `docs/product/specs/dsn/` or `docs/product/specs/fw/` using the standardized template and valid uppercase ContextID.
+  - Can optionally initialize a planned `SPEC-SESSION-*.md` under `docs/engineering/specs/planned/` when starting a larger conceptual session.
+- **`review-spec`:**
+  - Interactive refinement & alignment skill (analogous to `review-task` / `grill-with-docs`).
+  - Evaluates specification completeness, challenges edge cases, verifies Ubiquitous Language against `docs/domain/glossary.md`, checks for concise formulation, and validates constraint tables before features move to `DEFINED`.
+- **`finalize-spec-session`:**
+  - Verifies that all affected spec docs pass compliance validation.
+  - Archives conversation logs to `SPEC-SESSION-<Seq>-logs.zip`.
+  - Updates frontmatter with archive link and timestamps.
+  - Moves the session document to `docs/engineering/specs/archive/`.
+  - Git commit & optional push.
+
+### 2.3 Specification Adjustments in Implementation Tasks
+- **In-Task Specification Refinement:**
+  - While major spec creations and overhauls occur within a dedicated `SpecSession`, ordinary implementation tasks (e.g. during `review-task` or implementation) are explicitly permitted to refine or clarify existing Features/Constraints or append new Constraints in `docs/product/specs/`.
+  - Traceability: When a task modifies a spec document outside a `SpecSession`, the changes must be logged in Section II (HOW) of the active Task document with rationale and exact references.
+
+### 2.4 Task Dashboard Integration
+- **Task Dashboard Visibility:**
+  - Evaluate extending the Task Dashboard / Task Reporting scripts (e.g. `scripts/generate_task_dashboard.py` or similar tooling) to include a distinct section for `SpecSessions` (Planned, Active, Archived).
+  - Note: SpecSessions do not track code implementation metrics (like test count delta or coverage diffs), but listing them alongside implementation tasks gives full visibility into ongoing specification work.
+
+---
+
+## Epic 3: Automated Test Marking & Traceability Verification
+
+### 3.1 Test Marking Standard
+- Introduce standard Pytest markers in `pyproject.toml`:
+  - `feature(id)`: Marks a test as verifying a specific feature ID (e.g. `@pytest.mark.feature("F-CANVAS-001")`).
+  - `constraint(id)`: Marks a test as verifying a specific constraint ID (e.g. `@pytest.mark.constraint("F-CANVAS-001-C-001")`).
+- Multi-marker support: Tests may cover multiple constraints or features.
+
+### 3.2 Automated Traceability Compliance Check
+- Compliance rule & verification script:
+  - Scan all `docs/product/specs/*.md` for features and constraints with `tested: true`.
+  - Scan the test suite (`tests/`) for corresponding `@pytest.mark.feature(...)` and `@pytest.mark.constraint(...)` annotations.
+  - **Verification Gate:** If a Feature or Constraint is marked `tested: true` in the spec document, but zero matching test markers exist in `tests/`, the compliance check fails.
+  - Integrate check into `run_qa.py` (via pytest compliance suite).
+
+---
+
+## Epic 4: Migration & Framework Integration
+
+### 4.1 Migration of Existing Requirements
+- Audit existing documents under `docs/product/requirements/` (e.g. `REQ-DSN3-*.md`).
+- Group legacy requirements by coherent context domains into new spec docs in `docs/product/specs/`.
+- Translate existing acceptance criteria and technical rules into Features and Constraints.
+- Deprecate and remove legacy requirement documents once migrated.
+
+### 4.2 Retroactive Test Marking
+- Identify existing unit, functional, and E2E tests for migrated features.
+- Add `@pytest.mark.feature(...)` and `@pytest.mark.constraint(...)` decorators to established tests to validate `tested: true`.
+
+### 4.3 ASE Framework & Agent Orientation Integration
+- Update `.agents/AGENTS.md`:
+  - Add `docs/product/specs/` and `docs/engineering/specs/` to Hierarchy of Truth and Directory Mapping.
+  - Document the SpecSession workflow alongside the Task workflow.
+  - Define rules for feature and constraint evolution.
+- Update `init-session` skill:
+  - Display active and planned SpecSessions during onboarding alongside implementation tasks.
+- Update `module_map.md` and related architecture documentation.
+
+---
+
+## Implementation Work Packages (Execution Order)
+
+1. **WP-1 (Spec Document Standard & Guideline):**
+   - Create template under `docs/product/specs/_template.md`.
+   - Add engineering guideline rule(s) for specification documents.
+   - Implement `tests/compliance/test_specification_documents.py`.
+2. **WP-2 (Traceability Markers & Tested-Flag Verification):**
+   - Register pytest markers in `pyproject.toml`.
+   - Implement compliance check verifying `tested: true` matches marked tests.
+3. **WP-3 (SpecSession Lifecycle & Skills):**
+   - Create directories `docs/engineering/specs/{planned,active,archive}` and session template.
+   - Implement lean skill set: `create-spec-doc`, `review-spec`, and `finalize-spec-session`.
+4. **WP-4 (Framework & Orientation Integration):**
+   - Update `.agents/AGENTS.md` and `init-session` skill.
+5. **WP-5 (Initial Pilot & Migration):**
+   - Create pilot spec document (e.g. for Designer Canvas / Gizmos / Visibility).
+   - Migrate relevant `REQ-DSN3` items into the new format.
+   - Annotate existing tests with markers.
+
+---
+
+## Notes & Informal Ideas
+
+> The following ideas, user input, and discussion points are preserved for reference:
+>
+> - **Context Description Flexibility:**
+>   - A specification document context does not have to be pure descriptive text.
+>   - It can be framed as a **UserStory** (for user-facing tools like Scene Designer: "As a designer, I want...") or a **SystemStory** (for framework/runtime mechanics: "As the scene engine, when transitioning...").
+> - **ContextID Scope & Granularity:**
+>   - Recommended 1 to 2 tiers (e.g. `CANVAS` or `DSN-CANVAS`).
+>   - Strictly single ContextID per document: every Feature within the document must inherit and match this exact ContextID.
+> - **Feature & Constraint Layout:**
+>   - Features as chapters/sections (`### F-<ContextID>-<Seq>`) with direct reference links.
+>   - Constraints as a markdown table directly underneath the Feature description for crisp scannability.
+> - **Specification Updates in Regular Tasks:**
+>   - While new specs or major overhauls use `SpecSession`, regular implementation tasks (e.g. in `review-task` or during implementation) are allowed to refine existing Features or add Constraints directly, logging changes in Section II (HOW).
+> - **Task Dashboard Inclusion:**
+>   - Open question / idea: Display SpecSessions (Planned, Active, Archived) at the bottom or in a dedicated section of the Task Dashboard, even without code/test metrics, to maintain high-level visibility.
+> - **Incremental Constraints Lifecycle:**
+>   - Features can be marked `IMPLEMENTED` as soon as their core functionality works and is tested, even if secondary constraints are still `DEFINED` or `DRAFT`.
+>   - Constraints can be incrementally added in future SpecSessions without resetting the feature status.
+> - **Visual Reference Section:**
+>   - Keep diagram/mockup links in a dedicated anchor section at the end of the spec doc so features focus on concise, verifiable text while visual aids provide reference.
+> - **Deprecation Strategy:**
+>   - Do not rush deletion of `docs/product/requirements/`. Run both in parallel during the migration phase, marking old requirement files as superseded once their corresponding spec docs are active.
