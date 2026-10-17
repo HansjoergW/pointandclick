@@ -20,7 +20,9 @@ This backlog coordinates the introduction of the context-bounded **Specification
   - Standard top-level domain subfolders under `docs/product/specs/`:
     - `docs/product/specs/dsn/` — Scene Designer & Editor specifications.
     - `docs/product/specs/fw/` — Engine & Core Framework specifications.
+    - docs/product/specs/game/ - Game-specific narrative/puzzle specifications (demo_game).
   - Flat within domain folder (no arbitrarily deep subfolders like `specs/fw/audio/...`).
+  - *Clean Directory Principle:* All files under docs/product/specs/ are active specifications. Templates are stored strictly in skill resources (e.g. .agents/skills/create-spec-doc/resources/spec_template.md).
 - **Filename Convention:**
   - Filename matches the `context_id` exactly in **uppercase**: `<CONTEXT_ID>.md`
   - Examples:
@@ -28,6 +30,7 @@ This backlog coordinates the introduction of the context-bounded **Specification
     - `docs/product/specs/dsn/DSN-INSPECTOR.md`
     - `docs/product/specs/fw/FW-AUDIO-EMITTER.md`
     - `docs/product/specs/fw/FW-SCENE-RUNTIME.md`
+    - docs/product/specs/game/GAME-MANOR-PUZZLE.md
 - **ContextID Definition & Rules:**
   - Format: Uppercase, alphanumeric with hyphens (e.g. `DSN-CANVAS`, `FW-AUDIO-EMITTER`).
   - Mandatory Domain Prefix:
@@ -72,6 +75,8 @@ This backlog coordinates the introduction of the context-bounded **Specification
   - All Features in a document share the identical `context_id` as declared in frontmatter.
   - Feature & constraint ID formatting and uniqueness (strictly ascending IDs, but numbering gaps are allowed to prevent brittle renumbering on deletions/retirements).
   - Status values restricted to `DRAFT`, `DEFINED`, `IMPLEMENTED`, `RETIRED`.
+  - Constraints table is optional: a Feature can exist without constraints if clear on its own.
+  - Status/Tested integrity: If status is IMPLEMENTED, then `tested` MUST be `true` (and at least one matching @pytest.mark.feature / @pytest.mark.constraint must exist in `tests/`). DRAFT and DEFINED items with `tested: false` are ignored.
   - Feature direct references resolve to valid anchors in the References section or project paths.
   - Quality guideline: Focus on concise, fluff-free technical descriptions rather than rigid automated sentence counting.
 
