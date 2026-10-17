@@ -1,0 +1,121 @@
+---
+id: GDL-SPECIFICATION
+title: Guidelines for Context-Bounded Specification Documents
+type: guideline
+status: approved
+description: Guidelines for Context-Bounded Specification Documents under docs/product/specs/
+tags: [guidelines, product, specification, requirements]
+enforcement: [tool, test, agent]
+prefix: DOC-SPC
+---
+
+# Context-Bounded Specification Documents
+
+## DOC-SPC-001 Specification Document Location, Structure, and Domain Separation
+**Description:** All specification documents must be placed under `docs/product/specs/` inside dedicated domain subfolders: `dsn/` (Scene Designer), `fw/` (Framework & Core Engine), or `game/` (Demo Game narrative/puzzles). The filename must strictly match the uppercase `context_id` declared in frontmatter followed by `.md` (e.g. `docs/product/specs/dsn/DSN-CANVAS.md`). The document must have valid YAML frontmatter containing `id` (`SPEC-<CONTEXT_ID>`), `context_id`, `title`, and `status`.
+
+### Examples
+#### Good
+> [!TIP]
+> Correct placement, filename, and frontmatter.
+```yaml
+---
+id: SPEC-DSN-CANVAS
+context_id: DSN-CANVAS
+title: "Scene Designer Canvas System"
+status: ACTIVE
+last_updated: 2026-10-17
+tags: [specification, designer, canvas]
+---
+```
+Path: `docs/product/specs/dsn/DSN-CANVAS.md`
+
+#### Bad
+> [!WARNING]
+> Placing specification files directly in root `specs/` or using mismatched lowercase filenames.
+```bash
+# Error: docs/product/specs/canvas.md (Missing domain subfolder, lowercase filename)
+# Error: context_id in frontmatter ('DSN-CANVAS') does not match filename ('DSN-INSPECTOR.md')
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| DOC-SPC-001-C-01 | All spec files are located in `dsn/`, `fw/`, or `game/` and filename matches uppercase `<CONTEXT_ID>.md`. | Test | tests/compliance/test_specification_documents.py |
+| DOC-SPC-001-C-02 | Frontmatter contains valid `id` (`SPEC-<CONTEXT_ID>`), `context_id`, `title`, and allowed status. | Test | tests/compliance/test_specification_documents.py |
+
+---
+
+## DOC-SPC-002 Feature and Constraint Hierarchy & ID Formatting
+**Description:** Every Feature inside a specification document must start with a heading `### F-<ContextID>-<Seq:000>: <Title>` where `<ContextID>` exactly matches the document's `context_id`. Sequential numbering must be strictly ascending (gaps are permitted to avoid cascading renumberings upon feature retirement). Features may optionally contain a Constraints markdown table with IDs formatted as `<FeatureID>-C-<Seq:000>`. Allowed status values for features and constraints are strictly `DRAFT`, `DEFINED`, `IMPLEMENTED`, and `RETIRED`.
+
+### Examples
+#### Good
+> [!TIP]
+> Matching ContextID, ascending sequence, and optional constraint table.
+```markdown
+### F-DSN-CANVAS-001: Foreground Layer Visibility Toggle
+- **Status:** DEFINED
+- **Tested:** false
+- **References:** [Ref: Canvas Layers](#ref-canvas-layers)
+
+Allows users to toggle foreground visibility or reduce its opacity during editing.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested |
+| :--- | :--- | :--- | :--- |
+| `F-DSN-CANVAS-001-C-001` | Default state on new scene load is foreground disabled. | `DEFINED` | `false` |
+```
+
+#### Bad
+> [!WARNING]
+> Mismatched context ID or invalid status.
+```markdown
+### F-INSPECTOR-001: Gizmo Display
+# Error: Context ID 'INSPECTOR' does not match document context 'DSN-CANVAS'.
+- **Status:** WIP
+# Error: Status 'WIP' is invalid. Must be DRAFT, DEFINED, IMPLEMENTED, or RETIRED.
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| DOC-SPC-002-C-01 | All Features match the document's `context_id` and have strictly ascending 3-digit IDs. | Test | tests/compliance/test_specification_documents.py |
+| DOC-SPC-002-C-02 | Feature and constraint status values are restricted to `DRAFT`, `DEFINED`, `IMPLEMENTED`, `RETIRED`. | Test | tests/compliance/test_specification_documents.py |
+
+---
+
+## DOC-SPC-003 Traceability and Implementation Integrity
+**Description:** If a Feature or Constraint is marked with `status: IMPLEMENTED`, its `tested` attribute MUST be set to `true`. Furthermore, every item with `tested: true` must be backed by at least one matching automated test decorated with `@pytest.mark.feature("<FeatureID>")` or `@pytest.mark.constraint("<ConstraintID>")`. `DRAFT` and `DEFINED` items with `tested: false` are safely ignored by the test presence check. Direct references in feature headers must resolve to valid anchors in the References section or valid project paths.
+
+### Examples
+#### Good
+> [!TIP]
+> Implemented feature is tested and has a corresponding pytest marker.
+```markdown
+### F-DSN-CANVAS-001: Foreground Toggle
+- **Status:** IMPLEMENTED
+- **Tested:** true
+```
+```python
+@pytest.mark.feature("F-DSN-CANVAS-001")
+def test_foreground_toggle_behavior():
+    ...
+```
+
+#### Bad
+> [!WARNING]
+> Feature marked IMPLEMENTED but tested: false, or marked tested: true without matching test marker.
+```markdown
+### F-DSN-CANVAS-001: Foreground Toggle
+- **Status:** IMPLEMENTED
+- **Tested:** false
+# Error: An IMPLEMENTED feature must be tested: true and have an automated test.
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| DOC-SPC-003-C-01 | If `status == IMPLEMENTED`, `tested` must be `true`. | Test | tests/compliance/test_specification_documents.py |
+| DOC-SPC-003-C-02 | Every item with `tested: true` has at least one matching pytest marker in `tests/`. | Test | tests/compliance/test_specification_documents.py |
+| DOC-SPC-003-C-03 | Feature references resolve to valid `#` anchors in the document or existing repository files. | Test | tests/compliance/test_specification_documents.py |

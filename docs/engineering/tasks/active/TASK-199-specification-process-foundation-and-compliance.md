@@ -95,7 +95,12 @@ Establish the foundational standard and automated compliance framework for conte
   - Created `docs/product/specs/fw/.gitkeep`
   - Created `docs/product/specs/game/.gitkeep`
   - Created reusable template `.agents/skills/create-spec-doc/resources/spec_template.md` (clean directory principle: templates outside `docs/product/specs/`)
-- [ ] **WP2: Guideline Definition**
+- [x] **WP2: Guideline Definition**
+  - Created `docs/engineering/guidelines/document/specification_guideline.md`
+  - Registered rules:
+    - `DOC-SPC-001`: Specification Document Location, Structure, and Domain Separation
+    - `DOC-SPC-002`: Feature and Constraint Hierarchy & ID Formatting
+    - `DOC-SPC-003`: Traceability and Implementation Integrity
 - [ ] **WP3: Pytest Marker Registration**
 - [ ] **WP4: Compliance Test Suite**
 
