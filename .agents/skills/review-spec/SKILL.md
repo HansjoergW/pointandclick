@@ -31,5 +31,6 @@ When reviewing a target spec document:
 - [ ] **Context Alignment:** Is the scope well-bounded? Is out-of-scope demarcated?
 - [ ] **Feature Atomicity:** Does each `### F-<ContextID>-<Seq>` describe a single cohesive feature?
 - [ ] **Constraint Table:** Are constraints clear, atomic, and formatted as a Markdown table?
+- [ ] **Content Hashing:** Do Feature `- **Hash:** \`<hash>\`` and Constraint table `Hash` column values match the actual normalized text computed by `scripts/spec_hash.py`?
 - [ ] **Direct References:** Do all links in `References:` resolve to valid `#` anchors in the document's `# References` section or real project paths?
-- [ ] **Automated Test Validation:** Run `poetry run pytest tests/compliance/document/test_specification_documents.py`.
+- [ ] **Automated Test Validation:** Run `poetry run pytest -m spec_compliance`.

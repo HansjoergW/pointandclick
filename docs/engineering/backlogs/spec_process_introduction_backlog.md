@@ -219,14 +219,14 @@ This backlog coordinates the introduction of the context-bounded **Specification
 4. [x] **WP-4 (Framework & Orientation Integration):**
    - [x] Update `.agents/AGENTS.md` (Directory Mapping with `docs/product/specs/` and `docs/engineering/specs/`).
    - [x] Update `init-session` skill with Step 2b for Specs & SpecSessions.
-5. [ ] **WP-5 (Specification Content Hashing, Staleness Audit & Spec Compliance Gate):**
-   - [ ] Define standardized text normalization and 5-char hash helper function.
-   - [ ] Update `spec_template.md` and `specification_guideline.md` with Hash column/property.
-   - [ ] Implement compliance check in `test_specification_documents.py` verifying markdown hashes match text.
-   - [ ] Register `@pytest.mark.spec_compliance` in `pyproject.toml` and decorate all spec-related compliance tests.
-   - [ ] Update `finalize_spec_session.py` to run targeted `pytest -m spec_compliance` (<2s QA gate).
-   - [ ] Create `scripts/check_spec_drift.py` to detect differences between spec hashes and test marker hashes.
-   - [ ] Integrate drift check into `create-task` and `review-task` skills with interactive user question.
+5. [x] **WP-5 (Specification Content Hashing, Staleness Audit & Spec Compliance Gate):**
+   - [x] Define standardized text normalization and 5-char hash helper function.
+   - [x] Update `spec_template.md` and `specification_guideline.md` with Hash column/property.
+   - [x] Implement compliance check in `test_spec_feature_hashes.py` verifying markdown hashes match text.
+   - [x] Register `@pytest.mark.spec_compliance` in `pyproject.toml` and decorate all spec-related compliance tests.
+   - [x] Update `finalize_spec_session.py` to run targeted `pytest -m spec_compliance` (<2s QA gate).
+   - [x] Create `scripts/check_spec_drift.py` to detect differences between spec hashes and test marker hashes.
+   - [x] Integrate drift check into `create-task` and `review-task` skills with interactive user question.
 6. [ ] **WP-6 (Initial Pilot & Migration):**
    - [ ] Create pilot spec document `docs/product/specs/dsn/DSN-CANVAS.md` (e.g. for Designer Canvas / Gizmos / Visibility).
    - [ ] Migrate relevant `REQ-DSN3` items into the new format with computed hashes.
