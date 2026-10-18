@@ -163,6 +163,16 @@ This backlog coordinates the introduction of the context-bounded **Specification
   - Tooling script `scripts/check_spec_drift.py` compares hashes pinned in test markers against current spec hashes.
   - Integrated into `create-task` and `review-task`: if stale tests exist, the agent reports the drift and uses `ask_question` to ask the user whether adapting those tests should be included in the task scope.
 
+### 3.4 Spec-Session Targeted Compliance Marker (`spec_compliance`)
+- **Fast Lightweight QA Gate for Specifications:**
+  - Introduce `@pytest.mark.spec_compliance` for tests validating specification documents, frontmatter, and markdown integrity.
+  - Avoid running heavy engine/gameplay test suites (~70s) during pure specification work.
+  - Pinned tests:
+    - `tests/compliance/document/test_specification_documents.py` (including the new hash-matching check)
+    - `tests/compliance/document/test_docs_frontmatter_compliance.py`
+    - `tests/compliance/document/test_language_policy.py`
+  - Integrated into `finalize_spec_session.py`: executes `poetry run pytest -m spec_compliance` for an instantaneous (<2s) verification gate.
+
 ---
 
 ## Epic 4: Migration & Framework Integration
@@ -209,10 +219,12 @@ This backlog coordinates the introduction of the context-bounded **Specification
 4. [x] **WP-4 (Framework & Orientation Integration):**
    - [x] Update `.agents/AGENTS.md` (Directory Mapping with `docs/product/specs/` and `docs/engineering/specs/`).
    - [x] Update `init-session` skill with Step 2b for Specs & SpecSessions.
-5. [ ] **WP-5 (Specification Content Hashing & Passive Staleness Audit):**
+5. [ ] **WP-5 (Specification Content Hashing, Staleness Audit & Spec Compliance Gate):**
    - [ ] Define standardized text normalization and 5-char hash helper function.
    - [ ] Update `spec_template.md` and `specification_guideline.md` with Hash column/property.
    - [ ] Implement compliance check in `test_specification_documents.py` verifying markdown hashes match text.
+   - [ ] Register `@pytest.mark.spec_compliance` in `pyproject.toml` and decorate all spec-related compliance tests.
+   - [ ] Update `finalize_spec_session.py` to run targeted `pytest -m spec_compliance` (<2s QA gate).
    - [ ] Create `scripts/check_spec_drift.py` to detect differences between spec hashes and test marker hashes.
    - [ ] Integrate drift check into `create-task` and `review-task` skills with interactive user question.
 6. [ ] **WP-6 (Initial Pilot & Migration):**
