@@ -232,6 +232,14 @@ This backlog coordinates the introduction of the context-bounded **Specification
    - [ ] Migrate relevant `REQ-DSN3` items into the new format with computed hashes.
    - [ ] Annotate existing tests with `@pytest.mark.feature(..., hash=...)` and `@pytest.mark.constraint(..., hash=...)`.
    - [ ] Pilot a `SPEC-SESSION` to validate the full end-to-end lifecycle.
+7. [ ] **WP-7 (ASE Specification User Guide & How-To):**
+   - [ ] Provision dedicated `docs/ase/` guide directory for ASE methodology workflows and user manuals.
+   - [ ] Author comprehensive user guideline (`docs/ase/spec_session_workflow_guide.md`) detailing:
+     - End-to-end SpecSession lifecycle (Planned -> Active -> Archive).
+     - Specialized skills: `create-spec-doc`, `review-spec`, `finalize-spec-session`.
+     - Lightweight QA gate with `@pytest.mark.spec_compliance`.
+     - Hash-based change detection, drift audits, and interplay with task planning (`create-task`, `review-task`, `implement-task`).
+
 
 ---
 
