@@ -57,9 +57,7 @@ def test_spec_document_frontmatter() -> None:
         assert frontmatter.get("type") == "specification", (
             f"Frontmatter 'type' in '{spec_file.name}' must be 'specification', got: {frontmatter.get('type')}"
         )
-        assert frontmatter.get("description"), (
-            f"Frontmatter 'description' is missing or empty in '{spec_file.name}'."
-        )
+        assert frontmatter.get("description"), f"Frontmatter 'description' is missing or empty in '{spec_file.name}'."
         doc_status = frontmatter.get("status")
         assert doc_status in {"DRAFT", "ACTIVE", "DEPRECATED"}, (
             f"Frontmatter 'status' in '{spec_file.name}' must be DRAFT, ACTIVE, or DEPRECATED, got: '{doc_status}'"
@@ -82,12 +80,8 @@ def test_spec_document_related_specs() -> None:
             f"Frontmatter 'related_specs' in '{spec_file.name}' must be a list, got {type(related_specs).__name__}"
         )
         for rel in related_specs:
-            assert isinstance(rel, str), (
-                f"Related spec item '{rel}' in '{spec_file.name}' must be a string."
-            )
-            assert rel.startswith("SPEC-"), (
-                f"Related spec item '{rel}' in '{spec_file.name}' must start with 'SPEC-'."
-            )
+            assert isinstance(rel, str), f"Related spec item '{rel}' in '{spec_file.name}' must be a string."
+            assert rel.startswith("SPEC-"), f"Related spec item '{rel}' in '{spec_file.name}' must start with 'SPEC-'."
             # When other specs exist in repo, verify target existence or standard naming
             expected_stem = rel.removeprefix("SPEC-")
             assert expected_stem.isupper(), (

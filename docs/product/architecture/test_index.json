@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-18T08:16:10.257408+00:00",
+  "generated_at": "2026-10-18T08:34:10.034969+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -469,7 +469,7 @@
     "tests/compliance/document/test_docs_frontmatter_compliance.py": {
       "summary": "Compliance test for Markdown frontmatter standardization (DOC-GEN-002).",
       "category": "compliance",
-      "hash": "sha256:a501748bfa9b09bd1cecf16774395adaa0797c0b8905e838af6a804784f15985",
+      "hash": "sha256:49a499515e1d5983ff92812997d95b7187a1ad25f651cdbe1f23d8127d3e0ba3",
       "compliance_rules": [
         "DOC-GEN-002-C-01",
         "DOC-TSK-002-C-01"
@@ -506,7 +506,7 @@
     "tests/compliance/document/test_spec_document_structure.py": {
       "summary": "Compliance tests for specification document location, naming, and frontmatter (DOC-SPC-001).",
       "category": "compliance",
-      "hash": "sha256:08264e2db594b387fe1670d6b4c10ad8cb194e6626846a435eca1afb5588dfd1",
+      "hash": "sha256:7a0c1f5aa7d519ff5129b08e79a3ab9e4b38a6243d8340976bd626faf7977952",
       "compliance_rules": [
         "DOC-SPC-001-C-01",
         "DOC-SPC-001-C-02",
@@ -2888,6 +2888,19 @@
         "test_audit_spec_drift_detection",
         "test_audit_spec_drift_no_drift",
         "test_scan_specification_items"
+      ]
+    },
+    "tests/scripts/test_generate_spec_overview.py": {
+      "summary": "Unit tests for specification overview generator (scripts/generate_spec_overview.py).",
+      "category": "scripts",
+      "hash": "sha256:15a0546505032dbd4014dbdfc04f6b8c32b993bb8fb529bd22dc257b14998ead",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_build_mermaid_graph_renders_subgraphs_and_edges",
+        "test_collect_specs_finds_dsn_specifications",
+        "test_generate_domain_readme_for_dsn",
+        "test_generate_root_readme_contains_table_and_diagram",
+        "test_update_all_spec_overviews_is_idempotent"
       ]
     },
     "tests/scripts/test_loop_detector.py": {
