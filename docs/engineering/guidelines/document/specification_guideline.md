@@ -46,42 +46,46 @@ Path: `docs/product/specs/dsn/DSN-CANVAS.md`
 
 ---
 
-## DOC-SPC-002 Feature and Constraint Hierarchy & ID Formatting
-**Description:** Every Feature inside a specification document must start with a heading `### F-<ContextID>-<Seq:000>: <Title>` where `<ContextID>` exactly matches the document's `context_id`. Sequential numbering must be strictly ascending (gaps are permitted to avoid cascading renumberings upon feature retirement). Features may optionally contain a Constraints markdown table with IDs formatted as `<FeatureID>-C-<Seq:000>`. Allowed status values for features and constraints are strictly `DRAFT`, `DEFINED`, `IMPLEMENTED`, and `RETIRED`.
+## DOC-SPC-002 Feature and Constraint Hierarchy, ID Formatting, and Content Hashing
+**Description:** Every Feature inside a specification document must start with a heading `### F-<ContextID>-<Seq:000>: <Title>` where `<ContextID>` exactly matches the document's `context_id`. Sequential numbering must be strictly ascending (gaps are permitted to avoid cascading renumberings upon feature retirement). Features must declare a `- **Hash:** \`<hash>\`` attribute containing the deterministic 5-character SHA-256 hash of its normalized description text. Features may optionally contain a Constraints markdown table with IDs formatted as `<FeatureID>-C-<Seq:000>` and a mandatory `Hash` column containing the 5-character SHA-256 hash of the constraint's description. Allowed status values for features and constraints are strictly `DRAFT`, `DEFINED`, `IMPLEMENTED`, and `RETIRED`.
 
 ### Examples
 #### Good
 > [!TIP]
-> Matching ContextID, ascending sequence, and optional constraint table.
+> Matching ContextID, ascending sequence, optional constraint table, and matching 5-char content hashes.
 ```markdown
 ### F-DSN-CANVAS-001: Foreground Layer Visibility Toggle
 - **Status:** DEFINED
 - **Tested:** false
+- **Hash:** `01046`
 - **References:** [Ref: Canvas Layers](#ref-canvas-layers)
 
 Allows users to toggle foreground visibility or reduce its opacity during editing.
 
 #### Constraints
-| Constraint ID | Description | Status | Tested |
-| :--- | :--- | :--- | :--- |
-| `F-DSN-CANVAS-001-C-001` | Default state on new scene load is foreground disabled. | `DEFINED` | `false` |
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-CANVAS-001-C-001` | Default state on new scene load is foreground disabled. | `DEFINED` | `false` | `7be26` |
 ```
 
 #### Bad
 > [!WARNING]
-> Mismatched context ID or invalid status.
+> Mismatched context ID, invalid status, or missing/mismatched content hash.
 ```markdown
 ### F-INSPECTOR-001: Gizmo Display
 # Error: Context ID 'INSPECTOR' does not match document context 'DSN-CANVAS'.
 - **Status:** WIP
 # Error: Status 'WIP' is invalid. Must be DRAFT, DEFINED, IMPLEMENTED, or RETIRED.
+- **Hash:** `abcde`
+# Error: Hash 'abcde' does not match normalized text hash.
 ```
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| DOC-SPC-002-C-01 | All Features match the document's `context_id` and have strictly ascending 3-digit IDs. | Test | tests/compliance/test_specification_documents.py |
-| DOC-SPC-002-C-02 | Feature and constraint status values are restricted to `DRAFT`, `DEFINED`, `IMPLEMENTED`, `RETIRED`. | Test | tests/compliance/test_specification_documents.py |
+| DOC-SPC-002-C-01 | All Features match the document's `context_id` and have strictly ascending 3-digit IDs. | Test | tests/compliance/document/test_spec_feature_hashes.py |
+| DOC-SPC-002-C-02 | Feature and constraint status values are restricted to `DRAFT`, `DEFINED`, `IMPLEMENTED`, `RETIRED`. | Test | tests/compliance/document/test_spec_feature_hashes.py |
+| DOC-SPC-002-C-05 | Feature and constraint hashes match the computed 5-char SHA-256 of their normalized description text. | Test | tests/compliance/document/test_spec_feature_hashes.py |
 
 ---
 

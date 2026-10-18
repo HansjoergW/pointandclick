@@ -42,8 +42,10 @@ When invoked:
      - `[Specification Title]` with the human-readable title.
      - `[domain_tag]` with `designer`, `framework`, or `game`.
      - `YYYY-MM-DD` with the current date.
-4. **Draft Initial Feature:**
+4. **Draft Initial Feature & Compute Hashes:**
    - Populate `F-[CONTEXT_ID]-001` with the initial scope description.
    - Set status to `DRAFT` or `DEFINED` and `tested: false`.
+   - Compute the 5-character SHA-256 hash of the normalized description text using `poetry run python -c "from scripts.spec_hash import compute_spec_hash; print(compute_spec_hash(text='<description>'))"` and record it as `- **Hash:** \`<hash>\``.
+   - For every constraint in the Constraints table, compute its hash and populate the `Hash` column.
 5. **Verify Compliance:**
-   - Run `poetry run pytest tests/compliance/document/test_specification_documents.py` to ensure the new document conforms to `DOC-SPC`.
+   - Run `poetry run pytest -m spec_compliance` to ensure the new document conforms to `DOC-SPC-001`, `DOC-SPC-002`, and `DOC-SPC-003`.

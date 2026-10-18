@@ -101,10 +101,10 @@ def zip_conversation_logs(*, conversation_id: str, zip_destination: Path) -> boo
 
 
 def run_spec_compliance_gate() -> bool:
-    """Run compliance tests for specification documents."""
-    print("🧪 Running specification compliance gate...")
+    """Run compliance tests for specification documents using the spec_compliance marker."""
+    print("🧪 Running specification compliance gate (pytest -m spec_compliance)...")
     res = subprocess.run(
-        ["poetry", "run", "pytest", "tests/compliance/document/test_specification_documents.py"],
+        ["poetry", "run", "pytest", "-m", "spec_compliance"],
         capture_output=True,
         text=True,
         check=False,

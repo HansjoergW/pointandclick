@@ -132,6 +132,7 @@ def _validate_doc_frontmatter(
     return errors
 
 
+@pytest.mark.spec_compliance
 @pytest.mark.compliance("DOC-GEN-002-C-01")
 def test_all_docs_have_valid_frontmatter() -> None:
     """Verifies that all .md files under docs/ start with valid YAML frontmatter matching the base schema."""

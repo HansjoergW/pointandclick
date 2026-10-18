@@ -17,7 +17,7 @@ This skill automates the closing and archiving of a `SPEC-SESSION-*.md` document
 Before running the finalization:
 1. All modified specification documents in `docs/product/specs/` pass compliance checks:
    ```bash
-   poetry run pytest tests/compliance/document/test_specification_documents.py
+   poetry run pytest -m spec_compliance
    ```
 2. The working directory is clean or contains only the session changes.
 
@@ -41,7 +41,7 @@ poetry run python .agents/skills/finalize-spec-session/scripts/finalize_spec_ses
 
 ## 3. What the Script Automates Atomically
 
-1. **Runs Specification Compliance Gate:** Executes `pytest tests/compliance/document/test_specification_documents.py`.
+1. **Runs Specification Compliance Gate:** Executes `pytest -m spec_compliance`.
 2. **Archives Raw Conversation Logs:** Compresses the IDE brain conversation log folder into `docs/engineering/specs/archive/SPEC-SESSION-[ID]-logs.zip`.
 3. **Updates Session Frontmatter:** Sets `status: COMPLETED` and links the execution logs archive.
 4. **Relocates Session File:** Moves the file from `active/` (or `planned/`) to `docs/engineering/specs/archive/`.

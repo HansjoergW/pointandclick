@@ -82,6 +82,7 @@ def strip_code_blocks(content: str) -> list[tuple[int, str]]:
     return cleaned_lines
 
 
+@pytest.mark.spec_compliance
 @pytest.mark.compliance("DOC-GEN-003-C-01")
 def test_all_documentation_is_in_english() -> None:
     """Verifies that all markdown documentation files under docs/ are written in English (DOC-GEN-003-C-01)."""

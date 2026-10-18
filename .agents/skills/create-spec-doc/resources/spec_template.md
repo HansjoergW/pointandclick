@@ -28,15 +28,16 @@ tags: [specification, [domain_tag]]
 ### F-[CONTEXT_ID]-001: [Feature Title]
 - **Status:** DRAFT | DEFINED | IMPLEMENTED
 - **Tested:** false | true
+- **Hash:** `[hash]`
 - **References:** [Optional links to items in References section, e.g. [Ref: Diagram 01](#ref-diagram-01)]
 
 [Concise, fluff-free technical description of the feature. Maximum 3-4 sentences detailing what the system or user interface does.]
 
 #### Constraints
-| Constraint ID | Description | Status | Tested |
-| :--- | :--- | :--- | :--- |
-| `F-[CONTEXT_ID]-001-C-001` | [Precise, unambiguous operational or technical constraint.] | `DRAFT` | `false` |
-| `F-[CONTEXT_ID]-001-C-002` | [Additional precise constraint.] | `DRAFT` | `false` |
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-[CONTEXT_ID]-001-C-001` | [Precise, unambiguous operational or technical constraint.] | `DRAFT` | `false` | `[hash]` |
+| `F-[CONTEXT_ID]-001-C-002` | [Additional precise constraint.] | `DRAFT` | `false` | `[hash]` |
 
 ---
 
