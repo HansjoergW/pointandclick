@@ -21,7 +21,7 @@ if sys.platform == "win32":
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 
-def run_cmd(cmd_args: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
+def run_cmd(*, cmd_args: list[str], check: bool = True) -> subprocess.CompletedProcess[str]:
     """Execute a system command and return CompletedProcess."""
     res = subprocess.run(
         cmd_args,
@@ -35,7 +35,7 @@ def run_cmd(cmd_args: list[str], *, check: bool = True) -> subprocess.CompletedP
     return res
 
 
-def locate_spec_session_file(session_id_str: str) -> tuple[Path, str]:
+def locate_spec_session_file(*, session_id_str: str) -> tuple[Path, str]:
     """Find the SPEC-SESSION file in active, planned, or archive directories."""
     normalized_id = session_id_str.upper()
     if not normalized_id.startswith("SPEC-SESSION-"):
@@ -58,7 +58,7 @@ def locate_spec_session_file(session_id_str: str) -> tuple[Path, str]:
     raise FileNotFoundError(f"Could not find spec session file for {session_id_str} in active, planned, or archive.")
 
 
-def extract_conversation_id(content: str) -> str | None:
+def extract_conversation_id(*, content: str) -> str | None:
     """Extract conversation_id from frontmatter or body."""
     match = re.search(r'conversation_id:\s*["\']?([a-zA-Z0-9\-]+)["\']?', content)
     if match and match.group(1).lower() != "none":
@@ -91,9 +91,10 @@ def zip_conversation_logs(*, conversation_id: str, zip_destination: Path) -> boo
     zip_destination.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zip_destination, "w", zipfile.ZIP_DEFLATED) as zipf:
         for root, _, files in os.walk(log_dir):
+            root_path = Path(root)
             for file in files:
-                full_path = os.path.join(root, file)
-                rel_path = os.path.relpath(full_path, log_dir)
+                full_path = root_path / file
+                rel_path = full_path.relative_to(log_dir)
                 zipf.write(full_path, rel_path)
 
     print(f"✅ Zipped logs: {zip_destination} ({zip_destination.stat().st_size} bytes)")
@@ -150,15 +151,16 @@ def main() -> None:
     parser.add_argument("--no-push", action="store_true", help="Do not push git commit")
     args = parser.parse_args()
 
-    session_file, folder_type = locate_spec_session_file(args.session_id)
+    session_file, folder_type = locate_spec_session_file(session_id_str=args.session_id)
     print(f"📄 Located session file in '{folder_type}': {session_file.name}")
 
     if not run_spec_compliance_gate():
         sys.exit(1)
 
     content = session_file.read_text(encoding="utf-8")
-    cid = args.conversation_id or extract_conversation_id(content)
-    session_id_clean = session_file.stem.split("-")[0] + "-" + session_file.stem.split("-")[1] + "-" + session_file.stem.split("-")[2]
+    cid = args.conversation_id or extract_conversation_id(content=content)
+    stem_parts = session_file.stem.split("-")
+    session_id_clean = "-".join(stem_parts[:3])
 
     archive_dir = Path.cwd() / "docs" / "engineering" / "specs" / "archive"
     archive_dir.mkdir(parents=True, exist_ok=True)
@@ -176,10 +178,21 @@ def main() -> None:
     dest_file.write_text(updated_content, encoding="utf-8")
     print(f"🚚 Moved and updated: {dest_file.relative_to(Path.cwd())}")
 
+    # Regenerate specification catalog overviews and dependency diagrams
+    print("🗺️ Regenerating specification overviews (generate_spec_overview.py)...")
+    run_cmd(["poetry", "run", "python", "scripts/generate_spec_overview.py"])
+
     # Git stage and commit
-    run_cmd(["git", "add", str(dest_file), str(zip_dest) if zip_dest.exists() else ""])
-    run_cmd(["git", "commit", "-m", f"docs(specs): archive {session_file.stem}"])
-    print(f"✅ Committed archive for {session_file.stem}")
+    stage_targets = [str(dest_file)]
+    if zip_dest.exists():
+        stage_targets.append(str(zip_dest))
+    specs_root = Path.cwd() / "docs" / "product" / "specs"
+    for readme in specs_root.glob("**/README.md"):
+        stage_targets.append(str(readme))
+
+    run_cmd(["git", "add", *stage_targets])
+    run_cmd(["git", "commit", "-m", f"docs(specs): archive {session_file.stem} and update spec overviews"])
+    print(f"✅ Committed archive and spec overviews for {session_file.stem}")
 
     if not args.no_push:
         res = subprocess.run(["git", "push"], capture_output=True, text=True, check=False)

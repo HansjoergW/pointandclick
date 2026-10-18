@@ -1,6 +1,6 @@
 ---
 name: finalize-spec-session
-description: Finalizes and archives an active SpecSession, running compliance verification, archiving raw conversation logs to SPEC-SESSION-<Seq>-logs.zip, moving the session document to docs/engineering/specs/archive/, and committing changes. Trigger when the user mentions "finalize spec session", "schliesse spec session ab", or "archive spec session".
+description: Finalizes and archives an active SpecSession, running compliance verification, regenerating specification overview documentation and dependency diagrams, archiving raw conversation logs to SPEC-SESSION-<Seq>-logs.zip, moving the session document to docs/engineering/specs/archive/, and committing changes. Trigger when the user mentions "finalize spec session", "schliesse spec session ab", or "archive spec session".
 ---
 
 # Finalize SpecSession Skill
@@ -45,4 +45,5 @@ poetry run python .agents/skills/finalize-spec-session/scripts/finalize_spec_ses
 2. **Archives Raw Conversation Logs:** Compresses the IDE brain conversation log folder into `docs/engineering/specs/archive/SPEC-SESSION-[ID]-logs.zip`.
 3. **Updates Session Frontmatter:** Sets `status: COMPLETED` and links the execution logs archive.
 4. **Relocates Session File:** Moves the file from `active/` (or `planned/`) to `docs/engineering/specs/archive/`.
-5. **Git Commit & Push:** Stages the session file and zip archive, commits with `docs(specs): archive SPEC-SESSION-[ID]-[slug]`, and pushes unless `--no-push` is set.
+5. **Regenerates Spec Overviews:** Executes `scripts/generate_spec_overview.py` to refresh multi-domain and domain-specific `README.md` catalogs with Mermaid dependency graphs.
+6. **Git Commit & Push:** Stages the session file, zip archive, and regenerated `README.md` files, commits with `docs(specs): archive SPEC-SESSION-[ID]-[slug] and update spec overviews`, and pushes unless `--no-push` is set.

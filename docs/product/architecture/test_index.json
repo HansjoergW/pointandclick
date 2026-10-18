@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-18T08:34:10.034969+00:00",
+  "generated_at": "2026-10-18T15:59:13.241391+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -3088,7 +3088,7 @@
     "tests/skills/test_finalize_spec_session.py": {
       "summary": "Unit tests for finalize_spec_session script.",
       "category": "skills",
-      "hash": "sha256:3f07ee87e17868c283d7c1c248320306837addcbac2798ea41c1500ff836b558",
+      "hash": "sha256:5255a71626718018a154a8be0b20059a2c46000974220a54dc16fd9350b9cc38",
       "compliance_rules": [],
       "test_cases": [
         "test_extract_conversation_id_from_body",
