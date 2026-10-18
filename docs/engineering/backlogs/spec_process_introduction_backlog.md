@@ -145,12 +145,23 @@ This backlog coordinates the introduction of the context-bounded **Specification
   - `constraint(id)`: Marks a test as verifying a specific constraint ID (e.g. `@pytest.mark.constraint("F-CANVAS-001-C-001")`).
 - Multi-marker support: Tests may cover multiple constraints or features.
 
-### 3.2 Automated Traceability Compliance Check
-- Compliance rule & verification script:
-  - Scan all `docs/product/specs/*.md` for features and constraints with `tested: true`.
-  - Scan the test suite (`tests/`) for corresponding `@pytest.mark.feature(...)` and `@pytest.mark.constraint(...)` annotations.
-  - **Verification Gate:** If a Feature or Constraint is marked `tested: true` in the spec document, but zero matching test markers exist in `tests/`, the compliance check fails.
-  - Integrate check into `run_qa.py` (via pytest compliance suite).
+### 3.3 Specification Content Hashing & Passive Staleness Audit
+- **Content Hashing Algorithm:**
+  - Standardized normalization: lowercased, collapse whitespace, strip punctuation.
+  - 5-character suffix from SHA-256: `hashlib.sha256(cleaned_text.encode("utf-8")).hexdigest()[:5]`.
+- **Specification Document Integration:**
+  - Features receive a `- **Hash:** <hash>` attribute in their header block.
+  - Constraints table receives a dedicated `Hash` column:
+    | Constraint ID | Description | Hash | Status | Tested |
+    | :--- | :--- | :--- | :--- | :--- |
+    | `F-DSN-CANVAS-001-C-001` | [Precise constraint description] | `7a1f2` | `IMPLEMENTED` | `true` |
+- **Test Marker Hash Signature:**
+  - Automated tests pin the version they verified: `@pytest.mark.constraint("F-DSN-CANVAS-001-C-001", hash="7a1f2")`.
+- **Compliance Enforcement (Integrity Gate):**
+  - Compliance check in `test_specification_documents.py` validates that the hash printed in markdown strictly matches the normalized description text.
+- **Passive Staleness Audit (During Task Planning & Review):**
+  - Tooling script `scripts/check_spec_drift.py` compares hashes pinned in test markers against current spec hashes.
+  - Integrated into `create-task` and `review-task`: if stale tests exist, the agent reports the drift and uses `ask_question` to ask the user whether adapting those tests should be included in the task scope.
 
 ---
 
@@ -198,10 +209,16 @@ This backlog coordinates the introduction of the context-bounded **Specification
 4. [x] **WP-4 (Framework & Orientation Integration):**
    - [x] Update `.agents/AGENTS.md` (Directory Mapping with `docs/product/specs/` and `docs/engineering/specs/`).
    - [x] Update `init-session` skill with Step 2b for Specs & SpecSessions.
-5. [ ] **WP-5 (Initial Pilot & Migration):**
+5. [ ] **WP-5 (Specification Content Hashing & Passive Staleness Audit):**
+   - [ ] Define standardized text normalization and 5-char hash helper function.
+   - [ ] Update `spec_template.md` and `specification_guideline.md` with Hash column/property.
+   - [ ] Implement compliance check in `test_specification_documents.py` verifying markdown hashes match text.
+   - [ ] Create `scripts/check_spec_drift.py` to detect differences between spec hashes and test marker hashes.
+   - [ ] Integrate drift check into `create-task` and `review-task` skills with interactive user question.
+6. [ ] **WP-6 (Initial Pilot & Migration):**
    - [ ] Create pilot spec document `docs/product/specs/dsn/DSN-CANVAS.md` (e.g. for Designer Canvas / Gizmos / Visibility).
-   - [ ] Migrate relevant `REQ-DSN3` items into the new format.
-   - [ ] Annotate existing tests with `@pytest.mark.feature(...)` and `@pytest.mark.constraint(...)`.
+   - [ ] Migrate relevant `REQ-DSN3` items into the new format with computed hashes.
+   - [ ] Annotate existing tests with `@pytest.mark.feature(..., hash=...)` and `@pytest.mark.constraint(..., hash=...)`.
    - [ ] Pilot a `SPEC-SESSION` to validate the full end-to-end lifecycle.
 
 ---
@@ -228,5 +245,10 @@ This backlog coordinates the introduction of the context-bounded **Specification
 >   - Constraints can be incrementally added in future SpecSessions without resetting the feature status.
 > - **Visual Reference Section:**
 >   - Keep diagram/mockup links in a dedicated anchor section at the end of the spec doc so features focus on concise, verifiable text while visual aids provide reference.
+> - **Specification Content Hashing & Passive Staleness Audit:**
+>   - Each Feature and Constraint contains a 5-char hash derived from cleaned/normalized text (`sha256(normalized_text)[:5]`).
+>   - Compliance tests strictly verify that the hash in the markdown document matches the text.
+>   - Tests record the verified hash in `@pytest.mark.constraint(..., hash="...")`.
+>   - Instead of breaking automated CI with hard blockers, `create-task` and `review-task` proactively detect stale hashes between tests and specs, interactively asking the user via `ask_question` whether adapting those tests should be included in the task scope.
 > - **Deprecation Strategy:**
 >   - Do not rush deletion of `docs/product/requirements/`. Run both in parallel during the migration phase, marking old requirement files as superseded once their corresponding spec docs are active.
