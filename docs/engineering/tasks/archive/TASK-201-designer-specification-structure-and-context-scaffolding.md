@@ -2,7 +2,7 @@
 id: TASK-201
 title: designer-specification-structure-and-context-scaffolding
 type: task
-status: in_progress
+status: COMPLETED
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-201: Define Scene Designer specification context boundaries, update spec template with related_specs, scaffold initial DSN spec docs, and generate automated specification overview with dependency diagram."
 tags: [task, harness_optimization, specifications, pacdesigner, scaffolding, overview_generator]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, specifications, pacdesigner, scaffolding, ove
 # TASK-201: Designer Specification Structure, Context Scaffolding & Overview Generation
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Backlog Work Package: [WP-6 in docs/engineering/backlogs/spec_process_introduction_backlog.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/backlogs/spec_process_introduction_backlog.md)
@@ -199,17 +199,43 @@ graph TD
 
 ## IV. Retrospective & Efficiency Analysis
 
-### 1. Execution Metrics
-- **Duration / Iterations:** 4 Work Packages executed iteratively with atomic Conventional Commits per WP.
-- **Friction Points:**
-  - `VALID_TYPES` in `tests/compliance/document/test_docs_frontmatter_compliance.py` did not previously recognise `type: specification`, causing frontmatter validation to fail until updated.
-  - CDE-TST-001 enforces tests for root `scripts/` to be located under `tests/scripts/` rather than `tests/functional/unit/scripts/`.
+### 1. Quantitative Metrics
+- **User Turns / Agent Steps:** 10 user turns / 307 agent steps
+- **Phases (Tools & Turns):** Prep: 59 tools (8 user turns) | Impl: 215 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 7 calls (before first code edit) | Prep Orient: 59 calls
+- **Total Tool Invocations:** 274
+- **Top Tools:** `run_command`: 118 (43.1%), `view_file`: 102 (37.2%), `replace_file_content`: 37 (13.5%), `write_to_file`: 10 (3.6%), `list_dir`: 6 (2.2%)
+- **Code Churn:** +1228 / -679 lines (Net: +549, Total: 1907 across 22 files)
+- **Read-to-Write Ratio:** 2.60 | **AST-to-View Ratio:** 0.06 | **Targeted Inspection Ratio:** 0.07
 
-### 2. Lessons Learned
-- Adding a new document category requires registering its type in the frontmatter compliance checker before scaffolding documents.
-- Generating Markdown overviews with embedded Mermaid graphs provides immediate visual clarity over modular specification dependencies across domains.
+### 2. File Inspection Hotspots & Friction Loops
+- **Inspection Hotspots (>=4 views):**
+  - `test_gameplay_view.py` (13 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py`
+  - `test_gameplay_view_camera.py` (8 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/views/test_gameplay_view_camera.py`
+  - `test_docs_frontmatter_compliance.py` (7 views): `c:/ieu/projects/pointAndClick/tests/compliance/document/test_docs_frontmatter_compliance.py`
+  - `TASK-201-designer-specification-structure-and-context-scaffolding.md` (6 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-201-designer-specification-structure-and-context-scaffolding.md`
+  - `test_spec_document_structure.py` (5 views): `c:/ieu/projects/pointAndClick/tests/compliance/document/test_spec_document_structure.py`
+  - `specification_guideline.md` (4 views): `c:/ieu/projects/pointAndClick/docs/engineering/guidelines/document/specification_guideline.md`
+  - `finalize_spec_session.py` (4 views): `c:/ieu/projects/pointAndClick/.agents/skills/finalize-spec-session/scripts/finalize_spec_session.py`
+  - `test_finalize_spec_session.py` (4 views): `c:/ieu/projects/pointAndClick/tests/skills/test_finalize_spec_session.py`
+- **Detected Friction Loops:** None detected.
 
----
+### 3. Detected Recurrences & Lessons Evaluated
+- 💡 Frequent file inspection (13x on 'test_gameplay_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'test_gameplay_view_camera.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (7x on 'test_docs_frontmatter_compliance.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'TASK-201-designer-specification-structure-and-context-scaffolding.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'test_spec_document_structure.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'specification_guideline.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'finalize_spec_session.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'test_finalize_spec_session.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Multiple failed commands detected (14 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (102 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
+
+### 4. Actionable Lessons Learned for Repository
+- None
+
 
 ## V. Post-Implementation & Archiving
 
