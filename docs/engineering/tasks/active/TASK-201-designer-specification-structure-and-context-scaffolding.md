@@ -138,7 +138,7 @@ graph TD
 - [x] **Template & Guideline**
   - [MODIFY] `.agents/skills/create-spec-doc/resources/spec_template.md`
   - [MODIFY] `docs/engineering/guidelines/document/specification_guideline.md`
-- [ ] **DSN Specification Documents**
+- [x] **DSN Specification Documents**
   - [NEW] `docs/product/specs/dsn/DSN-SHELL.md`
   - [NEW] `docs/product/specs/dsn/DSN-CANVAS.md`
   - [NEW] `docs/product/specs/dsn/DSN-COMMAND-UNDO.md`
@@ -164,6 +164,12 @@ graph TD
   - Updated `test_spec_support.py` to exclude `README.md` overview files from the spec files collection.
   - Added compliance check `DOC-SPC-004-C-01` in `test_spec_document_structure.py` to validate `related_specs` syntax and uppercase ContextIDs.
   - Verification: `pytest -m spec_compliance` passed (11/11 tests).
+- **WP2 Completed:**
+  - Scaffolding of all 7 Scene Designer specification files under `docs/product/specs/dsn/`: `DSN-SHELL`, `DSN-CANVAS`, `DSN-COMMAND-UNDO`, `DSN-INSPECTOR`, `DSN-HIERARCHY`, `DSN-PREVIEW-RUNNER`, and `DSN-PROJECT-IO`.
+  - Defined explicit `In Scope` and `Out of Scope` boundaries, `Narrative Story`, `E2E Use Cases` link (`UC-DSN-001`), and `Related Specifications` links across all 7 docs.
+  - Registered `type: specification` in frontmatter compliance rule.
+  - Computed and embedded valid 5-char SHA-256 hashes for all initial features and constraints.
+  - Verification: `pytest -m spec_compliance` passed cleanly (11/11 tests).
 
 ---
 

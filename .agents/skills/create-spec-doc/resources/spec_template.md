@@ -2,7 +2,9 @@
 id: SPEC-[CONTEXT_ID]
 context_id: [CONTEXT_ID]
 title: "[Specification Title]"
+type: specification
 status: DRAFT
+description: "[Concise 1-2 sentence description of the specification scope and purpose]"
 last_updated: YYYY-MM-DD
 tags: [specification, [domain_tag]]
 related_specs:

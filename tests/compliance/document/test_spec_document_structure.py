@@ -54,6 +54,12 @@ def test_spec_document_frontmatter() -> None:
             f"got: {frontmatter.get('context_id')}"
         )
         assert frontmatter.get("title"), f"Frontmatter 'title' is missing or empty in '{spec_file.name}'."
+        assert frontmatter.get("type") == "specification", (
+            f"Frontmatter 'type' in '{spec_file.name}' must be 'specification', got: {frontmatter.get('type')}"
+        )
+        assert frontmatter.get("description"), (
+            f"Frontmatter 'description' is missing or empty in '{spec_file.name}'."
+        )
         doc_status = frontmatter.get("status")
         assert doc_status in {"DRAFT", "ACTIVE", "DEPRECATED"}, (
             f"Frontmatter 'status' in '{spec_file.name}' must be DRAFT, ACTIVE, or DEPRECATED, got: '{doc_status}'"
