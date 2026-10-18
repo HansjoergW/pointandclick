@@ -148,11 +148,11 @@ graph TD
   - [NEW] `docs/product/specs/dsn/DSN-PROJECT-IO.md`
 
 #### Tooling & Tests
-- [ ] **Overview Generator Script**
+- [x] **Overview Generator Script**
   - [NEW] `scripts/generate_spec_overview.py`
   - [NEW] `docs/product/specs/README.md`
   - [NEW] `docs/product/specs/dsn/README.md`
-- [ ] **Tests**
+- [x] **Tests**
   - [NEW] `tests/functional/unit/scripts/test_generate_spec_overview.py`
   - [x] [MODIFY] `tests/compliance/document/test_spec_support.py`
   - [x] [MODIFY] `tests/compliance/document/test_spec_document_structure.py`
@@ -170,6 +170,10 @@ graph TD
   - Registered `type: specification` in frontmatter compliance rule.
   - Computed and embedded valid 5-char SHA-256 hashes for all initial features and constraints.
   - Verification: `pytest -m spec_compliance` passed cleanly (11/11 tests).
+- **WP3 Completed:**
+  - Implemented `scripts/generate_spec_overview.py` supporting Option B (root `specs/README.md` master index + multi-domain Mermaid diagram, and domain-specific `specs/<domain>/README.md` documents).
+  - Authored unit test suite `tests/functional/unit/scripts/test_generate_spec_overview.py` testing collection, graph construction, root and domain README generation, and idempotency.
+  - Verification: Targeted unit tests passed (5/5 tests in 0.25s), Ruff format and Pyright passed (0 errors), and `pytest -m spec_compliance` passed (11/11 tests).
 
 ---
 
