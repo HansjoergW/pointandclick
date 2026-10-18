@@ -165,11 +165,11 @@ Introduce deterministic specification content hashing and passive staleness dete
   - [x] [NEW] `tests/scripts/test_spec_hash.py`
   - [ ] [NEW] `tests/scripts/test_check_spec_drift.py`
 - [ ] **Compliance Tests**
-  - [NEW] `tests/compliance/document/test_spec_support.py`
-  - [NEW] `tests/compliance/document/test_spec_document_structure.py`
-  - [NEW] `tests/compliance/document/test_spec_feature_hashes.py`
-  - [NEW] `tests/compliance/document/test_spec_traceability.py`
-  - [DELETE] `tests/compliance/document/test_specification_documents.py`
+  - [x] [NEW] `tests/compliance/document/test_spec_support.py`
+  - [x] [NEW] `tests/compliance/document/test_spec_document_structure.py`
+  - [x] [NEW] `tests/compliance/document/test_spec_feature_hashes.py`
+  - [x] [NEW] `tests/compliance/document/test_spec_traceability.py`
+  - [x] [DELETE] `tests/compliance/document/test_specification_documents.py`
   - [x] [MODIFY] `tests/compliance/document/test_docs_frontmatter_compliance.py`
   - [x] [MODIFY] `tests/compliance/document/test_language_policy.py`
 
@@ -187,6 +187,7 @@ Introduce deterministic specification content hashing and passive staleness dete
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `scripts/spec_hash.py` with `normalize_spec_text` and `compute_spec_hash`. Added full unit tests in `tests/scripts/test_spec_hash.py` (4 passed in 0.37s). Updated `spec_template.md` and `docs/engineering/guidelines/document/specification_guideline.md` with Hash attribute and `DOC-SPC-002-C-05`. Pre-flight static check passed cleanly.
 - **WP2 Completed:** Registered `@pytest.mark.spec_compliance` in `pyproject.toml`. Decorated `test_docs_frontmatter_compliance.py`, `test_language_policy.py`, and `test_specification_documents.py`. Updated `finalize_spec_session.py` to use `poetry run pytest -m spec_compliance`. Verified with `pytest -m spec_compliance` (9 passed cleanly).
+- **WP3 Completed:** Decomposed monolithic `test_specification_documents.py` (256 LOC) into `test_spec_support.py` (~65 LOC), `test_spec_document_structure.py` (~55 LOC), `test_spec_feature_hashes.py` (~90 LOC, implementing `DOC-SPC-002-C-05` hash verification), and `test_spec_traceability.py` (~85 LOC). All 8 tests passed in 0.19s, and pre-flight static checks passed cleanly.
 
 ---
 
