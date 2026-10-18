@@ -14,6 +14,8 @@ from tests.support.paths import REPO_ROOT
 SPECS_DIR = REPO_ROOT / "docs" / "product" / "specs"
 ALLOWED_DOMAINS = {"dsn", "fw", "game"}
 VALID_STATUSES = {"DRAFT", "DEFINED", "IMPLEMENTED", "RETIRED"}
+
+pytestmark = pytest.mark.spec_compliance
 FEATURE_HEADER_PATTERN = re.compile(r"^###\s+(F-[A-Z0-9]+(?:-[A-Z0-9]+)*-(\d{3})):\s*(.+)$")
 CONSTRAINT_ROW_PATTERN = re.compile(
     r"^\|\s*`?(F-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}-C-(\d{3}))`?\s*\|\s*([^|]+)\|\s*`?([A-Z]+)`?\s*\|\s*`?(true|false)`?\s*\|"

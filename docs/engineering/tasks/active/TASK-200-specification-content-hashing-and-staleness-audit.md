@@ -157,7 +157,7 @@ Introduce deterministic specification content hashing and passive staleness dete
   - [NEW] `scripts/spec_hash.py`
 - [ ] **Component: Spec Drift Audit Script**
   - [NEW] `scripts/check_spec_drift.py`
-- [ ] **Component: Finalize Spec Session Script**
+- [x] **Component: Finalize Spec Session Script**
   - [MODIFY] `.agents/skills/finalize-spec-session/scripts/finalize_spec_session.py`
 
 #### Test Code Changes (New & Modified Tests)
@@ -170,11 +170,11 @@ Introduce deterministic specification content hashing and passive staleness dete
   - [NEW] `tests/compliance/document/test_spec_feature_hashes.py`
   - [NEW] `tests/compliance/document/test_spec_traceability.py`
   - [DELETE] `tests/compliance/document/test_specification_documents.py`
-  - [MODIFY] `tests/compliance/document/test_docs_frontmatter_compliance.py`
-  - [MODIFY] `tests/compliance/rules/test_language_policy.py`
+  - [x] [MODIFY] `tests/compliance/document/test_docs_frontmatter_compliance.py`
+  - [x] [MODIFY] `tests/compliance/document/test_language_policy.py`
 
 #### Documentation, Skills & Templates
-- [ ] [MODIFY] `pyproject.toml`
+- [x] [MODIFY] `pyproject.toml`
 - [x] [MODIFY] `.agents/skills/create-spec-doc/resources/spec_template.md`
 - [x] [MODIFY] `docs/engineering/guidelines/document/specification_guideline.md`
 - [ ] [MODIFY] `.agents/skills/create-task/SKILL.md`
@@ -186,6 +186,7 @@ Introduce deterministic specification content hashing and passive staleness dete
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `scripts/spec_hash.py` with `normalize_spec_text` and `compute_spec_hash`. Added full unit tests in `tests/scripts/test_spec_hash.py` (4 passed in 0.37s). Updated `spec_template.md` and `docs/engineering/guidelines/document/specification_guideline.md` with Hash attribute and `DOC-SPC-002-C-05`. Pre-flight static check passed cleanly.
+- **WP2 Completed:** Registered `@pytest.mark.spec_compliance` in `pyproject.toml`. Decorated `test_docs_frontmatter_compliance.py`, `test_language_policy.py`, and `test_specification_documents.py`. Updated `finalize_spec_session.py` to use `poetry run pytest -m spec_compliance`. Verified with `pytest -m spec_compliance` (9 passed cleanly).
 
 ---
 
