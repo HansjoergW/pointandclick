@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-18T05:40:54.097967+00:00",
+  "generated_at": "2026-10-18T08:16:10.257408+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -506,14 +506,16 @@
     "tests/compliance/document/test_spec_document_structure.py": {
       "summary": "Compliance tests for specification document location, naming, and frontmatter (DOC-SPC-001).",
       "category": "compliance",
-      "hash": "sha256:e2f0b7a40904f78b288886b89d3336fa823c26fa2d8014237bf9aaea1ec25a17",
+      "hash": "sha256:08264e2db594b387fe1670d6b4c10ad8cb194e6626846a435eca1afb5588dfd1",
       "compliance_rules": [
         "DOC-SPC-001-C-01",
-        "DOC-SPC-001-C-02"
+        "DOC-SPC-001-C-02",
+        "DOC-SPC-004-C-01"
       ],
       "test_cases": [
         "test_spec_document_frontmatter",
-        "test_spec_document_placement_and_naming"
+        "test_spec_document_placement_and_naming",
+        "test_spec_document_related_specs"
       ]
     },
     "tests/compliance/document/test_spec_feature_hashes.py": {
@@ -534,7 +536,7 @@
     "tests/compliance/document/test_spec_support.py": {
       "summary": "Shared helper functions and regular expressions for specification document compliance tests.",
       "category": "compliance",
-      "hash": "sha256:0a63422b1b920b03f4b9eff117377cdb1e55d5e268edc5c6374012e6a13c1b9c",
+      "hash": "sha256:0f1fc5302241e01435f7efb8bd72e8fcdea7e9a272decf456d7eb7a48a2657cf",
       "compliance_rules": [],
       "test_cases": []
     },

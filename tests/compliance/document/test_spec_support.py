@@ -27,10 +27,12 @@ REFERENCE_LINK_PATTERN = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 
 
 def collect_spec_files() -> list[Path]:
-    """Return all markdown files under docs/product/specs/ excluding .gitkeep."""
+    """Return all markdown files under docs/product/specs/ excluding .gitkeep and README.md overviews."""
     if not SPECS_DIR.is_dir():
         return []
-    return [p for p in SPECS_DIR.glob("**/*.md") if p.is_file() and p.name != ".gitkeep"]
+    return [
+        p for p in SPECS_DIR.glob("**/*.md") if p.is_file() and p.name != ".gitkeep" and p.name.lower() != "readme.md"
+    ]
 
 
 def extract_frontmatter(*, content: str) -> tuple[dict[str, Any], str]:

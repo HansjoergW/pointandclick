@@ -5,6 +5,8 @@ title: "[Specification Title]"
 status: DRAFT
 last_updated: YYYY-MM-DD
 tags: [specification, [domain_tag]]
+related_specs:
+  - SPEC-[OTHER_CONTEXT_ID]
 ---
 
 # SPEC-[CONTEXT_ID]: [Specification Title]
@@ -20,6 +22,12 @@ tags: [specification, [domain_tag]]
 > **As a** [role/component],
 > **I want to** [action/workflow],
 > **So that** [benefit/outcome].
+
+### E2E Use Cases
+- [Optional links to concrete E2E Use Cases in docs/product/usecases/, e.g. [UC-DSN-001](../../usecases/UC-DSN-001-*.md)]
+
+### Related Specifications
+- [SPEC-[OTHER_CONTEXT_ID]](./[OTHER_CONTEXT_ID].md) — [Concise note on dependency or interaction]
 
 ---
 
