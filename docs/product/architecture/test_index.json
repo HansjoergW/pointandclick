@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-17T04:59:14.740145+00:00",
+  "generated_at": "2026-10-18T05:40:54.097967+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -469,7 +469,7 @@
     "tests/compliance/document/test_docs_frontmatter_compliance.py": {
       "summary": "Compliance test for Markdown frontmatter standardization (DOC-GEN-002).",
       "category": "compliance",
-      "hash": "sha256:60d5e8271290bb068584468f5678445e7a62db1da3ec6f5fd94092579167db0e",
+      "hash": "sha256:a501748bfa9b09bd1cecf16774395adaa0797c0b8905e838af6a804784f15985",
       "compliance_rules": [
         "DOC-GEN-002-C-01",
         "DOC-TSK-002-C-01"
@@ -482,7 +482,7 @@
     "tests/compliance/document/test_language_policy.py": {
       "summary": "Compliance test enforcing English language policy across all documentation (DOC-GEN-003).",
       "category": "compliance",
-      "hash": "sha256:3333dd0a9ee5a1cfbe752a722272ebda43422e3b9afc2f17f53ca9648c3e918b",
+      "hash": "sha256:f4f74028f5d5ee6556ad24d1e1f81a38802de83256756c64cab36cfa3a6aa246",
       "compliance_rules": [
         "DOC-GEN-003-C-01",
         "DOC-GEN-003-C-02"
@@ -503,25 +503,52 @@
         "test_markdown_svg_rules"
       ]
     },
-    "tests/compliance/document/test_specification_documents.py": {
-      "summary": "Compliance tests for context-bounded specification documents (DOC-SPC-001, DOC-SPC-002, DOC-SPC-003).",
+    "tests/compliance/document/test_spec_document_structure.py": {
+      "summary": "Compliance tests for specification document location, naming, and frontmatter (DOC-SPC-001).",
       "category": "compliance",
-      "hash": "sha256:81fc007c009357aebb5a9339e28db7edd0e5c34e98fb5a4a548058a84e14feac",
+      "hash": "sha256:e2f0b7a40904f78b288886b89d3336fa823c26fa2d8014237bf9aaea1ec25a17",
       "compliance_rules": [
         "DOC-SPC-001-C-01",
-        "DOC-SPC-001-C-02",
+        "DOC-SPC-001-C-02"
+      ],
+      "test_cases": [
+        "test_spec_document_frontmatter",
+        "test_spec_document_placement_and_naming"
+      ]
+    },
+    "tests/compliance/document/test_spec_feature_hashes.py": {
+      "summary": "Compliance tests for feature hierarchy, statuses, and content hashing (DOC-SPC-002).",
+      "category": "compliance",
+      "hash": "sha256:beb7e0041e2932ffb127b8947b74074f8c56a04f9602f80c6571ab6206fede79",
+      "compliance_rules": [
         "DOC-SPC-002-C-01",
         "DOC-SPC-002-C-02",
+        "DOC-SPC-002-C-05"
+      ],
+      "test_cases": [
+        "test_spec_feature_and_constraint_hashes_match_content",
+        "test_spec_feature_and_constraint_hierarchy",
+        "test_spec_feature_and_constraint_statuses"
+      ]
+    },
+    "tests/compliance/document/test_spec_support.py": {
+      "summary": "Shared helper functions and regular expressions for specification document compliance tests.",
+      "category": "compliance",
+      "hash": "sha256:0a63422b1b920b03f4b9eff117377cdb1e55d5e268edc5c6374012e6a13c1b9c",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/compliance/document/test_spec_traceability.py": {
+      "summary": "Compliance tests for specification traceability and reference resolution (DOC-SPC-003).",
+      "category": "compliance",
+      "hash": "sha256:3d128f436c4f789b9e66c582cc7c94b6ffb9cdae6e7036acf615c153627e0127",
+      "compliance_rules": [
         "DOC-SPC-003-C-01",
         "DOC-SPC-003-C-02",
         "DOC-SPC-003-C-03"
       ],
       "test_cases": [
         "test_implemented_requires_tested_true",
-        "test_spec_document_frontmatter",
-        "test_spec_document_placement_and_naming",
-        "test_spec_feature_and_constraint_hierarchy",
-        "test_spec_feature_and_constraint_statuses",
         "test_spec_references_resolve",
         "test_tested_items_have_matching_pytest_markers"
       ]
@@ -2850,6 +2877,17 @@
         "test_validate_ink_knots_success_and_failure"
       ]
     },
+    "tests/scripts/test_check_spec_drift.py": {
+      "summary": "Unit tests for the specification drift audit tool (scripts/check_spec_drift.py).",
+      "category": "scripts",
+      "hash": "sha256:646095ea28b211322c563600ebe3516e57dd1f009669d3159689da3871993534",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_audit_spec_drift_detection",
+        "test_audit_spec_drift_no_drift",
+        "test_scan_specification_items"
+      ]
+    },
     "tests/scripts/test_loop_detector.py": {
       "summary": "Multi-tier unit tests for loop_detector.py hook and real-world log replay.",
       "category": "scripts",
@@ -2886,6 +2924,18 @@
         "test_extract_existing_learnings_with_custom_entries",
         "test_format_retrospective_section_clean",
         "test_format_retrospective_section_with_hotspots_and_learnings"
+      ]
+    },
+    "tests/scripts/test_spec_hash.py": {
+      "summary": "Unit tests for the specification text normalization and hashing utility (scripts/spec_hash.py).",
+      "category": "scripts",
+      "hash": "sha256:c4a682914eb60b02991def5a452185f76cd279fdc155dade332621d640a3a5f9",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_compute_spec_hash_different_texts_produce_different_hashes",
+        "test_compute_spec_hash_length_and_determinism",
+        "test_normalize_spec_text_lowercasing_and_whitespace",
+        "test_normalize_spec_text_removes_punctuation"
       ]
     },
     "tests/scripts/test_update_module_map.py": {
