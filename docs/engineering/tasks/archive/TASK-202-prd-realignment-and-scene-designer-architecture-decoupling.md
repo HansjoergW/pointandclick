@@ -2,7 +2,7 @@
 id: TASK-202
 title: prd-realignment-and-scene-designer-architecture-decoupling
 type: task
-status: IN_PROGRESS
+status: COMPLETED
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-202: Refactor docs/product/prd/scene-editor.md to focus strictly on stakeholder vision and product capabilities, decoupling internal PySide6 package trees to docs/product/architecture/subsystems/scene_designer.md."
 tags: [task, harness_optimization, prd, architecture, scene-editor, pacdesigner, decoupling]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, prd, architecture, scene-editor, pacdesigner,
 # TASK-202: PRD Realignment & Scene Designer Architecture Decoupling
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Backlog Work Package: [WP-7.1 in docs/engineering/backlogs/spec_process_introduction_backlog.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/backlogs/spec_process_introduction_backlog.md)
@@ -156,21 +156,34 @@ Realign `docs/product/prd/scene-editor.md` to strictly embody the Stakeholder / 
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** TBD
-- **Tool Distribution:** TBD
-- **Code Churn:** TBD
+- **User Turns / Agent Steps:** 9 user turns / 163 agent steps
+- **Phases (Tools & Turns):** Prep: 11 tools (1 user turns) | Impl: 133 tools (8 user turns)
+- **Orientation Overhead:** Impl Orient: 133 calls (before first code edit) | Prep Orient: 11 calls
+- **Total Tool Invocations:** 144
+- **Top Tools:** `run_command`: 47 (32.6%), `view_file`: 40 (27.8%), `manage_task`: 18 (12.5%), `replace_file_content`: 15 (10.4%), `list_dir`: 11 (7.6%)
+- **Code Churn:** +323 / -250 lines (Net: +73, Total: 573 across 5 files)
+- **Read-to-Write Ratio:** 4.40 | **AST-to-View Ratio:** 0.00 | **Targeted Inspection Ratio:** 0.00
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots (>=4 views):**
+  - `scene-editor.md` (7 views): `c:/ieu/projects/pointAndClick/docs/product/prd/scene-editor.md`
+  - `scene_designer.md` (6 views): `c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer.md`
+  - `spec_process_introduction_backlog.md` (4 views): `c:/ieu/projects/pointAndClick/docs/engineering/backlogs/spec_process_introduction_backlog.md`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Frequent file inspection (7x on 'scene-editor.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'scene_designer.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'spec_process_introduction_backlog.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (133 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (3 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (40 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Package Layout Tree Real-Time Verification:** When documenting subsystem package layouts or architecture trees, never copy from legacy PRDs or outdated planning notes without reconciling against the actual filesystem (`os.walk` / `Get-ChildItem`). In TASK-202, comparing the layout directly against `src/pacdesigner` ensured all new decomposed submodules (`canvas_command_dispatcher`, `scene_layer_manager`, `preview_actions_coordinator`, `commands`, `movement/`, `tools/`) were accurately documented.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-202-logs.zip` and place it in the same directory as this file.
