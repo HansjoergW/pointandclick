@@ -46,14 +46,99 @@ graph TD
 ```
 
 ### Key Subpackages:
-- **`pacdesigner.app`**: Application entry point, `MainWindow`, and dockable 3-panel UI layout manager.
+- **`pacdesigner.app`**: Application entry point, `MainWindow`, actions, and dockable 3-panel UI layout manager.
 - **`pacdesigner.state`**: `DocumentContext`, `SceneIO` (YAML/JSON serialization with flow sequences for coordinates), and dirty-state tracking.
 - **`pacdesigner.canvas`**: `SceneCanvasView` (interactive viewport with zoom/pan) and `SceneGraphicsScene` (visual display).
-- **`pacdesigner.canvas.items`**: Graphics items for walkboxes, hotspots, and draggable polygon vertex handles.
+- **`pacdesigner.canvas.items`**: Graphics items for walkboxes, hotspots, draggable polygon vertex handles, and visual trajectory gizmos (`pacdesigner.canvas.items.gizmos`).
 - **`pacdesigner.canvas.tools`**: Modular interaction modes implementing the `CanvasTool` protocol (`SelectTool`, `AddVertexTool`, `HotspotCreationTool`).
 - **`pacdesigner.hierarchy`**: QAbstractItemModel tree view representing layers, walkboxes, and hotspots.
 - **`pacdesigner.inspector`**: Tabbed and contextual attribute editors for selected scene entities.
 - **`pacdesigner.preview`**: Subprocess runner configuring and launching Arcade previews (`run_preview_window`).
+- **`pacdesigner.commands`**: `QUndoStack` Command pattern implementations for reversible vertex, property, and entity mutations.
+
+### Detailed Package Layout:
+
+```
+src/pacdesigner/
+├── __init__.py
+├── main.py                             # Application entry point (QApplication setup, theme, CLI args)
+├── app/                                # Main Window & Application Shell
+│   ├── __init__.py
+│   ├── layout_manager.py               # Docking & layout state persistence (QDockWidget / QSplitter)
+│   ├── main_window.py                  # QMainWindow hosting Tree, Canvas, Inspector, Menus
+│   └── preview_actions_coordinator.py  # Coordinates preview actions and run dialog dispatch
+├── canvas/                             # 2D Visual Scene Viewport (QGraphicsView & Scene Graph)
+│   ├── __init__.py
+│   ├── canvas_command_dispatcher.py    # Dispatches vertex and item drag commits to undo stack
+│   ├── scene_canvas_view.py            # Custom QGraphicsView (pan, zoom, coordinate mapping)
+│   ├── scene_drawing_manager.py        # Manages canvas drawing representations and visual items
+│   ├── scene_graphics_scene.py         # QGraphicsScene managing layers, backgrounds & items
+│   ├── scene_layer_manager.py          # Manages layer rendering, visibility, and depth sorting
+│   ├── items/                          # Visual QGraphicsItem representations
+│   │   ├── __init__.py
+│   │   ├── drawable_item.py            # Static/animated scene scenery & characters (textures, sprites)
+│   │   ├── hotspot_item.py             # Hotspot bounding polygon / rectangle item
+│   │   ├── walkbox_item.py             # Interactive Walkbox polygon & vertex draggable handles
+│   │   └── gizmos/                     # Spatial anchor and trajectory visual gizmos
+│   │       ├── __init__.py
+│   │       ├── ground_pivot_gizmo.py   # Ground Pivot ("Nullpunkt") anchor crosshair
+│   │       ├── obstacle_gizmo.py       # Blocking area footprint outline
+│   │       └── movement/               # Movement trajectory vector guides
+│   │           ├── __init__.py
+│   │           ├── default_spawn_gizmo.py # Fallback spawn position indicator
+│   │           ├── ellipse_gizmo.py    # Ellipse orbit guide, altitude stem & drift band
+│   │           ├── patrol_gizmo.py     # Connected waypoint line path with directional arrows
+│   │           ├── protocol.py         # MovementGizmo protocol definition
+│   │           └── registry.py         # Extensible MovementGizmoRegistry mapping controllers
+│   └── tools/                          # Modular Canvas Interaction Tools
+│       ├── __init__.py
+│       ├── base_tool.py                # CanvasTool protocol and BaseCanvasTool
+│       ├── hotspot_creation_tool.py    # Interactive polygon creator for hotspots
+│       ├── select_tool.py              # Item selection, vertex dragging, viewport pan
+│       ├── tool_manager.py             # Active canvas tool state coordinator
+│       └── vertex_tool.py              # Vertex addition and edge manipulation
+├── commands/                           # Reversible Command History (QUndoCommand)
+│   ├── __init__.py
+│   ├── base_command.py                 # BaseCommand bound to DocumentContext
+│   ├── drawing_commands.py             # Reversible static/stationary drawing mutations
+│   ├── hotspot_commands.py             # Hotspot property, add, remove commands
+│   ├── movement_commands.py            # Movement parameter and waypoint modifications
+│   └── vertex_commands.py              # Vertex move and polygon translation commands
+├── hierarchy/                          # Scene Component Tree (QTreeView & Models)
+│   ├── __init__.py
+│   ├── scene_tree_model.py             # QAbstractItemModel mapping scene entities
+│   └── scene_tree_view.py              # QTreeView with filtering & context menus
+├── inspector/                          # Dynamic Property Inspector (Right Panel)
+│   ├── __init__.py
+│   ├── drawing_inspector.py            # Dedicated inspector for static/stationary drawables
+│   ├── hotspot_inspector.py            # Dedicated inspector for hotspot actions, target, cursor
+│   ├── inspector_panel.py              # Main container hosting dynamic forms based on selection
+│   ├── polygon_adapters.py             # Polygon adapters bridging models to Qt forms
+│   ├── polygon_detail_widget.py        # Coordinate table detail editor for vertices
+│   ├── walkbox_inspector.py            # Dedicated editor for walkbox vertices & properties
+│   └── movement/                       # Movement trajectory attribute sections
+│       ├── __init__.py
+│       ├── ellipse_section.py          # Ellipse center, radii, and drift editors
+│       ├── patrol_section.py           # Waypoints table and loop/pingpong options
+│       └── registry.py                 # Movement inspector section registry
+├── preview/                            # In-Engine Game Simulation Launcher
+│   ├── __init__.py
+│   ├── models.py                       # Preview configuration data models
+│   ├── run_dialog.py                   # Modal dialog for preview and state injection setup
+│   ├── state_builder.py                # Builds temporary save state payloads for launch
+│   ├── subprocess_runner.py            # Spawns game preview child process (F5)
+│   └── variable_extractor.py           # Extracts Ink narrative variables and inventory
+└── state/                              # In-Memory Document State, IO & History
+    ├── __init__.py
+    ├── document_context.py             # Active Scene document, dirty flags, selection model
+    ├── project_resolver.py             # Project root and asset path discovery
+    └── scene_io.py                     # Load/Save YAML/JSON using pacframework Pydantic schemas
+```
+
+### Architectural Dependency Rules:
+1. **One-Way Core Framework Dependency:** `pacdesigner` may import canonical data models, schemas, and serialization utilities from `pacframework.core.scene.models`.
+2. **Strict Prohibition of Reverse Imports (`DES-ARC-001`):** `pacframework` and `demo_game` must NEVER import anything from `pacdesigner`. Automatically enforced by `tests/compliance/architecture/test_designer_layer_isolation.py`.
+3. **Headless & Tool Isolation:** `PySide6` dependencies are strictly confined to the tooling group in `pyproject.toml` and never leak into engine runtime distributions or headless testing.
 
 ---
 

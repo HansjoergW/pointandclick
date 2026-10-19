@@ -78,63 +78,19 @@ graph TD
 
 ---
 
-## Target Package Architecture (`src/pacdesigner/`)
+## User Personas & Core Workflows
 
-The authoring suite lives in a new top-level package **`pacdesigner`**, completely decoupled from `pacframework`'s runtime display loop:
+The Scene Editor targets two primary user profiles:
 
-```
-src/pacdesigner/
-├── __init__.py
-├── main.py                     # Application entry point (QApplication setup, theme, CLI args)
-├── app/                        # Main Window & Application Shell
-│   ├── __init__.py
-│   ├── main_window.py          # QMainWindow hosting Tree, Canvas, Inspector, Menus
-│   ├── actions.py              # Global actions (Save, Undo, Redo, Run Preview F5)
-│   └── layout_manager.py       # Docking & layout state persistence (QDockWidget / QSplitter)
-├── canvas/                     # 2D Visual Scene Viewport (QGraphicsView & Scene Graph)
-│   ├── __init__.py
-│   ├── scene_canvas_view.py    # Custom QGraphicsView (pan, zoom, coordinate mapping)
-│   ├── scene_graphics_scene.py # QGraphicsScene managing layers, backgrounds & items
-│   ├── items/                  # Visual QGraphicsItem representations
-│   │   ├── __init__.py
-│   │   ├── walkbox_item.py     # Interactive Walkbox polygon & vertex draggable handles
-│   │   ├── hotspot_item.py     # Hotspot bounding polygon / rectangle item
-│   │   ├── entrance_item.py    # Entrance marker with direction arrow
-│   │   ├── waypoint_item.py    # Waypoint node & path connector
-│   │   ├── drawable_item.py    # Static/animated scene scenery & characters (textures, sprites)
-│   │   └── gizmos/             # Movement and spatial anchor visual gizmos
-│   │       ├── __init__.py
-│   │       ├── base_gizmo.py   # Base gizmo and Ground Pivot / Blocking Area markers
-│   │       ├── registry.py     # Movement Gizmo Registry (mapping movement types to gizmos)
-│   │       ├── ellipse_gizmo.py# Ellipse orbit guide, altitude stem & drift band
-│   │       └── patrol_gizmo.py # Patrol waypoint lines and directional arrows
-│   └── overlays/               # Visual grid, guide lines & visibility toggles
-│       ├── __init__.py
-│       └── grid_overlay.py
-├── hierarchy/                  # Scene Component Tree (QTreeView & Models)
-│   ├── __init__.py
-│   ├── scene_tree_view.py      # QTreeView with filtering & context menus
-│   └── scene_tree_model.py     # QAbstractItemModel mapping scene entities
-├── inspector/                  # Dynamic Property Inspector (Right Panel)
-│   ├── __init__.py
-│   ├── inspector_panel.py      # Main container hosting dynamic forms based on selection
-│   ├── walkbox_inspector.py    # Dedicated editor for walkbox vertices & properties
-│   ├── hotspot_inspector.py    # Dedicated editor for hotspot actions, target, cursor
-│   └── widgets/                # Reusable form widgets (coordinate spinner, color picker, etc.)
-├── state/                      # In-Memory Document State, IO & History
-│   ├── __init__.py
-│   ├── document_context.py     # Active Scene document, dirty flags, selection model
-│   ├── scene_io.py             # Load/Save YAML/JSON using pacframework Pydantic schemas
-│   └── undo_stack.py           # QUndoStack and QUndoCommand wrappers
-└── preview/                    # In-Engine Game Simulation Launcher
-    ├── __init__.py
-    └── subprocess_runner.py    # Spawns game preview child process (F5) with state injection
-```
+1. **Scene Artist & World Designer:**
+   - Wants an intuitive visual canvas to import scene illustrations, arrange background/foreground parallax layers, inspect ground pivot anchors, and verify visual blocking footprints without touching code or numeric YAML files.
+2. **Technical Quest & Puzzle Author:**
+   - Wants to draw precise walkbox pathfinding boundaries, position interactive hotspots, calibrate trajectory waypoints, test initial inventory states, and validate scene behavior via 1-click preview execution.
 
-### Architectural Dependency Rules:
-1. **One-Way Dependency:** `pacdesigner` may import canonical data models, schemas, and serialization utilities from `pacframework.core.scene.models`.
-2. **No Reverse Imports:** `pacframework` must NEVER import anything from `pacdesigner`.
-3. **Legacy Isolation:** `pacdesigner` is completely independent of `src/pacframework/editor/`, allowing safe side-by-side execution until Phase 4 removal.
+### Architectural Foundation & Specification Alignment
+To maintain clean separation between product requirements, system architecture, and atomic specifications:
+- **Architectural Blueprints & Package Organization:** Documented in [Subsystem: Scene Designer (`scene_designer.md`)](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer.md) and [ADR-009](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/adr/ADR-009-scene-editor-pyside6-architecture.md).
+- **Atomic Functional Specifications:** Formalized as context-bounded specifications under [`docs/product/specs/dsn/`](file:///c:/ieu/projects/pointAndClick/docs/product/specs/dsn/) (`DSN-SHELL`, `DSN-CANVAS`, `DSN-COMMAND-UNDO`, `DSN-INSPECTOR`, `DSN-HIERARCHY`, `DSN-PREVIEW-RUNNER`, `DSN-PROJECT-IO`).
 
 ---
 

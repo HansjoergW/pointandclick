@@ -242,10 +242,10 @@ This backlog coordinates the introduction of the context-bounded **Specification
    - [x] Update `finalize_spec_session.py` to run targeted `pytest -m spec_compliance` (<2s QA gate).
    - [x] Create `scripts/check_spec_drift.py` to detect differences between spec hashes and test marker hashes.
    - [x] Integrate drift check into `create-task` and `review-task` skills with interactive user question.
-6. [ ] **WP-6 (Designer Context Boundaries & Specification Scaffolding):**
-   - [ ] Refine `spec_template.md` and `specification_guideline.md` to include `related_specs` frontmatter/context and boundary demarcation.
-   - [ ] Define the relation/integration model between E2E Use Cases (`docs/product/usecases/`) and Specifications.
-   - [ ] Scaffold the 7 Scene Designer specification files under `docs/product/specs/dsn/` with clean frontmatter, scopes, out-of-scope boundaries, and mutual links:
+6. [x] **WP-6 (Designer Context Boundaries & Specification Scaffolding):**
+   - [x] Refine `spec_template.md` and `specification_guideline.md` to include `related_specs` frontmatter/context and boundary demarcation (`In Scope`, `Out of Scope`).
+   - [x] Define the relation/integration model between E2E Use Cases (`docs/product/usecases/`) and Specifications (DSL-driven workflow tests vs. atomic feature/constraint contracts).
+   - [x] Scaffold the 7 Scene Designer specification files under `docs/product/specs/dsn/` with clean frontmatter, scopes, out-of-scope boundaries, and mutual links:
      - `DSN-SHELL.md`
      - `DSN-CANVAS.md`
      - `DSN-COMMAND-UNDO.md`
@@ -253,11 +253,37 @@ This backlog coordinates the introduction of the context-bounded **Specification
      - `DSN-HIERARCHY.md`
      - `DSN-PREVIEW-RUNNER.md`
      - `DSN-PROJECT-IO.md`
-   - [ ] Implement `scripts/generate_spec_overview.py` to generate `docs/product/specs/README.md` and domain overviews (e.g. `docs/product/specs/dsn/README.md`) with Mermaid diagrams.
-7. [ ] **WP-7 (Designer Feature & Constraint Migration):**
-   - [ ] Migrate `REQ-DSN1` through `REQ-DSN4` into the scaffolded DSN specs with computed hashes.
-   - [ ] Annotate existing tests with `@pytest.mark.feature(..., hash=...)` and `@pytest.mark.constraint(..., hash=...)`.
-   - [ ] Deprecate migrated `REQ-DSN*` files.
+   - [x] Implement `scripts/generate_spec_overview.py` to generate `docs/product/specs/README.md` and domain overviews (e.g. `docs/product/specs/dsn/README.md`) with Mermaid diagrams.
+7. [ ] **WP-7 (Scene Designer Specification Migration & PRD Realignment):**
+   - [ ] **7.1: PRD Realignment & Architecture Decoupling:**
+     - Refactor `docs/product/prd/scene-editor.md` to strictly represent the Stakeholder / User / Product Manager perspective (Vision, user personas, high-level capabilities, value roadmap).
+     - Remove low-level code implementation details (e.g. concrete PySide6 package trees like `src/pacdesigner/app`, class lists, internal dispatch plumbing).
+     - Cross-reference `docs/product/architecture/subsystems/scene_designer.md` and `ADR-009` as the authoritative architectural blueprints.
+     - Validate that `scene_designer.md` comprehensively documents all current architectural patterns (7 subpackages, Qt signals, `DocumentContext`, `QUndoStack`, coordinate inversion, and canvas tool architecture).
+   - [ ] **7.2: Specification Migration Group A — Shell & Project I/O (`DSN-SHELL`, `DSN-PROJECT-IO`, `DSN-PREVIEW-RUNNER`):**
+     - Migrate Phase 1 & 2 requirements from `REQ-DSN1` (Window Layout, Toolbar, Scene Selector) and `REQ-DSN2` (Subprocess Preview Launcher, Play Button, Temp Overrides).
+     - Map existing capabilities to `IMPLEMENTED` features (`F-*`) and constraints (`*-C-*`) with calculated content hashes.
+     - Map planned capabilities (e.g. recent files menu, state injection presets) to `DEFINED` features/constraints (`tested: false`).
+     - Link related E2E use cases and ADRs in the `Context` and `References` sections.
+     - Validate via `poetry run pytest -m spec_compliance` and update spec overview.
+   - [ ] **7.3: Specification Migration Group B — Canvas & Command History (`DSN-CANVAS`, `DSN-COMMAND-UNDO`):**
+     - Migrate Phase 1 & 3 requirements from `REQ-DSN1` (Walkbox / Hotspot manipulation, 1:1 inverted coordinate mapping, zoom/pan navigation) and `REQ-DSN3` (`QUndoStack`, atomic batching, static/stationary drawables, trajectory gizmos).
+     - Incorporate upcoming planned requirements from `notes.txt` and `TASK-198` (3-tier guide visibility modes: off / neutral / editable, multi-walkbox visual aids) as `DEFINED` features/constraints (`tested: false`).
+     - Map existing tested behavior to `IMPLEMENTED` features/constraints (`tested: true`) with calculated content hashes.
+     - Link `UC-DSN-001` (multi-vertex drag undo) in `DSN-COMMAND-UNDO.md` context references.
+     - Validate via `poetry run pytest -m spec_compliance` and update spec overview.
+   - [ ] **7.4: Specification Migration Group C — Hierarchy & Property Inspectors (`DSN-HIERARCHY`, `DSN-INSPECTOR`):**
+     - Migrate requirements from `REQ-DSN1` (SceneTreeModel, QTreeView, selection synchronization) and `REQ-DSN3` (Drawing inspector, Hotspot inspector, Walkbox inspector, Movement gizmo properties, two-tier input spinners).
+     - Map planned capabilities (e.g. tree drag-and-drop reordering, polygon vertex detail table editing) to `DEFINED` features/constraints (`tested: false`).
+     - Map established behavior to `IMPLEMENTED` features/constraints (`tested: true`) with calculated content hashes.
+     - Validate via `poetry run pytest -m spec_compliance` and update spec overview.
+   - [ ] **7.5: Retroactive Test Traceability Marking:**
+     - Audit existing unit, functional, and E2E tests under `tests/functional/pacdesigner/` and `tests/functional/e2e/pacdesigner/`.
+     - Decorate test functions with `@pytest.mark.feature(..., hash=...)` and `@pytest.mark.constraint(..., hash=...)`.
+     - Execute compliance rule `test_tested_items_have_matching_pytest_markers` to verify that 100% of items marked `tested: true` have matching verified test markers.
+   - [ ] **7.6: Legacy Requirement Deprecation:**
+     - Update `docs/product/requirements/REQ-DSN1-scene-designer-phase1.md` through `REQ-DSN4-scene-designer-phase4.md` status to `DEPRECATED`.
+     - Add deprecation notices pointing directly to the corresponding context specifications under `docs/product/specs/dsn/`.
 8. [ ] **WP-8 (ASE Specification User Guide & How-To):**
    - [ ] Provision dedicated `docs/ase/` guide directory for ASE methodology workflows and user manuals.
    - [ ] Author comprehensive user guideline (`docs/ase/spec_session_workflow_guide.md`) detailing:
