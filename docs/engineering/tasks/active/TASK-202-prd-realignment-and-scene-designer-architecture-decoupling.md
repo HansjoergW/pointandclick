@@ -113,16 +113,42 @@ Realign `docs/product/prd/scene-editor.md` to strictly embody the Stakeholder / 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Document Compliance:** `poetry run pytest tests/compliance/document/`
-- [ ] **Preflight QA Check:** `poetry run python run_qa.py --preflight`
+- [x] **Document Compliance:** `poetry run pytest tests/compliance/document/` (18 passed in 6.90s)
+- [x] **Full QA Check & Static Analysis:** `poetry run python run_qa.py` (All checks passed in 136.62s)
 
 ### 2. Compliance Check
-- [ ] Frontmatter and markdown formatting conform to project standards.
-- [ ] Zero code/runtime regressions.
+- [x] Frontmatter and markdown formatting conform to project standards.
+- [x] Zero code/runtime regressions across all framework and demo game suites.
+- [x] 100% pass across Ruff, Pyright, and pytest suites.
 
 ### 3. Test & Verification Output
-```bash
-# Output of successful validation
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (136.62s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
