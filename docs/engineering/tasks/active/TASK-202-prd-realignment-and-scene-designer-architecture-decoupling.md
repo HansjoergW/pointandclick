@@ -98,7 +98,7 @@ Realign `docs/product/prd/scene-editor.md` to strictly embody the Stakeholder / 
 #### Documentation Changes
 - [x] **PRD Realignment**
   - [MODIFY] `docs/product/prd/scene-editor.md`
-- [ ] **Architecture Subsystem Update**
+- [x] **Architecture Subsystem Update**
   - [MODIFY] `docs/product/architecture/subsystems/scene_designer.md`
 
 #### Test Code Changes
@@ -106,6 +106,7 @@ Realign `docs/product/prd/scene-editor.md` to strictly embody the Stakeholder / 
 
 ### 3. Execution Log / Notes
 - **WP1 Complete:** Refactored `docs/product/prd/scene-editor.md`. Removed low-level code package tree (`src/pacdesigner/app`, `src/pacdesigner/canvas`, etc.) and internal class references. Added explicit "User Personas & Core Workflows" section (Scene Artist & World Designer, Technical Quest & Puzzle Author) and linked directly to `scene_designer.md` and `docs/product/specs/dsn/`. Verified with `pytest tests/compliance/document/test_docs_frontmatter_compliance.py` and preflight checks.
+- **WP2 Complete:** Updated `docs/product/architecture/subsystems/scene_designer.md`. Added `pacdesigner.commands` to subpackage list, embedded the detailed canonical package layout tree (`src/pacdesigner/`), and documented the architectural dependency rules (one-way framework dependency, zero reverse imports, tooling package isolation). Passed document compliance and preflight static checks.
 
 ---
 
