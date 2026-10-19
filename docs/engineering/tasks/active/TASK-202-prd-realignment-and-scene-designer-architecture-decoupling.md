@@ -2,7 +2,7 @@
 id: TASK-202
 title: prd-realignment-and-scene-designer-architecture-decoupling
 type: task
-status: UNDER_REVIEW
+status: IN_PROGRESS
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-202: Refactor docs/product/prd/scene-editor.md to focus strictly on stakeholder vision and product capabilities, decoupling internal PySide6 package trees to docs/product/architecture/subsystems/scene_designer.md."
 tags: [task, harness_optimization, prd, architecture, scene-editor, pacdesigner, decoupling]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, prd, architecture, scene-editor, pacdesigner,
 # TASK-202: PRD Realignment & Scene Designer Architecture Decoupling
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Backlog Work Package: [WP-7.1 in docs/engineering/backlogs/spec_process_introduction_backlog.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/backlogs/spec_process_introduction_backlog.md)
@@ -21,7 +21,7 @@ tags: [task, harness_optimization, prd, architecture, scene-editor, pacdesigner,
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `25c359d2-403f-4f25-852c-cfad9dc478ec`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `25c359d2-403f-4f25-852c-cfad9dc478ec`
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** [TASK-202-thoughts.md](../../../scratch/TASK-202-thoughts.md)
   - **Execution Logs Archive:**
@@ -96,7 +96,7 @@ Realign `docs/product/prd/scene-editor.md` to strictly embody the Stakeholder / 
 ### 2. Implementation Checklist & Files Changed
 
 #### Documentation Changes
-- [ ] **PRD Realignment**
+- [x] **PRD Realignment**
   - [MODIFY] `docs/product/prd/scene-editor.md`
 - [ ] **Architecture Subsystem Update**
   - [MODIFY] `docs/product/architecture/subsystems/scene_designer.md`
@@ -105,7 +105,7 @@ Realign `docs/product/prd/scene-editor.md` to strictly embody the Stakeholder / 
 - None (Documentation refactoring validated via compliance tests).
 
 ### 3. Execution Log / Notes
-*(To be populated during task execution)*
+- **WP1 Complete:** Refactored `docs/product/prd/scene-editor.md`. Removed low-level code package tree (`src/pacdesigner/app`, `src/pacdesigner/canvas`, etc.) and internal class references. Added explicit "User Personas & Core Workflows" section (Scene Artist & World Designer, Technical Quest & Puzzle Author) and linked directly to `scene_designer.md` and `docs/product/specs/dsn/`. Verified with `pytest tests/compliance/document/test_docs_frontmatter_compliance.py` and preflight checks.
 
 ---
 
