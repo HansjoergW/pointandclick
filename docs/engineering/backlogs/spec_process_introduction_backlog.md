@@ -260,13 +260,13 @@ This backlog coordinates the introduction of the context-bounded **Specification
      - Remove low-level code implementation details (e.g. concrete PySide6 package trees like `src/pacdesigner/app`, class lists, internal dispatch plumbing).
      - Cross-reference `docs/product/architecture/subsystems/scene_designer.md` and `ADR-009` as the authoritative architectural blueprints.
      - Validate that `scene_designer.md` comprehensively documents all current architectural patterns (7 subpackages, Qt signals, `DocumentContext`, `QUndoStack`, coordinate inversion, and canvas tool architecture).
-   - [x] **7.2: Specification Migration Group A — Shell & Project I/O (Completed in SPEC-SESSION-001) (`DSN-SHELL`, `DSN-PROJECT-IO`, `DSN-PREVIEW-RUNNER`):**
-     - Migrate Phase 1 & 2 requirements from `REQ-DSN1` (Window Layout, Toolbar, Scene Selector) and `REQ-DSN2` (Subprocess Preview Launcher, Play Button, Temp Overrides).
-     - Map existing capabilities to `IMPLEMENTED` features (`F-*`) and constraints (`*-C-*`) with calculated content hashes.
-     - Map planned capabilities (e.g. recent files menu, state injection presets) to `DEFINED` features/constraints (`tested: false`).
-     - Link related E2E use cases and ADRs in the `Context` and `References` sections.
-     - Validate via `poetry run pytest -m spec_compliance` and update spec overview.
-   - [ ] **7.3: Specification Migration Group B — Canvas & Command History (`DSN-CANVAS`, `DSN-COMMAND-UNDO`):**
+   - [x] **7.2: Specification Migration Group A — Shell & Project I/O (Completed in SPEC-SESSION-001) (DSN-SHELL, DSN-PROJECT-IO, DSN-PREVIEW-RUNNER):**
+     - [x] Migrate Phase 1 & 2 requirements from `REQ-DSN1` (Window Layout, Toolbar, Scene Selector) and `REQ-DSN2` (Subprocess Preview Launcher, Play Button, Temp Overrides).
+     - [x] Map existing capabilities to `IMPLEMENTED` features (`F-*`) and constraints (`*-C-*`) with calculated content hashes.
+     - [x] Map planned capabilities (e.g. recent files menu, state injection presets) to `DEFINED` features/constraints (`tested: false`).
+     - [x] Link related E2E use cases and ADRs in the `Context` and `References` sections.
+     - [x] Validate via `poetry run pytest -m spec_compliance` and update spec overview.
+   - [ ] **7.3: Specification Migration Group B — Canvas & Command History (DSN-CANVAS, DSN-COMMAND-UNDO):**
      - Migrate Phase 1 & 3 requirements from `REQ-DSN1` (Walkbox / Hotspot manipulation, 1:1 inverted coordinate mapping, zoom/pan navigation) and `REQ-DSN3` (`QUndoStack`, atomic batching, static/stationary drawables, trajectory gizmos).
      - Incorporate upcoming planned requirements from `notes.txt` and `TASK-198` (3-tier guide visibility modes: off / neutral / editable, multi-walkbox visual aids) as `DEFINED` features/constraints (`tested: false`).
      - Map existing tested behavior to `IMPLEMENTED` features/constraints (`tested: true`) with calculated content hashes.

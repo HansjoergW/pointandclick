@@ -5,7 +5,6 @@ next steps:
 
 - Featureübersicht
 
-
 macht es eventuell probleme, dass die hilfslinien vor dem vordergrund liegen?
  -> wäre es einfacher, wenn der user einfach den FG deaktiveren müsste um alles zu sehen?
  -> FG Default ist deaktiviert.
@@ -16,6 +15,11 @@ besser. und nur das effektiv selektierte objekt ist editierbar.
  -> eingeschaltet -> feine Hilfslinien (neutral) sind sichtbar (neben dem Objekt selbst)
  -> editierbar -> objekt mit Hilflinien sind editierbar
 
+
+Inneffiziente Compliance Tests
+- wenn z.B.Frontmatter fehlschlägt, wird der ganze Frontmatter Test Code gelesen.
+  Eigentlich sollte die Fehlermeldung klare Anweisung geben, damit das nicht notwendig ist.
+  
 
 Sonst:
 
