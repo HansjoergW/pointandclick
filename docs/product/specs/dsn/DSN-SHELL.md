@@ -3,9 +3,9 @@ id: SPEC-DSN-SHELL
 context_id: DSN-SHELL
 title: "Scene Designer Application Shell, Window Layout, and Action Dispatch"
 type: specification
-status: DRAFT
+status: ACTIVE
 description: "Application window shell, dockable workspace layout management, menu bar hierarchy, toolbar action dispatch, and status bar coordinate feedback."
-last_updated: 2026-10-18
+last_updated: 2026-10-19
 tags: [specification, designer, shell, window, actions]
 related_specs:
   - SPEC-DSN-CANVAS
@@ -45,22 +45,51 @@ related_specs:
 ## Features
 
 ### F-DSN-SHELL-001: Application Window and Dockable Workspace Layout
-- **Status:** DRAFT
+- **Status:** DEFINED
 - **Tested:** false
 - **Hash:** `b513c`
-- **References:** [Ref: Shell Layout](#ref-shell-layout)
+- **References:** [Ref: Shell Architecture](#ref-shell-architecture)
 
 Provides the primary PySide6 application window containing a menu bar, customizable dock widgets for hierarchy and inspector panels, a central scene canvas, and a status bar displaying current tool and coordinate feedback.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-SHELL-001-C-001` | Dock widgets must support dock, undock, and tabbed docking states without losing panel state. | `DRAFT` | `false` | `d6224` |
-| `F-DSN-SHELL-001-C-002` | Status bar coordinates must update dynamically as the cursor moves across the central canvas. | `DRAFT` | `false` | `f259e` |
+| `F-DSN-SHELL-001-C-001` | Dock widgets must support dock, undock, and tabbed docking states without losing panel state. | `DEFINED` | `false` | `d6224` |
+| `F-DSN-SHELL-001-C-002` | Status bar coordinates must update dynamically as the cursor moves across the central canvas. | `DEFINED` | `false` | `f259e` |
+
+### F-DSN-SHELL-002: Menu Bar Hierarchy and Action Dispatch
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `804b5`
+- **References:** [Ref: Shell Architecture](#ref-shell-architecture)
+
+Provides a structured top menu bar (File, Edit, View, Run, Help) coordinating actions across editor subsystems and binding standard accelerator key sequences.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-SHELL-002-C-001` | Menu actions bind to standard accelerator keyboard shortcuts for rapid navigation. | `DEFINED` | `false` | `78cf8` |
+| `F-DSN-SHELL-002-C-002` | Actions disable gracefully when no active scene or project is loaded. | `DEFINED` | `false` | `4417e` |
+
+### F-DSN-SHELL-003: Main Toolbar and Quick Actions
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `e65ab`
+- **References:** [Ref: Shell Architecture](#ref-shell-architecture)
+
+Main application toolbar provides quick-access buttons for project opening, scene selection via dropdown combobox, saving, and canvas zoom controls.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-SHELL-003-C-001` | Toolbar scene combobox automatically populates with all detected scenes in the active project. | `DEFINED` | `false` | `6cf06` |
+| `F-DSN-SHELL-003-C-002` | Selecting a scene from the toolbar combobox loads that scene immediately into the workspace. | `DEFINED` | `false` | `464b7` |
 
 ---
 
 ## References
 
-### Ref: Shell Layout
-- Architecture reference: `src/pacdesigner/app/main_window.py` and `src/pacdesigner/app/layout_manager.py`.
+### Ref: Shell Architecture
+- Architecture reference: `src/pacdesigner/app/` (`main_window.py`, `layout_manager.py`, `preview_actions_coordinator.py`).
+- Design Record: [ADR-009: Standalone PySide6 Scene Editor Architecture](../../architecture/adr/ADR-009-scene-editor-pyside6-architecture.md).

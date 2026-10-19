@@ -180,18 +180,21 @@ def main() -> None:
 
     # Regenerate specification catalog overviews and dependency diagrams
     print("🗺️ Regenerating specification overviews (generate_spec_overview.py)...")
-    run_cmd(["poetry", "run", "python", "scripts/generate_spec_overview.py"])
+    run_cmd(cmd_args=["poetry", "run", "python", "scripts/generate_spec_overview.py"])
 
     # Git stage and commit
     stage_targets = [str(dest_file)]
     if zip_dest.exists():
         stage_targets.append(str(zip_dest))
     specs_root = Path.cwd() / "docs" / "product" / "specs"
-    for readme in specs_root.glob("**/README.md"):
-        stage_targets.append(str(readme))
+    for spec_md in specs_root.glob("**/*.md"):
+        stage_targets.append(str(spec_md))
+    backlog_path = Path.cwd() / "docs" / "engineering" / "backlogs" / "spec_process_introduction_backlog.md"
+    if backlog_path.exists():
+        stage_targets.append(str(backlog_path))
 
-    run_cmd(["git", "add", *stage_targets])
-    run_cmd(["git", "commit", "-m", f"docs(specs): archive {session_file.stem} and update spec overviews"])
+    run_cmd(cmd_args=["git", "add", *stage_targets])
+    run_cmd(cmd_args=["git", "commit", "-m", f"docs(specs): archive {session_file.stem} and update specifications"])
     print(f"✅ Committed archive and spec overviews for {session_file.stem}")
 
     if not args.no_push:

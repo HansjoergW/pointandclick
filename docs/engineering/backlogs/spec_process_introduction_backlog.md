@@ -255,12 +255,12 @@ This backlog coordinates the introduction of the context-bounded **Specification
      - `DSN-PROJECT-IO.md`
    - [x] Implement `scripts/generate_spec_overview.py` to generate `docs/product/specs/README.md` and domain overviews (e.g. `docs/product/specs/dsn/README.md`) with Mermaid diagrams.
 7. [ ] **WP-7 (Scene Designer Specification Migration & PRD Realignment):**
-   - [ ] **7.1: PRD Realignment & Architecture Decoupling:**
+   - [x] **7.1: PRD Realignment & Architecture Decoupling (Completed in TASK-202):**
      - Refactor `docs/product/prd/scene-editor.md` to strictly represent the Stakeholder / User / Product Manager perspective (Vision, user personas, high-level capabilities, value roadmap).
      - Remove low-level code implementation details (e.g. concrete PySide6 package trees like `src/pacdesigner/app`, class lists, internal dispatch plumbing).
      - Cross-reference `docs/product/architecture/subsystems/scene_designer.md` and `ADR-009` as the authoritative architectural blueprints.
      - Validate that `scene_designer.md` comprehensively documents all current architectural patterns (7 subpackages, Qt signals, `DocumentContext`, `QUndoStack`, coordinate inversion, and canvas tool architecture).
-   - [ ] **7.2: Specification Migration Group A — Shell & Project I/O (`DSN-SHELL`, `DSN-PROJECT-IO`, `DSN-PREVIEW-RUNNER`):**
+   - [x] **7.2: Specification Migration Group A — Shell & Project I/O (Completed in SPEC-SESSION-001) (`DSN-SHELL`, `DSN-PROJECT-IO`, `DSN-PREVIEW-RUNNER`):**
      - Migrate Phase 1 & 2 requirements from `REQ-DSN1` (Window Layout, Toolbar, Scene Selector) and `REQ-DSN2` (Subprocess Preview Launcher, Play Button, Temp Overrides).
      - Map existing capabilities to `IMPLEMENTED` features (`F-*`) and constraints (`*-C-*`) with calculated content hashes.
      - Map planned capabilities (e.g. recent files menu, state injection presets) to `DEFINED` features/constraints (`tested: false`).

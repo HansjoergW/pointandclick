@@ -3,9 +3,9 @@ id: SPEC-DSN-PREVIEW-RUNNER
 context_id: DSN-PREVIEW-RUNNER
 title: "Scene Designer Gameplay Preview Subprocess and Debug Configuration"
 type: specification
-status: DRAFT
+status: ACTIVE
 description: "Standalone game subprocess preview execution using configured scene, player position, and debug overrides."
-last_updated: 2026-10-18
+last_updated: 2026-10-19
 tags: [specification, designer, preview, runner, subprocess, debug]
 related_specs:
   - SPEC-DSN-PROJECT-IO
@@ -37,22 +37,79 @@ related_specs:
 ## Features
 
 ### F-DSN-PREVIEW-RUNNER-001: Isolated Subprocess Game Scene Preview Execution
-- **Status:** DRAFT
+- **Status:** DEFINED
 - **Tested:** false
-- **Hash:** `145e0`
+- **Hash:** `7fc96`
 - **References:** [Ref: Preview Runner Architecture](#ref-preview-runner-architecture)
 
-Launches standalone game subprocess preview from within the designer using configured scene, player position, and debug overrides.
+Launches standalone game engine subprocess preview instances directly from the designer without blocking the PySide6 UI thread.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-PREVIEW-RUNNER-001-C-001` | Preview subprocess executes in an isolated process without blocking designer UI. | `DRAFT` | `false` | `0856d` |
-| `F-DSN-PREVIEW-RUNNER-001-C-002` | Preview launch arguments dialog allows setting custom initial player coordinates and flags. | `DRAFT` | `false` | `45020` |
+| `F-DSN-PREVIEW-RUNNER-001-C-001` | Preview subprocess executes asynchronously without freezing or blocking the designer UI thread. | `DEFINED` | `false` | `09063` |
+| `F-DSN-PREVIEW-RUNNER-001-C-002` | Crashing or terminating the preview child process leaves the editor window fully responsive. | `DEFINED` | `false` | `15339` |
+| `F-DSN-PREVIEW-RUNNER-001-C-003` | Closing the designer window automatically terminates any active preview child process without leaving orphaned processes. | `DEFINED` | `false` | `ac841` |
+
+### F-DSN-PREVIEW-RUNNER-002: Scene Boundary Isolation and Exit Hotspot Suppression
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `ddf6d`
+- **References:** [Ref: Preview Runner Architecture](#ref-preview-runner-architecture)
+
+Allows previewing an isolated scene by intercepting and suppressing room transition events on exit hotspots.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-PREVIEW-RUNNER-002-C-001` | Interacting with exit hotspots in isolated mode halts scene transitions and logs an informative notification. | `DEFINED` | `false` | `350c7` |
+
+### F-DSN-PREVIEW-RUNNER-003: UI Chrome and Menu Deactivation
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `f78ca`
+- **References:** [Ref: Preview Runner Architecture](#ref-preview-runner-architecture)
+
+Suppresses main menu hotkeys and menu overlays during preview mode for focused scene testing.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-PREVIEW-RUNNER-003-C-001` | Pressing ESC in preview mode does not trigger the main game menu overlay when menu deactivation is active. | `DEFINED` | `false` | `ed189` |
+
+### F-DSN-PREVIEW-RUNNER-004: Simulation Context and State Injection
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `62f9c`
+- **References:** [Ref: Preview Runner Architecture](#ref-preview-runner-architecture)
+
+Injects simulation context including initial player coordinates, inventory items, and story variables via a temporary SaveGameDataModel payload.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-PREVIEW-RUNNER-004-C-001` | Packages configured player coordinates, inventory items, and variable overrides into a temporary savegame JSON file. | `DEFINED` | `false` | `7d33c` |
+| `F-DSN-PREVIEW-RUNNER-004-C-002` | The engine loads the temporary savegame state on launch, restoring player spawn position and inventory state immediately. | `DEFINED` | `false` | `afd35` |
+
+### F-DSN-PREVIEW-RUNNER-005: Run Configuration Dialog
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `2c069`
+- **References:** [Ref: Preview Runner Architecture](#ref-preview-runner-architecture)
+
+Provides an authoring dialog to inspect and configure preview launch parameters including spawn points, inventory checklists, and variable overrides.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-PREVIEW-RUNNER-005-C-001` | Run configuration dialog lists all defined scene entrances alongside custom coordinate overrides. | `DEFINED` | `false` | `8de6e` |
+| `F-DSN-PREVIEW-RUNNER-005-C-002` | Inventory checklist dynamically populates from the active project items.json database. | `DEFINED` | `false` | `c4a35` |
+| `F-DSN-PREVIEW-RUNNER-005-C-003` | Preview configuration settings persist per scene across editor sessions. | `DEFINED` | `false` | `e628a` |
 
 ---
 
 ## References
 
 ### Ref: Preview Runner Architecture
-- Architecture reference: `src/pacdesigner/preview/`.
+- Architecture reference: `src/pacdesigner/preview/` (`subprocess_runner.py`, `run_dialog.py`, `state_builder.py`, `variable_extractor.py`).
+- Design Record: [ADR-009: Standalone PySide6 Scene Editor Architecture](../../architecture/adr/ADR-009-scene-editor-pyside6-architecture.md).
