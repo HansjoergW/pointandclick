@@ -177,17 +177,32 @@ This backlog coordinates the introduction of the context-bounded **Specification
 
 ## Epic 4: Migration & Framework Integration
 
-### 4.1 Migration of Existing Requirements
-- Audit existing documents under `docs/product/requirements/` (e.g. `REQ-DSN3-*.md`).
-- Group legacy requirements by coherent context domains into new spec docs in `docs/product/specs/`.
-- Translate existing acceptance criteria and technical rules into Features and Constraints.
+### 4.1 Migration of Existing Requirements & E2E Use Cases
+- Audit existing documents under `docs/product/requirements/` (e.g. `REQ-DSN1-*.md` through `REQ-DSN4-*.md`) and `docs/product/usecases/` (e.g. `UC-DSN-001-*`).
+- Partition legacy requirements and use cases by coherent context domains into new spec docs in `docs/product/specs/dsn/`:
+  - `DSN-SHELL`: Window shell, docks, Menu bar and Toolbar action dispatch.
+  - `DSN-CANVAS`: Canvas viewport, layer visibility, guides, selection handles, interaction tools.
+  - `DSN-COMMAND-UNDO`: Undo/Redo stack integration, atomic action batching, dirty state management.
+  - `DSN-INSPECTOR`: Property panels (Drawing, Hotspot, Walkbox, Movement), two-tier inputs, bidirectional sync.
+  - `DSN-HIERARCHY`: Scene hierarchy tree view, node selection synchronization, reordering.
+  - `DSN-PREVIEW-RUNNER`: Subprocess game preview launch, configuration model, run/debug dialog.
+  - `DSN-PROJECT-IO`: Project workspace resolution, custom YAML formatting, flow sequences, dirty tracking.
+- Clarify use case integration: Determine whether E2E Use Cases remain separate action-state DSL documents linked in the spec's References/Context, or whether they integrate into the spec's Context section as Narrative User Stories.
+- Translate existing acceptance criteria and technical rules into Features (`F-<ContextID>-<Seq>`) and Constraints (`<FeatureID>-C-<Seq>`) with computed content hashes.
 - Deprecate and remove legacy requirement documents once migrated.
 
 ### 4.2 Retroactive Test Marking
 - Identify existing unit, functional, and E2E tests for migrated features.
 - Add `@pytest.mark.feature(...)` and `@pytest.mark.constraint(...)` decorators to established tests to validate `tested: true`.
 
-### 4.3 ASE Framework & Agent Orientation Integration
+### 4.3 Automated Specification Overview & Dependency Diagram Generation
+- Implement an automated generator script (e.g. `scripts/generate_spec_overview.py`) that parses frontmatter, `context_id`, and `related_specs` from all specification markdown documents under `docs/product/specs/`.
+- Generate `docs/product/specs/specs_overview.md` with:
+  - Summary table of all specifications across domains (`dsn`, `fw`, `game`) with status and feature counts.
+  - Embedded Mermaid dependency/relationship graph visualizing context boundaries and cross-specification links.
+- Integrate the overview generator into the pre-flight checks and `finalize_spec_session.py`.
+
+### 4.4 ASE Framework & Agent Orientation Integration
 - Update `.agents/AGENTS.md`:
   - Add `docs/product/specs/` and `docs/engineering/specs/` to Hierarchy of Truth and Directory Mapping.
   - Document the SpecSession workflow alongside the Task workflow.
@@ -227,12 +242,23 @@ This backlog coordinates the introduction of the context-bounded **Specification
    - [x] Update `finalize_spec_session.py` to run targeted `pytest -m spec_compliance` (<2s QA gate).
    - [x] Create `scripts/check_spec_drift.py` to detect differences between spec hashes and test marker hashes.
    - [x] Integrate drift check into `create-task` and `review-task` skills with interactive user question.
-6. [ ] **WP-6 (Initial Pilot & Migration):**
-   - [ ] Create pilot spec document `docs/product/specs/dsn/DSN-CANVAS.md` (e.g. for Designer Canvas / Gizmos / Visibility).
-   - [ ] Migrate relevant `REQ-DSN3` items into the new format with computed hashes.
+6. [ ] **WP-6 (Designer Context Boundaries & Specification Scaffolding):**
+   - [ ] Refine `spec_template.md` and `specification_guideline.md` to include `related_specs` frontmatter/context and boundary demarcation.
+   - [ ] Define the relation/integration model between E2E Use Cases (`docs/product/usecases/`) and Specifications.
+   - [ ] Scaffold the 7 Scene Designer specification files under `docs/product/specs/dsn/` with clean frontmatter, scopes, out-of-scope boundaries, and mutual links:
+     - `DSN-SHELL.md`
+     - `DSN-CANVAS.md`
+     - `DSN-COMMAND-UNDO.md`
+     - `DSN-INSPECTOR.md`
+     - `DSN-HIERARCHY.md`
+     - `DSN-PREVIEW-RUNNER.md`
+     - `DSN-PROJECT-IO.md`
+   - [ ] Implement `scripts/generate_spec_overview.py` to generate `docs/product/specs/README.md` and domain overviews (e.g. `docs/product/specs/dsn/README.md`) with Mermaid diagrams.
+7. [ ] **WP-7 (Designer Feature & Constraint Migration):**
+   - [ ] Migrate `REQ-DSN1` through `REQ-DSN4` into the scaffolded DSN specs with computed hashes.
    - [ ] Annotate existing tests with `@pytest.mark.feature(..., hash=...)` and `@pytest.mark.constraint(..., hash=...)`.
-   - [ ] Pilot a `SPEC-SESSION` to validate the full end-to-end lifecycle.
-7. [ ] **WP-7 (ASE Specification User Guide & How-To):**
+   - [ ] Deprecate migrated `REQ-DSN*` files.
+8. [ ] **WP-8 (ASE Specification User Guide & How-To):**
    - [ ] Provision dedicated `docs/ase/` guide directory for ASE methodology workflows and user manuals.
    - [ ] Author comprehensive user guideline (`docs/ase/spec_session_workflow_guide.md`) detailing:
      - End-to-end SpecSession lifecycle (Planned -> Active -> Archive).

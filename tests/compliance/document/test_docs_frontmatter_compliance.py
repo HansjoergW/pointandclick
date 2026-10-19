@@ -15,6 +15,7 @@ VALID_TYPES = {
     "architecture",
     "prd",
     "requirement",
+    "specification",
     "task",
     "userguide",
     "usecase",

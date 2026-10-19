@@ -120,6 +120,44 @@ def test_foreground_toggle_behavior():
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| DOC-SPC-003-C-01 | If `status == IMPLEMENTED`, `tested` must be `true`. | Test | tests/compliance/test_specification_documents.py |
-| DOC-SPC-003-C-02 | Every item with `tested: true` has at least one matching pytest marker in `tests/`. | Test | tests/compliance/test_specification_documents.py |
-| DOC-SPC-003-C-03 | Feature references resolve to valid `#` anchors in the document or existing repository files. | Test | tests/compliance/test_specification_documents.py |
+| DOC-SPC-003-C-01 | If `status == IMPLEMENTED`, `tested` must be `true`. | Test | tests/compliance/document/test_spec_traceability.py |
+| DOC-SPC-003-C-02 | Every item with `tested: true` has at least one matching pytest marker in `tests/`. | Test | tests/compliance/document/test_spec_traceability.py |
+| DOC-SPC-003-C-03 | Feature references resolve to valid `#` anchors in the document or existing repository files. | Test | tests/compliance/document/test_spec_traceability.py |
+
+---
+
+## DOC-SPC-004 Context Boundaries, Related Specifications, and E2E Traceability
+**Description:** Specification documents must explicitly document their context boundaries under `## Context` via `### Scope & Boundaries` with distinct `- **In Scope:**` and `- **Out of Scope:**` bullet points. If a specification interacts with or depends on other specifications, these must be listed as a list in frontmatter under `related_specs:` (`SPEC-<CONTEXT_ID>`) and linked under `### Related Specifications`. Specifications that correspond to End-to-End user workflows must reference their associated `UC-DSN-*` documents under `### E2E Use Cases`.
+
+### Examples
+#### Good
+> [!TIP]
+> Frontmatter lists related specs and Context contains explicit boundaries and use case links.
+```yaml
+---
+id: SPEC-DSN-CANVAS
+context_id: DSN-CANVAS
+title: "Scene Designer Canvas System"
+status: ACTIVE
+related_specs:
+  - SPEC-DSN-COMMAND-UNDO
+---
+```
+```markdown
+## Context
+### Scope & Boundaries
+- **In Scope:** Viewport rendering, coordinate transformation, visual guides, tools.
+- **Out of Scope:** Undo/redo command execution, property editing panels.
+
+### E2E Use Cases
+- [UC-DSN-001: Multi-Vertex Selection](../../usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
+
+### Related Specifications
+- [SPEC-DSN-COMMAND-UNDO](./DSN-COMMAND-UNDO.md) — Dispatches drag commands to undo stack.
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| DOC-SPC-004-C-01 | When `related_specs` is declared in frontmatter, all referenced IDs must exist or follow `SPEC-<CONTEXT_ID>` convention. | Test | tests/compliance/document/test_spec_document_structure.py |
+

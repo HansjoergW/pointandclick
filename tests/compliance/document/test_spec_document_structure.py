@@ -54,7 +54,36 @@ def test_spec_document_frontmatter() -> None:
             f"got: {frontmatter.get('context_id')}"
         )
         assert frontmatter.get("title"), f"Frontmatter 'title' is missing or empty in '{spec_file.name}'."
+        assert frontmatter.get("type") == "specification", (
+            f"Frontmatter 'type' in '{spec_file.name}' must be 'specification', got: {frontmatter.get('type')}"
+        )
+        assert frontmatter.get("description"), f"Frontmatter 'description' is missing or empty in '{spec_file.name}'."
         doc_status = frontmatter.get("status")
         assert doc_status in {"DRAFT", "ACTIVE", "DEPRECATED"}, (
             f"Frontmatter 'status' in '{spec_file.name}' must be DRAFT, ACTIVE, or DEPRECATED, got: '{doc_status}'"
         )
+
+
+@pytest.mark.compliance("DOC-SPC-004-C-01")
+def test_spec_document_related_specs() -> None:
+    """Validate that related_specs in frontmatter contains valid SPEC-<CONTEXT_ID> identifiers."""
+    spec_files = collect_spec_files()
+
+    for spec_file in spec_files:
+        content = spec_file.read_text(encoding="utf-8")
+        frontmatter, _ = extract_frontmatter(content=content)
+        related_specs = frontmatter.get("related_specs")
+        if related_specs is None:
+            continue
+
+        assert isinstance(related_specs, list), (
+            f"Frontmatter 'related_specs' in '{spec_file.name}' must be a list, got {type(related_specs).__name__}"
+        )
+        for rel in related_specs:
+            assert isinstance(rel, str), f"Related spec item '{rel}' in '{spec_file.name}' must be a string."
+            assert rel.startswith("SPEC-"), f"Related spec item '{rel}' in '{spec_file.name}' must start with 'SPEC-'."
+            # When other specs exist in repo, verify target existence or standard naming
+            expected_stem = rel.removeprefix("SPEC-")
+            assert expected_stem.isupper(), (
+                f"Related spec item '{rel}' in '{spec_file.name}' must have an uppercase ContextID."
+            )

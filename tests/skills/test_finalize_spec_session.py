@@ -27,7 +27,7 @@ status: active
 ---
 # SPEC-SESSION-001
 """
-    cid = extract_conversation_id(content)
+    cid = extract_conversation_id(content=content)
     assert cid == "conv-session-1234"
 
 
@@ -39,7 +39,7 @@ status: active
 # SPEC-SESSION-001
 - **Conversation ID:** `conv-session-5678`
 """
-    cid = extract_conversation_id(content)
+    cid = extract_conversation_id(content=content)
     assert cid == "conv-session-5678"
 
 
@@ -68,6 +68,6 @@ def test_locate_spec_session_file_in_planned(tmp_path: Path, monkeypatch: pytest
     sample_file.write_text("# Test", encoding="utf-8")
 
     monkeypatch.chdir(tmp_path)
-    file_path, folder_type = locate_spec_session_file("001")
+    file_path, folder_type = locate_spec_session_file(session_id_str="001")
     assert file_path.name == "SPEC-SESSION-001-initial-spec.md"
     assert folder_type == "planned"
