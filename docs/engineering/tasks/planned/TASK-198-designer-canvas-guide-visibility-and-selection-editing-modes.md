@@ -2,7 +2,7 @@
 id: TASK-198
 title: designer-canvas-guide-visibility-and-selection-editing-modes
 type: task
-status: planned
+status: READY_TO_IMPLEMENT
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-198: Implement 3-mode canvas guide visibility, foreground layer toggling, and selection-exclusive interactive handles in pacdesigner."
 tags: [task, feature_implementation, designer, canvas, gizmo, visibility, layers]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, canvas, gizmo, visibility, layers
 # TASK-198: Designer Canvas Guide Visibility and Selection-Exclusive Editing Modes
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [SPEC-DSN-CANVAS](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-001`, `F-DSN-CANVAS-007`)
@@ -20,12 +20,12 @@ tags: [task, feature_implementation, designer, canvas, gizmo, visibility, layers
   - PRD: [PRD: Standalone Visual Scene Editor](../../../product/prd/scene-editor.md) (`PRD-EDT-005A`, `PRD-EDT-008`)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (Always linked, applies implicitly)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `85a485a7-8eac-4963-ab2f-7ad5d2d130e4`
+  - **Preparation Conversation ID:** `6cce137d-9c83-43f6-b645-544157dcb788`
   - **Implementation Conversation ID:** None
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
-    - Preparation Logs: None
+    - Preparation Logs: [TASK-198-preparation-logs.zip](./TASK-198-preparation-logs.zip)
     - Implementation Logs: [TASK-198-logs.zip](./TASK-198-logs.zip)
     - Retrospective Logs: None
 
@@ -61,27 +61,66 @@ Overhaul canvas guide visualization and interactive editing mechanics in `pacdes
 - [ ] **AC-8 (Auto-Activate Visibility on Selection):** Selecting an entity whose canvas visibility is currently disabled (unchecked) in the tree automatically enables its visibility checkbox and displays it on canvas.
 - [ ] **AC-9 (Tree-Space Deselection):** Clicking on empty space in `SceneTreeView` clears the selection (`selected_item_id = None`), cleanly removing all handles from the Edit Plane. Clicking on empty canvas space does not deselect.
 - [ ] **AC-10 (Tree Node Dimmed Styling):** Tree node text is visually dimmed or marked with an eye indicator when unchecked/hidden to provide instant visual clarity.
+- [ ] **AC-11 (Traceability & Drift Alignment):** Align existing specification drift test markers for `F-DSN-CANVAS-001`, `F-DSN-HIERARCHY-001`, and `F-DSN-HIERARCHY-003` to reflect updated hashes.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-- **`DocumentContext` Extensions:**
-  - Add `guide_lines_visible: bool = True` property and `set_guide_lines_visible(*, visible: bool) -> None` emitting `guide_lines_visibility_changed`.
-  - Default `get_layer_visible(layer="foreground")` to `False` on scene load.
-  - Track individual entity visibility overrides via `set_entity_visible(*, entity_id: str, visible: bool)` / `get_entity_visible(*, entity_id: str) -> bool`.
-  - When `set_selection(item_id)` is invoked with an item whose visibility is `False`, automatically set `set_entity_visible(item_id, True)` so it is shown.
-- **`SceneTreeModel` & `SceneTreeView` Enhancements:**
-  - Configure `SceneTreeView` with `SelectionMode.SingleSelection`.
-  - Override `mousePressEvent` in `SceneTreeView` so clicking on empty viewport space clears selection.
-  - Implement `flags()`, `data()` (`CheckStateRole`, `ForegroundRole` for dimming font color), and `setData()` (`CheckStateRole`) for all leaf nodes and category headers.
-  - Bind individual checkbox toggles to `DocumentContext.set_entity_visible()` and layer checkboxes to `DocumentContext.set_layer_visible()`.
-- **`SceneGraphicsScene` & Canvas Layers:**
-  - Establish explicit Z-value constants: `Z_BACKGROUND = 0.0`, `Z_OBJECT_BASE = 100.0`, `Z_FOREGROUND = 1000.0`, `Z_GUIDES = 2000.0`, `Z_EDIT_PLANE = 3000.0`.
-  - Update `SceneDrawingManager`, `WalkboxItem`, `HotspotItem`, and movement gizmos:
-    - Passive guide lines items reside in `Z_GUIDES` and set `setAcceptedMouseButtons(Qt.MouseButton.NoButton)`.
-    - Active edit handles (pins, vertices, rotation gizmos) are instantiated or displayed only for `DocumentContext.selected_item_id` at `Z_EDIT_PLANE`.
-    - Ghost representations remain in Layer 2 / Layer 4 during dragging while active handles update in the Edit Plane.
-  - Disable item-click selection listeners in `SceneCanvasView` that bypass `SceneTreeView`.
 
+#### Module Size Pre-Flight Check & Target Sizing
+| File Path | Current LOC | Est. Delta | Final Est. | Mitigation / Decomposition Plan |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/pacdesigner/state/document_context.py` | 311 | +25 | ~336 | Keep visibility methods concise; stays $\le 400$ LOC. |
+| `src/pacdesigner/hierarchy/scene_tree_model.py` | 223 | +35 | ~258 | Add helper methods for roles (`CheckStateRole`, `ForegroundRole`); stays $\le 400$ LOC. |
+| `src/pacdesigner/hierarchy/scene_tree_view.py` | 45 | +20 | ~65 | Override `mousePressEvent` cleanly; stays $\le 400$ LOC. |
+| `src/pacdesigner/canvas/scene_canvas_view.py` | 95 | +15 | ~110 | Stays $\le 400$ LOC. |
+| `src/pacdesigner/canvas/scene_drawing_manager.py` | 208 | +30 | ~238 | Stays $\le 400$ LOC. |
+| `tests/functional/unit/pacdesigner/state/test_document_context.py` | 103 | +30 | ~133 | Stays $\le 400$ LOC. |
+| `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py` | 101 | +40 | ~141 | Stays $\le 400$ LOC. |
+| `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_view.py` | 46 | +30 | ~76 | Stays $\le 400$ LOC. |
+| `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py` | 281 | 0 | 281 | **Decomposed:** New layer & guide tests created in separate test file below (`CDE-TST-011`). |
+| `tests/functional/unit/pacdesigner/canvas/test_canvas_guide_layers.py` (NEW) | 0 | +120 | ~120 | New dedicated scenario test suite mirroring canvas layer mechanics. |
 
+#### Work Packages (Sequential Execution)
+- **WP1: State & Visibility Modeling (`pacdesigner.state`):**
+  - Extend `src/pacdesigner/state/document_context.py`:
+    - Signal: `guide_lines_visibility_changed = Signal(bool)`
+    - Signal: `entity_visibility_changed = Signal(str, bool)`
+    - Property: `guide_lines_visible: bool = True` with `set_guide_lines_visible(*, visible: bool) -> None`
+    - Dict: `_entity_visibility: dict[str, bool] = {}`
+    - Methods: `get_entity_visible(*, entity_id: str) -> bool` and `set_entity_visible(*, entity_id: str, visible: bool) -> None`
+    - In `load_scene()`: default `_layer_visibility["foreground"] = False`.
+    - In `set_selection(item_id)`: if `get_entity_visible(item_id)` is False, automatically invoke `set_entity_visible(entity_id=item_id, visible=True)`.
+  - Add unit tests to `tests/functional/unit/pacdesigner/state/test_document_context.py`.
+
+- **WP2: Hierarchy Tree Visibility Checkboxes & Selection (`pacdesigner.hierarchy`):**
+  - Enhance `src/pacdesigner/hierarchy/scene_tree_model.py`:
+    - `flags()`: return `ItemFlag.ItemIsUserCheckable` for all leaf item nodes and layer nodes.
+    - `data()`: handle `Qt.ItemDataRole.CheckStateRole` (bind to `DocumentContext.get_entity_visible()` or `get_layer_visible()`).
+    - `data()`: handle `Qt.ItemDataRole.ForegroundRole` to return dimmed QBrush/QColor for hidden entities.
+    - `setData()`: handle `Qt.ItemDataRole.CheckStateRole` by dispatching to `DocumentContext.set_entity_visible()` or `set_layer_visible()`.
+    - Connect to `entity_visibility_changed` to emit `dataChanged` for affected indexes.
+  - Enhance `src/pacdesigner/hierarchy/scene_tree_view.py`:
+    - Set `selectionMode` to `SingleSelection`.
+    - Override `mousePressEvent` to check if `indexAt(event.pos())` is invalid; if so, clear selection in `DocumentContext` via `set_selection(None)`.
+  - Add unit tests in `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py` and `test_scene_tree_view.py`.
+
+- **WP3: 5-Layer Canvas Stacking & Selection-Exclusive Edit Plane (`pacdesigner.canvas`):**
+  - Define explicit Z-layer constants in `src/pacdesigner/canvas/scene_canvas_view.py` or a dedicated layer constants enum:
+    - `Z_BACKGROUND = 0.0`
+    - `Z_OBJECT_BASE = 100.0`
+    - `Z_FOREGROUND = 1000.0`
+    - `Z_GUIDES = 2000.0`
+    - `Z_EDIT_PLANE = 3000.0`
+  - In `SceneDrawingManager` and canvas items:
+    - Passive guides (trajectory lines, walkbox outlines, hotspot boxes) are placed at `Z_GUIDES` and call `setAcceptedMouseButtons(Qt.MouseButton.NoButton)`.
+    - Active manipulation handles (vertices, trajectory points, pins) are mounted exclusively at `Z_EDIT_PLANE` and strictly for `DocumentContext.selected_item_id`.
+    - In `SceneCanvasView`, disable item-click selection listeners that bypass `SceneTreeView`.
+  - Add unit tests in new test file `tests/functional/unit/pacdesigner/canvas/test_canvas_guide_layers.py`.
+
+- **WP4: Global Guide Lines Toggle & Spec Drift Alignment:**
+  - Connect global guide lines action in shell toolbar/menu to `DocumentContext.set_guide_lines_visible()`.
+  - Canvas responds to `guide_lines_visibility_changed` by hiding/showing items in `Z_GUIDES` without altering `Z_EDIT_PLANE`.
+  - Update drift test markers in `test_scene_canvas_view.py` and `test_scene_tree_model.py` to match current hashes from `scripts/check_spec_drift.py`.
+  - Run full QA gate (`poetry run python run_qa.py`).
 
 ---
 
