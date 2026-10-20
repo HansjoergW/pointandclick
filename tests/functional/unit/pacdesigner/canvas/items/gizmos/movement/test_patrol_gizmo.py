@@ -2,6 +2,7 @@
 
 from unittest.mock import MagicMock
 
+import pytest
 from PySide6.QtCore import QPointF
 from PySide6.QtWidgets import QGraphicsScene
 
@@ -10,6 +11,8 @@ from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.navigation.geometry import Point
 
 
+@pytest.mark.feature("F-DSN-CANVAS-006", hash="4cbe4")
+@pytest.mark.constraint("F-DSN-CANVAS-006-C-001", hash="c080c")
 def test_patrol_gizmo_builds_handles_and_renders_path(qtbot) -> None:
     """Verify PatrolGizmo builds handles corresponding to waypoints and maps coordinates with inverted-Y."""
     scene = QGraphicsScene()

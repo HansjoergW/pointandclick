@@ -41,8 +41,8 @@ related_specs:
 ## Features
 
 ### F-DSN-CANVAS-001: Interactive Scene Viewport and Layer Rendering
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `37b6a`
 - **References:** [Ref: Canvas Architecture](#ref-canvas-architecture)
 
@@ -51,12 +51,12 @@ Renders layered graphics items including background scenery, foreground elements
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CANVAS-001-C-001` | Canvas supports continuous zoom and pan centered on mouse position without vertex handle offset drift. | `DEFINED` | `false` | `90ac5` |
+| `F-DSN-CANVAS-001-C-001` | Canvas supports continuous zoom and pan centered on mouse position without vertex handle offset drift. | `IMPLEMENTED` | `true` | `90ac5` |
 | `F-DSN-CANVAS-001-C-002` | Foreground layer visibility can be toggled or dimmed independently during editing. | `DEFINED` | `false` | `3d3c9` |
 
 ### F-DSN-CANVAS-002: Y-Axis Inverted Coordinate Transformation
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `79ba2`
 - **References:** [Ref: Canvas Architecture](#ref-canvas-architecture)
 
@@ -65,11 +65,11 @@ Maps between bottom-left engine coordinates and top-left Qt canvas coordinates u
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CANVAS-002-C-001` | All visual items overlay background scenery in exact 1:1 orientation parity with the in-game Arcade viewport. | `DEFINED` | `false` | `e3fb2` |
+| `F-DSN-CANVAS-002-C-001` | All visual items overlay background scenery in exact 1:1 orientation parity with the in-game Arcade viewport. | `IMPLEMENTED` | `true` | `e3fb2` |
 
 ### F-DSN-CANVAS-003: Direct Walkbox Polygon and Vertex Manipulation
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `75370`
 - **References:** [Ref: Walkbox Manipulation](#ref-walkbox-manipulation), [UC-DSN-001](../../usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
 
@@ -78,12 +78,12 @@ Renders walkbox polygons with draggable vertex handles and supports adding, movi
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CANVAS-003-C-001` | Dragging vertex handles translates coordinates in real time and flags active document as dirty. | `DEFINED` | `false` | `b9ed1` |
+| `F-DSN-CANVAS-003-C-001` | Dragging vertex handles translates coordinates in real time and flags active document as dirty. | `IMPLEMENTED` | `true` | `b9ed1` |
 | `F-DSN-CANVAS-003-C-002` | Double-clicking polygon edge inserts a new vertex; selecting a vertex and pressing Delete removes it. | `DEFINED` | `false` | `8366e` |
 
 ### F-DSN-CANVAS-004: Interactive Hotspot Outlines and Bounding Box Manipulation
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `57576`
 - **References:** [Ref: Hotspot Manipulation](#ref-hotspot-manipulation)
 
@@ -92,12 +92,12 @@ Renders hotspot boundaries with visual ID labels and interactive bounding handle
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CANVAS-004-C-001` | Dragging the body of a hotspot moves all vertices and walk-to target synchronously. | `DEFINED` | `false` | `6e254` |
+| `F-DSN-CANVAS-004-C-001` | Dragging the body of a hotspot moves all vertices and walk-to target synchronously. | `IMPLEMENTED` | `true` | `6e254` |
 | `F-DSN-CANVAS-004-C-002` | Dragging bounding resize handles updates the dimensions of the hotspot. | `DEFINED` | `false` | `6032b` |
 
 ### F-DSN-CANVAS-005: Static Scenery Drawables, Ground Pivots, and Obstacle Gizmos
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `4d569`
 - **References:** [Ref: Scenery Drawables Architecture](#ref-scenery-drawables-architecture)
 
@@ -106,12 +106,12 @@ Renders static image objects, animated sprites, draggable ground pivot crosshair
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CANVAS-005-C-001` | Every drawing possesses a unique identifier, with stable default IDs auto-assigned upon loading legacy scenes. | `DEFINED` | `false` | `793b8` |
+| `F-DSN-CANVAS-005-C-001` | Every drawing possesses a unique identifier, with stable default IDs auto-assigned upon loading legacy scenes. | `IMPLEMENTED` | `true` | `793b8` |
 | `F-DSN-CANVAS-005-C-002` | When blocks_movement is true, a hatched obstacle footprint is rendered to visualize pathfinding collision. | `DEFINED` | `false` | `553e6` |
 
 ### F-DSN-CANVAS-006: Movement Trajectory Gizmo Registry and Visual Guides
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `4cbe4`
 - **References:** [Ref: Gizmo Registry Architecture](#ref-gizmo-registry-architecture)
 
@@ -120,8 +120,8 @@ Extensible visual trajectory subsystem decoupling runtime controllers from Qt ca
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CANVAS-006-C-001` | Patrol movements render numbered waypoint handles connected by directional line segments. | `DEFINED` | `false` | `c080c` |
-| `F-DSN-CANVAS-006-C-002` | Ellipse movements render ground orbital ellipses, elevated orbit rings, and dashed altitude drift limits. | `DEFINED` | `false` | `80271` |
+| `F-DSN-CANVAS-006-C-001` | Patrol movements render numbered waypoint handles connected by directional line segments. | `IMPLEMENTED` | `true` | `c080c` |
+| `F-DSN-CANVAS-006-C-002` | Ellipse movements render ground orbital ellipses, elevated orbit rings, and dashed altitude drift limits. | `IMPLEMENTED` | `true` | `80271` |
 | `F-DSN-CANVAS-006-C-003` | Unrecognized movement configurations render a safe fallback spawn point gizmo without canvas errors. | `DEFINED` | `false` | `78a09` |
 
 ### F-DSN-CANVAS-007: Three-Mode Guide Visibility and Selection-Exclusive Editing

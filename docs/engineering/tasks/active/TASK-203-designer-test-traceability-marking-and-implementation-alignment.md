@@ -118,7 +118,7 @@ Audit existing Scene Designer tests against the 7 context specifications under `
 - [x] `tests/functional/unit/pacdesigner/state/test_scene_io.py`, `test_document_context.py` (WP2: DSN-PROJECT-IO markers)
 - [x] `tests/functional/unit/pacdesigner/preview/test_*.py` (WP3: DSN-PREVIEW-RUNNER markers)
 - [x] `tests/functional/unit/pacdesigner/commands/test_*.py`, `tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py` (WP4: DSN-COMMAND-UNDO markers)
-- [ ] `tests/functional/unit/pacdesigner/canvas/`
+- [x] `tests/functional/unit/pacdesigner/canvas/test_*.py`, `items/`, `tools/` (WP5: DSN-CANVAS markers)
 - [ ] `tests/functional/unit/pacdesigner/hierarchy/`
 - [ ] `tests/functional/unit/pacdesigner/inspector/`
 
@@ -143,6 +143,15 @@ Audit existing Scene Designer tests against the 7 context specifications under `
   - Mapped `F-DSN-COMMAND-UNDO-002`, `F-DSN-COMMAND-UNDO-002-C-001`, and `F-DSN-COMMAND-UNDO-002-C-002` to `test_add_hotspot_command_redo_and_undo` and `test_remove_hotspot_command_redo_and_undo` in `test_hotspot_commands.py`.
   - Mapped `F-DSN-COMMAND-UNDO-003` and `F-DSN-COMMAND-UNDO-003-C-001` to `test_insert_and_delete_vertex_commands` in `test_vertex_commands.py`.
   - Verified with `pytest -m spec_compliance` (11 passed), `check_spec_drift.py` (0 drift, 25 markers), and command unit tests (18 passed).
+- **WP5 (`DSN-CANVAS`):**
+  - Mapped `F-DSN-CANVAS-001` and `F-DSN-CANVAS-001-C-001` to `test_scene_canvas_view_navigation` in `test_scene_canvas_view.py`.
+  - Mapped `F-DSN-CANVAS-002` and `F-DSN-CANVAS-002-C-001` to `test_scene_graphics_scene_coordinate_inversion` in `test_scene_canvas_view.py`.
+  - Mapped `F-DSN-CANVAS-003` and `F-DSN-CANVAS-003-C-001` to `test_walkbox_graphics_item_handles` in `test_walkbox_item.py`.
+  - Mapped `F-DSN-CANVAS-004` and `F-DSN-CANVAS-004-C-001` to `test_hotspot_graphics_item_interaction` in `test_hotspot_item.py`.
+  - Mapped `F-DSN-CANVAS-005` and `F-DSN-CANVAS-005-C-001` to `test_scene_drawing_manager_lifecycle` in `test_scene_drawing_manager.py`.
+  - Mapped `F-DSN-CANVAS-006`, `F-DSN-CANVAS-006-C-001`, and `F-DSN-CANVAS-006-C-002` to `test_patrol_gizmo.py` and `test_ellipse_gizmo.py`.
+  - Planned `F-DSN-CANVAS-007` (Guide visibility modes from `TASK-198`) preserved as `DEFINED` (`tested: false`).
+  - Verified with `pytest -m spec_compliance` (11 passed), `check_spec_drift.py` (0 drift, 38 markers), and canvas tests (47 passed).
 
 #### Discovered Defects & Follow-up Items (Scenario C)
 <!--

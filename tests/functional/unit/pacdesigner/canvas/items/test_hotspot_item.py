@@ -1,10 +1,13 @@
 """Unit tests for HotspotGraphicsItem."""
 
+import pytest
 from PySide6.QtCore import QPointF
 
 from pacdesigner.canvas.items.hotspot_item import HotspotGraphicsItem
 
 
+@pytest.mark.feature("F-DSN-CANVAS-004", hash="57576")
+@pytest.mark.constraint("F-DSN-CANVAS-004-C-001", hash="6e254")
 def test_hotspot_graphics_item_interaction(qapp: object) -> None:
     """Verify HotspotGraphicsItem properties and selection/movement callbacks."""
     from PySide6.QtWidgets import QGraphicsSceneMouseEvent

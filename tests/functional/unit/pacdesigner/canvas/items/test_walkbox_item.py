@@ -1,10 +1,13 @@
 """Unit tests for WalkboxGraphicsItem and VertexHandleItem."""
 
+import pytest
 from PySide6.QtCore import QPointF
 
 from pacdesigner.canvas.items.walkbox_item import WalkboxGraphicsItem
 
 
+@pytest.mark.feature("F-DSN-CANVAS-003", hash="75370")
+@pytest.mark.constraint("F-DSN-CANVAS-003-C-001", hash="b9ed1")
 def test_walkbox_graphics_item_handles(qapp: object) -> None:
     """Verify walkbox item creates handles and notifies on movement."""
     moved_coords: list[list[tuple[float, float]]] = []
