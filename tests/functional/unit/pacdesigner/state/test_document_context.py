@@ -125,3 +125,39 @@ def test_document_context_project_root_and_scene_discovery(qapp: QApplication, t
     discovered = ctx.discover_scenes()
     assert len(discovered) == 2
     assert [p.name for p in discovered] == ["room_intro.yaml", "room_street.yaml"]
+
+
+def test_document_context_guide_lines_and_entity_visibility(qapp: QApplication) -> None:
+    """Test global guide lines visibility toggle and granular entity visibility."""
+    _ = qapp
+    ctx = DocumentContext()
+
+    guide_events: list[bool] = []
+    entity_events: list[tuple[str, bool]] = []
+    ctx.guide_lines_visibility_changed.connect(lambda v: guide_events.append(v))
+    ctx.entity_visibility_changed.connect(lambda eid, v: entity_events.append((eid, v)))
+
+    assert ctx.guide_lines_visible is True
+    ctx.set_guide_lines_visible(visible=False)
+    assert ctx.guide_lines_visible is False
+    assert guide_events == [False]
+
+    # Redundant set should not re-trigger signal
+    ctx.set_guide_lines_visible(visible=False)
+    assert len(guide_events) == 1
+
+    # Entity visibility defaults to True
+    assert ctx.get_entity_visible(entity_id="hs_door") is True
+    ctx.set_entity_visible(entity_id="hs_door", visible=False)
+    assert ctx.get_entity_visible(entity_id="hs_door") is False
+    assert entity_events == [("hs_door", False)]
+
+    # Auto-activate visibility upon selection
+    ctx.set_selection(item_id="hs_door")
+    assert ctx.get_entity_visible(entity_id="hs_door") is True
+    assert entity_events[-1] == ("hs_door", True)
+    assert ctx.selected_item_id == "hs_door"
+
+    # Default foreground layer is hidden
+    assert ctx.get_layer_visible(layer="foreground") is False
+    assert ctx.get_layer_visible(layer="background") is True

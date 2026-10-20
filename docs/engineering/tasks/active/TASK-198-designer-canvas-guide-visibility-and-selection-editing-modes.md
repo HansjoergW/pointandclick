@@ -2,7 +2,7 @@
 id: TASK-198
 title: designer-canvas-guide-visibility-and-selection-editing-modes
 type: task
-status: READY_TO_IMPLEMENT
+status: IN_PROGRESS
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-198: Implement 3-mode canvas guide visibility, foreground layer toggling, and selection-exclusive interactive handles in pacdesigner."
 tags: [task, feature_implementation, designer, canvas, gizmo, visibility, layers]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, canvas, gizmo, visibility, layers
 # TASK-198: Designer Canvas Guide Visibility and Selection-Exclusive Editing Modes
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [SPEC-DSN-CANVAS](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-001`, `F-DSN-CANVAS-007`)
@@ -131,7 +131,20 @@ Overhaul canvas guide visualization and interactive editing mechanics in `pacdes
 - [ ] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
-- *(To be populated upon implementation)*
+- [x] **WP1: State & Visibility Modeling (`pacdesigner.state`):**
+  - Extended `src/pacdesigner/state/document_context.py`:
+    - Added `guide_lines_visibility_changed` and `entity_visibility_changed` Qt signals.
+    - Added `guide_lines_visible` property and `set_guide_lines_visible()` method.
+    - Added `get_entity_visible()` and `set_entity_visible()` methods.
+    - Defaulted foreground layer visibility to `False` on init and `load_scene()`.
+    - Auto-activated visibility upon `set_selection()`.
+  - Added unit test coverage in `tests/functional/unit/pacdesigner/state/test_document_context.py`.
+- [ ] **WP2: Hierarchy Tree Visibility Checkboxes & Selection (`pacdesigner.hierarchy`)**
+- [ ] **WP3: 5-Layer Canvas Stacking & Selection-Exclusive Edit Plane (`pacdesigner.canvas`)**
+- [ ] **WP4: Global Guide Lines Toggle & Spec Drift Alignment**
+
+### 3. Execution Log / Notes
+- **WP1 Complete:** DocumentContext state modeling verified with targeted pytest (5 passed) and preflight static checks passed cleanly.
 
 ---
 
