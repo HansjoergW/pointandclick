@@ -22,12 +22,12 @@ tags: [task, feature_implementation, designer, canvas, gizmo, visibility, layers
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `6cce137d-9c83-43f6-b645-544157dcb788`
   - **Implementation Conversation ID:** `6cce137d-9c83-43f6-b645-544157dcb788`
-  - **Retrospective Conversation ID:** None
+  - **Retrospective Conversation ID:** `6cce137d-9c83-43f6-b645-544157dcb788`
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
     - Preparation Logs: [TASK-198-preparation-logs.zip](./TASK-198-preparation-logs.zip)
     - Implementation Logs: [TASK-198-logs.zip](./TASK-198-logs.zip)
-    - Retrospective Logs: None
+    - Retrospective Logs: [TASK-198-retro-logs.zip](./TASK-198-retro-logs.zip)
 
 ## Mandatory Task Guardrails (Non-Negotiable)
 - 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
