@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import pytest
 from PySide6.QtWidgets import QApplication
 
 from pacdesigner.state.document_context import DocumentContext
@@ -34,6 +35,9 @@ def test_document_context_selection(qapp: QApplication) -> None:
     assert len(selected) == 1
 
 
+@pytest.mark.feature("F-DSN-PROJECT-IO-003", hash="561e1")
+@pytest.mark.constraint("F-DSN-PROJECT-IO-003-C-001", hash="3f606")
+@pytest.mark.constraint("F-DSN-PROJECT-IO-002-C-002", hash="60a57")
 def test_document_context_mutations(qapp: QApplication, tmp_path: Path) -> None:
     """Test walkbox and hotspot modifications trigger dirty flag and granular signals."""
     _ = qapp
@@ -83,6 +87,8 @@ def test_document_context_mutations(qapp: QApplication, tmp_path: Path) -> None:
     assert save_path.exists()
 
 
+@pytest.mark.feature("F-DSN-PROJECT-IO-001", hash="cb612")
+@pytest.mark.constraint("F-DSN-PROJECT-IO-001-C-002", hash="a986c")
 def test_document_context_project_root_and_scene_discovery(qapp: QApplication, tmp_path: Path) -> None:
     """Test project root setting, asset resolution, and scene file discovery."""
     _ = qapp

@@ -115,7 +115,7 @@ Audit existing Scene Designer tests against the 7 context specifications under `
 
 #### Test Code Changes (Decorators Added)
 - [x] `tests/functional/unit/pacdesigner/app/test_main_window.py` (WP1: DSN-SHELL markers)
-- [ ] `tests/functional/unit/pacdesigner/state/`
+- [x] `tests/functional/unit/pacdesigner/state/test_scene_io.py`, `test_document_context.py` (WP2: DSN-PROJECT-IO markers)
 - [ ] `tests/functional/unit/pacdesigner/preview/`
 - [ ] `tests/functional/unit/pacdesigner/canvas/`
 - [ ] `tests/functional/unit/pacdesigner/commands/`
@@ -128,6 +128,11 @@ Audit existing Scene Designer tests against the 7 context specifications under `
   - Mapped `F-DSN-SHELL-001`, `F-DSN-SHELL-002`, and `F-DSN-SHELL-003` (with constraints `F-DSN-SHELL-003-C-001` and `F-DSN-SHELL-003-C-002`) to tests in `tests/functional/unit/pacdesigner/app/test_main_window.py`.
   - Constraints `F-DSN-SHELL-001-C-001` (undocking/tabbing), `F-DSN-SHELL-001-C-002` (status bar coordinates dynamic update), `F-DSN-SHELL-002-C-001` (accelerator shortcuts), and `F-DSN-SHELL-002-C-002` (graceful action disabling) remain `DEFINED` (`tested: false`) as dedicated automated unit tests do not cover them yet.
   - Verified with `pytest -m spec_compliance`, `check_spec_drift.py`, and `run_qa.py --preflight`.
+- **WP2 (`DSN-PROJECT-IO`):**
+  - Mapped `F-DSN-PROJECT-IO-001` (and `F-DSN-PROJECT-IO-001-C-002`) to `test_document_context_project_root_and_scene_discovery`.
+  - Mapped `F-DSN-PROJECT-IO-002` (and `F-DSN-PROJECT-IO-002-C-001`) to `test_scene_to_dict_flow_coordinates`.
+  - Mapped `F-DSN-PROJECT-IO-002-C-002` and `F-DSN-PROJECT-IO-003` (and `F-DSN-PROJECT-IO-003-C-001`) to `test_document_context_mutations`.
+  - Verified with `pytest -m spec_compliance` (11 passed), `check_spec_drift.py` (0 drift, 12 markers), and targeted state tests (6 passed).
 
 #### Discovered Defects & Follow-up Items (Scenario C)
 <!--
