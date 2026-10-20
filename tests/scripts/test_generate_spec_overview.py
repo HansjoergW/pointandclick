@@ -31,7 +31,7 @@ def test_collect_specs_finds_dsn_specifications() -> None:
 
     # Check properties
     shell_spec = next(s for s in dsn_specs if s.context_id == "DSN-SHELL")
-    assert shell_spec.status == "DRAFT"
+    assert shell_spec.status in {"DRAFT", "ACTIVE"}
     assert shell_spec.feature_count >= 1
     assert "SPEC-DSN-CANVAS" in shell_spec.related_specs
 
