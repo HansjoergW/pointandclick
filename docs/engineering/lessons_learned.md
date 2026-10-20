@@ -5,7 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
-last_audited_task: TASK-203
+last_audited_task: TASK-198
 ---
 
 # Repository Lessons Learned & Operational Knowledge
@@ -29,8 +29,8 @@ last_audited_task: TASK-203
 
 ### LL-REV-003: Bi-Directional Unit Test Path Mirroring in Task Planning (CDE-TST-001)
 
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-195
-- **Tasks:** TASK-195
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-198
+- **Tasks:** TASK-195, TASK-198
 - **Summary:** During task planning and review, test files are often casually placed directly under `tests/functional/<package>/` (e.g. `tests/functional/pacdesigner/test_feature.py`). However, strict compliance rules `CDE-TST-001` and `CDE-TST-002` require all unit tests under `tests/functional/unit/` to strictly mirror the source tree 1:1 (e.g. `src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py` $\leftrightarrow$ `tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_patrol_gizmo.py`), and forbid loose files in `tests/functional/<package>/`. Planning flat test directories forces avoidable file relocations and test imports churn at the QA gate.
 - **Actionable Rule:** During task creation and review (Section I.3 Pre-Flight table), verify that every planned unit test path under `tests/functional/unit/` strictly mirrors the exact target module's package path in `src/`. Never approve flat test paths under `tests/functional/<package>/`.
 - **Examples:**
