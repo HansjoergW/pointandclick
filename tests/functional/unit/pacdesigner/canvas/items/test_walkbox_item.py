@@ -68,6 +68,7 @@ def test_walkbox_multi_vertex_drag_start_coordination(qapp: object) -> None:
     )
     scene.addItem(item)
 
+    item.setSelected(True)
     h0 = item.handles[0]
     h1 = item.handles[1]
     h2 = item.handles[2]

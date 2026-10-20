@@ -186,12 +186,10 @@ class DrawableGraphicsItem(QGraphicsRectItem):
 
     @override
     def mousePressEvent(self, event: QGraphicsSceneMouseEvent) -> None:
-        """Record drag start position."""
-        if event.button() == Qt.MouseButton.LeftButton:
+        """Record drag start position if already selected via hierarchy tree."""
+        if event.button() == Qt.MouseButton.LeftButton and self.isSelected():
             self._drag_start_pos = event.scenePos()
             self._total_delta = QPointF(0.0, 0.0)
-            if not self.isSelected():
-                self.setSelected(True)
             event.accept()
             return
         super().mousePressEvent(event)

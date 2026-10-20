@@ -186,6 +186,7 @@ def test_scene_graphics_scene_synchronization(qapp: object, tmp_path: object) ->
 
 def test_scene_graphics_scene_z_order_and_layer_visibility(qapp: object) -> None:
     """Verify correct canvas Z-ordering and reactive layer visibility toggling."""
+    from pacdesigner.canvas.layer_constants import CanvasLayerZ
     from pacframework.core.interactions.models import HotspotModel
     from pacframework.core.navigation.geometry import Point, Polygon
 
@@ -201,17 +202,21 @@ def test_scene_graphics_scene_z_order_and_layer_visibility(qapp: object) -> None
     )
     scene = SceneGraphicsScene(context=ctx)
 
-    # 1. Verify Z-Order relationships (Walkbox and Hotspots render over Foreground)
-    assert scene.bg_item.zValue() == 0.0
-    assert scene.fg_item.zValue() == 20.0
+    # 1. Verify Z-Order relationships conforming to 5-layer architecture
+    assert scene.bg_item.zValue() == CanvasLayerZ.BACKGROUND
+    assert scene.fg_item.zValue() == CanvasLayerZ.FOREGROUND
     assert scene._walkbox_item is not None
-    assert scene._walkbox_item.zValue() == 30.0
-    assert scene._hotspot_items["hs_door"].zValue() == 40.0
+    assert scene._walkbox_item.zValue() == CanvasLayerZ.PASSIVE_GUIDES
+    assert scene._hotspot_items["hs_door"].zValue() == CanvasLayerZ.PASSIVE_GUIDES
 
-    # 2. Test Layer Visibility Toggling via DocumentContext
-    assert scene.fg_item.isVisible() is True
+    # 2. Test Layer Visibility Toggling via DocumentContext (FG is False by default)
+    assert scene.fg_item.isVisible() is False
     assert scene._walkbox_item.isVisible() is True
     assert scene._hotspot_items["hs_door"].isVisible() is True
+
+    # Show foreground
+    ctx.set_layer_visible(layer="foreground", visible=True)
+    assert scene.fg_item.isVisible() is True
 
     # Hide foreground
     ctx.set_layer_visible(layer="foreground", visible=False)

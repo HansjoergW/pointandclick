@@ -58,31 +58,38 @@ def test_select_tool_activation_and_selection(qapp: object) -> None:
     assert select_tool.tool_id() == "select"
     assert view.cursor().shape() == Qt.CursorShape.ArrowCursor
 
-    # Click on hotspot
+    # AC-5 & F-DSN-CANVAS-007-C-004: Direct canvas clicks over passive items never alter or steal selection
     qt_x, qt_y = scene.to_qt_coords(x=450.0, y=175.0)
     view_pos = view.mapFromScene(QPointF(qt_x, qt_y))
 
     press_event = QMouseEvent(
         QMouseEvent.Type.MouseButtonPress,
         view_pos,
+        view_pos,
         Qt.MouseButton.LeftButton,
         Qt.MouseButton.LeftButton,
         Qt.KeyboardModifier.NoModifier,
     )
     manager.handle_mouse_press(event=press_event)
+    # Selection remains unchanged (None) because selection happens strictly via tree view
+    assert ctx.selected_item_id is None
+
+    # Setting selection via context/tree works
+    ctx.set_selection(item_id="door")
     assert ctx.selected_item_id == "door"
 
-    # Click on empty background
+    # Click on empty canvas does not clear selection (AC-9: cleared strictly by tree view click)
     bg_pos = view.mapFromScene(QPointF(10.0, 10.0))
     bg_event = QMouseEvent(
         QMouseEvent.Type.MouseButtonPress,
+        bg_pos,
         bg_pos,
         Qt.MouseButton.LeftButton,
         Qt.MouseButton.LeftButton,
         Qt.KeyboardModifier.NoModifier,
     )
     manager.handle_mouse_press(event=bg_event)
-    assert ctx.selected_item_id is None
+    assert ctx.selected_item_id == "door"
 
 
 def test_select_tool_vertex_deletion(qapp: object) -> None:

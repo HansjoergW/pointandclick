@@ -150,12 +150,22 @@ Overhaul canvas guide visualization and interactive editing mechanics in `pacdes
     - Implemented empty-viewport click-away deselection in `mousePressEvent`.
     - Added `_is_syncing` reentrancy guard preventing echo selection resets.
   - Added unit test coverage in `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`.
-- [ ] **WP3: 5-Layer Canvas Stacking & Selection-Exclusive Edit Plane (`pacdesigner.canvas`)**
+- [x] **WP3: 5-Layer Canvas Stacking & Selection-Exclusive Edit Plane (`pacdesigner.canvas`):**
+  - Created `src/pacdesigner/canvas/layer_constants.py` defining `CanvasLayerZ` (0.0, 100.0..999.0, 1000.0, 2000.0, 3000.0).
+  - Updated `src/pacdesigner/canvas/scene_layer_manager.py` with `CanvasLayerZ.BACKGROUND` and `FOREGROUND`.
+  - Updated `src/pacdesigner/canvas/items/walkbox_item.py` (`PASSIVE_GUIDES`, `NoButton` mouse handling, handles on `EDIT_PLANE` bound to selection).
+  - Updated `src/pacdesigner/canvas/items/hotspot_item.py` (`PASSIVE_GUIDES`, handles and polygon moving to `EDIT_PLANE` on selection).
+  - Updated `src/pacdesigner/canvas/items/drawable_item.py` (selection-guarded click/drag).
+  - Updated `src/pacdesigner/canvas/scene_drawing_manager.py` (depth-sorted 100.0..999.0, trajectory handles on `PASSIVE_GUIDES` switching to `EDIT_PLANE` on selection, entity visibility handling).
+  - Updated `src/pacdesigner/canvas/scene_graphics_scene.py` (entity and guide lines visibility connections, selection synchronization for walkbox/hotspots/drawings).
+  - Updated `src/pacdesigner/canvas/tools/select_tool.py` (tree-exclusive selection, click-selection removed).
+  - Added dedicated unit tests in `tests/functional/unit/pacdesigner/canvas/test_canvas_guide_layers.py`.
 - [ ] **WP4: Global Guide Lines Toggle & Spec Drift Alignment**
 
 ### 3. Execution Log / Notes
 - **WP1 Complete:** DocumentContext state modeling verified with targeted pytest (5 passed) and preflight static checks passed cleanly.
 - **WP2 Complete:** Hierarchy tree granular checkboxes, dimming styles, and viewport click-to-deselect verified with targeted pytest (7 passed) and preflight static checks passed cleanly.
+- **WP3 Complete:** 5-layer canvas architecture and selection-exclusive edit plane implemented, verified with targeted pytest (116 passed) and preflight static checks passed cleanly.
 
 ---
 

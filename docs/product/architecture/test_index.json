@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-20T05:04:05.988004+00:00",
+  "generated_at": "2026-10-20T16:19:12.986634+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -802,7 +802,7 @@
     "tests/functional/unit/pacdesigner/canvas/items/test_walkbox_item.py": {
       "summary": "Unit tests for WalkboxGraphicsItem and VertexHandleItem.",
       "category": "unit",
-      "hash": "sha256:f547e7606426cb4e476ca5707df1dfa020066ece8eae56c6bbca9d3ef4f711ca",
+      "hash": "sha256:d3864b14336aa4c5385bbebaacddb498acd409a4c430aa180cfb0f10c296fa4e",
       "compliance_rules": [],
       "test_cases": [
         "test_walkbox_graphics_item_handles",
@@ -823,10 +823,20 @@
         "test_dispatcher_single_walkbox_vertex_commit"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvas/test_canvas_guide_layers.py": {
+      "summary": "Unit tests for the 5-layer canvas stacking architecture and guide visibility modes.",
+      "category": "unit",
+      "hash": "sha256:5639a77763dd6c82f2405f29bcf6ffe1e7fd9979bb57a81e4be4856b74236424",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_canvas_5_layer_stacking_and_default_fg_hidden",
+        "test_canvas_guide_visibility_modes_and_tree_exclusive_selection"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py": {
       "summary": "Unit tests for SceneCanvasView and SceneGraphicsScene.",
       "category": "unit",
-      "hash": "sha256:e319e7365f9ac31ad26ada1e4b05be569c7b755e69ebb10561ccd39130ebdfaf",
+      "hash": "sha256:1c960bd9a6406e28415969b0ee636649df6f993c51a2b35f8eaf7e41be9438b9",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_vertex_handles_and_drag_discipline",
@@ -872,7 +882,7 @@
     "tests/functional/unit/pacdesigner/canvas/tools/test_select_tool.py": {
       "summary": "Unit tests for SelectTool.",
       "category": "unit",
-      "hash": "sha256:ae020cd657f10119e9fcde175cf85f15fed4f07767d10eaf389585e416087305",
+      "hash": "sha256:0a7cf6960ffdce8269586a60b614a24588407da929b3766b84a47c28ed8ac165",
       "compliance_rules": [],
       "test_cases": [
         "test_select_tool_activation_and_selection",
@@ -949,13 +959,15 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "Unit tests for SceneTreeModel and SceneTreeView.",
       "category": "unit",
-      "hash": "sha256:a927a3086ed74b785b3e8fd8924fd7d96151bb7dfa4b717cbe8aabf44547a93b",
+      "hash": "sha256:5f41c22c3960aca62d57f1e4c8e033631a4fbdc8a564bcca25b9627bd42ba5dd",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_model_drawings",
+        "test_scene_tree_model_entity_checkboxes_and_dimmed_styling",
         "test_scene_tree_model_granular_hotspot_update",
         "test_scene_tree_model_layer_visibility",
         "test_scene_tree_model_structure",
+        "test_scene_tree_view_empty_click_deselection",
         "test_scene_tree_view_sync"
       ]
     },
@@ -1053,9 +1065,10 @@
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
       "summary": "Tests for DocumentContext state management and native Qt Signals.",
       "category": "unit",
-      "hash": "sha256:e534382a493c3f6771c1d9f0f677903f6a24a5f4421bb7db9032b3e236765e3c",
+      "hash": "sha256:830a5d02d4aa4adf1925170c6cc7bb84a62d3389e77e02f4e822e9da2bb20b77",
       "compliance_rules": [],
       "test_cases": [
+        "test_document_context_guide_lines_and_entity_visibility",
         "test_document_context_initialization",
         "test_document_context_mutations",
         "test_document_context_project_root_and_scene_discovery",

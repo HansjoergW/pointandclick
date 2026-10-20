@@ -7,6 +7,8 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QBrush, QColor, QPen, QPolygonF
 from PySide6.QtWidgets import QGraphicsEllipseItem, QGraphicsItem, QGraphicsPolygonItem
 
+from pacdesigner.canvas.layer_constants import CanvasLayerZ
+
 
 class VertexHandleItem(QGraphicsEllipseItem):
     """Draggable vertex handle node for walkbox polygon editing."""
@@ -45,7 +47,7 @@ class VertexHandleItem(QGraphicsEllipseItem):
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges, True)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setZValue(50.0)
+        self.setZValue(CanvasLayerZ.EDIT_PLANE)
 
     @property
     def vertex_index(self) -> int:
@@ -147,7 +149,9 @@ class WalkboxGraphicsItem(QGraphicsPolygonItem):
 
         self.setBrush(QBrush(QColor(0, 255, 128, 60)))  # Semi-transparent green
         self.setPen(QPen(QColor(0, 255, 128, 220), 2.0))
-        self.setZValue(30.0)
+        self.setZValue(CanvasLayerZ.PASSIVE_GUIDES)
+        self.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, True)
         self.set_vertices(vertices=vertices)
 
     @property
@@ -204,6 +208,7 @@ class WalkboxGraphicsItem(QGraphicsPolygonItem):
                 ),
                 parent=self,
             )
+            handle.setVisible(self.isSelected())
             self._handles.append(handle)
 
     def _handle_vertex_moved(self, *, index: int, new_pos: QPointF) -> None:
@@ -217,3 +222,10 @@ class WalkboxGraphicsItem(QGraphicsPolygonItem):
             poly = QPolygonF([QPointF(x, y) for x, y in self._current_vertices])
             self.setPolygon(poly)
             self._on_vertices_changed(list(self._current_vertices))
+
+    @override
+    def setSelected(self, selected: bool) -> None:
+        """Control vertex handle visibility based on selection."""
+        super().setSelected(selected)
+        for h in self._handles:
+            h.setVisible(selected)

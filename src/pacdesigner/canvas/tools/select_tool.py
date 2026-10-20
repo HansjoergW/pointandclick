@@ -58,25 +58,10 @@ class SelectTool(CanvasTool):
             event.accept()
             return True
 
-        # Left click: check item hit and update DocumentContext selection
-        scene_pos = self._view.mapToScene(event.position().toPoint())
-        item = self._scene.itemAt(scene_pos, self._view.transform())
-
-        # If clicked directly on a hotspot
-        if isinstance(item, HotspotGraphicsItem):
-            self._scene.context.set_selection(item_id=item.hotspot_id)
-        elif isinstance(item, VertexHandleItem):
-            parent = item.parentItem()
-            if isinstance(parent, HotspotGraphicsItem):
-                self._scene.context.set_selection(item_id=parent.hotspot_id)
-            elif isinstance(parent, WalkboxGraphicsItem):
-                self._scene.context.set_selection(item_id="walkbox")
-        elif isinstance(item, WalkboxGraphicsItem):
-            self._scene.context.set_selection(item_id="walkbox")
-        elif item is None or item.zValue() <= 20.0:  # Background / Foreground pixmap or empty
-            self._scene.context.set_selection(item_id=None)
-
-        return False  # Let standard QGraphicsView dispatch handle dragging/selection
+        # AC-5 & F-DSN-CANVAS-007-C-004: Direct canvas selection is disabled;
+        # entity selection occurs strictly through the Scene Tree Hierarchy view.
+        # Clicking canvas never deselects or steals tree selection.
+        return False  # Let standard QGraphicsView dispatch handle dragging on active edit plane handles
 
     @override
     def mouse_move(self, *, event: QMouseEvent) -> bool:
