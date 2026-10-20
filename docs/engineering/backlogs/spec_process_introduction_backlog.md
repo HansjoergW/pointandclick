@@ -272,11 +272,11 @@ This backlog coordinates the introduction of the context-bounded **Specification
       - [x] Map established behavior to `DEFINED` features/constraints (`tested: false`) with calculated content hashes.
       - [x] Link `UC-DSN-001` (multi-vertex drag undo) in `DSN-COMMAND-UNDO.md` context references.
       - [x] Validate via `poetry run pytest -m spec_compliance` and update spec overview.
-   - [ ] **7.4: Specification Migration Group C — Hierarchy & Property Inspectors (`DSN-HIERARCHY`, `DSN-INSPECTOR`):**
-     - Migrate requirements from `REQ-DSN1` (SceneTreeModel, QTreeView, selection synchronization) and `REQ-DSN3` (Drawing inspector, Hotspot inspector, Walkbox inspector, Movement gizmo properties, two-tier input spinners).
-     - Map planned capabilities (e.g. tree drag-and-drop reordering, polygon vertex detail table editing) to `DEFINED` features/constraints (`tested: false`).
-     - Map established behavior to `IMPLEMENTED` features/constraints (`tested: true`) with calculated content hashes.
-     - Validate via `poetry run pytest -m spec_compliance` and update spec overview.
+   - [x] **7.4: Specification Migration Group C — Hierarchy & Property Inspectors (Completed in SPEC-SESSION-003) (`DSN-HIERARCHY`, `DSN-INSPECTOR`):**
+     - [x] Migrate requirements from `REQ-DSN1` (SceneTreeModel, QTreeView, selection synchronization) and `REQ-DSN3` (Drawing inspector, Hotspot inspector, Walkbox inspector, Movement gizmo properties, two-tier input spinners).
+     - [x] Map planned capabilities (e.g. tree drag-and-drop reordering, individual entity canvas visibility toggles) to `DEFINED` features/constraints (`tested: false`).
+     - [x] Map established behavior to `DEFINED` features/constraints (`tested: false`) with calculated content hashes.
+     - [x] Validate via `poetry run pytest -m spec_compliance` and update spec overview.
    - [ ] **7.5: Retroactive Test Traceability Marking:**
      - Audit existing unit, functional, and E2E tests under `tests/functional/pacdesigner/` and `tests/functional/e2e/pacdesigner/`.
      - Decorate test functions with `@pytest.mark.feature(..., hash=...)` and `@pytest.mark.constraint(..., hash=...)`.

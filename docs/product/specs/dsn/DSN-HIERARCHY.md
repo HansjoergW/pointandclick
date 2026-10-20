@@ -3,9 +3,9 @@ id: SPEC-DSN-HIERARCHY
 context_id: DSN-HIERARCHY
 title: "Scene Designer Hierarchy Tree View and Entity Organization"
 type: specification
-status: DRAFT
+status: ACTIVE
 description: "Interactive tree view reflecting entity layers, walkboxes, and hotspots with bidirectional canvas selection synchronization."
-last_updated: 2026-10-18
+last_updated: 2026-10-20
 tags: [specification, designer, hierarchy, tree_view, entities]
 related_specs:
   - SPEC-DSN-CANVAS
@@ -19,8 +19,8 @@ related_specs:
 ## Context
 
 ### Scope & Boundaries
-- **In Scope:** Scene hierarchy tree model (`SceneTreeModel`), tree view widget (`SceneTreeView`), tree nodes (`TreeNode`), visual representation of layer categories (drawings, walkboxes, hotspots), and bidirectional selection synchronization between the tree and canvas items.
-- **Out of Scope:** Direct manipulation of geometry vertices (handled by `DSN-CANVAS`), property forms (handled by `DSN-INSPECTOR`), undo history recording (handled by `DSN-COMMAND-UNDO`), and window dock management (handled by `DSN-SHELL`).
+- **In Scope:** Scene hierarchy tree model (`SceneTreeModel`), tree view widget (`SceneTreeView`), tree nodes (`TreeNode`), structural entity categorization (scenery backgrounds/foregrounds/drawings, player navigation start points, entrances, walkboxes, and hotspots), bidirectional selection synchronization between the tree and canvas items, granular data update signaling, and layer visibility checkboxes.
+- **Out of Scope:** Direct manipulation of geometry vertices (handled by `DSN-CANVAS`), property forms and numeric editors (handled by `DSN-INSPECTOR`), undo history recording and command execution (handled by `DSN-COMMAND-UNDO`), and window dock management (handled by `DSN-SHELL`).
 
 ### Narrative Story
 > **As a** game designer managing complex scenes with numerous overlapping objects,
@@ -41,18 +41,61 @@ related_specs:
 ## Features
 
 ### F-DSN-HIERARCHY-001: Scene Element Hierarchy Tree Navigation
-- **Status:** DRAFT
+- **Status:** DEFINED
 - **Tested:** false
-- **Hash:** `3cc65`
+- **Hash:** `47503`
 - **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
 
-Displays scene elements as an interactive tree view reflecting entity layers, walkboxes, and hotspots with bidirectional canvas selection synchronization.
+Provides the hierarchical scene tree model and view displaying all elements in the active scene with bidirectional canvas and context selection synchronization.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-HIERARCHY-001-C-001` | Selecting a tree item highlights and selects the corresponding graphics item on canvas. | `DRAFT` | `false` | `eb8a3` |
-| `F-DSN-HIERARCHY-001-C-002` | Tree view reflects document changes immediately upon undo or redo. | `DRAFT` | `false` | `79a03` |
+| `F-DSN-HIERARCHY-001-C-001` | Tree view categorizes loaded scene elements under structured groups for Scenery, Player & Navigation, and Hotspots. | `DEFINED` | `false` | `34b04` |
+| `F-DSN-HIERARCHY-001-C-002` | Selecting a tree node updates the active document selection and highlights the corresponding graphics item on canvas. | `DEFINED` | `false` | `d346e` |
+| `F-DSN-HIERARCHY-001-C-003` | Changing selection on the canvas immediately updates and scrolls the current item in the tree view. | `DEFINED` | `false` | `6abab` |
+
+### F-DSN-HIERARCHY-002: Granular Model Updates and Document Synchronization
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `46129`
+- **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
+
+Provides granular update handling for modified scene entities without resetting the complete tree model.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-HIERARCHY-002-C-001` | Modifying entity properties emits targeted dataChanged signals without triggering full tree model resets. | `DEFINED` | `false` | `bf813` |
+| `F-DSN-HIERARCHY-002-C-002` | Undoing or redoing scene modifications reflects updated titles and entity counts in the hierarchy tree. | `DEFINED` | `false` | `5d473` |
+
+### F-DSN-HIERARCHY-003: Layer and Entity Visibility Toggles in Hierarchy
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `be943`
+- **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
+
+Provides layer and entity visibility checkboxes in the hierarchy tree to control canvas rendering.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-HIERARCHY-003-C-001` | Background and foreground layer nodes provide checkboxes to toggle canvas visibility in real time. | `DEFINED` | `false` | `8397a` |
+| `F-DSN-HIERARCHY-003-C-002` | Scenery drawing items support independent visibility toggling to hide or show individual drawables and gizmos. | `DEFINED` | `false` | `0c9ee` |
+
+### F-DSN-HIERARCHY-004: Scene Entity Hierarchy Drag-and-Drop Reordering
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `c98da`
+- **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
+
+Supports reordering scene entity stacking and hierarchy via interactive drag-and-drop actions.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-HIERARCHY-004-C-001` | Dragging drawing or hotspot tree items reorders items in the underlying scene definition. | `DEFINED` | `false` | `3ac94` |
+| `F-DSN-HIERARCHY-004-C-002` | Reordering operations execute via QUndoCommand to support atomic undo and redo. | `DEFINED` | `false` | `49fbc` |
 
 ---
 
@@ -60,3 +103,4 @@ Displays scene elements as an interactive tree view reflecting entity layers, wa
 
 ### Ref: Hierarchy Architecture
 - Architecture reference: `src/pacdesigner/hierarchy/`.
+- Technical implementation: `SceneTreeModel` in `src/pacdesigner/hierarchy/scene_tree_model.py` and `SceneTreeView` in `src/pacdesigner/hierarchy/scene_tree_view.py`.

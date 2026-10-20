@@ -64,8 +64,8 @@ graph TD
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `dsn` | `[DSN-CANVAS](./dsn/DSN-CANVAS.md)` | Scene Designer Canvas Viewport, Visual Tools, and Interactive Guides | `ACTIVE` | 7 | [DSN-CANVAS.md](./dsn/DSN-CANVAS.md) |
 | `dsn` | `[DSN-COMMAND-UNDO](./dsn/DSN-COMMAND-UNDO.md)` | Scene Designer Command History, Atomic Undo/Redo, and Dirty Tracking | `ACTIVE` | 3 | [DSN-COMMAND-UNDO.md](./dsn/DSN-COMMAND-UNDO.md) |
-| `dsn` | `[DSN-HIERARCHY](./dsn/DSN-HIERARCHY.md)` | Scene Designer Hierarchy Tree View and Entity Organization | `DRAFT` | 1 | [DSN-HIERARCHY.md](./dsn/DSN-HIERARCHY.md) |
-| `dsn` | `[DSN-INSPECTOR](./dsn/DSN-INSPECTOR.md)` | Scene Designer Property Inspectors and Contextual Panels | `DRAFT` | 1 | [DSN-INSPECTOR.md](./dsn/DSN-INSPECTOR.md) |
+| `dsn` | `[DSN-HIERARCHY](./dsn/DSN-HIERARCHY.md)` | Scene Designer Hierarchy Tree View and Entity Organization | `ACTIVE` | 4 | [DSN-HIERARCHY.md](./dsn/DSN-HIERARCHY.md) |
+| `dsn` | `[DSN-INSPECTOR](./dsn/DSN-INSPECTOR.md)` | Scene Designer Property Inspectors and Contextual Panels | `ACTIVE` | 6 | [DSN-INSPECTOR.md](./dsn/DSN-INSPECTOR.md) |
 | `dsn` | `[DSN-PREVIEW-RUNNER](./dsn/DSN-PREVIEW-RUNNER.md)` | Scene Designer Gameplay Preview Subprocess and Debug Configuration | `ACTIVE` | 5 | [DSN-PREVIEW-RUNNER.md](./dsn/DSN-PREVIEW-RUNNER.md) |
 | `dsn` | `[DSN-PROJECT-IO](./dsn/DSN-PROJECT-IO.md)` | Scene Designer Workspace Project Resolution, Document Context, and YAML I/O | `ACTIVE` | 3 | [DSN-PROJECT-IO.md](./dsn/DSN-PROJECT-IO.md) |
 | `dsn` | `[DSN-SHELL](./dsn/DSN-SHELL.md)` | Scene Designer Application Shell, Window Layout, and Action Dispatch | `ACTIVE` | 3 | [DSN-SHELL.md](./dsn/DSN-SHELL.md) |
