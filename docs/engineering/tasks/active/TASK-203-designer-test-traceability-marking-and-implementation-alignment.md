@@ -117,8 +117,8 @@ Audit existing Scene Designer tests against the 7 context specifications under `
 - [x] `tests/functional/unit/pacdesigner/app/test_main_window.py` (WP1: DSN-SHELL markers)
 - [x] `tests/functional/unit/pacdesigner/state/test_scene_io.py`, `test_document_context.py` (WP2: DSN-PROJECT-IO markers)
 - [x] `tests/functional/unit/pacdesigner/preview/test_*.py` (WP3: DSN-PREVIEW-RUNNER markers)
+- [x] `tests/functional/unit/pacdesigner/commands/test_*.py`, `tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py` (WP4: DSN-COMMAND-UNDO markers)
 - [ ] `tests/functional/unit/pacdesigner/canvas/`
-- [ ] `tests/functional/unit/pacdesigner/commands/`
 - [ ] `tests/functional/unit/pacdesigner/hierarchy/`
 - [ ] `tests/functional/unit/pacdesigner/inspector/`
 
@@ -138,6 +138,11 @@ Audit existing Scene Designer tests against the 7 context specifications under `
   - Mapped `F-DSN-PREVIEW-RUNNER-004` and `F-DSN-PREVIEW-RUNNER-004-C-001` to `test_build_savegame_payload_with_custom_values` and `test_write_state_file` in `test_state_builder.py`.
   - Mapped `F-DSN-PREVIEW-RUNNER-005`, `F-DSN-PREVIEW-RUNNER-005-C-001`, and `F-DSN-PREVIEW-RUNNER-005-C-002` to `test_run_dialog.py`.
   - Verified with `pytest -m spec_compliance` (11 passed), `check_spec_drift.py` (0 drift, 18 markers), and targeted preview tests (16 passed).
+- **WP4 (`DSN-COMMAND-UNDO`):**
+  - Mapped `F-DSN-COMMAND-UNDO-001` and `F-DSN-COMMAND-UNDO-001-C-001` to `test_dispatcher_multi_walkbox_vertices_commit` in `test_canvas_command_dispatcher.py`.
+  - Mapped `F-DSN-COMMAND-UNDO-002`, `F-DSN-COMMAND-UNDO-002-C-001`, and `F-DSN-COMMAND-UNDO-002-C-002` to `test_add_hotspot_command_redo_and_undo` and `test_remove_hotspot_command_redo_and_undo` in `test_hotspot_commands.py`.
+  - Mapped `F-DSN-COMMAND-UNDO-003` and `F-DSN-COMMAND-UNDO-003-C-001` to `test_insert_and_delete_vertex_commands` in `test_vertex_commands.py`.
+  - Verified with `pytest -m spec_compliance` (11 passed), `check_spec_drift.py` (0 drift, 25 markers), and command unit tests (18 passed).
 
 #### Discovered Defects & Follow-up Items (Scenario C)
 <!--

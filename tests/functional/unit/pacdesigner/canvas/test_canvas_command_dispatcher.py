@@ -1,5 +1,6 @@
 """Unit tests for CanvasCommandDispatcher."""
 
+import pytest
 from PySide6.QtCore import QPointF
 
 from pacdesigner.canvas.canvas_command_dispatcher import CanvasCommandDispatcher
@@ -98,6 +99,8 @@ def test_dispatcher_hotspot_polygon_commit(qapp: object) -> None:
     assert ctx.scene.hotspots[0].polygon.vertices[1].x == 50.0
 
 
+@pytest.mark.feature("F-DSN-COMMAND-UNDO-001", hash="2f4aa")
+@pytest.mark.constraint("F-DSN-COMMAND-UNDO-001-C-001", hash="e6219")
 def test_dispatcher_multi_walkbox_vertices_commit(qapp: object) -> None:
     """Verify multiple moved walkbox handles create MoveMultipleVerticesCommand."""
     ctx = DocumentContext()
