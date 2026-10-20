@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-16T12:50:49.032754+00:00",
+  "generated_at": "2026-10-20T16:33:01.150706+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1522,7 +1522,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:15b4cb857a95ea9146dc0bf473a6fc40a9b91e7e33c2961355861c831f926039",
+      "hash": "sha256:ec6c988adc4b8782faf00c3d71663bdf251b3f2ef5e776e0c141d1d1ff0a8d20",
       "symbols": [
         "MainWindow"
       ]
@@ -1559,7 +1559,7 @@
     "src/pacdesigner/canvas/items/drawable_item.py": {
       "summary": "DrawableGraphicsItem for static and stationary drawings with gizmos and drag interaction.",
       "layer": "designer.canvas",
-      "hash": "sha256:26f700e7649f1c1576a69e170bebc482c9dbe945df59c8e46b04284b506c64bd",
+      "hash": "sha256:40a665f2f68c78c70867829b7dba686652262ceb3edc60994b2a48ae682c5cd8",
       "symbols": [
         "DrawableGraphicsItem"
       ]
@@ -1646,7 +1646,7 @@
     "src/pacdesigner/canvas/items/hotspot_item.py": {
       "summary": "HotspotGraphicsItem rendering polygon boundary, ID label, vertex handles, and drag manipulation.",
       "layer": "designer.canvas",
-      "hash": "sha256:96253a3dcd4997b670c0edef62db7b7e4301131c8db4e0f266db36f7aa9aaec6",
+      "hash": "sha256:ffe67139639fb8adb3f0042130b8d73f55d03237ba6543b4dd3888a63f5e6729",
       "symbols": [
         "HotspotGraphicsItem"
       ]
@@ -1654,10 +1654,18 @@
     "src/pacdesigner/canvas/items/walkbox_item.py": {
       "summary": "WalkboxGraphicsItem rendering polygon and draggable vertex handles.",
       "layer": "designer.canvas",
-      "hash": "sha256:593f6861bb14b84348a9fd4f4e2b7aad0ffec691ba373857552fe0ed8e9326c1",
+      "hash": "sha256:a719a5c644c14598ed60142e24419da9bf820001eff6b17d69fe0976a0a98daf",
       "symbols": [
         "VertexHandleItem",
         "WalkboxGraphicsItem"
+      ]
+    },
+    "src/pacdesigner/canvas/layer_constants.py": {
+      "summary": "Z-order stacking layer constants for pacdesigner canvas viewport.",
+      "layer": "designer.canvas",
+      "hash": "sha256:c0e910aec256944abf711f9773373c3f440ca099205f0b5009b15b9d19c86a54",
+      "symbols": [
+        "CanvasLayerZ"
       ]
     },
     "src/pacdesigner/canvas/scene_canvas_view.py": {
@@ -1671,7 +1679,7 @@
     "src/pacdesigner/canvas/scene_drawing_manager.py": {
       "summary": "SceneDrawingManager coordinating lifecycle, conversion, and updates for drawable graphics items.",
       "layer": "designer.canvas",
-      "hash": "sha256:bc768b56e95e30eb01f2d1009a1c84e9c8d23b19dd962438cc64e85a8f2292a2",
+      "hash": "sha256:2d10e4f08d9fdc49a4b3244ea01a4a0ef15f26b71595321cc816ef3c224b0b1d",
       "symbols": [
         "SceneDrawingManager"
       ]
@@ -1679,7 +1687,7 @@
     "src/pacdesigner/canvas/scene_graphics_scene.py": {
       "summary": "SceneGraphicsScene managing walkbox and hotspot graphics items and delegating layers/commands.",
       "layer": "designer.canvas",
-      "hash": "sha256:84d0592af298909db4f88cbac7fada9447b7e3ee6d5375c2cd505d6cb4e1f30e",
+      "hash": "sha256:e6320c34fd8952c859b6b6363e2e403f6098f98fc0720b188a20cead94873418",
       "symbols": [
         "SceneGraphicsScene"
       ]
@@ -1687,7 +1695,7 @@
     "src/pacdesigner/canvas/scene_layer_manager.py": {
       "summary": "SceneLayerManager managing background and foreground pixmap items and visibility.",
       "layer": "designer.canvas",
-      "hash": "sha256:8ac6a79430702790e8f37e37f3f1644bbf4fb6a0b2dbc925983791e25842c2fb",
+      "hash": "sha256:fb6044e5a16a68b6909af26b2d6960ff3ae95ab3d12e3e50d7ede156196e269e",
       "symbols": [
         "SceneLayerManager"
       ]
@@ -1723,7 +1731,7 @@
     "src/pacdesigner/canvas/tools/select_tool.py": {
       "summary": "SelectTool providing standard selection, vertex dragging, and deletion.",
       "layer": "designer.canvas",
-      "hash": "sha256:e95eafb0f3c09b511c8d1bed86a0db63221e8d822e9174f164414b2b928f531f",
+      "hash": "sha256:8deaf93f95156fa7a83c25679ee16234e8e4f361f110ee62b191ed7321b074bf",
       "symbols": [
         "SelectTool"
       ]
@@ -1824,7 +1832,7 @@
     "src/pacdesigner/hierarchy/scene_tree_model.py": {
       "summary": "SceneTreeModel representing scene structure in a hierarchical QAbstractItemModel.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:c54dfb57d79dffea75245217b17a71f87a32352e368abf0cebd191950ef8c7de",
+      "hash": "sha256:5932e95c8255fd96d721db64e034a172c34377c3f09147579965a6259df26a1d",
       "symbols": [
         "SceneTreeModel",
         "TreeNode"
@@ -1833,7 +1841,7 @@
     "src/pacdesigner/hierarchy/scene_tree_view.py": {
       "summary": "SceneTreeView presenting scene hierarchy and synchronizing selection with DocumentContext.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:1b6c0a5d41781d39e1968f243b7a88ca2b0e04a3a07fed5591a34b0217b2aab3",
+      "hash": "sha256:f4f2392a9c451f3e095a3f6b01875833c9d007636194e0b1d8d91d5aa7eb9cfc",
       "symbols": [
         "SceneTreeView"
       ]
@@ -1994,7 +2002,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:93df24ec17c255cab66fcb2e283e08b2c34b5d28c0b5f4429068b86117228fbb",
+      "hash": "sha256:9fdd045b7a3a00a1bf4e1613e47a32cbb90703f76507e292cc2e1859bc8f8dea",
       "symbols": [
         "DocumentContext"
       ]
@@ -2010,7 +2018,7 @@
     "src/pacdesigner/state/scene_io.py": {
       "summary": "Deterministic YAML serialization for scene models preserving coordinate flow sequences.",
       "layer": "designer.state",
-      "hash": "sha256:21f7c14dd29880b4c9ee5b98eaf9db1d40d9e26230c5281b8e2cb694d68a6674",
+      "hash": "sha256:6a25048878e749dfd710203ec34f5fdddd373a79f072216e873ead8ff5610161",
       "symbols": [
         "CustomYamlDumper",
         "FlowSequence",

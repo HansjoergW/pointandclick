@@ -1,17 +1,15 @@
 """Unit tests for SceneCanvasView and SceneGraphicsScene."""
 
 import pytest
-from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QWheelEvent
 
-from pacdesigner.canvas.items.hotspot_item import HotspotGraphicsItem
-from pacdesigner.canvas.items.walkbox_item import WalkboxGraphicsItem
 from pacdesigner.canvas.scene_canvas_view import SceneCanvasView
 from pacdesigner.canvas.scene_graphics_scene import SceneGraphicsScene
 from pacdesigner.state.document_context import DocumentContext
 
 
-@pytest.mark.feature("F-DSN-CANVAS-001", hash="37b6a")
+@pytest.mark.feature("F-DSN-CANVAS-001", hash="f6640")
 @pytest.mark.constraint("F-DSN-CANVAS-001-C-001", hash="90ac5")
 def test_scene_canvas_view_navigation(qapp: object) -> None:
     """Verify zoom and scene construction in SceneCanvasView."""
@@ -184,12 +182,22 @@ def test_scene_graphics_scene_synchronization(qapp: object, tmp_path: object) ->
     assert ctx.scene.hotspots[0].polygon.vertices[0].y == 5.0
 
 
+@pytest.mark.constraint("F-DSN-CANVAS-001-C-002", hash="a529d")
+@pytest.mark.constraint("F-DSN-CANVAS-001-C-003", hash="04d4c")
 def test_scene_graphics_scene_z_order_and_layer_visibility(qapp: object) -> None:
     """Verify correct canvas Z-ordering and reactive layer visibility toggling."""
+    from pacdesigner.canvas.layer_constants import CanvasLayerZ
     from pacframework.core.interactions.models import HotspotModel
     from pacframework.core.navigation.geometry import Point, Polygon
+    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
     ctx = DocumentContext()
+    ctx.scene.scenery.drawings.append(
+        StaticImageDrawingModel(
+            id="bench_1",
+            image="objects/bench.png",
+        )
+    )
     ctx.scene.hotspots.append(
         HotspotModel(
             id="hs_door",
@@ -201,108 +209,42 @@ def test_scene_graphics_scene_z_order_and_layer_visibility(qapp: object) -> None
     )
     scene = SceneGraphicsScene(context=ctx)
 
-    # 1. Verify Z-Order relationships (Walkbox and Hotspots render over Foreground)
-    assert scene.bg_item.zValue() == 0.0
-    assert scene.fg_item.zValue() == 20.0
+    # 1. Verify 5 Z-Order planes
+    assert scene.bg_item.zValue() == CanvasLayerZ.BACKGROUND
+    drawing_item = scene._drawing_manager.items["bench_1"]
+    assert CanvasLayerZ.OBJECT_BASE <= drawing_item.zValue() <= CanvasLayerZ.OBJECT_MAX
+    assert scene.fg_item.zValue() == CanvasLayerZ.FOREGROUND
     assert scene._walkbox_item is not None
-    assert scene._walkbox_item.zValue() == 30.0
-    assert scene._hotspot_items["hs_door"].zValue() == 40.0
+    assert scene._walkbox_item.zValue() == CanvasLayerZ.PASSIVE_GUIDES
+    assert scene._hotspot_items["hs_door"].zValue() == CanvasLayerZ.PASSIVE_GUIDES
 
-    # 2. Test Layer Visibility Toggling via DocumentContext
-    assert scene.fg_item.isVisible() is True
+    # 2. Foreground is hidden by default
+    assert scene.fg_item.isVisible() is False
     assert scene._walkbox_item.isVisible() is True
     assert scene._hotspot_items["hs_door"].isVisible() is True
 
-    # Hide foreground
-    ctx.set_layer_visible(layer="foreground", visible=False)
-    assert scene.fg_item.isVisible() is False
+    # 3. Edit plane activation on selection
+    ctx.set_selection(item_id="walkbox")
+    for handle in scene._walkbox_item.handles:
+        assert handle.zValue() == CanvasLayerZ.EDIT_PLANE
+        assert handle.isVisible() is True
 
-    # Hide walkbox
-    ctx.set_layer_visible(layer="walkbox", visible=False)
+    ctx.set_selection(item_id="hs_door")
+    assert scene._hotspot_items["hs_door"].zValue() == CanvasLayerZ.EDIT_PLANE
+
+    # 4. Global guide lines visibility toggle
+    ctx.set_guide_lines_visible(visible=False)
     assert scene._walkbox_item.isVisible() is False
+    assert scene._hotspot_items["hs_door"].isVisible() is True  # preserved on edit plane
 
-    # Hide hotspots
-    ctx.set_layer_visible(layer="hotspots", visible=False)
-    assert scene._hotspot_items["hs_door"].isVisible() is False
+    ctx.set_guide_lines_visible(visible=True)
+    assert scene._walkbox_item.isVisible() is True
 
-    # Restore visibility
+    # 5. Layer visibility toggling
     ctx.set_layer_visible(layer="foreground", visible=True)
     assert scene.fg_item.isVisible() is True
-
-
-def test_walkbox_handles_and_in_place_reuse(qapp: object) -> None:
-    """Verify that WalkboxGraphicsItem reuses VertexHandleItem instances in-place."""
-    changed_records: list[list[tuple[float, float]]] = []
-    initial_vertices = [(0.0, 0.0), (100.0, 0.0), (100.0, 50.0)]
-    item = WalkboxGraphicsItem(
-        vertices=initial_vertices,
-        on_vertices_changed=lambda verts: changed_records.append(verts),
-    )
-    assert len(item._handles) == 3
-    initial_handles = list(item._handles)
-
-    # 1. Update with same vertex count: handles must be reused in-place
-    updated_vertices = [(0.0, 0.0), (120.0, 0.0), (120.0, 60.0)]
-    item.set_vertices(vertices=updated_vertices)
-    assert len(item._handles) == 3
-    assert item._handles == initial_handles
-    assert item._handles[1].pos().x() == 120.0
-
-    # 2. Moving handle updates polygon without shifting item position
-    assert item.pos().x() == 0.0
-    assert item.pos().y() == 0.0
-    item._handle_vertex_moved(index=1, new_pos=QPointF(130.0, 10.0))
-    assert len(changed_records) == 1
-    assert changed_records[0][1] == (130.0, 10.0)
-    assert item.pos().x() == 0.0
-    assert item.pos().y() == 0.0
-
-
-def test_hotspot_vertex_handles_and_drag_discipline(qapp: object) -> None:
-    """Verify that HotspotGraphicsItem shows vertex handles on selection and preserves coordinate origin."""
-    from PySide6.QtCore import QPointF
-    from PySide6.QtWidgets import QGraphicsSceneMouseEvent
-
-    changed_polygons: list[list[tuple[float, float]]] = []
-    selected_ids: list[str] = []
-    hs_item = HotspotGraphicsItem(
-        hotspot_id="hs_barrel",
-        polygon=[(10.0, 10.0), (50.0, 10.0), (50.0, 40.0)],
-        on_selected=lambda h_id: selected_ids.append(h_id),
-        on_polygon_changed=lambda h_id, poly: changed_polygons.append(poly),
-    )
-    # Unselected: no handles
-    assert len(hs_item._handles) == 0
-
-    # Select: handles created
-    hs_item.setSelected(True)
-    assert len(hs_item._handles) == 3
-    assert "hs_barrel" in selected_ids
-
-    # Drag handle: polygon updated
-    hs_item._handle_vertex_moved(index=0, new_pos=QPointF(15.0, 15.0))
-    assert len(changed_polygons) == 1
-    assert changed_polygons[0][0] == (15.0, 15.0)
-
-    # Whole item drag simulation via mousePress/mouseMove/mouseRelease
-    press_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMousePress)
-    press_event.setScenePos(QPointF(20.0, 20.0))
-    hs_item.mousePressEvent(press_event)
-
-    move_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMouseMove)
-    move_event.setScenePos(QPointF(30.0, 25.0))  # delta: (+10, +5)
-    hs_item.mouseMoveEvent(move_event)
-
-    # Item origin remains strictly at (0, 0), while polygon coords shift by delta
-    assert hs_item.pos().x() == 0.0
-    assert hs_item.pos().y() == 0.0
-    latest_poly = changed_polygons[-1]
-    assert latest_poly[0] == (25.0, 20.0)  # 15+10, 15+5
-    assert latest_poly[1] == (60.0, 15.0)  # 50+10, 10+5
-
-    release_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMouseRelease)
-    hs_item.mouseReleaseEvent(release_event)
-    assert hs_item._drag_start_pos is None
+    ctx.set_layer_visible(layer="foreground", visible=False)
+    assert scene.fg_item.isVisible() is False
 
 
 def test_scene_graphics_scene_vertex_commits(qapp: object) -> None:

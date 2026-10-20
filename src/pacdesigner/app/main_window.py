@@ -91,6 +91,15 @@ class MainWindow(QMainWindow):
         self._zoom_fit_action.setShortcut(QKeySequence("Ctrl+0"))
         self._zoom_fit_action.triggered.connect(self._canvas_view.zoom_to_fit)
 
+        self._toggle_guides_action = QAction("Show &Guide Lines", self)
+        self._toggle_guides_action.setCheckable(True)
+        self._toggle_guides_action.setChecked(self._context.guide_lines_visible)
+        self._toggle_guides_action.setShortcut(QKeySequence("G"))
+        self._toggle_guides_action.toggled.connect(
+            lambda checked: self._context.set_guide_lines_visible(visible=checked)
+        )
+        self._context.guide_lines_visibility_changed.connect(self._toggle_guides_action.setChecked)
+
         # Tool Mode Actions
         self._select_tool_action = QAction("&Select / Move", self)
         self._select_tool_action.setCheckable(True)
@@ -134,6 +143,7 @@ class MainWindow(QMainWindow):
 
         view_menu = menubar.addMenu("&View")
         view_menu.addAction(self._zoom_fit_action)
+        view_menu.addAction(self._toggle_guides_action)
 
         tools_menu = menubar.addMenu("&Tools")
         tools_menu.addAction(self._select_tool_action)
@@ -161,6 +171,7 @@ class MainWindow(QMainWindow):
         toolbar.addAction(self._save_action)
         toolbar.addSeparator()
         toolbar.addAction(self._zoom_fit_action)
+        toolbar.addAction(self._toggle_guides_action)
         toolbar.addSeparator()
 
         # Canvas tools in toolbar

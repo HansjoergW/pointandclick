@@ -6,6 +6,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QGraphicsPixmapItem, QGraphicsScene
 
+from pacdesigner.canvas.layer_constants import CanvasLayerZ
+
 
 class SceneLayerManager:
     """Manages background and foreground graphics items, pixmap resolution, and layer visibilities."""
@@ -21,8 +23,8 @@ class SceneLayerManager:
         self._fg_item: QGraphicsPixmapItem = QGraphicsPixmapItem()
         self._scene.addItem(self._bg_item)
         self._scene.addItem(self._fg_item)
-        self._bg_item.setZValue(0.0)
-        self._fg_item.setZValue(20.0)
+        self._bg_item.setZValue(CanvasLayerZ.BACKGROUND)
+        self._fg_item.setZValue(CanvasLayerZ.FOREGROUND)
 
     @property
     def bg_item(self) -> QGraphicsPixmapItem:

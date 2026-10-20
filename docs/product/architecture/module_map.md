@@ -63,7 +63,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | :--- | :--- | :--- |
 | [`pacdesigner`](file:///src/pacdesigner) | Entry point and application lifecycle for pacdesigner. | `main` |
 | [`app`](file:///src/pacdesigner/app) | Application shell and window management for pacdesigner. | `LayoutManager`, `MainWindow`, `PreviewActionsCoordinator` |
-| [`canvas`](file:///src/pacdesigner/canvas) | Canvas and GraphicsItems for pacdesigner. | `CanvasCommandDispatcher`, `CoordinateConverter`, `SceneCanvasView`, `SceneDrawingManager` |
+| [`canvas`](file:///src/pacdesigner/canvas) | Canvas and GraphicsItems for pacdesigner. | `CanvasCommandDispatcher`, `CanvasLayerZ`, `CoordinateConverter`, `SceneCanvasView` |
 | [`items`](file:///src/pacdesigner/canvas/items) | Canvas items for pacdesigner. | `DrawableGraphicsItem`, `HotspotGraphicsItem`, `VertexHandleItem`, `WalkboxGraphicsItem` |
 | [`gizmos`](file:///src/pacdesigner/canvas/items/gizmos) | Gizmos module for scene designer canvas items. | `GroundPivotGizmo`, `ObstacleGizmo` |
 | [`movement`](file:///src/pacdesigner/canvas/items/gizmos/movement) | Movement trajectory gizmo subsystem for pacdesigner canvas. | `DefaultSpawnGizmo`, `EllipseGizmo`, `MovementGizmoProtocol`, `MovementGizmoRegistry` |

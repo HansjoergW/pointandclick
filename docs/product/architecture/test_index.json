@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-20T05:04:05.988004+00:00",
+  "generated_at": "2026-10-20T16:30:47.331518+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -708,7 +708,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:1251e02eb4b0c76d67267b54a39e4e79af4524af5966552715f8a019bc4f6efe",
+      "hash": "sha256:62b1d9a25b91f96001462e67c39a8a940e253b7d5bc5868e307c7bf1631be84c",
       "compliance_rules": [],
       "test_cases": [
         "test_main_window_initialization",
@@ -716,6 +716,7 @@
         "test_main_window_project_and_scene_selector",
         "test_main_window_save_action",
         "test_main_window_title_dirty_update",
+        "test_main_window_toggle_guide_lines",
         "test_main_window_tool_actions",
         "test_pacdesigner_main_cli"
       ]
@@ -802,7 +803,7 @@
     "tests/functional/unit/pacdesigner/canvas/items/test_walkbox_item.py": {
       "summary": "Unit tests for WalkboxGraphicsItem and VertexHandleItem.",
       "category": "unit",
-      "hash": "sha256:f547e7606426cb4e476ca5707df1dfa020066ece8eae56c6bbca9d3ef4f711ca",
+      "hash": "sha256:d3864b14336aa4c5385bbebaacddb498acd409a4c430aa180cfb0f10c296fa4e",
       "compliance_rules": [],
       "test_cases": [
         "test_walkbox_graphics_item_handles",
@@ -826,18 +827,16 @@
     "tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py": {
       "summary": "Unit tests for SceneCanvasView and SceneGraphicsScene.",
       "category": "unit",
-      "hash": "sha256:e319e7365f9ac31ad26ada1e4b05be569c7b755e69ebb10561ccd39130ebdfaf",
+      "hash": "sha256:56280a50acf57eaf8db4b3d46a97674ce24e54137d97cd319ca4f764bcc7d31d",
       "compliance_rules": [],
       "test_cases": [
-        "test_hotspot_vertex_handles_and_drag_discipline",
         "test_scene_canvas_view_navigation",
         "test_scene_canvas_view_panning",
         "test_scene_canvas_view_zoom_to_fit",
         "test_scene_graphics_scene_coordinate_inversion",
         "test_scene_graphics_scene_synchronization",
         "test_scene_graphics_scene_vertex_commits",
-        "test_scene_graphics_scene_z_order_and_layer_visibility",
-        "test_walkbox_handles_and_in_place_reuse"
+        "test_scene_graphics_scene_z_order_and_layer_visibility"
       ]
     },
     "tests/functional/unit/pacdesigner/canvas/test_scene_drawing_manager.py": {
@@ -872,7 +871,7 @@
     "tests/functional/unit/pacdesigner/canvas/tools/test_select_tool.py": {
       "summary": "Unit tests for SelectTool.",
       "category": "unit",
-      "hash": "sha256:ae020cd657f10119e9fcde175cf85f15fed4f07767d10eaf389585e416087305",
+      "hash": "sha256:0a7cf6960ffdce8269586a60b614a24588407da929b3766b84a47c28ed8ac165",
       "compliance_rules": [],
       "test_cases": [
         "test_select_tool_activation_and_selection",
@@ -949,13 +948,15 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "Unit tests for SceneTreeModel and SceneTreeView.",
       "category": "unit",
-      "hash": "sha256:a927a3086ed74b785b3e8fd8924fd7d96151bb7dfa4b717cbe8aabf44547a93b",
+      "hash": "sha256:88a5b283c12cc1963b682df92b964deee31428b99fd876ab48a530d3a7f5b371",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_model_drawings",
+        "test_scene_tree_model_entity_checkboxes_and_dimmed_styling",
         "test_scene_tree_model_granular_hotspot_update",
         "test_scene_tree_model_layer_visibility",
         "test_scene_tree_model_structure",
+        "test_scene_tree_view_empty_click_deselection",
         "test_scene_tree_view_sync"
       ]
     },
@@ -1053,9 +1054,10 @@
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
       "summary": "Tests for DocumentContext state management and native Qt Signals.",
       "category": "unit",
-      "hash": "sha256:e534382a493c3f6771c1d9f0f677903f6a24a5f4421bb7db9032b3e236765e3c",
+      "hash": "sha256:830a5d02d4aa4adf1925170c6cc7bb84a62d3389e77e02f4e822e9da2bb20b77",
       "compliance_rules": [],
       "test_cases": [
+        "test_document_context_guide_lines_and_entity_visibility",
         "test_document_context_initialization",
         "test_document_context_mutations",
         "test_document_context_project_root_and_scene_discovery",

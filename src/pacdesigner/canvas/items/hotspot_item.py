@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from typing import override
 
-from PySide6.QtCore import QPointF, QRectF
+from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QPen, QPolygonF
 from PySide6.QtWidgets import (
     QGraphicsItem,
@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 )
 
 from pacdesigner.canvas.items.walkbox_item import VertexHandleItem
+from pacdesigner.canvas.layer_constants import CanvasLayerZ
 
 
 class HotspotGraphicsItem(QGraphicsPolygonItem):
@@ -61,7 +62,8 @@ class HotspotGraphicsItem(QGraphicsPolygonItem):
 
         self.setBrush(QBrush(QColor(0, 150, 255, 40)))  # Semi-transparent blue
         self.setPen(QPen(QColor(0, 150, 255, 200), 1.5))
-        self.setZValue(40.0)
+        self.setZValue(CanvasLayerZ.PASSIVE_GUIDES)
+        self.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
 
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, True)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges, True)
@@ -71,7 +73,7 @@ class HotspotGraphicsItem(QGraphicsPolygonItem):
         font.setBold(True)
         self._label.setFont(font)
         self._label.setBrush(QBrush(QColor(255, 255, 255, 230)))
-        self._label.setZValue(41.0)
+        self._label.setZValue(1.0)
 
         self.set_polygon(polygon=polygon)
 
@@ -164,10 +166,12 @@ class HotspotGraphicsItem(QGraphicsPolygonItem):
         """Override setSelected to ensure visual styling, handles, and callbacks trigger."""
         super().setSelected(selected)
         if selected:
+            self.setZValue(CanvasLayerZ.EDIT_PLANE)
             self.setPen(QPen(QColor(255, 100, 0, 255), 2.5))  # Orange on selection
             self._update_vertex_handles()
             self._on_selected(self._hotspot_id)
         else:
+            self.setZValue(CanvasLayerZ.PASSIVE_GUIDES)
             self.setPen(QPen(QColor(0, 150, 255, 200), 1.5))
             self._clear_vertex_handles()
 

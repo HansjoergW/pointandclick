@@ -23,6 +23,8 @@ class DocumentContext(QObject):
     selection_changed = Signal(object)  # payload: str | None
     project_root_changed = Signal(object)  # payload: Path | None
     layer_visibility_changed = Signal(str, bool)
+    guide_lines_visibility_changed = Signal(bool)
+    entity_visibility_changed = Signal(str, bool)
     walkbox_changed = Signal()
     hotspot_changed = Signal(str)  # payload: hotspot_id
     drawing_changed = Signal(str)  # payload: drawing_id
@@ -45,11 +47,13 @@ class DocumentContext(QObject):
         self._target_dimensions: tuple[int, int] = (1280, 720)
         self._layer_visibility: dict[str, bool] = {
             "background": True,
-            "foreground": True,
+            "foreground": False,
             "walkbox": True,
             "hotspots": True,
             "drawings": True,
         }
+        self._entity_visibility: dict[str, bool] = {}
+        self._guide_lines_visible: bool = True
 
     @property
     def undo_stack(self) -> QUndoStack:
@@ -147,9 +151,14 @@ class DocumentContext(QObject):
     def set_selection(self, *, item_id: str | None) -> None:
         """Update active selection and emit selection_changed.
 
+        If the selected entity's visibility was disabled, automatically enables it.
+
         Args:
             item_id: ID of selected element ('walkbox', hotspot id, etc.) or None.
         """
+        if item_id is not None and not self.get_entity_visible(entity_id=item_id):
+            self.set_entity_visible(entity_id=item_id, visible=True)
+
         if self._selected_item_id == item_id:
             return
         self._selected_item_id = item_id
@@ -163,6 +172,8 @@ class DocumentContext(QObject):
         """
         self._scene = SceneIO.load_scene(path=path)
         self._file_path = Path(path).resolve()
+        self._layer_visibility["foreground"] = False
+        self._entity_visibility.clear()
         self._undo_stack.clear()
         self._set_dirty(is_dirty=False)
         self.set_selection(item_id=None)
@@ -202,12 +213,10 @@ class DocumentContext(QObject):
             polygon: List of (x, y) coordinates.
         """
         target = self.get_hotspot(hotspot_id=hotspot_id)
-        if not target:
-            return
-        points = [Point(x=x, y=y) for x, y in polygon]
-        target.polygon = Polygon(vertices=points)
-        self._set_dirty(is_dirty=True)
-        self.hotspot_changed.emit(hotspot_id)
+        if target is not None:
+            target.polygon = Polygon(vertices=[Point(x=x, y=y) for x, y in polygon])
+            self._set_dirty(is_dirty=True)
+            self.hotspot_changed.emit(hotspot_id)
 
     def update_hotspot_properties(
         self,
@@ -261,32 +270,12 @@ class DocumentContext(QObject):
         self.hotspot_changed.emit(hotspot_id)
 
     def get_hotspot(self, *, hotspot_id: str) -> HotspotModel | None:
-        """Find a hotspot by ID in the active scene.
-
-        Args:
-            hotspot_id: Hotspot identifier.
-
-        Returns:
-            The HotspotModel if found, else None.
-        """
-        for hs in self._scene.hotspots:
-            if hs.id == hotspot_id:
-                return hs
-        return None
+        """Find a hotspot by ID in the active scene."""
+        return SceneIO.find_hotspot(scene=self._scene, hotspot_id=hotspot_id)
 
     def get_drawing(self, *, drawing_id: str) -> DrawingBaseModel | None:
-        """Find a scenery drawing by ID in the active scene.
-
-        Args:
-            drawing_id: Drawing identifier.
-
-        Returns:
-            The drawing model if found, else None.
-        """
-        for drawing in self._scene.scenery.drawings:
-            if drawing.id == drawing_id:
-                return drawing
-        return None
+        """Find a scenery drawing by ID in the active scene."""
+        return SceneIO.find_drawing(scene=self._scene, drawing_id=drawing_id)
 
     def move_drawing(self, *, drawing_id: str, delta_x: float, delta_y: float) -> None:
         """Translate a drawing's bounding box coordinates in game space.
@@ -297,14 +286,11 @@ class DocumentContext(QObject):
             delta_y: Vertical shift in game units.
         """
         drawing = self.get_drawing(drawing_id=drawing_id)
-        if drawing is None:
-            return
-        drawbox = drawing.drawbox
-        if drawbox is not None:
-            drawbox.bottom_left.x += delta_x
-            drawbox.bottom_left.y += delta_y
-            drawbox.top_right.x += delta_x
-            drawbox.top_right.y += delta_y
+        if drawing is not None and drawing.drawbox is not None:
+            drawing.drawbox.bottom_left.x += delta_x
+            drawing.drawbox.bottom_left.y += delta_y
+            drawing.drawbox.top_right.x += delta_x
+            drawing.drawbox.top_right.y += delta_y
             self._set_dirty(is_dirty=True)
             self.drawing_changed.emit(drawing_id)
 
@@ -363,6 +349,45 @@ class DocumentContext(QObject):
             return
         self._layer_visibility[canonical_layer] = visible
         self.layer_visibility_changed.emit(canonical_layer, visible)
+
+    @property
+    def guide_lines_visible(self) -> bool:
+        """Get whether global passive guide lines are visible on canvas."""
+        return self._guide_lines_visible
+
+    def set_guide_lines_visible(self, *, visible: bool) -> None:
+        """Set global guide lines visibility state and emit guide_lines_visibility_changed.
+
+        Args:
+            visible: Whether passive guide lines should be visible.
+        """
+        if self._guide_lines_visible == visible:
+            return
+        self._guide_lines_visible = visible
+        self.guide_lines_visibility_changed.emit(visible)
+
+    def get_entity_visible(self, *, entity_id: str) -> bool:
+        """Get visibility state of an individual scene entity.
+
+        Args:
+            entity_id: Identifier of the entity (drawing id, hotspot id, 'walkbox', etc.).
+
+        Returns:
+            True if entity is visible, False otherwise (defaults to True).
+        """
+        return self._entity_visibility.get(entity_id, True)
+
+    def set_entity_visible(self, *, entity_id: str, visible: bool) -> None:
+        """Set visibility state of an individual scene entity and emit entity_visibility_changed.
+
+        Args:
+            entity_id: Identifier of the entity.
+            visible: Whether the entity should be visible.
+        """
+        if self._entity_visibility.get(entity_id, True) == visible:
+            return
+        self._entity_visibility[entity_id] = visible
+        self.entity_visibility_changed.emit(entity_id, visible)
 
     def _set_dirty(self, *, is_dirty: bool) -> None:
         """Set dirty flag and emit dirty_changed if state changed."""

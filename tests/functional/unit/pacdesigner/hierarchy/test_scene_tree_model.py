@@ -10,7 +10,7 @@ from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Point
 
 
-@pytest.mark.feature("F-DSN-HIERARCHY-001", hash="47503")
+@pytest.mark.feature("F-DSN-HIERARCHY-001", hash="af015")
 @pytest.mark.constraint("F-DSN-HIERARCHY-001-C-001", hash="34b04")
 def test_scene_tree_model_structure(qapp: object) -> None:
     """Verify hierarchy model exposes scene components."""
@@ -38,7 +38,7 @@ def test_scene_tree_model_structure(qapp: object) -> None:
     assert model.data(hs_idx, Qt.ItemDataRole.UserRole) == "hs_bench"
 
 
-@pytest.mark.constraint("F-DSN-HIERARCHY-001-C-003", hash="6abab")
+@pytest.mark.constraint("F-DSN-HIERARCHY-001-C-003", hash="3f66d")
 def test_scene_tree_view_sync(qapp: object) -> None:
     """Verify SceneTreeView syncs with context selection."""
     ctx = DocumentContext()
@@ -51,8 +51,8 @@ def test_scene_tree_view_sync(qapp: object) -> None:
     assert not view.currentIndex().isValid()
 
 
-@pytest.mark.feature("F-DSN-HIERARCHY-003", hash="be943")
-@pytest.mark.constraint("F-DSN-HIERARCHY-003-C-001", hash="8397a")
+@pytest.mark.feature("F-DSN-HIERARCHY-003", hash="c12b7")
+@pytest.mark.constraint("F-DSN-HIERARCHY-003-C-001", hash="e2bba")
 def test_scene_tree_model_layer_visibility(qapp: object) -> None:
     """Verify checkable flags, CheckStateRole querying and updating DocumentContext."""
     ctx = DocumentContext()
@@ -125,3 +125,79 @@ def test_scene_tree_model_drawings(qapp: object) -> None:
     assert drawing_idx.isValid()
     assert model.data(drawing_idx, Qt.ItemDataRole.DisplayRole) == "Drawing: lantern_1"
     assert model.data(drawing_idx, Qt.ItemDataRole.UserRole) == "lantern_1"
+
+
+def test_scene_tree_model_entity_checkboxes_and_dimmed_styling(qapp: object) -> None:
+    """Verify individual scene entities have independent checkboxes and dimmed styling when unchecked."""
+    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+    ctx = DocumentContext()
+    ctx.scene.scenery.drawings.append(
+        StaticImageDrawingModel(
+            id="lantern_1",
+            image="objects/lantern.png",
+        )
+    )
+    ctx.scene.hotspots.append(
+        HotspotModel(
+            id="hs_safe",
+            name="Iron Safe",
+            walk_to=Point(x=30, y=30),
+            actions={},
+        )
+    )
+    model = SceneTreeModel(context=ctx)
+
+    # 1. Foreground layer defaults to unchecked
+    fg_idx = model.find_index_by_id(item_id="foreground")
+    assert fg_idx.isValid()
+    assert model.data(fg_idx, Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.Unchecked
+    # Foreground is dimmed when unchecked
+    assert model.data(fg_idx, Qt.ItemDataRole.ForegroundRole) is not None
+
+    # 2. Individual drawing checkbox
+    d_idx = model.find_index_by_id(item_id="lantern_1")
+    assert d_idx.isValid()
+    assert bool(model.flags(d_idx) & Qt.ItemFlag.ItemIsUserCheckable) is True
+    assert model.data(d_idx, Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.Checked
+    assert model.data(d_idx, Qt.ItemDataRole.ForegroundRole) is None
+
+    # Toggle individual drawing off
+    model.setData(d_idx, Qt.CheckState.Unchecked, Qt.ItemDataRole.CheckStateRole)
+    assert ctx.get_entity_visible(entity_id="lantern_1") is False
+    assert model.data(d_idx, Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.Unchecked
+    assert model.data(d_idx, Qt.ItemDataRole.ForegroundRole) is not None
+
+    # 3. Individual hotspot checkbox
+    hs_idx = model.find_index_by_id(item_id="hs_safe")
+    assert hs_idx.isValid()
+    assert bool(model.flags(hs_idx) & Qt.ItemFlag.ItemIsUserCheckable) is True
+    assert model.data(hs_idx, Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.Checked
+
+    model.setData(hs_idx, Qt.CheckState.Unchecked, Qt.ItemDataRole.CheckStateRole)
+    assert ctx.get_entity_visible(entity_id="hs_safe") is False
+    assert model.data(hs_idx, Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.Unchecked
+
+
+def test_scene_tree_view_empty_click_deselection(qapp: object) -> None:
+    """Verify clicking on empty tree view viewport clears selection."""
+    from PySide6.QtCore import QPointF
+    from PySide6.QtGui import QMouseEvent
+
+    ctx = DocumentContext()
+    ctx.set_selection(item_id="walkbox")
+    view = SceneTreeView(context=ctx)
+    assert ctx.selected_item_id == "walkbox"
+
+    # Simulate mouse press on out-of-bounds / empty area (e.g. y=999)
+    event = QMouseEvent(
+        QMouseEvent.Type.MouseButtonPress,
+        QPointF(500, 999),
+        QPointF(500, 999),
+        Qt.MouseButton.LeftButton,
+        Qt.MouseButton.LeftButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    view.mousePressEvent(event)
+    assert ctx.selected_item_id is None
+    assert not view.currentIndex().isValid()

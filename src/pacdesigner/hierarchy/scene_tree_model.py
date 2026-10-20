@@ -3,6 +3,7 @@
 from typing import Any, override
 
 from PySide6.QtCore import QAbstractItemModel, QModelIndex, QPersistentModelIndex, Qt
+from PySide6.QtGui import QBrush, QColor
 
 from pacdesigner.state.document_context import DocumentContext
 
@@ -56,6 +57,12 @@ class SceneTreeModel(QAbstractItemModel):
         self._context.scene_loaded.connect(self.rebuild_model)
         self._context.hotspot_changed.connect(lambda hs_id: self._on_hotspot_changed(hotspot_id=hs_id))
         self._context.drawing_changed.connect(lambda d_id: self._on_drawing_changed(drawing_id=d_id))
+        self._context.layer_visibility_changed.connect(
+            lambda layer, vis: self._on_layer_visibility_changed(layer=layer)
+        )
+        self._context.entity_visibility_changed.connect(
+            lambda eid, vis: self._on_entity_visibility_changed(entity_id=eid)
+        )
         self.rebuild_model()
 
     def rebuild_model(self) -> None:
@@ -151,6 +158,19 @@ class SceneTreeModel(QAbstractItemModel):
             node.title = f"Drawing: {drawing_id}"
             self.dataChanged.emit(idx, idx, [Qt.ItemDataRole.DisplayRole])
 
+    def _on_layer_visibility_changed(self, *, layer: str) -> None:
+        """Handle layer visibility changes."""
+        target_id = "hotspots_group" if layer == "hotspots" else layer
+        idx = self.find_index_by_id(item_id=target_id)
+        if idx.isValid():
+            self.dataChanged.emit(idx, idx, [Qt.ItemDataRole.CheckStateRole, Qt.ItemDataRole.ForegroundRole])
+
+    def _on_entity_visibility_changed(self, *, entity_id: str) -> None:
+        """Handle individual entity visibility changes."""
+        idx = self.find_index_by_id(item_id=entity_id)
+        if idx.isValid():
+            self.dataChanged.emit(idx, idx, [Qt.ItemDataRole.CheckStateRole, Qt.ItemDataRole.ForegroundRole])
+
     @override
     def index(
         self,
@@ -204,16 +224,17 @@ class SceneTreeModel(QAbstractItemModel):
         return 1
 
     TOGGLEABLE_LAYERS: frozenset[str] = frozenset({"background", "foreground", "walkbox", "hotspots_group", "drawings"})
+    NON_CHECKABLE_CATEGORIES: frozenset[str] = frozenset({"scene_root", "scenery", "navigation", "entrances"})
 
     @override
     def flags(self, index: QModelIndex | QPersistentModelIndex) -> Qt.ItemFlag:
-        """Return item flags, adding ItemIsUserCheckable for toggleable layers."""
+        """Return item flags, adding ItemIsUserCheckable for entities and toggleable layers."""
         default_flags = super().flags(index)
         if not isinstance(index, QModelIndex) or not index.isValid():
             return default_flags
 
         node: TreeNode = index.internalPointer()  # type: ignore[reportAssignmentType]
-        if node.item_id in self.TOGGLEABLE_LAYERS:
+        if node.item_id and node.item_id not in self.NON_CHECKABLE_CATEGORIES:
             return default_flags | Qt.ItemFlag.ItemIsUserCheckable
         return default_flags
 
@@ -231,10 +252,29 @@ class SceneTreeModel(QAbstractItemModel):
             return node.title
         if role == Qt.ItemDataRole.UserRole:
             return node.item_id
-        if role == Qt.ItemDataRole.CheckStateRole and node.item_id in self.TOGGLEABLE_LAYERS:
-            layer_key = "hotspots" if node.item_id == "hotspots_group" else node.item_id
-            is_visible = self._context.get_layer_visible(layer=layer_key)
+        if (
+            role == Qt.ItemDataRole.CheckStateRole
+            and node.item_id
+            and node.item_id not in self.NON_CHECKABLE_CATEGORIES
+        ):
+            if node.item_id in self.TOGGLEABLE_LAYERS:
+                layer_key = "hotspots" if node.item_id == "hotspots_group" else node.item_id
+                is_visible = self._context.get_layer_visible(layer=layer_key)
+            else:
+                is_visible = self._context.get_entity_visible(entity_id=node.item_id)
             return Qt.CheckState.Checked if is_visible else Qt.CheckState.Unchecked
+        if (
+            role == Qt.ItemDataRole.ForegroundRole
+            and node.item_id
+            and node.item_id not in self.NON_CHECKABLE_CATEGORIES
+        ):
+            if node.item_id in self.TOGGLEABLE_LAYERS:
+                layer_key = "hotspots" if node.item_id == "hotspots_group" else node.item_id
+                is_visible = self._context.get_layer_visible(layer=layer_key)
+            else:
+                is_visible = self._context.get_entity_visible(entity_id=node.item_id)
+            if not is_visible:
+                return QBrush(QColor(140, 140, 140))
         return None
 
     @override
@@ -249,15 +289,24 @@ class SceneTreeModel(QAbstractItemModel):
             return False
 
         node: TreeNode = index.internalPointer()  # type: ignore[reportAssignmentType]
-        if role == Qt.ItemDataRole.CheckStateRole and node.item_id in self.TOGGLEABLE_LAYERS:
-            layer_key = "hotspots" if node.item_id == "hotspots_group" else node.item_id
+        if (
+            role == Qt.ItemDataRole.CheckStateRole
+            and node.item_id
+            and node.item_id not in self.NON_CHECKABLE_CATEGORIES
+        ):
             if isinstance(value, Qt.CheckState):
                 is_checked = value == Qt.CheckState.Checked
             elif isinstance(value, int):
                 is_checked = value == Qt.CheckState.Checked.value
             else:
                 is_checked = bool(value)
-            self._context.set_layer_visible(layer=layer_key, visible=is_checked)
-            self.dataChanged.emit(index, index, [Qt.ItemDataRole.CheckStateRole])
+
+            if node.item_id in self.TOGGLEABLE_LAYERS:
+                layer_key = "hotspots" if node.item_id == "hotspots_group" else node.item_id
+                self._context.set_layer_visible(layer=layer_key, visible=is_checked)
+            else:
+                self._context.set_entity_visible(entity_id=node.item_id, visible=is_checked)
+
+            self.dataChanged.emit(index, index, [Qt.ItemDataRole.CheckStateRole, Qt.ItemDataRole.ForegroundRole])
             return True
         return False

@@ -2,7 +2,7 @@
 id: TASK-198
 title: designer-canvas-guide-visibility-and-selection-editing-modes
 type: task
-status: READY_TO_IMPLEMENT
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-198: Implement 3-mode canvas guide visibility, foreground layer toggling, and selection-exclusive interactive handles in pacdesigner."
 tags: [task, feature_implementation, designer, canvas, gizmo, visibility, layers]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, canvas, gizmo, visibility, layers
 # TASK-198: Designer Canvas Guide Visibility and Selection-Exclusive Editing Modes
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [SPEC-DSN-CANVAS](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-001`, `F-DSN-CANVAS-007`)
@@ -21,7 +21,7 @@ tags: [task, feature_implementation, designer, canvas, gizmo, visibility, layers
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (Always linked, applies implicitly)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `6cce137d-9c83-43f6-b645-544157dcb788`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `6cce137d-9c83-43f6-b645-544157dcb788`
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -131,23 +131,104 @@ Overhaul canvas guide visualization and interactive editing mechanics in `pacdes
 - [ ] The implementation strictly adheres to the linked [Guidelines](../../guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
-- *(To be populated upon implementation)*
+- [x] **WP1: State & Visibility Modeling (`pacdesigner.state`):**
+  - Extended `src/pacdesigner/state/document_context.py`:
+    - Added `guide_lines_visibility_changed` and `entity_visibility_changed` Qt signals.
+    - Added `guide_lines_visible` property and `set_guide_lines_visible()` method.
+    - Added `get_entity_visible()` and `set_entity_visible()` methods.
+    - Defaulted foreground layer visibility to `False` on init and `load_scene()`.
+    - Auto-activated visibility upon `set_selection()`.
+  - Added unit test coverage in `tests/functional/unit/pacdesigner/state/test_document_context.py`.
+- [x] **WP2: Hierarchy Tree Visibility Checkboxes & Selection (`pacdesigner.hierarchy`):**
+  - Enhanced `src/pacdesigner/hierarchy/scene_tree_model.py`:
+    - Added `ItemIsUserCheckable` flag to all leaf entities and toggleable layers.
+    - Implemented `CheckStateRole` query and mutation via `setData` wired to `DocumentContext.set_entity_visible` / `set_layer_visible`.
+    - Added `ForegroundRole` returning dimmed `QBrush(QColor(140, 140, 140))` when items are hidden.
+    - Wired `layer_visibility_changed` and `entity_visibility_changed` to emit `dataChanged`.
+  - Enhanced `src/pacdesigner/hierarchy/scene_tree_view.py`:
+    - Set `SingleSelection` mode.
+    - Implemented empty-viewport click-away deselection in `mousePressEvent`.
+    - Added `_is_syncing` reentrancy guard preventing echo selection resets.
+  - Added unit test coverage in `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`.
+- [x] **WP3: 5-Layer Canvas Stacking & Selection-Exclusive Edit Plane (`pacdesigner.canvas`):**
+  - Created `src/pacdesigner/canvas/layer_constants.py` defining `CanvasLayerZ` (0.0, 100.0..999.0, 1000.0, 2000.0, 3000.0).
+  - Updated `src/pacdesigner/canvas/scene_layer_manager.py` with `CanvasLayerZ.BACKGROUND` and `FOREGROUND`.
+  - Updated `src/pacdesigner/canvas/items/walkbox_item.py` (`PASSIVE_GUIDES`, `NoButton` mouse handling, handles on `EDIT_PLANE` bound to selection).
+  - Updated `src/pacdesigner/canvas/items/hotspot_item.py` (`PASSIVE_GUIDES`, handles and polygon moving to `EDIT_PLANE` on selection).
+  - Updated `src/pacdesigner/canvas/items/drawable_item.py` (selection-guarded click/drag).
+  - Updated `src/pacdesigner/canvas/scene_drawing_manager.py` (depth-sorted 100.0..999.0, trajectory handles on `PASSIVE_GUIDES` switching to `EDIT_PLANE` on selection, entity visibility handling).
+  - Updated `src/pacdesigner/canvas/scene_graphics_scene.py` (entity and guide lines visibility connections, selection synchronization for walkbox/hotspots/drawings).
+  - Updated `src/pacdesigner/canvas/tools/select_tool.py` (tree-exclusive selection, click-selection removed).
+  - Added dedicated unit tests in `tests/functional/unit/pacdesigner/canvas/test_canvas_guide_layers.py`.
+- [x] **WP4: Global Guide Lines Toggle & Spec Drift Alignment:**
+  - Added global guide lines toggle action (`Show Guide Lines`, shortcut `G`) to `MainWindow` View menu and main toolbar wired to `DocumentContext.set_guide_lines_visible()`.
+  - Added unit test `test_main_window_toggle_guide_lines` verifying toolbar action synchronization.
+  - Aligned specification hashes for `F-DSN-CANVAS-001`, `F-DSN-HIERARCHY-001`, `F-DSN-HIERARCHY-001-C-003`, `F-DSN-HIERARCHY-003`, and `F-DSN-HIERARCHY-003-C-001`.
+  - Verified 0 spec drift items via `scripts/check_spec_drift.py`.
+  - Maintained compliance with CDE-PYT-018 (< 400 LOC ceiling across all modules).
+  - Synchronized `code_index.json` and `test_index.json`.
+
+### 3. Execution Log / Notes
+- **WP1 Complete:** DocumentContext state modeling verified with targeted pytest (5 passed) and preflight static checks passed cleanly.
+- **WP2 Complete:** Hierarchy tree granular checkboxes, dimming styles, and viewport click-to-deselect verified with targeted pytest (7 passed) and preflight static checks passed cleanly.
+- **WP3 Complete:** 5-layer canvas architecture and selection-exclusive edit plane implemented, verified with targeted pytest (116 passed) and preflight static checks passed cleanly.
+- **WP4 Complete:** Global guide lines toggle added to shell UI, spec drift audit passed with 0 warnings, and 100% full project QA gate passed cleanly.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py --preflight`
-- [ ] **Full Project Quality Gate:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/` (116 passed)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py --preflight` (Passed in 17.83s)
+- [x] **Full Project Quality Gate:** `poetry run python run_qa.py` (Passed all 14 checks in 105.18s)
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-*(Populated during task closing via finalize-task)*
 
----
+### 1. Quantitative Metrics
+- **User Turns / Agent Steps:** 7 user turns / 454 agent steps
+- **Phases (Tools & Turns):** Prep: 51 tools (5 user turns) | Impl: 383 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 10 calls (before first code edit) | Prep Orient: 51 calls
+- **Total Tool Invocations:** 434
+- **Top Tools:** `view_file`: 206 (47.5%), `run_command`: 134 (30.9%), `replace_file_content`: 66 (15.2%), `schedule`: 15 (3.5%), `manage_task`: 5 (1.2%)
+- **Code Churn:** +1304 / -990 lines (Net: +314, Total: 2294 across 24 files)
+- **Read-to-Write Ratio:** 3.80 | **AST-to-View Ratio:** 0.23 | **Targeted Inspection Ratio:** 0.23
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Inspection Hotspots (>=4 views):**
+  - `document_context.py` (19 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py`
+  - `walkbox_item.py` (17 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py`
+  - `test_scene_canvas_view.py` (17 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
+  - `scene_io.py` (12 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/state/scene_io.py`
+  - `scene_tree_view.py` (11 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_view.py`
+  - `scene_graphics_scene.py` (11 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py`
+  - `scene_tree_model.py` (10 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_model.py`
+  - `hotspot_item.py` (10 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py`
+  - `TASK-198-designer-canvas-guide-visibility-and-selection-editing-modes.md` (8 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-198-designer-canvas-guide-visibility-and-selection-editing-modes.md`
+  - `scene_drawing_manager.py` (8 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_drawing_manager.py`
+- **Detected Friction Loops:** None detected.
+
+### 3. Detected Recurrences & Lessons Evaluated
+- 💡 Frequent file inspection (19x on 'document_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (17x on 'walkbox_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (17x on 'test_scene_canvas_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (12x on 'scene_io.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (11x on 'scene_tree_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (11x on 'scene_graphics_scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (10x on 'scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (10x on 'hotspot_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'TASK-198-designer-canvas-guide-visibility-and-selection-editing-modes.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'scene_drawing_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Multiple failed commands detected (39 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (206 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
+
+### 4. Actionable Lessons Learned for Repository
+- **LL-REV-003 Recurrence (Test File Mirroring):** Consolidated canvas guide integration tests into existing `test_scene_canvas_view.py` rather than creating non-mirrored loose unit test files.
+- **Pre-Flight Module Sizing Review:** When extending models like `DocumentContext`, proactively delegate lookup/helper methods to static serializers (`SceneIO`) to keep core state classes well below the 400 LOC ceiling (brought `document_context.py` to 398 LOC).
+
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip conversation log folder to `TASK-198-logs.zip`.

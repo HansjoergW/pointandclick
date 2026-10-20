@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QGraphicsScene
 
 from pacdesigner.canvas.items.drawable_item import DrawableGraphicsItem
 from pacdesigner.canvas.items.gizmos.movement.protocol import MovementGizmoProtocol
+from pacdesigner.canvas.layer_constants import CanvasLayerZ
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
@@ -96,9 +97,18 @@ class SceneDrawingManager:
                 image_path=resolved_image,
                 blocks_movement=bool(drawing.blocks_movement),
                 obstacle_polygon=obstacle_poly,
-                on_selected=lambda d_id: self._context.set_selection(item_id=d_id),
+                on_selected=None,
                 on_moved=lambda d_id, dx, dy: self._handle_drawing_moved(drawing_id=d_id, dx=dx, dy=dy),
                 on_committed=lambda d_id, dx, dy: self._handle_drawing_committed(drawing_id=d_id, dx=dx, dy=dy),
+            )
+            # Stacking Plane: Object Plane sorted by anchor Y (Z=100..999)
+            z_val = CanvasLayerZ.OBJECT_BASE + min(
+                max(ground_pivot_pos.y(), 0.0), CanvasLayerZ.OBJECT_MAX - CanvasLayerZ.OBJECT_BASE
+            )
+            item.setZValue(z_val)
+            item.setVisible(
+                self._context.get_layer_visible(layer="drawings")
+                and self._context.get_entity_visible(entity_id=drawing_id)
             )
             self._scene.addItem(item)
             self._items[drawing_id] = item
@@ -115,7 +125,9 @@ class SceneDrawingManager:
                     config=drawing.movement,
                     scene_height=scene_height,
                 )
-                self._scene.addItem(gizmo.as_graphics_item())
+                gizmo_item = gizmo.as_graphics_item()
+                gizmo_item.setZValue(CanvasLayerZ.PASSIVE_GUIDES)
+                self._scene.addItem(gizmo_item)
                 self._gizmos[drawing_id] = gizmo
 
     def set_visible(self, *, visible: bool) -> None:
@@ -124,8 +136,28 @@ class SceneDrawingManager:
         Args:
             visible: Whether items should be visible on canvas.
         """
-        for item in self._items.values():
-            item.setVisible(visible)
+        for d_id, item in self._items.items():
+            item.setVisible(visible and self._context.get_entity_visible(entity_id=d_id))
+
+    def set_entity_visible(self, *, entity_id: str, visible: bool) -> None:
+        """Toggle visibility for a specific drawing entity."""
+        if entity_id in self._items:
+            layer_vis = self._context.get_layer_visible(layer="drawings")
+            self._items[entity_id].setVisible(layer_vis and visible)
+        if entity_id in self._gizmos:
+            self._gizmos[entity_id].as_graphics_item().setVisible(visible)
+
+    def set_guide_lines_visible(self, *, visible: bool) -> None:
+        """Toggle passive guide lines visibility for unselected gizmos."""
+        selected_id = self._context.selected_item_id
+        for d_id, gizmo in self._gizmos.items():
+            if d_id == selected_id:
+                # Active edit plane handles always preserved
+                gizmo.as_graphics_item().setVisible(True)
+                gizmo.as_graphics_item().setZValue(CanvasLayerZ.EDIT_PLANE)
+            else:
+                gizmo.as_graphics_item().setVisible(visible)
+                gizmo.as_graphics_item().setZValue(CanvasLayerZ.PASSIVE_GUIDES)
 
     def sync_selection(self, *, item_id: str | None) -> None:
         """Synchronize selection state for all managed items without re-triggering selection loops.
@@ -138,8 +170,17 @@ class SceneDrawingManager:
             if item.isSelected() != should_select:
                 item.setSelected(should_select)
 
+        guides_on = self._context.guide_lines_visible
         for d_id, gizmo in self._gizmos.items():
-            gizmo.set_selected(selected=(d_id == item_id))
+            is_selected = d_id == item_id
+            gizmo.set_selected(selected=is_selected)
+            g_item = gizmo.as_graphics_item()
+            if is_selected:
+                g_item.setZValue(CanvasLayerZ.EDIT_PLANE)
+                g_item.setVisible(True)
+            else:
+                g_item.setZValue(CanvasLayerZ.PASSIVE_GUIDES)
+                g_item.setVisible(guides_on)
 
     def _calculate_coordinates(
         self,

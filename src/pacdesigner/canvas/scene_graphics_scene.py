@@ -39,6 +39,12 @@ class SceneGraphicsScene(QGraphicsScene):
         self._context.layer_visibility_changed.connect(
             lambda layer, visible: self.set_layer_visible(layer=layer, visible=visible)
         )
+        self._context.entity_visibility_changed.connect(
+            lambda entity_id, visible: self.set_entity_visible(entity_id=entity_id, visible=visible)
+        )
+        self._context.guide_lines_visibility_changed.connect(
+            lambda visible: self.set_guide_lines_visible(visible=visible)
+        )
         self._context.walkbox_changed.connect(self._on_context_walkbox_changed)
         self._context.hotspot_changed.connect(lambda hs_id: self._on_context_hotspot_changed(hotspot_id=hs_id))
         self._context.drawing_changed.connect(
@@ -137,6 +143,42 @@ class SceneGraphicsScene(QGraphicsScene):
         elif canonical_layer == "drawings":
             self._drawing_manager.set_visible(visible=visible)
 
+    def set_entity_visible(self, *, entity_id: str, visible: bool) -> None:
+        """Toggle visibility for an individual scene entity."""
+        if entity_id == "walkbox":
+            if self._walkbox_item is not None:
+                layer_vis = self._context.get_layer_visible(layer="walkbox")
+                self._walkbox_item.setVisible(layer_vis and visible)
+        elif entity_id in self._hotspot_items:
+            layer_vis = self._context.get_layer_visible(layer="hotspots")
+            self._hotspot_items[entity_id].setVisible(layer_vis and visible)
+        else:
+            self._drawing_manager.set_entity_visible(entity_id=entity_id, visible=visible)
+
+    def set_guide_lines_visible(self, *, visible: bool) -> None:
+        """Toggle global passive guide lines visibility while preserving active selected handles."""
+        selected_id = self._context.selected_item_id
+        # Walkbox passive outline toggle
+        if self._walkbox_item is not None:
+            if selected_id == "walkbox":
+                self._walkbox_item.setVisible(True)
+            else:
+                layer_vis = self._context.get_layer_visible(layer="walkbox")
+                ent_vis = self._context.get_entity_visible(entity_id="walkbox")
+                self._walkbox_item.setVisible(visible and layer_vis and ent_vis)
+
+        # Hotspots passive outlines toggle
+        for hs_id, hs_item in self._hotspot_items.items():
+            if hs_id == selected_id:
+                hs_item.setVisible(True)
+            else:
+                layer_vis = self._context.get_layer_visible(layer="hotspots")
+                ent_vis = self._context.get_entity_visible(entity_id=hs_id)
+                hs_item.setVisible(visible and layer_vis and ent_vis)
+
+        # Drawings & movement gizmos
+        self._drawing_manager.set_guide_lines_visible(visible=visible)
+
     def _update_walkbox_item(self, *, scene_model: SceneModel) -> None:
         """Update or create walkbox item with Qt coordinates."""
         wb_coords = [self.to_qt_coords(x=v.x, y=v.y) for v in scene_model.player.walkbox.vertices]
@@ -190,6 +232,8 @@ class SceneGraphicsScene(QGraphicsScene):
 
     def sync_selection(self, *, item_id: str | None) -> None:
         """Synchronize selection state from DocumentContext."""
+        if self._walkbox_item is not None:
+            self._walkbox_item.setSelected(item_id == "walkbox")
         for hs_id, item in self._hotspot_items.items():
             item.setSelected(hs_id == item_id)
         self._drawing_manager.sync_selection(item_id=item_id)
