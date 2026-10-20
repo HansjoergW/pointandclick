@@ -1,0 +1,179 @@
+---
+id: TASK-203
+title: designer-test-traceability-marking-and-implementation-alignment
+type: task
+status: under_review
+task_type: HARNESS_OPTIMIZATION
+description: "Task TASK-203: Retroactive test traceability marking and implementation alignment for Scene Designer specifications."
+tags: [task, harness_optimization, traceability, spec, designer, pytest]
+---
+
+# TASK-203: Retroactive Test Traceability Marking and Implementation Alignment
+
+## metadata
+- **Status:** UNDER_REVIEW
+- **Task Type:** HARNESS_OPTIMIZATION
+- **References:** 
+  - Requirement: [WP-7.5 in docs/engineering/backlogs/spec_process_introduction_backlog.md](../../backlogs/spec_process_introduction_backlog.md)
+  - Specifications: [docs/product/specs/dsn/](../../../product/specs/dsn/) (`DSN-SHELL`, `DSN-PROJECT-IO`, `DSN-PREVIEW-RUNNER`, `DSN-CANVAS`, `DSN-COMMAND-UNDO`, `DSN-HIERARCHY`, `DSN-INSPECTOR`)
+  - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (`DOC-SPC-001`, `DOC-SPC-002`, `DOC-SPC-003`, `CDE-TST-001`, `CDE-TST-011`)
+- **Traceability & History (For Analysis):**
+  - **Preparation Conversation ID:** `6d0dec47-06ad-443f-be94-033e69f09c8b`
+  - **Implementation Conversation ID:** None
+  - **Retrospective Conversation ID:** None
+  - **Design & Thought Log:** [TASK-203-thoughts.md](../../../scratch/TASK-203-thoughts.md)
+  - **Execution Logs Archive:**
+    - Preparation Logs: [TASK-203-preparation-logs.zip](./TASK-203-preparation-logs.zip)
+    - Implementation Logs: [TASK-203-logs.zip](./TASK-203-logs.zip)
+    - Retrospective Logs: [TASK-203-retro-logs.zip](./TASK-203-retro-logs.zip)
+
+## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
+- 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
+- 🔍 **AST- & Index-First Code Exploration:** Investigating, navigating, or inspecting symbol signatures, bodies, inheritance, and test mappings must strictly use AST inspection tools (`inspect-ast` / `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py`) and indices (`code_index.json`, `test_index.json`). Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited.
+- 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
+- 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
+
+---
+
+## I. WHAT (Definition & Scope)
+
+### 1. Goal
+Audit existing Scene Designer tests against the 7 context specifications under `docs/product/specs/dsn/`, verify that documented features and constraints match the actual codebase reality, decorate verified tests with `@pytest.mark.feature(..., hash=...)` and `@pytest.mark.constraint(..., hash=...)`, and promote verified items in the specification markdown files from `DEFINED` (`tested: false`) to `IMPLEMENTED` (`tested: true`).
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] Every feature and constraint verified by existing automated tests is mapped to corresponding tests in `tests/functional/unit/pacdesigner/` (or E2E tests).
+- [ ] Mapped tests are decorated with `@pytest.mark.feature(id, hash=...)` and `@pytest.mark.constraint(id, hash=...)` with valid 5-char content hashes.
+- [ ] Any discrepancy where a feature/constraint statement does not accurately reflect reality is categorized:
+  - *Slight wording/behavior drift:* Refined in the spec document to match reality, updating hash.
+  - *Missing/defective implementation:* Preserved as `DEFINED` (`tested: false`) without promoting to `IMPLEMENTED`.
+  - *Code defect (Scenario C):* Do NOT perform ad-hoc bugfixing during this task. Keep the item as `DEFINED` (`tested: false`). Log the defect in the dedicated list under `Section II.3 (Execution Log)` to plan follow-up `BUG_FIX` tasks after TASK-203 completion.
+- [ ] In `docs/product/specs/dsn/`, verified items are promoted to `status: IMPLEMENTED` and `tested: true`.
+- [ ] Planned/unimplemented capabilities (e.g. guide visibility modes from `TASK-198`, tree drag-and-drop reordering) strictly remain `status: DEFINED` and `tested: false`.
+- [ ] `poetry run pytest -m spec_compliance` passes with 0 failures (`test_implemented_requires_tested_true` and `test_tested_items_have_matching_pytest_markers`).
+- [ ] `poetry run python scripts/check_spec_drift.py` reports 0 hash mismatches.
+- [ ] Fast preflight (`poetry run python run_qa.py --preflight`) passes.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+- **Work Package Decomposition (1 WP per Specification Document):**
+  - **WP1: `DSN-SHELL` Traceability**
+    - Target tests: `tests/functional/unit/pacdesigner/app/test_main_window.py`
+    - Spec: `docs/product/specs/dsn/DSN-SHELL.md`
+    - Gate: `poetry run pytest tests/functional/unit/pacdesigner/app/test_main_window.py -m spec_compliance`
+  - **WP2: `DSN-PROJECT-IO` Traceability**
+    - Target tests: `tests/functional/unit/pacdesigner/state/test_scene_io.py`, `tests/functional/unit/pacdesigner/state/test_document_context.py`
+    - Spec: `docs/product/specs/dsn/DSN-PROJECT-IO.md`
+    - Gate: `poetry run pytest tests/functional/unit/pacdesigner/state/ -m spec_compliance`
+  - **WP3: `DSN-PREVIEW-RUNNER` Traceability**
+    - Target tests: `tests/functional/unit/pacdesigner/preview/test_*.py`, `tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py`
+    - Spec: `docs/product/specs/dsn/DSN-PREVIEW-RUNNER.md`
+    - Gate: `poetry run pytest tests/functional/unit/pacdesigner/preview/ tests/functional/unit/pacdesigner/app/test_preview_actions_coordinator.py -m spec_compliance`
+  - **WP4: `DSN-COMMAND-UNDO` Traceability**
+    - Target tests: `tests/functional/unit/pacdesigner/commands/test_*.py`, `tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py`, `tests/functional/unit/pacdesigner/app/test_main_window_undo.py`
+    - Spec: `docs/product/specs/dsn/DSN-COMMAND-UNDO.md`
+    - Gate: `poetry run pytest tests/functional/unit/pacdesigner/commands/ tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py -m spec_compliance`
+  - **WP5: `DSN-CANVAS` Traceability**
+    - Target tests: `tests/functional/unit/pacdesigner/canvas/test_*.py`, `tests/functional/unit/pacdesigner/canvas/items/test_*.py`, `tests/functional/unit/pacdesigner/canvas/tools/test_*.py`
+    - Spec: `docs/product/specs/dsn/DSN-CANVAS.md`
+    - Gate: `poetry run pytest tests/functional/unit/pacdesigner/canvas/ -m spec_compliance`
+  - **WP6: `DSN-HIERARCHY` Traceability**
+    - Target tests: `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`
+    - Spec: `docs/product/specs/dsn/DSN-HIERARCHY.md`
+    - Gate: `poetry run pytest tests/functional/unit/pacdesigner/hierarchy/ -m spec_compliance`
+  - **WP7: `DSN-INSPECTOR` Traceability**
+    - Target tests: `tests/functional/unit/pacdesigner/inspector/test_*.py`, `tests/functional/unit/pacdesigner/inspector/movement/test_*.py`
+    - Spec: `docs/product/specs/dsn/DSN-INSPECTOR.md`
+    - Gate: `poetry run pytest tests/functional/unit/pacdesigner/inspector/ -m spec_compliance`
+  - **WP8: Full Verification & Quality Gate**
+    - Verification: `poetry run pytest -m spec_compliance`, `poetry run python scripts/check_spec_drift.py`, and `poetry run python run_qa.py`
+
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  All target test files currently have line counts well below the 400 LOC ceiling:
+  | Target Test File | Current LOC | Est. Additions (Decorators) | Action Required |
+  | :--- | :--- | :--- | :--- |
+  | `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py` | 276 | +15 | Keep (monitor LOC <= 300) |
+  | `tests/functional/unit/pacdesigner/commands/test_vertex_commands.py` | 155 | +10 | Keep |
+  | `tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py` | 140 | +8 | Keep |
+  | `tests/functional/unit/pacdesigner/inspector/test_polygon_detail_widget.py` | 134 | +8 | Keep |
+  | All other pacdesigner unit test files | 23–132 | +5 to +10 | Keep |
+
+---
+
+## II. HOW (Implementation Log)
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked Guidelines.
+
+### 2. Implementation Checklist & Files Changed
+
+#### Source Code Changes
+- [ ] None expected (pure test markers and spec status updates, unless minor spec text / bug alignment is required).
+
+#### Test Code Changes (Decorators Added)
+- [ ] `tests/functional/unit/pacdesigner/app/`
+- [ ] `tests/functional/unit/pacdesigner/state/`
+- [ ] `tests/functional/unit/pacdesigner/preview/`
+- [ ] `tests/functional/unit/pacdesigner/canvas/`
+- [ ] `tests/functional/unit/pacdesigner/commands/`
+- [ ] `tests/functional/unit/pacdesigner/hierarchy/`
+- [ ] `tests/functional/unit/pacdesigner/inspector/`
+
+### 3. Execution Log / Notes
+
+#### Discovered Defects & Follow-up Items (Scenario C)
+<!--
+Log all identified bugs and behavioral defects found during test audit here.
+These items remain DEFINED (tested: false) in the spec and will be addressed in dedicated BUG_FIX tasks after TASK-203.
+Format:
+- [ ] **[Defect Title]**: [Brief summary of the issue]
+  - **Affected Spec Item:** `<Feature/Constraint ID>`
+  - **Observed Behavior:** [What currently happens vs. what spec expects]
+  - **Candidate Test / Code:** `[Path to test/source]`
+-->
+- *(None recorded yet)*
+
+---
+
+## III. QA (Validation & Quality Gate)
+
+### 1. Automated Verification
+- [ ] **Spec Compliance Suite:** `poetry run pytest -m spec_compliance`
+- [ ] **Spec Drift Check:** `poetry run python scripts/check_spec_drift.py`
+- [ ] **Static Code Analysis & Unit Tests:** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] Layer boundaries are respected.
+- [ ] Test coverage meets the framework's threshold requirements (90%+).
+
+### 3. Test & Verification Output
+```bash
+# Terminal output will be pasted here upon completion
+```
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+
+### 1. Quantitative Metrics
+- **Turns & Steps:**
+- **Tool Distribution:**
+- **Code Churn:**
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Hotspots:**
+- **Inspection Loops:**
+
+### 3. Detected Recurrences & Lessons Evaluated
+
+### 4. Actionable Lessons Learned for Repository
+
+---
+
+## V. Post-Implementation & Archiving
+- [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-203-logs.zip` and place it in the same directory as this file.
+- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
