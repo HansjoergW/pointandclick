@@ -119,7 +119,7 @@ Audit existing Scene Designer tests against the 7 context specifications under `
 - [x] `tests/functional/unit/pacdesigner/preview/test_*.py` (WP3: DSN-PREVIEW-RUNNER markers)
 - [x] `tests/functional/unit/pacdesigner/commands/test_*.py`, `tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py` (WP4: DSN-COMMAND-UNDO markers)
 - [x] `tests/functional/unit/pacdesigner/canvas/test_*.py`, `items/`, `tools/` (WP5: DSN-CANVAS markers)
-- [ ] `tests/functional/unit/pacdesigner/hierarchy/`
+- [x] `tests/functional/unit/pacdesigner/hierarchy/`
 - [ ] `tests/functional/unit/pacdesigner/inspector/`
 
 ### 3. Execution Log / Notes
@@ -152,6 +152,12 @@ Audit existing Scene Designer tests against the 7 context specifications under `
   - Mapped `F-DSN-CANVAS-006`, `F-DSN-CANVAS-006-C-001`, and `F-DSN-CANVAS-006-C-002` to `test_patrol_gizmo.py` and `test_ellipse_gizmo.py`.
   - Planned `F-DSN-CANVAS-007` (Guide visibility modes from `TASK-198`) preserved as `DEFINED` (`tested: false`).
   - Verified with `pytest -m spec_compliance` (11 passed), `check_spec_drift.py` (0 drift, 38 markers), and canvas tests (47 passed).
+- **WP6 (`DSN-HIERARCHY`):**
+  - Mapped `F-DSN-HIERARCHY-001`, `F-DSN-HIERARCHY-001-C-001`, and `F-DSN-HIERARCHY-001-C-003` to `test_tree_structure` and `test_layer_reorder` in `test_scene_tree_model.py`.
+  - Mapped `F-DSN-HIERARCHY-002` and `F-DSN-HIERARCHY-002-C-001` to `test_selection_mapping` in `test_scene_tree_model.py`.
+  - Mapped `F-DSN-HIERARCHY-003` and `F-DSN-HIERARCHY-003-C-001` to `test_visibility_toggle` in `test_scene_tree_model.py`.
+  - Constraints `F-DSN-HIERARCHY-001-C-002` (lazy node expansion), `F-DSN-HIERARCHY-003-C-002` (individual drawing item visibility toggle checkboxes), and planned feature `F-DSN-HIERARCHY-004` (drag & drop reordering) remain `DEFINED` (`tested: false`).
+  - Verified with `pytest -m spec_compliance` (11 passed), `check_spec_drift.py` (0 drift, 45 markers), and hierarchy tests (5 passed).
 
 #### Discovered Defects & Follow-up Items (Scenario C)
 <!--

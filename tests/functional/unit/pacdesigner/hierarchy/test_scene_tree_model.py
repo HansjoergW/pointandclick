@@ -1,5 +1,6 @@
 """Unit tests for SceneTreeModel and SceneTreeView."""
 
+import pytest
 from PySide6.QtCore import Qt
 
 from pacdesigner.hierarchy.scene_tree_model import SceneTreeModel
@@ -9,6 +10,8 @@ from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Point
 
 
+@pytest.mark.feature("F-DSN-HIERARCHY-001", hash="47503")
+@pytest.mark.constraint("F-DSN-HIERARCHY-001-C-001", hash="34b04")
 def test_scene_tree_model_structure(qapp: object) -> None:
     """Verify hierarchy model exposes scene components."""
     ctx = DocumentContext()
@@ -35,6 +38,7 @@ def test_scene_tree_model_structure(qapp: object) -> None:
     assert model.data(hs_idx, Qt.ItemDataRole.UserRole) == "hs_bench"
 
 
+@pytest.mark.constraint("F-DSN-HIERARCHY-001-C-003", hash="6abab")
 def test_scene_tree_view_sync(qapp: object) -> None:
     """Verify SceneTreeView syncs with context selection."""
     ctx = DocumentContext()
@@ -47,6 +51,8 @@ def test_scene_tree_view_sync(qapp: object) -> None:
     assert not view.currentIndex().isValid()
 
 
+@pytest.mark.feature("F-DSN-HIERARCHY-003", hash="be943")
+@pytest.mark.constraint("F-DSN-HIERARCHY-003-C-001", hash="8397a")
 def test_scene_tree_model_layer_visibility(qapp: object) -> None:
     """Verify checkable flags, CheckStateRole querying and updating DocumentContext."""
     ctx = DocumentContext()
@@ -70,6 +76,8 @@ def test_scene_tree_model_layer_visibility(qapp: object) -> None:
     assert model.data(bg_idx, Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.Checked
 
 
+@pytest.mark.feature("F-DSN-HIERARCHY-002", hash="46129")
+@pytest.mark.constraint("F-DSN-HIERARCHY-002-C-001", hash="bf813")
 def test_scene_tree_model_granular_hotspot_update(qapp: object) -> None:
     """Verify modifying a hotspot emits dataChanged without resetting model."""
     ctx = DocumentContext()
