@@ -2,6 +2,8 @@
 
 from unittest.mock import MagicMock
 
+import pytest
+
 from pacdesigner.commands.hotspot_commands import (
     AddHotspotCommand,
     RemoveHotspotCommand,
@@ -34,6 +36,7 @@ def _create_mock_context() -> tuple[MagicMock, HotspotModel]:
     return context, hotspot
 
 
+@pytest.mark.constraint("F-DSN-INSPECTOR-003-C-002", hash="55db1")
 def test_update_hotspot_property_command_redo_and_undo() -> None:
     """Verify UpdateHotspotPropertyCommand modifies properties on redo and reverts on undo."""
     context, hotspot = _create_mock_context()
@@ -56,6 +59,8 @@ def test_update_hotspot_property_command_redo_and_undo() -> None:
     assert hotspot.walk_to.x == 30.0
 
 
+@pytest.mark.feature("F-DSN-COMMAND-UNDO-002", hash="89803")
+@pytest.mark.constraint("F-DSN-COMMAND-UNDO-002-C-002", hash="7c0ec")
 def test_add_hotspot_command_redo_and_undo() -> None:
     """Verify AddHotspotCommand appends hotspot on redo and removes on undo."""
     context, _ = _create_mock_context()
@@ -76,6 +81,7 @@ def test_add_hotspot_command_redo_and_undo() -> None:
     assert new_hs not in context.scene.hotspots
 
 
+@pytest.mark.constraint("F-DSN-COMMAND-UNDO-002-C-001", hash="5ee90")
 def test_remove_hotspot_command_redo_and_undo() -> None:
     """Verify RemoveHotspotCommand removes hotspot on redo and restores on undo."""
     context, hotspot = _create_mock_context()

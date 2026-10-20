@@ -37,8 +37,8 @@ related_specs:
 ## Features
 
 ### F-DSN-PREVIEW-RUNNER-001: Isolated Subprocess Game Scene Preview Execution
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `7fc96`
 - **References:** [Ref: Preview Runner Architecture](#ref-preview-runner-architecture)
 
@@ -78,8 +78,8 @@ Suppresses main menu hotkeys and menu overlays during preview mode for focused s
 | `F-DSN-PREVIEW-RUNNER-003-C-001` | Pressing ESC in preview mode does not trigger the main game menu overlay when menu deactivation is active. | `DEFINED` | `false` | `ed189` |
 
 ### F-DSN-PREVIEW-RUNNER-004: Simulation Context and State Injection
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `62f9c`
 - **References:** [Ref: Preview Runner Architecture](#ref-preview-runner-architecture)
 
@@ -88,12 +88,12 @@ Injects simulation context including initial player coordinates, inventory items
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-PREVIEW-RUNNER-004-C-001` | Packages configured player coordinates, inventory items, and variable overrides into a temporary savegame JSON file. | `DEFINED` | `false` | `7d33c` |
+| `F-DSN-PREVIEW-RUNNER-004-C-001` | Packages configured player coordinates, inventory items, and variable overrides into a temporary savegame JSON file. | `IMPLEMENTED` | `true` | `7d33c` |
 | `F-DSN-PREVIEW-RUNNER-004-C-002` | The engine loads the temporary savegame state on launch, restoring player spawn position and inventory state immediately. | `DEFINED` | `false` | `afd35` |
 
 ### F-DSN-PREVIEW-RUNNER-005: Run Configuration Dialog
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `2c069`
 - **References:** [Ref: Preview Runner Architecture](#ref-preview-runner-architecture)
 
@@ -102,8 +102,8 @@ Provides an authoring dialog to inspect and configure preview launch parameters 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-PREVIEW-RUNNER-005-C-001` | Run configuration dialog lists all defined scene entrances alongside custom coordinate overrides. | `DEFINED` | `false` | `8de6e` |
-| `F-DSN-PREVIEW-RUNNER-005-C-002` | Inventory checklist dynamically populates from the active project items.json database. | `DEFINED` | `false` | `c4a35` |
+| `F-DSN-PREVIEW-RUNNER-005-C-001` | Run configuration dialog lists all defined scene entrances alongside custom coordinate overrides. | `IMPLEMENTED` | `true` | `8de6e` |
+| `F-DSN-PREVIEW-RUNNER-005-C-002` | Inventory checklist dynamically populates from the active project items.json database. | `IMPLEMENTED` | `true` | `c4a35` |
 | `F-DSN-PREVIEW-RUNNER-005-C-003` | Preview configuration settings persist per scene across editor sessions. | `DEFINED` | `false` | `e628a` |
 
 ---

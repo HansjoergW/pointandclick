@@ -1,9 +1,12 @@
 """Unit tests for MainWindow and application shell wiring."""
 
+import pytest
+
 from pacdesigner.app.main_window import MainWindow
 from pacdesigner.state.document_context import DocumentContext
 
 
+@pytest.mark.feature("F-DSN-SHELL-001", hash="b513c")
 def test_main_window_initialization(qapp: object) -> None:
     """Verify MainWindow initializes panels and actions cleanly."""
     ctx = DocumentContext()
@@ -65,6 +68,9 @@ def test_pacdesigner_main_cli(monkeypatch: object, tmp_path: object) -> None:
     designer_main.main()
 
 
+@pytest.mark.feature("F-DSN-SHELL-003", hash="e65ab")
+@pytest.mark.constraint("F-DSN-SHELL-003-C-001", hash="6cf06")
+@pytest.mark.constraint("F-DSN-SHELL-003-C-002", hash="464b7")
 def test_main_window_project_and_scene_selector(qapp: object, tmp_path: object, monkeypatch: object) -> None:
     """Verify project root setting updates scene selector combobox and loads scene on selection."""
     from pathlib import Path
@@ -129,6 +135,7 @@ def test_main_window_open_and_save_as_dialogs(qapp: object, tmp_path: object, mo
     assert ctx.file_path == save_target.resolve()
 
 
+@pytest.mark.feature("F-DSN-SHELL-002", hash="804b5")
 def test_main_window_tool_actions(qapp: object) -> None:
     """Verify tool action switching and sync in MainWindow."""
     ctx = DocumentContext()

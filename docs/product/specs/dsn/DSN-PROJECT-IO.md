@@ -39,8 +39,8 @@ related_specs:
 ## Features
 
 ### F-DSN-PROJECT-IO-001: Project Workspace Root Discovery and Asset Resolution
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `cb612`
 - **References:** [Ref: Project IO Architecture](#ref-project-io-architecture)
 
@@ -50,11 +50,11 @@ Discovers project root directories, scans available scene files, and resolves re
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-PROJECT-IO-001-C-001` | Accepts an explicit CLI project argument or automatically detects the project root from the current working directory. | `DEFINED` | `false` | `fdad0` |
-| `F-DSN-PROJECT-IO-001-C-002` | Resolves all relative background and sprite paths relative to the active project root without absolute path coupling. | `DEFINED` | `false` | `a986c` |
+| `F-DSN-PROJECT-IO-001-C-002` | Resolves all relative background and sprite paths relative to the active project root without absolute path coupling. | `IMPLEMENTED` | `true` | `a986c` |
 
 ### F-DSN-PROJECT-IO-002: Universal Scene YAML Serialization and Flow Sequences
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `561d6`
 - **References:** [Ref: Project IO Architecture](#ref-project-io-architecture)
 
@@ -63,13 +63,13 @@ Serializes and deserializes scene definitions using PyYAML with custom emitter r
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-PROJECT-IO-002-C-001` | Saved scene YAML files format all 2D coordinate pairs as compact flow sequences. | `DEFINED` | `false` | `80f04` |
-| `F-DSN-PROJECT-IO-002-C-002` | Saving a scene clears the dirty indicator in the window title and status bar. | `DEFINED` | `false` | `60a57` |
+| `F-DSN-PROJECT-IO-002-C-001` | Saved scene YAML files format all 2D coordinate pairs as compact flow sequences. | `IMPLEMENTED` | `true` | `80f04` |
+| `F-DSN-PROJECT-IO-002-C-002` | Saving a scene clears the dirty indicator in the window title and status bar. | `IMPLEMENTED` | `true` | `60a57` |
 | `F-DSN-PROJECT-IO-002-C-003` | Saved YAML strictly validates against engine JSON schema scene.schema.json without errors. | `DEFINED` | `false` | `98a9b` |
 
 ### F-DSN-PROJECT-IO-003: Active Document Context State Container
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `561e1`
 - **References:** [Ref: Project IO Architecture](#ref-project-io-architecture)
 
@@ -78,7 +78,7 @@ Provides a central document context managing the loaded scene data model, dirty 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-PROJECT-IO-003-C-001` | Emits typed Qt signals upon scene property modifications, item selections, and dirty state transitions. | `DEFINED` | `false` | `3f606` |
+| `F-DSN-PROJECT-IO-003-C-001` | Emits typed Qt signals upon scene property modifications, item selections, and dirty state transitions. | `IMPLEMENTED` | `true` | `3f606` |
 | `F-DSN-PROJECT-IO-003-C-002` | Preserves scene data model integrity across undo and redo command stack transitions. | `DEFINED` | `false` | `84855` |
 
 ---

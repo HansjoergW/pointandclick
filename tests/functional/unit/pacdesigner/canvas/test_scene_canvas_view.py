@@ -1,5 +1,6 @@
 """Unit tests for SceneCanvasView and SceneGraphicsScene."""
 
+import pytest
 from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QWheelEvent
 
@@ -10,6 +11,8 @@ from pacdesigner.canvas.scene_graphics_scene import SceneGraphicsScene
 from pacdesigner.state.document_context import DocumentContext
 
 
+@pytest.mark.feature("F-DSN-CANVAS-001", hash="37b6a")
+@pytest.mark.constraint("F-DSN-CANVAS-001-C-001", hash="90ac5")
 def test_scene_canvas_view_navigation(qapp: object) -> None:
     """Verify zoom and scene construction in SceneCanvasView."""
     ctx = DocumentContext()
@@ -119,6 +122,8 @@ def test_scene_canvas_view_zoom_to_fit(qapp: object) -> None:
     assert view.current_zoom > 0.0
 
 
+@pytest.mark.feature("F-DSN-CANVAS-002", hash="79ba2")
+@pytest.mark.constraint("F-DSN-CANVAS-002-C-001", hash="e3fb2")
 def test_scene_graphics_scene_coordinate_inversion(qapp: object) -> None:
     """Verify Y-axis inversion mapping between Arcade bottom-left and Qt top-left space."""
     ctx = DocumentContext()

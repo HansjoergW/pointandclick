@@ -2,11 +2,17 @@
 
 from pathlib import Path
 
+import pytest
+
 from pacdesigner.inspector.drawing_inspector import DrawingInspector
 from pacdesigner.inspector.inspector_panel import InspectorPanel
 from pacdesigner.state.document_context import DocumentContext
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-004", hash="6ff64")
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-001", hash="b5eda")
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-002", hash="66c9b")
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-003", hash="cb39f")
 def test_drawing_inspector_refresh_and_mutations(qapp: object, tmp_path: Path) -> None:
     """Verify DrawingInspector form controls initialize correctly and update DocumentContext."""
     scene_yaml = tmp_path / "test_scene.yaml"

@@ -41,8 +41,8 @@ related_specs:
 ## Features
 
 ### F-DSN-HIERARCHY-001: Scene Element Hierarchy Tree Navigation
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `47503`
 - **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
 
@@ -51,13 +51,13 @@ Provides the hierarchical scene tree model and view displaying all elements in t
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-HIERARCHY-001-C-001` | Tree view categorizes loaded scene elements under structured groups for Scenery, Player & Navigation, and Hotspots. | `DEFINED` | `false` | `34b04` |
+| `F-DSN-HIERARCHY-001-C-001` | Tree view categorizes loaded scene elements under structured groups for Scenery, Player & Navigation, and Hotspots. | `IMPLEMENTED` | `true` | `34b04` |
 | `F-DSN-HIERARCHY-001-C-002` | Selecting a tree node updates the active document selection and highlights the corresponding graphics item on canvas. | `DEFINED` | `false` | `d346e` |
-| `F-DSN-HIERARCHY-001-C-003` | Changing selection on the canvas immediately updates and scrolls the current item in the tree view. | `DEFINED` | `false` | `6abab` |
+| `F-DSN-HIERARCHY-001-C-003` | Changing selection on the canvas immediately updates and scrolls the current item in the tree view. | `IMPLEMENTED` | `true` | `6abab` |
 
 ### F-DSN-HIERARCHY-002: Granular Model Updates and Document Synchronization
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `46129`
 - **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
 
@@ -66,12 +66,12 @@ Provides granular update handling for modified scene entities without resetting 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-HIERARCHY-002-C-001` | Modifying entity properties emits targeted dataChanged signals without triggering full tree model resets. | `DEFINED` | `false` | `bf813` |
+| `F-DSN-HIERARCHY-002-C-001` | Modifying entity properties emits targeted dataChanged signals without triggering full tree model resets. | `IMPLEMENTED` | `true` | `bf813` |
 | `F-DSN-HIERARCHY-002-C-002` | Undoing or redoing scene modifications reflects updated titles and entity counts in the hierarchy tree. | `DEFINED` | `false` | `5d473` |
 
 ### F-DSN-HIERARCHY-003: Layer and Entity Visibility Toggles in Hierarchy
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `be943`
 - **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
 
@@ -80,7 +80,7 @@ Provides layer and entity visibility checkboxes in the hierarchy tree to control
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-HIERARCHY-003-C-001` | Background and foreground layer nodes provide checkboxes to toggle canvas visibility in real time. | `DEFINED` | `false` | `8397a` |
+| `F-DSN-HIERARCHY-003-C-001` | Background and foreground layer nodes provide checkboxes to toggle canvas visibility in real time. | `IMPLEMENTED` | `true` | `8397a` |
 | `F-DSN-HIERARCHY-003-C-002` | Scenery drawing items support independent visibility toggling to hide or show individual drawables and gizmos. | `DEFINED` | `false` | `0c9ee` |
 
 ### F-DSN-HIERARCHY-004: Scene Entity Hierarchy Drag-and-Drop Reordering

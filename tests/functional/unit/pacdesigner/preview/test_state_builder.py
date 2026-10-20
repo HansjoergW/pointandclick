@@ -3,10 +3,13 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from pacdesigner.preview.models import PreviewConfigModel
 from pacdesigner.preview.state_builder import PreviewStateBuilder
 
 
+@pytest.mark.feature("F-DSN-PREVIEW-RUNNER-004", hash="62f9c")
 def test_build_savegame_payload_with_custom_values() -> None:
     """Test converting PreviewConfigModel into SaveGameDataModel."""
     config = PreviewConfigModel(
@@ -33,6 +36,7 @@ def test_build_savegame_payload_with_custom_values() -> None:
     assert ink_dict == {"has_key": True, "door_inspected": True}
 
 
+@pytest.mark.constraint("F-DSN-PREVIEW-RUNNER-004-C-001", hash="7d33c")
 def test_write_state_file(tmp_path: Path) -> None:
     """Test serializing state into a JSON file."""
     config = PreviewConfigModel(

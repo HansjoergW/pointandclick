@@ -2,12 +2,15 @@
 
 from pathlib import Path
 
+import pytest
 from PySide6.QtWidgets import QGraphicsScene
 
 from pacdesigner.canvas.scene_drawing_manager import SceneDrawingManager
 from pacdesigner.state.document_context import DocumentContext
 
 
+@pytest.mark.feature("F-DSN-CANVAS-005", hash="4d569")
+@pytest.mark.constraint("F-DSN-CANVAS-005-C-001", hash="793b8")
 def test_scene_drawing_manager_lifecycle(qapp: object, tmp_path: Path) -> None:
     """Verify SceneDrawingManager populates items, updates visibilities, and syncs selection."""
     scene_yaml = tmp_path / "test_scene.yaml"

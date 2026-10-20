@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+import pytest
 from PySide6.QtCore import Qt
 
 from pacdesigner.preview.run_dialog import RunConfigurationDialog
@@ -12,6 +13,8 @@ from pacframework.core.interactions.models import EntranceModel
 from pacframework.core.navigation.geometry import Point
 
 
+@pytest.mark.feature("F-DSN-PREVIEW-RUNNER-005", hash="2c069")
+@pytest.mark.constraint("F-DSN-PREVIEW-RUNNER-005-C-001", hash="8de6e")
 def test_run_configuration_dialog_defaults(tmp_path: Path, qtbot) -> None:
     """Test default values of RunConfigurationDialog."""
     scene = SceneIO.create_empty_scene(scene_id="scene_courtyard")
@@ -33,6 +36,7 @@ def test_run_configuration_dialog_defaults(tmp_path: Path, qtbot) -> None:
     assert config.disable_menu is True
 
 
+@pytest.mark.constraint("F-DSN-PREVIEW-RUNNER-005-C-002", hash="c4a35")
 def test_run_configuration_dialog_with_items_and_vars(tmp_path: Path, qtbot) -> None:
     """Test dialog populates items from items.json and collects variables."""
     # Write mock items.json

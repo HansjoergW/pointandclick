@@ -2,6 +2,8 @@
 
 from unittest.mock import MagicMock
 
+import pytest
+
 from pacdesigner.commands.vertex_commands import (
     DeleteVertexCommand,
     InsertVertexCommand,
@@ -140,6 +142,8 @@ def test_move_multiple_vertices_command_walkbox_and_hotspot() -> None:
     assert context.scene.player.walkbox.vertices[2].x == 100.0
 
 
+@pytest.mark.feature("F-DSN-COMMAND-UNDO-003", hash="99025")
+@pytest.mark.constraint("F-DSN-COMMAND-UNDO-003-C-001", hash="83215")
 def test_insert_and_delete_vertex_commands() -> None:
     """Verify InsertVertexCommand and DeleteVertexCommand insert and remove coordinates."""
     context = _create_mock_context()

@@ -41,8 +41,8 @@ related_specs:
 ## Features
 
 ### F-DSN-COMMAND-UNDO-001: Atomic Command History and Undo/Redo Stack
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `2f4aa`
 - **References:** [Ref: Command Undo Architecture](#ref-command-undo-architecture), [UC-DSN-001](../../usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
 
@@ -51,12 +51,12 @@ Directs command history lifecycle via QUndoStack, batching atomic actions such a
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-COMMAND-UNDO-001-C-001` | Dragging multiple selected vertices must commit exactly one atomic undo command upon mouse release. | `DEFINED` | `false` | `e6219` |
+| `F-DSN-COMMAND-UNDO-001-C-001` | Dragging multiple selected vertices must commit exactly one atomic undo command upon mouse release. | `IMPLEMENTED` | `true` | `e6219` |
 | `F-DSN-COMMAND-UNDO-001-C-002` | Clean undo stack state must synchronize with DocumentContext dirty flag. | `DEFINED` | `false` | `6029a` |
 
 ### F-DSN-COMMAND-UNDO-002: Reversible Hotspot Lifecycle and Manipulation Commands
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `89803`
 - **References:** [Ref: Hotspot Commands Architecture](#ref-hotspot-commands-architecture)
 
@@ -65,12 +65,12 @@ Provides concrete reversible commands for adding, updating, and removing hotspot
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-COMMAND-UNDO-002-C-001` | Undoing an added hotspot removes it cleanly from DocumentContext and canvas drawing manager. | `DEFINED` | `false` | `5ee90` |
-| `F-DSN-COMMAND-UNDO-002-C-002` | Redoing an added hotspot restores its exact geometry, actions, and metadata. | `DEFINED` | `false` | `7c0ec` |
+| `F-DSN-COMMAND-UNDO-002-C-001` | Undoing an added hotspot removes it cleanly from DocumentContext and canvas drawing manager. | `IMPLEMENTED` | `true` | `5ee90` |
+| `F-DSN-COMMAND-UNDO-002-C-002` | Redoing an added hotspot restores its exact geometry, actions, and metadata. | `IMPLEMENTED` | `true` | `7c0ec` |
 
 ### F-DSN-COMMAND-UNDO-003: Atomic Walkbox Vertex Insertion and Deletion Commands
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `99025`
 - **References:** [Ref: Vertex Commands Architecture](#ref-vertex-commands-architecture)
 
@@ -79,7 +79,7 @@ Provides atomic undoable commands for inserting and deleting walkbox vertices wi
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-COMMAND-UNDO-003-C-001` | Undoing a vertex deletion restores the vertex at its precise original index and coordinate. | `DEFINED` | `false` | `83215` |
+| `F-DSN-COMMAND-UNDO-003-C-001` | Undoing a vertex deletion restores the vertex at its precise original index and coordinate. | `IMPLEMENTED` | `true` | `83215` |
 | `F-DSN-COMMAND-UNDO-003-C-002` | Deleting a vertex is rejected by the command if the resulting polygon would contain fewer than 3 vertices. | `DEFINED` | `false` | `2ec36` |
 
 ---

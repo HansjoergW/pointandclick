@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from pacdesigner.state.scene_io import SceneIO
 from pacframework.core.navigation.geometry import Point
 
@@ -14,6 +16,8 @@ def test_create_empty_scene() -> None:
     assert len(scene.player.walkbox.vertices) == 4
 
 
+@pytest.mark.feature("F-DSN-PROJECT-IO-002", hash="561d6")
+@pytest.mark.constraint("F-DSN-PROJECT-IO-002-C-001", hash="80f04")
 def test_scene_to_dict_flow_coordinates(tmp_path: Path) -> None:
     """Verify that coordinates serialize as flow sequences [x, y]."""
     scene = SceneIO.create_empty_scene(scene_id="flow_test")

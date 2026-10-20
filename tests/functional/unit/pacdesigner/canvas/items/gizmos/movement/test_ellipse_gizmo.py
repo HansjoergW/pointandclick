@@ -11,6 +11,7 @@ from pacframework.core.navigation.controllers.ellipse import EllipseMovementConf
 from pacframework.core.navigation.geometry import Point
 
 
+@pytest.mark.constraint("F-DSN-CANVAS-006-C-002", hash="80271")
 def test_ellipse_gizmo_builds_handles_and_maps_coordinates(qtbot) -> None:
     """Verify EllipseGizmo builds center, cardinal, and altitude handles with inverted-Y parity."""
     scene = QGraphicsScene()

@@ -45,8 +45,8 @@ related_specs:
 ## Features
 
 ### F-DSN-SHELL-001: Application Window and Dockable Workspace Layout
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `b513c`
 - **References:** [Ref: Shell Architecture](#ref-shell-architecture)
 
@@ -59,8 +59,8 @@ Provides the primary PySide6 application window containing a menu bar, customiza
 | `F-DSN-SHELL-001-C-002` | Status bar coordinates must update dynamically as the cursor moves across the central canvas. | `DEFINED` | `false` | `f259e` |
 
 ### F-DSN-SHELL-002: Menu Bar Hierarchy and Action Dispatch
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `804b5`
 - **References:** [Ref: Shell Architecture](#ref-shell-architecture)
 
@@ -73,8 +73,8 @@ Provides a structured top menu bar (File, Edit, View, Run, Help) coordinating ac
 | `F-DSN-SHELL-002-C-002` | Actions disable gracefully when no active scene or project is loaded. | `DEFINED` | `false` | `4417e` |
 
 ### F-DSN-SHELL-003: Main Toolbar and Quick Actions
-- **Status:** DEFINED
-- **Tested:** false
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `e65ab`
 - **References:** [Ref: Shell Architecture](#ref-shell-architecture)
 
@@ -83,8 +83,8 @@ Main application toolbar provides quick-access buttons for project opening, scen
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-SHELL-003-C-001` | Toolbar scene combobox automatically populates with all detected scenes in the active project. | `DEFINED` | `false` | `6cf06` |
-| `F-DSN-SHELL-003-C-002` | Selecting a scene from the toolbar combobox loads that scene immediately into the workspace. | `DEFINED` | `false` | `464b7` |
+| `F-DSN-SHELL-003-C-001` | Toolbar scene combobox automatically populates with all detected scenes in the active project. | `IMPLEMENTED` | `true` | `6cf06` |
+| `F-DSN-SHELL-003-C-002` | Selecting a scene from the toolbar combobox loads that scene immediately into the workspace. | `IMPLEMENTED` | `true` | `464b7` |
 
 ---
 
