@@ -12,7 +12,10 @@ This skill automates the closing and archiving of a `SPEC-SESSION-*.md` document
 
 ---
 
-## 1. Prerequisites
+## 1. Prerequisites & Strict User-Invocation Rule
+ 
+ > [!CAUTION]
+ > **Strict User Invocation Only:** The agent MUST NEVER run `finalize_spec_session.py` or trigger `/finalize-spec-session` autonomously. It may ONLY be executed when the user explicitly sends `/finalize-spec-session` or instructs to finalize and close the session.
 
 Before running the finalization:
 1. All modified specification documents in `docs/product/specs/` pass compliance checks:
@@ -32,8 +35,17 @@ poetry run python .agents/skills/finalize-spec-session/scripts/finalize_spec_ses
 ```
 *(Example: `poetry run python .agents/skills/finalize-spec-session/scripts/finalize_spec_session.py SPEC-SESSION-001`)*
 
-### Branch-Only Archiving (Without Push)
+By default, the script commits on the feature branch, pushes, merges `--no-ff` into `main`, and pushes `main`.
+
+### Options:
+- `--no-merge-to-main`: Retains the commit on the feature branch without merging into `main`.
+- `--no-push`: Commits and merges locally without pushing to `origin`.
+
 ```bash
+# Branch-only without merge to main:
+poetry run python .agents/skills/finalize-spec-session/scripts/finalize_spec_session.py SPEC-SESSION-[ID] --no-merge-to-main
+
+# Local-only (no push):
 poetry run python .agents/skills/finalize-spec-session/scripts/finalize_spec_session.py SPEC-SESSION-[ID] --no-push
 ```
 

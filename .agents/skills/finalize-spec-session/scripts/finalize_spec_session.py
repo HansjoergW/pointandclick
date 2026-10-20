@@ -143,13 +143,28 @@ def update_spec_session_metadata(*, content: str, session_id: str) -> str:
     return content
 
 
+def get_current_branch() -> str:
+    """Return the name of the current active git branch."""
+    res = subprocess.run(["git", "branch", "--show-current"], capture_output=True, text=True, check=False)
+    return res.stdout.strip() or "HEAD"
+
+
 def main() -> None:
     """Main CLI entrypoint for finalizing a SpecSession."""
     parser = argparse.ArgumentParser(description="Finalize and archive a SpecSession.")
     parser.add_argument("session_id", help="Session ID, e.g. SPEC-SESSION-001")
     parser.add_argument("--conversation-id", default=None, help="Explicit conversation ID override")
     parser.add_argument("--no-push", action="store_true", help="Do not push git commit")
+    parser.add_argument(
+        "--merge-to-main",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Merge feature branch into main upon successful finalization (default: True).",
+    )
     args = parser.parse_args()
+
+    initial_branch = get_current_branch()
+    print(f"🌿 Current branch: {initial_branch}")
 
     session_file, folder_type = locate_spec_session_file(session_id_str=args.session_id)
     print(f"📄 Located session file in '{folder_type}': {session_file.name}")
@@ -182,7 +197,7 @@ def main() -> None:
     print("🗺️ Regenerating specification overviews (generate_spec_overview.py)...")
     run_cmd(cmd_args=["poetry", "run", "python", "scripts/generate_spec_overview.py"])
 
-    # Git stage and commit
+    # Git stage and commit on current branch
     stage_targets = [str(dest_file)]
     if zip_dest.exists():
         stage_targets.append(str(zip_dest))
@@ -197,10 +212,33 @@ def main() -> None:
     run_cmd(cmd_args=["git", "commit", "-m", f"docs(specs): archive {session_file.stem} and update specifications"])
     print(f"✅ Committed archive and spec overviews for {session_file.stem}")
 
-    if not args.no_push:
-        res = subprocess.run(["git", "push"], capture_output=True, text=True, check=False)
-        if res.returncode == 0:
-            print("🚀 Pushed commit to remote.")
+    # Step: Push current branch
+    if not args.no_push and initial_branch != "HEAD":
+        print(f"🚀 Pushing branch '{initial_branch}' to origin...")
+        run_cmd(cmd_args=["git", "push", "origin", initial_branch])
+
+    # Step: Merge to main if requested
+    if args.merge_to_main:
+        if initial_branch == "main":
+            print("ℹ️ Already on main branch. No branch merge needed.")
+        else:
+            print(f"🔀 Merging branch '{initial_branch}' into main...")
+            run_cmd(cmd_args=["git", "checkout", "main"])
+            run_cmd(cmd_args=["git", "pull", "origin", "main"])
+            run_cmd(
+                cmd_args=[
+                    "git",
+                    "merge",
+                    "--no-ff",
+                    initial_branch,
+                    "-m",
+                    f"Merge branch '{initial_branch}' into main",
+                ]
+            )
+            if not args.no_push:
+                print("🚀 Pushing updated main to origin...")
+                run_cmd(cmd_args=["git", "push", "origin", "main"])
+            print(f"🎉 Successfully merged '{initial_branch}' into main!")
 
 
 if __name__ == "__main__":
