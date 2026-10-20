@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **173** (Chronologically sorted by completion date)
+Total Tasks Tracked: **174** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-10-20 | `TASK-198` | designer-canvas-guide-visibility-and-... | 924 (7/454) | 434 (51/383) | 10 | +1304 | -990 | +314 | 3.8:1 | 14 | 212 (25718) | 186 (17795) | `efc70cd` |
 | 2026-10-20 | `TASK-203` | designer-test-traceability-marking-an... | 612 (12/295) | 276 (31/245) | 28 | +1085 | -848 | +237 | 3.2:1 | 14 | 211 (25484) | 186 (17715) | `97df9ce` |
 | 2026-10-19 | `TASK-202` | prd-realignment-and-scene-designer-ar... | 336 (9/163) | 144 (11/133) | 133 | +323 | -250 | +73 | 4.4:1 | 3 | 211 (25484) | 186 (17615) | `a3a967d` |
 | 2026-10-18 | `TASK-201` | designer-specification-structure-and-... | 619 (10/307) | 274 (59/215) | 7 | +1228 | -679 | +549 | 2.6:1 | 14 | 211 (25484) | 186 (17615) | `77b554a` |

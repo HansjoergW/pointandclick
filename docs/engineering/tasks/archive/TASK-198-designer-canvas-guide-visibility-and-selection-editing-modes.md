@@ -2,7 +2,7 @@
 id: TASK-198
 title: designer-canvas-guide-visibility-and-selection-editing-modes
 type: task
-status: IN_PROGRESS
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-198: Implement 3-mode canvas guide visibility, foreground layer toggling, and selection-exclusive interactive handles in pacdesigner."
 tags: [task, feature_implementation, designer, canvas, gizmo, visibility, layers]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, canvas, gizmo, visibility, layers
 # TASK-198: Designer Canvas Guide Visibility and Selection-Exclusive Editing Modes
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Specification: [SPEC-DSN-CANVAS](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-001`, `F-DSN-CANVAS-007`)
@@ -21,7 +21,7 @@ tags: [task, feature_implementation, designer, canvas, gizmo, visibility, layers
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (Always linked, applies implicitly)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `6cce137d-9c83-43f6-b645-544157dcb788`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `6cce137d-9c83-43f6-b645-544157dcb788`
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -186,9 +186,49 @@ Overhaul canvas guide visualization and interactive editing mechanics in `pacdes
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-*(Populated during task closing via finalize-task)*
 
----
+### 1. Quantitative Metrics
+- **User Turns / Agent Steps:** 7 user turns / 454 agent steps
+- **Phases (Tools & Turns):** Prep: 51 tools (5 user turns) | Impl: 383 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 10 calls (before first code edit) | Prep Orient: 51 calls
+- **Total Tool Invocations:** 434
+- **Top Tools:** `view_file`: 206 (47.5%), `run_command`: 134 (30.9%), `replace_file_content`: 66 (15.2%), `schedule`: 15 (3.5%), `manage_task`: 5 (1.2%)
+- **Code Churn:** +1304 / -990 lines (Net: +314, Total: 2294 across 24 files)
+- **Read-to-Write Ratio:** 3.80 | **AST-to-View Ratio:** 0.23 | **Targeted Inspection Ratio:** 0.23
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Inspection Hotspots (>=4 views):**
+  - `document_context.py` (19 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py`
+  - `walkbox_item.py` (17 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/walkbox_item.py`
+  - `test_scene_canvas_view.py` (17 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
+  - `scene_io.py` (12 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/state/scene_io.py`
+  - `scene_tree_view.py` (11 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_view.py`
+  - `scene_graphics_scene.py` (11 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_graphics_scene.py`
+  - `scene_tree_model.py` (10 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_model.py`
+  - `hotspot_item.py` (10 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/items/hotspot_item.py`
+  - `TASK-198-designer-canvas-guide-visibility-and-selection-editing-modes.md` (8 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-198-designer-canvas-guide-visibility-and-selection-editing-modes.md`
+  - `scene_drawing_manager.py` (8 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvas/scene_drawing_manager.py`
+- **Detected Friction Loops:** None detected.
+
+### 3. Detected Recurrences & Lessons Evaluated
+- 💡 Frequent file inspection (19x on 'document_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (17x on 'walkbox_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (17x on 'test_scene_canvas_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (12x on 'scene_io.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (11x on 'scene_tree_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (11x on 'scene_graphics_scene.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (10x on 'scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (10x on 'hotspot_item.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'TASK-198-designer-canvas-guide-visibility-and-selection-editing-modes.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'scene_drawing_manager.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Multiple failed commands detected (39 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (206 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
+
+### 4. Actionable Lessons Learned for Repository
+- **LL-REV-003 Recurrence (Test File Mirroring):** Consolidated canvas guide integration tests into existing `test_scene_canvas_view.py` rather than creating non-mirrored loose unit test files.
+- **Pre-Flight Module Sizing Review:** When extending models like `DocumentContext`, proactively delegate lookup/helper methods to static serializers (`SceneIO`) to keep core state classes well below the 400 LOC ceiling (brought `document_context.py` to 398 LOC).
+
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip conversation log folder to `TASK-198-logs.zip`.
