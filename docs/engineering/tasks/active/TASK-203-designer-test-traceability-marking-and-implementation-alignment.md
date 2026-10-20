@@ -116,7 +116,7 @@ Audit existing Scene Designer tests against the 7 context specifications under `
 #### Test Code Changes (Decorators Added)
 - [x] `tests/functional/unit/pacdesigner/app/test_main_window.py` (WP1: DSN-SHELL markers)
 - [x] `tests/functional/unit/pacdesigner/state/test_scene_io.py`, `test_document_context.py` (WP2: DSN-PROJECT-IO markers)
-- [ ] `tests/functional/unit/pacdesigner/preview/`
+- [x] `tests/functional/unit/pacdesigner/preview/test_*.py` (WP3: DSN-PREVIEW-RUNNER markers)
 - [ ] `tests/functional/unit/pacdesigner/canvas/`
 - [ ] `tests/functional/unit/pacdesigner/commands/`
 - [ ] `tests/functional/unit/pacdesigner/hierarchy/`
@@ -133,6 +133,11 @@ Audit existing Scene Designer tests against the 7 context specifications under `
   - Mapped `F-DSN-PROJECT-IO-002` (and `F-DSN-PROJECT-IO-002-C-001`) to `test_scene_to_dict_flow_coordinates`.
   - Mapped `F-DSN-PROJECT-IO-002-C-002` and `F-DSN-PROJECT-IO-003` (and `F-DSN-PROJECT-IO-003-C-001`) to `test_document_context_mutations`.
   - Verified with `pytest -m spec_compliance` (11 passed), `check_spec_drift.py` (0 drift, 12 markers), and targeted state tests (6 passed).
+- **WP3 (`DSN-PREVIEW-RUNNER`):**
+  - Mapped `F-DSN-PREVIEW-RUNNER-001` to `test_runner_launch_emits_started` in `test_subprocess_runner.py`.
+  - Mapped `F-DSN-PREVIEW-RUNNER-004` and `F-DSN-PREVIEW-RUNNER-004-C-001` to `test_build_savegame_payload_with_custom_values` and `test_write_state_file` in `test_state_builder.py`.
+  - Mapped `F-DSN-PREVIEW-RUNNER-005`, `F-DSN-PREVIEW-RUNNER-005-C-001`, and `F-DSN-PREVIEW-RUNNER-005-C-002` to `test_run_dialog.py`.
+  - Verified with `pytest -m spec_compliance` (11 passed), `check_spec_drift.py` (0 drift, 18 markers), and targeted preview tests (16 passed).
 
 #### Discovered Defects & Follow-up Items (Scenario C)
 <!--

@@ -21,6 +21,7 @@ def test_runner_initial_state(runner: SubprocessPreviewRunner) -> None:
     assert not runner.is_running
 
 
+@pytest.mark.feature("F-DSN-PREVIEW-RUNNER-001", hash="7fc96")
 @patch("pacdesigner.preview.subprocess_runner.PreviewStateBuilder.write_state_file")
 @patch("pacdesigner.preview.subprocess_runner.QProcess.start")
 def test_runner_launch_emits_started(
