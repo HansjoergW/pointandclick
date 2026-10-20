@@ -41,19 +41,21 @@ related_specs:
 ## Features
 
 ### F-DSN-HIERARCHY-001: Scene Element Hierarchy Tree Navigation
-- **Status:** IMPLEMENTED
-- **Tested:** true
-- **Hash:** `47503`
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `af015`
 - **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
 
-Provides the hierarchical scene tree model and view displaying all elements in the active scene with bidirectional canvas and context selection synchronization.
+Provides the hierarchical scene tree model and view displaying all elements in the active scene with selection synchronization driving the active canvas edit plane.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-HIERARCHY-001-C-001` | Tree view categorizes loaded scene elements under structured groups for Scenery, Player & Navigation, and Hotspots. | `IMPLEMENTED` | `true` | `34b04` |
-| `F-DSN-HIERARCHY-001-C-002` | Selecting a tree node updates the active document selection and highlights the corresponding graphics item on canvas. | `DEFINED` | `false` | `d346e` |
-| `F-DSN-HIERARCHY-001-C-003` | Changing selection on the canvas immediately updates and scrolls the current item in the tree view. | `IMPLEMENTED` | `true` | `6abab` |
+| `F-DSN-HIERARCHY-001-C-002` | Selecting a tree node sets the single active document selection, displaying its properties in inspector and activating its interactive handles on canvas Edit Plane. | `DEFINED` | `false` | `cbe72` |
+| `F-DSN-HIERARCHY-001-C-003` | Entity selection occurs strictly via the tree view, with canvas clicks over passive items never stealing or mutating tree selection. | `DEFINED` | `false` | `3f66d` |
+| `F-DSN-HIERARCHY-001-C-004` | Tree view enforces strict SingleSelection mode where selecting an entity activates its interactive handles on the canvas Edit Plane. | `DEFINED` | `false` | `05088` |
+| `F-DSN-HIERARCHY-001-C-005` | Entity selection is cleared strictly by clicking empty space in the hierarchy tree view; clicks on empty canvas areas never deselect. | `DEFINED` | `false` | `5467e` |
 
 ### F-DSN-HIERARCHY-002: Granular Model Updates and Document Synchronization
 - **Status:** IMPLEMENTED
@@ -70,18 +72,21 @@ Provides granular update handling for modified scene entities without resetting 
 | `F-DSN-HIERARCHY-002-C-002` | Undoing or redoing scene modifications reflects updated titles and entity counts in the hierarchy tree. | `DEFINED` | `false` | `5d473` |
 
 ### F-DSN-HIERARCHY-003: Layer and Entity Visibility Toggles in Hierarchy
-- **Status:** IMPLEMENTED
-- **Tested:** true
-- **Hash:** `be943`
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `c12b7`
 - **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
 
-Provides layer and entity visibility checkboxes in the hierarchy tree to control canvas rendering.
+Provides individual and layer visibility checkboxes in the hierarchy tree to control canvas rendering.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-HIERARCHY-003-C-001` | Background and foreground layer nodes provide checkboxes to toggle canvas visibility in real time. | `IMPLEMENTED` | `true` | `8397a` |
-| `F-DSN-HIERARCHY-003-C-002` | Scenery drawing items support independent visibility toggling to hide or show individual drawables and gizmos. | `DEFINED` | `false` | `0c9ee` |
+| `F-DSN-HIERARCHY-003-C-001` | Every individual scene item (each drawing, walkbox, hotspot, entrance, and player start) provides an independent checkbox to toggle its canvas visibility. | `DEFINED` | `false` | `e2bba` |
+| `F-DSN-HIERARCHY-003-C-002` | Foreground layer tree item provides a visibility checkbox that defaults to unchecked (hidden) upon loading a scene. | `DEFINED` | `false` | `e96d2` |
+| `F-DSN-HIERARCHY-003-C-003` | Category header nodes provide tri-state checkboxes to toggle visibility for all child elements in batch. | `DEFINED` | `false` | `f3580` |
+| `F-DSN-HIERARCHY-003-C-004` | Selecting a hidden tree entity automatically enables its visibility checkbox so its visuals and edit handles become immediately visible on canvas. | `DEFINED` | `false` | `c9a52` |
+| `F-DSN-HIERARCHY-003-C-005` | Tree items provide visual styling reflecting canvas visibility with dimmed text or status icons when unchecked. | `DEFINED` | `false` | `675d7` |
 
 ### F-DSN-HIERARCHY-004: Scene Entity Hierarchy Drag-and-Drop Reordering
 - **Status:** DEFINED

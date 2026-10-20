@@ -41,18 +41,19 @@ related_specs:
 ## Features
 
 ### F-DSN-CANVAS-001: Interactive Scene Viewport and Layer Rendering
-- **Status:** IMPLEMENTED
-- **Tested:** true
-- **Hash:** `37b6a`
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `f6640`
 - **References:** [Ref: Canvas Architecture](#ref-canvas-architecture)
 
-Renders layered graphics items including background scenery, foreground elements, walkbox polygons, hotspot areas, and movement trajectory gizmos.
+Renders layered graphics items across five dedicated canvas planes including background scenery, depth-sorted objects, disabled-by-default foreground, passive guides, and the active edit plane.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-CANVAS-001-C-001` | Canvas supports continuous zoom and pan centered on mouse position without vertex handle offset drift. | `IMPLEMENTED` | `true` | `90ac5` |
-| `F-DSN-CANVAS-001-C-002` | Foreground layer visibility can be toggled or dimmed independently during editing. | `DEFINED` | `false` | `3d3c9` |
+| `F-DSN-CANVAS-001-C-002` | Canvas strictly separates rendering into five stacking planes: Background (Z=0), Object plane sorted by anchor Y (Z=100-999), Foreground layer (Z=1000), Passive Guide Lines (Z=2000), and Edit Plane (Z=3000). | `DEFINED` | `false` | `a529d` |
+| `F-DSN-CANVAS-001-C-003` | Foreground layer visibility is toggled independently and is disabled by default upon loading any scene. | `DEFINED` | `false` | `04d4c` |
 
 ### F-DSN-CANVAS-002: Y-Axis Inverted Coordinate Transformation
 - **Status:** IMPLEMENTED
@@ -127,17 +128,19 @@ Extensible visual trajectory subsystem decoupling runtime controllers from Qt ca
 ### F-DSN-CANVAS-007: Three-Mode Guide Visibility and Selection-Exclusive Editing
 - **Status:** DEFINED
 - **Tested:** false
-- **Hash:** `bbc90`
+- **Hash:** `5886d`
 - **References:** [Ref: Guide Visibility Modes](#ref-guide-visibility-modes)
 
-Three-tier canvas display mode allowing clean preview, passive visual guides, and active editing exclusive to the selected entity.
+Dedicated passive guide lines layer and selection-exclusive interactive edit plane.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CANVAS-007-C-001` | Mode 1 Off renders pure scene art with zero guides or handles for clean in-game preview. | `DEFINED` | `false` | `8fd43` |
-| `F-DSN-CANVAS-007-C-002` | Mode 2 Visible renders thin, neutral guide lines without interactive handles or mouse interception. | `DEFINED` | `false` | `99eb3` |
-| `F-DSN-CANVAS-007-C-003` | Mode 3 Active renders full draggable handles exclusively on the currently selected entity, eliminating event fall-through. | `DEFINED` | `false` | `9ce47` |
+| `F-DSN-CANVAS-007-C-001` | Global guide lines toggle in toolbar and menu switches passive guide visualization on and off for all scene objects simultaneously. | `DEFINED` | `false` | `bc2d7` |
+| `F-DSN-CANVAS-007-C-002` | Guide lines layer renders neutral, non-interactive trajectory paths, walkbox boundaries, hotspot outlines, and ground pivots with zero mouse hit-testing. | `DEFINED` | `false` | `c51b1` |
+| `F-DSN-CANVAS-007-C-003` | Interactive manipulation handles are hosted exclusively on the top Edit Plane strictly for the single entity currently selected in the hierarchy tree. | `DEFINED` | `false` | `38b6a` |
+| `F-DSN-CANVAS-007-C-004` | Direct canvas selection is disabled; entity selection occurs strictly through the Scene Tree Hierarchy view. | `DEFINED` | `false` | `2e077` |
+| `F-DSN-CANVAS-007-C-005` | Turning off the global guide lines toggle preserves interactive handles and trajectory guides for the currently selected entity on the Edit Plane. | `DEFINED` | `false` | `2938a` |
 
 ---
 
