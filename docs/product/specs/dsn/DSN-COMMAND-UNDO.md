@@ -3,9 +3,9 @@ id: SPEC-DSN-COMMAND-UNDO
 context_id: DSN-COMMAND-UNDO
 title: "Scene Designer Command History, Atomic Undo/Redo, and Dirty Tracking"
 type: specification
-status: DRAFT
+status: ACTIVE
 description: "Command history lifecycle via QUndoStack, batching atomic actions such as vertex drags and transformations with dirty state tracking."
-last_updated: 2026-10-18
+last_updated: 2026-10-19
 tags: [specification, designer, commands, undo, redo, dirty_state]
 related_specs:
   - SPEC-DSN-CANVAS
@@ -19,7 +19,7 @@ related_specs:
 ## Context
 
 ### Scope & Boundaries
-- **In Scope:** Command history management (`QUndoStack`), concrete designer command classes (`BaseCommand`, `AddHotspotCommand`, `DeleteVertexCommand`, `InsertVertexCommand`, `TranslateVerticesCommand`), atomic action batching during multi-handle drags, clean/dirty state signaling, and undo/redo shortcut handling.
+- **In Scope:** Command history management (`QUndoStack`), concrete designer command classes (`BaseCommand`, `AddHotspotCommand`, `DeleteHotspotCommand`, `ModifyHotspotCommand`, `DeleteVertexCommand`, `InsertVertexCommand`, `TranslateVerticesCommand`), atomic action batching during multi-handle drags, clean/dirty state signaling, and undo/redo shortcut handling.
 - **Out of Scope:** Canvas graphics item coordinate transformations (handled by `DSN-CANVAS`), inspector widget updates (handled by `DSN-INSPECTOR`), menu bar action triggers (handled by `DSN-SHELL`), and writing scenes to disk (handled by `DSN-PROJECT-IO`).
 
 ### Narrative Story
@@ -41,22 +41,57 @@ related_specs:
 ## Features
 
 ### F-DSN-COMMAND-UNDO-001: Atomic Command History and Undo/Redo Stack
-- **Status:** DRAFT
+- **Status:** DEFINED
 - **Tested:** false
 - **Hash:** `2f4aa`
-- **References:** [Ref: Command Undo Architecture](#ref-command-undo-architecture)
+- **References:** [Ref: Command Undo Architecture](#ref-command-undo-architecture), [UC-DSN-001](../../usecases/UC-DSN-001-multi-vertex-selection-drag-and-undo.md)
 
 Directs command history lifecycle via QUndoStack, batching atomic actions such as vertex drags and transformations with dirty state tracking.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-COMMAND-UNDO-001-C-001` | Dragging multiple selected vertices must commit exactly one atomic undo command upon mouse release. | `DRAFT` | `false` | `e6219` |
-| `F-DSN-COMMAND-UNDO-001-C-002` | Clean undo stack state must synchronize with DocumentContext dirty flag. | `DRAFT` | `false` | `6029a` |
+| `F-DSN-COMMAND-UNDO-001-C-001` | Dragging multiple selected vertices must commit exactly one atomic undo command upon mouse release. | `DEFINED` | `false` | `e6219` |
+| `F-DSN-COMMAND-UNDO-001-C-002` | Clean undo stack state must synchronize with DocumentContext dirty flag. | `DEFINED` | `false` | `6029a` |
+
+### F-DSN-COMMAND-UNDO-002: Reversible Hotspot Lifecycle and Manipulation Commands
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `89803`
+- **References:** [Ref: Hotspot Commands Architecture](#ref-hotspot-commands-architecture)
+
+Provides concrete reversible commands for adding, updating, and removing hotspot entities on the canvas.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-COMMAND-UNDO-002-C-001` | Undoing an added hotspot removes it cleanly from DocumentContext and canvas drawing manager. | `DEFINED` | `false` | `5ee90` |
+| `F-DSN-COMMAND-UNDO-002-C-002` | Redoing an added hotspot restores its exact geometry, actions, and metadata. | `DEFINED` | `false` | `7c0ec` |
+
+### F-DSN-COMMAND-UNDO-003: Atomic Walkbox Vertex Insertion and Deletion Commands
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `99025`
+- **References:** [Ref: Vertex Commands Architecture](#ref-vertex-commands-architecture)
+
+Provides atomic undoable commands for inserting and deleting walkbox vertices without polygon shape corruption.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-COMMAND-UNDO-003-C-001` | Undoing a vertex deletion restores the vertex at its precise original index and coordinate. | `DEFINED` | `false` | `83215` |
+| `F-DSN-COMMAND-UNDO-003-C-002` | Deleting a vertex is rejected by the command if the resulting polygon would contain fewer than 3 vertices. | `DEFINED` | `false` | `2ec36` |
 
 ---
 
 ## References
 
 ### Ref: Command Undo Architecture
-- Architecture reference: `src/pacdesigner/commands/` and `src/pacdesigner/state/document_context.py`.
+- Implementation: `src/pacdesigner/commands/` and `src/pacdesigner/state/document_context.py`.
+- Architectural context: `docs/product/architecture/subsystems/scene_designer.md`.
+
+### Ref: Hotspot Commands Architecture
+- Implementation: `src/pacdesigner/commands/add_hotspot_command.py`, `delete_hotspot_command.py`, and `modify_hotspot_command.py`.
+
+### Ref: Vertex Commands Architecture
+- Implementation: `src/pacdesigner/commands/insert_vertex_command.py`, `delete_vertex_command.py`, and `translate_vertices_command.py`.

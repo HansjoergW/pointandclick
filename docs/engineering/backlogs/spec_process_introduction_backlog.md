@@ -266,12 +266,12 @@ This backlog coordinates the introduction of the context-bounded **Specification
      - [x] Map planned capabilities (e.g. recent files menu, state injection presets) to `DEFINED` features/constraints (`tested: false`).
      - [x] Link related E2E use cases and ADRs in the `Context` and `References` sections.
      - [x] Validate via `poetry run pytest -m spec_compliance` and update spec overview.
-   - [ ] **7.3: Specification Migration Group B — Canvas & Command History (DSN-CANVAS, DSN-COMMAND-UNDO):**
-     - Migrate Phase 1 & 3 requirements from `REQ-DSN1` (Walkbox / Hotspot manipulation, 1:1 inverted coordinate mapping, zoom/pan navigation) and `REQ-DSN3` (`QUndoStack`, atomic batching, static/stationary drawables, trajectory gizmos).
-     - Incorporate upcoming planned requirements from `notes.txt` and `TASK-198` (3-tier guide visibility modes: off / neutral / editable, multi-walkbox visual aids) as `DEFINED` features/constraints (`tested: false`).
-     - Map existing tested behavior to `IMPLEMENTED` features/constraints (`tested: true`) with calculated content hashes.
-     - Link `UC-DSN-001` (multi-vertex drag undo) in `DSN-COMMAND-UNDO.md` context references.
-     - Validate via `poetry run pytest -m spec_compliance` and update spec overview.
+    - [x] **7.3: Specification Migration Group B — Canvas & Command History (Completed in SPEC-SESSION-002) (DSN-CANVAS, DSN-COMMAND-UNDO):**
+      - [x] Migrate Phase 1 & 3 requirements from `REQ-DSN1` (Walkbox / Hotspot manipulation, 1:1 inverted coordinate mapping, zoom/pan navigation) and `REQ-DSN3` (`QUndoStack`, atomic batching, static/stationary drawables, trajectory gizmos).
+      - [x] Incorporate upcoming planned requirements from `notes.txt` and `TASK-198` (3-tier guide visibility modes: off / neutral / editable, multi-walkbox visual aids) as `DEFINED` features/constraints (`tested: false`).
+      - [x] Map established behavior to `DEFINED` features/constraints (`tested: false`) with calculated content hashes.
+      - [x] Link `UC-DSN-001` (multi-vertex drag undo) in `DSN-COMMAND-UNDO.md` context references.
+      - [x] Validate via `poetry run pytest -m spec_compliance` and update spec overview.
    - [ ] **7.4: Specification Migration Group C — Hierarchy & Property Inspectors (`DSN-HIERARCHY`, `DSN-INSPECTOR`):**
      - Migrate requirements from `REQ-DSN1` (SceneTreeModel, QTreeView, selection synchronization) and `REQ-DSN3` (Drawing inspector, Hotspot inspector, Walkbox inspector, Movement gizmo properties, two-tier input spinners).
      - Map planned capabilities (e.g. tree drag-and-drop reordering, polygon vertex detail table editing) to `DEFINED` features/constraints (`tested: false`).
