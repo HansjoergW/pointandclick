@@ -13,6 +13,7 @@ Es ist auch etwas verwirrend, dass zt. immer sichtbar sein. eveentuell wäre ein
 besser. und nur das effektiv selektierte objekt ist editierbar.
  -> 3 Modi: ausgeschaltet -> nichts ist sichtbar
  -> eingeschaltet -> feine Hilfslinien (neutral) sind sichtbar (neben dem Objekt selbst)
+    oder eine option Hilfslinien sichtbar für alles ein/aus
  -> editierbar -> objekt mit Hilflinien sind editierbar
 
 

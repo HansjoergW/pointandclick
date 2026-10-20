@@ -2,7 +2,7 @@
 id: BKL-SPEC-PROCESS
 title: Specification Process and Document Formalization Backlog
 type: general
-status: active
+status: completed
 description: Backlog for formalizing context-bounded specification documents, spec sessions, and traceability.
 tags: [backlog, specification, requirements, engineering]
 ---
@@ -254,7 +254,7 @@ This backlog coordinates the introduction of the context-bounded **Specification
      - `DSN-PREVIEW-RUNNER.md`
      - `DSN-PROJECT-IO.md`
    - [x] Implement `scripts/generate_spec_overview.py` to generate `docs/product/specs/README.md` and domain overviews (e.g. `docs/product/specs/dsn/README.md`) with Mermaid diagrams.
-7. [ ] **WP-7 (Scene Designer Specification Migration & PRD Realignment):**
+7. [x] **WP-7 (Scene Designer Specification Migration & PRD Realignment):**
    - [x] **7.1: PRD Realignment & Architecture Decoupling (Completed in TASK-202):**
      - Refactor `docs/product/prd/scene-editor.md` to strictly represent the Stakeholder / User / Product Manager perspective (Vision, user personas, high-level capabilities, value roadmap).
      - Remove low-level code implementation details (e.g. concrete PySide6 package trees like `src/pacdesigner/app`, class lists, internal dispatch plumbing).
@@ -277,16 +277,16 @@ This backlog coordinates the introduction of the context-bounded **Specification
      - [x] Map planned capabilities (e.g. tree drag-and-drop reordering, individual entity canvas visibility toggles) to `DEFINED` features/constraints (`tested: false`).
      - [x] Map established behavior to `DEFINED` features/constraints (`tested: false`) with calculated content hashes.
      - [x] Validate via `poetry run pytest -m spec_compliance` and update spec overview.
-   - [ ] **7.5: Retroactive Test Traceability Marking:**
-     - Audit existing unit, functional, and E2E tests under `tests/functional/pacdesigner/` and `tests/functional/e2e/pacdesigner/`.
-     - Decorate test functions with `@pytest.mark.feature(..., hash=...)` and `@pytest.mark.constraint(..., hash=...)`.
-     - Execute compliance rule `test_tested_items_have_matching_pytest_markers` to verify that 100% of items marked `tested: true` have matching verified test markers.
-   - [ ] **7.6: Legacy Requirement Deprecation:**
-     - Update `docs/product/requirements/REQ-DSN1-scene-designer-phase1.md` through `REQ-DSN4-scene-designer-phase4.md` status to `DEPRECATED`.
-     - Add deprecation notices pointing directly to the corresponding context specifications under `docs/product/specs/dsn/`.
-8. [ ] **WP-8 (ASE Specification User Guide & How-To):**
-   - [ ] Provision dedicated `docs/ase/` guide directory for ASE methodology workflows and user manuals.
-   - [ ] Author comprehensive user guideline (`docs/ase/spec_session_workflow_guide.md`) detailing:
+   - [x] **7.5: Retroactive Test Traceability Marking (Completed in TASK-203):**
+     - [x] Audit existing unit, functional, and E2E tests under `tests/functional/pacdesigner/` and `tests/functional/e2e/pacdesigner/`.
+     - [x] Decorate test functions with `@pytest.mark.feature(..., hash=...)` and `@pytest.mark.constraint(..., hash=...)`.
+     - [x] Execute compliance rule `test_tested_items_have_matching_pytest_markers` to verify that 100% of items marked `tested: true` have matching verified test markers.
+   - [x] **7.6: Legacy Requirement Deprecation & Deletion:**
+     - [x] Delete `docs/product/requirements/REQ-DSN1-scene-designer-phase1.md` through `REQ-DSN4-scene-designer-phase4.md` as all requirements and test traceability are 100% captured under `docs/product/specs/dsn/`.
+     - [x] Update referencing documents (`scene_designer.md`, `TASK-198`) to link directly to context specifications.
+8. [x] **WP-8 (ASE Specification User Guide & How-To):**
+   - [x] Provision dedicated `docs/ase/` guide directory for ASE methodology workflows and user manuals.
+   - [x] Author comprehensive user guideline (`docs/ase/spec_session_workflow_guide.md`) detailing:
      - End-to-end SpecSession lifecycle (Planned -> Active -> Archive).
      - Specialized skills: `create-spec-doc`, `review-spec`, `finalize-spec-session`.
      - Lightweight QA gate with `@pytest.mark.spec_compliance`.

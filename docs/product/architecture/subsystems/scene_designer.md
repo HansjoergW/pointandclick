@@ -220,7 +220,7 @@ To test scene configurations without running the entire game or risking OpenGL c
 
 ## 6. Undo / Redo Command Architecture (`pacdesigner.commands`)
 
-To ensure robust history management, `pacdesigner` incorporates Qt's Command pattern through PySide6's `QUndoStack` and `QUndoCommand` (`REQ-DSN4-001`, `CDE-QT6-007`):
+To ensure robust history management, `pacdesigner` incorporates Qt's Command pattern through PySide6's `QUndoStack` and `QUndoCommand` ([SPEC-DSN-COMMAND-UNDO](../specs/dsn/DSN-COMMAND-UNDO.md), `CDE-QT6-007`):
 
 ```mermaid
 graph TD

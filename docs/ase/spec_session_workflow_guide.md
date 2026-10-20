@@ -2,7 +2,7 @@
 id: GUIDE-SPEC-SESSION-WORKFLOW
 title: "Specification Process & SpecSession Workflow Guide"
 type: userguide
-status: draft
+status: active
 description: "User and Agent operational guide explaining Context-Bounded Specification Documents, the SpecSession lifecycle, specialized skills, hashing and staleness audits, and interplay with the ASE Task workflow."
 tags: [ase, userguide, specifications, spec_session, workflow, skills]
 ---

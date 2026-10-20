@@ -14,7 +14,7 @@ tags: [task, feature_implementation, designer, canvas, gizmo, visibility, layers
 - **Status:** PLANNED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
-  - Requirement: [REQ-DSN3-SCENE-DESIGNER-PHASE3](../../../product/requirements/REQ-DSN3-scene-designer-phase3.md)
+  - Specification: [SPEC-DSN-CANVAS](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-002`, `F-DSN-CANVAS-003`)
   - PRD: [PRD: Standalone Visual Scene Editor](../../../product/prd/scene-editor.md) (`PRD-EDT-005A`, `PRD-EDT-008`)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/) (Always linked, applies implicitly)
 - **Traceability & History (For Analysis):**
