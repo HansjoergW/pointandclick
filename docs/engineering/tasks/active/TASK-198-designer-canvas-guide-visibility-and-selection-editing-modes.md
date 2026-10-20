@@ -160,21 +160,28 @@ Overhaul canvas guide visualization and interactive editing mechanics in `pacdes
   - Updated `src/pacdesigner/canvas/scene_graphics_scene.py` (entity and guide lines visibility connections, selection synchronization for walkbox/hotspots/drawings).
   - Updated `src/pacdesigner/canvas/tools/select_tool.py` (tree-exclusive selection, click-selection removed).
   - Added dedicated unit tests in `tests/functional/unit/pacdesigner/canvas/test_canvas_guide_layers.py`.
-- [ ] **WP4: Global Guide Lines Toggle & Spec Drift Alignment**
+- [x] **WP4: Global Guide Lines Toggle & Spec Drift Alignment:**
+  - Added global guide lines toggle action (`Show Guide Lines`, shortcut `G`) to `MainWindow` View menu and main toolbar wired to `DocumentContext.set_guide_lines_visible()`.
+  - Added unit test `test_main_window_toggle_guide_lines` verifying toolbar action synchronization.
+  - Aligned specification hashes for `F-DSN-CANVAS-001`, `F-DSN-HIERARCHY-001`, `F-DSN-HIERARCHY-001-C-003`, `F-DSN-HIERARCHY-003`, and `F-DSN-HIERARCHY-003-C-001`.
+  - Verified 0 spec drift items via `scripts/check_spec_drift.py`.
+  - Maintained compliance with CDE-PYT-018 (< 400 LOC ceiling across all modules).
+  - Synchronized `code_index.json` and `test_index.json`.
 
 ### 3. Execution Log / Notes
 - **WP1 Complete:** DocumentContext state modeling verified with targeted pytest (5 passed) and preflight static checks passed cleanly.
 - **WP2 Complete:** Hierarchy tree granular checkboxes, dimming styles, and viewport click-to-deselect verified with targeted pytest (7 passed) and preflight static checks passed cleanly.
 - **WP3 Complete:** 5-layer canvas architecture and selection-exclusive edit plane implemented, verified with targeted pytest (116 passed) and preflight static checks passed cleanly.
+- **WP4 Complete:** Global guide lines toggle added to shell UI, spec drift audit passed with 0 warnings, and 100% full project QA gate passed cleanly.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py --preflight`
-- [ ] **Full Project Quality Gate:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/` (116 passed)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py --preflight` (Passed in 17.83s)
+- [x] **Full Project Quality Gate:** `poetry run python run_qa.py` (Passed all 14 checks in 105.18s)
 
 ---
 

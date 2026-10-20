@@ -10,7 +10,7 @@ from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Point
 
 
-@pytest.mark.feature("F-DSN-HIERARCHY-001", hash="47503")
+@pytest.mark.feature("F-DSN-HIERARCHY-001", hash="af015")
 @pytest.mark.constraint("F-DSN-HIERARCHY-001-C-001", hash="34b04")
 def test_scene_tree_model_structure(qapp: object) -> None:
     """Verify hierarchy model exposes scene components."""
@@ -38,7 +38,7 @@ def test_scene_tree_model_structure(qapp: object) -> None:
     assert model.data(hs_idx, Qt.ItemDataRole.UserRole) == "hs_bench"
 
 
-@pytest.mark.constraint("F-DSN-HIERARCHY-001-C-003", hash="6abab")
+@pytest.mark.constraint("F-DSN-HIERARCHY-001-C-003", hash="3f66d")
 def test_scene_tree_view_sync(qapp: object) -> None:
     """Verify SceneTreeView syncs with context selection."""
     ctx = DocumentContext()
@@ -51,8 +51,8 @@ def test_scene_tree_view_sync(qapp: object) -> None:
     assert not view.currentIndex().isValid()
 
 
-@pytest.mark.feature("F-DSN-HIERARCHY-003", hash="be943")
-@pytest.mark.constraint("F-DSN-HIERARCHY-003-C-001", hash="8397a")
+@pytest.mark.feature("F-DSN-HIERARCHY-003", hash="c12b7")
+@pytest.mark.constraint("F-DSN-HIERARCHY-003-C-001", hash="e2bba")
 def test_scene_tree_model_layer_visibility(qapp: object) -> None:
     """Verify checkable flags, CheckStateRole querying and updating DocumentContext."""
     ctx = DocumentContext()

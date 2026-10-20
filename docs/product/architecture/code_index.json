@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-20T16:18:36.888689+00:00",
+  "generated_at": "2026-10-20T16:33:01.150706+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1522,7 +1522,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:15b4cb857a95ea9146dc0bf473a6fc40a9b91e7e33c2961355861c831f926039",
+      "hash": "sha256:ec6c988adc4b8782faf00c3d71663bdf251b3f2ef5e776e0c141d1d1ff0a8d20",
       "symbols": [
         "MainWindow"
       ]
@@ -2002,7 +2002,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:fa4605cddc8aacee7dac539b0d1e866280a263c6566a229b4097bcf3d4361e16",
+      "hash": "sha256:9fdd045b7a3a00a1bf4e1613e47a32cbb90703f76507e292cc2e1859bc8f8dea",
       "symbols": [
         "DocumentContext"
       ]
@@ -2018,7 +2018,7 @@
     "src/pacdesigner/state/scene_io.py": {
       "summary": "Deterministic YAML serialization for scene models preserving coordinate flow sequences.",
       "layer": "designer.state",
-      "hash": "sha256:21f7c14dd29880b4c9ee5b98eaf9db1d40d9e26230c5281b8e2cb694d68a6674",
+      "hash": "sha256:6a25048878e749dfd710203ec34f5fdddd373a79f072216e873ead8ff5610161",
       "symbols": [
         "CustomYamlDumper",
         "FlowSequence",

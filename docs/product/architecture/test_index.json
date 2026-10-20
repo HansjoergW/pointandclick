@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-20T16:19:12.986634+00:00",
+  "generated_at": "2026-10-20T16:30:47.331518+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -708,7 +708,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:1251e02eb4b0c76d67267b54a39e4e79af4524af5966552715f8a019bc4f6efe",
+      "hash": "sha256:62b1d9a25b91f96001462e67c39a8a940e253b7d5bc5868e307c7bf1631be84c",
       "compliance_rules": [],
       "test_cases": [
         "test_main_window_initialization",
@@ -716,6 +716,7 @@
         "test_main_window_project_and_scene_selector",
         "test_main_window_save_action",
         "test_main_window_title_dirty_update",
+        "test_main_window_toggle_guide_lines",
         "test_main_window_tool_actions",
         "test_pacdesigner_main_cli"
       ]
@@ -823,31 +824,19 @@
         "test_dispatcher_single_walkbox_vertex_commit"
       ]
     },
-    "tests/functional/unit/pacdesigner/canvas/test_canvas_guide_layers.py": {
-      "summary": "Unit tests for the 5-layer canvas stacking architecture and guide visibility modes.",
-      "category": "unit",
-      "hash": "sha256:5639a77763dd6c82f2405f29bcf6ffe1e7fd9979bb57a81e4be4856b74236424",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_canvas_5_layer_stacking_and_default_fg_hidden",
-        "test_canvas_guide_visibility_modes_and_tree_exclusive_selection"
-      ]
-    },
     "tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py": {
       "summary": "Unit tests for SceneCanvasView and SceneGraphicsScene.",
       "category": "unit",
-      "hash": "sha256:1c960bd9a6406e28415969b0ee636649df6f993c51a2b35f8eaf7e41be9438b9",
+      "hash": "sha256:56280a50acf57eaf8db4b3d46a97674ce24e54137d97cd319ca4f764bcc7d31d",
       "compliance_rules": [],
       "test_cases": [
-        "test_hotspot_vertex_handles_and_drag_discipline",
         "test_scene_canvas_view_navigation",
         "test_scene_canvas_view_panning",
         "test_scene_canvas_view_zoom_to_fit",
         "test_scene_graphics_scene_coordinate_inversion",
         "test_scene_graphics_scene_synchronization",
         "test_scene_graphics_scene_vertex_commits",
-        "test_scene_graphics_scene_z_order_and_layer_visibility",
-        "test_walkbox_handles_and_in_place_reuse"
+        "test_scene_graphics_scene_z_order_and_layer_visibility"
       ]
     },
     "tests/functional/unit/pacdesigner/canvas/test_scene_drawing_manager.py": {
@@ -959,7 +948,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "Unit tests for SceneTreeModel and SceneTreeView.",
       "category": "unit",
-      "hash": "sha256:5f41c22c3960aca62d57f1e4c8e033631a4fbdc8a564bcca25b9627bd42ba5dd",
+      "hash": "sha256:88a5b283c12cc1963b682df92b964deee31428b99fd876ab48a530d3a7f5b371",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_model_drawings",

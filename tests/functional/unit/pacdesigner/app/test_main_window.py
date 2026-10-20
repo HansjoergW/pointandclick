@@ -166,3 +166,21 @@ def test_main_window_tool_actions(qapp: object) -> None:
     assert window._select_tool_action.isChecked()
     assert not window._add_vertex_tool_action.isChecked()
     assert not window._create_hotspot_tool_action.isChecked()
+
+
+def test_main_window_toggle_guide_lines(qapp: object) -> None:
+    """Verify guide lines toggle action reflects and controls DocumentContext."""
+    ctx = DocumentContext()
+    window = MainWindow(context=ctx)
+
+    assert window._toggle_guides_action.isChecked() is True
+    assert ctx.guide_lines_visible is True
+
+    # Trigger action to toggle off
+    window._toggle_guides_action.trigger()
+    assert ctx.guide_lines_visible is False
+    assert window._toggle_guides_action.isChecked() is False
+
+    # Programmatic change in context syncs back to action
+    ctx.set_guide_lines_visible(visible=True)
+    assert window._toggle_guides_action.isChecked() is True

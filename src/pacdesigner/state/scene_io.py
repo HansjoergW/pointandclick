@@ -5,8 +5,10 @@ from typing import Any
 
 import yaml
 
+from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.json.loader import load_data_file
 from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.models import EntranceModel, PlayerSceneModel, SceneModel, SceneryModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
@@ -65,6 +67,22 @@ class SceneIO:
             counts[draw_type] = counts.get(draw_type, 0) + 1
             if not drawing.id:
                 drawing.id = f"{draw_type}_{counts[draw_type]}"
+
+    @staticmethod
+    def find_drawing(*, scene: SceneModel, drawing_id: str) -> DrawingBaseModel | None:
+        """Find a drawing in scene by ID."""
+        for d in scene.scenery.drawings:
+            if d.id == drawing_id:
+                return d
+        return None
+
+    @staticmethod
+    def find_hotspot(*, scene: SceneModel, hotspot_id: str) -> HotspotModel | None:
+        """Find a hotspot in scene by ID."""
+        for hs in scene.hotspots:
+            if hs.id == hotspot_id:
+                return hs
+        return None
 
     @classmethod
     def save_scene(cls, *, scene: SceneModel, target_path: Path | str) -> None:
