@@ -165,6 +165,35 @@ Interactive canvas items maintain their `pos()` anchored at scene origin `(0, 0)
 
 ---
 
+## 3.1 Five-Layer Canvas Stacking Architecture (`DSN-CANVAS`)
+
+To eliminate hit-testing conflicts, visual occlusion, and unwanted event fall-through during scene authoring, `pacdesigner` organizes the canvas into five strict, decoupled Z-stacking planes:
+
+| Stacking Plane | Z-Order Range | Interactivity | Description & Responsibilities |
+| :--- | :--- | :--- | :--- |
+| **Layer 1: Background** | `Z = 0.0` | Passive | Renders the static scene backdrop image. |
+| **Layer 2: Object Plane** | `Z = 100.0 .. 999.0` | Passive | All scenery drawables (sprites, background objects) dynamically depth-sorted by anchor Y coordinate ($Z = 100 + \text{normalized\_anchor\_y}$). Items remain passive without interactive handles. |
+| **Layer 3: Foreground** | `Z = 1000.0` | Passive | Foreground scenery image and foreground drawables. **Disabled/hidden by default** upon scene loading to prevent occlusion of authoring targets. |
+| **Layer 4: Passive Guide Lines** | `Z = 2000.0` | Passive (Mouse-Transparent) | Neutral visual guides including walkbox outlines, hotspot bounds, trajectory curves, and ground pivot crosshairs. Has `setAcceptedMouseButtons(NoButton)` for zero event interception. Toggled globally via toolbar/menu action. |
+| **Layer 5: Edit Plane** | `Z = 3000.0` | **Active / Interactive** | Hosts the draggable gizmos, polygon vertex handles, and manipulation pins **strictly for the single entity currently selected in the hierarchy tree**. Accepts mouse drags with zero fall-through to lower layers. |
+
+---
+
+## 3.2 Tree-Driven Selection & Visibility Architecture (`DSN-HIERARCHY`)
+
+To keep authoring reliable and predictable:
+1. **Tree-Exclusive Selection (`F-DSN-HIERARCHY-001-C-004`):**
+   - Entity selection occurs strictly through the Scene Tree Hierarchy view (`SingleSelection` mode).
+   - Direct canvas clicking over passive objects does not mutate selection.
+   - Clicking empty space in `SceneTreeView` clears selection (`selected_item_id = None`), which cleanly clears all handles from the active Edit Plane.
+2. **Granular Per-Item Visibility (`F-DSN-HIERARCHY-003`):**
+   - Every individual item node (each drawing, walkbox, hotspot, entrance, and player start) provides an independent checkbox (`Qt.ItemDataRole.CheckStateRole`).
+   - Group headers provide tri-state batch toggling.
+   - Unchecked items are visually dimmed in the tree view (`F-DSN-HIERARCHY-003-C-005`).
+   - Selecting an unchecked entity in the tree automatically re-enables its visibility checkbox (`F-DSN-HIERARCHY-003-C-004`) so its visuals and edit handles become immediately visible.
+
+---
+
 ## 4. Canvas Tool Architecture (`pacdesigner.canvas.tools`)
 
 Canvas interactions are decoupled from graphics items using the Strategy / State pattern:

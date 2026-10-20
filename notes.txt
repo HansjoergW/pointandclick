@@ -54,3 +54,5 @@ Sonst:
      immer auch schwierig, dass nur ohne "Details" gezeichnet werden soll, so dass man die Detals darüber legen kann.
 - Multiwalkboxen -> je nach walkbox andere Animation -> gehen oder Leiter hoch steigen
 
+----
+Canvas und Hierarchie Tree
