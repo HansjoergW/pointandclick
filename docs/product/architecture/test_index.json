@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-18T15:59:13.241391+00:00",
+  "generated_at": "2026-10-20T04:44:15.051399+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -708,7 +708,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:6f8bf93e0250d36b16839e226e71085f5de566f6e5c1d53d7edb42a0dac905f5",
+      "hash": "sha256:1251e02eb4b0c76d67267b54a39e4e79af4524af5966552715f8a019bc4f6efe",
       "compliance_rules": [],
       "test_cases": [
         "test_main_window_initialization",

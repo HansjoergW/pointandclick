@@ -2,7 +2,7 @@
 id: TASK-203
 title: designer-test-traceability-marking-and-implementation-alignment
 type: task
-status: under_review
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-203: Retroactive test traceability marking and implementation alignment for Scene Designer specifications."
 tags: [task, harness_optimization, traceability, spec, designer, pytest]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, traceability, spec, designer, pytest]
 # TASK-203: Retroactive Test Traceability Marking and Implementation Alignment
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: [WP-7.5 in docs/engineering/backlogs/spec_process_introduction_backlog.md](../../backlogs/spec_process_introduction_backlog.md)
@@ -114,7 +114,7 @@ Audit existing Scene Designer tests against the 7 context specifications under `
 - [ ] None expected (pure test markers and spec status updates, unless minor spec text / bug alignment is required).
 
 #### Test Code Changes (Decorators Added)
-- [ ] `tests/functional/unit/pacdesigner/app/`
+- [x] `tests/functional/unit/pacdesigner/app/test_main_window.py` (WP1: DSN-SHELL markers)
 - [ ] `tests/functional/unit/pacdesigner/state/`
 - [ ] `tests/functional/unit/pacdesigner/preview/`
 - [ ] `tests/functional/unit/pacdesigner/canvas/`
@@ -123,6 +123,11 @@ Audit existing Scene Designer tests against the 7 context specifications under `
 - [ ] `tests/functional/unit/pacdesigner/inspector/`
 
 ### 3. Execution Log / Notes
+
+- **WP1 (`DSN-SHELL`):**
+  - Mapped `F-DSN-SHELL-001`, `F-DSN-SHELL-002`, and `F-DSN-SHELL-003` (with constraints `F-DSN-SHELL-003-C-001` and `F-DSN-SHELL-003-C-002`) to tests in `tests/functional/unit/pacdesigner/app/test_main_window.py`.
+  - Constraints `F-DSN-SHELL-001-C-001` (undocking/tabbing), `F-DSN-SHELL-001-C-002` (status bar coordinates dynamic update), `F-DSN-SHELL-002-C-001` (accelerator shortcuts), and `F-DSN-SHELL-002-C-002` (graceful action disabling) remain `DEFINED` (`tested: false`) as dedicated automated unit tests do not cover them yet.
+  - Verified with `pytest -m spec_compliance`, `check_spec_drift.py`, and `run_qa.py --preflight`.
 
 #### Discovered Defects & Follow-up Items (Scenario C)
 <!--
