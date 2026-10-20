@@ -120,7 +120,7 @@ Audit existing Scene Designer tests against the 7 context specifications under `
 - [x] `tests/functional/unit/pacdesigner/commands/test_*.py`, `tests/functional/unit/pacdesigner/canvas/test_canvas_command_dispatcher.py` (WP4: DSN-COMMAND-UNDO markers)
 - [x] `tests/functional/unit/pacdesigner/canvas/test_*.py`, `items/`, `tools/` (WP5: DSN-CANVAS markers)
 - [x] `tests/functional/unit/pacdesigner/hierarchy/`
-- [ ] `tests/functional/unit/pacdesigner/inspector/`
+- [x] `tests/functional/unit/pacdesigner/inspector/`
 
 ### 3. Execution Log / Notes
 
@@ -158,6 +158,14 @@ Audit existing Scene Designer tests against the 7 context specifications under `
   - Mapped `F-DSN-HIERARCHY-003` and `F-DSN-HIERARCHY-003-C-001` to `test_visibility_toggle` in `test_scene_tree_model.py`.
   - Constraints `F-DSN-HIERARCHY-001-C-002` (lazy node expansion), `F-DSN-HIERARCHY-003-C-002` (individual drawing item visibility toggle checkboxes), and planned feature `F-DSN-HIERARCHY-004` (drag & drop reordering) remain `DEFINED` (`tested: false`).
   - Verified with `pytest -m spec_compliance` (11 passed), `check_spec_drift.py` (0 drift, 45 markers), and hierarchy tests (5 passed).
+- **WP7 (`DSN-INSPECTOR`):**
+  - Mapped `F-DSN-INSPECTOR-001` (with `C-001`, `C-002`, `C-003`) to `test_inspector_panel_switching` in `test_inspector_panel.py`.
+  - Mapped `F-DSN-INSPECTOR-002` (with `C-001`, `C-002`) to `test_walkbox_inspector_spinners` in `test_inspector_panel.py`.
+  - Mapped `F-DSN-INSPECTOR-003` (`C-001`, `C-002`, `C-003`) to `test_hotspot_inspector_fields` in `test_inspector_panel.py`, `test_update_hotspot_property_command_redo_and_undo` in `test_hotspot_commands.py`, and `test_hotspot_polygon_adapter_operations` in `test_polygon_detail_widget.py`.
+  - Mapped `F-DSN-INSPECTOR-004` (with `C-001`, `C-002`, `C-003`) to `test_drawing_inspector_refresh_and_mutations` in `test_drawing_inspector.py`.
+  - Mapped `F-DSN-INSPECTOR-005` (with `C-001`, `C-002`, `C-003`) to `test_registry.py`.
+  - Mapped `F-DSN-INSPECTOR-006` (with `C-001`, `C-002`, `C-003`, `C-004`) to `test_polygon_detail_widget.py`.
+  - Verified with `pytest -m spec_compliance` (11 passed), `check_spec_drift.py` (0 drift, 69 markers), and inspector unit tests (11 passed).
 
 #### Discovered Defects & Follow-up Items (Scenario C)
 <!--

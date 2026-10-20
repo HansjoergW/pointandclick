@@ -36,6 +36,7 @@ def _create_mock_context() -> tuple[MagicMock, HotspotModel]:
     return context, hotspot
 
 
+@pytest.mark.constraint("F-DSN-INSPECTOR-003-C-002", hash="55db1")
 def test_update_hotspot_property_command_redo_and_undo() -> None:
     """Verify UpdateHotspotPropertyCommand modifies properties on redo and reverts on undo."""
     context, hotspot = _create_mock_context()

@@ -1,5 +1,7 @@
 """Unit tests for InspectorPanel, WalkboxInspector, and HotspotInspector."""
 
+import pytest
+
 from pacdesigner.inspector.hotspot_inspector import HotspotInspector
 from pacdesigner.inspector.inspector_panel import InspectorPanel
 from pacdesigner.inspector.walkbox_inspector import WalkboxInspector
@@ -8,6 +10,9 @@ from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Point
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-002", hash="e7010")
+@pytest.mark.constraint("F-DSN-INSPECTOR-002-C-001", hash="a9db5")
+@pytest.mark.constraint("F-DSN-INSPECTOR-002-C-002", hash="7ce80")
 def test_walkbox_inspector_spinners(qapp: object) -> None:
     """Verify WalkboxInspector updates document context when spinner changes and updates in-place."""
     ctx = DocumentContext()
@@ -31,6 +36,8 @@ def test_walkbox_inspector_spinners(qapp: object) -> None:
     assert inspector._spinners[0][0].value() == 150.0
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-003", hash="69b12")
+@pytest.mark.constraint("F-DSN-INSPECTOR-003-C-001", hash="a1eda")
 def test_hotspot_inspector_fields(qapp: object) -> None:
     """Verify HotspotInspector updates hotspot properties."""
     ctx = DocumentContext()
@@ -53,6 +60,10 @@ def test_hotspot_inspector_fields(qapp: object) -> None:
     assert hs.name == "Cracked Safe"
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-001", hash="15287")
+@pytest.mark.constraint("F-DSN-INSPECTOR-001-C-001", hash="64185")
+@pytest.mark.constraint("F-DSN-INSPECTOR-001-C-002", hash="60eff")
+@pytest.mark.constraint("F-DSN-INSPECTOR-001-C-003", hash="e0f4e")
 def test_inspector_panel_switching(qapp: object) -> None:
     """Verify InspectorPanel switches editor widgets on context selection."""
     ctx = DocumentContext()

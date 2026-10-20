@@ -1,5 +1,6 @@
 """Unit tests for PolygonDetailWidget, WalkboxPolygonAdapter, and HotspotPolygonAdapter."""
 
+import pytest
 from PySide6.QtWidgets import QDoubleSpinBox
 
 from pacdesigner.inspector.polygon_adapters import (
@@ -12,6 +13,8 @@ from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Point, Polygon
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-006", hash="5214b")
+@pytest.mark.constraint("F-DSN-INSPECTOR-006-C-003", hash="eec96")
 def test_walkbox_polygon_adapter_operations(qapp: object) -> None:
     """Verify WalkboxPolygonAdapter gets, updates, inserts, deletes, and reorders walkbox vertices."""
     ctx = DocumentContext()
@@ -61,6 +64,7 @@ def test_walkbox_polygon_adapter_operations(qapp: object) -> None:
     assert ctx.scene.player.walkbox.vertices[0].x == 20.0
 
 
+@pytest.mark.constraint("F-DSN-INSPECTOR-003-C-003", hash="aa0f1")
 def test_hotspot_polygon_adapter_operations(qapp: object) -> None:
     """Verify HotspotPolygonAdapter gets, updates, inserts, deletes, and reorders hotspot vertices."""
     ctx = DocumentContext()
@@ -97,6 +101,9 @@ def test_hotspot_polygon_adapter_operations(qapp: object) -> None:
     assert len(hs.polygon.vertices) == 4
 
 
+@pytest.mark.constraint("F-DSN-INSPECTOR-006-C-001", hash="d7e8d")
+@pytest.mark.constraint("F-DSN-INSPECTOR-006-C-002", hash="07c28")
+@pytest.mark.constraint("F-DSN-INSPECTOR-006-C-004", hash="14cf5")
 def test_polygon_detail_widget_table_and_actions(qapp: object) -> None:
     """Verify PolygonDetailWidget populates table, dispatches spinner changes, and executes toolbar actions."""
     ctx = DocumentContext()
@@ -113,6 +120,11 @@ def test_polygon_detail_widget_table_and_actions(qapp: object) -> None:
 
     assert widget._table.rowCount() == 4
     assert len(widget._spinners) == 4
+    initial_spinners = list(widget._spinners)
+
+    # In-place refresh preserves spinboxes when vertex count matches
+    widget.refresh()
+    assert widget._spinners == initial_spinners
 
     # Table row selection emits signal
     emitted_indices: list[int] = []

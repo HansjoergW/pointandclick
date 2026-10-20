@@ -1,5 +1,7 @@
 """Functional tests for Movement Inspector sub-widgets and registry."""
 
+import pytest
+
 from pacdesigner.inspector.movement.ellipse_section import EllipseMovementSection
 from pacdesigner.inspector.movement.patrol_section import PatrolMovementSection
 from pacdesigner.inspector.movement.registry import (
@@ -12,6 +14,8 @@ from pacframework.core.navigation.geometry import BoundingBox, Point
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-005", hash="0747d")
+@pytest.mark.constraint("F-DSN-INSPECTOR-005-C-001", hash="faf93")
 def test_movement_inspector_registry_resolution(qtbot) -> None:
     """Verify registry resolves Patrol and Ellipse sections."""
     reg = MovementInspectorRegistry()
@@ -39,6 +43,7 @@ def test_movement_inspector_registry_resolution(qtbot) -> None:
     assert unknown_section is None
 
 
+@pytest.mark.constraint("F-DSN-INSPECTOR-005-C-002", hash="be349")
 def test_patrol_movement_section_refresh(qtbot) -> None:
     """Verify PatrolMovementSection populates controls and reflects waypoints."""
     context = DocumentContext()
@@ -78,6 +83,7 @@ def test_patrol_movement_section_refresh(qtbot) -> None:
     assert len(drawing.movement.waypoints) == 2
 
 
+@pytest.mark.constraint("F-DSN-INSPECTOR-005-C-003", hash="558cd")
 def test_ellipse_movement_section_refresh(qtbot) -> None:
     """Verify EllipseMovementSection populates numeric spinboxes."""
     context = DocumentContext()
