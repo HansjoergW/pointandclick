@@ -139,12 +139,23 @@ Overhaul canvas guide visualization and interactive editing mechanics in `pacdes
     - Defaulted foreground layer visibility to `False` on init and `load_scene()`.
     - Auto-activated visibility upon `set_selection()`.
   - Added unit test coverage in `tests/functional/unit/pacdesigner/state/test_document_context.py`.
-- [ ] **WP2: Hierarchy Tree Visibility Checkboxes & Selection (`pacdesigner.hierarchy`)**
+- [x] **WP2: Hierarchy Tree Visibility Checkboxes & Selection (`pacdesigner.hierarchy`):**
+  - Enhanced `src/pacdesigner/hierarchy/scene_tree_model.py`:
+    - Added `ItemIsUserCheckable` flag to all leaf entities and toggleable layers.
+    - Implemented `CheckStateRole` query and mutation via `setData` wired to `DocumentContext.set_entity_visible` / `set_layer_visible`.
+    - Added `ForegroundRole` returning dimmed `QBrush(QColor(140, 140, 140))` when items are hidden.
+    - Wired `layer_visibility_changed` and `entity_visibility_changed` to emit `dataChanged`.
+  - Enhanced `src/pacdesigner/hierarchy/scene_tree_view.py`:
+    - Set `SingleSelection` mode.
+    - Implemented empty-viewport click-away deselection in `mousePressEvent`.
+    - Added `_is_syncing` reentrancy guard preventing echo selection resets.
+  - Added unit test coverage in `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`.
 - [ ] **WP3: 5-Layer Canvas Stacking & Selection-Exclusive Edit Plane (`pacdesigner.canvas`)**
 - [ ] **WP4: Global Guide Lines Toggle & Spec Drift Alignment**
 
 ### 3. Execution Log / Notes
 - **WP1 Complete:** DocumentContext state modeling verified with targeted pytest (5 passed) and preflight static checks passed cleanly.
+- **WP2 Complete:** Hierarchy tree granular checkboxes, dimming styles, and viewport click-to-deselect verified with targeted pytest (7 passed) and preflight static checks passed cleanly.
 
 ---
 
