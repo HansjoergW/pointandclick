@@ -308,8 +308,8 @@ last_audited_task: TASK-203
 
 ### LL-TOL-003: Targeted Search and Test Index Lookups for Batch Migrations
 
-- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-170
-- **Tasks:** TASK-169, TASK-170
+- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-203
+- **Tasks:** TASK-169, TASK-170, TASK-203
 - **Summary:** Broad exploratory file view calls across dozens of test files during cross-suite migrations create high orientation overhead (>20 tool calls).
 - **Actionable Rule:** When discovering target test locations or pattern usages for batch migration, use `test_index.json` or `grep_search` with targeted path globs rather than full-file exploratory reads.
 
