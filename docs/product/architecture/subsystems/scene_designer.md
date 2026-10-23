@@ -67,12 +67,12 @@ src/pacdesigner/
 │   ├── layout_manager.py               # Docking & layout state persistence (QDockWidget / QSplitter)
 │   ├── main_window.py                  # QMainWindow hosting Tree, Canvas, Inspector, Menus
 │   └── preview_actions_coordinator.py  # Coordinates preview actions and run dialog dispatch
-├── canvas/                             # 2D Visual Scene Viewport (QGraphicsView & Scene Graph)
+├── canvas/                             # 2D Visual Scene Viewport (See dedicated: docs/product/architecture/subsystems/scene_designer_canvas.md)
 │   ├── __init__.py
 │   ├── canvas_command_dispatcher.py    # Dispatches vertex and item drag commits to undo stack
 │   ├── scene_canvas_view.py            # Custom QGraphicsView (pan, zoom, coordinate mapping)
 │   ├── scene_drawing_manager.py        # Manages canvas drawing representations and visual items
-│   ├── scene_graphics_scene.py         # QGraphicsScene managing layers, backgrounds & items
+│   ├── scene_graphics_scene.py         # QGraphicsScene managing 3-pane layer architecture
 │   ├── scene_layer_manager.py          # Manages layer rendering, visibility, and depth sorting
 │   ├── items/                          # Visual QGraphicsItem representations
 │   │   ├── __init__.py
