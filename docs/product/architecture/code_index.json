@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-20T16:33:01.150706+00:00",
+  "generated_at": "2026-10-23T12:48:17.804844+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1750,6 +1750,81 @@
       "hash": "sha256:c243f36cb9b53a6171f0dfe5b8885314f3bf0d2bcd6b898a2c12c1b6386be6a1",
       "symbols": [
         "AddVertexTool"
+      ]
+    },
+    "src/pacdesigner/canvaspane/__init__.py": {
+      "summary": "Scene Designer autonomous 3-pane canvas architecture package.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:962ae988b25361892033a359255ef0f98ab7b76ed3d368ea3cb3b2db387b1839",
+      "symbols": []
+    },
+    "src/pacdesigner/canvaspane/events.py": {
+      "summary": "Canvas mouse event abstraction decoupled from Qt widgets for headless testing.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:03e730eab3de3f23bf8893118a74ee87f888b9ec018d2ed0761f5d6ce9d06de1",
+      "symbols": [
+        "CanvasMouseEvent"
+      ]
+    },
+    "src/pacdesigner/canvaspane/pane_manager.py": {
+      "summary": "Coordinator managing deterministic canvas pane render ordering and top-down event dispatch.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:02f0cf8dd73004d54d7673e8863e69d9e42455055448d10942a9af794648ded1",
+      "symbols": [
+        "CanvasPaneManager"
+      ]
+    },
+    "src/pacdesigner/canvaspane/panes/__init__.py": {
+      "summary": "Base canvas panes implementing the CanvasPane protocol.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:3672db8c3b36213d1820050621cb209ecb3334df26a6304bc92081d532e0b803",
+      "symbols": [
+        "EditorPane",
+        "GamePane",
+        "GuidePane"
+      ]
+    },
+    "src/pacdesigner/canvaspane/panes/editor_pane.py": {
+      "summary": "Selection-exclusive interactive workspace canvas pane (Z=3).",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:7f47fdc21c6b92b3d45375f02fc813fd3e5aaa61402deac3f7f4f835c3ad554e",
+      "symbols": [
+        "EditorPane"
+      ]
+    },
+    "src/pacdesigner/canvaspane/panes/game_pane.py": {
+      "summary": "Passive game world canvas pane (Z=1).",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:f0b877ec7ae41fc9251be4a72a301c3fd43f1dfcc7cd81ace93917b5e4cbeacb",
+      "symbols": [
+        "GamePane"
+      ]
+    },
+    "src/pacdesigner/canvaspane/panes/guide_pane.py": {
+      "summary": "Neutral reference guides canvas pane (Z=2).",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:99cd7d399b7bd4b44e08e466f5ab1768f5f643f1514cdd01cd9ffd8de007b85d",
+      "symbols": [
+        "GuidePane"
+      ]
+    },
+    "src/pacdesigner/canvaspane/protocols.py": {
+      "summary": "Protocols defining the contracts of the autonomous 3-pane canvas architecture.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:139121d813643ad78b8425ade19ddd7f43af6e11677795d5423de23e448e6d28",
+      "symbols": [
+        "CanvasElement",
+        "CanvasPane",
+        "MovementGizmo",
+        "PainterLike"
+      ]
+    },
+    "src/pacdesigner/canvaspane/scene_model.py": {
+      "summary": "Central canvas scene model managing registered canvas elements and tree selection.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:087d1c3e1f9f9510d189392908561d652e7cb0b6a743aa62fecddb041318544c",
+      "symbols": [
+        "CanvasSceneModel"
       ]
     },
     "src/pacdesigner/commands/__init__.py": {
