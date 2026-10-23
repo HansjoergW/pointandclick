@@ -2,7 +2,7 @@
 id: TASK-204
 title: "Canvas 3-Pane Architecture: Core Protocols, Pane Manager, and Base Panes"
 type: task
-status: in_progress
+status: validating
 task_type: REFACTORING
 description: "Task TASK-204: Establish the new pacdesigner canvaspane package with core protocols (CanvasPane, CanvasElement, MovementGizmo), CanvasSceneModel, CanvasPaneManager pipeline, and base pane implementations."
 tags: [task, refactoring, designer, canvas, panes, adr-012, pacdesigner]
@@ -11,7 +11,7 @@ tags: [task, refactoring, designer, canvas, panes, adr-012, pacdesigner]
 # TASK-204: Canvas 3-Pane Architecture: Core Protocols, Pane Manager, and Base Panes
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:**
   - Backlog: [docs/engineering/backlogs/canvas_3_pane_migration_backlog.md](../../../engineering/backlogs/canvas_3_pane_migration_backlog.md)
@@ -21,12 +21,12 @@ tags: [task, refactoring, designer, canvas, panes, adr-012, pacdesigner]
   - Active Guidelines: [docs/engineering/guidelines/](../../../engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `b40996ec-603e-4546-9886-0722cbaf3bb5`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `1628a36b-42ad-4083-a05c-f43da204a7d4`
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
     - Preparation Logs: [TASK-204-preparation-logs.zip](../archive/TASK-204-preparation-logs.zip)
-    - Implementation Logs: None
+    - Implementation Logs: [TASK-204-logs.zip](./TASK-204-logs.zip)
     - Retrospective Logs: None
 
 ## Mandatory Task Guardrails (Non-Negotiable)
@@ -47,24 +47,24 @@ tags: [task, refactoring, designer, canvas, panes, adr-012, pacdesigner]
 Establish the foundational contracts, state model, rendering pipeline, and base pane implementations for the Scene Designer's new autonomous 3-pane canvas architecture under `src/pacdesigner/canvaspane/`. This creates the non-interfering parallel package where Phase 1 of [BKL-CANVAS-3-PANE](../../../engineering/backlogs/canvas_3_pane_migration_backlog.md) is built without destabilizing existing canvas tooling.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Core Protocols Defined:**
+- [x] **Core Protocols Defined:**
   - `CanvasPane`: Protocol defining `name`, `z_index`, `is_active`, `set_active(*, active: bool)`, `render(*, painter: QPainterProtocol, model: CanvasSceneModelProtocol)`, and mouse event routing (`handle_mouse_press`, `handle_mouse_move`, `handle_mouse_release`).
   - `CanvasElement`: Protocol defining item drawing in each pane (`draw_game_pane`, `draw_guide_pane`, `draw_edit_pane`) and item-level mouse manipulation.
   - `MovementGizmo`: Strategy protocol defining trajectory guide rendering and interactive handle hit-testing.
-- [ ] **CanvasSceneModel Container:**
+- [x] **CanvasSceneModel Container:**
   - Manages registered `CanvasElement` instances, layer ordering, and the active `selected_entity_id`.
   - Emits notification signals / callbacks when elements are added, removed, updated, or when the active selection changes.
-- [ ] **CanvasPaneManager Dispatch Pipeline:**
+- [x] **CanvasPaneManager Dispatch Pipeline:**
   - Maintains the sequential back-to-front rendering pipeline: `GamePane` (Z=1) $\to$ `GuidePane` (Z=2) $\to$ `EditorPane` (Z=3).
   - Routes mouse input events top-down (`EditorPane` $\to$ `GuidePane` $\to$ `GamePane`), halting traversal immediately when a pane consumes the event (returns `True`).
-- [ ] **Base Pane Behaviors:**
+- [x] **Base Pane Behaviors:**
   - `GamePane`: Passive game-world rendering; mouse handlers unconditionally return `False`.
   - `GuidePane`: Neutral reference line rendering; toggled via `set_active()`; mouse handlers unconditionally return `False`.
   - `EditorPane`: Interactive manipulation pane; renders gizmos strictly when `selected_entity_id` is set; consumes valid editing events and returns `False` for unhandled clicks.
-- [ ] **Unit Test Coverage & Bi-Directional Mirroring (CDE-TST-001):**
+- [x] **Unit Test Coverage & Bi-Directional Mirroring (CDE-TST-001):**
   - Every new module in `src/pacdesigner/canvaspane/` has a strictly mirrored unit test under `tests/functional/unit/pacdesigner/canvaspane/`.
   - Headless test suites verify pane ordering, event absorption short-circuiting, and selection-exclusive rendering.
-- [ ] **Legacy Canvas Test Isolation & Spec-Drift Tolerance:**
+- [x] **Legacy Canvas Test Isolation & Spec-Drift Tolerance:**
   - Legacy canvas tests under `tests/functional/unit/pacdesigner/canvas/` do not fail or block new development; if necessary, legacy tests are explicitly skipped (`@pytest.mark.skip`) during the multi-phase migration.
   - Spec-drift audit warnings on legacy canvas test markers are tolerated until Phase 5 switchover.
 
@@ -162,19 +162,41 @@ Establish the foundational contracts, state model, rendering pipeline, and base 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/`
-- [ ] **Static Code Analysis (Pre-flight):** `poetry run python run_qa.py --preflight`
-- [ ] **Full Monolithic QA Gate:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/`
+- [x] **Static Code Analysis (Pre-flight):** `poetry run python run_qa.py --preflight`
+- [x] **Full Monolithic QA Gate:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected (`pacdesigner` does not import engine internals inappropriately).
-- [ ] Test coverage meets threshold requirements (90%+).
-- [ ] Bi-directional unit test mirroring (`CDE-TST-001`) strictly enforced.
-- [ ] Module size limits (`CDE-PYT-018` $\le 400$, `CDE-TST-011` $\le 400$) respected.
+- [x] Layer boundaries are respected (`pacdesigner` does not import engine internals inappropriately).
+- [x] Test coverage meets threshold requirements (90%+).
+- [x] Bi-directional unit test mirroring (`CDE-TST-001`) strictly enforced.
+- [x] Module size limits (`CDE-PYT-018` $\le 400$, `CDE-TST-011` $\le 400$) respected.
 
 ### 3. Test & Verification Output
 ```bash
-# To be populated after QA execution
+========================================================================
+  Point & Click Adventure ‑ FULL QA CHECK
+========================================================================
+========================================================================
+  SUMMARY (124.37s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
@@ -182,20 +204,31 @@ Establish the foundational contracts, state model, rendering pipeline, and base 
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** None
-- **Tool Distribution:** None
-- **Code Churn:** None
+- **User Turns / Agent Steps:** 4 user turns / 115 agent steps
+- **Phases (Tools & Turns):** Prep: 21 tools (3 user turns) | Impl: 85 tools (1 user turns)
+- **Orientation Overhead:** Impl Orient: 14 calls (before first code edit) | Prep Orient: 21 calls
+- **Total Tool Invocations:** 106
+- **Top Tools:** `run_command`: 40 (37.7%), `view_file`: 25 (23.6%), `write_to_file`: 17 (16.0%), `replace_file_content`: 13 (12.3%), `manage_task`: 6 (5.7%)
+- **Code Churn:** +1036 / -186 lines (Net: +850, Total: 1222 across 19 files)
+- **Read-to-Write Ratio:** 1.20 | **AST-to-View Ratio:** 0.12 | **Targeted Inspection Ratio:** 0.12
 
 ### 2. File Inspection Hotspots & Friction Loops
-- None
+- **Inspection Hotspots (>=4 views):**
+  - `TASK-204-canvas-3-pane-architecture-core-protocols-and-base-panes.md` (9 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-204-canvas-3-pane-architecture-core-protocols-and-base-panes.md`
+  - `scene_designer_canvas.md` (5 views): `c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer_canvas.md`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Frequent file inspection (9x on 'TASK-204-canvas-3-pane-architecture-core-protocols-and-base-panes.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'scene_designer_canvas.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (14 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (25 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- Decomposing the canvas architecture into isolated Work Packages with intermediate atomic commits provided clean validation checkpoints and eliminated regression risk. No new operational pitfalls identified.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-204-logs.zip` and place it in the same directory.
