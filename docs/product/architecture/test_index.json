@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-20T16:30:47.331518+00:00",
+  "generated_at": "2026-10-23T12:49:37.387331+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -827,7 +827,7 @@
     "tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py": {
       "summary": "Unit tests for SceneCanvasView and SceneGraphicsScene.",
       "category": "unit",
-      "hash": "sha256:56280a50acf57eaf8db4b3d46a97674ce24e54137d97cd319ca4f764bcc7d31d",
+      "hash": "sha256:b2b0a993a91c64bd72a1d6b3fdf01120636b8d6eac66855f59b3344adc7db9ed",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_canvas_view_navigation",
@@ -898,6 +898,71 @@
       "test_cases": [
         "test_add_vertex_tool_inserts_point_on_hotspot",
         "test_add_vertex_tool_inserts_point_on_walkbox"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane.py": {
+      "summary": "Unit tests for EditorPane.",
+      "category": "unit",
+      "hash": "sha256:88e9cbe077d9885417a952cdaf70ec69942c471e1dbae9cac8ed1141a9c0fee8",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_editor_pane_selection_exclusive_lifecycle"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py": {
+      "summary": "Unit tests for GamePane.",
+      "category": "unit",
+      "hash": "sha256:748669c37e1bc8cfe9ca22db013b11ad18b036773e1924e3a574e072c37e46c5",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_game_pane_lifecycle_and_rendering"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/panes/test_guide_pane.py": {
+      "summary": "Unit tests for GuidePane.",
+      "category": "unit",
+      "hash": "sha256:d405ca55a78d6d90a0e45dec8e893a7faa2bfc11a15b0a3cf1297a8ee140945e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_guide_pane_lifecycle_and_rendering"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/test_events.py": {
+      "summary": "Unit tests for CanvasMouseEvent value object.",
+      "category": "unit",
+      "hash": "sha256:b9746126c5fdb7f9cc826d21855e6bc364168bf25c2caac9b4b62dead3f36da6",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_canvas_mouse_event_creation"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/test_pane_manager.py": {
+      "summary": "Unit tests for CanvasPaneManager pipeline.",
+      "category": "unit",
+      "hash": "sha256:ad76d8ba62580eb0b1309641ca2d5de1449dc919462cfbab056ba76cd248e75e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_pane_manager_mouse_event_short_circuit",
+        "test_pane_manager_registration_and_sorting",
+        "test_pane_manager_render_pipeline"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/test_protocols.py": {
+      "summary": "Unit tests for canvaspane protocols.",
+      "category": "unit",
+      "hash": "sha256:33fdadc53b6df3b8571a982cedc47bcf6a2dc67a83129a31046708ee155c5e80",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_protocols_runtime_checkable"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/test_scene_model.py": {
+      "summary": "Unit tests for CanvasSceneModel container.",
+      "category": "unit",
+      "hash": "sha256:87d90679c40876e8815ba98f3e2c9d90063d8997b25ba0370edb40e5c9b8b129",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_canvas_scene_model_lifecycle"
       ]
     },
     "tests/functional/unit/pacdesigner/commands/test_drawing_commands.py": {

@@ -1,0 +1,101 @@
+"""Selection-exclusive interactive workspace canvas pane (Z=3)."""
+
+from PySide6.QtGui import QPainter
+
+from pacdesigner.canvaspane.events import CanvasMouseEvent
+from pacdesigner.canvaspane.scene_model import CanvasSceneModel
+
+
+class EditorPane:
+    """Renders interactive handles and handles mouse manipulation for selected entity.
+
+    Stacking order: Z = 3.
+    Rendering: Strictly selection-exclusive (renders nothing if selected_element is None).
+    Decoupled from Guide Lines: Renders handles regardless of GuidePane active state.
+    Mouse handling: Consumes events only when the selected element handles them.
+    """
+
+    def __init__(self, *, model: CanvasSceneModel, active: bool = True) -> None:
+        """Initializes EditorPane with a reference to the shared scene model.
+
+        Args:
+            model: The shared CanvasSceneModel instance.
+            active: Initial active state (default: True).
+        """
+        self._model = model
+        self._active = active
+
+    @property
+    def name(self) -> str:
+        """Returns the unique name identifier of the pane."""
+        return "editor_pane"
+
+    @property
+    def z_index(self) -> int:
+        """Returns the stacking depth order (Z=3)."""
+        return 3
+
+    @property
+    def is_active(self) -> bool:
+        """Indicates whether the editor pane is active."""
+        return self._active
+
+    def set_active(self, *, active: bool) -> None:
+        """Activates or deactivates the editor pane.
+
+        Args:
+            active: True to enable the editor pane, False to disable.
+        """
+        self._active = active
+
+    def draw(self, *, painter: QPainter) -> None:
+        """Renders interactive manipulation handles exclusively for the selected entity.
+
+        Args:
+            painter: The QPainter instance to draw into.
+        """
+        selected = self._model.selected_element
+        if selected is not None and selected.is_editable:
+            selected.draw_edit_pane(painter=painter)
+
+    def on_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
+        """Routes mouse press to selected element if editable.
+
+        Args:
+            event: The mouse event.
+
+        Returns:
+            True if consumed by the element, else False.
+        """
+        selected = self._model.selected_element
+        if selected is not None and selected.is_editable:
+            return selected.on_edit_mouse_press(event=event)
+        return False
+
+    def on_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
+        """Routes mouse move/drag to selected element if editable.
+
+        Args:
+            event: The mouse event.
+
+        Returns:
+            True if consumed by the element, else False.
+        """
+        selected = self._model.selected_element
+        if selected is not None and selected.is_editable:
+            return selected.on_edit_mouse_move(event=event)
+        return False
+
+    def on_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
+        """Routes mouse release to selected element if editable.
+
+        Args:
+            event: The mouse event.
+
+        Returns:
+            True if consumed by the element, else False.
+        """
+        selected = self._model.selected_element
+        if selected is not None and selected.is_editable:
+            return selected.on_edit_mouse_release(event=event)
+        return False

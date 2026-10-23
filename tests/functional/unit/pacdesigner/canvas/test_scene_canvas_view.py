@@ -9,7 +9,7 @@ from pacdesigner.canvas.scene_graphics_scene import SceneGraphicsScene
 from pacdesigner.state.document_context import DocumentContext
 
 
-@pytest.mark.feature("F-DSN-CANVAS-001", hash="f6640")
+@pytest.mark.feature("F-DSN-CANVAS-001", hash="8ad2f")
 @pytest.mark.constraint("F-DSN-CANVAS-001-C-001", hash="90ac5")
 def test_scene_canvas_view_navigation(qapp: object) -> None:
     """Verify zoom and scene construction in SceneCanvasView."""

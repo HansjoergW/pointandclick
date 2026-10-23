@@ -1,0 +1,134 @@
+"""Protocols defining the contracts of the autonomous 3-pane canvas architecture."""
+
+from typing import Protocol, runtime_checkable
+
+from PySide6.QtGui import QPainter
+
+from pacdesigner.canvaspane.events import CanvasMouseEvent
+
+
+@runtime_checkable
+class PainterLike(Protocol):
+    """Protocol matching painter capabilities required for canvas pane rendering."""
+
+    def save(self) -> None:
+        """Saves the current painter state."""
+        ...
+
+    def restore(self) -> None:
+        """Restores the previously saved painter state."""
+        ...
+
+
+@runtime_checkable
+class MovementGizmo(Protocol):
+    """Protocol for movement guide trajectory rendering and handle interactions."""
+
+    def draw_guide(self, *, painter: QPainter) -> None:
+        """Renders passive trajectory reference lines or shapes."""
+        ...
+
+    def draw_edit_handles(self, *, painter: QPainter) -> None:
+        """Renders interactive manipulation handles on the edit pane."""
+        ...
+
+    def on_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
+        """Handles mouse press on movement gizmo handles. Returns True if consumed."""
+        ...
+
+    def on_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
+        """Handles mouse drag on movement gizmo handles. Returns True if consumed."""
+        ...
+
+    def on_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
+        """Handles mouse release on movement gizmo handles. Returns True if consumed."""
+        ...
+
+
+@runtime_checkable
+class CanvasElement(Protocol):
+    """Protocol for any scene entity visually projected on the canvas panes."""
+
+    @property
+    def id(self) -> str:
+        """Unique entity identifier."""
+        ...
+
+    @property
+    def is_visible_in_game_pane(self) -> bool:
+        """Whether this element is drawn on the passive GamePane."""
+        ...
+
+    @property
+    def is_visible_in_guide_pane(self) -> bool:
+        """Whether this element contributes reference guides when GuidePane is active."""
+        ...
+
+    @property
+    def is_editable(self) -> bool:
+        """Whether this element can receive interactive editing handles when selected."""
+        ...
+
+    def draw_game_pane(self, *, painter: QPainter) -> None:
+        """Renders passive in-game representation (sprite, background, foreground)."""
+        ...
+
+    def draw_guide_pane(self, *, painter: QPainter) -> None:
+        """Renders neutral reference outlines, walkboxes, and trajectories."""
+        ...
+
+    def draw_edit_pane(self, *, painter: QPainter) -> None:
+        """Renders active manipulation handles, vertex points, or gizmos."""
+        ...
+
+    def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
+        """Handles mouse press on interactive handles. Returns True if consumed."""
+        ...
+
+    def on_edit_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
+        """Handles mouse drag on interactive handles. Returns True if consumed."""
+        ...
+
+    def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
+        """Handles mouse release on interactive handles. Returns True if consumed."""
+        ...
+
+
+@runtime_checkable
+class CanvasPane(Protocol):
+    """Protocol defining the lifecycle, rendering, and interaction contract of a canvas pane."""
+
+    @property
+    def name(self) -> str:
+        """Descriptive identifier of the pane."""
+        ...
+
+    @property
+    def z_index(self) -> int:
+        """Stacking depth order of the pane (1 = GamePane, 2 = GuidePane, 3 = EditorPane)."""
+        ...
+
+    @property
+    def is_active(self) -> bool:
+        """Indicates whether this pane is active and rendered."""
+        ...
+
+    def set_active(self, *, active: bool) -> None:
+        """Activates or deactivates rendering and event dispatch for this pane."""
+        ...
+
+    def draw(self, *, painter: QPainter) -> None:
+        """Renders the pane content using the provided QPainter."""
+        ...
+
+    def on_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
+        """Handles mouse press events. Returns True if consumed, False to propagate."""
+        ...
+
+    def on_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
+        """Handles mouse move/drag events. Returns True if consumed, False to propagate."""
+        ...
+
+    def on_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
+        """Handles mouse release events. Returns True if consumed, False to propagate."""
+        ...

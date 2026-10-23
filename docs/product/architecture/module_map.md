@@ -68,6 +68,8 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`gizmos`](file:///src/pacdesigner/canvas/items/gizmos) | Gizmos module for scene designer canvas items. | `GroundPivotGizmo`, `ObstacleGizmo` |
 | [`movement`](file:///src/pacdesigner/canvas/items/gizmos/movement) | Movement trajectory gizmo subsystem for pacdesigner canvas. | `DefaultSpawnGizmo`, `EllipseGizmo`, `MovementGizmoProtocol`, `MovementGizmoRegistry` |
 | [`tools`](file:///src/pacdesigner/canvas/tools) | Base interface and protocol for canvas interaction tools. | `AddVertexTool`, `CanvasTool`, `HotspotCreationTool`, `SelectTool` |
+| [`canvaspane`](file:///src/pacdesigner/canvaspane) | Scene Designer autonomous 3-pane canvas architecture package. | `CanvasElement`, `CanvasMouseEvent`, `CanvasPane`, `CanvasPaneManager` |
+| [`panes`](file:///src/pacdesigner/canvaspane/panes) | Base canvas panes implementing the CanvasPane protocol. | `EditorPane`, `GamePane`, `GuidePane` |
 | [`commands`](file:///src/pacdesigner/commands) | Base command wrapper inheriting from PySide6 QUndoCommand. | `AddHotspotCommand`, `BaseCommand`, `DeleteVertexCommand`, `InsertVertexCommand` |
 | [`hierarchy`](file:///src/pacdesigner/hierarchy) | Hierarchy tree components for pacdesigner. | `SceneTreeModel`, `SceneTreeView`, `TreeNode` |
 | [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `DrawingInspector`, `HotspotInspector`, `HotspotPolygonAdapter`, `InspectorPanel` |
