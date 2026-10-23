@@ -2,7 +2,7 @@
 id: TASK-204
 title: "Canvas 3-Pane Architecture: Core Protocols, Pane Manager, and Base Panes"
 type: task
-status: planned
+status: in_progress
 task_type: REFACTORING
 description: "Task TASK-204: Establish the new pacdesigner canvaspane package with core protocols (CanvasPane, CanvasElement, MovementGizmo), CanvasSceneModel, CanvasPaneManager pipeline, and base pane implementations."
 tags: [task, refactoring, designer, canvas, panes, adr-012, pacdesigner]
@@ -11,7 +11,7 @@ tags: [task, refactoring, designer, canvas, panes, adr-012, pacdesigner]
 # TASK-204: Canvas 3-Pane Architecture: Core Protocols, Pane Manager, and Base Panes
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** REFACTORING
 - **References:**
   - Backlog: [docs/engineering/backlogs/canvas_3_pane_migration_backlog.md](../../../engineering/backlogs/canvas_3_pane_migration_backlog.md)
@@ -127,7 +127,7 @@ Establish the foundational contracts, state model, rendering pipeline, and base 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Protocols & Scene Model**
+- [x] **Component: Protocols & Scene Model**
   - [NEW] `src/pacdesigner/canvaspane/__init__.py`
   - [NEW] `src/pacdesigner/canvaspane/events.py`
   - [NEW] `src/pacdesigner/canvaspane/protocols.py`
@@ -142,16 +142,17 @@ Establish the foundational contracts, state model, rendering pipeline, and base 
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Unit Tests**
-  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/test_events.py`
-  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/test_protocols.py`
-  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/test_scene_model.py`
-  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/test_pane_manager.py`
-  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py`
-  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/panes/test_guide_pane.py`
-  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane.py`
-  - [MODIFY] `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
+  - [x] [NEW] `tests/functional/unit/pacdesigner/canvaspane/test_events.py`
+  - [x] [NEW] `tests/functional/unit/pacdesigner/canvaspane/test_protocols.py`
+  - [x] [NEW] `tests/functional/unit/pacdesigner/canvaspane/test_scene_model.py`
+  - [ ] [NEW] `tests/functional/unit/pacdesigner/canvaspane/test_pane_manager.py`
+  - [ ] [NEW] `tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py`
+  - [ ] [NEW] `tests/functional/unit/pacdesigner/canvaspane/panes/test_guide_pane.py`
+  - [ ] [NEW] `tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane.py`
+  - [ ] [MODIFY] `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
 
 ### 3. Execution Log / Notes
+- **WP1 Completed:** Implemented `CanvasMouseEvent`, `protocols.py` (`CanvasPane`, `CanvasElement`, `MovementGizmo`, `PainterLike`), and `CanvasSceneModel`. Created mirrored unit tests under `tests/functional/unit/pacdesigner/canvaspane/`. All targeted tests pass (3 passed) and static pre-flight check passed cleanly.
 
 ---
 
