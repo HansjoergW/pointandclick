@@ -43,16 +43,16 @@ related_specs:
 ### F-DSN-CANVAS-001: Interactive Scene Viewport and Layer Rendering
 - **Status:** DEFINED
 - **Tested:** false
-- **Hash:** `f6640`
+- **Hash:** `8ad2f`
 - **References:** [Ref: Canvas Architecture](#ref-canvas-architecture)
 
-Renders layered graphics items across five dedicated canvas planes including background scenery, depth-sorted objects, disabled-by-default foreground, passive guides, and the active edit plane.
+Renders layered graphics items across three autonomous canvas panes including background scenery, depth-sorted objects, disabled-by-default foreground, passive guides, and the active edit plane.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-CANVAS-001-C-001` | Canvas supports continuous zoom and pan centered on mouse position without vertex handle offset drift. | `IMPLEMENTED` | `true` | `90ac5` |
-| `F-DSN-CANVAS-001-C-002` | Canvas strictly separates rendering into five stacking planes: Background (Z=0), Object plane sorted by anchor Y (Z=100-999), Foreground layer (Z=1000), Passive Guide Lines (Z=2000), and Edit Plane (Z=3000). | `DEFINED` | `false` | `a529d` |
+| `F-DSN-CANVAS-001-C-002` | Canvas strictly separates rendering into three autonomous planes (GamePane, GuidePane, EditorPane) with internal depth sorting. | `DEFINED` | `false` | `e0fe6` |
 | `F-DSN-CANVAS-001-C-003` | Foreground layer visibility is toggled independently and is disabled by default upon loading any scene. | `DEFINED` | `false` | `04d4c` |
 
 ### F-DSN-CANVAS-002: Y-Axis Inverted Coordinate Transformation
