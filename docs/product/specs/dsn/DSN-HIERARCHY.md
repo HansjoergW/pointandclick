@@ -74,19 +74,20 @@ Provides granular update handling for modified scene entities without resetting 
 ### F-DSN-HIERARCHY-003: Layer and Entity Visibility Toggles in Hierarchy
 - **Status:** DEFINED
 - **Tested:** false
-- **Hash:** `c12b7`
+- **Hash:** `9c9e3`
 - **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
 
-Provides individual and layer visibility checkboxes in the hierarchy tree to control canvas rendering.
+Provides individual visibility checkboxes in the hierarchy tree strictly for leaf entity items, with parent category headers non-checkable.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-HIERARCHY-003-C-001` | Every individual scene item (each drawing, walkbox, hotspot, entrance, and player start) provides an independent checkbox to toggle its canvas visibility. | `DEFINED` | `false` | `e2bba` |
 | `F-DSN-HIERARCHY-003-C-002` | Foreground layer tree item provides a visibility checkbox that defaults to unchecked (hidden) upon loading a scene. | `DEFINED` | `false` | `e96d2` |
-| `F-DSN-HIERARCHY-003-C-003` | Category header nodes provide tri-state checkboxes to toggle visibility for all child elements in batch. | `DEFINED` | `false` | `f3580` |
+| `F-DSN-HIERARCHY-003-C-003` | Parent category headers (e.g. Scenery, Drawings, Hotspots) do not display checkboxes; visibility checkboxes are restricted strictly to concrete entity items. | `DEFINED` | `false` | `5412f` |
 | `F-DSN-HIERARCHY-003-C-004` | Selecting a hidden tree entity automatically enables its visibility checkbox so its visuals and edit handles become immediately visible on canvas. | `DEFINED` | `false` | `c9a52` |
 | `F-DSN-HIERARCHY-003-C-005` | Tree items provide visual styling reflecting canvas visibility with dimmed text or status icons when unchecked. | `DEFINED` | `false` | `675d7` |
+
 
 ### F-DSN-HIERARCHY-004: Scene Entity Hierarchy Drag-and-Drop Reordering
 - **Status:** DEFINED

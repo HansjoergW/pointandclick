@@ -369,15 +369,14 @@ class CanvasElement(Protocol):
 Each pane has a trivial, deterministic implementation that queries the shared `CanvasSceneModel`:
 
 ### 4.1. `GamePane` (Passive Game World)
-- **Role:** Recreates the in-game scene view as rendered by the runtime engine.
-- **Execution:**
-  ```python
-  def draw(self, painter: QPainter) -> None:
-      for element in self._model.elements:
-          if element.is_visible_in_game_pane:
-              element.draw_game_pane(painter)
-  ```
-- **Foreground Default:** **Disabled by default** on scene load (`F-DSN-CANVAS-001-C-003`). Can be toggled on/off in the Hierarchy tree.
+- **Role:** Recreates the in-game scene view as rendered by the runtime engine (`F-DSN-CANVAS-008`).
+- **Execution Pipeline (Back-to-Front Sub-Layers):**
+  $$\text{Sub-Layer Order:} \quad \text{BackgroundElement} \longrightarrow \text{Depth-Sorted DrawableElements} \longrightarrow \text{ForegroundElement (if active)}$$
+  - Background bitmap rendered at $(0, 0)$ defining scene bounds.
+  - Drawables sorted by `ground_y` descending (larger Y = closer to foreground), applying base `scale` and dynamic `perspective_scaling`.
+  - Player character preview sprite rendered at `player.start_point` or selected entrance.
+  - Foreground layer **disabled by default** on scene load (`F-DSN-CANVAS-008-C-002`). Can be toggled on/off in the Hierarchy tree.
+- **Strict Logic Exclusion:** Walkboxes, hotspots, entrance pins, and motion trajectory lines are never drawn on `GamePane`.
 - **Interactivity:**
   - All mouse handlers (`on_mouse_press`, `on_mouse_move`, `on_mouse_release`) immediately return `False`.
   - GamePane never intercepts clicks, never mutates selection, and cannot steal events.
@@ -475,7 +474,10 @@ This architecture realizes and satisfies the existing contract specifications un
 
 - **`SPEC-DSN-CANVAS`**:
   - `F-DSN-CANVAS-001-C-002`: Autonomous 3-pane rendering pipeline (`GamePane`, `GuidePane`, `EditorPane`).
-  - `F-DSN-CANVAS-001-C-003`: Foreground layer disabled by default on scene load.
+  - `F-DSN-CANVAS-008`: Dedicated passive game world presentation on `GamePane` (Background $\to$ Depth-Sorted Drawables $\to$ Foreground).
+  - `F-DSN-CANVAS-008-C-002`: Foreground layer disabled by default on scene load.
+  - `F-DSN-CANVAS-008-C-007`: Universal base scaling and dynamic perspective scaling.
+  - `F-DSN-CANVAS-008-C-008`: Total exclusion of logic geometry from `GamePane`.
   - `F-DSN-CANVAS-007-C-001`: Global guide lines toggle driving `GuidePane.is_active`.
   - `F-DSN-CANVAS-007-C-002`: Passive guide lines layer with zero mouse hit-testing.
   - `F-DSN-CANVAS-007-C-003`: Interactive manipulation handles hosted exclusively on `EditorPane` strictly for the single entity currently selected in the hierarchy tree.
@@ -484,3 +486,5 @@ This architecture realizes and satisfies the existing contract specifications un
 - **`SPEC-DSN-HIERARCHY`**:
   - `F-DSN-HIERARCHY-001-C-003`: Entity selection occurs strictly via tree view; canvas clicks never steal selection.
   - `F-DSN-HIERARCHY-001-C-005`: Entity selection cleared strictly via tree view clicks on empty space.
+  - `F-DSN-HIERARCHY-003-C-003`: Visibility checkboxes restricted to concrete leaf entities; category headers non-checkable.
+
