@@ -25,7 +25,7 @@ tags: [task, refactoring, designer, canvas, panes, adr-012, pacdesigner]
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
-    - Preparation Logs: [TASK-204-preparation-logs.zip](./TASK-204-preparation-logs.zip)
+    - Preparation Logs: [TASK-204-preparation-logs.zip](../archive/TASK-204-preparation-logs.zip)
     - Implementation Logs: None
     - Retrospective Logs: None
 
