@@ -1,0 +1,230 @@
+"""Projection builder mapping DocumentContext scene state to CanvasSceneModel elements."""
+
+import logging
+
+from PySide6.QtCore import QObject, QPointF
+
+from pacdesigner.canvaspane.drawing.animated_drawing import AnimatedDrawing
+from pacdesigner.canvaspane.drawing.static_drawing import StaticDrawing
+from pacdesigner.canvaspane.elements.background_element import BackgroundElement
+from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
+from pacdesigner.canvaspane.elements.foreground_element import ForegroundElement
+from pacdesigner.canvaspane.elements.player_element import PlayerCharacterElement
+from pacdesigner.canvaspane.scene_model import CanvasSceneModel
+from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.scene.drawings import DrawingBaseModel
+from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+logger = logging.getLogger(__name__)
+
+
+class SceneProjectionBuilder(QObject):
+    """Bridges DocumentContext to CanvasSceneModel, keeping canvas elements synchronized."""
+
+    def __init__(
+        self,
+        *,
+        context: DocumentContext,
+        scene_model: CanvasSceneModel,
+        parent: QObject | None = None,
+    ) -> None:
+        """Initialize SceneProjectionBuilder.
+
+        Args:
+            context: Active DocumentContext.
+            scene_model: CanvasSceneModel to populate and keep synchronized.
+            parent: Optional parent QObject.
+        """
+        super().__init__(parent)
+        self._context: DocumentContext = context
+        self._scene_model: CanvasSceneModel = scene_model
+
+        # Connect DocumentContext signals
+        self._context.scene_loaded.connect(self._rebuild_all)
+        self._context.layer_visibility_changed.connect(
+            lambda layer, visible: self._on_layer_visibility_changed(layer_name=layer, visible=visible)
+        )
+        self._context.entity_visibility_changed.connect(
+            lambda entity_id, visible: self._on_entity_visibility_changed(entity_id=entity_id, visible=visible)
+        )
+        self._context.drawing_changed.connect(lambda drawing_id: self._on_drawing_changed(drawing_id=drawing_id))
+
+        # Initial projection build
+        self._rebuild_all()
+
+    def _rebuild_all(self) -> None:
+        """Rebuilds the complete CanvasSceneModel projection from the active SceneModel."""
+        self._scene_model.clear()
+        scene = self._context.scene
+
+        target_w, target_h = self._context.target_dimensions
+
+        # 1. Background Element
+        bg_image = scene.scenery.background_image
+        bg_path = self._context.resolve_asset_path(relative_path=bg_image) if bg_image else None
+        bg_visible = self._context.get_layer_visible(layer="background")
+        bg_element = BackgroundElement(
+            element_id="background",
+            image_path=bg_path,
+            width=float(target_w),
+            height=float(target_h),
+            visible=bg_visible,
+        )
+        self._scene_model.add_element(element=bg_element)
+
+        # 2. Scenery Drawings
+        drawings_layer_visible = self._context.get_layer_visible(layer="drawings")
+        for drawing_model in scene.scenery.drawings:
+            drawing_id = drawing_model.id
+            if not drawing_id:
+                continue
+            elem = self._create_drawable_element(
+                drawing_id=drawing_id,
+                model=drawing_model,
+                layer_visible=drawings_layer_visible,
+            )
+            if elem is not None:
+                self._scene_model.add_element(element=elem)
+
+        # 3. Player Preview Character
+        if scene.player is not None:
+            player_elem = self._create_player_element()
+            if player_elem is not None:
+                self._scene_model.add_element(element=player_elem)
+
+        # 4. Foreground Element (default: False visibility in GamePane)
+        fg_image = scene.scenery.foreground_image
+        if fg_image is not None and fg_image.strip():
+            fg_path = self._context.resolve_asset_path(relative_path=fg_image)
+            fg_visible = self._context.get_layer_visible(layer="foreground")
+            fg_element = ForegroundElement(
+                element_id="foreground",
+                image_path=fg_path,
+                width=float(target_w),
+                height=float(target_h),
+                visible=fg_visible,
+            )
+            self._scene_model.add_element(element=fg_element)
+
+    def _create_drawable_element(
+        self,
+        *,
+        drawing_id: str,
+        model: DrawingBaseModel,
+        layer_visible: bool,
+    ) -> DrawableElement | None:
+        """Instantiates a DrawableElement from a DrawingBaseModel."""
+        entity_visible = self._context.get_entity_visible(entity_id=drawing_id)
+        is_visible = layer_visible and entity_visible
+
+        # Fallback pivot & ground Y from drawbox
+        drawbox = model.drawbox
+        ground_y = float(drawbox.bottom_left.y) if drawbox is not None else 0.0
+        width = float(drawbox.top_right.x - drawbox.bottom_left.x) if drawbox is not None else 0.0
+        pivot_x = float(drawbox.bottom_left.x) + width / 2.0 if drawbox is not None else 0.0
+        pivot = QPointF(pivot_x, ground_y)
+
+        if isinstance(model, StaticImageDrawingModel):
+            resolved_img = self._context.resolve_asset_path(relative_path=model.image)
+            static_drawing = StaticDrawing(
+                image_path=resolved_img,
+                drawbox=model.drawbox,
+                draw_shadow=False,
+                render_y_offset=0.0,
+                ground_offset=float(model.ground_offset),
+            )
+            return DrawableElement(
+                element_id=drawing_id,
+                drawing=static_drawing,
+                ground_y=ground_y,
+                z_index=0,
+                pivot=pivot,
+                base_scale=1.0,
+                perspective_scaling=None,
+                visible=is_visible,
+            )
+
+        if isinstance(model, AnimatedSpriteDrawingModel):
+            resolved_manifest = self._context.resolve_asset_path(relative_path=model.image)
+            animated_drawing = AnimatedDrawing(
+                manifest_path=resolved_manifest,
+                drawbox=model.drawbox,
+                draw_shadow=model.draw_shadow,
+                render_y_offset=float(model.render_y_offset),
+                ground_offset=float(model.ground_offset),
+                frame_index=0,
+            )
+            return DrawableElement(
+                element_id=drawing_id,
+                drawing=animated_drawing,
+                ground_y=ground_y,
+                z_index=0,
+                pivot=pivot,
+                base_scale=float(model.scale),
+                perspective_scaling=model.perspective_scaling,
+                visible=is_visible,
+            )
+
+        return None
+
+    def _create_player_element(self) -> PlayerCharacterElement | None:
+        """Instantiates PlayerCharacterElement for preview at spawn position."""
+        scene = self._context.scene
+        player_config = scene.player
+        if player_config is None or player_config.start_point is None:
+            return None
+
+        # Resolve player sprite manifest/image if available
+        # PlayerSceneModel doesn't have sprite_sheet directly; placeholder/fallback drawing
+        drawing = StaticDrawing()
+        spawn_point = QPointF(float(player_config.start_point.x), float(player_config.start_point.y))
+        return PlayerCharacterElement(
+            element_id="player",
+            drawing=drawing,
+            spawn_point=spawn_point,
+            base_scale=1.0,
+            perspective_scaling=player_config.perspective_scaling,
+            visible=True,
+        )
+
+    def _on_layer_visibility_changed(self, *, layer_name: str, visible: bool) -> None:
+        """Updates visibility of elements on layer visibility change."""
+        if layer_name == "background":
+            bg = self._scene_model.get_element(entity_id="background")
+            if isinstance(bg, BackgroundElement):
+                bg.set_visible_in_game_pane(visible=visible)
+        elif layer_name == "foreground":
+            fg = self._scene_model.get_element(entity_id="foreground")
+            if isinstance(fg, ForegroundElement):
+                fg.set_visible_in_game_pane(visible=visible)
+        elif layer_name == "drawings":
+            for drawing in self._context.scene.scenery.drawings:
+                if drawing.id:
+                    elem = self._scene_model.get_element(entity_id=drawing.id)
+                    if isinstance(elem, DrawableElement):
+                        entity_vis = self._context.get_entity_visible(entity_id=drawing.id)
+                        elem.set_visible_in_game_pane(visible=visible and entity_vis)
+
+    def _on_entity_visibility_changed(self, *, entity_id: str, visible: bool) -> None:
+        """Updates visibility of an individual entity."""
+        elem = self._scene_model.get_element(entity_id=entity_id)
+        if isinstance(elem, DrawableElement):
+            layer_vis = self._context.get_layer_visible(layer="drawings")
+            elem.set_visible_in_game_pane(visible=layer_vis and visible)
+
+    def _on_drawing_changed(self, *, drawing_id: str) -> None:
+        """Updates or re-creates a single modified drawing element."""
+        drawing_model = self._context.get_drawing(drawing_id=drawing_id)
+        if drawing_model is None:
+            self._scene_model.remove_element(entity_id=drawing_id)
+            return
+
+        drawings_layer_visible = self._context.get_layer_visible(layer="drawings")
+        elem = self._create_drawable_element(
+            drawing_id=drawing_id,
+            model=drawing_model,
+            layer_visible=drawings_layer_visible,
+        )
+        if elem is not None:
+            self._scene_model.add_element(element=elem)

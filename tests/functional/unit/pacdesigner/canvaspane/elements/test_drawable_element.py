@@ -1,0 +1,107 @@
+"""Tests for DrawableElement."""
+
+from pathlib import Path
+
+import pytest
+from PySide6.QtCore import QPointF
+from PySide6.QtGui import QColor, QImage, QPainter
+
+from pacdesigner.canvaspane.drawing.static_drawing import StaticDrawing
+from pacdesigner.canvaspane.elements.drawable_element import (
+    DrawableElement,
+    calculate_perspective_scale,
+)
+from pacdesigner.canvaspane.protocols import CanvasElement
+from pacframework.core.scene.drawings import PerspectiveScalingModel
+
+
+class StubMovementGizmo:
+    """Stub movement gizmo tracking draw calls."""
+
+    def __init__(self) -> None:
+        self.guide_draws = 0
+        self.handle_draws = 0
+
+    def draw_guide(self, *, painter: QPainter) -> None:
+        self.guide_draws += 1
+
+    def draw_edit_handles(self, *, painter: QPainter) -> None:
+        self.handle_draws += 1
+
+    def on_mouse_press(self, *, event: object) -> bool:
+        return True
+
+    def on_mouse_move(self, *, event: object) -> bool:
+        return False
+
+    def on_mouse_release(self, *, event: object) -> bool:
+        return False
+
+
+@pytest.fixture
+def sample_sprite_file(tmp_path: Path) -> Path:
+    """Creates a temporary sample sprite image."""
+    img_path = tmp_path / "sprite.png"
+    img = QImage(30, 40, QImage.Format.Format_ARGB32)
+    img.fill(QColor(255, 0, 0))
+    img.save(str(img_path))
+    return img_path
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_perspective_scale_calculation() -> None:
+    """Verifies runtime-matched perspective scaling formula."""
+    ps = PerspectiveScalingModel(
+        y_near=100.0,
+        scale_near=1.0,
+        y_far=300.0,
+        scale_far=0.5,
+    )
+    # y = 100 -> scale 1.0
+    assert calculate_perspective_scale(ground_y=100.0, base_scale=1.0, perspective=ps) == 1.0
+    # y = 300 -> scale 0.5
+    assert calculate_perspective_scale(ground_y=300.0, base_scale=1.0, perspective=ps) == 0.5
+    # y = 200 -> midpoint scale 0.75
+    assert calculate_perspective_scale(ground_y=200.0, base_scale=1.0, perspective=ps) == 0.75
+    # Base scale multiplier 2.0
+    assert calculate_perspective_scale(ground_y=100.0, base_scale=2.0, perspective=ps) == 2.0
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_drawable_element_properties_and_rendering(qapp: object, sample_sprite_file: Path) -> None:
+    """Verifies DrawableElement integration with Drawing, drop shadow, and gizmo."""
+    drawing = StaticDrawing(
+        image_path=sample_sprite_file,
+        draw_shadow=True,
+        render_y_offset=10.0,
+    )
+    gizmo = StubMovementGizmo()
+    element = DrawableElement(
+        element_id="tree_1",
+        drawing=drawing,
+        movement=gizmo,
+        ground_y=150.0,
+        z_index=5,
+        pivot=QPointF(100.0, 150.0),
+        base_scale=1.0,
+    )
+
+    assert isinstance(element, CanvasElement)
+    assert element.id == "tree_1"
+    assert element.ground_y == 150.0
+    assert element.z_index == 5
+    assert element.is_visible_in_guide_pane is True
+    assert element.is_editable is True
+
+    # Render game pane
+    target_img = QImage(300, 300, QImage.Format.Format_ARGB32)
+    painter = QPainter(target_img)
+    element.draw_game_pane(painter=painter)
+
+    # Render guide and edit pane
+    element.draw_guide_pane(painter=painter)
+    assert gizmo.guide_draws == 1
+
+    element.draw_edit_pane(painter=painter)
+    assert gizmo.handle_draws == 1
+    painter.end()

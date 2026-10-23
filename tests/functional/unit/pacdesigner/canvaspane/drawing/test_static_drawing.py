@@ -1,0 +1,77 @@
+"""Tests for StaticDrawing strategy."""
+
+from pathlib import Path
+
+import pytest
+from PySide6.QtGui import QColor, QImage
+
+from pacdesigner.canvaspane.drawing.static_drawing import StaticDrawing
+from pacdesigner.canvaspane.protocols import Drawing
+from pacframework.core.navigation.geometry import BoundingBox, Point
+
+
+@pytest.fixture
+def dummy_image_file(tmp_path: Path) -> Path:
+    """Creates a temporary valid PNG image."""
+    img_path = tmp_path / "test_image.png"
+    img = QImage(32, 48, QImage.Format.Format_ARGB32)
+    img.fill(QColor(255, 0, 0))
+    img.save(str(img_path))
+    return img_path
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_static_drawing_implements_protocol() -> None:
+    """Verifies StaticDrawing implements Drawing protocol."""
+    drawing = StaticDrawing()
+    assert isinstance(drawing, Drawing)
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_static_drawing_framework_parity_math() -> None:
+    """Verifies math parity with framework: pos.x = BL.x + width/2, pos.y = BL.y."""
+    box = BoundingBox(
+        bottom_left=Point(x=100.0, y=50.0),
+        top_right=Point(x=140.0, y=110.0),
+    )
+    drawing = StaticDrawing(
+        drawbox=box,
+        draw_shadow=True,
+        render_y_offset=12.5,
+        ground_offset=5.0,
+    )
+
+    pos = drawing.compute_ground_position()
+    assert pos.x == 120.0
+    assert pos.y == 50.0
+    assert drawing.draw_shadow is True
+    assert drawing.render_y_offset == 12.5
+    assert drawing.ground_offset == 5.0
+
+    rect = drawing.get_bounding_rect()
+    assert rect.x() == 100.0
+    assert rect.y() == 50.0
+    assert rect.width() == 40.0
+    assert rect.height() == 60.0
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_static_drawing_pixmap_loading(qapp: object, dummy_image_file: Path) -> None:
+    """Verifies pixmap loading and caching."""
+    drawing = StaticDrawing(image_path=dummy_image_file)
+    pix = drawing.get_pixmap()
+    assert pix is not None
+    assert pix.width() == 32
+    assert pix.height() == 48
+
+    # Second call returns cached pixmap
+    assert drawing.get_pixmap() is pix
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_static_drawing_missing_file_returns_none(qapp: object, tmp_path: Path) -> None:
+    """Verifies missing file gracefully returns None without error."""
+    drawing = StaticDrawing(image_path=tmp_path / "missing.png")
+    assert drawing.get_pixmap() is None
+    rect = drawing.get_bounding_rect()
+    assert rect.width() == 0.0

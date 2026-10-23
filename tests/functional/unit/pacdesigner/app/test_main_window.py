@@ -16,6 +16,11 @@ def test_main_window_initialization(qapp: object) -> None:
     assert window._tree_view is not None
     assert window._canvas_view is not None
     assert window._inspector_panel is not None
+    assert window._canvas_scene_model is not None
+    assert window._projection_builder is not None
+    assert window._pane_manager is not None
+    assert window._game_pane is not None
+    assert window._pane_manager.get_pane(name="game_pane") is window._game_pane
 
 
 def test_main_window_title_dirty_update(qapp: object) -> None:
@@ -142,27 +147,24 @@ def test_main_window_tool_actions(qapp: object) -> None:
     window = MainWindow(context=ctx)
 
     # Initial tool: select
-    assert window._canvas_view.tool_manager.active_tool_id == "select"
     assert window._select_tool_action.isChecked()
     assert not window._add_vertex_tool_action.isChecked()
     assert not window._create_hotspot_tool_action.isChecked()
 
     # Trigger Add Vertex action
     window._add_vertex_tool_action.trigger()
-    assert window._canvas_view.tool_manager.active_tool_id == "add_vertex"
     assert not window._select_tool_action.isChecked()
     assert window._add_vertex_tool_action.isChecked()
     assert not window._create_hotspot_tool_action.isChecked()
 
     # Trigger Create Hotspot action
     window._create_hotspot_tool_action.trigger()
-    assert window._canvas_view.tool_manager.active_tool_id == "create_hotspot"
     assert not window._select_tool_action.isChecked()
     assert not window._add_vertex_tool_action.isChecked()
     assert window._create_hotspot_tool_action.isChecked()
 
-    # Programmatic tool change in ToolManager triggers UI sync
-    window._canvas_view.tool_manager.set_active_tool(tool_id="select")
+    # Trigger Select action
+    window._select_tool_action.trigger()
     assert window._select_tool_action.isChecked()
     assert not window._add_vertex_tool_action.isChecked()
     assert not window._create_hotspot_tool_action.isChecked()

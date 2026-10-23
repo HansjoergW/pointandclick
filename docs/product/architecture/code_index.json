@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-23T12:48:17.804844+00:00",
+  "generated_at": "2026-10-23T17:42:48.378872+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1514,7 +1514,7 @@
     "src/pacdesigner/app/layout_manager.py": {
       "summary": "LayoutManager responsible for structuring panels into QSplitter layouts.",
       "layer": "designer.app",
-      "hash": "sha256:953e68210daca09e3554624d64095a9b193d604e1efc81effbd089821f86916c",
+      "hash": "sha256:c2b219eba03d25a55e1c10191fcc2696e2c14db03a4f33c46fffb5e104c76e1f",
       "symbols": [
         "LayoutManager"
       ]
@@ -1522,7 +1522,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:ec6c988adc4b8782faf00c3d71663bdf251b3f2ef5e776e0c141d1d1ff0a8d20",
+      "hash": "sha256:e7412af90c961297a28ac6a07a5dc6babb35c02e5f376ada95f5270a2fbe71da",
       "symbols": [
         "MainWindow"
       ]
@@ -1758,6 +1758,84 @@
       "hash": "sha256:962ae988b25361892033a359255ef0f98ab7b76ed3d368ea3cb3b2db387b1839",
       "symbols": []
     },
+    "src/pacdesigner/canvaspane/canvas_pane_widget.py": {
+      "summary": "CanvasPaneWidget embedding CanvasPaneManager rendering and view navigation.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:50fab4c9b77a967eb384d120213c606d6119afe94209b5da90794e2ef61125ac",
+      "symbols": [
+        "CanvasPaneWidget"
+      ]
+    },
+    "src/pacdesigner/canvaspane/drawing/__init__.py": {
+      "summary": "Concrete visual drawing strategies for the scene designer canvas.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:931931846a50e261b9b0b108d73f89fbec666f1cb29c8783dcf807b11ec1e014",
+      "symbols": [
+        "AnimatedDrawing",
+        "StaticDrawing"
+      ]
+    },
+    "src/pacdesigner/canvaspane/drawing/animated_drawing.py": {
+      "summary": "Animated sprite drawing strategy extracting and rendering Frame 0 preview at rest.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:b6f93b43313786dcd621246c02cc27187dc01e4926f758af7b6baa7c7f060d84",
+      "symbols": [
+        "AnimatedDrawing"
+      ]
+    },
+    "src/pacdesigner/canvaspane/drawing/static_drawing.py": {
+      "summary": "Static drawing strategy for scenery images with canonical framework math parity.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:62dae8d487587d10fbd196e0616982500f8a89fde928c6f740ab8dbc5f318a54",
+      "symbols": [
+        "StaticDrawing"
+      ]
+    },
+    "src/pacdesigner/canvaspane/elements/__init__.py": {
+      "summary": "Concrete canvas elements for the scene designer canvas.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:7dd85bfe8cf1019286567e4c1ab09ff7ff07efe5c27edbc6337b31c5b1993b4e",
+      "symbols": [
+        "BackgroundElement",
+        "DrawableElement",
+        "ForegroundElement",
+        "PlayerCharacterElement",
+        "calculate_perspective_scale"
+      ]
+    },
+    "src/pacdesigner/canvaspane/elements/background_element.py": {
+      "summary": "Background canvas element for scene presentation.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:d1e6f2fe29eab01af89b513edce0e054e5907f992c1bd469bef70b3c1da3eb76",
+      "symbols": [
+        "BackgroundElement"
+      ]
+    },
+    "src/pacdesigner/canvaspane/elements/drawable_element.py": {
+      "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:972ba613193838f194125d920713ddd8072e334dfee719be2e7119426feb9995",
+      "symbols": [
+        "DrawableElement",
+        "calculate_perspective_scale"
+      ]
+    },
+    "src/pacdesigner/canvaspane/elements/foreground_element.py": {
+      "summary": "Foreground canvas element for scene presentation.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:d46e8f81a01b4ef6b43e7a225a80aa851e44fce71b448fb6de1b73096efec0ea",
+      "symbols": [
+        "ForegroundElement"
+      ]
+    },
+    "src/pacdesigner/canvaspane/elements/player_element.py": {
+      "summary": "Player character preview canvas element.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:9a13198f7658687b73c5265dcf246b6105db72c8a6dc0506568e06a88af760ba",
+      "symbols": [
+        "PlayerCharacterElement"
+      ]
+    },
     "src/pacdesigner/canvaspane/events.py": {
       "summary": "Canvas mouse event abstraction decoupled from Qt widgets for headless testing.",
       "layer": "designer.canvaspane",
@@ -1795,7 +1873,7 @@
     "src/pacdesigner/canvaspane/panes/game_pane.py": {
       "summary": "Passive game world canvas pane (Z=1).",
       "layer": "designer.canvaspane",
-      "hash": "sha256:f0b877ec7ae41fc9251be4a72a301c3fd43f1dfcc7cd81ace93917b5e4cbeacb",
+      "hash": "sha256:0eee52ea561a5711af1915cb91b1d35e5882f4004ad004e2f094676db2b67793",
       "symbols": [
         "GamePane"
       ]
@@ -1808,13 +1886,22 @@
         "GuidePane"
       ]
     },
+    "src/pacdesigner/canvaspane/projection_builder.py": {
+      "summary": "Projection builder mapping DocumentContext scene state to CanvasSceneModel elements.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:b6842f045d1b28c213b43664058f59014f889ffdb32278a084e24c96cee8e37b",
+      "symbols": [
+        "SceneProjectionBuilder"
+      ]
+    },
     "src/pacdesigner/canvaspane/protocols.py": {
       "summary": "Protocols defining the contracts of the autonomous 3-pane canvas architecture.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:139121d813643ad78b8425ade19ddd7f43af6e11677795d5423de23e448e6d28",
+      "hash": "sha256:bf22b4c39b56eb35ec89ccbb34f2bd1b78036ea833bf1f3d549d8886b7115538",
       "symbols": [
         "CanvasElement",
         "CanvasPane",
+        "Drawing",
         "MovementGizmo",
         "PainterLike"
       ]
@@ -1907,7 +1994,7 @@
     "src/pacdesigner/hierarchy/scene_tree_model.py": {
       "summary": "SceneTreeModel representing scene structure in a hierarchical QAbstractItemModel.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:5932e95c8255fd96d721db64e034a172c34377c3f09147579965a6259df26a1d",
+      "hash": "sha256:3bb92e10bffd4793543d35b93db96cd66b4ea8ec68c40a8b627c80520f9788c3",
       "symbols": [
         "SceneTreeModel",
         "TreeNode"

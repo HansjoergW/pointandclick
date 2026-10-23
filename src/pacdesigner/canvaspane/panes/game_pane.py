@@ -2,12 +2,20 @@
 
 from PySide6.QtGui import QPainter
 
+from pacdesigner.canvaspane.elements.background_element import BackgroundElement
+from pacdesigner.canvaspane.elements.foreground_element import ForegroundElement
 from pacdesigner.canvaspane.events import CanvasMouseEvent
+from pacdesigner.canvaspane.protocols import CanvasElement
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 
 
 class GamePane:
     """Renders passive visual elements of the game world (background, drawables, foreground).
+
+    Pipeline:
+      1. Background elements (base)
+      2. Depth-sorted drawables & character preview (sorted by ground_y descending, secondary z_index)
+      3. Foreground elements (overlay, if active)
 
     Stacking order: Z = 1.
     Mouse handling: 0% interactive. All mouse event handlers unconditionally return False.
@@ -47,14 +55,48 @@ class GamePane:
         self._active = active
 
     def draw(self, *, painter: QPainter) -> None:
-        """Renders passive game world visuals for visible elements.
+        """Renders passive game world visuals with strict back-to-front sub-layer order.
 
         Args:
             painter: The QPainter instance to draw into.
         """
-        for element in self._model.elements:
-            if element.is_visible_in_game_pane:
-                element.draw_game_pane(painter=painter)
+        if not self._active:
+            return
+
+        visible_elements = [el for el in self._model.elements if el.is_visible_in_game_pane]
+        if not visible_elements:
+            return
+
+        backgrounds: list[CanvasElement] = []
+        foregrounds: list[CanvasElement] = []
+        drawables: list[CanvasElement] = []
+
+        for element in visible_elements:
+            if isinstance(element, BackgroundElement):
+                backgrounds.append(element)
+            elif isinstance(element, ForegroundElement):
+                foregrounds.append(element)
+            else:
+                drawables.append(element)
+
+        # 1. Render Background Sub-layer
+        for bg in backgrounds:
+            bg.draw_game_pane(painter=painter)
+
+        # 2. Render Depth-Sorted Drawables Sub-layer
+        # Depth sorting rule (SPEC-SESSION-006):
+        # In inverted Qt canvas space, greater ground_y is lower on screen (closer to foreground).
+        # We sort by ground_y ascending? Wait: back-to-front rendering!
+        # Objects further away (smaller Y) must be drawn first.
+        # Objects closer to the camera (larger Y) must be drawn later on top.
+        # Stable secondary sort: z_index ascending.
+        sorted_drawables = sorted(drawables, key=lambda el: (float(el.ground_y), int(el.z_index)))
+        for drawable in sorted_drawables:
+            drawable.draw_game_pane(painter=painter)
+
+        # 3. Render Foreground Overlay Sub-layer (if active)
+        for fg in foregrounds:
+            fg.draw_game_pane(painter=painter)
 
     def on_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
         """Handles mouse press. Unconditionally returns False (passive)."""

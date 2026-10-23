@@ -1,0 +1,151 @@
+"""Player character preview canvas element."""
+
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QBrush, QColor, QPainter
+
+from pacdesigner.canvaspane.elements.drawable_element import calculate_perspective_scale
+from pacdesigner.canvaspane.events import CanvasMouseEvent
+from pacdesigner.canvaspane.protocols import Drawing
+from pacframework.core.scene.drawings import PerspectiveScalingModel
+
+
+class PlayerCharacterElement:
+    """Canvas element rendering the player character preview at the active spawn position."""
+
+    def __init__(
+        self,
+        *,
+        element_id: str = "player",
+        drawing: Drawing,
+        spawn_point: QPointF | None = None,
+        base_scale: float = 1.0,
+        perspective_scaling: PerspectiveScalingModel | None = None,
+        visible: bool = True,
+    ) -> None:
+        """Initialize PlayerCharacterElement.
+
+        Args:
+            element_id: Unique identifier (defaults to 'player').
+            drawing: Visual Drawing strategy (Frame 0 preview).
+            spawn_point: Active scene spawn position.
+            base_scale: Base scaling multiplier.
+            perspective_scaling: Optional perspective scaling configuration.
+            visible: Whether the preview is visible in GamePane.
+        """
+        self._id: str = element_id
+        self._drawing: Drawing = drawing
+        self._spawn_point: QPointF = spawn_point if spawn_point is not None else QPointF(0.0, 0.0)
+        self._base_scale: float = max(0.01, float(base_scale))
+        self._perspective_scaling: PerspectiveScalingModel | None = perspective_scaling
+        self._visible: bool = visible
+
+    @property
+    def id(self) -> str:
+        """Unique entity identifier."""
+        return self._id
+
+    @property
+    def is_visible_in_game_pane(self) -> bool:
+        """Whether this element is drawn on the GamePane."""
+        return self._visible
+
+    def set_visible_in_game_pane(self, *, visible: bool) -> None:
+        """Sets visibility in GamePane."""
+        self._visible = visible
+
+    @property
+    def is_visible_in_guide_pane(self) -> bool:
+        """Whether this element contributes reference guides when GuidePane is active."""
+        return False
+
+    @property
+    def is_editable(self) -> bool:
+        """Whether this element can receive interactive editing handles when selected."""
+        return False
+
+    @property
+    def spawn_point(self) -> QPointF:
+        """Current active spawn point."""
+        return self._spawn_point
+
+    def set_spawn_point(self, *, spawn_point: QPointF) -> None:
+        """Sets active scene spawn position."""
+        self._spawn_point = spawn_point
+
+    @property
+    def ground_y(self) -> float:
+        """Ground anchor Y coordinate for depth sorting."""
+        return self._spawn_point.y()
+
+    @property
+    def z_index(self) -> int:
+        """Secondary sorting tie-breaker (default player = 100)."""
+        return 100
+
+    @property
+    def drawing(self) -> Drawing:
+        """Attached visual Drawing strategy."""
+        return self._drawing
+
+    @property
+    def effective_scale(self) -> float:
+        """Effective scale multiplier combining base scale and perspective scaling."""
+        return calculate_perspective_scale(
+            ground_y=self.ground_y,
+            base_scale=self._base_scale,
+            perspective=self._perspective_scaling,
+        )
+
+    def draw_game_pane(self, *, painter: QPainter) -> None:
+        """Renders the player character preview sprite with perspective scaling."""
+        if not self._visible:
+            return
+
+        pix = self._drawing.get_pixmap()
+        if pix is None or pix.isNull():
+            return
+
+        scale = self.effective_scale
+        scaled_w = float(pix.width()) * scale
+        scaled_h = float(pix.height()) * scale
+
+        dest_x = self._spawn_point.x() - (scaled_w / 2.0)
+        dest_y = self._spawn_point.y() - scaled_h - (self._drawing.render_y_offset * scale)
+
+        # 1. Render drop shadow at ground anchor if enabled
+        if self._drawing.draw_shadow:
+            painter.save()
+            shadow_w = max(6.0, scaled_w * 0.6)
+            shadow_h = max(3.0, shadow_w * 0.3)
+            shadow_rect = QRectF(
+                self._spawn_point.x() - shadow_w / 2.0,
+                self._spawn_point.y() - shadow_h / 2.0,
+                shadow_w,
+                shadow_h,
+            )
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QBrush(QColor(0, 0, 0, 90)))
+            painter.drawEllipse(shadow_rect)
+            painter.restore()
+
+        # 2. Render player sprite
+        target_rect = QRectF(dest_x, dest_y, scaled_w, scaled_h)
+        painter.drawPixmap(target_rect, pix, QRectF(pix.rect()))
+
+    def draw_guide_pane(self, *, painter: QPainter) -> None:
+        """Explicit no-op for GuidePane."""
+
+    def draw_edit_pane(self, *, painter: QPainter) -> None:
+        """Explicit no-op for EditorPane."""
+
+    def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
+        """Explicit no-op returning False."""
+        return False
+
+    def on_edit_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
+        """Explicit no-op returning False."""
+        return False
+
+    def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
+        """Explicit no-op returning False."""
+        return False

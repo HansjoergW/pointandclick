@@ -3,7 +3,6 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QSplitter, QWidget
 
-from pacdesigner.canvas.scene_canvas_view import SceneCanvasView
 from pacdesigner.hierarchy.scene_tree_view import SceneTreeView
 from pacdesigner.inspector.inspector_panel import InspectorPanel
 
@@ -15,7 +14,7 @@ class LayoutManager:
     def create_central_widget(
         *,
         tree_view: SceneTreeView,
-        canvas_view: SceneCanvasView,
+        canvas_view: QWidget,
         inspector_panel: InspectorPanel,
     ) -> QWidget:
         """Create a 3-panel horizontal splitter containing tree, canvas, and inspector.

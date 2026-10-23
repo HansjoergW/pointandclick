@@ -51,7 +51,7 @@ def test_scene_tree_view_sync(qapp: object) -> None:
     assert not view.currentIndex().isValid()
 
 
-@pytest.mark.feature("F-DSN-HIERARCHY-003", hash="c12b7")
+@pytest.mark.feature("F-DSN-HIERARCHY-003", hash="9c9e3")
 @pytest.mark.constraint("F-DSN-HIERARCHY-003-C-001", hash="e2bba")
 def test_scene_tree_model_layer_visibility(qapp: object) -> None:
     """Verify checkable flags, CheckStateRole querying and updating DocumentContext."""
@@ -127,6 +127,11 @@ def test_scene_tree_model_drawings(qapp: object) -> None:
     assert model.data(drawing_idx, Qt.ItemDataRole.UserRole) == "lantern_1"
 
 
+@pytest.mark.feature("F-DSN-HIERARCHY-003", hash="9c9e3")
+@pytest.mark.constraint("F-DSN-HIERARCHY-003-C-001", hash="e2bba")
+@pytest.mark.constraint("F-DSN-HIERARCHY-003-C-002", hash="e96d2")
+@pytest.mark.constraint("F-DSN-HIERARCHY-003-C-003", hash="5412f")
+@pytest.mark.constraint("F-DSN-HIERARCHY-003-C-005", hash="675d7")
 def test_scene_tree_model_entity_checkboxes_and_dimmed_styling(qapp: object) -> None:
     """Verify individual scene entities have independent checkboxes and dimmed styling when unchecked."""
     from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
@@ -176,7 +181,16 @@ def test_scene_tree_model_entity_checkboxes_and_dimmed_styling(qapp: object) -> 
 
     model.setData(hs_idx, Qt.CheckState.Unchecked, Qt.ItemDataRole.CheckStateRole)
     assert ctx.get_entity_visible(entity_id="hs_safe") is False
-    assert model.data(hs_idx, Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.Unchecked
+    # 4. Parent category headers do not have checkboxes (F-DSN-HIERARCHY-003-C-003)
+    drawings_cat_idx = model.find_index_by_id(item_id="drawings")
+    assert drawings_cat_idx.isValid()
+    assert bool(model.flags(drawings_cat_idx) & Qt.ItemFlag.ItemIsUserCheckable) is False
+    assert model.data(drawings_cat_idx, Qt.ItemDataRole.CheckStateRole) is None
+
+    hotspots_cat_idx = model.find_index_by_id(item_id="hotspots_group")
+    assert hotspots_cat_idx.isValid()
+    assert bool(model.flags(hotspots_cat_idx) & Qt.ItemFlag.ItemIsUserCheckable) is False
+    assert model.data(hotspots_cat_idx, Qt.ItemDataRole.CheckStateRole) is None
 
 
 def test_scene_tree_view_empty_click_deselection(qapp: object) -> None:

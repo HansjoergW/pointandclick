@@ -1,0 +1,115 @@
+"""Static drawing strategy for scenery images with canonical framework math parity."""
+
+from pathlib import Path
+
+from PySide6.QtCore import QRectF
+from PySide6.QtGui import QPixmap
+
+from pacframework.core.navigation.geometry import BoundingBox, Point
+
+
+class StaticDrawing:
+    """Strategy for static image scenery drawings matching framework math."""
+
+    def __init__(
+        self,
+        *,
+        image_path: Path | str | None = None,
+        drawbox: BoundingBox | None = None,
+        draw_shadow: bool = False,
+        render_y_offset: float = 0.0,
+        ground_offset: float = 0.0,
+    ) -> None:
+        """Initialize StaticDrawing.
+
+        Args:
+            image_path: Optional path to the static image asset.
+            drawbox: Optional canonical framework BoundingBox (bottom_left to top_right).
+            draw_shadow: Whether to render ground drop shadow.
+            render_y_offset: Visual vertical elevation offset.
+            ground_offset: Ground offset for anchor positioning.
+        """
+        self._image_path: Path | None = Path(image_path) if image_path is not None else None
+        self._drawbox: BoundingBox | None = drawbox
+        self._draw_shadow: bool = draw_shadow
+        self._render_y_offset: float = float(render_y_offset)
+        self._ground_offset: float = float(ground_offset)
+        self._pixmap_cache: QPixmap | None = None
+
+    @property
+    def draw_shadow(self) -> bool:
+        """Whether a ground drop shadow should be rendered below this drawing."""
+        return self._draw_shadow
+
+    @property
+    def render_y_offset(self) -> float:
+        """Vertical visual elevation offset applied to sprite rendering without altering ground Y."""
+        return self._render_y_offset
+
+    @property
+    def ground_offset(self) -> float:
+        """Ground offset for anchor calculations."""
+        return self._ground_offset
+
+    @property
+    def drawbox(self) -> BoundingBox | None:
+        """Canonical framework bounding box, if configured."""
+        return self._drawbox
+
+    @property
+    def image_path(self) -> Path | None:
+        """Resolved path to the image file, if configured."""
+        return self._image_path
+
+    def compute_ground_position(self) -> Point:
+        """Calculates canonical ground position with framework parity.
+
+        Math parity with pacframework.rendering.drawables.static_image:
+        width = top_right.x - bottom_left.x
+        pos = Point(x = bottom_left.x + width / 2.0, y = bottom_left.y)
+
+        Returns:
+            Computed framework Point in scene coordinates.
+        """
+        if self._drawbox is not None:
+            width = float(self._drawbox.top_right.x - self._drawbox.bottom_left.x)
+            return Point(
+                x=float(self._drawbox.bottom_left.x) + width / 2.0,
+                y=float(self._drawbox.bottom_left.y),
+            )
+        return Point(x=0.0, y=0.0)
+
+    def get_bounding_rect(self) -> QRectF:
+        """Returns visual bounding rectangle in scene coordinates.
+
+        Returns:
+            QRectF matching drawbox bounds if present, or pixmap dimension bounds.
+        """
+        if self._drawbox is not None:
+            x = float(self._drawbox.bottom_left.x)
+            y = float(self._drawbox.bottom_left.y)
+            w = float(self._drawbox.top_right.x - self._drawbox.bottom_left.x)
+            h = float(self._drawbox.top_right.y - self._drawbox.bottom_left.y)
+            return QRectF(x, y, w, h)
+
+        pix = self.get_pixmap()
+        if pix is not None and not pix.isNull():
+            return QRectF(0.0, 0.0, float(pix.width()), float(pix.height()))
+        return QRectF(0.0, 0.0, 0.0, 0.0)
+
+    def get_pixmap(self) -> QPixmap | None:
+        """Returns the loaded QPixmap for this static drawing.
+
+        Returns:
+            Cached QPixmap or None if image path is not provided or file is missing.
+        """
+        if self._pixmap_cache is not None:
+            return self._pixmap_cache
+
+        if self._image_path is not None and self._image_path.is_file():
+            pix = QPixmap(str(self._image_path))
+            if not pix.isNull():
+                self._pixmap_cache = pix
+                return self._pixmap_cache
+
+        return None

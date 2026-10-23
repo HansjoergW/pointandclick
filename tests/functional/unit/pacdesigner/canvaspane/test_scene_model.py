@@ -29,6 +29,14 @@ class MockElement:
     def is_editable(self) -> bool:
         return self._editable
 
+    @property
+    def ground_y(self) -> float:
+        return 0.0
+
+    @property
+    def z_index(self) -> int:
+        return 0
+
     def draw_game_pane(self, *, painter: QPainter) -> None:
         pass
 
