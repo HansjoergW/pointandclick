@@ -149,12 +149,13 @@ Establish the foundational contracts, state model, rendering pipeline, and base 
   - [x] [NEW] `tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py`
   - [x] [NEW] `tests/functional/unit/pacdesigner/canvaspane/panes/test_guide_pane.py`
   - [x] [NEW] `tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane.py`
-  - [ ] [MODIFY] `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
+  - [x] [MODIFY] `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `CanvasMouseEvent`, `protocols.py` (`CanvasPane`, `CanvasElement`, `MovementGizmo`, `PainterLike`), and `CanvasSceneModel`. Created mirrored unit tests under `tests/functional/unit/pacdesigner/canvaspane/`. All targeted tests pass (3 passed) and static pre-flight check passed cleanly.
 - **WP2 Completed:** Implemented `CanvasPaneManager` with deterministic Z-order sorting, bottom-up rendering, and top-down mouse event dispatch short-circuiting. Created mirrored unit tests in `test_pane_manager.py`. All tests pass (3 passed) and static pre-flight check passed cleanly.
 - **WP3 Completed:** Implemented base panes (`GamePane`, `GuidePane`, `EditorPane`) under `src/pacdesigner/canvaspane/panes/`. Created mirrored unit tests under `tests/functional/unit/pacdesigner/canvaspane/panes/`. All targeted tests pass (9 passed total) and pre-flight static check passed cleanly.
+- **WP4 Completed:** Updated specification marker hash for `F-DSN-CANVAS-001` in `test_scene_canvas_view.py` to match `DSN-CANVAS.md`. Targeted tests pass (7 passed).
 
 ---
 
