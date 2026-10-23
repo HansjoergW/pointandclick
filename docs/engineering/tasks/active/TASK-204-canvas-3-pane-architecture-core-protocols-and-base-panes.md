@@ -132,7 +132,7 @@ Establish the foundational contracts, state model, rendering pipeline, and base 
   - [NEW] `src/pacdesigner/canvaspane/events.py`
   - [NEW] `src/pacdesigner/canvaspane/protocols.py`
   - [NEW] `src/pacdesigner/canvaspane/scene_model.py`
-- [ ] **Component: Pane Manager Pipeline**
+- [x] **Component: Pane Manager Pipeline**
   - [NEW] `src/pacdesigner/canvaspane/pane_manager.py`
 - [ ] **Component: Base Panes**
   - [NEW] `src/pacdesigner/canvaspane/panes/__init__.py`
@@ -145,7 +145,7 @@ Establish the foundational contracts, state model, rendering pipeline, and base 
   - [x] [NEW] `tests/functional/unit/pacdesigner/canvaspane/test_events.py`
   - [x] [NEW] `tests/functional/unit/pacdesigner/canvaspane/test_protocols.py`
   - [x] [NEW] `tests/functional/unit/pacdesigner/canvaspane/test_scene_model.py`
-  - [ ] [NEW] `tests/functional/unit/pacdesigner/canvaspane/test_pane_manager.py`
+  - [x] [NEW] `tests/functional/unit/pacdesigner/canvaspane/test_pane_manager.py`
   - [ ] [NEW] `tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py`
   - [ ] [NEW] `tests/functional/unit/pacdesigner/canvaspane/panes/test_guide_pane.py`
   - [ ] [NEW] `tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane.py`
@@ -153,6 +153,7 @@ Establish the foundational contracts, state model, rendering pipeline, and base 
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `CanvasMouseEvent`, `protocols.py` (`CanvasPane`, `CanvasElement`, `MovementGizmo`, `PainterLike`), and `CanvasSceneModel`. Created mirrored unit tests under `tests/functional/unit/pacdesigner/canvaspane/`. All targeted tests pass (3 passed) and static pre-flight check passed cleanly.
+- **WP2 Completed:** Implemented `CanvasPaneManager` with deterministic Z-order sorting, bottom-up rendering, and top-down mouse event dispatch short-circuiting. Created mirrored unit tests in `test_pane_manager.py`. All tests pass (3 passed) and static pre-flight check passed cleanly.
 
 ---
 
