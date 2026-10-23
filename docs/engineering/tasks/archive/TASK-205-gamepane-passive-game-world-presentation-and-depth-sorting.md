@@ -23,7 +23,7 @@ tags: [task, feature_implementation, designer, canvas, panes, game_pane, adr-012
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `e54ce1ed-e877-4e9d-8f9f-7bfccd97eac1`
   - **Implementation Conversation ID:** `7fc2c439-ce8e-46fb-b63a-82a85ef174a7`
-  - **Retrospective Conversation ID:** None
+  - **Retrospective Conversation ID:** `7fc2c439-ce8e-46fb-b63a-82a85ef174a7`
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
     - Preparation Logs: [TASK-205-preparation-logs.zip](./TASK-205-preparation-logs.zip) (Optional)
@@ -266,7 +266,10 @@ Implement Phase 2 of the Autonomous 3-Pane Canvas Architecture defined in [BKL-C
 - 💡 Extensive file inspections (411 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **[LL-IMP-014] Upfront Whitelisting of C++ Qt Binding Methods for Keyword-Only Compliance (CDE-PYT-007):**
+  - Incremented to 3 occurrences (ESCALATE candidate). Native PySide6 C++ binding methods (e.g. `QPainter.fillRect`, `QPainter.translate`) do not accept keyword arguments and trigger AST compliance failures unless pre-registered in `pyproject.toml` under `[tool.compliance.keyword_only_calls.allowed_methods.pyside6_qt]`.
+- **Architectural Decoupling vs. Legacy Canvas Re-analysis:**
+  - When replacing legacy subsystems (such as `SceneCanvasView` / `SceneGraphicsScene`) with a clean new architecture (`CanvasPaneWidget` / `GamePane`), do not spend excessive effort and tool calls (46x view_file) trying to dissect or maintain backwards-compatibility adapters with the old code. Implement the new decoupled widget directly and retire the old visual couplings cleanly.
 
 
 ## V. Post-Implementation & Archiving
