@@ -152,7 +152,7 @@ Implement Phase 2 of the Autonomous 3-Pane Canvas Architecture defined in [BKL-C
   - [NEW] `src/pacdesigner/canvaspane/elements/foreground_element.py`
   - [NEW] `src/pacdesigner/canvaspane/elements/drawable_element.py`
   - [NEW] `src/pacdesigner/canvaspane/elements/player_element.py`
-- [ ] **Component: Scene Projection & GamePane**
+- [x] **Component: Scene Projection & GamePane**
   - [NEW] `src/pacdesigner/canvaspane/projection_builder.py`
   - [MODIFY] `src/pacdesigner/canvaspane/panes/game_pane.py`
 - [ ] **Component: Scene Hierarchy Tree**
@@ -169,8 +169,8 @@ Implement Phase 2 of the Autonomous 3-Pane Canvas Architecture defined in [BKL-C
   - [x] `tests/functional/unit/pacdesigner/canvaspane/elements/test_foreground_element.py`
   - [x] `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py`
   - [x] `tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py`
-  - [ ] `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
-  - [ ] `tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py`
+  - [x] `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
+  - [x] `tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py`
   - [ ] `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`
   - [ ] `tests/functional/unit/pacdesigner/app/test_main_window.py`
   - [ ] `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
@@ -180,6 +180,7 @@ Implement Phase 2 of the Autonomous 3-Pane Canvas Architecture defined in [BKL-C
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `StaticDrawing` (canonical framework math parity with `StaticImageDrawable`, caching, drop shadow & offset properties) and `AnimatedDrawing` (Frame 0 preview extraction from sprite manifest with crop fallback). Targeted unit tests passed (7/7) and `run_qa.py --preflight` passed cleanly (20.66s).
 - **WP2 Completed:** Implemented concrete canvas elements: `BackgroundElement` (dimension bounds, hatched placeholder fallback), `ForegroundElement` (defaults to hidden in GamePane), `DrawableElement` (combines drawing strategy + movement gizmo + drop shadows + perspective scaling calculation), and `PlayerCharacterElement` (preview at spawn point with perspective scaling). Targeted unit tests passed (9/9) and `run_qa.py --preflight` passed cleanly (22.12s).
+- **WP3 Completed:** Implemented back-to-front rendering pipeline in `GamePane` (Background -> Drawables sorted by ground_y ascending -> Foreground overlay) and `SceneProjectionBuilder` (bridges DocumentContext events to CanvasSceneModel projection). Targeted unit tests passed (4/4) and `run_qa.py --preflight` passed cleanly (22.72s).
 
 ---
 

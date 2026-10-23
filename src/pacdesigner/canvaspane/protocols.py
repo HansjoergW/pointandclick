@@ -88,6 +88,16 @@ class CanvasElement(Protocol):
         """Whether this element can receive interactive editing handles when selected."""
         ...
 
+    @property
+    def ground_y(self) -> float:
+        """Ground anchor Y coordinate for depth sorting (default: 0.0)."""
+        ...
+
+    @property
+    def z_index(self) -> int:
+        """Secondary sorting tie-breaker (default: 0)."""
+        ...
+
     def draw_game_pane(self, *, painter: QPainter) -> None:
         """Renders passive in-game representation (sprite, background, foreground)."""
         ...

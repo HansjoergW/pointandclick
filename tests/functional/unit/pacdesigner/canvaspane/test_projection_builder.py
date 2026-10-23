@@ -1,0 +1,115 @@
+"""Tests for SceneProjectionBuilder."""
+
+from pathlib import Path
+
+import pytest
+from PySide6.QtGui import QColor, QImage
+
+from pacdesigner.canvaspane.elements.background_element import BackgroundElement
+from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
+from pacdesigner.canvaspane.elements.foreground_element import ForegroundElement
+from pacdesigner.canvaspane.elements.player_element import PlayerCharacterElement
+from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
+from pacdesigner.canvaspane.scene_model import CanvasSceneModel
+from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.navigation.geometry import BoundingBox, Point, Polygon
+from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
+from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+
+@pytest.fixture
+def sample_scene_with_drawings(tmp_path: Path) -> tuple[DocumentContext, Path]:
+    """Sets up a DocumentContext with background, foreground, static drawing, and player."""
+    bg_path = tmp_path / "bg.png"
+    fg_path = tmp_path / "fg.png"
+    obj_path = tmp_path / "obj.png"
+
+    for p in (bg_path, fg_path, obj_path):
+        img = QImage(100, 100, QImage.Format.Format_ARGB32)
+        img.fill(QColor(100, 100, 100))
+        img.save(str(p))
+
+    drawing_model = StaticImageDrawingModel(
+        id="chair_1",
+        image="obj.png",
+        drawbox=BoundingBox(
+            bottom_left=Point(x=10.0, y=20.0),
+            top_right=Point(x=40.0, y=60.0),
+        ),
+        ground_offset=0,
+    )
+
+    player = PlayerSceneModel(
+        start_point=Point(x=50.0, y=50.0),
+        walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=100, y=0), Point(x=100, y=100)]),
+    )
+
+    scenery = SceneryModel(
+        background_image="bg.png",
+        foreground_image="fg.png",
+        drawings=[drawing_model],
+    )
+
+    scene = SceneModel(
+        id="test_scene",
+        player=player,
+        scenery=scenery,
+        hotspots=[],
+    )
+
+    context = DocumentContext(scene=scene)
+    context.set_project_root(project_root=tmp_path)
+    return context, tmp_path
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_scene_projection_builder_initial_population(
+    qapp: object, sample_scene_with_drawings: tuple[DocumentContext, Path]
+) -> None:
+    """Verifies that SceneProjectionBuilder populates all layers on init."""
+    context, _ = sample_scene_with_drawings
+    scene_model = CanvasSceneModel()
+    _builder = SceneProjectionBuilder(context=context, scene_model=scene_model)
+
+    assert len(scene_model.elements) == 4
+
+    bg = scene_model.get_element(entity_id="background")
+    assert isinstance(bg, BackgroundElement)
+    assert bg.is_visible_in_game_pane is True
+
+    fg = scene_model.get_element(entity_id="foreground")
+    assert isinstance(fg, ForegroundElement)
+    assert fg.is_visible_in_game_pane is False  # FG default: False
+
+    chair = scene_model.get_element(entity_id="chair_1")
+    assert isinstance(chair, DrawableElement)
+    assert chair.is_visible_in_game_pane is True
+    assert chair.ground_y == 20.0
+
+    player = scene_model.get_element(entity_id="player")
+    assert isinstance(player, PlayerCharacterElement)
+    assert player.ground_y == 50.0
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_scene_projection_builder_visibility_synchronization(
+    qapp: object, sample_scene_with_drawings: tuple[DocumentContext, Path]
+) -> None:
+    """Verifies that layer and entity visibility changes sync to canvas elements."""
+    context, _ = sample_scene_with_drawings
+    scene_model = CanvasSceneModel()
+    _builder = SceneProjectionBuilder(context=context, scene_model=scene_model)
+
+    fg = scene_model.get_element(entity_id="foreground")
+    assert fg is not None
+    assert fg.is_visible_in_game_pane is False
+
+    # Toggle foreground layer visible in context
+    context.set_layer_visible(layer="foreground", visible=True)
+    assert fg.is_visible_in_game_pane is True
+
+    # Toggle drawings layer off
+    context.set_layer_visible(layer="drawings", visible=False)
+    chair = scene_model.get_element(entity_id="chair_1")
+    assert chair is not None
+    assert chair.is_visible_in_game_pane is False
