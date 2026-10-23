@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor, QImage
 
 from pacdesigner.canvaspane.drawing.animated_drawing import AnimatedDrawing
@@ -71,3 +72,45 @@ def test_animated_drawing_missing_manifest_returns_none(tmp_path: Path) -> None:
     """Verifies missing manifest file gracefully returns None."""
     drawing = AnimatedDrawing(manifest_path=tmp_path / "nonexistent.json")
     assert drawing.get_pixmap() is None
+    assert drawing.compute_ground_position() == Point(x=0.0, y=0.0)
+    assert drawing.get_bounding_rect() == QRectF(0.0, 0.0, 0.0, 0.0)
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_animated_drawing_properties_and_bounding_rect(qapp: object, dummy_sprite_manifest: Path) -> None:
+    """Verifies property accessors, caching, and bounding rect calculation."""
+    box = BoundingBox(
+        bottom_left=Point(x=10.0, y=20.0),
+        top_right=Point(x=50.0, y=70.0),
+    )
+    drawing = AnimatedDrawing(
+        manifest_path=dummy_sprite_manifest,
+        drawbox=box,
+        draw_shadow=True,
+        render_y_offset=15.0,
+        ground_offset=5.0,
+        frame_index=1,
+    )
+
+    assert drawing.draw_shadow is True
+    assert drawing.render_y_offset == 15.0
+    assert drawing.ground_offset == 5.0
+    assert drawing.drawbox == box
+    assert drawing.manifest_path == dummy_sprite_manifest
+    assert drawing.frame_index == 1
+
+    rect = drawing.get_bounding_rect()
+    assert rect == QRectF(10.0, 20.0, 40.0, 50.0)
+
+    # Calling get_pixmap twice exercises caching
+    pix1 = drawing.get_pixmap()
+    pix2 = drawing.get_pixmap()
+    assert pix1 is pix2
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_animated_drawing_fallback_bounding_rect(qapp: object, dummy_sprite_manifest: Path) -> None:
+    """Verifies bounding rect derives from pixmap when drawbox is None."""
+    drawing = AnimatedDrawing(manifest_path=dummy_sprite_manifest)
+    rect = drawing.get_bounding_rect()
+    assert rect == QRectF(0.0, 0.0, 32.0, 32.0)

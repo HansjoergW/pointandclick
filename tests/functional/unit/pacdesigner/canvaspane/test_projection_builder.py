@@ -113,3 +113,77 @@ def test_scene_projection_builder_visibility_synchronization(
     chair = scene_model.get_element(entity_id="chair_1")
     assert chair is not None
     assert chair.is_visible_in_game_pane is False
+
+    # Toggle background layer off
+    context.set_layer_visible(layer="background", visible=False)
+    bg = scene_model.get_element(entity_id="background")
+    assert bg is not None
+    assert bg.is_visible_in_game_pane is False
+
+    # Toggle individual entity visibility
+    context.set_layer_visible(layer="drawings", visible=True)
+    context.set_entity_visible(entity_id="chair_1", visible=False)
+    assert chair.is_visible_in_game_pane is False
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_scene_projection_builder_animated_sprite_and_drawing_changed(qapp: object, tmp_path: Path) -> None:
+    """Verifies AnimatedSpriteDrawingModel creation and drawing_changed signal handling."""
+    from pacframework.rendering.animation.models import AnimationConfigModel, FrameSizeModel, SpriteManifestModel
+    from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+
+    # Setup manifest and sheet
+    sheet = QImage(32, 32, QImage.Format.Format_ARGB32)
+    sheet.fill(QColor(255, 0, 0))
+    sheet.save(str(tmp_path / "sheet.png"))
+
+    manifest = SpriteManifestModel(
+        sprite_id="anim_npc",
+        image="sheet.png",
+        frame_size=FrameSizeModel(width=32, height=32),
+        animations={"idle": AnimationConfigModel(frames=[0], fps=1.0)},
+    )
+    manifest_path = tmp_path / "anim_npc.json"
+    manifest_path.write_text(manifest.model_dump_json(), encoding="utf-8")
+
+    anim_drawing = AnimatedSpriteDrawingModel(
+        id="npc_1",
+        image="anim_npc.json",
+        drawbox=BoundingBox(bottom_left=Point(x=10, y=10), top_right=Point(x=42, y=42)),
+        movement={"type": "stationary", "position": [10.0, 10.0]},
+        draw_shadow=True,
+        render_y_offset=5.0,
+        ground_offset=0,
+        scale=1.5,
+    )
+
+    player = PlayerSceneModel(
+        start_point=Point(x=0.0, y=0.0),
+        walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=10, y=0), Point(x=10, y=10)]),
+    )
+    scene = SceneModel(
+        id="anim_scene",
+        scenery=SceneryModel(drawings=[anim_drawing]),
+        player=player,
+        hotspots=[],
+    )
+    context = DocumentContext(scene=scene)
+    context.set_project_root(project_root=tmp_path)
+    scene_model = CanvasSceneModel()
+    _builder = SceneProjectionBuilder(context=context, scene_model=scene_model)
+
+    npc_elem = scene_model.get_element(entity_id="npc_1")
+    assert isinstance(npc_elem, DrawableElement)
+    assert npc_elem.base_scale == 1.5
+
+    # Modify drawing and notify
+    anim_drawing.scale = 2.0
+    context.drawing_changed.emit("npc_1")
+    updated_elem = scene_model.get_element(entity_id="npc_1")
+    assert isinstance(updated_elem, DrawableElement)
+    assert updated_elem.base_scale == 2.0
+
+    # Remove drawing and notify
+    context.scene.scenery.drawings.clear()
+    context.drawing_changed.emit("npc_1")
+    assert scene_model.get_element(entity_id="npc_1") is None

@@ -138,6 +138,11 @@ class DrawableElement:
         return self._movement
 
     @property
+    def base_scale(self) -> float:
+        """Base scale multiplier."""
+        return self._base_scale
+
+    @property
     def effective_scale(self) -> float:
         """Effective scale multiplier combining base scale and perspective scaling."""
         return calculate_perspective_scale(

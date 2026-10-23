@@ -1,0 +1,204 @@
+"""CanvasPaneWidget embedding CanvasPaneManager rendering and view navigation."""
+
+from typing import override
+
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QColor, QMouseEvent, QPainter, QPaintEvent, QWheelEvent
+from PySide6.QtWidgets import QWidget
+
+from pacdesigner.canvaspane.events import CanvasMouseEvent
+from pacdesigner.canvaspane.pane_manager import CanvasPaneManager
+from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.navigation.geometry import Point
+
+
+class CanvasPaneWidget(QWidget):
+    """Interactive viewport widget displaying the autonomous 3-pane canvas architecture."""
+
+    ZOOM_FACTOR: float = 1.15
+    MIN_ZOOM: float = 0.2
+    MAX_ZOOM: float = 10.0
+
+    def __init__(
+        self,
+        *,
+        pane_manager: CanvasPaneManager,
+        context: DocumentContext,
+        parent: QWidget | None = None,
+    ) -> None:
+        """Initialize CanvasPaneWidget.
+
+        Args:
+            pane_manager: Coordinator managing active canvas panes.
+            context: Document state manager.
+            parent: Optional parent QWidget.
+        """
+        super().__init__(parent)
+        self._pane_manager: CanvasPaneManager = pane_manager
+        self._context: DocumentContext = context
+
+        self._zoom: float = 1.0
+        self._pan_offset: QPointF = QPointF(0.0, 0.0)
+        self._is_panning: bool = False
+        self._last_pan_pos: QPointF = QPointF()
+
+        self.setMouseTracking(True)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+
+        # Repaint whenever document scene or tree selection updates
+        self._context.scene_loaded.connect(self._on_scene_loaded)
+        self._context.selection_changed.connect(lambda _: self.update())
+        self._context.entity_visibility_changed.connect(lambda _id, _vis: self.update())
+        self._context.layer_visibility_changed.connect(lambda _layer, _vis: self.update())
+
+    @property
+    def pane_manager(self) -> CanvasPaneManager:
+        """Return the managed CanvasPaneManager."""
+        return self._pane_manager
+
+    @property
+    def current_zoom(self) -> float:
+        """Return the current zoom level."""
+        return self._zoom
+
+    def zoom_to_fit(self) -> None:
+        """Fit scene dimensions within viewport."""
+        w, h = self._context.target_dimensions
+        if w <= 0 or h <= 0 or self.width() <= 0 or self.height() <= 0:
+            return
+
+        scale_x = self.width() / w
+        scale_y = self.height() / h
+        self._zoom = max(self.MIN_ZOOM, min(scale_x, scale_y, self.MAX_ZOOM))
+
+        # Center scene inside viewport
+        scene_w_scaled = w * self._zoom
+        scene_h_scaled = h * self._zoom
+        self._pan_offset = QPointF(
+            (self.width() - scene_w_scaled) / 2.0,
+            (self.height() - scene_h_scaled) / 2.0,
+        )
+        self.update()
+
+    def _on_scene_loaded(self) -> None:
+        """Handle scene loaded signal by centering and repainting."""
+        self.zoom_to_fit()
+        self.update()
+
+    def _viewport_to_scene(self, *, pt: QPointF) -> Point:
+        """Convert viewport pixel coordinates to unscaled canvas scene coordinates."""
+        scene_x = (pt.x() - self._pan_offset.x()) / self._zoom
+        scene_y = (pt.y() - self._pan_offset.y()) / self._zoom
+        return Point(x=scene_x, y=scene_y)
+
+    @override
+    def paintEvent(self, event: QPaintEvent) -> None:
+        """Render background canvas canvas and delegate to CanvasPaneManager."""
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
+
+        # Fill background neutral color
+        painter.fillRect(self.rect(), QColor(30, 30, 30))
+
+        target_w, target_h = self._context.target_dimensions
+
+        painter.save()
+        painter.translate(self._pan_offset)
+        painter.scale(self._zoom, self._zoom)
+
+        # Draw scene bounding boundary frame
+        painter.fillRect(QRectF(0.0, 0.0, float(target_w), float(target_h)), QColor(20, 20, 20))
+
+        # Delegate rendering across all active panes bottom-up
+        self._pane_manager.render(painter=painter)
+
+        painter.restore()
+
+    @override
+    def wheelEvent(self, event: QWheelEvent) -> None:
+        """Handle mouse wheel zooming centered on cursor."""
+        angle_delta = event.angleDelta().y()
+        if angle_delta == 0:
+            return
+
+        factor = self.ZOOM_FACTOR if angle_delta > 0 else 1.0 / self.ZOOM_FACTOR
+        new_zoom = max(self.MIN_ZOOM, min(self._zoom * factor, self.MAX_ZOOM))
+
+        if new_zoom != self._zoom:
+            cursor_pos = event.position()
+            # Preserve cursor anchor in scene space
+            self._pan_offset = cursor_pos - (cursor_pos - self._pan_offset) * (new_zoom / self._zoom)
+            self._zoom = new_zoom
+            self.update()
+
+        event.accept()
+
+    @override
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        """Forward mouse press to pane manager or start viewport pan on middle/right button."""
+        if event.button() in (Qt.MouseButton.MiddleButton, Qt.MouseButton.RightButton):
+            self._is_panning = True
+            self._last_pan_pos = event.position()
+            self.setCursor(Qt.CursorShape.ClosedHandCursor)
+            event.accept()
+            return
+
+        scene_pos = self._viewport_to_scene(pt=event.position())
+        canvas_event = CanvasMouseEvent(
+            scene_pos=scene_pos,
+            button=event.button(),
+            modifiers=event.modifiers(),
+        )
+        if self._pane_manager.dispatch_mouse_press(event=canvas_event):
+            self.update()
+            event.accept()
+            return
+
+        super().mousePressEvent(event)
+
+    @override
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        """Handle panning or dispatch mouse move to active panes."""
+        if self._is_panning:
+            delta = event.position() - self._last_pan_pos
+            self._last_pan_pos = event.position()
+            self._pan_offset += delta
+            self.update()
+            event.accept()
+            return
+
+        scene_pos = self._viewport_to_scene(pt=event.position())
+        canvas_event = CanvasMouseEvent(
+            scene_pos=scene_pos,
+            button=event.button(),
+            modifiers=event.modifiers(),
+        )
+        if self._pane_manager.dispatch_mouse_move(event=canvas_event):
+            self.update()
+            event.accept()
+            return
+
+        super().mouseMoveEvent(event)
+
+    @override
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+        """Stop panning or dispatch mouse release to active panes."""
+        if event.button() in (Qt.MouseButton.MiddleButton, Qt.MouseButton.RightButton) and self._is_panning:
+            self._is_panning = False
+            self.setCursor(Qt.CursorShape.ArrowCursor)
+            event.accept()
+            return
+
+        scene_pos = self._viewport_to_scene(pt=event.position())
+        canvas_event = CanvasMouseEvent(
+            scene_pos=scene_pos,
+            button=event.button(),
+            modifiers=event.modifiers(),
+        )
+        if self._pane_manager.dispatch_mouse_release(event=canvas_event):
+            self.update()
+            event.accept()
+            return
+
+        super().mouseReleaseEvent(event)

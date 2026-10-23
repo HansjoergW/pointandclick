@@ -40,8 +40,8 @@ class DesignerAppDriver:
         self._capsys = capsys
 
         self._context: DocumentContext = window._context
-        self._canvas_view: SceneCanvasView = window._canvas_view
-        self._graphics_scene: SceneGraphicsScene = window._graphics_scene
+        self._canvas_view: SceneCanvasView | None = getattr(window, "_canvas_view", None)
+        self._graphics_scene: SceneGraphicsScene | None = getattr(window, "_graphics_scene", None)
 
     @property
     def window(self) -> MainWindow:
@@ -54,12 +54,12 @@ class DesignerAppDriver:
         return self._context
 
     @property
-    def canvas_view(self) -> SceneCanvasView:
+    def canvas_view(self) -> SceneCanvasView | None:
         """Get the SceneCanvasView instance."""
         return self._canvas_view
 
     @property
-    def graphics_scene(self) -> SceneGraphicsScene:
+    def graphics_scene(self) -> SceneGraphicsScene | None:
         """Get the SceneGraphicsScene instance."""
         return self._graphics_scene
 
@@ -88,13 +88,15 @@ class DesignerAppDriver:
 
     def select_tool(self, *, tool_id: str) -> None:
         """Switch active canvas tool (e.g. 'select', 'add_vertex', 'create_hotspot')."""
-        self._canvas_view.tool_manager.set_active_tool(tool_id=tool_id)
+        if self._canvas_view is not None:
+            self._canvas_view.tool_manager.set_active_tool(tool_id=tool_id)
         self._pace(f"Selected canvas tool: '{tool_id}'")
 
     def select_walkbox(self) -> None:
         """Select the walkbox item in the scene and context."""
         self._context.set_selection(item_id="walkbox")
-        self._graphics_scene.sync_selection(item_id="walkbox")
+        if self._graphics_scene is not None:
+            self._graphics_scene.sync_selection(item_id="walkbox")
         self._pace("Selected Walkbox entity")
 
     def select_vertices(self, *, indices: list[int]) -> None:
@@ -103,9 +105,9 @@ class DesignerAppDriver:
         Args:
             indices: List of vertex indices to select.
         """
-        walkbox_item = self._graphics_scene.walkbox_item
-        if walkbox_item is None:
+        if self._graphics_scene is None or self._graphics_scene.walkbox_item is None:
             raise RuntimeError("Cannot select vertices: No WalkboxGraphicsItem in scene.")
+        walkbox_item = self._graphics_scene.walkbox_item
 
         # Clear existing handle selection
         for handle in walkbox_item.handles:
@@ -132,9 +134,9 @@ class DesignerAppDriver:
             delta_dx: Drag delta X in scene coordinates.
             delta_dy: Drag delta Y in scene coordinates.
         """
-        walkbox_item = self._graphics_scene.walkbox_item
-        if walkbox_item is None:
+        if self._graphics_scene is None or self._graphics_scene.walkbox_item is None or self._canvas_view is None:
             raise RuntimeError("Cannot drag: No WalkboxGraphicsItem present.")
+        walkbox_item = self._graphics_scene.walkbox_item
 
         if not (0 <= primary_index < len(walkbox_item.handles)):
             raise IndexError(f"Primary vertex index {primary_index} out of range.")

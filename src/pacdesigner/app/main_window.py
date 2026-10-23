@@ -7,8 +7,7 @@ from PySide6.QtWidgets import QComboBox, QFileDialog, QLabel, QMainWindow, QMess
 
 from pacdesigner.app.layout_manager import LayoutManager
 from pacdesigner.app.preview_actions_coordinator import PreviewActionsCoordinator
-from pacdesigner.canvas.scene_canvas_view import SceneCanvasView
-from pacdesigner.canvas.scene_graphics_scene import SceneGraphicsScene
+from pacdesigner.canvaspane.canvas_pane_widget import CanvasPaneWidget
 from pacdesigner.canvaspane.pane_manager import CanvasPaneManager
 from pacdesigner.canvaspane.panes.game_pane import GamePane
 from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
@@ -41,8 +40,6 @@ class MainWindow(QMainWindow):
 
         # Setup child components
         self._tree_view = SceneTreeView(context=self._context)
-        self._graphics_scene = SceneGraphicsScene(context=self._context)
-        self._canvas_view = SceneCanvasView(scene=self._graphics_scene)
         self._inspector_panel = InspectorPanel(context=self._context)
 
         # Setup 3-Pane Canvas Architecture components (Phase 2 GamePane integration)
@@ -54,6 +51,11 @@ class MainWindow(QMainWindow):
         )
         self._game_pane = GamePane(model=self._canvas_scene_model, active=True)
         self._pane_manager = CanvasPaneManager(panes=[self._game_pane])
+        self._canvas_view = CanvasPaneWidget(
+            pane_manager=self._pane_manager,
+            context=self._context,
+            parent=self,
+        )
 
         central_widget = LayoutManager.create_central_widget(
             tree_view=self._tree_view,
@@ -193,14 +195,9 @@ class MainWindow(QMainWindow):
         toolbar.addAction(self._add_vertex_tool_action)
         toolbar.addAction(self._create_hotspot_tool_action)
 
-        # Sync checked state when tool changes in ToolManager
-        self._canvas_view.tool_manager.tool_changed.connect(
-            lambda tool_id: self._on_active_tool_changed(tool_id=tool_id)
-        )
-
     def _set_active_tool(self, *, tool_id: str) -> None:
-        """Switch active canvas tool via ToolManager."""
-        self._canvas_view.tool_manager.set_active_tool(tool_id=tool_id)
+        """Switch active canvas tool (stub until EditorPane integration in Phase 4)."""
+        self._on_active_tool_changed(tool_id=tool_id)
 
     def _on_active_tool_changed(self, *, tool_id: str) -> None:
         """Synchronize checked states of toolbar/menu actions."""

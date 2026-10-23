@@ -1,0 +1,130 @@
+"""Unit tests for CanvasPaneWidget viewport and interaction."""
+
+import pytest
+from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtGui import QMouseEvent, QWheelEvent
+from PySide6.QtWidgets import QApplication
+
+from pacdesigner.canvaspane.canvas_pane_widget import CanvasPaneWidget
+from pacdesigner.canvaspane.pane_manager import CanvasPaneManager
+from pacdesigner.canvaspane.panes.game_pane import GamePane
+from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
+from pacdesigner.canvaspane.scene_model import CanvasSceneModel
+from pacdesigner.state.document_context import DocumentContext
+
+
+@pytest.mark.feature("F-DSN-CANVAS-008")
+def test_canvas_pane_widget_zoom_and_pan(qapp: object) -> None:
+    """Verify CanvasPaneWidget handles zoom and middle-drag panning cleanly."""
+    ctx = DocumentContext()
+    scene_model = CanvasSceneModel()
+    _ = SceneProjectionBuilder(context=ctx, scene_model=scene_model)
+    game_pane = GamePane(model=scene_model, active=True)
+    pane_manager = CanvasPaneManager(panes=[game_pane])
+
+    widget = CanvasPaneWidget(pane_manager=pane_manager, context=ctx)
+    widget.resize(800, 600)
+    assert widget.pane_manager is pane_manager
+    assert widget.current_zoom == 1.0
+
+    # Test zoom to fit
+    widget.zoom_to_fit()
+    assert widget.current_zoom > 0.0
+
+    # Test wheel zoom in
+    wheel_in = QWheelEvent(
+        QPoint(100, 100),
+        QPoint(100, 100),
+        QPoint(0, 0),
+        QPoint(0, 120),
+        Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier,
+        Qt.ScrollPhase.NoScrollPhase,
+        False,
+    )
+    widget.wheelEvent(wheel_in)
+    zoom_after_in = widget.current_zoom
+
+    # Test wheel zoom out
+    wheel_out = QWheelEvent(
+        QPoint(100, 100),
+        QPoint(100, 100),
+        QPoint(0, 0),
+        QPoint(0, -120),
+        Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier,
+        Qt.ScrollPhase.NoScrollPhase,
+        False,
+    )
+    widget.wheelEvent(wheel_out)
+    assert widget.current_zoom < zoom_after_in
+
+    # Test mouse panning
+    press_mid = QMouseEvent(
+        QMouseEvent.Type.MouseButtonPress,
+        QPoint(100, 100),
+        Qt.MouseButton.MiddleButton,
+        Qt.MouseButton.MiddleButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    widget.mousePressEvent(press_mid)
+    assert widget._is_panning is True
+
+    pan_start = QPointF(widget._pan_offset)
+    move_mid = QMouseEvent(
+        QMouseEvent.Type.MouseMove,
+        QPoint(120, 110),
+        Qt.MouseButton.MiddleButton,
+        Qt.MouseButton.MiddleButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    widget.mouseMoveEvent(move_mid)
+    assert widget._pan_offset == pan_start + QPoint(20, 10)
+
+    release_mid = QMouseEvent(
+        QMouseEvent.Type.MouseButtonRelease,
+        QPoint(120, 110),
+        Qt.MouseButton.MiddleButton,
+        Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    widget.mouseReleaseEvent(release_mid)
+    assert widget._is_panning is False
+
+    # Test left mouse click (dispatch to pane manager)
+    press_left = QMouseEvent(
+        QMouseEvent.Type.MouseButtonPress,
+        QPoint(50, 50),
+        Qt.MouseButton.LeftButton,
+        Qt.MouseButton.LeftButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    widget.mousePressEvent(press_left)
+
+    move_left = QMouseEvent(
+        QMouseEvent.Type.MouseMove,
+        QPoint(55, 55),
+        Qt.MouseButton.NoButton,
+        Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    widget.mouseMoveEvent(move_left)
+
+    release_left = QMouseEvent(
+        QMouseEvent.Type.MouseButtonRelease,
+        QPoint(55, 55),
+        Qt.MouseButton.LeftButton,
+        Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    widget.mouseReleaseEvent(release_left)
+
+    # Context signals trigger update
+    ctx.selection_changed.emit("player")
+    ctx.entity_visibility_changed.emit("player", True)
+    ctx.layer_visibility_changed.emit("foreground", True)
+    ctx.scene_loaded.emit()
+
+    # Trigger repaint event
+    widget.repaint()
+    QApplication.processEvents()

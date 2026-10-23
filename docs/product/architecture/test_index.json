@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-23T12:49:37.387331+00:00",
+  "generated_at": "2026-10-23T17:56:15.165266+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -629,7 +629,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py": {
       "summary": "End-to-End test for walkbox multi-vertex manipulation and undo/redo.",
       "category": "e2e",
-      "hash": "sha256:8ff4e9b270b08f05a9c4215174494d474b4d923e45fd46b3048d19dcc621e48c",
+      "hash": "sha256:11e1c764f3e202b1144b8f04c7e4d6e0f80a228b3e6c89e34e6b8d087a1dba60",
       "compliance_rules": [],
       "test_cases": [
         "test_walkbox_multi_vertex_drag_and_undo"
@@ -708,7 +708,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:62b1d9a25b91f96001462e67c39a8a940e253b7d5bc5868e307c7bf1631be84c",
+      "hash": "sha256:8c71d156eb2ad1a782c29ce2cfbe9c10c410ae87d261f7aeb6730a4b4d8a5d31",
       "compliance_rules": [],
       "test_cases": [
         "test_main_window_initialization",
@@ -900,10 +900,76 @@
         "test_add_vertex_tool_inserts_point_on_walkbox"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py": {
+      "summary": "Tests for AnimatedDrawing strategy.",
+      "category": "unit",
+      "hash": "sha256:4d5fdf5d951977e1e128a53881665a44659b2e22c412c02bfcf79271b4c4c5e8",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_animated_drawing_fallback_bounding_rect",
+        "test_animated_drawing_frame_zero_extraction",
+        "test_animated_drawing_implements_protocol",
+        "test_animated_drawing_missing_manifest_returns_none",
+        "test_animated_drawing_properties_and_bounding_rect"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py": {
+      "summary": "Tests for StaticDrawing strategy.",
+      "category": "unit",
+      "hash": "sha256:224b000c7441578766034cc1d0eddc83bb9f6bc39a67443a4d8caf2ed7ee67b2",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_static_drawing_framework_parity_math",
+        "test_static_drawing_implements_protocol",
+        "test_static_drawing_missing_file_returns_none",
+        "test_static_drawing_pixmap_loading"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/elements/test_background_element.py": {
+      "summary": "Tests for BackgroundElement.",
+      "category": "unit",
+      "hash": "sha256:683f3eaf72369a49481e91e20bd133598afc6e5e3c2d159506e0228f8260ab2e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_background_element_missing_image_placeholder",
+        "test_background_element_protocol",
+        "test_background_element_rendering"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py": {
+      "summary": "Tests for DrawableElement.",
+      "category": "unit",
+      "hash": "sha256:6eaab8d98ef99f7617703da212d4d510e91283a64a7f74309b1df54dd9f52f17",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_drawable_element_properties_and_rendering",
+        "test_perspective_scale_calculation"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/elements/test_foreground_element.py": {
+      "summary": "Tests for ForegroundElement.",
+      "category": "unit",
+      "hash": "sha256:f381070315152ec084d880650f007e95bd1ef1d226e757da2f250b26481ecca5",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_foreground_element_default_state",
+        "test_foreground_element_rendering"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py": {
+      "summary": "Tests for PlayerCharacterElement.",
+      "category": "unit",
+      "hash": "sha256:ebf9ddb7e487a7f6c3c640b12905d5878257eac6c3b86c3bb0c81d10c85e8824",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_player_character_element_protocol",
+        "test_player_character_element_rendering"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane.py": {
       "summary": "Unit tests for EditorPane.",
       "category": "unit",
-      "hash": "sha256:88e9cbe077d9885417a952cdaf70ec69942c471e1dbae9cac8ed1141a9c0fee8",
+      "hash": "sha256:d2696f3d7ea4e8d75ccb63194f6f9bbb4004dc72e68202cb9d7d848d27500987",
       "compliance_rules": [],
       "test_cases": [
         "test_editor_pane_selection_exclusive_lifecycle"
@@ -912,19 +978,29 @@
     "tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py": {
       "summary": "Unit tests for GamePane.",
       "category": "unit",
-      "hash": "sha256:748669c37e1bc8cfe9ca22db013b11ad18b036773e1924e3a574e072c37e46c5",
+      "hash": "sha256:9a054e2536a304e4739048d471faf8e6987f7c3b014b43298143f7091ae7d8b7",
       "compliance_rules": [],
       "test_cases": [
-        "test_game_pane_lifecycle_and_rendering"
+        "test_game_pane_lifecycle_and_rendering",
+        "test_game_pane_sub_layer_pipeline_and_depth_sorting"
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/panes/test_guide_pane.py": {
       "summary": "Unit tests for GuidePane.",
       "category": "unit",
-      "hash": "sha256:d405ca55a78d6d90a0e45dec8e893a7faa2bfc11a15b0a3cf1297a8ee140945e",
+      "hash": "sha256:00e915cb421dbbc65c26fc43dba93e8b0caa583f3493ad68ca022a8023f8a6a1",
       "compliance_rules": [],
       "test_cases": [
         "test_guide_pane_lifecycle_and_rendering"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py": {
+      "summary": "Unit tests for CanvasPaneWidget viewport and interaction.",
+      "category": "unit",
+      "hash": "sha256:d39ee7f1b3e6697e4c42c3738a0513eb956c57c81c187c4ae3f8267f3f873259",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_canvas_pane_widget_zoom_and_pan"
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/test_events.py": {
@@ -947,10 +1023,21 @@
         "test_pane_manager_render_pipeline"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py": {
+      "summary": "Tests for SceneProjectionBuilder.",
+      "category": "unit",
+      "hash": "sha256:b81f89d0b82c94380182c7fbf41fbd92586e035da82ef90a6576aad0315a6ed4",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_scene_projection_builder_animated_sprite_and_drawing_changed",
+        "test_scene_projection_builder_initial_population",
+        "test_scene_projection_builder_visibility_synchronization"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvaspane/test_protocols.py": {
       "summary": "Unit tests for canvaspane protocols.",
       "category": "unit",
-      "hash": "sha256:33fdadc53b6df3b8571a982cedc47bcf6a2dc67a83129a31046708ee155c5e80",
+      "hash": "sha256:e88bc2016af3f9899a89c6eb2667424dd21f75c983635258a70a7ba2047c6ff0",
       "compliance_rules": [],
       "test_cases": [
         "test_protocols_runtime_checkable"
@@ -959,7 +1046,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_scene_model.py": {
       "summary": "Unit tests for CanvasSceneModel container.",
       "category": "unit",
-      "hash": "sha256:87d90679c40876e8815ba98f3e2c9d90063d8997b25ba0370edb40e5c9b8b129",
+      "hash": "sha256:68cca16d5f109081b2dfb579f05a03f8ccaf63a09b27718091fe771c73471a22",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_scene_model_lifecycle"
@@ -1013,7 +1100,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "Unit tests for SceneTreeModel and SceneTreeView.",
       "category": "unit",
-      "hash": "sha256:88a5b283c12cc1963b682df92b964deee31428b99fd876ab48a530d3a7f5b371",
+      "hash": "sha256:e255caf8b1bcfd674a82bcd06239eb8f0ed5b8e17a9b35b0665d38996a25624d",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_model_drawings",
