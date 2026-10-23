@@ -19,8 +19,9 @@ related_specs:
 ## Context
 
 ### Scope & Boundaries
-- **In Scope:** Central QGraphicsView and QGraphicsScene canvas (`SceneCanvasView`), visual drawing manager (`SceneDrawingManager`), coordinate transformation between screen and scene space, canvas zoom/pan interactions, layer display (background, foreground, walkboxes, hotspots, scenery drawables, movement guides), vertex manipulation handles (`VertexHandleItem`), active canvas interaction tools (`SelectTool`, `AddVertexTool`, `HotspotCreationTool`), and multi-mode guide visibility.
+- **In Scope:** Central canvas viewport and 3-pane rendering coordinator (`CanvasPaneManager`, `CanvasPaneView`), coordinate transformation between screen and scene space, canvas zoom/pan navigation, the three autonomous rendering planes (`GamePane`, `GuidePane`, `EditorPane`), unified scene data projection (`CanvasSceneModel`, `CanvasElement`), strategy-composed drawables (`StaticDrawing`, `AnimatedDrawing`), movement trajectory gizmos (`MovementGizmo`), and selection-exclusive direct manipulation.
 - **Out of Scope:** Undo/redo command storage and stack dispatch mechanics (handled by `DSN-COMMAND-UNDO`), standalone property inspection forms (handled by `DSN-INSPECTOR`), scene hierarchy tree display (handled by `DSN-HIERARCHY`), and application window menus/toolbars (handled by `DSN-SHELL`).
+
 
 ### Narrative Story
 > **As a** game designer configuring scene geometry,
@@ -40,9 +41,9 @@ related_specs:
 
 ## Features
 
-### F-DSN-CANVAS-001: Interactive Scene Viewport and Layer Rendering
-- **Status:** DEFINED
-- **Tested:** false
+### F-DSN-CANVAS-001: Interactive Scene Viewport Navigation and Multi-Pane Coordination
+- **Status:** IMPLEMENTED
+- **Tested:** true
 - **Hash:** `8ad2f`
 - **References:** [Ref: Canvas Architecture](#ref-canvas-architecture)
 
@@ -53,7 +54,11 @@ Renders layered graphics items across three autonomous canvas panes including ba
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-CANVAS-001-C-001` | Canvas supports continuous zoom and pan centered on mouse position without vertex handle offset drift. | `IMPLEMENTED` | `true` | `90ac5` |
 | `F-DSN-CANVAS-001-C-002` | Canvas strictly separates rendering into three autonomous planes (GamePane, GuidePane, EditorPane) with internal depth sorting. | `DEFINED` | `false` | `e0fe6` |
-| `F-DSN-CANVAS-001-C-003` | Foreground layer visibility is toggled independently and is disabled by default upon loading any scene. | `DEFINED` | `false` | `04d4c` |
+
+
+
+
+
 
 ### F-DSN-CANVAS-002: Y-Axis Inverted Coordinate Transformation
 - **Status:** IMPLEMENTED
@@ -142,25 +147,59 @@ Dedicated passive guide lines layer and selection-exclusive interactive edit pla
 | `F-DSN-CANVAS-007-C-004` | Direct canvas selection is disabled; entity selection occurs strictly through the Scene Tree Hierarchy view. | `DEFINED` | `false` | `2e077` |
 | `F-DSN-CANVAS-007-C-005` | Turning off the global guide lines toggle preserves interactive handles and trajectory guides for the currently selected entity on the Edit Plane. | `DEFINED` | `false` | `2938a` |
 
+### F-DSN-CANVAS-008: Passive Game World Presentation (GamePane)
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `97298`
+- **References:** [Ref: Canvas Architecture](#ref-canvas-architecture)
+
+Renders a 100% passive, game-accurate visual preview of the scene world (Z=1) consisting of background scenery, depth-sorted scenery and character drawables, player character preview, and an independently toggleable foreground layer, with zero event handling.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-CANVAS-008-C-001` | GamePane renders background, depth-sorted drawables (by ground_y), and foreground back-to-front. | `DEFINED` | `false` | `fb6f9` |
+| `F-DSN-CANVAS-008-C-002` | Foreground layer visibility is toggled independently and is disabled by default upon loading any scene. | `DEFINED` | `false` | `04d4c` |
+| `F-DSN-CANVAS-008-C-003` | Animated sprites on GamePane render initial keyframe (Frame 0) statically at rest. | `DEFINED` | `false` | `a4c2c` |
+| `F-DSN-CANVAS-008-C-004` | Moving objects on GamePane render at initial spawn coordinates without trajectories or gizmos. | `DEFINED` | `false` | `44623` |
+| `F-DSN-CANVAS-008-C-005` | Player character sprite is rendered on GamePane at active spawn point with perspective scaling applied for spatial verification. | `DEFINED` | `false` | `7acd5` |
+| `F-DSN-CANVAS-008-C-006` | Player character position defaults to scene start_point or selected entrance without rendering gizmos on GamePane. | `DEFINED` | `false` | `ac8bd` |
+| `F-DSN-CANVAS-008-C-007` | All drawables and character sprites are rendered applying base scale and perspective scaling if defined. | `DEFINED` | `false` | `19e50` |
+| `F-DSN-CANVAS-008-C-008` | Walkboxes, hotspots, and entrance navigation markers are never drawn on GamePane in any form. | `DEFINED` | `false` | `4770f` |
+| `F-DSN-CANVAS-008-C-009` | GamePane mouse event dispatch returns False for all interactions with zero click interception. | `DEFINED` | `false` | `135d1` |
+| `F-DSN-CANVAS-008-C-010` | Static drawings compute their ground anchor and visual bounding rect using canonical framework calculations. | `DEFINED` | `false` | `ffa04` |
+| `F-DSN-CANVAS-008-C-011` | Entity drop shadows are rendered on GamePane as scaled semi-transparent ellipses at ground anchor coordinates. | `DEFINED` | `false` | `32acd` |
+| `F-DSN-CANVAS-008-C-012` | Aerial entities apply visual altitude offset to sprite elevation while preserving ground_y for depth sorting. | `DEFINED` | `false` | `145c6` |
+| `F-DSN-CANVAS-008-C-013` | Drawings with conditional visibility expressions (visible_if) remain visible by default in the authoring canvas. | `DEFINED` | `false` | `11fa1` |
+
+
+
 ---
 
 ## References
 
 ### Ref: Canvas Architecture
-- Implementation: `src/pacdesigner/canvas/scene_canvas_view.py` and `src/pacdesigner/canvas/scene_drawing_manager.py`.
-- Architectural context: `docs/product/architecture/subsystems/scene_designer.md`.
+- Implementation: `src/pacdesigner/canvaspane/pane_manager.py`, `src/pacdesigner/canvaspane/scene_model.py`, `src/pacdesigner/canvaspane/protocols.py`, and `src/pacdesigner/canvaspane/panes/`.
+- Architectural context: `docs/product/architecture/adr/ADR-012-scene-designer-canvas-3-pane-architecture.md` and `docs/product/architecture/subsystems/scene_designer_canvas.md`.
+- Migration Backlog: `docs/engineering/backlogs/canvas_3_pane_migration_backlog.md`.
 
 ### Ref: Walkbox Manipulation
-- Implementation: `src/pacdesigner/canvas/items/walkbox_item.py` and `src/pacdesigner/canvas/items/vertex_handle_item.py`.
+- Implementation: `src/pacdesigner/canvaspane/elements/walkbox_element.py` and `src/pacdesigner/canvaspane/panes/editor_pane.py`.
+- Specification: `docs/product/specs/dsn/DSN-CANVAS.md`.
 
 ### Ref: Hotspot Manipulation
-- Implementation: `src/pacdesigner/canvas/items/hotspot_item.py` and `src/pacdesigner/canvas/tools/hotspot_creation_tool.py`.
+- Implementation: `src/pacdesigner/canvaspane/elements/hotspot_element.py` and `src/pacdesigner/canvaspane/panes/editor_pane.py`.
+- Specification: `docs/product/specs/dsn/DSN-CANVAS.md`.
 
 ### Ref: Scenery Drawables Architecture
-- Implementation: `src/pacdesigner/canvas/items/drawable_item.py`.
+- Implementation: `src/pacdesigner/canvaspane/elements/drawable_element.py` and `src/pacdesigner/canvaspane/drawing/`.
+- Specification: `docs/product/architecture/subsystems/scene_designer_canvas.md`.
 
 ### Ref: Gizmo Registry Architecture
-- Implementation: `src/pacdesigner/canvas/items/gizmos/registry.py`, `patrol_gizmo.py`, `ellipse_gizmo.py`, and `default_spawn_gizmo.py`.
+- Implementation: `src/pacdesigner/canvaspane/gizmos/` (`patrol_gizmo.py`, `ellipse_gizmo.py`, `stationary_gizmo.py`).
+- Specification: `docs/product/architecture/subsystems/scene_designer_canvas.md`.
 
 ### Ref: Guide Visibility Modes
-- Planning reference: `docs/engineering/tasks/planned/TASK-198-designer-canvas-guide-visibility-and-selection-editing-modes.md` and `notes.txt`.
+- Implementation: `src/pacdesigner/canvaspane/panes/guide_pane.py` and `src/pacdesigner/canvaspane/panes/editor_pane.py`.
+- Architectural context: `docs/product/architecture/adr/ADR-012-scene-designer-canvas-3-pane-architecture.md`.
+
