@@ -16,6 +16,11 @@ def test_main_window_initialization(qapp: object) -> None:
     assert window._tree_view is not None
     assert window._canvas_view is not None
     assert window._inspector_panel is not None
+    assert window._canvas_scene_model is not None
+    assert window._projection_builder is not None
+    assert window._pane_manager is not None
+    assert window._game_pane is not None
+    assert window._pane_manager.get_pane(name="game_pane") is window._game_pane
 
 
 def test_main_window_title_dirty_update(qapp: object) -> None:

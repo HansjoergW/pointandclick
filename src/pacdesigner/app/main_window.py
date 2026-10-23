@@ -9,6 +9,10 @@ from pacdesigner.app.layout_manager import LayoutManager
 from pacdesigner.app.preview_actions_coordinator import PreviewActionsCoordinator
 from pacdesigner.canvas.scene_canvas_view import SceneCanvasView
 from pacdesigner.canvas.scene_graphics_scene import SceneGraphicsScene
+from pacdesigner.canvaspane.pane_manager import CanvasPaneManager
+from pacdesigner.canvaspane.panes.game_pane import GamePane
+from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
+from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.hierarchy.scene_tree_view import SceneTreeView
 from pacdesigner.inspector.inspector_panel import InspectorPanel
 from pacdesigner.state.document_context import DocumentContext
@@ -40,6 +44,16 @@ class MainWindow(QMainWindow):
         self._graphics_scene = SceneGraphicsScene(context=self._context)
         self._canvas_view = SceneCanvasView(scene=self._graphics_scene)
         self._inspector_panel = InspectorPanel(context=self._context)
+
+        # Setup 3-Pane Canvas Architecture components (Phase 2 GamePane integration)
+        self._canvas_scene_model = CanvasSceneModel(parent=self)
+        self._projection_builder = SceneProjectionBuilder(
+            context=self._context,
+            scene_model=self._canvas_scene_model,
+            parent=self,
+        )
+        self._game_pane = GamePane(model=self._canvas_scene_model, active=True)
+        self._pane_manager = CanvasPaneManager(panes=[self._game_pane])
 
         central_widget = LayoutManager.create_central_widget(
             tree_view=self._tree_view,

@@ -61,6 +61,16 @@ class BackgroundElement:
         return False
 
     @property
+    def ground_y(self) -> float:
+        """Ground anchor Y coordinate (default: 0.0)."""
+        return 0.0
+
+    @property
+    def z_index(self) -> int:
+        """Secondary sorting tie-breaker (background = -1000)."""
+        return -1000
+
+    @property
     def width(self) -> float:
         """Scene width in pixels."""
         return self._width

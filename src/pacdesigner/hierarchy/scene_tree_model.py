@@ -223,12 +223,14 @@ class SceneTreeModel(QAbstractItemModel):
         """Get column count."""
         return 1
 
-    TOGGLEABLE_LAYERS: frozenset[str] = frozenset({"background", "foreground", "walkbox", "hotspots_group", "drawings"})
-    NON_CHECKABLE_CATEGORIES: frozenset[str] = frozenset({"scene_root", "scenery", "navigation", "entrances"})
+    TOGGLEABLE_LAYERS: frozenset[str] = frozenset({"background", "foreground", "walkbox"})
+    NON_CHECKABLE_CATEGORIES: frozenset[str] = frozenset(
+        {"scene_root", "scenery", "drawings", "navigation", "entrances", "hotspots_group"}
+    )
 
     @override
     def flags(self, index: QModelIndex | QPersistentModelIndex) -> Qt.ItemFlag:
-        """Return item flags, adding ItemIsUserCheckable for entities and toggleable layers."""
+        """Return item flags, adding ItemIsUserCheckable strictly for concrete leaf entities."""
         default_flags = super().flags(index)
         if not isinstance(index, QModelIndex) or not index.isValid():
             return default_flags
