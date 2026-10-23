@@ -94,5 +94,31 @@ This glossary defines the single source of truth for all domain terms used in pr
 - **Synonyms / Forbidden Terms:** Character Generator, Paperdoll Maker.
 - **Example:** The LPC Sprite Creator generates the final walking sprite sheet for an NPC and writes its manifest.
 
+### Canvas Pane
+- **Definition:** An autonomous rendering and interaction layer within the Scene Designer canvas implementing the `CanvasPane` protocol (`is_active`, `draw()`, `on_mouse_...`).
+- **Synonyms / Forbidden Terms:** Canvas Layer, Overlay Widget, Subview.
+- **Example:** The Scene Designer coordinates three Canvas Panes: GamePane, GuidePane, and EditorPane.
+
+### GamePane
+- **Definition:** The bottom canvas pane (Z=1) rendering a 100% passive, game-accurate visual representation of the game world (background, depth-sorted scenery and character drawables, player character preview, and disabled-by-default foreground). It has 0% interactivity and unconditionally ignores mouse events.
+- **Synonyms / Forbidden Terms:** Background Layer, Game View, Play Layer.
+- **Example:** The lantern art, old man sprite, and background bitmap are drawn on the GamePane.
+
+### GuidePane
+- **Definition:** The middle canvas pane (Z=2) rendering neutral, non-interactive visual reference guides, boundaries, and trajectories for all scene entities (walkbox wireframes, hotspot triggers, obstacle footprints, patrol lines, orbital rings). Toggled globally via the "Show Guides" toolbar action.
+- **Synonyms / Forbidden Terms:** Helper Layer, Wireframe Overlay, Debug Grid.
+- **Example:** Walkbox outlines and waypoint dotted lines are visible on the GuidePane without intercepting clicks.
+
+### EditorPane
+- **Definition:** The top canvas pane (Z=3) hosting interactive manipulation handles and gizmos strictly for the single entity currently selected in the Scene Hierarchy tree. It has exclusive event priority for handle drags and clicks.
+- **Synonyms / Forbidden Terms:** Tool Layer, Interaction Layer, Gizmo Layer.
+- **Example:** Selecting the walkbox in the tree displays solid vertex handles on the EditorPane for dragging.
+
+### Perspective Scaling
+- **Definition:** A rendering calculation that dynamically scales sprites based on their vertical depth (ground Y coordinate) between a near horizon (`y_near`) and far horizon (`y_far`), matching human optical perspective.
+- **Synonyms / Forbidden Terms:** Depth Scaling, Y-Scaling, Distance Shrink.
+- **Example:** The player character sprite on GamePane uses perspective scaling to shrink as it walks towards the top of the street.
+
+
 
 
