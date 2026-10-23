@@ -2,9 +2,28 @@
 
 from typing import Protocol, runtime_checkable
 
-from PySide6.QtGui import QPainter
+from PySide6.QtGui import QPainter, QPixmap
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
+
+
+@runtime_checkable
+class Drawing(Protocol):
+    """Protocol for visual drawing strategies capable of supplying a rendered QPixmap."""
+
+    @property
+    def draw_shadow(self) -> bool:
+        """Whether a ground drop shadow should be rendered below this drawing."""
+        ...
+
+    @property
+    def render_y_offset(self) -> float:
+        """Vertical visual elevation offset applied to sprite rendering without altering ground Y."""
+        ...
+
+    def get_pixmap(self) -> "QPixmap | None":
+        """Returns the resolved visual pixmap for presentation, or None if unavailable."""
+        ...
 
 
 @runtime_checkable

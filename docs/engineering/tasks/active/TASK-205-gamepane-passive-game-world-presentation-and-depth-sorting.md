@@ -2,7 +2,7 @@
 id: TASK-205
 title: "GamePane Passive Game World Presentation and Depth Sorting"
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-205: Implement Phase 2 of the 3-Pane Canvas Architecture: GamePane back-to-front rendering pipeline (Background, Depth-Sorted Drawables, Foreground toggle), Frame 0 sprite preview, player preview with perspective scaling, and framework parity."
 tags: [task, feature_implementation, designer, canvas, panes, game_pane, adr-012, pacdesigner]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, canvas, panes, game_pane, adr-012
 # TASK-205: GamePane Passive Game World Presentation and Depth Sorting
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Backlog: [docs/engineering/backlogs/canvas_3_pane_migration_backlog.md](../../../engineering/backlogs/canvas_3_pane_migration_backlog.md#phase-2-gamepane--passive-game-world-presentation)
@@ -142,7 +142,7 @@ Implement Phase 2 of the Autonomous 3-Pane Canvas Architecture defined in [BKL-C
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Drawing Strategies**
+- [x] **Component: Drawing Strategies**
   - [NEW] `src/pacdesigner/canvaspane/drawing/__init__.py`
   - [NEW] `src/pacdesigner/canvaspane/drawing/static_drawing.py`
   - [NEW] `src/pacdesigner/canvaspane/drawing/animated_drawing.py`
@@ -163,22 +163,22 @@ Implement Phase 2 of the Autonomous 3-Pane Canvas Architecture defined in [BKL-C
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Unit Tests**
-  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py`
-  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py`
-  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/elements/test_background_element.py`
-  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/elements/test_foreground_element.py`
-  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py`
-  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py`
-  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
-  - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py`
-  - [MODIFY] `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`
-  - [MODIFY] `tests/functional/unit/pacdesigner/app/test_main_window.py`
-  - [MODIFY] `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
+  - [x] `tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py`
+  - [x] `tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py`
+  - [ ] `tests/functional/unit/pacdesigner/canvaspane/elements/test_background_element.py`
+  - [ ] `tests/functional/unit/pacdesigner/canvaspane/elements/test_foreground_element.py`
+  - [ ] `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py`
+  - [ ] `tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py`
+  - [ ] `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
+  - [ ] `tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py`
+  - [ ] `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`
+  - [ ] `tests/functional/unit/pacdesigner/app/test_main_window.py`
+  - [ ] `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
 
 
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 Completed:** Implemented `StaticDrawing` (canonical framework math parity with `StaticImageDrawable`, caching, drop shadow & offset properties) and `AnimatedDrawing` (Frame 0 preview extraction from sprite manifest with crop fallback). Targeted unit tests passed (7/7) and `run_qa.py --preflight` passed cleanly (20.66s).
 
 ---
 
