@@ -2,7 +2,7 @@
 id: TASK-207
 title: centralize-scene-object-geometry-and-layout-calculations
 type: task
-status: planned
+status: in_progress
 task_type: REFACTORING
 description: "Task TASK-207: Centralize scene object geometry, drawbox, shadow, and coordinate projection calculations in pacframework.rendering.layout, refactoring runtime renderers and pacdesigner canvas elements to reuse canonical geometry."
 tags: [task, refactoring, pacframework, pacdesigner, layout, rendering, shadows, drawbox, projection, parity]
@@ -11,7 +11,7 @@ tags: [task, refactoring, pacframework, pacdesigner, layout, rendering, shadows,
 # TASK-207: Centralize Scene Object Geometry and Layout Calculations in pacframework
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** IN_PROGRESS
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None (pure refactoring and architectural parity)
