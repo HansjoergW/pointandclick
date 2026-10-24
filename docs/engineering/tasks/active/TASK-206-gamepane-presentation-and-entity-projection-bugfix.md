@@ -172,16 +172,20 @@ Correct multiple visual presentation defects identified on `GamePane` following 
 ### 3. Execution Log / Notes
 - **WP1:** Implemented drawbox scaling on `DrawableElement` (`drawbox_rect`), added LPC spritesheet direct frame extraction in `AnimatedDrawing` (South idle frame at row 10, col 0, 64x64). Added unit tests in `test_static_drawing.py`, `test_animated_drawing.py`, and `test_drawable_element.py`. Committed in `f457dd1`.
 - **WP2:** Converted entity coordinates from bottom-left origin game space to top-left inverted-Y Qt canvas space ($y_{\text{qt}} = \text{scene\_height} - y_{\text{game}}$) in `SceneProjectionBuilder`. Added polymorphic movement spawn resolution (`BaseMovementConfig.get_initial_spawn_position()`) for animated sprites without drawbox. Resolved player preview spritesheet and spawn point. Added unit tests in `test_projection_builder.py`. Committed in `47c30c6`.
-- **WP3:** Verified GamePane depth sorting back-to-front ordering parity ($y_{\text{qt}}$ ascending, $z\_index$ ascending). Renamed branch to `fix/task-206-gamepane-presentation-and-entity-projection` for compliance rule `DOC-TSK-001-C-01`. Synchronized AST code and test indexes. Executed full QA verification suite.
+- **WP3:** Verified GamePane depth sorting back-to-front ordering parity ($y_{\text{qt}}$ ascending, $z\_index$ ascending). Renamed branch to `fix/task-206-gamepane-presentation-and-entity-projection` for compliance rule `DOC-TSK-001-C-01`. Synchronized AST code and test indexes. Executed full QA verification suite. Committed in `101195c`.
+- **WP4 (Bugfix Addendum):**
+  1. Resolved player & entity perspective scaling: decoupled depth sorting ground Y ($y_{\text{qt}}$) from perspective interpolation ground Y (`scene_ground_y`, un-inverted game coordinate Y) in `DrawableElement` and `PlayerCharacterElement`. Now correctly evaluates `perspective_scaling` against game coordinates.
+  2. Resolved aerial entity altitude offset (`Bodenabstand`): passed `model.effective_render_y_offset` in `SceneProjectionBuilder` so movement-defined altitude offsets (e.g. bat ellipse `render_y_offset: 110`) are preserved.
+  3. Added regression tests in `test_projection_builder.py` and `test_player_element.py`.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/` (36 passed)
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/` (37 passed)
 - [x] **Fast Pre-Flight:** `poetry run python run_qa.py --preflight` (Passed)
-- [x] **Full QA Suite:** `poetry run python run_qa.py` (Passed all 14 checks in 117s)
+- [x] **Full QA Suite:** `poetry run python run_qa.py` (Passed all 14 checks in 131s)
 
 ### 2. Compliance Check
 - [x] Layer boundaries are respected (`src/pacdesigner` decoupled from game-specific logic).
@@ -208,9 +212,10 @@ Correct multiple visual presentation defects identified on `GamePane` following 
   [PASS]  Pytest Functional (Demo Game)
   [PASS]  Pytest Compliance (Demo Game)
 ========================================================================
-  All checks passed! (117.27s elapsed)
+  All checks passed! (131.78s elapsed)
 ========================================================================
 ```
+
 
 
 ---

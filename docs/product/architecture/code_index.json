@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-24T04:45:28.426754+00:00",
+  "generated_at": "2026-10-24T05:03:04.739938+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1814,7 +1814,7 @@
     "src/pacdesigner/canvaspane/elements/drawable_element.py": {
       "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:abd8894bb9d4dd25ed32cd2d0127c8acf4ce930d5aead55c7e3435efe2725f35",
+      "hash": "sha256:393584c32fd2f0e033d0a68aa2075dab7b3a8ff715b59deb28cd988fa7fc2acc",
       "symbols": [
         "DrawableElement",
         "calculate_perspective_scale"
@@ -1831,7 +1831,7 @@
     "src/pacdesigner/canvaspane/elements/player_element.py": {
       "summary": "Player character preview canvas element.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:9a13198f7658687b73c5265dcf246b6105db72c8a6dc0506568e06a88af760ba",
+      "hash": "sha256:3e3f1d22e6dcbe85822824af8306478d53b4db3ba188790f9014218a513f1602",
       "symbols": [
         "PlayerCharacterElement"
       ]
@@ -1889,7 +1889,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:9f2f8fe073799513ca8df238c323a1bf9494134dc02e3ea5183d932da45f52d7",
+      "hash": "sha256:9ad8691a83fff0d691c29928f5c17b2d7ea172d077f9b0e341414837f6addd51",
       "symbols": [
         "SceneProjectionBuilder"
       ]

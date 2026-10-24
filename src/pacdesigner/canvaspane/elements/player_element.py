@@ -20,6 +20,7 @@ class PlayerCharacterElement:
         spawn_point: QPointF | None = None,
         base_scale: float = 1.0,
         perspective_scaling: PerspectiveScalingModel | None = None,
+        scene_ground_y: float | None = None,
         visible: bool = True,
     ) -> None:
         """Initialize PlayerCharacterElement.
@@ -30,6 +31,7 @@ class PlayerCharacterElement:
             spawn_point: Active scene spawn position.
             base_scale: Base scaling multiplier.
             perspective_scaling: Optional perspective scaling configuration.
+            scene_ground_y: Optional un-inverted game coordinate Y for perspective scaling.
             visible: Whether the preview is visible in GamePane.
         """
         self._id: str = element_id
@@ -37,6 +39,7 @@ class PlayerCharacterElement:
         self._spawn_point: QPointF = spawn_point if spawn_point is not None else QPointF(0.0, 0.0)
         self._base_scale: float = max(0.01, float(base_scale))
         self._perspective_scaling: PerspectiveScalingModel | None = perspective_scaling
+        self._scene_ground_y: float = float(scene_ground_y) if scene_ground_y is not None else self._spawn_point.y()
         self._visible: bool = visible
 
     @property
@@ -68,9 +71,18 @@ class PlayerCharacterElement:
         """Current active spawn point."""
         return self._spawn_point
 
-    def set_spawn_point(self, *, spawn_point: QPointF) -> None:
-        """Sets active scene spawn position."""
+    def set_spawn_point(self, *, spawn_point: QPointF, scene_ground_y: float | None = None) -> None:
+        """Sets active scene spawn position.
+
+        Args:
+            spawn_point: New spawn point in canvas coordinates.
+            scene_ground_y: Optional un-inverted game coordinate Y. If None, derives from spawn_point.y().
+        """
         self._spawn_point = spawn_point
+        if scene_ground_y is not None:
+            self._scene_ground_y = float(scene_ground_y)
+        else:
+            self._scene_ground_y = spawn_point.y()
 
     @property
     def ground_y(self) -> float:
@@ -88,10 +100,19 @@ class PlayerCharacterElement:
         return self._drawing
 
     @property
+    def scene_ground_y(self) -> float:
+        """Game scene ground Y coordinate (un-inverted) used for perspective scaling."""
+        return self._scene_ground_y
+
+    def set_scene_ground_y(self, *, scene_ground_y: float) -> None:
+        """Sets game scene ground Y coordinate."""
+        self._scene_ground_y = float(scene_ground_y)
+
+    @property
     def effective_scale(self) -> float:
         """Effective scale multiplier combining base scale and perspective scaling."""
         return calculate_perspective_scale(
-            ground_y=self.ground_y,
+            ground_y=self._scene_ground_y,
             base_scale=self._base_scale,
             perspective=self._perspective_scaling,
         )

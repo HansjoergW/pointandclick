@@ -243,7 +243,73 @@ def test_scene_projection_builder_animated_sprite_movement_spawn(qapp: object, t
     elem = scene_model.get_element(entity_id="patrol_1")
     assert isinstance(elem, DrawableElement)
     assert elem.drawbox_rect is None
-    # First waypoint is (150, 100); inverted-Y in 720 canvas gives 720 - 100 = 620
     assert elem.pivot.x() == 150.0
     assert elem.pivot.y() == 620.0
     assert elem.ground_y == 620.0
+    assert elem.scene_ground_y == 100.0
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_scene_projection_builder_movement_effective_render_y_offset(qapp: object, tmp_path: Path) -> None:
+    """Verifies that movement render_y_offset (altitude offset) is passed to animated drawing."""
+    from pacframework.core.scene.drawings import PerspectiveScalingModel
+    from pacframework.rendering.animation.models import AnimationConfigModel, FrameSizeModel, SpriteManifestModel
+    from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+
+    sheet = QImage(32, 32, QImage.Format.Format_ARGB32)
+    sheet.fill(QColor(0, 0, 255))
+    sheet.save(str(tmp_path / "sheet.png"))
+
+    manifest = SpriteManifestModel(
+        sprite_id="bat_sprite",
+        image="sheet.png",
+        frame_size=FrameSizeModel(width=32, height=32),
+        animations={"idle": AnimationConfigModel(frames=[0], fps=1.0)},
+    )
+    manifest_path = tmp_path / "bat_sprite.json"
+    manifest_path.write_text(manifest.model_dump_json(), encoding="utf-8")
+
+    bat_drawing = AnimatedSpriteDrawingModel(
+        id="bat_1",
+        image="bat_sprite.json",
+        scale=0.7,
+        movement={
+            "type": "ellipse",
+            "center": [260.0, 65.0],
+            "radius_x": 70.0,
+            "radius_y": 10.0,
+            "render_y_offset": 110.0,
+        },
+        draw_shadow=False,
+    )
+
+    player = PlayerSceneModel(
+        start_point=Point(x=540.0, y=50.0),
+        walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=10, y=0), Point(x=10, y=10)]),
+        perspective_scaling=PerspectiveScalingModel(
+            y_near=80.0,
+            scale_near=1.5,
+            y_far=110.0,
+            scale_far=0.7,
+        ),
+    )
+    scene = SceneModel(
+        id="bat_scene",
+        scenery=SceneryModel(drawings=[bat_drawing]),
+        player=player,
+        hotspots=[],
+    )
+    context = DocumentContext(scene=scene)
+    context.set_project_root(project_root=tmp_path)
+    scene_model = CanvasSceneModel()
+    _builder = SceneProjectionBuilder(context=context, scene_model=scene_model)
+
+    bat_elem = scene_model.get_element(entity_id="bat_1")
+    assert isinstance(bat_elem, DrawableElement)
+    assert bat_elem.drawing.render_y_offset == 110.0
+
+    player_elem = scene_model.get_element(entity_id="player")
+    assert isinstance(player_elem, PlayerCharacterElement)
+    assert player_elem.scene_ground_y == 50.0
+    # For y=50 clamped to y_near=80, effective_scale should be 1.5 (not clamped to far=0.7!)
+    assert player_elem.effective_scale == 1.5

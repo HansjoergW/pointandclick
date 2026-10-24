@@ -131,10 +131,12 @@ class SceneProjectionBuilder(QObject):
                 max_y = float(drawbox.top_right.y)
                 drawbox_rect = QRectF(min_x, scene_height - max_y, max_x - min_x, max_y - min_y)
                 ground_y = scene_height - min_y
+                scene_ground_y = min_y
                 pivot_x = (min_x + max_x) / 2.0
                 pivot = QPointF(pivot_x, ground_y)
             else:
                 ground_y = 0.0
+                scene_ground_y = 0.0
                 pivot = QPointF(0.0, 0.0)
 
             resolved_img = self._context.resolve_asset_path(relative_path=model.image)
@@ -154,6 +156,7 @@ class SceneProjectionBuilder(QObject):
                 drawbox_rect=drawbox_rect,
                 base_scale=1.0,
                 perspective_scaling=None,
+                scene_ground_y=scene_ground_y,
                 visible=is_visible,
             )
 
@@ -167,15 +170,18 @@ class SceneProjectionBuilder(QObject):
                 max_y = float(drawbox.top_right.y)
                 drawbox_rect = QRectF(min_x, scene_height - max_y, max_x - min_x, max_y - min_y)
                 ground_y = scene_height - min_y
+                scene_ground_y = min_y
                 pivot_x = (min_x + max_x) / 2.0
                 pivot = QPointF(pivot_x, ground_y)
             elif isinstance(model.movement, BaseMovementConfig):
                 spawn = model.movement.get_initial_spawn_position()
                 pivot_x = float(spawn.x)
-                ground_y = scene_height - float(spawn.y)
+                scene_ground_y = float(spawn.y)
+                ground_y = scene_height - scene_ground_y
                 pivot = QPointF(pivot_x, ground_y)
             else:
                 ground_y = 0.0
+                scene_ground_y = 0.0
                 pivot = QPointF(0.0, 0.0)
 
             resolved_manifest = self._context.resolve_asset_path(relative_path=model.image)
@@ -183,7 +189,7 @@ class SceneProjectionBuilder(QObject):
                 manifest_path=resolved_manifest,
                 drawbox=model.drawbox,
                 draw_shadow=model.draw_shadow,
-                render_y_offset=float(model.render_y_offset),
+                render_y_offset=float(model.effective_render_y_offset),
                 ground_offset=float(model.ground_offset),
                 frame_index=0,
             )
@@ -196,6 +202,7 @@ class SceneProjectionBuilder(QObject):
                 drawbox_rect=drawbox_rect,
                 base_scale=float(model.scale),
                 perspective_scaling=model.perspective_scaling,
+                scene_ground_y=scene_ground_y,
                 visible=is_visible,
             )
 
@@ -217,13 +224,15 @@ class SceneProjectionBuilder(QObject):
             manifest_path=player_sheet,
             draw_shadow=True,
         )
-        spawn_point = QPointF(float(player_config.start_point.x), scene_height - float(player_config.start_point.y))
+        scene_start_y = float(player_config.start_point.y)
+        spawn_point = QPointF(float(player_config.start_point.x), scene_height - scene_start_y)
         return PlayerCharacterElement(
             element_id="player",
             drawing=drawing,
             spawn_point=spawn_point,
             base_scale=1.0,
             perspective_scaling=player_config.perspective_scaling,
+            scene_ground_y=scene_start_y,
             visible=True,
         )
 

@@ -42,3 +42,8 @@ saves/
 
 # rope
 .ropeproject
+
+# Scene Designer local state
+.pacdesigner/
+**/.pacdesigner/
+
