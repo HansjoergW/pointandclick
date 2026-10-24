@@ -168,7 +168,7 @@ Renders a 100% passive, game-accurate visual preview of the scene world (Z=1) co
 | `F-DSN-CANVAS-008-C-008` | Walkboxes, hotspots, and entrance navigation markers are never drawn on GamePane in any form. | `DEFINED` | `false` | `4770f` |
 | `F-DSN-CANVAS-008-C-009` | GamePane mouse event dispatch returns False for all interactions with zero click interception. | `DEFINED` | `false` | `135d1` |
 | `F-DSN-CANVAS-008-C-010` | Static drawings compute their ground anchor and visual bounding rect using canonical framework calculations. | `DEFINED` | `false` | `ffa04` |
-| `F-DSN-CANVAS-008-C-011` | Entity drop shadows are rendered on GamePane as scaled semi-transparent ellipses at ground anchor coordinates. | `DEFINED` | `false` | `32acd` |
+| `F-DSN-CANVAS-008-C-011` | Entity drop shadows are omitted on GamePane to maintain a clean, uncluttered authoring preview. | `DEFINED` | `false` | `c965d` |
 | `F-DSN-CANVAS-008-C-012` | Aerial entities apply visual altitude offset to sprite elevation while preserving ground_y for depth sorting. | `DEFINED` | `false` | `145c6` |
 | `F-DSN-CANVAS-008-C-013` | Drawings with conditional visibility expressions (visible_if) remain visible by default in the authoring canvas. | `DEFINED` | `false` | `11fa1` |
 

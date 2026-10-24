@@ -52,23 +52,26 @@ tags: [task, refactoring, pacframework, pacdesigner, layout, rendering, shadows,
 ### 1. Goal
 Visual object placement geometry across the game engine encompasses four primary categories:
 1. **Sprites with Ground Pivot & Elevation** (Animated sprites, Player, NPCs, Flying entities with altitude and ground offset),
-2. **Entity Drop Shadows** (Elliptical ground shadows scaled by collision radius and perspective),
+2. **Entity Drop Shadows** (Runtime-only elliptical ground shadows in Arcade scaled by collision radius and perspective; omitted on `pacdesigner` canvas per `F-DSN-CANVAS-008-C-011` for a clean authoring preview),
 3. **Static Images & Drawbox Objects** (Scenery props positioned by explicit `drawbox` coordinates),
 4. **Full-Frame Canvas Layers** (Background and Foreground scene layers).
 
-Previously, sprite placement and shadows were calculated in Arcade-specific `EntitySpriteRenderer`, drawbox centering was calculated in `StaticImageRenderer`, and `pacdesigner` (`DrawableElement`, `PlayerCharacterElement`, and `ProjectionBuilder`) re-implemented ad-hoc approximations for coordinate inversion, bounding rectangles, and shadows.
-The goal is to centralize all four canonical layout and projection calculations into pure mathematical functions in `pacframework.rendering.layout`, refactoring both runtime renderers and `pacdesigner` elements to consume this shared single source of truth with zero math duplication.
+Previously, sprite placement and shadows were calculated directly in Arcade-specific `EntitySpriteRenderer`, drawbox centering was calculated in `StaticImageRenderer`, and `pacdesigner` (`DrawableElement`, `PlayerCharacterElement`, and `ProjectionBuilder`) re-implemented ad-hoc approximations for coordinate inversion and bounding rectangles while drawing inaccurate ad-hoc shadows.
+The goal is to centralize all canonical layout and projection calculations into pure mathematical functions in `pacframework.rendering.layout`, refactor runtime renderers to use them, remove shadow rendering from designer canvas elements for a clean workspace, and route all editor sprite/drawbox projections strictly through `layout.py`.
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] **Canonical Layout Module:** `pacframework.rendering.layout` exports pure mathematical functions returning `(draw_x, draw_y, draw_w, draw_h)` in standard bottom-left scene coordinates:
   - `calculate_entity_sprite_rect` (sprites with ground pivot, scale, ground offset, and elevation),
   - `calculate_drawbox_rect` (static props with explicit bounding box and ground pivot calculation),
-  - `calculate_entity_shadow_rect` (drop shadow ellipse dimensions centered at ground pivot),
+  - `calculate_entity_shadow_rect` (runtime drop shadow ellipse dimensions centered at ground pivot),
   - `project_bottom_left_to_top_left` (deterministic bottom-left to top-left coordinate projection for tools like Qt).
 - [ ] **Framework Refactoring:** `EntitySpriteRenderer` and `StaticImageRenderer` in `src/pacframework/rendering/` delegate all rectangle, center-point, and shadow calculations to `pacframework.rendering.layout`.
-- [ ] **Designer Parity:** `DrawableElement`, `PlayerCharacterElement`, and `ProjectionBuilder` in `src/pacdesigner/canvaspane/` consume `calculate_entity_sprite_rect`, `calculate_drawbox_rect`, `calculate_entity_shadow_rect`, and `project_bottom_left_to_top_left`.
-- [ ] **Zero Math Duplication:** Neither runtime renderers nor editor canvas elements contain ad-hoc rectangle, shadow, or coordinate inversion formulas.
-- [ ] **Architecture Doc Update:** `docs/product/architecture/renderer_hierarchy.md`, `docs/product/architecture/subsystems/scene_designer_canvas.md`, and `docs/product/architecture/subsystems/drawables_and_rendering.md` document the shared layout geometry contract across all four placement categories.
+- [ ] **Designer Parity & Clean Preview:**
+  - `DrawableElement` and `PlayerCharacterElement` in `src/pacdesigner/canvaspane/elements/` consume `calculate_entity_sprite_rect` and `project_bottom_left_to_top_left`, accurately passing `ground_offset`.
+  - Drop shadow drawing is completely removed from `DrawableElement` and `PlayerCharacterElement` (`F-DSN-CANVAS-008-C-011`).
+  - `ProjectionBuilder` delegates drawbox and canvas coordinate projections strictly to `calculate_drawbox_rect` and `project_bottom_left_to_top_left`.
+- [ ] **Zero Math Duplication:** Neither runtime renderers nor editor canvas elements contain ad-hoc rectangle or coordinate inversion formulas.
+- [ ] **Architecture Doc Update:** `docs/product/architecture/renderer_hierarchy.md`, `docs/product/architecture/subsystems/scene_designer_canvas.md`, and `docs/product/architecture/subsystems/drawables_and_rendering.md` document the shared layout geometry contract and the editor shadow omission policy.
 - [ ] **Guideline Compliance:** Guideline rule `DES-ARC-004` in `docs/engineering/guidelines/architecture/designer_architecture_guideline.md` is strictly enforced.
 - [ ] **Full Quality Gate:** Passes 100% of unit tests and `poetry run python run_qa.py`.
 

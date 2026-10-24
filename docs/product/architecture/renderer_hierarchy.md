@@ -40,9 +40,10 @@ Visual scene presentation across runtime and authoring tools is structured into 
 1. **Sprites with Ground Pivot & Elevation (Animated Sprites, Player, NPCs, Flying Entities):**
    - Positioned via ground pivot `(x, y)`, base dimensions `(frame_w, frame_h)`, effective scale (base $\times$ perspective), `ground_offset` (e.g. feet alignment), and unscaled `render_y_offset` (altitude).
    - Canonical calculation: `calculate_entity_sprite_rect(...) -> (draw_x, draw_y, draw_w, draw_h)`.
-2. **Entity Drop Shadows:**
-   - Elliptical shadow rendered at the entity's ground contact point, dynamically sized by collision/footprint radius and perspective scale factor.
+2. **Entity Drop Shadows (Runtime Arcade Only):**
+   - Elliptical shadow rendered at the entity's ground contact point in the runtime game engine, dynamically sized by collision radius and perspective scale factor.
    - Canonical calculation: `calculate_entity_shadow_rect(...) -> (draw_x, draw_y, draw_w, draw_h)`.
+   - *Editor Policy:* To keep the authoring canvas clean and focused on scene layout, entity drop shadows are omitted on the `pacdesigner` `GamePane` (`F-DSN-CANVAS-008-C-011`).
 3. **Static Images & Drawbox Objects (Scenery Objects, Static Props):**
    - Positioned via explicit scene bounding boxes (`drawbox` with `bottom_left` and `top_right` coordinates).
    - Canonical calculation: `calculate_drawbox_rect(...) -> (draw_x, draw_y, draw_w, draw_h)` with canonical ground pivot `(cx, bottom_left.y)`.

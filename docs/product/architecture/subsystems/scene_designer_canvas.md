@@ -477,12 +477,11 @@ This architecture realizes and satisfies the existing contract specifications un
   - `F-DSN-CANVAS-008`: Dedicated passive game world presentation on `GamePane` (Background $\to$ Depth-Sorted Drawables $\to$ Foreground).
   - `F-DSN-CANVAS-008-C-002`: Foreground layer disabled by default on scene load.
   - `F-DSN-CANVAS-008-C-007`: Universal base scaling and dynamic perspective scaling.
-  - `F-DSN-CANVAS-008-C-009`: **Framework Layout Calculation Reuse (Single Source of Truth):** All canvas visual elements (`DrawableElement`, `PlayerCharacterElement`, `BackgroundElement`, `ForegroundElement`, and `ProjectionBuilder`) delegate bounding boxes, ground pivots, and canvas projections directly to `pacframework.rendering.layout` across all four visual placement categories:
+  - `F-DSN-CANVAS-008-C-009`: **Framework Layout Calculation Reuse (Single Source of Truth):** All canvas visual elements (`DrawableElement`, `PlayerCharacterElement`, `BackgroundElement`, `ForegroundElement`, and `ProjectionBuilder`) delegate bounding boxes, ground pivots, and canvas projections directly to `pacframework.rendering.layout` across all visual placement categories:
     1. Sprites with ground pivot and elevation (`calculate_entity_sprite_rect`),
-    2. Drop shadows (`calculate_entity_shadow_rect`),
-    3. Static images and drawbox objects (`calculate_drawbox_rect`),
-    4. Full-frame background/foreground canvas layers (`0, 0, scene_width, scene_height`),
-    projected deterministically via `project_bottom_left_to_top_left`. Ad-hoc spatial positioning arithmetic in `pacdesigner` is strictly prohibited.
+    2. Static images and drawbox objects (`calculate_drawbox_rect`),
+    3. Full-frame background/foreground canvas layers (`0, 0, scene_width, scene_height`),
+    projected deterministically via `project_bottom_left_to_top_left`. In accordance with `F-DSN-CANVAS-008-C-011`, entity drop shadows are strictly omitted on `GamePane` to maintain a clean authoring preview (no shadow math needed in designer). Ad-hoc spatial positioning arithmetic in `pacdesigner` is strictly prohibited.
   - `F-DSN-CANVAS-007-C-002`: Passive guide lines layer with zero mouse hit-testing.
   - `F-DSN-CANVAS-007-C-003`: Interactive manipulation handles hosted exclusively on `EditorPane` strictly for the single entity currently selected in the hierarchy tree.
   - `F-DSN-CANVAS-007-C-004`: Direct canvas selection disabled; entity selection occurs strictly through the Scene Tree Hierarchy view.
