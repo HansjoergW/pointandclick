@@ -25,9 +25,22 @@ Inneffiziente Compliance Tests
   Eigentlich sollte die Fehlermeldung klare Anweisung geben, damit das nicht notwendig ist.
   
 Gibt es die Möglickeit standard lese zugriff auf files im src Folder zu sperren? 
-so dass der agent immer über das tooling muss?
-oder über hook, der sofort zuschlägt, wenn dateien aus src/test gelesen werden?
+  so dass der agent immer über das tooling muss?
+  oder über hook, der sofort zuschlägt, wenn dateien aus src/test gelesen werden?
 
+  Answer to your question in notes.txt ("Gibt es die Möglichkeit Standard-Lesezugriff auf files im src Folder zu sperren?"):
+
+  Yes! In Antigravity, we can configure a pre-tool hook (in .gemini/config/hooks.json or .agents/hooks.json) that intercepts view_file calls.
+  If the target file matches src/**/*.py or tests/**/*.py and exceeds 200 lines (or belongs to source), the hook can immediately reject the call with an error instructing the agent to use inspect_ast.py instead. This completely prevents unnecessary full-file reads and token overflow.
+
+designer_architeture_guideline.md folgt nicht den normalen kOnventionen für guidelines: checks sind nicht explizit als einzelne
+prüfpare checks mit id definiert. -> doc wurde angepasst, aber alles sind "AGENT" checks, nichts was direkt automatisiert getestet werden kan
+
+Für Task 207
+- Vielleicht benötigen wir hier noch ein konkretes ARchitekturkonzept, wie das gemacht werden soll.
+  etwas, dass auch überprüfbar ist. So nachdem Motto: alle Berechnungen, wo was gezeichnet wird, muss
+  über Lokig im Framework kommen. Das DesignerModell sollte eigentlich nur sicherstellen, dass "Bild" x in BoundingBx y gezeichnet werden muss
+  -> Egal ob Background oder sonst etwas.
 
 
 Sonst:

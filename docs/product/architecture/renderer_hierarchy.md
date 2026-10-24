@@ -11,24 +11,50 @@ tags: [architecture, subsystem, renderer, hierarchy]
 
 ## 1. Overview & Core Architectural Layers
 
-In `pacframework`, visual scene objects and interactive elements follow a clean 4-tier separation of concerns:
+In `pacframework`, visual scene objects and interactive elements follow a clean multi-tier separation of concerns, anchored by a platform-agnostic **Layout & Geometry** calculation layer:
 
 ```mermaid
 graph TD
     JSON["Scene JSON Configuration"] -->|"Pydantic Deserialization"| Model["<b>1. Model (Data / Config)</b><br/><code>DrawingBaseModel</code>, <code>*DrawingModel</code><br/><i>Stateless data schema & validation</i>"]
     Model -->|"Factory / Instantiation"| Drawable["<b>3. Drawable (Adapter / Orchestrator)</b><br/><code>Drawable</code>, <code>BaseDrawable</code><br/><i>Holds textures, links Entity & Model, implements draw() & update()</i>"]
     Drawable -->|"Instantiates & Registers"| Entity["<b>2. Entity (Pure Logic & Kinematics)</b><br/><code>Entity</code>, <code>MovingEntity</code>, <code>PlayerCharacterEntity</code><br/><i>Coordinates (x,y), speed, waypoints, ground pivot (No Arcade/UI dependencies)</i>"]
-    Drawable -->|"Calls with textures & positions"| Renderer["<b>4. Renderer (Stateless Drawing Engine)</b><br/><code>EntitySpriteRenderer</code>, <code>StaticImageRenderer</code><br/><i>Direct Arcade draw calls, GPU batching, shadow rendering</i>"]
+    Entity & Model -->|"Spatial inputs (x, y, scale, offsets)"| Layout["<b>Core: Layout Geometry (Pure Math)</b><br/><code>pacframework.rendering.layout</code><br/><i>Canonical bounding boxes & shadows in game space (Pure Python)</i>"]
+    Layout -->|"Kanonische Bounding Boxes (min_x, min_y, w, h)"| Renderer["<b>4. Runtime Renderer (Arcade Engine)</b><br/><code>EntitySpriteRenderer</code>, <code>StaticImageRenderer</code><br/><i>Direct Arcade draw calls, GPU batching, shadow rendering</i>"]
+    Layout -->|"Kanonische Bounding Boxes (min_x, min_y, w, h)"| EditorTooling["<b>External Tooling (e.g. pacdesigner)</b><br/><code>DrawableElement</code>, <code>PlayerCharacterElement</code><br/><i>Inverted-Y Qt projection & QPainter draw calls</i>"]
 ```
 
 ### Roles & Interplay
 
-| Layer | Responsibility | Typical Classes | Dependencies |
+| Layer | Responsibility | Typical Classes / Modules | Dependencies |
 |---|---|---|---|
 | **1. Model** (Data / Config) | Defines and validates deserialized JSON data from scene files (paths, offsets, speeds, polygon bounds). Stateless, pure data container. | `StaticImageDrawingModel`, `AnimatedSpriteDrawingModel`, `MovingImageDrawingModel`, `DrawingBaseModel` | Pydantic (`BaseModel`) |
 | **2. Entity** (State & Kinematics) | Manages game-state coordinates `(x, y)`, scale, velocity, waypoints, direction angles, and ground pivot for depth sorting. Completely headless & testable without a window/GPU. | `Entity`, `StaticSceneryEntity`, `MovingEntity`, `PlayerCharacterEntity` | Pure Python, `geometry.py`, movement controllers |
+| **Layout** (Pure Geometry Math) | Computes canonical bounding boxes, shadow dimensions, and coordinate projections. Single source of geometric truth shared by runtime and tools. | `calculate_entity_sprite_rect`, `calculate_drawbox_rect`, `calculate_entity_shadow_rect`, `project_bottom_left_to_top_left` in `pacframework.rendering.layout` | Pure Python (no Arcade, no Qt) |
 | **3. Drawable** (Adapter & Lifecycle) | Ties Model and Entity together. Holds visual resources (Arcade textures, animators), controls update tick lifecycle, exposes `get_ground_pivot()` for Z-sorting, and delegates drawing. | `PlayerDrawable`, `StaticImageDrawable`, `AnimatedSpriteDrawable`, `MovingImageDrawable` | `BaseDrawable`, `arcade.Texture`, Entity, Model |
 | **4. Renderer** (Stateless Drawing) | Performs the actual drawing operations (OpenGL / Arcade draw calls). Stateless helper/utility classes taking texture, scale, rotation, and screen coordinates. | `EntitySpriteRenderer`, `StaticImageRenderer` | `arcade`, `arcade.draw_lrbt_rectangle_textured` |
+
+### Zero-Divergence Invariant & The 4 Visual Placement Categories
+
+Visual scene presentation across runtime and authoring tools is structured into **four canonical visual placement categories**, all governed strictly by `pacframework.rendering.layout`:
+
+1. **Sprites with Ground Pivot & Elevation (Animated Sprites, Player, NPCs, Flying Entities):**
+   - Positioned via ground pivot `(x, y)`, base dimensions `(frame_w, frame_h)`, effective scale (base $\times$ perspective), `ground_offset` (e.g. feet alignment), and unscaled `render_y_offset` (altitude).
+   - Canonical calculation: `calculate_entity_sprite_rect(...) -> (draw_x, draw_y, draw_w, draw_h)`.
+2. **Entity Drop Shadows:**
+   - Elliptical shadow rendered at the entity's ground contact point, dynamically sized by collision/footprint radius and perspective scale factor.
+   - Canonical calculation: `calculate_entity_shadow_rect(...) -> (draw_x, draw_y, draw_w, draw_h)`.
+3. **Static Images & Drawbox Objects (Scenery Objects, Static Props):**
+   - Positioned via explicit scene bounding boxes (`drawbox` with `bottom_left` and `top_right` coordinates).
+   - Canonical calculation: `calculate_drawbox_rect(...) -> (draw_x, draw_y, draw_w, draw_h)` with canonical ground pivot `(cx, bottom_left.y)`.
+4. **Full-Frame Scene Canvas Layers (Background & Foreground):**
+   - Full-bleed scene dimensions spanning `(0, 0, scene_width, scene_height)`.
+
+#### Deterministic Projection Rule (Game Space to Top-Left Canvas)
+External tools (such as `pacdesigner` using PySide6/Qt) must never guess, re-implement, or approximate layout math. Any bottom-left game space rectangle `(x, y, w, h)` is deterministically projected into top-left canvas space using the canonical helper:
+$$\text{project\_bottom\_left\_to\_top\_left}(x, y, w, h, scene\_height) \longrightarrow (\text{canvas\_x}, \text{canvas\_y}, w, h)$$
+where:
+$$\text{canvas\_x} = x$$
+$$\text{canvas\_y} = scene\_height - (y + h)$$
 
 ### Typical Flow & Lifecycle
 1. **Loading:** `SceneSection` loads JSON data into **Models** via the `drawable_registry`.

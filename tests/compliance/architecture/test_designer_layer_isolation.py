@@ -26,7 +26,7 @@ def _find_designer_import_violations(py_file: Path) -> list[str]:
     return violations
 
 
-@pytest.mark.compliance("DES-ARC-001")
+@pytest.mark.compliance("DES-ARC-001-C-02")
 def test_pacframework_never_imports_pacdesigner() -> None:
     """Verify that no file in src/pacframework or demo_game imports pacdesigner."""
     root = REPO_ROOT

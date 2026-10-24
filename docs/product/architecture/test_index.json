@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-24T05:03:05.781788+00:00",
+  "generated_at": "2026-10-24T10:01:32.897287+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -17,9 +17,9 @@
     "tests/compliance/architecture/test_designer_layer_isolation.py": {
       "summary": "Compliance test ensuring pacframework and demo_game never import from pacdesigner.",
       "category": "compliance",
-      "hash": "sha256:3cf32b8671df76f72cc85d760eb4172b5978862903ae0156f15a3772598171c2",
+      "hash": "sha256:1995ebc51a06e3c3c3308b4a931a1b93cc0cdde3eb1bdbe2a11747bf6629f495",
       "compliance_rules": [
-        "DES-ARC-001"
+        "DES-ARC-001-C-02"
       ],
       "test_cases": [
         "test_pacframework_never_imports_pacdesigner"

@@ -86,4 +86,24 @@ class CustomEffectDrawable(BaseDrawable):
 | **Rendering** | `rendering/drawables/moving_image.py` | `MovingImageDrawingModel`, `MovingImageDrawable` | Moving standalone sprites (e.g. ships, floating clouds). |
 | **Rendering** | `rendering/static_image_renderer.py` | `StaticImageRenderer` | Executes low-level texture draw calls in Arcade. |
 | **Rendering** | `rendering/entity_sprite_renderer.py` | `EntitySpriteRenderer` | Executes optimized sprite draw calls with perspective scaling. |
+| **Rendering** | `rendering/layout.py` | `calculate_entity_sprite_rect`, `calculate_drawbox_rect`, `calculate_entity_shadow_rect`, `project_bottom_left_to_top_left` | Pure mathematical functions computing canonical bounding boxes, shadow geometry, and canvas projections. |
 | **Debug** | `debug/entity_bounds_overlay.py` | `EntityBoundsDebugOverlay` | Renders bounding boxes, pivots, and entity footprints. |
+
+---
+
+## 4. Canonical Layout Geometry & Tooling Parity
+
+To prevent visual drift between the runtime engine (Arcade) and authoring tools (such as `pacdesigner` using PySide6/Qt), all spatial bounding box calculations across all four visual placement categories are factored out into pure, platform-agnostic mathematical functions in `pacframework.rendering.layout`:
+
+1. **Sprites with Ground Pivot & Elevation:**
+   - `calculate_entity_sprite_rect(*, x, y, frame_width, frame_height, scale, ground_offset=0.0, render_y_offset=0.0)` $\to$ `(min_x, min_y, width, height)` in bottom-left game space, factoring in ground offset and unscaled altitude offsets.
+2. **Entity Drop Shadows:**
+   - `calculate_entity_shadow_rect(*, x, y, radius, scale_factor=1.0)` $\to$ `(min_x, min_y, width, height)` in bottom-left game space for the drop-shadow ellipse.
+3. **Static Images & Drawbox Objects:**
+   - `calculate_drawbox_rect(*, bottom_left_x, bottom_left_y, top_right_x, top_right_y)` $\to$ `(min_x, min_y, width, height)` and canonical ground pivot `(pivot_x, pivot_y)`.
+4. **Deterministic Top-Left Projection:**
+   - `project_bottom_left_to_top_left(*, x, y, width, height, scene_height)` $\to$ `(canvas_x, canvas_y, width, height)` mapping canonical game rectangles into top-left canvas space (`canvas_y = scene_height - (y + height)`).
+5. **Full-Frame Scene Canvas Layers:**
+   - Full scene extent `(0.0, 0.0, scene_width, scene_height)`.
+
+Both `EntitySpriteRenderer` / `StaticImageRenderer` (Arcade) and `pacdesigner` canvas elements (`DrawableElement`, `PlayerCharacterElement`) must consume these canonical layout functions as the single source of truth.
