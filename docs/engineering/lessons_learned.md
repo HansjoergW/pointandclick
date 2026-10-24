@@ -280,7 +280,7 @@ last_audited_task: TASK-207
 
 ### LL-IMP-015: Pure Layout Geometry Extraction for UI and Editor Parity
 
-- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-207
+- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-207
 - **Tasks:** TASK-206, TASK-207
 - **Summary:** When implementing visual scene tools (such as Scene Designer or editors), developers or agents tend to re-implement or approximate sprite bounding boxes, vertical offsets (`ground_offset`, `render_y_offset`), or drop shadow dimensions in editor/canvas code. This causes subtle visual divergence (e.g. altitude offsets scaled incorrectly, character feet floating above shadows) and high inspection thrashing.
 - **Actionable Rule:** Never approximate or duplicate visual entity placement geometry in editor presenter code. Extract canonical, pure mathematical layout functions into `pacframework` (e.g. `pacframework.rendering.layout`) returning bottom-left game rectangles, and transform them deterministically into Qt canvas space ($y_{\text{qt}} = \text{scene\_height} - (y + h)$) in editor components.
