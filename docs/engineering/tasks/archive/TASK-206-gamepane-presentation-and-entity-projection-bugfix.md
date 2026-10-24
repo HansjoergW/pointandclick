@@ -2,7 +2,7 @@
 id: TASK-206
 title: "GamePane Presentation and Entity Projection Bugfix"
 type: task
-status: in_progress
+status: COMPLETED
 task_type: BUG_FIX
 description: "Task TASK-206: Fix visual defects on GamePane (Z=1): scale static images inside drawbox bounds, invert Y coordinates against scene height for stationary and moving entities, support LPC spritesheets in AnimatedDrawing, resolve player preview sprite, and ensure depth-sorting back-to-front rendering."
 tags: [task, bug_fix, designer, canvas, game_pane, projection, lpc, pacdesigner]
@@ -11,7 +11,7 @@ tags: [task, bug_fix, designer, canvas, game_pane, projection, lpc, pacdesigner]
 # TASK-206: GamePane Presentation and Entity Projection Bugfix
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:**
   - Bug Report: User visual audit following TASK-205 with reference screenshot:
@@ -223,21 +223,48 @@ Correct multiple visual presentation defects identified on `GamePane` following 
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [To be populated]
-- **Tool Distribution:** [To be populated]
-- **Code Churn:** [To be populated]
+- **User Turns / Agent Steps:** 11 user turns / 511 agent steps
+- **Phases (Tools & Turns):** Prep: 165 tools (5 user turns) | Impl: 324 tools (6 user turns)
+- **Orientation Overhead:** Impl Orient: 13 calls (before first code edit) | Prep Orient: 165 calls
+- **Total Tool Invocations:** 489
+- **Top Tools:** `view_file`: 247 (50.5%), `run_command`: 167 (34.2%), `replace_file_content`: 27 (5.5%), `list_dir`: 16 (3.3%), `schedule`: 15 (3.1%)
+- **Code Churn:** +877 / -572 lines (Net: +305, Total: 1449 across 13 files)
+- **Read-to-Write Ratio:** 8.10 | **AST-to-View Ratio:** 0.30 | **Targeted Inspection Ratio:** 0.30
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots (>=4 views):**
+  - `drawable_element.py` (39 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py`
+  - `projection_builder.py` (29 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection_builder.py`
+  - `player_element.py` (21 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/player_element.py`
+  - `animated_drawing.py` (9 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/drawing/animated_drawing.py`
+  - `static_drawing.py` (7 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/drawing/static_drawing.py`
+  - `game_pane.py` (7 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/panes/game_pane.py`
+  - `DSN-CANVAS.md` (7 views): `c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md`
+  - `protocols.py` (7 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/protocols.py`
+  - `background_element.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/background_element.py`
+  - `test_projection_builder.py` (6 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- `LL-IMP-008`: Inverted Coordinate Mapping and Mock Scene Heights in Qt Canvas Tests.
+- 💡 Frequent file inspection (39x on 'drawable_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (29x on 'projection_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (21x on 'player_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (9x on 'animated_drawing.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (7x on 'static_drawing.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (7x on 'game_pane.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (7x on 'DSN-CANVAS.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (7x on 'protocols.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'background_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'test_projection_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (31 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (247 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-206-logs.zip` and place it in the same directory.
