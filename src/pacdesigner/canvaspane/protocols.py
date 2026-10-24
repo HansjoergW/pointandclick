@@ -21,6 +21,11 @@ class Drawing(Protocol):
         """Vertical visual elevation offset applied to sprite rendering without altering ground Y."""
         ...
 
+    @property
+    def drawbox(self) -> object | None:
+        """Optional canonical framework BoundingBox if drawing is constrained to a drawbox."""
+        ...
+
     def get_pixmap(self) -> "QPixmap | None":
         """Returns the resolved visual pixmap for presentation, or None if unavailable."""
         ...

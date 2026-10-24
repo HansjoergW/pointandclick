@@ -107,32 +107,39 @@ class AnimatedDrawing:
             return QRectF(0.0, 0.0, float(pix.width()), float(pix.height()))
         return QRectF(0.0, 0.0, 0.0, 0.0)
 
-    def get_pixmap(self) -> QPixmap | None:
-        """Resolves manifest, extracts spritesheet, and returns cropped frame pixmap.
+    def _resolve_candidate_path(self, *, path: Path) -> Path | None:
+        """Resolves manifest or direct file, checking alternate extensions if necessary."""
+        if path.is_file():
+            return path
+        for ext in (".yaml", ".yml", ".json"):
+            candidate = path.with_suffix(ext)
+            if candidate.is_file():
+                return candidate
+        return None
 
-        Returns:
-            Extracted frame QPixmap or None if manifest or image is unresolvable.
-        """
-        if self._resolved:
-            return self._frame_cache
-
-        self._resolved = True
-        if self._manifest_path is None:
+    def _extract_from_png(self, *, path: Path) -> QPixmap | None:
+        """Extracts LPC South idle keyframe (64x64 at row 10, col 0) from direct PNG spritesheet."""
+        sheet_pixmap = QPixmap(str(path))
+        if sheet_pixmap.isNull():
+            logger.warning("AnimatedDrawing: Failed to load spritesheet PNG: %s", path)
             return None
 
-        # Resolve manifest file path (supporting alternate extensions)
-        path = self._manifest_path
-        if not path.is_file():
-            for ext in (".yaml", ".yml", ".json"):
-                candidate = path.with_suffix(ext)
-                if candidate.is_file():
-                    path = candidate
-                    break
+        frame_w = 64
+        frame_h = 64
+        lpc_row = 10
+        lpc_col = 0
+        if sheet_pixmap.width() >= (lpc_col + 1) * frame_w and sheet_pixmap.height() >= (lpc_row + 1) * frame_h:
+            crop_rect = QRect(lpc_col * frame_w, lpc_row * frame_h, frame_w, frame_h)
+        else:
+            crop_w = min(frame_w, sheet_pixmap.width())
+            crop_h = min(frame_h, sheet_pixmap.height())
+            crop_rect = QRect(0, 0, crop_w, crop_h)
 
-        if not path.is_file():
-            logger.warning("AnimatedDrawing: Manifest file not found: %s", self._manifest_path)
-            return None
+        cropped = sheet_pixmap.copy(crop_rect)
+        return cropped if not cropped.isNull() else None
 
+    def _extract_from_manifest(self, *, path: Path) -> QPixmap | None:
+        """Parses sprite manifest and extracts requested frame."""
         try:
             raw_data = load_data_file(path=path)
             manifest = SpriteManifestModel.model_validate(raw_data)
@@ -150,17 +157,37 @@ class AnimatedDrawing:
             sheet_w = sheet_pixmap.width()
             cols = max(1, sheet_w // frame_w)
 
-            # Determine frame coordinate (col, row)
             col = self._frame_index % cols
             row = self._frame_index // cols
             crop_rect = QRect(col * frame_w, row * frame_h, frame_w, frame_h)
 
             cropped = sheet_pixmap.copy(crop_rect)
-            if not cropped.isNull():
-                self._frame_cache = cropped
-                return self._frame_cache
+            return cropped if not cropped.isNull() else None
         except Exception:
             logger.exception("AnimatedDrawing: Failed to extract frame 0 from manifest: %s", path)
             return None
 
-        return None
+    def get_pixmap(self) -> QPixmap | None:
+        """Resolves manifest, extracts spritesheet, and returns cropped frame pixmap.
+
+        Returns:
+            Extracted frame QPixmap or None if manifest or image is unresolvable.
+        """
+        if self._resolved:
+            return self._frame_cache
+
+        self._resolved = True
+        if self._manifest_path is None:
+            return None
+
+        resolved_path = self._resolve_candidate_path(path=self._manifest_path)
+        if resolved_path is None:
+            logger.warning("AnimatedDrawing: Manifest or sprite file not found: %s", self._manifest_path)
+            return None
+
+        if resolved_path.suffix.lower() == ".png":
+            self._frame_cache = self._extract_from_png(path=resolved_path)
+        else:
+            self._frame_cache = self._extract_from_manifest(path=resolved_path)
+
+        return self._frame_cache
