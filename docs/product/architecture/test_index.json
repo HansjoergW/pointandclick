@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-24T10:26:54.026245+00:00",
+  "generated_at": "2026-10-24T10:38:14.038504+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -941,10 +941,11 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py": {
       "summary": "Tests for DrawableElement.",
       "category": "unit",
-      "hash": "sha256:89de5c600cc5d05ec647511239712bfe1ed911caac2ecc28a5a699ba81b5d738",
+      "hash": "sha256:d963404113675c553c77b2b0327af7b4dcd60bdd827b528e20ea821292a230d8",
       "compliance_rules": [],
       "test_cases": [
         "test_drawable_element_drawbox_rect_rendering",
+        "test_drawable_element_layout_delegation",
         "test_drawable_element_properties_and_rendering",
         "test_perspective_scale_calculation"
       ]
@@ -962,9 +963,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py": {
       "summary": "Tests for PlayerCharacterElement.",
       "category": "unit",
-      "hash": "sha256:ebf9ddb7e487a7f6c3c640b12905d5878257eac6c3b86c3bb0c81d10c85e8824",
+      "hash": "sha256:82794d4d15c193adfc7247f5cf98d1b56b88239fd2ab51577ac362798ee77261",
       "compliance_rules": [],
       "test_cases": [
+        "test_player_character_element_layout_delegation",
         "test_player_character_element_protocol",
         "test_player_character_element_rendering"
       ]

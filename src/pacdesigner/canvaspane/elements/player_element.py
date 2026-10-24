@@ -1,12 +1,13 @@
 """Player character preview canvas element."""
 
-from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QPainter
+from PySide6.QtCore import QPointF, QRectF
+from PySide6.QtGui import QPainter
 
 from pacdesigner.canvaspane.elements.drawable_element import calculate_perspective_scale
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.protocols import Drawing
 from pacframework.core.scene.drawings import PerspectiveScalingModel
+from pacframework.rendering.layout import calculate_entity_sprite_rect, project_bottom_left_to_top_left
 
 
 class PlayerCharacterElement:
@@ -118,7 +119,7 @@ class PlayerCharacterElement:
         )
 
     def draw_game_pane(self, *, painter: QPainter) -> None:
-        """Renders the player character preview sprite with perspective scaling."""
+        """Renders the player character preview sprite with perspective scaling (drop shadows omitted in designer)."""
         if not self._visible:
             return
 
@@ -127,30 +128,24 @@ class PlayerCharacterElement:
             return
 
         scale = self.effective_scale
-        scaled_w = float(pix.width()) * scale
-        scaled_h = float(pix.height()) * scale
-
-        dest_x = self._spawn_point.x() - (scaled_w / 2.0)
-        dest_y = self._spawn_point.y() - scaled_h - (self._drawing.render_y_offset * scale)
-
-        # 1. Render drop shadow at ground anchor if enabled
-        if self._drawing.draw_shadow:
-            painter.save()
-            shadow_w = max(6.0, scaled_w * 0.6)
-            shadow_h = max(3.0, shadow_w * 0.3)
-            shadow_rect = QRectF(
-                self._spawn_point.x() - shadow_w / 2.0,
-                self._spawn_point.y() - shadow_h / 2.0,
-                shadow_w,
-                shadow_h,
-            )
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QBrush(QColor(0, 0, 0, 90)))
-            painter.drawEllipse(shadow_rect)
-            painter.restore()
-
-        # 2. Render player sprite
-        target_rect = QRectF(dest_x, dest_y, scaled_w, scaled_h)
+        draw_x, draw_y, scaled_w, scaled_h = calculate_entity_sprite_rect(
+            x=self._spawn_point.x(),
+            y=self._scene_ground_y,
+            frame_width=float(pix.width()),
+            frame_height=float(pix.height()),
+            scale=scale,
+            ground_offset=self._drawing.ground_offset,
+            render_y_offset=self._drawing.render_y_offset,
+        )
+        scene_height = self._spawn_point.y() + self._scene_ground_y
+        tl_x, tl_y, w, h = project_bottom_left_to_top_left(
+            x=draw_x,
+            y=draw_y,
+            width=scaled_w,
+            height=scaled_h,
+            scene_height=scene_height,
+        )
+        target_rect = QRectF(tl_x, tl_y, w, h)
         painter.drawPixmap(target_rect, pix, QRectF(pix.rect()))
 
     def draw_guide_pane(self, *, painter: QPainter) -> None:
