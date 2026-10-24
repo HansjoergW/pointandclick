@@ -84,11 +84,14 @@ def test_scene_projection_builder_initial_population(
     chair = scene_model.get_element(entity_id="chair_1")
     assert isinstance(chair, DrawableElement)
     assert chair.is_visible_in_game_pane is True
-    assert chair.ground_y == 20.0
+    # Canvas uses inverted-Y coordinates: scene_height (720 default) - ground_y (20) = 700
+    assert chair.ground_y == 700.0
 
     player = scene_model.get_element(entity_id="player")
     assert isinstance(player, PlayerCharacterElement)
-    assert player.ground_y == 50.0
+    # Canvas uses inverted-Y coordinates: scene_height (720 default) - start_y (50) = 670
+    assert player.ground_y == 670.0
+
 
 
 @pytest.mark.trace("F-DSN-CANVAS-008")
@@ -187,3 +190,62 @@ def test_scene_projection_builder_animated_sprite_and_drawing_changed(qapp: obje
     context.scene.scenery.drawings.clear()
     context.drawing_changed.emit("npc_1")
     assert scene_model.get_element(entity_id="npc_1") is None
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_scene_projection_builder_animated_sprite_movement_spawn(qapp: object, tmp_path: Path) -> None:
+    """Verifies animated sprite without drawbox uses movement spawn position with inverted-Y."""
+    from pacframework.rendering.animation.models import AnimationConfigModel, FrameSizeModel, SpriteManifestModel
+    from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+
+    sheet = QImage(32, 32, QImage.Format.Format_ARGB32)
+    sheet.fill(QColor(0, 255, 0))
+    sheet.save(str(tmp_path / "sheet.png"))
+
+    manifest = SpriteManifestModel(
+        sprite_id="patrol_npc",
+        image="sheet.png",
+        frame_size=FrameSizeModel(width=32, height=32),
+        animations={"idle": AnimationConfigModel(frames=[0], fps=1.0)},
+    )
+    manifest_path = tmp_path / "patrol_npc.json"
+    manifest_path.write_text(manifest.model_dump_json(), encoding="utf-8")
+
+    # Animated sprite with patrol movement and no drawbox
+    anim_drawing = AnimatedSpriteDrawingModel(
+        id="patrol_1",
+        image="patrol_npc.json",
+        drawbox=None,
+        movement={
+            "type": "patrol",
+            "waypoints": [[150.0, 100.0], [250.0, 100.0]],
+            "initial_direction": "east",
+        },
+        draw_shadow=True,
+        scale=1.0,
+    )
+
+    player = PlayerSceneModel(
+        start_point=Point(x=0.0, y=0.0),
+        walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=10, y=0), Point(x=10, y=10)]),
+    )
+    scene = SceneModel(
+        id="patrol_scene",
+        scenery=SceneryModel(drawings=[anim_drawing]),
+        player=player,
+        hotspots=[],
+    )
+
+    context = DocumentContext(scene=scene)
+    context.set_project_root(project_root=tmp_path)
+    scene_model = CanvasSceneModel()
+    _builder = SceneProjectionBuilder(context=context, scene_model=scene_model)
+
+    elem = scene_model.get_element(entity_id="patrol_1")
+    assert isinstance(elem, DrawableElement)
+    assert elem.drawbox_rect is None
+    # First waypoint is (150, 100); inverted-Y in 720 canvas gives 720 - 100 = 620
+    assert elem.pivot.x() == 150.0
+    assert elem.pivot.y() == 620.0
+    assert elem.ground_y == 620.0
+
