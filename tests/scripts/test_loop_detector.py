@@ -186,3 +186,25 @@ def test_loop_detector_live_cli_tier_if_available() -> None:
     # In environments with agy installed, verify that the CLI binary is runnable
     res = subprocess.run([agy_bin, "--version"], capture_output=True, text=True, check=False)
     assert res.returncode == 0
+
+
+def test_loop_detector_markdown_and_task_files_exempt_from_file_thrashing(tmp_path: Path) -> None:
+    """Verify that viewing different slices of markdown/task documents > 6 times does not trigger thrashing."""
+    hist_file = tmp_path / "task_hist.json"
+    task_file = "docs/engineering/tasks/active/TASK-207-centralize-scene-object-geometry.md"
+
+    # View 8 different slices of the task document
+    for i in range(8):
+        call = {
+            "conversationId": "test_task_md",
+            "toolCall": {
+                "name": "view_file",
+                "args": {
+                    "AbsolutePath": task_file,
+                    "StartLine": i * 10 + 1,
+                    "EndLine": (i + 1) * 10,
+                },
+            },
+        }
+        res = evaluate_tool_call(payload=call, history_file=hist_file, threshold=3)
+        assert res["decision"] == "allow", f"Failed at slice {i}: {res.get('reason')}"

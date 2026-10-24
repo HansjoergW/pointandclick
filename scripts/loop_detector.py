@@ -82,6 +82,12 @@ def _extract_target_key(*, tool_name: str, args: dict[str, Any]) -> str:
     return tool_name
 
 
+def _is_exempt_from_file_thrashing(target_path: str) -> bool:
+    """Check if the target path is a markdown document or task/spec scratchpad exempt from file thrashing limit."""
+    norm = target_path.replace("\\", "/").lower()
+    return norm.endswith(".md") or norm.endswith(".txt") or "/docs/" in norm
+
+
 def evaluate_tool_call(
     *,
     payload: dict[str, Any],
@@ -155,18 +161,28 @@ def evaluate_tool_call(
     # Check file/resource thrashing in recent window without edits
     recent_target_views = sum(1 for prev in history if prev.get("target") == current_target)
 
-    # Trigger if exact slice is called threshold times OR same file viewed >= (threshold * 2) times without edits
+    raw_target_path = str(args.get("AbsolutePath", ""))
+    is_exempt_thrashing = (tool_name == "view_file") and _is_exempt_from_file_thrashing(raw_target_path)
+
+    # Trigger if exact slice is called threshold times OR non-exempt file viewed >= (threshold * 2) times without edits
     trigger_exact = consecutive_exact >= (threshold - 1)
-    trigger_file_thrashing = (tool_name == "view_file") and (recent_target_views >= (threshold * 2))
+    trigger_file_thrashing = (
+        (tool_name == "view_file")
+        and not is_exempt_thrashing
+        and (recent_target_views >= (threshold * 2))
+    )
 
     if trigger_exact or trigger_file_thrashing:
-        target_info = args.get("AbsolutePath", args.get("CommandLine", "target"))
+        target_info = str(args.get("AbsolutePath", args.get("CommandLine", "target")))
         count = (consecutive_exact + 1) if trigger_exact else (recent_target_views + 1)
+        if target_info.endswith(".md") or target_info.endswith(".txt"):
+            hint = "Please proceed with editing the document, update requirements/tasks, or consult the user."
+        else:
+            hint = "Please use targeted AST tools (inspect_ast.py), apply code edits, or request user feedback."
         reason = (
             f"[LOOP_PREVENTION_HOOK]: You have executed '{tool_name}' on '{target_info}' "
             f"{count} times without intervening code modifications. "
-            "Execution is blocked to prevent runaway loops. "
-            "Please use targeted AST tools (inspect_ast.py), apply code edits, or request user feedback."
+            f"Execution is blocked to prevent runaway loops. {hint}"
         )
         return {"decision": "deny", "reason": reason}
 
