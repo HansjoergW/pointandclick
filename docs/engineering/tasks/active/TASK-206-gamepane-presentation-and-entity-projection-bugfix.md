@@ -2,7 +2,7 @@
 id: TASK-206
 title: "GamePane Presentation and Entity Projection Bugfix"
 type: task
-status: under_review
+status: in_progress
 task_type: BUG_FIX
 description: "Task TASK-206: Fix visual defects on GamePane (Z=1): scale static images inside drawbox bounds, invert Y coordinates against scene height for stationary and moving entities, support LPC spritesheets in AnimatedDrawing, resolve player preview sprite, and ensure depth-sorting back-to-front rendering."
 tags: [task, bug_fix, designer, canvas, game_pane, projection, lpc, pacdesigner]
@@ -11,7 +11,7 @@ tags: [task, bug_fix, designer, canvas, game_pane, projection, lpc, pacdesigner]
 # TASK-206: GamePane Presentation and Entity Projection Bugfix
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:**
   - Bug Report: User visual audit following TASK-205 with reference screenshot:
@@ -21,7 +21,7 @@ tags: [task, bug_fix, designer, canvas, game_pane, projection, lpc, pacdesigner]
   - Active Guidelines: [docs/engineering/guidelines/](../../../engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `4cd82709-c1d0-4ed8-b867-8f11d62b1677`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `4cd82709-c1d0-4ed8-b867-8f11d62b1677`
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -150,47 +150,68 @@ Correct multiple visual presentation defects identified on `GamePane` following 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: CanvasPane Drawing & Elements**
+- [x] **Component: CanvasPane Drawing & Elements**
+  - [MODIFY] `src/pacdesigner/canvaspane/protocols.py`
   - [MODIFY] `src/pacdesigner/canvaspane/drawing/static_drawing.py`
   - [MODIFY] `src/pacdesigner/canvaspane/drawing/animated_drawing.py`
   - [MODIFY] `src/pacdesigner/canvaspane/elements/drawable_element.py`
   - [MODIFY] `src/pacdesigner/canvaspane/elements/player_element.py`
-- [ ] **Component: CanvasPane Projection & GamePane**
+- [x] **Component: CanvasPane Projection & GamePane**
   - [MODIFY] `src/pacdesigner/canvaspane/projection_builder.py`
   - [MODIFY] `src/pacdesigner/canvaspane/panes/game_pane.py`
 
 #### Test Code Changes
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py`
-  - [MODIFY] `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
-  - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py`
 
 ### 3. Execution Log / Notes
-None yet.
+- **WP1:** Implemented drawbox scaling on `DrawableElement` (`drawbox_rect`), added LPC spritesheet direct frame extraction in `AnimatedDrawing` (South idle frame at row 10, col 0, 64x64). Added unit tests in `test_static_drawing.py`, `test_animated_drawing.py`, and `test_drawable_element.py`. Committed in `f457dd1`.
+- **WP2:** Converted entity coordinates from bottom-left origin game space to top-left inverted-Y Qt canvas space ($y_{\text{qt}} = \text{scene\_height} - y_{\text{game}}$) in `SceneProjectionBuilder`. Added polymorphic movement spawn resolution (`BaseMovementConfig.get_initial_spawn_position()`) for animated sprites without drawbox. Resolved player preview spritesheet and spawn point. Added unit tests in `test_projection_builder.py`. Committed in `47c30c6`.
+- **WP3:** Verified GamePane depth sorting back-to-front ordering parity ($y_{\text{qt}}$ ascending, $z\_index$ ascending). Renamed branch to `fix/task-206-gamepane-presentation-and-entity-projection` for compliance rule `DOC-TSK-001-C-01`. Synchronized AST code and test indexes. Executed full QA verification suite.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/`
-- [ ] **Fast Pre-Flight:** `poetry run python run_qa.py --preflight`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/` (36 passed)
+- [x] **Fast Pre-Flight:** `poetry run python run_qa.py --preflight` (Passed)
+- [x] **Full QA Suite:** `poetry run python run_qa.py` (Passed all 14 checks in 117s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected (`src/pacdesigner` decoupled from game-specific logic).
-- [ ] Test coverage meets the framework threshold requirements (>90%).
-- [ ] All modules remain strictly under the 400 LOC ceiling (`CDE-PYT-018` / `CDE-TST-011`).
+- [x] Layer boundaries are respected (`src/pacdesigner` decoupled from game-specific logic).
+- [x] Test coverage meets the framework threshold requirements (>90%).
+- [x] All modules remain strictly under the 400 LOC ceiling (`CDE-PYT-018` / `CDE-TST-011`).
 
 ### 3. Test & Verification Output
-```bash
-# Output of successful QA runs will be placed here
 ```
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed! (117.27s elapsed)
+========================================================================
+```
+
 
 ---
 

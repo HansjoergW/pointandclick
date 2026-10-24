@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-23T17:56:15.165266+00:00",
+  "generated_at": "2026-10-24T04:46:20.878829+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -903,12 +903,13 @@
     "tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py": {
       "summary": "Tests for AnimatedDrawing strategy.",
       "category": "unit",
-      "hash": "sha256:4d5fdf5d951977e1e128a53881665a44659b2e22c412c02bfcf79271b4c4c5e8",
+      "hash": "sha256:e61450b8602f700a2fa9169ea3650df4a0ce77b0dbd5ea26777f191dc91b0461",
       "compliance_rules": [],
       "test_cases": [
         "test_animated_drawing_fallback_bounding_rect",
         "test_animated_drawing_frame_zero_extraction",
         "test_animated_drawing_implements_protocol",
+        "test_animated_drawing_lpc_sheet_extraction",
         "test_animated_drawing_missing_manifest_returns_none",
         "test_animated_drawing_properties_and_bounding_rect"
       ]
@@ -916,9 +917,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py": {
       "summary": "Tests for StaticDrawing strategy.",
       "category": "unit",
-      "hash": "sha256:224b000c7441578766034cc1d0eddc83bb9f6bc39a67443a4d8caf2ed7ee67b2",
+      "hash": "sha256:3f23ed88726328ae1afd895aaccf8058e2d560336f02ff3a8999b5e443a70aa9",
       "compliance_rules": [],
       "test_cases": [
+        "test_static_drawing_drawbox_property",
         "test_static_drawing_framework_parity_math",
         "test_static_drawing_implements_protocol",
         "test_static_drawing_missing_file_returns_none",
@@ -939,9 +941,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py": {
       "summary": "Tests for DrawableElement.",
       "category": "unit",
-      "hash": "sha256:6eaab8d98ef99f7617703da212d4d510e91283a64a7f74309b1df54dd9f52f17",
+      "hash": "sha256:89de5c600cc5d05ec647511239712bfe1ed911caac2ecc28a5a699ba81b5d738",
       "compliance_rules": [],
       "test_cases": [
+        "test_drawable_element_drawbox_rect_rendering",
         "test_drawable_element_properties_and_rendering",
         "test_perspective_scale_calculation"
       ]
@@ -1026,10 +1029,11 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py": {
       "summary": "Tests for SceneProjectionBuilder.",
       "category": "unit",
-      "hash": "sha256:b81f89d0b82c94380182c7fbf41fbd92586e035da82ef90a6576aad0315a6ed4",
+      "hash": "sha256:ea07afff811fee126bc8704e6552d20cc7ce0279018058db07b0b73bd63b1bf5",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_projection_builder_animated_sprite_and_drawing_changed",
+        "test_scene_projection_builder_animated_sprite_movement_spawn",
         "test_scene_projection_builder_initial_population",
         "test_scene_projection_builder_visibility_synchronization"
       ]

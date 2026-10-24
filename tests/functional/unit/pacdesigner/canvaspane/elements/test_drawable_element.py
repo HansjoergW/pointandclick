@@ -127,4 +127,3 @@ def test_drawable_element_drawbox_rect_rendering(qapp: object, sample_sprite_fil
     painter = QPainter(target_img)
     element.draw_game_pane(painter=painter)
     painter.end()
-

@@ -93,7 +93,6 @@ def test_scene_projection_builder_initial_population(
     assert player.ground_y == 670.0
 
 
-
 @pytest.mark.trace("F-DSN-CANVAS-008")
 def test_scene_projection_builder_visibility_synchronization(
     qapp: object, sample_scene_with_drawings: tuple[DocumentContext, Path]
@@ -248,4 +247,3 @@ def test_scene_projection_builder_animated_sprite_movement_spawn(qapp: object, t
     assert elem.pivot.x() == 150.0
     assert elem.pivot.y() == 620.0
     assert elem.ground_y == 620.0
-
