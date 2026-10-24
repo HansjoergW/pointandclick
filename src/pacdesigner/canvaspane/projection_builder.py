@@ -16,6 +16,7 @@ from pacframework.core.navigation.controllers.base import BaseMovementConfig
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+from pacframework.rendering.layout import calculate_drawbox_rect, project_bottom_left_to_top_left
 
 logger = logging.getLogger(__name__)
 
@@ -125,14 +126,22 @@ class SceneProjectionBuilder(QObject):
             drawbox = model.drawbox
             drawbox_rect: QRectF | None = None
             if drawbox is not None:
-                min_x = float(drawbox.bottom_left.x)
-                min_y = float(drawbox.bottom_left.y)
-                max_x = float(drawbox.top_right.x)
-                max_y = float(drawbox.top_right.y)
-                drawbox_rect = QRectF(min_x, scene_height - max_y, max_x - min_x, max_y - min_y)
-                ground_y = scene_height - min_y
-                scene_ground_y = min_y
-                pivot_x = (min_x + max_x) / 2.0
+                bx, by, bw, bh, pivot_x, pivot_y = calculate_drawbox_rect(
+                    bottom_left_x=float(drawbox.bottom_left.x),
+                    bottom_left_y=float(drawbox.bottom_left.y),
+                    top_right_x=float(drawbox.top_right.x),
+                    top_right_y=float(drawbox.top_right.y),
+                )
+                top_left_x, top_left_y, _, _ = project_bottom_left_to_top_left(
+                    x=bx,
+                    y=by,
+                    width=bw,
+                    height=bh,
+                    scene_height=scene_height,
+                )
+                drawbox_rect = QRectF(top_left_x, top_left_y, bw, bh)
+                ground_y = scene_height - pivot_y
+                scene_ground_y = pivot_y
                 pivot = QPointF(pivot_x, ground_y)
             else:
                 ground_y = 0.0
@@ -164,14 +173,22 @@ class SceneProjectionBuilder(QObject):
             drawbox = model.drawbox
             drawbox_rect = None
             if drawbox is not None:
-                min_x = float(drawbox.bottom_left.x)
-                min_y = float(drawbox.bottom_left.y)
-                max_x = float(drawbox.top_right.x)
-                max_y = float(drawbox.top_right.y)
-                drawbox_rect = QRectF(min_x, scene_height - max_y, max_x - min_x, max_y - min_y)
-                ground_y = scene_height - min_y
-                scene_ground_y = min_y
-                pivot_x = (min_x + max_x) / 2.0
+                bx, by, bw, bh, pivot_x, pivot_y = calculate_drawbox_rect(
+                    bottom_left_x=float(drawbox.bottom_left.x),
+                    bottom_left_y=float(drawbox.bottom_left.y),
+                    top_right_x=float(drawbox.top_right.x),
+                    top_right_y=float(drawbox.top_right.y),
+                )
+                top_left_x, top_left_y, _, _ = project_bottom_left_to_top_left(
+                    x=bx,
+                    y=by,
+                    width=bw,
+                    height=bh,
+                    scene_height=scene_height,
+                )
+                drawbox_rect = QRectF(top_left_x, top_left_y, bw, bh)
+                ground_y = scene_height - pivot_y
+                scene_ground_y = pivot_y
                 pivot = QPointF(pivot_x, ground_y)
             elif isinstance(model.movement, BaseMovementConfig):
                 spawn = model.movement.get_initial_spawn_position()

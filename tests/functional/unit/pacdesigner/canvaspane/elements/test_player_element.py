@@ -41,7 +41,7 @@ def test_player_character_element_protocol() -> None:
 
 @pytest.mark.trace("F-DSN-CANVAS-008")
 def test_player_character_element_rendering(qapp: object, sample_player_file: Path) -> None:
-    """Verifies PlayerCharacterElement rendering with perspective scaling and drop shadow."""
+    """Verifies PlayerCharacterElement rendering with perspective scaling (drop shadow omitted)."""
     drawing = StaticDrawing(
         image_path=sample_player_file,
         draw_shadow=True,
@@ -70,3 +70,67 @@ def test_player_character_element_rendering(qapp: object, sample_player_file: Pa
     player.set_spawn_point(spawn_point=QPointF(250.0, 300.0))
     assert player.ground_y == 300.0
     assert player.effective_scale == 0.5
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_player_character_element_layout_delegation(
+    qapp: object, sample_player_file: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verifies PlayerCharacterElement delegates sprite layout to layout module and omits drop shadows."""
+    called_layout: list[dict[str, float]] = []
+
+    def mock_calculate_entity_sprite_rect(
+        *,
+        x: float,
+        y: float,
+        frame_width: float,
+        frame_height: float,
+        scale: float,
+        ground_offset: float = 0.0,
+        render_y_offset: float = 0.0,
+    ) -> tuple[float, float, float, float]:
+        called_layout.append(
+            {
+                "x": x,
+                "y": y,
+                "frame_width": frame_width,
+                "frame_height": frame_height,
+                "scale": scale,
+                "ground_offset": ground_offset,
+                "render_y_offset": render_y_offset,
+            }
+        )
+        return x - (frame_width * scale / 2.0), y, frame_width * scale, frame_height * scale
+
+    monkeypatch.setattr(
+        "pacdesigner.canvaspane.elements.player_element.calculate_entity_sprite_rect",
+        mock_calculate_entity_sprite_rect,
+    )
+
+    drawing = StaticDrawing(
+        image_path=sample_player_file,
+        draw_shadow=True,
+        render_y_offset=8.0,
+        ground_offset=-10.0,
+    )
+    player = PlayerCharacterElement(
+        drawing=drawing,
+        spawn_point=QPointF(200.0, 250.0),
+        scene_ground_y=50.0,
+        base_scale=1.2,
+    )
+
+    target_img = QImage(400, 400, QImage.Format.Format_ARGB32)
+    painter = QPainter(target_img)
+    player.draw_game_pane(painter=painter)
+    painter.end()
+
+    assert len(called_layout) == 1
+    call = called_layout[0]
+    assert call["x"] == 200.0
+    assert call["y"] == 50.0
+    assert call["frame_width"] == 32.0
+    assert call["frame_height"] == 64.0
+    assert call["scale"] == 1.2
+    assert call["ground_offset"] == -10.0
+    assert call["render_y_offset"] == 8.0

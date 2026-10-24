@@ -1,0 +1,112 @@
+"""Canonical layout and geometry calculation functions for runtime rendering and editor tooling parity."""
+
+from __future__ import annotations
+
+
+def calculate_entity_sprite_rect(
+    *,
+    x: float,
+    y: float,
+    frame_width: float,
+    frame_height: float,
+    scale: float,
+    ground_offset: float = 0.0,
+    render_y_offset: float = 0.0,
+) -> tuple[float, float, float, float]:
+    """Computes the bottom-left bounding rectangle for an entity sprite in game coordinates.
+
+    Args:
+        x: Entity pivot X coordinate.
+        y: Entity ground pivot Y coordinate.
+        frame_width: Base unscaled frame width in pixels.
+        frame_height: Base unscaled frame height in pixels.
+        scale: Effective scale factor (base scale * perspective scale).
+        ground_offset: Ground attachment offset in world pixels (e.g. -10 for LPC character feet).
+        render_y_offset: Altitude offset in unscaled world pixels (e.g. flying bat offset).
+
+    Returns:
+        tuple (min_x, min_y, width, height) in bottom-left coordinate space.
+    """
+    draw_width = float(frame_width) * float(scale)
+    draw_height = float(frame_height) * float(scale)
+    draw_x = float(x) - (draw_width / 2.0)
+    draw_y = float(y) + float(ground_offset) + float(render_y_offset)
+    return draw_x, draw_y, draw_width, draw_height
+
+
+def calculate_entity_shadow_rect(
+    *,
+    x: float,
+    y: float,
+    radius: float,
+    scale_factor: float = 1.0,
+) -> tuple[float, float, float, float]:
+    """Computes the bottom-left bounding rectangle for an entity drop shadow ellipse.
+
+    Args:
+        x: Entity pivot X coordinate.
+        y: Entity ground pivot Y coordinate.
+        radius: Base collision/shadow radius.
+        scale_factor: Perspective scale ratio (current_scale / base_scale).
+
+    Returns:
+        tuple (min_x, min_y, width, height) in bottom-left coordinate space.
+    """
+    shadow_width = float(radius) * 2.2 * float(scale_factor)
+    shadow_height = float(radius) * 0.7 * float(scale_factor)
+    shadow_x = float(x) - (shadow_width / 2.0)
+    shadow_y = float(y) - (shadow_height / 2.0)
+    return shadow_x, shadow_y, shadow_width, shadow_height
+
+
+def calculate_drawbox_rect(
+    *,
+    bottom_left_x: float,
+    bottom_left_y: float,
+    top_right_x: float,
+    top_right_y: float,
+) -> tuple[float, float, float, float, float, float]:
+    """Computes the canonical rectangle bounds and ground pivot for static drawbox objects.
+
+    Args:
+        bottom_left_x: Lower-left X coordinate in world space.
+        bottom_left_y: Lower-left Y coordinate in world space.
+        top_right_x: Upper-right X coordinate in world space.
+        top_right_y: Upper-right Y coordinate in world space.
+
+    Returns:
+        tuple (draw_x, draw_y, width, height, pivot_x, pivot_y) in bottom-left coordinate space,
+        where pivot_x is horizontal center and pivot_y is ground contact bottom_left_y.
+    """
+    width = float(top_right_x - bottom_left_x)
+    height = float(top_right_y - bottom_left_y)
+    draw_x = float(bottom_left_x)
+    draw_y = float(bottom_left_y)
+    pivot_x = draw_x + (width / 2.0)
+    pivot_y = draw_y
+    return draw_x, draw_y, width, height, pivot_x, pivot_y
+
+
+def project_bottom_left_to_top_left(
+    *,
+    x: float,
+    y: float,
+    width: float,
+    height: float,
+    scene_height: float,
+) -> tuple[float, float, float, float]:
+    """Deterministically projects bottom-left game space coordinates into top-left canvas coordinates.
+
+    Args:
+        x: Bottom-left X coordinate.
+        y: Bottom-left Y coordinate.
+        width: Bounding box width.
+        height: Bounding box height.
+        scene_height: Total scene canvas height.
+
+    Returns:
+        tuple (canvas_x, canvas_y, width, height) in top-left canvas space.
+    """
+    canvas_x = float(x)
+    canvas_y = float(scene_height) - (float(y) + float(height))
+    return canvas_x, canvas_y, float(width), float(height)

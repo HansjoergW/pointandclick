@@ -6,6 +6,7 @@ import logging
 import arcade
 
 from pacframework.core.navigation.geometry import BoundingBox
+from pacframework.rendering.layout import calculate_drawbox_rect
 
 logger = logging.getLogger(__name__)
 
@@ -24,11 +25,13 @@ class StaticImageRenderer:
         if not texture:
             return
 
-        width = float(drawbox.top_right.x - drawbox.bottom_left.x)
-        height = float(drawbox.top_right.y - drawbox.bottom_left.y)
-        cx = float(drawbox.bottom_left.x) + width / 2.0
-        cy = float(drawbox.bottom_left.y) + height / 2.0
-        rect = arcade.rect.XYWH(cx, cy, width, height)
+        draw_x, draw_y, width, height, _, _ = calculate_drawbox_rect(
+            bottom_left_x=float(drawbox.bottom_left.x),
+            bottom_left_y=float(drawbox.bottom_left.y),
+            top_right_x=float(drawbox.top_right.x),
+            top_right_y=float(drawbox.top_right.y),
+        )
+        rect = arcade.rect.LBWH(draw_x, draw_y, width, height)
 
         with contextlib.suppress(RuntimeError):
             arcade.draw_texture_rect(texture, rect)

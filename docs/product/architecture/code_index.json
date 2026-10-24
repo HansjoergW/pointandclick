@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-24T05:03:04.739938+00:00",
+  "generated_at": "2026-10-24T10:39:11.454600+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1408,15 +1408,26 @@
     "src/pacframework/rendering/entity_sprite_renderer.py": {
       "summary": "Sprite renderer utility for entities in the scene.",
       "layer": "rendering",
-      "hash": "sha256:76b25b31ff1c72ca4cc2e87e5c3be5422b0d583f2e50f1aff84e8f589f13776e",
+      "hash": "sha256:7c4d50d94fa928db6ef88583b32633bef6a793653944d0b125503c290c896ce2",
       "symbols": [
         "EntitySpriteRenderer"
+      ]
+    },
+    "src/pacframework/rendering/layout.py": {
+      "summary": "Canonical layout and geometry calculation functions for runtime rendering and editor tooling parity.",
+      "layer": "rendering",
+      "hash": "sha256:b9bcdf6268f6fc04d8f31795491f4a0eb8b7da8e47cb168ea0f2b1a0d0a7440c",
+      "symbols": [
+        "calculate_drawbox_rect",
+        "calculate_entity_shadow_rect",
+        "calculate_entity_sprite_rect",
+        "project_bottom_left_to_top_left"
       ]
     },
     "src/pacframework/rendering/static_image_renderer.py": {
       "summary": "Renderer utility for static images and scenery objects.",
       "layer": "rendering",
-      "hash": "sha256:a55a816552415230a3d222f959be6044a40c4d92601e2dfa0a5b5357eb3368b5",
+      "hash": "sha256:87075417d344cdf3509489c1877b04c010031e2d8164c45be46103b3229a5f42",
       "symbols": [
         "StaticImageRenderer"
       ]
@@ -1814,7 +1825,7 @@
     "src/pacdesigner/canvaspane/elements/drawable_element.py": {
       "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:393584c32fd2f0e033d0a68aa2075dab7b3a8ff715b59deb28cd988fa7fc2acc",
+      "hash": "sha256:6d988c420dae8671a3b177f534c59ade58178e6a02d81c20c64c06a4461ca92d",
       "symbols": [
         "DrawableElement",
         "calculate_perspective_scale"
@@ -1831,7 +1842,7 @@
     "src/pacdesigner/canvaspane/elements/player_element.py": {
       "summary": "Player character preview canvas element.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:3e3f1d22e6dcbe85822824af8306478d53b4db3ba188790f9014218a513f1602",
+      "hash": "sha256:a94bc0359e41e526c09c452d917042a67a15419f14fb7cf9770392af88894704",
       "symbols": [
         "PlayerCharacterElement"
       ]
@@ -1889,7 +1900,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:9ad8691a83fff0d691c29928f5c17b2d7ea172d077f9b0e341414837f6addd51",
+      "hash": "sha256:02876168315047f0c6071f072b4fe4e86dd674f7e75278032deb82c339d47bd1",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1897,7 +1908,7 @@
     "src/pacdesigner/canvaspane/protocols.py": {
       "summary": "Protocols defining the contracts of the autonomous 3-pane canvas architecture.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:1efcc4464296b63cb7ca5206c61095ec557e08f10284b400bf68c1ea1960253b",
+      "hash": "sha256:9ad8440d27850b386da4b1f7cb39f1f25cb41c29fd3d96926ebf9b4c73eb2c3b",
       "symbols": [
         "CanvasElement",
         "CanvasPane",

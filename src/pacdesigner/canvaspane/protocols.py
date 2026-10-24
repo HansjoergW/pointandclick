@@ -22,6 +22,11 @@ class Drawing(Protocol):
         ...
 
     @property
+    def ground_offset(self) -> float:
+        """Ground attachment offset in world pixels (e.g. -10 for LPC character feet)."""
+        ...
+
+    @property
     def drawbox(self) -> object | None:
         """Optional canonical framework BoundingBox if drawing is constrained to a drawbox."""
         ...

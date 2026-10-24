@@ -10,6 +10,7 @@ import arcade
 from pacframework.core.navigation.geometry import Direction
 from pacframework.core.scene.entities import MovingEntity
 from pacframework.rendering.animation import AnimationAction
+from pacframework.rendering.layout import calculate_entity_shadow_rect, calculate_entity_sprite_rect
 
 logger = logging.getLogger(__name__)
 
@@ -33,14 +34,13 @@ class EntitySpriteRenderer:
     def _draw_shadow(*, entity: MovingEntity, scale_factor: float) -> None:
         if not entity.draw_shadow:
             return
-        shadow_width = entity.radius * 2.2 * scale_factor
-        shadow_height = entity.radius * 0.7 * scale_factor
-        shadow_rect = arcade.rect.LBWH(
-            entity.x - (shadow_width / 2),
-            entity.y - (shadow_height / 2),
-            shadow_width,
-            shadow_height,
+        shadow_x, shadow_y, shadow_w, shadow_h = calculate_entity_shadow_rect(
+            x=entity.x,
+            y=entity.y,
+            radius=entity.radius,
+            scale_factor=scale_factor,
         )
+        shadow_rect = arcade.rect.LBWH(shadow_x, shadow_y, shadow_w, shadow_h)
         arcade.draw_rect_filled(shadow_rect, (0, 0, 0, 110))
 
     @classmethod
@@ -88,14 +88,16 @@ class EntitySpriteRenderer:
             entity.animator = None
             return False
 
-        draw_width = entity.frame_width * current_scale
-        draw_height = entity.frame_height * current_scale
-        draw_rect = arcade.rect.LBWH(
-            entity.x - (draw_width / 2.0),
-            entity.y + entity.ground_offset + entity.render_y_offset,
-            draw_width,
-            draw_height,
+        draw_x, draw_y, draw_width, draw_height = calculate_entity_sprite_rect(
+            x=entity.x,
+            y=entity.y,
+            frame_width=float(entity.frame_width),
+            frame_height=float(entity.frame_height),
+            scale=current_scale,
+            ground_offset=float(entity.ground_offset),
+            render_y_offset=float(entity.render_y_offset),
         )
+        draw_rect = arcade.rect.LBWH(draw_x, draw_y, draw_width, draw_height)
         arcade.draw_texture_rect(texture, draw_rect)
         return True
 

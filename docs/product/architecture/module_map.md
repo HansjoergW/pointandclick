@@ -42,7 +42,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`coordinators`](file:///src/pacframework/presentation/coordinators) | Presentation coordinators package exposing scene, audio, save/load and interaction coordinators. | `GameplayAudioCoordinator`, `GameplayViewportCoordinator`, `InteractionCoordinator`, `NarrativeCoordinator` |
 | [`ui`](file:///src/pacframework/presentation/ui) | UI Framework package. | `ArcadeGUIElement`, `DefaultDialogUI`, `DefaultInventoryUI`, `DefaultMenuUI` |
 | [`views`](file:///src/pacframework/presentation/views) | Views package for PAC Framework presentation layer. | `PACGameplayView` |
-| [`rendering`](file:///src/pacframework/rendering) | Sprite renderer utility for entities in the scene. | `EntitySpriteRenderer`, `StaticImageRenderer` |
+| [`rendering`](file:///src/pacframework/rendering) | Sprite renderer utility for entities in the scene. | `EntitySpriteRenderer`, `StaticImageRenderer`, `calculate_drawbox_rect`, `calculate_entity_shadow_rect` |
 | [`animation`](file:///src/pacframework/rendering/animation) | LPC Sprite Sheet — Parser and texture supplier for Liberated Pixel Cup layout spritesheets. | `AnimationAction`, `Direction`, `LPCSpriteSheet`, `ManifestSpriteSheet` |
 | [`drawables`](file:///src/pacframework/rendering/drawables) | Drawables rendering package. | `AnimatedSpriteDrawable`, `AnimatedSpriteDrawingModel`, `BaseDrawable`, `MovingImageDrawable` |
 

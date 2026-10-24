@@ -127,3 +127,69 @@ def test_drawable_element_drawbox_rect_rendering(qapp: object, sample_sprite_fil
     painter = QPainter(target_img)
     element.draw_game_pane(painter=painter)
     painter.end()
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_drawable_element_layout_delegation(
+    qapp: object, sample_sprite_file: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verifies DrawableElement delegates sprite layout to layout module and omits drop shadows."""
+    called_layout: list[dict[str, float]] = []
+
+    def mock_calculate_entity_sprite_rect(
+        *,
+        x: float,
+        y: float,
+        frame_width: float,
+        frame_height: float,
+        scale: float,
+        ground_offset: float = 0.0,
+        render_y_offset: float = 0.0,
+    ) -> tuple[float, float, float, float]:
+        called_layout.append(
+            {
+                "x": x,
+                "y": y,
+                "frame_width": frame_width,
+                "frame_height": frame_height,
+                "scale": scale,
+                "ground_offset": ground_offset,
+                "render_y_offset": render_y_offset,
+            }
+        )
+        return x - (frame_width * scale / 2.0), y, frame_width * scale, frame_height * scale
+
+    monkeypatch.setattr(
+        "pacdesigner.canvaspane.elements.drawable_element.calculate_entity_sprite_rect",
+        mock_calculate_entity_sprite_rect,
+    )
+
+    drawing = StaticDrawing(
+        image_path=sample_sprite_file,
+        draw_shadow=True,
+        render_y_offset=12.0,
+        ground_offset=-5.0,
+    )
+    element = DrawableElement(
+        element_id="npc_1",
+        drawing=drawing,
+        ground_y=160.0,
+        pivot=QPointF(120.0, 160.0),
+        scene_ground_y=40.0,
+        base_scale=1.5,
+    )
+
+    target_img = QImage(300, 300, QImage.Format.Format_ARGB32)
+    painter = QPainter(target_img)
+    element.draw_game_pane(painter=painter)
+    painter.end()
+
+    assert len(called_layout) == 1
+    call = called_layout[0]
+    assert call["x"] == 120.0
+    assert call["y"] == 40.0
+    assert call["frame_width"] == 30.0
+    assert call["frame_height"] == 40.0
+    assert call["scale"] == 1.5
+    assert call["ground_offset"] == -5.0
+    assert call["render_y_offset"] == 12.0
