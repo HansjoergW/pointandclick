@@ -1,0 +1,152 @@
+"""Unit tests for canonical layout geometry calculations (pacframework.rendering.layout)."""
+
+from __future__ import annotations
+
+import pytest
+
+from pacframework.rendering.layout import (
+    calculate_drawbox_rect,
+    calculate_entity_shadow_rect,
+    calculate_entity_sprite_rect,
+    project_bottom_left_to_top_left,
+)
+
+
+class TestCalculateEntitySpriteRect:
+    """Test suite for calculate_entity_sprite_rect."""
+
+    def test_basic_sprite_rect_centered_at_pivot(self) -> None:
+        """Verify sprite is horizontally centered at x and starts at ground y."""
+        draw_x, draw_y, draw_w, draw_h = calculate_entity_sprite_rect(
+            x=100.0,
+            y=50.0,
+            frame_width=64.0,
+            frame_height=64.0,
+            scale=1.0,
+            ground_offset=0.0,
+            render_y_offset=0.0,
+        )
+        assert draw_x == pytest.approx(100.0 - 32.0)
+        assert draw_y == pytest.approx(50.0)
+        assert draw_w == pytest.approx(64.0)
+        assert draw_h == pytest.approx(64.0)
+
+    def test_scaled_sprite_rect(self) -> None:
+        """Verify sprite dimensions scale and horizontal centering preserves pivot."""
+        draw_x, draw_y, draw_w, draw_h = calculate_entity_sprite_rect(
+            x=200.0,
+            y=120.0,
+            frame_width=32.0,
+            frame_height=48.0,
+            scale=1.5,
+            ground_offset=0.0,
+            render_y_offset=0.0,
+        )
+        assert draw_w == pytest.approx(48.0)
+        assert draw_h == pytest.approx(72.0)
+        assert draw_x == pytest.approx(200.0 - 24.0)
+        assert draw_y == pytest.approx(120.0)
+
+    def test_ground_offset_and_render_y_offset_elevation(self) -> None:
+        """Verify ground_offset lowers anchor and unscaled render_y_offset elevates sprite."""
+        draw_x, draw_y, draw_w, draw_h = calculate_entity_sprite_rect(
+            x=150.0,
+            y=80.0,
+            frame_width=64.0,
+            frame_height=64.0,
+            scale=2.0,
+            ground_offset=-10.0,
+            render_y_offset=35.0,
+        )
+        assert draw_w == pytest.approx(128.0)
+        assert draw_h == pytest.approx(128.0)
+        assert draw_x == pytest.approx(150.0 - 64.0)
+        # draw_y = 80 - 10 + 35 = 105
+        assert draw_y == pytest.approx(105.0)
+
+
+class TestCalculateEntityShadowRect:
+    """Test suite for calculate_entity_shadow_rect."""
+
+    def test_shadow_rect_dimensions_and_centering(self) -> None:
+        """Verify drop shadow dimensions scale with radius and are centered at ground pivot."""
+        shadow_x, shadow_y, shadow_w, shadow_h = calculate_entity_shadow_rect(
+            x=100.0,
+            y=60.0,
+            radius=15.0,
+            scale_factor=1.0,
+        )
+        expected_w = 15.0 * 2.2
+        expected_h = 15.0 * 0.7
+        assert shadow_w == pytest.approx(expected_w)
+        assert shadow_h == pytest.approx(expected_h)
+        assert shadow_x == pytest.approx(100.0 - expected_w / 2.0)
+        assert shadow_y == pytest.approx(60.0 - expected_h / 2.0)
+
+    def test_shadow_rect_perspective_scaling(self) -> None:
+        """Verify perspective scale factor scales width and height proportionally."""
+        shadow_x, shadow_y, shadow_w, shadow_h = calculate_entity_shadow_rect(
+            x=250.0,
+            y=180.0,
+            radius=20.0,
+            scale_factor=0.75,
+        )
+        expected_w = 20.0 * 2.2 * 0.75
+        expected_h = 20.0 * 0.7 * 0.75
+        assert shadow_w == pytest.approx(expected_w)
+        assert shadow_h == pytest.approx(expected_h)
+        assert shadow_x == pytest.approx(250.0 - expected_w / 2.0)
+        assert shadow_y == pytest.approx(180.0 - expected_h / 2.0)
+
+
+class TestCalculateDrawboxRect:
+    """Test suite for calculate_drawbox_rect."""
+
+    def test_drawbox_bounds_and_ground_pivot(self) -> None:
+        """Verify drawbox rectangle and bottom-center ground pivot."""
+        draw_x, draw_y, width, height, pivot_x, pivot_y = calculate_drawbox_rect(
+            bottom_left_x=120.0,
+            bottom_left_y=45.0,
+            top_right_x=220.0,
+            top_right_y=195.0,
+        )
+        assert draw_x == pytest.approx(120.0)
+        assert draw_y == pytest.approx(45.0)
+        assert width == pytest.approx(100.0)
+        assert height == pytest.approx(150.0)
+        assert pivot_x == pytest.approx(170.0)
+        assert pivot_y == pytest.approx(45.0)
+
+
+class TestProjectBottomLeftToTopLeft:
+    """Test suite for project_bottom_left_to_top_left."""
+
+    def test_canvas_inversion_at_bottom_origin(self) -> None:
+        """Verify bottom-left game space maps deterministically to top-left canvas."""
+        canvas_x, canvas_y, w, h = project_bottom_left_to_top_left(
+            x=50.0,
+            y=0.0,
+            width=100.0,
+            height=80.0,
+            scene_height=600.0,
+        )
+        assert canvas_x == pytest.approx(50.0)
+        # bottom y=0 means top edge is at y+h=80. canvas_y = 600 - 80 = 520
+        assert canvas_y == pytest.approx(520.0)
+        assert w == pytest.approx(100.0)
+        assert h == pytest.approx(80.0)
+
+    def test_canvas_inversion_at_top_of_scene(self) -> None:
+        """Verify an object at top of game scene (y=500, h=100 in 600px scene) sits at canvas y=0."""
+        canvas_x, canvas_y, w, h = project_bottom_left_to_top_left(
+            x=200.0,
+            y=500.0,
+            width=50.0,
+            height=100.0,
+            scene_height=600.0,
+        )
+        assert canvas_x == pytest.approx(200.0)
+        # 600 - (500 + 100) = 0
+        assert canvas_y == pytest.approx(0.0)
+        assert w == pytest.approx(50.0)
+        assert h == pytest.approx(100.0)

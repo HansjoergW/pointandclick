@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-24T05:03:04.739938+00:00",
+  "generated_at": "2026-10-24T10:26:53.305077+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1411,6 +1411,17 @@
       "hash": "sha256:76b25b31ff1c72ca4cc2e87e5c3be5422b0d583f2e50f1aff84e8f589f13776e",
       "symbols": [
         "EntitySpriteRenderer"
+      ]
+    },
+    "src/pacframework/rendering/layout.py": {
+      "summary": "Canonical layout and geometry calculation functions for runtime rendering and editor tooling parity.",
+      "layer": "rendering",
+      "hash": "sha256:b9bcdf6268f6fc04d8f31795491f4a0eb8b7da8e47cb168ea0f2b1a0d0a7440c",
+      "symbols": [
+        "calculate_drawbox_rect",
+        "calculate_entity_shadow_rect",
+        "calculate_entity_sprite_rect",
+        "project_bottom_left_to_top_left"
       ]
     },
     "src/pacframework/rendering/static_image_renderer.py": {

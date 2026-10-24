@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-24T10:01:32.897287+00:00",
+  "generated_at": "2026-10-24T10:26:54.026245+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2926,6 +2926,34 @@
         "test_draw_entity_vector_fallback",
         "test_draw_entity_with_animator",
         "test_get_current_direction_angles"
+      ]
+    },
+    "tests/functional/unit/pacframework/rendering/test_layout.py": {
+      "summary": "Unit tests for canonical layout geometry calculations (pacframework.rendering.layout).",
+      "category": "unit",
+      "hash": "sha256:b9d35f5836357e2e54c721832c7629d8d1ad3e2c501f65a1bbc5d05f464be826",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestCalculateDrawboxRect",
+        "TestCalculateDrawboxRect.test_drawbox_bounds_and_ground_pivot",
+        "TestCalculateEntityShadowRect",
+        "TestCalculateEntityShadowRect.test_shadow_rect_dimensions_and_centering",
+        "TestCalculateEntityShadowRect.test_shadow_rect_perspective_scaling",
+        "TestCalculateEntitySpriteRect",
+        "TestCalculateEntitySpriteRect.test_basic_sprite_rect_centered_at_pivot",
+        "TestCalculateEntitySpriteRect.test_ground_offset_and_render_y_offset_elevation",
+        "TestCalculateEntitySpriteRect.test_scaled_sprite_rect",
+        "TestProjectBottomLeftToTopLeft",
+        "TestProjectBottomLeftToTopLeft.test_canvas_inversion_at_bottom_origin",
+        "TestProjectBottomLeftToTopLeft.test_canvas_inversion_at_top_of_scene",
+        "test_basic_sprite_rect_centered_at_pivot",
+        "test_canvas_inversion_at_bottom_origin",
+        "test_canvas_inversion_at_top_of_scene",
+        "test_drawbox_bounds_and_ground_pivot",
+        "test_ground_offset_and_render_y_offset_elevation",
+        "test_scaled_sprite_rect",
+        "test_shadow_rect_dimensions_and_centering",
+        "test_shadow_rect_perspective_scaling"
       ]
     },
     "tests/functional/unit/pacframework/rendering/test_static_image_renderer.py": {
