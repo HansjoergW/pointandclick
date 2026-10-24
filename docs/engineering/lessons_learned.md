@@ -114,8 +114,8 @@ last_audited_task: TASK-206
 
 ### LL-IMP-008: Inverted Coordinate Mapping and Mock Scene Heights in Qt Canvas Tests
 
-- **Status:** [ESCALATE] | **Occurrences:** 5 | **Last Seen:** TASK-195
-- **Tasks:** TASK-185, TASK-194, TASK-195
+- **Status:** [ESCALATE] | **Occurrences:** 6 | **Last Seen:** TASK-206
+- **Tasks:** TASK-185, TASK-194, TASK-195, TASK-206
 - **Summary:** PySide6 `QGraphicsScene` / `QGraphicsItem` interactions reconcile Arcade Game Space (origin bottom-left, Y up) and Qt Space (origin top-left, Y down) by flipping Y against scene height: $y_{\text{qt}} = H_{\text{scene}} - y_{\text{game}}$. In tests, simulating mouse events with naive game coordinates (e.g. `(100, 10)`) triggers assertion mismatches against Qt item positions (e.g. `QPointF(100, 710)`).
 - **Actionable Rule:** When authoring canvas item tests involving coordinate conversion, always use `scene.to_qt_coords(x=..., y=...)` or explicitly calculate with the mock's `scene_height` when constructing `QGraphicsSceneMouseEvent` positions, rather than hardcoding raw numbers.
 - **Examples:**
@@ -277,6 +277,13 @@ last_audited_task: TASK-206
         ..., "moveTo", "lineTo", "removeWidget", "takeAt", "removeFromGroup", "drawText"
     ]
     ```
+
+### LL-IMP-015: Pure Layout Geometry Extraction for UI and Editor Parity
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-206
+- **Tasks:** TASK-206
+- **Summary:** When implementing visual scene tools (such as Scene Designer or editors), developers or agents tend to re-implement or approximate sprite bounding boxes, vertical offsets (`ground_offset`, `render_y_offset`), or drop shadow dimensions in editor/canvas code. This causes subtle visual divergence (e.g. altitude offsets scaled incorrectly, character feet floating above shadows) and high inspection thrashing.
+- **Actionable Rule:** Never approximate or duplicate visual entity placement geometry in editor presenter code. Extract canonical, pure mathematical layout functions into `pacframework` (e.g. `pacframework.rendering.layout`) returning bottom-left game rectangles, and transform them deterministically into Qt canvas space ($y_{\text{qt}} = \text{scene\_height} - (y + h)$) in editor components.
 
 ---
 
