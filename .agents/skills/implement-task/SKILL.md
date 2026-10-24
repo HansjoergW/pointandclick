@@ -17,6 +17,8 @@ Before writing any code:
 1. **Read Section I (WHAT)** of the task document thoroughly. Understand the goal, the acceptance criteria, and the architecture/design specification.
 2. **Read the linked Guidelines** from the task metadata (`Active Guidelines` reference). These rules apply implicitly to all implementation work.
 3. **Execute Mandatory Pre-Write Checklist (Non-Negotiable):**
+   - **Step 0: Bird's Eye Architecture Orientation (`module_map.md`):**
+     Consult `docs/product/architecture/module_map.md` to identify subsystem responsibilities and package boundaries for any unfamiliar modules before touching code.
    - **Step 1: Symbol & Import Verification:**
      Verify all imported external and internal symbols exist using `code_index.json` or `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py find <symbol>`. Never guess module paths.
    - **Step 2: Bi-Directional Test Mirroring Check (`CDE-TST-001`):**

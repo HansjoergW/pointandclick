@@ -75,3 +75,14 @@ def test_static_drawing_missing_file_returns_none(qapp: object, tmp_path: Path) 
     assert drawing.get_pixmap() is None
     rect = drawing.get_bounding_rect()
     assert rect.width() == 0.0
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_static_drawing_drawbox_property() -> None:
+    """Verifies drawbox property returns configured bounding box or None."""
+    drawing_none = StaticDrawing()
+    assert drawing_none.drawbox is None
+
+    box = BoundingBox(bottom_left=Point(x=10.0, y=20.0), top_right=Point(x=30.0, y=40.0))
+    drawing_box = StaticDrawing(drawbox=box)
+    assert drawing_box.drawbox == box

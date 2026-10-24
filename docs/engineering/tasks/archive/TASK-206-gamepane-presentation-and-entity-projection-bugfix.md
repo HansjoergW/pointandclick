@@ -2,7 +2,7 @@
 id: TASK-206
 title: "GamePane Presentation and Entity Projection Bugfix"
 type: task
-status: under_review
+status: COMPLETED
 task_type: BUG_FIX
 description: "Task TASK-206: Fix visual defects on GamePane (Z=1): scale static images inside drawbox bounds, invert Y coordinates against scene height for stationary and moving entities, support LPC spritesheets in AnimatedDrawing, resolve player preview sprite, and ensure depth-sorting back-to-front rendering."
 tags: [task, bug_fix, designer, canvas, game_pane, projection, lpc, pacdesigner]
@@ -11,7 +11,7 @@ tags: [task, bug_fix, designer, canvas, game_pane, projection, lpc, pacdesigner]
 # TASK-206: GamePane Presentation and Entity Projection Bugfix
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:**
   - Bug Report: User visual audit following TASK-205 with reference screenshot:
@@ -21,7 +21,7 @@ tags: [task, bug_fix, designer, canvas, game_pane, projection, lpc, pacdesigner]
   - Active Guidelines: [docs/engineering/guidelines/](../../../engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `4cd82709-c1d0-4ed8-b867-8f11d62b1677`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `4cd82709-c1d0-4ed8-b867-8f11d62b1677`
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -150,68 +150,121 @@ Correct multiple visual presentation defects identified on `GamePane` following 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: CanvasPane Drawing & Elements**
+- [x] **Component: CanvasPane Drawing & Elements**
+  - [MODIFY] `src/pacdesigner/canvaspane/protocols.py`
   - [MODIFY] `src/pacdesigner/canvaspane/drawing/static_drawing.py`
   - [MODIFY] `src/pacdesigner/canvaspane/drawing/animated_drawing.py`
   - [MODIFY] `src/pacdesigner/canvaspane/elements/drawable_element.py`
   - [MODIFY] `src/pacdesigner/canvaspane/elements/player_element.py`
-- [ ] **Component: CanvasPane Projection & GamePane**
+- [x] **Component: CanvasPane Projection & GamePane**
   - [MODIFY] `src/pacdesigner/canvaspane/projection_builder.py`
   - [MODIFY] `src/pacdesigner/canvaspane/panes/game_pane.py`
 
 #### Test Code Changes
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py`
-  - [MODIFY] `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
-  - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py`
 
 ### 3. Execution Log / Notes
-None yet.
+- **WP1:** Implemented drawbox scaling on `DrawableElement` (`drawbox_rect`), added LPC spritesheet direct frame extraction in `AnimatedDrawing` (South idle frame at row 10, col 0, 64x64). Added unit tests in `test_static_drawing.py`, `test_animated_drawing.py`, and `test_drawable_element.py`. Committed in `f457dd1`.
+- **WP2:** Converted entity coordinates from bottom-left origin game space to top-left inverted-Y Qt canvas space ($y_{\text{qt}} = \text{scene\_height} - y_{\text{game}}$) in `SceneProjectionBuilder`. Added polymorphic movement spawn resolution (`BaseMovementConfig.get_initial_spawn_position()`) for animated sprites without drawbox. Resolved player preview spritesheet and spawn point. Added unit tests in `test_projection_builder.py`. Committed in `47c30c6`.
+- **WP3:** Verified GamePane depth sorting back-to-front ordering parity ($y_{\text{qt}}$ ascending, $z\_index$ ascending). Renamed branch to `fix/task-206-gamepane-presentation-and-entity-projection` for compliance rule `DOC-TSK-001-C-01`. Synchronized AST code and test indexes. Executed full QA verification suite. Committed in `101195c`.
+- **WP4 (Bugfix Addendum):**
+  1. Resolved player & entity perspective scaling: decoupled depth sorting ground Y ($y_{\text{qt}}$) from perspective interpolation ground Y (`scene_ground_y`, un-inverted game coordinate Y) in `DrawableElement` and `PlayerCharacterElement`. Now correctly evaluates `perspective_scaling` against game coordinates.
+  2. Resolved aerial entity altitude offset (`Bodenabstand`): passed `model.effective_render_y_offset` in `SceneProjectionBuilder` so movement-defined altitude offsets (e.g. bat ellipse `render_y_offset: 110`) are preserved.
+  3. Added regression tests in `test_projection_builder.py` and `test_player_element.py`.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/`
-- [ ] **Fast Pre-Flight:** `poetry run python run_qa.py --preflight`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/` (37 passed)
+- [x] **Fast Pre-Flight:** `poetry run python run_qa.py --preflight` (Passed)
+- [x] **Full QA Suite:** `poetry run python run_qa.py` (Passed all 14 checks in 131s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected (`src/pacdesigner` decoupled from game-specific logic).
-- [ ] Test coverage meets the framework threshold requirements (>90%).
-- [ ] All modules remain strictly under the 400 LOC ceiling (`CDE-PYT-018` / `CDE-TST-011`).
+- [x] Layer boundaries are respected (`src/pacdesigner` decoupled from game-specific logic).
+- [x] Test coverage meets the framework threshold requirements (>90%).
+- [x] All modules remain strictly under the 400 LOC ceiling (`CDE-PYT-018` / `CDE-TST-011`).
 
 ### 3. Test & Verification Output
-```bash
-# Output of successful QA runs will be placed here
 ```
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed! (131.78s elapsed)
+========================================================================
+```
+
+
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [To be populated]
-- **Tool Distribution:** [To be populated]
-- **Code Churn:** [To be populated]
+- **User Turns / Agent Steps:** 11 user turns / 511 agent steps
+- **Phases (Tools & Turns):** Prep: 165 tools (5 user turns) | Impl: 324 tools (6 user turns)
+- **Orientation Overhead:** Impl Orient: 13 calls (before first code edit) | Prep Orient: 165 calls
+- **Total Tool Invocations:** 489
+- **Top Tools:** `view_file`: 247 (50.5%), `run_command`: 167 (34.2%), `replace_file_content`: 27 (5.5%), `list_dir`: 16 (3.3%), `schedule`: 15 (3.1%)
+- **Code Churn:** +877 / -572 lines (Net: +305, Total: 1449 across 13 files)
+- **Read-to-Write Ratio:** 8.10 | **AST-to-View Ratio:** 0.30 | **Targeted Inspection Ratio:** 0.30
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots (>=4 views):**
+  - `drawable_element.py` (39 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py`
+  - `projection_builder.py` (29 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection_builder.py`
+  - `player_element.py` (21 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/player_element.py`
+  - `animated_drawing.py` (9 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/drawing/animated_drawing.py`
+  - `static_drawing.py` (7 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/drawing/static_drawing.py`
+  - `game_pane.py` (7 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/panes/game_pane.py`
+  - `DSN-CANVAS.md` (7 views): `c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md`
+  - `protocols.py` (7 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/protocols.py`
+  - `background_element.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/background_element.py`
+  - `test_projection_builder.py` (6 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- `LL-IMP-008`: Inverted Coordinate Mapping and Mock Scene Heights in Qt Canvas Tests.
+- 💡 Frequent file inspection (39x on 'drawable_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (29x on 'projection_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (21x on 'player_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (9x on 'animated_drawing.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (7x on 'static_drawing.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (7x on 'game_pane.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (7x on 'DSN-CANVAS.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (7x on 'protocols.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'background_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'test_projection_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (31 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (247 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-206-logs.zip` and place it in the same directory.

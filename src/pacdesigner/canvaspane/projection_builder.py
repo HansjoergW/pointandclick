@@ -2,7 +2,7 @@
 
 import logging
 
-from PySide6.QtCore import QObject, QPointF
+from PySide6.QtCore import QObject, QPointF, QRectF
 
 from pacdesigner.canvaspane.drawing.animated_drawing import AnimatedDrawing
 from pacdesigner.canvaspane.drawing.static_drawing import StaticDrawing
@@ -12,6 +12,7 @@ from pacdesigner.canvaspane.elements.foreground_element import ForegroundElement
 from pacdesigner.canvaspane.elements.player_element import PlayerCharacterElement
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.navigation.controllers.base import BaseMovementConfig
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
@@ -114,18 +115,30 @@ class SceneProjectionBuilder(QObject):
         model: DrawingBaseModel,
         layer_visible: bool,
     ) -> DrawableElement | None:
-        """Instantiates a DrawableElement from a DrawingBaseModel."""
+        """Instantiates a DrawableElement from a DrawingBaseModel with inverted-Y coordinates."""
         entity_visible = self._context.get_entity_visible(entity_id=drawing_id)
         is_visible = layer_visible and entity_visible
-
-        # Fallback pivot & ground Y from drawbox
-        drawbox = model.drawbox
-        ground_y = float(drawbox.bottom_left.y) if drawbox is not None else 0.0
-        width = float(drawbox.top_right.x - drawbox.bottom_left.x) if drawbox is not None else 0.0
-        pivot_x = float(drawbox.bottom_left.x) + width / 2.0 if drawbox is not None else 0.0
-        pivot = QPointF(pivot_x, ground_y)
+        _, target_h = self._context.target_dimensions
+        scene_height = float(target_h)
 
         if isinstance(model, StaticImageDrawingModel):
+            drawbox = model.drawbox
+            drawbox_rect: QRectF | None = None
+            if drawbox is not None:
+                min_x = float(drawbox.bottom_left.x)
+                min_y = float(drawbox.bottom_left.y)
+                max_x = float(drawbox.top_right.x)
+                max_y = float(drawbox.top_right.y)
+                drawbox_rect = QRectF(min_x, scene_height - max_y, max_x - min_x, max_y - min_y)
+                ground_y = scene_height - min_y
+                scene_ground_y = min_y
+                pivot_x = (min_x + max_x) / 2.0
+                pivot = QPointF(pivot_x, ground_y)
+            else:
+                ground_y = 0.0
+                scene_ground_y = 0.0
+                pivot = QPointF(0.0, 0.0)
+
             resolved_img = self._context.resolve_asset_path(relative_path=model.image)
             static_drawing = StaticDrawing(
                 image_path=resolved_img,
@@ -140,18 +153,43 @@ class SceneProjectionBuilder(QObject):
                 ground_y=ground_y,
                 z_index=0,
                 pivot=pivot,
+                drawbox_rect=drawbox_rect,
                 base_scale=1.0,
                 perspective_scaling=None,
+                scene_ground_y=scene_ground_y,
                 visible=is_visible,
             )
 
         if isinstance(model, AnimatedSpriteDrawingModel):
+            drawbox = model.drawbox
+            drawbox_rect = None
+            if drawbox is not None:
+                min_x = float(drawbox.bottom_left.x)
+                min_y = float(drawbox.bottom_left.y)
+                max_x = float(drawbox.top_right.x)
+                max_y = float(drawbox.top_right.y)
+                drawbox_rect = QRectF(min_x, scene_height - max_y, max_x - min_x, max_y - min_y)
+                ground_y = scene_height - min_y
+                scene_ground_y = min_y
+                pivot_x = (min_x + max_x) / 2.0
+                pivot = QPointF(pivot_x, ground_y)
+            elif isinstance(model.movement, BaseMovementConfig):
+                spawn = model.movement.get_initial_spawn_position()
+                pivot_x = float(spawn.x)
+                scene_ground_y = float(spawn.y)
+                ground_y = scene_height - scene_ground_y
+                pivot = QPointF(pivot_x, ground_y)
+            else:
+                ground_y = 0.0
+                scene_ground_y = 0.0
+                pivot = QPointF(0.0, 0.0)
+
             resolved_manifest = self._context.resolve_asset_path(relative_path=model.image)
             animated_drawing = AnimatedDrawing(
                 manifest_path=resolved_manifest,
                 drawbox=model.drawbox,
                 draw_shadow=model.draw_shadow,
-                render_y_offset=float(model.render_y_offset),
+                render_y_offset=float(model.effective_render_y_offset),
                 ground_offset=float(model.ground_offset),
                 frame_index=0,
             )
@@ -161,8 +199,10 @@ class SceneProjectionBuilder(QObject):
                 ground_y=ground_y,
                 z_index=0,
                 pivot=pivot,
+                drawbox_rect=drawbox_rect,
                 base_scale=float(model.scale),
                 perspective_scaling=model.perspective_scaling,
+                scene_ground_y=scene_ground_y,
                 visible=is_visible,
             )
 
@@ -175,16 +215,24 @@ class SceneProjectionBuilder(QObject):
         if player_config is None or player_config.start_point is None:
             return None
 
-        # Resolve player sprite manifest/image if available
-        # PlayerSceneModel doesn't have sprite_sheet directly; placeholder/fallback drawing
-        drawing = StaticDrawing()
-        spawn_point = QPointF(float(player_config.start_point.x), float(player_config.start_point.y))
+        _, target_h = self._context.target_dimensions
+        scene_height = float(target_h)
+
+        # Resolve player spritesheet (default demo game standard: assets/sprites/player/player_sheet.png)
+        player_sheet = self._context.resolve_asset_path(relative_path="assets/sprites/player/player_sheet.png")
+        drawing = AnimatedDrawing(
+            manifest_path=player_sheet,
+            draw_shadow=True,
+        )
+        scene_start_y = float(player_config.start_point.y)
+        spawn_point = QPointF(float(player_config.start_point.x), scene_height - scene_start_y)
         return PlayerCharacterElement(
             element_id="player",
             drawing=drawing,
             spawn_point=spawn_point,
             base_scale=1.0,
             perspective_scaling=player_config.perspective_scaling,
+            scene_ground_y=scene_start_y,
             visible=True,
         )
 

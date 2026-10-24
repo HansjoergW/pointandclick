@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-23T17:42:48.378872+00:00",
+  "generated_at": "2026-10-24T05:03:04.739938+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1778,7 +1778,7 @@
     "src/pacdesigner/canvaspane/drawing/animated_drawing.py": {
       "summary": "Animated sprite drawing strategy extracting and rendering Frame 0 preview at rest.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:b6f93b43313786dcd621246c02cc27187dc01e4926f758af7b6baa7c7f060d84",
+      "hash": "sha256:cf098907ab5195f8769b5cf7896a40bcb9fc22da5d273c1b928f4788b13d2045",
       "symbols": [
         "AnimatedDrawing"
       ]
@@ -1814,7 +1814,7 @@
     "src/pacdesigner/canvaspane/elements/drawable_element.py": {
       "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:972ba613193838f194125d920713ddd8072e334dfee719be2e7119426feb9995",
+      "hash": "sha256:393584c32fd2f0e033d0a68aa2075dab7b3a8ff715b59deb28cd988fa7fc2acc",
       "symbols": [
         "DrawableElement",
         "calculate_perspective_scale"
@@ -1831,7 +1831,7 @@
     "src/pacdesigner/canvaspane/elements/player_element.py": {
       "summary": "Player character preview canvas element.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:9a13198f7658687b73c5265dcf246b6105db72c8a6dc0506568e06a88af760ba",
+      "hash": "sha256:3e3f1d22e6dcbe85822824af8306478d53b4db3ba188790f9014218a513f1602",
       "symbols": [
         "PlayerCharacterElement"
       ]
@@ -1889,7 +1889,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:b6842f045d1b28c213b43664058f59014f889ffdb32278a084e24c96cee8e37b",
+      "hash": "sha256:9ad8691a83fff0d691c29928f5c17b2d7ea172d077f9b0e341414837f6addd51",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1897,7 +1897,7 @@
     "src/pacdesigner/canvaspane/protocols.py": {
       "summary": "Protocols defining the contracts of the autonomous 3-pane canvas architecture.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:bf22b4c39b56eb35ec89ccbb34f2bd1b78036ea833bf1f3d549d8886b7115538",
+      "hash": "sha256:1efcc4464296b63cb7ca5206c61095ec557e08f10284b400bf68c1ea1960253b",
       "symbols": [
         "CanvasElement",
         "CanvasPane",

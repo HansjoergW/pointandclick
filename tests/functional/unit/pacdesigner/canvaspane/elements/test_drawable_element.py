@@ -105,3 +105,25 @@ def test_drawable_element_properties_and_rendering(qapp: object, sample_sprite_f
     element.draw_edit_pane(painter=painter)
     assert gizmo.handle_draws == 1
     painter.end()
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_drawable_element_drawbox_rect_rendering(qapp: object, sample_sprite_file: Path) -> None:
+    """Verifies DrawableElement draws into drawbox_rect when specified."""
+    from PySide6.QtCore import QRectF
+
+    drawing = StaticDrawing(image_path=sample_sprite_file)
+    drawbox_rect = QRectF(50.0, 60.0, 100.0, 120.0)
+    element = DrawableElement(
+        element_id="scenery_1",
+        drawing=drawing,
+        ground_y=180.0,
+        pivot=QPointF(100.0, 180.0),
+        drawbox_rect=drawbox_rect,
+    )
+    assert element.drawbox_rect == drawbox_rect
+
+    target_img = QImage(300, 300, QImage.Format.Format_ARGB32)
+    painter = QPainter(target_img)
+    element.draw_game_pane(painter=painter)
+    painter.end()

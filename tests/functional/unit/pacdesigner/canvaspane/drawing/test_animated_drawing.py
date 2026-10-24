@@ -114,3 +114,19 @@ def test_animated_drawing_fallback_bounding_rect(qapp: object, dummy_sprite_mani
     drawing = AnimatedDrawing(manifest_path=dummy_sprite_manifest)
     rect = drawing.get_bounding_rect()
     assert rect == QRectF(0.0, 0.0, 32.0, 32.0)
+
+
+@pytest.mark.trace("F-DSN-CANVAS-008")
+def test_animated_drawing_lpc_sheet_extraction(qapp: object, tmp_path: Path) -> None:
+    """Verifies LPC spritesheet extracts 64x64 frame at row 10, col 0 (South idle)."""
+    # Create an LPC-sized dummy sheet (at least 64 px wide and (10+1)*64 = 704 px high)
+    sheet_path = tmp_path / "dummy_lpc_sheet.png"
+    img = QImage(64, 768, QImage.Format.Format_ARGB32)
+    img.fill(QColor(0, 0, 255))
+    img.save(str(sheet_path))
+
+    drawing = AnimatedDrawing(manifest_path=sheet_path)
+    pix = drawing.get_pixmap()
+    assert pix is not None
+    assert pix.width() == 64
+    assert pix.height() == 64

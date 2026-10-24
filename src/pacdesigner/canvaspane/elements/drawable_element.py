@@ -50,8 +50,10 @@ class DrawableElement:
         ground_y: float = 0.0,
         z_index: int = 0,
         pivot: QPointF | None = None,
+        drawbox_rect: QRectF | None = None,
         base_scale: float = 1.0,
         perspective_scaling: PerspectiveScalingModel | None = None,
+        scene_ground_y: float | None = None,
         visible: bool = True,
         on_selected: Callable[[str], None] | None = None,
     ) -> None:
@@ -64,8 +66,10 @@ class DrawableElement:
             ground_y: Ground level Y coordinate for depth sorting.
             z_index: Secondary sorting tie-breaker.
             pivot: Anchor point in scene coordinates.
+            drawbox_rect: Optional pre-calculated drawbox bounds in canvas coordinates.
             base_scale: Base scale multiplier.
             perspective_scaling: Optional perspective scaling model.
+            scene_ground_y: Optional un-inverted game coordinate Y for perspective scaling.
             visible: Whether the element is visible.
             on_selected: Optional callback on element selection.
         """
@@ -75,8 +79,10 @@ class DrawableElement:
         self._ground_y: float = float(ground_y)
         self._z_index: int = z_index
         self._pivot: QPointF = pivot if pivot is not None else QPointF(0.0, float(ground_y))
+        self._drawbox_rect: QRectF | None = drawbox_rect
         self._base_scale: float = max(0.01, float(base_scale))
         self._perspective_scaling: PerspectiveScalingModel | None = perspective_scaling
+        self._scene_ground_y: float = float(scene_ground_y) if scene_ground_y is not None else float(ground_y)
         self._visible: bool = visible
         self._on_selected: Callable[[str], None] | None = on_selected
 
@@ -138,15 +144,29 @@ class DrawableElement:
         return self._movement
 
     @property
+    def drawbox_rect(self) -> QRectF | None:
+        """Optional pre-calculated drawbox bounds in canvas coordinates."""
+        return self._drawbox_rect
+
+    @property
     def base_scale(self) -> float:
         """Base scale multiplier."""
         return self._base_scale
 
     @property
+    def scene_ground_y(self) -> float:
+        """Game scene ground Y coordinate (un-inverted) used for perspective scaling."""
+        return self._scene_ground_y
+
+    def set_scene_ground_y(self, *, scene_ground_y: float) -> None:
+        """Sets game scene ground Y coordinate."""
+        self._scene_ground_y = float(scene_ground_y)
+
+    @property
     def effective_scale(self) -> float:
         """Effective scale multiplier combining base scale and perspective scaling."""
         return calculate_perspective_scale(
-            ground_y=self._ground_y,
+            ground_y=self._scene_ground_y,
             base_scale=self._base_scale,
             perspective=self._perspective_scaling,
         )
@@ -187,9 +207,12 @@ class DrawableElement:
             painter.drawEllipse(shadow_rect)
             painter.restore()
 
-        # 2. Render scaled sprite pixmap
-        target_rect = QRectF(dest_x, dest_y, scaled_w, scaled_h)
-        painter.drawPixmap(target_rect, pix, QRectF(pix.rect()))
+        # 2. Render pixmap (fitting drawbox if defined, or scaling around pivot)
+        if self._drawbox_rect is not None:
+            painter.drawPixmap(self._drawbox_rect, pix, QRectF(pix.rect()))
+        else:
+            target_rect = QRectF(dest_x, dest_y, scaled_w, scaled_h)
+            painter.drawPixmap(target_rect, pix, QRectF(pix.rect()))
 
     def draw_guide_pane(self, *, painter: QPainter) -> None:
         """Renders passive movement trajectory reference guides if gizmo exists."""

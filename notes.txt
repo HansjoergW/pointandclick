@@ -13,13 +13,22 @@ next steps:
   - Statische stationäre Bilder haben keine Eigenschaften, um die Position oder Skalierung zu beinflussen
   - wenn ein Drawable ein Movement hat, sollte das auch im Inspector sichtbar sein
  
-
+- Der SpriteType wird momentan erraten. Aber eigentlich sollte das aus der Konfig klar sichtbar sein (LPC oder nicht)
+  Die Frage ist, ob man nicht auch für LPC ein yaml erstellen müsste, so dass das dann auch für den Designer
+  generisch ist und wir intern gar keine spezielle "LPC" Logik benötigen, weil das Spritsheet und SpriteYaml alles vorgeben
+  -> wir müssten dann wieder im pacdesigner und im framework das entsprechend anpassen
+  -> hier muss dann noch die "IDLE" Position definiert werden
 
 
 Inneffiziente Compliance Tests
 - wenn z.B.Frontmatter fehlschlägt, wird der ganze Frontmatter Test Code gelesen.
   Eigentlich sollte die Fehlermeldung klare Anweisung geben, damit das nicht notwendig ist.
   
+Gibt es die Möglickeit standard lese zugriff auf files im src Folder zu sperren? 
+so dass der agent immer über das tooling muss?
+oder über hook, der sofort zuschlägt, wenn dateien aus src/test gelesen werden?
+
+
 
 Sonst:
 
