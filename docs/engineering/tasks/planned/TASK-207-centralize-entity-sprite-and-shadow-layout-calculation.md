@@ -1,25 +1,29 @@
 ---
 id: TASK-207
-title: centralize-entity-sprite-and-shadow-layout-calculation
+title: centralize-scene-object-geometry-and-layout-calculations
 type: task
 status: planned
 task_type: REFACTORING
-description: "Task TASK-207: Centralize entity sprite and shadow layout calculations in pacframework and refactor pacdesigner to reuse canonical geometry."
-tags: [task, refactoring, pacframework, pacdesigner, layout, rendering, shadows, parity]
+description: "Task TASK-207: Centralize scene object geometry, drawbox, shadow, and coordinate projection calculations in pacframework.rendering.layout, refactoring runtime renderers and pacdesigner canvas elements to reuse canonical geometry."
+tags: [task, refactoring, pacframework, pacdesigner, layout, rendering, shadows, drawbox, projection, parity]
 ---
 
-# TASK-207: Centralize Entity Sprite and Shadow Layout Calculations in pacframework
+# TASK-207: Centralize Scene Object Geometry and Layout Calculations in pacframework
 
 ## metadata
 - **Status:** PLANNED
 - **Task Type:** REFACTORING
 - **References:** 
-  - Requirement: [Link to docs/product/requirements/...] (None - pure refactoring and architectural parity)
-  - Bug Report: Discrepancies between Scene Designer GamePane and runtime engine (bat altitude scaling and character/NPC shadow vertical alignment)
-  - ADR: None
-  - Active Guidelines: [designer_architecture_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/designer_architecture_guideline.md), [python_coding_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md)
+  - Requirement: None (pure refactoring and architectural parity)
+  - Bug Report: Discrepancies between Scene Designer GamePane and runtime engine (bat altitude scaling, character/NPC shadow vertical alignment, and drawbox coordinate duplication)
+  - Architecture Specifications:
+    - [docs/product/architecture/renderer_hierarchy.md](../../../product/architecture/renderer_hierarchy.md) (Layout Geometry Layer, 4 Placement Categories & Zero-Divergence Invariant)
+    - [docs/product/architecture/subsystems/drawables_and_rendering.md](../../../product/architecture/subsystems/drawables_and_rendering.md) (Canonical Layout Geometry & Tooling Parity)
+    - [docs/product/architecture/subsystems/scene_designer_canvas.md](../../../product/architecture/subsystems/scene_designer_canvas.md) (GamePane Presentation & F-DSN-CANVAS-008-C-009)
+  - Context Specifications: [docs/product/specs/dsn/DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-008-C-010`, `F-DSN-CANVAS-008-C-011`)
+  - Active Guidelines: [designer_architecture_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/designer_architecture_guideline.md) (`DES-ARC-004`), [python_coding_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/code/python_coding_guideline.md)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `4cd82709-c1d0-4ed8-b867-8f11d62b1677`
+  - **Preparation Conversation ID:** `57f78a8b-9d78-496c-87aa-8718a36466dc`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-207-thoughts.md](../../../scratch/TASK-207-thoughts.md)
@@ -46,16 +50,26 @@ tags: [task, refactoring, pacframework, pacdesigner, layout, rendering, shadows,
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Sprite placement geometry (bounding rectangle, `ground_offset`, unscaled `render_y_offset`) and shadow geometry (`radius * 2.2 * scale` width, `radius * 0.7 * scale` height centered at pivot) are currently computed directly in Arcade-specific `EntitySpriteRenderer`, while `pacdesigner` canvas elements (`DrawableElement`, `PlayerCharacterElement`) re-implemented ad-hoc approximations. This caused visual divergence: bat altitude was scaled incorrectly in Qt canvas, and character feet floated above rather than sitting naturally at the bottom edge of their drop shadow.
-The goal is to centralize the canonical mathematical layout functions in `pacframework.rendering.layout`, refactor both `EntitySpriteRenderer` and `pacdesigner` canvas elements to consume this shared calculation, and document the architectural invariant across subsystem specifications and guidelines.
+Visual object placement geometry across the game engine encompasses four primary categories:
+1. **Sprites with Ground Pivot & Elevation** (Animated sprites, Player, NPCs, Flying entities with altitude and ground offset),
+2. **Entity Drop Shadows** (Elliptical ground shadows scaled by collision radius and perspective),
+3. **Static Images & Drawbox Objects** (Scenery props positioned by explicit `drawbox` coordinates),
+4. **Full-Frame Canvas Layers** (Background and Foreground scene layers).
+
+Previously, sprite placement and shadows were calculated in Arcade-specific `EntitySpriteRenderer`, drawbox centering was calculated in `StaticImageRenderer`, and `pacdesigner` (`DrawableElement`, `PlayerCharacterElement`, and `ProjectionBuilder`) re-implemented ad-hoc approximations for coordinate inversion, bounding rectangles, and shadows.
+The goal is to centralize all four canonical layout and projection calculations into pure mathematical functions in `pacframework.rendering.layout`, refactoring both runtime renderers and `pacdesigner` elements to consume this shared single source of truth with zero math duplication.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Canonical Layout Functions:** `pacframework.rendering.layout` exports `calculate_entity_sprite_rect` and `calculate_entity_shadow_rect` as pure mathematical functions returning `(draw_x, draw_y, draw_w, draw_h)` in standard bottom-left scene coordinates.
-- [ ] **Framework Refactoring:** `EntitySpriteRenderer` in `src/pacframework/rendering/entity_sprite_renderer.py` delegates all bounding box and shadow rectangle calculations to `pacframework.rendering.layout`.
-- [ ] **Designer Parity:** `DrawableElement` and `PlayerCharacterElement` in `src/pacdesigner/canvaspane/elements/` consume `calculate_entity_sprite_rect` and `calculate_entity_shadow_rect`, mapping the bottom-left game rectangle deterministically into Qt canvas space (`y_qt = scene_height - (draw_y + draw_h)`).
-- [ ] **Zero Math Duplication:** Neither `EntitySpriteRenderer` nor `DrawableElement` nor `PlayerCharacterElement` contains ad-hoc rectangle or shadow formulas.
-- [ ] **Architecture Doc Update:** `docs/product/architecture/subsystems/scene_designer_canvas.md` and `docs/product/architecture/subsystems/drawables_and_rendering.md` document the shared layout geometry contract and the zero-divergence rule between runtime and editor canvas.
-- [ ] **Guideline Update:** `docs/engineering/guidelines/architecture/designer_architecture_guideline.md` introduces rule `DES-ARC-004: Framework Layout Calculation Reuse (Single Source of Truth)`.
+- [ ] **Canonical Layout Module:** `pacframework.rendering.layout` exports pure mathematical functions returning `(draw_x, draw_y, draw_w, draw_h)` in standard bottom-left scene coordinates:
+  - `calculate_entity_sprite_rect` (sprites with ground pivot, scale, ground offset, and elevation),
+  - `calculate_drawbox_rect` (static props with explicit bounding box and ground pivot calculation),
+  - `calculate_entity_shadow_rect` (drop shadow ellipse dimensions centered at ground pivot),
+  - `project_bottom_left_to_top_left` (deterministic bottom-left to top-left coordinate projection for tools like Qt).
+- [ ] **Framework Refactoring:** `EntitySpriteRenderer` and `StaticImageRenderer` in `src/pacframework/rendering/` delegate all rectangle, center-point, and shadow calculations to `pacframework.rendering.layout`.
+- [ ] **Designer Parity:** `DrawableElement`, `PlayerCharacterElement`, and `ProjectionBuilder` in `src/pacdesigner/canvaspane/` consume `calculate_entity_sprite_rect`, `calculate_drawbox_rect`, `calculate_entity_shadow_rect`, and `project_bottom_left_to_top_left`.
+- [ ] **Zero Math Duplication:** Neither runtime renderers nor editor canvas elements contain ad-hoc rectangle, shadow, or coordinate inversion formulas.
+- [ ] **Architecture Doc Update:** `docs/product/architecture/renderer_hierarchy.md`, `docs/product/architecture/subsystems/scene_designer_canvas.md`, and `docs/product/architecture/subsystems/drawables_and_rendering.md` document the shared layout geometry contract across all four placement categories.
+- [ ] **Guideline Compliance:** Guideline rule `DES-ARC-004` in `docs/engineering/guidelines/architecture/designer_architecture_guideline.md` is strictly enforced.
 - [ ] **Full Quality Gate:** Passes 100% of unit tests and `poetry run python run_qa.py`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
@@ -98,6 +112,10 @@ def calculate_entity_shadow_rect(
     *,
     x: float,
     y: float,
+def calculate_entity_shadow_rect(
+    *,
+    x: float,
+    y: float,
     radius: float,
     scale_factor: float = 1.0,
 ) -> tuple[float, float, float, float]:
@@ -117,6 +135,59 @@ def calculate_entity_shadow_rect(
     shadow_x = x - (shadow_width / 2.0)
     shadow_y = y - (shadow_height / 2.0)
     return shadow_x, shadow_y, shadow_width, shadow_height
+
+
+def calculate_drawbox_rect(
+    *,
+    bottom_left_x: float,
+    bottom_left_y: float,
+    top_right_x: float,
+    top_right_y: float,
+) -> tuple[float, float, float, float, float, float]:
+    """Computes the canonical rectangle bounds and ground pivot for static drawbox objects.
+
+    Args:
+        bottom_left_x: Lower-left X coordinate in world space.
+        bottom_left_y: Lower-left Y coordinate in world space.
+        top_right_x: Upper-right X coordinate in world space.
+        top_right_y: Upper-right Y coordinate in world space.
+
+    Returns:
+        tuple (draw_x, draw_y, width, height, pivot_x, pivot_y) in bottom-left coordinate space,
+        where pivot_x is horizontal center and pivot_y is ground contact bottom_left_y.
+    """
+    width = float(top_right_x - bottom_left_x)
+    height = float(top_right_y - bottom_left_y)
+    draw_x = float(bottom_left_x)
+    draw_y = float(bottom_left_y)
+    pivot_x = draw_x + (width / 2.0)
+    pivot_y = draw_y
+    return draw_x, draw_y, width, height, pivot_x, pivot_y
+
+
+def project_bottom_left_to_top_left(
+    *,
+    x: float,
+    y: float,
+    width: float,
+    height: float,
+    scene_height: float,
+) -> tuple[float, float, float, float]:
+    """Deterministically projects bottom-left game space coordinates into top-left canvas coordinates.
+
+    Args:
+        x: Bottom-left X coordinate.
+        y: Bottom-left Y coordinate.
+        width: Bounding box width.
+        height: Bounding box height.
+        scene_height: Total scene canvas height.
+
+    Returns:
+        tuple (canvas_x, canvas_y, width, height) in top-left canvas space.
+    """
+    canvas_x = float(x)
+    canvas_y = float(scene_height) - (float(y) + float(height))
+    return canvas_x, canvas_y, float(width), float(height)
 ```
 
 #### 3.2 Qt Inverted-Y Canvas Projection Rule
@@ -125,47 +196,68 @@ $$\text{qt\_x} = \text{min\_x}$$
 $$\text{qt\_y} = \text{scene\_height} - (\text{min\_y} + \text{height})$$
 $$\text{qt\_w} = \text{width}$$
 $$\text{qt\_h} = \text{height}$$
-This transforms the bottom-left origin ($y=0$ at bottom) into top-left origin ($y=0$ at top) while preserving 100% exact sub-pixel positioning for both shadows and sprites.
+All canvas projection code in `pacdesigner` (`ProjectionBuilder`, `DrawableElement`, `PlayerCharacterElement`) must delegate this transformation strictly to `project_bottom_left_to_top_left`.
 
 #### 3.3 Guideline Rule `DES-ARC-004`
-Add rule to `docs/engineering/guidelines/architecture/designer_architecture_guideline.md`:
+Rule established in `docs/engineering/guidelines/architecture/designer_architecture_guideline.md`:
 ```markdown
 ## DES-ARC-004 Framework Layout Calculation Reuse (Single Source of Truth)
-**Description:** Visual positioning math (sprite bounding rectangles, shadow dimensions, ground offsets, and altitude offsets) must NEVER be independently re-implemented or estimated in `pacdesigner`. The editor canvas elements must consume the canonical layout functions from `pacframework.rendering.layout` and project the resulting game-space bounding box into canvas coordinates.
+**Description:** Visual positioning and bounding box math across all four placement categories (sprites with elevation/pivot, drop shadows, static images with drawboxes, and full-bleed layers) must NEVER be independently re-implemented or estimated in `pacdesigner`. Editor canvas elements must consume the canonical layout functions from `pacframework.rendering.layout` and project the resulting game-space bounding box into canvas coordinates via `project_bottom_left_to_top_left`.
 
 ### Checklist
-- [ ] No ad-hoc sprite or shadow bounding calculations exist in `pacdesigner`.
-- [ ] All entity sprite and shadow placement delegates to `pacframework.rendering.layout`.
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| DES-ARC-004-C-01 | Ensure no ad-hoc sprite, drawbox, shadow, or projection arithmetic exists in `pacdesigner`. | Agent | Code review of canvaspane elements and `ProjectionBuilder` |
+| DES-ARC-004-C-02 | Ensure all entity sprite, drawbox, and shadow placement delegates to `pacframework.rendering.layout`. | Agent | Review of `DrawableElement`, `PlayerCharacterElement`, and `ProjectionBuilder` |
 ```
 
 #### 3.4 Target Files & Work Packages
-- **WP1: Canonical Layout Module & Framework Refactoring**
-  - Source: `src/pacframework/rendering/layout.py` (NEW), `src/pacframework/rendering/entity_sprite_renderer.py` (MODIFY)
-  - Tests: `tests/functional/unit/pacframework/rendering/test_layout.py` (NEW), `tests/functional/unit/pacframework/rendering/test_entity_sprite_renderer.py` (MODIFY/VERIFY)
-  - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-- **WP2: pacdesigner Canvas Elements Refactoring & Parity**
-  - Source: `src/pacdesigner/canvaspane/elements/drawable_element.py` (MODIFY), `src/pacdesigner/canvaspane/elements/player_element.py` (MODIFY)
-  - Tests: `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py` (MODIFY), `tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py` (MODIFY)
-  - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-- **WP3: Architecture Documentation & Engineering Guideline Synchronization**
-  - Docs: `docs/product/architecture/subsystems/scene_designer_canvas.md` (MODIFY), `docs/product/architecture/subsystems/drawables_and_rendering.md` (MODIFY), `docs/engineering/guidelines/architecture/designer_architecture_guideline.md` (MODIFY)
-  - Gate: Markdown formatting + QA verification -> `git commit`
-- **WP4: Full Quality Gate & Final Verification**
-  - Verification: `poetry run python run_qa.py` (All 14 checks passing) -> Final atomic commit
+The work packages strictly follow the 3-stage dependency flow: create the core layout layer first, migrate the framework runtime to use it, and finally route all visual calculations in the designer through the layer.
+
+- **WP1: Canonical Layout Layer (Pure Geometry Core)**
+  - Goal: Introduce platform-agnostic, pure mathematical layout module with 100% test coverage.
+  - Source: `src/pacframework/rendering/layout.py` (NEW)
+  - Tests: `tests/functional/unit/pacframework/rendering/test_layout.py` (NEW)
+  - Gate: `poetry run pytest tests/functional/unit/pacframework/rendering/test_layout.py` + `poetry run python run_qa.py --preflight` -> `git commit`
+
+- **WP2: pacframework Runtime Migration**
+  - Goal: Refactor framework runtime renderers to delegate all bounding, centering, and shadow calculations to `layout.py`.
+  - Source: `src/pacframework/rendering/entity_sprite_renderer.py` (MODIFY), `src/pacframework/rendering/static_image_renderer.py` (MODIFY)
+  - Tests: `tests/functional/unit/pacframework/rendering/test_entity_sprite_renderer.py` (MODIFY/VERIFY), `tests/functional/unit/pacframework/rendering/test_static_image_renderer.py` (MODIFY/VERIFY)
+  - Gate: Targeted pytest on framework rendering + `poetry run python run_qa.py --preflight` -> `git commit`
+
+- **WP3: pacdesigner Tooling & Parity Migration**
+  - Goal: Refactor all designer canvas elements and scene projection builder to route calculations through `layout.py`, eliminating ad-hoc math.
+  - Source: `src/pacdesigner/canvaspane/projection_builder.py` (MODIFY), `src/pacdesigner/canvaspane/elements/drawable_element.py` (MODIFY), `src/pacdesigner/canvaspane/elements/player_element.py` (MODIFY)
+  - Tests: `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py` (MODIFY), `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py` (MODIFY), `tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py` (MODIFY)
+  - Gate: Targeted pytest on canvaspane + `poetry run python run_qa.py --preflight` -> `git commit`
+
+- **WP4: Architecture Documentation & Engineering Guideline Synchronization**
+  - Goal: Verify all architecture documents and guideline rule `DES-ARC-004` accurately reflect implementation.
+  - Docs: `docs/product/architecture/renderer_hierarchy.md` (VERIFY), `docs/product/architecture/subsystems/scene_designer_canvas.md` (VERIFY), `docs/product/architecture/subsystems/drawables_and_rendering.md` (VERIFY), `docs/engineering/guidelines/architecture/designer_architecture_guideline.md` (VERIFY)
+  - Gate: Compliance meta-tests + `poetry run python run_qa.py --preflight` -> `git commit`
+
+- **WP5: Full Quality Gate & Final Verification**
+  - Goal: Verify entire repository compliance and test coverage.
+  - Verification: `poetry run python run_qa.py` (All checks passing) -> Final atomic commit
 
 #### 3.5 Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011)
 | Target File | Type | Current LOC | Est. Additions | Action Required (>200 LOC: Decompose upfront) |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/pacframework/rendering/layout.py` | Source | 0 | +65 | NEW module (well below 400 LOC ceiling) |
+| `src/pacframework/rendering/layout.py` | Source | 0 | +95 | NEW module (well below 400 LOC ceiling) |
 | `src/pacframework/rendering/entity_sprite_renderer.py` | Source | 136 | -10 net | Keep (simplified via layout delegation) |
-| `src/pacdesigner/canvaspane/elements/drawable_element.py` | Source | 243 | -15 net | Keep (228 LOC, replaces ad-hoc math with layout delegation) |
+| `src/pacframework/rendering/static_image_renderer.py` | Source | 35 | -5 net | Keep (simplified via layout delegation) |
+| `src/pacdesigner/canvaspane/projection_builder.py` | Source | 279 | -15 net | Keep (~264 LOC, delegate to layout functions) |
+| `src/pacdesigner/canvaspane/elements/drawable_element.py` | Source | 244 | -15 net | Keep (229 LOC, replaces ad-hoc math with layout delegation) |
 | `src/pacdesigner/canvaspane/elements/player_element.py` | Source | 172 | -10 net | Keep (162 LOC, replaces ad-hoc math with layout delegation) |
-| `tests/functional/unit/pacframework/rendering/test_layout.py` | Test | 0 | +80 | NEW test file (well below 400 LOC ceiling) |
+| `tests/functional/unit/pacframework/rendering/test_layout.py` | Test | 0 | +100 | NEW test file (well below 400 LOC ceiling) |
 | `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py` | Test | 129 | +40 | Keep (~169 LOC, well below 400 LOC ceiling) |
 | `tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py` | Test | 72 | +30 | Keep (~102 LOC, well below 400 LOC ceiling) |
-| `docs/product/architecture/subsystems/scene_designer_canvas.md` | Doc | 490 | +25 | Keep (architecture doc, markdown) |
-| `docs/product/architecture/subsystems/drawables_and_rendering.md` | Doc | 90 | +20 | Keep (architecture doc, markdown) |
-| `docs/engineering/guidelines/architecture/designer_architecture_guideline.md` | Guideline | 32 | +15 | Keep (guideline doc, markdown) |
+| `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py` | Test | 148 | +25 | Keep (~173 LOC, well below 400 LOC ceiling) |
+| `docs/product/architecture/renderer_hierarchy.md` | Doc | 275 | +15 | Keep (architecture doc, markdown) |
+| `docs/product/architecture/subsystems/scene_designer_canvas.md` | Doc | 495 | +10 | Keep (architecture doc, markdown) |
+| `docs/product/architecture/subsystems/drawables_and_rendering.md` | Doc | 110 | +10 | Keep (architecture doc, markdown) |
+| `docs/engineering/guidelines/architecture/designer_architecture_guideline.md` | Guideline | 54 | +5 | Keep (guideline doc, markdown) |
 
 ---
 
@@ -181,7 +273,9 @@ Add rule to `docs/engineering/guidelines/architecture/designer_architecture_guid
 - [ ] **Component: Rendering Layout (pacframework)**
   - [NEW] [layout.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/layout.py)
   - [MODIFY] [entity_sprite_renderer.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/entity_sprite_renderer.py)
-- [ ] **Component: Canvas Elements (pacdesigner)**
+  - [MODIFY] [static_image_renderer.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/static_image_renderer.py)
+- [ ] **Component: Canvas Elements & Projection (pacdesigner)**
+  - [MODIFY] [projection_builder.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection_builder.py)
   - [MODIFY] [drawable_element.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py)
   - [MODIFY] [player_element.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/player_element.py)
 
@@ -190,8 +284,10 @@ Add rule to `docs/engineering/guidelines/architecture/designer_architecture_guid
   - [NEW] [test_layout.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/test_layout.py)
   - [MODIFY] [test_drawable_element.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py)
   - [MODIFY] [test_player_element.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py)
+  - [MODIFY] [test_projection_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py)
 
 #### Documentation Changes
+- [ ] [renderer_hierarchy.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/renderer_hierarchy.md)
 - [ ] [scene_designer_canvas.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/scene_designer_canvas.md)
 - [ ] [drawables_and_rendering.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/drawables_and_rendering.md)
 - [ ] [designer_architecture_guideline.md](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/architecture/designer_architecture_guideline.md)
