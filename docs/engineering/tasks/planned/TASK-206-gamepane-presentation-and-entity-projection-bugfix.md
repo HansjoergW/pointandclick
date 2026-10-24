@@ -1,0 +1,219 @@
+---
+id: TASK-206
+title: "GamePane Presentation and Entity Projection Bugfix"
+type: task
+status: under_review
+task_type: BUG_FIX
+description: "Task TASK-206: Fix visual defects on GamePane (Z=1): scale static images inside drawbox bounds, invert Y coordinates against scene height for stationary and moving entities, support LPC spritesheets in AnimatedDrawing, resolve player preview sprite, and ensure depth-sorting back-to-front rendering."
+tags: [task, bug_fix, designer, canvas, game_pane, projection, lpc, pacdesigner]
+---
+
+# TASK-206: GamePane Presentation and Entity Projection Bugfix
+
+## metadata
+- **Status:** UNDER_REVIEW
+- **Task Type:** BUG_FIX
+- **References:**
+  - Bug Report: User visual audit following TASK-205 with reference screenshot:
+    ![GamePane Visual Defects](file:///c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/assets/task-206-gamepane-bugs.png)
+  - Specification: [docs/product/specs/dsn/DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-008`, `F-DSN-CANVAS-001-C-002`)
+  - Subsystem Specification: [docs/product/architecture/subsystems/scene_designer_canvas.md](../../../product/architecture/subsystems/scene_designer_canvas.md)
+  - Active Guidelines: [docs/engineering/guidelines/](../../../engineering/guidelines/)
+- **Traceability & History (For Analysis):**
+  - **Preparation Conversation ID:** `4cd82709-c1d0-4ed8-b867-8f11d62b1677`
+  - **Implementation Conversation ID:** None
+  - **Retrospective Conversation ID:** None
+  - **Design & Thought Log:** None
+  - **Execution Logs Archive:**
+    - Preparation Logs: None
+    - Implementation Logs: [TASK-206-logs.zip](./TASK-206-logs.zip)
+    - Retrospective Logs: [TASK-206-retro-logs.zip](./TASK-206-retro-logs.zip)
+
+## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
+- 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
+- 🔍 **AST- & Index-First Code Exploration:** Investigating, navigating, or inspecting symbol signatures, bodies, inheritance, and test mappings must strictly use AST inspection tools (`inspect-ast` / `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py`) and indices (`code_index.json`, `test_index.json`). Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited.
+- 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (e.g. `GamePane`, `SceneModel`, `Walkbox`, `Hotspot`, `Perspective Scaling`).
+- 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
+
+---
+
+## I. WHAT (Definition & Scope)
+
+### 1. Goal
+Correct multiple visual presentation defects identified on `GamePane` following the Phase 2 canvas implementation in TASK-205:
+1. Static image scenery objects with explicit `drawbox` bounds (such as street lanterns) currently draw at raw unscaled pixmap dimensions centered around the drawbox bottom, instead of fitting into the defined `drawbox` bounding rectangle (`top_right.x - bottom_left.x`, `top_right.y - bottom_left.y`).
+2. Stationary animated sprites (e.g. `gem_ring`, `chimney_smoke_1`, `chimney_smoke_2`) and moving animated entities (`old_man`, `rat`, `bat`) omit inverted-Y coordinate translation ($y_{\text{qt}} = H_{\text{scene}} - y_{\text{game}}$) or fail to extract the initial spawn point from movement configurations (`stationary`, `patrol`, `ellipse`), defaulting to $(0, 0)$ or clipping outside the viewport.
+3. Animated sprites referencing LPC spritesheet PNGs (such as `old_man/old_man_sheet.png`) fail to load because `AnimatedDrawing` only parses YAML/JSON manifests rather than LPC sheets.
+4. Player character preview sprite is missing because `SceneProjectionBuilder._create_player_element` assigns an empty `StaticDrawing()` rather than resolving the game config / player spritesheet.
+5. Verify depth-sorting back-to-front rendering order on `GamePane` in inverted Qt canvas space.
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] **AC1 (Static Image Drawbox Scaling):** If a `StaticImageDrawingModel` specifies a `drawbox`, `StaticDrawing` scales and positions the pixmap to strictly fill the `drawbox` bounding rectangle (`width = top_right.x - bottom_left.x`, `height = top_right.y - bottom_left.y`) in scene coordinates, matching framework `StaticImageRenderer` behavior.
+- [ ] **AC2 (Stationary Entity Anchor & Inverted-Y Parity):** Drawings without a `drawbox` (e.g. stationary animated sprites with `movement.position`) compute their initial pivot and ground anchor using the movement configuration position inverted against `scene_height` ($y_{\text{qt}} = H_{\text{scene}} - y_{\text{game}}$).
+- [ ] **AC3 (Moving Entity Initial Spawn Extraction):** Moving entities (`patrol`, `ellipse`, etc.) resolve their initial spawn coordinates polymorphically from `movement.get_initial_spawn_position()` and apply inverted-Y coordinate mapping ($y_{\text{qt}} = H_{\text{scene}} - y_{\text{game}}$) for the initial frame preview at rest.
+- [ ] **AC4 (LPC Spritesheet Support in AnimatedDrawing):** `AnimatedDrawing` detects whether an image path is a YAML/JSON manifest or an LPC spritesheet PNG. For LPC sheets, it crops Frame 0 of the South/Idle animation (`WALK` row 2 / South, col 0) at standard LPC frame dimensions (64x64) using `QPixmap.copy()`.
+- [ ] **AC5 (Player Character Preview Sprite Resolution):** `SceneProjectionBuilder._create_player_element` locates and loads the player character sprite (resolving the LPC spritesheet `assets/sprites/player/player_sheet.png` or config) and projects the player preview at the scene start point converted to inverted Qt coordinates.
+- [ ] **AC6 (Depth Sorting Verification):** `GamePane.draw` correctly sorts passive drawables back-to-front according to depth rules: in inverted Qt canvas space, entities with smaller $y_{\text{qt}}$ (higher on canvas, further in the background) render first, and entities with larger $y_{\text{qt}}$ (lower on canvas, closer to camera) render later.
+- [ ] **AC7 (Spec Drift Alignment):** Synchronize drifted test markers `F-DSN-CANVAS-001-C-002` in `test_scene_canvas_view.py` and `F-DSN-CANVAS-008` in `test_canvas_pane_widget.py`.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+
+#### Static Image Drawbox Fitting
+- In `src/pacdesigner/canvaspane/drawing/static_drawing.py`:
+  - When `drawbox` is provided, expose `drawbox_rect: QRectF | None`.
+  - In `compute_ground_position()`, maintain framework parity:
+    $x_{\text{game}} = \text{bottom\_left.x} + \text{width} / 2.0$, $y_{\text{game}} = \text{bottom\_left.y}$.
+- In `src/pacdesigner/canvaspane/elements/drawable_element.py`:
+  - If the attached drawing possesses a `drawbox`, render the pixmap inside the inverted-Y `drawbox` rectangle:
+    $qt\_x = \min(BL.x, TR.x)$
+    $qt\_y = H_{\text{scene}} - \max(BL.y, TR.y)$
+    $qt\_w = |TR.x - BL.x|$
+    $qt\_h = |TR.y - BL.y|$
+  - For free-standing sprites without a drawbox, scale around `pivot` using `effective_scale` and altitude offsets:
+    $\text{dest\_x} = \text{pivot.x} - (\text{scaled\_w} / 2.0)$
+    $\text{dest\_y} = \text{pivot.y} - \text{scaled\_h} - (\text{render\_y\_offset} \times \text{scale})$
+
+#### Inverted-Y Coordinates & Movement Spawn Resolution
+- In `src/pacdesigner/canvaspane/projection_builder.py`:
+  - Retrieve `scene_height = float(target_h)`.
+  - For `drawbox` entities:
+    $\text{pivot\_x} = \min(BL.x, TR.x) + \text{width} / 2.0$
+    $\text{ground\_y\_qt} = \text{scene\_height} - \min(BL.y, TR.y)$
+    $\text{pivot} = \text{QPointF}(\text{pivot\_x}, \text{ground\_y\_qt})$
+  - For animated sprites with movement configuration:
+    - Use `model.movement.get_initial_spawn_position()` or `movement.position`.
+    - If no drawbox and movement position exists:
+      $\text{spawn\_pos} = \text{model.movement.get_initial_spawn_position()}$
+      $\text{pivot\_x} = \text{spawn\_pos.x}$
+      $\text{ground\_y\_qt} = \text{scene\_height} - (\text{spawn\_pos.y} + \text{model.ground\_offset})$
+      $\text{pivot} = \text{QPointF}(\text{pivot\_x}, \text{ground\_y\_qt})$
+  - For player preview:
+    $\text{start} = \text{player\_config.start\_point}$
+    $\text{player\_pivot} = \text{QPointF}(\text{start.x}, \text{scene\_height} - \text{start.y})$
+    - Load player preview using `AnimatedDrawing(manifest_path=resolved_player_sheet_path)`.
+
+#### LPC Spritesheet Support in AnimatedDrawing
+- In `src/pacdesigner/canvaspane/drawing/animated_drawing.py`:
+  - When `manifest_path` is a PNG file or LPC spritesheet:
+    - Load `QPixmap(str(sheet_path))`.
+    - Extract South idle frame: row = 10 (LPC WALK South), col = 0, size = 64x64 (or configurable LPC frame size).
+    - Cache cropped `QPixmap` as `_frame_cache`.
+
+#### Target Files & Work Packages
+
+- **WP1: Static Drawing Drawbox Scaling & LPC Spritesheet Support**
+  - Source: `src/pacdesigner/canvaspane/drawing/static_drawing.py`, `src/pacdesigner/canvaspane/drawing/animated_drawing.py`
+  - Tests: `tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py`, `tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py`
+  - Gate: Targeted pytest + `poetry run python run_qa.py --preflight`
+
+- **WP2: Inverted-Y Coordinate Translation & Polymorphic Movement Spawn in ProjectionBuilder**
+  - Source: `src/pacdesigner/canvaspane/projection_builder.py`, `src/pacdesigner/canvaspane/elements/drawable_element.py`, `src/pacdesigner/canvaspane/elements/player_element.py`
+  - Tests: `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`, `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py`, `tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py`
+  - Gate: Targeted pytest + `poetry run python run_qa.py --preflight`
+
+- **WP3: GamePane Depth Sorting Parity & Spec Drift Alignment**
+  - Source: `src/pacdesigner/canvaspane/panes/game_pane.py`, `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`, `tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py`
+  - Tests: `tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py`, `tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py`
+  - Gate: Full QA gate via `poetry run python run_qa.py`
+
+#### Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011)
+
+| Target File | Type | Current LOC | Est. Additions | Action Required (>200 LOC: Decompose upfront) |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/pacdesigner/canvaspane/panes/game_pane.py` | Source | 87 | +10 | Keep (<200 LOC) |
+| `src/pacdesigner/canvaspane/projection_builder.py` | Source | 203 | +35 | Keep (<250 LOC; decompose helper if approaching 280 LOC) |
+| `src/pacdesigner/canvaspane/drawing/static_drawing.py` | Source | 93 | +20 | Keep (<200 LOC) |
+| `src/pacdesigner/canvaspane/drawing/animated_drawing.py` | Source | 136 | +30 | Keep (<200 LOC) |
+| `src/pacdesigner/canvaspane/elements/drawable_element.py` | Source | 181 | +25 | Keep (<220 LOC) |
+| `src/pacdesigner/canvaspane/elements/player_element.py` | Source | 123 | +10 | Keep (<200 LOC) |
+| `tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py` | Test | 140 | +20 | Keep (<200 LOC) |
+| `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py` | Test | 155 | +30 | Keep (<200 LOC) |
+| `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py` | Test | 86 | +25 | Keep (<200 LOC) |
+| `tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py` | Test | 60 | +20 | Keep (<200 LOC) |
+| `tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py` | Test | 61 | +25 | Keep (<200 LOC) |
+| `tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py` | Test | 95 | +30 | Keep (<200 LOC) |
+| `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py` | Test | 283 | 0 (Hash sync) | Keep (<300 LOC) |
+| `tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py` | Test | 131 | +5 (Hash sync) | Keep (<200 LOC) |
+
+---
+
+## II. HOW (Implementation Log)
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked [Guidelines](../../../engineering/guidelines/).
+
+### 2. Implementation Checklist & Files Changed
+
+#### Source Code Changes
+- [ ] **Component: CanvasPane Drawing & Elements**
+  - [MODIFY] `src/pacdesigner/canvaspane/drawing/static_drawing.py`
+  - [MODIFY] `src/pacdesigner/canvaspane/drawing/animated_drawing.py`
+  - [MODIFY] `src/pacdesigner/canvaspane/elements/drawable_element.py`
+  - [MODIFY] `src/pacdesigner/canvaspane/elements/player_element.py`
+- [ ] **Component: CanvasPane Projection & GamePane**
+  - [MODIFY] `src/pacdesigner/canvaspane/projection_builder.py`
+  - [MODIFY] `src/pacdesigner/canvaspane/panes/game_pane.py`
+
+#### Test Code Changes
+- [ ] **Unit Tests**
+  - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/drawing/test_static_drawing.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py`
+
+### 3. Execution Log / Notes
+None yet.
+
+---
+
+## III. QA (Validation & Quality Gate)
+
+### 1. Automated Verification
+- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/`
+- [ ] **Fast Pre-Flight:** `poetry run python run_qa.py --preflight`
+- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] Layer boundaries are respected (`src/pacdesigner` decoupled from game-specific logic).
+- [ ] Test coverage meets the framework threshold requirements (>90%).
+- [ ] All modules remain strictly under the 400 LOC ceiling (`CDE-PYT-018` / `CDE-TST-011`).
+
+### 3. Test & Verification Output
+```bash
+# Output of successful QA runs will be placed here
+```
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+
+### 1. Quantitative Metrics
+- **Turns & Steps:** [To be populated]
+- **Tool Distribution:** [To be populated]
+- **Code Churn:** [To be populated]
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Hotspots:** None
+- **Inspection Loops:** None
+
+### 3. Detected Recurrences & Lessons Evaluated
+- `LL-IMP-008`: Inverted Coordinate Mapping and Mock Scene Heights in Qt Canvas Tests.
+
+### 4. Actionable Lessons Learned for Repository
+- None
+
+---
+
+## V. Post-Implementation & Archiving
+- [ ] Zip the conversation log folder to `TASK-206-logs.zip` and place it in the same directory.
+- [ ] Update the `Execution Logs Archive` link in the metadata section.
+- [ ] Commit the completed task markdown file and zipped logs.

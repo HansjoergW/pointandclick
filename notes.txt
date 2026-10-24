@@ -5,16 +5,15 @@ next steps:
 
 - Featureübersicht
 
-macht es eventuell probleme, dass die hilfslinien vor dem vordergrund liegen?
- -> wäre es einfacher, wenn der user einfach den FG deaktiveren müsste um alles zu sehen?
- -> FG Default ist deaktiviert.
-Es ist auch etwas verwirrend, dass zt. immer sichtbar sein. eveentuell wäre eine verinfachte darstellung, wenn das o bjekt nicht selektiert ist,
+- Was macht im Tree Sinn?
+  - klare Checkboxen /ToggleButton für die GamePane
+  - klare Checkboxen / Toggle Button für die GuidePane
 
-besser. und nur das effektiv selektierte objekt ist editierbar.
- -> 3 Modi: ausgeschaltet -> nichts ist sichtbar
- -> eingeschaltet -> feine Hilfslinien (neutral) sind sichtbar (neben dem Objekt selbst)
-    oder eine option Hilfslinien sichtbar für alles ein/aus
- -> editierbar -> objekt mit Hilflinien sind editierbar
+- Inspector
+  - Statische stationäre Bilder haben keine Eigenschaften, um die Position oder Skalierung zu beinflussen
+  - wenn ein Drawable ein Movement hat, sollte das auch im Inspector sichtbar sein
+ 
+
 
 
 Inneffiziente Compliance Tests
@@ -53,6 +52,3 @@ Sonst:
      man bräuchte eine art "perspektivisches" Frame, mit welchem die Bildgeneratorn gefütter werden können.
      immer auch schwierig, dass nur ohne "Details" gezeichnet werden soll, so dass man die Detals darüber legen kann.
 - Multiwalkboxen -> je nach walkbox andere Animation -> gehen oder Leiter hoch steigen
-
-----
-Canvas und Hierarchie Tree
