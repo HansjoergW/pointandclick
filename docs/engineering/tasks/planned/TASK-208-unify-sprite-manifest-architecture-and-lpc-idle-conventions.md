@@ -2,7 +2,7 @@
 id: TASK-208
 title: unify-sprite-manifest-architecture-and-lpc-idle-conventions
 type: task
-status: under_review
+status: ready_to_implement
 task_type: REFACTORING
 description: "Task TASK-208: Unify sprite manifest architecture, introduce explicit idle directions, standardize stationary animation nomenclature, and eliminate LPC special-casing."
 tags: [task, refactoring, sprites, animation, manifest, lpc, pacdesigner]
@@ -11,7 +11,7 @@ tags: [task, refactoring, sprites, animation, manifest, lpc, pacdesigner]
 # TASK-208: Unify Sprite Manifest Architecture and LPC Idle Conventions
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
