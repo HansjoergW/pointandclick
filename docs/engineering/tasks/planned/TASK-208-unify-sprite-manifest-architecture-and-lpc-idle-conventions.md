@@ -1,0 +1,183 @@
+---
+id: TASK-208
+title: unify-sprite-manifest-architecture-and-lpc-idle-conventions
+type: task
+status: planned
+task_type: REFACTORING
+description: "Task TASK-208: Unify sprite manifest architecture, introduce explicit idle directions, standardize stationary animation nomenclature, and eliminate LPC special-casing."
+tags: [task, refactoring, sprites, animation, manifest, lpc, pacdesigner]
+---
+
+# TASK-208: Unify Sprite Manifest Architecture and LPC Idle Conventions
+
+## metadata
+- **Status:** PLANNED
+- **Task Type:** REFACTORING
+- **References:** 
+  - Requirement: None
+  - Bug Report: None
+  - ADR (Architecture Decision Record): None
+  - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
+- **Traceability & History (For Analysis):**
+  - **Preparation Conversation ID:** `162f74cb-0baf-492d-85c2-aeed51540dd8`
+  - **Implementation Conversation ID:** None
+  - **Retrospective Conversation ID:** None
+  - **Design & Thought Log:** [TASK-208-thoughts.md](../../../scratch/TASK-208-thoughts.md)
+  - **Execution Logs Archive:**
+    - Preparation Logs: [TASK-208-preparation-logs.zip](./TASK-208-preparation-logs.zip)
+    - Implementation Logs: [TASK-208-logs.zip](./TASK-208-logs.zip)
+    - Retrospective Logs: [TASK-208-retro-logs.zip](./TASK-208-retro-logs.zip)
+
+## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
+- 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
+- 🔍 **Strict 3-Stage Orientation Funnel (Module-Map -> AST -> Targeted View):**
+  1. **Bird's Eye:** Consult `docs/product/architecture/module_map.md` first to identify subsystem responsibilities and package entrypoints before touching unfamiliar modules.
+  2. **AST Navigation:** Map symbol signatures, bodies, inheritance, and test suites strictly via `inspect_ast.py` (`symbol`, `find`, `signature`, `tests`) or indices (`code_index.json`, `test_index.json`).
+  3. **Targeted View Only:** Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited. `view_file` is reserved exclusively for pinpointing exact line ranges immediately before applying edits with `replace_file_content`.
+- 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
+- 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
+
+---
+
+## I. WHAT (Definition & Scope)
+
+### 1. Goal
+Unify all animated sprite definitions across `pacframework` and `pacdesigner` under a single declarative manifest model (`.yaml` / `.json`). Eliminate special-case LPC code paths and heuristics (e.g. guessing row 10 / col 0 in `AnimatedDrawing`, extension-based branching in `animated_sprite.py`, and direct `LPCSpriteSheet` instantiations in `context_builder.py`). Define explicit `idle_south`, `idle_east`, `idle_north`, `idle_west` directional keyframe states for LPC characters, standardize stationary/object animation naming (e.g. `loop` or `cycle` instead of character-movement-like `run`), and enhance the LPC sprite build tooling to generate both the spritesheet PNG and companion YAML manifest.
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] **LPC Manifest Standard:** `player.yaml` and `old_man.yaml` (and all LPC characters) have a valid `.yaml` manifest conforming to `SpriteManifestModel`.
+- [ ] **Explicit Multi-Frame Idle Directions:** LPC character manifests explicitly specify multi-frame `idle_south`, `idle_east`, `idle_north`, and `idle_west` (and/or `wait_*`) animation sequences:
+  - In LPC layout, idle/breathing/wait animations use the first frames of the cast animation or dedicated idle frames (e.g. repeated resting frames with subtle movement: `[[0, row], [0, row], [0, row], [1, row]]` where row is the cast row for that direction, or the subtle multi-frame idle sequence).
+  - Explicit multi-frame sequences allow characters to have subtle breathing/blinking/waiting idle loops rather than a static single frame.
+  - Frame 0 of each `idle_<direction>` (or walk row col 0) serves as the static resting frame for the designer canvas and resting states.
+- [ ] **Standard "loop" Animation on LPC:** LPC character manifests also include a standard `"loop"` animation cycling through the first frame of all 4 idle directions: `[[0, 10], [0, 11], [0, 8], [0, 9]]` (South, East, North, West) or South-focused loop, enabling generic previewing in tools and animation choosers.
+- [ ] **Standardized Object Animation Naming ("loop"):** Object animations (`smoke.yaml`, `ring.yaml`, and `StationaryMovementConfig`) use `"loop"` instead of `"run"`, preventing semantic confusion with character locomotive movement.
+- [ ] **Clean Designer Presentation:** `AnimatedDrawing` in `pacdesigner` resolves preview frames purely via sprite manifest without hardcoded LPC pixel/row crop logic.
+- [ ] **Generic Framework Loading:** `AnimatedSpriteDrawable` and `_init_player` in `pacframework` resolve animators uniformly via `ManifestSpriteSheet` (or generic manifest provider).
+- [ ] **LPC Generator Tooling & CLI Integration:**
+  - The LPC builder tooling (`build_lpc_character.py` and CLI command `pac sprite build-lpc` / `pac sprite create-manifest`) generates both the spritesheet PNG and companion YAML manifest with all standard animations (`walk_*`, `idle_*`, `loop`, `cast`, `thrust`, etc.).
+- [ ] **Architecture & Concept Documentation:**
+  - Create or update the architecture/concept document (`docs/product/architecture/subsystems/sprites_and_animations.md` or update `docs/product/architecture/subsystems/drawables_and_rendering.md` and `docs/product/architecture/asset_directory.md`) explaining the unified sprite architecture, naming conventions (`loop`, `idle_*`), LPC generator workflow, and CLI commands.
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+- **Data Model & Manifest Changes:**
+  - Update `smoke.yaml`, `ring.yaml`, and `StationaryMovementConfig` default action from `run` to `loop`.
+  - Standard LPC animations in generated manifests:
+    - `walk_north`, `walk_west`, `walk_south`, `walk_east` (9 frames each, rows 8..11)
+    - `idle_north`: multi-frame sequence from cast row 0 (or walk col 0), e.g. `[[0, 0], [0, 0], [0, 0], [1, 0]]`, `fps: 2.0`, `loop: true`
+    - `idle_west`: multi-frame sequence from cast row 1, e.g. `[[0, 1], [0, 1], [0, 1], [1, 1]]`, `fps: 2.0`, `loop: true`
+    - `idle_south`: multi-frame sequence from cast row 2, e.g. `[[0, 2], [0, 2], [0, 2], [1, 2]]`, `fps: 2.0`, `loop: true`
+    - `idle_east`: multi-frame sequence from cast row 3, e.g. `[[0, 3], [0, 3], [0, 3], [1, 3]]`, `fps: 2.0`, `loop: true`
+    - `loop`: `[[0, 10], [0, 11], [0, 8], [0, 9]]`, `fps: 2.0`, `loop: true` (directional turntable idle preview cycling South -> East -> North -> West)
+- **Interface & API Changes:**
+  - `pacdesigner.canvaspane.drawing.animated_drawing.AnimatedDrawing`: Remove `_extract_from_png` LPC hardcoded crop; preview resolves `idle_south` frame 0 or `loop` frame 0 from manifest.
+  - `pacframework.builder.context_builder.ContextBuilder._init_player`: Accept and load manifest-based player sprites via `ManifestSpriteSheet`.
+  - `pacframework.rendering.drawables.animated_sprite.AnimatedSpriteDrawable`: Remove extension fallback guessing between LPC and Manifest.
+- **Target Files & Work Packages:**
+  - **WP1: Manifest Generation & Asset Alignment**
+    - Generate `player.yaml` and `old_man.yaml` with standard LPC frames (`walk_*`, `idle_*`, `loop`, `cast`, `thrust`, etc.).
+    - Align `smoke.yaml`, `ring.yaml`, and `StationaryMovementConfig` to use `loop`.
+    - Update `build_lpc_character.py` and CLI to emit companion YAML manifests.
+  - **WP2: Framework & Designer Generic Manifest Resolution**
+    - Simplify `AnimatedDrawing` to extract resting frame from manifest animation config (`idle_south` or `loop`).
+    - Update `AnimatedSpriteDrawable` and `context_builder.py` to use generic manifests.
+    - Tests: `tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py`, `tests/functional/unit/pacframework/builder/test_context_builder.py`, `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py`.
+  - **WP3: Documentation & CLI Integration**
+    - Create/update `docs/product/architecture/subsystems/sprites_and_animations.md` explaining sprite architecture, conventions, and CLI workflows.
+    - Add CLI command under `pac` CLI for sprite manifest generation.
+  - **WP4: Quality Gate & Full Verification**
+    - Run targeted tests, static preflight, and full verification suite (`poetry run python run_qa.py`).
+
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>200 LOC: Decompose upfront) |
+  | :--- | :--- | :--- | :--- | :--- |
+  | `src/pacdesigner/canvaspane/drawing/animated_drawing.py` | Source | 194 | -20 (net reduction) | Keep (<200 LOC) |
+  | `src/pacframework/rendering/drawables/animated_sprite.py` | Source | 190 | -15 (net reduction) | Keep (<200 LOC) |
+  | `src/pacframework/core/navigation/controllers/stationary.py` | Source | 81 | +5 | Keep (<200 LOC) |
+  | `src/pacframework/builder/context_builder.py` | Source | 170 | +5 | Keep (<200 LOC) |
+
+---
+
+## II. HOW (Implementation Log)
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
+
+### 2. Implementation Checklist & Files Changed
+
+#### Source Code Changes
+- [ ] **Component: Manifests & Tooling**
+  - [NEW] `demo_game/assets/sprites/player/player.yaml`
+  - [NEW] `demo_game/assets/sprites/old_man/old_man.yaml`
+  - [MODIFY] `demo_game/assets/sprites/objects/smoke.yaml`
+  - [MODIFY] `demo_game/assets/sprites/objects/ring.yaml`
+  - [MODIFY] `.agents/skills/lpcg-builder/scripts/build_lpc_character.py`
+  - [NEW] `src/pacframework/cli/commands/sprite.py` (CLI command `pac sprite ...`)
+  - [MODIFY] `src/pacframework/cli/main.py`
+- [ ] **Component: Framework & Designer**
+  - [MODIFY] `src/pacframework/core/navigation/controllers/stationary.py`
+  - [MODIFY] `src/pacframework/builder/context_builder.py`
+  - [MODIFY] `src/pacframework/rendering/drawables/animated_sprite.py`
+  - [MODIFY] `src/pacdesigner/canvaspane/drawing/animated_drawing.py`
+- [ ] **Component: Architecture Documentation**
+  - [NEW] `docs/product/architecture/subsystems/sprites_and_animations.md`
+  - [MODIFY] `docs/product/architecture/asset_directory.md`
+  - [MODIFY] `docs/product/architecture/subsystems/drawables_and_rendering.md`
+
+#### Test Code Changes (New & Modified Tests)
+- [ ] **Unit Tests**
+  - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py`
+  - [MODIFY] `tests/functional/unit/pacframework/core/navigation/controllers/test_stationary.py`
+  - [MODIFY] `tests/functional/unit/pacframework/builder/test_context_builder.py`
+  - [MODIFY] `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py`
+
+### 3. Execution Log / Notes
+- Draft task created.
+
+---
+
+## III. QA (Validation & Quality Gate)
+
+### 1. Automated Verification
+- [ ] **Unit Tests:** `poetry run pytest tests/`
+- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] Layer boundaries are respected.
+- [ ] Test coverage meets the framework's threshold requirements (90%+).
+
+### 3. Test & Verification Output
+```bash
+# To be filled during implementation
+```
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+
+### 1. Quantitative Metrics
+- **Turns & Steps:** TBD
+- **Tool Distribution:** TBD
+- **Code Churn:** TBD
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Hotspots:** TBD
+- **Inspection Loops:** TBD
+
+### 3. Detected Recurrences & Lessons Evaluated
+- TBD
+
+### 4. Actionable Lessons Learned for Repository
+- None
+
+---
+
+## V. Post-Implementation & Archiving
+- [ ] Zip the conversation log folder to `TASK-208-logs.zip`.
+- [ ] Update the `Execution Logs Archive` link.
+- [ ] Commit the completed task markdown file and the zipped logs archive.

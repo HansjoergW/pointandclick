@@ -12,12 +12,6 @@ next steps:
 - Inspector
   - Statische stationäre Bilder haben keine Eigenschaften, um die Position oder Skalierung zu beinflussen
   - wenn ein Drawable ein Movement hat, sollte das auch im Inspector sichtbar sein
- 
-- Der SpriteType wird momentan erraten. Aber eigentlich sollte das aus der Konfig klar sichtbar sein (LPC oder nicht)
-  Die Frage ist, ob man nicht auch für LPC ein yaml erstellen müsste, so dass das dann auch für den Designer
-  generisch ist und wir intern gar keine spezielle "LPC" Logik benötigen, weil das Spritsheet und SpriteYaml alles vorgeben
-  -> wir müssten dann wieder im pacdesigner und im framework das entsprechend anpassen
-  -> hier muss dann noch die "IDLE" Position definiert werden
 
 
 Inneffiziente Compliance Tests
@@ -36,11 +30,18 @@ Gibt es die Möglickeit standard lese zugriff auf files im src Folder zu sperren
 designer_architeture_guideline.md folgt nicht den normalen kOnventionen für guidelines: checks sind nicht explizit als einzelne
 prüfpare checks mit id definiert. -> doc wurde angepasst, aber alles sind "AGENT" checks, nichts was direkt automatisiert getestet werden kan
 
-Für Task 207
-- Vielleicht benötigen wir hier noch ein konkretes ARchitekturkonzept, wie das gemacht werden soll.
-  etwas, dass auch überprüfbar ist. So nachdem Motto: alle Berechnungen, wo was gezeichnet wird, muss
-  über Lokig im Framework kommen. Das DesignerModell sollte eigentlich nur sicherstellen, dass "Bild" x in BoundingBx y gezeichnet werden muss
-  -> Egal ob Background oder sonst etwas.
+inspect-ast/module_map
+- kann man module_map nicht in inspect-ast integrieren? mit funktionen für
+  -> all packages, package, package and subpackage
+  -> all modules, details of module
+  -> all functions, all classes?
+
+
+zoom-in in cutscenes funktioniert für Run/Debug Ansicht aus dem designer heraus nicht (direktes des games ist ok)
+
+designer
+- audio
+- cutscenes
 
 
 Sonst:
