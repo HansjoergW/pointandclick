@@ -8,10 +8,14 @@ from PySide6.QtGui import QColor, QImage
 from pacdesigner.canvaspane.elements.background_element import BackgroundElement
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.elements.foreground_element import ForegroundElement
+from pacdesigner.canvaspane.elements.hotspot_element import HotspotElement
+from pacdesigner.canvaspane.elements.navigation_element import NavigationPointElement
 from pacdesigner.canvaspane.elements.player_element import PlayerCharacterElement
+from pacdesigner.canvaspane.elements.walkbox_element import WalkboxElement
 from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.interactions.models import EntranceModel, HotspotModel
 from pacframework.core.navigation.geometry import BoundingBox, Point, Polygon
 from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
@@ -71,7 +75,8 @@ def test_scene_projection_builder_initial_population(
     scene_model = CanvasSceneModel()
     _builder = SceneProjectionBuilder(context=context, scene_model=scene_model)
 
-    assert len(scene_model.elements) == 4
+    # 6 elements: background, chair_1, player preview, foreground, walkbox_main, spawn_start_point
+    assert len(scene_model.elements) == 6
 
     bg = scene_model.get_element(entity_id="background")
     assert isinstance(bg, BackgroundElement)
@@ -91,6 +96,14 @@ def test_scene_projection_builder_initial_population(
     assert isinstance(player, PlayerCharacterElement)
     # Canvas uses inverted-Y coordinates: scene_height (720 default) - start_y (50) = 670
     assert player.ground_y == 670.0
+
+    wb = scene_model.get_element(entity_id="walkbox_main")
+    assert isinstance(wb, WalkboxElement)
+    assert wb.is_visible_in_guide_pane is True
+
+    spawn = scene_model.get_element(entity_id="spawn_start_point")
+    assert isinstance(spawn, NavigationPointElement)
+    assert spawn.is_spawn is True
 
 
 @pytest.mark.trace("F-DSN-CANVAS-008")
@@ -313,3 +326,63 @@ def test_scene_projection_builder_movement_effective_render_y_offset(qapp: objec
     assert player_elem.scene_ground_y == 50.0
     # For y=50 clamped to y_near=80, effective_scale should be 1.5 (not clamped to far=0.7!)
     assert player_elem.effective_scale == 1.5
+
+
+@pytest.mark.trace("F-DSN-CANVAS-009")
+def test_scene_projection_builder_geometry_elements(qapp: object, tmp_path: Path) -> None:
+    """Verifies that walkbox, hotspots, and entrance navigation elements are projected for GuidePane."""
+    player = PlayerSceneModel(
+        start_point=Point(x=100.0, y=100.0),
+        walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=200, y=0), Point(x=200, y=100)]),
+        entrances={
+            "door_main": EntranceModel(position=Point(x=150.0, y=80.0), direction="up"),
+        },
+    )
+    door_hotspot = HotspotModel(
+        id="hs_door",
+        name="Exit Door",
+        polygon=Polygon(vertices=[Point(x=140, y=80), Point(x=160, y=80), Point(x=160, y=120)]),
+        actions={"exit": "room_hallway"},
+        walk_to=Point(x=150.0, y=85.0),
+    )
+    scene = SceneModel(
+        id="geo_scene",
+        scenery=SceneryModel(drawings=[]),
+        player=player,
+        hotspots=[door_hotspot],
+    )
+    context = DocumentContext(scene=scene)
+    context.set_project_root(project_root=tmp_path)
+    scene_model = CanvasSceneModel()
+    _builder = SceneProjectionBuilder(context=context, scene_model=scene_model)
+
+    # Walkbox
+    wb = scene_model.get_element(entity_id="walkbox_main")
+    assert isinstance(wb, WalkboxElement)
+    assert wb.is_visible_in_guide_pane is True
+    assert wb.is_visible_in_game_pane is False
+
+    # Hotspot (exit)
+    hs = scene_model.get_element(entity_id="hs_door")
+    assert isinstance(hs, HotspotElement)
+    assert hs.is_exit is True
+    assert hs.walk_to is not None
+    assert hs.is_visible_in_guide_pane is True
+
+    # Entrance Navigation Point
+    entrance = scene_model.get_element(entity_id="entrance_door_main")
+    assert isinstance(entrance, NavigationPointElement)
+    assert entrance.direction == "up"
+    assert entrance.is_spawn is False
+
+    # Spawn Point
+    spawn = scene_model.get_element(entity_id="spawn_start_point")
+    assert isinstance(spawn, NavigationPointElement)
+    assert spawn.is_spawn is True
+
+    # Test layer visibility toggle for hotspots and walkbox
+    context.set_layer_visible(layer="walkbox", visible=False)
+    assert wb.is_visible_in_guide_pane is False
+
+    context.set_layer_visible(layer="hotspots", visible=False)
+    assert hs.is_visible_in_guide_pane is False

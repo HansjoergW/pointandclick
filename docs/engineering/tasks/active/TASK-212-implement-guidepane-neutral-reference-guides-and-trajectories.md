@@ -171,7 +171,7 @@ CanvasPaneManager
 - [x] `src/pacdesigner/canvaspane/elements/player_element.py`
 - [x] `src/pacdesigner/canvaspane/panes/guide_pane.py`
 - [x] `src/pacdesigner/app/main_window.py`
-- [ ] `src/pacdesigner/canvaspane/projection_builder.py`
+- [x] `src/pacdesigner/canvaspane/projection_builder.py`
 
 #### Test Code Changes
 - [x] `tests/functional/unit/pacdesigner/canvaspane/elements/test_walkbox_element.py`
@@ -181,11 +181,12 @@ CanvasPaneManager
 - [x] `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py`
 - [x] `tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py`
 - [x] `tests/functional/unit/pacdesigner/app/test_main_window.py`
-- [ ] `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
+- [x] `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `WalkboxElement`, `HotspotElement` (with exit/regular color coding and walk-to target pins), and `NavigationPointElement` (spawn pins and entrance arrows). All unit tests passed (9/9) and preflight passed with 0 errors. Committed as `717b9da`.
-- **WP2 Completed:** Implemented GuidePane anchor crosshair on `PlayerCharacterElement`, anchor crosshair + hatched obstacle footprint + animated idle frame + trajectory delegation on `DrawableElement`, registered `GuidePane` (Z=2) in `MainWindow`, and wired `guide_lines_visibility_changed` to `guide_pane.set_active()`. All targeted unit tests passed (20/20) and preflight passed cleanly.
+- **WP2 Completed:** Implemented GuidePane anchor crosshair on `PlayerCharacterElement`, anchor crosshair + hatched obstacle footprint + animated idle frame + trajectory delegation on `DrawableElement`, registered `GuidePane` (Z=2) in `MainWindow`, and wired `guide_lines_visibility_changed` to `guide_pane.set_active()`. All targeted unit tests passed (20/20) and preflight passed cleanly. Committed as `6061b2f`.
+- **WP3 Completed:** Integrated walkbox, hotspot, and navigation point projections into `SceneProjectionBuilder._populate_geometry_elements()`. Forwarded obstacle footprint and animation flags to `DrawableElement`. Decomposed layer visibility handlers to stay within complexity constraints. All targeted projection builder tests passed (6/6) and preflight passed cleanly.
 
 ---
 

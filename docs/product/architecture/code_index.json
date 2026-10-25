@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-25T08:25:16.612066+00:00",
+  "generated_at": "2026-10-25T08:32:47.649522+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1928,7 +1928,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:350f9a3c45fbae49c9f14200eb569d56facecddbb81db27dc7b58fc846b1e48a",
+      "hash": "sha256:847a4ed13e5ae6857855bb41bea353876782b04d637b98a1f9b95caecb9e6097",
       "symbols": [
         "SceneProjectionBuilder"
       ]
