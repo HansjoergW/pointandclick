@@ -19,6 +19,7 @@ Inneffiziente Compliance Tests
   Eigentlich sollte die Fehlermeldung klare Anweisung geben, damit das nicht notwendig ist.
   
 wie gehen wir mit der perspektiven-scaling im ? pro figur, pro scene? wie stellen wir das in der GuidePane dar?
+wenn werte im inspektor verändert werden, muss die gridpane angepasst werden
 
 
 

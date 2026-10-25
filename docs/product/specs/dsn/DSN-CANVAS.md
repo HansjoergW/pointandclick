@@ -191,7 +191,7 @@ Renders neutral, non-interactive reference wireframes and motion trajectories fo
 | `F-DSN-CANVAS-009-C-006` | GuidePane renders ground anchor points for player character preview and stationary static drawings. | `DEFINED` | `false` | `aa648` |
 | `F-DSN-CANVAS-009-C-007` | GuidePane renders a ground anchor point and a neutral bounding frame matching the scaled idle frame for stationary animated drawings. | `DEFINED` | `false` | `494d2` |
 | `F-DSN-CANVAS-009-C-008` | GuidePane renders an anchor point and non-interactive movement trajectory path with circular waypoint ghost markers for patrol movement. | `DEFINED` | `false` | `063a5` |
-| `F-DSN-CANVAS-009-C-009` | GuidePane renders an anchor point and ground orbital ring guide for ellipse movement. | `DEFINED` | `false` | `ea57d` |
+| `F-DSN-CANVAS-009-C-009` | GuidePane renders a ground anchor crosshair, flight altitude orbital ellipse, and connecting vertical stem line for ellipse movement. | `DEFINED` | `false` | `6f825` |
 | `F-DSN-CANVAS-009-C-010` | When a drawing has blocks_movement set to True, GuidePane renders a hatched obstacle footprint. | `DEFINED` | `false` | `5ff31` |
 | `F-DSN-CANVAS-009-C-011` | GuidePane renders entrance markers and player spawn point pins. | `DEFINED` | `false` | `ab9f8` |
 | `F-DSN-CANVAS-009-C-012` | When a hotspot defines a walk_to coordinate, GuidePane renders a target pin connected by a thin dashed line to the polygon. | `DEFINED` | `false` | `2b8ca` |
