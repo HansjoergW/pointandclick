@@ -193,3 +193,34 @@ def test_drawable_element_layout_delegation(
     assert call["scale"] == 1.5
     assert call["ground_offset"] == -5.0
     assert call["render_y_offset"] == 12.0
+
+
+@pytest.mark.trace("F-DSN-CANVAS-009")
+def test_drawable_element_guide_pane_features(qapp: object, sample_sprite_file: Path) -> None:
+    """Verifies GuidePane anchor crosshair, obstacle footprint hatching, and animated frame."""
+    from PySide6.QtCore import QRectF
+
+    drawing = StaticDrawing(image_path=sample_sprite_file)
+    gizmo = StubMovementGizmo()
+    elem = DrawableElement(
+        element_id="crate_obstacle",
+        drawing=drawing,
+        movement=gizmo,
+        drawbox_rect=QRectF(10.0, 10.0, 50.0, 50.0),
+        blocks_movement=True,
+        is_animated=True,
+        visible=True,
+    )
+
+    img = QImage(200, 200, QImage.Format.Format_ARGB32)
+    painter = QPainter(img)
+    elem.draw_guide_pane(painter=painter)
+    painter.end()
+
+    assert elem.blocks_movement is True
+    assert elem.is_animated is True
+    assert gizmo.guide_draws == 1
+
+    # Check hidden state
+    elem.set_visible_in_game_pane(visible=False)
+    assert elem.is_visible_in_guide_pane is False

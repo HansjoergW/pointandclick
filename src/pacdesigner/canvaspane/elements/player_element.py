@@ -1,7 +1,7 @@
 """Player character preview canvas element."""
 
-from PySide6.QtCore import QPointF, QRectF
-from PySide6.QtGui import QPainter
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QColor, QPainter, QPen
 
 from pacdesigner.canvaspane.elements.drawable_element import calculate_perspective_scale
 from pacdesigner.canvaspane.events import CanvasMouseEvent
@@ -60,7 +60,7 @@ class PlayerCharacterElement:
     @property
     def is_visible_in_guide_pane(self) -> bool:
         """Whether this element contributes reference guides when GuidePane is active."""
-        return False
+        return self._visible
 
     @property
     def is_editable(self) -> bool:
@@ -149,7 +149,18 @@ class PlayerCharacterElement:
         painter.drawPixmap(target_rect, pix, QRectF(pix.rect()))
 
     def draw_guide_pane(self, *, painter: QPainter) -> None:
-        """Explicit no-op for GuidePane."""
+        """Renders ground anchor point crosshair on GuidePane (F-DSN-CANVAS-009-C-006)."""
+        if not self._visible:
+            return
+
+        x = self._spawn_point.x()
+        y = self._spawn_point.y()
+        size = 6.0
+        pen = QPen(QColor(100, 200, 255, 220), 1.5, Qt.PenStyle.SolidLine)
+        pen.setCosmetic(True)
+        painter.setPen(pen)
+        painter.drawLine(QPointF(x - size, y), QPointF(x + size, y))
+        painter.drawLine(QPointF(x, y - size), QPointF(x, y + size))
 
     def draw_edit_pane(self, *, painter: QPainter) -> None:
         """Explicit no-op for EditorPane."""

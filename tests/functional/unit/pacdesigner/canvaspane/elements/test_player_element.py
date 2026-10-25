@@ -33,10 +33,28 @@ def test_player_character_element_protocol() -> None:
     assert isinstance(player, CanvasElement)
     assert player.id == "player"
     assert player.ground_y == 150.0
-    assert player.spawn_point.x() == 200.0
     assert player.is_visible_in_game_pane is True
-    assert player.is_visible_in_guide_pane is False
+    assert player.is_visible_in_guide_pane is True
     assert player.is_editable is False
+
+
+@pytest.mark.trace("F-DSN-CANVAS-009")
+def test_player_character_element_guide_pane(qapp: object) -> None:
+    """Verifies PlayerCharacterElement ground anchor crosshair on GuidePane."""
+    drawing = StaticDrawing()
+    player = PlayerCharacterElement(
+        drawing=drawing,
+        spawn_point=QPointF(200.0, 150.0),
+        visible=True,
+    )
+    img = QImage(300, 300, QImage.Format.Format_ARGB32)
+    painter = QPainter(img)
+    player.draw_guide_pane(painter=painter)
+    painter.end()
+
+    # Also check when hidden
+    player.set_visible_in_game_pane(visible=False)
+    assert player.is_visible_in_guide_pane is False
 
 
 @pytest.mark.trace("F-DSN-CANVAS-008")

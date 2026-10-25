@@ -1,0 +1,60 @@
+"""Unit tests for WalkboxElement."""
+
+import pytest
+from PySide6.QtCore import QPointF, Qt
+from PySide6.QtGui import QImage, QPainter, QPolygonF
+
+from pacdesigner.canvaspane.elements.walkbox_element import WalkboxElement
+from pacdesigner.canvaspane.events import CanvasMouseEvent
+from pacframework.core.navigation.geometry import Point
+
+
+@pytest.mark.trace("F-DSN-CANVAS-009")
+def test_walkbox_element_properties() -> None:
+    """Verifies WalkboxElement properties and 0% GamePane visibility."""
+    poly = QPolygonF([QPointF(0.0, 0.0), QPointF(100.0, 0.0), QPointF(100.0, 80.0), QPointF(0.0, 80.0)])
+    elem = WalkboxElement(element_id="wb_main", polygon=poly, name="Main Area")
+
+    assert elem.id == "wb_main"
+    assert elem.polygon == poly
+    assert elem.is_visible_in_game_pane is False
+    assert elem.is_visible_in_guide_pane is True
+    assert elem.is_editable is True
+    assert elem.ground_y == 80.0
+    assert elem.z_index == 10
+
+    elem.set_visible_in_guide_pane(visible=False)
+    assert elem.is_visible_in_guide_pane is False
+
+
+@pytest.mark.trace("F-DSN-CANVAS-009")
+def test_walkbox_element_draw_guide_pane() -> None:
+    """Verifies draw_guide_pane renders with QPainter without errors."""
+    poly = QPolygonF([QPointF(10.0, 10.0), QPointF(50.0, 10.0), QPointF(50.0, 40.0), QPointF(10.0, 40.0)])
+    elem = WalkboxElement(element_id="wb_main", polygon=poly)
+
+    img = QImage(100, 100, QImage.Format.Format_ARGB32)
+    img.fill(0)
+    painter = QPainter(img)
+
+    # GamePane draw is a no-op
+    elem.draw_game_pane(painter=painter)
+
+    # GuidePane draw
+    elem.draw_guide_pane(painter=painter)
+    painter.end()
+
+
+@pytest.mark.trace("F-DSN-CANVAS-009")
+def test_walkbox_element_mouse_events_noop() -> None:
+    """Verifies mouse event handlers return False."""
+    poly = QPolygonF([QPointF(0.0, 0.0), QPointF(10.0, 0.0), QPointF(10.0, 10.0)])
+    elem = WalkboxElement(element_id="wb_main", polygon=poly)
+    event = CanvasMouseEvent(
+        scene_pos=Point(x=5.0, y=5.0),
+        button=Qt.MouseButton.LeftButton,
+        modifiers=Qt.KeyboardModifier.NoModifier,
+    )
+    assert elem.on_edit_mouse_press(event=event) is False
+    assert elem.on_edit_mouse_move(event=event) is False
+    assert elem.on_edit_mouse_release(event=event) is False

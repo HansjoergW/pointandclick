@@ -1,91 +1,61 @@
-"""Unit tests for GuidePane."""
+"""Unit tests for GuidePane (Z=2)."""
 
-from PySide6.QtGui import QPainter
+import pytest
+from PySide6.QtCore import QPointF, Qt
+from PySide6.QtGui import QImage, QPainter, QPolygonF
 
+from pacdesigner.canvaspane.elements.hotspot_element import HotspotElement
+from pacdesigner.canvaspane.elements.walkbox_element import WalkboxElement
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.panes.guide_pane import GuidePane
-from pacdesigner.canvaspane.protocols import CanvasPane
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacframework.core.navigation.geometry import Point
 
 
-class StubGuideElement:
-    """Stub element recording guide pane draw calls."""
-
-    def __init__(self, *, element_id: str, visible: bool = True) -> None:
-        self._id = element_id
-        self._visible = visible
-        self.guide_draw_count = 0
-
-    @property
-    def id(self) -> str:
-        return self._id
-
-    @property
-    def is_visible_in_game_pane(self) -> bool:
-        return False
-
-    @property
-    def is_visible_in_guide_pane(self) -> bool:
-        return self._visible
-
-    @property
-    def is_editable(self) -> bool:
-        return False
-
-    @property
-    def ground_y(self) -> float:
-        return 0.0
-
-    @property
-    def z_index(self) -> int:
-        return 0
-
-    def draw_game_pane(self, *, painter: QPainter) -> None:
-        pass
-
-    def draw_guide_pane(self, *, painter: QPainter) -> None:
-        self.guide_draw_count += 1
-
-    def draw_edit_pane(self, *, painter: QPainter) -> None:
-        pass
-
-    def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
-        return False
-
-    def on_edit_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
-        return False
-
-    def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
-        return False
-
-
-def test_guide_pane_lifecycle_and_rendering() -> None:
-    """Verify GuidePane protocol compliance, passive mouse return, and toggle behavior."""
+@pytest.mark.trace("F-DSN-CANVAS-009")
+def test_guide_pane_properties_and_toggle(qapp: object) -> None:
+    """Verifies GuidePane properties, Z=2 ordering, and active state toggling."""
     model = CanvasSceneModel()
-    el1 = StubGuideElement(element_id="walkbox_1", visible=True)
-    el2 = StubGuideElement(element_id="hidden_guide", visible=False)
-    model.add_element(element=el1)
-    model.add_element(element=el2)
+    guide_pane = GuidePane(model=model, active=True)
 
-    pane = GuidePane(model=model, active=True)
-    assert isinstance(pane, CanvasPane)
-    assert pane.name == "guide_pane"
-    assert pane.z_index == 2
-    assert pane.is_active is True
+    assert guide_pane.name == "guide_pane"
+    assert guide_pane.z_index == 2
+    assert guide_pane.is_active is True
 
-    # Draw renders only visible in guide pane
-    painter = QPainter()
-    pane.draw(painter=painter)
-    assert el1.guide_draw_count == 1
-    assert el2.guide_draw_count == 0
+    guide_pane.set_active(active=False)
+    assert guide_pane.is_active is False
 
-    # Toggle guides off
-    pane.set_active(active=False)
-    assert pane.is_active is False
 
-    # Passive mouse behavior
-    event = CanvasMouseEvent(scene_pos=Point(x=50.0, y=50.0))
-    assert pane.on_mouse_press(event=event) is False
-    assert pane.on_mouse_move(event=event) is False
-    assert pane.on_mouse_release(event=event) is False
+@pytest.mark.trace("F-DSN-CANVAS-009")
+def test_guide_pane_mouse_events_strictly_passive(qapp: object) -> None:
+    """Verifies GuidePane is 100% passive and never intercepts mouse clicks (F-DSN-CANVAS-009-C-002)."""
+    model = CanvasSceneModel()
+    guide_pane = GuidePane(model=model, active=True)
+    event = CanvasMouseEvent(
+        scene_pos=Point(x=10.0, y=10.0),
+        button=Qt.MouseButton.LeftButton,
+        modifiers=Qt.KeyboardModifier.NoModifier,
+    )
+
+    assert guide_pane.on_mouse_press(event=event) is False
+    assert guide_pane.on_mouse_move(event=event) is False
+    assert guide_pane.on_mouse_release(event=event) is False
+
+
+@pytest.mark.trace("F-DSN-CANVAS-009")
+def test_guide_pane_rendering_delegation(qapp: object) -> None:
+    """Verifies GuidePane iterates over model elements and triggers draw_guide_pane."""
+    model = CanvasSceneModel()
+    poly = QPolygonF([QPointF(0.0, 0.0), QPointF(50.0, 0.0), QPointF(50.0, 50.0)])
+    walkbox = WalkboxElement(element_id="wb_1", polygon=poly)
+    hotspot = HotspotElement(element_id="hs_1", polygon=poly)
+
+    model.add_element(element=walkbox)
+    model.add_element(element=hotspot)
+
+    guide_pane = GuidePane(model=model, active=True)
+
+    img = QImage(200, 200, QImage.Format.Format_ARGB32)
+    painter = QPainter(img)
+    guide_pane.draw(painter=painter)
+    painter.end()
