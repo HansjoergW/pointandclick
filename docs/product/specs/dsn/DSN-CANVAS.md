@@ -172,7 +172,31 @@ Renders a 100% passive, game-accurate visual preview of the scene world (Z=1) co
 | `F-DSN-CANVAS-008-C-012` | Aerial entities apply visual altitude offset to sprite elevation while preserving ground_y for depth sorting. | `DEFINED` | `false` | `145c6` |
 | `F-DSN-CANVAS-008-C-013` | Drawings with conditional visibility expressions (visible_if) remain visible by default in the authoring canvas. | `DEFINED` | `false` | `11fa1` |
 
+### F-DSN-CANVAS-009: Neutral Reference Guides and Trajectories (GuidePane)
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `1a135`
+- **References:** [Ref: Canvas Architecture](#ref-canvas-architecture), [Ref: Guide Visibility Modes](#ref-guide-visibility-modes)
 
+Renders neutral, non-interactive reference wireframes and motion trajectories for all scene entities (Z=2) when global guide lines are enabled, displaying walkbox polygons, color-coded hotspot outlines, obstacle footprints, anchor points, animation bounding frames, entrance pins, and movement trajectories without any text labels.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-CANVAS-009-C-001` | GuidePane is toggled globally via Show Guide Lines toolbar button and defaults to active. | `DEFINED` | `false` | `0a92e` |
+| `F-DSN-CANVAS-009-C-002` | GuidePane mouse event dispatch returns False unconditionally for all interactions with zero click interception. | `DEFINED` | `false` | `9750b` |
+| `F-DSN-CANVAS-009-C-003` | Text labels are strictly omitted from GuidePane to maintain a clean, uncluttered visual overlay. | `DEFINED` | `false` | `15133` |
+| `F-DSN-CANVAS-009-C-004` | Background and foreground layers render zero guide lines on GuidePane. | `DEFINED` | `false` | `4dd25` |
+| `F-DSN-CANVAS-009-C-005` | GuidePane renders distinct color-coded polygons for walkboxes, exit hotspots, and regular interaction hotspots. | `DEFINED` | `false` | `ee143` |
+| `F-DSN-CANVAS-009-C-006` | GuidePane renders ground anchor points for player character preview and stationary static drawings. | `DEFINED` | `false` | `aa648` |
+| `F-DSN-CANVAS-009-C-007` | GuidePane renders a ground anchor point and a neutral bounding frame matching the scaled idle frame for stationary animated drawings. | `DEFINED` | `false` | `494d2` |
+| `F-DSN-CANVAS-009-C-008` | GuidePane renders an anchor point and non-interactive movement trajectory path with circular waypoint ghost markers for patrol movement. | `DEFINED` | `false` | `063a5` |
+| `F-DSN-CANVAS-009-C-009` | GuidePane renders an anchor point and ground orbital ring guide for ellipse movement. | `DEFINED` | `false` | `ea57d` |
+| `F-DSN-CANVAS-009-C-010` | When a drawing has blocks_movement set to True, GuidePane renders a hatched obstacle footprint. | `DEFINED` | `false` | `5ff31` |
+| `F-DSN-CANVAS-009-C-011` | GuidePane renders entrance markers and player spawn point pins. | `DEFINED` | `false` | `ab9f8` |
+| `F-DSN-CANVAS-009-C-012` | When a hotspot defines a walk_to coordinate, GuidePane renders a target pin connected by a thin dashed line to the polygon. | `DEFINED` | `false` | `2b8ca` |
+| `F-DSN-CANVAS-009-C-013` | Scene geometry elements (walkboxes, hotspots, entrances) are projected as CanvasElement instances in CanvasSceneModel and delegate rendering to draw_guide_pane. | `DEFINED` | `false` | `1fbc9` |
+| `F-DSN-CANVAS-009-C-014` | Disabling GuidePane does not affect or hide the interactive edit handles of the currently selected entity on EditorPane. | `DEFINED` | `false` | `15756` |
 
 ---
 
