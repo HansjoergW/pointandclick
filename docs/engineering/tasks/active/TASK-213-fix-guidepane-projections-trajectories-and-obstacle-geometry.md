@@ -11,7 +11,7 @@ tags: [task, bug_fix, designer, canvaspane, guide_pane, obstacle, trajectory]
 # TASK-213: Fix GuidePane Projections, Trajectories, and Obstacle Geometry
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [SPEC-DSN-CANVAS](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-009`)
@@ -20,7 +20,7 @@ tags: [task, bug_fix, designer, canvaspane, guide_pane, obstacle, trajectory]
   - Active Guidelines: [doc/engineering/guidelines/](../../../engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `d7e79dfe-5f58-4d67-ba17-f321ca53912b`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `d7e79dfe-5f58-4d67-ba17-f321ca53912b`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-213-thoughts.md](../../../scratch/TASK-213-thoughts.md) (Optional)
   - **Execution Logs Archive:**
