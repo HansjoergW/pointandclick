@@ -113,7 +113,7 @@ class SceneTreeModel(QAbstractItemModel):
         hs_group_node = TreeNode(title=f"Hotspots ({len(scene.hotspots)})", item_id="hotspots_group")
         for hs in scene.hotspots:
             title = f"{hs.id}: {hs.name or '(No Name)'}"
-            hs_group_node.add_child(child=TreeNode(title=title, item_id=hs.id))
+            hs_group_node.add_child(child=TreeNode(title=title, item_id=f"hotspot:{hs.id}"))
         scene_node.add_child(child=hs_group_node)
 
         self.endResetModel()
@@ -122,7 +122,10 @@ class SceneTreeModel(QAbstractItemModel):
         """Find QModelIndex corresponding to an item ID."""
         if not item_id:
             return QModelIndex()
-        return self._search_node(node=self._root, target_id=item_id)
+        idx = self._search_node(node=self._root, target_id=item_id)
+        if not idx.isValid() and not item_id.startswith("hotspot:"):
+            idx = self._search_node(node=self._root, target_id=f"hotspot:{item_id}")
+        return idx
 
     def _search_node(self, *, node: TreeNode, target_id: str) -> QModelIndex:
         """Recursive node lookup by item_id."""
@@ -140,7 +143,9 @@ class SceneTreeModel(QAbstractItemModel):
         if not hs:
             return
 
-        idx = self.find_index_by_id(item_id=hotspot_id)
+        idx = self.find_index_by_id(item_id=f"hotspot:{hotspot_id}")
+        if not idx.isValid():
+            idx = self.find_index_by_id(item_id=hotspot_id)
         if idx.isValid():
             node: TreeNode = idx.internalPointer()  # type: ignore[assignment]
             node.title = f"{hs.id}: {hs.name or '(No Name)'}"
@@ -167,7 +172,9 @@ class SceneTreeModel(QAbstractItemModel):
 
     def _on_entity_visibility_changed(self, *, entity_id: str) -> None:
         """Handle individual entity visibility changes."""
-        idx = self.find_index_by_id(item_id=entity_id)
+        idx = self.find_index_by_id(item_id=f"hotspot:{entity_id}")
+        if not idx.isValid():
+            idx = self.find_index_by_id(item_id=entity_id)
         if idx.isValid():
             self.dataChanged.emit(idx, idx, [Qt.ItemDataRole.CheckStateRole, Qt.ItemDataRole.ForegroundRole])
 
@@ -263,7 +270,8 @@ class SceneTreeModel(QAbstractItemModel):
                 layer_key = "hotspots" if node.item_id == "hotspots_group" else node.item_id
                 is_visible = self._context.get_layer_visible(layer=layer_key)
             else:
-                is_visible = self._context.get_entity_visible(entity_id=node.item_id)
+                raw_entity_id = node.item_id.removeprefix("hotspot:")
+                is_visible = self._context.get_entity_visible(entity_id=raw_entity_id)
             return Qt.CheckState.Checked if is_visible else Qt.CheckState.Unchecked
         if (
             role == Qt.ItemDataRole.ForegroundRole
@@ -274,7 +282,8 @@ class SceneTreeModel(QAbstractItemModel):
                 layer_key = "hotspots" if node.item_id == "hotspots_group" else node.item_id
                 is_visible = self._context.get_layer_visible(layer=layer_key)
             else:
-                is_visible = self._context.get_entity_visible(entity_id=node.item_id)
+                raw_entity_id = node.item_id.removeprefix("hotspot:")
+                is_visible = self._context.get_entity_visible(entity_id=raw_entity_id)
             if not is_visible:
                 return QBrush(QColor(140, 140, 140))
         return None
@@ -307,7 +316,8 @@ class SceneTreeModel(QAbstractItemModel):
                 layer_key = "hotspots" if node.item_id == "hotspots_group" else node.item_id
                 self._context.set_layer_visible(layer=layer_key, visible=is_checked)
             else:
-                self._context.set_entity_visible(entity_id=node.item_id, visible=is_checked)
+                raw_entity_id = node.item_id.removeprefix("hotspot:")
+                self._context.set_entity_visible(entity_id=raw_entity_id, visible=is_checked)
 
             self.dataChanged.emit(index, index, [Qt.ItemDataRole.CheckStateRole, Qt.ItemDataRole.ForegroundRole])
             return True

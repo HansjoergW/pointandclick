@@ -3,7 +3,7 @@
 from collections.abc import Callable
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QPainter, QPen
+from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPolygonF
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.protocols import Drawing, MovementGizmo
@@ -56,6 +56,7 @@ class DrawableElement:
         perspective_scaling: PerspectiveScalingModel | None = None,
         scene_ground_y: float | None = None,
         blocks_movement: bool = False,
+        obstacle_polygon: object | None = None,
         is_animated: bool = False,
         visible: bool = True,
         on_selected: Callable[[str], None] | None = None,
@@ -74,6 +75,7 @@ class DrawableElement:
             perspective_scaling: Optional perspective scaling model.
             scene_ground_y: Optional un-inverted game coordinate Y for perspective scaling.
             blocks_movement: Whether this drawing represents an obstacle blocking movement.
+            obstacle_polygon: Optional pre-calculated canonical obstacle Polygon in canvas coordinates.
             is_animated: Whether this drawing is an animated sprite sequence.
             visible: Whether the element is visible.
             on_selected: Optional callback on element selection.
@@ -89,6 +91,7 @@ class DrawableElement:
         self._perspective_scaling: PerspectiveScalingModel | None = perspective_scaling
         self._scene_ground_y: float = float(scene_ground_y) if scene_ground_y is not None else float(ground_y)
         self._blocks_movement: bool = blocks_movement
+        self._obstacle_polygon: object | None = obstacle_polygon
         self._is_animated: bool = is_animated
         self._visible: bool = visible
         self._on_selected: Callable[[str], None] | None = on_selected
@@ -235,25 +238,29 @@ class DrawableElement:
 
         # 1. Hatched obstacle footprint if blocking movement
         if self._blocks_movement:
-            rect = self._get_bounding_rect()
-            if rect is not None and not rect.isEmpty():
-                footprint_height = max(16.0, rect.height() * 0.25)
-                footprint_rect = QRectF(
-                    rect.left(),
-                    rect.bottom() - footprint_height,
-                    rect.width(),
-                    footprint_height,
-                )
-                pen = QPen(QColor(220, 50, 50, 200), 1.0, Qt.PenStyle.SolidLine)
-                pen.setCosmetic(True)
-                brush = QBrush(QColor(220, 50, 50, 80), Qt.BrushStyle.BDiagPattern)
-                painter.setPen(pen)
-                painter.setBrush(brush)
-                painter.drawRect(footprint_rect)
+            pen = QPen(QColor(220, 50, 50, 200), 1.0, Qt.PenStyle.SolidLine)
+            pen.setCosmetic(True)
+            brush = QBrush(QColor(220, 50, 50, 80), Qt.BrushStyle.BDiagPattern)
+            painter.setPen(pen)
+            painter.setBrush(brush)
+
+            if isinstance(self._obstacle_polygon, QPolygonF) and not self._obstacle_polygon.isEmpty():
+                painter.drawPolygon(self._obstacle_polygon)
+            else:
+                rect = self.get_bounding_rect()
+                if rect is not None and not rect.isEmpty():
+                    footprint_height = max(6.0, rect.height() * 0.1)
+                    footprint_rect = QRectF(
+                        rect.left(),
+                        rect.bottom() - footprint_height,
+                        rect.width(),
+                        footprint_height,
+                    )
+                    painter.drawRect(footprint_rect)
 
         # 2. Animated idle bounding frame
         if self._is_animated:
-            rect = self._get_bounding_rect()
+            rect = self.get_bounding_rect()
             if rect is not None and not rect.isEmpty():
                 pen = QPen(QColor(180, 180, 200, 180), 1.0, Qt.PenStyle.DashLine)
                 pen.setCosmetic(True)
@@ -275,7 +282,7 @@ class DrawableElement:
         if self._movement is not None:
             self._movement.draw_guide(painter=painter)
 
-    def _get_bounding_rect(self) -> QRectF | None:
+    def get_bounding_rect(self) -> QRectF | None:
         """Helper to resolve current visual bounding rect in canvas coordinates."""
         if self._drawbox_rect is not None:
             return self._drawbox_rect

@@ -68,10 +68,11 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`gizmos`](file:///src/pacdesigner/canvas/items/gizmos) | Gizmos module for scene designer canvas items. | `GroundPivotGizmo`, `ObstacleGizmo` |
 | [`movement`](file:///src/pacdesigner/canvas/items/gizmos/movement) | Movement trajectory gizmo subsystem for pacdesigner canvas. | `DefaultSpawnGizmo`, `EllipseGizmo`, `MovementGizmoProtocol`, `MovementGizmoRegistry` |
 | [`tools`](file:///src/pacdesigner/canvas/tools) | Base interface and protocol for canvas interaction tools. | `AddVertexTool`, `CanvasTool`, `HotspotCreationTool`, `SelectTool` |
-| [`canvaspane`](file:///src/pacdesigner/canvaspane) | Scene Designer autonomous 3-pane canvas architecture package. | `CanvasElement`, `CanvasMouseEvent`, `CanvasPane`, `CanvasPaneManager` |
+| [`canvaspane`](file:///src/pacdesigner/canvaspane) | Scene Designer autonomous 3-pane canvas architecture package. | `BoundedElement`, `CanvasElement`, `CanvasMouseEvent`, `CanvasPane` |
 | [`drawing`](file:///src/pacdesigner/canvaspane/drawing) | Concrete visual drawing strategies for the scene designer canvas. | `AnimatedDrawing`, `StaticDrawing` |
 | [`elements`](file:///src/pacdesigner/canvaspane/elements) | Concrete canvas elements for the scene designer canvas. | `BackgroundElement`, `DrawableElement`, `ForegroundElement`, `HotspotElement` |
 | [`panes`](file:///src/pacdesigner/canvaspane/panes) | Base canvas panes implementing the CanvasPane protocol. | `EditorPane`, `GamePane`, `GuidePane` |
+| [`projection`](file:///src/pacdesigner/canvaspane/projection) | Projection submodules for converting scene data models into canvas elements. | `create_drawable_element`, `create_player_element`, `project_geometry_elements` |
 | [`commands`](file:///src/pacdesigner/commands) | Base command wrapper inheriting from PySide6 QUndoCommand. | `AddHotspotCommand`, `BaseCommand`, `DeleteVertexCommand`, `InsertVertexCommand` |
 | [`hierarchy`](file:///src/pacdesigner/hierarchy) | Hierarchy tree components for pacdesigner. | `SceneTreeModel`, `SceneTreeView`, `TreeNode` |
 | [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `DrawingInspector`, `HotspotInspector`, `HotspotPolygonAdapter`, `InspectorPanel` |

@@ -2,6 +2,7 @@
 
 from typing import Protocol, runtime_checkable
 
+from PySide6.QtCore import QRectF
 from PySide6.QtGui import QPainter, QPixmap
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
@@ -71,6 +72,15 @@ class MovementGizmo(Protocol):
 
     def on_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         """Handles mouse release on movement gizmo handles. Returns True if consumed."""
+        ...
+
+
+@runtime_checkable
+class BoundedElement(Protocol):
+    """Protocol for elements exposing a bounding rectangle in canvas coordinates."""
+
+    def get_bounding_rect(self) -> "QRectF | None":
+        """Returns the element's bounding rectangle in canvas coordinates."""
         ...
 
 

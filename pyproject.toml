@@ -182,7 +182,7 @@ collections = [
 strings = [
     "split", "rsplit", "join", "replace", "startswith", "endswith", "strip", "lstrip",
     "rstrip", "find", "rfind", "count", "encode", "decode", "format", "lower", "upper",
-    "compile", "findall", "match"
+    "compile", "findall", "match", "removeprefix", "removesuffix"
 ]
 io_and_paths = [
     "read_text", "write_text", "read_bytes", "write_bytes", "resolve", "exists",
@@ -210,7 +210,8 @@ pyside6_qt = [
     "createUndoAction", "createRedoAction", "push", "isValid", "selectRow",
     "drawLine", "drawEllipse", "drawRect", "drawPixmap", "united", "adjusted", "translated", "at",
     "removeWidget", "takeAt", "removeFromGroup", "moveTo", "lineTo", "drawText",
-    "addStretch", "addLayout", "indexAt", "fillRect", "translate", "drawPolygon", "setPen", "setBrush"
+    "addStretch", "addLayout", "indexAt", "fillRect", "translate", "drawPolygon", "setPen", "setBrush",
+    "drawPath"
 ]
 
 

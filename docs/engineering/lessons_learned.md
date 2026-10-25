@@ -5,7 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
-last_audited_task: TASK-212
+last_audited_task: TASK-213
 ---
 
 # Repository Lessons Learned & Operational Knowledge
@@ -258,8 +258,8 @@ last_audited_task: TASK-212
 
 ### LL-IMP-014: Upfront Whitelisting of C++ Qt Binding Methods for Keyword-Only Compliance (CDE-PYT-007)
 
-- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-205
-- **Tasks:** TASK-195, TASK-198, TASK-205
+- **Status:** [ESCALATE] | **Occurrences:** 4 | **Last Seen:** TASK-213
+- **Tasks:** TASK-195, TASK-198, TASK-205, TASK-213
 - **Summary:** Native PySide6 C++ binding methods (such as `QPainterPath.moveTo`, `lineTo`, `QGraphicsItemGroup.removeFromGroup`, `QBoxLayout.takeAt`, `removeWidget`, or `QPainter.drawText`) do not support Python keyword arguments at runtime and fail if invoked with kwargs or raise `[CDE-PYT-007]` positional call violations in static AST compliance tests if called positionally. When implementing new Qt graphics/inspector subsystems, forgetting to register these C++ methods in `pyproject.toml` results in late compliance failures during the QA gate.
 - **Actionable Rule:** When a task introduces new Qt visual or layout APIs (e.g. `QPainterPath`, `QGraphicsItemGroup`, `QBoxLayout`), check whether the required native methods are already listed under `[tool.compliance.keyword_only_calls]` `pyside6_qt` in `pyproject.toml`. If missing, whitelist them during task preparation/review before writing implementation code.
 - **Examples:**

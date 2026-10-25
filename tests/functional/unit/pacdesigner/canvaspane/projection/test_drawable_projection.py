@@ -1,0 +1,192 @@
+"""Tests for drawable and player character projection functions."""
+
+from pathlib import Path
+
+from PySide6.QtGui import QColor, QImage
+
+from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
+from pacdesigner.canvaspane.elements.player_element import PlayerCharacterElement
+from pacdesigner.canvaspane.projection.drawable_projection import (
+    create_drawable_element,
+    create_player_element,
+)
+from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.navigation.geometry import BoundingBox, Point, Polygon
+from pacframework.core.scene.drawings import PerspectiveScalingModel
+from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
+from pacframework.rendering.animation.models import AnimationConfigModel, FrameSizeModel, SpriteManifestModel
+from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+
+def test_create_drawable_element_static_image(qapp: object, tmp_path: Path) -> None:
+    """Verifies static image projection with drawbox."""
+    img_path = tmp_path / "obj.png"
+    img = QImage(100, 100, QImage.Format.Format_ARGB32)
+    img.fill(QColor(100, 100, 100))
+    img.save(str(img_path))
+
+    drawing_model = StaticImageDrawingModel(
+        id="chair_1",
+        image="obj.png",
+        drawbox=BoundingBox(
+            bottom_left=Point(x=10.0, y=20.0),
+            top_right=Point(x=40.0, y=60.0),
+        ),
+        ground_offset=0,
+    )
+    scene = SceneModel(
+        id="test_scene",
+        scenery=SceneryModel(drawings=[drawing_model]),
+        player=PlayerSceneModel(start_point=Point(x=0, y=0), walkbox=Polygon(vertices=[Point(x=0, y=0)])),
+        hotspots=[],
+    )
+    context = DocumentContext(scene=scene)
+    context.set_project_root(project_root=tmp_path)
+
+    elem = create_drawable_element(
+        context=context,
+        drawing_id="chair_1",
+        model=drawing_model,
+        layer_visible=True,
+        scene_height=720.0,
+    )
+    assert elem is not None
+    assert isinstance(elem, DrawableElement)
+    assert elem.ground_y == 700.0
+    assert elem.scene_ground_y == 20.0
+
+
+def test_create_drawable_element_animated_patrol_spawn(qapp: object, tmp_path: Path) -> None:
+    """Verifies animated sprite with patrol movement spawn calculation."""
+    sheet = QImage(32, 32, QImage.Format.Format_ARGB32)
+    sheet.fill(QColor(0, 255, 0))
+    sheet.save(str(tmp_path / "sheet.png"))
+
+    manifest = SpriteManifestModel(
+        sprite_id="patrol_npc",
+        image="sheet.png",
+        frame_size=FrameSizeModel(width=32, height=32),
+        animations={"idle": AnimationConfigModel(frames=[0], fps=1.0)},
+    )
+    manifest_path = tmp_path / "patrol_npc.json"
+    manifest_path.write_text(manifest.model_dump_json(), encoding="utf-8")
+
+    anim_drawing = AnimatedSpriteDrawingModel(
+        id="patrol_1",
+        image="patrol_npc.json",
+        drawbox=None,
+        movement={
+            "type": "patrol",
+            "waypoints": [[150.0, 100.0], [250.0, 100.0]],
+            "initial_direction": "east",
+        },
+        draw_shadow=True,
+        scale=1.0,
+    )
+    scene = SceneModel(
+        id="patrol_scene",
+        scenery=SceneryModel(drawings=[anim_drawing]),
+        player=PlayerSceneModel(start_point=Point(x=0, y=0), walkbox=Polygon(vertices=[Point(x=0, y=0)])),
+        hotspots=[],
+    )
+    context = DocumentContext(scene=scene)
+    context.set_project_root(project_root=tmp_path)
+
+    elem = create_drawable_element(
+        context=context,
+        drawing_id="patrol_1",
+        model=anim_drawing,
+        layer_visible=True,
+        scene_height=720.0,
+    )
+    assert elem is not None
+    assert elem.pivot.x() == 150.0
+    assert elem.ground_y == 620.0
+    assert elem.scene_ground_y == 100.0
+    assert elem.movement is not None
+
+
+def test_create_drawable_element_ellipse_and_obstacle(qapp: object, tmp_path: Path) -> None:
+    """Verifies animated sprite with ellipse movement and blocking obstacle."""
+    sheet = QImage(32, 32, QImage.Format.Format_ARGB32)
+    sheet.fill(QColor(0, 0, 255))
+    sheet.save(str(tmp_path / "sheet.png"))
+
+    manifest = SpriteManifestModel(
+        sprite_id="bat_npc",
+        image="sheet.png",
+        frame_size=FrameSizeModel(width=32, height=32),
+        animations={"idle": AnimationConfigModel(frames=[0], fps=1.0)},
+    )
+    manifest_path = tmp_path / "bat_npc.json"
+    manifest_path.write_text(manifest.model_dump_json(), encoding="utf-8")
+
+    bat_drawing = AnimatedSpriteDrawingModel(
+        id="bat_1",
+        image="bat_npc.json",
+        scale=0.7,
+        movement={
+            "type": "ellipse",
+            "center": [260.0, 65.0],
+            "radius_x": 70.0,
+            "radius_y": 10.0,
+            "render_y_offset": 110.0,
+        },
+        blocks_movement=True,
+        obstacle_depth_y=6.0,
+        obstacle_width=20.0,
+        draw_shadow=False,
+    )
+    scene = SceneModel(
+        id="bat_scene",
+        scenery=SceneryModel(drawings=[bat_drawing]),
+        player=PlayerSceneModel(start_point=Point(x=0, y=0), walkbox=Polygon(vertices=[Point(x=0, y=0)])),
+        hotspots=[],
+    )
+    context = DocumentContext(scene=scene)
+    context.set_project_root(project_root=tmp_path)
+
+    elem = create_drawable_element(
+        context=context,
+        drawing_id="bat_1",
+        model=bat_drawing,
+        layer_visible=True,
+        scene_height=720.0,
+    )
+    assert elem is not None
+    assert elem.movement is not None
+    assert elem.blocks_movement is True
+    assert elem._obstacle_polygon is not None
+
+
+def test_create_player_element(qapp: object, tmp_path: Path) -> None:
+    """Verifies player preview character creation and perspective scaling."""
+    player_config = PlayerSceneModel(
+        start_point=Point(x=540.0, y=50.0),
+        walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=10, y=0), Point(x=10, y=10)]),
+        perspective_scaling=PerspectiveScalingModel(
+            y_near=80.0,
+            scale_near=1.5,
+            y_far=110.0,
+            scale_far=0.7,
+        ),
+    )
+    scene = SceneModel(
+        id="player_scene",
+        scenery=SceneryModel(drawings=[]),
+        player=player_config,
+        hotspots=[],
+    )
+    context = DocumentContext(scene=scene)
+    context.set_project_root(project_root=tmp_path)
+
+    player_elem = create_player_element(
+        context=context,
+        scene_height=720.0,
+    )
+    assert player_elem is not None
+    assert isinstance(player_elem, PlayerCharacterElement)
+    assert player_elem.scene_ground_y == 50.0
+    assert player_elem.ground_y == 670.0
+    assert player_elem.effective_scale == 1.5

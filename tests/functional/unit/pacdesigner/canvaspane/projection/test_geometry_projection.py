@@ -1,0 +1,119 @@
+"""Tests for geometry projection functions."""
+
+from pathlib import Path
+
+from PySide6.QtCore import QPointF
+from PySide6.QtGui import QImage
+
+from pacdesigner.canvaspane.elements.hotspot_element import HotspotElement
+from pacdesigner.canvaspane.elements.navigation_element import NavigationPointElement
+from pacdesigner.canvaspane.elements.walkbox_element import WalkboxElement
+from pacdesigner.canvaspane.projection.geometry_projection import project_geometry_elements
+from pacdesigner.canvaspane.scene_model import CanvasSceneModel
+from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.interactions.models import EntranceModel, HotspotModel
+from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.scene.models import PlayerSceneModel, SceneModel, SceneryModel
+
+
+def test_project_geometry_elements(qapp: object, tmp_path: Path) -> None:
+    """Verifies that walkbox, hotspots, entrance pins, and spawn points are projected."""
+    player = PlayerSceneModel(
+        start_point=Point(x=100.0, y=100.0),
+        walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=200, y=0), Point(x=200, y=100)]),
+        entrances={
+            "door_main": EntranceModel(position=Point(x=150.0, y=80.0), direction="up"),
+        },
+    )
+    door_hotspot = HotspotModel(
+        id="hs_door",
+        name="Exit Door",
+        polygon=Polygon(vertices=[Point(x=140, y=80), Point(x=160, y=80), Point(x=160, y=120)]),
+        actions={"exit": "room_hallway"},
+        walk_to=Point(x=150.0, y=85.0),
+    )
+    scene = SceneModel(
+        id="geo_scene",
+        scenery=SceneryModel(drawings=[]),
+        player=player,
+        hotspots=[door_hotspot],
+    )
+    context = DocumentContext(scene=scene)
+    context.set_project_root(project_root=tmp_path)
+    scene_model = CanvasSceneModel()
+
+    project_geometry_elements(
+        context=context,
+        scene_model=scene_model,
+        scene_height=720.0,
+    )
+
+    # 1. Walkbox
+    wb = scene_model.get_element(entity_id="walkbox_main")
+    assert isinstance(wb, WalkboxElement)
+    assert wb.is_visible_in_guide_pane is True
+    assert wb.is_visible_in_game_pane is False
+
+    # 2. Hotspot (exit)
+    hs = scene_model.get_element(entity_id="hotspot:hs_door")
+    assert isinstance(hs, HotspotElement)
+    assert hs.is_exit is True
+    assert hs.walk_to == QPointF(150.0, 720.0 - 85.0)
+
+    # 3. Entrance navigation marker
+    ent = scene_model.get_element(entity_id="entrance_door_main")
+    assert isinstance(ent, NavigationPointElement)
+    assert ent.direction == "up"
+    assert ent.is_spawn is False
+
+    # 4. Spawn point marker
+    spawn = scene_model.get_element(entity_id="spawn_start_point")
+    assert isinstance(spawn, NavigationPointElement)
+    assert spawn.is_spawn is True
+    assert spawn.position == QPointF(100.0, 720.0 - 100.0)
+
+
+def test_project_geometry_elements_target_entity_hotspot(qapp: object, tmp_path: Path) -> None:
+    """Verifies that hotspots with target_entity_id derive bounds from the target drawing."""
+    from PySide6.QtCore import QRectF
+
+    from pacdesigner.canvaspane.drawing.static_drawing import StaticDrawing
+    from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
+
+    scene_model = CanvasSceneModel()
+    # Add target drawing element with known drawbox
+    img_path = tmp_path / "target.png"
+    img = QImage(32, 32, QImage.Format.Format_ARGB32)
+    img.save(str(img_path))
+    target_drawable = DrawableElement(
+        element_id="target_npc",
+        drawing=StaticDrawing(image_path=img_path),
+        drawbox_rect=QRectF(100.0, 200.0, 40.0, 60.0),
+        visible=True,
+    )
+    scene_model.add_element(element=target_drawable)
+
+    entity_hotspot = HotspotModel(
+        id="hs_npc",
+        target_entity_id="target_npc",
+        actions={"look": "Look at NPC"},
+    )
+    scene = SceneModel(
+        id="target_geo_scene",
+        scenery=SceneryModel(drawings=[]),
+        player=PlayerSceneModel(start_point=Point(x=0, y=0), walkbox=Polygon(vertices=[Point(x=0, y=0)])),
+        hotspots=[entity_hotspot],
+    )
+    context = DocumentContext(scene=scene)
+    context.set_project_root(project_root=tmp_path)
+
+    project_geometry_elements(
+        context=context,
+        scene_model=scene_model,
+        scene_height=720.0,
+    )
+
+    hs = scene_model.get_element(entity_id="hotspot:hs_npc")
+    assert isinstance(hs, HotspotElement)
+    assert not hs.polygon.isEmpty()
+    assert hs.polygon.boundingRect() == QRectF(100.0, 200.0, 40.0, 60.0)
