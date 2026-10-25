@@ -10,6 +10,7 @@ from pacdesigner.app.preview_actions_coordinator import PreviewActionsCoordinato
 from pacdesigner.canvaspane.canvas_pane_widget import CanvasPaneWidget
 from pacdesigner.canvaspane.pane_manager import CanvasPaneManager
 from pacdesigner.canvaspane.panes.game_pane import GamePane
+from pacdesigner.canvaspane.panes.guide_pane import GuidePane
 from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.hierarchy.scene_tree_view import SceneTreeView
@@ -42,7 +43,7 @@ class MainWindow(QMainWindow):
         self._tree_view = SceneTreeView(context=self._context)
         self._inspector_panel = InspectorPanel(context=self._context)
 
-        # Setup 3-Pane Canvas Architecture components (Phase 2 GamePane integration)
+        # Setup 3-Pane Canvas Architecture components (Phase 3 GuidePane integration)
         self._canvas_scene_model = CanvasSceneModel(parent=self)
         self._projection_builder = SceneProjectionBuilder(
             context=self._context,
@@ -50,7 +51,8 @@ class MainWindow(QMainWindow):
             parent=self,
         )
         self._game_pane = GamePane(model=self._canvas_scene_model, active=True)
-        self._pane_manager = CanvasPaneManager(panes=[self._game_pane])
+        self._guide_pane = GuidePane(model=self._canvas_scene_model, active=self._context.guide_lines_visible)
+        self._pane_manager = CanvasPaneManager(panes=[self._game_pane, self._guide_pane])
         self._canvas_view = CanvasPaneWidget(
             pane_manager=self._pane_manager,
             context=self._context,
@@ -81,6 +83,9 @@ class MainWindow(QMainWindow):
         self._context.scene_loaded.connect(self._canvas_view.zoom_to_fit)
         self._context.scene_saved.connect(self._update_status)
         self._context.project_root_changed.connect(lambda _: self._refresh_scene_selector())
+        self._context.guide_lines_visibility_changed.connect(
+            lambda visible: (self._guide_pane.set_active(active=visible), self._canvas_view.update())
+        )
         self._update_title(is_dirty=self._context.is_dirty)
         self._update_status()
         self._refresh_scene_selector()

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-25T08:19:10.890480+00:00",
+  "generated_at": "2026-10-25T08:25:16.612066+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1534,7 +1534,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:e7412af90c961297a28ac6a07a5dc6babb35c02e5f376ada95f5270a2fbe71da",
+      "hash": "sha256:98f6ddf05ed70d5e22de6267cadd3a08cbd2a9850273b20f832eb2ded70a53bb",
       "symbols": [
         "MainWindow"
       ]
@@ -1829,7 +1829,7 @@
     "src/pacdesigner/canvaspane/elements/drawable_element.py": {
       "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:6d988c420dae8671a3b177f534c59ade58178e6a02d81c20c64c06a4461ca92d",
+      "hash": "sha256:7ebbc8c0be721e7cf9e806ea49f8471a3fa562fddf3c84b1d234819335208e8e",
       "symbols": [
         "DrawableElement",
         "calculate_perspective_scale"
@@ -1862,7 +1862,7 @@
     "src/pacdesigner/canvaspane/elements/player_element.py": {
       "summary": "Player character preview canvas element.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:a94bc0359e41e526c09c452d917042a67a15419f14fb7cf9770392af88894704",
+      "hash": "sha256:2232d029d6249c51bdd46bebff797c348cc14e2825bf6df2fcc235cd819cd4df",
       "symbols": [
         "PlayerCharacterElement"
       ]

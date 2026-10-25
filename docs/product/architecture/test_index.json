@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-25T08:20:44.781192+00:00",
+  "generated_at": "2026-10-25T08:25:17.357100+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -708,7 +708,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:8c71d156eb2ad1a782c29ce2cfbe9c10c410ae87d261f7aeb6730a4b4d8a5d31",
+      "hash": "sha256:1a546ace253ded41a0507fec3f7a0b24b2b027861959744fd1588a45786224f2",
       "compliance_rules": [],
       "test_cases": [
         "test_main_window_initialization",
@@ -941,10 +941,11 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py": {
       "summary": "Tests for DrawableElement.",
       "category": "unit",
-      "hash": "sha256:d963404113675c553c77b2b0327af7b4dcd60bdd827b528e20ea821292a230d8",
+      "hash": "sha256:0d505275ce2a8ea619d484ece23a1cbdcef5c52484f96781a423b228ed5cd34c",
       "compliance_rules": [],
       "test_cases": [
         "test_drawable_element_drawbox_rect_rendering",
+        "test_drawable_element_guide_pane_features",
         "test_drawable_element_layout_delegation",
         "test_drawable_element_properties_and_rendering",
         "test_perspective_scale_calculation"
@@ -985,9 +986,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py": {
       "summary": "Tests for PlayerCharacterElement.",
       "category": "unit",
-      "hash": "sha256:82794d4d15c193adfc7247f5cf98d1b56b88239fd2ab51577ac362798ee77261",
+      "hash": "sha256:d09819d59fbbe0e96c60d0099d9f9a1165b1b4ab035730b584087320c003bc27",
       "compliance_rules": [],
       "test_cases": [
+        "test_player_character_element_guide_pane",
         "test_player_character_element_layout_delegation",
         "test_player_character_element_protocol",
         "test_player_character_element_rendering"
@@ -1024,12 +1026,14 @@
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/panes/test_guide_pane.py": {
-      "summary": "Unit tests for GuidePane.",
+      "summary": "Unit tests for GuidePane (Z=2).",
       "category": "unit",
-      "hash": "sha256:00e915cb421dbbc65c26fc43dba93e8b0caa583f3493ad68ca022a8023f8a6a1",
+      "hash": "sha256:f2c480b4548606dc00579362550207746b6bf99aac9a48897a70424a287a9338",
       "compliance_rules": [],
       "test_cases": [
-        "test_guide_pane_lifecycle_and_rendering"
+        "test_guide_pane_mouse_events_strictly_passive",
+        "test_guide_pane_properties_and_toggle",
+        "test_guide_pane_rendering_delegation"
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py": {

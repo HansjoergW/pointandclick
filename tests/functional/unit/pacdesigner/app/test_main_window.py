@@ -20,7 +20,16 @@ def test_main_window_initialization(qapp: object) -> None:
     assert window._projection_builder is not None
     assert window._pane_manager is not None
     assert window._game_pane is not None
+    assert window._guide_pane is not None
     assert window._pane_manager.get_pane(name="game_pane") is window._game_pane
+    assert window._pane_manager.get_pane(name="guide_pane") is window._guide_pane
+
+    # Verify guide toggle synchronizes with pane
+    assert window._guide_pane.is_active is True
+    ctx.set_guide_lines_visible(visible=False)
+    assert window._guide_pane.is_active is False
+    ctx.set_guide_lines_visible(visible=True)
+    assert window._guide_pane.is_active is True
 
 
 def test_main_window_title_dirty_update(qapp: object) -> None:

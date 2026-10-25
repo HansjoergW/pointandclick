@@ -2,8 +2,8 @@
 
 from collections.abc import Callable
 
-from PySide6.QtCore import QPointF, QRectF
-from PySide6.QtGui import QPainter
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QBrush, QColor, QPainter, QPen
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.protocols import Drawing, MovementGizmo
@@ -55,6 +55,8 @@ class DrawableElement:
         base_scale: float = 1.0,
         perspective_scaling: PerspectiveScalingModel | None = None,
         scene_ground_y: float | None = None,
+        blocks_movement: bool = False,
+        is_animated: bool = False,
         visible: bool = True,
         on_selected: Callable[[str], None] | None = None,
     ) -> None:
@@ -71,6 +73,8 @@ class DrawableElement:
             base_scale: Base scale multiplier.
             perspective_scaling: Optional perspective scaling model.
             scene_ground_y: Optional un-inverted game coordinate Y for perspective scaling.
+            blocks_movement: Whether this drawing represents an obstacle blocking movement.
+            is_animated: Whether this drawing is an animated sprite sequence.
             visible: Whether the element is visible.
             on_selected: Optional callback on element selection.
         """
@@ -84,6 +88,8 @@ class DrawableElement:
         self._base_scale: float = max(0.01, float(base_scale))
         self._perspective_scaling: PerspectiveScalingModel | None = perspective_scaling
         self._scene_ground_y: float = float(scene_ground_y) if scene_ground_y is not None else float(ground_y)
+        self._blocks_movement: bool = blocks_movement
+        self._is_animated: bool = is_animated
         self._visible: bool = visible
         self._on_selected: Callable[[str], None] | None = on_selected
 
@@ -104,7 +110,17 @@ class DrawableElement:
     @property
     def is_visible_in_guide_pane(self) -> bool:
         """Whether this element contributes reference guides when GuidePane is active."""
-        return self._movement is not None
+        return self._visible
+
+    @property
+    def blocks_movement(self) -> bool:
+        """Whether this entity blocks character movement."""
+        return self._blocks_movement
+
+    @property
+    def is_animated(self) -> bool:
+        """Whether this entity is an animated sprite sequence."""
+        return self._is_animated
 
     @property
     def is_editable(self) -> bool:
@@ -206,9 +222,87 @@ class DrawableElement:
             painter.drawPixmap(target_rect, pix, QRectF(pix.rect()))
 
     def draw_guide_pane(self, *, painter: QPainter) -> None:
-        """Renders passive movement trajectory reference guides if gizmo exists."""
+        """Renders passive guide visuals: anchor, obstacle footprint, animated frame, and trajectory.
+
+        Complies with:
+            - F-DSN-CANVAS-009-C-006: Ground anchor crosshair for stationary drawings.
+            - F-DSN-CANVAS-009-C-007: Neutral bounding frame matching idle frame for animated drawings.
+            - F-DSN-CANVAS-009-C-008, C-009: Trajectory / orbit guides via movement gizmo.
+            - F-DSN-CANVAS-009-C-010: Hatched obstacle footprint when blocks_movement is True.
+        """
+        if not self._visible:
+            return
+
+        # 1. Hatched obstacle footprint if blocking movement
+        if self._blocks_movement:
+            rect = self._get_bounding_rect()
+            if rect is not None and not rect.isEmpty():
+                footprint_height = max(16.0, rect.height() * 0.25)
+                footprint_rect = QRectF(
+                    rect.left(),
+                    rect.bottom() - footprint_height,
+                    rect.width(),
+                    footprint_height,
+                )
+                pen = QPen(QColor(220, 50, 50, 200), 1.0, Qt.PenStyle.SolidLine)
+                pen.setCosmetic(True)
+                brush = QBrush(QColor(220, 50, 50, 80), Qt.BrushStyle.BDiagPattern)
+                painter.setPen(pen)
+                painter.setBrush(brush)
+                painter.drawRect(footprint_rect)
+
+        # 2. Animated idle bounding frame
+        if self._is_animated:
+            rect = self._get_bounding_rect()
+            if rect is not None and not rect.isEmpty():
+                pen = QPen(QColor(180, 180, 200, 180), 1.0, Qt.PenStyle.DashLine)
+                pen.setCosmetic(True)
+                painter.setPen(pen)
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.drawRect(rect)
+
+        # 3. Ground anchor crosshair
+        px = self._pivot.x()
+        py = self._pivot.y()
+        size = 6.0
+        pen = QPen(QColor(100, 200, 255, 220), 1.5, Qt.PenStyle.SolidLine)
+        pen.setCosmetic(True)
+        painter.setPen(pen)
+        painter.drawLine(QPointF(px - size, py), QPointF(px + size, py))
+        painter.drawLine(QPointF(px, py - size), QPointF(px, py + size))
+
+        # 4. Movement trajectory guide delegation
         if self._movement is not None:
             self._movement.draw_guide(painter=painter)
+
+    def _get_bounding_rect(self) -> QRectF | None:
+        """Helper to resolve current visual bounding rect in canvas coordinates."""
+        if self._drawbox_rect is not None:
+            return self._drawbox_rect
+
+        pix = self._drawing.get_pixmap()
+        if pix is None or pix.isNull():
+            return None
+
+        scale = self.effective_scale
+        draw_x, draw_y, scaled_w, scaled_h = calculate_entity_sprite_rect(
+            x=self._pivot.x(),
+            y=self._scene_ground_y,
+            frame_width=float(pix.width()),
+            frame_height=float(pix.height()),
+            scale=scale,
+            ground_offset=self._drawing.ground_offset,
+            render_y_offset=self._drawing.render_y_offset,
+        )
+        scene_height = self._pivot.y() + self._scene_ground_y
+        tl_x, tl_y, w, h = project_bottom_left_to_top_left(
+            x=draw_x,
+            y=draw_y,
+            width=scaled_w,
+            height=scaled_h,
+            scene_height=scene_height,
+        )
+        return QRectF(tl_x, tl_y, w, h)
 
     def draw_edit_pane(self, *, painter: QPainter) -> None:
         """Renders interactive movement gizmo handles if gizmo exists."""

@@ -167,23 +167,25 @@ CanvasPaneManager
 - [x] `src/pacdesigner/canvaspane/elements/walkbox_element.py`
 - [x] `src/pacdesigner/canvaspane/elements/hotspot_element.py`
 - [x] `src/pacdesigner/canvaspane/elements/navigation_element.py`
-- [ ] `src/pacdesigner/canvaspane/elements/drawable_element.py`
-- [ ] `src/pacdesigner/canvaspane/elements/player_element.py`
-- [ ] `src/pacdesigner/canvaspane/panes/guide_pane.py`
-- [ ] `src/pacdesigner/app/main_window.py`
+- [x] `src/pacdesigner/canvaspane/elements/drawable_element.py`
+- [x] `src/pacdesigner/canvaspane/elements/player_element.py`
+- [x] `src/pacdesigner/canvaspane/panes/guide_pane.py`
+- [x] `src/pacdesigner/app/main_window.py`
 - [ ] `src/pacdesigner/canvaspane/projection_builder.py`
 
 #### Test Code Changes
 - [x] `tests/functional/unit/pacdesigner/canvaspane/elements/test_walkbox_element.py`
 - [x] `tests/functional/unit/pacdesigner/canvaspane/elements/test_hotspot_element.py`
 - [x] `tests/functional/unit/pacdesigner/canvaspane/elements/test_navigation_element.py`
-- [ ] `tests/functional/unit/pacdesigner/canvaspane/panes/test_guide_pane.py`
-- [ ] `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py`
+- [x] `tests/functional/unit/pacdesigner/canvaspane/panes/test_guide_pane.py`
+- [x] `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py`
+- [x] `tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py`
+- [x] `tests/functional/unit/pacdesigner/app/test_main_window.py`
 - [ ] `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
-- [ ] `tests/functional/unit/pacdesigner/app/test_main_window_panes.py`
 
 ### 3. Execution Log / Notes
-- **WP1 Completed:** Implemented `WalkboxElement`, `HotspotElement` (with exit/regular color coding and walk-to target pins), and `NavigationPointElement` (spawn pins and entrance arrows). All unit tests passed (9/9) and preflight passed with 0 errors.
+- **WP1 Completed:** Implemented `WalkboxElement`, `HotspotElement` (with exit/regular color coding and walk-to target pins), and `NavigationPointElement` (spawn pins and entrance arrows). All unit tests passed (9/9) and preflight passed with 0 errors. Committed as `717b9da`.
+- **WP2 Completed:** Implemented GuidePane anchor crosshair on `PlayerCharacterElement`, anchor crosshair + hatched obstacle footprint + animated idle frame + trajectory delegation on `DrawableElement`, registered `GuidePane` (Z=2) in `MainWindow`, and wired `guide_lines_visibility_changed` to `guide_pane.set_active()`. All targeted unit tests passed (20/20) and preflight passed cleanly.
 
 ---
 
