@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-25T05:39:57.957307+00:00",
+  "generated_at": "2026-10-25T06:30:16.567224+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1366,7 +1366,7 @@
     "src/pacframework/rendering/drawables/animated_sprite.py": {
       "summary": "Animated sprite scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:bf7157d7995250e39484d4324a313a0c70f0937b3e8c390c312e8ef02ada458f",
+      "hash": "sha256:055ec19c94a144ed0ff71b38cb925920ab0599a8cddadc3e252ccbf2d23454a8",
       "symbols": [
         "AnimatedSpriteDrawable",
         "AnimatedSpriteDrawingModel"
@@ -1790,7 +1790,7 @@
     "src/pacdesigner/canvaspane/drawing/animated_drawing.py": {
       "summary": "Animated sprite drawing strategy extracting and rendering Frame 0 preview at rest.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:09f23770b7357b17e6b11daf827b8f75e5f6f7ebc6d1f3d769d9abbe144ad265",
+      "hash": "sha256:8859dc2e23ba19cf904baa0aab0a7b88e337bc18ec2f7d7e5ceb7fcf3b1ab6ab",
       "symbols": [
         "AnimatedDrawing"
       ]

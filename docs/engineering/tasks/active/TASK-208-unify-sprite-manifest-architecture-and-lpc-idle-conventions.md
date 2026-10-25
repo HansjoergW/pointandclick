@@ -157,6 +157,7 @@ Unify all animated sprite definitions across `pacframework` and `pacdesigner` un
 - **WP1 Complete:** Created `player.yaml` and `old_man.yaml` manifests. Standardized `smoke.yaml`, `ring.yaml`, and `StationaryMovementConfig` to use action `"loop"`. Created `pac sprite` CLI commands with `build` subcommand. Updated `build_lpc_character.py` to write companion manifest. Passed targeted pytest and static `--preflight`.
 - **WP2 Complete:** Refactored `AnimatedDrawing` to extract resting frame purely from manifest (`loop` frame 0 or `idle_south` frame 0), removing raw PNG sniffing and row 10/col 0 heuristics. Updated `AnimatedSpriteDrawable` and `context_builder.py` to load generic `ManifestSpriteSheet`. Replaced `player_spritesheet` with `player_sprite` across framework and demo configurations. Eliminated legacy `LPCSpriteSheet` class. Passed preflight checks and targeted test suites.
 - **WP3 Complete:** Created subsystem specification `docs/product/architecture/subsystems/sprites_and_animations.md`. Synchronized `docs/product/architecture/asset_directory.md` and `docs/product/architecture/subsystems/drawables_and_rendering.md`. Integrated `pac sprite build` CLI into `pacframework.cli`.
+- **WP4 Complete:** Fixed demo game scenes (`room_street.yaml`, `room_wide_street.yaml`) to reference `old_man.yaml` instead of `.png` and standardized actions to `loop`. Hardened `AnimatedDrawing` and `AnimatedSpriteDrawable` to prioritize companion manifests over raw image files defensively. All unit/preflight checks pass.
 
 ---
 

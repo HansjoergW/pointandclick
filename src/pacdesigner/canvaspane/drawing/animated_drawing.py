@@ -109,13 +109,15 @@ class AnimatedDrawing:
         return QRectF(0.0, 0.0, 0.0, 0.0)
 
     def _resolve_candidate_path(self, *, path: Path) -> Path | None:
-        """Resolves manifest or direct file, checking alternate extensions if necessary."""
-        if path.is_file():
+        """Resolves manifest file, prioritizing manifest extensions over image extensions."""
+        if path.suffix.lower() in (".yaml", ".yml", ".json") and path.is_file():
             return path
         for ext in (".yaml", ".yml", ".json"):
             candidate = path.with_suffix(ext)
             if candidate.is_file():
                 return candidate
+        if path.is_file():
+            return path
         return None
 
     @staticmethod

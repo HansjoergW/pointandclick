@@ -44,7 +44,7 @@ scenery:
     movement:
       type: stationary
       position: [800, 300]
-      action: run
+      action: loop
       fps: 4
   - id: chimney_smoke_wide_2
     type: animated_sprite
@@ -56,7 +56,7 @@ scenery:
     movement:
       type: stationary
       position: [2200, 300]
-      action: run
+      action: loop
       fps: 5
   - id: bat_patrol
     type: animated_sprite
