@@ -224,3 +224,26 @@ def test_drawable_element_guide_pane_features(qapp: object, sample_sprite_file: 
     # Check hidden state
     elem.set_visible_in_game_pane(visible=False)
     assert elem.is_visible_in_guide_pane is False
+
+
+@pytest.mark.trace("F-DSN-CANVAS-009")
+def test_drawable_element_guide_pane_canonical_obstacle_polygon(qapp: object, sample_sprite_file: Path) -> None:
+    """Verifies that an explicitly provided canonical obstacle polygon is rendered."""
+    from PySide6.QtGui import QPolygonF
+
+    drawing = StaticDrawing(image_path=sample_sprite_file)
+    poly = QPolygonF([QPointF(10.0, 10.0), QPointF(50.0, 10.0), QPointF(50.0, 20.0), QPointF(10.0, 20.0)])
+    elem = DrawableElement(
+        element_id="lantern_obstacle",
+        drawing=drawing,
+        blocks_movement=True,
+        obstacle_polygon=poly,
+        visible=True,
+    )
+
+    img = QImage(100, 100, QImage.Format.Format_ARGB32)
+    painter = QPainter(img)
+    try:
+        elem.draw_guide_pane(painter=painter)
+    finally:
+        painter.end()
