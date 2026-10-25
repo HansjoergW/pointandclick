@@ -18,23 +18,7 @@ Inneffiziente Compliance Tests
 - wenn z.B.Frontmatter fehlschlägt, wird der ganze Frontmatter Test Code gelesen.
   Eigentlich sollte die Fehlermeldung klare Anweisung geben, damit das nicht notwendig ist.
   
-Gibt es die Möglickeit standard lese zugriff auf files im src Folder zu sperren? 
-  so dass der agent immer über das tooling muss?
-  oder über hook, der sofort zuschlägt, wenn dateien aus src/test gelesen werden?
 
-  Answer to your question in notes.txt ("Gibt es die Möglichkeit Standard-Lesezugriff auf files im src Folder zu sperren?"):
-
-  Yes! In Antigravity, we can configure a pre-tool hook (in .gemini/config/hooks.json or .agents/hooks.json) that intercepts view_file calls.
-  If the target file matches src/**/*.py or tests/**/*.py and exceeds 200 lines (or belongs to source), the hook can immediately reject the call with an error instructing the agent to use inspect_ast.py instead. This completely prevents unnecessary full-file reads and token overflow.
-
-designer_architeture_guideline.md folgt nicht den normalen kOnventionen für guidelines: checks sind nicht explizit als einzelne
-prüfpare checks mit id definiert. -> doc wurde angepasst, aber alles sind "AGENT" checks, nichts was direkt automatisiert getestet werden kan
-
-inspect-ast/module_map
-- kann man module_map nicht in inspect-ast integrieren? mit funktionen für
-  -> all packages, package, package and subpackage
-  -> all modules, details of module
-  -> all functions, all classes?
 
 
 zoom-in in cutscenes funktioniert für Run/Debug Ansicht aus dem designer heraus nicht (direktes des games ist ok)
