@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-25T05:25:14.802443+00:00",
+  "generated_at": "2026-10-25T05:39:57.957307+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -27,7 +27,7 @@
     "src/pacframework/builder/context_builder.py": {
       "summary": "Context Builder assembling core engine subsystems into a strongly-typed GameContext.",
       "layer": "builder",
-      "hash": "sha256:740504f61cbcdb4a5c895ee8398d36fbbc14753e769a9a358f72b75c67c2880c",
+      "hash": "sha256:1f6d2fbfd45051a35c120b0575f82aedcd859696c13e2f33c40b9c9c0b893cce",
       "symbols": [
         "GameContextBuilder"
       ]
@@ -97,7 +97,7 @@
     "src/pacframework/cli/commands/sprite.py": {
       "summary": "CLI command group for sprite management and LPC generation.",
       "layer": "cli",
-      "hash": "sha256:c9375258b6d9cb05f75ffc7e4f9678b22ba78f9cc1f7a7fb4d95baef6eab4ef9",
+      "hash": "sha256:230b1244b7737d84a6ceca85104c1f3f60ac890e0dabce9580365a1f9833b89a",
       "symbols": [
         "build_cmd",
         "generate_lpc_manifest_dict",
@@ -240,7 +240,7 @@
     "src/pacframework/core/engine/asset_config.py": {
       "summary": "Asset path configuration model with automatic relative resolution and default paths.",
       "layer": "core",
-      "hash": "sha256:58850be6055f29c1496918f6067368c4b7c225476161d01f852887c1417ce55f",
+      "hash": "sha256:19f2d03acafc92dede54a1dd55d3a94c86c1dfbb03b268a79708d004a16ad03b",
       "symbols": [
         "AssetConfig"
       ]
@@ -264,7 +264,7 @@
     "src/pacframework/core/engine/game_config.py": {
       "summary": "Top-level game configuration model compositing modular sub-configurations.",
       "layer": "core",
-      "hash": "sha256:0a942f85b7d60318d9b0b4a974d7aef594355ae91b05516436c1ce7d2e676b42",
+      "hash": "sha256:d198ca77d8247fcb9b3d22d2b37d10ef136d1ab317ea259a4963c2ed46a9c0f3",
       "symbols": [
         "PACGameConfig"
       ]
@@ -1322,21 +1322,12 @@
     "src/pacframework/rendering/animation/__init__.py": {
       "summary": "",
       "layer": "rendering",
-      "hash": "sha256:7a6af00cb035e4f508c38c2268a889293bda5bc33d9d4bbf7d3731efa177330b",
+      "hash": "sha256:df19d6fceb55175d41cd6cc98cb5c5eb456fee2ff8c7cc75c41c267e17a305ec",
       "symbols": [
         "AnimationAction",
         "Direction",
-        "LPCSpriteSheet",
         "ManifestSpriteSheet",
         "SpriteSheetAnimationProvider"
-      ]
-    },
-    "src/pacframework/rendering/animation/lpc.py": {
-      "summary": "LPC Sprite Sheet — Parser and texture supplier for Liberated Pixel Cup layout spritesheets.",
-      "layer": "rendering",
-      "hash": "sha256:e2dd981fb4e657139c2bdad2622ef2af28a831535e8e24bea8d98024a9606316",
-      "symbols": [
-        "LPCSpriteSheet"
       ]
     },
     "src/pacframework/rendering/animation/manifest.py": {
@@ -1375,7 +1366,7 @@
     "src/pacframework/rendering/drawables/animated_sprite.py": {
       "summary": "Animated sprite scenery object drawing model and drawable adapter.",
       "layer": "rendering",
-      "hash": "sha256:650f0986e895d6a12b7360b9deeb18a6f5e6acb2fdafa8eb623958fc23409748",
+      "hash": "sha256:bf7157d7995250e39484d4324a313a0c70f0937b3e8c390c312e8ef02ada458f",
       "symbols": [
         "AnimatedSpriteDrawable",
         "AnimatedSpriteDrawingModel"
@@ -1480,7 +1471,7 @@
     "src/pacframework/testing/validators_config.py": {
       "summary": "Validation helpers for game configuration paths and asset catalogs.",
       "layer": "testing",
-      "hash": "sha256:996491db3e7155ec5c0e3fee0f09e17fad38d18a7a4d5acfd2674a4e38cf88a0",
+      "hash": "sha256:6f24b867297ef81b9ecad02c12aea04d97a08ae376104ebf21c1d8f87a8f1851",
       "symbols": [
         "validate_asset_catalog",
         "validate_game_config_paths"
@@ -1799,7 +1790,7 @@
     "src/pacdesigner/canvaspane/drawing/animated_drawing.py": {
       "summary": "Animated sprite drawing strategy extracting and rendering Frame 0 preview at rest.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:cf098907ab5195f8769b5cf7896a40bcb9fc22da5d273c1b928f4788b13d2045",
+      "hash": "sha256:09f23770b7357b17e6b11daf827b8f75e5f6f7ebc6d1f3d769d9abbe144ad265",
       "symbols": [
         "AnimatedDrawing"
       ]
@@ -1910,7 +1901,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:02876168315047f0c6071f072b4fe4e86dd674f7e75278032deb82c339d47bd1",
+      "hash": "sha256:350f9a3c45fbae49c9f14200eb569d56facecddbb81db27dc7b58fc846b1e48a",
       "symbols": [
         "SceneProjectionBuilder"
       ]
