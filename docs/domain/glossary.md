@@ -50,9 +50,24 @@ This glossary defines the single source of truth for all domain terms used in pr
 - **Example:** Clicking the old man opens the Verb Coin to choose between "Talk" and "Look".
 
 ### Sprite-Sheet Manifest
-- **Definition:** A JSON/YAML file that maps specific animation states (e.g., walk_left, idle) to coordinates on a combined sprite sheet texture.
-- **Synonyms / Forbidden Terms:** Atlas Descriptor, Frame Mapping.
-- **Example:** The player's animation manager reads the sprite-sheet manifest to draw the correct frame for walking.
+- **Definition:** A declarative YAML/JSON document (`SpriteManifestModel`) that defines frame dimensions, image paths, and named animation sequences (`walk_*`, `idle_*`, `wait_*`, `loop`) for an entity or object spritesheet.
+- **Synonyms / Forbidden Terms:** Atlas Descriptor, Frame Mapping, Spritesheet Config.
+- **Example:** The player's animation manager reads `player.yaml` to resolve animation frames uniformly without inspecting raw image files.
+
+### Idle Keyframe (`idle_<direction>`)
+- **Definition:** A discrete, single-frame static posture of an entity in a specific orientation (`idle_south`, `idle_east`, `idle_north`, `idle_west`) representing its resting or standing pose.
+- **Synonyms / Forbidden Terms:** Static Frame, Freeze Frame, Stand Pose.
+- **Example:** When the player stops moving and has no active wait animation, the renderer falls back to the `idle_south` keyframe.
+
+### Wait Animation (`wait_<direction>`)
+- **Definition:** A multi-frame animation sequence played while an entity remains inactive in an orientation (e.g. subtle breathing, fidgeting, or looking around) before or between player interactions.
+- **Synonyms / Forbidden Terms:** Idle Animation, Breathing Loop, Fidget Sequence.
+- **Example:** While waiting for the user's next command, the NPC plays its `wait_south` animation cycle.
+
+### Loop Animation (`loop`)
+- **Definition:** The canonical continuous playback animation sequence for stationary/scenery objects (e.g. fire flickering, smoke drifting) and the standard 360-degree turntable preview sequence (`South -> East -> North -> West`) for characters in editor dialogs.
+- **Synonyms / Forbidden Terms:** Run (when applied to stationary objects), Continuous Playback, Turntable Preview.
+- **Example:** The smoke scenery object continuously loops its `loop` animation, and the animation chooser previews characters using their turntable `loop`.
 
 ### ActionList / Cutscene Queue
 - **Definition:** An asynchronous execution queue for handling sequences of non-interactive events, such as play dialogue, move camera, play sound, or animate character.
