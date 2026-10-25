@@ -186,25 +186,49 @@ CanvasPaneManager
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `WalkboxElement`, `HotspotElement` (with exit/regular color coding and walk-to target pins), and `NavigationPointElement` (spawn pins and entrance arrows). All unit tests passed (9/9) and preflight passed with 0 errors. Committed as `717b9da`.
 - **WP2 Completed:** Implemented GuidePane anchor crosshair on `PlayerCharacterElement`, anchor crosshair + hatched obstacle footprint + animated idle frame + trajectory delegation on `DrawableElement`, registered `GuidePane` (Z=2) in `MainWindow`, and wired `guide_lines_visibility_changed` to `guide_pane.set_active()`. All targeted unit tests passed (20/20) and preflight passed cleanly. Committed as `6061b2f`.
-- **WP3 Completed:** Integrated walkbox, hotspot, and navigation point projections into `SceneProjectionBuilder._populate_geometry_elements()`. Forwarded obstacle footprint and animation flags to `DrawableElement`. Decomposed layer visibility handlers to stay within complexity constraints. All targeted projection builder tests passed (6/6) and preflight passed cleanly.
+- **WP3 Completed:** Integrated walkbox, hotspot, and navigation point projections into `SceneProjectionBuilder._populate_geometry_elements()`. Forwarded obstacle footprint and animation flags to `DrawableElement`. Decomposed layer visibility handlers to stay within complexity constraints. All targeted projection builder tests passed (6/6) and preflight passed cleanly. Committed as `31416b4`.
+- **WP4 Completed:** Verified full Quality Gate. Resolved missing manifest in test fixture by providing standard LPC companion manifest `npc_sheet.json`. All 14 test and compliance suites passed cleanly under `run_qa.py`.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/`
-- [ ] **Spec Compliance:** `poetry run pytest -m spec_compliance`
-- [ ] **Static Code Analysis (Linting/Formatting/Types):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/` (166 passed in 2.78s)
+- [x] **Spec Compliance:** `poetry run pytest -m spec_compliance` (11 passed in 3.46s)
+- [x] **Static Code Analysis (Linting/Formatting/Types):** `poetry run python run_qa.py` (All checks passed in 101.23s)
 
 ### 2. Compliance Check
-- [ ] Hard module size limits strictly maintained (all files <= 400 LOC).
-- [ ] Bi-directional unit test path mirroring verified (`CDE-TST-001`).
-- [ ] Test coverage meets threshold requirements (>90%).
+- [x] Hard module size limits strictly maintained (all files <= 400 LOC).
+- [x] Bi-directional unit test path mirroring verified (`CDE-TST-001`).
+- [x] Test coverage meets threshold requirements (>90%).
 
 ### 3. Test & Verification Output
-```bash
-# Output of successful verification runs will be recorded here
+```text
+========================================================================
+  Point & Click Adventure - FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (101.23s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
