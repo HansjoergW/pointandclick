@@ -46,9 +46,13 @@ tags: [task, refactoring, sprites, animation, manifest, lpc, pacdesigner]
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Unify all animated sprite definitions across `pacframework` and `pacdesigner` under a single declarative manifest model (`.yaml` / `.json`). Eliminate special-case LPC code paths and heuristics (e.g. guessing row 10 / col 0 in `AnimatedDrawing`, extension-based branching in `animated_sprite.py`, and direct `LPCSpriteSheet` instantiations in `context_builder.py`). Define explicit `idle_south`, `idle_east`, `idle_north`, `idle_west` directional keyframe states for LPC characters, standardize stationary/object animation naming (e.g. `loop` or `cycle` instead of character-movement-like `run`), and enhance the LPC sprite build tooling to generate both the spritesheet PNG and companion YAML manifest.
+Unify all animated sprite definitions across `pacframework` and `pacdesigner` under a single declarative manifest model (`.yaml` / `.json`). Eliminate special-case LPC code paths and heuristics (e.g. guessing row 10 / col 0 in `AnimatedDrawing`, extension-based branching in `animated_sprite.py`, and direct `LPCSpriteSheet` instantiations in `context_builder.py`). Define explicit multi-frame `idle_south`, `idle_east`, `idle_north`, `idle_west` directional keyframe states for LPC characters, standardize stationary/object animation naming to `loop` instead of `run`, and enhance the LPC sprite build tooling to generate both the spritesheet PNG and companion YAML manifest.
+
+> [!IMPORTANT]
+> **Strict No-Backwards-Compatibility Directive:** The project is pre-release and `demo_game` is the sole consumer of `pacframework`. Do NOT introduce compatibility shims, legacy fallbacks, or branching to handle unmanifested LPC PNG files or legacy `"run"` action names. Any old paths, extension fallbacks, or hardcoded crop logic must be completely removed, and all existing assets/tests migrated cleanly.
 
 ### 2. Functional & Technical Acceptance Criteria
+- [ ] **No Compatibility Fallbacks / Clean Cut:** Neither `pacframework` nor `pacdesigner` retains fallback logic for loading unmanifested raw PNG spritesheets or resolving legacy action names. All entities must supply a valid manifest.
 - [ ] **LPC Manifest Standard:** `player.yaml` and `old_man.yaml` (and all LPC characters) have a valid `.yaml` manifest conforming to `SpriteManifestModel`.
 - [ ] **Explicit Multi-Frame Idle Directions:** LPC character manifests explicitly specify multi-frame `idle_south`, `idle_east`, `idle_north`, and `idle_west` (and/or `wait_*`) animation sequences:
   - In LPC layout, idle/breathing/wait animations use the first frames of the cast animation or dedicated idle frames (e.g. repeated resting frames with subtle movement: `[[0, row], [0, row], [0, row], [1, row]]` where row is the cast row for that direction, or the subtle multi-frame idle sequence).
