@@ -18,6 +18,7 @@ Inneffiziente Compliance Tests
 - wenn z.B.Frontmatter fehlschlägt, wird der ganze Frontmatter Test Code gelesen.
   Eigentlich sollte die Fehlermeldung klare Anweisung geben, damit das nicht notwendig ist.
   
+wie gehen wir mit der perspektiven-scaling im ? pro figur, pro scene? wie stellen wir das in der GuidePane dar?
 
 
 
