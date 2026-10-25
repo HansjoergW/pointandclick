@@ -2,7 +2,7 @@
 id: TASK-212
 title: "implement-guidepane-neutral-reference-guides-and-trajectories"
 type: task
-status: in_progress
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Implement Phase 3 GuidePane (Z=2) in Canvas 3-Pane Architecture: non-interactive walkbox/exit/hotspot polygons, obstacle footprints, anchor points, animation bounding frames, and movement trajectories."
 tags: [task, feature_implementation, designer, canvaspane, guide_pane, walkbox, hotspot, gizmos, trajectories]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, canvaspane, guide_pane, walkbox, 
 # TASK-212: Implement GuidePane Neutral Reference Guides and Trajectories
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specification: [docs/product/specs/dsn/DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-009`)
@@ -22,7 +22,7 @@ tags: [task, feature_implementation, designer, canvaspane, guide_pane, walkbox, 
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `63cec6f2-dc78-43f2-a9df-16b4aeb7dd3a`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `63cec6f2-dc78-43f2-a9df-16b4aeb7dd3a`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-212-thoughts.md](../../../scratch/TASK-212-thoughts.md)
   - **Execution Logs Archive:**
@@ -236,21 +236,47 @@ CanvasPaneManager
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 18 user turns / 468 agent steps
+- **Phases (Tools & Turns):** Prep: 138 tools (12 user turns) | Impl: 303 tools (6 user turns)
+- **Orientation Overhead:** Impl Orient: 37 calls (before first code edit) | Prep Orient: 138 calls
+- **Total Tool Invocations:** 441
+- **Top Tools:** `view_file`: 225 (51.0%), `run_command`: 136 (30.8%), `replace_file_content`: 54 (12.2%), `list_dir`: 13 (2.9%), `write_to_file`: 10 (2.3%)
+- **Code Churn:** +1537 / -749 lines (Net: +788, Total: 2286 across 21 files)
+- **Read-to-Write Ratio:** 4.10 | **AST-to-View Ratio:** 0.09 | **Targeted Inspection Ratio:** 0.09
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `projection_builder.py` (37 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection_builder.py`
+  - `DSN-CANVAS.md` (18 views): `c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md`
+  - `drawable_element.py` (14 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py`
+  - `main_window.py` (12 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/app/main_window.py`
+  - `test_projection_builder.py` (10 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
+  - `manifest.py` (10 views): `c:/ieu/projects/pointAndClick/src/pacframework/rendering/animation/manifest.py`
+  - `TASK-212-implement-guidepane-neutral-reference-guides-and-trajectories.md` (9 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-212-implement-guidepane-neutral-reference-guides-and-trajectories.md`
+  - `animated_sprite.py` (9 views): `c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/animated_sprite.py`
+  - `player_element.py` (8 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/player_element.py`
+  - `hotspot_element.py` (8 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/hotspot_element.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Direct view_file calls on 'code_index.json' detected (1x). Use 'inspect_ast.py find <symbol>' instead of reading raw index JSON files.
+- 💡 Frequent file inspection (37x on 'projection_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (18x on 'DSN-CANVAS.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (14x on 'drawable_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (12x on 'main_window.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (10x on 'test_projection_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (10x on 'manifest.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (9x on 'TASK-212-implement-guidepane-neutral-reference-guides-and-trajectories.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (9x on 'animated_sprite.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'player_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'hotspot_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (37 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 Multiple failed commands detected (27 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (13 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-212-logs.zip` and place it in the same directory as this file.
