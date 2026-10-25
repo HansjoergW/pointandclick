@@ -19,7 +19,7 @@ def test_scene_change_suppression_when_isolated(tmp_path: Path) -> None:
             "assets_dir": "assets",
             "scenes_dir": "data/scenes",
             "items_file": "data/items.json",
-            "player_spritesheet": "sprites/player.png"
+            "player_sprite": "sprites/player.png"
         },
         "gameplay": {
             "starting_scene": "room_a"
@@ -77,7 +77,7 @@ def test_preview_state_payload_restoration(tmp_path: Path) -> None:
     config_file = config_dir / "game_config.json"
     config_content = (
         '{"assets": {"assets_dir": "assets", "scenes_dir": "data/scenes", '
-        '"items_file": "data/items.json", "player_spritesheet": "sprites/player.png"}, '
+        '"items_file": "data/items.json", "player_sprite": "sprites/player.png"}, '
         '"gameplay": {"starting_scene": "room_a"}}'
     )
     config_file.write_text(config_content, encoding="utf-8")

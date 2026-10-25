@@ -2,6 +2,7 @@
 
 import logging
 from pathlib import Path
+from typing import Any
 
 from PySide6.QtCore import QRect, QRectF
 from PySide6.QtGui import QPixmap
@@ -108,38 +109,42 @@ class AnimatedDrawing:
         return QRectF(0.0, 0.0, 0.0, 0.0)
 
     def _resolve_candidate_path(self, *, path: Path) -> Path | None:
-        """Resolves manifest or direct file, checking alternate extensions if necessary."""
-        if path.is_file():
+        """Resolves manifest file, prioritizing manifest extensions over image extensions."""
+        if path.suffix.lower() in (".yaml", ".yml", ".json") and path.is_file():
             return path
         for ext in (".yaml", ".yml", ".json"):
             candidate = path.with_suffix(ext)
             if candidate.is_file():
                 return candidate
+        if path.is_file():
+            return path
         return None
 
-    def _extract_from_png(self, *, path: Path) -> QPixmap | None:
-        """Extracts LPC South idle keyframe (64x64 at row 10, col 0) from direct PNG spritesheet."""
-        sheet_pixmap = QPixmap(str(path))
-        if sheet_pixmap.isNull():
-            logger.warning("AnimatedDrawing: Failed to load spritesheet PNG: %s", path)
-            return None
+    @staticmethod
+    def _select_target_animation(*, animations: dict[str, Any]) -> Any | None:
+        """Select best animation sequence for preview (loop -> idle_south -> first available)."""
+        if "loop" in animations:
+            return animations["loop"]
+        if "idle_south" in animations:
+            return animations["idle_south"]
+        if animations:
+            return next(iter(animations.values()))
+        return None
 
-        frame_w = 64
-        frame_h = 64
-        lpc_row = 10
-        lpc_col = 0
-        if sheet_pixmap.width() >= (lpc_col + 1) * frame_w and sheet_pixmap.height() >= (lpc_row + 1) * frame_h:
-            crop_rect = QRect(lpc_col * frame_w, lpc_row * frame_h, frame_w, frame_h)
-        else:
-            crop_w = min(frame_w, sheet_pixmap.width())
-            crop_h = min(frame_h, sheet_pixmap.height())
-            crop_rect = QRect(0, 0, crop_w, crop_h)
-
-        cropped = sheet_pixmap.copy(crop_rect)
-        return cropped if not cropped.isNull() else None
+    @staticmethod
+    def _resolve_frame_coords(*, target_anim: Any | None, cols: int) -> tuple[int, int]:
+        """Resolve (col, row) coordinates for preview frame from animation model."""
+        if not target_anim or not target_anim.frames:
+            return 0, 0
+        first_frame = target_anim.frames[0]
+        if isinstance(first_frame, list) and len(first_frame) >= 2:
+            return int(first_frame[0]), int(first_frame[1])
+        if isinstance(first_frame, int):
+            return first_frame % cols, first_frame // cols
+        return 0, 0
 
     def _extract_from_manifest(self, *, path: Path) -> QPixmap | None:
-        """Parses sprite manifest and extracts requested frame."""
+        """Parses sprite manifest and extracts resting preview frame (defaults to loop frame 0)."""
         try:
             raw_data = load_data_file(path=path)
             manifest = SpriteManifestModel.model_validate(raw_data)
@@ -157,14 +162,18 @@ class AnimatedDrawing:
             sheet_w = sheet_pixmap.width()
             cols = max(1, sheet_w // frame_w)
 
-            col = self._frame_index % cols
-            row = self._frame_index // cols
-            crop_rect = QRect(col * frame_w, row * frame_h, frame_w, frame_h)
+            if self._frame_index > 0:
+                col = self._frame_index % cols
+                row = self._frame_index // cols
+            else:
+                target_anim = self._select_target_animation(animations=manifest.animations)
+                col, row = self._resolve_frame_coords(target_anim=target_anim, cols=cols)
 
+            crop_rect = QRect(col * frame_w, row * frame_h, frame_w, frame_h)
             cropped = sheet_pixmap.copy(crop_rect)
             return cropped if not cropped.isNull() else None
         except Exception:
-            logger.exception("AnimatedDrawing: Failed to extract frame 0 from manifest: %s", path)
+            logger.exception("AnimatedDrawing: Failed to extract frame from manifest: %s", path)
             return None
 
     def get_pixmap(self) -> QPixmap | None:
@@ -182,12 +191,8 @@ class AnimatedDrawing:
 
         resolved_path = self._resolve_candidate_path(path=self._manifest_path)
         if resolved_path is None:
-            logger.warning("AnimatedDrawing: Manifest or sprite file not found: %s", self._manifest_path)
+            logger.warning("AnimatedDrawing: Manifest not found: %s", self._manifest_path)
             return None
 
-        if resolved_path.suffix.lower() == ".png":
-            self._frame_cache = self._extract_from_png(path=resolved_path)
-        else:
-            self._frame_cache = self._extract_from_manifest(path=resolved_path)
-
+        self._frame_cache = self._extract_from_manifest(path=resolved_path)
         return self._frame_cache

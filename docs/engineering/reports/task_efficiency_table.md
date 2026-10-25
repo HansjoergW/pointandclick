@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **178** (Chronologically sorted by completion date)
+Total Tasks Tracked: **179** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-10-25 | `TASK-208` | unify-sprite-manifest-architecture-an... | 1111 (19/544) | 510 (79/431) | 77 | +1484 | -868 | +616 | 4.7:1 | 14 | 232 (27995) | 202 (19843) | `8a96679` |
 | 2026-10-24 | `TASK-207` | centralize-scene-object-geometry-and-... | 748 (18/357) | 330 (11/319) | 43 | +751 | -483 | +268 | 3.7:1 | 9 | 232 (28026) | 202 (19856) | `38e6d07` |
 | 2026-10-24 | `TASK-206` | "GamePane Presentation and Entity Pro... | 1045 (11/511) | 489 (165/324) | 13 | +877 | -572 | +305 | 8.1:1 | 7 | 231 (27901) | 201 (19574) | `4903b00` |
 | 2026-10-23 | `TASK-205` | "GamePane Passive Game World Presenta... | 1648 (13/799) | 755 (13/742) | 27 | +2223 | -735 | +1488 | 7.1:1 | 21 | 231 (27777) | 201 (19399) | `eeef89a` |

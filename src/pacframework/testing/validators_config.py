@@ -61,8 +61,8 @@ def validate_game_config_paths(*, config_path: Path, base_dir: Path | None = Non
         msg = f"Configured items_file does not exist: {config.items_file}"
         raise FileNotFoundError(msg)
 
-    if not config.player_spritesheet.is_file():
-        msg = f"Configured player_spritesheet does not exist: {config.player_spritesheet}"
+    if not config.player_sprite.is_file():
+        msg = f"Configured player_sprite does not exist: {config.player_sprite}"
         raise FileNotFoundError(msg)
 
     if config.ink_story_file is not None and not config.ink_story_file.is_file():

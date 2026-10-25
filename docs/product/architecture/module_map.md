@@ -43,7 +43,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`ui`](file:///src/pacframework/presentation/ui) | UI Framework package. | `ArcadeGUIElement`, `DefaultDialogUI`, `DefaultInventoryUI`, `DefaultMenuUI` |
 | [`views`](file:///src/pacframework/presentation/views) | Views package for PAC Framework presentation layer. | `PACGameplayView` |
 | [`rendering`](file:///src/pacframework/rendering) | Sprite renderer utility for entities in the scene. | `EntitySpriteRenderer`, `StaticImageRenderer`, `calculate_drawbox_rect`, `calculate_entity_shadow_rect` |
-| [`animation`](file:///src/pacframework/rendering/animation) | LPC Sprite Sheet — Parser and texture supplier for Liberated Pixel Cup layout spritesheets. | `AnimationAction`, `Direction`, `LPCSpriteSheet`, `ManifestSpriteSheet` |
+| [`animation`](file:///src/pacframework/rendering/animation) | Manifest-based Sprite Sheet — Parser and texture supplier for custom JSON-defined layout spritesheets. | `AnimationAction`, `Direction`, `ManifestSpriteSheet`, `SpriteSheetAnimationProvider` |
 | [`drawables`](file:///src/pacframework/rendering/drawables) | Drawables rendering package. | `AnimatedSpriteDrawable`, `AnimatedSpriteDrawingModel`, `BaseDrawable`, `MovingImageDrawable` |
 
 ### 3. Builders, CLI & Infrastructure (`src/pacframework/`)
@@ -53,7 +53,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | :--- | :--- | :--- |
 | [`builder`](file:///src/pacframework/builder) | Builder package providing builders for context, UI components, and game environments. | `GameContextBuilder`, `GameEnvironmentBuilder`, `GameUIBuilder` |
 | [`cli`](file:///src/pacframework/cli) | Command line interface package for PACFramework. | `cli` |
-| [`commands`](file:///src/pacframework/cli/commands) | Subcommands package for pacframework CLI. | `SCHEMA_REGISTRY`, `export_cmd`, `info_cmd`, `preview_cmd` |
+| [`commands`](file:///src/pacframework/cli/commands) | Subcommands package for pacframework CLI. | `SCHEMA_REGISTRY`, `build_cmd`, `export_cmd`, `generate_lpc_manifest_dict` |
 | [`testing`](file:///src/pacframework/testing) | Testing utilities and validation helpers for PACFramework and game implementations. | `PACComplianceFile`, `PACComplianceItem`, `flatten_translation_dict`, `load_language_keys` |
 
 ### 4. Scene Designer Tooling (`src/pacdesigner/`)

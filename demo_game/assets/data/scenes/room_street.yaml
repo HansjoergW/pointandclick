@@ -32,7 +32,7 @@ scenery:
     - [600, 213]
   - id: old_man
     type: animated_sprite
-    image: assets/sprites/old_man/old_man_sheet.png
+    image: assets/sprites/old_man/old_man.yaml
     scale: 1.5
     speed: 50.0
     ground_offset: -10
@@ -84,7 +84,7 @@ scenery:
     movement:
       type: stationary
       position: [275, 310]
-      action: run
+      action: loop
       fps: 4
   - id: chimney_smoke_2
     type: animated_sprite
@@ -96,7 +96,7 @@ scenery:
     movement:
       type: stationary
       position: [290, 310]
-      action: run
+      action: loop
       fps: 6
   - id: gem_ring
     type: animated_sprite
@@ -109,7 +109,7 @@ scenery:
     movement:
       type: stationary
       position: [400, 55]
-      action: run
+      action: loop
       fps: 6
 player:
   start_point: [540, 50]

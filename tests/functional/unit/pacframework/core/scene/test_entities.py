@@ -5,11 +5,11 @@ from tests.support.paths import SUPPORT_RESOURCES_DIR
 from pacframework.core.navigation.controllers.destination import DestinationMovementController
 from pacframework.core.navigation.geometry import Direction, Point
 from pacframework.core.scene.entities import MovingEntity, PlayerCharacterEntity
-from pacframework.rendering.animation.lpc import LPCSpriteSheet
+from pacframework.rendering.animation.manifest import ManifestSpriteSheet
 from pacframework.rendering.drawables.player import PlayerDrawable
 from pacframework.rendering.entity_sprite_renderer import EntitySpriteRenderer
 
-SHEET_PATH = SUPPORT_RESOURCES_DIR / "sprites" / "player" / "player_sheet.png"
+MANIFEST_PATH = SUPPORT_RESOURCES_DIR / "sprites" / "player" / "player.yaml"
 
 
 class TestPlayerCharacterEntity:
@@ -67,7 +67,7 @@ class TestPlayerCharacterEntity:
         assert player.current_direction == Direction.WEST
 
     def test_draw_headless(self):
-        animator = LPCSpriteSheet(sheet_path=SHEET_PATH)
+        animator = ManifestSpriteSheet(manifest_path=MANIFEST_PATH)
         player = PlayerCharacterEntity(position=Point(x=150.0, y=150.0), animator=animator)
         drawable = PlayerDrawable(player=player)
         drawable.draw()

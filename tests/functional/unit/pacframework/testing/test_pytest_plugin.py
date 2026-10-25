@@ -112,7 +112,7 @@ def test_pac_compliance_file_collection(tmp_path: Path) -> None:
             "assets_dir": "assets",
             "scenes_dir": "data/scenes",
             "items_file": "data/items.yaml",
-            "player_spritesheet": "sprites/player.png",
+            "player_sprite": "sprites/player.png",
             "ink_story_file": "story/main_story.json",
         },
         "i18n": {
@@ -216,7 +216,7 @@ def test_pac_compliance_file_with_asset_catalog(tmp_path: Path) -> None:
             "assets_dir": "assets",
             "scenes_dir": "data/scenes",
             "items_file": "data/items.yaml",
-            "player_spritesheet": "sprites/player.png",
+            "player_sprite": "sprites/player.png",
             "ink_story_file": "story/main_story.json",
         },
         "i18n": {

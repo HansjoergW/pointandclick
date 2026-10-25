@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-24T10:59:00.574734+00:00",
+  "generated_at": "2026-10-25T05:43:22.201215+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -77,7 +77,7 @@
     "tests/compliance/architecture/test_layers_dependencies.py": {
       "summary": "Compliance tests for framework layer dependencies and structure (ARC-LAY-004, 005, 006, 007, 008, 010).",
       "category": "compliance",
-      "hash": "sha256:069a654fd36272c194a40697a53fb6075f47b0382d2c25e7d0b3a78efd3fae72",
+      "hash": "sha256:4a94bc9be3e714b3db7a64159f3e389f6ef5e75e5ce2bad1dd28a5a0896f14dc",
       "compliance_rules": [
         "ARC-LAY-004-C-01",
         "ARC-LAY-004-C-02",
@@ -903,13 +903,13 @@
     "tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py": {
       "summary": "Tests for AnimatedDrawing strategy.",
       "category": "unit",
-      "hash": "sha256:e61450b8602f700a2fa9169ea3650df4a0ce77b0dbd5ea26777f191dc91b0461",
+      "hash": "sha256:711151e0f99c4465c7b9c0d8b429d0670a6365029ab4a290eaf585024ccf0f66",
       "compliance_rules": [],
       "test_cases": [
         "test_animated_drawing_fallback_bounding_rect",
         "test_animated_drawing_frame_zero_extraction",
         "test_animated_drawing_implements_protocol",
-        "test_animated_drawing_lpc_sheet_extraction",
+        "test_animated_drawing_lpc_manifest_extraction",
         "test_animated_drawing_missing_manifest_returns_none",
         "test_animated_drawing_properties_and_bounding_rect"
       ]
@@ -1236,7 +1236,7 @@
     "tests/functional/unit/pacframework/builder/test_context_builder.py": {
       "summary": "Unit tests for GameContextBuilder.",
       "category": "unit",
-      "hash": "sha256:3f371725500c180415a5683c1c5c5c787d03956d131959220375faf5d386c675",
+      "hash": "sha256:12f1b3603888817b41005ec06515d6bcda97cf4405d32ce103a80faf964dbb15",
       "compliance_rules": [],
       "test_cases": [
         "test_config",
@@ -1246,7 +1246,7 @@
     "tests/functional/unit/pacframework/builder/test_environment_builder.py": {
       "summary": "Unit tests for GameEnvironmentBuilder.",
       "category": "unit",
-      "hash": "sha256:db59bcfc0959b7244dc7b2427cdd0e8ee84b5068399d06945d3a488708611026",
+      "hash": "sha256:a42031ee77752c9bb5b81f578f3a1961bb1e272ade863f008700490501c5d773",
       "compliance_rules": [],
       "test_cases": [
         "test_build_context_defaults",
@@ -1259,7 +1259,7 @@
     "tests/functional/unit/pacframework/builder/test_ui_builder.py": {
       "summary": "Unit tests for GameUIBuilder.",
       "category": "unit",
-      "hash": "sha256:ee3a336bec6b6af71fcb2176971176e1dc379b26cb88c860c8eee4495562b3e4",
+      "hash": "sha256:2bd1e946d965ea0c49f305a4eef2b9acdf84504698434107af49890306b4fa5b",
       "compliance_rules": [],
       "test_cases": [
         "test_config",
@@ -1298,6 +1298,17 @@
         "test_schema_export_single_schema",
         "test_schema_export_yaml_format",
         "test_schema_group_help"
+      ]
+    },
+    "tests/functional/unit/pacframework/cli/commands/test_sprite.py": {
+      "summary": "Unit tests for 'pac sprite' CLI command group.",
+      "category": "unit",
+      "hash": "sha256:c345431772ebe4cb2d859e514a6b6fab3d045c36ba851a5559654d8431fb4169",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_generate_lpc_manifest_dict",
+        "test_sprite_build_command",
+        "test_sprite_group_help"
       ]
     },
     "tests/functional/unit/pacframework/cli/test___main__.py": {
@@ -1462,7 +1473,7 @@
     "tests/functional/unit/pacframework/core/engine/test_asset_config.py": {
       "summary": "Unit tests for AssetConfig path resolution, defaults, and overrides.",
       "category": "unit",
-      "hash": "sha256:8dc4f233a37f4ca51c1a4fb5452bc63708a80ada7214c9271acaa40747b21d87",
+      "hash": "sha256:a5e496b9e27971595a2983fdfb4ad066c667f87e30e7d5d5c0c3fe30a9d87d44",
       "compliance_rules": [],
       "test_cases": [
         "test_asset_config_defaults",
@@ -1826,7 +1837,7 @@
     "tests/functional/unit/pacframework/core/navigation/controllers/test_stationary.py": {
       "summary": "Functional unit tests for stationary movement controller and animated scenery rendering.",
       "category": "unit",
-      "hash": "sha256:2ba38e7aa97f17fde1b292753e35d53d3e1515975c37f967b99534fab24e41b1",
+      "hash": "sha256:4f21c45850d9f6457891d98c567c0176796dcbbbd42a0f07de3f19e45ada846b",
       "compliance_rules": [],
       "test_cases": [
         "test_animated_sprite_drawable_with_stationary_movement",
@@ -2101,7 +2112,7 @@
     "tests/functional/unit/pacframework/core/scene/test_entities.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:87c2ab0d450bb9370feb2004618536a4cf35ce92846db538b6e781a886f8ed34",
+      "hash": "sha256:57aa3a4423373e9b20488d47ad588062125285f0afcf78e8753a45f527def6df",
       "compliance_rules": [],
       "test_cases": [
         "TestMovingEntity",
@@ -2212,7 +2223,7 @@
     "tests/functional/unit/pacframework/core/test_context.py": {
       "summary": "Unit tests for GameContext.",
       "category": "unit",
-      "hash": "sha256:303936695b4ca41c3347c0ee623ac95a5c85119b53bde06a952affd3d03328ef",
+      "hash": "sha256:0fd1a74084f169995a037d654a11902ee2b5b2225affdefa062a26307b51108d",
       "compliance_rules": [],
       "test_cases": [
         "test_game_context_initialization"
@@ -2442,7 +2453,7 @@
     "tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py": {
       "summary": "Unit tests for scene preview isolation and exit suppression.",
       "category": "unit",
-      "hash": "sha256:a2f0c9707bdf87d4d156071f6f1df59f511e05a69e39fe75521282a1517ca52d",
+      "hash": "sha256:e8765c414fcb47720aa4ea13562f42f820aa729d26db8f52f8f6753d1e2590ae",
       "compliance_rules": [],
       "test_cases": [
         "test_preview_state_payload_restoration",
@@ -2779,7 +2790,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:1162f649a6964f508f739e66e050451a36369fbb1740433f63e9e197bc2dd2de",
+      "hash": "sha256:8abdfd90a0aa45d765a48a6c0a916d1a22cb5f0af527573b791d82af9d581fd8",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",
@@ -2796,7 +2807,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_audio.py": {
       "summary": "Unit tests for audio handling in PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:3792dc36b620c102cf74ebfc4ec90a1a6534b5d681603106340d445b2b33d50b",
+      "hash": "sha256:d7ada4d02e67c8a55b079ed221a126384f59de40eb16115af9d8ed87bdd3f93c",
       "compliance_rules": [],
       "test_cases": [
         "test_gameplay_view_audio_preload_on_setup",
@@ -2810,7 +2821,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_camera.py": {
       "summary": "Unit tests for PACGameplayView camera and viewport lifecycle and transformations.",
       "category": "unit",
-      "hash": "sha256:c008585d8eef6d6fd71b55d3d6dd05fd9596ce8cd23d3cfd3175369f5e7c3512",
+      "hash": "sha256:1b8762ce584b1e990dd78964cbf4a093a0883ee2873c6f35636f52d5adc8f21c",
       "compliance_rules": [],
       "test_cases": [
         "test_pac_gameplay_view_camera_setup",
@@ -2827,17 +2838,6 @@
       "test_cases": [
         "test_render_pipeline_executes_all_passes",
         "test_render_pipeline_handles_none_cameras"
-      ]
-    },
-    "tests/functional/unit/pacframework/rendering/animation/test_lpc.py": {
-      "summary": "Headless tests for the LPCSpriteSheet loader and parser.",
-      "category": "unit",
-      "hash": "sha256:e21c658050fc8aa19c0e141f20e9e664d52678d85578937d3035c6669fdcbfc4",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_lpc_spritesheet_invalid_arguments",
-        "test_lpc_spritesheet_not_found",
-        "test_lpc_spritesheet_parsing"
       ]
     },
     "tests/functional/unit/pacframework/rendering/animation/test_manifest.py": {
@@ -2988,7 +2988,7 @@
     "tests/functional/unit/pacframework/testing/test_pytest_plugin.py": {
       "summary": "Unit tests for pacframework.testing pytest plugin.",
       "category": "unit",
-      "hash": "sha256:1445423dce7feb7cd47f2f4852d525d170c40b6a6537c0a00e96309aeed03a90",
+      "hash": "sha256:06c62531a47ac569ac1532cd0e5f922b5677b25508b2e3bf73cb76148bd146f1",
       "compliance_rules": [],
       "test_cases": [
         "test_find_pac_game_root",
@@ -3007,7 +3007,7 @@
     "tests/functional/unit/pacframework/testing/test_validators_config.py": {
       "summary": "Unit tests for pacframework.testing config and asset catalog validation utilities.",
       "category": "unit",
-      "hash": "sha256:06552a14490afe87718d05994a480e39dc4a6d1fe6f08a42d0b9cbfef77437f8",
+      "hash": "sha256:45d06e0107ba64864be2bb9060c4b676871d7ffea840bb41efdc05d8e7de7c57",
       "compliance_rules": [],
       "test_cases": [
         "test_validate_asset_catalog",

@@ -26,9 +26,9 @@ class AssetConfig(BaseModel):
         default_factory=lambda: Path("data") / "items.json",
         description="JSON file containing item definitions.",
     )
-    player_spritesheet: Path = Field(
-        default_factory=lambda: Path("sprites") / "player" / "player_sheet.png",
-        description="Main player spritesheet PNG.",
+    player_sprite: Path = Field(
+        default_factory=lambda: Path("sprites") / "player" / "player.yaml",
+        description="Main player sprite manifest YAML or JSON.",
     )
     ink_story_file: Path | None = Field(
         default=None,
@@ -90,9 +90,9 @@ class AssetConfig(BaseModel):
         else:
             resolved_items = resolve(val=items_val)
 
-        # Resolve player_spritesheet and story
-        spritesheet_val = data.get("player_spritesheet")
-        resolved_spritesheet = resolve(val=spritesheet_val, default_relative=Path("sprites/player/player_sheet.png"))
+        # Resolve player_sprite and story
+        sprite_val = data.get("player_sprite") or data.get("player_spritesheet")
+        resolved_sprite = resolve(val=sprite_val, default_relative=Path("sprites/player/player.yaml"))
 
         story_val = data.get("ink_story_file")
         if story_val is None:
@@ -106,6 +106,6 @@ class AssetConfig(BaseModel):
             "assets_dir": assets_path.resolve(),
             "scenes_dir": resolved_scenes,
             "items_file": resolved_items,
-            "player_spritesheet": resolved_spritesheet,
+            "player_sprite": resolved_sprite,
             "ink_story_file": resolved_story,
         }

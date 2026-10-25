@@ -117,15 +117,27 @@ def test_animated_drawing_fallback_bounding_rect(qapp: object, dummy_sprite_mani
 
 
 @pytest.mark.trace("F-DSN-CANVAS-008")
-def test_animated_drawing_lpc_sheet_extraction(qapp: object, tmp_path: Path) -> None:
-    """Verifies LPC spritesheet extracts 64x64 frame at row 10, col 0 (South idle)."""
-    # Create an LPC-sized dummy sheet (at least 64 px wide and (10+1)*64 = 704 px high)
+def test_animated_drawing_lpc_manifest_extraction(qapp: object, tmp_path: Path) -> None:
+    """Verifies LPC sprite manifest extracts 64x64 frame from loop animation (row 10, col 0)."""
+    # Create an LPC-sized dummy sheet
     sheet_path = tmp_path / "dummy_lpc_sheet.png"
     img = QImage(64, 768, QImage.Format.Format_ARGB32)
     img.fill(QColor(0, 0, 255))
     img.save(str(sheet_path))
 
-    drawing = AnimatedDrawing(manifest_path=sheet_path)
+    manifest_path = tmp_path / "dummy_lpc.yaml"
+    manifest_data = {
+        "sprite_id": "dummy_lpc",
+        "image": "dummy_lpc_sheet.png",
+        "frame_size": {"width": 64, "height": 64},
+        "animations": {
+            "idle_south": {"frames": [[0, 10]], "fps": 1.0},
+            "loop": {"frames": [[0, 10], [0, 11], [0, 8], [0, 9]], "fps": 2.0},
+        },
+    }
+    manifest_path.write_text(json.dumps(manifest_data), encoding="utf-8")
+
+    drawing = AnimatedDrawing(manifest_path=manifest_path)
     pix = drawing.get_pixmap()
     assert pix is not None
     assert pix.width() == 64

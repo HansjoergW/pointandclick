@@ -30,7 +30,7 @@ from pacframework.core.registries.input import (
 from pacframework.core.savegame import SaveGameManager
 from pacframework.core.scene.entities import PlayerCharacterEntity
 from pacframework.core.scene.scene_manager import SceneManager
-from pacframework.rendering.animation.lpc import LPCSpriteSheet
+from pacframework.rendering.animation.manifest import ManifestSpriteSheet
 
 
 class GameContextBuilder:
@@ -164,6 +164,6 @@ class GameContextBuilder:
     ) -> PlayerCharacterEntity:
         if player is not None:
             return player
-        animator = LPCSpriteSheet(sheet_path=config.player_spritesheet)
+        animator = ManifestSpriteSheet(manifest_path=config.player_sprite)
         start_x, start_y = config.player_start_position
         return PlayerCharacterEntity(position=Point(x=start_x, y=start_y), animator=animator)

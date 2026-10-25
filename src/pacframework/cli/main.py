@@ -6,6 +6,7 @@ import pacframework
 from pacframework.cli.commands.info import info_cmd
 from pacframework.cli.commands.preview import preview_cmd
 from pacframework.cli.commands.schema import schema_group
+from pacframework.cli.commands.sprite import sprite_group
 
 CONTEXT_SETTINGS = {"help_option_names": ["-h", "--help"]}
 
@@ -28,6 +29,7 @@ def cli() -> None:
 cli.add_command(info_cmd)
 cli.add_command(schema_group)
 cli.add_command(preview_cmd)
+cli.add_command(sprite_group)
 
 
 def main() -> None:

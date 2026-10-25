@@ -36,8 +36,12 @@ When searching and integrating new assets, the agent prioritizes the following i
 
 | ID | Relative Path (to `demo_game/assets/`) | Description | Frame Size | Animations / Properties |
 | --- | --- | --- | --- | --- |
-| `player_sprite` | `assets/sprites/player/player_sheet.png` | Player character (8 frames) | 96x128 px | Idle (0), Walk (1..7) |
-| `player_manifest` | `assets/sprites/player/player.yaml` | Spritesheet manifest | N/A | Metadata & FPS Config |
+| `player_manifest` | `assets/sprites/player/player.yaml` | Canonical player sprite manifest | 64x64 px | Idle, Wait, Walk, Loop (360°), Combat, Hurt, Die |
+| `player_spritesheet` | `assets/sprites/player/player_sheet.png` | LPC character spritesheet (9x21 grid) | 64x64 px | PNG texture referenced by `player.yaml` |
+| `old_man_manifest` | `assets/sprites/old_man/old_man.yaml` | Canonical old man NPC sprite manifest | 64x64 px | Idle, Wait, Walk, Loop (360°), Actions |
+| `old_man_spritesheet` | `assets/sprites/old_man/old_man.png` | LPC character spritesheet (9x21 grid) | 64x64 px | PNG texture referenced by `old_man.yaml` |
+| `smoke_manifest` | `assets/sprites/objects/smoke.yaml` | Animated environmental smoke | 64x64 px | Action: `loop` |
+| `ring_manifest` | `assets/sprites/objects/ring.yaml` | Animated spinning ring object | 32x32 px | Action: `loop` |
 | `wide_mountains_bg` | `assets/backgrounds/wide_mountains_bg.png` | Parallax background: mountains & sky | 1280x720 px | `repeat_x: true`, `scroll_factor_x: 0.2` |
 | `wide_buildings_mid` | `assets/backgrounds/wide_buildings_mid.png` | Parallax midground: buildings / skyline | 2560x720 px | `scroll_factor_x: 0.6` |
 | `wide_promenade_fg` | `assets/backgrounds/wide_promenade_fg.png` | Parallax gameplay: promenade & streetlamps | 3840x720 px | `scroll_factor_x: 1.0` |
