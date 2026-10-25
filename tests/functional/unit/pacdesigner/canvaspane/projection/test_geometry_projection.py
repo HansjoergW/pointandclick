@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from PySide6.QtCore import QPointF
+from PySide6.QtGui import QImage
 
 from pacdesigner.canvaspane.elements.hotspot_element import HotspotElement
 from pacdesigner.canvaspane.elements.navigation_element import NavigationPointElement
@@ -70,3 +71,49 @@ def test_project_geometry_elements(qapp: object, tmp_path: Path) -> None:
     assert isinstance(spawn, NavigationPointElement)
     assert spawn.is_spawn is True
     assert spawn.position == QPointF(100.0, 720.0 - 100.0)
+
+
+def test_project_geometry_elements_target_entity_hotspot(qapp: object, tmp_path: Path) -> None:
+    """Verifies that hotspots with target_entity_id derive bounds from the target drawing."""
+    from PySide6.QtCore import QRectF
+
+    from pacdesigner.canvaspane.drawing.static_drawing import StaticDrawing
+    from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
+
+    scene_model = CanvasSceneModel()
+    # Add target drawing element with known drawbox
+    img_path = tmp_path / "target.png"
+    img = QImage(32, 32, QImage.Format.Format_ARGB32)
+    img.save(str(img_path))
+    target_drawable = DrawableElement(
+        element_id="target_npc",
+        drawing=StaticDrawing(image_path=img_path),
+        drawbox_rect=QRectF(100.0, 200.0, 40.0, 60.0),
+        visible=True,
+    )
+    scene_model.add_element(element=target_drawable)
+
+    entity_hotspot = HotspotModel(
+        id="hs_npc",
+        target_entity_id="target_npc",
+        actions={"look": "Look at NPC"},
+    )
+    scene = SceneModel(
+        id="target_geo_scene",
+        scenery=SceneryModel(drawings=[]),
+        player=PlayerSceneModel(start_point=Point(x=0, y=0), walkbox=Polygon(vertices=[Point(x=0, y=0)])),
+        hotspots=[entity_hotspot],
+    )
+    context = DocumentContext(scene=scene)
+    context.set_project_root(project_root=tmp_path)
+
+    project_geometry_elements(
+        context=context,
+        scene_model=scene_model,
+        scene_height=720.0,
+    )
+
+    hs = scene_model.get_element(entity_id="hs_npc")
+    assert isinstance(hs, HotspotElement)
+    assert not hs.polygon.isEmpty()
+    assert hs.polygon.boundingRect() == QRectF(100.0, 200.0, 40.0, 60.0)

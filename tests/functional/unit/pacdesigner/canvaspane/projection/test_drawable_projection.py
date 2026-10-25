@@ -104,6 +104,60 @@ def test_create_drawable_element_animated_patrol_spawn(qapp: object, tmp_path: P
     assert elem.pivot.x() == 150.0
     assert elem.ground_y == 620.0
     assert elem.scene_ground_y == 100.0
+    assert elem.movement is not None
+
+
+def test_create_drawable_element_ellipse_and_obstacle(qapp: object, tmp_path: Path) -> None:
+    """Verifies animated sprite with ellipse movement and blocking obstacle."""
+    sheet = QImage(32, 32, QImage.Format.Format_ARGB32)
+    sheet.fill(QColor(0, 0, 255))
+    sheet.save(str(tmp_path / "sheet.png"))
+
+    manifest = SpriteManifestModel(
+        sprite_id="bat_npc",
+        image="sheet.png",
+        frame_size=FrameSizeModel(width=32, height=32),
+        animations={"idle": AnimationConfigModel(frames=[0], fps=1.0)},
+    )
+    manifest_path = tmp_path / "bat_npc.json"
+    manifest_path.write_text(manifest.model_dump_json(), encoding="utf-8")
+
+    bat_drawing = AnimatedSpriteDrawingModel(
+        id="bat_1",
+        image="bat_npc.json",
+        scale=0.7,
+        movement={
+            "type": "ellipse",
+            "center": [260.0, 65.0],
+            "radius_x": 70.0,
+            "radius_y": 10.0,
+            "render_y_offset": 110.0,
+        },
+        blocks_movement=True,
+        obstacle_depth_y=6.0,
+        obstacle_width=20.0,
+        draw_shadow=False,
+    )
+    scene = SceneModel(
+        id="bat_scene",
+        scenery=SceneryModel(drawings=[bat_drawing]),
+        player=PlayerSceneModel(start_point=Point(x=0, y=0), walkbox=Polygon(vertices=[Point(x=0, y=0)])),
+        hotspots=[],
+    )
+    context = DocumentContext(scene=scene)
+    context.set_project_root(project_root=tmp_path)
+
+    elem = create_drawable_element(
+        context=context,
+        drawing_id="bat_1",
+        model=bat_drawing,
+        layer_visible=True,
+        scene_height=720.0,
+    )
+    assert elem is not None
+    assert elem.movement is not None
+    assert elem.blocks_movement is True
+    assert elem._obstacle_polygon is not None
 
 
 def test_create_player_element(qapp: object, tmp_path: Path) -> None:

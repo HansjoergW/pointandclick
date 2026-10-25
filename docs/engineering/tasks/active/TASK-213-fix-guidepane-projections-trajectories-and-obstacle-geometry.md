@@ -140,23 +140,25 @@ Fix rendering inaccuracies and missing trajectories in `GuidePane` (Z=2) introdu
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Projection Submodules & Coordinator (WP1)**
+- [x] **Component: Projection Submodules & Coordinator (WP1)**
   - [NEW] `src/pacdesigner/canvaspane/projection/geometry_projection.py`
   - [NEW] `src/pacdesigner/canvaspane/projection/drawable_projection.py`
   - [NEW] `src/pacdesigner/canvaspane/projection/__init__.py`
   - [MODIFY] `src/pacdesigner/canvaspane/projection_builder.py`
-- [ ] **Component: Trajectories & Obstacles (WP2)**
+- [x] **Component: Trajectories & Obstacles (WP2)**
   - [NEW] `src/pacdesigner/canvaspane/trajectories.py`
   - [MODIFY] `src/pacdesigner/canvaspane/elements/drawable_element.py`
+- [x] **Component: Compliance Configuration**
+  - [MODIFY] `pyproject.toml` (Whitelisted `drawPath` for Qt QPainter)
 
 #### Test Code Changes
-- [ ] **Unit Tests (WP1 & WP2)**
+- [x] **Unit Tests (WP1 & WP2)**
   - [NEW] `tests/functional/unit/pacdesigner/canvaspane/projection/test_geometry_projection.py`
   - [NEW] `tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
@@ -164,24 +166,51 @@ Fix rendering inaccuracies and missing trajectories in `GuidePane` (Z=2) introdu
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py`
 
 ### 3. Execution Log / Notes
-*(Will be filled during implementation)*
+- Successfully decomposed `projection_builder.py` into dedicated submodules (`geometry_projection.py` and `drawable_projection.py`), reducing its line count from 358 to ~167 LOC and keeping all modules well below the 400 LOC ceiling (`CDE-PYT-018`).
+- Implemented `PatrolTrajectoryGuide` and `EllipseTrajectoryGuide` in `src/pacdesigner/canvaspane/trajectories.py`.
+- Rendered aerial bat trajectory as an orbital ellipse at true flight altitude `(ground_y - render_y_offset)` connected by a subtle vertical stem to the ground anchor crosshair at `(center.x, ground_y)`.
+- Calculated canonical obstacle footprints using `drawbox.to_obstacle_polygon(depth_y=obstacle_depth_y, width=obstacle_width)` for exact in-game collision box parity.
+- Derived target entity hotspot boundaries from target drawing interaction bounding rects.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/`
-- [ ] **Static Code Analysis (Linting/Formatting/Typing):** `poetry run python run_qa.py --preflight`
-- [ ] **Full Project Verification:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/` (62 passed)
+- [x] **Static Code Analysis (Linting/Formatting/Typing):** `poetry run python run_qa.py --preflight` (All passed)
+- [x] **Full Project Verification:** `poetry run python run_qa.py` (All checks passed)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# Terminal output will be pasted here upon completion
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (128.99s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

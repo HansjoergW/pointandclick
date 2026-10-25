@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-25T08:32:47.649522+00:00",
+  "generated_at": "2026-10-25T12:33:01.443840+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1829,7 +1829,7 @@
     "src/pacdesigner/canvaspane/elements/drawable_element.py": {
       "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:7ebbc8c0be721e7cf9e806ea49f8471a3fa562fddf3c84b1d234819335208e8e",
+      "hash": "sha256:53169146b7a1015686334e4c7c547334fceaa79614b9f99f241598cdb5052dee",
       "symbols": [
         "DrawableElement",
         "calculate_perspective_scale"
@@ -1925,10 +1925,33 @@
         "GuidePane"
       ]
     },
-    "src/pacdesigner/canvaspane/projection_builder.py": {
-      "summary": "Projection builder mapping DocumentContext scene state to CanvasSceneModel elements.",
+    "src/pacdesigner/canvaspane/projection/__init__.py": {
+      "summary": "Projection submodules for converting scene data models into canvas elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:847a4ed13e5ae6857855bb41bea353876782b04d637b98a1f9b95caecb9e6097",
+      "hash": "sha256:f159d6f686bbfc52a1d0cde49b3114a1df21fcb4da6eee08e01bdc8359a75488",
+      "symbols": []
+    },
+    "src/pacdesigner/canvaspane/projection/drawable_projection.py": {
+      "summary": "Drawable projection functions for static images, animated sprites, and player preview.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:45cfe30169b3c846863c327a8e9fb3307cff527a17302c28c08567d1269ca044",
+      "symbols": [
+        "create_drawable_element",
+        "create_player_element"
+      ]
+    },
+    "src/pacdesigner/canvaspane/projection/geometry_projection.py": {
+      "summary": "Geometry projection functions for walkboxes, hotspots, and navigation markers.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:099388393883411e09b1d674be48e82f628a8a29b5957ddd71eaf17d5c3240fc",
+      "symbols": [
+        "project_geometry_elements"
+      ]
+    },
+    "src/pacdesigner/canvaspane/projection_builder.py": {
+      "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:40638ddbec21f958cca9352ae176d5178d3a95c324bd2469a2af67963a157c5c",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1951,6 +1974,15 @@
       "hash": "sha256:087d1c3e1f9f9510d189392908561d652e7cb0b6a743aa62fecddb041318544c",
       "symbols": [
         "CanvasSceneModel"
+      ]
+    },
+    "src/pacdesigner/canvaspane/trajectories.py": {
+      "summary": "Movement trajectory guide strategies for GuidePane rendering.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:aecf325549fede682cf85515aa6a7aec45df1824c76c42e62db2b4b216a8912b",
+      "symbols": [
+        "EllipseTrajectoryGuide",
+        "PatrolTrajectoryGuide"
       ]
     },
     "src/pacdesigner/commands/__init__.py": {

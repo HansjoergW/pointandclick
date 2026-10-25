@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-25T08:31:49.429696+00:00",
+  "generated_at": "2026-10-25T12:31:47.694512+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -941,10 +941,11 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py": {
       "summary": "Tests for DrawableElement.",
       "category": "unit",
-      "hash": "sha256:0d505275ce2a8ea619d484ece23a1cbdcef5c52484f96781a423b228ed5cd34c",
+      "hash": "sha256:c8440257bec7b38a5705ed424a2da620bc9fb7ec58ca4b5b016ecf6589823219",
       "compliance_rules": [],
       "test_cases": [
         "test_drawable_element_drawbox_rect_rendering",
+        "test_drawable_element_guide_pane_canonical_obstacle_polygon",
         "test_drawable_element_guide_pane_features",
         "test_drawable_element_layout_delegation",
         "test_drawable_element_properties_and_rendering",
@@ -1036,6 +1037,28 @@
         "test_guide_pane_rendering_delegation"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py": {
+      "summary": "Tests for drawable and player character projection functions.",
+      "category": "unit",
+      "hash": "sha256:f131d1f8877326825ea1111b0117a7091f5aa19ca7d594bf57e7f71ff0419eaa",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_create_drawable_element_animated_patrol_spawn",
+        "test_create_drawable_element_ellipse_and_obstacle",
+        "test_create_drawable_element_static_image",
+        "test_create_player_element"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/projection/test_geometry_projection.py": {
+      "summary": "Tests for geometry projection functions.",
+      "category": "unit",
+      "hash": "sha256:cbcee5db5124e9be88c440088a8e636f878fb140fd3a8937cbec6c33afcffee0",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_project_geometry_elements",
+        "test_project_geometry_elements_target_entity_hotspot"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py": {
       "summary": "Unit tests for CanvasPaneWidget viewport and interaction.",
       "category": "unit",
@@ -1095,6 +1118,16 @@
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_scene_model_lifecycle"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/test_trajectories.py": {
+      "summary": "Unit tests for movement trajectory guides in GuidePane.",
+      "category": "unit",
+      "hash": "sha256:740cc9a20ba9b4be782d019fc27246f65b71e16e916525e1a3f92283f8145e48",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_ellipse_trajectory_guide_drawing",
+        "test_patrol_trajectory_guide_drawing"
       ]
     },
     "tests/functional/unit/pacdesigner/commands/test_drawing_commands.py": {
