@@ -2,7 +2,7 @@
 id: TASK-208
 title: unify-sprite-manifest-architecture-and-lpc-idle-conventions
 type: task
-status: planned
+status: under_review
 task_type: REFACTORING
 description: "Task TASK-208: Unify sprite manifest architecture, introduce explicit idle directions, standardize stationary animation nomenclature, and eliminate LPC special-casing."
 tags: [task, refactoring, sprites, animation, manifest, lpc, pacdesigner]
@@ -11,12 +11,13 @@ tags: [task, refactoring, sprites, animation, manifest, lpc, pacdesigner]
 # TASK-208: Unify Sprite Manifest Architecture and LPC Idle Conventions
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** UNDER_REVIEW
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
   - Bug Report: None
   - ADR (Architecture Decision Record): None
+  - Subsystem Specification: [docs/product/architecture/subsystems/sprites_and_animations.md](../../../product/architecture/subsystems/sprites_and_animations.md)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `162f74cb-0baf-492d-85c2-aeed51540dd8`
@@ -54,29 +55,31 @@ Unify all animated sprite definitions across `pacframework` and `pacdesigner` un
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] **No Compatibility Fallbacks / Clean Cut:** Neither `pacframework` nor `pacdesigner` retains fallback logic for loading unmanifested raw PNG spritesheets or resolving legacy action names. All entities must supply a valid manifest.
 - [ ] **LPC Manifest Standard:** `player.yaml` and `old_man.yaml` (and all LPC characters) have a valid `.yaml` manifest conforming to `SpriteManifestModel`.
-- [ ] **Explicit Multi-Frame Idle Directions:** LPC character manifests explicitly specify multi-frame `idle_south`, `idle_east`, `idle_north`, and `idle_west` (and/or `wait_*`) animation sequences:
-  - In LPC layout, idle/breathing/wait animations use the first frames of the cast animation or dedicated idle frames (e.g. repeated resting frames with subtle movement: `[[0, row], [0, row], [0, row], [1, row]]` where row is the cast row for that direction, or the subtle multi-frame idle sequence).
-  - Explicit multi-frame sequences allow characters to have subtle breathing/blinking/waiting idle loops rather than a static single frame.
-  - Frame 0 of each `idle_<direction>` (or walk row col 0) serves as the static resting frame for the designer canvas and resting states.
-- [ ] **Standard "loop" Animation on LPC:** LPC character manifests also include a standard `"loop"` animation cycling through the first frame of all 4 idle directions: `[[0, 10], [0, 11], [0, 8], [0, 9]]` (South, East, North, West) or South-focused loop, enabling generic previewing in tools and animation choosers.
+- [ ] **Explicit 1-Frame Idle Keyframes (`idle_<direction>`):** LPC manifests explicitly define single-frame idle states for each orientation (`idle_south`, `idle_east`, `idle_north`, `idle_west`) with `fps: 1.0` representing canonical standing poses (column 0 of walk rows).
+- [ ] **Explicit Multi-Frame Wait Animations (`wait_<direction>`):** LPC manifests explicitly specify multi-frame breathing/waiting cycles (`wait_south`, `wait_east`, `wait_north`, `wait_west`) at `fps: 2.0` (using cast row frames).
+- [ ] **Standard "loop" Animation on LPC:** LPC character manifests also include a standard `"loop"` animation cycling through the 1-frame idle of all 4 directions: `[[0, 10], [0, 11], [0, 8], [0, 9]]` (South, East, North, West) for generic 360-degree previewing in tools and animation choosers.
 - [ ] **Standardized Object Animation Naming ("loop"):** Object animations (`smoke.yaml`, `ring.yaml`, and `StationaryMovementConfig`) use `"loop"` instead of `"run"`, preventing semantic confusion with character locomotive movement.
-- [ ] **Clean Designer Presentation:** `AnimatedDrawing` in `pacdesigner` resolves preview frames purely via sprite manifest without hardcoded LPC pixel/row crop logic.
+- [ ] **Clean Designer Presentation:** `AnimatedDrawing` in `pacdesigner` resolves preview frames purely via sprite manifest without hardcoded LPC pixel/row crop logic, defaulting to `loop` frame 0.
 - [ ] **Generic Framework Loading:** `AnimatedSpriteDrawable` and `_init_player` in `pacframework` resolve animators uniformly via `ManifestSpriteSheet` (or generic manifest provider).
 - [ ] **LPC Generator Tooling & CLI Integration:**
-  - The LPC builder tooling (`build_lpc_character.py` and CLI command `pac sprite build-lpc` / `pac sprite create-manifest`) generates both the spritesheet PNG and companion YAML manifest with all standard animations (`walk_*`, `idle_*`, `loop`, `cast`, `thrust`, etc.).
+  - The LPC builder tooling (CLI command `pac sprite build --config ...`) generates both the spritesheet PNG and companion YAML manifest with all standard animations (`walk_*`, `idle_*`, `wait_*`, `loop`, `cast`, `thrust`, `slash`, `shoot`, `die`).
 - [ ] **Architecture & Concept Documentation:**
-  - Create or update the architecture/concept document (`docs/product/architecture/subsystems/sprites_and_animations.md` or update `docs/product/architecture/subsystems/drawables_and_rendering.md` and `docs/product/architecture/asset_directory.md`) explaining the unified sprite architecture, naming conventions (`loop`, `idle_*`), LPC generator workflow, and CLI commands.
+  - Keep `docs/product/architecture/subsystems/sprites_and_animations.md` synchronized and update `docs/product/architecture/asset_directory.md` and `docs/product/architecture/subsystems/drawables_and_rendering.md`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Data Model & Manifest Changes:**
   - Update `smoke.yaml`, `ring.yaml`, and `StationaryMovementConfig` default action from `run` to `loop`.
   - Standard LPC animations in generated manifests:
     - `walk_north`, `walk_west`, `walk_south`, `walk_east` (9 frames each, rows 8..11)
-    - `idle_north`: multi-frame sequence from cast row 0 (or walk col 0), e.g. `[[0, 0], [0, 0], [0, 0], [1, 0]]`, `fps: 2.0`, `loop: true`
-    - `idle_west`: multi-frame sequence from cast row 1, e.g. `[[0, 1], [0, 1], [0, 1], [1, 1]]`, `fps: 2.0`, `loop: true`
-    - `idle_south`: multi-frame sequence from cast row 2, e.g. `[[0, 2], [0, 2], [0, 2], [1, 2]]`, `fps: 2.0`, `loop: true`
-    - `idle_east`: multi-frame sequence from cast row 3, e.g. `[[0, 3], [0, 3], [0, 3], [1, 3]]`, `fps: 2.0`, `loop: true`
-    - `loop`: `[[0, 10], [0, 11], [0, 8], [0, 9]]`, `fps: 2.0`, `loop: true` (directional turntable idle preview cycling South -> East -> North -> West)
+    - `idle_north`: `[[0, 8]]`, `fps: 1.0`, `loop: true`
+    - `idle_west`: `[[0, 9]]`, `fps: 1.0`, `loop: true`
+    - `idle_south`: `[[0, 10]]`, `fps: 1.0`, `loop: true`
+    - `idle_east`: `[[0, 11]]`, `fps: 1.0`, `loop: true`
+    - `wait_north`: `[[0, 0], [0, 0], [0, 0], [1, 0]]`, `fps: 2.0`, `loop: true`
+    - `wait_west`: `[[0, 1], [0, 1], [0, 1], [1, 1]]`, `fps: 2.0`, `loop: true`
+    - `wait_south`: `[[0, 2], [0, 2], [0, 2], [1, 2]]`, `fps: 2.0`, `loop: true`
+    - `wait_east`: `[[0, 3], [0, 3], [0, 3], [1, 3]]`, `fps: 2.0`, `loop: true`
+    - `loop`: `[[0, 10], [0, 11], [0, 8], [0, 9]]`, `fps: 2.0`, `loop: true` (turntable preview cycling South -> East -> North -> West)
 - **Interface & API Changes:**
   - `pacdesigner.canvaspane.drawing.animated_drawing.AnimatedDrawing`: Remove `_extract_from_png` LPC hardcoded crop; preview resolves `idle_south` frame 0 or `loop` frame 0 from manifest.
   - `pacframework.builder.context_builder.ContextBuilder._init_player`: Accept and load manifest-based player sprites via `ManifestSpriteSheet`.
@@ -99,10 +102,17 @@ Unify all animated sprite definitions across `pacframework` and `pacdesigner` un
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>200 LOC: Decompose upfront) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `src/pacdesigner/canvaspane/drawing/animated_drawing.py` | Source | 194 | -20 (net reduction) | Keep (<200 LOC) |
-  | `src/pacframework/rendering/drawables/animated_sprite.py` | Source | 190 | -15 (net reduction) | Keep (<200 LOC) |
+  | `src/pacdesigner/canvaspane/drawing/animated_drawing.py` | Source | 194 | -20 | Keep (<200 LOC) |
+  | `src/pacframework/rendering/drawables/animated_sprite.py` | Source | 190 | -15 | Keep (<200 LOC) |
   | `src/pacframework/core/navigation/controllers/stationary.py` | Source | 81 | +5 | Keep (<200 LOC) |
   | `src/pacframework/builder/context_builder.py` | Source | 170 | +5 | Keep (<200 LOC) |
+  | `src/pacframework/core/engine/asset_config.py` | Source | 111 | +2 | Keep (<200 LOC) |
+  | `src/pacframework/core/engine/game_config.py` | Source | 254 | +2 | Keep (clean forwarding property, well below 400) |
+  | `src/pacframework/rendering/animation/lpc.py` | Source | 177 | -177 | Delete (deprecated/eliminated) |
+  | `tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py` | Test | 132 | +15 | Keep (<200 LOC) |
+  | `tests/functional/unit/pacframework/core/navigation/controllers/test_stationary.py` | Test | 89 | +10 | Keep (<200 LOC) |
+  | `tests/functional/unit/pacframework/builder/test_context_builder.py` | Test | 36 | +15 | Keep (<200 LOC) |
+  | `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py` | Test | 42 | +15 | Keep (<200 LOC) |
 
 ---
 
