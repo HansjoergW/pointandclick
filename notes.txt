@@ -19,7 +19,24 @@ Inneffiziente Compliance Tests
   Eigentlich sollte die Fehlermeldung klare Anweisung geben, damit das nicht notwendig ist.
   
 wie gehen wir mit der perspektiven-scaling im ? pro figur, pro scene? wie stellen wir das in der GuidePane dar?
-wenn werte im inspektor verändert werden, muss die gridpane angepasst werden
+
+
+nächste Schritte:
+  - die playerfigur ist in allen Szenen (ausser street) deutlich zu klein gezeichnet
+  - darstellung Tree
+  - überall richtige instpektoren -> Movement Typ muss geändert werden können
+  - wenn werte im inspektor verändert werden, muss die guide-pane angepasst werden
+  - wide street mit den multi scroll panes müssen wir auch noch definieren
+  - In der Implementierung sind sehr viele Ifs / isinstance Abfragen:
+    eigentlich hätte die Modul Struktur so sein sollen, dass die entsprechende Logik immer klar
+    in den richtigen Klassen gezeichnet werden kann. Aber mit der Projektion scheint das jetzt 
+    ziemlich durcheinender zu kommen. 
+    In den ProjectionKlasse sollte eigentlich nicht mehr geprüft werden müssen, ob es eni bestimmter Typ xy ist, oder so
+    Dass müsste über die entsprechenden Element-Klassen alles klar sein. 
+    So wie es jetzt iimplementiert ist, können wir das praktisch nicht über eine Registry erweitern. => Task 215
+
+  => erst wenn das alles sauber ist, macht es Sinn, sich mit der Editorpane zu beschäftigen
+
 
 
 
