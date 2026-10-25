@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-24T10:59:00.574734+00:00",
+  "generated_at": "2026-10-25T05:24:10.547311+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1300,6 +1300,17 @@
         "test_schema_group_help"
       ]
     },
+    "tests/functional/unit/pacframework/cli/commands/test_sprite.py": {
+      "summary": "Unit tests for 'pac sprite' CLI command group.",
+      "category": "unit",
+      "hash": "sha256:c345431772ebe4cb2d859e514a6b6fab3d045c36ba851a5559654d8431fb4169",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_generate_lpc_manifest_dict",
+        "test_sprite_build_command",
+        "test_sprite_group_help"
+      ]
+    },
     "tests/functional/unit/pacframework/cli/test___main__.py": {
       "summary": "",
       "category": "unit",
@@ -1826,7 +1837,7 @@
     "tests/functional/unit/pacframework/core/navigation/controllers/test_stationary.py": {
       "summary": "Functional unit tests for stationary movement controller and animated scenery rendering.",
       "category": "unit",
-      "hash": "sha256:2ba38e7aa97f17fde1b292753e35d53d3e1515975c37f967b99534fab24e41b1",
+      "hash": "sha256:4f21c45850d9f6457891d98c567c0176796dcbbbd42a0f07de3f19e45ada846b",
       "compliance_rules": [],
       "test_cases": [
         "test_animated_sprite_drawable_with_stationary_movement",

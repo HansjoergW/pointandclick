@@ -13,7 +13,7 @@ class StationaryMovementConfig(BaseMovementConfig):
 
     movement_type: Literal["stationary"] = Field(default="stationary", alias="type")
     position: Point = Field(description="Fixed coordinate where the entity is placed.")
-    action: str = Field(default="run", description="Animation action name to play/loop.")
+    action: str = Field(default="loop", description="Animation action name to play/loop.")
     fps: float | None = Field(default=None, description="Optional custom playback frame rate.")
 
     def get_initial_spawn_position(self) -> Point:
@@ -31,7 +31,7 @@ class StationaryMovementController(MovementController):
 
     config_model = StationaryMovementConfig
 
-    def __init__(self, *, position: Point, action: str = "run", fps: float | None = None) -> None:
+    def __init__(self, *, position: Point, action: str = "loop", fps: float | None = None) -> None:
         self.position = position
         self.action = action
         self.fps = fps

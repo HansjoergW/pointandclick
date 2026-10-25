@@ -14,14 +14,20 @@ from pacframework.rendering.drawables.animated_sprite import (
 
 def test_stationary_movement_config_model_parsing():
     """Verify StationaryMovementConfig schema parsing and defaults."""
+    default_model = StationaryMovementConfig(
+        type="stationary",
+        position=Point(x=100, y=100),
+    )
+    assert default_model.action == "loop"
+
     model = StationaryMovementConfig(
         type="stationary",
         position=Point(x=410, y=360),
-        action="run",
+        action="loop",
     )
     assert model.movement_type == "stationary"
     assert model.position == Point(x=410, y=360)
-    assert model.action == "run"
+    assert model.action == "loop"
     assert model.fps is None
 
     drawing_model = AnimatedSpriteDrawingModel(
@@ -71,7 +77,7 @@ def test_animated_sprite_drawable_with_stationary_movement():
         movement=StationaryMovementConfig(
             type="stationary",
             position=Point(x=410, y=360),
-            action="run",
+            action="loop",
         ),
     )
     drawable = AnimatedSpriteDrawable(model=drawing_model)
@@ -86,4 +92,4 @@ def test_animated_sprite_drawable_with_stationary_movement():
 
     drawable.update(delta_time=0.2)
     assert drawable.entity.anim_time == 0.2
-    assert drawable.entity.current_action == "run"
+    assert drawable.entity.current_action == "loop"

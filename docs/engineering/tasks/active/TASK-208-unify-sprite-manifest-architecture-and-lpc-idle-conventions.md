@@ -2,7 +2,7 @@
 id: TASK-208
 title: unify-sprite-manifest-architecture-and-lpc-idle-conventions
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: REFACTORING
 description: "Task TASK-208: Unify sprite manifest architecture, introduce explicit idle directions, standardize stationary animation nomenclature, and eliminate LPC special-casing."
 tags: [task, refactoring, sprites, animation, manifest, lpc, pacdesigner]
@@ -11,7 +11,7 @@ tags: [task, refactoring, sprites, animation, manifest, lpc, pacdesigner]
 # TASK-208: Unify Sprite Manifest Architecture and LPC Idle Conventions
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
@@ -125,33 +125,34 @@ Unify all animated sprite definitions across `pacframework` and `pacdesigner` un
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Manifests & Tooling**
-  - [NEW] `demo_game/assets/sprites/player/player.yaml`
-  - [NEW] `demo_game/assets/sprites/old_man/old_man.yaml`
-  - [MODIFY] `demo_game/assets/sprites/objects/smoke.yaml`
-  - [MODIFY] `demo_game/assets/sprites/objects/ring.yaml`
-  - [MODIFY] `.agents/skills/lpcg-builder/scripts/build_lpc_character.py`
-  - [NEW] `src/pacframework/cli/commands/sprite.py` (CLI command `pac sprite ...`)
-  - [MODIFY] `src/pacframework/cli/main.py`
+- [x] **Component: Manifests & Tooling**
+  - [x] [player.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/sprites/player/player.yaml)
+  - [x] [old_man.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/sprites/old_man/old_man.yaml)
+  - [x] [smoke.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/sprites/objects/smoke.yaml)
+  - [x] [ring.yaml](file:///c:/ieu/projects/pointAndClick/demo_game/assets/sprites/objects/ring.yaml)
+  - [x] [build_lpc_character.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/lpcg-builder/scripts/build_lpc_character.py)
+  - [x] [sprite.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/cli/commands/sprite.py) (CLI command `pac sprite ...`)
+  - [x] [main.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/cli/main.py)
 - [ ] **Component: Framework & Designer**
-  - [MODIFY] `src/pacframework/core/navigation/controllers/stationary.py`
-  - [MODIFY] `src/pacframework/builder/context_builder.py`
-  - [MODIFY] `src/pacframework/rendering/drawables/animated_sprite.py`
-  - [MODIFY] `src/pacdesigner/canvaspane/drawing/animated_drawing.py`
-- [ ] **Component: Architecture Documentation**
-  - [NEW] `docs/product/architecture/subsystems/sprites_and_animations.md`
-  - [MODIFY] `docs/product/architecture/asset_directory.md`
-  - [MODIFY] `docs/product/architecture/subsystems/drawables_and_rendering.md`
+  - [x] [stationary.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/controllers/stationary.py)
+  - [ ] `src/pacframework/builder/context_builder.py`
+  - [ ] `src/pacframework/rendering/drawables/animated_sprite.py`
+  - [ ] `src/pacdesigner/canvaspane/drawing/animated_drawing.py`
+- [x] **Component: Architecture Documentation**
+  - [x] [sprites_and_animations.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/sprites_and_animations.md)
+  - [ ] `docs/product/architecture/asset_directory.md`
+  - [ ] `docs/product/architecture/subsystems/drawables_and_rendering.md`
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Unit Tests**
-  - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py`
-  - [MODIFY] `tests/functional/unit/pacframework/core/navigation/controllers/test_stationary.py`
-  - [MODIFY] `tests/functional/unit/pacframework/builder/test_context_builder.py`
-  - [MODIFY] `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py`
+  - [x] [test_sprite.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/cli/commands/test_sprite.py)
+  - [x] [test_stationary.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/navigation/controllers/test_stationary.py)
+  - [ ] `tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py`
+  - [ ] `tests/functional/unit/pacframework/builder/test_context_builder.py`
+  - [ ] `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py`
 
 ### 3. Execution Log / Notes
-- Draft task created.
+- **WP1 Complete:** Created `player.yaml` and `old_man.yaml` manifests. Standardized `smoke.yaml`, `ring.yaml`, and `StationaryMovementConfig` to use action `"loop"`. Created `pac sprite` CLI commands with `build` subcommand. Updated `build_lpc_character.py` to write companion manifest. Passed targeted pytest and static `--preflight`.
 
 ---
 

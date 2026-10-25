@@ -4,7 +4,7 @@ frame_size:
   width: 16
   height: 16
 animations:
-  run:
+  loop:
     frames:
     - [0, 0]
     - [1, 0]
