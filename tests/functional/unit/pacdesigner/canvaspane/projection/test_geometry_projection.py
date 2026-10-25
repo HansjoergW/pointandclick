@@ -55,7 +55,7 @@ def test_project_geometry_elements(qapp: object, tmp_path: Path) -> None:
     assert wb.is_visible_in_game_pane is False
 
     # 2. Hotspot (exit)
-    hs = scene_model.get_element(entity_id="hs_door")
+    hs = scene_model.get_element(entity_id="hotspot:hs_door")
     assert isinstance(hs, HotspotElement)
     assert hs.is_exit is True
     assert hs.walk_to == QPointF(150.0, 720.0 - 85.0)
@@ -113,7 +113,7 @@ def test_project_geometry_elements_target_entity_hotspot(qapp: object, tmp_path:
         scene_height=720.0,
     )
 
-    hs = scene_model.get_element(entity_id="hs_npc")
+    hs = scene_model.get_element(entity_id="hotspot:hs_npc")
     assert isinstance(hs, HotspotElement)
     assert not hs.polygon.isEmpty()
     assert hs.polygon.boundingRect() == QRectF(100.0, 200.0, 40.0, 60.0)

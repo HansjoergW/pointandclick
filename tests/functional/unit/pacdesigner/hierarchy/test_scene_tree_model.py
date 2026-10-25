@@ -33,9 +33,9 @@ def test_scene_tree_model_structure(qapp: object) -> None:
     assert model.rowCount(root_idx) == 3
 
     # Find hotspot index
-    hs_idx = model.find_index_by_id(item_id="hs_bench")
+    hs_idx = model.find_index_by_id(item_id="hotspot:hs_bench")
     assert hs_idx.isValid()
-    assert model.data(hs_idx, Qt.ItemDataRole.UserRole) == "hs_bench"
+    assert model.data(hs_idx, Qt.ItemDataRole.UserRole) == "hotspot:hs_bench"
 
 
 @pytest.mark.constraint("F-DSN-HIERARCHY-001-C-003", hash="3f66d")

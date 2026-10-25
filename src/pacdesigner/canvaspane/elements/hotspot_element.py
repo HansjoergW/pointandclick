@@ -6,6 +6,7 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPolygonF
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
+from pacdesigner.canvaspane.protocols import BoundedElement
 
 
 class HotspotElement:
@@ -21,6 +22,8 @@ class HotspotElement:
         walk_to: QPointF | None = None,
         visible: bool = True,
         on_selected: Callable[[str], None] | None = None,
+        target_entity_id: str | None = None,
+        target_drawable: BoundedElement | None = None,
     ) -> None:
         """Initialize HotspotElement.
 
@@ -32,6 +35,8 @@ class HotspotElement:
             walk_to: Optional character walk-to position in canvas coordinates.
             visible: Whether the hotspot is visible in GuidePane.
             on_selected: Optional callback triggered on selection.
+            target_entity_id: Optional ID of target drawing entity.
+            target_drawable: Optional reference to DrawableElement for dynamic bounds.
         """
         self._id: str = element_id
         self._polygon: QPolygonF = polygon
@@ -40,6 +45,8 @@ class HotspotElement:
         self._walk_to: QPointF | None = walk_to
         self._visible: bool = visible
         self._on_selected: Callable[[str], None] | None = on_selected
+        self._target_entity_id: str | None = target_entity_id
+        self._target_drawable: object | None = target_drawable
 
     @property
     def id(self) -> str:
@@ -53,7 +60,18 @@ class HotspotElement:
 
     @property
     def polygon(self) -> QPolygonF:
-        """Qt canvas coordinate polygon."""
+        """Qt canvas coordinate polygon, dynamically computed from target drawable if linked."""
+        if isinstance(self._target_drawable, BoundedElement):
+            bound_rect = self._target_drawable.get_bounding_rect()
+            if bound_rect is not None and not bound_rect.isEmpty():
+                return QPolygonF(
+                    [
+                        bound_rect.topLeft(),
+                        bound_rect.topRight(),
+                        bound_rect.bottomRight(),
+                        bound_rect.bottomLeft(),
+                    ]
+                )
         return self._polygon
 
     @property

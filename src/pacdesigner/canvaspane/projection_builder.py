@@ -144,7 +144,7 @@ class SceneProjectionBuilder(QObject):
         for hs in self._context.scene.hotspots:
             if not hs.id:
                 continue
-            elem = self._scene_model.get_element(entity_id=hs.id)
+            elem = self._scene_model.get_element(entity_id=f"hotspot:{hs.id}")
             if isinstance(elem, HotspotElement):
                 entity_vis = self._context.get_entity_visible(entity_id=hs.id)
                 elem.set_visible_in_guide_pane(visible=visible and entity_vis)
@@ -161,13 +161,15 @@ class SceneProjectionBuilder(QObject):
 
     def _on_entity_visibility_changed(self, *, entity_id: str, visible: bool) -> None:
         """Updates specific entity element visibility."""
-        elem = self._scene_model.get_element(entity_id=entity_id)
-        if isinstance(elem, HotspotElement):
+        hs_elem = self._scene_model.get_element(entity_id=f"hotspot:{entity_id}")
+        if isinstance(hs_elem, HotspotElement):
             layer_vis = self._context.get_layer_visible(layer="hotspots")
-            elem.set_visible_in_guide_pane(visible=visible and layer_vis)
-        elif isinstance(elem, DrawableElement):
+            hs_elem.set_visible_in_guide_pane(visible=visible and layer_vis)
+
+        draw_elem = self._scene_model.get_element(entity_id=entity_id)
+        if isinstance(draw_elem, DrawableElement):
             layer_vis = self._context.get_layer_visible(layer="drawings")
-            elem.set_visible_in_game_pane(visible=visible and layer_vis)
+            draw_elem.set_visible_in_game_pane(visible=visible and layer_vis)
 
     def _on_drawing_changed(self, *, drawing_id: str) -> None:
         """Refreshes a specific drawing element in the model when modified."""

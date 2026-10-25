@@ -41,6 +41,9 @@ class InspectorPanel(QWidget):
         """Switch inspector form according to selected entity."""
         if item_id == "walkbox":
             self._set_editor_widget(widget=WalkboxInspector(context=self._context))
+        elif item_id and item_id.startswith("hotspot:"):
+            hs_id = item_id.removeprefix("hotspot:")
+            self._set_editor_widget(widget=HotspotInspector(hotspot_id=hs_id, context=self._context))
         elif item_id and self._context.get_hotspot(hotspot_id=item_id):
             self._set_editor_widget(widget=HotspotInspector(hotspot_id=item_id, context=self._context))
         elif item_id and self._context.get_drawing(drawing_id=item_id):

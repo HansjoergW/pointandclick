@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-25T12:31:47.694512+00:00",
+  "generated_at": "2026-10-25T13:02:08.067946+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1052,7 +1052,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/projection/test_geometry_projection.py": {
       "summary": "Tests for geometry projection functions.",
       "category": "unit",
-      "hash": "sha256:cbcee5db5124e9be88c440088a8e636f878fb140fd3a8937cbec6c33afcffee0",
+      "hash": "sha256:f539c4f9b8f866f232889a78f13d5887d65fe700a0e2b255e615f150698d9ff6",
       "compliance_rules": [],
       "test_cases": [
         "test_project_geometry_elements",
@@ -1091,7 +1091,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py": {
       "summary": "Tests for SceneProjectionBuilder.",
       "category": "unit",
-      "hash": "sha256:ff9e591ebecf3fb882693af1d48d1f655216be82b296589e75045964cf408fdb",
+      "hash": "sha256:3ceea009436dfd266cf349288921e855054e5bc4d76d922cc91ca8eda09ae775",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_projection_builder_animated_sprite_and_drawing_changed",
@@ -1178,7 +1178,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "Unit tests for SceneTreeModel and SceneTreeView.",
       "category": "unit",
-      "hash": "sha256:e255caf8b1bcfd674a82bcd06239eb8f0ed5b8e17a9b35b0665d38996a25624d",
+      "hash": "sha256:80df53a306af24353a8863bcca53a433f44a565888c2d0c0e287bbe76d28b4d3",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_model_drawings",

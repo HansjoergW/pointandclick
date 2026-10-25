@@ -363,7 +363,7 @@ def test_scene_projection_builder_geometry_elements(qapp: object, tmp_path: Path
     assert wb.is_visible_in_game_pane is False
 
     # Hotspot (exit)
-    hs = scene_model.get_element(entity_id="hs_door")
+    hs = scene_model.get_element(entity_id="hotspot:hs_door")
     assert isinstance(hs, HotspotElement)
     assert hs.is_exit is True
     assert hs.walk_to is not None

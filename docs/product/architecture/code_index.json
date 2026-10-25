@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-25T12:33:01.443840+00:00",
+  "generated_at": "2026-10-25T13:06:06.456939+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1829,7 +1829,7 @@
     "src/pacdesigner/canvaspane/elements/drawable_element.py": {
       "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:53169146b7a1015686334e4c7c547334fceaa79614b9f99f241598cdb5052dee",
+      "hash": "sha256:9fd6c980c4d4f6246da55635db6eb64adbe99849cd10c3468eb9bd8520061396",
       "symbols": [
         "DrawableElement",
         "calculate_perspective_scale"
@@ -1846,7 +1846,7 @@
     "src/pacdesigner/canvaspane/elements/hotspot_element.py": {
       "summary": "Hotspot canvas element rendering passive reference boundary polygons and walk-to target pins on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:9637a5d0343739b475d2476f0b3ee394a90dcd9095ecaa619723d958ce4d092f",
+      "hash": "sha256:873392ca46b86ef6cfc28219863b830726bf27a2d1ce83fcd9625610a9375419",
       "symbols": [
         "HotspotElement"
       ]
@@ -1943,7 +1943,7 @@
     "src/pacdesigner/canvaspane/projection/geometry_projection.py": {
       "summary": "Geometry projection functions for walkboxes, hotspots, and navigation markers.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:099388393883411e09b1d674be48e82f628a8a29b5957ddd71eaf17d5c3240fc",
+      "hash": "sha256:9965c725635719d95e50589d22b073bfd9171b5475da4a941a424f9ef05f5d98",
       "symbols": [
         "project_geometry_elements"
       ]
@@ -1951,7 +1951,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:40638ddbec21f958cca9352ae176d5178d3a95c324bd2469a2af67963a157c5c",
+      "hash": "sha256:5a403a95db180750420489871a65de31945097a8a57e1eaa974bd991d864f9a5",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1959,8 +1959,9 @@
     "src/pacdesigner/canvaspane/protocols.py": {
       "summary": "Protocols defining the contracts of the autonomous 3-pane canvas architecture.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:9ad8440d27850b386da4b1f7cb39f1f25cb41c29fd3d96926ebf9b4c73eb2c3b",
+      "hash": "sha256:a6a668265f606f0e02893cb3bff671658014e367cbaa50b1b7c3fd859fa12071",
       "symbols": [
+        "BoundedElement",
         "CanvasElement",
         "CanvasPane",
         "Drawing",
@@ -2065,7 +2066,7 @@
     "src/pacdesigner/hierarchy/scene_tree_model.py": {
       "summary": "SceneTreeModel representing scene structure in a hierarchical QAbstractItemModel.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:3bb92e10bffd4793543d35b93db96cd66b4ea8ec68c40a8b627c80520f9788c3",
+      "hash": "sha256:a0e3b98c81073f074f271fe2eb381e1486b3ce105123fb202910d267f45be4a6",
       "symbols": [
         "SceneTreeModel",
         "TreeNode"
@@ -2104,7 +2105,7 @@
     "src/pacdesigner/inspector/inspector_panel.py": {
       "summary": "InspectorPanel hosting dynamic property forms based on active selection.",
       "layer": "designer.inspector",
-      "hash": "sha256:d7b5ed6e7e7da79ed396c5c8c12e3237b1b0a7500e445a383472eca290e24489",
+      "hash": "sha256:b5ae13e5bb63389ee400b2612ffd2ae3a03ec0ab7e7ae3dc6b1cf11e16397b3b",
       "symbols": [
         "InspectorPanel"
       ]

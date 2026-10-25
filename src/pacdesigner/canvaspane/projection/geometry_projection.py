@@ -7,6 +7,7 @@ from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.elements.hotspot_element import HotspotElement
 from pacdesigner.canvaspane.elements.navigation_element import NavigationPointElement
 from pacdesigner.canvaspane.elements.walkbox_element import WalkboxElement
+from pacdesigner.canvaspane.protocols import BoundedElement
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import HotspotModel
@@ -44,7 +45,7 @@ def _resolve_hotspot_points(
     if hs.target_entity_id:
         target_elem = scene_model.get_element(entity_id=hs.target_entity_id)
         if isinstance(target_elem, DrawableElement):
-            bound_rect = target_elem._get_bounding_rect()
+            bound_rect = target_elem.get_bounding_rect()
             if bound_rect is not None and not bound_rect.isEmpty():
                 return [
                     bound_rect.topLeft(),
@@ -77,13 +78,17 @@ def _project_hotspots(
         if hs.walk_to is not None:
             walk_to_pt = QPointF(float(hs.walk_to.x), scene_height - float(hs.walk_to.y))
         is_exit = "exit" in hs.actions or (hs.actions.get("walk_to", "").startswith("exit_"))
+        target_elem = scene_model.get_element(entity_id=hs.target_entity_id) if hs.target_entity_id else None
+        target_drawable = target_elem if isinstance(target_elem, BoundedElement) else None
         hs_elem = HotspotElement(
-            element_id=hs_id,
+            element_id=f"hotspot:{hs_id}",
             polygon=QPolygonF(points),
             name=hs.name or hs_id,
             is_exit=is_exit,
             walk_to=walk_to_pt,
             visible=hotspots_visible and entity_vis,
+            target_entity_id=hs.target_entity_id,
+            target_drawable=target_drawable,
         )
         scene_model.add_element(element=hs_elem)
 

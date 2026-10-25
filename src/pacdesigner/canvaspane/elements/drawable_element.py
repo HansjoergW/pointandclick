@@ -247,7 +247,7 @@ class DrawableElement:
             if isinstance(self._obstacle_polygon, QPolygonF) and not self._obstacle_polygon.isEmpty():
                 painter.drawPolygon(self._obstacle_polygon)
             else:
-                rect = self._get_bounding_rect()
+                rect = self.get_bounding_rect()
                 if rect is not None and not rect.isEmpty():
                     footprint_height = max(6.0, rect.height() * 0.1)
                     footprint_rect = QRectF(
@@ -260,7 +260,7 @@ class DrawableElement:
 
         # 2. Animated idle bounding frame
         if self._is_animated:
-            rect = self._get_bounding_rect()
+            rect = self.get_bounding_rect()
             if rect is not None and not rect.isEmpty():
                 pen = QPen(QColor(180, 180, 200, 180), 1.0, Qt.PenStyle.DashLine)
                 pen.setCosmetic(True)
@@ -282,7 +282,7 @@ class DrawableElement:
         if self._movement is not None:
             self._movement.draw_guide(painter=painter)
 
-    def _get_bounding_rect(self) -> QRectF | None:
+    def get_bounding_rect(self) -> QRectF | None:
         """Helper to resolve current visual bounding rect in canvas coordinates."""
         if self._drawbox_rect is not None:
             return self._drawbox_rect
