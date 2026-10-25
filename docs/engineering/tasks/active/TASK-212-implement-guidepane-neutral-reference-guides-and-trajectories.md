@@ -2,7 +2,7 @@
 id: TASK-212
 title: "implement-guidepane-neutral-reference-guides-and-trajectories"
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Implement Phase 3 GuidePane (Z=2) in Canvas 3-Pane Architecture: non-interactive walkbox/exit/hotspot polygons, obstacle footprints, anchor points, animation bounding frames, and movement trajectories."
 tags: [task, feature_implementation, designer, canvaspane, guide_pane, walkbox, hotspot, gizmos, trajectories]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, canvaspane, guide_pane, walkbox, 
 # TASK-212: Implement GuidePane Neutral Reference Guides and Trajectories
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specification: [docs/product/specs/dsn/DSN-CANVAS.md](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-009`)
@@ -164,9 +164,9 @@ CanvasPaneManager
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] `src/pacdesigner/canvaspane/elements/walkbox_element.py`
-- [ ] `src/pacdesigner/canvaspane/elements/hotspot_element.py`
-- [ ] `src/pacdesigner/canvaspane/elements/navigation_element.py`
+- [x] `src/pacdesigner/canvaspane/elements/walkbox_element.py`
+- [x] `src/pacdesigner/canvaspane/elements/hotspot_element.py`
+- [x] `src/pacdesigner/canvaspane/elements/navigation_element.py`
 - [ ] `src/pacdesigner/canvaspane/elements/drawable_element.py`
 - [ ] `src/pacdesigner/canvaspane/elements/player_element.py`
 - [ ] `src/pacdesigner/canvaspane/panes/guide_pane.py`
@@ -174,16 +174,16 @@ CanvasPaneManager
 - [ ] `src/pacdesigner/canvaspane/projection_builder.py`
 
 #### Test Code Changes
-- [ ] `tests/functional/unit/pacdesigner/canvaspane/elements/test_walkbox_element.py`
-- [ ] `tests/functional/unit/pacdesigner/canvaspane/elements/test_hotspot_element.py`
-- [ ] `tests/functional/unit/pacdesigner/canvaspane/elements/test_navigation_element.py`
+- [x] `tests/functional/unit/pacdesigner/canvaspane/elements/test_walkbox_element.py`
+- [x] `tests/functional/unit/pacdesigner/canvaspane/elements/test_hotspot_element.py`
+- [x] `tests/functional/unit/pacdesigner/canvaspane/elements/test_navigation_element.py`
 - [ ] `tests/functional/unit/pacdesigner/canvaspane/panes/test_guide_pane.py`
 - [ ] `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py`
 - [ ] `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
 - [ ] `tests/functional/unit/pacdesigner/app/test_main_window_panes.py`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 Completed:** Implemented `WalkboxElement`, `HotspotElement` (with exit/regular color coding and walk-to target pins), and `NavigationPointElement` (spawn pins and entrance arrows). All unit tests passed (9/9) and preflight passed with 0 errors.
 
 ---
 

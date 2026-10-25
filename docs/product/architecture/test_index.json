@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-25T05:43:22.201215+00:00",
+  "generated_at": "2026-10-25T08:20:44.781192+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -960,6 +960,28 @@
         "test_foreground_element_rendering"
       ]
     },
+    "tests/functional/unit/pacdesigner/canvaspane/elements/test_hotspot_element.py": {
+      "summary": "Unit tests for HotspotElement.",
+      "category": "unit",
+      "hash": "sha256:17bcfdc941b16858b722d4c23e05c7543952d39fc52997efb268b871eee701af",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_hotspot_element_draw_guide_pane_exit_and_regular",
+        "test_hotspot_element_mouse_events_noop",
+        "test_hotspot_element_properties"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/elements/test_navigation_element.py": {
+      "summary": "Unit tests for NavigationPointElement.",
+      "category": "unit",
+      "hash": "sha256:d031d6c0fb9b8f15a7f854794e8a2ef78f585245e4d1f5b341b8a40c05b3b877",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_navigation_element_draw_guide_pane",
+        "test_navigation_element_mouse_events_noop",
+        "test_navigation_element_properties"
+      ]
+    },
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_player_element.py": {
       "summary": "Tests for PlayerCharacterElement.",
       "category": "unit",
@@ -969,6 +991,17 @@
         "test_player_character_element_layout_delegation",
         "test_player_character_element_protocol",
         "test_player_character_element_rendering"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/elements/test_walkbox_element.py": {
+      "summary": "Unit tests for WalkboxElement.",
+      "category": "unit",
+      "hash": "sha256:3fad099a70d32b803db2cd9f3221422aee4f8ef8a3c3a10ad95e5e1007d92f9a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_walkbox_element_draw_guide_pane",
+        "test_walkbox_element_mouse_events_noop",
+        "test_walkbox_element_properties"
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane.py": {
