@@ -11,7 +11,7 @@ tags: [task, bug_fix, designer, canvaspane, guide_pane, obstacle, trajectory]
 # TASK-213: Fix GuidePane Projections, Trajectories, and Obstacle Geometry
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [SPEC-DSN-CANVAS](../../../product/specs/dsn/DSN-CANVAS.md) (`F-DSN-CANVAS-009`)
@@ -154,6 +154,10 @@ Fix rendering inaccuracies and missing trajectories in `GuidePane` (Z=2) introdu
 - [x] **Component: Trajectories & Obstacles (WP2)**
   - [NEW] `src/pacdesigner/canvaspane/trajectories.py`
   - [MODIFY] `src/pacdesigner/canvaspane/elements/drawable_element.py`
+  - [MODIFY] `src/pacdesigner/canvaspane/elements/hotspot_element.py`
+  - [MODIFY] `src/pacdesigner/canvaspane/protocols.py`
+  - [MODIFY] `src/pacdesigner/hierarchy/scene_tree_model.py`
+  - [MODIFY] `src/pacdesigner/inspector/inspector_panel.py`
 - [x] **Component: Compliance Configuration**
   - [MODIFY] `pyproject.toml` (Whitelisted `drawPath` for Qt QPainter)
 
@@ -164,6 +168,7 @@ Fix rendering inaccuracies and missing trajectories in `GuidePane` (Z=2) introdu
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
   - [NEW] `tests/functional/unit/pacdesigner/canvaspane/test_trajectories.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`
 
 ### 3. Execution Log / Notes
 - Successfully decomposed `projection_builder.py` into dedicated submodules (`geometry_projection.py` and `drawable_projection.py`), reducing its line count from 358 to ~167 LOC and keeping all modules well below the 400 LOC ceiling (`CDE-PYT-018`).
@@ -171,6 +176,7 @@ Fix rendering inaccuracies and missing trajectories in `GuidePane` (Z=2) introdu
 - Rendered aerial bat trajectory as an orbital ellipse at true flight altitude `(ground_y - render_y_offset)` connected by a subtle vertical stem to the ground anchor crosshair at `(center.x, ground_y)`.
 - Calculated canonical obstacle footprints using `drawbox.to_obstacle_polygon(depth_y=obstacle_depth_y, width=obstacle_width)` for exact in-game collision box parity.
 - Derived target entity hotspot boundaries from target drawing interaction bounding rects.
+- Fixed entity visibility and inspector collision bug where hotspots and scenery drawings share identical IDs (e.g. `old_man` in `room_street.yaml`). Namespaced canvas hotspot element IDs to `hotspot:<id>`, linked dynamic `target_drawable` via `BoundedElement` protocol, and resolved inspector routing and tree selection cleanly.
 
 ---
 
@@ -218,21 +224,47 @@ Fix rendering inaccuracies and missing trajectories in `GuidePane` (Z=2) introdu
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** TBD
-- **Tool Distribution:** TBD
-- **Code Churn:** TBD
+- **User Turns / Agent Steps:** 18 user turns / 485 agent steps
+- **Phases (Tools & Turns):** Prep: 104 tools (10 user turns) | Impl: 355 tools (8 user turns)
+- **Orientation Overhead:** Impl Orient: 4 calls (before first code edit) | Prep Orient: 104 calls
+- **Total Tool Invocations:** 459
+- **Top Tools:** `view_file`: 261 (56.9%), `run_command`: 91 (19.8%), `replace_file_content`: 45 (9.8%), `grep_search`: 16 (3.5%), `manage_task`: 13 (2.8%)
+- **Code Churn:** +1349 / -646 lines (Net: +703, Total: 1995 across 21 files)
+- **Read-to-Write Ratio:** 7.20 | **AST-to-View Ratio:** 0.06 | **Targeted Inspection Ratio:** 0.07
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** TBD
-- **Inspection Loops:** TBD
+- **Inspection Hotspots (>=4 views):**
+  - `geometry_projection.py` (33 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection/geometry_projection.py`
+  - `hotspot_element.py` (27 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/hotspot_element.py`
+  - `projection_builder.py` (22 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection_builder.py`
+  - `scene_tree_model.py` (19 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_model.py`
+  - `drawable_element.py` (17 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py`
+  - `drawable_projection.py` (11 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection/drawable_projection.py`
+  - `protocols.py` (9 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/protocols.py`
+  - `DSN-CANVAS.md` (7 views): `c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-CANVAS.md`
+  - `TASK-213-fix-guidepane-projections-trajectories-and-obstacle-geometry.md` (7 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-213-fix-guidepane-projections-trajectories-and-obstacle-geometry.md`
+  - `pyproject.toml` (6 views): `c:/ieu/projects/pointAndClick/pyproject.toml`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- TBD
+- 💡 Frequent file inspection (33x on 'geometry_projection.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (27x on 'hotspot_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (22x on 'projection_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (19x on 'scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (17x on 'drawable_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (11x on 'drawable_projection.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (9x on 'protocols.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (7x on 'DSN-CANVAS.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (7x on 'TASK-213-fix-guidepane-projections-trajectories-and-obstacle-geometry.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'pyproject.toml'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Multiple failed commands detected (19 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (10 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (261 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Canvas Element ID Disambiguation across Heterogeneous Layers:** Elements in `CanvasSceneModel` (e.g. hotspots and scenery drawings) can share identical business IDs when authored in scene definitions (e.g. an interactive NPC character `old_man` having both a scenery drawing and a hotspot with `id: old_man`). Tooling must namespace internal canvas element IDs (e.g. `hotspot:<id>`) to prevent hash-map eviction and tree model state collisions.
+- **Dynamic Bounded Element Binding:** Moving characters that act as interaction hotspots should implement a lightweight protocol (`BoundedElement`) so the associated hotspot element dynamically queries and mirrors the current bounding box rather than storing static polygon vertices.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-213-logs.zip` and place it in the same directory as this file.
