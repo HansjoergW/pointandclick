@@ -2,7 +2,7 @@
 id: TASK-208
 title: unify-sprite-manifest-architecture-and-lpc-idle-conventions
 type: task
-status: in_progress
+status: COMPLETED
 task_type: REFACTORING
 description: "Task TASK-208: Unify sprite manifest architecture, introduce explicit idle directions, standardize stationary animation nomenclature, and eliminate LPC special-casing."
 tags: [task, refactoring, sprites, animation, manifest, lpc, pacdesigner]
@@ -11,7 +11,7 @@ tags: [task, refactoring, sprites, animation, manifest, lpc, pacdesigner]
 # TASK-208: Unify Sprite Manifest Architecture and LPC Idle Conventions
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None
@@ -21,7 +21,7 @@ tags: [task, refactoring, sprites, animation, manifest, lpc, pacdesigner]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `162f74cb-0baf-492d-85c2-aeed51540dd8`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `162f74cb-0baf-492d-85c2-aeed51540dd8`
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** [TASK-208-thoughts.md](../../../scratch/TASK-208-thoughts.md)
   - **Execution Logs Archive:**
@@ -194,21 +194,48 @@ Unify all animated sprite definitions across `pacframework` and `pacdesigner` un
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** TBD
-- **Tool Distribution:** TBD
-- **Code Churn:** TBD
+- **User Turns / Agent Steps:** 19 user turns / 544 agent steps
+- **Phases (Tools & Turns):** Prep: 79 tools (6 user turns) | Impl: 431 tools (13 user turns)
+- **Orientation Overhead:** Impl Orient: 77 calls (before first code edit) | Prep Orient: 79 calls
+- **Total Tool Invocations:** 510
+- **Top Tools:** `view_file`: 253 (49.6%), `run_command`: 95 (18.6%), `replace_file_content`: 73 (14.3%), `manage_task`: 33 (6.5%), `grep_search`: 16 (3.1%)
+- **Code Churn:** +1484 / -868 lines (Net: +616, Total: 2352 across 44 files)
+- **Read-to-Write Ratio:** 4.70 | **AST-to-View Ratio:** 0.01 | **Targeted Inspection Ratio:** 0.01
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** TBD
-- **Inspection Loops:** TBD
+- **Inspection Hotspots (>=4 views):**
+  - `animated_drawing.py` (20 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/drawing/animated_drawing.py`
+  - `asset_config.py` (10 views): `c:/ieu/projects/pointAndClick/src/pacframework/core/engine/asset_config.py`
+  - `animated_sprite.py` (9 views): `c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/animated_sprite.py`
+  - `TASK-208-unify-sprite-manifest-architecture-and-lpc-idle-conventions.md` (9 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-208-unify-sprite-manifest-architecture-and-lpc-idle-conventions.md`
+  - `TASK-208-unify-sprite-manifest-architecture-and-lpc-idle-conventions.md` (8 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-208-unify-sprite-manifest-architecture-and-lpc-idle-conventions.md`
+  - `lpc.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacframework/rendering/animation/lpc.py`
+  - `context_builder.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacframework/builder/context_builder.py`
+  - `projection_builder.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection_builder.py`
+  - `test_validators_config.py` (6 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/testing/test_validators_config.py`
+  - `test_gameplay_view_camera.py` (6 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/presentation/views/test_gameplay_view_camera.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- TBD
+- 💡 Frequent file inspection (20x on 'animated_drawing.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (10x on 'asset_config.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (9x on 'animated_sprite.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (9x on 'TASK-208-unify-sprite-manifest-architecture-and-lpc-idle-conventions.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'TASK-208-unify-sprite-manifest-architecture-and-lpc-idle-conventions.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'lpc.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'context_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'projection_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'test_validators_config.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'test_gameplay_view_camera.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (77 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (18 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (253 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Defensive Manifest Resolution in Asset Loaders:** Asset loaders that expect structured metadata manifests (`.yaml`/`.json`) should defensively probe for manifest files when passed raw image paths (e.g., `.png`), preventing unexpected UTF-8 decode crashes when authoring scenes or configs.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-208-logs.zip`.
