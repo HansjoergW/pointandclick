@@ -48,9 +48,9 @@ class PACGameConfig(BaseModel):
         return self.assets.items_file
 
     @property
-    def player_spritesheet(self) -> Path:
-        """Spritesheet PNG for player entity."""
-        return self.assets.player_spritesheet
+    def player_sprite(self) -> Path:
+        """Sprite manifest YAML or JSON for player entity."""
+        return self.assets.player_sprite
 
     @property
     def ink_story_file(self) -> Path | None:

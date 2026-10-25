@@ -73,7 +73,7 @@ def _create_sample_game_config(base_path: Path) -> tuple[Path, dict]:
             "assets_dir": "assets",
             "scenes_dir": "data/scenes",
             "items_file": "data/items.yaml",
-            "player_spritesheet": "sprites/player.png",
+            "player_sprite": "sprites/player.png",
             "ink_story_file": "story/main_story.json",
         },
         "i18n": {
@@ -111,9 +111,9 @@ def test_validate_game_config_paths_missing_config_file(tmp_path: Path) -> None:
         ("assets", "items_file", "data/nonexistent_items.yaml", "Configured items_file does not exist"),
         (
             "assets",
-            "player_spritesheet",
+            "player_sprite",
             "sprites/nonexistent_player.png",
-            "Configured player_spritesheet does not exist",
+            "Configured player_sprite does not exist",
         ),
         ("assets", "ink_story_file", "story/nonexistent_story.json", "Configured ink_story_file does not exist"),
         ("i18n", "i18n_dir", "nonexistent_i18n", "Configured i18n_dir does not exist"),
@@ -153,7 +153,7 @@ def test_validate_game_config_paths_default_base_dir(tmp_path: Path) -> None:
             "assets_dir": "assets",
             "scenes_dir": "scenes",
             "items_file": "items.yaml",
-            "player_spritesheet": "player.png",
+            "player_sprite": "player.png",
             "ink_story_file": None,
         },
         "i18n": {

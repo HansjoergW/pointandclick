@@ -235,10 +235,10 @@ class SceneProjectionBuilder(QObject):
         _, target_h = self._context.target_dimensions
         scene_height = float(target_h)
 
-        # Resolve player spritesheet (default demo game standard: assets/sprites/player/player_sheet.png)
-        player_sheet = self._context.resolve_asset_path(relative_path="assets/sprites/player/player_sheet.png")
+        # Resolve player sprite manifest (default demo game standard: assets/sprites/player/player.yaml)
+        player_manifest = self._context.resolve_asset_path(relative_path="assets/sprites/player/player.yaml")
         drawing = AnimatedDrawing(
-            manifest_path=player_sheet,
+            manifest_path=player_manifest,
             draw_shadow=True,
         )
         scene_start_y = float(player_config.start_point.y)

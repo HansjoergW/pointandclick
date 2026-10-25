@@ -58,7 +58,7 @@ def audio_game_config() -> PACGameConfig:
             assets_dir=assets_path,
             scenes_dir=assets_path / "data" / "scenes",
             items_file=assets_path / "data" / "items.json",
-            player_spritesheet=assets_path / "sprites" / "player" / "player_sheet.png",
+            player_sprite=assets_path / "sprites" / "player" / "player.yaml",
             ink_story_file=assets_path / "story" / "main_story.json",
         ),
         audio=AudioConfig(

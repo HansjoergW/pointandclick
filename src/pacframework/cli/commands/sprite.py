@@ -94,7 +94,11 @@ def sprite_group() -> None:
     help="Path to character definition YAML or JSON file.",
 )
 def build_cmd(*, config_path: Path) -> None:
-    """Builds LPC spritesheet and writes YAML manifest."""
+    """Builds LPC spritesheet and writes YAML manifest.
+
+    Args:
+        config_path: Path to character definition YAML or JSON file.
+    """
     import subprocess
 
     with config_path.open("r", encoding="utf-8") as f:
@@ -116,7 +120,7 @@ def build_cmd(*, config_path: Path) -> None:
     cmd = ["lpcg-build", assets_dir, *list(layers), str(output_png)]
     click.echo(f"Building LPC spritesheet with lpcg-build: {output_png}...")
     try:
-        subprocess.run(cmd, check=True, capture_output=True, text=True, encoding="utf-8")
+        subprocess.run(args=cmd, check=True, capture_output=True, text=True, encoding="utf-8")
     except FileNotFoundError:
         click.echo("Warning: 'lpcg-build' tool not found on system PATH. Skipping PNG compilation.", err=True)
     except subprocess.CalledProcessError as e:

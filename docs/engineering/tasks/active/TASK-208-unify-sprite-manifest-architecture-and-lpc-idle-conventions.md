@@ -133,26 +133,29 @@ Unify all animated sprite definitions across `pacframework` and `pacdesigner` un
   - [x] [build_lpc_character.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/lpcg-builder/scripts/build_lpc_character.py)
   - [x] [sprite.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/cli/commands/sprite.py) (CLI command `pac sprite ...`)
   - [x] [main.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/cli/main.py)
-- [ ] **Component: Framework & Designer**
+- [x] **Component: Framework & Designer**
   - [x] [stationary.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/navigation/controllers/stationary.py)
-  - [ ] `src/pacframework/builder/context_builder.py`
-  - [ ] `src/pacframework/rendering/drawables/animated_sprite.py`
-  - [ ] `src/pacdesigner/canvaspane/drawing/animated_drawing.py`
+  - [x] [context_builder.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/builder/context_builder.py)
+  - [x] [animated_sprite.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/rendering/drawables/animated_sprite.py)
+  - [x] [animated_drawing.py](file:///c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/drawing/animated_drawing.py)
+  - [x] [asset_config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/asset_config.py)
+  - [x] [game_config.py](file:///c:/ieu/projects/pointAndClick/src/pacframework/core/engine/game_config.py)
 - [x] **Component: Architecture Documentation**
   - [x] [sprites_and_animations.md](file:///c:/ieu/projects/pointAndClick/docs/product/architecture/subsystems/sprites_and_animations.md)
   - [ ] `docs/product/architecture/asset_directory.md`
   - [ ] `docs/product/architecture/subsystems/drawables_and_rendering.md`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [x] [test_sprite.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/cli/commands/test_sprite.py)
   - [x] [test_stationary.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/core/navigation/controllers/test_stationary.py)
-  - [ ] `tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py`
-  - [ ] `tests/functional/unit/pacframework/builder/test_context_builder.py`
-  - [ ] `tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py`
+  - [x] [test_animated_drawing.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/canvaspane/drawing/test_animated_drawing.py)
+  - [x] [test_context_builder.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/builder/test_context_builder.py)
+  - [x] [test_animated_sprite.py](file:///c:/ieu/projects/pointAndClick/tests/functional/unit/pacframework/rendering/drawables/test_animated_sprite.py)
 
 ### 3. Execution Log / Notes
 - **WP1 Complete:** Created `player.yaml` and `old_man.yaml` manifests. Standardized `smoke.yaml`, `ring.yaml`, and `StationaryMovementConfig` to use action `"loop"`. Created `pac sprite` CLI commands with `build` subcommand. Updated `build_lpc_character.py` to write companion manifest. Passed targeted pytest and static `--preflight`.
+- **WP2 Complete:** Refactored `AnimatedDrawing` to extract resting frame purely from manifest (`loop` frame 0 or `idle_south` frame 0), removing raw PNG sniffing and row 10/col 0 heuristics. Updated `AnimatedSpriteDrawable` and `context_builder.py` to load generic `ManifestSpriteSheet`. Replaced `player_spritesheet` with `player_sprite` across framework and demo configurations. Eliminated legacy `LPCSpriteSheet` class. Passed preflight checks and targeted test suites.
 
 ---
 

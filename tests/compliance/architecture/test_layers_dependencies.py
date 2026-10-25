@@ -199,7 +199,6 @@ def test_class_naming_conventions() -> None:
         "Sheet",
         "Provider",
         "SpriteSheet",
-        "LPCSpriteSheet",
         "Registration",
     )
 

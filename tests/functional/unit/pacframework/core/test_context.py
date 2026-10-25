@@ -25,7 +25,7 @@ def dummy_config(tmp_path) -> PACGameConfig:
             assets_dir=assets_dir,
             scenes_dir=assets_dir / "scenes",
             items_file=assets_dir / "items.json",
-            player_spritesheet=assets_dir / "player.png",
+            player_sprite=assets_dir / "player.yaml",
             ink_story_file=assets_dir / "story.json",
         ),
         window=WindowConfig(width=640, height=360, title="Test Window"),
