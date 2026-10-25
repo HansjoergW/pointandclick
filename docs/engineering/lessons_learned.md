@@ -287,8 +287,8 @@ last_audited_task: TASK-212
 
 ### LL-IMP-016: Defensive Companion Manifest Resolution in Asset Loaders
 
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-208
-- **Tasks:** TASK-208
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-212
+- **Tasks:** TASK-208, TASK-212
 - **Summary:** When migrating or supporting sprite and animation manifests (`.yaml`/`.json`), scene files or legacy configurations may still reference raw image paths (`.png`). Attempting to load binary image files directly with text parsers (`load_data_file`) causes sudden `UnicodeDecodeError` crashes at runtime.
 - **Actionable Rule:** In asset loaders and drawing adapters expecting manifests, defensively probe for a companion `.yaml`, `.yml`, or `.json` file sharing the stem before opening files as text. If no manifest is found and a binary image was passed, raise a descriptive domain error (e.g. `InvalidAssetManifestError`) instead of allowing raw text decoders to crash.
 
