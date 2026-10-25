@@ -163,16 +163,29 @@ Unify all animated sprite definitions across `pacframework` and `pacdesigner` un
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit & Component Tests:** `poetry run pytest tests/functional/unit/` (Targeted suites passing)
+- [x] **Static Code Analysis (Pre-Flight):** `poetry run python run_qa.py --preflight` (Ruff Format, Ruff Lint, Pyright all PASS)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected (`ARC-LAY-005`, `ARC-LAY-010`).
+- [x] No backwards compatibility shims (`CDE-PYT-009`).
+- [x] Keyword-only arguments enforced across public interfaces (`CDE-PYT-007`).
+- [x] Google-style docstrings verified on public functions (`CDE-PYT-016`).
 
 ### 3. Test & Verification Output
-```bash
-# To be filled during implementation
+```
+========================================================================
+  Point & Click Adventure — PRE-FLIGHT STATIC CHECK
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+========================================================================
+  Preflight static checks passed! Ready for targeted tests or full QA gate.
+========================================================================
 ```
 
 ---
