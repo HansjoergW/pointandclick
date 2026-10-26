@@ -51,11 +51,14 @@ Provides the hierarchical scene tree model and view displaying all elements in t
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-HIERARCHY-001-C-001` | Tree view categorizes loaded scene elements under structured groups for Scenery, Player & Navigation, and Hotspots. | `IMPLEMENTED` | `true` | `34b04` |
+| `F-DSN-HIERARCHY-001-C-001` | Tree view categorizes loaded scene elements under three structured groups: Environment (Background, Foreground, Audio, Scenery Hotspots), Player & Navigation (Player, Entrances, Walkbox, Static Obstacles), and Drawings. | `DEFINED` | `false` | `235c3` |
 | `F-DSN-HIERARCHY-001-C-002` | Selecting a tree node sets the single active document selection, displaying its properties in inspector and activating its interactive handles on canvas Edit Plane. | `DEFINED` | `false` | `cbe72` |
 | `F-DSN-HIERARCHY-001-C-003` | Entity selection occurs strictly via the tree view, with canvas clicks over passive items never stealing or mutating tree selection. | `DEFINED` | `false` | `3f66d` |
 | `F-DSN-HIERARCHY-001-C-004` | Tree view enforces strict SingleSelection mode where selecting an entity activates its interactive handles on the canvas Edit Plane. | `DEFINED` | `false` | `05088` |
 | `F-DSN-HIERARCHY-001-C-005` | Entity selection is cleared strictly by clicking empty space in the hierarchy tree view; clicks on empty canvas areas never deselect. | `DEFINED` | `false` | `5467e` |
+| `F-DSN-HIERARCHY-001-C-006` | Drawings in tree view are structured as composite entity nodes with component child nodes for Visual, Movement, optional embedded Hotspot, optional Obstacle footprint, optional individual Perspective Scaling, and optional Audio emitter. | `DEFINED` | `false` | `7ce5b` |
+| `F-DSN-HIERARCHY-001-C-007` | Player node in tree view provides child items for initial placement and optional individual Perspective Scaling. | `DEFINED` | `false` | `904dd` |
+
 
 ### F-DSN-HIERARCHY-002: Granular Model Updates and Document Synchronization
 - **Status:** IMPLEMENTED
@@ -74,19 +77,22 @@ Provides granular update handling for modified scene entities without resetting 
 ### F-DSN-HIERARCHY-003: Layer and Entity Visibility Toggles in Hierarchy
 - **Status:** DEFINED
 - **Tested:** false
-- **Hash:** `9c9e3`
+- **Hash:** `ba61a`
 - **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
 
-Provides individual visibility checkboxes in the hierarchy tree strictly for leaf entity items, with parent category headers non-checkable.
+Provides dual-column visibility toggles in the hierarchy tree for GamePane (visual graphics) and GuidePane (wireframes, trajectories, and gizmos) with parent master toggles and component-specific leaf controls.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-HIERARCHY-003-C-001` | Every individual scene item (each drawing, walkbox, hotspot, entrance, and player start) provides an independent checkbox to toggle its canvas visibility. | `DEFINED` | `false` | `e2bba` |
-| `F-DSN-HIERARCHY-003-C-002` | Foreground layer tree item provides a visibility checkbox that defaults to unchecked (hidden) upon loading a scene. | `DEFINED` | `false` | `e96d2` |
-| `F-DSN-HIERARCHY-003-C-003` | Parent category headers (e.g. Scenery, Drawings, Hotspots) do not display checkboxes; visibility checkboxes are restricted strictly to concrete entity items. | `DEFINED` | `false` | `5412f` |
-| `F-DSN-HIERARCHY-003-C-004` | Selecting a hidden tree entity automatically enables its visibility checkbox so its visuals and edit handles become immediately visible on canvas. | `DEFINED` | `false` | `c9a52` |
-| `F-DSN-HIERARCHY-003-C-005` | Tree items provide visual styling reflecting canvas visibility with dimmed text or status icons when unchecked. | `DEFINED` | `false` | `675d7` |
+| `F-DSN-HIERARCHY-003-C-001` | SceneTreeView provides two dedicated visibility toggle columns: GamePane (visual presentation) and GuidePane (reference wireframes, trajectories, and gizmos). | `DEFINED` | `false` | `c8e03` |
+| `F-DSN-HIERARCHY-003-C-002` | Composite Drawing parent nodes provide master toggles for both GamePane (toggling entity visual rendering) and GuidePane (toggling all entity gizmos and outlines). | `DEFINED` | `false` | `f70ca` |
+| `F-DSN-HIERARCHY-003-C-003` | Component sub-nodes show a toggle strictly in the column matching their target pane: Visual shows only GamePane toggle; Movement, Hotspot, Obstacle, Perspective, and Audio show only GuidePane toggle. | `DEFINED` | `false` | `09ea7` |
+| `F-DSN-HIERARCHY-003-C-004` | Environment background and foreground items show only GamePane toggle, with foreground defaulting to unchecked (hidden) upon loading. | `DEFINED` | `false` | `5826f` |
+| `F-DSN-HIERARCHY-003-C-005` | Navigation and environment wireframe nodes (Walkbox, Static Obstacles, Scenery Hotspots, Player start, Entrances) show only GuidePane toggle. | `DEFINED` | `false` | `98a01` |
+| `F-DSN-HIERARCHY-003-C-006` | Selecting a hidden tree entity automatically enables its visibility so its visuals and edit handles become immediately visible on canvas. | `DEFINED` | `false` | `a3d36` |
+| `F-DSN-HIERARCHY-003-C-007` | Tree items provide visual styling reflecting canvas visibility with dimmed text or status icons when unchecked. | `DEFINED` | `false` | `675d7` |
+
 
 
 ### F-DSN-HIERARCHY-004: Scene Entity Hierarchy Drag-and-Drop Reordering
@@ -110,3 +116,37 @@ Supports reordering scene entity stacking and hierarchy via interactive drag-and
 ### Ref: Hierarchy Architecture
 - Architecture reference: `src/pacdesigner/hierarchy/`.
 - Technical implementation: `SceneTreeModel` in `src/pacdesigner/hierarchy/scene_tree_model.py` and `SceneTreeView` in `src/pacdesigner/hierarchy/scene_tree_view.py`.
+
+#### Canonical Scene Tree Taxonomy & Column Layout:
+```text
+Tree Nodes & Components                                     [🎮 Game]  [🧭 Guide]
+Scene: <scene_name>
+├── 🌍 Environment
+│   ├── 🖼️ Background (primary backdrop image)                 [👁️]        [-]
+│   ├── 🖼️ Foreground (optional foreground overlay)            [ ]         [-]
+│   ├── 🔊 Audio / Ambiance (scene music, ambient loops)       [-]         [-]
+│   └── 🎯 Scenery Hotspots (polygon room areas & exits)       [-]         [-]
+│       ├── <hotspot_id> (polygon + walk_to + use/look)        [-]         [👁️]
+│       └── <exit_id> (polygon + scene transition walk)        [-]         [👁️]
+│
+├── 🚶 Player & Navigation
+│   ├── 👤 Player (default spawn position, direction)          [-]         [👁️]
+│   │   └── 📈 Perspective Scaling (y_near, y_far, etc.)       [-]         [👁️]
+│   ├── 🚪 Entrances (entry points per origin scene)           [-]         [👁️]
+│   ├── 📐 Walkbox (playable ground polygon)                   [-]         [👁️]
+│   └── 🚧 Static Obstacles (fixed collision zones)            [-]         [👁️]
+│
+└── 🎨 Drawings (Entities & Props)
+    ├── 📦 <drawing_id> (composite entity master)              [👁️]        [👁️]
+    │   ├── 🖼️ Visual (sprite/image asset, scale, shadow)      [👁️]        [-]
+    │   ├── 🚶 Movement (stationary, patrol, ellipse)          [-]         [👁️]
+    │   ├── 🎯 Hotspot (interaction verbs & localized name)    [-]         [👁️]
+    │   ├── 🚧 Obstacle (collision footprint: width, depth_y)  [-]         [👁️]
+    │   ├── 📈 Perspective Scaling (individual overrides)      [-]         [👁️]
+    │   └── 🔊 Audio (positional emitter: clip, radius)        [-]         [👁️]
+    └── 📦 <drawing_id>                                        [👁️]        [👁️]
+        ├── 🖼️ Visual                                          [👁️]        [-]
+        └── 🚶 Movement                                        [-]         [👁️]
+```
+
+
