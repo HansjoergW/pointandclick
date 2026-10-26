@@ -22,10 +22,15 @@ wie gehen wir mit der perspektiven-scaling im ? pro figur, pro scene? wie stelle
 
 
 nächste Schritte:
-  - die playerfigur ist in allen Szenen (ausser street) deutlich zu klein gezeichnet
-  - darstellung Tree
-  - überall richtige instpektoren -> Movement Typ muss geändert werden können
+  - als nächstes benötigen wir eine specsession, in welcher wir im detail definieren, wie Tree und der Inspector genau aufgebaut werden sollen.
+    Was wird im Tree dargestellt (und kann dort eventuell auch verändertr werden -> neue Node einfügen oder so) und was wird im inspector dargestellt.
+    - darstellung Tree
+    - überall richtige instpektoren -> Movement Typ muss geändert werden können
   - wenn werte im inspektor verändert werden, muss die guide-pane angepasst werden
+
+
+
+  - die playerfigur ist in allen Szenen (ausser street) deutlich zu klein gezeichnet
   - wide street mit den multi scroll panes müssen wir auch noch definieren
   - In der Implementierung sind sehr viele Ifs / isinstance Abfragen:
     eigentlich hätte die Modul Struktur so sein sollen, dass die entsprechende Logik immer klar
