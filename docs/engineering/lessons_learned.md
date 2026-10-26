@@ -292,6 +292,19 @@ last_audited_task: TASK-217
 - **Summary:** When migrating or supporting sprite and animation manifests (`.yaml`/`.json`), scene files or legacy configurations may still reference raw image paths (`.png`). Attempting to load binary image files directly with text parsers (`load_data_file`) causes sudden `UnicodeDecodeError` crashes at runtime.
 - **Actionable Rule:** In asset loaders and drawing adapters expecting manifests, defensively probe for a companion `.yaml`, `.yml`, or `.json` file sharing the stem before opening files as text. If no manifest is found and a binary image was passed, raise a descriptive domain error (e.g. `InvalidAssetManifestError`) instead of allowing raw text decoders to crash.
 
+### LL-IMP-017: Anti-Over-Analysis on Frozen Task Designs
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-217
+- **Tasks:** TASK-217
+- **Summary:** When a task has an approved, frozen design specification in Section I (WHAT), agents frequently stall by running dozens of exploratory AST caller/symbol/schema queries (>70 tool calls) before editing any code. This analysis paralysis delays implementation without altering the design.
+- **Actionable Rule:** When implementing a task whose design is already specified under Section I:
+  1. **Strict 5-Call Exploration Cap:** Do not execute more than 5 read-only orientation tool calls before writing the initial code or test files.
+  2. **Scaffold First:** Immediately create or update the specified target modules based on the task specification.
+  3. **Targeted Verification:** Let static analysis (`run_qa.py --preflight`) and targeted unit tests reveal missing imports or type errors rather than pre-exploring hypothetical call-graph dependencies.
+- **Examples:**
+  - ❌ Bad: Running 70+ AST queries across all scene files and drawing models before writing `tree_node.py` when Section I already defined its exact structure.
+  - ✅ Good: Moving the task to active, checking out the branch, and immediately writing the planned `tree_node.py` and `tree_builder.py` files.
+
 ---
 
 ## 4. Tooling & Agent Execution

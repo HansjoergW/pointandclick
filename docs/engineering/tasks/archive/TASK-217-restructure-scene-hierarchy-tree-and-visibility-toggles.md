@@ -19,13 +19,13 @@ tags: [task, feature, designer, hierarchy, tree_view, visibility, components, dr
   - Active Guidelines: [doc/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `8438dc37-7711-4412-845c-fb296a5d0253`
-  - **Implementation Conversation ID:** `8438dc37-7711-4412-845c-fb296a5d0253`
-  - **Retrospective Conversation ID:** `None`
+  - **Implementation Conversation ID:** `2f8548da-fb03-41ed-84f0-fcc4830e7430`
+  - **Retrospective Conversation ID:** `2f8548da-fb03-41ed-84f0-fcc4830e7430`
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
     - Preparation Logs: [TASK-217-preparation-logs.zip](../archive/TASK-217-preparation-logs.zip)
     - Implementation Logs: [TASK-217-logs.zip](./TASK-217-logs.zip) (Created during implementation archiving)
-    - Retrospective Logs: [TASK-217-retro-logs.zip](../archive/TASK-217-retro-logs.zip) (Optional)
+    - Retrospective Logs: [TASK-217-retro-logs.zip](./TASK-217-retro-logs.zip) (Optional)
 
 ## Mandatory Task Guardrails (Non-Negotiable)
 - 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
@@ -201,29 +201,40 @@ Restructure `SceneTreeModel` and `SceneTreeView` in `pacdesigner/hierarchy/` to 
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **User Turns / Agent Steps:** 31 user turns / 169 agent steps
-- **Phases (Tools & Turns):** Prep: 126 tools (28 user turns) | Impl: 11 tools (3 user turns)
-- **Orientation Overhead:** Impl Orient: 11 calls (before first code edit) | Prep Orient: 126 calls
-- **Total Tool Invocations:** 137
-- **Top Tools:** `run_command`: 56 (40.9%), `view_file`: 52 (38.0%), `replace_file_content`: 17 (12.4%), `list_dir`: 8 (5.8%), `write_to_file`: 4 (2.9%)
-- **Code Churn:** +422 / -247 lines (Net: +175, Total: 669 across 4 files)
-- **Read-to-Write Ratio:** 3.30 | **AST-to-View Ratio:** 0.21 | **Targeted Inspection Ratio:** 0.21
+- **User Turns / Agent Steps:** 10 user turns / 320 agent steps
+- **Phases (Tools & Turns):** Prep: 16 tools (2 user turns) | Impl: 285 tools (8 user turns)
+- **Orientation Overhead:** Impl Orient: 71 calls (before first code edit) | Prep Orient: 16 calls
+- **Total Tool Invocations:** 301
+- **Top Tools:** `run_command`: 130 (43.2%), `view_file`: 74 (24.6%), `replace_file_content`: 37 (12.3%), `manage_task`: 31 (10.3%), `schedule`: 9 (3.0%)
+- **Code Churn:** +1013 / -469 lines (Net: +544, Total: 1482 across 15 files)
+- **Read-to-Write Ratio:** 2.00 | **AST-to-View Ratio:** 0.88 | **Targeted Inspection Ratio:** 0.88
 
 ### 2. File Inspection Hotspots & Friction Loops
 - **Inspection Hotspots (>=4 views):**
-  - `DSN-HIERARCHY.md` (10 views): `c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-HIERARCHY.md`
-  - `TASK-217-restructure-scene-hierarchy-tree-and-visibility-toggles.md` (8 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-217-restructure-scene-hierarchy-tree-and-visibility-toggles.md`
-  - `room_street.yaml` (6 views): `c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_street.yaml`
-  - `SPEC-SESSION-008-designer-tree-and-inspector-architecture.md` (6 views): `c:/ieu/projects/pointAndClick/docs/engineering/specs/active/SPEC-SESSION-008-designer-tree-and-inspector-architecture.md`
+  - `document_context.py` (18 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/state/document_context.py`
+  - `scene_tree_model.py` (8 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_model.py`
+  - `projection_builder.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/projection_builder.py`
+  - `test_scene_tree_model.py` (5 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`
+  - `drawable_element.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/canvaspane/elements/drawable_element.py`
+  - `TASK-217-restructure-scene-hierarchy-tree-and-visibility-toggles.md` (5 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-217-restructure-scene-hierarchy-tree-and-visibility-toggles.md`
+  - `DSN-HIERARCHY.md` (4 views): `c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-HIERARCHY.md`
+  - `tree_builder.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/tree_builder.py`
 - **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- 💡 Frequent file inspection (10x on 'DSN-HIERARCHY.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
-- 💡 Frequent file inspection (8x on 'TASK-217-restructure-scene-hierarchy-tree-and-visibility-toggles.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
-- 💡 Frequent file inspection (6x on 'room_street.yaml'). Consider decomposing this module, caching symbol references, or creating a specialized index.
-- 💡 Frequent file inspection (6x on 'SPEC-SESSION-008-designer-tree-and-inspector-architecture.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
-- 💡 Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
-- 💡 Extensive file inspections (52 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
+- 💡 Frequent file inspection (18x on 'document_context.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'projection_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'test_scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'drawable_element.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'TASK-217-restructure-scene-hierarchy-tree-and-visibility-toggles.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'DSN-HIERARCHY.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'tree_builder.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (71 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (12 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (74 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - **Commit Granularity per Work Package:** Always strictly commit each WP atomically upon completion instead of grouping tightly-coupled WPs (WP1 & WP2) together, preserving user-expected branch history.
