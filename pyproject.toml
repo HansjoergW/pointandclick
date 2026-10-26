@@ -146,6 +146,8 @@ known-first-party = ["pacframework", "pacdesigner", "game", "tools"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["too-many-positional-arguments"]  # Tests focus on assertion setups, fixtures, and test helpers
 "src/pacframework/testing/pytest_plugin.py" = ["too-many-positional-arguments"]  # Pytest hooks and fixtures enforce fixed positional signatures
+"src/pacdesigner/hierarchy/scene_tree_model.py" = ["too-many-positional-arguments"]  # QAbstractItemModel overrides enforce fixed C++ Qt positional signatures
+"src/pacdesigner/hierarchy/scene_tree_view.py" = ["too-many-positional-arguments"]  # QTreeView overrides enforce fixed C++ Qt positional signatures
 
 # ---------- compliance configuration ----------
 [tool.compliance.keyword_only_calls]

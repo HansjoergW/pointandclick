@@ -161,3 +161,23 @@ def test_document_context_guide_lines_and_entity_visibility(qapp: QApplication) 
     # Default foreground layer is hidden
     assert ctx.get_layer_visible(layer="foreground") is False
     assert ctx.get_layer_visible(layer="background") is True
+
+    # Dual pane item visibility (game vs guide)
+    item_events: list[tuple[str, str, bool]] = []
+    ctx.item_visibility_changed.connect(lambda eid, p, v: item_events.append((eid, p, v)))
+
+    assert ctx.get_item_visible(entity_id="lantern_1", pane="game") is True
+    assert ctx.get_item_visible(entity_id="lantern_1", pane="guide") is True
+
+    ctx.set_item_visibility(entity_id="lantern_1", pane="game", visible=False)
+    assert ctx.get_item_visible(entity_id="lantern_1", pane="game") is False
+    assert ctx.get_item_visible(entity_id="lantern_1", pane="guide") is True
+    assert item_events == [("lantern_1", "game", False)]
+
+    # Redundant set should not trigger duplicate signal
+    ctx.set_item_visibility(entity_id="lantern_1", pane="game", visible=False)
+    assert len(item_events) == 1
+
+    ctx.set_item_visibility(entity_id="lantern_1", pane="game", visible=True)
+    assert ctx.get_item_visible(entity_id="lantern_1", pane="game") is True
+    assert item_events[-1] == ("lantern_1", "game", True)

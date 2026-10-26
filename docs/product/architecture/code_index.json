@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-25T13:06:06.456939+00:00",
+  "generated_at": "2026-10-26T18:22:32.408847+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1829,7 +1829,7 @@
     "src/pacdesigner/canvaspane/elements/drawable_element.py": {
       "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:9fd6c980c4d4f6246da55635db6eb64adbe99849cd10c3468eb9bd8520061396",
+      "hash": "sha256:2950ec15fcdb4f03d53570cac1a075a2aa41ada6b3eaf02f55edf55730947921",
       "symbols": [
         "DrawableElement",
         "calculate_perspective_scale"
@@ -1951,7 +1951,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:5a403a95db180750420489871a65de31945097a8a57e1eaa974bd991d864f9a5",
+      "hash": "sha256:b30bd0cfada51a663baf007d6cf7263c824d01814e8079d3a1b72dc57d6bed71",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -2066,18 +2066,33 @@
     "src/pacdesigner/hierarchy/scene_tree_model.py": {
       "summary": "SceneTreeModel representing scene structure in a hierarchical QAbstractItemModel.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:a0e3b98c81073f074f271fe2eb381e1486b3ce105123fb202910d267f45be4a6",
+      "hash": "sha256:b7971bd66dd9abf4573f40443fa8137bf7b6bf04f4f76b48bed4882f9a570698",
       "symbols": [
-        "SceneTreeModel",
-        "TreeNode"
+        "SceneTreeModel"
       ]
     },
     "src/pacdesigner/hierarchy/scene_tree_view.py": {
-      "summary": "SceneTreeView presenting scene hierarchy and synchronizing selection with DocumentContext.",
+      "summary": "Tree view displaying scene component hierarchy with dual-column visibility toggles and selection sync.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:f4f2392a9c451f3e095a3f6b01875833c9d007636194e0b1d8d91d5aa7eb9cfc",
+      "hash": "sha256:09d26ee5bd0ff726d5841c5eb9142a89be86378bcd77dc8619e66fbf42d00813",
       "symbols": [
         "SceneTreeView"
+      ]
+    },
+    "src/pacdesigner/hierarchy/tree_builder.py": {
+      "summary": "Builder service for constructing SceneTreeModel hierarchy according to 3-pillar taxonomy.",
+      "layer": "designer.hierarchy",
+      "hash": "sha256:43e5b151d4fcbc1915209fa376b70662dce2c8b1bedc439dd26d1db10f5f6b6a",
+      "symbols": [
+        "TreeBuilder"
+      ]
+    },
+    "src/pacdesigner/hierarchy/tree_node.py": {
+      "summary": "Typed node data structure for SceneTreeModel hierarchy in pacdesigner.",
+      "layer": "designer.hierarchy",
+      "hash": "sha256:c93ec7505db9ee67cf681c774e7ac8b46a842a12019addb36ec4f3c6c708563b",
+      "symbols": [
+        "TreeNode"
       ]
     },
     "src/pacdesigner/inspector/__init__.py": {
@@ -2236,7 +2251,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:9fdd045b7a3a00a1bf4e1613e47a32cbb90703f76507e292cc2e1859bc8f8dea",
+      "hash": "sha256:fae7cddfd651340efb2a661c26b2548817748bdbea74fe213428cc8c7d574d5e",
       "symbols": [
         "DocumentContext"
       ]
@@ -2257,6 +2272,14 @@
         "CustomYamlDumper",
         "FlowSequence",
         "SceneIO"
+      ]
+    },
+    "src/pacdesigner/state/visibility_manager.py": {
+      "summary": "State manager for active scene layer and entity visibility.",
+      "layer": "designer.state",
+      "hash": "sha256:71cedafaee2f0ac6a1b2b73c6b3d72a85ad4abed328fa044ee76a2c45b967b84",
+      "symbols": [
+        "VisibilityManager"
       ]
     }
   }

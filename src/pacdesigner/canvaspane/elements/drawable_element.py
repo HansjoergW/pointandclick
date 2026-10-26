@@ -94,6 +94,7 @@ class DrawableElement:
         self._obstacle_polygon: object | None = obstacle_polygon
         self._is_animated: bool = is_animated
         self._visible: bool = visible
+        self._visible_in_guide: bool = visible
         self._on_selected: Callable[[str], None] | None = on_selected
 
     @property
@@ -109,11 +110,16 @@ class DrawableElement:
     def set_visible_in_game_pane(self, *, visible: bool) -> None:
         """Sets visibility in GamePane."""
         self._visible = visible
+        self._visible_in_guide = visible
 
     @property
     def is_visible_in_guide_pane(self) -> bool:
         """Whether this element contributes reference guides when GuidePane is active."""
-        return self._visible
+        return self._visible_in_guide
+
+    def set_visible_in_guide_pane(self, *, visible: bool) -> None:
+        """Sets visibility in GuidePane."""
+        self._visible_in_guide = visible
 
     @property
     def blocks_movement(self) -> bool:

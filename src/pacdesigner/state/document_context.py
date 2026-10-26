@@ -1,12 +1,14 @@
 """Document context managing active scene, selection state, and change signals."""
 
 from pathlib import Path
+from typing import Literal
 
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QUndoCommand, QUndoStack
 
 from pacdesigner.state.project_resolver import ProjectResolver
 from pacdesigner.state.scene_io import SceneIO
+from pacdesigner.state.visibility_manager import VisibilityManager
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Point, Polygon
 from pacframework.core.scene.drawings import DrawingBaseModel
@@ -25,6 +27,7 @@ class DocumentContext(QObject):
     layer_visibility_changed = Signal(str, bool)
     guide_lines_visibility_changed = Signal(bool)
     entity_visibility_changed = Signal(str, bool)
+    item_visibility_changed = Signal(str, str, bool)  # payload: (entity_id, pane, visible)
     walkbox_changed = Signal()
     hotspot_changed = Signal(str)  # payload: hotspot_id
     drawing_changed = Signal(str)  # payload: drawing_id
@@ -45,15 +48,13 @@ class DocumentContext(QObject):
         self._undo_stack.cleanChanged.connect(lambda is_clean: self._on_undo_clean_changed(is_clean=is_clean))
         self._selected_item_id: str | None = None
         self._target_dimensions: tuple[int, int] = (1280, 720)
-        self._layer_visibility: dict[str, bool] = {
-            "background": True,
-            "foreground": False,
-            "walkbox": True,
-            "hotspots": True,
-            "drawings": True,
-        }
-        self._entity_visibility: dict[str, bool] = {}
-        self._guide_lines_visible: bool = True
+
+        # Delegate visibility management
+        self._visibility: VisibilityManager = VisibilityManager(parent=self)
+        self._visibility.layer_visibility_changed.connect(self.layer_visibility_changed)
+        self._visibility.guide_lines_visibility_changed.connect(self.guide_lines_visibility_changed)
+        self._visibility.entity_visibility_changed.connect(self.entity_visibility_changed)
+        self._visibility.item_visibility_changed.connect(self.item_visibility_changed)
 
     @property
     def undo_stack(self) -> QUndoStack:
@@ -172,8 +173,7 @@ class DocumentContext(QObject):
         """
         self._scene = SceneIO.load_scene(path=path)
         self._file_path = Path(path).resolve()
-        self._layer_visibility["foreground"] = False
-        self._entity_visibility.clear()
+        self._visibility.reset_for_scene()
         self._undo_stack.clear()
         self._set_dirty(is_dirty=False)
         self.set_selection(item_id=None)
@@ -327,67 +327,37 @@ class DocumentContext(QObject):
         self.drawing_changed.emit(drawing_id)
 
     def get_layer_visible(self, *, layer: str) -> bool:
-        """Get visibility state of a scene layer.
-
-        Args:
-            layer: Layer identifier ('background', 'foreground', 'walkbox', 'hotspots', 'drawings').
-
-        Returns:
-            True if layer is visible, False otherwise.
-        """
-        return self._layer_visibility.get(layer.lower(), True)
+        """Get visibility state of a scene layer."""
+        return self._visibility.get_layer_visible(layer=layer)
 
     def set_layer_visible(self, *, layer: str, visible: bool) -> None:
-        """Set visibility state of a scene layer and emit layer_visibility_changed.
-
-        Args:
-            layer: Layer identifier.
-            visible: Whether the layer should be visible.
-        """
-        canonical_layer = layer.lower()
-        if self._layer_visibility.get(canonical_layer) == visible:
-            return
-        self._layer_visibility[canonical_layer] = visible
-        self.layer_visibility_changed.emit(canonical_layer, visible)
+        """Set visibility state of a scene layer and emit layer_visibility_changed."""
+        self._visibility.set_layer_visible(layer=layer, visible=visible)
 
     @property
     def guide_lines_visible(self) -> bool:
         """Get whether global passive guide lines are visible on canvas."""
-        return self._guide_lines_visible
+        return self._visibility.guide_lines_visible
 
     def set_guide_lines_visible(self, *, visible: bool) -> None:
-        """Set global guide lines visibility state and emit guide_lines_visibility_changed.
-
-        Args:
-            visible: Whether passive guide lines should be visible.
-        """
-        if self._guide_lines_visible == visible:
-            return
-        self._guide_lines_visible = visible
-        self.guide_lines_visibility_changed.emit(visible)
+        """Set global guide lines visibility state and emit guide_lines_visibility_changed."""
+        self._visibility.set_guide_lines_visible(visible=visible)
 
     def get_entity_visible(self, *, entity_id: str) -> bool:
-        """Get visibility state of an individual scene entity.
-
-        Args:
-            entity_id: Identifier of the entity (drawing id, hotspot id, 'walkbox', etc.).
-
-        Returns:
-            True if entity is visible, False otherwise (defaults to True).
-        """
-        return self._entity_visibility.get(entity_id, True)
+        """Get visibility state of an individual scene entity."""
+        return self._visibility.get_entity_visible(entity_id=entity_id)
 
     def set_entity_visible(self, *, entity_id: str, visible: bool) -> None:
-        """Set visibility state of an individual scene entity and emit entity_visibility_changed.
+        """Set visibility state of an individual scene entity and emit entity_visibility_changed."""
+        self._visibility.set_entity_visible(entity_id=entity_id, visible=visible)
 
-        Args:
-            entity_id: Identifier of the entity.
-            visible: Whether the entity should be visible.
-        """
-        if self._entity_visibility.get(entity_id, True) == visible:
-            return
-        self._entity_visibility[entity_id] = visible
-        self.entity_visibility_changed.emit(entity_id, visible)
+    def get_item_visible(self, *, entity_id: str, pane: Literal["game", "guide"]) -> bool:
+        """Get visibility state of an entity or component for a specific canvas pane."""
+        return self._visibility.get_item_visible(entity_id=entity_id, pane=pane)
+
+    def set_item_visibility(self, *, entity_id: str, pane: Literal["game", "guide"], visible: bool) -> None:
+        """Set visibility state of an entity or component for a specific canvas pane."""
+        self._visibility.set_item_visibility(entity_id=entity_id, pane=pane, visible=visible)
 
     def _set_dirty(self, *, is_dirty: bool) -> None:
         """Set dirty flag and emit dirty_changed if state changed."""
