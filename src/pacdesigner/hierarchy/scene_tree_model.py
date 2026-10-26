@@ -361,18 +361,22 @@ class SceneTreeModel(QAbstractItemModel):
             parent_id = node.parent.item_id if node.parent else None
             raw_id = (parent_id if node.component_type else node.item_id) or ""
             self._context.set_entity_visible(entity_id=raw_id, visible=visible)
+            self._context.set_item_visibility(entity_id=raw_id, pane="game", visible=visible)
 
     def _set_guide_visibility(self, *, node: TreeNode, visible: bool) -> None:
         """Update GuidePane visibility in DocumentContext."""
         if node.category == "environment" and node.item_id and node.item_id.startswith("hotspot:"):
             raw_hs_id = node.item_id.removeprefix("hotspot:")
             self._context.set_entity_visible(entity_id=raw_hs_id, visible=visible)
+            self._context.set_item_visibility(entity_id=raw_hs_id, pane="guide", visible=visible)
         elif node.category == "player_navigation" and node.item_id:
             self._context.set_entity_visible(entity_id=node.item_id, visible=visible)
+            self._context.set_item_visibility(entity_id=node.item_id, pane="guide", visible=visible)
         elif node.category == "drawings":
             parent_id = node.parent.item_id if node.parent else None
             raw_id = (parent_id if node.component_type else node.item_id) or ""
             self._context.set_entity_visible(entity_id=raw_id, visible=visible)
+            self._context.set_item_visibility(entity_id=raw_id, pane="guide", visible=visible)
 
     def _is_node_visible(self, *, node: TreeNode) -> bool:
         """Check if node is considered visible for label text coloring."""

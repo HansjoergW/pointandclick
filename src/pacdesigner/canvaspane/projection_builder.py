@@ -1,6 +1,7 @@
 """Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements."""
 
 import logging
+from typing import Literal
 
 from PySide6.QtCore import QObject
 
@@ -48,6 +49,11 @@ class SceneProjectionBuilder(QObject):
         )
         self._context.entity_visibility_changed.connect(
             lambda entity_id, visible: self._on_entity_visibility_changed(entity_id=entity_id, visible=visible)
+        )
+        self._context.item_visibility_changed.connect(
+            lambda entity_id, pane, visible: self._on_item_visibility_changed(
+                entity_id=entity_id, pane=pane, visible=visible
+            )
         )
         self._context.drawing_changed.connect(lambda drawing_id: self._on_drawing_changed(drawing_id=drawing_id))
 
@@ -170,6 +176,26 @@ class SceneProjectionBuilder(QObject):
         if isinstance(draw_elem, DrawableElement):
             layer_vis = self._context.get_layer_visible(layer="drawings")
             draw_elem.set_visible_in_game_pane(visible=visible and layer_vis)
+
+    def _on_item_visibility_changed(
+        self,
+        *,
+        entity_id: str,
+        pane: Literal["game", "guide"],
+        visible: bool,
+    ) -> None:
+        """Updates specific item visibility on target pane."""
+        elem = self._scene_model.get_element(entity_id=entity_id)
+        if elem is None and not entity_id.startswith("hotspot:"):
+            elem = self._scene_model.get_element(entity_id=f"hotspot:{entity_id}")
+
+        if isinstance(elem, DrawableElement):
+            if pane == "game":
+                elem.set_visible_in_game_pane(visible=visible)
+            elif pane == "guide":
+                elem.set_visible_in_guide_pane(visible=visible)
+        elif isinstance(elem, HotspotElement) and pane == "guide":
+            elem.set_visible_in_guide_pane(visible=visible)
 
     def _on_drawing_changed(self, *, drawing_id: str) -> None:
         """Refreshes a specific drawing element in the model when modified."""
