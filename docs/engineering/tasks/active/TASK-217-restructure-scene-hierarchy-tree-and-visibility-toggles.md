@@ -2,7 +2,7 @@
 id: TASK-217
 title: Restructure Scene Hierarchy Tree to 3-Pillar Taxonomy with Dual-Column Visibility Toggles
 type: task
-status: planned
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Restructure SceneTreeModel and SceneTreeView in pacdesigner to follow the 3-pillar taxonomy (Environment, Player & Navigation, Drawings with composite component nodes) and implement dual-column GamePane/GuidePane visibility toggles."
 tags: [task, feature, designer, hierarchy, tree_view, visibility, components, drawings]
@@ -11,7 +11,7 @@ tags: [task, feature, designer, hierarchy, tree_view, visibility, components, dr
 # TASK-217: Restructure Scene Hierarchy Tree to 3-Pillar Taxonomy with Dual-Column Visibility Toggles
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [DSN-HIERARCHY.md](../../../product/specs/dsn/DSN-HIERARCHY.md) (`F-DSN-HIERARCHY-001`, `F-DSN-HIERARCHY-002`, `F-DSN-HIERARCHY-003`)
@@ -23,9 +23,9 @@ tags: [task, feature, designer, hierarchy, tree_view, visibility, components, dr
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
-    - Preparation Logs: [TASK-217-preparation-logs.zip](./TASK-217-preparation-logs.zip) (Optional)
-    - Implementation Logs: [TASK-217-logs.zip](./TASK-217-logs.zip) (Created during implementation archiving)
-    - Retrospective Logs: [TASK-217-retro-logs.zip](./TASK-217-retro-logs.zip) (Optional)
+    - Preparation Logs: [TASK-217-preparation-logs.zip](../archive/TASK-217-preparation-logs.zip)
+    - Implementation Logs: [TASK-217-logs.zip](../archive/TASK-217-logs.zip) (Created during implementation archiving)
+    - Retrospective Logs: [TASK-217-retro-logs.zip](../archive/TASK-217-retro-logs.zip) (Optional)
 
 ## Mandatory Task Guardrails (Non-Negotiable)
 - 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
@@ -115,42 +115,85 @@ Restructure `SceneTreeModel` and `SceneTreeView` in `pacdesigner/hierarchy/` to 
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Hierarchy**
-  - [MODIFY] `src/pacdesigner/hierarchy/tree_node.py`
-  - [MODIFY] `src/pacdesigner/hierarchy/scene_tree_model.py`
-  - [MODIFY] `src/pacdesigner/hierarchy/scene_tree_view.py`
+- [x] **Component: Hierarchy**
+  - [CREATE] `src/pacdesigner/hierarchy/tree_node.py` (Typed tree node data structure with category and component type attributes)
+  - [CREATE] `src/pacdesigner/hierarchy/tree_builder.py` (3-pillar taxonomy builder service decomposing scene tree construction)
+  - [MODIFY] `src/pacdesigner/hierarchy/scene_tree_model.py` (QAbstractItemModel exposing 3 columns: Label, Game, Guide)
+  - [MODIFY] `src/pacdesigner/hierarchy/scene_tree_view.py` (3-column view configuration with row-selection behavior)
+- [x] **Component: State & Canvas**
+  - [CREATE] `src/pacdesigner/state/visibility_manager.py` (Encapsulated layer and dual-pane item visibility management keeping DocumentContext <360 LOC)
+  - [MODIFY] `src/pacdesigner/state/document_context.py` (Delegated visibility and item_visibility_changed signaling)
+  - [MODIFY] `src/pacdesigner/canvaspane/elements/drawable_element.py` (Independent GamePane and GuidePane visibility)
+  - [MODIFY] `src/pacdesigner/canvaspane/projection_builder.py` (Subscription to item_visibility_changed for live canvas pane updates)
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [MODIFY] `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`
-  - [MODIFY] `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_view.py`
+- [x] **Unit Tests**
+  - [MODIFY] `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py` (3-pillar taxonomy, composite nodes, entity-bound hotspots, dual-column visibility toggles, granular updates)
+  - [MODIFY] `tests/functional/unit/pacdesigner/state/test_document_context.py` (Dual-pane item visibility and signal emission)
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 (Hierarchy Tree Model Restructuring):**
+  - Extracted and enhanced `TreeNode` in `src/pacdesigner/hierarchy/tree_node.py` with typed `category` and `component_type` attributes.
+  - Implemented `TreeBuilder` in `src/pacdesigner/hierarchy/tree_builder.py` decomposing scene tree population into Environment, Player & Navigation, and Drawings pillars.
+  - Drawings are rendered as composite parent nodes with sub-nodes for Visual, Movement, Hotspot, and Obstacle.
+  - Entity-bound hotspots (`target_entity_id`) are mapped under their parent drawing rather than global scenery hotspots.
+- **WP2 (Dual-Column Visibility Toggles & Tree View Layout):**
+  - Extended `SceneTreeModel` to 3 columns: Column 0 (`Label`), Column 1 (`Game`), Column 2 (`Guide`).
+  - Configured column headers and header resizing in `SceneTreeView` (`QHeaderView.ResizeMode.Stretch` for Label, `ResizeToContents` for Game and Guide).
+  - Wired toggle checks and dimmed styling for hidden items.
+  - Verified with targeted unit tests (`tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`) and fast `--preflight`.
+  - Atomic commit executed (`61a2a1e`).
+- **WP3 (DocumentContext & Canvas Pane Synchronization):**
+  - Added `item_visibility_changed = Signal(str, str, bool)` and dual-set management (`_hidden_game_items`, `_hidden_guide_items`).
+  - To respect `CDE-PYT-018` module size ceiling (<400 LOC), proactively decomposed visibility state into `src/pacdesigner/state/visibility_manager.py` (~85 LOC), keeping `DocumentContext` at ~304 LOC.
+  - Wired `SceneProjectionBuilder` to listen to `item_visibility_changed` and update `DrawableElement` / `HotspotElement` on canvas panes without cross-pane redraw overhead.
+  - Added unit test coverage in `test_document_context.py`.
+  - Atomic commit executed (`189cab5`).
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/hierarchy/`
-- [ ] **Full QA Suite:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/hierarchy/`
+- [x] **Full QA Suite:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] All modules <= 400 LOC.
-- [ ] Zero positional arguments enforced.
-- [ ] Layer boundaries respected.
-- [ ] Test coverage meets threshold (90%+).
+- [x] All modules <= 400 LOC.
+- [x] Zero positional arguments enforced.
+- [x] Layer boundaries respected.
+- [x] Test coverage meets threshold (90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# Terminal output will be pasted here upon QA completion
+========================================================================
+  Point & Click Adventure - FULL QA CHECK
+========================================================================
+  SUMMARY (103.73s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---

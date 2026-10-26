@@ -1,5 +1,4 @@
-"""Unit tests for SceneTreeModel and TreeBuilder 3-pillar taxonomy in pacdesigner."""
-
+import pytest
 from PySide6.QtCore import Qt
 
 from pacdesigner.hierarchy.scene_tree_model import SceneTreeModel
@@ -8,6 +7,50 @@ from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Point
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+
+@pytest.mark.feature("F-DSN-HIERARCHY-002")
+@pytest.mark.constraint("F-DSN-HIERARCHY-002-C-001")
+def test_scene_tree_model_granular_updates(qapp: object) -> None:
+    """Verify granular updates emit dataChanged without full model reset (F-DSN-HIERARCHY-002)."""
+    ctx = DocumentContext()
+    ctx.scene.scenery.drawings.append(
+        StaticImageDrawingModel(
+            id="lamp_post",
+            image="objects/lamp.png",
+        )
+    )
+    ctx.scene.hotspots.append(
+        HotspotModel(
+            id="hs_clock",
+            name="Old Clock",
+            walk_to=Point(x=10, y=10),
+            actions={},
+        )
+    )
+    model = SceneTreeModel(context=ctx)
+
+    changed_events: list[tuple[int, int]] = []
+    model.dataChanged.connect(
+        lambda top_left, bottom_right, _roles: changed_events.append((top_left.row(), top_left.column()))
+    )
+
+    ctx.update_drawing_properties(drawing_id="lamp_post", ground_offset=15)
+    assert len(changed_events) == 1
+    assert changed_events[0][1] == 0  # Column 0 (Label) updated
+
+    # Test hotspot property update
+    ctx.update_hotspot_properties(hotspot_id="hs_clock", name="Grandfather Clock")
+    assert len(changed_events) == 2
+
+    # Test scenery hotspot guide toggle
+    hs_idx = model.find_index_by_id(item_id="hotspot:hs_clock", column=SceneTreeModel.COL_GUIDE)
+    model.setData(hs_idx, Qt.CheckState.Unchecked, Qt.ItemDataRole.CheckStateRole)
+    assert ctx.get_item_visible(entity_id="hs_clock", pane="guide") is False
+
+    # Test entity visibility changed signal on hotspot
+    ctx.set_entity_visible(entity_id="hs_clock", visible=True)
+    assert ctx.get_entity_visible(entity_id="hs_clock") is True
 
 
 def test_scene_tree_model_structure(qapp: object) -> None:
@@ -143,6 +186,33 @@ def test_scene_tree_model_dual_column_visibility_toggles(qapp: object) -> None:
     mov_guide_idx = model.find_index_by_id(item_id="barrel_1:movement", column=SceneTreeModel.COL_GUIDE)
     assert bool(model.flags(mov_game_idx) & Qt.ItemFlag.ItemIsUserCheckable) is False
     assert bool(model.flags(mov_guide_idx) & Qt.ItemFlag.ItemIsUserCheckable) is True
+
+    # Toggle drawing and movement via Guide column
+    model.setData(d_guide_idx, Qt.CheckState.Unchecked, Qt.ItemDataRole.CheckStateRole)
+    assert ctx.get_item_visible(entity_id="barrel_1", pane="guide") is False
+    model.setData(mov_guide_idx, Qt.CheckState.Checked, Qt.ItemDataRole.CheckStateRole)
+    assert ctx.get_item_visible(entity_id="barrel_1", pane="guide") is True
+
+    # 5. Navigation items: only Guide column checkable
+    wb_game_idx = model.find_index_by_id(item_id="walkbox", column=SceneTreeModel.COL_GAME)
+    wb_guide_idx = model.find_index_by_id(item_id="walkbox", column=SceneTreeModel.COL_GUIDE)
+    assert bool(model.flags(wb_game_idx) & Qt.ItemFlag.ItemIsUserCheckable) is False
+    assert bool(model.flags(wb_guide_idx) & Qt.ItemFlag.ItemIsUserCheckable) is True
+    model.setData(wb_guide_idx, Qt.CheckState.Unchecked, Qt.ItemDataRole.CheckStateRole)
+    assert ctx.get_item_visible(entity_id="walkbox", pane="guide") is False
+
+    # 6. Signals triggering granular model refresh
+    ctx.set_layer_visible(layer="background", visible=True)
+    ctx.set_entity_visible(entity_id="barrel_1", visible=False)
+    # Check dimming on label column
+    d_label_idx = model.find_index_by_id(item_id="barrel_1", column=SceneTreeModel.COL_LABEL)
+    assert model.data(d_label_idx, Qt.ItemDataRole.ForegroundRole) is not None
+
+    # 7. Header titles
+    assert model.headerData(SceneTreeModel.COL_LABEL, Qt.Orientation.Horizontal) == "Scene Hierarchy"
+    assert model.headerData(SceneTreeModel.COL_GAME, Qt.Orientation.Horizontal) == "Game"
+    assert model.headerData(SceneTreeModel.COL_GUIDE, Qt.Orientation.Horizontal) == "Guide"
+    assert model.headerData(0, Qt.Orientation.Vertical) is None
 
 
 def test_scene_tree_view_sync_and_deselection(qapp: object) -> None:

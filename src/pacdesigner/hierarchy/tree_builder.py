@@ -91,11 +91,7 @@ class TreeBuilder:
         # Audio / Ambiance
         audio_name = "(None)"
         if scene.audio and scene.audio.music:
-            audio_name = (
-                scene.audio.music
-                if isinstance(scene.audio.music, str)
-                else getattr(scene.audio.music, "file", "(None)")
-            )
+            audio_name = scene.audio.music if isinstance(scene.audio.music, str) else scene.audio.music.file
         env_node.add_child(
             child=TreeNode(
                 title=f"Audio: {audio_name}",
@@ -273,25 +269,14 @@ class TreeBuilder:
             )
 
         # 5. Perspective scaling
-        perspective = getattr(drawing, "perspective_scaling", None)
-        if perspective is not None:
+        from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
+
+        if isinstance(drawing, MovingImageDrawingModel) and drawing.perspective_scaling is not None:
             parent.add_child(
                 child=TreeNode(
                     title="Perspective Scaling",
                     item_id=f"{drawing_id}:perspective",
                     category="drawings",
                     component_type="perspective",
-                )
-            )
-
-        # 6. Positional Audio
-        audio = getattr(drawing, "audio", None)
-        if audio is not None:
-            parent.add_child(
-                child=TreeNode(
-                    title="Audio Emitter",
-                    item_id=f"{drawing_id}:audio",
-                    category="drawings",
-                    component_type="audio",
                 )
             )

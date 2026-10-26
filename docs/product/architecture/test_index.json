@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-25T13:02:08.067946+00:00",
+  "generated_at": "2026-10-26T18:20:18.091644+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1176,18 +1176,17 @@
       ]
     },
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
-      "summary": "Unit tests for SceneTreeModel and SceneTreeView.",
+      "summary": "",
       "category": "unit",
-      "hash": "sha256:80df53a306af24353a8863bcca53a433f44a565888c2d0c0e287bbe76d28b4d3",
+      "hash": "sha256:bbf000dacffb7ca6515b113cf6ddb7d063fb31e0c3521e3571b9dc07ac736d2d",
       "compliance_rules": [],
       "test_cases": [
-        "test_scene_tree_model_drawings",
-        "test_scene_tree_model_entity_checkboxes_and_dimmed_styling",
-        "test_scene_tree_model_granular_hotspot_update",
-        "test_scene_tree_model_layer_visibility",
+        "test_scene_tree_model_drawings_composite_nodes",
+        "test_scene_tree_model_dual_column_visibility_toggles",
+        "test_scene_tree_model_entity_bound_hotspot",
+        "test_scene_tree_model_granular_updates",
         "test_scene_tree_model_structure",
-        "test_scene_tree_view_empty_click_deselection",
-        "test_scene_tree_view_sync"
+        "test_scene_tree_view_sync_and_deselection"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/movement/test_registry.py": {
@@ -1284,7 +1283,7 @@
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
       "summary": "Tests for DocumentContext state management and native Qt Signals.",
       "category": "unit",
-      "hash": "sha256:830a5d02d4aa4adf1925170c6cc7bb84a62d3389e77e02f4e822e9da2bb20b77",
+      "hash": "sha256:34f3359f4705077d1707cd23013ab9f39fb5532ff5795519fdfab33f010b3d8b",
       "compliance_rules": [],
       "test_cases": [
         "test_document_context_guide_lines_and_entity_visibility",
