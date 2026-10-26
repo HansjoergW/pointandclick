@@ -2,7 +2,7 @@
 id: TASK-217
 title: Restructure Scene Hierarchy Tree to 3-Pillar Taxonomy with Dual-Column Visibility Toggles
 type: task
-status: in_progress
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Restructure SceneTreeModel and SceneTreeView in pacdesigner to follow the 3-pillar taxonomy (Environment, Player & Navigation, Drawings with composite component nodes) and implement dual-column GamePane/GuidePane visibility toggles."
 tags: [task, feature, designer, hierarchy, tree_view, visibility, components, drawings]
@@ -11,7 +11,7 @@ tags: [task, feature, designer, hierarchy, tree_view, visibility, components, dr
 # TASK-217: Restructure Scene Hierarchy Tree to 3-Pillar Taxonomy with Dual-Column Visibility Toggles
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [DSN-HIERARCHY.md](../../../product/specs/dsn/DSN-HIERARCHY.md) (`F-DSN-HIERARCHY-001`, `F-DSN-HIERARCHY-002`, `F-DSN-HIERARCHY-003`)
@@ -19,12 +19,12 @@ tags: [task, feature, designer, hierarchy, tree_view, visibility, components, dr
   - Active Guidelines: [doc/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `8438dc37-7711-4412-845c-fb296a5d0253`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `8438dc37-7711-4412-845c-fb296a5d0253`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
     - Preparation Logs: [TASK-217-preparation-logs.zip](../archive/TASK-217-preparation-logs.zip)
-    - Implementation Logs: [TASK-217-logs.zip](../archive/TASK-217-logs.zip) (Created during implementation archiving)
+    - Implementation Logs: [TASK-217-logs.zip](./TASK-217-logs.zip) (Created during implementation archiving)
     - Retrospective Logs: [TASK-217-retro-logs.zip](../archive/TASK-217-retro-logs.zip) (Optional)
 
 ## Mandatory Task Guardrails (Non-Negotiable)
@@ -201,21 +201,34 @@ Restructure `SceneTreeModel` and `SceneTreeView` in `pacdesigner/hierarchy/` to 
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** None
-- **Tool Distribution:** None
-- **Code Churn:** None
+- **User Turns / Agent Steps:** 31 user turns / 169 agent steps
+- **Phases (Tools & Turns):** Prep: 126 tools (28 user turns) | Impl: 11 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 11 calls (before first code edit) | Prep Orient: 126 calls
+- **Total Tool Invocations:** 137
+- **Top Tools:** `run_command`: 56 (40.9%), `view_file`: 52 (38.0%), `replace_file_content`: 17 (12.4%), `list_dir`: 8 (5.8%), `write_to_file`: 4 (2.9%)
+- **Code Churn:** +422 / -247 lines (Net: +175, Total: 669 across 4 files)
+- **Read-to-Write Ratio:** 3.30 | **AST-to-View Ratio:** 0.21 | **Targeted Inspection Ratio:** 0.21
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots (>=4 views):**
+  - `DSN-HIERARCHY.md` (10 views): `c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-HIERARCHY.md`
+  - `TASK-217-restructure-scene-hierarchy-tree-and-visibility-toggles.md` (8 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-217-restructure-scene-hierarchy-tree-and-visibility-toggles.md`
+  - `room_street.yaml` (6 views): `c:/ieu/projects/pointAndClick/demo_game/assets/data/scenes/room_street.yaml`
+  - `SPEC-SESSION-008-designer-tree-and-inspector-architecture.md` (6 views): `c:/ieu/projects/pointAndClick/docs/engineering/specs/active/SPEC-SESSION-008-designer-tree-and-inspector-architecture.md`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Frequent file inspection (10x on 'DSN-HIERARCHY.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (8x on 'TASK-217-restructure-scene-hierarchy-tree-and-visibility-toggles.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'room_street.yaml'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'SPEC-SESSION-008-designer-tree-and-inspector-architecture.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file re-editing detected (3 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (52 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Commit Granularity per Work Package:** Always strictly commit each WP atomically upon completion instead of grouping tightly-coupled WPs (WP1 & WP2) together, preserving user-expected branch history.
+- **Coverage Cache Invalidation:** When adding unit tests for new modules, refresh `build/coverage.json` via targeted pytest run before running full compliance checks to prevent stale coverage failure.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip conversation log folder to `TASK-217-logs.zip`.
