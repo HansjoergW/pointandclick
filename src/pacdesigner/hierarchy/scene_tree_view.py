@@ -1,17 +1,15 @@
-"""SceneTreeView presenting scene hierarchy and synchronizing selection with DocumentContext."""
-
-from typing import override
+"""Tree view displaying scene component hierarchy with dual-column visibility toggles and selection sync."""
 
 from PySide6.QtCore import QItemSelection, QModelIndex, Qt
 from PySide6.QtGui import QMouseEvent
-from PySide6.QtWidgets import QAbstractItemView, QTreeView, QWidget
+from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTreeView, QWidget
 
 from pacdesigner.hierarchy.scene_tree_model import SceneTreeModel
 from pacdesigner.state.document_context import DocumentContext
 
 
 class SceneTreeView(QTreeView):
-    """Tree view displaying scene component hierarchy with selection sync."""
+    """Tree view displaying scene component hierarchy with selection sync and visibility toggles."""
 
     def __init__(self, *, context: DocumentContext, parent: QWidget | None = None) -> None:
         """Initialize SceneTreeView.
@@ -28,10 +26,16 @@ class SceneTreeView(QTreeView):
         self._is_syncing = False
 
         self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        self.setHeaderHidden(True)
+        self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.setHeaderHidden(False)
         self.expandAll()
 
-        self._is_syncing: bool = False
+        # Configure columns: Label stretches, Game and Guide fixed/compact
+        header = self.header()
+        if header is not None:
+            header.setSectionResizeMode(SceneTreeModel.COL_LABEL, QHeaderView.ResizeMode.Stretch)
+            header.setSectionResizeMode(SceneTreeModel.COL_GAME, QHeaderView.ResizeMode.ResizeToContents)
+            header.setSectionResizeMode(SceneTreeModel.COL_GUIDE, QHeaderView.ResizeMode.ResizeToContents)
 
         # Connect model reset to keep tree expanded
         self._model.modelReset.connect(self.expandAll)
@@ -41,43 +45,53 @@ class SceneTreeView(QTreeView):
         self._sync_view_selection(item_id=self._context.selected_item_id)
 
     def _sync_view_selection(self, *, item_id: str | None) -> None:
-        """Update tree selection from external context change."""
+        """Update tree view selection from document context."""
+        if self._is_syncing:
+            return
         self._is_syncing = True
         try:
-            idx = self._model.find_index_by_id(item_id=item_id)
-            if idx.isValid():
-                self.setCurrentIndex(idx)
-            else:
+            if item_id is None:
                 self.clearSelection()
                 self.setCurrentIndex(QModelIndex())
+            else:
+                idx = self._model.find_index_by_id(item_id=item_id)
+                if idx.isValid():
+                    self.setCurrentIndex(idx)
         finally:
             self._is_syncing = False
 
-    @override
-    def selectionChanged(self, selected: QItemSelection, deselected: QItemSelection) -> None:
-        """Handle tree selection change and update context."""
+    def selectionChanged(
+        self,
+        selected: QItemSelection,
+        deselected: QItemSelection,
+    ) -> None:
+        """Propagate tree selection change to DocumentContext."""
         super().selectionChanged(selected, deselected)
         if self._is_syncing:
             return
 
-        indexes: list[QModelIndex] = self.selectedIndexes()
+        indexes = selected.indexes()
         if not indexes:
-            self._context.set_selection(item_id=None)
             return
 
-        item_id = self._model.data(indexes[0], role=Qt.ItemDataRole.UserRole)
-        if isinstance(item_id, str):
-            self._context.set_selection(item_id=item_id)
-        else:
-            self._context.set_selection(item_id=None)
+        idx = indexes[0]
+        item_id: str | None = self._model.data(idx, Qt.ItemDataRole.UserRole)
+        # Avoid selecting top-level category containers
+        if item_id in SceneTreeModel.NON_CHECKABLE_CATEGORIES:
+            return
 
-    @override
+        self._is_syncing = True
+        try:
+            self._context.set_selection(item_id=item_id)
+        finally:
+            self._is_syncing = False
+
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        """Handle mouse press and clear selection when clicking on empty viewport space."""
+        """Clear selection when clicking on empty viewport area."""
         pos = event.position().toPoint()
-        idx = self.indexAt(pos)
-        if not idx.isValid():
+        index = self.indexAt(pos)
+        if not index.isValid():
+            self._context.set_selection(item_id=None)
             self.clearSelection()
             self.setCurrentIndex(QModelIndex())
-            self._context.set_selection(item_id=None)
         super().mousePressEvent(event)
