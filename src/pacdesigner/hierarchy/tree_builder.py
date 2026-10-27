@@ -2,8 +2,11 @@
 
 from pacdesigner.hierarchy.tree_node import TreeNode
 from pacframework.core.interactions.models import HotspotModel
+from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.models import SceneModel
+from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
 
 class TreeBuilder:
@@ -70,31 +73,26 @@ class TreeBuilder:
         )
         parent.add_child(child=env_node)
 
-        bg_name = scene.scenery.background_image or "(None)"
         env_node.add_child(
             child=TreeNode(
-                title=f"Background: {bg_name}",
+                title="Background",
                 item_id="background",
                 category="environment",
             )
         )
 
-        fg_name = scene.scenery.foreground_image or "(None)"
         env_node.add_child(
             child=TreeNode(
-                title=f"Foreground: {fg_name}",
+                title="Foreground",
                 item_id="foreground",
                 category="environment",
             )
         )
 
         # Audio / Ambiance
-        audio_name = "(None)"
-        if scene.audio and scene.audio.music:
-            audio_name = scene.audio.music if isinstance(scene.audio.music, str) else scene.audio.music.file
         env_node.add_child(
             child=TreeNode(
-                title=f"Audio: {audio_name}",
+                title="Audio",
                 item_id="audio",
                 category="environment",
             )
@@ -102,14 +100,14 @@ class TreeBuilder:
 
         # Scenery Hotspots
         hs_group = TreeNode(
-            title=f"Scenery Hotspots ({len(scenery_hotspots)})",
+            title="Scenery Hotspots",
             item_id="scenery_hotspots",
             category="environment",
         )
         for hs in scenery_hotspots:
             hs_group.add_child(
                 child=TreeNode(
-                    title=f"{hs.id}: {hs.name or '(No Name)'}",
+                    title=hs.id,
                     item_id=f"hotspot:{hs.id}",
                     category="environment",
                 )
@@ -131,10 +129,8 @@ class TreeBuilder:
         parent.add_child(child=nav_node)
 
         # Player composite node
-        sp = scene.player.start_point
-        sp_text = f"[{sp.x}, {sp.y}]" if sp else "[None]"
         player_node = TreeNode(
-            title=f"Player (Start {sp_text})",
+            title="Player",
             item_id="player",
             category="player_navigation",
         )
@@ -152,15 +148,14 @@ class TreeBuilder:
         # Entrances
         entrances = scene.player.entrances or {}
         entrances_group = TreeNode(
-            title=f"Entrances ({len(entrances)})",
+            title="Entrances",
             item_id="entrances",
             category="player_navigation",
         )
-        for ent_id, ent in entrances.items():
-            ep = ent.position
+        for ent_id in entrances:
             entrances_group.add_child(
                 child=TreeNode(
-                    title=f"Entrance: {ent_id} [{ep.x}, {ep.y}]",
+                    title=ent_id,
                     item_id=f"entrance_{ent_id}",
                     category="player_navigation",
                 )
@@ -168,10 +163,9 @@ class TreeBuilder:
         nav_node.add_child(child=entrances_group)
 
         # Walkbox
-        wb_vertices_cnt = len(scene.player.walkbox.vertices)
         nav_node.add_child(
             child=TreeNode(
-                title=f"Walkbox ({wb_vertices_cnt} vertices)",
+                title="Walkbox",
                 item_id="walkbox",
                 category="player_navigation",
             )
@@ -196,7 +190,7 @@ class TreeBuilder:
         """Construct Drawings group with composite drawing parent nodes and component sub-nodes."""
         drawings = scene.scenery.drawings or []
         drawings_node = TreeNode(
-            title=f"Drawings ({len(drawings)})",
+            title="Drawings",
             item_id="drawings",
             category="drawings",
         )
@@ -205,7 +199,7 @@ class TreeBuilder:
         for d in drawings:
             d_id = d.id or "Drawing"
             entity_node = TreeNode(
-                title=f"Drawing: {d_id}",
+                title=d_id,
                 item_id=d_id,
                 category="drawings",
             )
@@ -236,21 +230,29 @@ class TreeBuilder:
             )
         )
 
-        # 2. Movement (always present)
-        parent.add_child(
-            child=TreeNode(
-                title="Movement",
-                item_id=f"{drawing_id}:movement",
-                category="drawings",
-                component_type="movement",
+        # 2. Movement (only present if dynamic movement is configured)
+        if isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            mv = drawing.movement
+            is_stationary = isinstance(mv, StationaryMovementConfig) or (
+                isinstance(mv, dict) and mv.get("type") == "stationary"
             )
-        )
+            if mv is not None and not is_stationary:
+                parent.add_child(
+                    child=TreeNode(
+                        title="Movement",
+                        item_id=f"{drawing_id}:movement",
+                        category="drawings",
+                        component_type="movement",
+                    )
+                )
 
         # 3. Embedded / Bound Hotspot
+        single_hotspot = len(bound_hotspots) == 1
         for hs in bound_hotspots:
+            hs_title = "Hotspot" if single_hotspot else f"Hotspot ({hs.id})"
             parent.add_child(
                 child=TreeNode(
-                    title=f"Hotspot: {hs.id}",
+                    title=hs_title,
                     item_id=f"hotspot:{hs.id}",
                     category="drawings",
                     component_type="hotspot",
@@ -261,7 +263,7 @@ class TreeBuilder:
         if drawing.blocks_movement:
             parent.add_child(
                 child=TreeNode(
-                    title=f"Obstacle (w={drawing.obstacle_width or 'auto'}, d={drawing.obstacle_depth_y})",
+                    title="Obstacle",
                     item_id=f"{drawing_id}:obstacle",
                     category="drawings",
                     component_type="obstacle",
@@ -269,9 +271,10 @@ class TreeBuilder:
             )
 
         # 5. Perspective scaling
-        from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
-
-        if isinstance(drawing, MovingImageDrawingModel) and drawing.perspective_scaling is not None:
+        if (
+            isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel))
+            and drawing.perspective_scaling is not None
+        ):
             parent.add_child(
                 child=TreeNode(
                     title="Perspective Scaling",

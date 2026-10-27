@@ -30,12 +30,14 @@ class SceneTreeView(QTreeView):
         self.setHeaderHidden(False)
         self.expandAll()
 
-        # Configure columns: Label stretches, Game and Guide fixed/compact
+        # Configure columns: Label stretches, Game and Guide fixed minimal width
         header = self.header()
         if header is not None:
+            header.setStretchLastSection(False)
             header.setSectionResizeMode(SceneTreeModel.COL_LABEL, QHeaderView.ResizeMode.Stretch)
-            header.setSectionResizeMode(SceneTreeModel.COL_GAME, QHeaderView.ResizeMode.ResizeToContents)
-            header.setSectionResizeMode(SceneTreeModel.COL_GUIDE, QHeaderView.ResizeMode.ResizeToContents)
+            for col in (SceneTreeModel.COL_GAME, SceneTreeModel.COL_GUIDE):
+                header.setSectionResizeMode(col, QHeaderView.ResizeMode.Fixed)
+                header.resizeSection(col, 50)
 
         # Connect model reset to keep tree expanded
         self._model.modelReset.connect(self.expandAll)

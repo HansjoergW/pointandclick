@@ -4,13 +4,15 @@ from PySide6.QtCore import Qt
 from pacdesigner.hierarchy.scene_tree_model import SceneTreeModel
 from pacdesigner.hierarchy.scene_tree_view import SceneTreeView
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.interactions.models import HotspotModel
+from pacframework.core.interactions.models import EntranceModel, HotspotModel
+from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.navigation.geometry import Point
+from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
-@pytest.mark.feature("F-DSN-HIERARCHY-002")
-@pytest.mark.constraint("F-DSN-HIERARCHY-002-C-001")
+@pytest.mark.feature("F-DSN-HIERARCHY-002", hash="46129")
+@pytest.mark.constraint("F-DSN-HIERARCHY-002-C-001", hash="bf813")
 def test_scene_tree_model_granular_updates(qapp: object) -> None:
     """Verify granular updates emit dataChanged without full model reset (F-DSN-HIERARCHY-002)."""
     ctx = DocumentContext()
@@ -53,9 +55,12 @@ def test_scene_tree_model_granular_updates(qapp: object) -> None:
     assert ctx.get_entity_visible(entity_id="hs_clock") is True
 
 
+@pytest.mark.constraint("F-DSN-HIERARCHY-001-C-008", hash="8ecdb")
+@pytest.mark.constraint("F-DSN-HIERARCHY-001-C-009", hash="dcb67")
 def test_scene_tree_model_structure(qapp: object) -> None:
-    """Verify hierarchy model exposes scene components according to 3-pillar taxonomy."""
+    """Verify hierarchy model exposes scene components according to 3-pillar taxonomy with clean labels."""
     ctx = DocumentContext()
+    ctx.scene.player.entrances = {"door_tavern": EntranceModel(position=Point(x=10, y=20))}
     ctx.scene.hotspots.append(
         HotspotModel(
             id="hs_bench",
@@ -76,20 +81,42 @@ def test_scene_tree_model_structure(qapp: object) -> None:
     env_idx = model.index(0, 0, root_idx)
     assert model.data(env_idx, Qt.ItemDataRole.DisplayRole) == "Environment"
 
-    nav_idx = model.index(1, 0, root_idx)
-    assert model.data(nav_idx, Qt.ItemDataRole.DisplayRole) == "Player & Navigation"
+    # Check clean Environment children labels
+    bg_idx = model.find_index_by_id(item_id="background")
+    assert model.data(bg_idx, Qt.ItemDataRole.DisplayRole) == "Background"
+    fg_idx = model.find_index_by_id(item_id="foreground")
+    assert model.data(fg_idx, Qt.ItemDataRole.DisplayRole) == "Foreground"
+    audio_idx = model.find_index_by_id(item_id="audio")
+    assert model.data(audio_idx, Qt.ItemDataRole.DisplayRole) == "Audio"
+    hs_group_idx = model.find_index_by_id(item_id="scenery_hotspots")
+    assert model.data(hs_group_idx, Qt.ItemDataRole.DisplayRole) == "Scenery Hotspots"
 
-    drawings_idx = model.index(2, 0, root_idx)
-    assert "Drawings" in str(model.data(drawings_idx, Qt.ItemDataRole.DisplayRole))
-
-    # Find scenery hotspot index under Environment
+    # Find scenery hotspot index under Environment: clean ID title
     hs_idx = model.find_index_by_id(item_id="hotspot:hs_bench")
     assert hs_idx.isValid()
+    assert model.data(hs_idx, Qt.ItemDataRole.DisplayRole) == "hs_bench"
     assert model.data(hs_idx, Qt.ItemDataRole.UserRole) == "hotspot:hs_bench"
 
+    # Player & Navigation clean titles
+    nav_idx = model.index(1, 0, root_idx)
+    assert model.data(nav_idx, Qt.ItemDataRole.DisplayRole) == "Player & Navigation"
+    player_idx = model.find_index_by_id(item_id="player")
+    assert model.data(player_idx, Qt.ItemDataRole.DisplayRole) == "Player"
+    entrances_idx = model.find_index_by_id(item_id="entrances")
+    assert model.data(entrances_idx, Qt.ItemDataRole.DisplayRole) == "Entrances"
+    ent_door_idx = model.find_index_by_id(item_id="entrance_door_tavern")
+    assert model.data(ent_door_idx, Qt.ItemDataRole.DisplayRole) == "door_tavern"
+    walkbox_idx = model.find_index_by_id(item_id="walkbox")
+    assert model.data(walkbox_idx, Qt.ItemDataRole.DisplayRole) == "Walkbox"
 
+    # Drawings clean title
+    drawings_idx = model.index(2, 0, root_idx)
+    assert model.data(drawings_idx, Qt.ItemDataRole.DisplayRole) == "Drawings"
+
+
+@pytest.mark.constraint("F-DSN-HIERARCHY-001-C-006", hash="145ec")
 def test_scene_tree_model_drawings_composite_nodes(qapp: object) -> None:
-    """Verify drawings are listed with composite component nodes (Visual, Movement, Obstacle)."""
+    """Verify drawings are listed with clean ID and conditional component nodes."""
     ctx = DocumentContext()
     ctx.scene.scenery.drawings.append(
         StaticImageDrawingModel(
@@ -98,26 +125,39 @@ def test_scene_tree_model_drawings_composite_nodes(qapp: object) -> None:
             blocks_movement=True,
         )
     )
+    ctx.scene.scenery.drawings.append(
+        MovingImageDrawingModel(
+            id="cat_1",
+            image="objects/cat.png",
+            movement=PatrolMovementConfig(type="patrol", waypoints=[Point(x=0, y=0), Point(x=50, y=0)]),
+        )
+    )
     model = SceneTreeModel(context=ctx)
 
+    # 1. Static drawing: lantern_1 has Visual and Obstacle, but NO Movement node
     drawing_idx = model.find_index_by_id(item_id="lantern_1")
     assert drawing_idx.isValid()
-    assert model.data(drawing_idx, Qt.ItemDataRole.DisplayRole) == "Drawing: lantern_1"
+    assert model.data(drawing_idx, Qt.ItemDataRole.DisplayRole) == "lantern_1"
     assert model.data(drawing_idx, Qt.ItemDataRole.UserRole) == "lantern_1"
+    assert model.rowCount(drawing_idx) == 2  # Visual, Obstacle (no Movement)
 
-    # Verify component sub-nodes under drawing
-    assert model.rowCount(drawing_idx) >= 3  # Visual, Movement, Obstacle
     visual_idx = model.find_index_by_id(item_id="lantern_1:visual")
     assert visual_idx.isValid()
     assert model.data(visual_idx, Qt.ItemDataRole.DisplayRole) == "Visual"
 
     movement_idx = model.find_index_by_id(item_id="lantern_1:movement")
-    assert movement_idx.isValid()
-    assert model.data(movement_idx, Qt.ItemDataRole.DisplayRole) == "Movement"
+    assert movement_idx.isValid() is False
 
     obstacle_idx = model.find_index_by_id(item_id="lantern_1:obstacle")
     assert obstacle_idx.isValid()
-    assert "Obstacle" in str(model.data(obstacle_idx, Qt.ItemDataRole.DisplayRole))
+    assert model.data(obstacle_idx, Qt.ItemDataRole.DisplayRole) == "Obstacle"
+
+    # 2. Dynamic moving drawing: cat_1 has Visual and Movement
+    cat_idx = model.find_index_by_id(item_id="cat_1")
+    assert cat_idx.isValid()
+    assert model.data(cat_idx, Qt.ItemDataRole.DisplayRole) == "cat_1"
+    assert model.find_index_by_id(item_id="cat_1:visual").isValid() is True
+    assert model.find_index_by_id(item_id="cat_1:movement").isValid() is True
 
 
 def test_scene_tree_model_entity_bound_hotspot(qapp: object) -> None:
@@ -151,9 +191,10 @@ def test_scene_tree_model_dual_column_visibility_toggles(qapp: object) -> None:
     """Verify dual-column Game and Guide toggles on background, drawings, and components."""
     ctx = DocumentContext()
     ctx.scene.scenery.drawings.append(
-        StaticImageDrawingModel(
+        MovingImageDrawingModel(
             id="barrel_1",
             image="objects/barrel.png",
+            movement=PatrolMovementConfig(type="patrol", waypoints=[Point(x=10, y=10), Point(x=50, y=10)]),
         )
     )
     model = SceneTreeModel(context=ctx)
@@ -215,13 +256,23 @@ def test_scene_tree_model_dual_column_visibility_toggles(qapp: object) -> None:
     assert model.headerData(0, Qt.Orientation.Vertical) is None
 
 
+@pytest.mark.constraint("F-DSN-HIERARCHY-003-C-008", hash="8b171")
 def test_scene_tree_view_sync_and_deselection(qapp: object) -> None:
     """Verify SceneTreeView syncs selection with DocumentContext and clears on empty click."""
     from PySide6.QtCore import QPointF
     from PySide6.QtGui import QMouseEvent
+    from PySide6.QtWidgets import QHeaderView
 
     ctx = DocumentContext()
     view = SceneTreeView(context=ctx)
+
+    header = view.header()
+    assert header is not None
+    assert header.sectionResizeMode(SceneTreeModel.COL_LABEL) == QHeaderView.ResizeMode.Stretch
+    assert header.sectionResizeMode(SceneTreeModel.COL_GAME) == QHeaderView.ResizeMode.Fixed
+    assert header.sectionResizeMode(SceneTreeModel.COL_GUIDE) == QHeaderView.ResizeMode.Fixed
+    assert header.sectionSize(SceneTreeModel.COL_GAME) == 50
+    assert header.sectionSize(SceneTreeModel.COL_GUIDE) == 50
 
     ctx.set_selection(item_id="walkbox")
     assert view.currentIndex().isValid()
