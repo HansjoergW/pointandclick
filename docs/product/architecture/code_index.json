@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-27T16:14:09.359862+00:00",
+  "generated_at": "2026-10-27T18:12:04.745643+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -87,7 +87,7 @@
     "src/pacframework/cli/commands/schema.py": {
       "summary": "",
       "layer": "cli",
-      "hash": "sha256:570ec8babfd6ff525cdba2ba0896394f7b33e47395da373c30fed1618ad47741",
+      "hash": "sha256:018d29ca392cdd6e7abb8db5ca864dd71144400fc12e06aadb47221fa2b2f000",
       "symbols": [
         "SCHEMA_REGISTRY",
         "export_cmd",
@@ -97,7 +97,7 @@
     "src/pacframework/cli/commands/sprite.py": {
       "summary": "CLI command group for sprite management and LPC generation.",
       "layer": "cli",
-      "hash": "sha256:230b1244b7737d84a6ceca85104c1f3f60ac890e0dabce9580365a1f9833b89a",
+      "hash": "sha256:a286b3912a00de0465c2eaed3371b4662ed1900b7942c57d3ca20458290cfcc3",
       "symbols": [
         "build_cmd",
         "generate_lpc_manifest_dict",
@@ -639,7 +639,7 @@
     "src/pacframework/core/navigation/geometry.py": {
       "summary": "Geometry classes for point and polygon operations.",
       "layer": "core",
-      "hash": "sha256:9097087e2ee5b0acca535de7328c2dc0f5c3665ca291a2b6bfaca9dd026617ea",
+      "hash": "sha256:a3de5641ec9ed6423b95d77b21922617181b1a37e703c37ced9773b7a27c8606",
       "symbols": [
         "BoundingBox",
         "Dimension",
@@ -1735,7 +1735,7 @@
     "src/pacdesigner/canvas/tools/hotspot_creation_tool.py": {
       "summary": "HotspotCreationTool for drawing new hotspot polygons directly on the canvas.",
       "layer": "designer.canvas",
-      "hash": "sha256:2736148127a1e362ba0fcd0becacde9755884a4f5c3a822dcde33762955d76cc",
+      "hash": "sha256:2c2be13380a6360d2e05103776d09e0bf1a9b8241f9b0a658f14739bfda82146",
       "symbols": [
         "HotspotCreationTool"
       ]
@@ -1743,7 +1743,7 @@
     "src/pacdesigner/canvas/tools/select_tool.py": {
       "summary": "SelectTool providing standard selection, vertex dragging, and deletion.",
       "layer": "designer.canvas",
-      "hash": "sha256:6c3e4d8628a8e713813f403d8e532f4d1765158c50ec5959e3f14263af5aab5c",
+      "hash": "sha256:975a607039b4ab892a61f5c0fe807a4cbfc1470f590acc086a7da191065db1b3",
       "symbols": [
         "SelectTool"
       ]
@@ -1759,7 +1759,7 @@
     "src/pacdesigner/canvas/tools/vertex_tool.py": {
       "summary": "AddVertexTool allowing inserting vertices on walkbox and hotspot polygon edges.",
       "layer": "designer.canvas",
-      "hash": "sha256:dbfbd300a01f687cf40818e4d73bcee2b3da687019b1f1d8dbf96868069ed555",
+      "hash": "sha256:2e841afccefa9347e0e28d66dcd3068e749a06569049f2ea661914643daaaa6b",
       "symbols": [
         "AddVertexTool"
       ]
@@ -2036,7 +2036,7 @@
     "src/pacdesigner/commands/movement_commands.py": {
       "summary": "Commands for modifying drawing entity movement trajectories.",
       "layer": "designer.commands",
-      "hash": "sha256:60ce9027a4b0d56ecd09d1f1e47550416bc1053c4145c7ce8ca3d520857fc9a6",
+      "hash": "sha256:86d10dbe9f2a0950e2b4978518392abf2bfc2c0fa88712ab5eb3d46b86d3d36f",
       "symbols": [
         "ModifyEllipseGeometryCommand",
         "ModifyPatrolWaypointsCommand",
@@ -2164,7 +2164,7 @@
     "src/pacdesigner/inspector/polygon_adapters.py": {
       "summary": "Adapters for adapting DocumentContext scene entities to PolygonAdapterProtocol.",
       "layer": "designer.inspector",
-      "hash": "sha256:4d99eaae68ffaead6a8c828e7575685deb757cc8e10a9c856daeb0b288f46228",
+      "hash": "sha256:3eaaa240c7bfa18d39db68aa41778f37b7408760ed0e2bb8de111ea1a2886b28",
       "symbols": [
         "HotspotPolygonAdapter",
         "PolygonAdapterProtocol",
