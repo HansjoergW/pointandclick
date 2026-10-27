@@ -1,20 +1,23 @@
 ---
 id: TASK-211
-title: enforce-view-file-interception-hook-and-ast-tooling-discipline
+title: enhance-anti-loop-hook-with-inspect-ast-advisories
 type: task
-status: planned
+status: under_review
 task_type: HARNESS_OPTIMIZATION
-description: "Task TASK-211: Implement Antigravity hook / guard to block large raw view_file reads on src/ and tests/ in favor of inspect-ast."
+description: "Task TASK-211: Enhance existing loop_detector.py with non-blocking inspect-ast advisories and broad-read warnings."
 tags: [task, harness_optimization, antigravity, hooks, inspect_ast, efficiency]
 ---
 
-# TASK-211: Enforce view_file Interception Hook and AST Tooling Discipline
+# TASK-211: Enhance Anti-Loop Hook with inspect-ast Advisories and Broad-Read Warnings
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** UNDER_REVIEW
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
+  - Existing Hook: [.agents/hooks.json](../../../.agents/hooks.json)
+  - Existing Script: [scripts/loop_detector.py](../../../scripts/loop_detector.py)
+  - Existing Tests: [tests/scripts/test_loop_detector.py](../../../tests/scripts/test_loop_detector.py)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `162f74cb-0baf-492d-85c2-aeed51540dd8`
   - **Implementation Conversation ID:** None
@@ -40,51 +43,53 @@ tags: [task, harness_optimization, antigravity, hooks, inspect_ast, efficiency]
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Historical analysis across recent tasks (TASK-198 through TASK-208, >1,200 `view_file` calls) reveals that true unbounded file dumps on Python files account for only ~2% of inspections (the agent already specifies line ranges ~98% of the time). The primary source of token consumption and orientation friction is **repetitive slice thrashing**: agents paginate through the same large Python file 10 to 20 times in small ~40-line chunks to locate logic or inspect functions, instead of using AST tools. This task provisions an Antigravity pre-tool hook and validator script that blocks both lazy unconstrained/broad reads (>100 lines) AND detects/intercepts **repeated exploratory paging loops** on the same file, while preserving pinpoint reads (<=80 lines) directly leading to code modifications.
+The repository already possesses an active PreToolUse hook (`.agents/hooks.json` -> `scripts/loop_detector.py`, created in TASK-159) that stops runaway loops by issuing a hard `deny` when an exact `view_file` call is repeated 3 times, or when a file is viewed $\ge 6$ times without intervening code modifications. 
+
+However, before hitting the 6-call deny ceiling, agents frequently waste cycles paging through large Python files (>100 lines) or making multiple non-identical exploratory slices because they lack early guidance towards the new AST capabilities added in TASK-209 (`inspect_ast.py map`, `modules`, `body`, `impact`, `imports`). 
+
+Rather than creating a redundant second hook that risks state conflicts, this task **harmonizes and enhances `scripts/loop_detector.py`**:
+1. It introduces a non-blocking **Early Advisory Warning** on `allow` responses when broad reads (>100 lines) or repetitive reads ($\ge 3$ views on the same Python file) occur, proactively suggesting `inspect_ast.py` commands.
+2. It preserves the existing emergency `deny` guardrail for true runaway loops (6+ unedited calls), but makes the warning message actionable with TASK-209 commands.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] An Antigravity pre-tool hook is configured (in `.agents/hooks.json` or `.gemini/config/hooks.json`).
-- [ ] The hook intercepts calls to `view_file`:
-  - **Exemptions (Always Allowed):**
-    - Non-Python files (`.yaml`, `.json`, `.md`, `.txt`, `.toml`, etc.) are completely exempt.
-    - Small Python files ($\le 120$ LOC total length on disk) are exempt.
-    - Pinpoint edit preparation reads ($\le 80$ lines specified via `StartLine` and `EndLine`) are permitted when followed by modifications.
-  - **Interceptions (Blocked with Guidance):**
-    1. **Unbounded / Broad Reads:** Exploratory full-file reads (omitting `StartLine`/`EndLine` or requesting >100 lines) on Python files with $>120$ LOC are blocked.
-    2. **Repetitive Paging Loop Guard:** If an agent calls `view_file` on the same Python file $\ge 3$ consecutive times without an intervening code edit (`replace_file_content` or `write_to_file`), the hook blocks the 4th read with an anti-loop warning directing the agent to use:
-       - `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body <module> <func>` (to read whole function bodies cleanly)
-       - `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py symbol <name>` or `find <name>`
-       - Or proceed directly with the planned code modification.
-- [ ] A dedicated test suite verifies the hook against permitted pinpoint slices, rejected unbounded reads, and the repetitive paging loop guard.
-- [ ] Documented in `.agents/AGENTS.md` and `docs/engineering/guidelines/document/task_workflow_guideline.md`.
+- [ ] Existing `scripts/loop_detector.py` and `.agents/hooks.json` are enhanced (no second hook script or duplicate config).
+- [ ] **Broad-Read Advisory (Non-Blocking, Allow with Hint):**
+  - When an agent calls `view_file` on a Python file (`.py` under `src/` or `tests/`) where total LOC $>120$:
+  - If `StartLine` or `EndLine` is omitted, or `(EndLine - StartLine) > 100`:
+  - Hook permits the call (`{"decision": "allow", "systemMessage": ...}` or advisory notice) pointing to `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py map [pkg]` and `find <symbol>`.
+- [ ] **Early Anti-Paging Advisory (Non-Blocking, Allow with Hint):**
+  - When the recent window contains $\ge 3$ views of the same Python file without an edit (before reaching the hard limit of 6):
+  - Hook permits the call with an advisory notice pointing to `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body <module> <func>` or `impact <symbol>`.
+- [ ] **Updated Hard Deny Guidance:**
+  - When reaching $\ge 6$ file views (or 3 identical slices), the existing `deny` message explicitly mentions `inspect_ast.py` alternatives (`body`, `impact`, `modules`) instead of generic advice.
+- [ ] **Exemptions Preserved:**
+  - Non-Python files (`.md`, `.txt`, `.yaml`, `.json`, docs) remain completely exempt from file thrashing checks.
+  - Slices $\le 80$ lines remain completely silent.
+- [ ] **Test Suite Coverage:**
+  - Unit and contract tests in `tests/scripts/test_loop_detector.py` updated to verify advisory output on broad reads, early advisory at 3 views, and hard deny at 6 views.
+- [ ] Preflight static checks (`poetry run python run_qa.py --preflight`) pass cleanly.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-- **Guard Mechanism:**
-  - Evaluates tool call parameters (`AbsolutePath`, `StartLine`, `EndLine`).
-  - Maintains a lightweight in-session call cache (e.g. temporary state in scratch or session state):
-    - Resets consecutive count upon any edit tool invocation (`replace_file_content`, `write_to_file`).
-    - Increments count on consecutive `view_file` calls targeting the same file.
-  - Interception logic:
-    - If `AbsolutePath` ends in `.py` and targets `src/` or `tests/`:
-      - If total file LOC $>120$:
-        - If `StartLine` or `EndLine` is missing, or `(EndLine - StartLine) > 100`: reject (code 1).
-        - If consecutive inspections on the same file without edit $\ge 3$: reject (code 1) with anti-loop guidance.
-        - Otherwise allow (exit 0).
+- **Hook Integration & Architecture:**
+  - Directly edit `scripts/loop_detector.py`.
+  - Maintain the existing history persistence format (`.tool_history_<id>.json` in `build/`).
+  - PreToolUse contract:
+    - If `decision == "deny"`, return `{"decision": "deny", "reason": ...}`.
+    - If `decision == "allow"` and advisory triggered, return `{"decision": "allow", "systemMessage": advisory_text}` (or inject via standard hook response format).
 - **Target Files & Work Packages:**
-  - **WP1: Hook Script & Test Suite**
-    - Script: `.agents/hooks/intercept_view_file.py`
-    - Tests: `tests/functional/unit/skills/test_hook_intercept_view_file.py`
-    - Hook config: `.agents/hooks.json`
-    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
+  - **WP1: Enhance `scripts/loop_detector.py` & Update Tests**
+    - File: `scripts/loop_detector.py` (Current: 227 LOC, target: $\le 280$ LOC)
+    - File: `tests/scripts/test_loop_detector.py` (Current: 195 LOC, target: $\le 260$ LOC)
+    - Verification: `poetry run pytest tests/scripts/test_loop_detector.py`
   - **WP2: Documentation & Guidelines Alignment**
-    - Guidelines: `docs/engineering/guidelines/document/task_workflow_guideline.md`
-    - AGENTS rule: `.agents/AGENTS.md`
-    - Verification: Full QA run -> `git commit`
+    - File: `docs/engineering/guidelines/document/task_workflow_guideline.md`
+    - File: `.agents/AGENTS.md` (Update references in Section 5)
+    - Verification: Full QA run (`run_qa.py`)
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>200 LOC: Decompose upfront) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `.agents/hooks/intercept_view_file.py` | Script | 0 (New) | +80 | Keep (<200 LOC) |
-  | `tests/functional/unit/skills/test_hook_intercept_view_file.py` | Test | 0 (New) | +100 | Keep (<200 LOC) |
+  | `scripts/loop_detector.py` | Script | 227 | +40 | Module stays well under 300 LOC (limit 400 LOC) |
+  | `tests/scripts/test_loop_detector.py` | Test | 195 | +45 | Test stays well under 260 LOC (limit 400 LOC) |
 
 ---
 
@@ -105,7 +110,7 @@ Historical analysis across recent tasks (TASK-198 through TASK-208, >1,200 `view
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] Unit Tests: `poetry run pytest tests/functional/unit/skills/test_hook_intercept_view_file.py`
+- [ ] Unit Tests: `poetry run pytest tests/scripts/test_loop_detector.py`
 - [ ] Static Code Analysis: `poetry run python run_qa.py --preflight`
 
 ### 2. Compliance Check
