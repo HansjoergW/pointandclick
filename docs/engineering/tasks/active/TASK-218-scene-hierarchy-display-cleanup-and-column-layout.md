@@ -2,7 +2,7 @@
 id: TASK-218
 title: Scene Hierarchy Display Cleanup and Column Layout Fine-Tuning
 type: task
-status: in_progress
+status: validating
 task_type: FEATURE_IMPLEMENTATION
 description: "Fine-tune SceneTreeView column layout with fixed minimal widths for Game/Guide columns, remove noisy property details and redundant prefixes from tree node labels, and conditionally display drawing component sub-nodes only when defined."
 tags: [task, feature_implementation, designer, hierarchy, tree_view]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, hierarchy, tree_view]
 # TASK-218: Scene Hierarchy Display Cleanup and Column Layout Fine-Tuning
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [DSN-HIERARCHY.md](../../../product/specs/dsn/DSN-HIERARCHY.md) (`F-DSN-HIERARCHY-001-C-006`, `F-DSN-HIERARCHY-001-C-008`, `F-DSN-HIERARCHY-001-C-009`, `F-DSN-HIERARCHY-003-C-008`)
@@ -138,16 +138,41 @@ Fine-tune the Scene Hierarchy Tree representation (`SceneTreeView`, `SceneTreeMo
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py` (6 passed in 1.04s)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (Full QA suite passed in 135.57s)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
-```bash
-# Copy and paste the terminal output of the successful test runs here
+```text
+========================================================================
+  Point & Click Adventure - FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (135.57s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
