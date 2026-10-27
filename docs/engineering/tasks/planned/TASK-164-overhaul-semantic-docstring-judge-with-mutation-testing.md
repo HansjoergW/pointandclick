@@ -2,11 +2,11 @@
 id: TASK-164
 title: Overhaul Semantic Docstring Judge to Validate Codebase Docstrings with Mutation Verification
 type: task
-status: planned
+status: ready_to_implement
 task_type: BUG_FIX
 description: Fix test_semantic_docstring_judge to evaluate real public docstrings across modified/codebase files, audit existing docstrings, and verify judge detection power against synthetic bad docstring mutations.
 tags: [task, compliance, docstrings, ai-judge, mutation-testing, bugfix, harness-optimization]
-conversation_id: "98ad305a-e13e-40c4-8d79-59ba49bea3e6"
+conversation_id: "53f7b191-967f-44bf-8121-f74f0f119662"
 references:
   requirement: null
   bug_report: null
@@ -16,7 +16,7 @@ references:
 # TASK-164: Overhaul Semantic Docstring Judge to Validate Codebase Docstrings with Mutation Verification
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: None
@@ -24,9 +24,14 @@ references:
   - ADR (Architecture Decision Record): None
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
-  - **Conversation ID:** `98ad305a-e13e-40c4-8d79-59ba49bea3e6`
+  - **Preparation Conversation ID:** `53f7b191-967f-44bf-8121-f74f0f119662`
+  - **Implementation Conversation ID:** None
+  - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
-  - **Execution Logs Archive:** [TASK-164-logs.zip](./TASK-164-logs.zip) (Created during archiving)
+  - **Execution Logs Archive:**
+    - Preparation Logs: [TASK-164-preparation-logs.zip](./TASK-164-preparation-logs.zip)
+    - Implementation Logs: None
+    - Retrospective Logs: None
 
 ## Mandatory Task Guardrails (Non-Negotiable)
 - 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
@@ -44,47 +49,92 @@ references:
 
 ### 1. Goal
 Currently, `test_semantic_docstring_judge.py` only extracts docstrings from 3 hardcoded files (`scene_manager.py`, `inventory_manager.py`, `ink_runner.py`) and asserts that this tiny sample passes. It does not:
-1. Validate public docstrings across all modules in `src/pacframework/` and `src/pacdesigner/` (or git-modified files).
-2. Actually test or verify that the judge engine (Antigravity SDK, agy CLI, Gemini API, or deterministic fallback) can reliably detect bad, tautological, or low-quality docstrings.
+1. Systematically track which docstrings have already been evaluated and approved versus which are new or modified.
+2. Provide an efficient delta-auditing mechanism so that test runs and CI only submit new/changed docstrings to the judge rather than repeatedly evaluating hundreds of unchanged docstrings.
+3. Validate public docstrings across all modules in `src/pacframework/` and `src/pacdesigner/`.
+4. Actually test or verify that the judge engine (Antigravity SDK, agy CLI, Gemini API, or deterministic fallback) can reliably detect bad, tautological, or low-quality docstrings.
 
 The goal of this task is to:
-1. Conduct an initial full-codebase semantic audit of all existing public docstrings in `src/` to ensure full compliance.
-2. Upgrade the extraction mechanism to scan all relevant public functions/methods (or diff-changed files during preflight).
-3. Introduce a mutation/negative test suite within the test that feeds synthetically mutated docstrings (e.g. tautological, placeholder, or truncated docstrings) to ensure the judge accurately flags them and does not produce false negatives.
+1. Introduce a central, content-hashed audit cache (`docs/engineering/compliance/docstring_audit_cache.json` or `data/compliance/docstring_audit_cache.json`) mapping canonical symbol paths (e.g. `module.Class.method` or `module.function`) to their normalized docstring SHA-256 hash.
+2. Build an efficient delta-scanner: only symbols that are unrecorded (new) or whose docstring SHA-256 hash does not match the cache (modified) are passed to the AI/semantic judge for evaluation.
+3. Provide a command/mode to update and record approved docstring hashes into the cache once verified.
+4. Introduce a mutation/negative test suite within the test harness that feeds synthetically mutated docstrings (tautological, placeholder, truncated) to guarantee the judge engine flags them without false negatives.
+5. Remediate any non-compliant or low-semantic docstrings in existing codebase modules during initial baseline registration.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Initial audit: All existing public functions and methods in `src/pacframework/` and `src/pacdesigner/` are verified for semantic docstring quality. Any tautological or low-quality docstrings found in the codebase are remediated.
-- [ ] `test_semantic_docstring_judge.py` dynamically discovers and evaluates public docstrings from `src/` (with optional mode/filter for diff-changed files or configured key modules).
-- [ ] Mutation Verification: The test suite includes explicit negative tests (mutated docstrings) proving that tautological descriptions (e.g., `"Update position updates the position"`) and low-semantic summaries are detected as violations by the judge engine.
-- [ ] Fallback Robustness: Both the deterministic fallback heuristic and the AI judge prompt reliably catch the mutated test cases.
-- [ ] Module size limit: `tests/compliance/code/test_semantic_docstring_judge.py` strictly adheres to $\le 400$ LOC (`CDE-TST-011`).
+- [ ] **Content-Hashed Audit Cache:** A dedicated tracking cache file (`docs/engineering/compliance/docstring_audit_cache.json`) tracks verified canonical symbols and their normalized docstring SHA-256 hash.
+- [ ] **Delta-Scanning Engine:** Docstring extraction detects:
+  - Already-approved unchanged docstrings (matching hash $\to$ skipped from costly AI judge calls).
+  - New docstrings (symbol not present in cache $\to$ evaluated).
+  - Modified docstrings (symbol present but hash mismatch $\to$ evaluated).
+- [ ] **Zero Source Code Clutter:** Production Python code remains 100% clean—no decorator pollution or runtime overhead.
+- [ ] **Cache Sync & Update Command:** Support CLI/script flag or automated test hook (e.g. `--update-cache` or `scripts/audit_docstrings.py --update`) to record verified symbols into the cache.
+- [ ] **Chunked Batched Evaluation:** Pending/delta docstrings are evaluated in configurable batches (default chunk size: 20 symbols per batch) to minimize prompt overhead, avoid token truncation, and ensure fast parallelized or sequential judge runs.
+- [ ] **Strict CI Compliance Gate (No Unchecked Docstrings):** A compliance test (`test_all_public_docstrings_are_audited_in_cache`) strictly asserts that every public function/method currently in `src/` exists in the cache with a matching hash. In CI or preflight, if any new or modified function lacks a recorded audit hash, the compliance test fails immediately with an actionable command to audit and sync the cache (`poetry run python scripts/audit_docstrings.py --update`).
+- [ ] **Mutation Verification (Negative Tests):** Explicit negative test cases prove that tautological descriptions (e.g., `"Update position updates the position"`) and placeholder summaries are flagged as violations by both deterministic fallback and AI prompts.
+- [ ] **Full-Codebase Initial Audit:** All existing public functions and methods in `src/` are audited; any low-quality docstrings are enhanced, and the initial baseline cache is generated.
+- [ ] **Module size limit:** `tests/compliance/code/test_semantic_docstring_judge.py` strictly adheres to $\le 400$ LOC (`CDE-TST-011`).
 - [ ] All QA checks pass via `poetry run python run_qa.py`.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-- **Docstring Extraction Refactoring:**
-  - Decouple docstring extraction into a helper function supporting either full `src/` scan or target file lists.
-  - Exclude private functions (`_`), dunder methods (`__`), and standard framework overrides (`on_draw`, `on_update`, etc. matching `test_docstring_completeness.py`).
+- **Audit Cache Format (`docs/engineering/compliance/docstring_audit_cache.json`):**
+  ```json
+  {
+    "version": 1,
+    "last_updated": "2026-10-27T18:55:00Z",
+    "symbols": {
+      "pacframework.core.scene.scene_manager.SceneManager.load_scene": "a1b2c3d4e5f6...",
+      "pacdesigner.common.command_bus.CommandBus.dispatch": "f6e5d4c3b2a1..."
+    }
+  }
+  ```
+- **Hash Normalization Rule:**
+  - Docstring text is normalized before hashing: stripped leading/trailing whitespace, normalized line endings (`\n`), dedented, and lower-level formatting quirks handled deterministically (`hashlib.sha256(normalized.encode("utf-8")).hexdigest()`).
+- **High-Performance AST Discovery & Extraction:**
+  - Uses AST traversal across `src/` (or `code_index.json` symbol directory), which processes all 242 modules in $< 150\text{ ms}$ without importing any runtime packages or executing code.
+  - Excludes private functions (`_`), dunder methods (`__`), and standard framework overrides (`on_draw`, `on_update`, etc.).
+  - Evaluates delta: `pending_evaluation = {sym: doc for sym, doc in extracted.items() if sym not in cache or hash_doc(doc) != cache[sym]}`.
+- **Two Distinct Compliance Assertions:**
+  1. `test_docstring_cache_integrity()`: Fast static check ($<200\text{ ms}$). Compares all extracted public symbols and their hashes against `docstring_audit_cache.json`. If any symbol is unrecorded or has a mismatched hash, it fails with:
+     ```text
+     Found 3 unverified / modified docstring(s) in codebase:
+       - pacframework.core.scene.scene_manager.SceneManager.reload
+     Please run: 'poetry run python scripts/audit_docstrings.py --update' to evaluate with the semantic judge and update cache.
+     ```
+  2. `test_semantic_docstring_judge_evaluates_delta()`: Invokes the multi-tier semantic judge (batched chunks) on any pending delta, verifying compliance.
+- **Chunked Batching Strategy:**
+  - To prevent single-request token limits and preserve judge attention, `pending_evaluation` is chunked into batches of $N = 20$ items:
+    ```python
+    BATCH_SIZE = 20
+    for chunk in chunk_dictionary(pending_evaluation, BATCH_SIZE):
+        verdict = _evaluate_docstrings_semantically(docstrings=chunk)
+        if not verdict["compliant"]:
+            violations.extend(verdict.get("violations", []))
+    ```
+  - Reduces network calls by $\sim 95\%$ compared to single-item queries, while keeping prompt payload well within optimal LLM comprehension windows.
 - **Mutation Verification (Negative Testing):**
   - Implement `test_semantic_judge_detects_mutations()`:
-    - Provides a set of known defective docstrings:
-      - Tautological: `"Process item processes the item."`
-      - Trivial / placeholder: `"Does stuff."`, `"Helper function."`
-      - Repetitive echo: `"Get scene name returns scene name."`
-    - Asserts that the judge engine marks them as `compliant = False` and provides descriptive violation explanations.
-- **Target Files & Symbol Contracts:**
-  - *Module Size Pre-Flight Check:*
-    - `tests/compliance/code/test_semantic_docstring_judge.py`: Currently 198 LOC.
-    - If needed, extract fixture data or mutation cases into `tests/compliance/support/docstring_mutations.py` to keep the test module well under 300 LOC.
-  - **WP1: Codebase Docstring Audit & Remediation**
-    - Inspect current public docstrings across `src/pacframework` and `src/pacdesigner`.
-    - Fix any lazy/tautological docstrings in source modules.
-  - **WP2: Mutation Verification Suite**
-    - Add synthetic mutation test cases to verify judge sensitivity against false negatives.
-    - Ensure deterministic fallback heuristic and AI prompts handle tautologies cleanly.
-  - **WP3: Full & Scoped Discovery**
-    - Update extraction logic to evaluate all public interfaces or configured critical layers.
-  - **WP4: QA Gate & Verification**
-    - Run `poetry run pytest tests/compliance/code/test_semantic_docstring_judge.py` and `poetry run python run_qa.py`.
+    - Feeds known defective docstrings (tautologies, placeholders, repetitive echo).
+    - Asserts that the judge marks them as `compliant = False` and provides descriptive violation explanations.
+- **Target Files & Symbol Specificity:**
+  - `tests/compliance/code/test_semantic_docstring_judge.py` (Modify: integrate delta-scanner and mutation suite)
+  - `tests/compliance/support/docstring_cache.py` (New: hashing, cache loading/saving, chunked batching)
+  - `scripts/audit_docstrings.py` (New: CLI tool to audit codebase docstrings and record baseline cache)
+  - `docs/engineering/compliance/docstring_audit_cache.json` (New: baseline audit cache)
+
+- **Module Size Pre-Flight Check (CDE-TST-011 / CDE-PYT-018):**
+  | Target File Path | Current LOC | Est. Delta | Projected LOC | Compliant ($\le 400$ LOC)? |
+  | :--- | :--- | :--- | :--- | :--- |
+  | `tests/compliance/code/test_semantic_docstring_judge.py` | 161 | +50 | ~210 | Yes |
+  | `tests/compliance/support/docstring_cache.py` | 0 (New) | +120 | ~120 | Yes |
+  | `scripts/audit_docstrings.py` | 0 (New) | +100 | ~100 | Yes |
+
+- **Work Packages:**
+  - **WP1: Docstring Audit Cache & Delta Engine:** Implement hashing, cache I/O, delta extraction helper, and chunked batch evaluator in `tests/compliance/support/docstring_cache.py`.
+  - **WP2: Cache Integrity & Sync Script:** Add `scripts/audit_docstrings.py` and `test_docstring_cache_integrity()` in `test_semantic_docstring_judge.py` to guarantee zero unverified docstrings can slip into the codebase.
+  - **WP3: Mutation Verification Suite:** Add synthetic mutation tests verifying detection power across both deterministic and AI tiers.
+  - **WP4: Codebase Audit & Initial Baseline Cache:** Audit existing docstrings across `src/`, remediate any tautologies, and record the initial baseline cache in `docs/engineering/compliance/docstring_audit_cache.json`.
+  - **WP5: QA Gate & Verification:** Execute full verification via `run_qa.py`.
 
 ---
 
@@ -96,14 +146,19 @@ The goal of this task is to:
 
 ### 2. Implementation Checklist & Files Changed
 
+#### Scripts & Tooling
+- [ ] **CLI Audit & Cache Sync Tool**
+  - [NEW] `scripts/audit_docstrings.py`
+  - [NEW] `docs/engineering/compliance/docstring_audit_cache.json`
+
 #### Source Code Changes
 - [ ] **Component: Docstring Remediation (if violations found)**
   - [MODIFY] Source modules in `src/pacframework/` or `src/pacdesigner/` with enhanced semantic docstrings.
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Semantic Docstring Judge & Mutation Verification**
+- [ ] **Docstring Audit Engine Support & Tests**
+  - [NEW] `tests/compliance/support/docstring_cache.py`
   - [MODIFY] `tests/compliance/code/test_semantic_docstring_judge.py`
-  - [NEW] `tests/compliance/support/docstring_samples.py` (if needed for synthetic mutations)
 
 ### 3. Execution Log / Notes
 *(To be populated during implementation)*
