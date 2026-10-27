@@ -30,8 +30,8 @@ last_audited_task: TASK-219
 
 ### LL-IMP-003: Headless Modals and Native Dialogs in PySide6 Tests
 
-- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-162
-- **Tasks:** TASK-160, TASK-162
+- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-219
+- **Tasks:** TASK-160, TASK-162, TASK-219
 - **Summary:** Native file/folder dialogs (`QFileDialog.getExistingDirectory`, `QFileDialog.getOpenFileName`) can stall test suites if triggered without mocking in headless CI environments.
 - **Actionable Rule:** Always patch dialog methods via `monkeypatch.setattr(QFileDialog, "...", ...)` in unit tests. Ensure synthetic scenes created in tests define complete dimensions (`WorldBoundsModel(width=..., height=...)`).
 - **Examples:**
@@ -48,8 +48,8 @@ last_audited_task: TASK-219
 
 ### LL-IMP-006: Comprehensive Primitive Mocking for Headless Arcade Tests
 
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-178
-- **Tasks:** TASK-178
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-219
+- **Tasks:** TASK-178, TASK-219
 - **Summary:** Unit tests that test rendering logic by patching only high-level texture functions (`arcade.draw_texture_rect`) fail or silently abort on Windows CI/headless subprocesses without a GPU context when the component also draws shadows (`arcade.draw_rect_filled`) or vector geometry, raising `RuntimeError: No window is active`.
 - **Actionable Rule:** When authoring headless tests that mock Arcade rendering without the `headless_arcade_window` fixture, always patch both texture drawing and underlying primitive shapes (`arcade.draw_rect_filled`, `arcade.draw_line`, `arcade.draw_circle_filled`) together.
 - **Examples:**
@@ -69,8 +69,8 @@ last_audited_task: TASK-219
 
 ### LL-IMP-009: Two-Tier Dispatch for Responsive Qt Spinners with Atomic Undo
 
-- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-186
-- **Tasks:** TASK-185, TASK-186
+- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-219
+- **Tasks:** TASK-185, TASK-186, TASK-219
 - **Summary:** Binding numeric property fields (`QDoubleSpinBox`) solely to `editingFinished` guarantees atomic `QUndoCommand` entries, but produces sluggish UI feedback because clicking up/down arrow buttons or typing does not update the visual canvas until focus is lost. Conversely, binding `valueChanged` directly to commands floods the undo history.
 - **Actionable Rule:** Implement a two-tier dispatch pattern for inspector spinners:
   1. **Visual Tier (`valueChanged`):** Dispatches real-time visual updates to the document context / canvas without pushing commands.
@@ -91,8 +91,8 @@ last_audited_task: TASK-219
 
 ### LL-IMP-010: Reentrancy Guards on Bidirectional Canvas Handle Synchronization
 
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-186
-- **Tasks:** TASK-186
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-219
+- **Tasks:** TASK-186, TASK-219
 - **Summary:** When composite graphics items (e.g. `HotspotGraphicsItem`, `WalkboxGraphicsItem`) synchronize handle positions (`VertexHandleItem.setPos`) from external model updates, moving the handle emits `ItemPositionChange`. If handle movement callbacks trigger model updates, an infinite re-entrant cycle occurs, crashing the Qt event loop with `RecursionError: maximum recursion depth exceeded`.
 - **Actionable Rule:** Always guard programmatic handle repositioning loops with an explicit reentrancy boolean flag (`self._updating_handles = True/False`). Callbacks triggered during handle movement must exit early when the flag is set.
 - **Examples:**
@@ -120,8 +120,8 @@ last_audited_task: TASK-219
 
 ### LL-IMP-012: Decompose Qt Event Overrides to Prevent Deep Nesting and Coordinate Multi-Selection
 
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-190
-- **Tasks:** TASK-190
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-219
+- **Tasks:** TASK-190, TASK-219
 - **Summary:** In `QGraphicsItem` hierarchies, overriding interaction events like `mousePressEvent` to coordinate multi-item states (e.g. iterating sibling handles across `parentItem().childItems()` or `scene().selectedItems()`) quickly exceeds Ruff's nested block complexity threshold (`PLR1702`: >4 nested blocks). Furthermore, using `@property.setter` for coordinate setters often trips zero-positional argument rules or type-checker constraints.
 - **Actionable Rule:** When implementing multi-item drag coordination or scene traversals in Qt event overrides:
   1. **Private Helper Extraction:** Immediately extract sibling item traversal loops into dedicated private helper methods (e.g. `_coordinate_selected_sibling_drag()`), keeping the primary event override flat (<= 2 levels).
@@ -157,8 +157,8 @@ last_audited_task: TASK-219
 
 ### LL-IMP-016: Defensive Companion Manifest Resolution in Asset Loaders
 
-- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-212
-- **Tasks:** TASK-208, TASK-212
+- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-219
+- **Tasks:** TASK-208, TASK-212, TASK-219
 - **Summary:** When migrating or supporting sprite and animation manifests (`.yaml`/`.json`), scene files or legacy configurations may still reference raw image paths (`.png`). Attempting to load binary image files directly with text parsers (`load_data_file`) causes sudden `UnicodeDecodeError` crashes at runtime.
 - **Actionable Rule:** In asset loaders and drawing adapters expecting manifests, defensively probe for a companion `.yaml`, `.yml`, or `.json` file sharing the stem before opening files as text. If no manifest is found and a binary image was passed, raise a descriptive domain error (e.g. `InvalidAssetManifestError`) instead of allowing raw text decoders to crash.
 
