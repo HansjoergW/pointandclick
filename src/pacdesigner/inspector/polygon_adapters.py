@@ -115,7 +115,7 @@ class WalkboxPolygonAdapter:
         old_coord: tuple[float, float],
         new_coord: tuple[float, float],
     ) -> None:
-        """Push reversible MoveWalkboxVertexCommand."""
+        """Create and commit a reversible command to move a walkbox vertex."""
         cmd = MoveWalkboxVertexCommand(
             context=self._context,
             index=index,
@@ -130,7 +130,7 @@ class WalkboxPolygonAdapter:
         index: int,
         coord: tuple[float, float],
     ) -> None:
-        """Push reversible InsertVertexCommand."""
+        """Create and commit a reversible command to insert a vertex into the walkbox."""
         cmd = InsertVertexCommand(
             context=self._context,
             target_type="walkbox",
@@ -145,7 +145,7 @@ class WalkboxPolygonAdapter:
         index: int,
         deleted_coord: tuple[float, float],
     ) -> None:
-        """Push reversible DeleteVertexCommand."""
+        """Create and commit a reversible command to delete a vertex from the walkbox."""
         cmd = DeleteVertexCommand(
             context=self._context,
             target_type="walkbox",
@@ -160,7 +160,7 @@ class WalkboxPolygonAdapter:
         from_index: int,
         to_index: int,
     ) -> None:
-        """Push reversible ReorderVertexCommand."""
+        """Create and commit a reversible command to reorder a walkbox vertex."""
         cmd = ReorderVertexCommand(
             context=self._context,
             target_type="walkbox",
@@ -216,7 +216,7 @@ class HotspotPolygonAdapter:
         old_coord: tuple[float, float],
         new_coord: tuple[float, float],
     ) -> None:
-        """Push reversible MoveHotspotVertexCommand."""
+        """Create and commit a reversible command to move a hotspot vertex."""
         cmd = MoveHotspotVertexCommand(
             context=self._context,
             hotspot_id=self._hotspot_id,
@@ -232,7 +232,7 @@ class HotspotPolygonAdapter:
         index: int,
         coord: tuple[float, float],
     ) -> None:
-        """Push reversible InsertVertexCommand."""
+        """Create and commit a reversible command to insert a vertex into the hotspot."""
         cmd = InsertVertexCommand(
             context=self._context,
             target_type="hotspot",
@@ -248,7 +248,7 @@ class HotspotPolygonAdapter:
         index: int,
         deleted_coord: tuple[float, float],
     ) -> None:
-        """Push reversible DeleteVertexCommand."""
+        """Create and commit a reversible command to delete a vertex from the hotspot."""
         cmd = DeleteVertexCommand(
             context=self._context,
             target_type="hotspot",
@@ -264,7 +264,7 @@ class HotspotPolygonAdapter:
         from_index: int,
         to_index: int,
     ) -> None:
-        """Push reversible ReorderVertexCommand."""
+        """Create and commit a reversible command to reorder a hotspot vertex."""
         cmd = ReorderVertexCommand(
             context=self._context,
             target_type="hotspot",

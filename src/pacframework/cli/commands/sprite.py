@@ -81,7 +81,7 @@ def generate_lpc_manifest_dict(*, character_id: str, image_filename: str) -> dic
     help="Commands for generating spritesheets and companion animation manifests.",
 )
 def sprite_group() -> None:
-    """Sprite sub-commands."""
+    """Command group for building LPC spritesheets and generating companion YAML manifests."""
 
 
 @sprite_group.command(name="build", help="Build LPC spritesheet PNG and generate companion YAML manifest.")

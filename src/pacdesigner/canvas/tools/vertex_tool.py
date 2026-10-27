@@ -26,7 +26,7 @@ class AddVertexTool(CanvasTool):
 
     @override
     def tool_id(self) -> str:
-        """Return tool identifier."""
+        """Return the unique string identifier for the vertex insertion tool."""
         return "add_vertex"
 
     @override

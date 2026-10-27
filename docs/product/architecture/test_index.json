@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-27T17:46:43.083640+00:00",
+  "generated_at": "2026-10-27T18:15:00.444910+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -418,11 +418,15 @@
     "tests/compliance/code/test_semantic_docstring_judge.py": {
       "summary": "Compliance test using an AI-as-a-Judge / SubAgent harness to evaluate semantic docstring depth.",
       "category": "compliance",
-      "hash": "sha256:dc31f8ab5a14fd34fac798dea7a9908f9fd1fc5ec86cefed0d1684cb234cc4e4",
+      "hash": "sha256:3bd238c94b93651f52fa3c5473d3768f199bc45b3b1ae53d4498cef25800db0e",
       "compliance_rules": [
-        "CDE-PYT-016-C-02"
+        "CDE-PYT-016-C-02",
+        "CDE-PYT-016-C-03",
+        "CDE-PYT-016-C-04"
       ],
       "test_cases": [
+        "test_docstring_cache_integrity",
+        "test_semantic_judge_detects_mutations",
         "test_subagent_judge_docstring_semantic_quality"
       ]
     },
@@ -583,7 +587,7 @@
     "tests/compliance/document/test_tasks.py": {
       "summary": "Compliance tests for task lifecycle and git branch hygiene (DOC-TSK-001).",
       "category": "compliance",
-      "hash": "sha256:5db3b5ef5990ea75c306eb4511ed266e39533cf226364391a1f17d83d3c9a97c",
+      "hash": "sha256:0bbbac748fd4cd76de29ad282d75704fdffa49375d3a9aa1d9194af63da5e99d",
       "compliance_rules": [
         "DOC-TSK-001-C-01",
         "DOC-TSK-001-C-02",
@@ -614,6 +618,20 @@
       "test_cases": [
         "test_get_keyword_only_config_loads_populated_config",
         "test_get_parameter_encapsulation_config_loads_populated_config"
+      ]
+    },
+    "tests/compliance/support/test_docstring_cache.py": {
+      "summary": "Tests for docstring audit cache support utilities.",
+      "category": "compliance",
+      "hash": "sha256:8842599996a2c42624a8562b4614bad69f5cb0a3cfa514a66bfbe8a17c0a6987",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_chunk_docstrings",
+        "test_compute_audit_delta",
+        "test_extract_public_docstrings",
+        "test_load_audit_cache_missing_or_corrupt",
+        "test_normalize_and_hash_docstring",
+        "test_save_and_load_audit_cache"
       ]
     },
     "tests/compliance/test_guideline_coverage.py": {

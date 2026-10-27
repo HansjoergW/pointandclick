@@ -312,7 +312,7 @@ class Drawable(Protocol):
         ...
 
     def draw(self) -> None:
-        """Render the object."""
+        """Render the graphical representation of the object onto the active canvas."""
         ...
 
     def get_ground_pivot(self) -> int:

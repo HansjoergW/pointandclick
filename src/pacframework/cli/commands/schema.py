@@ -32,7 +32,7 @@ CONTEXT_SETTINGS = {"help_option_names": ["-h", "--help"]}
     help="Manage and export JSON and YAML schemas generated from Pydantic models.",
 )
 def schema_group() -> None:
-    """Schema sub-commands."""
+    """Command group for managing and exporting JSON/YAML validation schemas."""
 
 
 @schema_group.command(name="export", help="Export schemas for data definitions to a directory.")

@@ -30,7 +30,7 @@ class HotspotCreationTool(CanvasTool):
 
     @override
     def tool_id(self) -> str:
-        """Return tool identifier."""
+        """Return the unique string identifier for the hotspot creation tool."""
         return "create_hotspot"
 
     @property
