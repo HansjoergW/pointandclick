@@ -1,4 +1,8 @@
-"""Registry mapping movement configuration types to canvas gizmo factory classes."""
+"""Registry mapping movement configuration types to canvas gizmo factory classes.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 from collections.abc import Callable
 from typing import Any

@@ -239,3 +239,129 @@ def itemChange(self, change, value):
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | CDE-QT6-007-C-01 | Verify command classes inherit from QUndoCommand and implement undo and redo methods. | Test | `tests/compliance/code/test_pyside6_guidelines.py` |
+
+---
+
+## CDE-QT6-008 Keyword-Only Qt Slot Signatures and Lambda Signal Adapters
+**Description:** Qt signal emissions pass arguments positionally to connected slots. In our codebase, zero-positional argument policies (`COD-PYT-004`) forbid positional parameter declarations on methods. Defining internal slot methods with positional arguments violates linter rules, whereas defining them keyword-only (`def _on_event(self, *, item_id: str)`) raises runtime `TypeError` when connected directly to Qt signals (`signal.connect(self._on_event)`). When connecting Qt signals to internal receiver methods, always declare receiver slots as keyword-only (`*, <param>: <type>`) and connect them via an explicit lambda adapter (`signal.connect(lambda val: self._on_event(param=val))`).
+
+### Examples
+#### Good
+> [!TIP]
+> Keyword-only slot definition paired with an explicit lambda signal adapter.
+```python
+def _on_hotspot_changed(self, *, hotspot_id: str) -> None:
+    ...
+
+self._context.hotspot_changed.connect(lambda hs_id: self._on_hotspot_changed(hotspot_id=hs_id))
+```
+
+#### Bad
+> [!WARNING]
+> Positional slot definitions or connecting keyword-only slots directly to positional Qt signals.
+```python
+# Fails Ruff PLR0913 / COD-PYT-004:
+def _on_hotspot_changed(self, hotspot_id: str) -> None: ...
+self._context.hotspot_changed.connect(self._on_hotspot_changed)
+
+# Or raises runtime TypeError:
+def _on_hotspot_changed(self, *, hotspot_id: str) -> None: ...
+self._context.hotspot_changed.connect(self._on_hotspot_changed)
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-QT6-008-C-01 | Verify receiver slots connected via lambdas maintain keyword-only declarations. | Test | `tests/compliance/code/test_pyside6_guidelines.py::test_lambda_signal_adapters_use_keyword_arguments` |
+
+---
+
+## CDE-QT6-009 Inverted Coordinate Mapping and Mock Scene Heights in Qt Canvas Tests
+**Description:** PySide6 `QGraphicsScene` / `QGraphicsItem` interactions reconcile bottom-left game space ($Y$ up) and top-left Qt space ($Y$ down) by inverting $Y$ against scene height: $y_{\text{qt}} = H_{\text{scene}} - y_{\text{game}}$. Unit and functional tests simulating mouse events or asserting scene positions must NEVER hardcode raw bottom-left game coordinates into Qt event fixtures. Tests must convert coordinates using `scene.to_qt_coords(x=..., y=...)` or explicitly calculate with the mock scene height ($H - y$).
+
+### Examples
+#### Good
+> [!TIP]
+> Converting game coordinates to Qt space before constructing mouse press events.
+```python
+qt_x, qt_y = scene.to_qt_coords(x=100.0, y=10.0)
+press_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMousePress)
+press_event.setScenePos(QPointF(qt_x, qt_y))
+```
+
+#### Bad
+> [!WARNING]
+> Hardcoding game-space coordinates directly into Qt scene event positions.
+```python
+press_event = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMousePress)
+press_event.setScenePos(QPointF(100.0, 10.0))  # Mismatches inverted Qt coordinates!
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-QT6-009-C-01 | Verify canvas mouse interaction tests perform coordinate inversion via scene converter or scene height. | Agent | Test review & QA gate |
+
+---
+
+## CDE-QT6-010 Upfront Whitelisting of C++ Qt Binding Methods for Keyword-Only Compliance
+**Description:** Native PySide6 C++ binding methods (such as `QPainterPath.moveTo`, `lineTo`, `QGraphicsItemGroup.removeFromGroup`, `QBoxLayout.takeAt`, `removeWidget`, `QPainter.drawText`, `setSectionResizeMode`, or `resizeSection`) do not accept Python keyword arguments at runtime and fail if invoked with kwargs, but raise `[CDE-PYT-007]` positional call violations in static compliance tests if invoked positionally without whitelisting. Whenever new native Qt methods are introduced, verify and register them upfront in `pyproject.toml` under `[tool.compliance.keyword_only_calls]` `pyside6_qt`.
+
+### Examples
+#### Good
+> [!TIP]
+> Whitelisting native C++ methods in pyproject.toml under pyside6_qt.
+```toml
+# pyproject.toml
+[tool.compliance.keyword_only_calls]
+pyside6_qt = [
+    ..., "moveTo", "lineTo", "removeWidget", "takeAt", "removeFromGroup", "drawText"
+]
+```
+
+#### Bad
+> [!WARNING]
+> Calling unwhitelisted native Qt methods positionally, failing CDE-PYT-007.
+```python
+path.moveTo(pt1)  # Violates CDE-PYT-007 if moveTo is missing from pyproject.toml
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-QT6-010-C-01 | Verify native Qt methods called positionally are registered in pyproject.toml whitelist. | Test | `tests/compliance/code/test_python_guidelines.py::test_parameter_encapsulation_zero_positional_calls` |
+
+---
+
+## CDE-QT6-011 Disable stretchLastSection for Fixed Trailing Columns in Multi-Column TreeViews
+**Description:** In `QTreeView` / `QHeaderView`, `stretchLastSection` is enabled (`True`) by default. When configuring multi-column tree views with trailing fixed-width columns (e.g. Game and Guide visibility toggle columns), the trailing columns will silently ignore `setSectionResizeMode(ResizeMode.Fixed)` and `resizeSection()` unless `setStretchLastSection(False)` is explicitly called on the header before setting section modes.
+
+### Examples
+#### Good
+> [!TIP]
+> Disabling stretchLastSection before configuring fixed trailing columns.
+```python
+header = self.header()
+header.setStretchLastSection(False)
+header.setSectionResizeMode(COL_LABEL, QHeaderView.ResizeMode.Stretch)
+header.setSectionResizeMode(COL_GAME, QHeaderView.ResizeMode.Fixed)
+header.resizeSection(COL_GAME, 50)
+header.setSectionResizeMode(COL_GUIDE, QHeaderView.ResizeMode.Fixed)
+header.resizeSection(COL_GUIDE, 50)
+```
+
+#### Bad
+> [!WARNING]
+> Setting fixed resize modes while stretchLastSection remains True, causing columns to stretch.
+```python
+header = self.header()
+# Missing header.setStretchLastSection(False)!
+header.setSectionResizeMode(COL_GUIDE, QHeaderView.ResizeMode.Fixed)
+header.resizeSection(COL_GUIDE, 50)  # Ignored; trailing column stretches to fill viewport!
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-QT6-011-C-01 | Verify multi-column tree views with fixed trailing columns explicitly disable stretchLastSection. | Test | `tests/compliance/code/test_pyside6_guidelines.py` |
+

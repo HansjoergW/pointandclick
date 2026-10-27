@@ -18,7 +18,8 @@ prefix: DES-ARC
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | DES-ARC-001-C-01 | No file in `src/pacframework/` or `demo_game/` imports `pacdesigner`. | Agent | Manual inspection & review |
-| DES-ARC-001-C-02 | Verify layer isolation via architecture compliance tests. | Test | tests/compliance/architecture/test_layers_cleanliness.py |
+| DES-ARC-001-C-02 | Verify layer isolation via architecture compliance tests. | Test | `tests/compliance/architecture/test_designer_layer_isolation.py::test_pacframework_never_imports_pacdesigner` |
+| DES-ARC-001-C-03 | Verify new canvaspane package never imports legacy pacdesigner.canvas. | Test | `tests/compliance/architecture/test_designer_layer_isolation.py::test_canvaspane_never_imports_legacy_canvas` |
 
 ---
 

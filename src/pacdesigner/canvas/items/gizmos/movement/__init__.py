@@ -1,4 +1,8 @@
-"""Movement trajectory gizmo subsystem for pacdesigner canvas."""
+"""Movement trajectory gizmo subsystem for pacdesigner canvas.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 from pacdesigner.canvas.items.gizmos.movement.default_spawn_gizmo import DefaultSpawnGizmo
 from pacdesigner.canvas.items.gizmos.movement.ellipse_gizmo import EllipseGizmo

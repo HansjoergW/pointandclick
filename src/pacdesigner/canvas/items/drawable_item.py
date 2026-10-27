@@ -1,4 +1,8 @@
-"""DrawableGraphicsItem for static and stationary drawings with gizmos and drag interaction."""
+"""DrawableGraphicsItem for static and stationary drawings with gizmos and drag interaction.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 from collections.abc import Callable
 from pathlib import Path

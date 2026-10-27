@@ -1,4 +1,8 @@
-"""SceneLayerManager managing background and foreground pixmap items and visibility."""
+"""SceneLayerManager managing background and foreground pixmap items and visibility.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 from pathlib import Path
 

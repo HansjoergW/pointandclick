@@ -1,4 +1,8 @@
-"""Package initialization for pacdesigner canvas tools."""
+"""Package initialization for pacdesigner canvas tools.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 from pacdesigner.canvas.tools.base_tool import CanvasTool
 from pacdesigner.canvas.tools.hotspot_creation_tool import HotspotCreationTool

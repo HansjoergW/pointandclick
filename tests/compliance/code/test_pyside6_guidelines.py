@@ -125,3 +125,73 @@ def test_qundo_command_classes_inherit_and_implement_methods() -> None:
                 if node.name != "BaseCommand":
                     assert "undo" in method_names, f"Class {node.name} in {py_file} must implement undo() method."
                     assert "redo" in method_names, f"Class {node.name} in {py_file} must implement redo() method."
+
+
+@pytest.mark.compliance(rule="CDE-QT6-011", check="CDE-QT6-011-C-01")
+def test_tree_view_disables_stretch_last_section_with_fixed_trailing_columns() -> None:
+    """Verify that SceneTreeView explicitly disables stretchLastSection when configuring columns."""
+    tree_view_file = Path("src/pacdesigner/hierarchy/scene_tree_view.py")
+    assert tree_view_file.exists(), f"Target file {tree_view_file} does not exist."
+
+    tree = ast.parse(tree_view_file.read_text(encoding="utf-8"))
+    init_methods = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == "__init__"]
+    assert len(init_methods) >= 1, "Expected __init__ in SceneTreeView."
+
+    # Look for setStretchLastSection(False) call
+    calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call)]
+    has_disabled_stretch = any(
+        isinstance(call.func, ast.Attribute)
+        and call.func.attr == "setStretchLastSection"
+        and any(isinstance(arg, ast.Constant) and arg.value is False for arg in call.args)
+        for call in calls
+    )
+    assert has_disabled_stretch, "SceneTreeView must explicitly call setStretchLastSection(False) for fixed columns."
+
+
+def _check_call_node_for_lambda_adapter(node: ast.AST, py_file: Path) -> str | None:
+    """Returns violation message if connect() call connects a lambda that calls a method positionally."""
+    if not (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "connect"
+        and node.args
+        and isinstance(node.args[0], ast.Lambda)
+    ):
+        return None
+
+    lambda_body = node.args[0].body
+    if not (isinstance(lambda_body, ast.Call) and lambda_body.args):
+        return None
+
+    func_name = ""
+    if isinstance(lambda_body.func, ast.Attribute):
+        func_name = lambda_body.func.attr
+    elif isinstance(lambda_body.func, ast.Name):
+        func_name = lambda_body.func.id
+
+    return (
+        f"{py_file.name}:{node.lineno} lambda signal adapter invokes '{func_name}' "
+        f"with {len(lambda_body.args)} positional arg(s). Must be keyword-only (CDE-QT6-008)."
+    )
+
+
+@pytest.mark.compliance(rule="CDE-QT6-008", check="CDE-QT6-008-C-01")
+def test_lambda_signal_adapters_use_keyword_arguments() -> None:
+    """Verify that lambda callbacks connected to Qt signals invoke receiver methods with keyword arguments."""
+    designer_dir = Path("src/pacdesigner")
+    assert designer_dir.exists(), f"Target dir {designer_dir} does not exist."
+
+    violations: list[str] = []
+
+    for py_file in designer_dir.rglob("*.py"):
+        try:
+            tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+        except SyntaxError:
+            continue
+
+        for node in ast.walk(tree):
+            err = _check_call_node_for_lambda_adapter(node=node, py_file=py_file)
+            if err is not None:
+                violations.append(err)
+
+    assert not violations, "Found signal lambda adapters passing positional arguments:\n" + "\n".join(violations)

@@ -1,4 +1,8 @@
-"""CanvasCommandDispatcher coordinating QUndoCommand construction for vertex and polygon manipulations."""
+"""CanvasCommandDispatcher coordinating QUndoCommand construction for vertex and polygon manipulations.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 from typing import TYPE_CHECKING, Protocol
 

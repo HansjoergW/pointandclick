@@ -1,4 +1,8 @@
-"""HotspotGraphicsItem rendering polygon boundary, ID label, vertex handles, and drag manipulation."""
+"""HotspotGraphicsItem rendering polygon boundary, ID label, vertex handles, and drag manipulation.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 from collections.abc import Callable
 from typing import override
