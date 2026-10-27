@@ -95,3 +95,21 @@ def test_task_template_structure_compliance() -> None:
     assert "Retrospective Conversation ID:" in content, (
         "task_template.md must include Retrospective Conversation ID in metadata"
     )
+
+
+@pytest.mark.compliance("DOC-TSK-004-C-01")
+def test_loop_detector_advisories_compliance() -> None:
+    """Verifies that loop detector hook and tests exist and cover AST advisories (DOC-TSK-004-C-01)."""
+    script_path = PROJECT_ROOT / "scripts" / "loop_detector.py"
+    test_path = PROJECT_ROOT / "tests" / "scripts" / "test_loop_detector.py"
+    hooks_path = PROJECT_ROOT / ".agents" / "hooks.json"
+
+    assert script_path.exists(), "scripts/loop_detector.py must exist."
+    assert test_path.exists(), "tests/scripts/test_loop_detector.py must exist."
+    assert hooks_path.exists(), ".agents/hooks.json must exist."
+
+    content = script_path.read_text(encoding="utf-8")
+    assert "_check_broad_view_advisory" in content, "loop_detector.py must check broad view advisory."
+    assert "ADVISORY: BROAD_VIEW" in content, "loop_detector.py must contain broad view advisory identifier."
+    assert "ADVISORY: MULTI_VIEW" in content, "loop_detector.py must contain multi view advisory identifier."
+

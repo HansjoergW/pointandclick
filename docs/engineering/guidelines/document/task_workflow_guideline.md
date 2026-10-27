@@ -132,7 +132,7 @@ poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body src/pac
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| DOC-TSK-004-C-01 | Ensure agents adhere to loop detector advisories and prioritize inspect_ast commands over repetitive raw file paging. | Test | tests/scripts/test_loop_detector.py |
+| DOC-TSK-004-C-01 | Ensure agents adhere to loop detector advisories and prioritize inspect_ast commands over repetitive raw file paging. | Test | tests/compliance/document/test_tasks.py |
 
 
 
