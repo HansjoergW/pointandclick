@@ -117,7 +117,19 @@ Rather than creating a redundant second hook that risks state conflicts, this ta
 - [x] Unit Tests: `poetry run pytest tests/scripts/test_loop_detector.py`
 - [x] Static Code Analysis: `poetry run python run_qa.py --preflight`
 
-### 2. Compliance Check
+### 2. Live Hook Protocol & Scenario Verification Matrix
+| Scenario | Tool Call Payload | Expected Behavior | Hook Output / Response | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Targeted Slice ($\le 80$ LOC)** | `game_config.py` (L1–L50) | Silent pass (`decision: allow`, no advisory) | `{"decision": "allow"}` | Pass |
+| **2. Broad Slice ($>100$ LOC)** | `game_config.py` (L1–L150) | Allow with targeted definition advisory | `{"decision": "allow", "advisory": "[ADVISORY: BROAD_VIEW] Broad line slice (150 lines) requested on large Python file. Consider querying specific definitions or bodies directly: 'poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body <module> <func>'."}` | Pass |
+| **3. Full File Unbounded Read** | `game_config.py` (no `StartLine`/`EndLine`) | Allow with architecture / symbol search advisory | `{"decision": "allow", "advisory": "[ADVISORY: BROAD_VIEW] Full file inspection requested on large Python file (254 LOC). If mapping architecture or symbols, consider targeted alternatives: 'poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py map [pkg]' or 'inspect_ast.py find <symbol>'."}` | Pass |
+| **4. Markdown / Document Exemption** | `task_workflow_guideline.md` (L1–L140) | Completely exempt from file thrashing | `{"decision": "allow"}` | Pass |
+| **5. Multi-View Early Advisory** | 4 different slices on `game_config.py` without edits | Slices 1–3 silent; Call 4 emits early non-blocking advisory | **Calls 1–3:** `{"decision": "allow"}`<br>**Call 4:** `{"decision": "allow", "advisory": "[ADVISORY: MULTI_VIEW] 'game_config.py' has been viewed 4 times in this session without edits. To inspect whole method bodies directly without paging, consider: 'poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body <module> <func>' or proceed with code modifications."}` | Pass |
+| **6. Emergency Hard Deny ($\ge 7$ views)** | Continuous reading on same file without edits | Reaching threshold blocks runaway loop with actionable AST hints | `{"decision": "deny", "reason": "[LOOP_PREVENTION_HOOK]: You have executed 'view_file' on 'src/pacframework/core/engine/game_config.py' 7 times without intervening code modifications. Execution is blocked to prevent runaway loops. Please use targeted AST tools: 'poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body/map/impact', apply code edits, or request user feedback."}` | Pass |
+| **7. Reset on Code Edit** | `replace_file_content` followed by `view_file` | Code edit clears history cache; subsequent view is silent | `Edit call: {"decision": "allow"}`<br>`View call after edit: {"decision": "allow"}` | Pass |
+| **8. 3x Identical Line Slice** | 3x `game_config.py` (L10–L25) | Slices 1–2 allowed; 3rd identical slice blocked | **Slices 1–2:** `{"decision": "allow"}`<br>**Slice 3:** `{"decision": "deny", "reason": "[LOOP_PREVENTION_HOOK]: ... 3 times without intervening code modifications ... Please use targeted AST tools ..."}` | Pass |
+
+### 3. Compliance Check
 - [x] Standard Antigravity hook schema respected.
 
 ---
