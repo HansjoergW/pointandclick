@@ -171,6 +171,11 @@ The goal of this task is to:
   - Authored `scripts/audit_docstrings.py` supporting `--check`, `--update`, and chunked evaluation ($N = 20$).
   - Enhanced `tests/compliance/code/test_semantic_docstring_judge.py` with `test_docstring_cache_integrity()`, ensuring no unrecorded docstring can slip into CI unchecked.
   - Fast preflight passed cleanly.
+- **WP3 (Mutation Verification Suite):**
+  - Enhanced deterministic fallback engine with heuristic checks for exact repetitions, echo clauses, and placeholders.
+  - Added negative test `test_semantic_judge_detects_mutations()` to `tests/compliance/code/test_semantic_docstring_judge.py`.
+  - Verified all synthetic bad docstrings are flagged as non-compliant violations.
+  - Fast preflight passed cleanly.
 
 ---
 

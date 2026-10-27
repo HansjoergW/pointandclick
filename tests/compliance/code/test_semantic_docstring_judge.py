@@ -247,3 +247,25 @@ def test_docstring_cache_integrity() -> None:
             + "\n\nPlease run: 'poetry run python scripts/audit_docstrings.py --update' to evaluate and sync cache."
         )
         pytest.fail(message)
+
+
+@pytest.mark.compliance(rule="CDE-PYT-016", check="CDE-PYT-016-C-04")
+def test_semantic_judge_detects_mutations() -> None:
+    """Verifies that synthetic bad docstring mutations (tautological/placeholder) fail the judge."""
+    synthetic_mutations = {
+        # Exact repetition
+        "pacframework.core.sample.update_position": "Update position.",
+        # Tautological echo description
+        "pacframework.core.sample.process_item": "Process item processes the item.",
+        # Placeholder summary
+        "pacframework.core.sample.calculate_bounds": "Does stuff.",
+        # Brief lacking substance
+        "pacframework.core.sample.clear_state": "Clear state helper.",
+    }
+
+    verdict = _evaluate_via_deterministic_engine(docstrings=synthetic_mutations)
+    assert verdict["compliant"] is False, "Deterministic engine failed to flag synthetic docstring mutations."
+    assert len(verdict["violations"]) >= 4, (
+        f"Expected at least 4 mutation violations, got {len(verdict['violations'])}:\n"
+        + "\n".join(verdict["violations"])
+    )
