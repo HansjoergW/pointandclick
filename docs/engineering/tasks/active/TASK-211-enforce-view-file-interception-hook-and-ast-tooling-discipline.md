@@ -149,7 +149,8 @@ Rather than creating a redundant second hook that risks state conflicts, this ta
 - TBD
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Meta-Test Compliance Decoration for Harness Guidelines:** When defining new guideline rules of `Type: Test` (such as `DOC-TSK-004-C-01`), the compliance meta-test `test_guideline_coverage.py` strictly verifies that a test file under `tests/compliance/` contains the exact check ID marker `@pytest.mark.compliance("...")`. Script tests under `tests/scripts/` alone do not satisfy this meta-gate; always link or declare a companion compliance test under `tests/compliance/document/` or `tests/compliance/architecture/` upfront.
+- **Two-Tier Anti-Loop Watchdog Architecture:** Designing harness hooks with early non-blocking advisories (`{"decision": "allow", "advisory": ...}`) at lower thresholds ($\ge 3$ views) paired with hard emergency denial (`decision: deny`) at higher thresholds ($\ge 6$ views) eliminates false-positive agent disruption during complex multi-method exploration while preserving the safety net against infinite loops.
 
 ---
 
