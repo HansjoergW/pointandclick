@@ -116,12 +116,12 @@ Fine-tune the Scene Hierarchy Tree representation (`SceneTreeView`, `SceneTreeMo
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: pacdesigner/hierarchy**
+- [x] **Component: pacdesigner/hierarchy**
   - [x] [MODIFY] `src/pacdesigner/hierarchy/tree_builder.py`
-  - [ ] [MODIFY] `src/pacdesigner/hierarchy/scene_tree_view.py`
+  - [x] [MODIFY] `src/pacdesigner/hierarchy/scene_tree_view.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [x] [MODIFY] `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`
 
 ### 3. Execution Log / Notes
@@ -129,6 +129,9 @@ Fine-tune the Scene Hierarchy Tree representation (`SceneTreeView`, `SceneTreeMo
   - Refactored `TreeBuilder` label generation methods in `src/pacdesigner/hierarchy/tree_builder.py` to remove technical details (files, start coords, vertex counts, obstacle dimensions), strip group folder count badges (`Drawings`, `Entrances`, `Scenery Hotspots`), and strip redundant prefixes (`Drawing:`, `Entrance:`).
   - Conditioned drawing component creation: `Movement` is now omitted for static or stationary drawings and only created for dynamic non-stationary movements; `Hotspot`, `Obstacle`, and `Perspective Scaling` are strictly created when configured.
   - Updated `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py` to assert clean labels and conditional drawing components. All 6 tests pass.
+- **WP2 Completed:**
+  - Configured `SceneTreeView` in `src/pacdesigner/hierarchy/scene_tree_view.py` to disable `stretchLastSection` and assign `QHeaderView.ResizeMode.Fixed` (50px each) to `COL_GAME` (col 1) and `COL_GUIDE` (col 2), while `COL_LABEL` (col 0) stretches with `QHeaderView.ResizeMode.Stretch`.
+  - Added unit test assertion in `test_scene_tree_view_sync_and_deselection` verifying column resize modes and 50px fixed section sizes for Game and Guide columns (`F-DSN-HIERARCHY-003-C-008`). All 6 tests pass.
 
 ---
 

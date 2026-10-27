@@ -256,13 +256,23 @@ def test_scene_tree_model_dual_column_visibility_toggles(qapp: object) -> None:
     assert model.headerData(0, Qt.Orientation.Vertical) is None
 
 
+@pytest.mark.constraint("F-DSN-HIERARCHY-003-C-008", hash="8b171")
 def test_scene_tree_view_sync_and_deselection(qapp: object) -> None:
     """Verify SceneTreeView syncs selection with DocumentContext and clears on empty click."""
     from PySide6.QtCore import QPointF
     from PySide6.QtGui import QMouseEvent
+    from PySide6.QtWidgets import QHeaderView
 
     ctx = DocumentContext()
     view = SceneTreeView(context=ctx)
+
+    header = view.header()
+    assert header is not None
+    assert header.sectionResizeMode(SceneTreeModel.COL_LABEL) == QHeaderView.ResizeMode.Stretch
+    assert header.sectionResizeMode(SceneTreeModel.COL_GAME) == QHeaderView.ResizeMode.Fixed
+    assert header.sectionResizeMode(SceneTreeModel.COL_GUIDE) == QHeaderView.ResizeMode.Fixed
+    assert header.sectionSize(SceneTreeModel.COL_GAME) == 50
+    assert header.sectionSize(SceneTreeModel.COL_GUIDE) == 50
 
     ctx.set_selection(item_id="walkbox")
     assert view.currentIndex().isValid()
