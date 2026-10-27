@@ -19,9 +19,19 @@ from typing import Any
 
 import pytest
 
+from tests.compliance.support.docstring_cache import (
+    DEFAULT_CACHE_PATH,
+    compute_audit_delta,
+    extract_public_docstrings,
+    load_audit_cache,
+)
 from tests.support.paths import REPO_ROOT as PROJECT_ROOT
 
 SRC_DIR = PROJECT_ROOT / "src" / "pacframework"
+SRC_ROOTS = [
+    PROJECT_ROOT / "src" / "pacframework",
+    PROJECT_ROOT / "src" / "pacdesigner",
+]
 
 
 def _extract_sample_docstrings() -> dict[str, str]:
@@ -140,14 +150,33 @@ def _evaluate_via_deterministic_engine(*, docstrings: dict[str, str]) -> dict[st
     """Deterministic AST & lexical heuristic engine for offline CI / local runs without credentials."""
     violations: list[str] = []
 
+    placeholders = {"does stuff", "helper function", "placeholder", "todo", "do nothing"}
+
     for symbol, doc in docstrings.items():
         summary_line = doc.splitlines()[0].strip().rstrip(".")
+        summary_lower = summary_line.lower()
         func_name = symbol.split(".")[-1]
         normalized_func = func_name.replace("_", " ").lower()
 
-        # Check for tautological/lazy docstrings e.g. "Get scene gets the scene"
-        if summary_line.lower() == normalized_func:
+        # Check for placeholder docstrings
+        if summary_lower in placeholders:
+            violations.append(f"{symbol}: Placeholder summary line '{summary_line}' lacks semantic meaning.")
+
+        # Check for exact repetition e.g. "update position" == "update position"
+        if summary_lower == normalized_func:
             violations.append(f"{symbol}: Tautological summary line '{summary_line}' simply repeats function name.")
+
+        # Check for tautological echo phrases: "update position updates the position", "process item processes item"
+        words = normalized_func.split()
+        if len(words) >= 2 and all(w in summary_lower for w in words):
+            # If summary contains mostly the same words as func_name plus simple glue words
+            summary_words = set(summary_lower.replace(",", " ").replace(".", " ").split())
+            glue_words = {"the", "a", "an", "this", "that", "it", "its", "to", "for", "and", "is", "of", "or"}
+            non_glue = summary_words - glue_words
+            stem_words = {w.rstrip("s").rstrip("es").rstrip("ed").rstrip("ing") for w in words}
+            non_glue_stems = {w.rstrip("s").rstrip("es").rstrip("ed").rstrip("ing") for w in non_glue}
+            if non_glue_stems and non_glue_stems.issubset(stem_words):
+                violations.append(f"{symbol}: Tautological description '{summary_line}' merely repeats function words.")
 
         word_count = len(doc.split())
         if word_count < 4:
@@ -195,3 +224,26 @@ def test_subagent_judge_docstring_semantic_quality() -> None:
         f"AI-as-a-Judge semantic quality check failed ({len(verdict.get('violations', []))} violations):\n"
         + "\n".join(verdict.get("violations", []))
     )
+
+
+@pytest.mark.compliance(rule="CDE-PYT-016", check="CDE-PYT-016-C-03")
+def test_docstring_cache_integrity() -> None:
+    """Verifies that all public functions and methods in src/ exist in the audit cache with valid hashes."""
+    if not DEFAULT_CACHE_PATH.exists():
+        pytest.skip(
+            f"Docstring audit cache does not exist yet at {DEFAULT_CACHE_PATH}. "
+            "Run 'poetry run python scripts/audit_docstrings.py --update'."
+        )
+
+    extracted = extract_public_docstrings(src_roots=SRC_ROOTS, repo_root=PROJECT_ROOT)
+    cache = load_audit_cache(cache_path=DEFAULT_CACHE_PATH)
+    delta = compute_audit_delta(extracted=extracted, cache=cache)
+
+    if delta:
+        samples = [f"- {sym}" for sym in sorted(delta.keys())[:10]]
+        message = (
+            f"Found {len(delta)} unverified or modified docstring(s) in codebase:\n"
+            + "\n".join(samples)
+            + "\n\nPlease run: 'poetry run python scripts/audit_docstrings.py --update' to evaluate and sync cache."
+        )
+        pytest.fail(message)

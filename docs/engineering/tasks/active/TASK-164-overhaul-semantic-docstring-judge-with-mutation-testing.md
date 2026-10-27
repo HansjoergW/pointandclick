@@ -148,8 +148,8 @@ The goal of this task is to:
 
 #### Scripts & Tooling
 - [ ] **CLI Audit & Cache Sync Tool**
-  - [NEW] `scripts/audit_docstrings.py`
-  - [NEW] `docs/engineering/compliance/docstring_audit_cache.json`
+  - [x] `scripts/audit_docstrings.py`
+  - [ ] `docs/engineering/compliance/docstring_audit_cache.json`
 
 #### Source Code Changes
 - [ ] **Component: Docstring Remediation (if violations found)**
@@ -159,7 +159,7 @@ The goal of this task is to:
 - [ ] **Docstring Audit Engine Support & Tests**
   - [x] `tests/compliance/support/docstring_cache.py`
   - [x] `tests/compliance/support/test_docstring_cache.py`
-  - [ ] `tests/compliance/code/test_semantic_docstring_judge.py`
+  - [x] `tests/compliance/code/test_semantic_docstring_judge.py`
 
 ### 3. Execution Log / Notes
 - **WP1 (Docstring Audit Cache & Delta Engine):**
@@ -167,6 +167,10 @@ The goal of this task is to:
   - Decomposed AST extraction into `_extract_from_file` and `_extract_from_class_node` to adhere to cyclomatic complexity and nesting limits.
   - Authored comprehensive unit tests in `tests/compliance/support/test_docstring_cache.py` (106 LOC).
   - Preflight checks (`run_qa.py --preflight`) passed with 100% clean formatting, linting, and typing.
+- **WP2 (Cache Integrity & Sync Script):**
+  - Authored `scripts/audit_docstrings.py` supporting `--check`, `--update`, and chunked evaluation ($N = 20$).
+  - Enhanced `tests/compliance/code/test_semantic_docstring_judge.py` with `test_docstring_cache_integrity()`, ensuring no unrecorded docstring can slip into CI unchecked.
+  - Fast preflight passed cleanly.
 
 ---
 
