@@ -2,7 +2,7 @@
 id: TASK-211
 title: enhance-anti-loop-hook-with-inspect-ast-advisories
 type: task
-status: under_review
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-211: Enhance existing loop_detector.py with non-blocking inspect-ast advisories and broad-read warnings."
 tags: [task, harness_optimization, antigravity, hooks, inspect_ast, efficiency]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, antigravity, hooks, inspect_ast, efficiency]
 # TASK-211: Enhance Anti-Loop Hook with inspect-ast Advisories and Broad-Read Warnings
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
@@ -20,7 +20,7 @@ tags: [task, harness_optimization, antigravity, hooks, inspect_ast, efficiency]
   - Existing Tests: [tests/scripts/test_loop_detector.py](../../../tests/scripts/test_loop_detector.py)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `162f74cb-0baf-492d-85c2-aeed51540dd8`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `dad6ed8b-5903-4e62-b97b-803d2888d03e`
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -96,22 +96,25 @@ Rather than creating a redundant second hook that risks state conflicts, this ta
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
-*(To be populated during implementation)*
+- [x] `scripts/loop_detector.py`: Added `_is_python_file`, `_check_broad_view_advisory`, and early multi-view advisory detection in `evaluate_tool_call()`.
+- [x] `tests/scripts/test_loop_detector.py`: Added `test_loop_detector_broad_view_advisory` and `test_loop_detector_early_multi_view_advisory`.
+- [ ] `docs/engineering/guidelines/document/task_workflow_guideline.md`: Document loop detector advisory mechanism.
+- [ ] `.agents/AGENTS.md`: Update orientation and anti-loop guidelines.
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1:** Implemented non-blocking early advisory checks in `scripts/loop_detector.py`. Verified that unconstrained broad views (>100 lines) and early multi-views (3+ times without edit) emit helpful AST hints without blocking tool execution. Added unit test cases to `tests/scripts/test_loop_detector.py` (9 tests passing). Preflight static checks cleanly passed.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] Unit Tests: `poetry run pytest tests/scripts/test_loop_detector.py`
-- [ ] Static Code Analysis: `poetry run python run_qa.py --preflight`
+- [x] Unit Tests: `poetry run pytest tests/scripts/test_loop_detector.py`
+- [x] Static Code Analysis: `poetry run python run_qa.py --preflight`
 
 ### 2. Compliance Check
 - [ ] Standard Antigravity hook schema respected.

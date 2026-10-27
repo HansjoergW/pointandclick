@@ -208,3 +208,84 @@ def test_loop_detector_markdown_and_task_files_exempt_from_file_thrashing(tmp_pa
         }
         res = evaluate_tool_call(payload=call, history_file=hist_file, threshold=3)
         assert res["decision"] == "allow", f"Failed at slice {i}: {res.get('reason')}"
+
+
+def test_loop_detector_broad_view_advisory(tmp_path: Path) -> None:
+    """Verify that unconstrained broad views on large Python files trigger advisory without blocking."""
+    hist_file = tmp_path / "broad_hist.json"
+    large_py = tmp_path / "large_module.py"
+    large_py.write_text("\n".join([f"# line {i}" for i in range(250)]), encoding="utf-8")
+
+    # 1. Unbounded read (omitted StartLine/EndLine)
+    call_unbounded = {
+        "conversationId": "test_broad",
+        "toolCall": {
+            "name": "view_file",
+            "args": {"AbsolutePath": str(large_py)},
+        },
+    }
+    res1 = evaluate_tool_call(payload=call_unbounded, history_file=hist_file, threshold=3)
+    assert res1["decision"] == "allow"
+    assert "advisory" in res1
+    assert "BROAD_VIEW" in res1["advisory"]
+    assert "inspect_ast.py map" in res1["advisory"]
+
+    # 2. Broad slice (>100 lines)
+    call_slice = {
+        "conversationId": "test_broad",
+        "toolCall": {
+            "name": "view_file",
+            "args": {"AbsolutePath": str(large_py), "StartLine": 1, "EndLine": 150},
+        },
+    }
+    res2 = evaluate_tool_call(payload=call_slice, history_file=hist_file, threshold=3)
+    assert res2["decision"] == "allow"
+    assert "advisory" in res2
+    assert "BROAD_VIEW" in res2["advisory"]
+    assert "inspect_ast.py body" in res2["advisory"]
+
+    # 3. Narrow slice (<= 80 lines) is silent
+    call_narrow = {
+        "conversationId": "test_broad",
+        "toolCall": {
+            "name": "view_file",
+            "args": {"AbsolutePath": str(large_py), "StartLine": 10, "EndLine": 60},
+        },
+    }
+    res3 = evaluate_tool_call(payload=call_narrow, history_file=hist_file, threshold=3)
+    assert res3["decision"] == "allow"
+    assert "advisory" not in res3
+
+
+def test_loop_detector_early_multi_view_advisory(tmp_path: Path) -> None:
+    """Verify that viewing the same Python file 3+ times triggers an early multi-view advisory before deny."""
+    hist_file = tmp_path / "multi_hist.json"
+    dummy_py = tmp_path / "target_service.py"
+    dummy_py.write_text("\n".join([f"# line {i}" for i in range(50)]), encoding="utf-8")
+
+    # Perform 3 different slices on the same file
+    for i in range(3):
+        call = {
+            "conversationId": "test_multi",
+            "toolCall": {
+                "name": "view_file",
+                "args": {"AbsolutePath": str(dummy_py), "StartLine": i * 10 + 1, "EndLine": (i + 1) * 10},
+            },
+        }
+        res = evaluate_tool_call(payload=call, history_file=hist_file, threshold=3)
+        assert res["decision"] == "allow"
+        assert "advisory" not in res
+
+    # 4th view (recent_views == 3 >= threshold) triggers early advisory, but is still allowed
+    call_4th = {
+        "conversationId": "test_multi",
+        "toolCall": {
+            "name": "view_file",
+            "args": {"AbsolutePath": str(dummy_py), "StartLine": 35, "EndLine": 45},
+        },
+    }
+    res4 = evaluate_tool_call(payload=call_4th, history_file=hist_file, threshold=3)
+    assert res4["decision"] == "allow"
+    assert "advisory" in res4
+    assert "MULTI_VIEW" in res4["advisory"]
+    assert "inspect_ast.py body" in res4["advisory"]

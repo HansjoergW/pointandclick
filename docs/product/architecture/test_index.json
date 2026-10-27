@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-27T17:00:26.566262+00:00",
+  "generated_at": "2026-10-27T17:18:29.072138+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -3190,9 +3190,11 @@
     "tests/scripts/test_loop_detector.py": {
       "summary": "Multi-tier unit tests for loop_detector.py hook and real-world log replay.",
       "category": "scripts",
-      "hash": "sha256:363710d1cb14375beb90f00a5d3fa30d2f07e301d2da31aec2841984f93f240a",
+      "hash": "sha256:26e75f5938677922132c27cfdac098b3f926e53889876856b43c47ed8b40eda3",
       "compliance_rules": [],
       "test_cases": [
+        "test_loop_detector_broad_view_advisory",
+        "test_loop_detector_early_multi_view_advisory",
         "test_loop_detector_live_cli_tier_if_available",
         "test_loop_detector_markdown_and_task_files_exempt_from_file_thrashing",
         "test_loop_detector_negative_scenario",

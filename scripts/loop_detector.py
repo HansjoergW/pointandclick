@@ -88,6 +88,56 @@ def _is_exempt_from_file_thrashing(target_path: str) -> bool:
     return norm.endswith(".md") or norm.endswith(".txt") or "/docs/" in norm
 
 
+def _is_python_file(target_path: str) -> bool:
+    """Check if the target path is a Python file under project source or tests."""
+    norm = target_path.replace("\\", "/").lower()
+    return norm.endswith(".py")
+
+
+def _check_broad_view_advisory(raw_target_path: str, args: dict[str, Any]) -> str | None:
+    """Check if a view_file call on a large Python file is overly broad (>100 lines)."""
+    if not _is_python_file(raw_target_path):
+        return None
+
+    target = Path(raw_target_path)
+    if not target.is_file():
+        return None
+
+    try:
+        total_lines = len(target.read_text(encoding="utf-8", errors="replace").splitlines())
+    except Exception:
+        return None
+
+    if total_lines <= 120:
+        return None
+
+    start_raw = args.get("StartLine")
+    end_raw = args.get("EndLine")
+
+    if start_raw is None or end_raw is None:
+        return (
+            "[ADVISORY: BROAD_VIEW] Full file inspection requested on large Python file "
+            f"({total_lines} LOC). If mapping architecture or symbols, consider targeted alternatives: "
+            "'poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py map [pkg]' or "
+            "'inspect_ast.py find <symbol>'."
+        )
+
+    try:
+        start_line = int(start_raw)
+        end_line = int(end_raw)
+        span = end_line - start_line + 1
+        if span > 100:
+            return (
+                f"[ADVISORY: BROAD_VIEW] Broad line slice ({span} lines) requested on large Python file. "
+                "Consider querying specific definitions or bodies directly: "
+                "'poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body <module> <func>'."
+            )
+    except (ValueError, TypeError):
+        pass
+
+    return None
+
+
 def evaluate_tool_call(
     *,
     payload: dict[str, Any],
@@ -102,7 +152,7 @@ def evaluate_tool_call(
         threshold: Number of consecutive identical calls before triggering deny.
 
     Returns:
-        Hook response dictionary: {"decision": "allow" | "deny", "reason": ...}
+        Hook response dictionary: {"decision": "allow" | "deny", "reason": ..., "advisory": ...}
     """
     tool_call = payload.get("toolCall", {})
     if not isinstance(tool_call, dict):
@@ -164,7 +214,7 @@ def evaluate_tool_call(
     raw_target_path = str(args.get("AbsolutePath", ""))
     is_exempt_thrashing = (tool_name == "view_file") and _is_exempt_from_file_thrashing(raw_target_path)
 
-    # Trigger if exact slice is called threshold times OR non-exempt file viewed >= (threshold * 2) times without edits
+    # Trigger hard deny if exact slice is called threshold times OR non-exempt file viewed >= (threshold * 2) times
     trigger_exact = consecutive_exact >= (threshold - 1)
     trigger_file_thrashing = (
         (tool_name == "view_file")
@@ -178,13 +228,38 @@ def evaluate_tool_call(
         if target_info.endswith(".md") or target_info.endswith(".txt"):
             hint = "Please proceed with editing the document, update requirements/tasks, or consult the user."
         else:
-            hint = "Please use targeted AST tools (inspect_ast.py), apply code edits, or request user feedback."
+            hint = (
+                "Please use targeted AST tools: 'poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py "
+                "body/map/impact', apply code edits, or request user feedback."
+            )
         reason = (
             f"[LOOP_PREVENTION_HOOK]: You have executed '{tool_name}' on '{target_info}' "
             f"{count} times without intervening code modifications. "
             f"Execution is blocked to prevent runaway loops. {hint}"
         )
         return {"decision": "deny", "reason": reason}
+
+    # Check early advisories (non-blocking)
+    advisories: list[str] = []
+
+    if tool_name == "view_file":
+        # Check broad view advisory
+        broad_hint = _check_broad_view_advisory(raw_target_path, args)
+        if broad_hint:
+            advisories.append(broad_hint)
+
+        # Check early repetitive view advisory (threshold = 3 views on same Python file)
+        if (
+            not is_exempt_thrashing
+            and _is_python_file(raw_target_path)
+            and recent_target_views >= threshold
+        ):
+            advisories.append(
+                f"[ADVISORY: MULTI_VIEW] '{Path(raw_target_path).name}' has been viewed {recent_target_views + 1} times "
+                "in this session without edits. To inspect whole method bodies directly without paging, consider: "
+                "'poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body <module> <func>' or proceed "
+                "with code modifications."
+            )
 
     # Record current call in history
     history.append({"sig": current_sig, "target": current_target})
@@ -196,7 +271,10 @@ def evaluate_tool_call(
     except OSError:
         pass
 
-    return {"decision": "allow"}
+    res: dict[str, Any] = {"decision": "allow"}
+    if advisories:
+        res["advisory"] = "\n".join(advisories)
+    return res
 
 
 
