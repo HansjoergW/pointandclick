@@ -48,20 +48,20 @@ tags: [task, feature_implementation, designer, hierarchy, tree_view]
 Fine-tune the Scene Hierarchy Tree representation (`SceneTreeView`, `SceneTreeModel`, `TreeBuilder`) following TASK-217. The Game and Guide toggle columns in `SceneTreeView` must have fixed, minimal widths (`ResizeMode.Fixed` at 50px each) while the primary label column stretches dynamically. Node labels must be cleaned of redundant technical details (e.g. background filename, player start position, entrance coordinates, obstacle dimension info), stripped of item count badges on folder groups (`Drawings`, `Entrances`, `Scenery Hotspots`), and stripped of superfluous prefixes (`Drawing:`, `Entrance:`). Furthermore, composite drawing nodes must only display component sub-nodes that are actually configured (e.g., stationary objects without dynamic movement controllers must not display a Movement node).
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Fixed Toggle Column Widths:** In `SceneTreeView`, the `[🎮 Game]` and `[🧭 Guide]` columns have fixed, locked widths (50px each, `QHeaderView.ResizeMode.Fixed`) so they do not expand; only the primary `COL_LABEL` column stretches with tree view resize (`QHeaderView.ResizeMode.Stretch`).
-- [ ] **Clean Group Folder Labels Without Count Badges:**
+- [x] **Fixed Toggle Column Widths:** In `SceneTreeView`, the `[🎮 Game]` and `[🧭 Guide]` columns have fixed, locked widths (50px each, `QHeaderView.ResizeMode.Fixed`) so they do not expand; only the primary `COL_LABEL` column stretches with tree view resize (`QHeaderView.ResizeMode.Stretch`).
+- [x] **Clean Group Folder Labels Without Count Badges:**
   - Group folders are strictly named `Environment`, `Player & Navigation`, `Scenery Hotspots`, `Entrances`, and `Drawings` (count badges like `(3)` are completely stripped).
-- [ ] **Clean Node Labels Without Technical Details:**
+- [x] **Clean Node Labels Without Technical Details:**
   - `Background` and `Foreground` display simply `Background` and `Foreground` without appending file paths.
   - `Audio` displays `Audio` without raw file paths.
   - `Player` displays `Player` without appending start coordinates (`(Start [x, y])`).
   - `Walkbox` displays `Walkbox` without appending vertex counts.
   - `Obstacle` sub-nodes display `Obstacle` without dimension parameters (`(w=..., d=...)`).
   - Scenery hotspots display strictly their identifier (`hs.id`) without appending name, polygon coordinates, or prefix.
-- [ ] **No Redundant Prefixes:**
+- [x] **No Redundant Prefixes:**
   - Drawing parent nodes display strictly their clean entity ID (e.g. `desk`, `cat`) without `Drawing:` prefix.
   - Entrance nodes display strictly their entrance ID (e.g. `street_east`, `door_tavern`) without `Entrance:` prefix or coordinate tuples.
-- [ ] **Defined Components Only on Drawings:**
+- [x] **Defined Components Only on Drawings:**
   - Component sub-nodes under drawing items appear strictly if defined on the drawing entity:
     - `Visual` remains present for all visual drawings.
     - `Movement` is only included if the drawing has an active dynamic movement controller (e.g. `patrol`, `ellipse`, `random_walk`); it is omitted for `StaticImageDrawingModel` and drawings with no movement controller or `stationary` mode.
@@ -110,8 +110,8 @@ Fine-tune the Scene Hierarchy Tree representation (`SceneTreeView`, `SceneTreeMo
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///path/to/guidelines).
 
 ### 2. Implementation Checklist & Files Changed
 
@@ -189,10 +189,10 @@ Fine-tune the Scene Hierarchy Tree representation (`SceneTreeView`, `SceneTreeMo
 - **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- **`LL-IMP-014` (Upfront Whitelisting of C++ Qt Binding Methods):** Proactively whitelisted `setSectionResizeMode` and `resizeSection` in `pyproject.toml` prior to implementation, preventing keyword-only compliance friction.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **`LL-IMP-018` (Disable stretchLastSection for Fixed Trailing Columns in Qt TreeViews):** In `QTreeView` / `QHeaderView`, `stretchLastSection` defaults to `True`, which forces the last column (`COL_GUIDE`) to expand and ignore `setSectionResizeMode(Fixed)` / `resizeSection()` unless `header.setStretchLastSection(False)` is called explicitly. Recorded in `docs/engineering/lessons_learned.md`.
 
 ---
 

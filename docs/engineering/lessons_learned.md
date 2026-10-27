@@ -305,6 +305,30 @@ last_audited_task: TASK-217
   - ❌ Bad: Running 70+ AST queries across all scene files and drawing models before writing `tree_node.py` when Section I already defined its exact structure.
   - ✅ Good: Moving the task to active, checking out the branch, and immediately writing the planned `tree_node.py` and `tree_builder.py` files.
 
+### LL-IMP-018: Disable stretchLastSection for Fixed Trailing Columns in Qt TreeViews
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-218
+- **Tasks:** TASK-218
+- **Summary:** In `QTreeView` / `QHeaderView`, `stretchLastSection` is enabled (`True`) by default. When configuring multi-column tree views with trailing fixed-width columns (e.g. Game and Guide visibility toggle columns), the final column will stretch to fill the viewport and silently ignore `setSectionResizeMode(Fixed)` and `resizeSection()` unless `setStretchLastSection(False)` is explicitly called on the header.
+- **Actionable Rule:** When designing multi-column tree views where intermediate or leading columns stretch (e.g. item label) while trailing columns must remain fixed:
+  1. Always call `header.setStretchLastSection(False)` before configuring column resize modes.
+  2. Set `QHeaderView.ResizeMode.Stretch` on the expanding column (`COL_LABEL`) and `QHeaderView.ResizeMode.Fixed` with explicit `resizeSection(col, width)` on trailing columns.
+- **Examples:**
+  - ❌ Bad:
+    ```python
+    header.setSectionResizeMode(col_label, QHeaderView.ResizeMode.Stretch)
+    header.setSectionResizeMode(col_guide, QHeaderView.ResizeMode.Fixed)
+    header.resizeSection(col_guide, 50)
+    # col_guide still stretches to fill viewport because stretchLastSection is True by default!
+    ```
+  - ✅ Good:
+    ```python
+    header.setStretchLastSection(False)
+    header.setSectionResizeMode(col_label, QHeaderView.ResizeMode.Stretch)
+    header.setSectionResizeMode(col_guide, QHeaderView.ResizeMode.Fixed)
+    header.resizeSection(col_guide, 50)
+    ```
+
 ---
 
 ## 4. Tooling & Agent Execution
