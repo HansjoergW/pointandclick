@@ -1,4 +1,8 @@
-"""Z-order stacking layer constants for pacdesigner canvas viewport."""
+"""Z-order stacking layer constants for pacdesigner canvas viewport.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 
 class CanvasLayerZ:

@@ -12,7 +12,7 @@ prefix: CDE-TST
 # Test Structure Guidelines
 
 ## CDE-TST-001 Mirrored Source Structure and Naming for Unit Tests
-**Description:** Unit tests under `tests/functional/unit/` must strictly mirror the package and module structure of `src/` in a bi-directional manner. Every unit test file must correspond to a valid source module (`test_<modulename>.py` or `test_<modulename>_<subcase>.py`), and conversely, every non-entrypoint source module in `src/pacframework/` and `src/pacdesigner/` (excluding `__init__.py`) must have at least one dedicated matching unit test file.
+**Description:** Unit tests under `tests/functional/unit/` must strictly mirror the package and module structure of `src/` in a bi-directional manner. Every unit test file must correspond to a valid source module (`test_<modulename>.py` or `test_<modulename>_<subcase>.py`), and conversely, every non-entrypoint source module in `src/pacframework/` and `src/pacdesigner/` (excluding `__init__.py`) must have at least one dedicated matching unit test file. Furthermore, during task planning and review (Section I.3 Pre-Flight table), every planned unit test path under `tests/functional/unit/` must strictly mirror the exact target module's package path in `src/`; flat test paths under `tests/functional/<package>/` are strictly forbidden.
 
 ### Examples
 #### Good
@@ -40,6 +40,7 @@ src/pacframework/core/navigation/astar.py (without matching tests/functional/uni
 | :--- | :--- | :--- | :--- |
 | CDE-TST-001-C-01 | Verify all unit test files under `tests/functional/unit/` follow `test_<module>[_<subcase>].py` matching a valid `src/` module. | Test | `tests/compliance/code/test_test_structure.py::test_unit_tests_mirror_source_structure` |
 | CDE-TST-001-C-02 | Verify every source module under `src/pacframework/` and `src/pacdesigner/` (excluding `__init__.py`) has a corresponding unit test file under `tests/functional/unit/`. | Test | `tests/compliance/code/test_test_structure.py::test_source_modules_have_mirrored_unit_tests` |
+| CDE-TST-001-C-03 | Verify task planning Pre-Flight tables enforce mirrored unit test paths under `tests/functional/unit/`. | Agent | Task review verification |
 
 ---
 

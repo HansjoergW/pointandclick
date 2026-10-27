@@ -1,4 +1,8 @@
-"""SelectTool providing standard selection, vertex dragging, and deletion."""
+"""SelectTool providing standard selection, vertex dragging, and deletion.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 from typing import TYPE_CHECKING, override
 

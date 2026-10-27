@@ -1,4 +1,8 @@
-"""ToolManager coordinating active interaction modes for SceneCanvasView."""
+"""ToolManager coordinating active interaction modes for SceneCanvasView.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 from typing import TYPE_CHECKING
 

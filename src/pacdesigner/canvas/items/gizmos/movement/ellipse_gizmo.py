@@ -1,4 +1,8 @@
-"""Ellipse orbit and altitude trajectory gizmo for pacdesigner canvas."""
+"""Ellipse orbit and altitude trajectory gizmo for pacdesigner canvas.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 from collections.abc import Callable
 from typing import Any, Protocol, override

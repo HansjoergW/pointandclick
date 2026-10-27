@@ -1,4 +1,8 @@
-"""Base interface and protocol for canvas interaction tools."""
+"""Base interface and protocol for canvas interaction tools.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING

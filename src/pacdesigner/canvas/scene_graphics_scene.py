@@ -1,4 +1,8 @@
-"""SceneGraphicsScene managing walkbox and hotspot graphics items and delegating layers/commands."""
+"""SceneGraphicsScene managing walkbox and hotspot graphics items and delegating layers/commands.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 from PySide6.QtWidgets import QGraphicsPixmapItem, QGraphicsScene
 

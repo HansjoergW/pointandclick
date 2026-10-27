@@ -1,4 +1,8 @@
-"""AddVertexTool allowing inserting vertices on walkbox and hotspot polygon edges."""
+"""AddVertexTool allowing inserting vertices on walkbox and hotspot polygon edges.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 import math
 from typing import TYPE_CHECKING, override

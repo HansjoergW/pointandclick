@@ -1,4 +1,8 @@
-"""SceneDrawingManager coordinating lifecycle, conversion, and updates for drawable graphics items."""
+"""SceneDrawingManager coordinating lifecycle, conversion, and updates for drawable graphics items.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 from pathlib import Path
 

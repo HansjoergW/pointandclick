@@ -1,4 +1,8 @@
-"""Protocol defining the interface for canvas movement trajectory gizmos."""
+"""Protocol defining the interface for canvas movement trajectory gizmos.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 from typing import Protocol, runtime_checkable
 

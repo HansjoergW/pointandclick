@@ -1,4 +1,8 @@
-"""GroundPivotGizmo rendering anchor crosshair/marker and altitude guide on the ground plane."""
+"""GroundPivotGizmo rendering anchor crosshair/marker and altitude guide on the ground plane.
+
+.. deprecated:: 0.2.0
+    DEPRECATED: Legacy canvas architecture scheduled for decommissioning in favor of pacdesigner.canvaspane.
+"""
 
 from collections.abc import Callable
 from typing import override

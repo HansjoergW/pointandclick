@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-27T15:47:51.035095+00:00",
+  "generated_at": "2026-10-27T16:14:46.391553+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -17,11 +17,13 @@
     "tests/compliance/architecture/test_designer_layer_isolation.py": {
       "summary": "Compliance test ensuring pacframework and demo_game never import from pacdesigner.",
       "category": "compliance",
-      "hash": "sha256:1995ebc51a06e3c3c3308b4a931a1b93cc0cdde3eb1bdbe2a11747bf6629f495",
+      "hash": "sha256:26cc42465e5d9de5f2cc788ba0a17fcd9f4c9016ae474e4c024708dad27e49ef",
       "compliance_rules": [
-        "DES-ARC-001-C-02"
+        "DES-ARC-001-C-02",
+        "DES-ARC-001-C-03"
       ],
       "test_cases": [
+        "test_canvaspane_never_imports_legacy_canvas",
         "test_pacframework_never_imports_pacdesigner"
       ]
     },
@@ -340,21 +342,25 @@
     "tests/compliance/code/test_pyside6_guidelines.py": {
       "summary": "Compliance tests for PySide6 desktop guidelines (CDE-QT6).",
       "category": "compliance",
-      "hash": "sha256:7c05fd873efaf860ab1b0ba3c06ecf99724986b82d902d3a5371309333b66a9a",
+      "hash": "sha256:0bafccecfb82fe3993131188b7ff0a63286fecf42152c237e358bc3a1476c1fa",
       "compliance_rules": [
         "CDE-QT6-001-C-01",
         "CDE-QT6-002-C-01",
         "CDE-QT6-003-C-01",
         "CDE-QT6-004-C-01",
         "CDE-QT6-005-C-01",
-        "CDE-QT6-007-C-01"
+        "CDE-QT6-007-C-01",
+        "CDE-QT6-008-C-01",
+        "CDE-QT6-011-C-01"
       ],
       "test_cases": [
         "test_interactive_items_coordinate_origin_discipline",
         "test_interactive_items_handle_in_flight_tear_down_guard",
+        "test_lambda_signal_adapters_use_keyword_arguments",
         "test_qundo_command_classes_inherit_and_implement_methods",
         "test_state_managers_use_signals_over_callback_lists",
         "test_tree_models_do_not_call_reset_model_in_fine_grained_updates",
+        "test_tree_view_disables_stretch_last_section_with_fixed_trailing_columns",
         "test_walkbox_inspector_in_place_updates"
       ]
     },
