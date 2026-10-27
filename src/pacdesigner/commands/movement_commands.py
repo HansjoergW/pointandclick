@@ -115,7 +115,7 @@ class ModifyEllipseGeometryCommand(BaseCommand):
 
     @override
     def undo(self) -> None:
-        """Revert ellipse geometry."""
+        """Revert ellipse geometry back to its previous dimensions and center coordinates."""
         self._apply_geometry(
             center=self._old_center,
             radius_x=self._old_radius_x,

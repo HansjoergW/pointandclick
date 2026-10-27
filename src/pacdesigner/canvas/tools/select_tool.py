@@ -29,7 +29,7 @@ class SelectTool(CanvasTool):
 
     @override
     def tool_id(self) -> str:
-        """Return tool identifier."""
+        """Return the unique string identifier for the selection tool."""
         return "select"
 
     @property

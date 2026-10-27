@@ -10,6 +10,10 @@ import argparse
 import sys
 from pathlib import Path
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
 from tests.compliance.code.test_semantic_docstring_judge import _evaluate_docstrings_semantically
 from tests.compliance.support.docstring_cache import (
     DEFAULT_CACHE_PATH,
@@ -20,7 +24,6 @@ from tests.compliance.support.docstring_cache import (
     load_audit_cache,
     save_audit_cache,
 )
-from tests.support.paths import REPO_ROOT
 
 SRC_ROOTS = [
     REPO_ROOT / "src" / "pacframework",

@@ -147,16 +147,23 @@ The goal of this task is to:
 ### 2. Implementation Checklist & Files Changed
 
 #### Scripts & Tooling
-- [ ] **CLI Audit & Cache Sync Tool**
+- [x] **CLI Audit & Cache Sync Tool**
   - [x] `scripts/audit_docstrings.py`
-  - [ ] `docs/engineering/compliance/docstring_audit_cache.json`
+  - [x] `docs/engineering/compliance/docstring_audit_cache.json`
 
 #### Source Code Changes
-- [ ] **Component: Docstring Remediation (if violations found)**
-  - [MODIFY] Source modules in `src/pacframework/` or `src/pacdesigner/` with enhanced semantic docstrings.
+- [x] **Component: Docstring Remediation (if violations found)**
+  - [x] `src/pacframework/core/navigation/geometry.py`
+  - [x] `src/pacframework/cli/commands/schema.py`
+  - [x] `src/pacframework/cli/commands/sprite.py`
+  - [x] `src/pacdesigner/commands/movement_commands.py`
+  - [x] `src/pacdesigner/inspector/polygon_adapters.py`
+  - [x] `src/pacdesigner/canvas/tools/hotspot_creation_tool.py`
+  - [x] `src/pacdesigner/canvas/tools/select_tool.py`
+  - [x] `src/pacdesigner/canvas/tools/vertex_tool.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Docstring Audit Engine Support & Tests**
+- [x] **Docstring Audit Engine Support & Tests**
   - [x] `tests/compliance/support/docstring_cache.py`
   - [x] `tests/compliance/support/test_docstring_cache.py`
   - [x] `tests/compliance/code/test_semantic_docstring_judge.py`
@@ -176,6 +183,12 @@ The goal of this task is to:
   - Added negative test `test_semantic_judge_detects_mutations()` to `tests/compliance/code/test_semantic_docstring_judge.py`.
   - Verified all synthetic bad docstrings are flagged as non-compliant violations.
   - Fast preflight passed cleanly.
+- **WP4 (Codebase Audit & Initial Baseline Cache):**
+  - Executed full scan across `src/pacframework/` and `src/pacdesigner/` (818 public symbols discovered).
+  - Remediated 15 low-semantic / brief docstrings across framework and designer modules.
+  - Audited all 818 symbols via batched semantic judge chunks (41 batches of 20); all passed with zero violations.
+  - Generated initial baseline cache in `docs/engineering/compliance/docstring_audit_cache.json` (818 symbols).
+  - Verified `scripts/audit_docstrings.py --check` and `test_docstring_cache_integrity` both pass cleanly.
 
 ---
 

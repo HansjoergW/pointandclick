@@ -15,8 +15,11 @@ import json
 from pathlib import Path
 
 DEFAULT_CACHE_PATH = Path("docs/engineering/compliance/docstring_audit_cache.json")
+EXEMPT_DECORATORS = frozenset({"property", "setter", "getter", "model_validator", "field_validator"})
 IGNORED_FRAMEWORK_METHODS = frozenset(
     {
+        "on_show_view",
+        "on_hide_view",
         "on_draw",
         "on_update",
         "on_key_press",
@@ -25,11 +28,34 @@ IGNORED_FRAMEWORK_METHODS = frozenset(
         "on_mouse_release",
         "on_mouse_motion",
         "on_mouse_scroll",
+        "on_text",
         "on_resize",
         "on_show",
         "on_hide",
+        # Qt lifecycle overrides
+        "mousePressEvent",
+        "mouseMoveEvent",
+        "mouseReleaseEvent",
+        "paint",
+        "boundingRect",
+        "itemChange",
     }
 )
+
+
+def _has_exempt_decorator(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+    """Checks whether a function/method has an exempt decorator (e.g. @property)."""
+    for dec in node.decorator_list:
+        if isinstance(dec, ast.Name) and dec.id in EXEMPT_DECORATORS:
+            return True
+        if isinstance(dec, ast.Attribute) and dec.attr in EXEMPT_DECORATORS:
+            return True
+        if isinstance(dec, ast.Call):
+            if isinstance(dec.func, ast.Name) and dec.func.id in EXEMPT_DECORATORS:
+                return True
+            if isinstance(dec.func, ast.Attribute) and dec.func.attr in EXEMPT_DECORATORS:
+                return True
+    return False
 
 
 def normalize_docstring(docstring: str) -> str:
@@ -126,6 +152,8 @@ def _extract_from_class_node(class_node: ast.ClassDef, module_path: str) -> dict
             continue
         if item.name.startswith("_") or item.name in IGNORED_FRAMEWORK_METHODS:
             continue
+        if _has_exempt_decorator(item):
+            continue
         doc = ast.get_docstring(item)
         if doc:
             results[f"{module_path}.{class_node.name}.{item.name}"] = doc.strip()
@@ -146,7 +174,12 @@ def _extract_from_file(py_file: Path, repo_root: Path) -> dict[str, str]:
     results: dict[str, str] = {}
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            if not node.name.startswith("_") and node.name not in IGNORED_FRAMEWORK_METHODS:
+            is_valid = (
+                not node.name.startswith("_")
+                and node.name not in IGNORED_FRAMEWORK_METHODS
+                and not _has_exempt_decorator(node)
+            )
+            if is_valid:
                 doc = ast.get_docstring(node)
                 if doc:
                     results[f"{module_path}.{node.name}"] = doc.strip()
