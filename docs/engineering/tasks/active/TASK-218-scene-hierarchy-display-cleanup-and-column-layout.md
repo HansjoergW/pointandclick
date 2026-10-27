@@ -2,7 +2,7 @@
 id: TASK-218
 title: Scene Hierarchy Display Cleanup and Column Layout Fine-Tuning
 type: task
-status: under_review
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Fine-tune SceneTreeView column layout with fixed minimal widths for Game/Guide columns, remove noisy property details and redundant prefixes from tree node labels, and conditionally display drawing component sub-nodes only when defined."
 tags: [task, feature_implementation, designer, hierarchy, tree_view]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, hierarchy, tree_view]
 # TASK-218: Scene Hierarchy Display Cleanup and Column Layout Fine-Tuning
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [DSN-HIERARCHY.md](../../../product/specs/dsn/DSN-HIERARCHY.md) (`F-DSN-HIERARCHY-001-C-006`, `F-DSN-HIERARCHY-001-C-008`, `F-DSN-HIERARCHY-001-C-009`, `F-DSN-HIERARCHY-003-C-008`)
@@ -19,7 +19,7 @@ tags: [task, feature_implementation, designer, hierarchy, tree_view]
   - Active Guidelines: [doc/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `4e942251-5b2f-4328-a128-35f42672e9b2`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `4e942251-5b2f-4328-a128-35f42672e9b2`
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -117,15 +117,18 @@ Fine-tune the Scene Hierarchy Tree representation (`SceneTreeView`, `SceneTreeMo
 
 #### Source Code Changes
 - [ ] **Component: pacdesigner/hierarchy**
-  - [MODIFY] `src/pacdesigner/hierarchy/tree_builder.py`
-  - [MODIFY] `src/pacdesigner/hierarchy/scene_tree_view.py`
+  - [x] [MODIFY] `src/pacdesigner/hierarchy/tree_builder.py`
+  - [ ] [MODIFY] `src/pacdesigner/hierarchy/scene_tree_view.py`
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Unit Tests**
-  - [MODIFY] `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`
+  - [x] [MODIFY] `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`
 
 ### 3. Execution Log / Notes
--
+- **WP1 Completed:**
+  - Refactored `TreeBuilder` label generation methods in `src/pacdesigner/hierarchy/tree_builder.py` to remove technical details (files, start coords, vertex counts, obstacle dimensions), strip group folder count badges (`Drawings`, `Entrances`, `Scenery Hotspots`), and strip redundant prefixes (`Drawing:`, `Entrance:`).
+  - Conditioned drawing component creation: `Movement` is now omitted for static or stationary drawings and only created for dynamic non-stationary movements; `Hotspot`, `Obstacle`, and `Perspective Scaling` are strictly created when configured.
+  - Updated `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py` to assert clean labels and conditional drawing components. All 6 tests pass.
 
 ---
 
