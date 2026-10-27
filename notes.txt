@@ -25,7 +25,7 @@ nächste Schritte:
   - Hierarchy offen
     Pane Visibel Selektor: Ein DropDown, auf dem jeder Pane einzeln aktiviert/deaktiveirt werden kann (Game, Guide, Edit)
     Einzel ein/aus für GuidePane
-    E2E Tests, die das Verhalten gegenüber der Spez testen >  für
+    E2E Tests, die das Verhalten gegenüber der Spez testen >  für Game und Guide Toggles
 
   - als nächstes benötigen wir eine specsession, in welcher wir im detail definieren, wie Tree und der Inspector genau aufgebaut werden sollen.
     Was wird im Tree dargestellt (und kann dort eventuell auch verändertr werden -> neue Node einfügen oder so) und was wird im inspector dargestellt.
