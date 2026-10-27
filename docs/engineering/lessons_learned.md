@@ -5,7 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
-last_audited_task: TASK-217
+last_audited_task: TASK-218
 ---
 
 # Repository Lessons Learned & Operational Knowledge
@@ -307,7 +307,7 @@ last_audited_task: TASK-217
 
 ### LL-IMP-018: Disable stretchLastSection for Fixed Trailing Columns in Qt TreeViews
 
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-218
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-218
 - **Tasks:** TASK-218
 - **Summary:** In `QTreeView` / `QHeaderView`, `stretchLastSection` is enabled (`True`) by default. When configuring multi-column tree views with trailing fixed-width columns (e.g. Game and Guide visibility toggle columns), the final column will stretch to fill the viewport and silently ignore `setSectionResizeMode(Fixed)` and `resizeSection()` unless `setStretchLastSection(False)` is explicitly called on the header.
 - **Actionable Rule:** When designing multi-column tree views where intermediate or leading columns stretch (e.g. item label) while trailing columns must remain fixed:

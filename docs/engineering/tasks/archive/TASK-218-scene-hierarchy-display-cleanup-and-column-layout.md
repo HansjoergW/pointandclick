@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, hierarchy, tree_view]
 # TASK-218: Scene Hierarchy Display Cleanup and Column Layout Fine-Tuning
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [DSN-HIERARCHY.md](../../../product/specs/dsn/DSN-HIERARCHY.md) (`F-DSN-HIERARCHY-001-C-006`, `F-DSN-HIERARCHY-001-C-008`, `F-DSN-HIERARCHY-001-C-009`, `F-DSN-HIERARCHY-003-C-008`)
@@ -180,21 +180,34 @@ Fine-tune the Scene Hierarchy Tree representation (`SceneTreeView`, `SceneTreeMo
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 9 user turns / 207 agent steps
+- **Phases (Tools & Turns):** Prep: 14 tools (1 user turns) | Impl: 180 tools (8 user turns)
+- **Orientation Overhead:** Impl Orient: 85 calls (before first code edit) | Prep Orient: 14 calls
+- **Total Tool Invocations:** 194
+- **Top Tools:** `run_command`: 94 (48.5%), `view_file`: 46 (23.7%), `replace_file_content`: 21 (10.8%), `manage_task`: 12 (6.2%), `list_dir`: 9 (4.6%)
+- **Code Churn:** +331 / -256 lines (Net: +75, Total: 587 across 8 files)
+- **Read-to-Write Ratio:** 3.80 | **AST-to-View Ratio:** 0.59 | **Targeted Inspection Ratio:** 0.59
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** [Files inspected >= 4 times]
-- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+- **Inspection Hotspots (>=4 views):**
+  - `TASK-218-scene-hierarchy-display-cleanup-and-column-layout.md` (11 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-218-scene-hierarchy-display-cleanup-and-column-layout.md`
+  - `test_scene_tree_model.py` (9 views): `c:/ieu/projects/pointAndClick/tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`
+  - `DSN-HIERARCHY.md` (4 views): `c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-HIERARCHY.md`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- **`LL-IMP-014` (Upfront Whitelisting of C++ Qt Binding Methods):** Proactively whitelisted `setSectionResizeMode` and `resizeSection` in `pyproject.toml` prior to implementation, preventing keyword-only compliance friction.
+- 💡 Frequent file inspection (11x on 'TASK-218-scene-hierarchy-display-cleanup-and-column-layout.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (9x on 'test_scene_tree_model.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'DSN-HIERARCHY.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (85 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (8 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (46 view_file calls) without consulting architectural indexes. Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - **`LL-IMP-018` (Disable stretchLastSection for Fixed Trailing Columns in Qt TreeViews):** In `QTreeView` / `QHeaderView`, `stretchLastSection` defaults to `True`, which forces the last column (`COL_GUIDE`) to expand and ignore `setSectionResizeMode(Fixed)` / `resizeSection()` unless `header.setStretchLastSection(False)` is called explicitly. Recorded in `docs/engineering/lessons_learned.md`.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-218-logs.zip` and place it in the same directory as this file.
