@@ -9,18 +9,31 @@ This skill provides targeted, on-the-fly AST code inspection using `scripts/insp
 
 ---
 
-## 1. When to Use
+## 1. Quick-Reference: 7-Level Granularity Decision Tree
 
-- Inspecting a function, method, or class **Signature** and **Docstring** without viewing the full file.
-- Viewing the exact source code **Body** and line range `[L<start>-L<end>]` of a function or method.
-- Finding all **Subclasses** inheriting from a specific base class across the repository.
-- Locating all AST **Call Sites / Usages** of a function or method across the codebase.
+When exploring, navigating, or refactoring the codebase, use `inspect_ast.py` according to your required level of granularity:
+
+| Level / Need | Command Recipe | Scope & Description |
+| :--- | :--- | :--- |
+| **1. Bird's Eye (Subsystems & Layers)** | `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py map [package]` | Subsystem groupings, packages, and architectural responsibilities (cached, <50ms). |
+| **2. Package Modules & Metrics** | `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py modules <package>` | Live list of all modules in package with LOC, symbol count, and docstring summary. |
+| **3. Global Symbol & Test Discovery** | `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py find <symbol>` | Fast global lookup of where a class, function, or symbol is defined in `code_index.json`. |
+|  | `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py tests <target>` | Covering tests and test cases from `test_index.json`. |
+| **4. Impact & Cross-References** | `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py impact <symbol_or_attr>` | Scans `src/` and `tests/` for instantiations, attribute accesses, kwargs, fixtures. |
+|  | `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py callers <symbol>` | Direct function/method invocation sites. |
+|  | `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py subclasses <base_class>` | Classes inheriting from base class. |
+| **5. Module Outline & Imports** | `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py outline <file_or_module>` | Classes, functions, constants, and dependency summary for a single file. |
+|  | `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py imports <file_or_module>` | Detailed list of all import statements and symbols in the file. |
+| **6. Class & Symbol Interface** | `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py symbol <path|symbol> [symbol]` | Class methods list, signature, and docstrings. |
+|  | `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py signature <file> <symbol>` | Exact parameters, keyword-only args, and type annotations. |
+| **7. Implementation Details** | `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body <file> <symbol>` | Source code body with `[L<start>-L<end>]` line numbers. |
+|  | `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py test-func <file> <func>` | Exact test function body for focused test debugging. |
+
+> [!IMPORTANT]
+> **Forgiving Path Resolution:** Commands accept dotted notation (`pacdesigner.canvaspane`), workspace paths (`src/pacdesigner/canvaspane`), or simple subfolder/file names (`canvaspane`, `canvas_pane_widget.py`).
 
 > [!IMPORTANT]
 > **NEVER use `view_file` on `code_index.json` or `test_index.json`!** The JSON index files are thousands of lines long and will exhaust token limits or cause orientation loops. ALWAYS use `inspect_ast.py find <symbol>` and `inspect_ast.py tests <target>` instead.
-
-> [!TIP]
-> Use `inspect_ast.py find <symbol>` as the fast global lookup of modules/symbols, and use `inspect_ast.py` to drill down into symbol signatures and bodies. Avoid using `view_file` on large files when you only need to understand one method or signature!
 
 ---
 
