@@ -52,22 +52,22 @@ Rather than creating a redundant second hook that risks state conflicts, this ta
 2. It preserves the existing emergency `deny` guardrail for true runaway loops (6+ unedited calls), but makes the warning message actionable with TASK-209 commands.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] Existing `scripts/loop_detector.py` and `.agents/hooks.json` are enhanced (no second hook script or duplicate config).
-- [ ] **Broad-Read Advisory (Non-Blocking, Allow with Hint):**
+- [x] Existing `scripts/loop_detector.py` and `.agents/hooks.json` are enhanced (no second hook script or duplicate config).
+- [x] **Broad-Read Advisory (Non-Blocking, Allow with Hint):**
   - When an agent calls `view_file` on a Python file (`.py` under `src/` or `tests/`) where total LOC $>120$:
   - If `StartLine` or `EndLine` is omitted, or `(EndLine - StartLine) > 100`:
   - Hook permits the call (`{"decision": "allow", "systemMessage": ...}` or advisory notice) pointing to `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py map [pkg]` and `find <symbol>`.
-- [ ] **Early Anti-Paging Advisory (Non-Blocking, Allow with Hint):**
+- [x] **Early Anti-Paging Advisory (Non-Blocking, Allow with Hint):**
   - When the recent window contains $\ge 3$ views of the same Python file without an edit (before reaching the hard limit of 6):
   - Hook permits the call with an advisory notice pointing to `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body <module> <func>` or `impact <symbol>`.
-- [ ] **Updated Hard Deny Guidance:**
+- [x] **Updated Hard Deny Guidance:**
   - When reaching $\ge 6$ file views (or 3 identical slices), the existing `deny` message explicitly mentions `inspect_ast.py` alternatives (`body`, `impact`, `modules`) instead of generic advice.
-- [ ] **Exemptions Preserved:**
+- [x] **Exemptions Preserved:**
   - Non-Python files (`.md`, `.txt`, `.yaml`, `.json`, docs) remain completely exempt from file thrashing checks.
   - Slices $\le 80$ lines remain completely silent.
-- [ ] **Test Suite Coverage:**
+- [x] **Test Suite Coverage:**
   - Unit and contract tests in `tests/scripts/test_loop_detector.py` updated to verify advisory output on broad reads, early advisory at 3 views, and hard deny at 6 views.
-- [ ] Preflight static checks (`poetry run python run_qa.py --preflight`) pass cleanly.
+- [x] Preflight static checks (`poetry run python run_qa.py --preflight`) pass cleanly.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Hook Integration & Architecture:**
@@ -102,11 +102,12 @@ Rather than creating a redundant second hook that risks state conflicts, this ta
 ### 2. Implementation Checklist & Files Changed
 - [x] `scripts/loop_detector.py`: Added `_is_python_file`, `_check_broad_view_advisory`, and early multi-view advisory detection in `evaluate_tool_call()`.
 - [x] `tests/scripts/test_loop_detector.py`: Added `test_loop_detector_broad_view_advisory` and `test_loop_detector_early_multi_view_advisory`.
-- [ ] `docs/engineering/guidelines/document/task_workflow_guideline.md`: Document loop detector advisory mechanism.
-- [ ] `.agents/AGENTS.md`: Update orientation and anti-loop guidelines.
+- [x] `docs/engineering/guidelines/document/task_workflow_guideline.md`: Document loop detector advisory mechanism in `DOC-TSK-004`.
+- [x] `.agents/AGENTS.md`: Update orientation and anti-loop guidelines with explicit watchdog references.
 
 ### 3. Execution Log / Notes
-- **WP1:** Implemented non-blocking early advisory checks in `scripts/loop_detector.py`. Verified that unconstrained broad views (>100 lines) and early multi-views (3+ times without edit) emit helpful AST hints without blocking tool execution. Added unit test cases to `tests/scripts/test_loop_detector.py` (9 tests passing). Preflight static checks cleanly passed.
+- **WP1:** Implemented non-blocking early advisory checks in `scripts/loop_detector.py`. Verified that unconstrained broad views (>100 lines) and early multi-views (3+ times without edit) emit helpful AST hints without blocking tool execution. Added unit test cases to `tests/scripts/test_loop_detector.py` (9 tests passing). Preflight static checks cleanly passed. Committed in `feat(scripts): enhance loop detector with non-blocking AST advisories (WP1)`.
+- **WP2:** Documented `DOC-TSK-004` (Anti-Loop Watchdog and Proactive AST Advisories) in `task_workflow_guideline.md` and updated Section 5 of `.agents/AGENTS.md`. Checked preflight static analysis and compliance.
 
 ---
 
@@ -117,7 +118,7 @@ Rather than creating a redundant second hook that risks state conflicts, this ta
 - [x] Static Code Analysis: `poetry run python run_qa.py --preflight`
 
 ### 2. Compliance Check
-- [ ] Standard Antigravity hook schema respected.
+- [x] Standard Antigravity hook schema respected.
 
 ---
 
