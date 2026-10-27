@@ -2,7 +2,7 @@
 id: TASK-164
 title: Overhaul Semantic Docstring Judge to Validate Codebase Docstrings with Mutation Verification
 type: task
-status: in_progress
+status: validating
 task_type: BUG_FIX
 description: Fix test_semantic_docstring_judge to evaluate real public docstrings across modified/codebase files, audit existing docstrings, and verify judge detection power against synthetic bad docstring mutations.
 tags: [task, compliance, docstrings, ai-judge, mutation-testing, bugfix, harness-optimization]
@@ -16,7 +16,7 @@ references:
 # TASK-164: Overhaul Semantic Docstring Judge to Validate Codebase Docstrings with Mutation Verification
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: None
@@ -189,21 +189,51 @@ The goal of this task is to:
   - Audited all 818 symbols via batched semantic judge chunks (41 batches of 20); all passed with zero violations.
   - Generated initial baseline cache in `docs/engineering/compliance/docstring_audit_cache.json` (818 symbols).
   - Verified `scripts/audit_docstrings.py --check` and `test_docstring_cache_integrity` both pass cleanly.
+- **WP5 (QA Gate & Verification):**
+  - Verified all targeted test suites (`test_semantic_docstring_judge.py` and `test_docstring_cache.py`).
+  - Executed full monolithic QA runner: `poetry run python run_qa.py`. All 14 verification checks passed cleanly.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Targeted Tests:** `poetry run pytest tests/compliance/code/test_semantic_docstring_judge.py -vv`
-- [ ] **Full QA Check:** `poetry run python run_qa.py`
+- [x] **Targeted Tests:** `poetry run pytest tests/compliance/code/test_semantic_docstring_judge.py -vv` (3 passed)
+- [x] **Support Tests:** `poetry run pytest tests/compliance/support/test_docstring_cache.py -v` (6 passed)
+- [x] **Full QA Check:** `poetry run python run_qa.py` (All checks passed)
 
 ### 2. Compliance Check
-- [ ] `tests/compliance/code/test_semantic_docstring_judge.py` LOC $\le 400$.
-- [ ] Negative mutation tests confirm zero false negatives for tautological docstrings.
+- [x] `tests/compliance/code/test_semantic_docstring_judge.py` LOC $\le 400$ (225 LOC).
+- [x] `tests/compliance/support/docstring_cache.py` LOC $\le 400$ (252 LOC).
+- [x] Negative mutation tests confirm zero false negatives for tautological docstrings.
 
 ### 3. Test & Verification Output
-*(To be populated during QA execution)*
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (117.66s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
+```
 
 ---
 
