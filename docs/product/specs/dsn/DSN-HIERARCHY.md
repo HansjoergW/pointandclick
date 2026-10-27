@@ -56,8 +56,10 @@ Provides the hierarchical scene tree model and view displaying all elements in t
 | `F-DSN-HIERARCHY-001-C-003` | Entity selection occurs strictly via the tree view, with canvas clicks over passive items never stealing or mutating tree selection. | `DEFINED` | `false` | `3f66d` |
 | `F-DSN-HIERARCHY-001-C-004` | Tree view enforces strict SingleSelection mode where selecting an entity activates its interactive handles on the canvas Edit Plane. | `DEFINED` | `false` | `05088` |
 | `F-DSN-HIERARCHY-001-C-005` | Entity selection is cleared strictly by clicking empty space in the hierarchy tree view; clicks on empty canvas areas never deselect. | `DEFINED` | `false` | `5467e` |
-| `F-DSN-HIERARCHY-001-C-006` | Drawings in tree view are structured as composite entity nodes with component child nodes for Visual, Movement, optional embedded Hotspot, optional Obstacle footprint, optional individual Perspective Scaling, and optional Audio emitter. | `DEFINED` | `false` | `7ce5b` |
+| `F-DSN-HIERARCHY-001-C-006` | Drawings in tree view are structured as composite entity nodes displaying defined component child nodes only (Visual, optional dynamic Movement, optional Hotspot, optional Obstacle, optional Perspective Scaling, optional Audio). | `DEFINED` | `false` | `145ec` |
 | `F-DSN-HIERARCHY-001-C-007` | Player node in tree view provides child items for initial placement and optional individual Perspective Scaling. | `DEFINED` | `false` | `904dd` |
+| `F-DSN-HIERARCHY-001-C-008` | Tree node labels display clean identifiers and category names without file paths, start coordinates, vertex counts, obstacle dimensions, or redundant item count badges. | `DEFINED` | `false` | `8ecdb` |
+| `F-DSN-HIERARCHY-001-C-009` | Drawing and entrance tree nodes display bare identifiers without redundant Drawing: or Entrance: title prefixes. | `DEFINED` | `false` | `dcb67` |
 
 
 ### F-DSN-HIERARCHY-002: Granular Model Updates and Document Synchronization
@@ -92,6 +94,7 @@ Provides dual-column visibility toggles in the hierarchy tree for GamePane (visu
 | `F-DSN-HIERARCHY-003-C-005` | Navigation and environment wireframe nodes (Walkbox, Static Obstacles, Scenery Hotspots, Player start, Entrances) show only GuidePane toggle. | `DEFINED` | `false` | `98a01` |
 | `F-DSN-HIERARCHY-003-C-006` | Selecting a hidden tree entity automatically enables its visibility so its visuals and edit handles become immediately visible on canvas. | `DEFINED` | `false` | `a3d36` |
 | `F-DSN-HIERARCHY-003-C-007` | Tree items provide visual styling reflecting canvas visibility with dimmed text or status icons when unchecked. | `DEFINED` | `false` | `675d7` |
+| `F-DSN-HIERARCHY-003-C-008` | Visibility toggle columns for GamePane and GuidePane enforce fixed minimal widths, with only the primary item column expanding on view resize. | `DEFINED` | `false` | `8b171` |
 
 
 
@@ -122,31 +125,30 @@ Supports reordering scene entity stacking and hierarchy via interactive drag-and
 Tree Nodes & Components                                     [🎮 Game]  [🧭 Guide]
 Scene: <scene_name>
 ├── 🌍 Environment
-│   ├── 🖼️ Background (primary backdrop image)                 [👁️]        [-]
-│   ├── 🖼️ Foreground (optional foreground overlay)            [ ]         [-]
-│   ├── 🔊 Audio / Ambiance (scene music, ambient loops)       [-]         [-]
-│   └── 🎯 Scenery Hotspots (polygon room areas & exits)       [-]         [-]
-│       ├── <hotspot_id> (polygon + walk_to + use/look)        [-]         [👁️]
-│       └── <exit_id> (polygon + scene transition walk)        [-]         [👁️]
+│   ├── 🖼️ Background                                          [👁️]        [-]
+│   ├── 🖼️ Foreground                                          [ ]         [-]
+│   ├── 🔊 Audio                                               [-]         [-]
+│   └── 🎯 Scenery Hotspots                                    [-]         [-]
+│       ├── <hotspot_id>                                       [-]         [👁️]
+│       └── <exit_id>                                          [-]         [👁️]
 │
 ├── 🚶 Player & Navigation
-│   ├── 👤 Player (default spawn position, direction)          [-]         [👁️]
-│   │   └── 📈 Perspective Scaling (y_near, y_far, etc.)       [-]         [👁️]
-│   ├── 🚪 Entrances (entry points per origin scene)           [-]         [👁️]
-│   ├── 📐 Walkbox (playable ground polygon)                   [-]         [👁️]
-│   └── 🚧 Static Obstacles (fixed collision zones)            [-]         [👁️]
+│   ├── 👤 Player                                              [-]         [👁️]
+│   │   └── 📈 Perspective Scaling                             [-]         [👁️]
+│   ├── 🚪 Entrances                                           [-]         [👁️]
+│   │   ├── <entrance_id>                                      [-]         [👁️]
+│   ├── 📐 Walkbox                                             [-]         [👁️]
+│   └── 🚧 Static Obstacles                                    [-]         [👁️]
 │
-└── 🎨 Drawings (Entities & Props)
-    ├── 📦 <drawing_id> (composite entity master)              [👁️]        [👁️]
-    │   ├── 🖼️ Visual (sprite/image asset, scale, shadow)      [👁️]        [-]
-    │   ├── 🚶 Movement (stationary, patrol, ellipse)          [-]         [👁️]
-    │   ├── 🎯 Hotspot (interaction verbs & localized name)    [-]         [👁️]
-    │   ├── 🚧 Obstacle (collision footprint: width, depth_y)  [-]         [👁️]
-    │   ├── 📈 Perspective Scaling (individual overrides)      [-]         [👁️]
-    │   └── 🔊 Audio (positional emitter: clip, radius)        [-]         [👁️]
-    └── 📦 <drawing_id>                                        [👁️]        [👁️]
-        ├── 🖼️ Visual                                          [👁️]        [-]
-        └── 🚶 Movement                                        [-]         [👁️]
+└── 🎨 Drawings
+    ├── 📦 <drawing_id>                                        [👁️]        [👁️]
+    │   ├── 🖼️ Visual                                          [👁️]        [-]
+    │   ├── 🚶 Movement (omitted if stationary)                [-]         [👁️]
+    │   ├── 🎯 Hotspot                                         [-]         [👁️]
+    │   ├── 🚧 Obstacle                                        [-]         [👁️]
+    │   └── 📈 Perspective Scaling                             [-]         [👁️]
+    └── 📦 <stationary_drawing_id>                             [👁️]        [👁️]
+        └── 🖼️ Visual                                          [👁️]        [-]
 ```
 
 
