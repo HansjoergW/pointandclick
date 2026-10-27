@@ -2,7 +2,7 @@
 id: TASK-211
 title: enhance-anti-loop-hook-with-inspect-ast-advisories
 type: task
-status: in_progress
+status: COMPLETED
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-211: Enhance existing loop_detector.py with non-blocking inspect-ast advisories and broad-read warnings."
 tags: [task, harness_optimization, antigravity, hooks, inspect_ast, efficiency]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, antigravity, hooks, inspect_ast, efficiency]
 # TASK-211: Enhance Anti-Loop Hook with inspect-ast Advisories and Broad-Read Warnings
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
@@ -25,7 +25,7 @@ tags: [task, harness_optimization, antigravity, hooks, inspect_ast, efficiency]
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
     - Preparation Logs: None
-    - Implementation Logs: None
+    - Implementation Logs: [TASK-211-logs.zip](./TASK-211-logs.zip)
     - Retrospective Logs: None
 
 ## Mandatory Task Guardrails (Non-Negotiable)
