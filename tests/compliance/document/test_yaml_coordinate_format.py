@@ -7,7 +7,7 @@ import pytest
 from tests.support.paths import REPO_ROOT as PROJECT_ROOT
 
 
-@pytest.mark.compliance("DOC-AST-003-C-01")
+@pytest.mark.compliance("DOC-AST-003-C-01", "DES-ARC-003-C-02")
 def test_yaml_coordinate_flow_format() -> None:
     """Verifies that YAML/YML files adhere to the DOC-AST-003 guideline:
 
