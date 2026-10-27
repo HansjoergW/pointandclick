@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-27T16:34:56.133399+00:00",
+  "generated_at": "2026-10-27T17:00:26.566262+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -14,12 +14,31 @@
         "test_codebase_index_synchronized_with_disk"
       ]
     },
+    "tests/compliance/architecture/test_designer_architecture_compliance.py": {
+      "summary": "Compliance tests for Standalone Scene Designer architecture guidelines (DES-ARC).",
+      "category": "compliance",
+      "hash": "sha256:933fccfbbde24822d25737624462885bd8391c2c4f030281a0eb7f01b10f0c55",
+      "compliance_rules": [
+        "DES-ARC-002-C-01",
+        "DES-ARC-003-C-01",
+        "DES-ARC-004-C-01"
+      ],
+      "test_cases": [
+        "TestDesignerArchitectureCompliance",
+        "TestDesignerArchitectureCompliance.test_canvaspane_delegates_layout_math_to_pacframework",
+        "TestDesignerArchitectureCompliance.test_designer_ui_never_mutates_scene_models_directly",
+        "TestDesignerArchitectureCompliance.test_workspace_scene_yaml_files_validate_against_schema",
+        "test_canvaspane_delegates_layout_math_to_pacframework",
+        "test_designer_ui_never_mutates_scene_models_directly",
+        "test_workspace_scene_yaml_files_validate_against_schema"
+      ]
+    },
     "tests/compliance/architecture/test_designer_layer_isolation.py": {
       "summary": "Compliance test ensuring pacframework and demo_game never import from pacdesigner.",
       "category": "compliance",
-      "hash": "sha256:26cc42465e5d9de5f2cc788ba0a17fcd9f4c9016ae474e4c024708dad27e49ef",
+      "hash": "sha256:75e7cb16f2d6249d8ee92dbad2636ca9e521b7042b5ce653947a5acf9c4c560e",
       "compliance_rules": [
-        "DES-ARC-001-C-02",
+        "DES-ARC-001-C-01",
         "DES-ARC-001-C-03"
       ],
       "test_cases": [
@@ -62,7 +81,7 @@
     "tests/compliance/architecture/test_layers_cleanliness.py": {
       "summary": "Compliance tests for framework root cleanliness and game isolation (ARC-LAY-001, ARC-LAY-002, ARC-LAY-003).",
       "category": "compliance",
-      "hash": "sha256:f975235ba9f00b9de17f4278747959a8f4d165aa70eacfa8c464aa343021eedb",
+      "hash": "sha256:cff8e0b10a1270789c6637da15a650100c836ae70323e4c48bd249c75d5105e2",
       "compliance_rules": [
         "ARC-LAY-001-C-02",
         "ARC-LAY-002-C-01",
@@ -577,7 +596,7 @@
     "tests/compliance/document/test_yaml_coordinate_format.py": {
       "summary": "Compliance tests for YAML coordinate flow formatting (DOC-AST-003).",
       "category": "compliance",
-      "hash": "sha256:9a147e227da7cd7beaf0f4533cc92b5b268629dddef28f72167dc10f6f5a95cc",
+      "hash": "sha256:70e38ca1473e59144f1cbcff5acd73730d10aae3c454984cab20769a9a8e2b01",
       "compliance_rules": [
         "DOC-AST-003-C-01"
       ],

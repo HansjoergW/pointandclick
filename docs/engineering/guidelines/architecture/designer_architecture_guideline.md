@@ -17,7 +17,7 @@ prefix: DES-ARC
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| DES-ARC-001-C-01 | No file in `src/pacframework/` or `demo_game/` imports `pacdesigner`. | Agent | Manual inspection & review |
+| DES-ARC-001-C-01 | No file in `src/pacframework/` or `demo_game/` imports `pacdesigner`. | Test | `tests/compliance/architecture/test_designer_layer_isolation.py::test_pacframework_never_imports_pacdesigner` |
 | DES-ARC-001-C-02 | Verify layer isolation via architecture compliance tests. | Test | `tests/compliance/architecture/test_designer_layer_isolation.py::test_pacframework_never_imports_pacdesigner` |
 | DES-ARC-001-C-03 | Verify new canvaspane package never imports legacy pacdesigner.canvas. | Test | `tests/compliance/architecture/test_designer_layer_isolation.py::test_canvaspane_never_imports_legacy_canvas` |
 
@@ -29,7 +29,7 @@ prefix: DES-ARC
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| DES-ARC-002-C-01 | UI panels interact with `DocumentContext` instead of raw scene data structures. | Agent | Manual review during PR / Task review |
+| DES-ARC-002-C-01 | UI panels and canvaspane tools interact with `DocumentContext` instead of raw scene data structures. | Test | `tests/compliance/architecture/test_designer_architecture_compliance.py::TestDesignerArchitectureCompliance::test_designer_ui_never_mutates_scene_models_directly` |
 
 ---
 
@@ -39,8 +39,8 @@ prefix: DES-ARC
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| DES-ARC-003-C-01 | Serialized scene YAML files validate against `data/schemas/scene.schema.json`. | Agent | Schema validation |
-| DES-ARC-003-C-02 | Coordinate lists in YAML use compact flow sequence style. | Agent | Verified under DOC-AST-003-C-01 in `test_yaml_coordinate_format.py` |
+| DES-ARC-003-C-01 | Serialized scene YAML files validate against engine scene schema. | Test | `tests/compliance/architecture/test_designer_architecture_compliance.py::TestDesignerArchitectureCompliance::test_workspace_scene_yaml_files_validate_against_schema` |
+| DES-ARC-003-C-02 | Coordinate lists in YAML use compact flow sequence style. | Test | `tests/compliance/document/test_yaml_coordinate_format.py::test_yaml_coordinate_flow_format` |
 
 ---
 
@@ -50,5 +50,5 @@ prefix: DES-ARC
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| DES-ARC-004-C-01 | Ensure no ad-hoc sprite, drawbox, shadow, or projection arithmetic exists in `pacdesigner`. | Agent | Code review of canvaspane elements and `ProjectionBuilder` |
-| DES-ARC-004-C-02 | Ensure all entity sprite, drawbox, and shadow placement delegates to `pacframework.rendering.layout`. | Agent | Review of `DrawableElement`, `PlayerCharacterElement`, and `ProjectionBuilder` |
+| DES-ARC-004-C-01 | Ensure no ad-hoc sprite, drawbox, shadow, or projection arithmetic exists in `pacdesigner`. | Test | `tests/compliance/architecture/test_designer_architecture_compliance.py::TestDesignerArchitectureCompliance::test_canvaspane_delegates_layout_math_to_pacframework` |
+| DES-ARC-004-C-02 | Ensure all entity sprite, drawbox, and shadow placement delegates to `pacframework.rendering.layout`. | Test | `tests/compliance/architecture/test_designer_architecture_compliance.py::TestDesignerArchitectureCompliance::test_canvaspane_delegates_layout_math_to_pacframework` |

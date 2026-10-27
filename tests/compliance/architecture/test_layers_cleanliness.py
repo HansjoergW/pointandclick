@@ -90,6 +90,7 @@ def test_framework_tests_do_not_reference_demo_game() -> None:
                 "test_tasks.py",
                 "test_guideline_coverage.py",
                 "test_designer_layer_isolation.py",
+                "test_designer_architecture_compliance.py",
             )
             or "tests/tools" in py_file.as_posix()
         ):
