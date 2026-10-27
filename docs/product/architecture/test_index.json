@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-27T16:14:46.391553+00:00",
+  "generated_at": "2026-10-27T16:34:56.133399+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -3390,6 +3390,19 @@
         "test_inspect_ast_subclasses",
         "test_inspect_ast_symbol_not_found",
         "test_inspect_ast_symbol_overview"
+      ]
+    },
+    "tests/skills/test_inspect_ast_architecture_and_impact.py": {
+      "summary": "Functional unit tests for newly added inspect_ast commands: map, modules, imports, impact.",
+      "category": "skills",
+      "hash": "sha256:51ea2fd7556cc8dbc44ee559569b97927c722f43dc7216f93f4e443e424f1fca",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_inspect_ast_impact_command",
+        "test_inspect_ast_imports_command",
+        "test_inspect_ast_map_all",
+        "test_inspect_ast_map_filtered",
+        "test_inspect_ast_modules_forgiving_resolution"
       ]
     },
     "tests/skills/test_inspect_ast_outline.py": {

@@ -17,6 +17,7 @@ if str(_SCRIPTS_DIR) not in sys.path:
 
 from lib.ast_extractor import (  # noqa: E402
     get_body_markdown,
+    get_module_imports_markdown,
     get_module_outline_markdown,
     get_signature_markdown,
     get_symbol_overview_markdown,
@@ -27,8 +28,14 @@ from lib.index_query import (  # noqa: E402
     find_tests_in_test_index_markdown,
     resolve_symbol_file_path,
 )
+from lib.module_mapper import (  # noqa: E402
+    get_module_map_markdown,
+    get_package_modules_markdown,
+    resolve_package_path,
+)
 from lib.workspace_search import (  # noqa: E402
     find_callers_markdown,
+    find_impact_markdown,
     find_subclasses_markdown,
 )
 
@@ -98,6 +105,22 @@ def main() -> int:
     tests_parser = subparsers.add_parser("tests", help="Find covering tests for a symbol or module in test_index.json.")
     tests_parser.add_argument("target", help="Module path, test file name, or symbol name.")
 
+    # Subcommand: map (Bird's Eye architecture overview via module_map.md)
+    map_parser = subparsers.add_parser("map", help="Display architectural layer groups and packages.")
+    map_parser.add_argument("package", nargs="?", default=None, help="Optional package name filter.")
+
+    # Subcommand: modules (Package inventory with metrics and docstrings)
+    modules_parser = subparsers.add_parser("modules", help="List modules under a package with LOC and docstrings.")
+    modules_parser.add_argument("package", help="Package path or dotted name (e.g. pacframework.core.scene).")
+
+    # Subcommand: imports (Extract module import dependencies)
+    imports_parser = subparsers.add_parser("imports", help="Extract imported packages and symbols from a module.")
+    imports_parser.add_argument("path", help="Path to Python file or dotted module name.")
+
+    # Subcommand: impact (Refactoring impact across workspace)
+    impact_parser = subparsers.add_parser("impact", help="Scan workspace for symbol/attribute references and test fixtures.")
+    impact_parser.add_argument("symbol", help="Name of symbol, attribute, or kwarg to search for.")
+
     # Subcommand: subclasses
     sub_parser = subparsers.add_parser("subclasses", help="Find all subclasses inheriting from a base class.")
     sub_parser.add_argument("base_class", help="Name of the base class.")
@@ -119,6 +142,20 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
+        if args.command == "map":
+            print(get_module_map_markdown(package=args.package))
+            return 0
+        if args.command == "modules":
+            pkg_path = resolve_package_path(raw_path=args.package)
+            print(get_package_modules_markdown(package_path=pkg_path))
+            return 0
+        if args.command == "imports":
+            file_path = resolve_file_path(raw_path=args.path)
+            print(get_module_imports_markdown(file_path=file_path))
+            return 0
+        if args.command == "impact":
+            print(find_impact_markdown(symbol_name=args.symbol))
+            return 0
         if args.command == "outline":
             file_path = resolve_file_path(raw_path=args.path)
             print(get_module_outline_markdown(file_path=file_path))

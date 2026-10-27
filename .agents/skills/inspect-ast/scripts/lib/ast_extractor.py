@@ -10,7 +10,7 @@ SymbolNode = ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
 
 
 def resolve_file_path(*, raw_path: str) -> Path:
-    """Resolve file path or dotted module path to an existing Python file."""
+    """Resolve file path, dotted module path, or loose filename to an existing Python file."""
     path = Path(raw_path)
     if path.is_file():
         return path
@@ -26,6 +26,25 @@ def resolve_file_path(*, raw_path: str) -> Path:
     src_module_path = Path("src") / Path(*raw_path.split("."))
     if src_module_path.with_suffix(".py").is_file():
         return src_module_path.with_suffix(".py")
+
+    # Loose filename search under src/ or tests/ (ignoring .venv and site-packages)
+    target_name = path.name if path.suffix == ".py" else f"{path.name}.py"
+    candidates: list[Path] = []
+    for base in [Path("src"), Path("tests"), Path("demo_game/src"), Path("demo_game/tests")]:
+        if base.is_dir():
+            for f in base.rglob(target_name):
+                if f.is_file() and not any(part.startswith((".", "_")) for part in f.parts):
+                    candidates.append(f)
+
+    if len(candidates) == 1:
+        return candidates[0]
+    if len(candidates) > 1:
+        cand_str = "\n".join(f"- `{c.as_posix()}`" for c in candidates)
+        raise ValueError(
+            f"Ambiguous file name '{raw_path}'. Multiple candidates found:\n{cand_str}\n"
+            "Please specify the path explicitly."
+        )
+
     raise FileNotFoundError(f"Python source file not found: '{raw_path}'")
 
 
@@ -196,13 +215,21 @@ def get_module_outline_markdown(*, file_path: Path) -> str:
         "",
     ]
 
+    imports: list[str] = []
     constants: list[str] = []
     classes: list[str] = []
     functions: list[str] = []
 
     for node in tree.body:
+        # Imports
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                imports.append(alias.name)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imports.append(node.module)
+
         # Constants / type aliases
-        if isinstance(node, ast.Assign):
+        elif isinstance(node, ast.Assign):
             for target in node.targets:
                 if isinstance(target, ast.Name) and target.id.isupper():
                     constants.append(f"`{target.id}` [L{node.lineno}]")
@@ -232,6 +259,13 @@ def get_module_outline_markdown(*, file_path: Path) -> str:
             f_doc = _format_node_doc_summary(docstring=ast.get_docstring(node))
             functions.append(f"- **`{prefix}{node.name}(...)`** [L{start}-L{end}]{f_doc}")
 
+    if imports:
+        # Summarize unique root packages / modules imported
+        unique_roots = sorted({imp.split(".")[0] for imp in imports})
+        lines.append(f"**Dependencies / Imported Packages ({len(unique_roots)}):**")
+        lines.append(", ".join(f"`{r}`" for r in unique_roots))
+        lines.append("")
+
     if constants:
         lines.append(f"**Top-Level Constants & Aliases ({len(constants)}):**")
         lines.append(", ".join(constants))
@@ -251,3 +285,35 @@ def get_module_outline_markdown(*, file_path: Path) -> str:
         lines.append("_No top-level classes or functions found._")
 
     return "\n".join(lines).rstrip()
+
+
+def get_module_imports_markdown(*, file_path: Path) -> str:
+    """Extract detailed list of all imported modules and symbols from a file."""
+    content = file_path.read_text(encoding="utf-8")
+    tree = ast.parse(content, filename=str(file_path))
+
+    import_statements: list[str] = []
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                as_clause = f" as {alias.asname}" if alias.asname else ""
+                import_statements.append(f"- `import {alias.name}{as_clause}` [L{node.lineno}]")
+        elif isinstance(node, ast.ImportFrom):
+            mod = node.module or "." * node.level
+            symbols = ", ".join(
+                f"{a.name}" + (f" as {a.asname}" if a.asname else "") for a in node.names
+            )
+            import_statements.append(f"- `from {mod} import {symbols}` [L{node.lineno}]")
+
+    lines = [
+        f"### Imports for `{file_path}`",
+        f"- **Total Import Statements:** {len(import_statements)}",
+        "",
+    ]
+    if not import_statements:
+        lines.append("_No imports found in this module._")
+    else:
+        lines.extend(import_statements)
+
+    return "\n".join(lines)
+
