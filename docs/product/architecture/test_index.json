@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-28T16:38:36.213529+00:00",
+  "generated_at": "2026-10-28T16:51:25.466666+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1097,10 +1097,11 @@
     "tests/functional/unit/pacdesigner/canvaspane/projection/test_geometry_projection.py": {
       "summary": "Tests for geometry projection functions.",
       "category": "unit",
-      "hash": "sha256:f539c4f9b8f866f232889a78f13d5887d65fe700a0e2b255e615f150698d9ff6",
+      "hash": "sha256:57e82b696dbf39bd1c8486b6e58e4cdae2d836d0f0da1dbab844726ac083066c",
       "compliance_rules": [],
       "test_cases": [
         "test_project_geometry_elements",
+        "test_project_geometry_elements_embedded_drawing_hotspot",
         "test_project_geometry_elements_target_entity_hotspot"
       ]
     },
@@ -1232,6 +1233,16 @@
         "test_scene_tree_model_granular_updates",
         "test_scene_tree_model_structure",
         "test_scene_tree_view_sync_and_deselection"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py": {
+      "summary": "Unit tests for EmbeddedHotspotSection property inspector widget.",
+      "category": "unit",
+      "hash": "sha256:f641990396d5e6e8a14998948a4103baa739a35963a422a41aa3e778653994e4",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_embedded_hotspot_section_commits",
+        "test_embedded_hotspot_section_visibility"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/movement/test_registry.py": {

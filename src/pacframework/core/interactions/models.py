@@ -58,7 +58,15 @@ class EmbeddedHotspotModel(BaseModel):
     enabled: bool = Field(default=True, description="Whether this hotspot is active for interaction.")
 
     def to_hotspot_model(self, *, default_id: str, default_visible_if: str | None = None) -> HotspotModel:
-        """Convert this embedded definition to a canonical HotspotModel."""
+        """Convert this embedded definition to a canonical HotspotModel.
+
+        Args:
+            default_id: Fallback identifier used when embedded ID is not explicitly set.
+            default_visible_if: Optional fallback Ink condition from parent entity.
+
+        Returns:
+            Canonical HotspotModel with resolved ID and binding.
+        """
         return HotspotModel(
             id=self.id or default_id,
             polygon=self.polygon,

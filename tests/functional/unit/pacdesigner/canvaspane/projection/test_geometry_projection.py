@@ -117,3 +117,56 @@ def test_project_geometry_elements_target_entity_hotspot(qapp: object, tmp_path:
     assert isinstance(hs, HotspotElement)
     assert not hs.polygon.isEmpty()
     assert hs.polygon.boundingRect() == QRectF(100.0, 200.0, 40.0, 60.0)
+
+
+def test_project_geometry_elements_embedded_drawing_hotspot(qapp: object, tmp_path: Path) -> None:
+    """Verifies that embedded hotspots defined directly on Scenery drawings are projected into CanvasSceneModel."""
+    from PySide6.QtCore import QRectF
+
+    from pacdesigner.canvaspane.drawing.static_drawing import StaticDrawing
+    from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
+    from pacframework.core.interactions.models import EmbeddedHotspotModel
+    from pacframework.core.navigation.geometry import BoundingBox
+    from pacframework.core.scene.drawings import DrawingBaseModel
+
+    scene_model = CanvasSceneModel()
+    img_path = tmp_path / "old_man.png"
+    img = QImage(32, 32, QImage.Format.Format_ARGB32)
+    img.save(str(img_path))
+    target_drawable = DrawableElement(
+        element_id="old_man",
+        drawing=StaticDrawing(image_path=img_path),
+        drawbox_rect=QRectF(200.0, 150.0, 50.0, 70.0),
+        visible=True,
+    )
+    scene_model.add_element(element=target_drawable)
+
+    drawing = DrawingBaseModel(
+        id="old_man",
+        drawbox=BoundingBox(bottom_left=Point(x=200.0, y=150.0), top_right=Point(x=250.0, y=220.0)),
+        hotspot=EmbeddedHotspotModel(
+            name="Old Man",
+            walk_to=Point(x=190.0, y=150.0),
+            actions={"talk": "cutscene:talk_to_old_man"},
+        ),
+    )
+    scene = SceneModel(
+        id="embedded_geo_scene",
+        scenery=SceneryModel(drawings=[drawing]),
+        player=PlayerSceneModel(start_point=Point(x=0, y=0), walkbox=Polygon(vertices=[Point(x=0, y=0)])),
+        hotspots=[],
+    )
+    context = DocumentContext(scene=scene)
+    context.set_project_root(project_root=tmp_path)
+
+    project_geometry_elements(
+        context=context,
+        scene_model=scene_model,
+        scene_height=720.0,
+    )
+
+    hs = scene_model.get_element(entity_id="hotspot:old_man")
+    assert isinstance(hs, HotspotElement)
+    assert hs.walk_to == QPointF(190.0, 720.0 - 150.0)
+    assert not hs.polygon.isEmpty()
+    assert hs.polygon.boundingRect() == QRectF(200.0, 150.0, 50.0, 70.0)

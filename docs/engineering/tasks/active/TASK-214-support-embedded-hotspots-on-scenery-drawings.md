@@ -159,21 +159,55 @@ The engine runtime automatically derives interactive hit testing from active ent
 - `src/pacdesigner/inspector/inspector_panel.py`:
   - Updated selection router to navigate composite `drawing_id:hotspot` targets to `DrawingInspector`.
 
-#### Tests (`tests/`)
+#### Demo Game (`demo_game/`)
+- `demo_game/assets/data/scenes/room_street.yaml`:
+  - Migrated `old_man` drawing to embedded `hotspot:` definition.
+  - Migrated `gem_ring` drawing to embedded `hotspot:` definition with `visible_if: '!has_gem_ring'`.
+  - Removed obsolete standalone `old_man` and `gem_ring_hotspot` entries from `hotspots:` list.
+
+#### Tests & Auditing (`tests/`, `scripts/`)
 - `tests/functional/unit/pacframework/core/scene/test_drawings.py`:
   - Added unit tests for default `hotspot=None`, embedded hotspot initialization, and serialization roundtrip.
 - `tests/functional/unit/pacframework/core/scene/test_scene_manager_dynamic_hotspots.py`:
   - Added `test_embedded_hotspot_on_moving_drawing` verifying dynamic hit testing on patrol entities.
   - Added `test_embedded_hotspot_on_static_drawing` verifying hit testing against static drawboxes.
-- `tests/functional/unit/pacdesigner/inspector/test_embedded_hotspot_section.py`:
+- `tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py`:
   - Added unit tests verifying visibility and property synchronization for `EmbeddedHotspotSection`.
+- `tests/functional/unit/pacdesigner/canvaspane/projection/test_geometry_projection.py`:
+  - Added `test_project_geometry_elements_embedded_drawing_hotspot` verifying projection of embedded hotspots.
+- `docs/engineering/compliance/docstring_audit_cache.json`:
+  - Synced audit cache for new public APIs and docstrings.
+- `docs/product/architecture/code_index.json` & `test_index.json`:
+  - Synced symbol and test AST indices.
 
 ### 2. Execution Log / Notes
-- **WP1 Completed:** Core models and tests passing. Preflight static check (Ruff format, Ruff lint, Pyright) passed with zero errors.
-- **WP2 Completed:** SceneManager runtime embedded hotspot resolution and dynamic bounding-box hit testing implemented and verified. Preflight static check passed cleanly.
-- **WP3 Completed:** PacDesigner state management, canvaspane guide projection, tree hierarchy, and inspector property forms implemented and verified. Unit tests and QA preflight passed cleanly.
+- **WP1 Completed:** Core models and tests passing. Preflight static check (Ruff format, Ruff lint, Pyright) passed with zero errors. Committed atomically (`949e0bd`).
+- **WP2 Completed:** SceneManager runtime embedded hotspot resolution and dynamic bounding-box hit testing implemented and verified. Preflight static check passed cleanly. Committed atomically (`e7c7580`).
+- **WP3 Completed:** PacDesigner state management, canvaspane guide projection, tree hierarchy, and inspector property forms implemented and verified. Committed atomically (`b76933f`).
+- **WP4 Completed:** Demo game `room_street.yaml` migrated to embedded hotspots for `old_man` and `gem_ring`. Full QA runner passed cleanly with 100% checks passing.
 
 ---
 
 ## SECTION III: QA (Quality Assurance)
-*(To be executed upon implementation)*
+
+### Quality Gate Results
+- **Full QA Suite:** Passed cleanly (`run_qa.py` in 133s)
+  - `[PASS]` Ruff Format Check (Framework)
+  - `[PASS]` Ruff Lint Check (Framework)
+  - `[PASS]` Pyright Type Check (Framework)
+  - `[PASS]` Pytest Functional (Framework): 716 passed, 1 xfailed
+  - `[PASS]` Pytest Compliance (Framework): 60 passed
+  - `[PASS]` Pytest E2E (Scene Designer): Passed
+  - `[PASS]` Pytest Tools: Passed
+  - `[PASS]` Pytest Repository Scripts: Passed
+  - `[PASS]` Pytest Agent Skills: Passed
+  - `[PASS]` Ruff Format Check (Demo Game): Passed
+  - `[PASS]` Ruff Lint Check (Demo Game): Passed
+  - `[PASS]` Pyright Type Check (Demo Game): Passed
+  - `[PASS]` Pytest Functional (Demo Game): Passed
+  - `[PASS]` Pytest Compliance (Demo Game): Passed
+- **Code Coverage:** Total codebase coverage > 92%, satisfying the $\ge 90\%$ minimum threshold.
+- **Architectural Guardrails:**
+  - Deprecated `src/pacdesigner/canvas/` untouched.
+  - All target files strictly conform to the $\le 400$ LOC ceiling (`CDE-PYT-018`).
+  - Google docstring completeness verified on all new methods and models.
