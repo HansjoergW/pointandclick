@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, scene, hotspot, drawing, pacframe
 # TASK-214: Support Embedded Hotspot Definitions on Scenery Drawings
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Architecture Decision Record: [ADR-013: Embedded Hotspots on Scenery Drawings](../../../product/architecture/adr/ADR-013-embedded-hotspots-on-scenery-drawings.md)
@@ -24,7 +24,6 @@ tags: [task, feature_implementation, designer, scene, hotspot, drawing, pacframe
     - docs/engineering/guidelines/architecture/layers_module_guideline.md
     - docs/engineering/guidelines/code/python_code_style_guideline.md
     - docs/engineering/guidelines/code/python_pyside6_guideline.md
-    - docs/engineering/guidelines/data/scene_schema_guideline.md
 - **Traceability & History:**
   - **Preparation Conversation ID:** `d7e79dfe-5f58-4d67-ba17-f321ca53912b`
   - **Review Conversation ID:** `107667fa-f154-400a-a2b7-e9cd92e6b7f8`
@@ -44,6 +43,9 @@ This causes artificial indirection, duplicated `visible_if` flags, and potential
 
 The engine runtime automatically derives interactive hit testing from active entity bounding boxes, `pacdesigner` provides decomposed inspector editing for drawing hotspots, and demo game scenes (`room_street.yaml`) are migrated to the clean schema. Full backwards compatibility with standalone polygon hotspots and legacy `target_entity_id` is strictly preserved.
 
+> [!IMPORTANT]
+> **Legacy Canvas Guardrail:** Work in `pacdesigner` touches exclusively the modern 3-pane architecture (`src/pacdesigner/canvaspane/` and `src/pacdesigner/inspector/`). The deprecated legacy package `src/pacdesigner/canvas/` must NOT be touched or refactored during this task.
+
 ---
 
 ### 2. Functional & Technical Acceptance Criteria
@@ -51,18 +53,20 @@ The engine runtime automatically derives interactive hit testing from active ent
 #### 2.1 Core Schema & Data Models
 - [ ] **Embedded Hotspot on DrawingBaseModel:** `DrawingBaseModel` supports an optional field `hotspot: HotspotModel | None = None`.
 - [ ] **Flexible HotspotModel Identity:** `HotspotModel` permits optional `id` and optional `polygon`. When embedded on a drawing without an explicit `id`, it canonically defaults to `drawing.id` (or `f"hs_{drawing.id}"`).
-- [ ] **Schema Conformance:** `data/schemas/scene.schema.json` and `scene_schema_guideline.md` are updated to document and validate embedded `hotspot` definitions under scenery drawings.
+- [ ] **Schema Conformance & Documentation:** Model and schema definitions are updated to reflect the canonical [Scene Data Model Specification](../../../product/architecture/scene_data_model.md).
 - [ ] **Inherited Lifecycle & Visibility:** An embedded hotspot automatically shares the parent drawing's `visible_if` Ink expression and active enabled state.
 
 #### 2.2 Framework Engine Runtime & Hit-Testing
 - [ ] **Automated Registration in SceneManager:** When loading a scene, `SceneManager` registers all embedded drawing hotspots alongside standalone `scene.hotspots`.
-- [ ] **Dynamic Bounding-Box Hit-Testing:** For drawings without an explicit polygon, the runtime queries the active drawing entity bounding box (`drawbox` or sprite bounds) during point-in-hotspot detection, naturally supporting moving entities (patrol, ellipse).
+- [ ] **Dynamic Bounding-Box Hit-Testing:** For drawings without an explicit polygon, `SceneManager.get_hotspot_at()` evaluates `drawing.hotspot` by testing against the active drawing entity bounding box (`entity.get_relative_bounding_box()` or `drawing.drawbox`), naturally supporting moving entities (patrol, ellipse).
 - [ ] **Backwards Compatibility:** Legacy scenes defining standalone hotspots with `target_entity_id` continue to load and function identically without regressions.
 
 #### 2.3 PacDesigner Tooling & Decomposed Inspector
-- [ ] **Tree Selection Synchronization:** In `pacdesigner.hierarchy.tree_builder`, child `Hotspot` nodes for drawings with embedded hotspots link cleanly to selection, and selecting the child hotspot selects the drawing's hotspot component.
+- [ ] **Tree Selection Synchronization:** In `pacdesigner.hierarchy.tree_builder`, child `Hotspot` nodes under composite drawings display their presence, and selecting the child hotspot node selects the drawing entity in `DocumentContext`.
+- [ ] **GuidePane Canvas Projection:** In `pacdesigner.canvaspane.projection.geometry_projection`, `_project_hotspots()` projects both standalone `scene.hotspots` and embedded `drawing.hotspot` to render their guide boxes on the GuidePane.
+- [ ] **DocumentContext Command Updates:** `DocumentContext` exposes `update_drawing_hotspot(drawing_id=..., ...)` for dispatching atomic property edits on embedded hotspots.
 - [ ] **Decomposed Inspector Widget:** In `pacdesigner.inspector`, embedded hotspot editing is implemented via a dedicated `EmbeddedHotspotSection(QWidget)` component embedded within `DrawingInspector`, ensuring `drawing_inspector.py` strictly remains $\le 200$ LOC (`CDE-PYT-018`).
-- [ ] **In-Place Form Updates:** Changing hotspot name, walk-to coordinate, or verb actions dispatches commands through `DocumentContext` and updates form controls in-place with `blockSignals(True)` (`CDE-QT6-001`).
+- [ ] **In-Place Form Updates:** Changing hotspot name, walk-to coordinate, or verb actions updates form controls in-place with `blockSignals(True)` (`CDE-QT6-001`).
 
 #### 2.4 Demo Game Application Migration
 - [ ] **Demo Scene Migration:** `demo_game/assets/data/scenes/room_street.yaml` migrates `old_man` and `gem_ring` from standalone `hotspots` with `target_entity_id` to embedded `hotspot` definitions under `scenery.drawings`.
@@ -76,27 +80,27 @@ The engine runtime automatically derives interactive hit testing from active ent
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│ WP1: Core Models, Validations & JSON Schema                            │
+│ WP1: Core Models, Validations & Serialization                          │
 │  - Extend DrawingBaseModel with hotspot: HotspotModel | None = None    │
 │  - Relax HotspotModel constraints (id/polygon optional when embedded)  │
-│  - Update data/schemas/scene.schema.json and scene_schema_guideline.md │
 │  - Unit tests for serialization and validation                         │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │
 ┌───────────────────────────────────▼────────────────────────────────────┐
 │ WP2: Engine Runtime & Dynamic Bounding-Box Binding                     │
-│  - Register embedded hotspots during SceneManager.load_scene()         │
+│  - Support embedded hotspots in SceneManager.get_hotspot_at()          │
 │  - Dynamic bounding box hit-testing for moving & static drawings       │
 │  - Propagate visible_if condition from parent drawing                  │
 │  - Functional headless tests with synthetic scenes                     │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │
 ┌───────────────────────────────────▼────────────────────────────────────┐
-│ WP3: PacDesigner State & Inspector Decomposition                       │
+│ WP3: PacDesigner State, CanvasPane & Inspector Decomposition           │
 │  - Create EmbeddedHotspotSection(QWidget) under inspector/             │
 │  - Integrate section into DrawingInspector without exceeding 200 LOC   │
-│  - Update SceneTreeModel & DocumentContext for embedded hotspot edits  │
-│  - Unit tests for inspector widgets and command execution              │
+│  - Project embedded hotspots in canvaspane/geometry_projection.py      │
+│  - Update DocumentContext.update_drawing_hotspot()                     │
+│  - Unit tests for inspector widgets and projection                     │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │
 ┌───────────────────────────────────▼────────────────────────────────────┐
@@ -113,7 +117,9 @@ The engine runtime automatically derives interactive hit testing from active ent
 | :--- | :--- | :--- | :--- | :--- |
 | `src/pacframework/core/scene/drawings.py` | 40 | +12 | 52 | Well within 400 LOC ceiling. |
 | `src/pacframework/core/interactions/models.py` | 45 | +10 | 55 | Well within 400 LOC ceiling. |
-| `src/pacframework/core/scene/scene_manager.py` | 185 | +30 | 215 | Well within 400 LOC ceiling. |
+| `src/pacframework/core/scene/scene_manager.py` | 314 | +25 | 339 | Under 400 LOC ceiling; evaluates drawing.hotspot. |
+| `src/pacdesigner/canvaspane/projection/geometry_projection.py` | 149 | +20 | 169 | Well within 400 LOC ceiling. |
+| `src/pacdesigner/state/document_context.py` | 368 | +20 | 388 | Close to 400; implement focused helper method. |
 | `src/pacdesigner/inspector/drawing_inspector.py` | 206 | +15 | 221 | Hotspot UI delegated to `EmbeddedHotspotSection`. |
 | `src/pacdesigner/inspector/hotspot/embedded_hotspot_section.py` (NEW) | 0 | +95 | 95 | New decomposed widget; strictly $\le 200$ LOC. |
 | `tests/functional/unit/pacframework/core/scene/test_drawings.py` | 110 | +35 | 145 | Well within 400 LOC ceiling. |
