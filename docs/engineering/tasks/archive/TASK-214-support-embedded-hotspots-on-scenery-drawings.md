@@ -2,7 +2,7 @@
 id: TASK-214
 title: Support Embedded Hotspot Definitions on Scenery Drawings
 type: task
-status: in_progress
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Allow optional embedded hotspot/interaction configurations directly on DrawingBaseModel, keeping backwards compatibility with standalone hotspots, and migrating demo game scenes."
 tags: [task, feature_implementation, designer, scene, hotspot, drawing, pacframework, demo_game]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, scene, hotspot, drawing, pacframe
 # TASK-214: Support Embedded Hotspot Definitions on Scenery Drawings
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Architecture Decision Record: [ADR-013: Embedded Hotspots on Scenery Drawings](../../../product/architecture/adr/ADR-013-embedded-hotspots-on-scenery-drawings.md)
@@ -27,7 +27,7 @@ tags: [task, feature_implementation, designer, scene, hotspot, drawing, pacframe
 - **Traceability & History:**
   - **Preparation Conversation ID:** `d7e79dfe-5f58-4d67-ba17-f321ca53912b`
   - **Review Conversation ID:** `107667fa-f154-400a-a2b7-e9cd92e6b7f8`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `107667fa-f154-400a-a2b7-e9cd92e6b7f8`
   - **Retrospective Conversation ID:** None
 
 ---
