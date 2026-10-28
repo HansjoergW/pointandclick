@@ -143,16 +143,35 @@ The engine runtime automatically derives interactive hit testing from active ent
   - Added `_check_drawing_hotspot()` helper method to maintain clean cyclomatic complexity (`CDE-PYT-021`).
   - Supports dynamic bounding box hit testing for moving entities (patrol/ellipse) and static drawboxes.
 
+#### PacDesigner (`src/pacdesigner/`)
+- `src/pacdesigner/hierarchy/tree_builder.py`:
+  - Extended tree hierarchy builder to populate embedded hotspots under composite drawings.
+- `src/pacdesigner/canvaspane/projection/geometry_projection.py`:
+  - Extended `GuidePane` geometry projection to project embedded drawing hotspots into visual canvas overlays.
+- `src/pacdesigner/state/scene_io.py`:
+  - Updated `find_hotspot` to resolve embedded hotspots on drawings.
+- `src/pacdesigner/state/document_context.py`:
+  - Added `update_drawing_hotspot()` with undo/redo action tracking and `drawing_hotspot_updated` Qt signal.
+- `src/pacdesigner/inspector/hotspot/embedded_hotspot_section.py`:
+  - Created decomposed QGroupBox property section widget for embedded hotspots.
+- `src/pacdesigner/inspector/drawing_inspector.py`:
+  - Integrated `EmbeddedHotspotSection` into drawing properties editor, decomposing `__init__` controls.
+- `src/pacdesigner/inspector/inspector_panel.py`:
+  - Updated selection router to navigate composite `drawing_id:hotspot` targets to `DrawingInspector`.
+
 #### Tests (`tests/`)
 - `tests/functional/unit/pacframework/core/scene/test_drawings.py`:
   - Added unit tests for default `hotspot=None`, embedded hotspot initialization, and serialization roundtrip.
 - `tests/functional/unit/pacframework/core/scene/test_scene_manager_dynamic_hotspots.py`:
   - Added `test_embedded_hotspot_on_moving_drawing` verifying dynamic hit testing on patrol entities.
   - Added `test_embedded_hotspot_on_static_drawing` verifying hit testing against static drawboxes.
+- `tests/functional/unit/pacdesigner/inspector/test_embedded_hotspot_section.py`:
+  - Added unit tests verifying visibility and property synchronization for `EmbeddedHotspotSection`.
 
 ### 2. Execution Log / Notes
 - **WP1 Completed:** Core models and tests passing. Preflight static check (Ruff format, Ruff lint, Pyright) passed with zero errors.
 - **WP2 Completed:** SceneManager runtime embedded hotspot resolution and dynamic bounding-box hit testing implemented and verified. Preflight static check passed cleanly.
+- **WP3 Completed:** PacDesigner state management, canvaspane guide projection, tree hierarchy, and inspector property forms implemented and verified. Unit tests and QA preflight passed cleanly.
 
 ---
 

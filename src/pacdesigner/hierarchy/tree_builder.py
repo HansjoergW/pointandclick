@@ -247,8 +247,20 @@ class TreeBuilder:
                 )
 
         # 3. Embedded / Bound Hotspot
-        single_hotspot = len(bound_hotspots) == 1
-        for hs in bound_hotspots:
+        all_hotspots = list(bound_hotspots)
+        if drawing.hotspot is not None:
+            # Avoid duplicate if already mapped via target_entity_id
+            embedded_id = drawing.hotspot.id or drawing_id
+            if not any(hs.id == embedded_id for hs in all_hotspots):
+                all_hotspots.append(
+                    drawing.hotspot.to_hotspot_model(
+                        default_id=drawing_id,
+                        default_visible_if=drawing.visible_if,
+                    )
+                )
+
+        single_hotspot = len(all_hotspots) == 1
+        for hs in all_hotspots:
             hs_title = "Hotspot" if single_hotspot else f"Hotspot ({hs.id})"
             parent.add_child(
                 child=TreeNode(

@@ -48,6 +48,9 @@ class InspectorPanel(QWidget):
             self._set_editor_widget(widget=HotspotInspector(hotspot_id=item_id, context=self._context))
         elif item_id and self._context.get_drawing(drawing_id=item_id):
             self._set_editor_widget(widget=DrawingInspector(drawing_id=item_id, context=self._context))
+        elif item_id and ":" in item_id and self._context.get_drawing(drawing_id=item_id.split(":")[0]):
+            drawing_id = item_id.split(":")[0]
+            self._set_editor_widget(widget=DrawingInspector(drawing_id=drawing_id, context=self._context))
         else:
             self._show_empty()
 

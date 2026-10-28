@@ -78,10 +78,17 @@ class SceneIO:
 
     @staticmethod
     def find_hotspot(*, scene: SceneModel, hotspot_id: str) -> HotspotModel | None:
-        """Find a hotspot in scene by ID."""
+        """Find a hotspot in scene by ID, including embedded drawing hotspots."""
         for hs in scene.hotspots:
             if hs.id == hotspot_id:
                 return hs
+
+        for d in scene.scenery.drawings:
+            if d.hotspot is not None:
+                d_id = d.id or "drawing"
+                hs_id = d.hotspot.id or d_id
+                if hs_id == hotspot_id:
+                    return d.hotspot.to_hotspot_model(default_id=d_id, default_visible_if=d.visible_if)
         return None
 
     @classmethod

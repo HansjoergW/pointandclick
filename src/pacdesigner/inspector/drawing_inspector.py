@@ -43,8 +43,29 @@ class DrawingInspector(QWidget):
         self._form = QFormLayout()
         self._layout.addLayout(self._form)
 
+        self._setup_form_controls()
+
+        from pacdesigner.inspector.hotspot.embedded_hotspot_section import EmbeddedHotspotSection
+
+        self._hotspot_section = EmbeddedHotspotSection(
+            drawing_id=self._drawing_id,
+            context=self._context,
+            parent=self,
+        )
+        self._layout.addWidget(self._hotspot_section)
+
+        # Movement trajectory section container
+        self._movement_section_widget: QWidget | None = None
+        self._movement_layout = QVBoxLayout()
+        self._layout.addLayout(self._movement_layout)
+
+        self._layout.addStretch()
+        self.refresh()
+
+    def _setup_form_controls(self) -> None:
+        """Initialize form controls for common drawing properties."""
         # ID display
-        self._id_label = QLabel(drawing_id, self)
+        self._id_label = QLabel(self._drawing_id, self)
         self._form.addRow("Drawing ID:", self._id_label)
 
         # Type display
@@ -96,14 +117,6 @@ class DrawingInspector(QWidget):
         drawbox_layout.addWidget(self._drawbox_max_label)
         self._form.addRow("Drawbox (Game):", drawbox_widget)
 
-        # Movement trajectory section container
-        self._movement_section_widget: QWidget | None = None
-        self._movement_layout = QVBoxLayout()
-        self._layout.addLayout(self._movement_layout)
-
-        self._layout.addStretch()
-        self.refresh()
-
     def refresh(self) -> None:
         """Update form controls in-place from current drawing model, blocking signals."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
@@ -144,6 +157,7 @@ class DrawingInspector(QWidget):
             self._drawbox_max_label.setText("TR: N/A")
 
         self._update_movement_section(drawing=drawing)
+        self._hotspot_section.refresh()
 
     def _update_movement_section(self, *, drawing: object) -> None:
         """Instantiate or refresh movement trajectory sub-widget."""
