@@ -199,6 +199,43 @@ class SceneManager:
             return hotspot.polygon.inside(target_point=rel_pt)
         return self._check_entity_bbox_hit(entity=entity, rel_pt=rel_pt)
 
+    def _check_drawing_hotspot(
+        self,
+        *,
+        drawing: Any,
+        target_point: Point,
+    ) -> HotspotModel | None:
+        """Evaluate if an embedded hotspot on a scenery drawing is hit at the given position."""
+        if drawing.hotspot is None or not drawing.hotspot.enabled:
+            return None
+
+        cond = drawing.hotspot.visible_if if drawing.hotspot.visible_if is not None else drawing.visible_if
+        if not evaluate_condition(condition=cond, evaluator=self.condition_evaluator):
+            return None
+
+        drawing_id = drawing.id or "drawing"
+        candidate = drawing.hotspot.to_hotspot_model(
+            default_id=drawing_id,
+            default_visible_if=drawing.visible_if,
+        )
+
+        entity = self.get_entity(entity_id=drawing_id)
+        if entity is not None:
+            rel_pt = Point(x=target_point.x - entity.x, y=target_point.y - entity.y)
+            if candidate.polygon and candidate.polygon.inside(target_point=rel_pt):
+                return candidate
+            if self._check_entity_bbox_hit(entity=entity, rel_pt=rel_pt):
+                return candidate
+            return None
+
+        if drawing.drawbox is not None:
+            bl = drawing.drawbox.bottom_left
+            tr = drawing.drawbox.top_right
+            if bl.x <= target_point.x <= tr.x and bl.y <= target_point.y <= tr.y:
+                return candidate
+
+        return None
+
     def get_hotspot_at(
         self,
         *,
@@ -236,6 +273,12 @@ class SceneManager:
             # Standard static polygon hotspot
             if hotspot.polygon and hotspot.polygon.inside(target_point=target_point):
                 return hotspot
+
+        # Embedded hotspots directly defined on scenery drawings
+        for drawing in reversed(self.current_scene.scenery.drawings):
+            hit = self._check_drawing_hotspot(drawing=drawing, target_point=target_point)
+            if hit is not None:
+                return hit
 
         return None
 

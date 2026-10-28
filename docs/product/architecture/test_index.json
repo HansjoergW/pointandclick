@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-27T18:15:00.444910+00:00",
+  "generated_at": "2026-10-28T16:51:25.466666+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1097,10 +1097,11 @@
     "tests/functional/unit/pacdesigner/canvaspane/projection/test_geometry_projection.py": {
       "summary": "Tests for geometry projection functions.",
       "category": "unit",
-      "hash": "sha256:f539c4f9b8f866f232889a78f13d5887d65fe700a0e2b255e615f150698d9ff6",
+      "hash": "sha256:57e82b696dbf39bd1c8486b6e58e4cdae2d836d0f0da1dbab844726ac083066c",
       "compliance_rules": [],
       "test_cases": [
         "test_project_geometry_elements",
+        "test_project_geometry_elements_embedded_drawing_hotspot",
         "test_project_geometry_elements_target_entity_hotspot"
       ]
     },
@@ -1232,6 +1233,16 @@
         "test_scene_tree_model_granular_updates",
         "test_scene_tree_model_structure",
         "test_scene_tree_view_sync_and_deselection"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py": {
+      "summary": "Unit tests for EmbeddedHotspotSection property inspector widget.",
+      "category": "unit",
+      "hash": "sha256:f641990396d5e6e8a14998948a4103baa739a35963a422a41aa3e778653994e4",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_embedded_hotspot_section_commits",
+        "test_embedded_hotspot_section_visibility"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/movement/test_registry.py": {
@@ -2213,6 +2224,17 @@
         "test_slot_exists_and_list_slots"
       ]
     },
+    "tests/functional/unit/pacframework/core/scene/test_drawings.py": {
+      "summary": "Unit tests for DrawingBaseModel and embedded hotspot configurations.",
+      "category": "unit",
+      "hash": "sha256:afc132c4742599f3f69916e14887a21e46a7ba93e2020372818417a817e876e2",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_drawing_base_model_default_hotspot_is_none",
+        "test_drawing_base_model_dict_serialization",
+        "test_drawing_base_model_with_embedded_hotspot"
+      ]
+    },
     "tests/functional/unit/pacframework/core/scene/test_drawings_perspective_scaling.py": {
       "summary": "",
       "category": "unit",
@@ -2328,11 +2350,13 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager_dynamic_hotspots.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:385ea074547a8bd0c47373305ada39f6f5f67d3e93a688a54c09b6f417f2c4eb",
+      "hash": "sha256:cf4ccfcfd32f187481e0c41b737bc7c441116b9845677ed9b439701821562bcc",
       "compliance_rules": [],
       "test_cases": [
         "test_dynamic_hotspot_default_bounding_box",
-        "test_dynamic_hotspot_movement"
+        "test_dynamic_hotspot_movement",
+        "test_embedded_hotspot_on_moving_drawing",
+        "test_embedded_hotspot_on_static_drawing"
       ]
     },
     "tests/functional/unit/pacframework/core/test_context.py": {

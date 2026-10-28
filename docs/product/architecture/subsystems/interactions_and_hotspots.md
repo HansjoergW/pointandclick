@@ -11,6 +11,9 @@ tags: [architecture, subsystem, interactions, and, hotspots]
 
 ## 1. Overview & Motivation
 
+> [!NOTE]
+> For the declarative structure of `HotspotModel`, embedded entity hotspots, and the 3-pillar taxonomy, see the canonical [Scene Data Model Specification](../scene_data_model.md) and [ADR-013](../adr/ADR-013-embedded-hotspots-on-scenery-drawings.md).
+
 The **Interactions & Hotspots Subsystem** forms the core of point-and-click gameplay feel:
 - **Hotspots:** Interactive screen regions (e.g. doors, chests, characters) highlighted by mouse hover (`HotspotModel`).
 - **Entrances:** Explicit entry points for scene transitions specifying target coordinates and facing direction (`EntranceModel`).

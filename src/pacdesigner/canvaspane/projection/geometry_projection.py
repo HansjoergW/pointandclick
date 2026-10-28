@@ -92,6 +92,44 @@ def _project_hotspots(
         )
         scene_model.add_element(element=hs_elem)
 
+    # Project embedded hotspots on scenery drawings
+    existing_ids = {hs.id for hs in context.scene.hotspots if hs.id}
+    drawings = context.scene.scenery.drawings if context.scene.scenery else []
+    for drawing in drawings:
+        if drawing.hotspot is None:
+            continue
+        d_id = drawing.id or "drawing"
+        hs_id = drawing.hotspot.id or d_id
+        if hs_id in existing_ids:
+            continue
+
+        hs_model = drawing.hotspot.to_hotspot_model(
+            default_id=d_id,
+            default_visible_if=drawing.visible_if,
+        )
+        points = _resolve_hotspot_points(hs=hs_model, scene_model=scene_model, scene_height=scene_height)
+        if not points:
+            continue
+
+        entity_vis = context.get_entity_visible(entity_id=d_id)
+        walk_to_pt = None
+        if hs_model.walk_to is not None:
+            walk_to_pt = QPointF(float(hs_model.walk_to.x), scene_height - float(hs_model.walk_to.y))
+        target_elem = scene_model.get_element(entity_id=d_id)
+        target_drawable = target_elem if isinstance(target_elem, BoundedElement) else None
+
+        hs_elem = HotspotElement(
+            element_id=f"hotspot:{hs_id}",
+            polygon=QPolygonF(points),
+            name=hs_model.name or hs_id,
+            is_exit=False,
+            walk_to=walk_to_pt,
+            visible=hotspots_visible and entity_vis,
+            target_entity_id=d_id,
+            target_drawable=target_drawable,
+        )
+        scene_model.add_element(element=hs_elem)
+
 
 def _project_navigation_points(
     *,

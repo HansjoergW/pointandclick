@@ -326,6 +326,35 @@ class DocumentContext(QObject):
         self._set_dirty(is_dirty=True)
         self.drawing_changed.emit(drawing_id)
 
+    def update_drawing_hotspot(
+        self,
+        *,
+        drawing_id: str,
+        name: str | None = None,
+        walk_to: Point | None = None,
+        actions: dict[str, str] | None = None,
+    ) -> None:
+        """Update embedded hotspot attributes on a drawing.
+
+        Args:
+            drawing_id: Target drawing identifier.
+            name: Optional new display name.
+            walk_to: Optional new walk-to point.
+            actions: Optional verb-action map.
+        """
+        drawing = self.get_drawing(drawing_id=drawing_id)
+        if drawing is None or drawing.hotspot is None:
+            return
+        if name is not None:
+            drawing.hotspot.name = name
+        if walk_to is not None:
+            drawing.hotspot.walk_to = walk_to
+        if actions is not None:
+            drawing.hotspot.actions = actions
+        self._set_dirty(is_dirty=True)
+        self.drawing_changed.emit(drawing_id)
+        self.hotspot_changed.emit(drawing.hotspot.id or drawing_id)
+
     def get_layer_visible(self, *, layer: str) -> bool:
         """Get visibility state of a scene layer."""
         return self._visibility.get_layer_visible(layer=layer)
