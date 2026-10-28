@@ -157,3 +157,105 @@ def test_dynamic_hotspot_default_bounding_box():
 
     # Click outside bbox: Y=80 (outside [90, 186])
     assert sm.get_hotspot_at(position=Point(x=100, y=80)) is None
+
+
+def test_embedded_hotspot_on_moving_drawing():
+    """Verify that an embedded hotspot on an animated/moving drawing hit-tests dynamically."""
+    from pacframework.core.interactions.models import EmbeddedHotspotModel
+
+    waypoints = [Point(x=100, y=50), Point(x=200, y=50)]
+    movement = PatrolMovementConfig(type="patrol", waypoints=waypoints, mode="pingpong")
+
+    embedded_hs = EmbeddedHotspotModel(
+        name="Old Man",
+        walk_to=Point(x=-20, y=0),
+        actions={"talk": "cutscene:talk_to_old_man", "look": "Der alte Mann."},
+    )
+
+    drawing = AnimatedSpriteDrawingModel(
+        id="old_man",
+        type="animated_sprite",
+        image="assets/sprites/old_man/old_man_sheet.png",
+        scale=1.5,
+        speed=50.0,
+        ground_offset=-10,
+        movement=movement,
+        hotspot=embedded_hs,
+    )
+
+    scene_model = SceneModel(
+        id="test_scene",
+        player=PlayerSceneModel(
+            start_point=Point(x=50, y=50),
+            walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=500, y=0), Point(x=500, y=200), Point(x=0, y=200)]),
+            initial_action="wait",
+        ),
+        scenery=SceneryModel(background_image="assets/backgrounds/test.png", drawings=[drawing]),
+        hotspots=[],  # Empty standalone hotspots list
+    )
+
+    sm = SceneManager(scenes_path="assets/data/scenes", assets_path="assets")
+    sm.current_scene = scene_model
+
+    character = MovingEntity(
+        position=Point(x=150.0, y=50.0),
+        speed=50.0,
+        scale=1.5,
+        ground_offset=-10,
+        radius=16.0,
+        movement_controller=PatrolMovementController(patrol_path=waypoints, patrol_mode="pingpong"),
+    )
+    sm.register_entity(entity_id="old_man", entity=character)
+
+    # Click on character should hit the embedded hotspot
+    hit = sm.get_hotspot_at(position=Point(x=150, y=70))
+    assert hit is not None
+    assert hit.id == "old_man"
+    assert hit.name == "Old Man"
+    assert hit.actions["talk"] == "cutscene:talk_to_old_man"
+
+    # Click outside should return None
+    assert sm.get_hotspot_at(position=Point(x=300, y=70)) is None
+
+
+def test_embedded_hotspot_on_static_drawing():
+    """Verify that an embedded hotspot on a static drawing hit-tests against its drawbox."""
+    from pacframework.core.interactions.models import EmbeddedHotspotModel
+    from pacframework.core.navigation.geometry import BoundingBox
+    from pacframework.core.scene.drawings import DrawingBaseModel
+
+    drawing = DrawingBaseModel(
+        id="lantern",
+        drawbox=BoundingBox(
+            bottom_left=Point(x=250.0, y=65.0),
+            top_right=Point(x=270.0, y=213.0),
+        ),
+        hotspot=EmbeddedHotspotModel(
+            name="Lantern",
+            actions={"look": "A bright lantern."},
+        ),
+    )
+
+    scene_model = SceneModel(
+        id="test_scene",
+        player=PlayerSceneModel(
+            start_point=Point(x=50, y=50),
+            walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=500, y=0), Point(x=500, y=200), Point(x=0, y=200)]),
+            initial_action="wait",
+        ),
+        scenery=SceneryModel(background_image="assets/backgrounds/test.png", drawings=[drawing]),
+        hotspots=[],
+    )
+
+    sm = SceneManager(scenes_path="assets/data/scenes", assets_path="assets")
+    sm.current_scene = scene_model
+
+    # Click inside lantern drawbox [250..270, 65..213]
+    hit = sm.get_hotspot_at(position=Point(x=260, y=100))
+    assert hit is not None
+    assert hit.id == "lantern"
+    assert hit.name == "Lantern"
+    assert hit.actions["look"] == "A bright lantern."
+
+    # Click outside lantern drawbox
+    assert sm.get_hotspot_at(position=Point(x=280, y=100)) is None

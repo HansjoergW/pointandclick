@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-28T16:36:38.551025+00:00",
+  "generated_at": "2026-10-28T16:38:36.213529+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2339,11 +2339,13 @@
     "tests/functional/unit/pacframework/core/scene/test_scene_manager_dynamic_hotspots.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:385ea074547a8bd0c47373305ada39f6f5f67d3e93a688a54c09b6f417f2c4eb",
+      "hash": "sha256:cf4ccfcfd32f187481e0c41b737bc7c441116b9845677ed9b439701821562bcc",
       "compliance_rules": [],
       "test_cases": [
         "test_dynamic_hotspot_default_bounding_box",
-        "test_dynamic_hotspot_movement"
+        "test_dynamic_hotspot_movement",
+        "test_embedded_hotspot_on_moving_drawing",
+        "test_embedded_hotspot_on_static_drawing"
       ]
     },
     "tests/functional/unit/pacframework/core/test_context.py": {

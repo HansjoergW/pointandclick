@@ -138,13 +138,21 @@ The engine runtime automatically derives interactive hit testing from active ent
   - Preserved `HotspotModel.id: str` constraint for full type-safety.
 - `src/pacframework/core/scene/drawings.py`:
   - Extended `DrawingBaseModel` with `hotspot: EmbeddedHotspotModel | None = None`.
+- `src/pacframework/core/scene/scene_manager.py`:
+  - Extended `get_hotspot_at()` to evaluate embedded hotspots directly on scenery drawings.
+  - Added `_check_drawing_hotspot()` helper method to maintain clean cyclomatic complexity (`CDE-PYT-021`).
+  - Supports dynamic bounding box hit testing for moving entities (patrol/ellipse) and static drawboxes.
 
 #### Tests (`tests/`)
 - `tests/functional/unit/pacframework/core/scene/test_drawings.py`:
   - Added unit tests for default `hotspot=None`, embedded hotspot initialization, and serialization roundtrip.
+- `tests/functional/unit/pacframework/core/scene/test_scene_manager_dynamic_hotspots.py`:
+  - Added `test_embedded_hotspot_on_moving_drawing` verifying dynamic hit testing on patrol entities.
+  - Added `test_embedded_hotspot_on_static_drawing` verifying hit testing against static drawboxes.
 
 ### 2. Execution Log / Notes
 - **WP1 Completed:** Core models and tests passing. Preflight static check (Ruff format, Ruff lint, Pyright) passed with zero errors.
+- **WP2 Completed:** SceneManager runtime embedded hotspot resolution and dynamic bounding-box hit testing implemented and verified. Preflight static check passed cleanly.
 
 ---
 
