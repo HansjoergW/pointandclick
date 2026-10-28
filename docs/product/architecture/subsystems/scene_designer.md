@@ -16,7 +16,7 @@ tags: [architecture, subsystem, designer, pacdesigner, pyside6, tools, editor]
 ### Architectural Goals:
 1. **Separation of Concerns:**
    - Lives outside `pacframework` under `src/pacdesigner/` to keep the runtime framework lightweight, 100% headless-friendly, and free of Qt dependencies.
-   - Operates directly on the canonical scene JSON/YAML files conforming to `data/schemas/scene.schema.json`.
+   - Operates directly on the canonical scene JSON/YAML files conforming to the [Scene Data Model Specification](../scene_data_model.md) and `data/schemas/scene.schema.json`.
 2. **Deterministic State Synchronization:**
    - Central `DocumentContext` acts as the single source of truth for the loaded scene, project paths, and dirty tracking.
    - Emits granular Qt signals (`document_changed`, `scene_modified`, `walkbox_modified`, `hotspot_modified`, `selection_changed`) to drive reactive UI updates without tight coupling.

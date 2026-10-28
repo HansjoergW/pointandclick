@@ -11,6 +11,9 @@ tags: [architecture, subsystem, narrative, and, cutscenes]
 
 ## 1. Overview & Motivation
 
+> [!NOTE]
+> For the declarative structure of scene-bound cutscene definitions, step models, and action catalogs, see Section 6 of the [Scene Data Model Specification](../scene_data_model.md).
+
 Story is the cornerstone of point-and-click adventures. The Narrative Subsystem integrates **branching dialogue trees** (via **Ink / bink**) with **scripted cutscenes**:
 - **Story Logic & Flags:** Puzzle progress, inventory prerequisites, and narrative branching are authored in declarative Ink files (`dialogue/*.ink`).
 - **Cutscene Sequencer:** Orchestrates cinematic sequences (Character A navigates to B, camera zooms in, dialogue knot begins, camera resets).

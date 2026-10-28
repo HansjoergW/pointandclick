@@ -47,10 +47,6 @@ nächste Schritte:
 
   => erst wenn das alles sauber ist, macht es Sinn, sich mit der Editorpane zu beschäftigen
 
-
-wir müssten mal ein lessons learned review machen. was gehört wirklich rein, was sollte angegangen werden?
-ist task 214 noch aktuell:
-
 zoom-in in cutscenes funktioniert für Run/Debug Ansicht aus dem designer heraus nicht (direktes des games ist ok)
 
 designer

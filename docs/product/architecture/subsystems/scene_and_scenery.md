@@ -11,6 +11,9 @@ tags: [architecture, subsystem, scene, and, scenery]
 
 ## 1. Overview & Motivation
 
+> [!NOTE]
+> For the comprehensive specification of scene structures, declarative schema attributes, and the 3-pillar taxonomy, see the canonical [Scene Data Model Specification](../scene_data_model.md).
+
 A scene in a Point & Click adventure is far more than a static background image. It represents a **multi-layered, interactive space** comprising several components:
 - **Parallax Layers:** Backgrounds (mountains, sky), main gameplay level, and foreground elements (trees, door frames).
 - **Dynamic Scenery Objects:** Animated fireplaces, flickering lamps, waving banners (`SceneryModel`).
