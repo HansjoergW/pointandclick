@@ -41,4 +41,35 @@ class HotspotModel(BaseModel):
     enabled: bool = Field(default=True, description="Whether this hotspot is active for interaction.")
 
 
-__all__ = ["EntranceModel", "HotspotModel"]
+class EmbeddedHotspotModel(BaseModel):
+    """Pydantic model representing an embedded interaction/hotspot on a scenery drawing."""
+
+    id: str | None = Field(default=None, description="Optional explicit hotspot identifier; defaults to drawing ID.")
+    polygon: Polygon | None = Field(
+        default=None, description="Optional explicit polygon; defaults to entity bounding box."
+    )
+    name: str | None = Field(default=None, description="Display name shown to the player on hover.")
+    name_key: str | None = Field(default=None, description="Translation key for the hotspot display name.")
+    walk_to: Point | None = Field(default=None, description="Position where the player walks before interacting.")
+    actions: dict[str, str] = Field(description="Map of verb -> action string.")
+    visible_if: str | None = Field(
+        default=None, description="Optional Ink variable condition overriding drawing visibility."
+    )
+    enabled: bool = Field(default=True, description="Whether this hotspot is active for interaction.")
+
+    def to_hotspot_model(self, *, default_id: str, default_visible_if: str | None = None) -> HotspotModel:
+        """Convert this embedded definition to a canonical HotspotModel."""
+        return HotspotModel(
+            id=self.id or default_id,
+            polygon=self.polygon,
+            target_entity_id=default_id,
+            name=self.name,
+            name_key=self.name_key,
+            walk_to=self.walk_to,
+            actions=self.actions,
+            visible_if=self.visible_if if self.visible_if is not None else default_visible_if,
+            enabled=self.enabled,
+        )
+
+
+__all__ = ["EmbeddedHotspotModel", "EntranceModel", "HotspotModel"]

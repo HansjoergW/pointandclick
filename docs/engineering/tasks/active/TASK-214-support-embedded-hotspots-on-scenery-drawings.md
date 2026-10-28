@@ -2,7 +2,7 @@
 id: TASK-214
 title: Support Embedded Hotspot Definitions on Scenery Drawings
 type: task
-status: under_review
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Allow optional embedded hotspot/interaction configurations directly on DrawingBaseModel, keeping backwards compatibility with standalone hotspots, and migrating demo game scenes."
 tags: [task, feature_implementation, designer, scene, hotspot, drawing, pacframework, demo_game]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, scene, hotspot, drawing, pacframe
 # TASK-214: Support Embedded Hotspot Definitions on Scenery Drawings
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Architecture Decision Record: [ADR-013: Embedded Hotspots on Scenery Drawings](../../../product/architecture/adr/ADR-013-embedded-hotspots-on-scenery-drawings.md)
@@ -128,7 +128,23 @@ The engine runtime automatically derives interactive hit testing from active ent
 ---
 
 ## SECTION II: HOW (Implementation Details)
-*(To be populated during active implementation)*
+
+### 1. Code Changes Log
+
+#### Core Framework (`src/pacframework/`)
+- `src/pacframework/core/interactions/models.py`:
+  - Added `EmbeddedHotspotModel` for embedded interactions on drawings.
+  - Added `to_hotspot_model()` helper to convert to standard `HotspotModel`.
+  - Preserved `HotspotModel.id: str` constraint for full type-safety.
+- `src/pacframework/core/scene/drawings.py`:
+  - Extended `DrawingBaseModel` with `hotspot: EmbeddedHotspotModel | None = None`.
+
+#### Tests (`tests/`)
+- `tests/functional/unit/pacframework/core/scene/test_drawings.py`:
+  - Added unit tests for default `hotspot=None`, embedded hotspot initialization, and serialization roundtrip.
+
+### 2. Execution Log / Notes
+- **WP1 Completed:** Core models and tests passing. Preflight static check (Ruff format, Ruff lint, Pyright) passed with zero errors.
 
 ---
 

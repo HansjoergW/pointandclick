@@ -2,6 +2,7 @@
 
 from pydantic import BaseModel, Field
 
+from pacframework.core.interactions.models import EmbeddedHotspotModel
 from pacframework.core.navigation.geometry import BoundingBox
 
 
@@ -26,6 +27,9 @@ class DrawingBaseModel(BaseModel):
     )
     ground_offset: int = Field(
         default=0, description="Visual Y draw offset added to determine the depth/sorting pivot."
+    )
+    hotspot: EmbeddedHotspotModel | None = Field(
+        default=None, description="Optional embedded interaction/hotspot configuration for this drawing."
     )
     model_config = {"populate_by_name": True}
 

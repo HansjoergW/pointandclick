@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-28T16:16:38.043366+00:00",
+  "generated_at": "2026-10-28T16:36:38.551025+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2211,6 +2211,17 @@
         "test_save_and_load_slot_json",
         "test_save_and_load_slot_yaml",
         "test_slot_exists_and_list_slots"
+      ]
+    },
+    "tests/functional/unit/pacframework/core/scene/test_drawings.py": {
+      "summary": "Unit tests for DrawingBaseModel and embedded hotspot configurations.",
+      "category": "unit",
+      "hash": "sha256:afc132c4742599f3f69916e14887a21e46a7ba93e2020372818417a817e876e2",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_drawing_base_model_default_hotspot_is_none",
+        "test_drawing_base_model_dict_serialization",
+        "test_drawing_base_model_with_embedded_hotspot"
       ]
     },
     "tests/functional/unit/pacframework/core/scene/test_drawings_perspective_scaling.py": {
