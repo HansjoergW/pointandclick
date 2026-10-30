@@ -141,6 +141,7 @@ def test_pane_and_hierarchy_visibility_toggles(designer_driver: DesignerAppDrive
     window = designer_driver.window
 
     # Initial state assertions
+    designer_driver.step("Step 0: Verify initial default pane and hierarchy visibility")
     assert context.game_pane_visible is True
     assert context.guide_pane_visible is True
     assert context.edit_pane_visible is True

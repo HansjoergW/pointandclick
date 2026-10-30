@@ -79,6 +79,18 @@ def test_document_context_mutations(qapp: QApplication, tmp_path: Path) -> None:
     assert len(hotspot_events) == 2
     assert hotspot_events[1] == "hs_1"
 
+    # Test non-existent updates
+    assert ctx.update_hotspot_polygon(hotspot_id="non_existent", polygon=[(0, 0)]) is None
+    assert ctx.update_hotspot_properties(hotspot_id="non_existent", name="ghost") is None
+    ctx.update_hotspot_properties(hotspot_id="hs_1", walk_to=Point(x=10, y=20), actions={"look": "text"})
+    assert hs.walk_to == Point(x=10, y=20)
+    assert hs.actions == {"look": "text"}
+
+    # Test delete_hotspot
+    ctx.delete_hotspot(hotspot_id="hs_1")
+    assert ctx.get_hotspot(hotspot_id="hs_1") is None
+    assert ctx.delete_hotspot(hotspot_id="hs_1") is None
+
     # Save should clear dirty and emit scene_saved
     save_path = tmp_path / "saved_scene.yaml"
     ctx.save(path=save_path)

@@ -78,7 +78,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `DrawingInspector`, `HotspotInspector`, `HotspotPolygonAdapter`, `InspectorPanel` |
 | [`movement`](file:///src/pacdesigner/inspector/movement) | Movement inspector subsystem for pacdesigner. | `EllipseMovementSection`, `MovementInspectorRegistry`, `PatrolMovementSection`, `default_movement_inspector_registry` |
 | [`preview`](file:///src/pacdesigner/preview) | Preview package for pacdesigner. | `PreviewConfigModel`, `PreviewStateBuilder`, `RunConfigurationDialog`, `SubprocessPreviewRunner` |
-| [`state`](file:///src/pacdesigner/state) | State and Document model for pacdesigner. | `CustomYamlDumper`, `DocumentContext`, `FlowSequence`, `ProjectResolver` |
+| [`state`](file:///src/pacdesigner/state) | State and Document model for pacdesigner. | `CustomYamlDumper`, `DocumentContext`, `DrawingMutator`, `FlowSequence` |
 
 ### 5. Testing & Verification Alignment
 - **Unit Tests:** Strictly mirror source files 1:1 (`tests/functional/unit/<pkg>/test_<mod>.py`).

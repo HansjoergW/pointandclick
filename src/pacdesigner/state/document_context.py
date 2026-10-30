@@ -6,11 +6,13 @@ from typing import Literal
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QUndoCommand, QUndoStack
 
+from pacdesigner.state.drawing_mutator import DrawingMutator
+from pacdesigner.state.geometry_mutator import GeometryMutator
 from pacdesigner.state.project_resolver import ProjectResolver
 from pacdesigner.state.scene_io import SceneIO
 from pacdesigner.state.visibility_manager import VisibilityManager
 from pacframework.core.interactions.models import HotspotModel
-from pacframework.core.navigation.geometry import Point, Polygon
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.models import SceneModel
 
@@ -195,26 +197,14 @@ class DocumentContext(QObject):
         self.scene_saved.emit()
 
     def update_walkbox_vertices(self, *, vertices: list[tuple[float, float]]) -> None:
-        """Update the walkbox polygon vertices.
-
-        Args:
-            vertices: List of (x, y) coordinates.
-        """
-        points = [Point(x=x, y=y) for x, y in vertices]
-        self._scene.player.walkbox = Polygon(vertices=points)
-        self._set_dirty(is_dirty=True)
-        self.walkbox_changed.emit()
+        """Update the walkbox polygon vertices."""
+        if GeometryMutator.update_walkbox_vertices(scene=self._scene, vertices=vertices):
+            self._set_dirty(is_dirty=True)
+            self.walkbox_changed.emit()
 
     def update_hotspot_polygon(self, *, hotspot_id: str, polygon: list[tuple[float, float]]) -> None:
-        """Update polygon bounds of a hotspot.
-
-        Args:
-            hotspot_id: Hotspot identifier.
-            polygon: List of (x, y) coordinates.
-        """
-        target = self.get_hotspot(hotspot_id=hotspot_id)
-        if target is not None:
-            target.polygon = Polygon(vertices=[Point(x=x, y=y) for x, y in polygon])
+        """Update polygon bounds of a hotspot."""
+        if GeometryMutator.update_hotspot_polygon(scene=self._scene, hotspot_id=hotspot_id, polygon=polygon):
             self._set_dirty(is_dirty=True)
             self.hotspot_changed.emit(hotspot_id)
 
@@ -226,48 +216,30 @@ class DocumentContext(QObject):
         walk_to: Point | None = None,
         actions: dict[str, str] | None = None,
     ) -> None:
-        """Update attributes of a hotspot.
-
-        Args:
-            hotspot_id: Hotspot identifier.
-            name: Optional new name.
-            walk_to: Optional new walk-to point.
-            actions: Optional action mapping.
-        """
-        target = self.get_hotspot(hotspot_id=hotspot_id)
-        if not target:
-            return
-        if name is not None:
-            target.name = name
-        if walk_to is not None:
-            target.walk_to = walk_to
-        if actions is not None:
-            target.actions = actions
-
-        self._set_dirty(is_dirty=True)
-        self.hotspot_changed.emit(hotspot_id)
+        """Update attributes of a hotspot."""
+        if GeometryMutator.update_hotspot_properties(
+            scene=self._scene,
+            hotspot_id=hotspot_id,
+            name=name,
+            walk_to=walk_to,
+            actions=actions,
+        ):
+            self._set_dirty(is_dirty=True)
+            self.hotspot_changed.emit(hotspot_id)
 
     def add_hotspot(self, *, hotspot: HotspotModel) -> None:
-        """Add a new hotspot to the scene.
-
-        Args:
-            hotspot: HotspotModel to add.
-        """
+        """Add a new hotspot to the scene."""
         self._scene.hotspots.append(hotspot)
         self._set_dirty(is_dirty=True)
         self.hotspot_changed.emit(hotspot.id)
 
     def delete_hotspot(self, *, hotspot_id: str) -> None:
-        """Remove a hotspot from the scene.
-
-        Args:
-            hotspot_id: Identifier of hotspot to remove.
-        """
-        self._scene.hotspots = [hs for hs in self._scene.hotspots if hs.id != hotspot_id]
-        if self._selected_item_id == hotspot_id:
-            self.set_selection(item_id=None)
-        self._set_dirty(is_dirty=True)
-        self.hotspot_changed.emit(hotspot_id)
+        """Remove a hotspot from the scene."""
+        if GeometryMutator.delete_hotspot(scene=self._scene, hotspot_id=hotspot_id):
+            if self._selected_item_id == hotspot_id:
+                self.set_selection(item_id=None)
+            self._set_dirty(is_dirty=True)
+            self.hotspot_changed.emit(hotspot_id)
 
     def get_hotspot(self, *, hotspot_id: str) -> HotspotModel | None:
         """Find a hotspot by ID in the active scene."""
@@ -303,28 +275,18 @@ class DocumentContext(QObject):
         obstacle_depth_y: float | None = None,
         obstacle_width: float | None = None,
     ) -> None:
-        """Update configurable properties of a drawing and emit drawing_changed.
-
-        Args:
-            drawing_id: Target drawing identifier.
-            ground_offset: Optional ground offset in pixels.
-            blocks_movement: Optional blocking pathfinding flag.
-            obstacle_depth_y: Optional vertical obstacle thickness.
-            obstacle_width: Optional explicit horizontal obstacle width.
-        """
-        drawing = self.get_drawing(drawing_id=drawing_id)
-        if drawing is None:
-            return
-        if ground_offset is not None:
-            drawing.ground_offset = ground_offset
-        if blocks_movement is not None:
-            drawing.blocks_movement = blocks_movement
-        if obstacle_depth_y is not None:
-            drawing.obstacle_depth_y = obstacle_depth_y
-        if obstacle_width is not None:
-            drawing.obstacle_width = obstacle_width if obstacle_width > 0 else None
-        self._set_dirty(is_dirty=True)
-        self.drawing_changed.emit(drawing_id)
+        """Update configurable properties of a drawing and emit drawing_changed."""
+        updated = DrawingMutator.update_drawing_properties(
+            scene=self._scene,
+            drawing_id=drawing_id,
+            ground_offset=ground_offset,
+            blocks_movement=blocks_movement,
+            obstacle_depth_y=obstacle_depth_y,
+            obstacle_width=obstacle_width,
+        )
+        if updated:
+            self._set_dirty(is_dirty=True)
+            self.drawing_changed.emit(drawing_id)
 
     def update_drawing_hotspot(
         self,
@@ -334,26 +296,18 @@ class DocumentContext(QObject):
         walk_to: Point | None = None,
         actions: dict[str, str] | None = None,
     ) -> None:
-        """Update embedded hotspot attributes on a drawing.
-
-        Args:
-            drawing_id: Target drawing identifier.
-            name: Optional new display name.
-            walk_to: Optional new walk-to point.
-            actions: Optional verb-action map.
-        """
-        drawing = self.get_drawing(drawing_id=drawing_id)
-        if drawing is None or drawing.hotspot is None:
-            return
-        if name is not None:
-            drawing.hotspot.name = name
-        if walk_to is not None:
-            drawing.hotspot.walk_to = walk_to
-        if actions is not None:
-            drawing.hotspot.actions = actions
-        self._set_dirty(is_dirty=True)
-        self.drawing_changed.emit(drawing_id)
-        self.hotspot_changed.emit(drawing.hotspot.id or drawing_id)
+        """Update embedded hotspot attributes on a drawing."""
+        hs_id = DrawingMutator.update_drawing_hotspot(
+            scene=self._scene,
+            drawing_id=drawing_id,
+            name=name,
+            walk_to=walk_to,
+            actions=actions,
+        )
+        if hs_id is not None:
+            self._set_dirty(is_dirty=True)
+            self.drawing_changed.emit(drawing_id)
+            self.hotspot_changed.emit(hs_id)
 
     def get_layer_visible(self, *, layer: str) -> bool:
         """Get visibility state of a scene layer."""

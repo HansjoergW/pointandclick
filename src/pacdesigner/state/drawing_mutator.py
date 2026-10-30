@@ -1,0 +1,79 @@
+"""Mutators for updating drawing attributes and embedded hotspots."""
+
+from pacdesigner.state.scene_io import SceneIO
+from pacframework.core.navigation.geometry import Point
+from pacframework.core.scene.models import SceneModel
+
+
+class DrawingMutator:
+    """Encapsulates mutation operations on scene drawing entities and their hotspots."""
+
+    @classmethod
+    def update_drawing_properties(
+        cls,
+        *,
+        scene: SceneModel,
+        drawing_id: str,
+        ground_offset: int | None = None,
+        blocks_movement: bool | None = None,
+        obstacle_depth_y: float | None = None,
+        obstacle_width: float | None = None,
+    ) -> bool:
+        """Update configurable properties of a drawing.
+
+        Args:
+            scene: Target SceneModel.
+            drawing_id: Target drawing identifier.
+            ground_offset: Optional ground offset in pixels.
+            blocks_movement: Optional blocking pathfinding flag.
+            obstacle_depth_y: Optional vertical obstacle thickness.
+            obstacle_width: Optional explicit horizontal obstacle width.
+
+        Returns:
+            True if drawing was found and updated, False otherwise.
+        """
+        drawing = SceneIO.find_drawing(scene=scene, drawing_id=drawing_id)
+        if drawing is None:
+            return False
+        if ground_offset is not None:
+            drawing.ground_offset = ground_offset
+        if blocks_movement is not None:
+            drawing.blocks_movement = blocks_movement
+        if obstacle_depth_y is not None:
+            drawing.obstacle_depth_y = obstacle_depth_y
+        if obstacle_width is not None:
+            drawing.obstacle_width = obstacle_width if obstacle_width > 0 else None
+        return True
+
+    @classmethod
+    def update_drawing_hotspot(
+        cls,
+        *,
+        scene: SceneModel,
+        drawing_id: str,
+        name: str | None = None,
+        walk_to: Point | None = None,
+        actions: dict[str, str] | None = None,
+    ) -> str | None:
+        """Update embedded hotspot attributes on a drawing.
+
+        Args:
+            scene: Target SceneModel.
+            drawing_id: Target drawing identifier.
+            name: Optional new display name.
+            walk_to: Optional new walk-to point.
+            actions: Optional verb-action map.
+
+        Returns:
+            The hotspot ID if found and updated, None otherwise.
+        """
+        drawing = SceneIO.find_drawing(scene=scene, drawing_id=drawing_id)
+        if drawing is None or drawing.hotspot is None:
+            return None
+        if name is not None:
+            drawing.hotspot.name = name
+        if walk_to is not None:
+            drawing.hotspot.walk_to = walk_to
+        if actions is not None:
+            drawing.hotspot.actions = actions
+        return drawing.hotspot.id or drawing_id

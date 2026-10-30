@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-30T11:33:45.195619+00:00",
+  "generated_at": "2026-10-30T12:08:42.283972+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1952,7 +1952,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:1b70cd88e26fb7848277ebb8d5b73bf773708a8c0cafbe5479a0581a0348464b",
+      "hash": "sha256:3da79a2b49f68282f0bb1a26f433e536d0b2b71f4bbdecb0557e4f21e4593580",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -2067,7 +2067,7 @@
     "src/pacdesigner/hierarchy/scene_tree_model.py": {
       "summary": "SceneTreeModel representing scene structure in a hierarchical QAbstractItemModel.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:a445bdef4d434f20f0fe4afce1f0566cdf67e0dd7f0b55602574a3fd7c28fe65",
+      "hash": "sha256:c60c64cafe8a3bc5e0a51efb1bc773e4b47eaf12250a36a155a2398f22bb2380",
       "symbols": [
         "SceneTreeModel"
       ]
@@ -2094,6 +2094,14 @@
       "hash": "sha256:c93ec7505db9ee67cf681c774e7ac8b46a842a12019addb36ec4f3c6c708563b",
       "symbols": [
         "TreeNode"
+      ]
+    },
+    "src/pacdesigner/hierarchy/tree_visibility_helper.py": {
+      "summary": "Helper classes and logic for SceneTreeModel visibility toggles and state resolution.",
+      "layer": "designer.hierarchy",
+      "hash": "sha256:539b789568ccfba3c654fd4a61c1fe5c437b57ba6df1a983ac93b506bf175da2",
+      "symbols": [
+        "TreeVisibilityHelper"
       ]
     },
     "src/pacdesigner/inspector/__init__.py": {
@@ -2260,9 +2268,25 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:d9c61dbf23394e99172a2e53fca3d3b55b4797c7fc19683064e2e6d20813ddd6",
+      "hash": "sha256:47f9df99437b5606f66a0df882be2ef903bca020db18f63767e559417a151d10",
       "symbols": [
         "DocumentContext"
+      ]
+    },
+    "src/pacdesigner/state/drawing_mutator.py": {
+      "summary": "Mutators for updating drawing attributes and embedded hotspots.",
+      "layer": "designer.state",
+      "hash": "sha256:f22c3a79695a6805d3bade689b6e35e42e723d2f287a905f8b325bd019873bee",
+      "symbols": [
+        "DrawingMutator"
+      ]
+    },
+    "src/pacdesigner/state/geometry_mutator.py": {
+      "summary": "Mutators for modifying scene geometry (walkbox vertices and hotspots).",
+      "layer": "designer.state",
+      "hash": "sha256:a9ce9e9faad8046c237cbb717cea81f99ee6e3749740e949eddbf03a5506988c",
+      "symbols": [
+        "GeometryMutator"
       ]
     },
     "src/pacdesigner/state/project_resolver.py": {

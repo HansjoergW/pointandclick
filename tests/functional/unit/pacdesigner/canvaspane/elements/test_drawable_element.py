@@ -222,7 +222,7 @@ def test_drawable_element_guide_pane_features(qapp: object, sample_sprite_file: 
     assert gizmo.guide_draws == 1
 
     # Check hidden state
-    elem.set_visible_in_game_pane(visible=False)
+    elem.set_visible_in_guide_pane(visible=False)
     assert elem.is_visible_in_guide_pane is False
 
 
