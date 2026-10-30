@@ -185,7 +185,8 @@ class SceneProjectionBuilder(QObject):
         visible: bool,
     ) -> None:
         """Updates specific item visibility on target pane."""
-        elem = self._scene_model.get_element(entity_id=entity_id)
+        target_id = "walkbox_main" if entity_id == "walkbox" else entity_id
+        elem = self._scene_model.get_element(entity_id=target_id)
         if elem is None and not entity_id.startswith("hotspot:"):
             elem = self._scene_model.get_element(entity_id=f"hotspot:{entity_id}")
 

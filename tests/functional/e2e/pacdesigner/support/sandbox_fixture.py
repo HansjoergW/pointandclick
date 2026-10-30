@@ -61,14 +61,58 @@ def designer_sandbox(tmp_path: Path) -> Path:
     with (bg_dir / "room_test.png").open("wb") as f:
         f.write(base64.b64decode(png_base64))
 
-    # 3. assets/data/scenes/room_test.yaml conforming to SceneModel
+    # 3. assets/sprites/manifests/barrel_manifest.yaml conforming to SpriteManifestModel
+    manifests_dir = project_root / "assets" / "sprites" / "manifests"
+    manifests_dir.mkdir(parents=True, exist_ok=True)
+    manifest_data = {
+        "sprite_id": "barrel",
+        "image": "../../backgrounds/room_test.png",
+        "frame_size": {"width": 32, "height": 32},
+        "animations": {
+            "idle": {
+                "frames": [0],
+                "fps": 1.0,
+            }
+        },
+    }
+    with (manifests_dir / "barrel_manifest.yaml").open("w", encoding="utf-8") as f:
+        yaml.safe_dump(manifest_data, f)
+
+    # 4. assets/data/scenes/room_test.yaml conforming to SceneModel
     scene_data = {
         "id": "room_test",
         "name": "Test Room",
         "scenery": {
             "background_image": "assets/backgrounds/room_test.png",
-            "foreground_image": None,
-            "drawings": [],
+            "foreground_image": "assets/backgrounds/room_test.png",
+            "drawings": [
+                {
+                    "id": "barrel_1",
+                    "type": "animated_sprite",
+                    "image": "assets/sprites/manifests/barrel_manifest.yaml",
+                    "movement": {
+                        "type": "patrol",
+                        "waypoints": [
+                            [20.0, 20.0],
+                            [80.0, 20.0],
+                        ],
+                        "speed": 10.0,
+                    },
+                    "hotspot": {
+                        "name": "Rolling Barrel",
+                        "walk_to": [20.0, 20.0],
+                        "polygon": [
+                            [15.0, 15.0],
+                            [25.0, 15.0],
+                            [25.0, 25.0],
+                            [15.0, 25.0],
+                        ],
+                        "actions": {
+                            "look": "A rolling barrel.",
+                        },
+                    },
+                }
+            ],
         },
         "player": {
             "start_point": [50.0, 50.0],
