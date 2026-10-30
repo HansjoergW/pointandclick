@@ -174,7 +174,7 @@ class SceneDrawingManager:
             if item.isSelected() != should_select:
                 item.setSelected(should_select)
 
-        guides_on = self._context.guide_lines_visible
+        guides_on = self._context.guide_pane_visible
         for d_id, gizmo in self._gizmos.items():
             is_selected = d_id == item_id
             gizmo.set_selected(selected=is_selected)

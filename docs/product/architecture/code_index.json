@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-28T16:51:17.495528+00:00",
+  "generated_at": "2026-10-30T10:51:53.010488+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1535,7 +1535,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:98f6ddf05ed70d5e22de6267cadd3a08cbd2a9850273b20f832eb2ded70a53bb",
+      "hash": "sha256:c62d6668317e4084fc9de5991a8d159a056f8e2fba4fae30496fa21fff8e6575",
       "symbols": [
         "MainWindow"
       ]
@@ -1692,7 +1692,7 @@
     "src/pacdesigner/canvas/scene_drawing_manager.py": {
       "summary": "SceneDrawingManager coordinating lifecycle, conversion, and updates for drawable graphics items.",
       "layer": "designer.canvas",
-      "hash": "sha256:b4c7703b71d0c737b47faa3045e2f7ed754a12297fc76d04c56d51f2187394fd",
+      "hash": "sha256:f2a7b6792446871954b532aaf9c30974f0f0f7e0f5d3b683e19e49ecaefcc1b6",
       "symbols": [
         "SceneDrawingManager"
       ]
@@ -1700,7 +1700,7 @@
     "src/pacdesigner/canvas/scene_graphics_scene.py": {
       "summary": "SceneGraphicsScene managing walkbox and hotspot graphics items and delegating layers/commands.",
       "layer": "designer.canvas",
-      "hash": "sha256:56c5e2b99ec4c3c91eda25d74a4d9ab4817e4090f88e8b4dd6cd04ad57c4a897",
+      "hash": "sha256:2ad0151bfbb74448394f214a89504de916d950da50fde2ab3a9851cf3e28810b",
       "symbols": [
         "SceneGraphicsScene"
       ]
@@ -1887,7 +1887,7 @@
     "src/pacdesigner/canvaspane/pane_manager.py": {
       "summary": "Coordinator managing deterministic canvas pane render ordering and top-down event dispatch.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:02f0cf8dd73004d54d7673e8863e69d9e42455055448d10942a9af794648ded1",
+      "hash": "sha256:1d3c268e4227809836229bc63e0ed4b7475f6173ba3dce2dfdbcc1b1c173af0c",
       "symbols": [
         "CanvasPaneManager"
       ]
@@ -2260,7 +2260,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:33ea30f5e9baf6a040b420941c82f1ca2ae716a5de889343caac03fbda1fd049",
+      "hash": "sha256:d9c61dbf23394e99172a2e53fca3d3b55b4797c7fc19683064e2e6d20813ddd6",
       "symbols": [
         "DocumentContext"
       ]
@@ -2286,7 +2286,7 @@
     "src/pacdesigner/state/visibility_manager.py": {
       "summary": "State manager for active scene layer and entity visibility.",
       "layer": "designer.state",
-      "hash": "sha256:71cedafaee2f0ac6a1b2b73c6b3d72a85ad4abed328fa044ee76a2c45b967b84",
+      "hash": "sha256:b5df48539d2a48d78f107586e851128b5242f515ce631b95d717906855340376",
       "symbols": [
         "VisibilityManager"
       ]

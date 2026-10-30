@@ -112,4 +112,3 @@ def test_loop_detector_advisories_compliance() -> None:
     assert "_check_broad_view_advisory" in content, "loop_detector.py must check broad view advisory."
     assert "ADVISORY: BROAD_VIEW" in content, "loop_detector.py must contain broad view advisory identifier."
     assert "ADVISORY: MULTI_VIEW" in content, "loop_detector.py must contain multi view advisory identifier."
-

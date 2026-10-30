@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-30T10:33:37.004096+00:00",
+  "generated_at": "2026-10-30T10:51:09.971141+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -587,7 +587,7 @@
     "tests/compliance/document/test_tasks.py": {
       "summary": "Compliance tests for task lifecycle and git branch hygiene (DOC-TSK-001).",
       "category": "compliance",
-      "hash": "sha256:5db3b5ef5990ea75c306eb4511ed266e39533cf226364391a1f17d83d3c9a97c",
+      "hash": "sha256:0bbbac748fd4cd76de29ad282d75704fdffa49375d3a9aa1d9194af63da5e99d",
       "compliance_rules": [
         "DOC-TSK-001-C-01",
         "DOC-TSK-001-C-02",
@@ -753,7 +753,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:1a546ace253ded41a0507fec3f7a0b24b2b027861959744fd1588a45786224f2",
+      "hash": "sha256:123d975703e40d49a08aaba8c7ea742ab77ac3ed544fa53d56a1eef5859d16f5",
       "compliance_rules": [],
       "test_cases": [
         "test_main_window_initialization",
@@ -761,7 +761,7 @@
         "test_main_window_project_and_scene_selector",
         "test_main_window_save_action",
         "test_main_window_title_dirty_update",
-        "test_main_window_toggle_guide_lines",
+        "test_main_window_toggle_panes",
         "test_main_window_tool_actions",
         "test_pacdesigner_main_cli"
       ]
@@ -872,7 +872,7 @@
     "tests/functional/unit/pacdesigner/canvas/test_scene_canvas_view.py": {
       "summary": "Unit tests for SceneCanvasView and SceneGraphicsScene.",
       "category": "unit",
-      "hash": "sha256:b2b0a993a91c64bd72a1d6b3fdf01120636b8d6eac66855f59b3344adc7db9ed",
+      "hash": "sha256:d0d04708c481d39bb0ca7312c6ee094a4c4ef97ed418f5d4d88b6b9b528797c3",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_canvas_view_navigation",
@@ -1339,11 +1339,11 @@
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
       "summary": "Tests for DocumentContext state management and native Qt Signals.",
       "category": "unit",
-      "hash": "sha256:34f3359f4705077d1707cd23013ab9f39fb5532ff5795519fdfab33f010b3d8b",
+      "hash": "sha256:cc86dffddd499d2ddc75e55128789eee7cf344f3c76486f50d0aada463eba250",
       "compliance_rules": [],
       "test_cases": [
-        "test_document_context_guide_lines_and_entity_visibility",
         "test_document_context_initialization",
+        "test_document_context_master_pane_and_entity_visibility",
         "test_document_context_mutations",
         "test_document_context_project_root_and_scene_discovery",
         "test_document_context_selection"

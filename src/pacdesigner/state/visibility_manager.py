@@ -9,7 +9,7 @@ class VisibilityManager(QObject):
     """Manages layer, entity, and dual-pane item visibility state."""
 
     layer_visibility_changed = Signal(str, bool)
-    guide_lines_visibility_changed = Signal(bool)
+    pane_visibility_changed = Signal(str, bool)  # payload: (pane_name, visible)
     entity_visibility_changed = Signal(str, bool)
     item_visibility_changed = Signal(str, str, bool)  # payload: (entity_id, pane, visible)
 
@@ -26,7 +26,11 @@ class VisibilityManager(QObject):
         self._entity_visibility: dict[str, bool] = {}
         self._hidden_game_items: set[str] = set()
         self._hidden_guide_items: set[str] = set()
-        self._guide_lines_visible: bool = True
+        self._pane_visibility: dict[str, bool] = {
+            "game": True,
+            "guide": True,
+            "edit": True,
+        }
 
     def reset_for_scene(self) -> None:
         """Reset layer and entity overrides when a new scene is loaded."""
@@ -36,16 +40,43 @@ class VisibilityManager(QObject):
         self._hidden_guide_items.clear()
 
     @property
-    def guide_lines_visible(self) -> bool:
-        """Return True if global guide lines are visible."""
-        return self._guide_lines_visible
+    def game_pane_visible(self) -> bool:
+        """Return True if GamePane is visible."""
+        return self._pane_visibility.get("game", True)
 
-    def set_guide_lines_visible(self, *, visible: bool) -> None:
-        """Set global guide lines visibility."""
-        if self._guide_lines_visible == visible:
+    def set_game_pane_visible(self, *, visible: bool) -> None:
+        """Set GamePane visibility state."""
+        self.set_pane_visible(pane="game", visible=visible)
+
+    @property
+    def guide_pane_visible(self) -> bool:
+        """Return True if GuidePane is visible."""
+        return self._pane_visibility.get("guide", True)
+
+    def set_guide_pane_visible(self, *, visible: bool) -> None:
+        """Set GuidePane visibility state."""
+        self.set_pane_visible(pane="guide", visible=visible)
+
+    @property
+    def edit_pane_visible(self) -> bool:
+        """Return True if EditPane is visible."""
+        return self._pane_visibility.get("edit", True)
+
+    def set_edit_pane_visible(self, *, visible: bool) -> None:
+        """Set EditPane visibility state."""
+        self.set_pane_visible(pane="edit", visible=visible)
+
+    def get_pane_visible(self, *, pane: Literal["game", "guide", "edit"]) -> bool:
+        """Get visibility state for a specific master pane."""
+        return self._pane_visibility.get(pane.lower(), True)
+
+    def set_pane_visible(self, *, pane: Literal["game", "guide", "edit"], visible: bool) -> None:
+        """Set visibility state of a master pane and emit pane_visibility_changed."""
+        canonical_pane = pane.lower()
+        if self._pane_visibility.get(canonical_pane) == visible:
             return
-        self._guide_lines_visible = visible
-        self.guide_lines_visibility_changed.emit(visible)
+        self._pane_visibility[canonical_pane] = visible
+        self.pane_visibility_changed.emit(canonical_pane, visible)
 
     def get_layer_visible(self, *, layer: str) -> bool:
         """Get visibility state of a scene layer."""

@@ -9,6 +9,7 @@ from pacdesigner.app.layout_manager import LayoutManager
 from pacdesigner.app.preview_actions_coordinator import PreviewActionsCoordinator
 from pacdesigner.canvaspane.canvas_pane_widget import CanvasPaneWidget
 from pacdesigner.canvaspane.pane_manager import CanvasPaneManager
+from pacdesigner.canvaspane.panes.editor_pane import EditorPane
 from pacdesigner.canvaspane.panes.game_pane import GamePane
 from pacdesigner.canvaspane.panes.guide_pane import GuidePane
 from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
@@ -50,9 +51,10 @@ class MainWindow(QMainWindow):
             scene_model=self._canvas_scene_model,
             parent=self,
         )
-        self._game_pane = GamePane(model=self._canvas_scene_model, active=True)
-        self._guide_pane = GuidePane(model=self._canvas_scene_model, active=self._context.guide_lines_visible)
-        self._pane_manager = CanvasPaneManager(panes=[self._game_pane, self._guide_pane])
+        self._game_pane = GamePane(model=self._canvas_scene_model, active=self._context.game_pane_visible)
+        self._guide_pane = GuidePane(model=self._canvas_scene_model, active=self._context.guide_pane_visible)
+        self._edit_pane = EditorPane(model=self._canvas_scene_model, active=self._context.edit_pane_visible)
+        self._pane_manager = CanvasPaneManager(panes=[self._game_pane, self._guide_pane, self._edit_pane])
         self._canvas_view = CanvasPaneWidget(
             pane_manager=self._pane_manager,
             context=self._context,
@@ -83,9 +85,7 @@ class MainWindow(QMainWindow):
         self._context.scene_loaded.connect(self._canvas_view.zoom_to_fit)
         self._context.scene_saved.connect(self._update_status)
         self._context.project_root_changed.connect(lambda _: self._refresh_scene_selector())
-        self._context.guide_lines_visibility_changed.connect(
-            lambda visible: (self._guide_pane.set_active(active=visible), self._canvas_view.update())
-        )
+        self._context.pane_visibility_changed.connect(self._on_pane_visibility_changed)
         self._update_title(is_dirty=self._context.is_dirty)
         self._update_status()
         self._refresh_scene_selector()
@@ -112,14 +112,30 @@ class MainWindow(QMainWindow):
         self._zoom_fit_action.setShortcut(QKeySequence("Ctrl+0"))
         self._zoom_fit_action.triggered.connect(self._canvas_view.zoom_to_fit)
 
-        self._toggle_guides_action = QAction("Show &Guide Lines", self)
-        self._toggle_guides_action.setCheckable(True)
-        self._toggle_guides_action.setChecked(self._context.guide_lines_visible)
-        self._toggle_guides_action.setShortcut(QKeySequence("G"))
-        self._toggle_guides_action.toggled.connect(
-            lambda checked: self._context.set_guide_lines_visible(visible=checked)
+        # 3-Pane Visibility Actions
+        self._toggle_game_pane_action = QAction("&Game Pane", self)
+        self._toggle_game_pane_action.setCheckable(True)
+        self._toggle_game_pane_action.setChecked(self._context.game_pane_visible)
+        self._toggle_game_pane_action.setShortcut(QKeySequence("Ctrl+1"))
+        self._toggle_game_pane_action.toggled.connect(
+            lambda checked: self._context.set_game_pane_visible(visible=checked)
         )
-        self._context.guide_lines_visibility_changed.connect(self._toggle_guides_action.setChecked)
+
+        self._toggle_guide_pane_action = QAction("Gu&ide Pane", self)
+        self._toggle_guide_pane_action.setCheckable(True)
+        self._toggle_guide_pane_action.setChecked(self._context.guide_pane_visible)
+        self._toggle_guide_pane_action.setShortcut(QKeySequence("Ctrl+2"))
+        self._toggle_guide_pane_action.toggled.connect(
+            lambda checked: self._context.set_guide_pane_visible(visible=checked)
+        )
+
+        self._toggle_edit_pane_action = QAction("&Edit Pane", self)
+        self._toggle_edit_pane_action.setCheckable(True)
+        self._toggle_edit_pane_action.setChecked(self._context.edit_pane_visible)
+        self._toggle_edit_pane_action.setShortcut(QKeySequence("Ctrl+3"))
+        self._toggle_edit_pane_action.toggled.connect(
+            lambda checked: self._context.set_edit_pane_visible(visible=checked)
+        )
 
         # Tool Mode Actions
         self._select_tool_action = QAction("&Select / Move", self)
@@ -164,7 +180,12 @@ class MainWindow(QMainWindow):
 
         view_menu = menubar.addMenu("&View")
         view_menu.addAction(self._zoom_fit_action)
-        view_menu.addAction(self._toggle_guides_action)
+        view_menu.addSeparator()
+
+        panes_menu = view_menu.addMenu("&Panes")
+        panes_menu.addAction(self._toggle_game_pane_action)
+        panes_menu.addAction(self._toggle_guide_pane_action)
+        panes_menu.addAction(self._toggle_edit_pane_action)
 
         tools_menu = menubar.addMenu("&Tools")
         tools_menu.addAction(self._select_tool_action)
@@ -192,7 +213,10 @@ class MainWindow(QMainWindow):
         toolbar.addAction(self._save_action)
         toolbar.addSeparator()
         toolbar.addAction(self._zoom_fit_action)
-        toolbar.addAction(self._toggle_guides_action)
+        toolbar.addSeparator()
+        toolbar.addAction(self._toggle_game_pane_action)
+        toolbar.addAction(self._toggle_guide_pane_action)
+        toolbar.addAction(self._toggle_edit_pane_action)
         toolbar.addSeparator()
 
         # Canvas tools in toolbar
@@ -303,6 +327,19 @@ class MainWindow(QMainWindow):
                     self._context.load_scene(path=target_path)
                 except Exception as exc:
                     QMessageBox.critical(self, "Error Loading Scene", f"Failed to load scene:\n{exc}")
+
+    def _on_pane_visibility_changed(self, pane: str, visible: bool) -> None:  # ruff: ignore[too-many-positional-arguments]
+        """Synchronize pane toggle actions and active states."""
+        if pane == "game":
+            self._game_pane.set_active(active=visible)
+            self._toggle_game_pane_action.setChecked(visible)
+        elif pane == "guide":
+            self._guide_pane.set_active(active=visible)
+            self._toggle_guide_pane_action.setChecked(visible)
+        elif pane == "edit":
+            self._edit_pane.set_active(active=visible)
+            self._toggle_edit_pane_action.setChecked(visible)
+        self._canvas_view.update()
 
     def _update_title(self, *, is_dirty: bool) -> None:
         """Update window title with filename and dirty indicator."""

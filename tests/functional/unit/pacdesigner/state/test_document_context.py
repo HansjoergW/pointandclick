@@ -127,24 +127,36 @@ def test_document_context_project_root_and_scene_discovery(qapp: QApplication, t
     assert [p.name for p in discovered] == ["room_intro.yaml", "room_street.yaml"]
 
 
-def test_document_context_guide_lines_and_entity_visibility(qapp: QApplication) -> None:
-    """Test global guide lines visibility toggle and granular entity visibility."""
+def test_document_context_master_pane_and_entity_visibility(qapp: QApplication) -> None:
+    """Test 3-pane master visibility toggles and granular entity visibility."""
     _ = qapp
     ctx = DocumentContext()
 
-    guide_events: list[bool] = []
+    pane_events: list[tuple[str, bool]] = []
     entity_events: list[tuple[str, bool]] = []
-    ctx.guide_lines_visibility_changed.connect(lambda v: guide_events.append(v))
+    ctx.pane_visibility_changed.connect(lambda p, v: pane_events.append((p, v)))
     ctx.entity_visibility_changed.connect(lambda eid, v: entity_events.append((eid, v)))
 
-    assert ctx.guide_lines_visible is True
-    ctx.set_guide_lines_visible(visible=False)
-    assert ctx.guide_lines_visible is False
-    assert guide_events == [False]
+    assert ctx.game_pane_visible is True
+    assert ctx.guide_pane_visible is True
+    assert ctx.edit_pane_visible is True
+
+    ctx.set_guide_pane_visible(visible=False)
+    assert ctx.guide_pane_visible is False
+    assert pane_events == [("guide", False)]
 
     # Redundant set should not re-trigger signal
-    ctx.set_guide_lines_visible(visible=False)
-    assert len(guide_events) == 1
+    ctx.set_guide_pane_visible(visible=False)
+    assert len(pane_events) == 1
+
+    # Test game and edit pane toggles
+    ctx.set_game_pane_visible(visible=False)
+    assert ctx.game_pane_visible is False
+    assert pane_events[-1] == ("game", False)
+
+    ctx.set_edit_pane_visible(visible=False)
+    assert ctx.edit_pane_visible is False
+    assert pane_events[-1] == ("edit", False)
 
     # Entity visibility defaults to True
     assert ctx.get_entity_visible(entity_id="hs_door") is True
