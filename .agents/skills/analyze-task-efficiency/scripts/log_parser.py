@@ -43,14 +43,53 @@ def is_source_or_test_file(*, path: str) -> bool:
     return any(clean_p.startswith(p) or f"/{p}" in clean_p for p in ("src/", "tests/", "demo_game/src/", "demo_game/tests/"))
 
 
+def extract_target_file(*, call_args: dict[str, Any]) -> str:
+    """Extract normalized file path from tool arguments across V1 and V2 tool schemas.
+
+    Args:
+        call_args: Arguments dictionary of tool call.
+
+    Returns:
+        Cleaned, forward-slash normalized file path string.
+    """
+    raw_path = call_args.get("Path") or call_args.get("TargetFile") or call_args.get("AbsolutePath") or ""
+    return clean_arg_value(value=raw_path)
+
+
 class TranscriptAnalyzer:
     """Analyzes conversation transcripts from archived zip logs."""
 
     EDIT_TOOLS = frozenset(
         {
+            # Legacy V1 edit tools
             "write_to_file",
             "replace_file_content",
             "multi_replace_file_content",
+            # Modern Antigravity V2 edit tools
+            "write_file",
+            "edit_file",
+        }
+    )
+
+    VIEW_TOOLS = frozenset(
+        {
+            # Legacy V1 inspection tools
+            "view_file",
+            # Modern Antigravity V2 inspection tools
+            "read_file",
+        }
+    )
+
+    AST_MCP_TOOLS = frozenset(
+        {
+            "ast_find_symbol",
+            "ast_get_outline",
+            "ast_get_signature",
+            "ast_get_body",
+            "ast_get_callers",
+            "ast_get_subclasses",
+            "ast_get_impact",
+            "ast_find_tests",
         }
     )
 
@@ -183,6 +222,18 @@ class TranscriptAnalyzer:
             added = self._count_lines_in_text(text=code)
             return added, 0
 
+        if call_name == "edit_file":
+            target = str(call_args.get("Target", ""))
+            replacement = str(call_args.get("Replacement", ""))
+            deleted = self._count_lines_in_text(text=target)
+            added = self._count_lines_in_text(text=replacement)
+            return added, deleted
+
+        if call_name == "write_file":
+            content = str(call_args.get("Content", ""))
+            added = self._count_lines_in_text(text=content)
+            return added, 0
+
         return 0, 0
 
     @staticmethod
@@ -219,6 +270,7 @@ class TranscriptAnalyzer:
         file_view_counter: Counter[str],
         skill_counter: Counter[str],
         script_counter: Counter[str],
+        mcp_counter: Counter[str],
         in_implementation_phase: bool,
         first_impl_edit_encountered: bool,
     ) -> tuple[bool, int, int, int]:
@@ -230,6 +282,7 @@ class TranscriptAnalyzer:
             file_view_counter: Counter tracking inspected files.
             skill_counter: Counter tracking skill directory lookups.
             script_counter: Counter tracking utility script executions.
+            mcp_counter: Counter tracking MCP ast-inspector tool calls.
             in_implementation_phase: Flag tracking whether implementation phase has started.
             first_impl_edit_encountered: Flag tracking whether any source/test edit occurred in impl.
 
@@ -251,7 +304,7 @@ class TranscriptAnalyzer:
                 added_impl += 1
                 if not first_impl_edit_encountered:
                     if call_name in self.EDIT_TOOLS:
-                        target_f = str(call_args.get("TargetFile") or call_args.get("AbsolutePath") or "")
+                        target_f = extract_target_file(call_args=call_args)
                         if is_source_or_test_file(path=target_f):
                             first_impl_edit_encountered = True
                         else:
@@ -259,7 +312,7 @@ class TranscriptAnalyzer:
                     else:
                         added_impl_ori += 1
 
-            if call_name == "view_file":
+            if call_name in self.VIEW_TOOLS:
                 self._record_view_file(
                     call_args=call_args,
                     file_view_counter=file_view_counter,
@@ -270,6 +323,13 @@ class TranscriptAnalyzer:
                     call_args=call_args,
                     script_counter=script_counter,
                 )
+            elif call_name == "call_mcp_tool":
+                server_name = call_args.get("ServerName")
+                tool_name = call_args.get("ToolName")
+                if server_name == "ast-inspector" and tool_name:
+                    mcp_counter[str(tool_name)] += 1
+            elif call_name in self.AST_MCP_TOOLS:
+                mcp_counter[call_name] += 1
 
         return first_impl_edit_encountered, added_prep, added_impl, added_impl_ori
 
@@ -283,15 +343,14 @@ class TranscriptAnalyzer:
         file_view_counter: Counter[str],
         skill_counter: Counter[str],
     ) -> None:
-        """Record view_file metrics.
+        """Record view_file/read_file metrics.
 
         Args:
-            call_args: Arguments of view_file.
+            call_args: Arguments of view_file or read_file.
             file_view_counter: Counter for viewed files.
             skill_counter: Counter for skill consultations.
         """
-        raw_path = call_args.get("AbsolutePath") or call_args.get("TargetFile") or ""
-        target_file = clean_arg_value(value=raw_path)
+        target_file = extract_target_file(call_args=call_args)
         if target_file:
             file_view_counter[target_file] += 1
             match = cls.SKILL_PATH_PATTERN.search(target_file)
@@ -348,6 +407,7 @@ class TranscriptAnalyzer:
         Counter[str],
         Counter[str],
         Counter[str],
+        Counter[str],
         int,
         int,
         int,
@@ -387,6 +447,7 @@ class TranscriptAnalyzer:
         file_view_counter: Counter[str] = Counter()
         skill_counter: Counter[str] = Counter()
         script_counter: Counter[str] = Counter()
+        mcp_counter: Counter[str] = Counter()
         failed_commands = 0
         prep_failed_commands = 0
         impl_failed_commands = 0
@@ -467,8 +528,8 @@ class TranscriptAnalyzer:
                 for call in tool_calls:
                     c_name = call.get("name", "")
                     c_args = call.get("args", {})
-                    path_val = str(c_args.get("AbsolutePath") or c_args.get("TargetFile") or "")
-                    clean_p = clean_arg_value(value=path_val).replace("\\", "/").lower()
+                    path_val = extract_target_file(call_args=c_args)
+                    clean_p = path_val.replace("\\", "/").lower()
                     if self.IMPLEMENT_TASK_PATTERN.search(path_val) or "/implement-task" in path_val:
                         in_implementation = True
                         break
@@ -478,7 +539,13 @@ class TranscriptAnalyzer:
                         break
                     # Task status changed to IN_PROGRESS in edit tool calls
                     if c_name in self.EDIT_TOOLS:
-                        rep_content = str(c_args.get("ReplacementContent") or c_args.get("CodeContent") or "")
+                        rep_content = str(
+                            c_args.get("Replacement")
+                            or c_args.get("ReplacementContent")
+                            or c_args.get("Content")
+                            or c_args.get("CodeContent")
+                            or ""
+                        )
                         if self.TASK_STATUS_IN_PROGRESS_PATTERN.search(rep_content):
                             in_implementation = True
                             break
@@ -493,9 +560,7 @@ class TranscriptAnalyzer:
                     last_view_target = None
                     consecutive_view_count = 0
 
-                    target_file = clean_arg_value(
-                        value=call_args.get("TargetFile") or call_args.get("AbsolutePath") or ""
-                    )
+                    target_file = extract_target_file(call_args=call_args)
                     if target_file:
                         all_edited_files.add(target_file)
                         current_window_file_edits[target_file].add(planner_turns)
@@ -512,11 +577,9 @@ class TranscriptAnalyzer:
                         else:
                             prep_failed_edits += 1
 
-                elif call_name == "view_file":
+                elif call_name in self.VIEW_TOOLS:
                     total_inspected_lines += self._estimate_viewed_lines(call_args=call_args)
-                    target_file = clean_arg_value(
-                        value=call_args.get("AbsolutePath") or call_args.get("TargetFile") or ""
-                    )
+                    target_file = extract_target_file(call_args=call_args)
                     start_l = call_args.get("StartLine")
                     end_l = call_args.get("EndLine")
                     current_target = (target_file, start_l, end_l)
@@ -548,6 +611,7 @@ class TranscriptAnalyzer:
                 file_view_counter=file_view_counter,
                 skill_counter=skill_counter,
                 script_counter=script_counter,
+                mcp_counter=mcp_counter,
                 in_implementation_phase=in_implementation,
                 first_impl_edit_encountered=first_impl_edit_encountered,
             )
@@ -572,6 +636,7 @@ class TranscriptAnalyzer:
             file_view_counter,
             skill_counter,
             script_counter,
+            mcp_counter,
             failed_commands,
             prep_failed_commands,
             impl_failed_commands,
@@ -625,25 +690,26 @@ class TranscriptAnalyzer:
             file_view_counter = p_res[4] + m_res[4]
             skill_counter = p_res[5] + m_res[5]
             script_counter = p_res[6] + m_res[6]
-            failed_commands = p_res[7] + m_res[7]
-            prep_failed_commands = p_res[8] + m_res[8]
-            impl_failed_commands = p_res[9] + m_res[9]
-            prep_failed_edits = p_res[10] + m_res[10]
-            impl_failed_edits = p_res[11] + m_res[11]
-            prep_tool_calls = p_res[12] + m_res[12]
-            impl_tool_calls = p_res[13] + m_res[13]
-            prep_user_turns = p_res[14] + m_res[14]
-            impl_user_turns = p_res[15] + m_res[15]
-            prep_orientation_calls = p_res[16] + m_res[16]
-            impl_orientation_calls = m_res[17]
-            models_used = p_res[18] + m_res[18]
-            detected_loops = p_res[19] + m_res[19]
-            lines_added = p_res[20] + m_res[20]
-            lines_deleted = p_res[21] + m_res[21]
-            modified_files_count = max(p_res[22], m_res[22], len(set(file_view_counter.keys())))
-            inspected_lines_count = p_res[23] + m_res[23]
-            re_edited_files_count = p_res[24] + m_res[24]
-            failed_edits_count = p_res[25] + m_res[25]
+            mcp_counter = p_res[7] + m_res[7]
+            failed_commands = p_res[8] + m_res[8]
+            prep_failed_commands = p_res[9] + m_res[9]
+            impl_failed_commands = p_res[10] + m_res[10]
+            prep_failed_edits = p_res[11] + m_res[11]
+            impl_failed_edits = p_res[12] + m_res[12]
+            prep_tool_calls = p_res[13] + m_res[13]
+            impl_tool_calls = p_res[14] + m_res[14]
+            prep_user_turns = p_res[15] + m_res[15]
+            impl_user_turns = p_res[16] + m_res[16]
+            prep_orientation_calls = p_res[17] + m_res[17]
+            impl_orientation_calls = m_res[18]
+            models_used = p_res[19] + m_res[19]
+            detected_loops = p_res[20] + m_res[20]
+            lines_added = p_res[21] + m_res[21]
+            lines_deleted = p_res[22] + m_res[22]
+            modified_files_count = max(p_res[23], m_res[23], len(set(file_view_counter.keys())))
+            inspected_lines_count = p_res[24] + m_res[24]
+            re_edited_files_count = p_res[25] + m_res[25]
+            failed_edits_count = p_res[26] + m_res[26]
         else:
             m_res = self._parse_transcript_lines(content=main_content, initial_in_implementation=False)
             (
@@ -654,6 +720,7 @@ class TranscriptAnalyzer:
                 file_view_counter,
                 skill_counter,
                 script_counter,
+                mcp_counter,
                 failed_commands,
                 prep_failed_commands,
                 impl_failed_commands,
@@ -687,8 +754,10 @@ class TranscriptAnalyzer:
         test_index_inspections = sum(cnt for path, cnt in file_view_counter.items() if path.endswith("test_index.json"))
         module_map_inspections = sum(cnt for path, cnt in file_view_counter.items() if path.endswith("module_map.md"))
 
-        total_view_calls = tool_counter.get("view_file", 0)
-        ast_inspections = script_counter.get("inspect_ast.py", 0)
+        total_view_calls = sum(tool_counter.get(v, 0) for v in self.VIEW_TOOLS)
+        cli_ast_inspections = script_counter.get("inspect_ast.py", 0)
+        mcp_ast_inspections = sum(mcp_counter.values())
+        ast_inspections = cli_ast_inspections + mcp_ast_inspections
 
         if total_view_calls > 0:
             ast_to_view_ratio = round(ast_inspections / total_view_calls, 2)
@@ -745,6 +814,7 @@ class TranscriptAnalyzer:
             module_map_inspections=module_map_inspections,
             skill_consultations=dict(skill_counter),
             efficiency_script_invocations=dict(script_counter),
+            mcp_tool_calls=dict(mcp_counter),
             ast_inspection_count=ast_inspections,
             ast_to_view_ratio=ast_to_view_ratio,
             targeted_inspection_ratio=targeted_ratio,
@@ -795,13 +865,13 @@ class TranscriptAnalyzer:
 
         if code_index_inspections > 0:
             recs.append(
-                f"Direct view_file calls on 'code_index.json' detected ({code_index_inspections}x). "
-                "Use 'inspect_ast.py find <symbol>' instead of reading raw index JSON files."
+                f"Direct file reading on 'code_index.json' detected ({code_index_inspections}x). "
+                "Use 'inspect_ast.py find <symbol>' or MCP 'ast_find_symbol' instead of reading raw index JSON files."
             )
         if test_index_inspections > 0:
             recs.append(
-                f"Direct view_file calls on 'test_index.json' detected ({test_index_inspections}x). "
-                "Use 'inspect_ast.py tests <target>' instead of reading raw index JSON files."
+                f"Direct file reading on 'test_index.json' detected ({test_index_inspections}x). "
+                "Use 'inspect_ast.py tests <target>' or MCP 'ast_find_tests' instead of reading raw index JSON files."
             )
 
         for stat in top_files:
@@ -820,7 +890,7 @@ class TranscriptAnalyzer:
             if code_index_inspections == 0 and test_index_inspections == 0:
                 recs.append(
                     "High orientation overhead without index consultation. "
-                    "Consult 'code_index.json' or 'test_index.json' to map symbols and tests rapidly."
+                    "Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly."
                 )
 
         if failed_commands >= 3:
@@ -833,7 +903,7 @@ class TranscriptAnalyzer:
             recs.append(
                 f"High Read-to-Write Ratio ({read_to_write_ratio:.1f}:1). "
                 "Large amounts of context were read relative to small code changes. "
-                "Consider AST-first inspection ('inspect-ast') to read only targeted symbols."
+                "Consider AST-first inspection ('inspect-ast' or native MCP tools) to read only targeted symbols."
             )
 
         if re_edited_files_count >= 3:
@@ -845,17 +915,17 @@ class TranscriptAnalyzer:
         if failed_edits_count >= 2:
             recs.append(
                 f"Multiple failed code edit attempts detected ({failed_edits_count} failed edits). "
-                "Verify line ranges and exact string content before executing replace_file_content."
+                "Verify line ranges and exact string content before executing edit_file / replace_file_content."
             )
 
         total_edits = sum(tool_counter.get(t, 0) for t in self.EDIT_TOOLS)
         total_calls = sum(tool_counter.values())
-        total_views = tool_counter.get("view_file", 0)
+        total_views = sum(tool_counter.get(v, 0) for v in self.VIEW_TOOLS)
 
         if total_views >= 8 and (code_index_inspections + test_index_inspections) == 0:
             recs.append(
-                f"Extensive file inspections ({total_views} view_file calls) without consulting architectural indexes. "
-                "Consult 'code_index.json' or 'test_index.json' first to map symbols and tests efficiently."
+                f"Extensive file inspections ({total_views} file read calls) without consulting architectural indexes. "
+                "Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently."
             )
 
         if total_calls > 0 and (total_edits / total_calls > 0.4) and failed_commands == 0 and orientation_calls <= 4:

@@ -34,6 +34,14 @@ def _format_token_efficiency_section(*, rep: TaskEfficiencyReport) -> list[str]:
     else:
         lines.append("  - **Efficiency Script Invocations:** None")
 
+    if rep.mcp_tool_calls:
+        lines.append("  - **MCP Server Calls (ast-inspector):**")
+        sorted_mcp = sorted(rep.mcp_tool_calls.items(), key=lambda item: item[1], reverse=True)
+        for tool, cnt in sorted_mcp:
+            lines.append(f"    - `{tool}`: {cnt} calls")
+    else:
+        lines.append("  - **MCP Server Calls (ast-inspector):** None")
+
     lines.append(f"  - **AST-to-View Ratio:** {rep.ast_to_view_ratio:.2f}")
     lines.append(f"  - **Targeted Inspection Ratio:** {rep.targeted_inspection_ratio:.2f}")
     lines.append("")

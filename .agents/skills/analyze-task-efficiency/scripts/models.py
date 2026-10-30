@@ -43,6 +43,7 @@ class TaskEfficiencyReport:
     module_map_inspections: int = 0
     skill_consultations: dict[str, int] = field(default_factory=dict)
     efficiency_script_invocations: dict[str, int] = field(default_factory=dict)
+    mcp_tool_calls: dict[str, int] = field(default_factory=dict)
     ast_inspection_count: int = 0
     ast_to_view_ratio: float = 0.0
     targeted_inspection_ratio: float = 0.0
