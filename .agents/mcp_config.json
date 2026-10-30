@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "ast-inspector": {
+      "command": "C:\\ieu\\projects\\pointAndClick\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "tools.ast_mcp.server"],
+      "cwd": "C:\\ieu\\projects\\pointAndClick"
+    }
+  }
+}
+
