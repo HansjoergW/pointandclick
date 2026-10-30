@@ -169,7 +169,5 @@ otifications/initialized, ping) and compliant error codes (-32600, -32601, -3260
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] `poetry run pytest tests/tools/test_ast_mcp_server.py`
-- [ ] `poetry run python run_qa.py`
-
----
+- [x] poetry run pytest tests/tools/test_ast_mcp_server.py (15/15 passed)
+- [x] poetry run python run_qa.py (Full verification suite passed, 141.11s)
