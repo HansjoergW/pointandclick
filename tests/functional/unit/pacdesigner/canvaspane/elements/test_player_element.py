@@ -53,7 +53,7 @@ def test_player_character_element_guide_pane(qapp: object) -> None:
     painter.end()
 
     # Also check when hidden
-    player.set_visible_in_game_pane(visible=False)
+    player.set_visible_in_guide_pane(visible=False)
     assert player.is_visible_in_guide_pane is False
 
 

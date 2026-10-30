@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-30T10:51:53.010488+00:00",
+  "generated_at": "2026-10-30T10:58:22.859113+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1822,7 +1822,7 @@
     "src/pacdesigner/canvaspane/elements/background_element.py": {
       "summary": "Background canvas element for scene presentation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:d1e6f2fe29eab01af89b513edce0e054e5907f992c1bd469bef70b3c1da3eb76",
+      "hash": "sha256:11485a7c82ca5561b0b866b69d63cf2f532e8a9863af9edb5768652072868598",
       "symbols": [
         "BackgroundElement"
       ]
@@ -1839,7 +1839,7 @@
     "src/pacdesigner/canvaspane/elements/foreground_element.py": {
       "summary": "Foreground canvas element for scene presentation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:d46e8f81a01b4ef6b43e7a225a80aa851e44fce71b448fb6de1b73096efec0ea",
+      "hash": "sha256:69d77c1ac4a2f06106bf6cf031d6d3a525ba08a1e4468f451ea2fd7bb49f2bd3",
       "symbols": [
         "ForegroundElement"
       ]
@@ -1847,7 +1847,7 @@
     "src/pacdesigner/canvaspane/elements/hotspot_element.py": {
       "summary": "Hotspot canvas element rendering passive reference boundary polygons and walk-to target pins on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:873392ca46b86ef6cfc28219863b830726bf27a2d1ce83fcd9625610a9375419",
+      "hash": "sha256:56b599015dffee46686a33f008d34500c9b002c10b10f5712e80077ad50c15d4",
       "symbols": [
         "HotspotElement"
       ]
@@ -1855,7 +1855,7 @@
     "src/pacdesigner/canvaspane/elements/navigation_element.py": {
       "summary": "Navigation point canvas element rendering scene entrances and player spawn pins on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:1934e4d12d99d6f87f37498656021ce6bd6e7adf82c32dc3751db180708ec9c1",
+      "hash": "sha256:d1d9cac1ac7b7c35472629d8ea06f293e0747b9c942479e0134696e2df3408f4",
       "symbols": [
         "NavigationPointElement"
       ]
@@ -1863,7 +1863,7 @@
     "src/pacdesigner/canvaspane/elements/player_element.py": {
       "summary": "Player character preview canvas element.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:2232d029d6249c51bdd46bebff797c348cc14e2825bf6df2fcc235cd819cd4df",
+      "hash": "sha256:81b2376103ba7c6fc170a8ca5ccd2fbcc8ed05b8997f428b85b0069d186d88e7",
       "symbols": [
         "PlayerCharacterElement"
       ]
@@ -1871,7 +1871,7 @@
     "src/pacdesigner/canvaspane/elements/walkbox_element.py": {
       "summary": "Walkbox canvas element rendering passive reference boundary polygons on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:28880b5c9a110fcacf359b07ff7d6eb1517cf499bb20ac8be7f7c9094e835afa",
+      "hash": "sha256:99fe8e86c45e5d1a1daebceff57efab819328550a3cc1aadd8b2bf3e0a279997",
       "symbols": [
         "WalkboxElement"
       ]
@@ -1952,7 +1952,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:b30bd0cfada51a663baf007d6cf7263c824d01814e8079d3a1b72dc57d6bed71",
+      "hash": "sha256:1b70cd88e26fb7848277ebb8d5b73bf773708a8c0cafbe5479a0581a0348464b",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1960,7 +1960,7 @@
     "src/pacdesigner/canvaspane/protocols.py": {
       "summary": "Protocols defining the contracts of the autonomous 3-pane canvas architecture.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:a6a668265f606f0e02893cb3bff671658014e367cbaa50b1b7c3fd859fa12071",
+      "hash": "sha256:ba597cf3e885daf9c62fc57664f27659276b19957cf3d0a8d296c9f6f90c85f7",
       "symbols": [
         "BoundedElement",
         "CanvasElement",

@@ -50,6 +50,10 @@ class BackgroundElement:
         """Sets visibility in GamePane."""
         self._visible = visible
 
+    def set_visible_in_guide_pane(self, *, visible: bool) -> None:
+        """Sets visibility in GuidePane (no-op for background element)."""
+        _ = visible
+
     @property
     def is_visible_in_guide_pane(self) -> bool:
         """Whether this element contributes reference guides when GuidePane is active."""

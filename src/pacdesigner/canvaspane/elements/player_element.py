@@ -41,7 +41,8 @@ class PlayerCharacterElement:
         self._base_scale: float = max(0.01, float(base_scale))
         self._perspective_scaling: PerspectiveScalingModel | None = perspective_scaling
         self._scene_ground_y: float = float(scene_ground_y) if scene_ground_y is not None else self._spawn_point.y()
-        self._visible: bool = visible
+        self._game_visible: bool = visible
+        self._guide_visible: bool = visible
 
     @property
     def id(self) -> str:
@@ -51,16 +52,20 @@ class PlayerCharacterElement:
     @property
     def is_visible_in_game_pane(self) -> bool:
         """Whether this element is drawn on the GamePane."""
-        return self._visible
+        return self._game_visible
 
     def set_visible_in_game_pane(self, *, visible: bool) -> None:
         """Sets visibility in GamePane."""
-        self._visible = visible
+        self._game_visible = visible
 
     @property
     def is_visible_in_guide_pane(self) -> bool:
         """Whether this element contributes reference guides when GuidePane is active."""
-        return self._visible
+        return self._guide_visible
+
+    def set_visible_in_guide_pane(self, *, visible: bool) -> None:
+        """Sets visibility in GuidePane."""
+        self._guide_visible = visible
 
     @property
     def is_editable(self) -> bool:
@@ -120,7 +125,7 @@ class PlayerCharacterElement:
 
     def draw_game_pane(self, *, painter: QPainter) -> None:
         """Renders the player character preview sprite with perspective scaling (drop shadows omitted in designer)."""
-        if not self._visible:
+        if not self._game_visible:
             return
 
         pix = self._drawing.get_pixmap()
@@ -150,7 +155,7 @@ class PlayerCharacterElement:
 
     def draw_guide_pane(self, *, painter: QPainter) -> None:
         """Renders ground anchor point crosshair on GuidePane (F-DSN-CANVAS-009-C-006)."""
-        if not self._visible:
+        if not self._guide_visible:
             return
 
         x = self._spawn_point.x()
