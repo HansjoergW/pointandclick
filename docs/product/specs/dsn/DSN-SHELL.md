@@ -85,6 +85,8 @@ Main application toolbar provides quick-access buttons for project opening, scen
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-SHELL-003-C-001` | Toolbar scene combobox automatically populates with all detected scenes in the active project. | `IMPLEMENTED` | `true` | `6cf06` |
 | `F-DSN-SHELL-003-C-002` | Selecting a scene from the toolbar combobox loads that scene immediately into the workspace. | `IMPLEMENTED` | `true` | `464b7` |
+| `F-DSN-SHELL-003-C-003` | Toolbar and View menu provide mutually independent toggle actions for GamePane, GuidePane, and EditorPane visibility. | `DEFINED` | `false` | `b1236` |
+| `F-DSN-SHELL-003-C-004` | Pane toggle actions bind accelerator shortcuts Ctrl+1 for Game Pane, Ctrl+2 (or G) for Guide Pane, and Ctrl+3 for Edit Pane in MainWindow. | `DEFINED` | `false` | `06884` |
 
 ---
 

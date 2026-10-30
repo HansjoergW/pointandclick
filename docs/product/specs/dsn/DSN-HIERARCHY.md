@@ -95,6 +95,8 @@ Provides dual-column visibility toggles in the hierarchy tree for GamePane (visu
 | `F-DSN-HIERARCHY-003-C-006` | Selecting a hidden tree entity automatically enables its visibility so its visuals and edit handles become immediately visible on canvas. | `DEFINED` | `false` | `a3d36` |
 | `F-DSN-HIERARCHY-003-C-007` | Tree items provide visual styling reflecting canvas visibility with dimmed text or status icons when unchecked. | `DEFINED` | `false` | `675d7` |
 | `F-DSN-HIERARCHY-003-C-008` | Visibility toggle columns for GamePane and GuidePane enforce fixed minimal widths, with only the primary item column expanding on view resize. | `DEFINED` | `false` | `8b171` |
+| `F-DSN-HIERARCHY-003-C-009` | Guide column checkboxes in SceneTreeView toggle corresponding element guide wireframes and gizmos on GuidePane independently of GamePane visual state. | `DEFINED` | `false` | `aa134` |
+| `F-DSN-HIERARCHY-003-C-010` | SceneTreeModel guide checkbox modifications dispatch strictly to pane='guide' visibility in DocumentContext without mutating general entity_visibility or GamePane state. | `DEFINED` | `false` | `92fa0` |
 
 
 
