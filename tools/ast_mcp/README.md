@@ -48,3 +48,4 @@ Add the server to your MCP configuration file:
 ```
 
 For comprehensive technical protocol contracts, JSON-RPC lifecycle specifications, error handling, and manual testing examples, see [DEV_README.md](file:///c:/ieu/projects/pointAndClick/tools/ast_mcp/DEV_README.md).
+
