@@ -2,7 +2,7 @@
 id: TASK-221
 title: Independent 3-Pane Toggles, Selective Guide Visibility, and E2E Tests
 type: task
-status: ready_to_implement
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Replace Show Guide Lines toolbar button with independent 3-pane toggles (Game, Guide, Edit), decouple and enable selective GuidePane visibility checkboxes in Scene Hierarchy for all elements, and implement comprehensive E2E tests."
 tags: [task, feature, designer, canvas, panes, hierarchy, visibility, guide_pane, e2e]
@@ -11,7 +11,7 @@ tags: [task, feature, designer, canvas, panes, hierarchy, visibility, guide_pane
 # TASK-221: Independent 3-Pane Toggles, Selective Guide Visibility, and E2E Tests
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Active Specifications:
@@ -22,11 +22,11 @@ tags: [task, feature, designer, canvas, panes, hierarchy, visibility, guide_pane
     - [UC-DSN-002: Independent 3-Pane and Hierarchy Selective Visibility Toggles](../../../product/usecases/UC-DSN-002-pane-and-hierarchy-visibility-toggles.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `ef38149f-1536-4264-bf96-bdb4b24f35dc`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `ef38149f-1536-4264-bf96-bdb4b24f35dc`
   - **Retrospective Conversation ID:** None
   - **Execution Logs Archive:**
     - Preparation Logs: [TASK-221-preparation-logs.zip](./TASK-221-preparation-logs.zip)
-    - Implementation Logs: None
+    - Implementation Logs: [TASK-221-logs.zip](./TASK-221-logs.zip)
     - Retrospective Logs: None
 
 ---
@@ -136,13 +136,53 @@ Replace the single "Show Guide Lines" toolbar button in Scene Designer (`pacdesi
 7. Implement `test_e2e_pane_and_hierarchy_visibility.py` using `DesignerAppDriver` covering [UC-DSN-002].
 8. Execute pre-flight checks and full QA gate (`poetry run python run_qa.py`).
 
+### 3. Implementation Log
+- **WP1 (Commit: `146cc86`)**:
+  - Replaced legacy single `guide_lines_visible` property in `VisibilityManager` with 3 mutually independent pane states: `game_pane_visible`, `guide_pane_visible`, `edit_pane_visible` and `pane_visibility_changed(pane, visible)`.
+  - Updated `DocumentContext` delegates and signals.
+  - Added `set_game_pane_visible`, `set_guide_pane_visible`, `set_edit_pane_visible` to `CanvasPaneManager`.
+  - Added `_toggle_game_pane_action`, `_toggle_guide_pane_action`, `_toggle_edit_pane_action` to `MainWindow` in toolbar and `View -> Panes` menu.
+  - Cleaned up legacy `guide_lines_visible` references across `test_main_window.py`, `test_scene_canvas_view.py`, and `test_document_context.py`.
+- **WP2 (Commit: `a7b03e5`)**:
+  - Extended `CanvasElement` protocol in `src/pacdesigner/canvaspane/protocols.py` with `set_visible_in_game_pane`, `set_visible_in_guide_pane`, `is_visible_in_game_pane`, `is_visible_in_guide_pane`.
+  - Implemented polymorphic methods on `BackgroundElement`, `ForegroundElement`, `WalkboxElement`, `HotspotElement`, `NavigationPointElement`, `PlayerCharacterElement`, and `DrawableElement`.
+  - Updated `SceneProjectionBuilder._on_item_visibility_changed` to dispatch to all `CanvasElement` instances.
+  - Updated test stubs across `test_editor_pane.py`, `test_game_pane.py`, `test_protocols.py`, and `test_scene_model.py`.
+- **WP3 (Commit: `b523e2d`)**:
+  - Refactored `SceneTreeModel._get_guide_check_state` and `_set_guide_visibility` for discrete component keys (`item_id.removeprefix("hotspot:")`).
+  - Added parent Drawing cascading toggle and tri-state calculation considering both parent entity guide visibility and child component check states.
+  - Subscribed `SceneTreeModel` to `item_visibility_changed`.
+  - Decoupled `DrawableElement` guide visibility from game visibility.
+  - Added unit test suite in `tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py`.
+- **WP4 (Commit: `ac4186d`)**:
+  - Extended `DesignerAppDriver` with Action-State DSL methods: `toggle_main_pane` and `toggle_hierarchy_visibility`.
+  - Updated sandbox scene fixture with composite drawing entity (`barrel_1`), patrol movement, and embedded hotspot.
+  - Updated `SceneProjectionBuilder._on_item_visibility_changed` to map `walkbox` entity to `walkbox_main`.
+  - Implemented automated E2E test suite `test_e2e_pane_and_hierarchy_visibility.py` verifying all 12 declarative workflow steps of `UC-DSN-002`.
+- **Follow-up (Commit: `32cc401`)**:
+  - Connected `self._context.item_visibility_changed` to `CanvasPaneWidget.update()` to trigger viewport repaints on individual scene tree hierarchy toggles.
+  - Enhanced E2E test `test_e2e_pane_and_hierarchy_visibility.py` to assert that `CanvasPaneWidget.update()` is called during hierarchy toggles.
+  - Updated `test_canvas_pane_widget.py` for signal coverage.
+
 ---
 
 ## SECTION III: QA (Quality Assurance Gate)
 
 ### 1. Targeted Verification
-- `poetry run pytest tests/functional/e2e/pacdesigner/test_e2e_pane_and_hierarchy_visibility.py`
-- `poetry run python run_qa.py --preflight`
+- `poetry run pytest tests/functional/e2e/pacdesigner/test_e2e_pane_and_hierarchy_visibility.py` -> PASSED
+- `poetry run pytest tests/functional/e2e/pacdesigner/` -> 1 passed, 1 xfailed in 0.60s
+- `poetry run python run_qa.py --preflight` -> PASSED (Format, Lint, Pyright)
 
 ### 2. Full QA Gate
-- `poetry run python run_qa.py`
+- `poetry run python run_qa.py` -> PASSED (1148 tests passed, 0 failures, 100% compliance)
+
+---
+
+## SECTION IV: Retrospective & Synthesis
+
+### 1. Execution Summary
+- All 4 work packages were delivered cleanly with 100% test coverage and compliance.
+- Resolved follow-up viewport repaint synchronization issue where individual hierarchy item visibility changes updated projection elements in memory but omitted triggering `CanvasPaneWidget.update()`.
+
+### 2. Actionable Lessons Learned for Repository
+- **Viewport Repaint Subscriptions**: Whenever adding domain/item visibility signals to `DocumentContext`, always ensure UI viewport widgets (`CanvasPaneWidget`) are connected to request repaints via `self.update()`, and verify this via E2E/integration tests rather than solely inspecting in-memory model flags.

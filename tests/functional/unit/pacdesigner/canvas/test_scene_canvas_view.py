@@ -182,8 +182,8 @@ def test_scene_graphics_scene_synchronization(qapp: object, tmp_path: object) ->
     assert ctx.scene.hotspots[0].polygon.vertices[0].y == 5.0
 
 
-@pytest.mark.constraint("F-DSN-CANVAS-001-C-002", hash="a529d")
-@pytest.mark.constraint("F-DSN-CANVAS-001-C-003", hash="04d4c")
+@pytest.mark.constraint("F-DSN-CANVAS-001-C-002", hash="e0fe6")
+@pytest.mark.constraint("F-DSN-CANVAS-001-C-003", hash="b56e1")
 def test_scene_graphics_scene_z_order_and_layer_visibility(qapp: object) -> None:
     """Verify correct canvas Z-ordering and reactive layer visibility toggling."""
     from pacdesigner.canvas.layer_constants import CanvasLayerZ
@@ -232,12 +232,12 @@ def test_scene_graphics_scene_z_order_and_layer_visibility(qapp: object) -> None
     ctx.set_selection(item_id="hs_door")
     assert scene._hotspot_items["hs_door"].zValue() == CanvasLayerZ.EDIT_PLANE
 
-    # 4. Global guide lines visibility toggle
-    ctx.set_guide_lines_visible(visible=False)
+    # 4. Global guide pane visibility toggle
+    ctx.set_guide_pane_visible(visible=False)
     assert scene._walkbox_item.isVisible() is False
     assert scene._hotspot_items["hs_door"].isVisible() is True  # preserved on edit plane
 
-    ctx.set_guide_lines_visible(visible=True)
+    ctx.set_guide_pane_visible(visible=True)
     assert scene._walkbox_item.isVisible() is True
 
     # 5. Layer visibility toggling

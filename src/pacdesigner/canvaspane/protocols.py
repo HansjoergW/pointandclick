@@ -98,9 +98,17 @@ class CanvasElement(Protocol):
         """Whether this element is drawn on the passive GamePane."""
         ...
 
+    def set_visible_in_game_pane(self, *, visible: bool) -> None:
+        """Sets visibility on the GamePane."""
+        ...
+
     @property
     def is_visible_in_guide_pane(self) -> bool:
         """Whether this element contributes reference guides when GuidePane is active."""
+        ...
+
+    def set_visible_in_guide_pane(self, *, visible: bool) -> None:
+        """Sets visibility on the GuidePane."""
         ...
 
     @property

@@ -21,15 +21,29 @@ def test_main_window_initialization(qapp: object) -> None:
     assert window._pane_manager is not None
     assert window._game_pane is not None
     assert window._guide_pane is not None
+    assert window._edit_pane is not None
     assert window._pane_manager.get_pane(name="game_pane") is window._game_pane
     assert window._pane_manager.get_pane(name="guide_pane") is window._guide_pane
+    assert window._pane_manager.get_pane(name="editor_pane") is window._edit_pane
 
-    # Verify guide toggle synchronizes with pane
+    # Verify pane toggles synchronize with panes
     assert window._guide_pane.is_active is True
-    ctx.set_guide_lines_visible(visible=False)
+    ctx.set_guide_pane_visible(visible=False)
     assert window._guide_pane.is_active is False
-    ctx.set_guide_lines_visible(visible=True)
+    ctx.set_guide_pane_visible(visible=True)
     assert window._guide_pane.is_active is True
+
+    assert window._game_pane.is_active is True
+    ctx.set_game_pane_visible(visible=False)
+    assert window._game_pane.is_active is False
+    ctx.set_game_pane_visible(visible=True)
+    assert window._game_pane.is_active is True
+
+    assert window._edit_pane.is_active is True
+    ctx.set_edit_pane_visible(visible=False)
+    assert window._edit_pane.is_active is False
+    ctx.set_edit_pane_visible(visible=True)
+    assert window._edit_pane.is_active is True
 
 
 def test_main_window_title_dirty_update(qapp: object) -> None:
@@ -179,19 +193,33 @@ def test_main_window_tool_actions(qapp: object) -> None:
     assert not window._create_hotspot_tool_action.isChecked()
 
 
-def test_main_window_toggle_guide_lines(qapp: object) -> None:
-    """Verify guide lines toggle action reflects and controls DocumentContext."""
+def test_main_window_toggle_panes(qapp: object) -> None:
+    """Verify 3-pane toggle actions reflect and control DocumentContext."""
     ctx = DocumentContext()
     window = MainWindow(context=ctx)
 
-    assert window._toggle_guides_action.isChecked() is True
-    assert ctx.guide_lines_visible is True
+    assert window._toggle_game_pane_action.isChecked() is True
+    assert window._toggle_guide_pane_action.isChecked() is True
+    assert window._toggle_edit_pane_action.isChecked() is True
+    assert ctx.game_pane_visible is True
+    assert ctx.guide_pane_visible is True
+    assert ctx.edit_pane_visible is True
 
-    # Trigger action to toggle off
-    window._toggle_guides_action.trigger()
-    assert ctx.guide_lines_visible is False
-    assert window._toggle_guides_action.isChecked() is False
+    # Trigger action to toggle guide off
+    window._toggle_guide_pane_action.trigger()
+    assert ctx.guide_pane_visible is False
+    assert window._toggle_guide_pane_action.isChecked() is False
 
     # Programmatic change in context syncs back to action
-    ctx.set_guide_lines_visible(visible=True)
-    assert window._toggle_guides_action.isChecked() is True
+    ctx.set_guide_pane_visible(visible=True)
+    assert window._toggle_guide_pane_action.isChecked() is True
+
+    # Trigger game pane toggle
+    window._toggle_game_pane_action.trigger()
+    assert ctx.game_pane_visible is False
+    assert window._toggle_game_pane_action.isChecked() is False
+
+    # Trigger edit pane toggle
+    window._toggle_edit_pane_action.trigger()
+    assert ctx.edit_pane_visible is False
+    assert window._toggle_edit_pane_action.isChecked() is False

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-28T16:51:17.495528+00:00",
+  "generated_at": "2026-10-30T12:58:10.027113+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1535,7 +1535,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:98f6ddf05ed70d5e22de6267cadd3a08cbd2a9850273b20f832eb2ded70a53bb",
+      "hash": "sha256:c62d6668317e4084fc9de5991a8d159a056f8e2fba4fae30496fa21fff8e6575",
       "symbols": [
         "MainWindow"
       ]
@@ -1692,7 +1692,7 @@
     "src/pacdesigner/canvas/scene_drawing_manager.py": {
       "summary": "SceneDrawingManager coordinating lifecycle, conversion, and updates for drawable graphics items.",
       "layer": "designer.canvas",
-      "hash": "sha256:b4c7703b71d0c737b47faa3045e2f7ed754a12297fc76d04c56d51f2187394fd",
+      "hash": "sha256:f2a7b6792446871954b532aaf9c30974f0f0f7e0f5d3b683e19e49ecaefcc1b6",
       "symbols": [
         "SceneDrawingManager"
       ]
@@ -1700,7 +1700,7 @@
     "src/pacdesigner/canvas/scene_graphics_scene.py": {
       "summary": "SceneGraphicsScene managing walkbox and hotspot graphics items and delegating layers/commands.",
       "layer": "designer.canvas",
-      "hash": "sha256:56c5e2b99ec4c3c91eda25d74a4d9ab4817e4090f88e8b4dd6cd04ad57c4a897",
+      "hash": "sha256:2ad0151bfbb74448394f214a89504de916d950da50fde2ab3a9851cf3e28810b",
       "symbols": [
         "SceneGraphicsScene"
       ]
@@ -1774,7 +1774,7 @@
     "src/pacdesigner/canvaspane/canvas_pane_widget.py": {
       "summary": "CanvasPaneWidget embedding CanvasPaneManager rendering and view navigation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:50fab4c9b77a967eb384d120213c606d6119afe94209b5da90794e2ef61125ac",
+      "hash": "sha256:dbc8b255e4771fdc5aa4d9ef788ace6136e5dac21cdcfb7511300777996848ad",
       "symbols": [
         "CanvasPaneWidget"
       ]
@@ -1822,7 +1822,7 @@
     "src/pacdesigner/canvaspane/elements/background_element.py": {
       "summary": "Background canvas element for scene presentation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:d1e6f2fe29eab01af89b513edce0e054e5907f992c1bd469bef70b3c1da3eb76",
+      "hash": "sha256:11485a7c82ca5561b0b866b69d63cf2f532e8a9863af9edb5768652072868598",
       "symbols": [
         "BackgroundElement"
       ]
@@ -1830,7 +1830,7 @@
     "src/pacdesigner/canvaspane/elements/drawable_element.py": {
       "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:2950ec15fcdb4f03d53570cac1a075a2aa41ada6b3eaf02f55edf55730947921",
+      "hash": "sha256:a84f0285075066e97ad95820ab29e2ea16f9bf53b58aad2ea8017aab0f6f7c3d",
       "symbols": [
         "DrawableElement",
         "calculate_perspective_scale"
@@ -1839,7 +1839,7 @@
     "src/pacdesigner/canvaspane/elements/foreground_element.py": {
       "summary": "Foreground canvas element for scene presentation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:d46e8f81a01b4ef6b43e7a225a80aa851e44fce71b448fb6de1b73096efec0ea",
+      "hash": "sha256:69d77c1ac4a2f06106bf6cf031d6d3a525ba08a1e4468f451ea2fd7bb49f2bd3",
       "symbols": [
         "ForegroundElement"
       ]
@@ -1847,7 +1847,7 @@
     "src/pacdesigner/canvaspane/elements/hotspot_element.py": {
       "summary": "Hotspot canvas element rendering passive reference boundary polygons and walk-to target pins on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:873392ca46b86ef6cfc28219863b830726bf27a2d1ce83fcd9625610a9375419",
+      "hash": "sha256:56b599015dffee46686a33f008d34500c9b002c10b10f5712e80077ad50c15d4",
       "symbols": [
         "HotspotElement"
       ]
@@ -1855,7 +1855,7 @@
     "src/pacdesigner/canvaspane/elements/navigation_element.py": {
       "summary": "Navigation point canvas element rendering scene entrances and player spawn pins on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:1934e4d12d99d6f87f37498656021ce6bd6e7adf82c32dc3751db180708ec9c1",
+      "hash": "sha256:d1d9cac1ac7b7c35472629d8ea06f293e0747b9c942479e0134696e2df3408f4",
       "symbols": [
         "NavigationPointElement"
       ]
@@ -1863,7 +1863,7 @@
     "src/pacdesigner/canvaspane/elements/player_element.py": {
       "summary": "Player character preview canvas element.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:2232d029d6249c51bdd46bebff797c348cc14e2825bf6df2fcc235cd819cd4df",
+      "hash": "sha256:81b2376103ba7c6fc170a8ca5ccd2fbcc8ed05b8997f428b85b0069d186d88e7",
       "symbols": [
         "PlayerCharacterElement"
       ]
@@ -1871,7 +1871,7 @@
     "src/pacdesigner/canvaspane/elements/walkbox_element.py": {
       "summary": "Walkbox canvas element rendering passive reference boundary polygons on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:28880b5c9a110fcacf359b07ff7d6eb1517cf499bb20ac8be7f7c9094e835afa",
+      "hash": "sha256:99fe8e86c45e5d1a1daebceff57efab819328550a3cc1aadd8b2bf3e0a279997",
       "symbols": [
         "WalkboxElement"
       ]
@@ -1887,7 +1887,7 @@
     "src/pacdesigner/canvaspane/pane_manager.py": {
       "summary": "Coordinator managing deterministic canvas pane render ordering and top-down event dispatch.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:02f0cf8dd73004d54d7673e8863e69d9e42455055448d10942a9af794648ded1",
+      "hash": "sha256:1d3c268e4227809836229bc63e0ed4b7475f6173ba3dce2dfdbcc1b1c173af0c",
       "symbols": [
         "CanvasPaneManager"
       ]
@@ -1952,7 +1952,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:b30bd0cfada51a663baf007d6cf7263c824d01814e8079d3a1b72dc57d6bed71",
+      "hash": "sha256:3da79a2b49f68282f0bb1a26f433e536d0b2b71f4bbdecb0557e4f21e4593580",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1960,7 +1960,7 @@
     "src/pacdesigner/canvaspane/protocols.py": {
       "summary": "Protocols defining the contracts of the autonomous 3-pane canvas architecture.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:a6a668265f606f0e02893cb3bff671658014e367cbaa50b1b7c3fd859fa12071",
+      "hash": "sha256:ba597cf3e885daf9c62fc57664f27659276b19957cf3d0a8d296c9f6f90c85f7",
       "symbols": [
         "BoundedElement",
         "CanvasElement",
@@ -2067,7 +2067,7 @@
     "src/pacdesigner/hierarchy/scene_tree_model.py": {
       "summary": "SceneTreeModel representing scene structure in a hierarchical QAbstractItemModel.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:b7971bd66dd9abf4573f40443fa8137bf7b6bf04f4f76b48bed4882f9a570698",
+      "hash": "sha256:c60c64cafe8a3bc5e0a51efb1bc773e4b47eaf12250a36a155a2398f22bb2380",
       "symbols": [
         "SceneTreeModel"
       ]
@@ -2094,6 +2094,14 @@
       "hash": "sha256:c93ec7505db9ee67cf681c774e7ac8b46a842a12019addb36ec4f3c6c708563b",
       "symbols": [
         "TreeNode"
+      ]
+    },
+    "src/pacdesigner/hierarchy/tree_visibility_helper.py": {
+      "summary": "Helper classes and logic for SceneTreeModel visibility toggles and state resolution.",
+      "layer": "designer.hierarchy",
+      "hash": "sha256:539b789568ccfba3c654fd4a61c1fe5c437b57ba6df1a983ac93b506bf175da2",
+      "symbols": [
+        "TreeVisibilityHelper"
       ]
     },
     "src/pacdesigner/inspector/__init__.py": {
@@ -2260,9 +2268,25 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:33ea30f5e9baf6a040b420941c82f1ca2ae716a5de889343caac03fbda1fd049",
+      "hash": "sha256:47f9df99437b5606f66a0df882be2ef903bca020db18f63767e559417a151d10",
       "symbols": [
         "DocumentContext"
+      ]
+    },
+    "src/pacdesigner/state/drawing_mutator.py": {
+      "summary": "Mutators for updating drawing attributes and embedded hotspots.",
+      "layer": "designer.state",
+      "hash": "sha256:f22c3a79695a6805d3bade689b6e35e42e723d2f287a905f8b325bd019873bee",
+      "symbols": [
+        "DrawingMutator"
+      ]
+    },
+    "src/pacdesigner/state/geometry_mutator.py": {
+      "summary": "Mutators for modifying scene geometry (walkbox vertices and hotspots).",
+      "layer": "designer.state",
+      "hash": "sha256:a9ce9e9faad8046c237cbb717cea81f99ee6e3749740e949eddbf03a5506988c",
+      "symbols": [
+        "GeometryMutator"
       ]
     },
     "src/pacdesigner/state/project_resolver.py": {
@@ -2286,7 +2310,7 @@
     "src/pacdesigner/state/visibility_manager.py": {
       "summary": "State manager for active scene layer and entity visibility.",
       "layer": "designer.state",
-      "hash": "sha256:71cedafaee2f0ac6a1b2b73c6b3d72a85ad4abed328fa044ee76a2c45b967b84",
+      "hash": "sha256:b5df48539d2a48d78f107586e851128b5242f515ce631b95d717906855340376",
       "symbols": [
         "VisibilityManager"
       ]

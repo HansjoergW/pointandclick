@@ -185,17 +185,16 @@ class SceneProjectionBuilder(QObject):
         visible: bool,
     ) -> None:
         """Updates specific item visibility on target pane."""
-        elem = self._scene_model.get_element(entity_id=entity_id)
+        target_id = "walkbox_main" if entity_id == "walkbox" else entity_id
+        elem = self._scene_model.get_element(entity_id=target_id)
         if elem is None and not entity_id.startswith("hotspot:"):
             elem = self._scene_model.get_element(entity_id=f"hotspot:{entity_id}")
 
-        if isinstance(elem, DrawableElement):
+        if elem is not None:
             if pane == "game":
                 elem.set_visible_in_game_pane(visible=visible)
             elif pane == "guide":
                 elem.set_visible_in_guide_pane(visible=visible)
-        elif isinstance(elem, HotspotElement) and pane == "guide":
-            elem.set_visible_in_guide_pane(visible=visible)
 
     def _on_drawing_changed(self, *, drawing_id: str) -> None:
         """Refreshes a specific drawing element in the model when modified."""

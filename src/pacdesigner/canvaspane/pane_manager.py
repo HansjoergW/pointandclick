@@ -63,6 +63,41 @@ class CanvasPaneManager:
                 return pane
         return None
 
+    def set_pane_active(self, *, name: str, active: bool) -> None:
+        """Sets the active/visible state of a pane by name.
+
+        Args:
+            name: The pane name identifier.
+            active: Whether the pane is active and rendered.
+        """
+        pane = self.get_pane(name=name)
+        if pane is not None:
+            pane.set_active(active=active)
+
+    def set_game_pane_visible(self, *, visible: bool) -> None:
+        """Convenience method to set GamePane active state."""
+        self.set_pane_active(name="game_pane", active=visible)
+
+    def set_guide_pane_visible(self, *, visible: bool) -> None:
+        """Convenience method to set GuidePane active state."""
+        self.set_pane_active(name="guide_pane", active=visible)
+
+    def set_edit_pane_visible(self, *, visible: bool) -> None:
+        """Convenience method to set EditorPane active state."""
+        self.set_pane_active(name="editor_pane", active=visible)
+
+    def is_pane_active(self, *, name: str) -> bool:
+        """Returns whether a pane is currently active.
+
+        Args:
+            name: The pane name identifier.
+
+        Returns:
+            True if the pane exists and is active, else False.
+        """
+        pane = self.get_pane(name=name)
+        return pane.is_active if pane is not None else False
+
     def render(self, *, painter: QPainter) -> None:
         """Renders all active panes bottom-up (ascending Z-order).
 

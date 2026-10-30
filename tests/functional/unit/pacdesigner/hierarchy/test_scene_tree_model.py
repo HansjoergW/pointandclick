@@ -231,8 +231,11 @@ def test_scene_tree_model_dual_column_visibility_toggles(qapp: object) -> None:
     # Toggle drawing and movement via Guide column
     model.setData(d_guide_idx, Qt.CheckState.Unchecked, Qt.ItemDataRole.CheckStateRole)
     assert ctx.get_item_visible(entity_id="barrel_1", pane="guide") is False
+    assert ctx.get_item_visible(entity_id="barrel_1:movement", pane="guide") is False
     model.setData(mov_guide_idx, Qt.CheckState.Checked, Qt.ItemDataRole.CheckStateRole)
-    assert ctx.get_item_visible(entity_id="barrel_1", pane="guide") is True
+    assert ctx.get_item_visible(entity_id="barrel_1:movement", pane="guide") is True
+    # Parent reflects partial state
+    assert model.data(d_guide_idx, Qt.ItemDataRole.CheckStateRole) == Qt.CheckState.PartiallyChecked
 
     # 5. Navigation items: only Guide column checkable
     wb_game_idx = model.find_index_by_id(item_id="walkbox", column=SceneTreeModel.COL_GAME)

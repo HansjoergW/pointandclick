@@ -46,8 +46,8 @@ class SceneGraphicsScene(QGraphicsScene):
         self._context.entity_visibility_changed.connect(
             lambda entity_id, visible: self.set_entity_visible(entity_id=entity_id, visible=visible)
         )
-        self._context.guide_lines_visibility_changed.connect(
-            lambda visible: self.set_guide_lines_visible(visible=visible)
+        self._context.pane_visibility_changed.connect(
+            lambda pane, visible: self.set_guide_lines_visible(visible=visible) if pane == "guide" else None
         )
         self._context.walkbox_changed.connect(self._on_context_walkbox_changed)
         self._context.hotspot_changed.connect(lambda hs_id: self._on_context_hotspot_changed(hotspot_id=hs_id))

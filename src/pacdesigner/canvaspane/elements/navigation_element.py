@@ -71,6 +71,10 @@ class NavigationPointElement:
         """Whether this navigation pin contributes to GuidePane."""
         return self._visible
 
+    def set_visible_in_game_pane(self, *, visible: bool) -> None:
+        """Sets visibility in GamePane (no-op for navigation point element)."""
+        _ = visible
+
     def set_visible_in_guide_pane(self, *, visible: bool) -> None:
         """Sets visibility in GuidePane."""
         self._visible = visible

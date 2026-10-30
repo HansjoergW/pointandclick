@@ -25,9 +25,15 @@ class StubGameElement:
     def is_visible_in_game_pane(self) -> bool:
         return self._visible
 
+    def set_visible_in_game_pane(self, *, visible: bool) -> None:
+        self._visible = visible
+
     @property
     def is_visible_in_guide_pane(self) -> bool:
         return False
+
+    def set_visible_in_guide_pane(self, *, visible: bool) -> None:
+        pass
 
     @property
     def is_editable(self) -> bool:
@@ -115,9 +121,15 @@ class OrderTrackingElement:
     def is_visible_in_game_pane(self) -> bool:
         return True
 
+    def set_visible_in_game_pane(self, *, visible: bool) -> None:
+        pass
+
     @property
     def is_visible_in_guide_pane(self) -> bool:
         return False
+
+    def set_visible_in_guide_pane(self, *, visible: bool) -> None:
+        pass
 
     @property
     def is_editable(self) -> bool:

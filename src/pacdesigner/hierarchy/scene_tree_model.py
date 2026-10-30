@@ -7,6 +7,7 @@ from PySide6.QtGui import QBrush, QColor
 
 from pacdesigner.hierarchy.tree_builder import TreeBuilder
 from pacdesigner.hierarchy.tree_node import TreeNode
+from pacdesigner.hierarchy.tree_visibility_helper import TreeVisibilityHelper
 from pacdesigner.state.document_context import DocumentContext
 
 
@@ -50,6 +51,9 @@ class SceneTreeModel(QAbstractItemModel):
         )
         self._context.entity_visibility_changed.connect(
             lambda eid, vis: self._on_entity_visibility_changed(entity_id=eid)
+        )
+        self._context.item_visibility_changed.connect(
+            lambda eid, pane, vis: self._on_item_visibility_changed(entity_id=eid)
         )
 
     def rebuild_model(self) -> None:
@@ -125,6 +129,14 @@ class SceneTreeModel(QAbstractItemModel):
                 right_idx,
                 [Qt.ItemDataRole.CheckStateRole, Qt.ItemDataRole.ForegroundRole],
             )
+
+    def _on_item_visibility_changed(self, *, entity_id: str) -> None:
+        """Update node checkbox and parent drawing node when item visibility changes."""
+        self._on_entity_visibility_changed(entity_id=entity_id)
+        # If item is a drawing component, also refresh parent drawing node
+        if ":" in entity_id and not entity_id.startswith("hotspot:"):
+            parent_id = entity_id.split(":", 1)[0]
+            self._on_entity_visibility_changed(entity_id=parent_id)
 
     def index(
         self,
@@ -292,97 +304,24 @@ class SceneTreeModel(QAbstractItemModel):
 
     def _is_column_checkable(self, *, node: TreeNode, column: int) -> bool:
         """Check whether a node displays a toggle in the specified column."""
-        if not node.item_id or node.item_id in self.NON_CHECKABLE_CATEGORIES:
-            return False
-
-        # Environment background and foreground: only Game column
-        if node.item_id in ("background", "foreground"):
-            return column == self.COL_GAME
-
-        # Scenery hotspots: only Guide column
-        if node.item_id.startswith("hotspot:") and node.category == "environment":
-            return column == self.COL_GUIDE
-
-        # Navigation items (walkbox, start_point, entrance): only Guide column
-        if node.category == "player_navigation":
-            return column == self.COL_GUIDE
-
-        # Drawings Pillar:
-        if node.category == "drawings":
-            # Parent Drawing node has toggles in both columns
-            if node.component_type is None:
-                return column in (self.COL_GAME, self.COL_GUIDE)
-            # Component sub-nodes:
-            if node.component_type == "visual":
-                return column == self.COL_GAME
-            # movement, hotspot, obstacle, perspective, audio -> Guide column
-            return column == self.COL_GUIDE
-
-        return False
+        return TreeVisibilityHelper.is_column_checkable(node=node, column=column)
 
     def _get_game_check_state(self, *, node: TreeNode) -> Qt.CheckState:
         """Retrieve check state for GamePane column."""
-        if node.item_id in ("background", "foreground"):
-            is_visible = self._context.get_layer_visible(layer=node.item_id)
-            return Qt.CheckState.Checked if is_visible else Qt.CheckState.Unchecked
-
-        if node.category == "drawings":
-            parent_id = node.parent.item_id if node.parent else None
-            raw_id = (parent_id if node.component_type else node.item_id) or ""
-            is_visible = self._context.get_entity_visible(entity_id=raw_id)
-            return Qt.CheckState.Checked if is_visible else Qt.CheckState.Unchecked
-
-        return Qt.CheckState.Checked
+        return TreeVisibilityHelper.get_game_check_state(node=node, context=self._context)
 
     def _get_guide_check_state(self, *, node: TreeNode) -> Qt.CheckState:
         """Retrieve check state for GuidePane column."""
-        if node.category == "player_navigation":
-            is_visible = self._context.get_entity_visible(entity_id=node.item_id or "")
-            return Qt.CheckState.Checked if is_visible else Qt.CheckState.Unchecked
-
-        if node.category == "environment" and node.item_id and node.item_id.startswith("hotspot:"):
-            raw_hs_id = node.item_id.removeprefix("hotspot:")
-            is_visible = self._context.get_entity_visible(entity_id=raw_hs_id)
-            return Qt.CheckState.Checked if is_visible else Qt.CheckState.Unchecked
-
-        if node.category == "drawings":
-            parent_id = node.parent.item_id if node.parent else None
-            raw_id = (parent_id if node.component_type else node.item_id) or ""
-            is_visible = self._context.get_entity_visible(entity_id=raw_id)
-            return Qt.CheckState.Checked if is_visible else Qt.CheckState.Unchecked
-
-        return Qt.CheckState.Checked
+        return TreeVisibilityHelper.get_guide_check_state(node=node, context=self._context)
 
     def _set_game_visibility(self, *, node: TreeNode, visible: bool) -> None:
         """Update GamePane visibility in DocumentContext."""
-        if node.item_id in ("background", "foreground"):
-            self._context.set_layer_visible(layer=node.item_id, visible=visible)
-        elif node.category == "drawings":
-            parent_id = node.parent.item_id if node.parent else None
-            raw_id = (parent_id if node.component_type else node.item_id) or ""
-            self._context.set_entity_visible(entity_id=raw_id, visible=visible)
-            self._context.set_item_visibility(entity_id=raw_id, pane="game", visible=visible)
+        TreeVisibilityHelper.set_game_visibility(node=node, context=self._context, visible=visible)
 
     def _set_guide_visibility(self, *, node: TreeNode, visible: bool) -> None:
         """Update GuidePane visibility in DocumentContext."""
-        if node.category == "environment" and node.item_id and node.item_id.startswith("hotspot:"):
-            raw_hs_id = node.item_id.removeprefix("hotspot:")
-            self._context.set_entity_visible(entity_id=raw_hs_id, visible=visible)
-            self._context.set_item_visibility(entity_id=raw_hs_id, pane="guide", visible=visible)
-        elif node.category == "player_navigation" and node.item_id:
-            self._context.set_entity_visible(entity_id=node.item_id, visible=visible)
-            self._context.set_item_visibility(entity_id=node.item_id, pane="guide", visible=visible)
-        elif node.category == "drawings":
-            parent_id = node.parent.item_id if node.parent else None
-            raw_id = (parent_id if node.component_type else node.item_id) or ""
-            self._context.set_entity_visible(entity_id=raw_id, visible=visible)
-            self._context.set_item_visibility(entity_id=raw_id, pane="guide", visible=visible)
+        TreeVisibilityHelper.set_guide_visibility(node=node, context=self._context, visible=visible)
 
     def _is_node_visible(self, *, node: TreeNode) -> bool:
         """Check if node is considered visible for label text coloring."""
-        if not node.item_id or node.item_id in self.NON_CHECKABLE_CATEGORIES:
-            return True
-        if node.item_id in ("background", "foreground"):
-            return self._context.get_layer_visible(layer=node.item_id)
-        raw_id = node.item_id.removeprefix("hotspot:")
-        return self._context.get_entity_visible(entity_id=raw_id)
+        return TreeVisibilityHelper.is_node_visible(node=node, context=self._context)

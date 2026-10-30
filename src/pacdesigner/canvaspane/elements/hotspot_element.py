@@ -89,6 +89,10 @@ class HotspotElement:
         """Whether this element contributes reference guides when GuidePane is active."""
         return self._visible
 
+    def set_visible_in_game_pane(self, *, visible: bool) -> None:
+        """Sets visibility in GamePane (no-op for hotspot element)."""
+        _ = visible
+
     def set_visible_in_guide_pane(self, *, visible: bool) -> None:
         """Sets visibility in GuidePane."""
         self._visible = visible
