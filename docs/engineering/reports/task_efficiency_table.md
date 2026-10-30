@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **189** (Chronologically sorted by completion date)
+Total Tasks Tracked: **190** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-10-30 | `TASK-221` | Independent 3-Pane Toggles, Selective... | 1864 (16/911) | 860 (51/809) | 809 | +0 | -0 | +0 | 0.0:1 | 0 | 246 (30352) | 211 (21314) | `585ef45` |
 | 2026-10-28 | `TASK-214` | Support Embedded Hotspot Definitions ... | 811 (16/391) | 363 (126/237) | 10 | +1148 | -527 | +621 | 4.3:1 | 10 | 243 (29970) | 210 (20955) | `b6940ec` |
 | 2026-10-27 | `TASK-164` | Overhaul Semantic Docstring Judge to ... | 429 (11/213) | 196 (51/145) | 8 | +1045 | -669 | +376 | 1.5:1 | 6 | 242 (29671) | 208 (20642) | `dd22510` |
 | 2026-10-27 | `TASK-211` | enhance-anti-loop-hook-with-inspect-a... | 279 (11/138) | 123 (34/89) | 18 | +324 | -240 | +84 | 3.6:1 | 2 | 242 (29671) | 208 (20642) | `6cc1c65` |
