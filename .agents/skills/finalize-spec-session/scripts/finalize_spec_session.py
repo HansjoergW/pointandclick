@@ -75,6 +75,7 @@ def zip_conversation_logs(*, conversation_id: str, zip_destination: Path) -> boo
     """Compress the conversation log directory into a zip archive."""
     user_home = Path.home()
     potential_log_dirs = [
+        user_home / ".gemini" / "antigravity" / "brain" / conversation_id / ".system_generated" / "logs",
         user_home / ".gemini" / "antigravity-ide" / "brain" / conversation_id / ".system_generated" / "logs",
         user_home / ".gemini" / "brain" / conversation_id / ".system_generated" / "logs",
     ]

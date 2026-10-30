@@ -107,6 +107,7 @@ def zip_conversation_logs(
 
     def find_log_dir(cid: str) -> Path | None:
         potential_log_dirs = [
+            user_home / ".gemini" / "antigravity" / "brain" / cid / ".system_generated" / "logs",
             user_home / ".gemini" / "antigravity-ide" / "brain" / cid / ".system_generated" / "logs",
             user_home / ".gemini" / "brain" / cid / ".system_generated" / "logs",
         ]
