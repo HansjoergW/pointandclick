@@ -2,7 +2,7 @@
 id: TASK-222
 title: Adapt Efficiency Log Parser for Modern Antigravity V2 Tool Formats and MCP Server Adoption
 type: task
-status: under_review
+status: in_progress
 task_type: BUG_FIX
 description: "Update the task efficiency parser to support Antigravity V2 tool schemas (edit_file, write_file, read_file) alongside legacy V1 schemas, restore churn/inspection/re-edit metrics in the efficiency dashboard, and track MCP server usage (ast-inspector tool calls and call_mcp_tool) in metrics, recommendations, and AST-to-view ratios."
 tags: [task, bug_fix, efficiency, parser, metrics, antigravity_v2, mcp, ast_inspector, backwards_compatibility]
@@ -11,7 +11,7 @@ tags: [task, bug_fix, efficiency, parser, metrics, antigravity_v2, mcp, ast_insp
 # TASK-222: Adapt Efficiency Log Parser for Modern Antigravity V2 Tool Formats and MCP Server Adoption
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:**
   - Active Guidelines:
@@ -23,7 +23,7 @@ tags: [task, bug_fix, efficiency, parser, metrics, antigravity_v2, mcp, ast_insp
     - [TASK-221: Independent 3-Pane Toggles](../../archive/TASK-221-independent-3-pane-toggles-and-selective-guide-visibility.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `00af0e9d-46b5-4b7f-a119-ca5b7ef60b59`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `00af0e9d-46b5-4b7f-a119-ca5b7ef60b59`
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -130,16 +130,24 @@ With the transition to Antigravity V2, the runtime tool names and argument schem
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
-- [ ] `.agents/skills/analyze-task-efficiency/scripts/models.py`
-- [ ] `.agents/skills/analyze-task-efficiency/scripts/log_parser.py`
-- [ ] `.agents/skills/analyze-task-efficiency/scripts/formatters.py`
-- [ ] `tests/skills/test_analyze_task_efficiency_v2_format.py`
+- [x] `.agents/skills/analyze-task-efficiency/scripts/models.py`
+- [x] `.agents/skills/analyze-task-efficiency/scripts/log_parser.py`
+- [x] `.agents/skills/analyze-task-efficiency/scripts/formatters.py`
+- [x] `tests/skills/test_analyze_task_efficiency_v2_format.py`
 
 ### 3. Execution Log / Notes
+- **WP1:** Implemented Antigravity V2 tool support in `log_parser.py`:
+  - Added `V1_EDIT_TOOLS`, `V2_EDIT_TOOLS` (`edit_file`, `write_file`), `VIEW_TOOLS` (`view_file`, `read_file`), and `AST_MCP_TOOLS`.
+  - Added `extract_target_file` helper supporting `Path`, `TargetFile`, and `AbsolutePath`.
+  - Updated `_extract_edit_churn` for `edit_file` (`Target` -> deleted, `Replacement` -> added) and `write_file` (`Content` -> added).
+  - Updated `_estimate_viewed_lines` and `_process_tool_calls` to record `read_file` line ranges, file inspection frequencies, loops, and MCP server invocations (`call_mcp_tool` and native `ast_*` tool calls).
+  - Combined `inspect_ast.py` executions and `ast-inspector` MCP calls into unified `ast_inspections`, feeding into `ast_to_view_ratio` and `targeted_ratio`.
+  - Updated `models.py` with `mcp_tool_calls` dictionary and `formatters.py` to format MCP server calls.
+  - Added 3 unit tests in `tests/skills/test_analyze_task_efficiency_v2_format.py` (all passing). Preflight static checks passed.
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-30T16:57:57.091387+00:00",
+  "generated_at": "2026-10-30T18:46:29.497797+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -3388,6 +3388,17 @@
         "test_failed_git_commit_does_not_reset_window",
         "test_intra_window_multi_turn_edits_count_as_thrashing",
         "test_multi_commit_progression_does_not_count_as_re_edit"
+      ]
+    },
+    "tests/skills/test_analyze_task_efficiency_v2_format.py": {
+      "summary": "Unit tests for Antigravity V2 tool formats and MCP server adoption in task efficiency analyzer.",
+      "category": "skills",
+      "hash": "sha256:ef91cfa79f5211829e9e3a3c01c270101b465dcfb82e8a02fa1bcd776c65d740",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_v2_edit_file_and_write_file_churn",
+        "test_v2_mcp_ast_server_tool_tracking",
+        "test_v2_read_file_inspections_and_ratios"
       ]
     },
     "tests/skills/test_arcade_guide.py": {
