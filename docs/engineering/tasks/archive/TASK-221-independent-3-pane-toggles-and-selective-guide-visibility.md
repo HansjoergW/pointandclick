@@ -2,7 +2,7 @@
 id: TASK-221
 title: Independent 3-Pane Toggles, Selective Guide Visibility, and E2E Tests
 type: task
-status: ready_to_implement
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Replace Show Guide Lines toolbar button with independent 3-pane toggles (Game, Guide, Edit), decouple and enable selective GuidePane visibility checkboxes in Scene Hierarchy for all elements, and implement comprehensive E2E tests."
 tags: [task, feature, designer, canvas, panes, hierarchy, visibility, guide_pane, e2e]
@@ -11,7 +11,7 @@ tags: [task, feature, designer, canvas, panes, hierarchy, visibility, guide_pane
 # TASK-221: Independent 3-Pane Toggles, Selective Guide Visibility, and E2E Tests
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Active Specifications:
@@ -22,11 +22,11 @@ tags: [task, feature, designer, canvas, panes, hierarchy, visibility, guide_pane
     - [UC-DSN-002: Independent 3-Pane and Hierarchy Selective Visibility Toggles](../../../product/usecases/UC-DSN-002-pane-and-hierarchy-visibility-toggles.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `ef38149f-1536-4264-bf96-bdb4b24f35dc`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `ef38149f-1536-4264-bf96-bdb4b24f35dc`
   - **Retrospective Conversation ID:** None
   - **Execution Logs Archive:**
     - Preparation Logs: [TASK-221-preparation-logs.zip](./TASK-221-preparation-logs.zip)
-    - Implementation Logs: None
+    - Implementation Logs: [TASK-221-logs.zip](./TASK-221-logs.zip)
     - Retrospective Logs: None
 
 ---
@@ -159,6 +159,10 @@ Replace the single "Show Guide Lines" toolbar button in Scene Designer (`pacdesi
   - Updated sandbox scene fixture with composite drawing entity (`barrel_1`), patrol movement, and embedded hotspot.
   - Updated `SceneProjectionBuilder._on_item_visibility_changed` to map `walkbox` entity to `walkbox_main`.
   - Implemented automated E2E test suite `test_e2e_pane_and_hierarchy_visibility.py` verifying all 12 declarative workflow steps of `UC-DSN-002`.
+- **Follow-up (Commit: `32cc401`)**:
+  - Connected `self._context.item_visibility_changed` to `CanvasPaneWidget.update()` to trigger viewport repaints on individual scene tree hierarchy toggles.
+  - Enhanced E2E test `test_e2e_pane_and_hierarchy_visibility.py` to assert that `CanvasPaneWidget.update()` is called during hierarchy toggles.
+  - Updated `test_canvas_pane_widget.py` for signal coverage.
 
 ---
 
@@ -171,3 +175,14 @@ Replace the single "Show Guide Lines" toolbar button in Scene Designer (`pacdesi
 
 ### 2. Full QA Gate
 - `poetry run python run_qa.py` -> PASSED (1148 tests passed, 0 failures, 100% compliance)
+
+---
+
+## SECTION IV: Retrospective & Synthesis
+
+### 1. Execution Summary
+- All 4 work packages were delivered cleanly with 100% test coverage and compliance.
+- Resolved follow-up viewport repaint synchronization issue where individual hierarchy item visibility changes updated projection elements in memory but omitted triggering `CanvasPaneWidget.update()`.
+
+### 2. Actionable Lessons Learned for Repository
+- **Viewport Repaint Subscriptions**: Whenever adding domain/item visibility signals to `DocumentContext`, always ensure UI viewport widgets (`CanvasPaneWidget`) are connected to request repaints via `self.update()`, and verify this via E2E/integration tests rather than solely inspecting in-memory model flags.
