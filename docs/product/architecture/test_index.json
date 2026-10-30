@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-30T13:02:49.562266+00:00",
+  "generated_at": "2026-10-30T16:57:57.091387+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -3556,6 +3556,46 @@
         "test_run_check_success",
         "test_should_run_designer_e2e_explicit_flag",
         "test_should_run_designer_e2e_git_status"
+      ]
+    },
+    "tests/tools/test_ast_mcp_server.py": {
+      "summary": "Unit tests for AST Inspector MCP Server.",
+      "category": "tools",
+      "hash": "sha256:42a67f8244b4b7f6f7d1131ee69d584523158ef9a5f00fbbc6e14e1d8c31a54e",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestAstMcpServerLifecycle",
+        "TestAstMcpServerLifecycle.test_initialize_response",
+        "TestAstMcpServerLifecycle.test_notifications_initialized_returns_none",
+        "TestAstMcpServerLifecycle.test_ping_request",
+        "TestAstMcpServerLifecycle.test_tools_list_schema_validity",
+        "TestAstMcpServerLifecycle.test_unknown_method_error",
+        "TestAstMcpToolsExecution",
+        "TestAstMcpToolsExecution.test_tool_find_symbol",
+        "TestAstMcpToolsExecution.test_tool_find_symbol_missing_arg",
+        "TestAstMcpToolsExecution.test_tool_find_tests",
+        "TestAstMcpToolsExecution.test_tool_get_body",
+        "TestAstMcpToolsExecution.test_tool_get_outline",
+        "TestAstMcpToolsExecution.test_tool_get_outline_invalid_file",
+        "TestAstMcpToolsExecution.test_tool_get_signature",
+        "TestAstMcpToolsExecution.test_tool_get_subclasses",
+        "TestAstMcpToolsExecution.test_tools_call_invalid_params",
+        "TestAstMcpToolsExecution.test_tools_call_via_server_request",
+        "test_initialize_response",
+        "test_notifications_initialized_returns_none",
+        "test_ping_request",
+        "test_tool_find_symbol",
+        "test_tool_find_symbol_missing_arg",
+        "test_tool_find_tests",
+        "test_tool_get_body",
+        "test_tool_get_outline",
+        "test_tool_get_outline_invalid_file",
+        "test_tool_get_signature",
+        "test_tool_get_subclasses",
+        "test_tools_call_invalid_params",
+        "test_tools_call_via_server_request",
+        "test_tools_list_schema_validity",
+        "test_unknown_method_error"
       ]
     }
   }
