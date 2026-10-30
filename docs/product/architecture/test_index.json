@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-28T16:51:25.466666+00:00",
+  "generated_at": "2026-10-30T10:33:37.004096+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -587,7 +587,7 @@
     "tests/compliance/document/test_tasks.py": {
       "summary": "Compliance tests for task lifecycle and git branch hygiene (DOC-TSK-001).",
       "category": "compliance",
-      "hash": "sha256:0bbbac748fd4cd76de29ad282d75704fdffa49375d3a9aa1d9194af63da5e99d",
+      "hash": "sha256:5db3b5ef5990ea75c306eb4511ed266e39533cf226364391a1f17d83d3c9a97c",
       "compliance_rules": [
         "DOC-TSK-001-C-01",
         "DOC-TSK-001-C-02",
