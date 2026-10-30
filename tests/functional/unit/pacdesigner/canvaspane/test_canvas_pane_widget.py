@@ -123,6 +123,7 @@ def test_canvas_pane_widget_zoom_and_pan(qapp: object) -> None:
     ctx.selection_changed.emit("player")
     ctx.entity_visibility_changed.emit("player", True)
     ctx.layer_visibility_changed.emit("foreground", True)
+    ctx.item_visibility_changed.emit("player", "guide", True)
     ctx.scene_loaded.emit()
 
     # Trigger repaint event

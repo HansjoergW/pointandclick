@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-30T12:15:29.978677+00:00",
+  "generated_at": "2026-10-30T13:02:49.562266+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -674,7 +674,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_pane_and_hierarchy_visibility.py": {
       "summary": "End-to-End test for independent 3-pane toggles and selective guide/game hierarchy visibility.",
       "category": "e2e",
-      "hash": "sha256:fd52886ffed342ce63ec5cd38f9975bb6e594e31a0950389315d5c9e08f855a6",
+      "hash": "sha256:8706e22fcccce9cfea921f9ba01b8923f46821dcb729df6897fa83ed19a1483f",
       "compliance_rules": [],
       "test_cases": [
         "test_pane_and_hierarchy_visibility_toggles"
@@ -1117,7 +1117,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py": {
       "summary": "Unit tests for CanvasPaneWidget viewport and interaction.",
       "category": "unit",
-      "hash": "sha256:d39ee7f1b3e6697e4c42c3738a0513eb956c57c81c187c4ae3f8267f3f873259",
+      "hash": "sha256:0d8f6ab41504130b14bc2feb4353905306027993623649e3b045d631998090d0",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_pane_widget_zoom_and_pan"

@@ -50,6 +50,7 @@ class CanvasPaneWidget(QWidget):
         self._context.selection_changed.connect(lambda _: self.update())
         self._context.entity_visibility_changed.connect(lambda _id, _vis: self.update())
         self._context.layer_visibility_changed.connect(lambda _layer, _vis: self.update())
+        self._context.item_visibility_changed.connect(lambda *_args: self.update())
 
     @property
     def pane_manager(self) -> CanvasPaneManager:

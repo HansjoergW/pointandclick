@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-30T12:08:42.283972+00:00",
+  "generated_at": "2026-10-30T12:58:10.027113+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1774,7 +1774,7 @@
     "src/pacdesigner/canvaspane/canvas_pane_widget.py": {
       "summary": "CanvasPaneWidget embedding CanvasPaneManager rendering and view navigation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:50fab4c9b77a967eb384d120213c606d6119afe94209b5da90794e2ef61125ac",
+      "hash": "sha256:dbc8b255e4771fdc5aa4d9ef788ace6136e5dac21cdcfb7511300777996848ad",
       "symbols": [
         "CanvasPaneWidget"
       ]

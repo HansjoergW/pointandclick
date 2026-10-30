@@ -4,6 +4,8 @@ import pytest
 from PySide6.QtCore import Qt
 from tests.functional.e2e.pacdesigner.support.designer_driver import DesignerAppDriver
 
+from pacdesigner.canvaspane.scene_model import CanvasSceneModel
+
 
 def _verify_master_pane_toggles(*, driver: DesignerAppDriver) -> None:
     """Execute Steps 1-6 of UC-DSN-002: Master pane visibility toggles."""
@@ -59,23 +61,32 @@ def _verify_master_pane_toggles(*, driver: DesignerAppDriver) -> None:
     assert window._edit_pane.is_active is True
 
 
-def _verify_hierarchy_visibility_toggles(*, driver: DesignerAppDriver) -> None:
-    """Execute Steps 7-12 of UC-DSN-002: Hierarchy selective visibility toggles."""
+def _verify_walkbox_visibility(*, driver: DesignerAppDriver, model: CanvasSceneModel) -> None:
+    """Verify walkbox guide visibility toggle and repaint triggering (Steps 7-8)."""
     window = driver.window
     context = driver.context
-    model = window._canvas_scene_model
-    tree_model = window._tree_view._model
-
-    bg_element = model.get_element(entity_id="background")
-    assert bg_element is not None
     walkbox_element = model.get_element(entity_id="walkbox_main")
-    assert walkbox_element is not None
     barrel_element = model.get_element(entity_id="barrel_1")
+    assert walkbox_element is not None
     assert barrel_element is not None
 
     # Step 7: Uncheck Walkbox in Guide column
     driver.step("Step 7: Uncheck Walkbox guide checkbox in hierarchy")
-    driver.toggle_hierarchy_visibility(item_id="walkbox", column="guide", checked=False)
+    update_count = 0
+    original_update = window._canvas_view.update
+
+    def tracked_update() -> None:
+        nonlocal update_count
+        update_count += 1
+        original_update()
+
+    window._canvas_view.update = tracked_update
+    try:
+        driver.toggle_hierarchy_visibility(item_id="walkbox", column="guide", checked=False)
+        assert update_count > 0, "CanvasPaneWidget.update() must be triggered on hierarchy visibility change"
+    finally:
+        window._canvas_view.update = original_update
+
     assert context.get_item_visible(entity_id="walkbox", pane="guide") is False
     assert walkbox_element.is_visible_in_guide_pane is False
     assert barrel_element.is_visible_in_guide_pane is True
@@ -85,6 +96,22 @@ def _verify_hierarchy_visibility_toggles(*, driver: DesignerAppDriver) -> None:
     driver.toggle_hierarchy_visibility(item_id="walkbox", column="guide", checked=True)
     assert context.get_item_visible(entity_id="walkbox", pane="guide") is True
     assert walkbox_element.is_visible_in_guide_pane is True
+
+
+def _verify_hierarchy_visibility_toggles(*, driver: DesignerAppDriver) -> None:
+    """Execute Steps 7-12 of UC-DSN-002: Hierarchy selective visibility toggles."""
+    window = driver.window
+    context = driver.context
+    model = window._canvas_scene_model
+    tree_model = window._tree_view._model
+
+    bg_element = model.get_element(entity_id="background")
+    assert bg_element is not None
+    barrel_element = model.get_element(entity_id="barrel_1")
+    assert barrel_element is not None
+
+    # Steps 7-8: Walkbox guide toggle
+    _verify_walkbox_visibility(driver=driver, model=model)
 
     # Step 9: Uncheck Background in Game column
     driver.step("Step 9: Uncheck Background game checkbox in hierarchy")
