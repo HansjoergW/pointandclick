@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-30T11:21:14.358816+00:00",
+  "generated_at": "2026-10-30T11:33:46.437108+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1224,7 +1224,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "",
       "category": "unit",
-      "hash": "sha256:57e05dc8134531d37e0bb0b782a2e761c52c6e42992cf3ec4d865c63b528b061",
+      "hash": "sha256:b04236c3c7c4245ce421b469fd0da8bac616f236bf22113df4ce50635536c335",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_model_drawings_composite_nodes",

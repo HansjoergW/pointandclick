@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-30T10:58:22.859113+00:00",
+  "generated_at": "2026-10-30T11:33:45.195619+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1830,7 +1830,7 @@
     "src/pacdesigner/canvaspane/elements/drawable_element.py": {
       "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:2950ec15fcdb4f03d53570cac1a075a2aa41ada6b3eaf02f55edf55730947921",
+      "hash": "sha256:a84f0285075066e97ad95820ab29e2ea16f9bf53b58aad2ea8017aab0f6f7c3d",
       "symbols": [
         "DrawableElement",
         "calculate_perspective_scale"
@@ -2067,7 +2067,7 @@
     "src/pacdesigner/hierarchy/scene_tree_model.py": {
       "summary": "SceneTreeModel representing scene structure in a hierarchical QAbstractItemModel.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:b7971bd66dd9abf4573f40443fa8137bf7b6bf04f4f76b48bed4882f9a570698",
+      "hash": "sha256:a445bdef4d434f20f0fe4afce1f0566cdf67e0dd7f0b55602574a3fd7c28fe65",
       "symbols": [
         "SceneTreeModel"
       ]

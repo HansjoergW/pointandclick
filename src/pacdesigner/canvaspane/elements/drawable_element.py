@@ -110,7 +110,6 @@ class DrawableElement:
     def set_visible_in_game_pane(self, *, visible: bool) -> None:
         """Sets visibility in GamePane."""
         self._visible = visible
-        self._visible_in_guide = visible
 
     @property
     def is_visible_in_guide_pane(self) -> bool:
@@ -239,7 +238,7 @@ class DrawableElement:
             - F-DSN-CANVAS-009-C-008, C-009: Trajectory / orbit guides via movement gizmo.
             - F-DSN-CANVAS-009-C-010: Hatched obstacle footprint when blocks_movement is True.
         """
-        if not self._visible:
+        if not self._visible_in_guide:
             return
 
         # 1. Hatched obstacle footprint if blocking movement
