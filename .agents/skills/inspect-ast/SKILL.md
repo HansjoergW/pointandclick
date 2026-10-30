@@ -5,7 +5,30 @@ description: MANDATORY tool for inspecting Python symbol signatures, docstrings,
 
 # Inspect AST Skill (Token-Efficient Code Inspection via AST)
 
-This skill provides targeted, on-the-fly AST code inspection using `scripts/inspect_ast.py`. It serves as the developer's and agent's "magnifying glass" for symbol details, preventing large token consumption from `view_file` on entire 200–400 line Python modules.
+This skill provides targeted, on-the-fly AST code inspection using either the **native AST Inspector MCP Server** (`tools/ast_mcp/`) or `scripts/inspect_ast.py`. It serves as the developer's and agent's "magnifying glass" for symbol details, preventing large token consumption from `view_file` on entire 200–400 line Python modules.
+
+---
+
+## 0. Native MCP Server (First-Class Agent Tools)
+
+AI coding agents configured with the workspace MCP server can invoke native AST exploration tools directly without executing shell subprocesses:
+
+| MCP Tool Name | Arguments | Description |
+| :--- | :--- | :--- |
+| `ast_find_symbol` | `name: str, overview?: bool` | Look up where symbol is defined across the project via `code_index.json`. |
+| `ast_get_outline` | `path: str` | High-level module outline: constants, classes, and top-level functions with line ranges. |
+| `ast_get_signature` | `path: str, symbol: str` | Exact function or method signature, parameters, annotations, and docstring. |
+| `ast_get_body` | `path: str, symbol: str` | Exact source code body of a symbol with line numbers. |
+| `ast_get_callers` | `symbol: str, search_path?: str` | Find all incoming AST call sites of a symbol. |
+| `ast_get_subclasses` | `base_class: str, search_path?: str`| Find all classes inheriting from a given base class. |
+| `ast_get_impact` | `path: str, symbol: str, search_path?: str`| Downstream dependents, callers, attribute usages, and kwargs for refactoring. |
+| `ast_find_tests` | `target: str` | Test suites, test cases, and compliance markers from `test_index.json`. |
+
+To run the MCP server manually or configure it in Antigravity / Claude Desktop:
+```powershell
+poetry run python -m tools.ast_mcp.server
+```
+*(See [DEV_README.md](file:///c:/ieu/projects/pointAndClick/tools/ast_mcp/DEV_README.md) for detailed JSON-RPC contracts).*
 
 ---
 
