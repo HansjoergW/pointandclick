@@ -2,7 +2,7 @@
 id: TASK-223
 title: modularize-task-efficiency-into-tools-package
 type: task
-status: in_progress
+status: COMPLETED
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-223: Modularize analyze-task-efficiency skill scripts into a decoupled tools/task_efficiency package, migrate tests to tests/tools/task_efficiency, and provide lightweight CLI shims."
 tags: [task, harness_optimization, tooling, refactoring, efficiency]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, tooling, refactoring, efficiency]
 # TASK-223: Modularize Task Efficiency into `tools/task_efficiency` Package
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
