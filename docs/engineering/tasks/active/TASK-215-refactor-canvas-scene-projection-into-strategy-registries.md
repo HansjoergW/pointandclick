@@ -137,3 +137,18 @@ All new files are placed in `src/pacdesigner/canvaspane/registries/` and mirrore
 - `src/pacdesigner/canvaspane/registries/movement_strategies.py`: 48 LOC ($\le 400$)
 - `src/pacdesigner/canvaspane/registries/bootstrap.py`: 46 LOC ($\le 400$)
 - `src/pacdesigner/canvaspane/registries/protocols.py`: 35 LOC ($\le 400$)
+
+---
+
+## SECTION IV: RETROSPECTIVE & LESSONS LEARNED
+
+### 1. Architectural Achievements
+- Transitioned canvas scene projection from procedural `isinstance` branching to an open-closed Two-Tier Strategy Registry reusing `pacframework.core.registries.ComponentRegistry`.
+- Implemented robust graceful degradation: unregistered custom drawing types safely ignore visual projection while external movements fall back to `StationaryTrajectoryGuide`.
+- Decomposed monolithic drawing projection logic (`drawable_projection.py` dropped from 270 LOC to 65 LOC).
+- Replaced heavy Mermaid class diagrams in `scene_designer_canvas.md` with lightweight directed graph flowcharts, reducing markdown preview lag from 20s to <1s.
+
+### 2. Actionable Lessons Learned for Repository
+- **Two-Tier Registry Pattern for Tooling:** When building graphical editor tooling (PySide6) for a headless runtime framework (Arcade), sharing Pydantic data schemas via generic registries avoids framework pollution while maintaining type safety.
+- **Preview Optimization for Documentation:** Avoid monolithic Mermaid `classDiagram` graphs exceeding 10 classes in architecture documentation; prefer decomposing into focused standard flowcharts (`graph TD` / `graph LR`).
+- **Graceful Fallbacks for Extensibility:** Always provide default fallback strategy implementations in registries so the designer remains fully resilient against external game plugins or experimental configurations.
