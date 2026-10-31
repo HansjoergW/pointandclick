@@ -1,9 +1,17 @@
 """Tree view displaying scene component hierarchy with dual-column visibility toggles and selection sync."""
 
 from PySide6.QtCore import QItemSelection, QModelIndex, Qt
-from PySide6.QtGui import QMouseEvent
-from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTreeView, QWidget
+from PySide6.QtGui import QContextMenuEvent, QMouseEvent
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QHeaderView,
+    QMenu,
+    QTreeView,
+    QWidget,
+)
 
+from pacdesigner.commands.drawing_commands import AddDrawingCommand, DeleteDrawingCommand
+from pacdesigner.hierarchy.add_drawing_dialog import AddDrawingDialog
 from pacdesigner.hierarchy.scene_tree_model import SceneTreeModel
 from pacdesigner.state.document_context import DocumentContext
 
@@ -97,3 +105,37 @@ class SceneTreeView(QTreeView):
             self.clearSelection()
             self.setCurrentIndex(QModelIndex())
         super().mousePressEvent(event)
+
+    def contextMenuEvent(self, event: QContextMenuEvent) -> None:
+        """Handle right-click context menu on tree items."""
+        pos = event.pos()
+        index = self.indexAt(pos)
+        if not index.isValid():
+            return
+
+        item_id: str | None = self._model.data(index, Qt.ItemDataRole.UserRole)
+        menu = QMenu(self)
+
+        if item_id == "drawings":
+            add_act = menu.addAction("Add Drawing...")
+            add_act.triggered.connect(self._prompt_add_drawing)
+        elif item_id and self._context.get_drawing(drawing_id=item_id):
+            del_act = menu.addAction(f"Delete Drawing '{item_id}'")
+            del_act.triggered.connect(lambda: self._delete_drawing(drawing_id=item_id))
+
+        if not menu.isEmpty():
+            menu.exec(event.globalPos())
+
+    def _prompt_add_drawing(self) -> None:
+        """Open creation dialog for new drawing."""
+        dlg = AddDrawingDialog(context=self._context, parent=self)
+        if dlg.exec() == AddDrawingDialog.DialogCode.Accepted:
+            created = dlg.get_created_drawing()
+            if created:
+                cmd = AddDrawingCommand(context=self._context, drawing=created)
+                self._context.push_command(command=cmd)
+
+    def _delete_drawing(self, *, drawing_id: str) -> None:
+        """Delete drawing via undo stack."""
+        cmd = DeleteDrawingCommand(context=self._context, drawing_id=drawing_id)
+        self._context.push_command(command=cmd)

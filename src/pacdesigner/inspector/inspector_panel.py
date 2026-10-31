@@ -3,7 +3,11 @@
 from PySide6.QtWidgets import QLabel, QScrollArea, QVBoxLayout, QWidget
 
 from pacdesigner.inspector.drawing_inspector import DrawingInspector
+from pacdesigner.inspector.environment.audio_inspector import AudioInspector
+from pacdesigner.inspector.environment.environment_inspector import EnvironmentInspector
 from pacdesigner.inspector.hotspot_inspector import HotspotInspector
+from pacdesigner.inspector.player.entrances_inspector import EntrancesInspector
+from pacdesigner.inspector.player.player_inspector import PlayerInspector
 from pacdesigner.inspector.walkbox_inspector import WalkboxInspector
 from pacdesigner.state.document_context import DocumentContext
 
@@ -41,6 +45,16 @@ class InspectorPanel(QWidget):
         """Switch inspector form according to selected entity."""
         if item_id == "walkbox":
             self._set_editor_widget(widget=WalkboxInspector(context=self._context))
+        elif item_id == "background":
+            self._set_editor_widget(widget=EnvironmentInspector(context=self._context, target_layer="background"))
+        elif item_id == "foreground":
+            self._set_editor_widget(widget=EnvironmentInspector(context=self._context, target_layer="foreground"))
+        elif item_id == "audio":
+            self._set_editor_widget(widget=AudioInspector(context=self._context))
+        elif item_id == "player":
+            self._set_editor_widget(widget=PlayerInspector(context=self._context))
+        elif item_id == "entrances":
+            self._set_editor_widget(widget=EntrancesInspector(context=self._context))
         elif item_id and item_id.startswith("hotspot:"):
             hs_id = item_id.removeprefix("hotspot:")
             self._set_editor_widget(widget=HotspotInspector(hotspot_id=hs_id, context=self._context))
@@ -49,8 +63,10 @@ class InspectorPanel(QWidget):
         elif item_id and self._context.get_drawing(drawing_id=item_id):
             self._set_editor_widget(widget=DrawingInspector(drawing_id=item_id, context=self._context))
         elif item_id and ":" in item_id and self._context.get_drawing(drawing_id=item_id.split(":")[0]):
-            drawing_id = item_id.split(":")[0]
-            self._set_editor_widget(widget=DrawingInspector(drawing_id=drawing_id, context=self._context))
+            drawing_id, aspect = item_id.split(":", 1)
+            inspector = DrawingInspector(drawing_id=drawing_id, context=self._context)
+            self._set_editor_widget(widget=inspector)
+            inspector.focus_section(aspect_name=aspect)
         else:
             self._show_empty()
 
