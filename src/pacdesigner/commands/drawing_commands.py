@@ -175,6 +175,21 @@ class AttachEntityComponentCommand(BaseCommand):
         self._component_type: str = component_type
         self._component_data: Any = component_data
 
+        drawing = context.get_drawing(drawing_id=drawing_id)
+        self._old_data: Any = None
+        if drawing:
+            if component_type == "hotspot":
+                self._old_data = drawing.hotspot.model_copy(deep=True) if drawing.hotspot else None
+            elif component_type == "movement":
+                if isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+                    self._old_data = (
+                        drawing.movement.model_copy(deep=True)
+                        if hasattr(drawing.movement, "model_copy")
+                        else drawing.movement
+                    )
+            elif component_type == "obstacle":
+                self._old_data = (drawing.blocks_movement, drawing.obstacle_depth_y, drawing.obstacle_width)
+
     @override
     def redo(self) -> None:
         """Attach component to drawing."""
@@ -197,18 +212,21 @@ class AttachEntityComponentCommand(BaseCommand):
 
     @override
     def undo(self) -> None:
-        """Detach component from drawing."""
+        """Restore component state on drawing."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not drawing:
             return
 
         if self._component_type == "hotspot":
-            drawing.hotspot = None
+            drawing.hotspot = self._old_data
         elif self._component_type == "movement":
             if isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
-                drawing.movement = None
+                drawing.movement = self._old_data
         elif self._component_type == "obstacle":
-            drawing.blocks_movement = False
+            if self._old_data:
+                drawing.blocks_movement, drawing.obstacle_depth_y, drawing.obstacle_width = self._old_data
+            else:
+                drawing.blocks_movement = False
 
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing_id)

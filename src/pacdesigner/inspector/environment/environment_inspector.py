@@ -101,4 +101,3 @@ class EnvironmentInspector(QWidget):
                 )
                 self._context.push_command(command=cmd)
                 self.refresh()
-

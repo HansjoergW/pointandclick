@@ -58,10 +58,10 @@ class InspectorPanel(QWidget):
         elif item_id and item_id.startswith("hotspot:"):
             hs_id = item_id.removeprefix("hotspot:")
             self._set_editor_widget(widget=HotspotInspector(hotspot_id=hs_id, context=self._context))
-        elif item_id and self._context.get_hotspot(hotspot_id=item_id):
-            self._set_editor_widget(widget=HotspotInspector(hotspot_id=item_id, context=self._context))
         elif item_id and self._context.get_drawing(drawing_id=item_id):
             self._set_editor_widget(widget=DrawingInspector(drawing_id=item_id, context=self._context))
+        elif item_id and self._context.get_hotspot(hotspot_id=item_id):
+            self._set_editor_widget(widget=HotspotInspector(hotspot_id=item_id, context=self._context))
         elif item_id and ":" in item_id and self._context.get_drawing(drawing_id=item_id.split(":")[0]):
             drawing_id, aspect = item_id.split(":", 1)
             inspector = DrawingInspector(drawing_id=drawing_id, context=self._context)

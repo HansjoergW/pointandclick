@@ -19,4 +19,3 @@ def test_environment_inspector_refresh(tmp_path: Path, qapp: QApplication) -> No
 
     fg_inspector = EnvironmentInspector(context=context, target_layer="foreground")
     assert fg_inspector._path_edit.text() == "(None)"
-

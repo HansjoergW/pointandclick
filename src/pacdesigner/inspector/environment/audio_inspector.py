@@ -201,4 +201,3 @@ class AudioInspector(QWidget):
         cmd = UpdateEnvironmentPropertyCommand(context=self._context, audio_config=new_audio)
         self._context.push_command(command=cmd)
         self.refresh()
-

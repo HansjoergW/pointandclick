@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-31T12:05:13.469392+00:00",
+  "generated_at": "2026-10-31T18:23:39.057189+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -689,6 +689,15 @@
         "test_walkbox_multi_vertex_drag_and_undo"
       ]
     },
+    "tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py": {
+      "summary": "End-to-End test for property inspector editing, scoped asset pickers, and component lifecycle (UC-DSN-003).",
+      "category": "e2e",
+      "hash": "sha256:ba06dfbe80b4e9e3684bef90bd1fe98569e9e8229f4a273654ee9ac9bdf2b4aa",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_e2e_inspector_lifecycle_and_editing"
+      ]
+    },
     "tests/functional/integration/pacframework/core/components/test_dynamic_scenery_pipeline_flow.py": {
       "summary": "",
       "category": "integration",
@@ -1241,6 +1250,16 @@
         "test_translate_trajectory_command_redo_and_undo"
       ]
     },
+    "tests/functional/unit/pacdesigner/commands/test_scene_property_commands.py": {
+      "summary": "Unit tests for scene property commands (environment and player).",
+      "category": "unit",
+      "hash": "sha256:71a6cde93458637f3252be48322c401ca1836b4ffd51029e9beb1c9b369ef40b",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_player_and_entrances_commands",
+        "test_update_environment_property_command"
+      ]
+    },
     "tests/functional/unit/pacdesigner/commands/test_vertex_commands.py": {
       "summary": "Tests for pacdesigner vertex and polygon commands.",
       "category": "unit",
@@ -1255,6 +1274,16 @@
         "test_reorder_vertex_command"
       ]
     },
+    "tests/functional/unit/pacdesigner/hierarchy/test_add_drawing_dialog.py": {
+      "summary": "Unit tests for AddDrawingDialog and tree creation/deletion lifecycle.",
+      "category": "unit",
+      "hash": "sha256:cdaa6dff1a5475e63371720a2a1c49bdf61a3c33987160fb87e3e57f131dfe8d",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_add_drawing_dialog_creation",
+        "test_scene_tree_view_commands"
+      ]
+    },
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_model.py": {
       "summary": "",
       "category": "unit",
@@ -1267,6 +1296,43 @@
         "test_scene_tree_model_granular_updates",
         "test_scene_tree_model_structure",
         "test_scene_tree_view_sync_and_deselection"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/dialogs/test_audio_preview_picker.py": {
+      "summary": "Unit tests for AudioPreviewPicker dialog.",
+      "category": "unit",
+      "hash": "sha256:37537ffd38fc68a5e7626c1d43b10657edce2fb631057f113e0cc194820de4a7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_audio_preview_picker_lists_and_selects"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/dialogs/test_scoped_asset_picker.py": {
+      "summary": "Unit tests for ScopedAssetPicker and ThumbnailCache.",
+      "category": "unit",
+      "hash": "sha256:dd109258d9d8dbc481495173adb28e2b22704921743fc6b1f57787dda7027704",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_scoped_asset_picker_lists_and_selects",
+        "test_thumbnail_cache_generation"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/environment/test_audio_inspector.py": {
+      "summary": "Unit tests for AudioInspector.",
+      "category": "unit",
+      "hash": "sha256:08f3d0265f4eea05dc9b0f590f82552312eb286fef7465c0529a8b176a50d5ba",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_audio_inspector_refresh"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/environment/test_environment_inspector.py": {
+      "summary": "Unit tests for EnvironmentInspector.",
+      "category": "unit",
+      "hash": "sha256:28c7c94079ea4e382301ee8e01031cee1be2781ece2c960c013fe9bddaf87325",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_environment_inspector_refresh"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/hotspot/test_embedded_hotspot_section.py": {
@@ -1288,6 +1354,33 @@
         "test_ellipse_movement_section_refresh",
         "test_movement_inspector_registry_resolution",
         "test_patrol_movement_section_refresh"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/player/test_entrances_inspector.py": {
+      "summary": "Unit tests for EntrancesInspector.",
+      "category": "unit",
+      "hash": "sha256:0db3f4cb29e9e5f374577e8dbe901a7542f1a3c65ab028d016aa9b75c4780c70",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_entrances_inspector_table"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py": {
+      "summary": "Unit tests for PlayerInspector.",
+      "category": "unit",
+      "hash": "sha256:870732ef3b81bf374fdfe0678029536c8b792ad8851ca98b0f783343a9c8d32d",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_player_inspector_refresh"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/registry/test_entity_section_registry.py": {
+      "summary": "Unit tests for EntityInspectorSectionRegistry.",
+      "category": "unit",
+      "hash": "sha256:32b6731ac2f4f86c8cf42b4bf15f5d1550e433d7f6b5825fff57c12a031f56f6",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_entity_section_registry_priority_order"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py": {
