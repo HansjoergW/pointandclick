@@ -252,6 +252,6 @@ class TableManager:
                 db_path=self.db_path,
                 out_html=self.dashboard_path,
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             print(f"⚠️ Warning: Failed to regenerate dashboard HTML: {exc}")
         return rendered

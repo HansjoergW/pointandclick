@@ -3,25 +3,21 @@
 from __future__ import annotations
 
 import json
-import sys
 import zipfile
 from pathlib import Path
 
 import pytest
-from tests.support.paths import REPO_ROOT
 
-SKILL_SCRIPTS_DIR = REPO_ROOT / ".agents" / "skills" / "analyze-task-efficiency" / "scripts"
-if str(SKILL_SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
-
-from analyze_task_efficiency import (  # ruff: ignore[module-import-not-at-top-of-file]
-    TranscriptAnalyzer,
-    clean_arg_value,
+from tools.task_efficiency.cli import (
     find_archive_path,
-    format_report_markdown,
     get_recent_archives,
     main,
 )
+from tools.task_efficiency.parsers import (
+    TranscriptAnalyzer,
+    clean_arg_value,
+)
+from tools.task_efficiency.renderers.formatters import format_report_markdown
 
 
 @pytest.fixture

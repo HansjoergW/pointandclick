@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import json
-from typing import Any
-
 
 def render_dashboard_html(*, json_payload: str) -> str:
     """Render full HTML document embedding the JSON payload and interactive Chart.js scripts."""

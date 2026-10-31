@@ -379,8 +379,7 @@ class EfficiencyDatabase:
                 (task_id,),
             )
             result["top_inspected_files"] = [
-                {"file_path": r["file_path"], "inspection_count": r["inspection_count"]}
-                for r in files_cur
+                {"file_path": r["file_path"], "inspection_count": r["inspection_count"]} for r in files_cur
             ]
 
             # Reconstruct codebase_size dict

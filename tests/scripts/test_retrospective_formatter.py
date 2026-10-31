@@ -2,17 +2,8 @@
 
 from __future__ import annotations
 
-import sys
-
-from tests.support.paths import REPO_ROOT
-
-# Add analyze-task-efficiency scripts to path
-SCRIPT_DIR = REPO_ROOT / ".agents" / "skills" / "analyze-task-efficiency" / "scripts"
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
-
-from models import FileInspectionStat, TaskEfficiencyReport  # ruff: ignore[module-import-not-at-top-of-file]
-from retrospective_formatter import format_retrospective_section  # ruff: ignore[module-import-not-at-top-of-file]
+from tools.task_efficiency.models import FileInspectionStat, TaskEfficiencyReport
+from tools.task_efficiency.renderers.retrospective import format_retrospective_section
 
 
 def test_format_retrospective_section_clean() -> None:
@@ -92,7 +83,7 @@ def test_format_retrospective_section_with_hotspots_and_learnings() -> None:
 
 def test_extract_existing_learnings_default_none() -> None:
     """Tests extracting learnings when only placeholder '- None' is present."""
-    from retrospective_formatter import extract_existing_learnings
+    from tools.task_efficiency.renderers.retrospective import extract_existing_learnings
 
     content = """
 ## IV. Retrospective & Efficiency Analysis
@@ -107,7 +98,7 @@ def test_extract_existing_learnings_default_none() -> None:
 
 def test_extract_existing_learnings_with_custom_entries() -> None:
     """Tests extracting customized bullet points."""
-    from retrospective_formatter import extract_existing_learnings
+    from tools.task_efficiency.renderers.retrospective import extract_existing_learnings
 
     content = """
 ## IV. Retrospective & Efficiency Analysis

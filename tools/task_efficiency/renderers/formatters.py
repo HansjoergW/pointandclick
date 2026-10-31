@@ -65,22 +65,14 @@ def _format_churn_and_precision_section(*, rep: TaskEfficiencyReport) -> list[st
             f"  - **Line Churn:** +{rep.lines_added} / -{rep.lines_deleted} "
             f"(Net: {'+' if rep.net_lines_changed >= 0 else ''}{rep.net_lines_changed}, Total Churn: {total_churn})"
         ),
-        (
-            f"  - **Inspected Lines (Estimate):** {rep.inspected_lines_count} lines read via view_file"
-        ),
+        (f"  - **Inspected Lines (Estimate):** {rep.inspected_lines_count} lines read via view_file"),
         (
             f"  - **Read-to-Write Ratio:** {rep.read_to_write_ratio:.1f}:1 "
             f"({rep.inspected_lines_count} read / {total_churn} churn)"
         ),
-        (
-            f"  - **Effort-to-Churn Ratio:** {rep.effort_to_churn_ratio:.1f} tools / 100 churn lines"
-        ),
-        (
-            f"  - **File Re-Edit Thrashing:** {rep.re_edited_files_count} files edited across >= 2 separate turns"
-        ),
-        (
-            f"  - **Failed Edits:** {rep.failed_edits_count} failed modification calls"
-        ),
+        (f"  - **Effort-to-Churn Ratio:** {rep.effort_to_churn_ratio:.1f} tools / 100 churn lines"),
+        (f"  - **File Re-Edit Thrashing:** {rep.re_edited_files_count} files edited across >= 2 separate turns"),
+        (f"  - **Failed Edits:** {rep.failed_edits_count} failed modification calls"),
         "",
     ]
     if rep.codebase_size:

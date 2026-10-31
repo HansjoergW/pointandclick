@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
-
-from tests.support.paths import REPO_ROOT
 
 from tools.task_efficiency.db import EfficiencyDatabase
 from tools.task_efficiency.models import FileInspectionStat, TaskEfficiencyReport
