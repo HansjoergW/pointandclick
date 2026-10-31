@@ -7,6 +7,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from tools.task_efficiency.dashboard import generate_dashboard_html
 from tools.task_efficiency.db import DEFAULT_DB_PATH, EfficiencyDatabase
 from tools.task_efficiency.metrics import measure_git_commit_codebase, measure_working_tree_codebase
 from tools.task_efficiency.models import TaskEfficiencyReport

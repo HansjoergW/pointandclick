@@ -296,12 +296,12 @@ def finalize_task(
     if target_zip_file.exists():
         print("📊 Analyzing task session logs for retrospective...")
         try:
-            eff_script_dir = repo_root / ".agents" / "skills" / "analyze-task-efficiency" / "scripts"
-            if str(eff_script_dir) not in sys.path:
-                sys.path.insert(0, str(eff_script_dir))
-            from log_parser import TranscriptAnalyzer
-            from retrospective_formatter import extract_existing_learnings, format_retrospective_section
-            from table_manager import TableManager
+            from tools.task_efficiency.parsers import TranscriptAnalyzer
+            from tools.task_efficiency.renderers.retrospective import (
+                extract_existing_learnings,
+                format_retrospective_section,
+            )
+            from tools.task_efficiency.table import TableManager
 
             analyzer = TranscriptAnalyzer(archive_path=target_zip_file)
             report = analyzer.analyze()

@@ -82,8 +82,10 @@ def measure_git_commit_codebase(*, repo_root: Path, commit_hash: str) -> Codebas
     """
     try:
         cmd = ["git", "ls-tree", "-r", "--name-only", commit_hash, "src/", "tests/functional/"]
-        res = subprocess.run(cmd, cwd=repo_root, capture_output=True, text=True, check=True)
-        py_files = [line.strip() for line in res.stdout.splitlines() if line.strip().endswith(".py")]
+        res = subprocess.run(
+            cmd, cwd=repo_root, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True
+        )
+        py_files = [line.strip() for line in (res.stdout or "").splitlines() if line.strip().endswith(".py")]
 
         src_files = 0
         src_lines = 0
@@ -92,9 +94,15 @@ def measure_git_commit_codebase(*, repo_root: Path, commit_hash: str) -> Codebas
 
         for f in py_files:
             show_res = subprocess.run(
-                ["git", "show", f"{commit_hash}:{f}"], cwd=repo_root, capture_output=True, text=True, check=False
+                ["git", "show", f"{commit_hash}:{f}"],
+                cwd=repo_root,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
             )
-            if show_res.returncode == 0:
+            if show_res.returncode == 0 and show_res.stdout is not None:
                 line_count = len(show_res.stdout.splitlines())
                 if f.startswith("src/"):
                     src_files += 1
