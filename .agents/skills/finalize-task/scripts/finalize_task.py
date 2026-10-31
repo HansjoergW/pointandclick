@@ -296,6 +296,9 @@ def finalize_task(
     if target_zip_file.exists():
         print("📊 Analyzing task session logs for retrospective...")
         try:
+            if str(repo_root) not in sys.path:
+                sys.path.insert(0, str(repo_root))
+
             from tools.task_efficiency.parsers import TranscriptAnalyzer
             from tools.task_efficiency.renderers.retrospective import (
                 extract_existing_learnings,

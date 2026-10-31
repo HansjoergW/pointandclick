@@ -181,12 +181,43 @@ To ensure no file exceeds 400 LOC, inspector sections, pickers, and dialogs are 
 
 ## IV. Retrospective & Efficiency Analysis
 
+### 1. Quantitative Metrics
+- **User Turns / Agent Steps:** 12 user turns / 740 agent steps
+- **Phases (Tools & Turns):** Prep: 120 tools (6 user turns) | Impl: 585 tools (6 user turns)
+- **Orientation Overhead:** Impl Orient: 13 calls (before first code edit) | Prep Orient: 120 calls
+- **Total Tool Invocations:** 705
+- **Top Tools:** `run_command`: 332 (47.1%), `edit_file`: 117 (16.6%), `manage_task`: 113 (16.0%), `read_file`: 65 (9.2%), `write_file`: 44 (6.2%)
+- **Code Churn:** +3265 / -1180 lines (Net: +2085, Total: 4445 across 43 files)
+- **Read-to-Write Ratio:** 0.70 | **AST-to-View Ratio:** 1.91 | **Targeted Inspection Ratio:** 1.91
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Inspection Hotspots (>=4 views):**
+  - `TASK-225-scene-designer-property-inspectors-asset-pickers-and-drawing-component-lifecycle.md` (9 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-225-scene-designer-property-inspectors-asset-pickers-and-drawing-component-lifecycle.md`
+  - `drawing_inspector.py` (7 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/drawing_inspector.py`
+  - `scene_tree_view.py` (5 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/hierarchy/scene_tree_view.py`
+  - `DSN-INSPECTOR.md` (4 views): `c:/ieu/projects/pointAndClick/docs/product/specs/dsn/DSN-INSPECTOR.md`
+  - `TASK-225-scene-designer-property-inspectors-asset-pickers-and-drawing-component-lifecycle.md` (4 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/planned/TASK-225-scene-designer-property-inspectors-asset-pickers-and-drawing-component-lifecycle.md`
+  - `audio_inspector.py` (4 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/environment/audio_inspector.py`
+- **Detected Friction Loops:** None detected.
+
+### 3. Detected Recurrences & Lessons Evaluated
+- 💡 Frequent file inspection (9x on 'TASK-225-scene-designer-property-inspectors-asset-pickers-and-drawing-component-lifecycle.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (7x on 'drawing_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'scene_tree_view.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'DSN-INSPECTOR.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'TASK-225-scene-designer-property-inspectors-asset-pickers-and-drawing-component-lifecycle.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'audio_inspector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (13 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (25 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (26 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (65 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
+
 ### 4. Actionable Lessons Learned for Repository
 - **LL-IMP-003: Headless Modals and Native Dialogs in PySide6 Tests**: Incremented in `docs/engineering/lessons_learned.md`. When testing modal dialogs (`AddDrawingDialog`, `ScopedAssetPicker`) in headless environments, ensure synthetic events or direct accept/reject invocations bypass native blocking event loops.
 - **Decomposed Inspector Modules (CDE-PYT-018)**: When constructing complex composite inspectors (like `DrawingInspector`), proactively decouple visual coordinate boxes (`DrawingVisualSection`) and dynamic component sections into discrete sub-widgets to comfortably remain under the 400 LOC limit.
 - **Bi-Directional Test Mirroring (CDE-TST-001)**: Unit tests must strictly mirror production module paths under `src/pacdesigner/` rather than bundling tests into cross-cutting test files.
 
----
 
 ## V. Post-Implementation & Archiving
 <!-- To be executed during finalize-task -->

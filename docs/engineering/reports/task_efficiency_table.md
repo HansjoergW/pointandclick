@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **194** (Chronologically sorted by completion date)
+Total Tasks Tracked: **195** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-10-31 | `TASK-225` | "Scene Designer Property Inspectors, ... | 1809 (18/865) | 824 (119/705) | 133 | +3346 | -1230 | +2116 | 1.0:1 | 27 | 268 (32922) | 225 (22240) | `b284f66` |
 | 2026-10-31 | `TASK-223` | modularize-task-efficiency-into-tools... | 536 (12/265) | 249 (46/203) | 72 | +1273 | -353 | +920 | 2.0:1 | 10 | 253 (30636) | 213 (21500) | `1da66a2` |
 | 2026-10-31 | `TASK-215` | Refactor Canvas Scene Projection into... | 541 (20/270) | 223 (47/176) | 63 | +1486 | -644 | +842 | 0.6:1 | 11 | 253 (30636) | 213 (21500) | `2c53457` |
 | 2026-10-30 | `TASK-222` | Adapt Efficiency Log Parser for Moder... | 751 (14/371) | 358 (177/181) | 66 | +647 | -377 | +270 | 1.4:1 | 4 | 246 (30352) | 211 (21314) | `27f085e` |
