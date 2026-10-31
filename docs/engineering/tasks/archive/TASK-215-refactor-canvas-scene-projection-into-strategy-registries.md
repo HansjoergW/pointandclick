@@ -2,7 +2,7 @@
 id: TASK-215
 title: Refactor Canvas Scene Projection into Strategy Registries
 type: task
-status: ready_to_implement
+status: COMPLETED
 task_type: REFACTORING
 description: "Refactor canvas scene projection away from procedural if/isinstance branching into extensible projection strategy registries for drawings, movements, and layer geometries using the Two-Tier Registry pattern."
 tags: [task, refactoring, designer, canvaspane, projection, registry]
@@ -11,7 +11,7 @@ tags: [task, refactoring, designer, canvaspane, projection, registry]
 # TASK-215: Refactor Canvas Scene Projection into Strategy Registries
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:**
   - Architecture: [ADR-012](../../../product/architecture/adr/ADR-012-scene-designer-canvas-3-pane-architecture.md), [ADR-014](../../../product/architecture/adr/ADR-014-canvas-projection-strategy-registries.md)
@@ -20,7 +20,8 @@ tags: [task, refactoring, designer, canvaspane, projection, registry]
   - Active Guidelines: [doc/engineering/guidelines/](../../../engineering/guidelines/) (specifically CDE-PYT-018, CDE-TST-001, CDE-TST-011)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `c64baeb9-c1aa-4ca1-9814-626a28366d06`
-  - **Implementation Conversation ID:** `None`
+  - **Preparation Logs:** [TASK-215-preparation-logs.zip](../archive/TASK-215-preparation-logs.zip)
+  - **Implementation Conversation ID:** `c64baeb9-c1aa-4ca1-9814-626a28366d06`
   - **Retrospective Conversation ID:** `None`
 
 ---
@@ -93,27 +94,79 @@ The goal of this task is to refactor the projection pipeline to follow the **Two
 ## SECTION II: HOW (Implementation Details)
 
 ### 1. Architectural Decomposition & File Plan
-All new files are placed in `src/pacdesigner/canvaspane/registries/` and mirrored under `tests/functional/unit/pacdesigner/canvaspane/registries/`.
+All new files are placed in `src/pacdesigner/canvaspane/registries/` and mirrored under `tests/functional/unit/pacdesigner/canvaspane/registries/`:
+- `src/pacdesigner/canvaspane/registries/protocols.py`
+- `src/pacdesigner/canvaspane/registries/drawing_registry.py`
+- `src/pacdesigner/canvaspane/registries/movement_registry.py`
+- `src/pacdesigner/canvaspane/registries/drawing_strategies.py`
+- `src/pacdesigner/canvaspane/registries/movement_strategies.py`
+- `src/pacdesigner/canvaspane/registries/bootstrap.py`
+- `src/pacdesigner/canvaspane/trajectories.py` (added `StationaryTrajectoryGuide` fallback)
+- `src/pacdesigner/canvaspane/projection/drawable_projection.py` (refactored to delegate to registries)
+- `src/pacdesigner/canvaspane/projection_builder.py` (refactored to remove procedural `isinstance` branching)
 
-### 2. Step-by-Step Execution Plan
-1. **Pre-flight Check:** Verify clean git working tree and test baseline.
-2. **WP1 & WP2:** Implement `registries/` module with protocols, registries, strategies, fallback handlers, and bootstrap logic.
-3. **WP3:** Refactor `drawable_projection.py` and `projection_builder.py` to route through the registries.
-4. **WP4:** Implement mirrored unit tests in `tests/functional/unit/pacdesigner/canvaspane/registries/`.
-5. **Quality Gate:** Run `--preflight` static check and full project QA gate `poetry run python run_qa.py`.
+### 2. Step-by-Step Execution Plan & Commits
+1. **WP1: Registry Infrastructure & Protocols:**
+   - Commit: `13bbfe2` - `feat(designer): implement WP1 registry infrastructure and protocols for canvas projection`
+2. **WP2: Default Projection Strategies & Bootstrap Registration:**
+   - Commit: `68c4060` - `feat(designer): implement WP2 default projection strategies and bootstrap registration`
+3. **WP3: Projection Builder & Submodules Refactoring:**
+   - Commit: `e8d7cf6` - `refactor(designer): implement WP3 delegate canvas projection to registries and polymorphic visibility`
+4. **WP4: Targeted Verification, Mirroring Tests, and Compliance Sync:**
+   - Commit: `5823d15` - `test(designer): implement WP4 unit tests for projection registries and update compliance indexes`
 
 ---
 
 ## SECTION III: QA (Quality Assurance)
 
 ### 1. Preflight Static Analysis
-- [ ] `poetry run python run_qa.py --preflight` passes (Ruff Format, Ruff Lint, Pyright).
+- [x] `poetry run python run_qa.py --preflight` passes (Ruff Format, Ruff Lint, Pyright).
 
 ### 2. Targeted Functional Verification
-- [ ] `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py`
-- [ ] `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py`
-- [ ] `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/projection/test_geometry_projection.py`
-- [ ] `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/registries/`
+- [x] `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/test_projection_builder.py` (6 passed)
+- [x] `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/projection/` (7 passed)
+- [x] `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/registries/` (9 passed)
+- [x] `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/` (72 passed)
 
 ### 3. Full Project Verification Gate
-- [ ] `poetry run python run_qa.py` passes all test suites and coverage requirements.
+- [x] poetry run python run_qa.py passes all test suites and coverage requirements.
+  - Runtime: 135.69s elapsed
+  - [PASS] Ruff Format Check (Framework)
+  - [PASS] Ruff Lint Check (Framework)
+  - [PASS] Pyright Type Check (Framework)
+  - [PASS] Pytest Functional (Framework)
+  - [PASS] Pytest Compliance (Framework)
+  - [PASS] Pytest E2E (Scene Designer)
+  - [PASS] Pytest Tools
+  - [PASS] Pytest Repository Scripts
+  - [PASS] Pytest Agent Skills
+  - [PASS] Ruff Format Check (Demo Game)
+  - [PASS] Ruff Lint Check (Demo Game)
+  - [PASS] Pyright Type Check (Demo Game)
+  - [PASS] Pytest Functional (Demo Game)
+  - [PASS] Pytest Compliance (Demo Game)
+
+### 4. Module Line Count Verification
+- `src/pacdesigner/canvaspane/projection/drawable_projection.py`: 65 LOC ($\le 400$)
+- `src/pacdesigner/canvaspane/projection_builder.py`: 188 LOC ($\le 400$)
+- `src/pacdesigner/canvaspane/registries/drawing_strategies.py`: 185 LOC ($\le 400$)
+- `src/pacdesigner/canvaspane/registries/drawing_registry.py`: 47 LOC ($\le 400$)
+- `src/pacdesigner/canvaspane/registries/movement_registry.py`: 48 LOC ($\le 400$)
+- `src/pacdesigner/canvaspane/registries/movement_strategies.py`: 48 LOC ($\le 400$)
+- `src/pacdesigner/canvaspane/registries/bootstrap.py`: 46 LOC ($\le 400$)
+- `src/pacdesigner/canvaspane/registries/protocols.py`: 35 LOC ($\le 400$)
+
+---
+
+## SECTION IV: RETROSPECTIVE & LESSONS LEARNED
+
+### 1. Architectural Achievements
+- Transitioned canvas scene projection from procedural `isinstance` branching to an open-closed Two-Tier Strategy Registry reusing `pacframework.core.registries.ComponentRegistry`.
+- Implemented robust graceful degradation: unregistered custom drawing types safely ignore visual projection while external movements fall back to `StationaryTrajectoryGuide`.
+- Decomposed monolithic drawing projection logic (`drawable_projection.py` dropped from 270 LOC to 65 LOC).
+- Replaced heavy Mermaid class diagrams in `scene_designer_canvas.md` with lightweight directed graph flowcharts, reducing markdown preview lag from 20s to <1s.
+
+### 2. Actionable Lessons Learned for Repository
+- **Two-Tier Registry Pattern for Tooling:** When building graphical editor tooling (PySide6) for a headless runtime framework (Arcade), sharing Pydantic data schemas via generic registries avoids framework pollution while maintaining type safety.
+- **Preview Optimization for Documentation:** Avoid monolithic Mermaid `classDiagram` graphs exceeding 10 classes in architecture documentation; prefer decomposing into focused standard flowcharts (`graph TD` / `graph LR`).
+- **Graceful Fallbacks for Extensibility:** Always provide default fallback strategy implementations in registries so the designer remains fully resilient against external game plugins or experimental configurations.

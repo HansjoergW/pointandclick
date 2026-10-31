@@ -73,6 +73,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`elements`](file:///src/pacdesigner/canvaspane/elements) | Concrete canvas elements for the scene designer canvas. | `BackgroundElement`, `DrawableElement`, `ForegroundElement`, `HotspotElement` |
 | [`panes`](file:///src/pacdesigner/canvaspane/panes) | Base canvas panes implementing the CanvasPane protocol. | `EditorPane`, `GamePane`, `GuidePane` |
 | [`projection`](file:///src/pacdesigner/canvaspane/projection) | Projection submodules for converting scene data models into canvas elements. | `create_drawable_element`, `create_player_element`, `project_geometry_elements` |
+| [`registries`](file:///src/pacdesigner/canvaspane/registries) | Canvas projection strategies and registries package. | `DrawingProjectorCallable`, `MovementTrajectoryProjectorCallable`, `create_projected_drawing`, `create_projected_movement_gizmo` |
 | [`commands`](file:///src/pacdesigner/commands) | Base command wrapper inheriting from PySide6 QUndoCommand. | `AddHotspotCommand`, `BaseCommand`, `DeleteVertexCommand`, `InsertVertexCommand` |
 | [`hierarchy`](file:///src/pacdesigner/hierarchy) | Hierarchy tree components for pacdesigner. | `SceneTreeModel`, `SceneTreeView`, `TreeBuilder`, `TreeNode` |
 | [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `DrawingInspector`, `HotspotInspector`, `HotspotPolygonAdapter`, `InspectorPanel` |

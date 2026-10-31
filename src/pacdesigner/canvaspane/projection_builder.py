@@ -6,15 +6,10 @@ from typing import Literal
 from PySide6.QtCore import QObject
 
 from pacdesigner.canvaspane.elements.background_element import BackgroundElement
-from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.elements.foreground_element import ForegroundElement
-from pacdesigner.canvaspane.elements.hotspot_element import HotspotElement
-from pacdesigner.canvaspane.elements.walkbox_element import WalkboxElement
-from pacdesigner.canvaspane.projection.drawable_projection import (
-    create_drawable_element,
-    create_player_element,
-)
+from pacdesigner.canvaspane.projection.drawable_projection import create_drawable_element, create_player_element
 from pacdesigner.canvaspane.projection.geometry_projection import project_geometry_elements
+from pacdesigner.canvaspane.registries.bootstrap import register_default_canvas_projectors
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
 
@@ -41,6 +36,9 @@ class SceneProjectionBuilder(QObject):
         super().__init__(parent)
         self._context: DocumentContext = context
         self._scene_model: CanvasSceneModel = scene_model
+
+        # Ensure default projection strategies are registered
+        register_default_canvas_projectors()
 
         # Connect DocumentContext signals
         self._context.scene_loaded.connect(self._rebuild_all)
@@ -132,7 +130,7 @@ class SceneProjectionBuilder(QObject):
             self._update_scenery_surface_visibility(layer_name=layer_name, visible=visible)
         elif layer_name == "walkbox":
             wb = self._scene_model.get_element(entity_id="walkbox_main")
-            if isinstance(wb, WalkboxElement):
+            if wb is not None:
                 wb.set_visible_in_guide_pane(visible=visible)
         elif layer_name == "hotspots":
             self._update_hotspots_layer_visibility(visible=visible)
@@ -142,7 +140,7 @@ class SceneProjectionBuilder(QObject):
     def _update_scenery_surface_visibility(self, *, layer_name: str, visible: bool) -> None:
         """Updates background or foreground element visibility."""
         elem = self._scene_model.get_element(entity_id=layer_name)
-        if isinstance(elem, (BackgroundElement, ForegroundElement)):
+        if elem is not None:
             elem.set_visible_in_game_pane(visible=visible)
 
     def _update_hotspots_layer_visibility(self, *, visible: bool) -> None:
@@ -151,7 +149,7 @@ class SceneProjectionBuilder(QObject):
             if not hs.id:
                 continue
             elem = self._scene_model.get_element(entity_id=f"hotspot:{hs.id}")
-            if isinstance(elem, HotspotElement):
+            if elem is not None:
                 entity_vis = self._context.get_entity_visible(entity_id=hs.id)
                 elem.set_visible_in_guide_pane(visible=visible and entity_vis)
 
@@ -161,19 +159,19 @@ class SceneProjectionBuilder(QObject):
             if not drawing.id:
                 continue
             elem = self._scene_model.get_element(entity_id=drawing.id)
-            if isinstance(elem, DrawableElement):
+            if elem is not None:
                 entity_vis = self._context.get_entity_visible(entity_id=drawing.id)
                 elem.set_visible_in_game_pane(visible=visible and entity_vis)
 
     def _on_entity_visibility_changed(self, *, entity_id: str, visible: bool) -> None:
         """Updates specific entity element visibility."""
         hs_elem = self._scene_model.get_element(entity_id=f"hotspot:{entity_id}")
-        if isinstance(hs_elem, HotspotElement):
+        if hs_elem is not None:
             layer_vis = self._context.get_layer_visible(layer="hotspots")
             hs_elem.set_visible_in_guide_pane(visible=visible and layer_vis)
 
         draw_elem = self._scene_model.get_element(entity_id=entity_id)
-        if isinstance(draw_elem, DrawableElement):
+        if draw_elem is not None:
             layer_vis = self._context.get_layer_visible(layer="drawings")
             draw_elem.set_visible_in_game_pane(visible=visible and layer_vis)
 

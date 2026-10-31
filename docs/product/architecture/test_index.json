@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-30T18:46:29.497797+00:00",
+  "generated_at": "2026-10-31T06:37:22.232913+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -17,7 +17,7 @@
     "tests/compliance/architecture/test_designer_architecture_compliance.py": {
       "summary": "Compliance tests for Standalone Scene Designer architecture guidelines (DES-ARC).",
       "category": "compliance",
-      "hash": "sha256:933fccfbbde24822d25737624462885bd8391c2c4f030281a0eb7f01b10f0c55",
+      "hash": "sha256:c86f7712b6fb846eef01af392a9e289467742326071ed3a8dc50953b321804ee",
       "compliance_rules": [
         "DES-ARC-002-C-01",
         "DES-ARC-003-C-01",
@@ -1112,6 +1112,31 @@
         "test_project_geometry_elements",
         "test_project_geometry_elements_embedded_drawing_hotspot",
         "test_project_geometry_elements_target_entity_hotspot"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_registry.py": {
+      "summary": "Tests for canvas drawing projector registry and movement trajectory registry.",
+      "category": "unit",
+      "hash": "sha256:cc69a915304e04fb168a7f60c40204bc0c8761b43b8964c8b13fa3e9ccf5e6cc",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_drawing_registry_project_animated_sprite",
+        "test_drawing_registry_project_static_image",
+        "test_drawing_registry_unregistered_graceful_fallback",
+        "test_movement_registry_none_returns_none",
+        "test_movement_registry_unregistered_graceful_fallback"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/registries/test_movement_registry.py": {
+      "summary": "Tests for canvas movement trajectory registry strategies and fallback handling.",
+      "category": "unit",
+      "hash": "sha256:49eabe936fadd8cedef822ec16d5580fa71baf43327448b053ca255704302a7e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_custom_movement_registration",
+        "test_custom_unknown_movement_trajectory_fallback",
+        "test_ellipse_movement_trajectory_projection",
+        "test_patrol_movement_trajectory_projection"
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py": {
