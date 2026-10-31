@@ -81,205 +81,48 @@ class CanvasPane(Protocol):
 
 All three panes share a single, unified data projection: the **`CanvasSceneModel`**. This model observes `DocumentContext` changes, maintains a topologically and depth-sorted list of **`CanvasElement`** representations, and tracks the current tree selection.
 
-### 3.1. Class Diagram
+### 3.1. Architecture Structure & Diagrams
 
+The canvas subsystem architecture coordinates panes, models, and elements:
+
+#### Diagram 1: Panes & Coordinator Pipeline
 ```mermaid
-classDiagram
-    direction TB
+graph TD
+    CPM["CanvasPaneManager"] -->|manages 3 planes| GP["GamePane (Passive Game World)"]
+    CPM -->|manages 3 planes| GUIP["GuidePane (Spatial Wireframes)"]
+    CPM -->|manages 3 planes| EP["EditorPane (Interactive Manipulation)"]
 
-    class CanvasPane {
-        <<Protocol>>
-        +is_active: bool
-        +set_active(active: bool) void
-        +draw(painter: QPainter) void
-        +on_mouse_press(event) bool
-        +on_mouse_move(event) bool
-        +on_mouse_release(event) bool
-    }
+    CPM -->|references| CSM["CanvasSceneModel"]
+    GP -->|reads| CSM
+    GUIP -->|reads| CSM
+    EP -->|reads & manipulates| CSM
 
-    class GamePane {
-        -model: CanvasSceneModel
-        +is_active: bool
-        +draw(painter: QPainter) void
-    }
+    CSM -->|contains| CE["CanvasElement (Protocol)"]
+```
 
-    class GuidePane {
-        -model: CanvasSceneModel
-        +is_active: bool
-        +draw(painter: QPainter) void
-    }
+#### Diagram 2: Scene Elements Hierarchy
+```mermaid
+graph TD
+    CE["CanvasElement (Protocol)"] --> BE["BackgroundElement<br/>(Full-Frame Bitmap)"]
+    CE --> FE["ForegroundElement<br/>(Parallax Bitmap)"]
+    CE --> DE["DrawableElement<br/>(Sprite / Static Image / Depth-Sorted)"]
+    CE --> WE["WalkboxElement<br/>(Polygon Floor & Edges)"]
+    CE --> HE["HotspotElement<br/>(Interactive Polygon & Walk-To)"]
+    CE --> NE["NavigationPointElement<br/>(Player Start & Entrances)"]
+```
 
-    class EditorPane {
-        -model: CanvasSceneModel
-        +is_active: bool
-        +draw(painter: QPainter) void
-        +on_mouse_press(event) bool
-        +on_mouse_move(event) bool
-        +on_mouse_release(event) bool
-    }
+#### Diagram 3: Drawable Composition & Movement Gizmos
+```mermaid
+graph LR
+    DE["DrawableElement"] -->|composes| D["Drawing (Protocol)"]
+    DE -->|composes| MG["MovementGizmo (Protocol)"]
 
-    CanvasPane <|.. GamePane
-    CanvasPane <|.. GuidePane
-    CanvasPane <|.. EditorPane
+    D --> SD["StaticDrawing"]
+    D --> AD["AnimatedDrawing"]
 
-    class CanvasPaneManager {
-        -panes: list~CanvasPane~
-        -model: CanvasSceneModel
-        +paint(painter: QPainter) void
-        +dispatch_mouse_press(event) bool
-        +dispatch_mouse_move(event) bool
-        +dispatch_mouse_release(event) bool
-    }
-
-    CanvasPaneManager o-- CanvasPane
-    CanvasPaneManager o-- CanvasSceneModel
-    GamePane --> CanvasSceneModel
-    GuidePane --> CanvasSceneModel
-    EditorPane --> CanvasSceneModel
-
-    class CanvasSceneModel {
-        -elements: list~CanvasElement~
-        -selected_id: str | None
-        +visible_elements: list~CanvasElement~
-        +selected_element: CanvasElement | None
-        +load_scene(scene_model) void
-        +set_selection(entity_id: str | None) void
-        +set_element_visibility(entity_id: str, visible: bool) void
-        -sort_z_order() void
-    }
-
-    CanvasSceneModel o-- CanvasElement
-
-    class CanvasElement {
-        <<Protocol>>
-        +id: str
-        +is_visible_in_game_pane: bool
-        +is_visible_in_guide_pane: bool
-        +is_editable: bool
-        +draw_game_pane(painter: QPainter) void
-        +draw_guide_pane(painter: QPainter) void
-        +draw_edit_pane(painter: QPainter) void
-        +on_edit_mouse_press(event) bool
-        +on_edit_mouse_move(event) bool
-        +on_edit_mouse_release(event) bool
-    }
-
-    class BackgroundElement {
-        +id: str = "background"
-        +pixmap: QPixmap
-        +draw_game_pane(painter: QPainter) void
-    }
-
-    class ForegroundElement {
-        +id: str = "foreground"
-        +pixmap: QPixmap
-        +draw_game_pane(painter: QPainter) void
-    }
-
-    class Drawing {
-        <<Protocol>>
-        +get_pixmap() QPixmap
-    }
-
-    class StaticDrawing {
-        -pixmap: QPixmap
-        +get_pixmap() QPixmap
-    }
-
-    class AnimatedDrawing {
-        -spritesheet_id: str
-        -current_frame: int
-        +get_pixmap() QPixmap
-    }
-
-    Drawing <|.. StaticDrawing
-    Drawing <|.. AnimatedDrawing
-
-    class MovementGizmo {
-        <<Protocol>>
-        +draw_guide(painter: QPainter, pivot: QPointF) void
-        +draw_edit_handles(painter: QPainter, pivot: QPointF) void
-        +on_mouse_press(event, pivot: QPointF) bool
-        +on_mouse_move(event, pivot: QPointF) bool
-        +on_mouse_release(event, pivot: QPointF) bool
-    }
-
-    class StationaryMovement {
-        +obstacle_footprint: QPolygonF | None
-        +draw_guide(painter: QPainter, pivot: QPointF) void
-        +draw_edit_handles(painter: QPainter, pivot: QPointF) void
-    }
-
-    class PatrolMovement {
-        +waypoints: list~QPointF~
-        +draw_guide(painter: QPainter, pivot: QPointF) void
-        +draw_edit_handles(painter: QPainter, pivot: QPointF) void
-        +on_mouse_press(event, pivot: QPointF) bool
-    }
-
-    class EllipseMovement {
-        +center: QPointF
-        +radius_x: float
-        +radius_y: float
-        +altitude: float
-        +draw_guide(painter: QPainter, pivot: QPointF) void
-        +draw_edit_handles(painter: QPainter, pivot: QPointF) void
-        +on_mouse_press(event, pivot: QPointF) bool
-    }
-
-    MovementGizmo <|.. StationaryMovement
-    MovementGizmo <|.. PatrolMovement
-    MovementGizmo <|.. EllipseMovement
-
-    class DrawableElement {
-        +id: str
-        +ground_y: float
-        +z_index: int
-        +pivot: QPointF
-        +drawing: Drawing
-        +movement: MovementGizmo
-        +draw_game_pane(painter: QPainter) void
-        +draw_guide_pane(painter: QPainter) void
-        +draw_edit_pane(painter: QPainter) void
-        +on_edit_mouse_press(event) bool
-        +on_edit_mouse_move(event) bool
-        +on_edit_mouse_release(event) bool
-    }
-
-    DrawableElement o-- Drawing
-    DrawableElement o-- MovementGizmo
-
-    class WalkboxElement {
-        +id: str
-        +polygon: QPolygonF
-        +draw_guide_pane(painter: QPainter) void
-        +draw_edit_pane(painter: QPainter) void
-        +on_edit_mouse_press(event) bool
-    }
-
-    class HotspotElement {
-        +id: str
-        +polygon: QPolygonF
-        +walk_to: QPointF | None
-        +draw_guide_pane(painter: QPainter) void
-        +draw_edit_pane(painter: QPainter) void
-        +on_edit_mouse_press(event) bool
-    }
-
-    class NavigationPointElement {
-        +id: str
-        +position: QPointF
-        +draw_guide_pane(painter: QPainter) void
-        +draw_edit_pane(painter: QPainter) void
-        +on_edit_mouse_press(event) bool
-    }
-
-    CanvasElement <|.. BackgroundElement
-    CanvasElement <|.. ForegroundElement
-    CanvasElement <|.. DrawableElement
-    CanvasElement <|.. WalkboxElement
-    CanvasElement <|.. HotspotElement
-    CanvasElement <|.. NavigationPointElement
+    MG --> SM["StationaryMovement"]
+    MG --> PM["PatrolMovement"]
+    MG --> EM["EllipseMovement"]
 ```
 
 ---
@@ -361,6 +204,49 @@ class CanvasElement(Protocol):
   - `PatrolMovement`: Renders directional line path with numbered waypoints; provides waypoint drag handles.
   - `EllipseMovement`: Renders ground orbital ring, elevated orbit, and altitude drift stems; provides radius and center drag handles.
   - *Extensibility:* New movement patterns integrate cleanly via `MovementGizmoRegistry` without modifying `DrawableElement`.
+
+### 3.3. Scene Projection Pipeline: Two-Tier Registry Architecture
+
+The synchronization between domain models in `DocumentContext` and canvas representations in `CanvasSceneModel` is managed by `SceneProjectionBuilder` using decoupled **Strategy Registries** based on the framework's generic `ComponentRegistry` (see [ADR-014](../adr/ADR-014-canvas-projection-strategy-registries.md)):
+
+```mermaid
+flowchart TD
+    subgraph Data_Layer ["Shared Data Models (No UI, No Arcade)"]
+        DM["DrawingBaseModel / MovementConfig<br/>(Pydantic Schema)"]
+    end
+
+    subgraph Runtime_Layer ["pacframework Runtime Engine"]
+        F_REG["ComponentRegistry[MovementController] /<br/>ComponentRegistry[BaseDrawableRenderer]"]
+        R_COMP["Runtime Controller / Sprite<br/>(Arcade 3.x logic)"]
+        F_REG -->|instantiates| R_COMP
+    end
+
+    subgraph Designer_Layer ["pacdesigner Visual Tooling"]
+        DPR["DrawingProjectorRegistry<br/>(ComponentRegistry[DrawingProjector])"]
+        MTR["MovementTrajectoryRegistry<br/>(ComponentRegistry[MovementTrajectoryProjector])"]
+        DE["DrawableElement / MovementGizmo<br/>(PySide6 / QPainter / Edit Handles)"]
+        DPR -->|instantiates| DE
+        MTR -->|instantiates| DE
+    end
+
+    DM -->|bound via type_name & config_model| F_REG
+    DM -->|bound via type_name & config_model| DPR
+    DM -->|bound via type_name & config_model| MTR
+```
+
+#### Key Architecture Principles:
+1. **Reusing `ComponentRegistry` Infrastructure:**
+   - Designer registries do not reinvent ad-hoc lookup dictionaries; they leverage `pacframework.core.registries.ComponentRegistry[TComponent, TConfig]` directly.
+   - Both runtime and designer registries use the same `type_name` string key (e.g. `"patrol"`, `"ellipse"`, `"static_image"`) and bind to the identical Pydantic `config_model`.
+2. **Strict Layer Boundary Isolation:**
+   - `pacframework` remains 100% headless and free of PySide6/Qt dependencies.
+   - `pacdesigner` imports the domain configuration models and binds its own Qt/QPainter projection strategies independently.
+3. **Graceful Fallback Degradation:**
+   - If an external custom component (e.g. from a game plugin) is registered in the engine but has no designer-specific strategy registered, the designer **gracefully degrades** instead of failing:
+     - Unknown movement types fall back to `StationaryMovementGizmo` (displaying the pivot and base position handle).
+     - Unknown drawing models fall back to `FallbackBoundingBoxDrawable` (rendering a dashed bounding box with the entity ID).
+4. **Uniform Element Protocol Enforcement:**
+   - `SceneProjectionBuilder` updates canvas elements via uniform protocol contracts (`CanvasElement`, `LayerVisibilityTarget`) rather than inspecting concrete element types.
 
 ---
 
