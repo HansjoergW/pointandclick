@@ -1,25 +1,38 @@
-"""DrawingInspector providing property controls and spinboxes for scenery drawings."""
+"""Composite drawing inspector hosting collapsible component cards with focus anchors."""
 
+from pydantic import BaseModel
 from PySide6.QtWidgets import (
     QCheckBox,
     QDoubleSpinBox,
     QFormLayout,
+    QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QSpinBox,
+    QMenu,
+    QPushButton,
+    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
 
+from pacdesigner.commands.drawing_commands import (
+    AttachEntityComponentCommand,
+    DetachEntityComponentCommand,
+)
+from pacdesigner.inspector.drawing_visual_section import DrawingVisualSection
+from pacdesigner.inspector.hotspot.embedded_hotspot_section import EmbeddedHotspotSection
+from pacdesigner.inspector.movement.ellipse_section import EllipseMovementSection
+from pacdesigner.inspector.movement.patrol_section import PatrolMovementSection
 from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
 class DrawingInspector(QWidget):
-    """Property editor form for selected scenery Drawing."""
+    """Unified composite Drawing inspector presenting all entity components as focusable cards."""
 
     def __init__(
         self,
@@ -38,182 +51,294 @@ class DrawingInspector(QWidget):
         super().__init__(parent)
         self._drawing_id: str = drawing_id
         self._context: DocumentContext = context
+        self._sections: dict[str, QWidget] = {}
 
         self._layout = QVBoxLayout(self)
-        self._form = QFormLayout()
-        self._layout.addLayout(self._form)
+        self._layout.setContentsMargins(4, 4, 4, 4)
 
-        self._setup_form_controls()
+        # Header: ID, Type
+        self._setup_identity_header()
 
-        from pacdesigner.inspector.hotspot.embedded_hotspot_section import EmbeddedHotspotSection
-
-        self._hotspot_section = EmbeddedHotspotSection(
+        # Visual section (Image/Drawbox)
+        self._visual_section = DrawingVisualSection(
             drawing_id=self._drawing_id,
             context=self._context,
             parent=self,
         )
-        self._layout.addWidget(self._hotspot_section)
+        self._sections["visual"] = self._visual_section
+        self._layout.addWidget(self._visual_section)
 
-        # Movement trajectory section container
-        self._movement_section_widget: QWidget | None = None
-        self._movement_layout = QVBoxLayout()
-        self._layout.addLayout(self._movement_layout)
+        # Backwards compatibility handles for tests
+        self._image_edit = self._visual_section._image_edit
+        self._ground_offset_spin = self._visual_section._ground_offset_spin
+        self._drawbox_group = self._visual_section._drawbox_group
+        self._x1_spin = self._visual_section._x1_spin
+        self._y1_spin = self._visual_section._y1_spin
+        self._x2_spin = self._visual_section._x2_spin
+        self._y2_spin = self._visual_section._y2_spin
+        self._aspect_lock_chk = self._visual_section._aspect_lock_chk
+
+        # Movement section
+        self._setup_movement_section()
+
+        # Embedded Hotspot section
+        self._setup_hotspot_section()
+
+        # Obstacle footprint section
+        self._setup_obstacle_section()
+
+        # Add Component toolbar
+        self._setup_add_component_bar()
 
         self._layout.addStretch()
         self.refresh()
 
-    def _setup_form_controls(self) -> None:
-        """Initialize form controls for common drawing properties."""
-        # ID display
-        self._id_label = QLabel(self._drawing_id, self)
-        self._form.addRow("Drawing ID:", self._id_label)
+    def _setup_identity_header(self) -> None:
+        """Create identity header widget."""
+        box = QGroupBox("Drawing Entity", self)
+        form = QFormLayout(box)
 
-        # Type display
-        self._type_label = QLabel("", self)
-        self._form.addRow("Type:", self._type_label)
+        self._id_label = QLineEdit(box)
+        self._id_label.setReadOnly(True)
+        form.addRow("ID:", self._id_label)
 
-        # Image resource path
-        self._image_edit = QLineEdit(self)
-        self._image_edit.setReadOnly(True)
-        self._form.addRow("Image Asset:", self._image_edit)
+        self._type_label = QLabel(box)
+        form.addRow("Type:", self._type_label)
 
-        # Ground offset spinbox
-        self._ground_offset_spin = QSpinBox(self)
-        self._ground_offset_spin.setRange(-9999, 9999)
-        self._ground_offset_spin.setToolTip("Visual Y draw offset for depth sorting and ground pivot")
-        self._form.addRow("Ground Offset:", self._ground_offset_spin)
-        self._ground_offset_spin.valueChanged.connect(lambda val: self._on_ground_offset_changed(value=val))
+        self._sections["identity"] = box
+        self._layout.addWidget(box)
 
-        # Blocks movement checkbox
-        self._blocks_movement_check = QCheckBox("Blocks Movement", self)
-        self._blocks_movement_check.setToolTip("Whether this drawing blocks character pathfinding")
-        self._form.addRow("Collision:", self._blocks_movement_check)
+    def _setup_movement_section(self) -> None:
+        """Create movement trajectory section container."""
+        self._movement_box = QGroupBox("Movement Trajectory", self)
+        self._movement_layout = QVBoxLayout(self._movement_box)
+
+        self._movement_widget_holder = QVBoxLayout()
+        self._movement_layout.addLayout(self._movement_widget_holder)
+        self._movement_subwidget: QWidget | None = None
+        self._movement_section_widget: QWidget | None = self._movement_box
+
+        remove_btn = QPushButton("Remove Movement", self._movement_box)
+        remove_btn.clicked.connect(lambda: self._on_remove_component(component_type="movement"))
+        self._movement_layout.addWidget(remove_btn)
+
+        self._sections["movement"] = self._movement_box
+        self._layout.addWidget(self._movement_box)
+
+    def _setup_hotspot_section(self) -> None:
+        """Create embedded hotspot section container."""
+        self._hotspot_box = QGroupBox("Interaction Hotspot", self)
+        layout = QVBoxLayout(self._hotspot_box)
+
+        self._hotspot_section = EmbeddedHotspotSection(
+            drawing_id=self._drawing_id,
+            context=self._context,
+            parent=self._hotspot_box,
+        )
+        layout.addWidget(self._hotspot_section)
+
+        remove_btn = QPushButton("Remove Hotspot", self._hotspot_box)
+        remove_btn.clicked.connect(lambda: self._on_remove_component(component_type="hotspot"))
+        layout.addWidget(remove_btn)
+
+        self._sections["hotspot"] = self._hotspot_box
+        self._layout.addWidget(self._hotspot_box)
+
+    def _setup_obstacle_section(self) -> None:
+        """Create obstacle blocking component card."""
+        self._obstacle_box = QGroupBox("Obstacle & Collision Footprint", self)
+        form = QFormLayout(self._obstacle_box)
+
+        self._blocks_movement_check = QCheckBox("Blocks Character Movement", self._obstacle_box)
         self._blocks_movement_check.toggled.connect(lambda chk: self._on_blocks_movement_toggled(checked=chk))
+        form.addRow("", self._blocks_movement_check)
 
-        # Obstacle depth Y
-        self._obstacle_depth_spin = QDoubleSpinBox(self)
-        self._obstacle_depth_spin.setRange(1.0, 999.0)
+        self._obstacle_depth_spin = QDoubleSpinBox(self._obstacle_box)
+        self._obstacle_depth_spin.setRange(0.0, 999.0)
         self._obstacle_depth_spin.setSingleStep(1.0)
-        self._obstacle_depth_spin.setToolTip("Vertical thickness (+/- depth / 2) of obstacle footprint")
-        self._form.addRow("Obstacle Depth Y:", self._obstacle_depth_spin)
         self._obstacle_depth_spin.valueChanged.connect(lambda val: self._on_obstacle_depth_changed(value=val))
+        form.addRow("Depth (Y):", self._obstacle_depth_spin)
 
-        # Obstacle width (optional override)
-        self._obstacle_width_spin = QDoubleSpinBox(self)
-        self._obstacle_width_spin.setRange(0.0, 9999.0)
-        self._obstacle_width_spin.setSingleStep(2.0)
+        self._obstacle_width_spin = QDoubleSpinBox(self._obstacle_box)
+        self._obstacle_width_spin.setRange(0.0, 999.0)
+        self._obstacle_width_spin.setSingleStep(1.0)
         self._obstacle_width_spin.setSpecialValueText("Auto (Drawbox Width)")
-        self._obstacle_width_spin.setToolTip("Explicit horizontal width or 0 for auto")
-        self._form.addRow("Obstacle Width:", self._obstacle_width_spin)
         self._obstacle_width_spin.valueChanged.connect(lambda val: self._on_obstacle_width_changed(value=val))
+        form.addRow("Width (X):", self._obstacle_width_spin)
 
-        # Drawbox coordinate readouts
-        drawbox_widget = QWidget(self)
-        drawbox_layout = QHBoxLayout(drawbox_widget)
-        drawbox_layout.setContentsMargins(0, 0, 0, 0)
-        self._drawbox_min_label = QLabel("BL: -", drawbox_widget)
-        self._drawbox_max_label = QLabel("TR: -", drawbox_widget)
-        drawbox_layout.addWidget(self._drawbox_min_label)
-        drawbox_layout.addWidget(self._drawbox_max_label)
-        self._form.addRow("Drawbox (Game):", drawbox_widget)
+        remove_btn = QPushButton("Remove Obstacle Component", self._obstacle_box)
+        remove_btn.clicked.connect(lambda: self._on_remove_component(component_type="obstacle"))
+        form.addRow("", remove_btn)
+
+        self._sections["obstacle"] = self._obstacle_box
+        self._layout.addWidget(self._obstacle_box)
+
+    def _setup_add_component_bar(self) -> None:
+        """Create '+ Add Component' dropdown button."""
+        bar = QHBoxLayout()
+        self._add_btn = QPushButton("+ Add Component", self)
+        menu = QMenu(self._add_btn)
+
+        self._act_add_hotspot = menu.addAction("Interaction Hotspot")
+        self._act_add_hotspot.triggered.connect(lambda: self._on_add_component(component_type="hotspot"))
+
+        self._act_add_movement = menu.addAction("Movement Trajectory")
+        self._act_add_movement.triggered.connect(lambda: self._on_add_component(component_type="movement"))
+
+        self._act_add_obstacle = menu.addAction("Obstacle Footprint")
+        self._act_add_obstacle.triggered.connect(lambda: self._on_add_component(component_type="obstacle"))
+
+        self._add_btn.setMenu(menu)
+        bar.addWidget(self._add_btn)
+        self._layout.addLayout(bar)
+
+    def focus_section(self, *, aspect_name: str) -> None:
+        """Scroll to and visually focus the target component section card.
+
+        Args:
+            aspect_name: Name of section ('visual', 'movement', 'hotspot', 'obstacle').
+        """
+        section = self._sections.get(aspect_name)
+        if not section or not section.isVisible():
+            return
+
+        parent = self.parentWidget()
+        while parent:
+            if isinstance(parent, QScrollArea):
+                parent.ensureWidgetVisible(section)
+                break
+            parent = parent.parentWidget()
 
     def refresh(self) -> None:
-        """Update form controls in-place from current drawing model, blocking signals."""
+        """Update form controls from active drawing model."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not drawing:
             return
 
-        draw_type = "static_img_object"
-        image_str = ""
-        if isinstance(drawing, (StaticImageDrawingModel, AnimatedSpriteDrawingModel, MovingImageDrawingModel)):
-            draw_type = drawing.draw_type
-            image_str = str(drawing.image)
-        self._type_label.setText(str(draw_type))
-        self._image_edit.setText(image_str)
+        self._id_label.setText(drawing.id or "")
+        dtype = type(drawing).__name__
+        if isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            dtype = drawing.draw_type
+        self._type_label.setText(str(dtype))
 
-        self._ground_offset_spin.blockSignals(True)
-        self._ground_offset_spin.setValue(int(drawing.ground_offset))
-        self._ground_offset_spin.blockSignals(False)
+        # Visual section refresh
+        is_static = isinstance(drawing, StaticImageDrawingModel)
+        img_val = "(None)"
+        if isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            img_val = drawing.image
+        db_coords = (
+            [
+                drawing.drawbox.bottom_left.x,
+                drawing.drawbox.bottom_left.y,
+                drawing.drawbox.top_right.x,
+                drawing.drawbox.top_right.y,
+            ]
+            if drawing.drawbox
+            else None
+        )
+        self._visual_section.refresh(
+            image_text=img_val,
+            is_static=is_static,
+            drawbox=db_coords,
+            ground_offset=drawing.ground_offset,
+        )
 
+        # Movement section
+        has_movement = isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)) and (
+            drawing.movement is not None
+        )
+        self._movement_box.setVisible(has_movement)
+        if has_movement:
+            self._update_movement_section(drawing=drawing)
+
+        # Hotspot section
+        has_hotspot = drawing.hotspot is not None
+        self._hotspot_box.setVisible(has_hotspot)
+        if has_hotspot:
+            self._hotspot_section.refresh()
+
+        # Obstacle section
+        has_obstacle = drawing.blocks_movement or drawing.obstacle_depth_y != 6.0 or drawing.obstacle_width is not None
+        self._obstacle_box.setVisible(has_obstacle)
         self._blocks_movement_check.blockSignals(True)
-        self._blocks_movement_check.setChecked(bool(drawing.blocks_movement))
+        self._blocks_movement_check.setChecked(drawing.blocks_movement)
         self._blocks_movement_check.blockSignals(False)
 
         self._obstacle_depth_spin.blockSignals(True)
-        self._obstacle_depth_spin.setValue(float(drawing.obstacle_depth_y))
+        self._obstacle_depth_spin.setValue(drawing.obstacle_depth_y)
         self._obstacle_depth_spin.blockSignals(False)
 
         self._obstacle_width_spin.blockSignals(True)
-        custom_w = drawing.obstacle_width
-        self._obstacle_width_spin.setValue(float(custom_w) if custom_w is not None else 0.0)
+        self._obstacle_width_spin.setValue(drawing.obstacle_width if drawing.obstacle_width is not None else 0.0)
         self._obstacle_width_spin.blockSignals(False)
 
-        drawbox = drawing.drawbox
-        if drawbox is not None:
-            self._drawbox_min_label.setText(f"BL: [{drawbox.bottom_left.x:.0f}, {drawbox.bottom_left.y:.0f}]")
-            self._drawbox_max_label.setText(f"TR: [{drawbox.top_right.x:.0f}, {drawbox.top_right.y:.0f}]")
-        else:
-            self._drawbox_min_label.setText("BL: N/A")
-            self._drawbox_max_label.setText("TR: N/A")
+        # Add Component actions
+        self._act_add_hotspot.setEnabled(drawing.hotspot is None)
+        can_move = isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel))
+        has_current_movement = can_move and drawing.movement is not None
+        self._act_add_movement.setEnabled(can_move and not has_current_movement)
+        self._act_add_obstacle.setEnabled(not has_obstacle)
 
-        self._update_movement_section(drawing=drawing)
-        self._hotspot_section.refresh()
-
-    def _update_movement_section(self, *, drawing: object) -> None:
-        """Instantiate or refresh movement trajectory sub-widget."""
-        from pacdesigner.inspector.movement.ellipse_section import EllipseMovementSection
-        from pacdesigner.inspector.movement.patrol_section import PatrolMovementSection
-        from pacdesigner.inspector.movement.registry import default_movement_inspector_registry
-
-        movement = None
-        if isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
-            movement = drawing.movement
-
-        if movement is None:
-            if self._movement_section_widget is not None:
-                self._movement_layout.removeWidget(self._movement_section_widget)
-                self._movement_section_widget.deleteLater()
-                self._movement_section_widget = None
+    def _update_movement_section(self, *, drawing: DrawingBaseModel) -> None:
+        """Update trajectory section widget."""
+        if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)) or not drawing.movement:
+            if self._movement_subwidget:
+                self._movement_subwidget.deleteLater()
+                self._movement_subwidget = None
             return
 
-        m_type = type(movement).__name__.lower().replace("movementconfig", "")
-        if self._movement_section_widget is None:
-            section = default_movement_inspector_registry.create_section(
-                movement_type=m_type,
+        from pacdesigner.inspector.movement.registry import default_movement_inspector_registry
+
+        mv_type = "stationary"
+        if isinstance(drawing.movement, dict):
+            mv_type = drawing.movement.get("type", "stationary")
+        elif isinstance(drawing.movement, BaseModel):
+            mv_type = type(drawing.movement).__name__.lower().removesuffix("movementconfig")
+
+        if not self._movement_subwidget:
+            self._movement_subwidget = default_movement_inspector_registry.create_section(
+                movement_type=mv_type,
                 drawing_id=self._drawing_id,
                 context=self._context,
-                parent=self,
+                parent=self._movement_box,
             )
-            if section is not None:
-                self._movement_section_widget = section
-                self._movement_layout.addWidget(section)
-        elif isinstance(self._movement_section_widget, (PatrolMovementSection, EllipseMovementSection)):
-            self._movement_section_widget.refresh()
+            if self._movement_subwidget:
+                self._movement_widget_holder.addWidget(self._movement_subwidget)
+        else:
+            if isinstance(self._movement_subwidget, (EllipseMovementSection, PatrolMovementSection)):
+                self._movement_subwidget.refresh()
 
-    def _on_ground_offset_changed(self, *, value: int) -> None:
-        """Handle ground offset change."""
-        self._context.update_drawing_properties(
+    def _on_add_component(self, *, component_type: str) -> None:
+        """Attach a new component to this drawing."""
+        cmd = AttachEntityComponentCommand(
+            context=self._context,
             drawing_id=self._drawing_id,
-            ground_offset=value,
+            component_type=component_type,
         )
+        self._context.push_command(command=cmd)
+        self.refresh()
+        self.focus_section(aspect_name=component_type)
+
+    def _on_remove_component(self, *, component_type: str) -> None:
+        """Detach a component from this drawing."""
+        cmd = DetachEntityComponentCommand(
+            context=self._context,
+            drawing_id=self._drawing_id,
+            component_type=component_type,
+        )
+        self._context.push_command(command=cmd)
+        self.refresh()
 
     def _on_blocks_movement_toggled(self, *, checked: bool) -> None:
-        """Handle blocks movement toggle."""
-        self._context.update_drawing_properties(
-            drawing_id=self._drawing_id,
-            blocks_movement=checked,
-        )
+        """Update blocks movement collision."""
+        self._context.update_drawing_properties(drawing_id=self._drawing_id, blocks_movement=checked)
+        self._obstacle_box.setVisible(checked)
 
     def _on_obstacle_depth_changed(self, *, value: float) -> None:
-        """Handle obstacle depth change."""
-        self._context.update_drawing_properties(
-            drawing_id=self._drawing_id,
-            obstacle_depth_y=value,
-        )
+        """Update obstacle depth."""
+        self._context.update_drawing_properties(drawing_id=self._drawing_id, obstacle_depth_y=value)
 
     def _on_obstacle_width_changed(self, *, value: float) -> None:
-        """Handle obstacle width change."""
-        self._context.update_drawing_properties(
-            drawing_id=self._drawing_id,
-            obstacle_width=value,
-        )
+        """Update obstacle width."""
+        width_val = None if value <= 0.0 else value
+        self._context.update_drawing_properties(drawing_id=self._drawing_id, obstacle_width=width_val)

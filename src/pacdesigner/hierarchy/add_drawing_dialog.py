@@ -1,0 +1,132 @@
+"""Dialog for creating and adding a new scenery drawing to the scene."""
+
+from PySide6.QtWidgets import (
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QFormLayout,
+    QHBoxLayout,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+from pacdesigner.inspector.dialogs.scoped_asset_picker import ScopedAssetPicker
+from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
+from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.scene.drawings import DrawingBaseModel
+from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+
+class AddDrawingDialog(QDialog):
+    """Dialog prompting for ID, Drawing Type, and initial asset selection."""
+
+    def __init__(
+        self,
+        *,
+        context: DocumentContext,
+        parent: QWidget | None = None,
+    ) -> None:
+        """Initialize AddDrawingDialog.
+
+        Args:
+            context: DocumentContext reference.
+            parent: Parent widget.
+        """
+        super().__init__(parent)
+        self.setWindowTitle("Add New Scenery Drawing")
+        self.resize(480, 220)
+
+        self._context: DocumentContext = context
+        self._created_drawing: DrawingBaseModel | None = None
+
+        self._layout = QVBoxLayout(self)
+        self._form = QFormLayout()
+        self._layout.addLayout(self._form)
+
+        # ID Input
+        self._id_edit = QLineEdit(self)
+        self._id_edit.setPlaceholderText("e.g. lantern_street, old_man")
+        self._form.addRow("Drawing ID:", self._id_edit)
+
+        # Type Combo
+        self._type_combo = QComboBox(self)
+        self._type_combo.addItem("Static Image (static_img_object)", "static_img_object")
+        self._type_combo.addItem("Animated Sprite (animated_sprite)", "animated_sprite")
+        self._form.addRow("Type:", self._type_combo)
+
+        # Asset selection
+        self._asset_edit = QLineEdit(self)
+        self._asset_edit.setReadOnly(True)
+        browse_btn = QPushButton("Browse Asset...", self)
+        browse_btn.clicked.connect(self._on_browse_asset)
+
+        asset_layout = QHBoxLayout()
+        asset_layout.addWidget(self._asset_edit)
+        asset_layout.addWidget(browse_btn)
+        self._form.addRow("Initial Asset:", asset_layout)
+
+        # Buttons
+        self._button_box = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
+            self,
+        )
+        self._button_box.accepted.connect(self._on_accepted)
+        self._button_box.rejected.connect(self.reject)
+        self._layout.addWidget(self._button_box)
+
+    def _on_browse_asset(self) -> None:
+        """Open scoped asset picker dialog."""
+        is_static = self._type_combo.currentData() == "static_img_object"
+        scope = "assets/objects" if is_static else "assets/sprites"
+        dlg = ScopedAssetPicker(
+            context=self._context,
+            scope_dir=scope,
+            current_asset=self._asset_edit.text() if self._asset_edit.text() else None,
+            parent=self,
+        )
+        if dlg.exec() == ScopedAssetPicker.DialogCode.Accepted:
+            selected = dlg.get_selected_asset()
+            if selected:
+                self._asset_edit.setText(selected)
+
+    def _on_accepted(self) -> None:
+        """Validate inputs and instantiate drawing model."""
+        d_id = self._id_edit.text().strip()
+        if not d_id:
+            QMessageBox.warning(self, "Validation Error", "Please provide a valid drawing ID.")
+            return
+
+        # Check uniqueness
+        if self._context.get_drawing(drawing_id=d_id):
+            QMessageBox.warning(self, "Duplicate ID", f"A drawing with ID '{d_id}' already exists.")
+            return
+
+        asset_path = self._asset_edit.text().strip() or "objects/placeholder.png"
+        d_type = self._type_combo.currentData()
+
+        if d_type == "static_img_object":
+            self._created_drawing = StaticImageDrawingModel(
+                id=d_id,
+                image=asset_path,
+                drawbox=BoundingBox(
+                    bottom_left=Point(x=100.0, y=100.0),
+                    top_right=Point(x=200.0, y=200.0),
+                ),
+            )
+        else:
+            self._created_drawing = AnimatedSpriteDrawingModel(
+                id=d_id,
+                image=asset_path,
+                movement=StationaryMovementConfig(position=Point(x=100.0, y=100.0)),
+            )
+
+        self.accept()
+
+    def get_created_drawing(self) -> DrawingBaseModel | None:
+        """Return the instantiated drawing model."""
+        return self._created_drawing

@@ -12,7 +12,7 @@ from pacdesigner.state.project_resolver import ProjectResolver
 from pacdesigner.state.scene_io import SceneIO
 from pacdesigner.state.visibility_manager import VisibilityManager
 from pacframework.core.interactions.models import HotspotModel
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.geometry import BoundingBox, Point
 from pacframework.core.scene.drawings import DrawingBaseModel
 from pacframework.core.scene.models import SceneModel
 
@@ -270,15 +270,28 @@ class DocumentContext(QObject):
         self,
         *,
         drawing_id: str,
+        image: str | None = None,
+        drawbox: BoundingBox | list[float] | None = None,
         ground_offset: int | None = None,
         blocks_movement: bool | None = None,
         obstacle_depth_y: float | None = None,
         obstacle_width: float | None = None,
     ) -> None:
         """Update configurable properties of a drawing and emit drawing_changed."""
+        box: BoundingBox | None = None
+        if isinstance(drawbox, list) and len(drawbox) == 4:
+            box = BoundingBox(
+                bottom_left=Point(x=drawbox[0], y=drawbox[1]),
+                top_right=Point(x=drawbox[2], y=drawbox[3]),
+            )
+        elif isinstance(drawbox, BoundingBox):
+            box = drawbox
+
         updated = DrawingMutator.update_drawing_properties(
             scene=self._scene,
             drawing_id=drawing_id,
+            image=image,
+            drawbox=box,
             ground_offset=ground_offset,
             blocks_movement=blocks_movement,
             obstacle_depth_y=obstacle_depth_y,

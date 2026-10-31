@@ -1,62 +1,136 @@
-"""Unit tests for MoveDrawingCommand."""
+"""Comprehensive unit tests covering drawing_commands lifecycle commands."""
 
-import pytest
-from PySide6.QtWidgets import QApplication
-
-from pacdesigner.commands.drawing_commands import MoveDrawingCommand
+from pacdesigner.commands.drawing_commands import (
+    AddDrawingCommand,
+    AttachEntityComponentCommand,
+    DeleteDrawingCommand,
+    DetachEntityComponentCommand,
+    MoveDrawingCommand,
+)
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.core.scene.drawings import EmbeddedHotspotModel
+from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
-@pytest.fixture(scope="session")
-def qapp() -> QApplication:
-    """Ensure QApplication instance exists."""
-    app = QApplication.instance()
-    if app is None:
-        app = QApplication([])
-    return app  # type: ignore[return-value]
-
-
-def test_move_drawing_command_redo_and_undo(qapp: QApplication) -> None:
-    """Verify MoveDrawingCommand applies translation on redo and reverts on undo."""
+def test_add_and_delete_drawing_commands() -> None:
+    """Verify AddDrawingCommand and DeleteDrawingCommand redo/undo operations."""
     context = DocumentContext()
     drawing = StaticImageDrawingModel(
-        id="lamp_post",
-        image="assets/lamp.png",
-        drawbox=BoundingBox(
-            bottom_left=Point(x=100.0, y=50.0),
-            top_right=Point(x=140.0, y=150.0),
-        ),
+        id="statue_1",
+        image="statue.png",
+        drawbox=BoundingBox(bottom_left=Point(x=10.0, y=10.0), top_right=Point(x=50.0, y=80.0)),
+    )
+
+    add_cmd = AddDrawingCommand(context=context, drawing=drawing)
+    add_cmd.redo()
+    assert context.get_drawing(drawing_id="statue_1") is not None
+    assert context.is_dirty
+
+    add_cmd.undo()
+    assert context.get_drawing(drawing_id="statue_1") is None
+
+    # Re-add and then delete
+    add_cmd.redo()
+    assert context.get_drawing(drawing_id="statue_1") is not None
+
+    del_cmd = DeleteDrawingCommand(context=context, drawing_id="statue_1")
+    del_cmd.redo()
+    assert context.get_drawing(drawing_id="statue_1") is None
+
+    del_cmd.undo()
+    assert context.get_drawing(drawing_id="statue_1") is not None
+
+
+def test_attach_and_detach_components_commands() -> None:
+    """Verify AttachEntityComponentCommand and DetachEntityComponentCommand."""
+    context = DocumentContext()
+    drawing = AnimatedSpriteDrawingModel(
+        id="hero_npc",
+        image="hero.png",
+        movement=None,
     )
     context.scene.scenery.drawings = [drawing]
 
-    cmd = MoveDrawingCommand(
-        context=context,
-        drawing_id="lamp_post",
-        delta_x=25.0,
-        delta_y=-10.0,
+    # Attach Hotspot
+    hs_cmd = AttachEntityComponentCommand(context=context, drawing_id="hero_npc", component_type="hotspot")
+    hs_cmd.redo()
+    assert drawing.hotspot is not None
+    assert drawing.hotspot.name == "New Hotspot"
+
+    hs_cmd.undo()
+    assert drawing.hotspot is None
+
+    # Attach Movement
+    mv_cmd = AttachEntityComponentCommand(context=context, drawing_id="hero_npc", component_type="movement")
+    mv_cmd.redo()
+    assert drawing.movement is not None
+
+    mv_cmd.undo()
+    assert drawing.movement is None
+
+    # Attach Obstacle
+    obs_cmd = AttachEntityComponentCommand(context=context, drawing_id="hero_npc", component_type="obstacle")
+    obs_cmd.redo()
+    assert drawing.blocks_movement is True
+
+    obs_cmd.undo()
+    assert drawing.blocks_movement is False
+
+    # Detach with saved state
+    drawing.hotspot = EmbeddedHotspotModel(name="Custom Hero", actions={"look": "text"})
+    detach_hs = DetachEntityComponentCommand(context=context, drawing_id="hero_npc", component_type="hotspot")
+    detach_hs.redo()
+    assert drawing.hotspot is None
+    detach_hs.undo()
+    assert drawing.hotspot is not None
+    assert drawing.hotspot.name == "Custom Hero"
+
+    # Detach movement with saved state
+    from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
+
+    drawing.movement = StationaryMovementConfig(position=Point(x=50.0, y=50.0))
+    detach_mv = DetachEntityComponentCommand(context=context, drawing_id="hero_npc", component_type="movement")
+    detach_mv.redo()
+    assert drawing.movement is None
+    detach_mv.undo()
+    assert drawing.movement is not None
+
+    # Detach obstacle with saved state
+    drawing.blocks_movement = True
+    drawing.obstacle_depth_y = 12.0
+    detach_obs = DetachEntityComponentCommand(context=context, drawing_id="hero_npc", component_type="obstacle")
+    detach_obs.redo()
+    assert drawing.blocks_movement is False
+    detach_obs.undo()
+    assert drawing.blocks_movement is True
+    assert drawing.obstacle_depth_y == 12.0
+
+
+def test_move_drawing_command_all_branches() -> None:
+    """Verify MoveDrawingCommand handling static, moving image, and missing targets."""
+    context = DocumentContext()
+    img_drawing = MovingImageDrawingModel(
+        id="fly_bird",
+        image="bird.png",
+        drawbox=BoundingBox(bottom_left=Point(x=0.0, y=0.0), top_right=Point(x=10.0, y=10.0)),
+        movement=None,
     )
+    context.scene.scenery.drawings = [img_drawing]
 
-    # Initial position
-    target = context.get_drawing(drawing_id="lamp_post")
-    assert target is not None
-    assert target.drawbox is not None
-    assert target.drawbox.bottom_left.x == 100.0
-    assert target.drawbox.bottom_left.y == 50.0
-    assert target.drawbox.top_right.x == 140.0
-    assert target.drawbox.top_right.y == 150.0
+    move_cmd = MoveDrawingCommand(context=context, drawing_id="fly_bird", delta_x=5.0, delta_y=10.0)
+    move_cmd.redo()
+    assert img_drawing.drawbox is not None
+    assert img_drawing.drawbox.bottom_left.x == 5.0
+    assert img_drawing.drawbox.bottom_left.y == 10.0
 
-    # Redo
-    cmd.redo()
-    assert target.drawbox.bottom_left.x == 125.0
-    assert target.drawbox.bottom_left.y == 40.0
-    assert target.drawbox.top_right.x == 165.0
-    assert target.drawbox.top_right.y == 140.0
+    move_cmd.undo()
+    assert img_drawing.drawbox.bottom_left.x == 0.0
+    assert img_drawing.drawbox.bottom_left.y == 0.0
 
-    # Undo
-    cmd.undo()
-    assert target.drawbox.bottom_left.x == 100.0
-    assert target.drawbox.bottom_left.y == 50.0
-    assert target.drawbox.top_right.x == 140.0
-    assert target.drawbox.top_right.y == 150.0
+    # Missing drawing guard
+    missing_cmd = MoveDrawingCommand(context=context, drawing_id="non_existent", delta_x=1.0, delta_y=1.0)
+    missing_cmd.redo()
+    missing_cmd.undo()

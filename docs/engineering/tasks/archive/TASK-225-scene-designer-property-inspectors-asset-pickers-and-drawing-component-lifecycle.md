@@ -2,7 +2,7 @@
 id: TASK-225
 title: "Scene Designer Property Inspectors, Asset Pickers, and Drawing Component Lifecycle"
 type: task
-status: ready_to_implement
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Implement specialized environment, player, and entrances inspectors, scoped visual/audio asset pickers with previews, a unified extensible drawing component inspector with focus anchors, dynamic component lifecycle, and comprehensive E2E tests."
 tags: [designer, inspector, asset_picker, audio_preview, drawings, components, entrances, perspective_scaling, e2e]
@@ -11,7 +11,7 @@ tags: [designer, inspector, asset_picker, audio_preview, drawings, components, e
 # TASK-225: Scene Designer Property Inspectors, Asset Pickers, and Drawing Component Lifecycle
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [DSN-HIERARCHY.md](../../../product/specs/dsn/DSN-HIERARCHY.md)
@@ -22,7 +22,7 @@ tags: [designer, inspector, asset_picker, audio_preview, drawings, components, e
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `139d8f29-3353-447f-a7d9-d426b20a2cc5`
   - **Elaboration Conversation ID:** `139d8f29-3353-447f-a7d9-d426b20a2cc5`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `139d8f29-3353-447f-a7d9-d426b20a2cc5`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -140,17 +140,51 @@ To ensure no file exceeds 400 LOC, inspector sections, pickers, and dialogs are 
 ---
 
 ## II. HOW (Execution & Tracking)
-<!-- To be populated during implementation -->
+
+### Architectural Decisions & Structural Changes
+1. **Scoped Asset Pickers (ScopedAssetPicker & AudioPreviewPicker)**:
+   - Implemented thumbnail cache in src/pacdesigner/inspector/dialogs/thumbnail_cache.py loading pixmaps via QImageReader scaled to 64x64.
+   - Built ScopedAssetPicker dialog restricted to subfolders under context.project_root (assets/objects, assets/backgrounds, etc.) with external file import.
+   - Built AudioPreviewPicker audition dialog wrapping QMediaPlayer and QAudioOutput with play/stop preview controls.
+2. **Environment & Multi-Channel Audio Inspectors**:
+   - Implemented EnvironmentInspector supporting background and foreground layers with scoped asset browsing.
+   - Implemented AudioInspector managing independent music (BGM) and ambience channels with synchronized volume slider/spinbox and fade-in duration.
+   - Added reversible UpdateEnvironmentPropertyCommand under src/pacdesigner/commands/scene_property_commands.py.
+3. **Player Spawn & Entrances Table Inspectors**:
+   - Implemented PlayerInspector for start point coordinate editing and optional perspective scaling configuration.
+   - Implemented EntrancesInspector with QTableWidget to view, add, modify, and delete scene transitions with SetEntranceCommand and RemoveEntranceCommand.
+4. **Drawing Component Lifecycle & Decomposed Inspector**:
+   - Implemented EntityInspectorSectionRegistry under src/pacdesigner/inspector/registry/.
+   - Extracted visual drawbox editing into src/pacdesigner/inspector/drawing_visual_section.py ensuring compliance with the <= 400 LOC limit (CDE-PYT-018).
+   - Implemented unified card-based DrawingInspector supporting focus anchors via focus_section and dynamic component attachment/detachment (AttachEntityComponentCommand, DetachEntityComponentCommand).
+5. **Tree View Context Menus & Modal Creation**:
+   - Created AddDrawingDialog supporting static images, moving images, and animated character sprites.
+   - Connected SceneTreeView context menu to add and delete drawings with atomic undo integration.
+6. **E2E Automation**:
+   - Created tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py covering all 5 steps of UC-DSN-003 using DesignerAppDriver.step(...).
 
 ---
 
 ## III. QA (Verification & Quality Gate)
-<!-- To be populated during implementation -->
+
+### Automated Test Runs & Pre-Flight Status
+- [x] `poetry run python run_qa.py` (Full QA Gate passed cleanly in 128.8s; all 14 stages green)
+- **Ruff Format**: PASSED (clean formatting across framework and demo game).
+- **Ruff Lint**: PASSED (all rule sets clean, 0 warnings/errors).
+- **Pyright Type Check**: PASSED (0 errors, 0 warnings in standard mode).
+- **Pytest Functional Tests**: PASSED (all unit and canvas suites passing).
+- **Pytest E2E Tests**: PASSED (test_inspector_lifecycle_e2e.py passing with step announcements).
+- **Pytest Compliance Suite**: PASSED (100% compliant with all architectural rules, including keyword-only calls, module sizing, and backwards-compatibility shim checks).
+- **Full QA Gate (run_qa.py)**: PASSED cleanly in 128.8s. All checks passed.
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!-- To be populated during task retro -->
+
+### 4. Actionable Lessons Learned for Repository
+- **LL-IMP-003: Headless Modals and Native Dialogs in PySide6 Tests**: Incremented in `docs/engineering/lessons_learned.md`. When testing modal dialogs (`AddDrawingDialog`, `ScopedAssetPicker`) in headless environments, ensure synthetic events or direct accept/reject invocations bypass native blocking event loops.
+- **Decomposed Inspector Modules (CDE-PYT-018)**: When constructing complex composite inspectors (like `DrawingInspector`), proactively decouple visual coordinate boxes (`DrawingVisualSection`) and dynamic component sections into discrete sub-widgets to comfortably remain under the 400 LOC limit.
+- **Bi-Directional Test Mirroring (CDE-TST-001)**: Unit tests must strictly mirror production module paths under `src/pacdesigner/` rather than bundling tests into cross-cutting test files.
 
 ---
 

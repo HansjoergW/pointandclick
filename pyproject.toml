@@ -188,7 +188,7 @@ strings = [
 ]
 io_and_paths = [
     "read_text", "write_text", "read_bytes", "write_bytes", "resolve", "exists",
-    "is_file", "is_dir", "glob", "rglob", "with_suffix", "with_name"
+    "is_file", "is_dir", "glob", "rglob", "with_suffix", "with_name", "relative_to", "copy2"
 ]
 math_and_heap = [
     "degrees", "radians", "sin", "cos", "atan2", "sqrt", "hypot", "exp", "suppress",
@@ -208,6 +208,7 @@ pyside6_qt = [
     "createIndex", "hasIndex", "blockSignals", "itemChange", "removeItem",
     "cb", "selectionChanged", "showMessage", "insertRow", "setItem", "item",
     "Signal", "start", "waitForFinished", "getOpenFileName", "getSaveFileName",
+    "ensureWidgetVisible", "fromImage", "fromLocalFile", "getText", "question",
     "getExistingDirectory", "findData", "findText", "cellWidget", "mapToScene", "itemAt",
     "createUndoAction", "createRedoAction", "push", "isValid", "selectRow",
     "drawLine", "drawEllipse", "drawRect", "drawPixmap", "united", "adjusted", "translated", "at",

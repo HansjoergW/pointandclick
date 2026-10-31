@@ -1,0 +1,162 @@
+"""EntrancesInspector table widget allowing adding, editing, and deleting scene transitions."""
+
+from typing import Literal, cast
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QComboBox,
+    QDoubleSpinBox,
+    QHBoxLayout,
+    QHeaderView,
+    QInputDialog,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
+
+from pacdesigner.commands.scene_property_commands import RemoveEntranceCommand, SetEntranceCommand
+from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.interactions.models import EntranceModel
+from pacframework.core.navigation.geometry import Point
+
+
+class EntrancesInspector(QWidget):
+    """Table editor for scene entrances transitions."""
+
+    def __init__(self, *, context: DocumentContext, parent: QWidget | None = None) -> None:
+        """Initialize EntrancesInspector.
+
+        Args:
+            context: DocumentContext reference.
+            parent: Parent widget.
+        """
+        super().__init__(parent)
+        self._context: DocumentContext = context
+
+        self._layout = QVBoxLayout(self)
+        header = QLabel("<h3>Scene Entrances</h3>", self)
+        self._layout.addWidget(header)
+
+        self._table = QTableWidget(self)
+        self._table.setColumnCount(4)
+        self._table.setHorizontalHeaderLabels(["Entrance ID", "X", "Y", "Direction"])
+        header_view = self._table.horizontalHeader()
+        if header_view:
+            header_view.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+            header_view.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+            header_view.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+            header_view.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
+
+        self._layout.addWidget(self._table)
+
+        btn_layout = QHBoxLayout()
+        add_btn = QPushButton("Add Entrance...", self)
+        add_btn.clicked.connect(self._on_add_entrance)
+        remove_btn = QPushButton("Remove Entrance", self)
+        remove_btn.clicked.connect(self._on_remove_entrance)
+
+        btn_layout.addWidget(add_btn)
+        btn_layout.addWidget(remove_btn)
+        self._layout.addLayout(btn_layout)
+
+        self.refresh()
+
+    def refresh(self) -> None:
+        """Populate entrances table from scene model."""
+        entrances = self._context.scene.player.entrances or {}
+        self._table.blockSignals(True)
+        self._table.setRowCount(len(entrances))
+
+        for row, (ent_id, ent_model) in enumerate(sorted(entrances.items())):
+            id_item = QTableWidgetItem(ent_id)
+            id_item.setFlags(id_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+            self._table.setItem(row, 0, id_item)
+
+            # X Coordinate Spinbox
+            x_spin = QDoubleSpinBox(self._table)
+            x_spin.setRange(-10000.0, 10000.0)
+            x_spin.setValue(ent_model.position.x)
+            x_spin.editingFinished.connect(lambda r=row: self._on_row_edited(row_idx=r))
+            self._table.setCellWidget(row, 1, x_spin)
+
+            # Y Coordinate Spinbox
+            y_spin = QDoubleSpinBox(self._table)
+            y_spin.setRange(-10000.0, 10000.0)
+            y_spin.setValue(ent_model.position.y)
+            y_spin.editingFinished.connect(lambda r=row: self._on_row_edited(row_idx=r))
+            self._table.setCellWidget(row, 2, y_spin)
+
+            # Direction Combobox
+            dir_combo = QComboBox(self._table)
+            dir_combo.addItems(["", "left", "right", "up", "down"])
+            if ent_model.direction:
+                dir_combo.setCurrentText(ent_model.direction)
+            dir_combo.currentTextChanged.connect(lambda _, r=row: self._on_row_edited(row_idx=r))
+            self._table.setCellWidget(row, 3, dir_combo)
+
+        self._table.blockSignals(False)
+
+    def _on_row_edited(self, *, row_idx: int) -> None:
+        """Update entrance model when cell widget values change."""
+        id_item = self._table.item(row_idx, 0)
+        if not id_item:
+            return
+        ent_id = id_item.text()
+
+        x_widget = self._table.cellWidget(row_idx, 1)
+        y_widget = self._table.cellWidget(row_idx, 2)
+        dir_widget = self._table.cellWidget(row_idx, 3)
+
+        if not isinstance(x_widget, QDoubleSpinBox) or not isinstance(y_widget, QDoubleSpinBox):
+            return
+
+        direction_val = dir_widget.currentText() if isinstance(dir_widget, QComboBox) else None
+        direction_type = (
+            cast(Literal["left", "right", "up", "down"], direction_val)
+            if direction_val in {"left", "right", "up", "down"}
+            else None
+        )
+
+        new_ent = EntranceModel(
+            position=Point(x=x_widget.value(), y=y_widget.value()),
+            direction=direction_type,
+        )
+
+        cmd = SetEntranceCommand(context=self._context, entrance_id=ent_id, entrance=new_ent)
+        self._context.push_command(command=cmd)
+
+    def _on_add_entrance(self) -> None:
+        """Prompt for entrance ID and instantiate new entrance."""
+        ent_id, ok = QInputDialog.getText(self, "Add Scene Entrance", "Entrance ID (e.g. 'from_hallway'):")
+        if not ok or not ent_id.strip():
+            return
+
+        ent_id = ent_id.strip()
+        entrances = self._context.scene.player.entrances or {}
+        if ent_id in entrances:
+            QMessageBox.warning(self, "Duplicate ID", f"An entrance with ID '{ent_id}' already exists.")
+            return
+
+        default_ent = EntranceModel(position=Point(x=100.0, y=100.0), direction="right")
+        cmd = SetEntranceCommand(context=self._context, entrance_id=ent_id, entrance=default_ent)
+        self._context.push_command(command=cmd)
+        self.refresh()
+
+    def _on_remove_entrance(self) -> None:
+        """Remove selected entrance from scene."""
+        current_row = self._table.currentRow()
+        if current_row < 0:
+            return
+
+        id_item = self._table.item(current_row, 0)
+        if not id_item:
+            return
+        ent_id = id_item.text()
+
+        cmd = RemoveEntranceCommand(context=self._context, entrance_id=ent_id)
+        self._context.push_command(command=cmd)
+        self.refresh()

@@ -1,8 +1,11 @@
 """Mutators for updating drawing attributes and embedded hotspots."""
 
 from pacdesigner.state.scene_io import SceneIO
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.geometry import BoundingBox, Point
 from pacframework.core.scene.models import SceneModel
+from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
+from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
 class DrawingMutator:
@@ -14,6 +17,8 @@ class DrawingMutator:
         *,
         scene: SceneModel,
         drawing_id: str,
+        image: str | None = None,
+        drawbox: BoundingBox | None = None,
         ground_offset: int | None = None,
         blocks_movement: bool | None = None,
         obstacle_depth_y: float | None = None,
@@ -24,6 +29,8 @@ class DrawingMutator:
         Args:
             scene: Target SceneModel.
             drawing_id: Target drawing identifier.
+            image: Optional relative asset image path.
+            drawbox: Optional BoundingBox bounds.
             ground_offset: Optional ground offset in pixels.
             blocks_movement: Optional blocking pathfinding flag.
             obstacle_depth_y: Optional vertical obstacle thickness.
@@ -35,6 +42,12 @@ class DrawingMutator:
         drawing = SceneIO.find_drawing(scene=scene, drawing_id=drawing_id)
         if drawing is None:
             return False
+        if image is not None and isinstance(
+            drawing, (StaticImageDrawingModel, MovingImageDrawingModel, AnimatedSpriteDrawingModel)
+        ):
+            drawing.image = image
+        if drawbox is not None:
+            drawing.drawbox = drawbox
         if ground_offset is not None:
             drawing.ground_offset = ground_offset
         if blocks_movement is not None:

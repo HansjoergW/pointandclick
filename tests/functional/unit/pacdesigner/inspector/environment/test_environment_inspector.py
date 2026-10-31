@@ -1,0 +1,21 @@
+"""Unit tests for EnvironmentInspector."""
+
+from pathlib import Path
+
+from PySide6.QtWidgets import QApplication
+
+from pacdesigner.inspector.environment.environment_inspector import EnvironmentInspector
+from pacdesigner.state.document_context import DocumentContext
+
+
+def test_environment_inspector_refresh(tmp_path: Path, qapp: QApplication) -> None:
+    """Test EnvironmentInspector initializes and reflects scene changes."""
+    context = DocumentContext()
+    context.set_project_root(project_root=tmp_path)
+    context.scene.scenery.background_image = "assets/backgrounds/test.png"
+
+    inspector = EnvironmentInspector(context=context, target_layer="background")
+    assert inspector._path_edit.text() == "assets/backgrounds/test.png"
+
+    fg_inspector = EnvironmentInspector(context=context, target_layer="foreground")
+    assert fg_inspector._path_edit.text() == "(None)"

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-31T06:32:09.612150+00:00",
+  "generated_at": "2026-10-31T18:48:07.369102+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -2086,10 +2086,14 @@
       ]
     },
     "src/pacdesigner/commands/drawing_commands.py": {
-      "summary": "Reversible commands for scene drawing manipulations.",
+      "summary": "Reversible commands for scene drawing manipulations and dynamic component lifecycle.",
       "layer": "designer.commands",
-      "hash": "sha256:2b3f0cb460f0f596e4c20a9becad24b9682ddb12970ea23fc21e9aabc8ea8f74",
+      "hash": "sha256:71157d13a4d10c079856e917bdba59737bb40bcdd6fda73dfa5d54698d118090",
       "symbols": [
+        "AddDrawingCommand",
+        "AttachEntityComponentCommand",
+        "DeleteDrawingCommand",
+        "DetachEntityComponentCommand",
         "MoveDrawingCommand"
       ]
     },
@@ -2113,6 +2117,17 @@
         "TranslateTrajectoryCommand"
       ]
     },
+    "src/pacdesigner/commands/scene_property_commands.py": {
+      "summary": "Commands for mutating scene-level environment, audio, player, and entrances properties.",
+      "layer": "designer.commands",
+      "hash": "sha256:418ed5e73febdd83d5949fc5813571bea7de8b14acce05bc6a9d18d4247d3709",
+      "symbols": [
+        "RemoveEntranceCommand",
+        "SetEntranceCommand",
+        "UpdateEnvironmentPropertyCommand",
+        "UpdatePlayerPropertyCommand"
+      ]
+    },
     "src/pacdesigner/commands/vertex_commands.py": {
       "summary": "Reversible commands for walkbox and hotspot vertex and polygon manipulations.",
       "layer": "designer.commands",
@@ -2133,6 +2148,14 @@
       "hash": "sha256:ec42fc282732922f830b2b077d13ecce6c94fd4dc82994ca43aaee77f226d5a0",
       "symbols": []
     },
+    "src/pacdesigner/hierarchy/add_drawing_dialog.py": {
+      "summary": "Dialog for creating and adding a new scenery drawing to the scene.",
+      "layer": "designer.hierarchy",
+      "hash": "sha256:2697cbbed70ebcdb27fc3213571d398937b887b8ffa7d7dd12ea31c144fdd781",
+      "symbols": [
+        "AddDrawingDialog"
+      ]
+    },
     "src/pacdesigner/hierarchy/scene_tree_model.py": {
       "summary": "SceneTreeModel representing scene structure in a hierarchical QAbstractItemModel.",
       "layer": "designer.hierarchy",
@@ -2144,7 +2167,7 @@
     "src/pacdesigner/hierarchy/scene_tree_view.py": {
       "summary": "Tree view displaying scene component hierarchy with dual-column visibility toggles and selection sync.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:bff7576df01a051f6ba2fd378a012fa2a4586b9c5bdec164f0e50c2ebc59ccfb",
+      "hash": "sha256:33ea76d9ccda5308b93b25a45b69b793ba14098e2a58764e42f34af1b61d36ca",
       "symbols": [
         "SceneTreeView"
       ]
@@ -2179,12 +2202,79 @@
       "hash": "sha256:f2aaddd17629b122f6441e5158db7d65761278eeccbdc21157c63661f01e269c",
       "symbols": []
     },
-    "src/pacdesigner/inspector/drawing_inspector.py": {
-      "summary": "DrawingInspector providing property controls and spinboxes for scenery drawings.",
+    "src/pacdesigner/inspector/dialogs/__init__.py": {
+      "summary": "Package exports for scoped asset picker dialogs.",
       "layer": "designer.inspector",
-      "hash": "sha256:9e3284fcf5f49ec0c0f28ec9258cd510490a016f9805e04649fb2f8479930c56",
+      "hash": "sha256:75bedd6b750b62c6491470268762dde3d71822a4cb7073598a64f4ee910ebd85",
+      "symbols": [
+        "AudioPreviewPicker",
+        "ScopedAssetPicker",
+        "ThumbnailCache"
+      ]
+    },
+    "src/pacdesigner/inspector/dialogs/audio_preview_picker.py": {
+      "summary": "Scoped audio picker dialog with play/stop pre-play preview auditioning.",
+      "layer": "designer.inspector",
+      "hash": "sha256:cf24ebecbbb7fb6b11be4244c3ce8fccf2e09aacbcfb23b93367025be577d260",
+      "symbols": [
+        "AudioPreviewPicker"
+      ]
+    },
+    "src/pacdesigner/inspector/dialogs/scoped_asset_picker.py": {
+      "summary": "Scoped visual asset picker dialog for selecting project images with preview.",
+      "layer": "designer.inspector",
+      "hash": "sha256:e4f9ad4ac393e09684702c2d446ddfdc5bd1fca3c63910814f61bd1b49eaf819",
+      "symbols": [
+        "ScopedAssetPicker"
+      ]
+    },
+    "src/pacdesigner/inspector/dialogs/thumbnail_cache.py": {
+      "summary": "Thumbnail cache and asset resolution utilities for scoped asset pickers.",
+      "layer": "designer.inspector",
+      "hash": "sha256:8b32c4a365d0adbaf9b782f8fb5985a28d9cfb47854437757eb05bb7fd82e636",
+      "symbols": [
+        "ThumbnailCache"
+      ]
+    },
+    "src/pacdesigner/inspector/drawing_inspector.py": {
+      "summary": "Composite drawing inspector hosting collapsible component cards with focus anchors.",
+      "layer": "designer.inspector",
+      "hash": "sha256:a2276e458fc22d831c7d0437c625efd12f62842d684cc21b19f7d9909bb1f476",
       "symbols": [
         "DrawingInspector"
+      ]
+    },
+    "src/pacdesigner/inspector/drawing_visual_section.py": {
+      "summary": "Visual component card for drawing inspector.",
+      "layer": "designer.inspector",
+      "hash": "sha256:822a59b2f225e3806e43211920e6b6d71f19044a327d0676e3acac807f64aa8a",
+      "symbols": [
+        "DrawingVisualSection"
+      ]
+    },
+    "src/pacdesigner/inspector/environment/__init__.py": {
+      "summary": "Package exports for environment property inspectors.",
+      "layer": "designer.inspector",
+      "hash": "sha256:fea2389ffcbd748f5bd2a491fa7f66e325619bd9d0700fc596612f483cd672ae",
+      "symbols": [
+        "AudioInspector",
+        "EnvironmentInspector"
+      ]
+    },
+    "src/pacdesigner/inspector/environment/audio_inspector.py": {
+      "summary": "AudioInspector configuring background music and ambience audio channels.",
+      "layer": "designer.inspector",
+      "hash": "sha256:4f2458555adeb53e66c5b87490b7373796e6876de70762f764de4fae0ea2e49a",
+      "symbols": [
+        "AudioInspector"
+      ]
+    },
+    "src/pacdesigner/inspector/environment/environment_inspector.py": {
+      "summary": "EnvironmentInspector editing background and foreground image layers.",
+      "layer": "designer.inspector",
+      "hash": "sha256:9e21251eeaac1e7146eb3498d3aefc50b0e13f585eb4c3483dd7c45412d65db4",
+      "symbols": [
+        "EnvironmentInspector"
       ]
     },
     "src/pacdesigner/inspector/hotspot/embedded_hotspot_section.py": {
@@ -2206,7 +2296,7 @@
     "src/pacdesigner/inspector/inspector_panel.py": {
       "summary": "InspectorPanel hosting dynamic property forms based on active selection.",
       "layer": "designer.inspector",
-      "hash": "sha256:009c32b5abdc467a137b33d92e3ecb3937a891889eed29bbb2a7f54ecc1c218e",
+      "hash": "sha256:2ea59172409d0d40132bc8584f4bfca48c8e1a73a1fb60f8d7e05cb46a81670c",
       "symbols": [
         "InspectorPanel"
       ]
@@ -2247,6 +2337,31 @@
         "MovementSectionWidgetProtocol"
       ]
     },
+    "src/pacdesigner/inspector/player/__init__.py": {
+      "summary": "Package exports for player and entrances property inspectors.",
+      "layer": "designer.inspector",
+      "hash": "sha256:873efbf6ffa5be050a851d43b30b91d28e43244e7d67c7d2de95e45454648a63",
+      "symbols": [
+        "EntrancesInspector",
+        "PlayerInspector"
+      ]
+    },
+    "src/pacdesigner/inspector/player/entrances_inspector.py": {
+      "summary": "EntrancesInspector table widget allowing adding, editing, and deleting scene transitions.",
+      "layer": "designer.inspector",
+      "hash": "sha256:e333ef9d002f8d3762b43edac57bc849a7d640d5361ba0c485883341673e223d",
+      "symbols": [
+        "EntrancesInspector"
+      ]
+    },
+    "src/pacdesigner/inspector/player/player_inspector.py": {
+      "summary": "PlayerInspector configuring player start position, state, and perspective scaling.",
+      "layer": "designer.inspector",
+      "hash": "sha256:8f278de0cbacb268a2e128e95ff21d02855d91150babe52e4683e9a0284b4b60",
+      "symbols": [
+        "PlayerInspector"
+      ]
+    },
     "src/pacdesigner/inspector/polygon_adapters.py": {
       "summary": "Adapters for adapting DocumentContext scene entities to PolygonAdapterProtocol.",
       "layer": "designer.inspector",
@@ -2263,6 +2378,26 @@
       "hash": "sha256:2db4f3d354dcd5b2f46758783e6b61d29add8ea16f001bc92b9a4db5e41387f0",
       "symbols": [
         "PolygonDetailWidget"
+      ]
+    },
+    "src/pacdesigner/inspector/registry/__init__.py": {
+      "summary": "Package exports for inspector registries.",
+      "layer": "designer.inspector",
+      "hash": "sha256:f4ebad843d7a5e11670066195484fe879c5b4f123c19993088920813fca8ea19",
+      "symbols": [
+        "EntityComponentInspectorProtocol",
+        "EntityInspectorSectionRegistry",
+        "EntitySectionFactoryProtocol"
+      ]
+    },
+    "src/pacdesigner/inspector/registry/entity_section_registry.py": {
+      "summary": "Protocol and section registry for extensible entity inspector cards.",
+      "layer": "designer.inspector",
+      "hash": "sha256:291067c35195f786e22a3680d6c012df77a8ab91260ac7ec0bd7bf3cf63a9fbf",
+      "symbols": [
+        "EntityComponentInspectorProtocol",
+        "EntityInspectorSectionRegistry",
+        "EntitySectionFactoryProtocol"
       ]
     },
     "src/pacdesigner/inspector/walkbox_inspector.py": {
@@ -2337,7 +2472,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:47f9df99437b5606f66a0df882be2ef903bca020db18f63767e559417a151d10",
+      "hash": "sha256:61d9375f6f8c39fc38d70880195baec4978bd6fda187faf48f195b9466083454",
       "symbols": [
         "DocumentContext"
       ]
@@ -2345,7 +2480,7 @@
     "src/pacdesigner/state/drawing_mutator.py": {
       "summary": "Mutators for updating drawing attributes and embedded hotspots.",
       "layer": "designer.state",
-      "hash": "sha256:f22c3a79695a6805d3bade689b6e35e42e723d2f287a905f8b325bd019873bee",
+      "hash": "sha256:2b8cfcb616b0e1a46ad96bf9d084a471fd5ea8e0ea434844f3bfcd7f0a981ce4",
       "symbols": [
         "DrawingMutator"
       ]
