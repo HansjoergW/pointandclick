@@ -52,3 +52,19 @@ def test_scoped_asset_picker_lists_and_selects(tmp_path: Path, qapp: QApplicatio
         current_asset="assets/backgrounds/bg2.png",
     )
     assert picker.get_selected_asset() == "assets/backgrounds/bg2.png"
+
+
+def test_scoped_asset_picker_import_action(tmp_path: Path, qapp: QApplication) -> None:
+    """Verify ScopedAssetPicker external import."""
+    from unittest.mock import patch
+
+    context = DocumentContext()
+    context.set_project_root(project_root=tmp_path)
+    scope = tmp_path / "assets" / "objects"
+    scope.mkdir(parents=True, exist_ok=True)
+    picker = ScopedAssetPicker(context=context, scope_dir="assets/objects")
+    outside_file = tmp_path / "outside.png"
+    outside_file.write_bytes(b"fake_image_bytes")
+    with patch("PySide6.QtWidgets.QFileDialog.getOpenFileName", return_value=(str(outside_file), "Images (*.png)")):
+        picker._on_import_clicked()
+        assert (scope / "outside.png").exists()

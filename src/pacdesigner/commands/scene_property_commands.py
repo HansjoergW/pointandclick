@@ -46,12 +46,12 @@ class UpdateEnvironmentPropertyCommand(BaseCommand):
 
     @override
     def redo(self) -> None:
-        """Apply environment changes."""
+        """Apply modified environment properties to scenery and audio model."""
         self._apply(bg=self._new_bg, fg=self._new_fg, audio=self._new_audio)
 
     @override
     def undo(self) -> None:
-        """Revert environment changes."""
+        """Revert scenery and audio properties back to previous snapshot state."""
         self._apply_undo(bg=self._old_bg, fg=self._old_fg, audio=self._old_audio)
 
     def _apply(self, *, bg: str | None, fg: str | None, audio: SceneAudioConfig | None) -> None:
@@ -171,7 +171,7 @@ class SetEntranceCommand(BaseCommand):
 
     @override
     def undo(self) -> None:
-        """Revert entrance change."""
+        """Revert entrance changes by restoring previous entrance configuration or deleting it."""
         if self._context.scene.player.entrances is None:
             return
         if self._old_entrance is not None:
@@ -207,7 +207,7 @@ class RemoveEntranceCommand(BaseCommand):
 
     @override
     def redo(self) -> None:
-        """Remove entrance."""
+        """Remove specified entrance identifier from scene player entrances map."""
         if self._context.scene.player.entrances is not None:
             self._context.scene.player.entrances.pop(self._entrance_id, None)
             self._context._set_dirty(is_dirty=True)
@@ -215,7 +215,7 @@ class RemoveEntranceCommand(BaseCommand):
 
     @override
     def undo(self) -> None:
-        """Restore entrance."""
+        """Restore previously removed entrance definition to scene player entrances map."""
         if self._saved_entrance is not None:
             if self._context.scene.player.entrances is None:
                 self._context.scene.player.entrances = {}

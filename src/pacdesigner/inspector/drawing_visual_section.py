@@ -1,0 +1,195 @@
+"""Visual component card for drawing inspector."""
+
+from pathlib import Path
+
+from PySide6.QtGui import QImageReader
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QDoubleSpinBox,
+    QFormLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLineEdit,
+    QPushButton,
+    QWidget,
+)
+
+from pacdesigner.inspector.dialogs.scoped_asset_picker import ScopedAssetPicker
+from pacdesigner.state.document_context import DocumentContext
+from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+
+class DrawingVisualSection(QGroupBox):
+    """Visual properties and drawbox sub-section of DrawingInspector."""
+
+    def __init__(
+        self,
+        *,
+        drawing_id: str,
+        context: DocumentContext,
+        parent: QWidget | None = None,
+    ) -> None:
+        """Initialize visual section widget.
+
+        Args:
+            drawing_id: Target drawing identifier.
+            context: Document context.
+            parent: Optional parent widget.
+        """
+        super().__init__("Visual Asset & Geometry", parent)
+        self._drawing_id: str = drawing_id
+        self._context: DocumentContext = context
+
+        form = QFormLayout(self)
+
+        # Asset path
+        self._image_edit = QLineEdit(self)
+        self._image_edit.setReadOnly(True)
+        browse_btn = QPushButton("Browse...", self)
+        browse_btn.clicked.connect(self._on_browse_asset)
+        img_row = QHBoxLayout()
+        img_row.addWidget(self._image_edit)
+        img_row.addWidget(browse_btn)
+        form.addRow("Asset File:", img_row)
+
+        # Drawbox sub-group
+        self._drawbox_group = QGroupBox("Drawbox Coordinates", self)
+        db_form = QFormLayout(self._drawbox_group)
+
+        self._x1_spin = QDoubleSpinBox(self._drawbox_group)
+        self._x1_spin.setRange(-9999.0, 9999.0)
+        self._x1_spin.valueChanged.connect(lambda _: self._on_drawbox_x_changed())
+        self._y1_spin = QDoubleSpinBox(self._drawbox_group)
+        self._y1_spin.setRange(-9999.0, 9999.0)
+        self._y1_spin.valueChanged.connect(lambda _: self._on_drawbox_y_changed())
+        db_form.addRow("Bottom-Left (X1, Y1):", self._make_pair_row(w1=self._x1_spin, w2=self._y1_spin))
+
+        self._x2_spin = QDoubleSpinBox(self._drawbox_group)
+        self._x2_spin.setRange(-9999.0, 9999.0)
+        self._x2_spin.valueChanged.connect(lambda _: self._on_drawbox_x_changed())
+        self._y2_spin = QDoubleSpinBox(self._drawbox_group)
+        self._y2_spin.setRange(-9999.0, 9999.0)
+        self._y2_spin.valueChanged.connect(lambda _: self._on_drawbox_y_changed())
+        db_form.addRow("Top-Right (X2, Y2):", self._make_pair_row(w1=self._x2_spin, w2=self._y2_spin))
+
+        self._aspect_lock_chk = QCheckBox("Lock aspect ratio", self._drawbox_group)
+        db_form.addRow("", self._aspect_lock_chk)
+        form.addRow(self._drawbox_group)
+
+        # Ground offset
+        self._ground_offset_spin = QDoubleSpinBox(self)
+        self._ground_offset_spin.setRange(-9999.0, 9999.0)
+        self._ground_offset_spin.setSingleStep(1.0)
+        self._ground_offset_spin.setToolTip("Vertical visual offset for ground alignment and depth sorting")
+        self._ground_offset_spin.valueChanged.connect(lambda val: self._on_ground_offset_changed(value=val))
+        form.addRow("Ground Offset:", self._ground_offset_spin)
+
+    @staticmethod
+    def _make_pair_row(*, w1: QWidget, w2: QWidget) -> QHBoxLayout:
+        row = QHBoxLayout()
+        row.addWidget(w1)
+        row.addWidget(w2)
+        return row
+
+    def refresh(self, *, image_text: str, is_static: bool, drawbox: list[float] | None, ground_offset: int) -> None:
+        """Update fields from drawing model."""
+        self._image_edit.setText(image_text)
+        self._drawbox_group.setVisible(is_static)
+        if is_static and drawbox is not None and len(drawbox) == 4:
+            self._x1_spin.blockSignals(True)
+            self._x1_spin.setValue(drawbox[0])
+            self._x1_spin.blockSignals(False)
+
+            self._x2_spin.blockSignals(True)
+            self._x2_spin.setValue(drawbox[2])
+            self._x2_spin.blockSignals(False)
+
+            self._y1_spin.blockSignals(True)
+            self._y1_spin.setValue(drawbox[1])
+            self._y1_spin.blockSignals(False)
+
+            self._y2_spin.blockSignals(True)
+            self._y2_spin.setValue(drawbox[3])
+            self._y2_spin.blockSignals(False)
+
+        self._ground_offset_spin.blockSignals(True)
+        self._ground_offset_spin.setValue(float(ground_offset))
+        self._ground_offset_spin.blockSignals(False)
+
+    def _on_browse_asset(self) -> None:
+        """Open scoped asset picker for drawing image."""
+        dlg = ScopedAssetPicker(
+            context=self._context,
+            scope_dir="assets/objects",
+            current_asset=self._image_edit.text() if self._image_edit.text() != "(None)" else None,
+            parent=self,
+        )
+        if dlg.exec() == ScopedAssetPicker.DialogCode.Accepted:
+            selected = dlg.get_selected_asset()
+            if selected:
+                self._context.update_drawing_properties(
+                    drawing_id=self._drawing_id,
+                    image=selected,
+                )
+                drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+                if drawing and isinstance(drawing, StaticImageDrawingModel):
+                    self.refresh(
+                        image_text=selected,
+                        is_static=True,
+                        drawbox=[
+                            drawing.drawbox.bottom_left.x,
+                            drawing.drawbox.bottom_left.y,
+                            drawing.drawbox.top_right.x,
+                            drawing.drawbox.top_right.y,
+                        ]
+                        if drawing.drawbox
+                        else None,
+                        ground_offset=drawing.ground_offset,
+                    )
+
+    def _on_drawbox_x_changed(self) -> None:
+        """Recalculate Y bounds if aspect is locked."""
+        x1, x2 = self._x1_spin.value(), self._x2_spin.value()
+        w = abs(x2 - x1)
+        if self._aspect_lock_chk.isChecked():
+            aspect = self._get_native_aspect()
+            h = w / aspect if aspect > 0.0 else w
+            y1 = self._y1_spin.value()
+            self._y2_spin.setValue(y1 + h)
+
+        self._commit_drawbox()
+
+    def _on_drawbox_y_changed(self) -> None:
+        """Recalculate X bounds if aspect is locked."""
+        y1, y2 = self._y1_spin.value(), self._y2_spin.value()
+        h = abs(y2 - y1)
+        if self._aspect_lock_chk.isChecked():
+            aspect = self._get_native_aspect()
+            w = h * aspect if aspect > 0.0 else h
+            x1 = self._x1_spin.value()
+            self._x2_spin.setValue(x1 + w)
+
+        self._commit_drawbox()
+
+    def _get_native_aspect(self) -> float:
+        """Read native aspect ratio (width / height) from image file."""
+        asset_path = self._image_edit.text()
+        if not asset_path or asset_path == "(None)":
+            return 1.0
+
+        root = self._context.project_root or Path.cwd()
+        abs_p = root / asset_path
+        reader = QImageReader(str(abs_p))
+        sz = reader.size()
+        if sz.isValid() and sz.height() > 0:
+            return sz.width() / sz.height()
+        return 1.0
+
+    def _commit_drawbox(self) -> None:
+        """Commit drawbox coordinates to drawing model."""
+        new_box = [self._x1_spin.value(), self._y1_spin.value(), self._x2_spin.value(), self._y2_spin.value()]
+        self._context.update_drawing_properties(drawing_id=self._drawing_id, drawbox=new_box)
+
+    def _on_ground_offset_changed(self, *, value: float) -> None:
+        """Update ground offset."""
+        self._context.update_drawing_properties(drawing_id=self._drawing_id, ground_offset=int(value))

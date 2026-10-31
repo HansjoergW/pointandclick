@@ -33,6 +33,12 @@ class AudioInspector(QWidget):
         super().__init__(parent)
         self._context: DocumentContext = context
 
+        self._path_edits: dict[str, QLineEdit] = {}
+        self._sliders: dict[str, QSlider] = {}
+        self._spins: dict[str, QDoubleSpinBox] = {}
+        self._loops: dict[str, QCheckBox] = {}
+        self._fades: dict[str, QDoubleSpinBox] = {}
+
         self._layout = QVBoxLayout(self)
         self._music_group = self._create_channel_group(title="Background Music (BGM)", channel="music")
         self._ambience_group = self._create_channel_group(title="Ambience", channel="ambience")
@@ -40,6 +46,18 @@ class AudioInspector(QWidget):
         self._layout.addWidget(self._music_group)
         self._layout.addWidget(self._ambience_group)
         self._layout.addStretch()
+
+        # Attribute aliases for tests
+        self._music_path_edit = self._path_edits["music"]
+        self._ambience_path_edit = self._path_edits["ambience"]
+        self._music_spin = self._spins["music"]
+        self._ambience_spin = self._spins["ambience"]
+        self._music_slider = self._sliders["music"]
+        self._ambience_slider = self._sliders["ambience"]
+        self._music_loop = self._loops["music"]
+        self._ambience_loop = self._loops["ambience"]
+        self._music_fade = self._fades["music"]
+        self._ambience_fade = self._fades["ambience"]
 
         self.refresh()
 
@@ -50,7 +68,7 @@ class AudioInspector(QWidget):
 
         path_edit = QLineEdit(box)
         path_edit.setReadOnly(True)
-        setattr(self, f"_{channel}_path_edit", path_edit)
+        self._path_edits[channel] = path_edit
 
         browse_btn = QPushButton("Browse Track...", box)
         browse_btn.clicked.connect(lambda: self._on_browse_audio(channel=channel))
@@ -72,12 +90,13 @@ class AudioInspector(QWidget):
         spin.setRange(0.0, 1.0)
         spin.setSingleStep(0.05)
 
-        slider.valueChanged.connect(lambda val: spin.setValue(val / 100.0))
-        spin.valueChanged.connect(lambda val: slider.setValue(int(val * 100)))
+        self._sliders[channel] = slider
+        self._spins[channel] = spin
+
+        slider.valueChanged.connect(self._make_slider_sync(channel=channel))
+        spin.valueChanged.connect(self._make_spin_sync(channel=channel))
         spin.valueChanged.connect(lambda _: self._on_param_changed(channel=channel))
 
-        setattr(self, f"_{channel}_slider", slider)
-        setattr(self, f"_{channel}_spin", spin)
         vol_layout.addWidget(slider)
         vol_layout.addWidget(spin)
         form.addRow("Volume:", vol_layout)
@@ -85,7 +104,7 @@ class AudioInspector(QWidget):
         # Loop checkbox
         loop_chk = QCheckBox("Loop playback continuously", box)
         loop_chk.stateChanged.connect(lambda _: self._on_param_changed(channel=channel))
-        setattr(self, f"_{channel}_loop", loop_chk)
+        self._loops[channel] = loop_chk
         form.addRow("Looping:", loop_chk)
 
         # Fade in spinbox
@@ -94,10 +113,26 @@ class AudioInspector(QWidget):
         fade_spin.setSingleStep(0.5)
         fade_spin.setSuffix(" s")
         fade_spin.valueChanged.connect(lambda _: self._on_param_changed(channel=channel))
-        setattr(self, f"_{channel}_fade", fade_spin)
+        self._fades[channel] = fade_spin
         form.addRow("Fade-In Duration:", fade_spin)
 
         return box
+
+    def _make_slider_sync(self, *, channel: str):
+        """Sync spin value from slider without positional lambda call."""
+
+        def _sync(*, val: int) -> None:
+            self._spins[channel].setValue(val / 100.0)
+
+        return lambda v: _sync(val=v)
+
+    def _make_spin_sync(self, *, channel: str):
+        """Sync slider value from spin without positional lambda call."""
+
+        def _sync(*, val: float) -> None:
+            self._sliders[channel].setValue(int(val * 100))
+
+        return lambda v: _sync(val=v)
 
     def refresh(self) -> None:
         """Update fields from active scene audio model."""
@@ -107,10 +142,10 @@ class AudioInspector(QWidget):
 
     def _refresh_channel(self, *, channel: str, track: SceneAudioTrackModel | str | None) -> None:
         """Populate controls for a channel."""
-        path_edit: QLineEdit = getattr(self, f"_{channel}_path_edit")
-        spin: QDoubleSpinBox = getattr(self, f"_{channel}_spin")
-        loop_chk: QCheckBox = getattr(self, f"_{channel}_loop")
-        fade_spin: QDoubleSpinBox = getattr(self, f"_{channel}_fade")
+        path_edit = self._path_edits[channel]
+        spin = self._spins[channel]
+        loop_chk = self._loops[channel]
+        fade_spin = self._fades[channel]
 
         if track is None:
             path_edit.setText("(None)")
@@ -148,7 +183,7 @@ class AudioInspector(QWidget):
 
     def _on_browse_audio(self, *, channel: str) -> None:
         """Open audio preview picker."""
-        path_edit: QLineEdit = getattr(self, f"_{channel}_path_edit")
+        path_edit = self._path_edits[channel]
         current = path_edit.text() if path_edit.text() != "(None)" else None
         dlg = AudioPreviewPicker(
             context=self._context,
@@ -167,7 +202,7 @@ class AudioInspector(QWidget):
 
     def _on_param_changed(self, *, channel: str) -> None:
         """Handle parameter spinbox / toggle changes."""
-        path_edit: QLineEdit = getattr(self, f"_{channel}_path_edit")
+        path_edit = self._path_edits[channel]
         current_file = path_edit.text()
         if current_file and current_file != "(None)":
             self._update_channel_model(channel=channel, new_file=current_file)
@@ -177,9 +212,9 @@ class AudioInspector(QWidget):
         existing = self._context.scene.audio or SceneAudioConfig()
         new_audio = existing.model_copy(deep=True)
 
-        spin: QDoubleSpinBox = getattr(self, f"_{channel}_spin")
-        loop_chk: QCheckBox = getattr(self, f"_{channel}_loop")
-        fade_spin: QDoubleSpinBox = getattr(self, f"_{channel}_fade")
+        spin = self._spins[channel]
+        loop_chk = self._loops[channel]
+        fade_spin = self._fades[channel]
 
         if new_file:
             track = SceneAudioTrackModel(

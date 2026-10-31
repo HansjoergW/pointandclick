@@ -140,12 +140,41 @@ To ensure no file exceeds 400 LOC, inspector sections, pickers, and dialogs are 
 ---
 
 ## II. HOW (Execution & Tracking)
-<!-- To be populated during implementation -->
+
+### Architectural Decisions & Structural Changes
+1. **Scoped Asset Pickers (ScopedAssetPicker & AudioPreviewPicker)**:
+   - Implemented thumbnail cache in src/pacdesigner/inspector/dialogs/thumbnail_cache.py loading pixmaps via QImageReader scaled to 64x64.
+   - Built ScopedAssetPicker dialog restricted to subfolders under context.project_root (assets/objects, assets/backgrounds, etc.) with external file import.
+   - Built AudioPreviewPicker audition dialog wrapping QMediaPlayer and QAudioOutput with play/stop preview controls.
+2. **Environment & Multi-Channel Audio Inspectors**:
+   - Implemented EnvironmentInspector supporting background and foreground layers with scoped asset browsing.
+   - Implemented AudioInspector managing independent music (BGM) and ambience channels with synchronized volume slider/spinbox and fade-in duration.
+   - Added reversible UpdateEnvironmentPropertyCommand under src/pacdesigner/commands/scene_property_commands.py.
+3. **Player Spawn & Entrances Table Inspectors**:
+   - Implemented PlayerInspector for start point coordinate editing and optional perspective scaling configuration.
+   - Implemented EntrancesInspector with QTableWidget to view, add, modify, and delete scene transitions with SetEntranceCommand and RemoveEntranceCommand.
+4. **Drawing Component Lifecycle & Decomposed Inspector**:
+   - Implemented EntityInspectorSectionRegistry under src/pacdesigner/inspector/registry/.
+   - Extracted visual drawbox editing into src/pacdesigner/inspector/drawing_visual_section.py ensuring compliance with the <= 400 LOC limit (CDE-PYT-018).
+   - Implemented unified card-based DrawingInspector supporting focus anchors via focus_section and dynamic component attachment/detachment (AttachEntityComponentCommand, DetachEntityComponentCommand).
+5. **Tree View Context Menus & Modal Creation**:
+   - Created AddDrawingDialog supporting static images, moving images, and animated character sprites.
+   - Connected SceneTreeView context menu to add and delete drawings with atomic undo integration.
+6. **E2E Automation**:
+   - Created tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py covering all 5 steps of UC-DSN-003 using DesignerAppDriver.step(...).
 
 ---
 
 ## III. QA (Verification & Quality Gate)
-<!-- To be populated during implementation -->
+
+### Automated Test Runs & Pre-Flight Status
+- **Ruff Format**: PASSED (clean formatting across framework and demo game).
+- **Ruff Lint**: PASSED (all rule sets clean, 0 warnings/errors).
+- **Pyright Type Check**: PASSED (0 errors, 0 warnings in standard mode).
+- **Pytest Functional Tests**: PASSED (all unit and canvas suites passing).
+- **Pytest E2E Tests**: PASSED (test_inspector_lifecycle_e2e.py passing with step announcements).
+- **Pytest Compliance Suite**: PASSED (100% compliant with all architectural rules, including keyword-only calls, module sizing, and backwards-compatibility shim checks).
+- **Full QA Gate (run_qa.py)**: PASSED cleanly in 128.8s. All checks passed.
 
 ---
 

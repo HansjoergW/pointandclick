@@ -61,5 +61,5 @@ class ThumbnailCache:
         return QIcon(pix) if not pix.isNull() else QIcon()
 
     def clear(self) -> None:
-        """Clear cached pixmaps."""
+        """Evict all cached thumbnail and icon pixmaps from internal dictionary."""
         self._cache.clear()

@@ -298,3 +298,22 @@ def test_scene_tree_view_sync_and_deselection(qapp: object) -> None:
     view.mousePressEvent(event)
     assert ctx.selected_item_id is None
     assert not view.currentIndex().isValid()
+
+
+def test_scene_tree_view_delete_action() -> None:
+    """Verify SceneTreeView _delete_drawing helper."""
+    from pacframework.core.navigation.geometry import BoundingBox, Point
+    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+    context = DocumentContext()
+    drawing = StaticImageDrawingModel(
+        id="chest_box",
+        image="box.png",
+        drawbox=BoundingBox(bottom_left=Point(x=0.0, y=0.0), top_right=Point(x=10.0, y=10.0)),
+    )
+    context.scene.scenery.drawings = [drawing]
+    view = SceneTreeView(context=context)
+    view._delete_drawing(drawing_id="chest_box")
+    assert context.get_drawing(drawing_id="chest_box") is None
+    context.undo_stack.undo()
+    assert context.get_drawing(drawing_id="chest_box") is not None

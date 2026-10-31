@@ -3,6 +3,9 @@
 from pacdesigner.state.scene_io import SceneIO
 from pacframework.core.navigation.geometry import BoundingBox, Point
 from pacframework.core.scene.models import SceneModel
+from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
+from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
 class DrawingMutator:
@@ -39,8 +42,10 @@ class DrawingMutator:
         drawing = SceneIO.find_drawing(scene=scene, drawing_id=drawing_id)
         if drawing is None:
             return False
-        if image is not None:
-            object.__setattr__(drawing, "image", image)
+        if image is not None and isinstance(
+            drawing, (StaticImageDrawingModel, MovingImageDrawingModel, AnimatedSpriteDrawingModel)
+        ):
+            drawing.image = image
         if drawbox is not None:
             drawing.drawbox = drawbox
         if ground_offset is not None:

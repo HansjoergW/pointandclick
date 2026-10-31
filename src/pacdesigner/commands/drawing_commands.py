@@ -2,6 +2,8 @@
 
 from typing import TYPE_CHECKING, Any, override
 
+from pydantic import BaseModel
+
 from pacdesigner.commands.base_command import BaseCommand
 from pacframework.core.interactions.models import EmbeddedHotspotModel
 from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
@@ -126,7 +128,7 @@ class DeleteDrawingCommand(BaseCommand):
 
     @override
     def redo(self) -> None:
-        """Remove drawing."""
+        """Remove drawing from scenery model and notify document context listeners."""
         if not self._saved_drawing:
             return
         self._context.scene.scenery.drawings = [
@@ -140,7 +142,7 @@ class DeleteDrawingCommand(BaseCommand):
 
     @override
     def undo(self) -> None:
-        """Restore drawing."""
+        """Restore previously removed drawing back into scenery collection."""
         if self._saved_drawing and not any(d.id == self._drawing_id for d in self._context.scene.scenery.drawings):
             self._context.scene.scenery.drawings.append(self._saved_drawing)
             self._context.set_selection(item_id=self._drawing_id)
@@ -184,7 +186,7 @@ class AttachEntityComponentCommand(BaseCommand):
                 if isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
                     self._old_data = (
                         drawing.movement.model_copy(deep=True)
-                        if hasattr(drawing.movement, "model_copy")
+                        if isinstance(drawing.movement, BaseModel)
                         else drawing.movement
                     )
             elif component_type == "obstacle":
@@ -265,7 +267,7 @@ class DetachEntityComponentCommand(BaseCommand):
                 if isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
                     self._saved_data = (
                         drawing.movement.model_copy(deep=True)
-                        if hasattr(drawing.movement, "model_copy")
+                        if isinstance(drawing.movement, BaseModel)
                         else drawing.movement
                     )
             elif component_type == "obstacle":
@@ -273,7 +275,7 @@ class DetachEntityComponentCommand(BaseCommand):
 
     @override
     def redo(self) -> None:
-        """Detach component."""
+        """Detach target component from drawing model and trigger refresh."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not drawing:
             return
@@ -292,7 +294,7 @@ class DetachEntityComponentCommand(BaseCommand):
 
     @override
     def undo(self) -> None:
-        """Restore component."""
+        """Restore detached component configuration to drawing model."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
         if not drawing or self._saved_data is None:
             return

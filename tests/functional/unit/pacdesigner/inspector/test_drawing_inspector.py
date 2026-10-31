@@ -9,7 +9,7 @@ from pacdesigner.inspector.inspector_panel import InspectorPanel
 from pacdesigner.state.document_context import DocumentContext
 
 
-@pytest.mark.feature("F-DSN-INSPECTOR-004", hash="6ff64")
+@pytest.mark.feature("F-DSN-INSPECTOR-004", hash="f7401")
 @pytest.mark.constraint("F-DSN-INSPECTOR-004-C-001", hash="b5eda")
 @pytest.mark.constraint("F-DSN-INSPECTOR-004-C-002", hash="66c9b")
 @pytest.mark.constraint("F-DSN-INSPECTOR-004-C-003", hash="cb39f")

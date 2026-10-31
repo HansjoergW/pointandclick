@@ -19,7 +19,7 @@ def test_e2e_inspector_lifecycle_and_editing(
 ) -> None:
     """Verify UC-DSN-003: Property Inspector Editing, Component Lifecycle, and Scoped Asset Selection."""
     # Step 1: Environment Selection & Background Inspector
-    print("[E2E-STEP 1] Select Environment -> Background and verify inspector")
+    designer_driver.step(description="Select Environment -> Background and verify inspector")
     designer_driver.context.set_selection(item_id="background")
     qapp.processEvents()
 
@@ -28,7 +28,7 @@ def test_e2e_inspector_lifecycle_and_editing(
     assert inspector_panel._current_widget._target_layer == "background"
 
     # Step 2: Audio Inspector & Audition Controls
-    print("[E2E-STEP 2] Select Environment -> Audio and verify AudioInspector")
+    designer_driver.step(description="Select Environment -> Audio and verify AudioInspector")
     designer_driver.context.set_selection(item_id="audio")
     qapp.processEvents()
 
@@ -36,7 +36,7 @@ def test_e2e_inspector_lifecycle_and_editing(
     assert inspector_panel._current_widget._music_group is not None
 
     # Step 3: Player Start & Entrances
-    print("[E2E-STEP 3] Select Player and Entrances inspectors")
+    designer_driver.step(description="Select Player and Entrances inspectors")
     designer_driver.context.set_selection(item_id="player")
     qapp.processEvents()
     assert isinstance(inspector_panel._current_widget, PlayerInspector)
@@ -46,7 +46,7 @@ def test_e2e_inspector_lifecycle_and_editing(
     assert isinstance(inspector_panel._current_widget, EntrancesInspector)
 
     # Step 4: Drawing Navigation & Focus Anchor
-    print("[E2E-STEP 4] Select Drawing entity and verify unified DrawingInspector")
+    designer_driver.step(description="Select Drawing entity and verify unified DrawingInspector")
     drawings = designer_driver.context.scene.scenery.drawings
     if drawings:
         first_d_id = drawings[0].id
@@ -62,7 +62,7 @@ def test_e2e_inspector_lifecycle_and_editing(
         assert isinstance(inspector_panel._current_widget, DrawingInspector)
 
         # Dynamic component addition & atomic undo
-        print("[E2E-STEP 5] Add component and verify atomic undo")
+        designer_driver.step(description="Add component and verify atomic undo")
         initial_hotspot = drawings[0].hotspot
         inspector_panel._current_widget._on_add_component(component_type="hotspot")
         qapp.processEvents()

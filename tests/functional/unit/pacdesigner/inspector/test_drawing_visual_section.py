@@ -1,0 +1,59 @@
+"""Targeted unit tests for DrawingVisualSection."""
+
+from pathlib import Path
+from unittest.mock import patch
+
+from PySide6.QtWidgets import QApplication
+
+from pacdesigner.inspector.drawing_visual_section import DrawingVisualSection
+from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.navigation.geometry import BoundingBox, Point
+from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+
+
+def test_drawing_visual_section_drawbox_and_aspect(tmp_path: Path, qapp: QApplication) -> None:
+    """Verify drawbox coordinate mutation and aspect ratio calculations."""
+    context = DocumentContext()
+    context.set_project_root(project_root=tmp_path)
+    drawing = StaticImageDrawingModel(
+        id="signpost",
+        image="assets/objects/sign.png",
+        drawbox=BoundingBox(bottom_left=Point(x=10.0, y=20.0), top_right=Point(x=50.0, y=100.0)),
+        ground_offset=5,
+    )
+    context.scene.scenery.drawings = [drawing]
+
+    section = DrawingVisualSection(drawing_id="signpost", context=context)
+    section.refresh(
+        image_text="assets/objects/sign.png",
+        is_static=True,
+        drawbox=[10.0, 20.0, 50.0, 100.0],
+        ground_offset=5,
+    )
+
+    # Change X and Y values
+    section._x1_spin.setValue(15.0)
+    section._y1_spin.setValue(25.0)
+    section._x2_spin.setValue(60.0)
+    section._y2_spin.setValue(110.0)
+    assert context.is_dirty
+
+    # Lock aspect ratio and change
+    section._aspect_lock_chk.setChecked(True)
+    section._on_drawbox_x_changed()
+    section._on_drawbox_y_changed()
+
+    # Ground offset
+    section._ground_offset_spin.setValue(12.0)
+    assert drawing.ground_offset == 12
+
+    # Browse asset
+    with (
+        patch("pacdesigner.inspector.dialogs.scoped_asset_picker.ScopedAssetPicker.exec", return_value=1),
+        patch(
+            "pacdesigner.inspector.dialogs.scoped_asset_picker.ScopedAssetPicker.get_selected_asset",
+            return_value="assets/objects/new_sign.png",
+        ),
+    ):
+        section._on_browse_asset()
+        assert drawing.image == "assets/objects/new_sign.png"
