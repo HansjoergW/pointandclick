@@ -132,17 +132,17 @@ class TestDesignerArchitectureCompliance:
     @pytest.mark.compliance("DES-ARC-004-C-01", "DES-ARC-004-C-02")
     def test_canvaspane_delegates_layout_math_to_pacframework(self) -> None:
         """Verifies that canvaspane projection and elements delegate layout math to pacframework.rendering.layout."""
-        projection_dir = REPO_ROOT / "src" / "pacdesigner" / "canvaspane" / "projection"
+        registries_dir = REPO_ROOT / "src" / "pacdesigner" / "canvaspane" / "registries"
         elements_dir = REPO_ROOT / "src" / "pacdesigner" / "canvaspane" / "elements"
 
-        assert projection_dir.is_dir(), f"Missing projection directory: {projection_dir}"
+        assert registries_dir.is_dir(), f"Missing registries directory: {registries_dir}"
         assert elements_dir.is_dir(), f"Missing elements directory: {elements_dir}"
 
-        # Verify that drawable_projection.py imports the canonical layout functions
-        drawable_proj_file = projection_dir / "drawable_projection.py"
-        assert drawable_proj_file.is_file(), f"Missing file: {drawable_proj_file}"
+        # Verify that drawing_strategies.py imports the canonical layout functions
+        drawing_strat_file = registries_dir / "drawing_strategies.py"
+        assert drawing_strat_file.is_file(), f"Missing file: {drawing_strat_file}"
 
-        tree = ast.parse(drawable_proj_file.read_text(encoding="utf-8"), filename=str(drawable_proj_file))
+        tree = ast.parse(drawing_strat_file.read_text(encoding="utf-8"), filename=str(drawing_strat_file))
         layout_imports: list[str] = []
         for node in ast.walk(tree):
             if isinstance(node, ast.ImportFrom) and node.module == "pacframework.rendering.layout":
@@ -151,6 +151,6 @@ class TestDesignerArchitectureCompliance:
         required_layout_funcs = {"calculate_drawbox_rect", "project_bottom_left_to_top_left"}
         missing = required_layout_funcs - set(layout_imports)
         assert not missing, (
-            f"Layout reuse violation (DES-ARC-004)! drawable_projection.py must import {required_layout_funcs}. "
+            f"Layout reuse violation (DES-ARC-004)! drawing_strategies.py must import {required_layout_funcs}. "
             f"Missing: {missing}"
         )

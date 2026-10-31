@@ -57,7 +57,7 @@ Renders layered graphics items across three autonomous canvas panes including ba
 | `F-DSN-CANVAS-001-C-003` | CanvasPaneManager coordinates three independent visibility toggles for GamePane, GuidePane, and EditorPane preserving item state and positions. | `DEFINED` | `false` | `b56e1` |
 | `F-DSN-CANVAS-001-C-004` | Global master pane toggles override individual element visibility; disabling a master pane hides its content without altering hierarchy checkbox states or forcing master panes visible on selection. | `DEFINED` | `false` | `f7c64` |
 | `F-DSN-CANVAS-001-C-005` | CanvasElement implementations expose uniform polymorphic visibility setters (set_visible_in_game_pane, set_visible_in_guide_pane) allowing SceneProjectionBuilder to dispatch visibility updates without class type checking. | `DEFINED` | `false` | `c36be` |
-| `F-DSN-CANVAS-001-C-006` | Scene projection from DocumentContext models to CanvasElement instances uses decoupled Strategy Registries (DrawingProjectorRegistry, MovementTrajectoryRegistry) to ensure open-closed extensibility without procedural isinstance branching in coordinators. | `DEFINED` | `false` | `a14de` |
+| `F-DSN-CANVAS-001-C-006` | Scene projection from DocumentContext models to CanvasElement instances uses decoupled Strategy Registries (DrawingProjectorRegistry, MovementTrajectoryRegistry) to ensure open-closed extensibility without procedural isinstance branching in coordinators. | `DEFINED` | `false` | `2b2a4` |
 
 
 

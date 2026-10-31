@@ -1,3 +1,13 @@
+---
+id: ARC-ADR-014-CANVAS-PROJECTION-STRATEGY-REGISTRIES
+title: "ADR-014: Canvas Scene Projection Strategy Registries"
+type: architecture
+status: approved
+description: Architectural Decision Record establishing the Two-Tier Strategy Registry pattern for Scene Designer canvas projection, decoupling domain models from visual element instantiation.
+date: 2026-10-31
+tags: [adr, architecture, designer, canvaspane, projection, registries, strategy]
+---
+
 # ADR-014: Canvas Scene Projection Strategy Registries
 
 ## Status
