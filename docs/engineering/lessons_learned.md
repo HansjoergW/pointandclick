@@ -5,7 +5,7 @@ type: general
 status: approved
 description: Fast-cycle operational lessons learned buffer, recurrence counters, and guideline escalation registry.
 tags: [lessons-learned, retrospective, efficiency, engineering]
-last_audited_task: TASK-223
+last_audited_task: TASK-225
 ---
 
 # Repository Lessons Learned & Operational Knowledge
@@ -30,8 +30,8 @@ last_audited_task: TASK-223
 
 ### LL-IMP-003: Headless Modals and Native Dialogs in PySide6 Tests
 
-- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-219
-- **Tasks:** TASK-160, TASK-162, TASK-219
+- **Status:** [ESCALATE] | **Occurrences:** 4 | **Last Seen:** TASK-225
+- **Tasks:** TASK-160, TASK-162, TASK-219, TASK-225
 - **Summary:** Native file/folder dialogs (`QFileDialog.getExistingDirectory`, `QFileDialog.getOpenFileName`) can stall test suites if triggered without mocking in headless CI environments.
 - **Actionable Rule:** Always patch dialog methods via `monkeypatch.setattr(QFileDialog, "...", ...)` in unit tests. Ensure synthetic scenes created in tests define complete dimensions (`WorldBoundsModel(width=..., height=...)`).
 - **Examples:**
