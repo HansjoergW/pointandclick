@@ -84,13 +84,13 @@ Provides a dedicated property editor for hotspot identifiers, localized names, w
 | `F-DSN-INSPECTOR-003-C-002` | Editing walk-to coordinate spinners updates the hotspot target point with atomic undo support. | `IMPLEMENTED` | `true` | `55db1` |
 | `F-DSN-INSPECTOR-003-C-003` | Embeds a polygon detail widget for inspecting and modifying custom polygon hotspot boundaries. | `IMPLEMENTED` | `true` | `aa0f1` |
 
-### F-DSN-INSPECTOR-004: Scenery Drawing Property Inspector
-- **Status:** IMPLEMENTED
-- **Tested:** true
-- **Hash:** `6ff64`
+### F-DSN-INSPECTOR-004: Unified Component-Composed Drawing Property Inspector
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `f7401`
 - **References:** [Ref: Inspector Architecture](#ref-inspector-architecture)
 
-Provides a property inspector for scenery drawings configuring draw type, asset paths, ground offsets, and obstacle footprints.
+Provides a unified, card-based drawing inspector displaying all entity components regardless of whether parent or subnode is selected.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
@@ -98,6 +98,11 @@ Provides a property inspector for scenery drawings configuring draw type, asset 
 | `F-DSN-INSPECTOR-004-C-001` | Displays drawing ID, type discriminator, asset image path, and game drawbox coordinates. | `IMPLEMENTED` | `true` | `b5eda` |
 | `F-DSN-INSPECTOR-004-C-002` | Editing ground offset updates the visual Y draw offset for depth sorting and ground pivot alignment. | `IMPLEMENTED` | `true` | `66c9b` |
 | `F-DSN-INSPECTOR-004-C-003` | Provides collision toggles and spinboxes for vertical obstacle depth and optional explicit obstacle width. | `IMPLEMENTED` | `true` | `cb39f` |
+| `F-DSN-INSPECTOR-004-C-004` | Selecting either drawing parent or child component nodes in the hierarchy tree displays the complete composite drawing inspector. | `DEFINED` | `false` | `37f74` |
+| `F-DSN-INSPECTOR-004-C-005` | Selecting a specific child node in the tree automatically scrolls and focuses the corresponding component section. | `DEFINED` | `false` | `ad331` |
+| `F-DSN-INSPECTOR-004-C-006` | Provides interactive drawbox coordinate spinners with auto-calculated aspect ratio from image pixel dimensions. | `DEFINED` | `false` | `01b5d` |
+| `F-DSN-INSPECTOR-004-C-007` | Provides explicit action controls to dynamically add or remove movement, hotspot, and obstacle components on a drawing entity. | `DEFINED` | `false` | `24563` |
+| `F-DSN-INSPECTOR-004-C-008` | Hotspot component on drawings exposes localized name key and action verbs without requiring polygon boundary definition. | `DEFINED` | `false` | `4c83f` |
 
 ### F-DSN-INSPECTOR-005: Extensible Movement Trajectory Inspector Registry
 - **Status:** IMPLEMENTED
@@ -129,6 +134,64 @@ Provides a reusable polygon detail table and vertex manipulation widget bound vi
 | `F-DSN-INSPECTOR-006-C-002` | In-place coordinate updates preserve active spinbox instances when vertex count is unchanged. | `IMPLEMENTED` | `true` | `07c28` |
 | `F-DSN-INSPECTOR-006-C-003` | Action buttons allow adding points, deleting points respecting minimum vertex count, and reordering vertex sequence. | `IMPLEMENTED` | `true` | `eec96` |
 | `F-DSN-INSPECTOR-006-C-004` | Selecting a vertex on the canvas synchronizes and highlights the corresponding row in the detail table. | `IMPLEMENTED` | `true` | `14cf5` |
+
+### F-DSN-INSPECTOR-007: Scoped Asset Pickers with Previews and Audio Auditioning
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `e864e`
+- **References:** [Ref: Inspector Architecture](#ref-inspector-architecture)
+
+Provides scoped asset pickers restricted to project assets directories with thumbnail previews and audio auditioning.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-INSPECTOR-007-C-001` | Restricts asset browsing strictly within relative project asset paths such as assets/backgrounds/, assets/audio/, and assets/sprites/. | `DEFINED` | `false` | `87a0d` |
+| `F-DSN-INSPECTOR-007-C-002` | Provides image preview thumbnails and dimension metadata within the image asset selection dialog. | `DEFINED` | `false` | `9702d` |
+| `F-DSN-INSPECTOR-007-C-003` | Provides audio pre-play playback controls allowing preview auditioning before assigning audio files. | `DEFINED` | `false` | `a890f` |
+
+### F-DSN-INSPECTOR-008: Scene Environment and Audio Property Inspectors
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `b391b`
+- **References:** [Ref: Inspector Architecture](#ref-inspector-architecture)
+
+Provides dedicated inspector forms for scene environment background, foreground, and multi-channel audio configuration.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-INSPECTOR-008-C-001` | Background and foreground inspectors allow viewing dimensions and selecting replacement images via the scoped image picker. | `DEFINED` | `false` | `8ce9a` |
+| `F-DSN-INSPECTOR-008-C-002` | Audio inspector provides independent configuration sections for background music and ambience with volume, loop, and fade-in parameters. | `DEFINED` | `false` | `2f5e7` |
+
+### F-DSN-INSPECTOR-009: Player Start, Scaling, and Scene Entrances Inspectors
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `33e14`
+- **References:** [Ref: Inspector Architecture](#ref-inspector-architecture)
+
+Provides dedicated property forms for player start configuration and numeric perspective scaling parameters.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-INSPECTOR-009-C-001` | Player inspector allows numeric editing of start position coordinates and optional scene-level perspective scaling planes. | `DEFINED` | `false` | `c1022` |
+| `F-DSN-INSPECTOR-009-C-002` | Entrances inspector embeds a table widget to view, add, modify, and delete scene entrance positions and directions with atomic undo. | `DEFINED` | `false` | `bdafb` |
+
+### F-DSN-INSPECTOR-010: Extensible Component Section Registry and Metadata Pipeline
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `e5bcb`
+- **References:** [Ref: Inspector Architecture](#ref-inspector-architecture)
+
+Provides an extensible component inspector registry and dynamic metadata-driven attribute rendering pipeline.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-INSPECTOR-010-C-001` | Entity inspector dynamically queries registered component section providers to mount collapsible cards in priority order. | `DEFINED` | `false` | `1589d` |
+| `F-DSN-INSPECTOR-010-C-002` | Supports UI attribute metadata descriptors or sibling metadata models specifying widget hints like asset pickers or range sliders. | `DEFINED` | `false` | `a8fb9` |
+| `F-DSN-INSPECTOR-010-C-003` | Provides automated fallback inspection rendering schema-driven controls for external or unregistered component models. | `DEFINED` | `false` | `e90dd` |
 
 ---
 

@@ -114,6 +114,20 @@ Supports reordering scene entity stacking and hierarchy via interactive drag-and
 | `F-DSN-HIERARCHY-004-C-001` | Dragging drawing or hotspot tree items reorders items in the underlying scene definition. | `DEFINED` | `false` | `3ac94` |
 | `F-DSN-HIERARCHY-004-C-002` | Reordering operations execute via QUndoCommand to support atomic undo and redo. | `DEFINED` | `false` | `49fbc` |
 
+### F-DSN-HIERARCHY-005: Scene Entity Creation and Deletion Lifecycle
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `62a8b`
+- **References:** [Ref: Hierarchy Architecture](#ref-hierarchy-architecture)
+
+Provides scene tree context menus and toolbar actions to create, configure, and delete drawing entities.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-HIERARCHY-005-C-001` | Context menu on Drawings root and toolbar provide actions to instantiate new drawings with type selection dialog. | `DEFINED` | `false` | `5cb68` |
+| `F-DSN-HIERARCHY-005-C-002` | Context menu on drawing items provides delete action executing via QUndoCommand with atomic undo and redo. | `DEFINED` | `false` | `1a703` |
+
 ---
 
 ## References
