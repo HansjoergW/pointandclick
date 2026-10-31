@@ -2,7 +2,7 @@
 id: TASK-215
 title: Refactor Canvas Scene Projection into Strategy Registries
 type: task
-status: in_progress
+status: COMPLETED
 task_type: REFACTORING
 description: "Refactor canvas scene projection away from procedural if/isinstance branching into extensible projection strategy registries for drawings, movements, and layer geometries using the Two-Tier Registry pattern."
 tags: [task, refactoring, designer, canvaspane, projection, registry]
@@ -11,7 +11,7 @@ tags: [task, refactoring, designer, canvaspane, projection, registry]
 # TASK-215: Refactor Canvas Scene Projection into Strategy Registries
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:**
   - Architecture: [ADR-012](../../../product/architecture/adr/ADR-012-scene-designer-canvas-3-pane-architecture.md), [ADR-014](../../../product/architecture/adr/ADR-014-canvas-projection-strategy-registries.md)
