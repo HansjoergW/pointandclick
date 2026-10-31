@@ -2,7 +2,7 @@
 id: TASK-223
 title: modularize-task-efficiency-into-tools-package
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-223: Modularize analyze-task-efficiency skill scripts into a decoupled tools/task_efficiency package, migrate tests to tests/tools/task_efficiency, and provide lightweight CLI shims."
 tags: [task, harness_optimization, tooling, refactoring, efficiency]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, tooling, refactoring, efficiency]
 # TASK-223: Modularize Task Efficiency into `tools/task_efficiency` Package
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -20,7 +20,7 @@ tags: [task, harness_optimization, tooling, refactoring, efficiency]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `5cd0ad23-81aa-456c-881d-2935039127df`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `5cd0ad23-81aa-456c-881d-2935039127df`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-223-thoughts.md](../../../scratch/TASK-223-thoughts.md)
   - **Execution Logs Archive:**
