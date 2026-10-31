@@ -2,7 +2,7 @@
 id: TASK-215
 title: Refactor Canvas Scene Projection into Strategy Registries
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: REFACTORING
 description: "Refactor canvas scene projection away from procedural if/isinstance branching into extensible projection strategy registries for drawings, movements, and layer geometries using the Two-Tier Registry pattern."
 tags: [task, refactoring, designer, canvaspane, projection, registry]
@@ -11,7 +11,7 @@ tags: [task, refactoring, designer, canvaspane, projection, registry]
 # TASK-215: Refactor Canvas Scene Projection into Strategy Registries
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** REFACTORING
 - **References:**
   - Architecture: [ADR-012](../../../product/architecture/adr/ADR-012-scene-designer-canvas-3-pane-architecture.md), [ADR-014](../../../product/architecture/adr/ADR-014-canvas-projection-strategy-registries.md)
@@ -20,7 +20,8 @@ tags: [task, refactoring, designer, canvaspane, projection, registry]
   - Active Guidelines: [doc/engineering/guidelines/](../../../engineering/guidelines/) (specifically CDE-PYT-018, CDE-TST-001, CDE-TST-011)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `c64baeb9-c1aa-4ca1-9814-626a28366d06`
-  - **Implementation Conversation ID:** `None`
+  - **Preparation Logs:** [TASK-215-preparation-logs.zip](../archive/TASK-215-preparation-logs.zip)
+  - **Implementation Conversation ID:** `c64baeb9-c1aa-4ca1-9814-626a28366d06`
   - **Retrospective Conversation ID:** `None`
 
 ---
