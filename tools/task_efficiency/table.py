@@ -7,11 +7,10 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from codebase_metrics import measure_git_commit_codebase, measure_working_tree_codebase
-from db_manager import DEFAULT_DB_PATH, EfficiencyDatabase
-from generate_efficiency_dashboard import generate_dashboard_html
-from log_parser import TranscriptAnalyzer
-from models import TaskEfficiencyReport
+from tools.task_efficiency.db import DEFAULT_DB_PATH, EfficiencyDatabase
+from tools.task_efficiency.metrics import measure_git_commit_codebase, measure_working_tree_codebase
+from tools.task_efficiency.models import TaskEfficiencyReport
+from tools.task_efficiency.parsers import TranscriptAnalyzer
 
 
 class TableManager:
@@ -253,6 +252,6 @@ class TableManager:
                 db_path=self.db_path,
                 out_html=self.dashboard_path,
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             print(f"⚠️ Warning: Failed to regenerate dashboard HTML: {exc}")
         return rendered

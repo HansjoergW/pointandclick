@@ -10,7 +10,7 @@ from pathlib import Path
 from re import Pattern
 from typing import Any, ClassVar
 
-from models import FileInspectionStat, TaskEfficiencyReport
+from tools.task_efficiency.models import FileInspectionStat, TaskEfficiencyReport
 
 
 def clean_arg_value(*, value: Any) -> str:
@@ -40,7 +40,9 @@ def is_source_or_test_file(*, path: str) -> bool:
         True if the file is part of src, tests, or demo_game source directories.
     """
     clean_p = clean_arg_value(value=path).replace("\\", "/").lower()
-    return any(clean_p.startswith(p) or f"/{p}" in clean_p for p in ("src/", "tests/", "demo_game/src/", "demo_game/tests/"))
+    return any(
+        clean_p.startswith(p) or f"/{p}" in clean_p for p in ("src/", "tests/", "demo_game/src/", "demo_game/tests/")
+    )
 
 
 def extract_target_file(*, call_args: dict[str, Any]) -> str:
@@ -324,8 +326,8 @@ class TranscriptAnalyzer:
                     script_counter=script_counter,
                 )
             elif call_name == "call_mcp_tool":
-                server_name = str(call_args.get("ServerName", "")).strip('\'"')
-                tool_name = str(call_args.get("ToolName", "")).strip('\'"')
+                server_name = str(call_args.get("ServerName", "")).strip("'\"")
+                tool_name = str(call_args.get("ToolName", "")).strip("'\"")
                 if server_name == "ast-inspector" and tool_name:
                     mcp_counter[tool_name] += 1
             elif call_name in self.AST_MCP_TOOLS:

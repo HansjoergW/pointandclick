@@ -2,17 +2,10 @@
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
-from tests.support.paths import REPO_ROOT
-
-SKILL_SCRIPTS_DIR = REPO_ROOT / ".agents" / "skills" / "analyze-task-efficiency" / "scripts"
-if str(SKILL_SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
-
-from db_manager import EfficiencyDatabase  # ruff: ignore[module-import-not-at-top-of-file]
-from models import FileInspectionStat, TaskEfficiencyReport  # ruff: ignore[module-import-not-at-top-of-file]
+from tools.task_efficiency.db import EfficiencyDatabase
+from tools.task_efficiency.models import FileInspectionStat, TaskEfficiencyReport
 
 
 def _create_sample_report(*, task_id: str = "TASK-100") -> TaskEfficiencyReport:

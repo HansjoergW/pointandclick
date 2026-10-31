@@ -3,18 +3,11 @@
 from __future__ import annotations
 
 import json
-import sys
 import zipfile
 from pathlib import Path
 
-from tests.support.paths import REPO_ROOT
-
-SKILL_SCRIPTS_DIR = REPO_ROOT / ".agents" / "skills" / "analyze-task-efficiency" / "scripts"
-if str(SKILL_SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
-
-from formatters import format_report_markdown  # ruff: ignore[module-import-not-at-top-of-file]
-from log_parser import TranscriptAnalyzer  # ruff: ignore[module-import-not-at-top-of-file]
+from tools.task_efficiency.parsers import TranscriptAnalyzer
+from tools.task_efficiency.renderers.formatters import format_report_markdown
 
 
 def test_code_churn_and_precision_metrics(tmp_path: Path) -> None:

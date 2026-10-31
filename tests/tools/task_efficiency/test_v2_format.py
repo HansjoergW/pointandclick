@@ -1,23 +1,12 @@
-"""Unit tests for Antigravity V2 tool formats and MCP server adoption in task efficiency analyzer."""
+"""Unit tests for Antigravity V2 tool formats and MCP server adoption in tools.task_efficiency."""
 
 from __future__ import annotations
 
-import io
 import json
 import zipfile
 from pathlib import Path
 
-from log_parser import TranscriptAnalyzer
-
-
-def _create_mock_zip(*, transcript_lines: list[dict[str, object]]) -> Path:
-    """Helper to create an in-memory zip file on disk for TranscriptAnalyzer testing."""
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
-        content = "\n".join(json.dumps(line) for line in transcript_lines)
-        zf.writestr("transcript.jsonl", content)
-    buf.seek(0)
-    return buf  # type: ignore[return-value]
+from tools.task_efficiency.parsers import TranscriptAnalyzer
 
 
 def test_v2_edit_file_and_write_file_churn(tmp_path: Path) -> None:

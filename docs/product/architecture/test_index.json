@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-31T06:37:22.232913+00:00",
+  "generated_at": "2026-10-31T12:05:13.469392+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -3297,7 +3297,7 @@
     "tests/scripts/test_retrospective_formatter.py": {
       "summary": "Unit tests for retrospective_formatter.",
       "category": "scripts",
-      "hash": "sha256:74b0d7b04b15da5f1bb8c1bc1afbbf1478579a108ce8d349120051309d39dc15",
+      "hash": "sha256:ea31e114f22ed94422957ceefdeebaf5af7ed2189afbb31620a752ca2985c793",
       "compliance_rules": [],
       "test_cases": [
         "test_extract_existing_learnings_default_none",
@@ -3331,99 +3331,6 @@
         "test_generate_module_map_content_within_bounds",
         "test_scan_subsystems_finds_project_packages",
         "test_update_and_verify_module_map_sync"
-      ]
-    },
-    "tests/skills/test_analyze_task_efficiency.py": {
-      "summary": "Unit tests for analyze-task-efficiency skill and log parsing functionality.",
-      "category": "skills",
-      "hash": "sha256:af3ff59fe1d067eab2c268a78c41f7d0952069bce6979c1aaeb33916c228dfb6",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_clean_arg_value",
-        "test_find_and_get_recent_archives",
-        "test_format_report_markdown",
-        "test_main_cli_execution",
-        "test_token_efficiency_script_location_agnostic",
-        "test_transcript_analyzer_computes_accurate_metrics",
-        "test_transcript_analyzer_handles_missing_and_corrupt_files"
-      ]
-    },
-    "tests/skills/test_analyze_task_efficiency_churn.py": {
-      "summary": "Unit tests for code churn, ratios, and precision metrics in analyze-task-efficiency.",
-      "category": "skills",
-      "hash": "sha256:08f50f2113aeb27560fa7fb86e9e0b0d3e5a473138a58657b42cbb554549853a",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_code_churn_and_precision_metrics",
-        "test_escaped_newlines_churn",
-        "test_zero_churn_and_failed_edits_safety"
-      ]
-    },
-    "tests/skills/test_analyze_task_efficiency_db.py": {
-      "summary": "Unit tests for EfficiencyDatabase SQLite backend.",
-      "category": "skills",
-      "hash": "sha256:e9235be6d892f13aa60a276aaa211ddcf6dfbba471e8c69948aa8c9e77bc92d5",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_analytical_queries",
-        "test_db_initialization_and_schema",
-        "test_export_markdown_table",
-        "test_get_dashboard_dataset",
-        "test_upsert_and_fetch_task_report"
-      ]
-    },
-    "tests/skills/test_analyze_task_efficiency_formatters.py": {
-      "summary": "Unit tests for efficiency report formatters and table manager phase columns.",
-      "category": "skills",
-      "hash": "sha256:d8b04d2f466f44945f01dcbbdb38f3363066b9a56e60c2c6d497871faa3435cd",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_format_retrospective_section_includes_phase_metrics",
-        "test_format_single_task_markdown_includes_phase_metrics",
-        "test_table_manager_companion_archive_resolution"
-      ]
-    },
-    "tests/skills/test_analyze_task_efficiency_heuristics.py": {
-      "summary": "Additional tests for analyze-task-efficiency skill (heuristics and loops).",
-      "category": "skills",
-      "hash": "sha256:42af417db5aabf6bba60411eb8d2dcb6701ddcece6a709e7bd44081d356badb2",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_direct_index_view_recommendations",
-        "test_inspection_loop_detection"
-      ]
-    },
-    "tests/skills/test_analyze_task_efficiency_phases.py": {
-      "summary": "Unit tests for preparation vs. implementation phase detection in TranscriptAnalyzer.",
-      "category": "skills",
-      "hash": "sha256:399930f033d351cfd5052412df878ced75903687cb02b6b0c2377d1dd4f3ae83",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_all_in_one_phase_transition",
-        "test_companion_preparation_archive_ingestion",
-        "test_is_source_or_test_file"
-      ]
-    },
-    "tests/skills/test_analyze_task_efficiency_scoped_edits.py": {
-      "summary": "Unit tests verifying scoped file re-edit metrics across git commit windows.",
-      "category": "skills",
-      "hash": "sha256:10a38d40748612273e7116d796ff5fea13fb552a20d376af3c010f68b1effb20",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_failed_git_commit_does_not_reset_window",
-        "test_intra_window_multi_turn_edits_count_as_thrashing",
-        "test_multi_commit_progression_does_not_count_as_re_edit"
-      ]
-    },
-    "tests/skills/test_analyze_task_efficiency_v2_format.py": {
-      "summary": "Unit tests for Antigravity V2 tool formats and MCP server adoption in task efficiency analyzer.",
-      "category": "skills",
-      "hash": "sha256:ef91cfa79f5211829e9e3a3c01c270101b465dcfb82e8a02fa1bcd776c65d740",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_v2_edit_file_and_write_file_churn",
-        "test_v2_mcp_ast_server_tool_tracking",
-        "test_v2_read_file_inspections_and_ratios"
       ]
     },
     "tests/skills/test_arcade_guide.py": {
@@ -3537,16 +3444,6 @@
         "test_refactor_symbol_script_dry_run"
       ]
     },
-    "tests/skills/test_table_manager.py": {
-      "summary": "Unit tests for TableManager and incremental task efficiency caching.",
-      "category": "skills",
-      "hash": "sha256:44ad792239bf3a920b66351ebf7ca345cc38e2f5958dd49241392c316a7262f2",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_measure_working_tree_codebase",
-        "test_table_manager_record_and_render"
-      ]
-    },
     "tests/tools/runqa/test_cli.py": {
       "summary": "Unit tests for CLI dispatcher and reporter in tools.runqa.",
       "category": "tools",
@@ -3592,6 +3489,109 @@
         "test_run_check_success",
         "test_should_run_designer_e2e_explicit_flag",
         "test_should_run_designer_e2e_git_status"
+      ]
+    },
+    "tests/tools/task_efficiency/test_churn.py": {
+      "summary": "Unit tests for code churn, ratios, and precision metrics in analyze-task-efficiency.",
+      "category": "tools",
+      "hash": "sha256:e0279b71205f1ea6a3a5db5b694ea89ecd9f0983b99023d2405e2767210e9fd5",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_code_churn_and_precision_metrics",
+        "test_escaped_newlines_churn",
+        "test_zero_churn_and_failed_edits_safety"
+      ]
+    },
+    "tests/tools/task_efficiency/test_db.py": {
+      "summary": "Unit tests for EfficiencyDatabase SQLite backend.",
+      "category": "tools",
+      "hash": "sha256:4f0f735489a7fdf6f6b08ab73754e525a14f50e6e96e1bce0cbf82f2858b7db0",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_analytical_queries",
+        "test_db_initialization_and_schema",
+        "test_export_markdown_table",
+        "test_get_dashboard_dataset",
+        "test_upsert_and_fetch_task_report"
+      ]
+    },
+    "tests/tools/task_efficiency/test_formatters.py": {
+      "summary": "Unit tests for efficiency report formatters and table manager phase columns.",
+      "category": "tools",
+      "hash": "sha256:1163717587f9cf4e46f665ec177a523adbba2ec6a7e12b77da0b03a9fb5f5dbd",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_format_retrospective_section_includes_phase_metrics",
+        "test_format_single_task_markdown_includes_phase_metrics",
+        "test_table_manager_companion_archive_resolution"
+      ]
+    },
+    "tests/tools/task_efficiency/test_heuristics.py": {
+      "summary": "Additional tests for analyze-task-efficiency skill (heuristics and loops).",
+      "category": "tools",
+      "hash": "sha256:575d5038a40bbc70e20e4c2babc559796f97ab32f9c88940fa91a3810fe02b17",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_direct_index_view_recommendations",
+        "test_inspection_loop_detection"
+      ]
+    },
+    "tests/tools/task_efficiency/test_parsers.py": {
+      "summary": "Unit tests for analyze-task-efficiency skill and log parsing functionality.",
+      "category": "tools",
+      "hash": "sha256:0398926491bcf7d3b7f0e7348c4be866a9c6bb9e32482069c03a569e4419acf4",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_clean_arg_value",
+        "test_find_and_get_recent_archives",
+        "test_format_report_markdown",
+        "test_main_cli_execution",
+        "test_token_efficiency_script_location_agnostic",
+        "test_transcript_analyzer_computes_accurate_metrics",
+        "test_transcript_analyzer_handles_missing_and_corrupt_files"
+      ]
+    },
+    "tests/tools/task_efficiency/test_phases.py": {
+      "summary": "Unit tests for preparation vs. implementation phase detection in TranscriptAnalyzer.",
+      "category": "tools",
+      "hash": "sha256:93462e17802f64b60b87bd3c69e7d0d9e9ba49970f0961d8b5e15022e6a196a3",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_all_in_one_phase_transition",
+        "test_companion_preparation_archive_ingestion",
+        "test_is_source_or_test_file"
+      ]
+    },
+    "tests/tools/task_efficiency/test_scoped_edits.py": {
+      "summary": "Unit tests verifying scoped file re-edit metrics across git commit windows.",
+      "category": "tools",
+      "hash": "sha256:d160d7d21058fbb07c13bb553b7d4316aa2a1e915d53acfda1fbb41000ecb38e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_failed_git_commit_does_not_reset_window",
+        "test_intra_window_multi_turn_edits_count_as_thrashing",
+        "test_multi_commit_progression_does_not_count_as_re_edit"
+      ]
+    },
+    "tests/tools/task_efficiency/test_table.py": {
+      "summary": "Unit tests for TableManager and incremental task efficiency caching.",
+      "category": "tools",
+      "hash": "sha256:882d6d676a01494b8beca6fe731e595d326ff5359b6fbddb30203a8507e1fb3f",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_measure_working_tree_codebase",
+        "test_table_manager_record_and_render"
+      ]
+    },
+    "tests/tools/task_efficiency/test_v2_format.py": {
+      "summary": "Unit tests for Antigravity V2 tool formats and MCP server adoption in tools.task_efficiency.",
+      "category": "tools",
+      "hash": "sha256:c85b8a0677694c17c53ef7e8665d8d4c667f60d529da1ea5e104cd5eec07f73e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_v2_edit_file_and_write_file_churn",
+        "test_v2_mcp_ast_server_tool_tracking",
+        "test_v2_read_file_inspections_and_ratios"
       ]
     },
     "tests/tools/test_ast_mcp_server.py": {

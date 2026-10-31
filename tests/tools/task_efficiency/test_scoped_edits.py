@@ -13,7 +13,7 @@ SKILL_SCRIPTS_DIR = REPO_ROOT / ".agents" / "skills" / "analyze-task-efficiency"
 if str(SKILL_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 
-from log_parser import TranscriptAnalyzer  # ruff: ignore[module-import-not-at-top-of-file]
+from tools.task_efficiency.parsers import TranscriptAnalyzer  # ruff: ignore[module-import-not-at-top-of-file]
 
 
 def _build_log_zip(*, tmp_path: Path, steps: list[dict[str, object]]) -> Path:

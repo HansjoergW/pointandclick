@@ -2,19 +2,12 @@
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
-from tests.support.paths import REPO_ROOT
-
-SKILL_SCRIPTS_DIR = REPO_ROOT / ".agents" / "skills" / "analyze-task-efficiency" / "scripts"
-if str(SKILL_SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
-
-from formatters import format_single_task_markdown  # ruff: ignore[module-import-not-at-top-of-file]
-from models import TaskEfficiencyReport  # ruff: ignore[module-import-not-at-top-of-file]
-from retrospective_formatter import format_retrospective_section  # ruff: ignore[module-import-not-at-top-of-file]
-from table_manager import TableManager  # ruff: ignore[module-import-not-at-top-of-file]
+from tools.task_efficiency.models import TaskEfficiencyReport
+from tools.task_efficiency.renderers.formatters import format_single_task_markdown
+from tools.task_efficiency.renderers.retrospective import format_retrospective_section
+from tools.task_efficiency.table import TableManager
 
 
 def test_format_single_task_markdown_includes_phase_metrics() -> None:

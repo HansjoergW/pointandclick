@@ -7,7 +7,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from models import FileInspectionStat, TaskEfficiencyReport
+from tools.task_efficiency.models import FileInspectionStat, TaskEfficiencyReport
 
 DEFAULT_DB_PATH = Path("build/task_efficiency.db")
 
@@ -379,8 +379,7 @@ class EfficiencyDatabase:
                 (task_id,),
             )
             result["top_inspected_files"] = [
-                {"file_path": r["file_path"], "inspection_count": r["inspection_count"]}
-                for r in files_cur
+                {"file_path": r["file_path"], "inspection_count": r["inspection_count"]} for r in files_cur
             ]
 
             # Reconstruct codebase_size dict

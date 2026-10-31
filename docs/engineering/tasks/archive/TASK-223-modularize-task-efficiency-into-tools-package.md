@@ -2,7 +2,7 @@
 id: TASK-223
 title: modularize-task-efficiency-into-tools-package
 type: task
-status: ready_to_implement
+status: COMPLETED
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-223: Modularize analyze-task-efficiency skill scripts into a decoupled tools/task_efficiency package, migrate tests to tests/tools/task_efficiency, and provide lightweight CLI shims."
 tags: [task, harness_optimization, tooling, refactoring, efficiency]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, tooling, refactoring, efficiency]
 # TASK-223: Modularize Task Efficiency into `tools/task_efficiency` Package
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -20,7 +20,7 @@ tags: [task, harness_optimization, tooling, refactoring, efficiency]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `5cd0ad23-81aa-456c-881d-2935039127df`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `5cd0ad23-81aa-456c-881d-2935039127df`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-223-thoughts.md](../../../scratch/TASK-223-thoughts.md)
   - **Execution Logs Archive:**
@@ -134,56 +134,71 @@ Following the pattern established by `tools/runqa/` (TASK-188) and `tools/ast_mc
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines (all modules <= 400 LOC, tools isolated from src/pacframework/).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: tools.task_efficiency**
-  - [NEW] `tools/task_efficiency/__init__.py`
-  - [NEW] `tools/task_efficiency/models.py`
-  - [NEW] `tools/task_efficiency/parsers/__init__.py`
-  - [NEW] `tools/task_efficiency/parsers/v1.py`
-  - [NEW] `tools/task_efficiency/parsers/v2.py`
-  - [NEW] `tools/task_efficiency/db.py`
-  - [NEW] `tools/task_efficiency/metrics.py`
-  - [NEW] `tools/task_efficiency/renderers/__init__.py`
-  - [NEW] `tools/task_efficiency/dashboard/__init__.py`
-  - [NEW] `tools/task_efficiency/cli.py`
-  - [MODIFY] `.agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py`
-  - [MODIFY] `scripts/generate_efficiency_dashboard.py`
+- [x] **Component: tools.task_efficiency**
+  - [NEW] tools/task_efficiency/__init__.py
+  - [NEW] tools/task_efficiency/models.py
+  - [NEW] tools/task_efficiency/parsers/__init__.py
+  - [NEW] tools/task_efficiency/parsers/transcript.py
+  - [NEW] tools/task_efficiency/db.py
+  - [NEW] tools/task_efficiency/metrics.py
+  - [NEW] tools/task_efficiency/renderers/__init__.py
+  - [NEW] tools/task_efficiency/renderers/formatters.py
+  - [NEW] tools/task_efficiency/renderers/retrospective.py
+  - [NEW] tools/task_efficiency/table.py
+  - [NEW] tools/task_efficiency/dashboard/__init__.py
+  - [NEW] tools/task_efficiency/dashboard/builder.py
+  - [NEW] tools/task_efficiency/dashboard/templates.py
+  - [NEW] tools/task_efficiency/cli.py
+  - [MODIFY] .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py
+  - [MODIFY] scripts/generate_efficiency_dashboard.py
+  - [DELETE] Legacy scripts under .agents/skills/analyze-task-efficiency/scripts/
 
 #### Test Code Changes
-- [ ] **Unit Tests**
-  - [NEW] `tests/tools/task_efficiency/test_parsers.py`
-  - [NEW] `tests/tools/task_efficiency/test_db.py`
-  - [NEW] `tests/tools/task_efficiency/test_cli.py`
-  - [DELETE] `tests/skills/test_analyze_task_efficiency*.py`
+- [x] **Unit & Tool Tests (tests/tools/task_efficiency/)**
+  - [NEW] tests/tools/task_efficiency/__init__.py
+  - [NEW] tests/tools/task_efficiency/test_parsers.py
+  - [NEW] tests/tools/task_efficiency/test_db.py
+  - [NEW] tests/tools/task_efficiency/test_churn.py
+  - [NEW] tests/tools/task_efficiency/test_formatters.py
+  - [NEW] tests/tools/task_efficiency/test_heuristics.py
+  - [NEW] tests/tools/task_efficiency/test_phases.py
+  - [NEW] tests/tools/task_efficiency/test_scoped_edits.py
+  - [NEW] tests/tools/task_efficiency/test_table.py
+  - [NEW] tests/tools/task_efficiency/test_v2_format.py
+  - [MODIFY] tests/scripts/test_retrospective_formatter.py
+  - [DELETE] tests/skills/test_analyze_task_efficiency*.py
 
 ### 3. Execution Log / Notes
-None
+- Monolithic generate_efficiency_dashboard.py (1,060 LOC) was decomposed into tools/task_efficiency/dashboard/builder.py and templates.py.
+- All 35 tests under tests/tools/task_efficiency/ and tests/scripts/ pass cleanly in ~1s.
+- Clean backward compatibility verified for --task TASK-220 via the analyze_task_efficiency.py shim.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/tools/task_efficiency/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** poetry run pytest tests/tools/task_efficiency/ (35 passed)
+- [x] **Static Code Analysis (Preflight):** poetry run python run_qa.py --preflight (All PASS)
+- [x] **Full Quality Gate:** poetry run python run_qa.py (All 14 checks PASS, 164.90s elapsed)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected (`tools/` contains developer tooling, isolated from `src/pacframework/`).
-- [ ] Module size limits ($\le 400$ LOC) strictly enforced.
-- [ ] Test coverage meets threshold requirements (90%+).
+- [x] Layer boundaries are respected (tools/ contains developer tooling, isolated from src/pacframework/).
+- [x] Module size limits (<= 400 LOC) strictly enforced for all source and test modules.
+- [x] Test coverage meets threshold requirements (>90%).
 
 ### 3. Test & Verification Output
-```bash
-# To be populated after execution
+```
+All checks passed in run_qa.py (164.90s elapsed)
 ```
 
 ---
-
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics

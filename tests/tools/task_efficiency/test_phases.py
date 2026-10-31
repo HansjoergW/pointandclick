@@ -6,7 +6,7 @@ import json
 import zipfile
 from pathlib import Path
 
-from log_parser import TranscriptAnalyzer, is_source_or_test_file
+from tools.task_efficiency.parsers import TranscriptAnalyzer, is_source_or_test_file
 
 
 def test_is_source_or_test_file() -> None:

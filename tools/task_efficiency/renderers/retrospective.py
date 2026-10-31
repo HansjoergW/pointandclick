@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from models import TaskEfficiencyReport
+from tools.task_efficiency.models import TaskEfficiencyReport
 
 
 def _format_hotspots_and_loops(*, report: TaskEfficiencyReport) -> list[str]:

@@ -13,7 +13,7 @@ SKILL_SCRIPTS_DIR = REPO_ROOT / ".agents" / "skills" / "analyze-task-efficiency"
 if str(SKILL_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 
-from analyze_task_efficiency import TranscriptAnalyzer  # ruff: ignore[module-import-not-at-top-of-file]
+from tools.task_efficiency.parsers import TranscriptAnalyzer  # ruff: ignore[module-import-not-at-top-of-file]
 
 
 def test_direct_index_view_recommendations(tmp_path: Path) -> None:
