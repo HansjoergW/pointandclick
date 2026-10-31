@@ -2,7 +2,7 @@
 id: TASK-225
 title: "Scene Designer Property Inspectors, Asset Pickers, and Drawing Component Lifecycle"
 type: task
-status: in_progress
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Implement specialized environment, player, and entrances inspectors, scoped visual/audio asset pickers with previews, a unified extensible drawing component inspector with focus anchors, dynamic component lifecycle, and comprehensive E2E tests."
 tags: [designer, inspector, asset_picker, audio_preview, drawings, components, entrances, perspective_scaling, e2e]
@@ -11,7 +11,7 @@ tags: [designer, inspector, asset_picker, audio_preview, drawings, components, e
 # TASK-225: Scene Designer Property Inspectors, Asset Pickers, and Drawing Component Lifecycle
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md), [DSN-HIERARCHY.md](../../../product/specs/dsn/DSN-HIERARCHY.md)
@@ -168,6 +168,7 @@ To ensure no file exceeds 400 LOC, inspector sections, pickers, and dialogs are 
 ## III. QA (Verification & Quality Gate)
 
 ### Automated Test Runs & Pre-Flight Status
+- [x] `poetry run python run_qa.py` (Full QA Gate passed cleanly in 128.8s; all 14 stages green)
 - **Ruff Format**: PASSED (clean formatting across framework and demo game).
 - **Ruff Lint**: PASSED (all rule sets clean, 0 warnings/errors).
 - **Pyright Type Check**: PASSED (0 errors, 0 warnings in standard mode).
@@ -179,7 +180,11 @@ To ensure no file exceeds 400 LOC, inspector sections, pickers, and dialogs are 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!-- To be populated during task retro -->
+
+### 4. Actionable Lessons Learned for Repository
+- **LL-IMP-003: Headless Modals and Native Dialogs in PySide6 Tests**: Incremented in `docs/engineering/lessons_learned.md`. When testing modal dialogs (`AddDrawingDialog`, `ScopedAssetPicker`) in headless environments, ensure synthetic events or direct accept/reject invocations bypass native blocking event loops.
+- **Decomposed Inspector Modules (CDE-PYT-018)**: When constructing complex composite inspectors (like `DrawingInspector`), proactively decouple visual coordinate boxes (`DrawingVisualSection`) and dynamic component sections into discrete sub-widgets to comfortably remain under the 400 LOC limit.
+- **Bi-Directional Test Mirroring (CDE-TST-001)**: Unit tests must strictly mirror production module paths under `src/pacdesigner/` rather than bundling tests into cross-cutting test files.
 
 ---
 
