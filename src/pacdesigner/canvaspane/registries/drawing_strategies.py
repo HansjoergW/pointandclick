@@ -1,0 +1,208 @@
+"""Default drawing projection strategies registered in the canvas registry."""
+
+from PySide6.QtCore import QPointF, QRectF
+
+from pacdesigner.canvaspane.drawing import AnimatedDrawing, StaticDrawing
+from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
+from pacdesigner.canvaspane.registries.movement_registry import create_projected_movement_gizmo
+from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.navigation.controllers.base import BaseMovementConfig
+from pacframework.core.scene.drawings import (
+    BoundingBox,
+    DrawingBaseModel,
+)
+from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
+from pacframework.rendering.layout import calculate_drawbox_rect, project_bottom_left_to_top_left
+
+
+def _calculate_obstacle_polygon(
+    *,
+    model: DrawingBaseModel,
+    drawbox: BoundingBox | None,
+    drawbox_rect: QRectF | None,
+    pivot: QPointF,
+    scene_ground_y: float,
+    scene_height: float,
+) -> list[tuple[float, float]] | None:
+    """Calculates pathfinding obstacle footprint polygon coordinates if blocking is enabled."""
+    if not model.blocks_movement:
+        return None
+
+    if model.obstacle_width is not None:
+        effective_width = float(model.obstacle_width)
+    elif drawbox is not None and drawbox_rect is not None:
+        effective_width = float(drawbox_rect.width())
+    else:
+        effective_width = 40.0
+
+    half_w = effective_width / 2.0
+    half_d = float(model.obstacle_depth_y) / 2.0
+    px = pivot.x()
+    bot_y = scene_ground_y - half_d
+    top_y = scene_ground_y + half_d
+
+    canvas_top = scene_height - top_y
+    canvas_bottom = scene_height - bot_y
+
+    return [
+        (px - half_w, canvas_top),
+        (px + half_w, canvas_top),
+        (px + half_w, canvas_bottom),
+        (px - half_w, canvas_bottom),
+    ]
+
+
+def project_static_image_drawing(
+    *,
+    config: DrawingBaseModel,
+    context: DocumentContext,
+    drawing_id: str,
+    scene_height: float,
+    layer_visible: bool,
+) -> DrawableElement:
+    """Projects a StaticImageDrawingModel into a DrawableElement."""
+    assert isinstance(config, StaticImageDrawingModel)
+    entity_visible = context.get_entity_visible(entity_id=drawing_id)
+    is_visible = layer_visible and entity_visible
+
+    drawbox = config.drawbox
+    drawbox_rect: QRectF | None = None
+    if drawbox is not None:
+        bx, by, bw, bh, pivot_x, pivot_y = calculate_drawbox_rect(
+            bottom_left_x=float(drawbox.bottom_left.x),
+            bottom_left_y=float(drawbox.bottom_left.y),
+            top_right_x=float(drawbox.top_right.x),
+            top_right_y=float(drawbox.top_right.y),
+        )
+        top_left_x, top_left_y, _, _ = project_bottom_left_to_top_left(
+            x=bx,
+            y=by,
+            width=bw,
+            height=bh,
+            scene_height=scene_height,
+        )
+        drawbox_rect = QRectF(top_left_x, top_left_y, bw, bh)
+        ground_y = scene_height - pivot_y
+        scene_ground_y = pivot_y
+        pivot = QPointF(pivot_x, ground_y)
+    else:
+        ground_y = 0.0
+        scene_ground_y = 0.0
+        pivot = QPointF(0.0, 0.0)
+
+    resolved_img = context.resolve_asset_path(relative_path=config.image)
+    static_drawing = StaticDrawing(
+        image_path=resolved_img,
+        drawbox=config.drawbox,
+        draw_shadow=False,
+        render_y_offset=0.0,
+        ground_offset=float(config.ground_offset),
+    )
+    obstacle_poly = _calculate_obstacle_polygon(
+        model=config,
+        drawbox=drawbox,
+        drawbox_rect=drawbox_rect,
+        pivot=pivot,
+        scene_ground_y=scene_ground_y,
+        scene_height=scene_height,
+    )
+    return DrawableElement(
+        element_id=drawing_id,
+        drawing=static_drawing,
+        ground_y=ground_y,
+        z_index=0,
+        pivot=pivot,
+        drawbox_rect=drawbox_rect,
+        base_scale=1.0,
+        perspective_scaling=None,
+        scene_ground_y=scene_ground_y,
+        blocks_movement=config.blocks_movement,
+        obstacle_polygon=obstacle_poly,
+        is_animated=False,
+        visible=is_visible,
+    )
+
+
+def project_animated_sprite_drawing(
+    *,
+    config: DrawingBaseModel,
+    context: DocumentContext,
+    drawing_id: str,
+    scene_height: float,
+    layer_visible: bool,
+) -> DrawableElement:
+    """Projects an AnimatedSpriteDrawingModel into a DrawableElement."""
+    assert isinstance(config, AnimatedSpriteDrawingModel)
+    entity_visible = context.get_entity_visible(entity_id=drawing_id)
+    is_visible = layer_visible and entity_visible
+
+    drawbox = config.drawbox
+    drawbox_rect: QRectF | None = None
+    if drawbox is not None:
+        bx, by, bw, bh, pivot_x, pivot_y = calculate_drawbox_rect(
+            bottom_left_x=float(drawbox.bottom_left.x),
+            bottom_left_y=float(drawbox.bottom_left.y),
+            top_right_x=float(drawbox.top_right.x),
+            top_right_y=float(drawbox.top_right.y),
+        )
+        top_left_x, top_left_y, _, _ = project_bottom_left_to_top_left(
+            x=bx,
+            y=by,
+            width=bw,
+            height=bh,
+            scene_height=scene_height,
+        )
+        drawbox_rect = QRectF(top_left_x, top_left_y, bw, bh)
+        ground_y = scene_height - pivot_y
+        scene_ground_y = pivot_y
+        pivot = QPointF(pivot_x, ground_y)
+    elif isinstance(config.movement, BaseMovementConfig):
+        spawn = config.movement.get_initial_spawn_position()
+        pivot_x = float(spawn.x)
+        scene_ground_y = float(spawn.y)
+        ground_y = scene_height - scene_ground_y
+        pivot = QPointF(pivot_x, ground_y)
+    else:
+        ground_y = 0.0
+        scene_ground_y = 0.0
+        pivot = QPointF(0.0, 0.0)
+
+    resolved_manifest = context.resolve_asset_path(relative_path=config.image)
+    animated_drawing = AnimatedDrawing(
+        manifest_path=resolved_manifest,
+        drawbox=config.drawbox,
+        draw_shadow=config.draw_shadow,
+        render_y_offset=float(config.effective_render_y_offset),
+        ground_offset=float(config.ground_offset),
+        frame_index=0,
+    )
+    movement_gizmo = create_projected_movement_gizmo(
+        movement=config.movement,
+        scene_height=scene_height,
+        render_y_offset=float(config.effective_render_y_offset),
+    )
+    obstacle_poly = _calculate_obstacle_polygon(
+        model=config,
+        drawbox=drawbox,
+        drawbox_rect=drawbox_rect,
+        pivot=pivot,
+        scene_ground_y=scene_ground_y,
+        scene_height=scene_height,
+    )
+    return DrawableElement(
+        element_id=drawing_id,
+        drawing=animated_drawing,
+        movement=movement_gizmo,
+        ground_y=ground_y,
+        z_index=0,
+        pivot=pivot,
+        drawbox_rect=drawbox_rect,
+        base_scale=float(config.scale),
+        perspective_scaling=config.perspective_scaling,
+        scene_ground_y=scene_ground_y,
+        blocks_movement=config.blocks_movement,
+        obstacle_polygon=obstacle_poly,
+        is_animated=True,
+        visible=is_visible,
+    )
