@@ -324,10 +324,10 @@ class TranscriptAnalyzer:
                     script_counter=script_counter,
                 )
             elif call_name == "call_mcp_tool":
-                server_name = call_args.get("ServerName")
-                tool_name = call_args.get("ToolName")
+                server_name = str(call_args.get("ServerName", "")).strip('\'"')
+                tool_name = str(call_args.get("ToolName", "")).strip('\'"')
                 if server_name == "ast-inspector" and tool_name:
-                    mcp_counter[str(tool_name)] += 1
+                    mcp_counter[tool_name] += 1
             elif call_name in self.AST_MCP_TOOLS:
                 mcp_counter[call_name] += 1
 
