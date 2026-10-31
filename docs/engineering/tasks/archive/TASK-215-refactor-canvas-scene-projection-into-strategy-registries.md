@@ -128,7 +128,25 @@ All new files are placed in `src/pacdesigner/canvaspane/registries/` and mirrore
 - [x] `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/registries/` (9 passed)
 - [x] `poetry run pytest tests/functional/unit/pacdesigner/canvaspane/` (72 passed)
 
-### 3. Module Line Count Verification
+### 3. Full Project Verification Gate
+- [x] poetry run python run_qa.py passes all test suites and coverage requirements.
+  - Runtime: 135.69s elapsed
+  - [PASS] Ruff Format Check (Framework)
+  - [PASS] Ruff Lint Check (Framework)
+  - [PASS] Pyright Type Check (Framework)
+  - [PASS] Pytest Functional (Framework)
+  - [PASS] Pytest Compliance (Framework)
+  - [PASS] Pytest E2E (Scene Designer)
+  - [PASS] Pytest Tools
+  - [PASS] Pytest Repository Scripts
+  - [PASS] Pytest Agent Skills
+  - [PASS] Ruff Format Check (Demo Game)
+  - [PASS] Ruff Lint Check (Demo Game)
+  - [PASS] Pyright Type Check (Demo Game)
+  - [PASS] Pytest Functional (Demo Game)
+  - [PASS] Pytest Compliance (Demo Game)
+
+### 4. Module Line Count Verification
 - `src/pacdesigner/canvaspane/projection/drawable_projection.py`: 65 LOC ($\le 400$)
 - `src/pacdesigner/canvaspane/projection_builder.py`: 188 LOC ($\le 400$)
 - `src/pacdesigner/canvaspane/registries/drawing_strategies.py`: 185 LOC ($\le 400$)

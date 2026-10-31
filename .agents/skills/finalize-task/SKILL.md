@@ -16,6 +16,7 @@ Before running the finalization script, complete the following steps in sequence
 1. **Verify Quality Gate:**
    - The task is in status `VALIDATING` or `READY_TO_IMPLEMENT`.
    - All QA checks in Section III (QA Gate) have passed (`poetry run python run_qa.py`).
+   - The `- [x] poetry run python run_qa.py` checkbox in Section III must be explicitly checked and test results recorded. `finalize_task.py` enforces this as a hard pre-flight check and will reject tasks with unchecked QA gates.
    - The working tree contains no unrelated uncommitted changes.
 
 2. **Mandatory Retrospective Synthesis & Lessons Learned Review (Non-Negotiable):**

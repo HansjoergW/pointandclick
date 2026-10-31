@@ -230,6 +230,15 @@ def finalize_task(
     initial_branch = get_current_branch()
     print(f"🌿 Current branch: {initial_branch}")
 
+    # Step -1: Enforce Quality Gate check in Section III (run_qa.py must be checked)
+    if "run_qa.py" in content and "- [ ] `poetry run python run_qa.py`" in content:
+        raise RuntimeError(
+            "❌ Quality Gate Failure: Section III (QA Gate) still has an unchecked verification step:\n"
+            "   '- [ ] `poetry run python run_qa.py`'\n"
+            "You MUST run 'poetry run python run_qa.py', verify all checks pass, and record the results "
+            "with '- [x]' in Section III before finalizing the task."
+        )
+
     # Step 0: Check for uncommitted working tree changes (source code, assets, tests)
     # Exclude the active task file and notes.txt from this pre-commit
     worktree_status = run_git_cmd(["status", "--porcelain"])
