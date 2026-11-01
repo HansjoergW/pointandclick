@@ -1,5 +1,6 @@
 """Unit tests for WorkspaceCoordinator."""
 
+import base64
 from pathlib import Path
 from unittest.mock import patch
 
@@ -7,6 +8,7 @@ import pytest
 from PySide6.QtWidgets import QMessageBox
 
 from pacdesigner.app.main_window import MainWindow
+from pacdesigner.app.workspace_coordinator import WorkspaceCoordinator
 from pacdesigner.state.document_context import DocumentContext
 
 
@@ -22,11 +24,21 @@ def mock_window(qtbot, tmp_path: Path) -> MainWindow:
 
 def test_workspace_coordinator_initialization(mock_window: MainWindow, tmp_path: Path) -> None:
     """Test coordinator creates managers when project root is present."""
-    coord = mock_window.workspace_coordinator
+    coord: WorkspaceCoordinator = mock_window.workspace_coordinator
+    assert isinstance(coord, WorkspaceCoordinator)
     assert coord.workspace_manager is not None
     assert coord.scene_settings_manager is not None
     assert coord.staging_manager is not None
     assert coord.disk_watcher is not None
+
+
+def test_on_project_root_changed_none(mock_window: MainWindow) -> None:
+    """Test handling project root set to None."""
+    coord = mock_window.workspace_coordinator
+    coord._on_project_root_changed(project_root=None)
+    assert coord.workspace_manager is None
+    assert coord.scene_settings_manager is None
+    assert coord.staging_manager is None
 
 
 def test_prepare_scene_switch_clean(mock_window: MainWindow) -> None:
@@ -60,6 +72,38 @@ def test_prepare_scene_switch_dirty_save(mock_window: MainWindow) -> None:
         mock_save.assert_called_once()
 
 
+def test_prepare_scene_switch_dirty_discard(mock_window: MainWindow) -> None:
+    """Test prepare_scene_switch discards and proceeds when user selects Discard."""
+    coord = mock_window.workspace_coordinator
+    mock_window._context._set_dirty(is_dirty=True)
+
+    with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Discard):
+        can_proceed = coord.prepare_scene_switch()
+        assert can_proceed is True
+
+
+def test_restore_workspace_state(mock_window: MainWindow, tmp_path: Path) -> None:
+    """Test restoring window geometry and auto-opening last scene."""
+    coord = mock_window.workspace_coordinator
+    assert coord.workspace_manager is not None
+
+    scene_file = tmp_path / "last_scene.yaml"
+    scene_file.write_text("id: last_scene\n", encoding="utf-8")
+
+    geom_b64 = base64.b64encode(bytes(mock_window.saveGeometry().data())).decode("ascii")
+    coord.workspace_manager.config.window.geometry_b64 = geom_b64
+    coord.workspace_manager.config.window.is_maximized = True
+    coord.workspace_manager.config.last_opened_scene = str(scene_file)
+
+    with patch.object(mock_window._context, "load_scene") as mock_load:
+        coord.restore_workspace_state()
+        mock_load.assert_called_once_with(path=scene_file)
+
+    # Test when last opened scene does not exist
+    coord.workspace_manager.config.last_opened_scene = str(tmp_path / "non_existent.yaml")
+    coord.restore_workspace_state()
+
+
 def test_scene_settings_persist_and_restore(mock_window: MainWindow) -> None:
     """Test saving and restoring scene camera and guides."""
     coord = mock_window.workspace_coordinator
@@ -73,6 +117,21 @@ def test_scene_settings_persist_and_restore(mock_window: MainWindow) -> None:
 
     coord.restore_current_scene_settings()
     assert mock_window._context.get_layer_visible(layer="walkbox") is False
+
+
+def test_on_external_file_modified(mock_window: MainWindow, tmp_path: Path) -> None:
+    """Test handling of external file modification signal."""
+    coord = mock_window.workspace_coordinator
+    scene_file = tmp_path / "scene.yaml"
+    scene_file.write_text("id: scene\n", encoding="utf-8")
+    mock_window._context._file_path = scene_file
+
+    with (
+        patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes),
+        patch.object(mock_window._context, "load_scene") as mock_load,
+    ):
+        coord._on_external_file_modified(path=str(scene_file))
+        mock_load.assert_called_once_with(path=str(scene_file))
 
 
 def test_shutdown_lifecycle(mock_window: MainWindow) -> None:
