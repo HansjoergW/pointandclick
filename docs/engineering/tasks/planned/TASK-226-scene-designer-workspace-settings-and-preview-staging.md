@@ -2,7 +2,7 @@
 id: TASK-226
 title: "Scene Designer Workspace Settings, Per-Scene Configuration, and Preview Staging"
 type: task
-status: planned
+status: ready_to_implement
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-226: Implement .pac workspace management, per-scene configuration persistence, transient preview staging, and external file watching."
 tags: [task, feature_implementation, designer, workspace, scene_settings, staging, preview, pacdesigner]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, workspace, scene_settings, stagin
 # TASK-226: Scene Designer Workspace Settings, Per-Scene Configuration, and Preview Staging
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [docs/product/specs/dsn/DSN-PROJECT-IO.md](../../../product/specs/dsn/DSN-PROJECT-IO.md) (`F-DSN-PROJECT-IO-004`, `F-DSN-PROJECT-IO-005`, `F-DSN-PROJECT-IO-006`)
