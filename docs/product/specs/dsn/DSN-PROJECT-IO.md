@@ -5,8 +5,8 @@ title: "Scene Designer Workspace Project Resolution, Document Context, and YAML 
 type: specification
 status: ACTIVE
 description: "Project workspace resolution, scene YAML reading, and formatting with strict flow sequence rules for coordinates."
-last_updated: 2026-10-19
-tags: [specification, designer, project, yaml, io, formatting]
+last_updated: 2026-11-01
+tags: [specification, designer, project, yaml, io, formatting, workspace, staging]
 related_specs:
   - SPEC-DSN-COMMAND-UNDO
   - SPEC-DSN-PREVIEW-RUNNER
@@ -18,12 +18,12 @@ related_specs:
 ## Context
 
 ### Scope & Boundaries
-- **In Scope:** Project root and assets discovery (`ProjectResolver`), active scene document lifecycle state container (`DocumentContext`), universal YAML serialization with custom emitter (`CustomYamlDumper`, `FlowSequence`), and adherence to engine schema standards (e.g. compact `[x, y]` flow sequences).
+- **In Scope:** Project root and assets discovery (`ProjectResolver`), active scene document lifecycle state container (`DocumentContext`), universal YAML serialization with custom emitter (`CustomYamlDumper`, `FlowSequence`), adherence to engine schema standards (e.g. compact `[x, y]` flow sequences), workspace settings management (`.pac/workspace.json`), per-scene preferences (`.pac/scenes/<scene_id>.json`), shadow preview staging (`.pac/staging/`), external file modification detection, and asset staging.
 - **Out of Scope:** Application window file menu actions (handled by `DSN-SHELL`), undo/redo history tracking (handled by `DSN-COMMAND-UNDO`), and launching previews (handled by `DSN-PREVIEW-RUNNER`).
 
 ### Narrative Story
 > **As a** game designer opening and saving scenes,
-> **I want to** load project folders, discover background art automatically, and save scene files in clean, human-readable YAML format with compact coordinate pairs,
+> **I want to** load project folders, retain my window layout and scene zoom/guide preferences across sessions, and test unsaved staged modifications safely in preview mode without polluting version-controlled game data,
 > **So that** version control diffs remain clean, git conflicts are minimized, and scenes seamlessly load into the framework engine.
 
 ### E2E Use Cases
@@ -81,10 +81,61 @@ Provides a central document context managing the loaded scene data model, dirty 
 | `F-DSN-PROJECT-IO-003-C-001` | Emits typed Qt signals upon scene property modifications, item selections, and dirty state transitions. | `IMPLEMENTED` | `true` | `3f606` |
 | `F-DSN-PROJECT-IO-003-C-002` | Preserves scene data model integrity across undo and redo command stack transitions. | `DEFINED` | `false` | `84855` |
 
+### F-DSN-PROJECT-IO-004: Workspace Configuration and Session State Persistence
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `3f629`
+- **References:** [Ref: Project IO Architecture](#ref-project-io-architecture)
+
+Manages workspace-level project settings in .pac/workspace.json including project root, last opened scene, recent scenes, window layout geometry, major pane visibility, and global preview runner configurations.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-PROJECT-IO-004-C-001` | Persists workspace-level configuration to a dedicated .pac/workspace.json file in the active project root. | `DEFINED` | `false` | `876ec` |
+| `F-DSN-PROJECT-IO-004-C-002` | Restores and updates last opened scene and recent scenes list across designer sessions. | `DEFINED` | `false` | `afc3c` |
+| `F-DSN-PROJECT-IO-004-C-003` | Restores global window geometry, splitter sizes, and major pane visibility across designer sessions without per-scene layout jumping. | `DEFINED` | `false` | `2c69d` |
+
+### F-DSN-PROJECT-IO-005: Per-Scene Editor Settings and Guide Preferences
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `eeec1`
+- **References:** [Ref: Project IO Architecture](#ref-project-io-architecture)
+
+Manages scene-specific editor preferences in .pac/scenes/<scene_id>.json including canvas camera zoom and pan offsets, selective guide layer visibilities, grid spacing and snap settings, and scene tree expansion states.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-PROJECT-IO-005-C-001` | Persists scene-specific editor preferences in modular .pac/scenes/<scene_id>.json files isolated from runtime scene YAML files. | `DEFINED` | `false` | `cf9ea` |
+| `F-DSN-PROJECT-IO-005-C-002` | Restores canvas camera zoom factor, pan coordinates, and selective guide layer visibility independently for each scene. | `DEFINED` | `false` | `aa003` |
+| `F-DSN-PROJECT-IO-005-C-003` | Restores grid spacing and grid snap toggles specific to the opened scene without modifying global editor preferences. | `DEFINED` | `false` | `f4cd6` |
+| `F-DSN-PROJECT-IO-005-C-004` | Gracefully handles missing or renamed scene entities referenced in scene settings by discarding invalid references with non-blocking user notifications. | `DEFINED` | `false` | `add65` |
+
+### F-DSN-PROJECT-IO-006: Scene Staging and Transient Undo Lifecycle
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `288a6`
+- **References:** [Ref: Project IO Architecture](#ref-project-io-architecture)
+
+Manages in-memory document staging, transient undo/redo lifecycle, and shadow preview execution before explicit disk write.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-PROJECT-IO-006-C-001` | In-memory scene modifications do not alter production scene YAML files until an explicit save command is executed. | `DEFINED` | `false` | `61085` |
+| `F-DSN-PROJECT-IO-006-C-002` | Preview runner executes using a temporary staging file serialized under .pac/staging/ when dirty in-memory modifications exist. | `DEFINED` | `false` | `5aad2` |
+| `F-DSN-PROJECT-IO-006-C-003` | Undo and redo command stacks are strictly transient and scoped to the active in-memory session, clearing upon scene close or save. | `DEFINED` | `false` | `9d77c` |
+| `F-DSN-PROJECT-IO-006-C-004` | Automatically stages newly imported assets and scene models into .pac/staging/ for preview execution, and cleans up staging files upon save, scene switch, or clean application exit. | `DEFINED` | `false` | `c7e13` |
+| `F-DSN-PROJECT-IO-006-C-005` | Monitors active scene disk files for external modifications and prompts the user to reload from disk or retain the in-memory version. | `DEFINED` | `false` | `625bd` |
+| `F-DSN-PROJECT-IO-006-C-006` | Prompts the user with a confirmation dialog offering Save, Do not Save, or Cancel when switching scenes with unsaved in-memory modifications. | `DEFINED` | `false` | `5d237` |
+| `F-DSN-PROJECT-IO-006-C-007` | Initializes brand-new scenes in memory with a default scene template without immediately writing an empty scene YAML file to disk until the first user save. | `DEFINED` | `false` | `75e67` |
+
 ---
 
 ## References
 
 ### Ref: Project IO Architecture
 - Architecture reference: `src/pacdesigner/state/` (`project_resolver.py`, `document_context.py`, `scene_io.py`, `yaml_dumper.py`).
+- Subsystem Architecture: [Scene Designer Workspace & Configuration Architecture](../../architecture/subsystems/scene_designer_workspace_and_config.md).
 - Design Record: [ADR-009: Standalone PySide6 Scene Editor Architecture](../../architecture/adr/ADR-009-scene-editor-pyside6-architecture.md).

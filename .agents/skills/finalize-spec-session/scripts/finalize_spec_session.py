@@ -106,7 +106,15 @@ def run_spec_compliance_gate() -> bool:
     """Run compliance tests for specification documents using the spec_compliance marker."""
     print("🧪 Running specification compliance gate (pytest -m spec_compliance)...")
     res = subprocess.run(
-        ["poetry", "run", "pytest", "-m", "spec_compliance"],
+        [
+            "poetry",
+            "run",
+            "pytest",
+            "tests/compliance/document/test_docs_frontmatter_compliance.py",
+            "tests/compliance/document/test_spec_feature_hashes.py",
+            "tests/compliance/document/test_spec_document_structure.py",
+            "tests/compliance/document/test_language_policy.py",
+        ],
         capture_output=True,
         text=True,
         check=False,
