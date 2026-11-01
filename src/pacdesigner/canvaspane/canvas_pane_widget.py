@@ -62,6 +62,17 @@ class CanvasPaneWidget(QWidget):
         """Return the current zoom level."""
         return self._zoom
 
+    @property
+    def pan_offset(self) -> QPointF:
+        """Return the current pan offset (viewport pixels)."""
+        return self._pan_offset
+
+    def set_viewport_state(self, *, zoom: float, pan_offset: QPointF) -> None:
+        """Set zoom factor and pan offset directly, clamping zoom."""
+        self._zoom = max(self.MIN_ZOOM, min(zoom, self.MAX_ZOOM))
+        self._pan_offset = pan_offset
+        self.update()
+
     def zoom_to_fit(self) -> None:
         """Fit scene dimensions within viewport."""
         w, h = self._context.target_dimensions
