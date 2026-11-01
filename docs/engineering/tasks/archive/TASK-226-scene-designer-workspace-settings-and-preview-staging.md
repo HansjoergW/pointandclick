@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, workspace, scene_settings, stagin
 # TASK-226: Scene Designer Workspace Settings, Per-Scene Configuration, and Preview Staging
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [docs/product/specs/dsn/DSN-PROJECT-IO.md](../../../product/specs/dsn/DSN-PROJECT-IO.md) (`F-DSN-PROJECT-IO-004`, `F-DSN-PROJECT-IO-005`, `F-DSN-PROJECT-IO-006`)
@@ -201,12 +201,31 @@ The goal of this task is to implement the complete workspace and scene settings 
 
 ## IV. Retrospective & Efficiency Analysis
 
+### 1. Quantitative Metrics
+- **User Turns / Agent Steps:** 6 user turns / 289 agent steps
+- **Phases (Tools & Turns):** Prep: 12 tools (2 user turns) | Impl: 258 tools (4 user turns)
+- **Orientation Overhead:** Impl Orient: 31 calls (before first code edit) | Prep Orient: 12 calls
+- **Total Tool Invocations:** 270
+- **Top Tools:** `run_command`: 172 (63.7%), `edit_file`: 44 (16.3%), `manage_task`: 20 (7.4%), `read_file`: 18 (6.7%), `write_file`: 16 (5.9%)
+- **Code Churn:** +1283 / -314 lines (Net: +969, Total: 1597 across 17 files)
+- **Read-to-Write Ratio:** 0.50 | **AST-to-View Ratio:** 2.00 | **Targeted Inspection Ratio:** 2.00
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
+
+### 3. Detected Recurrences & Lessons Evaluated
+- 💡 High orientation overhead (31 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (5 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (14 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (18 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
+
 ### 4. Actionable Lessons Learned for Repository
 - **Third-Party Keyword Exception Whitelisting:** Standard library and third-party functions with C-extensions or variable positional bindings (such as `base64.b64encode`, `b64decode`, `shutil.rmtree`, and `dataclasses.asdict`) must be maintained in `pyproject.toml` under `[tool.compliance.keyword_only_calls]` to avoid blocking keyword-only compliance gates.
 - **E2E Traceability and Pacing Standard:** E2E test scenarios in `tests/functional/e2e/pacdesigner/` must decorate test functions with `@pytest.mark.e2e` and `@pytest.mark.usecase(...)` and include structured `designer_driver.step(...)` calls to satisfy E2E guideline compliance.
 - **Decomposed Workspace Coordination:** Offloading workspace I/O, preview staging, and external file watching into `WorkspaceCoordinator` kept `MainWindow` well below the 400 LOC ceiling (~325 LOC), proving the value of upfront decomposition.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-226-logs.zip`.
