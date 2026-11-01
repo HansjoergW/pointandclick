@@ -134,8 +134,8 @@ The goal of this task is to implement the complete workspace and scene settings 
   - [NEW] `src/pacdesigner/state/workspace_models.py`
   - [NEW] `src/pacdesigner/state/workspace_manager.py`
   - [NEW] `src/pacdesigner/state/scene_settings_manager.py`
-  - [ ] `src/pacdesigner/state/staging_manager.py`
-  - [ ] `src/pacdesigner/state/disk_watcher.py`
+  - [x] `src/pacdesigner/state/staging_manager.py`
+  - [x] `src/pacdesigner/state/disk_watcher.py`
   - [ ] `src/pacdesigner/app/workspace_coordinator.py`
   - [ ] `src/pacdesigner/app/main_window.py`
   - [ ] `src/pacdesigner/app/preview_actions_coordinator.py`
@@ -144,14 +144,15 @@ The goal of this task is to implement the complete workspace and scene settings 
 - [ ] **Unit Tests**
   - [x] `tests/functional/unit/pacdesigner/state/test_workspace_manager.py`
   - [x] `tests/functional/unit/pacdesigner/state/test_scene_settings_manager.py`
-  - [ ] `tests/functional/unit/pacdesigner/state/test_staging_manager.py`
-  - [ ] `tests/functional/unit/pacdesigner/state/test_disk_watcher.py`
+  - [x] `tests/functional/unit/pacdesigner/state/test_staging_manager.py`
+  - [x] `tests/functional/unit/pacdesigner/state/test_disk_watcher.py`
   - [ ] `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py`
 - [ ] **E2E Tests**
   - [ ] `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented `WorkspaceConfigModel`, `SceneEditorConfigModel`, `WorkspaceManager`, and `SceneSettingsManager`. Verified with 6 unit tests in `test_workspace_manager.py` and `test_scene_settings_manager.py`. Preflight static check passed cleanly.
+- **WP2 Completed:** Implemented `StagingManager` and `DiskChangeWatcher`. Verified with 6 unit tests in `test_staging_manager.py` and `test_disk_watcher.py`. Preflight static check passed cleanly.
 
 ---
 
