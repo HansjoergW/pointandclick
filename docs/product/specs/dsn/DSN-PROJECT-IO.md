@@ -95,6 +95,7 @@ Manages workspace-level project settings in .pac/workspace.json including projec
 | `F-DSN-PROJECT-IO-004-C-001` | Persists workspace-level configuration to a dedicated .pac/workspace.json file in the active project root. | `DEFINED` | `false` | `876ec` |
 | `F-DSN-PROJECT-IO-004-C-002` | Restores and updates last opened scene and recent scenes list across designer sessions. | `DEFINED` | `false` | `afc3c` |
 | `F-DSN-PROJECT-IO-004-C-003` | Restores global window geometry, splitter sizes, and major pane visibility across designer sessions without per-scene layout jumping. | `DEFINED` | `false` | `2c69d` |
+| `F-DSN-PROJECT-IO-004-C-004` | Automatically opens the last accessed scene from workspace settings on application startup, gracefully falling back to a clean canvas if the scene file is missing. | `DEFINED` | `false` | `ab4cc` |
 
 ### F-DSN-PROJECT-IO-005: Per-Scene Editor Settings and Guide Preferences
 - **Status:** DEFINED
@@ -111,6 +112,7 @@ Manages scene-specific editor preferences in .pac/scenes/<scene_id>.json includi
 | `F-DSN-PROJECT-IO-005-C-002` | Restores canvas camera zoom factor, pan coordinates, and selective guide layer visibility independently for each scene. | `DEFINED` | `false` | `aa003` |
 | `F-DSN-PROJECT-IO-005-C-003` | Restores grid spacing and grid snap toggles specific to the opened scene without modifying global editor preferences. | `DEFINED` | `false` | `f4cd6` |
 | `F-DSN-PROJECT-IO-005-C-004` | Gracefully handles missing or renamed scene entities referenced in scene settings by discarding invalid references with non-blocking user notifications. | `DEFINED` | `false` | `add65` |
+| `F-DSN-PROJECT-IO-005-C-005` | Automatically persists scene viewport, guide layer visibility, and grid settings to .pac/scenes/<scene_id>.json upon scene change or application shutdown. | `DEFINED` | `false` | `54426` |
 
 ### F-DSN-PROJECT-IO-006: Scene Staging and Transient Undo Lifecycle
 - **Status:** DEFINED
@@ -130,6 +132,7 @@ Manages in-memory document staging, transient undo/redo lifecycle, and shadow pr
 | `F-DSN-PROJECT-IO-006-C-005` | Monitors active scene disk files for external modifications and prompts the user to reload from disk or retain the in-memory version. | `DEFINED` | `false` | `625bd` |
 | `F-DSN-PROJECT-IO-006-C-006` | Prompts the user with a confirmation dialog offering Save, Do not Save, or Cancel when switching scenes with unsaved in-memory modifications. | `DEFINED` | `false` | `5d237` |
 | `F-DSN-PROJECT-IO-006-C-007` | Initializes brand-new scenes in memory with a default scene template without immediately writing an empty scene YAML file to disk until the first user save. | `DEFINED` | `false` | `75e67` |
+| `F-DSN-PROJECT-IO-006-C-008` | Terminates active preview subprocesses gracefully when closing the designer or switching between scenes before staging files are deleted. | `DEFINED` | `false` | `91a36` |
 
 ---
 
