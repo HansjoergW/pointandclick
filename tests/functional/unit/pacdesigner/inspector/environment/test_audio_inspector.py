@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import pytest
 from PySide6.QtWidgets import QApplication
 
 from pacdesigner.inspector.environment.audio_inspector import AudioInspector
@@ -9,6 +10,8 @@ from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.scene.models import SceneAudioConfig, SceneAudioTrackModel
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-008", hash="b391b")
+@pytest.mark.constraint("F-DSN-INSPECTOR-008-C-002", hash="2f5e7")
 def test_audio_inspector_refresh(tmp_path: Path, qapp: QApplication) -> None:
     """Test AudioInspector populates music and ambience track information."""
     context = DocumentContext()
@@ -25,6 +28,8 @@ def test_audio_inspector_refresh(tmp_path: Path, qapp: QApplication) -> None:
     assert inspector._ambience_path_edit.text() == "(None)"
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-008", hash="b391b")
+@pytest.mark.constraint("F-DSN-INSPECTOR-008-C-002", hash="2f5e7")
 def test_audio_inspector_clear_and_param_update(tmp_path: Path, qapp: QApplication) -> None:
     """Verify AudioInspector clear and param change."""
     from unittest.mock import patch

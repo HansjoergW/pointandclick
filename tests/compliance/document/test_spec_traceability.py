@@ -88,12 +88,19 @@ def test_tested_items_have_matching_pytest_markers() -> None:
     all_test_content: list[str] = [p.read_text(encoding="utf-8", errors="replace") for p in tests_dir.glob("**/*.py")]
     aggregated_tests = "\n".join(all_test_content)
 
+    missing_items: list[str] = []
     for kind, item_id, spec_file in items_to_verify:
         pattern = rf'@pytest\.mark\.{kind}\(\s*["\']{re.escape(item_id)}["\']'
-        assert re.search(pattern, aggregated_tests), (
-            f"Item '{item_id}' ({kind}) in '{spec_file.relative_to(REPO_ROOT)}' is marked tested: true, "
-            f'but no matching test marker `@pytest.mark.{kind}("{item_id}")` was found under tests/.'
-        )
+        if not re.search(pattern, aggregated_tests):
+            missing_items.append(
+                f"- [{spec_file.relative_to(REPO_ROOT)}] Item '{item_id}' ({kind}): "
+                f'expected `@pytest.mark.{kind}("{item_id}")`'
+            )
+
+    assert not missing_items, (
+        f"Found {len(missing_items)} item(s) marked tested: true without matching pytest markers:\n"
+        + "\n".join(missing_items)
+    )
 
 
 @pytest.mark.compliance("DOC-SPC-003-C-03")

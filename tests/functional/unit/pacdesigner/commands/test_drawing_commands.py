@@ -7,6 +7,7 @@ from pacdesigner.commands.drawing_commands import (
     DetachEntityComponentCommand,
     MoveDrawingCommand,
 )
+import pytest
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.geometry import BoundingBox, Point
 from pacframework.core.scene.drawings import EmbeddedHotspotModel
@@ -44,6 +45,9 @@ def test_add_and_delete_drawing_commands() -> None:
     assert context.get_drawing(drawing_id="statue_1") is not None
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-004", hash="f7401")
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-007", hash="24563")
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-008", hash="4c83f")
 def test_attach_and_detach_components_commands() -> None:
     """Verify AttachEntityComponentCommand and DetachEntityComponentCommand."""
     context = DocumentContext()

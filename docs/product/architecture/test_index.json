@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-31T18:59:14.776330+00:00",
+  "generated_at": "2026-11-01T17:15:57.235342+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -572,7 +572,7 @@
     "tests/compliance/document/test_spec_traceability.py": {
       "summary": "Compliance tests for specification traceability and reference resolution (DOC-SPC-003).",
       "category": "compliance",
-      "hash": "sha256:3d128f436c4f789b9e66c582cc7c94b6ffb9cdae6e7036acf615c153627e0127",
+      "hash": "sha256:50460aa24a9b39e19e88040534451b038532257b7b9dda96d5ce7c6ff62efdc5",
       "compliance_rules": [
         "DOC-SPC-003-C-01",
         "DOC-SPC-003-C-02",
@@ -692,7 +692,7 @@
     "tests/functional/e2e/pacdesigner/test_inspector_lifecycle_e2e.py": {
       "summary": "End-to-End test for property inspector editing, scoped asset pickers, and component lifecycle (UC-DSN-003).",
       "category": "e2e",
-      "hash": "sha256:377c2c53002ced680a4601a5e2048023d9750d4b44fffb60a0e4923615e0b968",
+      "hash": "sha256:831238914942d633b860ed9b4261c655d702038a28ac3ef839f6b923e7113e4c",
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_inspector_lifecycle_and_editing"
@@ -1222,7 +1222,7 @@
     "tests/functional/unit/pacdesigner/commands/test_drawing_commands.py": {
       "summary": "Comprehensive unit tests covering drawing_commands lifecycle commands.",
       "category": "unit",
-      "hash": "sha256:6b72757a21b81792f771b8e6fdc30c131b45fe4d5dc371ff8af6766f69feceb9",
+      "hash": "sha256:f503f8f990db62fe7ceef3082b10bdd62430ce7a772a9bc20bcbf3451e3fb67e",
       "compliance_rules": [],
       "test_cases": [
         "test_add_and_delete_drawing_commands",
@@ -1316,7 +1316,7 @@
     "tests/functional/unit/pacdesigner/inspector/dialogs/test_audio_preview_picker.py": {
       "summary": "Unit tests for AudioPreviewPicker dialog.",
       "category": "unit",
-      "hash": "sha256:edd39377cf00f50741c14a8c49f2d9c5f31117b374b2632a9c676d6ee9bed3f4",
+      "hash": "sha256:d8a9c2546b51444bcff855778bbbdd8baa943df50afb14ce0747e4a1f19b62d7",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_preview_picker_audition_and_import",
@@ -1326,7 +1326,7 @@
     "tests/functional/unit/pacdesigner/inspector/dialogs/test_scoped_asset_picker.py": {
       "summary": "Unit tests for ScopedAssetPicker and ThumbnailCache.",
       "category": "unit",
-      "hash": "sha256:25cae71a77305957bc732af24d649a4331ef548b437e248e4e1def55c92df9c6",
+      "hash": "sha256:b690f80bbd5166ebaccf51f681a055076ee130b3b689441afc5f727427fed701",
       "compliance_rules": [],
       "test_cases": [
         "test_scoped_asset_picker_import_action",
@@ -1337,7 +1337,7 @@
     "tests/functional/unit/pacdesigner/inspector/environment/test_audio_inspector.py": {
       "summary": "Unit tests for AudioInspector.",
       "category": "unit",
-      "hash": "sha256:371365e682fea8178a4c980a54211d338aea0c8072522939cb41f70da7ea9a6d",
+      "hash": "sha256:9446b5a86757a929f77124c5af16dc7a9dbe29a9e2579ad70d402c0e730ccc96",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_inspector_clear_and_param_update",
@@ -1347,7 +1347,7 @@
     "tests/functional/unit/pacdesigner/inspector/environment/test_environment_inspector.py": {
       "summary": "Unit tests for EnvironmentInspector.",
       "category": "unit",
-      "hash": "sha256:28c7c94079ea4e382301ee8e01031cee1be2781ece2c960c013fe9bddaf87325",
+      "hash": "sha256:3a4e4bbd5db48ddf38b83e216d9143092d85f0101a3438bedb584f79afd0218e",
       "compliance_rules": [],
       "test_cases": [
         "test_environment_inspector_refresh"
@@ -1377,7 +1377,7 @@
     "tests/functional/unit/pacdesigner/inspector/player/test_entrances_inspector.py": {
       "summary": "Unit tests for EntrancesInspector.",
       "category": "unit",
-      "hash": "sha256:0794435c99d9dc846891576fd1f772e5a5f497e4d60a1ac9b692400d2cf3d3df",
+      "hash": "sha256:6a53a54c3313802c333f4672d183ebd5de77b17b1d96c01d346a9bb090b9cde3",
       "compliance_rules": [],
       "test_cases": [
         "test_entrances_inspector_add_and_remove",
@@ -1387,7 +1387,7 @@
     "tests/functional/unit/pacdesigner/inspector/player/test_player_inspector.py": {
       "summary": "Unit tests for PlayerInspector.",
       "category": "unit",
-      "hash": "sha256:870732ef3b81bf374fdfe0678029536c8b792ad8851ca98b0f783343a9c8d32d",
+      "hash": "sha256:b8acf164bee46f2756913d8df038a6c6f5a9022ace19cf43269e04e6d9e52e1c",
       "compliance_rules": [],
       "test_cases": [
         "test_player_inspector_refresh"
@@ -1396,7 +1396,7 @@
     "tests/functional/unit/pacdesigner/inspector/registry/test_entity_section_registry.py": {
       "summary": "Unit tests for EntityInspectorSectionRegistry.",
       "category": "unit",
-      "hash": "sha256:32b6731ac2f4f86c8cf42b4bf15f5d1550e433d7f6b5825fff57c12a031f56f6",
+      "hash": "sha256:4e62424038eca63d99b032c56032bee20b60e23936468e1d8d4b2fe97bd01194",
       "compliance_rules": [],
       "test_cases": [
         "test_entity_section_registry_priority_order"
@@ -1405,7 +1405,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py": {
       "summary": "Unit tests for DrawingInspector and InspectorPanel integration.",
       "category": "unit",
-      "hash": "sha256:ea0be0c622391252c6825fda8d16284e8e002d85e643e2501b4493b36c504e0b",
+      "hash": "sha256:74fd39e30848fef1eeae112466b9992302fa20c59ba14ea10e80dcf3689d0a96",
       "compliance_rules": [],
       "test_cases": [
         "test_drawing_inspector_refresh_and_mutations",
@@ -1415,7 +1415,7 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Targeted unit tests for DrawingVisualSection.",
       "category": "unit",
-      "hash": "sha256:4ea30888cb9ad496735f2cc498416b22687c1709c43fd0086051ed369c994079",
+      "hash": "sha256:4397dd1c81577488262d1120535e2e37fbcb1c420a0ce41abf55115bc1475ce0",
       "compliance_rules": [],
       "test_cases": [
         "test_drawing_visual_section_drawbox_and_aspect"

@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import pytest
 from PySide6.QtWidgets import QApplication
 
 from pacdesigner.inspector.player.player_inspector import PlayerInspector
@@ -10,6 +11,8 @@ from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.models import PerspectiveScalingModel
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-009", hash="33e14")
+@pytest.mark.constraint("F-DSN-INSPECTOR-009-C-001", hash="c1022")
 def test_player_inspector_refresh(tmp_path: Path, qapp: QApplication) -> None:
     """Test PlayerInspector populates start coordinates and perspective scaling."""
     context = DocumentContext()

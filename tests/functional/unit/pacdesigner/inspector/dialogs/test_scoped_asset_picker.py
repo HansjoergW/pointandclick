@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import pytest
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QApplication
 
@@ -10,6 +11,8 @@ from pacdesigner.inspector.dialogs.thumbnail_cache import ThumbnailCache
 from pacdesigner.state.document_context import DocumentContext
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-007", hash="e864e")
+@pytest.mark.constraint("F-DSN-INSPECTOR-007-C-002", hash="9702d")
 def test_thumbnail_cache_generation(tmp_path: Path, qapp: QApplication) -> None:
     """Test generating and caching thumbnails from image files."""
     img_path = tmp_path / "test_img.png"
@@ -31,6 +34,9 @@ def test_thumbnail_cache_generation(tmp_path: Path, qapp: QApplication) -> None:
     assert not icon.isNull()
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-007", hash="e864e")
+@pytest.mark.constraint("F-DSN-INSPECTOR-007-C-001", hash="87a0d")
+@pytest.mark.constraint("F-DSN-INSPECTOR-007-C-002", hash="9702d")
 def test_scoped_asset_picker_lists_and_selects(tmp_path: Path, qapp: QApplication) -> None:
     """Test ScopedAssetPicker directory browsing and selection."""
     assets_dir = tmp_path / "assets" / "backgrounds"
@@ -54,6 +60,8 @@ def test_scoped_asset_picker_lists_and_selects(tmp_path: Path, qapp: QApplicatio
     assert picker.get_selected_asset() == "assets/backgrounds/bg2.png"
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-007", hash="e864e")
+@pytest.mark.constraint("F-DSN-INSPECTOR-007-C-001", hash="87a0d")
 def test_scoped_asset_picker_import_action(tmp_path: Path, qapp: QApplication) -> None:
     """Verify ScopedAssetPicker external import."""
     from unittest.mock import patch

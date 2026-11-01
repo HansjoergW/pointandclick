@@ -2,12 +2,16 @@
 
 from pathlib import Path
 
+import pytest
 from PySide6.QtWidgets import QApplication
 
 from pacdesigner.inspector.dialogs.audio_preview_picker import AudioPreviewPicker
 from pacdesigner.state.document_context import DocumentContext
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-007", hash="e864e")
+@pytest.mark.constraint("F-DSN-INSPECTOR-007-C-001", hash="87a0d")
+@pytest.mark.constraint("F-DSN-INSPECTOR-007-C-003", hash="a890f")
 def test_audio_preview_picker_lists_and_selects(tmp_path: Path, qapp: QApplication) -> None:
     """Test AudioPreviewPicker lists audio tracks and maintains current selection."""
     audio_dir = tmp_path / "assets" / "audio"
@@ -33,6 +37,9 @@ def test_audio_preview_picker_lists_and_selects(tmp_path: Path, qapp: QApplicati
     picker._stop_playback()
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-007", hash="e864e")
+@pytest.mark.constraint("F-DSN-INSPECTOR-007-C-001", hash="87a0d")
+@pytest.mark.constraint("F-DSN-INSPECTOR-007-C-003", hash="a890f")
 def test_audio_preview_picker_audition_and_import(tmp_path: Path, qapp: QApplication) -> None:
     """Verify AudioPreviewPicker audition play/stop and file import."""
     from unittest.mock import patch

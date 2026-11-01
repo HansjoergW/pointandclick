@@ -67,6 +67,8 @@ hotspots: []
     assert drawing.obstacle_depth_y == 18.0
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-004", hash="f7401")
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-004", hash="37f74")
 def test_inspector_panel_drawing_switching(qapp: object, tmp_path: Path) -> None:
     """Verify InspectorPanel switches to DrawingInspector when a drawing is selected."""
     scene_yaml = tmp_path / "test_scene_panel.yaml"

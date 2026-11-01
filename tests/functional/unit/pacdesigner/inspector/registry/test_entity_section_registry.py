@@ -2,12 +2,17 @@
 
 from PySide6.QtWidgets import QApplication, QLabel, QWidget
 
+import pytest
 from pacdesigner.inspector.registry.entity_section_registry import (
     EntityInspectorSectionRegistry,
 )
 from pacdesigner.state.document_context import DocumentContext
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-010", hash="e5bcb")
+@pytest.mark.constraint("F-DSN-INSPECTOR-010-C-001", hash="1589d")
+@pytest.mark.constraint("F-DSN-INSPECTOR-010-C-002", hash="a8fb9")
+@pytest.mark.constraint("F-DSN-INSPECTOR-010-C-003", hash="e90dd")
 def test_entity_section_registry_priority_order(qapp: QApplication) -> None:
     """Test registry maintains priority order when mounting sections."""
     registry = EntityInspectorSectionRegistry()

@@ -3,6 +3,7 @@
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from PySide6.QtWidgets import QApplication
 
 from pacdesigner.inspector.drawing_visual_section import DrawingVisualSection
@@ -11,6 +12,8 @@ from pacframework.core.navigation.geometry import BoundingBox, Point
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
+@pytest.mark.feature("F-DSN-INSPECTOR-004", hash="f7401")
+@pytest.mark.constraint("F-DSN-INSPECTOR-004-C-006", hash="01b5d")
 def test_drawing_visual_section_drawbox_and_aspect(tmp_path: Path, qapp: QApplication) -> None:
     """Verify drawbox coordinate mutation and aspect ratio calculations."""
     context = DocumentContext()
