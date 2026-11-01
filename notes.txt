@@ -5,14 +5,6 @@ next steps:
 
 - Featureübersicht
 
-- Was macht im Tree Sinn?
-  - klare Checkboxen /ToggleButton für die GamePane
-  - klare Checkboxen / Toggle Button für die GuidePane
-
-- Inspector
-  - Statische stationäre Bilder haben keine Eigenschaften, um die Position oder Skalierung zu beinflussen
-  - wenn ein Drawable ein Movement hat, sollte das auch im Inspector sichtbar sein
-
 
 Inneffiziente Compliance Tests
 - wenn z.B.Frontmatter fehlschlägt, wird der ganze Frontmatter Test Code gelesen.
@@ -22,17 +14,23 @@ wie gehen wir mit der perspektiven-scaling im ? pro figur, pro scene? wie stelle
 
 
 nächste Schritte:
-  - Hierarchy offen
-    Pane Visibel Selektor: Ein DropDown, auf dem jeder Pane einzeln aktiviert/deaktiveirt werden kann (Game, Guide, Edit)
-    Einzel ein/aus für GuidePane
-    E2E Tests, die das Verhalten gegenüber der Spez testen >  für Game und Guide Toggles
+ -  wir brauchen in konzept, wie wir im designer projektdaten speichern.
+    allgemeine projektdaten, letzte geöffnete Szene, Settings (welche Panes sind aktiv)
+    dann brauchen wir settings pro szene (inkl. Undo/Redo)
 
-  - als nächstes benötigen wir eine specsession, in welcher wir im detail definieren, wie Tree und der Inspector genau aufgebaut werden sollen.
-    Was wird im Tree dargestellt (und kann dort eventuell auch verändertr werden -> neue Node einfügen oder so) und was wird im inspector dargestellt.
-    - darstellung Tree
-    - überall richtige instpektoren -> Movement Typ muss geändert werden können
+
+
   - wenn werte im inspektor verändert werden, muss die guide-pane angepasst werden
   - weiter müssen wir noch neue Elemente hinzufügen können, wo machen wir das? Auf dem Tree?
+  - speichern funktioniert nicht -> einstellungen gehen verloren. z.B. alter mann movement
+
+
+    dann müssen wir uns auch überlegen, wann und wie wir die effektive Szene updaten
+    Im Designer sollte man in der Lage sein, den aktuellen Szenenzustand zu laden,
+    dan zu verändern, zu testen (in der run preview) und dann erst auf die effektive
+    Szene runterzuschreiben. Man muss also so etwas wie einen lokalen Cache haben.
+    bezieht sich das aber nur auf Szenenkonfig, oder bezieht sich das auch auf die Ressourcen/Assets?
+
 
 
   - die playerfigur ist in allen Szenen (ausser street) deutlich zu klein gezeichnet
@@ -52,6 +50,7 @@ zoom-in in cutscenes funktioniert für Run/Debug Ansicht aus dem designer heraus
 designer
 - cutscenes
 
+vielleicht sollten compliance checks nicht als Pytess implementiert sein, da dies nicht brauchbaren output liefert.
 
 
 Sonst:
