@@ -2,7 +2,7 @@
 id: TASK-226
 title: "Scene Designer Workspace Settings, Per-Scene Configuration, and Preview Staging"
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-226: Implement .pac workspace management, per-scene configuration persistence, transient preview staging, and external file watching."
 tags: [task, feature_implementation, designer, workspace, scene_settings, staging, preview, pacdesigner]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, workspace, scene_settings, stagin
 # TASK-226: Scene Designer Workspace Settings, Per-Scene Configuration, and Preview Staging
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [docs/product/specs/dsn/DSN-PROJECT-IO.md](../../../product/specs/dsn/DSN-PROJECT-IO.md) (`F-DSN-PROJECT-IO-004`, `F-DSN-PROJECT-IO-005`, `F-DSN-PROJECT-IO-006`)
@@ -130,28 +130,28 @@ The goal of this task is to implement the complete workspace and scene settings 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Workspace & Scene Settings**
+- [x] **Component: Workspace & Scene Settings**
   - [NEW] `src/pacdesigner/state/workspace_models.py`
   - [NEW] `src/pacdesigner/state/workspace_manager.py`
   - [NEW] `src/pacdesigner/state/scene_settings_manager.py`
-  - [NEW] `src/pacdesigner/state/staging_manager.py`
-  - [NEW] `src/pacdesigner/state/disk_watcher.py`
-  - [NEW] `src/pacdesigner/app/workspace_coordinator.py`
-  - [MODIFY] `src/pacdesigner/app/main_window.py`
-  - [MODIFY] `src/pacdesigner/app/preview_actions_coordinator.py`
+  - [ ] `src/pacdesigner/state/staging_manager.py`
+  - [ ] `src/pacdesigner/state/disk_watcher.py`
+  - [ ] `src/pacdesigner/app/workspace_coordinator.py`
+  - [ ] `src/pacdesigner/app/main_window.py`
+  - [ ] `src/pacdesigner/app/preview_actions_coordinator.py`
 
 #### Test Code Changes
 - [ ] **Unit Tests**
-  - [NEW] `tests/functional/unit/pacdesigner/state/test_workspace_manager.py`
-  - [NEW] `tests/functional/unit/pacdesigner/state/test_scene_settings_manager.py`
-  - [NEW] `tests/functional/unit/pacdesigner/state/test_staging_manager.py`
-  - [NEW] `tests/functional/unit/pacdesigner/state/test_disk_watcher.py`
-  - [NEW] `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py`
+  - [x] `tests/functional/unit/pacdesigner/state/test_workspace_manager.py`
+  - [x] `tests/functional/unit/pacdesigner/state/test_scene_settings_manager.py`
+  - [ ] `tests/functional/unit/pacdesigner/state/test_staging_manager.py`
+  - [ ] `tests/functional/unit/pacdesigner/state/test_disk_watcher.py`
+  - [ ] `tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py`
 - [ ] **E2E Tests**
-  - [NEW] `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py`
+  - [ ] `tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+- **WP1 Completed:** Implemented `WorkspaceConfigModel`, `SceneEditorConfigModel`, `WorkspaceManager`, and `SceneSettingsManager`. Verified with 6 unit tests in `test_workspace_manager.py` and `test_scene_settings_manager.py`. Preflight static check passed cleanly.
 
 ---
 
