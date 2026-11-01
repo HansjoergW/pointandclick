@@ -21,7 +21,7 @@ tags: [task, feature_implementation, designer, workspace, scene_settings, stagin
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `dc51d304-128f-40ae-aaff-8c6f7cec2568`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `4849e09a-d434-4c5d-b4fa-2331efdd8e14`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -200,7 +200,11 @@ The goal of this task is to implement the complete workspace and scene settings 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-*(To be populated during task finalization)*
+
+### 4. Actionable Lessons Learned for Repository
+- **Third-Party Keyword Exception Whitelisting:** Standard library and third-party functions with C-extensions or variable positional bindings (such as `base64.b64encode`, `b64decode`, `shutil.rmtree`, and `dataclasses.asdict`) must be maintained in `pyproject.toml` under `[tool.compliance.keyword_only_calls]` to avoid blocking keyword-only compliance gates.
+- **E2E Traceability and Pacing Standard:** E2E test scenarios in `tests/functional/e2e/pacdesigner/` must decorate test functions with `@pytest.mark.e2e` and `@pytest.mark.usecase(...)` and include structured `designer_driver.step(...)` calls to satisfy E2E guideline compliance.
+- **Decomposed Workspace Coordination:** Offloading workspace I/O, preview staging, and external file watching into `WorkspaceCoordinator` kept `MainWindow` well below the 400 LOC ceiling (~325 LOC), proving the value of upfront decomposition.
 
 ---
 
