@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QComboBox, QFileDialog, QLabel, QMainWindow, QMess
 
 from pacdesigner.app.layout_manager import LayoutManager
 from pacdesigner.app.preview_actions_coordinator import PreviewActionsCoordinator
+from pacdesigner.app.workspace_coordinator import WorkspaceCoordinator
 from pacdesigner.canvaspane.canvas_pane_widget import CanvasPaneWidget
 from pacdesigner.canvaspane.pane_manager import CanvasPaneManager
 from pacdesigner.canvaspane.panes.editor_pane import EditorPane
@@ -75,6 +76,7 @@ class MainWindow(QMainWindow):
         self._scene_selector.setMinimumWidth(200)
 
         self._preview_coordinator = PreviewActionsCoordinator(window=self, context=self._context)
+        self._workspace_coordinator = WorkspaceCoordinator(window=self, context=self._context, parent=self)
 
         self._setup_actions()
         self._setup_menus()
@@ -89,6 +91,20 @@ class MainWindow(QMainWindow):
         self._update_title(is_dirty=self._context.is_dirty)
         self._update_status()
         self._refresh_scene_selector()
+
+        # Restore workspace geometry and panes if project root already active
+        if self._context.project_root:
+            self._workspace_coordinator.restore_workspace_state()
+
+    @property
+    def canvas_view(self) -> CanvasPaneWidget:
+        """Return the central canvas pane widget."""
+        return self._canvas_view
+
+    @property
+    def workspace_coordinator(self) -> WorkspaceCoordinator:
+        """Return the workspace coordinator."""
+        return self._workspace_coordinator
 
     def _setup_actions(self) -> None:
         """Create menu and toolbar QActions."""
@@ -235,12 +251,16 @@ class MainWindow(QMainWindow):
         self._create_hotspot_tool_action.setChecked(tool_id == "create_hotspot")
 
     def closeEvent(self, event: QCloseEvent) -> None:  # ruff: ignore[too-many-positional-arguments]
-        """Ensure preview child process is terminated on window exit."""
+        """Ensure preview child process is terminated on window exit and workspace saved."""
         self._preview_coordinator.action_stop_preview()
+        self._workspace_coordinator.shutdown()
         super().closeEvent(event)
 
     def action_open_project(self) -> None:
         """Prompt user with folder dialog to set game project root."""
+        if not self._workspace_coordinator.prepare_scene_switch():
+            return
+
         dir_path = QFileDialog.getExistingDirectory(
             self,
             "Select Game Project Root",
@@ -248,9 +268,12 @@ class MainWindow(QMainWindow):
         )
         if dir_path:
             self._context.set_project_root(project_root=dir_path)
+            self._workspace_coordinator.restore_workspace_state()
 
     def action_open_scene(self) -> None:
         """Prompt user with file dialog to open scene YAML/JSON."""
+        if not self._workspace_coordinator.prepare_scene_switch():
+            return
         start_dir = ""
         if self._context.project_root:
             scenes_dir = self._context.project_root / "assets" / "data" / "scenes"
@@ -323,6 +346,9 @@ class MainWindow(QMainWindow):
         if data:
             target_path = Path(data)
             if target_path.exists() and target_path != self._context.file_path:
+                if not self._workspace_coordinator.prepare_scene_switch():
+                    self._refresh_scene_selector()
+                    return
                 try:
                     self._context.load_scene(path=target_path)
                 except Exception as exc:

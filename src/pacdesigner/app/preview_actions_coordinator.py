@@ -92,11 +92,22 @@ class PreviewActionsCoordinator:
             )
             return
 
+        staging_mgr = self._window.workspace_coordinator.staging_manager
+        scene_file_to_run: str | None = None
+        if self._context.is_dirty and staging_mgr is not None:
+            # Stage current in-memory scene to .pac/staging/<scene_id>.staged.yaml
+            staged_path = staging_mgr.stage_scene(scene=self._context.scene)
+            scene_file_to_run = str(staged_path.resolve())
+        elif self._context.file_path:
+            scene_file_to_run = str(self._context.file_path.resolve())
+
         if self._preview_config is None or self._preview_config.scene_id != self._context.scene.id:
             self._preview_config = PreviewConfigModel(
                 scene_id=self._context.scene.id,
-                scene_file_path=str(self._context.file_path.resolve()) if self._context.file_path else None,
+                scene_file_path=scene_file_to_run,
             )
+        else:
+            self._preview_config.scene_file_path = scene_file_to_run
 
         self._runner.launch(
             project_root=self._context.project_root,

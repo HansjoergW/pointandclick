@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-10-31T18:48:07.369102+00:00",
+  "generated_at": "2026-11-01T18:06:57.905162+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1535,7 +1535,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:c62d6668317e4084fc9de5991a8d159a056f8e2fba4fae30496fa21fff8e6575",
+      "hash": "sha256:dade3d4a86045f084a6961803359a540533d635aabc6b45c90f51fb0958b7477",
       "symbols": [
         "MainWindow"
       ]
@@ -1543,9 +1543,17 @@
     "src/pacdesigner/app/preview_actions_coordinator.py": {
       "summary": "Coordinator managing preview actions, toolbar triggers, and runner lifecycle for MainWindow.",
       "layer": "designer.app",
-      "hash": "sha256:06925e2474f118782ce7c8ef0d552874d0287cf34578557f5b581388c8652291",
+      "hash": "sha256:3222fc50ed945e3b7f2efe9da3fef2d3c433a8932b8ac1f350c9afdff252b57a",
       "symbols": [
         "PreviewActionsCoordinator"
+      ]
+    },
+    "src/pacdesigner/app/workspace_coordinator.py": {
+      "summary": "Coordinator managing workspace persistence, scene configuration, and preview lifecycle.",
+      "layer": "designer.app",
+      "hash": "sha256:441eee4b17605afe2145fc9b9eab9a9bfbfd94311a45ad70e873e0ffe9d0e1ad",
+      "symbols": [
+        "WorkspaceCoordinator"
       ]
     },
     "src/pacdesigner/canvas/__init__.py": {
@@ -1774,7 +1782,7 @@
     "src/pacdesigner/canvaspane/canvas_pane_widget.py": {
       "summary": "CanvasPaneWidget embedding CanvasPaneManager rendering and view navigation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:dbc8b255e4771fdc5aa4d9ef788ace6136e5dac21cdcfb7511300777996848ad",
+      "hash": "sha256:ed4fc7a13f002df0766791645baaece0426ac06b4ebf54f828bfbba8f85ec090",
       "symbols": [
         "CanvasPaneWidget"
       ]
@@ -2469,6 +2477,14 @@
       "hash": "sha256:090b7442d3728479f0f3ea1b10b81aa5372abcbb1c7ca7a7002352ff6a97ec59",
       "symbols": []
     },
+    "src/pacdesigner/state/disk_watcher.py": {
+      "summary": "File system watcher for detecting external disk modifications to scene files.",
+      "layer": "designer.state",
+      "hash": "sha256:ca528e757dc95ea8f938c299ff819aaa8c8e45ead25bd968ab3c38a54fc24d83",
+      "symbols": [
+        "DiskChangeWatcher"
+      ]
+    },
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
@@ -2511,12 +2527,49 @@
         "SceneIO"
       ]
     },
+    "src/pacdesigner/state/scene_settings_manager.py": {
+      "summary": "Manager for per-scene editor state persistence under .pac/scenes/<scene_id>.json.",
+      "layer": "designer.state",
+      "hash": "sha256:7677b05960c255b70e88e36a27c6f0ba6d610879b1330e336ed1cf2cb526b33f",
+      "symbols": [
+        "SceneSettingsManager"
+      ]
+    },
+    "src/pacdesigner/state/staging_manager.py": {
+      "summary": "Manager for scene staging and transient preview artifacts under .pac/staging/.",
+      "layer": "designer.state",
+      "hash": "sha256:a0efd516931311a60053deebb5a8ce66e9c799b85221028111a25810659adeff",
+      "symbols": [
+        "StagingManager"
+      ]
+    },
     "src/pacdesigner/state/visibility_manager.py": {
       "summary": "State manager for active scene layer and entity visibility.",
       "layer": "designer.state",
       "hash": "sha256:b5df48539d2a48d78f107586e851128b5242f515ce631b95d717906855340376",
       "symbols": [
         "VisibilityManager"
+      ]
+    },
+    "src/pacdesigner/state/workspace_manager.py": {
+      "summary": "Manager for .pac workspace configuration and recent files.",
+      "layer": "designer.state",
+      "hash": "sha256:20e7714caf6f20f8ca3c71de67cf9a2b76601924cc27d4c72f75b358a71f2f09",
+      "symbols": [
+        "WorkspaceManager"
+      ]
+    },
+    "src/pacdesigner/state/workspace_models.py": {
+      "summary": "Data models for pacdesigner workspace configuration and per-scene editor state.",
+      "layer": "designer.state",
+      "hash": "sha256:a83ac214419f56741a0662fe45c6782e37d832dd75fa4ae29b8e055527d68bb1",
+      "symbols": [
+        "CameraConfigModel",
+        "GuidesConfigModel",
+        "PaneVisibilityModel",
+        "SceneEditorConfigModel",
+        "WindowStateModel",
+        "WorkspaceConfigModel"
       ]
     }
   }

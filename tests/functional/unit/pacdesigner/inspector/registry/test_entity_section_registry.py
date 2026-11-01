@@ -1,8 +1,8 @@
 """Unit tests for EntityInspectorSectionRegistry."""
 
+import pytest
 from PySide6.QtWidgets import QApplication, QLabel, QWidget
 
-import pytest
 from pacdesigner.inspector.registry.entity_section_registry import (
     EntityInspectorSectionRegistry,
 )

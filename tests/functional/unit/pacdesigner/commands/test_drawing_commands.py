@@ -1,5 +1,7 @@
 """Comprehensive unit tests covering drawing_commands lifecycle commands."""
 
+import pytest
+
 from pacdesigner.commands.drawing_commands import (
     AddDrawingCommand,
     AttachEntityComponentCommand,
@@ -7,7 +9,6 @@ from pacdesigner.commands.drawing_commands import (
     DetachEntityComponentCommand,
     MoveDrawingCommand,
 )
-import pytest
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.geometry import BoundingBox, Point
 from pacframework.core.scene.drawings import EmbeddedHotspotModel

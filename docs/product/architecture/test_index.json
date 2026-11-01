@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-01T17:15:57.235342+00:00",
+  "generated_at": "2026-11-01T18:39:38.797545+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -698,6 +698,15 @@
         "test_e2e_inspector_lifecycle_and_editing"
       ]
     },
+    "tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py": {
+      "summary": "End-to-end tests for pacdesigner workspace lifecycle and preview staging.",
+      "category": "e2e",
+      "hash": "sha256:86039b2c828f2722fd11bcb964a977199f8219359b41d75c9689609876347d99",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_e2e_workspace_session_and_staging"
+      ]
+    },
     "tests/functional/integration/pacframework/core/components/test_dynamic_scenery_pipeline_flow.py": {
       "summary": "",
       "category": "integration",
@@ -804,6 +813,24 @@
         "test_preview_actions_coordinator_setup",
         "test_preview_actions_coordinator_signals_and_run_config",
         "test_preview_actions_coordinator_stop"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py": {
+      "summary": "Unit tests for WorkspaceCoordinator.",
+      "category": "unit",
+      "hash": "sha256:21229b34756cf09b76d0db6fc2b76325c9c9ed65d07f5d32be8d8cb9d0319c67",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_on_external_file_modified",
+        "test_on_project_root_changed_none",
+        "test_prepare_scene_switch_clean",
+        "test_prepare_scene_switch_dirty_cancel",
+        "test_prepare_scene_switch_dirty_discard",
+        "test_prepare_scene_switch_dirty_save",
+        "test_restore_workspace_state",
+        "test_scene_settings_persist_and_restore",
+        "test_shutdown_lifecycle",
+        "test_workspace_coordinator_initialization"
       ]
     },
     "tests/functional/unit/pacdesigner/canvas/items/gizmos/movement/test_ellipse_gizmo.py": {
@@ -1222,7 +1249,7 @@
     "tests/functional/unit/pacdesigner/commands/test_drawing_commands.py": {
       "summary": "Comprehensive unit tests covering drawing_commands lifecycle commands.",
       "category": "unit",
-      "hash": "sha256:f503f8f990db62fe7ceef3082b10bdd62430ce7a772a9bc20bcbf3451e3fb67e",
+      "hash": "sha256:7fc1cf67dcadc5a9e3a340b28863f2affe22513d84037212f2eda695ab10efe4",
       "compliance_rules": [],
       "test_cases": [
         "test_add_and_delete_drawing_commands",
@@ -1396,7 +1423,7 @@
     "tests/functional/unit/pacdesigner/inspector/registry/test_entity_section_registry.py": {
       "summary": "Unit tests for EntityInspectorSectionRegistry.",
       "category": "unit",
-      "hash": "sha256:4e62424038eca63d99b032c56032bee20b60e23936468e1d8d4b2fe97bd01194",
+      "hash": "sha256:7fd350b823336bae154511687ed487a2045ade67c4966100a375dcfd55bc4259",
       "compliance_rules": [],
       "test_cases": [
         "test_entity_section_registry_priority_order"
@@ -1491,6 +1518,17 @@
         "test_extract_story_variables_from_scene_hotspots"
       ]
     },
+    "tests/functional/unit/pacdesigner/state/test_disk_watcher.py": {
+      "summary": "Unit tests for DiskChangeWatcher.",
+      "category": "unit",
+      "hash": "sha256:0bf987d17e587f914337892ab365c22be38a1c5e1fc8fdf5cac022ea84332ce7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_disk_watcher_suppress_next",
+        "test_disk_watcher_unwatch",
+        "test_disk_watcher_watch_and_emit"
+      ]
+    },
     "tests/functional/unit/pacdesigner/state/test_document_context.py": {
       "summary": "Tests for DocumentContext state management and native Qt Signals.",
       "category": "unit",
@@ -1512,6 +1550,39 @@
       "test_cases": [
         "test_create_empty_scene",
         "test_scene_to_dict_flow_coordinates"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/state/test_scene_settings_manager.py": {
+      "summary": "Unit tests for pacdesigner scene settings models and SceneSettingsManager.",
+      "category": "unit",
+      "hash": "sha256:597232c1e19fd29111f6be2fed949129701767360087bf903c66692a1206294c",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_scene_settings_manager_corrupted_file",
+        "test_scene_settings_manager_lifecycle",
+        "test_scene_settings_models_roundtrip"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/state/test_staging_manager.py": {
+      "summary": "Unit tests for StagingManager.",
+      "category": "unit",
+      "hash": "sha256:84c1b6b1e30da4d42f543d0fa7a3753715d90c6c3dd306308650fda45d7e254f",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_stage_asset_copy_and_clean_all",
+        "test_stage_scene_and_clean",
+        "test_staging_manager_paths_and_dirs"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/state/test_workspace_manager.py": {
+      "summary": "Unit tests for pacdesigner workspace configuration and manager.",
+      "category": "unit",
+      "hash": "sha256:e41466c8cb6856c054a4ab41ab00d8552503d310e0ad5acd79d5a0f8315e0ceb",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_workspace_manager_corrupted_file",
+        "test_workspace_manager_lifecycle",
+        "test_workspace_models_roundtrip"
       ]
     },
     "tests/functional/unit/pacframework/builder/test_context_builder.py": {

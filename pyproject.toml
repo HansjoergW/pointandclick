@@ -166,7 +166,7 @@ allowed_builtins = [
     "id", "hash", "round", "abs", "chr", "ord", "open", "super", "callable", "vars",
     "dir", "sorted", "reversed", "classmethod", "staticmethod", "property",
     "field_validator", "model_validator", "BeforeValidator", "Path", "TypeVar",
-    "Field", "AudioBus", "FlowSequence", "Color", "UIMousePressEvent",
+    "Field", "AudioBus", "FlowSequence", "Color", "UIMousePressEvent", "asdict",
     "UIMouseReleaseEvent", "UIMouseMovementEvent", "UIKeyPressEvent",
     "Exception", "ValueError", "TypeError", "KeyError", "IndexError",
     "FileNotFoundError", "RuntimeError", "AssertionError", "AttributeError",
@@ -188,7 +188,7 @@ strings = [
 ]
 io_and_paths = [
     "read_text", "write_text", "read_bytes", "write_bytes", "resolve", "exists",
-    "is_file", "is_dir", "glob", "rglob", "with_suffix", "with_name", "relative_to", "copy2"
+    "is_file", "is_dir", "glob", "rglob", "with_suffix", "with_name", "relative_to", "copy2", "rmtree"
 ]
 math_and_heap = [
     "degrees", "radians", "sin", "cos", "atan2", "sqrt", "hypot", "exp", "suppress",
@@ -197,7 +197,7 @@ math_and_heap = [
 time_and_date = ["now", "strftime", "strptime"]
 serialization = [
     "loads", "dumps", "load", "dump", "safe_load", "safe_dump", "represent_sequence",
-    "add_representer", "model_validate", "save_state", "load_state"
+    "add_representer", "model_validate", "save_state", "load_state", "b64encode", "b64decode"
 ]
 ast_and_typing = ["cast", "generic_visit", "visit"]
 image_and_cli = ["resize", "save", "add_argument", "exit", "UsageError"]
@@ -214,7 +214,7 @@ pyside6_qt = [
     "drawLine", "drawEllipse", "drawRect", "drawPixmap", "united", "adjusted", "translated", "at",
     "removeWidget", "takeAt", "removeFromGroup", "moveTo", "lineTo", "drawText",
     "addStretch", "addLayout", "indexAt", "fillRect", "translate", "drawPolygon", "setPen", "setBrush",
-    "drawPath", "setSectionResizeMode", "resizeSection"
+    "drawPath", "setSectionResizeMode", "resizeSection", "restoreGeometry", "removePath"
 ]
 
 
