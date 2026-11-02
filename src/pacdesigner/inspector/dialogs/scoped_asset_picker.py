@@ -6,6 +6,7 @@ from pathlib import Path
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QImageReader, QPixmap
 from PySide6.QtWidgets import (
+    QComboBox,
     QDialog,
     QDialogButtonBox,
     QFileDialog,
@@ -53,10 +54,34 @@ class ScopedAssetPicker(QDialog):
 
         self._layout = QVBoxLayout(self)
         self._init_ui()
+        self._populate_folder_options()
         self._populate_assets()
+
+    @property
+    def current_scope_dir(self) -> str:
+        """Return the current relative scope directory."""
+        return self._scope_dir
+
+    def set_scope_dir(self, *, scope_dir: str) -> None:
+        """Set the active scope directory and reload assets."""
+        self._scope_dir = scope_dir
+        self.setWindowTitle(f"Select Asset — {self._scope_dir}")
+        self._populate_assets()
+        idx = self._dir_combo.findText(scope_dir)
+        if idx >= 0:
+            self._dir_combo.blockSignals(True)
+            self._dir_combo.setCurrentIndex(idx)
+            self._dir_combo.blockSignals(False)
 
     def _init_ui(self) -> None:
         """Initialize UI layout and controls."""
+        top_layout = QHBoxLayout()
+        top_layout.addWidget(QLabel("Folder:", self))
+        self._dir_combo = QComboBox(self)
+        self._dir_combo.currentTextChanged.connect(lambda txt: self._on_dir_changed(text=txt))
+        top_layout.addWidget(self._dir_combo, stretch=1)
+        self._layout.addLayout(top_layout)
+
         content_layout = QHBoxLayout()
         self._layout.addLayout(content_layout)
 
@@ -96,6 +121,31 @@ class ScopedAssetPicker(QDialog):
         self._button_box.accepted.connect(self.accept)
         self._button_box.rejected.connect(self.reject)
         self._layout.addWidget(self._button_box)
+
+    def _populate_folder_options(self) -> None:
+        """Scan project assets folder to populate directory switcher."""
+        root = self._context.project_root or Path.cwd()
+        assets_base = root / "assets"
+        folders: set[str] = {"assets", self._scope_dir}
+
+        if assets_base.exists() and assets_base.is_dir():
+            for p in assets_base.rglob("*"):
+                if p.is_dir():
+                    folders.add(p.relative_to(root).as_posix())
+
+        self._dir_combo.blockSignals(True)
+        self._dir_combo.clear()
+        for f in sorted(folders):
+            self._dir_combo.addItem(f)
+        idx = self._dir_combo.findText(self._scope_dir)
+        if idx >= 0:
+            self._dir_combo.setCurrentIndex(idx)
+        self._dir_combo.blockSignals(False)
+
+    def _on_dir_changed(self, *, text: str) -> None:
+        """Handle folder selection change."""
+        if text and text != self._scope_dir:
+            self.set_scope_dir(scope_dir=text)
 
     def _get_target_dir(self) -> Path:
         """Resolve absolute filesystem path for the scoped directory."""
