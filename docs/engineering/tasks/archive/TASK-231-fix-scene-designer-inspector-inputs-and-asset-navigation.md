@@ -2,7 +2,7 @@
 id: TASK-231
 title: fix-scene-designer-inspector-inputs-and-asset-navigation
 type: task
-status: in_progress
+status: COMPLETED
 task_type: BUG_FIX
 description: "Task TASK-231: Fix Scene Designer UI bugs: waypoint coordinate spinner focus loss, canvas refresh synchronization on inspector edits, volume slider initial position, and asset file picker directory navigation flexibility."
 tags: [task, bug_fix, pacdesigner, inspector, canvas, asset_picker, ui]
@@ -11,7 +11,7 @@ tags: [task, bug_fix, pacdesigner, inspector, canvas, asset_picker, ui]
 # TASK-231: Fix Scene Designer Inspector Inputs, Canvas Sync, and Asset Picker Flexibility
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:**
   - Requirement: None
@@ -172,16 +172,41 @@ Fix four reported usability and synchronization defects in `pacdesigner`:
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/` (248 passed)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (All checks passed)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
-```bash
-# To be populated after QA run
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (147.71s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
@@ -189,21 +214,30 @@ Fix four reported usability and synchronization defects in `pacdesigner`:
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 8 user turns / 291 agent steps
+- **Phases (Tools & Turns):** Prep: 118 tools (6 user turns) | Impl: 163 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 15 calls (before first code edit) | Prep Orient: 118 calls
+- **Total Tool Invocations:** 281
+- **Top Tools:** `run_command`: 158 (56.2%), `call_mcp_tool`: 66 (23.5%), `edit_file`: 32 (11.4%), `read_file`: 16 (5.7%), `manage_task`: 7 (2.5%)
+- **Code Churn:** +667 / -361 lines (Net: +306, Total: 1028 across 11 files)
+- **Read-to-Write Ratio:** 1.10 | **AST-to-View Ratio:** 4.88 | **Targeted Inspection Ratio:** 4.88
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- `LL-IMP-009`: Two-Tier Dispatch for Responsive Qt Spinners with Atomic Undo
+- 💡 High orientation overhead (15 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (13 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (16 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- Disable `keyboardTracking` (`setKeyboardTracking(False)`) on `QDoubleSpinBox` for coordinate list editors to prevent immediate re-entrant value/style changes from stealing text focus while typing.
+- Always synchronize companion slider controls (`slider.setValue(...)`) with `blockSignals(True)` during programmatic inspector refresh to prevent sliders from being left at 0.
+- Connect presentation views (`CanvasPaneWidget`) reactively to all scene mutator signals (`walkbox_changed`, `hotspot_changed`, `drawing_changed`) rather than relying purely on selection or mouse events.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-231-logs.zip` and place it in the same directory as this file.
