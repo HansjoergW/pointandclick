@@ -43,6 +43,13 @@ When creating a new task from the template below, fill in the following fields i
 - **Scope Evaluation & Work Packages (Section I.3 WP Heuristic):**
   - Evaluate the breadth of the planned task: If touching multiple architectural layers (e.g. `core` + `presentation` + `cli`) or creating/modifying more than 2–3 modules, structure Section I.3 with sequential Work Packages (`WP1`, `WP2`, `WP3`, ...).
   - Explicitly enumerate concrete target file paths for both source files and test files under each WP (e.g. `WP1: ... - Source: ... - Tests: ...`), consulting `docs/product/architecture/code_index.json` and `test_index.json`.
+- **Mandatory Bug Reproduction & Regression Test Work Package for BUG_FIX Tasks (DOC-TSK-005):**
+  - If `task_type` is `BUG_FIX`, **WP1 must always be dedicated to authoring or updating tests that reproduce the reported bug(s)** before any source implementation fixes are scheduled.
+  - Follow the test hierarchy:
+    1. *Unit Test (Preferred)*: Targeted, fast test under `tests/functional/unit/` (mirroring the source module) or `demo_game/tests/unit/`.
+    2. *Integration Test*: Cross-subsystem interaction test under `tests/functional/` or `demo_game/tests/`.
+    3. *E2E Test*: Visual workflow or state transitions in `tests/functional/e2e/pacdesigner/` or gameplay scenario.
+  - Structure subsequent work packages (`WP2`, `WP3`, ...) for the actual code fix and verification.
 - **Mandatory Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   - Before finalizing Section I.3, check and record the existing line count of every file planned to be modified—**explicitly including all target test files under `tests/` and `demo_game/tests/`**, not just source files under `src/`.
   - Populate the `Module Size Pre-Flight Check` markdown table in Section I.3 with exact current line counts and estimated additions.

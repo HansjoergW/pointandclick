@@ -99,11 +99,11 @@ Standardize and enforce that for every task with `task_type: BUG_FIX`, the first
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Documentation & Guidelines**
+- [x] **Component: Documentation & Guidelines**
   - [x] [MODIFY] `docs/engineering/guidelines/document/task_workflow_guideline.md`
-  - [ ] [MODIFY] `docs/engineering/tasks/task_template.md`
-  - [ ] [MODIFY] `.agents/skills/create-task/SKILL.md`
-  - [ ] [MODIFY] `.agents/skills/implement-task/SKILL.md`
+  - [x] [MODIFY] `docs/engineering/tasks/task_template.md`
+  - [x] [MODIFY] `.agents/skills/create-task/SKILL.md`
+  - [x] [MODIFY] `.agents/skills/implement-task/SKILL.md`
 
 #### Test Code Changes (New & Modified Tests)
 - [x] **Compliance Tests**
@@ -111,6 +111,7 @@ Standardize and enforce that for every task with `task_type: BUG_FIX`, the first
 
 ### 3. Execution Log / Notes
 - WP1 Completed: Added rule `DOC-TSK-005` in `task_workflow_guideline.md` mandating that all `BUG_FIX` tasks allocate `WP1` to bug reproduction and regression testing with priority hierarchy (unit -> integration -> E2E). Added automated compliance test `DOC-TSK-005-C-01` in `tests/compliance/document/test_tasks.py`. Targeted pytest and preflight static checks passed.
+- WP2 Completed: Updated `create-task` skill (`.agents/skills/create-task/SKILL.md`), canonical task template (`docs/engineering/tasks/task_template.md`), and `implement-task` skill (`.agents/skills/implement-task/SKILL.md`) to instruct agents to structure WP1 for defect reproduction and run tests to establish baseline failure before applying fixes in WP2. Targeted compliance tests and preflight static checks passed.
 
 ---
 
