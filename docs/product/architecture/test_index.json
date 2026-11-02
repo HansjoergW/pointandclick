@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-02T17:59:13.759302+00:00",
+  "generated_at": "2026-11-02T19:01:53.468859+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -3499,7 +3499,7 @@
     "tests/scripts/test_loop_detector.py": {
       "summary": "Multi-tier unit tests for loop_detector.py hook and real-world log replay.",
       "category": "scripts",
-      "hash": "sha256:26e75f5938677922132c27cfdac098b3f926e53889876856b43c47ed8b40eda3",
+      "hash": "sha256:db07975a0f310de6e7127c968d3fde5b7dc93f318a2bf95d83e1280d05b0e463",
       "compliance_rules": [],
       "test_cases": [
         "test_loop_detector_broad_view_advisory",
@@ -3535,6 +3535,20 @@
         "test_extract_existing_learnings_with_custom_entries",
         "test_format_retrospective_section_clean",
         "test_format_retrospective_section_with_hotspots_and_learnings"
+      ]
+    },
+    "tests/scripts/test_scratch_guard.py": {
+      "summary": "Multi-tier unit tests for scratch script blocking and exploration budget guardrails.",
+      "category": "scripts",
+      "hash": "sha256:0c48cae52e57f375af27d3506fc33150a94e1f6165c518a7ae443b4b387ee1f2",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_exploration_budget_advisory_and_deny_during_active_task",
+        "test_exploration_budget_exempt_during_planning_phase",
+        "test_exploration_budget_exemptions_for_docs_and_ast_tools",
+        "test_exploration_budget_resets_on_edit_tools",
+        "test_is_scratch_script_command_detection",
+        "test_scratch_script_execution_denied"
       ]
     },
     "tests/scripts/test_spec_hash.py": {
