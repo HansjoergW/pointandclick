@@ -134,5 +134,46 @@ poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py body src/pac
 | :--- | :--- | :--- | :--- |
 | DOC-TSK-004-C-01 | Ensure agents adhere to loop detector advisories and prioritize inspect_ast commands over repetitive raw file paging. | Test | tests/compliance/document/test_tasks.py |
 
+---
+
+## DOC-TSK-005 Mandatory Bug Reproduction & Regression Test Work Package for BugFix Tasks
+**Description:** For any task where `task_type` is `BUG_FIX`, the first work package (`WP1`) must be dedicated to authoring or updating tests that reproduce the reported bug(s) before any implementation fixes are made. This ensures that the defect is definitively reproduced, establishing an unambiguous failure baseline and preventing regression in future releases.
+
+### Test Type Priority Hierarchy
+When defining reproduction tests under `WP1`, choose the lowest feasible tier in the following hierarchy:
+1. **Unit Test (Highest Priority / Default):** Targeted, fast, and isolated unit test under `tests/functional/unit/` (mirroring the source package) or `demo_game/tests/unit/`.
+2. **Integration Test:** Cross-component interaction test under `tests/functional/` or `demo_game/tests/` when the defect emerges from multi-subsystem interaction.
+3. **End-to-End (E2E) Test:** Dedicated PySide6 designer workflow (`tests/functional/e2e/pacdesigner/`) or full gameplay event cycle test when the issue involves high-level user interaction, UI bindings, or canvas operations.
+
+### Examples
+#### Good
+> [!TIP]
+> A `BUG_FIX` task where `WP1` authoritatively reproduces the defect before `WP2` fixes the bug.
+```markdown
+- **WP1: Bug Reproduction & Regression Tests**
+  - Source: None
+  - Tests: `tests/functional/unit/pacdesigner/canvas/test_walkbox_gizmo.py`
+  - Gate: Targeted pytest (verifying defect failure/reproduction) -> git commit
+- **WP2: Fix Walkbox Gizmo Handle Sync**
+  - Source: `src/pacdesigner/canvas/items/gizmos/walkbox_gizmo.py`
+  - Tests: `tests/functional/unit/pacdesigner/canvas/test_walkbox_gizmo.py`
+  - Gate: Targeted pytest (tests now pass) + preflight -> git commit
+```
+
+#### Bad
+> [!WARNING]
+> A `BUG_FIX` task that implements source code modifications in `WP1` without first establishing a reproducible failing test.
+```markdown
+- **WP1: Fix Walkbox Crash and Update Logic**
+  - Source: `src/pacdesigner/canvas/items/gizmos/walkbox_gizmo.py`
+  - Tests: None
+```
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| DOC-TSK-005-C-01 | Ensure any BUG_FIX task with work packages allocates WP1 specifically to bug reproduction and regression testing. | Test | tests/compliance/document/test_tasks.py |
+
+
 
 

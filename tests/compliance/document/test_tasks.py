@@ -1,5 +1,6 @@
 """Compliance tests for task lifecycle and git branch hygiene (DOC-TSK-001)."""
 
+import re
 import subprocess
 
 import pytest
@@ -112,3 +113,30 @@ def test_loop_detector_advisories_compliance() -> None:
     assert "_check_broad_view_advisory" in content, "loop_detector.py must check broad view advisory."
     assert "ADVISORY: BROAD_VIEW" in content, "loop_detector.py must contain broad view advisory identifier."
     assert "ADVISORY: MULTI_VIEW" in content, "loop_detector.py must contain multi view advisory identifier."
+
+
+@pytest.mark.compliance("DOC-TSK-005-C-01")
+def test_bugfix_tasks_require_reproduction_test_workpackage() -> None:
+    """Verifies that active and planned BUG_FIX tasks dedicate WP1 to bug reproduction / regression testing."""
+    tasks_dir = PROJECT_ROOT / "docs" / "engineering" / "tasks"
+    candidate_files = list((tasks_dir / "active").glob("*.md")) + list((tasks_dir / "planned").glob("*.md"))
+
+    reproduction_keywords = ("reproduc", "regression", "test")
+
+    for task_file in candidate_files:
+        content = task_file.read_text(encoding="utf-8")
+        if "task_type: BUG_FIX" not in content and "task_type: 'BUG_FIX'" not in content:
+            continue
+
+        # Look for Work Package 1 declaration
+        wp1_match = re.search(r"\*\*(?:WP1|Work Package 1)[^:]*:\s*([^\n]+)\*\*", content, re.IGNORECASE)
+        if not wp1_match:
+            continue
+
+        wp1_title = wp1_match.group(1).lower()
+        has_repro_intent = any(keyword in wp1_title for keyword in reproduction_keywords)
+
+        assert has_repro_intent, (
+            f"{task_file.name}: Task of type BUG_FIX with Work Packages must dedicate WP1 "
+            f"to bug reproduction/regression testing (DOC-TSK-005). Found WP1: '{wp1_match.group(1)}'"
+        )
