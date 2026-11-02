@@ -14,15 +14,11 @@ wie gehen wir mit der perspektiven-scaling im ? pro figur, pro scene? wie stelle
 
 
 nächste Schritte:
- -  wir brauchen in konzept, wie wir im designer projektdaten speichern.
-    allgemeine projektdaten, letzte geöffnete Szene, Settings (welche Panes sind aktiv)
-    dann brauchen wir settings pro szene (inkl. Undo/Redo)
-
-
 
   - wenn werte im inspektor verändert werden, muss die guide-pane angepasst werden
   - weiter müssen wir noch neue Elemente hinzufügen können, wo machen wir das? Auf dem Tree?
-  - speichern funktioniert nicht -> einstellungen gehen verloren. z.B. alter mann movement
+
+
 
 
     dann müssen wir uns auch überlegen, wann und wie wir die effektive Szene updaten
