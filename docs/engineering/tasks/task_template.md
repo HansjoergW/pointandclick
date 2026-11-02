@@ -69,11 +69,12 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Declarative Overrides & Behavior Suppression:** [If suppressing/altering standard engine behaviors (e.g. audio, cutscenes, scene transitions), explicitly specify declarative override mechanisms (e.g. config flags, coordinator options) upfront instead of relying on runtime monkey-patching or event mutation]
 - **Target Files & Work Packages:**
   - *WP Heuristic:* If touching multiple architectural layers or >2 modules, decompose into sequential Work Packages (`DOC-TSK-003`):
-    - **WP1: [Subsystem / Component Name]**
-      - Source: `src/pacframework/...`
-      - Tests: `tests/functional/unit/...`
+    - *BUG_FIX Rule (DOC-TSK-005):* For tasks where `task_type: BUG_FIX`, **WP1 must be dedicated to authoring/updating tests that reproduce the reported bug(s)** (Unit test preferred, followed by Integration or E2E).
+    - **WP1: [Subsystem / Component Name / Bug Reproduction & Regression Tests]**
+      - Source: `src/pacframework/...` (or None for bug reproduction WP1)
+      - Tests: `tests/functional/unit/...` (unit test preferred, or integration / E2E)
       - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-    - **WP2: [Integration / Facade / View]**
+    - **WP2: [Integration / Facade / View / Bug Fix Implementation]**
       - Source: `src/pacframework/...`
       - Tests: `tests/functional/...`
       - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`

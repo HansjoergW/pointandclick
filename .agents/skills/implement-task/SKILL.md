@@ -56,10 +56,11 @@ Before writing any code:
 ### 3.1 Per-Work-Package Preflight Gate & Atomic Commit (`DOC-TSK-003`)
 - For tasks decomposed into sequential Work Packages (`WP1`, `WP2`, ...):
   1. Implement the package's source and test changes.
-  2. Run targeted tests and verify they pass cleanly.
+     - **Special Rule for `BUG_FIX` Tasks (DOC-TSK-005):** In `WP1`, implement or update reproduction tests (Unit test preferred, or integration / E2E). Run targeted pytest on the newly authored test to demonstrate that the defect is reproduced (asserting failure or verifying test coverage of the bug). Do not apply production code fixes until `WP2`.
+  2. Run targeted tests and verify they pass cleanly (for bug reproduction `WP1`, verify defect reproduction before committing).
   3. Execute `poetry run python run_qa.py --preflight` to catch formatting, typing, or lint regressions early.
   4. Log completion in Section II.3 (Execution Log / Notes).
-  5. Perform an atomic Git commit (e.g. `git commit -m "feat(<scope>): <package summary>"`).
+  5. Perform an atomic Git commit (e.g. `git commit -m "feat(<scope>): <package summary>"` or `git commit -m "test(<scope>): reproduce defect for bugfix"`).
 - **Rationale:** Intermediate commits establish clean re-edit windows for efficiency analysis and prevent cross-package cascading errors.
 
 ### 4. Verify via Quality Gate (Section III: QA)
