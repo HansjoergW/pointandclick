@@ -2,16 +2,16 @@
 id: TASK-229
 title: enforce-anti-over-exploration-hooks-and-scratch-script-blocking
 type: task
-status: planned
+status: ready_to_implement
 task_type: HARNESS_OPTIMIZATION
-description: "Task TASK-229: Implement hard environmental constraints to prevent agent over-exploration, enforce action budgets, and block auxiliary scratch script execution."
+description: "Task TASK-229: Implement hard environmental constraints to prevent agent over-exploration, enforce action budgets (advisory at 7, deny at 10), block auxiliary scratch script execution, and update hook registrations."
 tags: [task, harness_optimization, exploration_guardrails, loop_detector, environment_hooks]
 ---
 
 # TASK-229: Enforce Anti-Over-Exploration Hooks and Scratch Script Blocking
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -19,7 +19,8 @@ tags: [task, harness_optimization, exploration_guardrails, loop_detector, enviro
   - ADR (Architecture Decision Record): None
   - Active Guidelines: [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `5ddfda9b-5f5e-4607-b3f8-164699804202`
+  - **Preparation Conversation ID:** `acf3820c-2257-450f-9300-97e375199abd`
+  - **Review Conversation ID:** `acf3820c-2257-450f-9300-97e375199abd`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** None
@@ -37,7 +38,7 @@ tags: [task, harness_optimization, exploration_guardrails, loop_detector, enviro
 - 🔍 **Strict 3-Stage Orientation Funnel (Module-Map -> AST -> Targeted View):**
   1. **Bird's Eye:** Consult `docs/product/architecture/module_map.md` or execute `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py map [package]` to identify subsystem responsibilities and package entrypoints before touching unfamiliar modules.
   2. **AST Navigation:** Explore package inventories, symbol signatures, methods, docstrings, dependencies, refactoring impact, class hierarchies, and test suites strictly via `inspect_ast.py` (`modules`, `symbol`, `find`, `tests`, `signature`, `body`, `imports`, `impact`, `subclasses`, `callers`) or indices (`code_index.json`, `test_index.json`).
-  3. **Targeted View Only:** Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited. `view_file` is reserved exclusively for pinpointing exact line ranges immediately before applying edits with `replace_file_content`.
+  3. **Targeted View Only:** Exploratory full-file reads (`view_file` / `read_file`) on Python source files (>200 lines) and raw index files are strictly prohibited. Reserved exclusively for pinpointing exact line ranges immediately before applying edits with `replace_file_content` / `edit_file`.
 - 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
 - 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
 
@@ -46,35 +47,49 @@ tags: [task, harness_optimization, exploration_guardrails, loop_detector, enviro
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Agents frequently succumb to a verification reflex when diagnosing known bugs, writing ad-hoc scratch reproduction scripts and executing unbounded exploratory inspections instead of directly editing target code and validating with existing unit tests. This task implements hard environmental enforcement mechanisms in developer tooling and environment hooks: (1) blocking the creation and execution of auxiliary scratch scripts, (2) enforcing a hard non-edit consecutive exploration budget ($\le 4$ inspection/command calls without a source edit), and (3) updating developer workflow guidelines and test runners to ensure fast targeted test cycles rather than scratch-pad debugging.
+Agents frequently succumb to a verification reflex when diagnosing known bugs, writing ad-hoc scratch reproduction scripts and executing unbounded exploratory inspections instead of directly editing target code and validating with existing unit tests. This task implements hard environmental enforcement mechanisms in developer tooling and environment hooks:
+1. Intercepting and blocking the execution of auxiliary scratch scripts (`scratch/`, `.gemini/.../scratch/`, root scratch files).
+2. Enforcing a calibrated consecutive exploration action budget (non-blocking advisory at 7 non-edit calls, hard gate intervention at 10 non-edit calls).
+3. Updating hook registrations in `.agents/hooks.json` to monitor modern tool names (`read_file`, `write_file`, `edit_file`, `run_command`).
+4. Synchronizing developer workflow guidelines in `.agents/AGENTS.md` and `docs/engineering/guidelines/dev/`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Scratch Execution Block:** The environment hooks actively intercept and reject attempts to run ad-hoc python scripts located in temporary scratch directories (e.g. `.gemini/.../scratch/*.py` or standalone root scripts) when running in active implementation mode, instructing the agent to use targeted pytest suites instead.
-- [ ] **Consecutive Exploration Budget Gate:** The tool interception / loop detector hook (`scripts/loop_detector.py` or pre-command hook) tracks consecutive inspection and command operations without code edits (`edit_file` / `replace_file_content` / `write_file` on `src/` or `demo_game/`). If the count exceeds 4 calls during active task implementation, the hook blocks further exploration and requires a targeted edit or explicit user communication.
-- [ ] **Fast Targeted Test Execution Standard:** The project guidelines (`AGENTS.md` and `docs/engineering/guidelines/dev/`) explicitly forbid scratch reproduction scripts and mandate running targeted test files (`poetry run pytest tests/...`) as the sole debugging and verification mechanism.
-- [ ] **Automated Compliance & Unit Tests:** Unit tests verify that the hook correctly counts non-edit turns, resets on source code edits, and denies out-of-bounds scratch executions.
+- [ ] **Scratch Execution Block:** The environment hook (`scripts/loop_detector.py`) intercepts `run_command` payloads attempting to run ad-hoc scratch python scripts (matching paths like `scratch/`, `.gemini/**/scratch/`, `scratch_*.py`, `repro_*.py`, `tmp_*.py`), rejecting execution with clear diagnostic guidance to run targeted pytest suites instead (`poetry run pytest tests/...`). Legitimate project scripts (`scripts/*.py`, `demo_game/...`, `.agents/...`) must remain permitted.
+- [ ] **Consecutive Exploration Budget Gate:**
+  - The hook tracks consecutive read/inspection and command operations without code modifications.
+  - **Advisory Level (7 calls):** Generates a non-blocking advisory encouraging the agent to pivot to direct edits or targeted testing.
+  - **Intervention Gate (10 calls):** Rejects further inspection calls with a hard deny until a code/test mutation (`edit_file`, `replace_file_content`, `write_file`) is performed or user feedback is requested.
+  - **Reset Mechanism:** Any file edit or creation on project source/tests immediately resets the exploration counter to 0.
+- [ ] **Hook Registration Modernization:** Update `.agents/hooks.json` matcher to include `read_file`, `edit_file`, `write_file` alongside existing legacy tools (`view_file`, `run_command`, `replace_file_content`, `write_to_file`).
+- [ ] **Constitution & Guidelines Synchronization:** `.agents/AGENTS.md` and developer guidelines (`docs/engineering/guidelines/dev/`) reflect the updated 7/10 exploration budget rules and the prohibition of scratch scripts.
+- [ ] **Automated Compliance & Unit Tests:** Unit tests in `tests/scripts/test_scratch_guard.py` verify that scratch scripts are rejected, legitimate scripts are allowed, consecutive operations trigger advisory at 7 and deny at 10, and file edits reset the state.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
-- **Hook Architecture:**
-  - Enhance `scripts/loop_detector.py` (or the repository hook engine) to maintain an in-memory or ephemeral session state tracking consecutive non-mutation tool calls.
-  - Intercept shell execution commands (`poetry run python <path>`) where `<path>` points to scratch paths (`scratch/`, `.gemini/`, temporary paths).
+- **Hook Architecture & Tool Interception:**
+  - Modernize `EDIT_TOOL_NAMES` in `scripts/loop_detector.py` to include `edit_file`, `write_file`, `replace_file_content`, `multi_replace_file_content`, `write_to_file`.
+  - Add scratch script detection helper: `_is_scratch_script_command(cmd: str) -> bool`.
+  - Update `evaluate_tool_call` to evaluate scratch command checks before recording history.
+  - Track consecutive non-edit calls across all monitored read/command operations in history state.
+  - Issue `advisory` when consecutive non-edit operations reach 7; issue `deny` when reaching 10.
 - **Target Files & Work Packages:**
-  - **WP1: Scratch Execution Interceptor & Exploration Budget Counter**
-    - Source: `scripts/loop_detector.py` (or dedicated hook module `tools/hooks/`)
-    - Tests: `tests/functional/unit/tools/hooks/test_exploration_guard.py`
-    - Gate: Targeted pytest + `poetry run python run_qa.py --preflight` -> `git commit`
-  - **WP2: Guideline & Prompt Constitution Synchronization**
+  - **WP1: Scratch Execution Interceptor, Exploration Budget & Hook Config**
+    - Source: `scripts/loop_detector.py`, `.agents/hooks.json`
+    - Tests: `tests/scripts/test_scratch_guard.py` (new), `tests/scripts/test_loop_detector.py` (update/verify)
+    - Gate: `poetry run pytest tests/scripts/` + `poetry run python run_qa.py --preflight`
+  - **WP2: Guideline & Constitution Synchronization**
     - Source: `.agents/AGENTS.md`, `docs/engineering/guidelines/dev/`
-    - Documentation update and alignment of rule IDs (`ENV-EXP-001`, `ENV-EXP-002`).
-    - Gate: Preflight check -> `git commit`
+    - Documentation update with rule alignment.
+    - Gate: Preflight check
   - **WP3: Full QA Gate & Verification**
-    - Verification: `poetry run python run_qa.py` (Full monolithic QA gate) -> final commit
+    - Monolithic verification: `poetry run python run_qa.py`
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>200 LOC: Decompose upfront) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `scripts/loop_detector.py` | Tool | ~140 | +50 | Keep (<200 LOC) |
-  | `tests/functional/unit/tools/test_loop_detector.py` | Test | ~100 | +60 | Keep (<200 LOC) |
+  | `scripts/loop_detector.py` | Tool | 304 | +45 | Monitor LOC strictly ($\le 360$ LOC, well under 400 ceiling) |
+  | `.agents/hooks.json` | Config | 17 | +2 | Keep (<50 LOC) |
+  | `tests/scripts/test_loop_detector.py` | Test | 197 | 0 | Keep unchanged (<200 LOC) |
+  | `tests/scripts/test_scratch_guard.py` | Test | 0 (New) | ~110 | New dedicated test module (<200 LOC) |
 
 ---
 
@@ -89,10 +104,16 @@ Agents frequently succumb to a verification reflex when diagnosing known bugs, w
 #### Source Code Changes
 - [ ] **Component: Environment Hooks**
   - [MODIFY] `scripts/loop_detector.py`
+  - [MODIFY] `.agents/hooks.json`
 
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Unit Tests**
-  - [NEW] `tests/functional/unit/tools/test_exploration_guard.py`
+  - [NEW] `tests/scripts/test_scratch_guard.py`
+  - [VERIFY] `tests/scripts/test_loop_detector.py`
+
+#### Documentation & Guidelines
+- [ ] **Constitution & Guidelines**
+  - [MODIFY] `.agents/AGENTS.md`
 
 ### 3. Execution Log / Notes
 *(To be populated during implementation)*
@@ -102,12 +123,14 @@ Agents frequently succumb to a verification reflex when diagnosing known bugs, w
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/tools/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [ ] **Targeted Unit Tests:** `poetry run pytest tests/scripts/test_scratch_guard.py tests/scripts/test_loop_detector.py`
+- [ ] **Static Preflight:** `poetry run python run_qa.py --preflight`
+- [ ] **Full QA Verification:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
 - [ ] Layer boundaries are respected.
 - [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [ ] Module size limits ($\le 400$ LOC) maintained across all modified/new files.
 
 ### 3. Test & Verification Output
 *(To be populated during QA)*
@@ -134,4 +157,5 @@ Agents frequently succumb to a verification reflex when diagnosing known bugs, w
 - [ ] Zip the conversation log folder to `TASK-229-logs.zip` and place it in the same directory as this file.
 - [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
 - [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+
 
