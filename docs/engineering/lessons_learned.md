@@ -28,10 +28,21 @@ last_audited_task: TASK-229
 
 ## 3. Implementation & Verification
 
+### LL-IMP-020: Phase-Aware Environmental Guardrails & IDE Hook Protobuf Schema Compliance
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-229
+- **Tasks:** TASK-229
+- **Summary:** Rigid environmental exploration budgets break legitimate research during planning and specification phases when no active task exists. In addition, returning custom non-schema fields in IDE PreToolUse hooks causes proto unmarshaling errors.
+- **Actionable Rule:** Condition exploration limits strictly on the presence of an active implementation task file in `docs/engineering/tasks/active/`. Exempt documentation reads (`.md`, `.txt`, `.json`, `/docs/`), AST navigation tools, and git status commands from the consecutive non-edit count. Hook JSON responses must strictly adhere to the supported protobuf schema (`decision`, `reason`).
+- **Examples:**
+  - ❌ Bad: Enforcing a flat 10-call non-edit limit across all sessions including onboarding and scoping, or returning `{"decision": "allow", "advisory": "..."}` which fails protobuf parsing.
+  - ✅ Good: Checking `_has_active_implementation_task()`, exempting safe inspection tools, and returning advisories via `{"decision": "allow", "reason": "..."}`.
+
+
 ### LL-IMP-017: Anti-Scratch Execution and High-Confidence Action Bias
 
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-227
-- **Tasks:** TASK-227
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-229
+- **Tasks:** TASK-227, TASK-229
 - **Summary:** When diagnosing known faults whose failure mechanism has been identified with high confidence, authoring ad-hoc scratch reproduction scripts (`scratch/*.py`) creates cognitive derailment, platform quoting hurdles on Windows PowerShell, and repetitive non-edit tool loops.
 - **Actionable Rule:** Never create standalone scratch scripts to reproduce an already identified fault. Apply the minimal targeted fix directly to the target production code, and verify immediately via existing targeted pytest suites (`poetry run pytest tests/path/to/test.py`) and fast static preflight (`poetry run python run_qa.py --preflight`).
 - **Examples:**
