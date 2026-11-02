@@ -143,9 +143,9 @@ Fix four reported usability and synchronization defects in `pacdesigner`:
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Coordinate List Widget**
+- [x] **Component: Coordinate List Widget**
   - [MODIFY] `src/pacdesigner/inspector/coordinate_list_widget.py`
-- [ ] **Component: Audio Inspector**
+- [x] **Component: Audio Inspector**
   - [MODIFY] `src/pacdesigner/inspector/environment/audio_inspector.py`
 - [ ] **Component: Canvas Pane Widget & Projection Builder**
   - [MODIFY] `src/pacdesigner/canvaspane/canvas_pane_widget.py`
@@ -163,6 +163,7 @@ Fix four reported usability and synchronization defects in `pacdesigner`:
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented bug reproduction tests across all 4 issue areas in `tests/functional/unit/pacdesigner/`. Verified defect reproduction failures with targeted pytest, and verified clean linting/typing via Ruff and Pyright.
+- **WP2 Completed:** Fixed coordinate spinner focus by disabling keyboard tracking (`setKeyboardTracking(False)` on spinbox creation, allowing discrete typing without focus loss), and fixed audio inspector initial slider position in `_refresh_channel`. All targeted tests pass.
 
 ---
 

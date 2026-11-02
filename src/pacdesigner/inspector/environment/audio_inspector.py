@@ -144,6 +144,7 @@ class AudioInspector(QWidget):
         """Populate controls for a channel."""
         path_edit = self._path_edits[channel]
         spin = self._spins[channel]
+        slider = self._sliders[channel]
         loop_chk = self._loops[channel]
         fade_spin = self._fades[channel]
 
@@ -152,6 +153,9 @@ class AudioInspector(QWidget):
             spin.blockSignals(True)
             spin.setValue(1.0)
             spin.blockSignals(False)
+            slider.blockSignals(True)
+            slider.setValue(100)
+            slider.blockSignals(False)
             loop_chk.blockSignals(True)
             loop_chk.setChecked(True)
             loop_chk.blockSignals(False)
@@ -163,6 +167,9 @@ class AudioInspector(QWidget):
             spin.blockSignals(True)
             spin.setValue(1.0)
             spin.blockSignals(False)
+            slider.blockSignals(True)
+            slider.setValue(100)
+            slider.blockSignals(False)
             loop_chk.blockSignals(True)
             loop_chk.setChecked(True)
             loop_chk.blockSignals(False)
@@ -174,6 +181,9 @@ class AudioInspector(QWidget):
             spin.blockSignals(True)
             spin.setValue(track.volume)
             spin.blockSignals(False)
+            slider.blockSignals(True)
+            slider.setValue(int(track.volume * 100))
+            slider.blockSignals(False)
             loop_chk.blockSignals(True)
             loop_chk.setChecked(track.loop)
             loop_chk.blockSignals(False)
