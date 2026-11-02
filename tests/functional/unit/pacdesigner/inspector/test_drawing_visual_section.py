@@ -60,3 +60,49 @@ def test_drawing_visual_section_drawbox_and_aspect(tmp_path: Path, qapp: QApplic
     ):
         section._on_browse_asset()
         assert drawing.image == "assets/objects/new_sign.png"
+
+
+def test_drawing_visual_section_dynamic_properties(tmp_path: Path, qapp: QApplication) -> None:
+    """Verify DrawingVisualSection populates and commits dynamic drawing attributes."""
+    from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+
+    context = DocumentContext()
+    context.set_project_root(project_root=tmp_path)
+    drawing = AnimatedSpriteDrawingModel(
+        id="animated_npc",
+        image="assets/sprites/npc.yaml",
+        scale=1.5,
+        speed=60.0,
+        draw_shadow=True,
+        ground_offset=-5,
+        movement={"type": "stationary", "position": [100, 200]},
+    )
+    context.scene.scenery.drawings = [drawing]
+
+    section = DrawingVisualSection(drawing_id="animated_npc", context=context)
+    section.refresh(
+        image_text="assets/sprites/npc.yaml",
+        is_static=False,
+        drawbox=None,
+        ground_offset=-5,
+        scale=1.5,
+        speed=60.0,
+        draw_shadow=True,
+    )
+
+    assert not section._scale_spin.isHidden()
+    assert not section._speed_spin.isHidden()
+    assert not section._draw_shadow_chk.isHidden()
+    assert section._scale_spin.value() == 1.5
+    assert section._speed_spin.value() == 60.0
+    assert section._draw_shadow_chk.isChecked() is True
+
+    # Mutate values
+    section._scale_spin.setValue(2.0)
+    section._speed_spin.setValue(80.0)
+    section._draw_shadow_chk.setChecked(False)
+
+    assert drawing.scale == 2.0
+    assert drawing.speed == 80.0
+    assert drawing.draw_shadow is False
+    assert context.is_dirty is True

@@ -224,8 +224,17 @@ class DrawingInspector(QWidget):
         # Visual section refresh
         is_static = isinstance(drawing, StaticImageDrawingModel)
         img_val = "(None)"
+        scale_val: float | None = None
+        speed_val: float | None = None
+        shadow_val: bool | None = None
+
         if isinstance(drawing, (StaticImageDrawingModel, MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
             img_val = drawing.image
+        if isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            scale_val = drawing.scale
+            speed_val = drawing.speed
+            shadow_val = drawing.draw_shadow
+
         db_coords = (
             [
                 drawing.drawbox.bottom_left.x,
@@ -241,6 +250,9 @@ class DrawingInspector(QWidget):
             is_static=is_static,
             drawbox=db_coords,
             ground_offset=drawing.ground_offset,
+            scale=scale_val,
+            speed=speed_val,
+            draw_shadow=shadow_val,
         )
 
         # Movement section

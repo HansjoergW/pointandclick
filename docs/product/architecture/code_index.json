@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-02T15:52:53.381244+00:00",
+  "generated_at": "2026-11-02T15:59:35.128072+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -2067,7 +2067,7 @@
     "src/pacdesigner/commands/__init__.py": {
       "summary": "",
       "layer": "designer.commands",
-      "hash": "sha256:fe29683cba2ca1cf22525a4457c8d7c529a68de1c8c662e00aa47ce7d758bdeb",
+      "hash": "sha256:adcf106a7f9b8c405f32a29ad0f9102d0aed0c63331f61d15137042d6c06dd18",
       "symbols": [
         "AddHotspotCommand",
         "BaseCommand",
@@ -2076,6 +2076,7 @@
         "ModifyEllipseGeometryCommand",
         "ModifyPatrolModeCommand",
         "ModifyPatrolWaypointsCommand",
+        "ModifyStationaryMovementCommand",
         "MoveHotspotVertexCommand",
         "MoveMultipleVerticesCommand",
         "MovePolygonCommand",
@@ -2119,11 +2120,12 @@
     "src/pacdesigner/commands/movement_commands.py": {
       "summary": "Commands for modifying drawing entity movement trajectories.",
       "layer": "designer.commands",
-      "hash": "sha256:71332878d35eec98114c559cfb47590f0ea52429d5748645d52ecfa7f4d29975",
+      "hash": "sha256:7d0d7d278c79e78218802e0e0741c9c6339b3f963d9e0bdeaf4a6cf12743f3ca",
       "symbols": [
         "ModifyEllipseGeometryCommand",
         "ModifyPatrolModeCommand",
         "ModifyPatrolWaypointsCommand",
+        "ModifyStationaryMovementCommand",
         "TranslateTrajectoryCommand"
       ]
     },
@@ -2249,7 +2251,7 @@
     "src/pacdesigner/inspector/drawing_inspector.py": {
       "summary": "Composite drawing inspector hosting collapsible component cards with focus anchors.",
       "layer": "designer.inspector",
-      "hash": "sha256:a2276e458fc22d831c7d0437c625efd12f62842d684cc21b19f7d9909bb1f476",
+      "hash": "sha256:e652c0a8907b98829e186fe6d49a213327d2208d420ce40aeeaab244fb1ce748",
       "symbols": [
         "DrawingInspector"
       ]
@@ -2257,7 +2259,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:822a59b2f225e3806e43211920e6b6d71f19044a327d0676e3acac807f64aa8a",
+      "hash": "sha256:bf7c6c71564763d1f3a333af2e486f7f9101ccbfc4d4497a9d1a37f37b9a1b2e",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2341,10 +2343,18 @@
     "src/pacdesigner/inspector/movement/registry.py": {
       "summary": "Registry mapping movement configuration types to inspector sub-widget factories.",
       "layer": "designer.inspector",
-      "hash": "sha256:0c308bd47508ee4ca10dab954007334d309297d135664fe3086d1f3dac0826fb",
+      "hash": "sha256:29fd72f50e05411ef05116b0cbdde7ee86157c3c9b773ae74f7bd33b3907a7b6",
       "symbols": [
         "MovementInspectorRegistry",
         "MovementSectionWidgetProtocol"
+      ]
+    },
+    "src/pacdesigner/inspector/movement/stationary_section.py": {
+      "summary": "Inspector section for editing stationary movement attributes (position, action, fps).",
+      "layer": "designer.inspector",
+      "hash": "sha256:90177a6a4729e4e2757f052a60bde1605f39c2b77cee3e43956845693b06fc72",
+      "symbols": [
+        "StationaryMovementSection"
       ]
     },
     "src/pacdesigner/inspector/player/__init__.py": {
@@ -2490,7 +2500,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:61d9375f6f8c39fc38d70880195baec4978bd6fda187faf48f195b9466083454",
+      "hash": "sha256:5e45a7a5f01881d89ed6d06f1451303fca7972b364821dfe419e16c6a3fcb6a1",
       "symbols": [
         "DocumentContext"
       ]
@@ -2498,7 +2508,7 @@
     "src/pacdesigner/state/drawing_mutator.py": {
       "summary": "Mutators for updating drawing attributes and embedded hotspots.",
       "layer": "designer.state",
-      "hash": "sha256:2b8cfcb616b0e1a46ad96bf9d084a471fd5ea8e0ea434844f3bfcd7f0a981ce4",
+      "hash": "sha256:b4bec132fdb1e419eb60b063a1144e7d8da9260624542d5acbf73a0f40d753c6",
       "symbols": [
         "DrawingMutator"
       ]

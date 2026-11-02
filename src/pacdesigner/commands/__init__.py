@@ -8,6 +8,7 @@ from pacdesigner.commands.movement_commands import (
     ModifyEllipseGeometryCommand,
     ModifyPatrolModeCommand,
     ModifyPatrolWaypointsCommand,
+    ModifyStationaryMovementCommand,
     TranslateTrajectoryCommand,
 )
 from pacdesigner.commands.vertex_commands import (
@@ -28,6 +29,7 @@ __all__ = [
     "ModifyEllipseGeometryCommand",
     "ModifyPatrolModeCommand",
     "ModifyPatrolWaypointsCommand",
+    "ModifyStationaryMovementCommand",
     "MoveHotspotVertexCommand",
     "MoveMultipleVerticesCommand",
     "MovePolygonCommand",

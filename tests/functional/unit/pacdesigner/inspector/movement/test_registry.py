@@ -7,9 +7,11 @@ from pacdesigner.inspector.movement.patrol_section import PatrolMovementSection
 from pacdesigner.inspector.movement.registry import (
     MovementInspectorRegistry,
 )
+from pacdesigner.inspector.movement.stationary_section import StationaryMovementSection
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
+from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
 from pacframework.core.navigation.geometry import BoundingBox, Point
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
@@ -34,6 +36,13 @@ def test_movement_inspector_registry_resolution(qtbot) -> None:
         context=context,
     )
     assert isinstance(ellipse_section, EllipseMovementSection)
+
+    stationary_section = reg.create_section(
+        movement_type="stationary",
+        drawing_id="smoke",
+        context=context,
+    )
+    assert isinstance(stationary_section, StationaryMovementSection)
 
     unknown_section = reg.create_section(
         movement_type="unknown_type",
@@ -129,3 +138,41 @@ def test_ellipse_movement_section_refresh(qtbot) -> None:
     # Test drift change
     section._on_drift_changed(value=15.0)
     assert drawing.movement.render_y_offset_random == 15.0
+
+
+def test_stationary_movement_section_refresh_and_commit(qtbot) -> None:
+    """Verify StationaryMovementSection populates fields and persists values."""
+    context = DocumentContext()
+    drawing = MovingImageDrawingModel(
+        id="smoke_prop",
+        image="smoke.png",
+        drawbox=BoundingBox(bottom_left=Point(x=10, y=10), top_right=Point(x=50, y=50)),
+        movement=StationaryMovementConfig(
+            position=Point(x=275.0, y=310.0),
+            action="smoke_loop",
+            fps=5.0,
+        ),
+    )
+    context.scene.scenery.drawings = [drawing]
+
+    section = StationaryMovementSection(
+        drawing_id="smoke_prop",
+        context=context,
+    )
+
+    assert section._x_spin.value() == 275
+    assert section._y_spin.value() == 310
+    assert section._action_edit.text() == "smoke_loop"
+    assert section._fps_spin.value() == 5.0
+
+    # Modify position, action, and FPS
+    section._x_spin.setValue(290)
+    section._y_spin.setValue(320)
+    section._action_edit.setText("idle")
+    section._fps_spin.setValue(8.0)
+    section._on_values_committed()
+
+    assert drawing.movement.position == Point(x=290.0, y=320.0)
+    assert drawing.movement.action == "idle"
+    assert drawing.movement.fps == 8.0
+    assert context.is_dirty is True

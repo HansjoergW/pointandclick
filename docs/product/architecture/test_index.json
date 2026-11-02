@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-02T15:52:54.238051+00:00",
+  "generated_at": "2026-11-02T15:58:40.534544+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1394,12 +1394,13 @@
     "tests/functional/unit/pacdesigner/inspector/movement/test_registry.py": {
       "summary": "Functional tests for Movement Inspector sub-widgets and registry.",
       "category": "unit",
-      "hash": "sha256:233c53f085ddd22f86e41927071e7f37c1d88f30d33d95ab645f4a5691415ae0",
+      "hash": "sha256:f3a366c537a353e3e4cc7a3bb8806dab2dc3b7362b62e4853afc06c8cc2ab473",
       "compliance_rules": [],
       "test_cases": [
         "test_ellipse_movement_section_refresh",
         "test_movement_inspector_registry_resolution",
-        "test_patrol_movement_section_refresh"
+        "test_patrol_movement_section_refresh",
+        "test_stationary_movement_section_refresh_and_commit"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/player/test_entrances_inspector.py": {
@@ -1443,10 +1444,11 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Targeted unit tests for DrawingVisualSection.",
       "category": "unit",
-      "hash": "sha256:4397dd1c81577488262d1120535e2e37fbcb1c420a0ce41abf55115bc1475ce0",
+      "hash": "sha256:2c2622f926c9692933d1c407eabb8430e18528b27561737306b67884ec22040a",
       "compliance_rules": [],
       "test_cases": [
-        "test_drawing_visual_section_drawbox_and_aspect"
+        "test_drawing_visual_section_drawbox_and_aspect",
+        "test_drawing_visual_section_dynamic_properties"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py": {
@@ -1495,7 +1497,7 @@
     "tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py": {
       "summary": "Unit tests for pacdesigner SubprocessPreviewRunner.",
       "category": "unit",
-      "hash": "sha256:89f76eda9a39cc30aaefb2d0b6ffcefa0115e20af30eeae22e28fc25d75bfafc",
+      "hash": "sha256:cfaa2724fd26d9022a9a8c7f39ce2eadd45b92d9082f81131c6f7de6d2126f18",
       "compliance_rules": [],
       "test_cases": [
         "test_runner_initial_state",

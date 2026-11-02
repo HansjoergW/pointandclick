@@ -41,7 +41,11 @@ class DrawingVisualSection(QGroupBox):
         self._context: DocumentContext = context
 
         form = QFormLayout(self)
+        self._init_asset_and_drawbox(form=form)
+        self._init_entity_properties(form=form)
 
+    def _init_asset_and_drawbox(self, *, form: QFormLayout) -> None:
+        """Initialize asset picker and drawbox coordinate controls."""
         # Asset path
         self._image_edit = QLineEdit(self)
         self._image_edit.setReadOnly(True)
@@ -76,6 +80,8 @@ class DrawingVisualSection(QGroupBox):
         db_form.addRow("", self._aspect_lock_chk)
         form.addRow(self._drawbox_group)
 
+    def _init_entity_properties(self, *, form: QFormLayout) -> None:
+        """Initialize ground offset, scale, speed, and shadow controls."""
         # Ground offset
         self._ground_offset_spin = QDoubleSpinBox(self)
         self._ground_offset_spin.setRange(-9999.0, 9999.0)
@@ -84,6 +90,27 @@ class DrawingVisualSection(QGroupBox):
         self._ground_offset_spin.valueChanged.connect(lambda val: self._on_ground_offset_changed(value=val))
         form.addRow("Ground Offset:", self._ground_offset_spin)
 
+        # Scale factor
+        self._scale_spin = QDoubleSpinBox(self)
+        self._scale_spin.setRange(0.01, 50.0)
+        self._scale_spin.setSingleStep(0.1)
+        self._scale_spin.setValue(1.0)
+        self._scale_spin.valueChanged.connect(lambda val: self._on_scale_changed(value=val))
+        form.addRow("Scale Factor:", self._scale_spin)
+
+        # Speed
+        self._speed_spin = QDoubleSpinBox(self)
+        self._speed_spin.setRange(0.0, 5000.0)
+        self._speed_spin.setSingleStep(5.0)
+        self._speed_spin.setValue(0.0)
+        self._speed_spin.valueChanged.connect(lambda val: self._on_speed_changed(value=val))
+        form.addRow("Speed (px/s):", self._speed_spin)
+
+        # Draw shadow
+        self._draw_shadow_chk = QCheckBox("Render drop shadow", self)
+        self._draw_shadow_chk.toggled.connect(lambda val: self._on_draw_shadow_toggled(checked=val))
+        form.addRow("Shadow:", self._draw_shadow_chk)
+
     @staticmethod
     def _make_pair_row(*, w1: QWidget, w2: QWidget) -> QHBoxLayout:
         row = QHBoxLayout()
@@ -91,7 +118,17 @@ class DrawingVisualSection(QGroupBox):
         row.addWidget(w2)
         return row
 
-    def refresh(self, *, image_text: str, is_static: bool, drawbox: list[float] | None, ground_offset: int) -> None:
+    def refresh(
+        self,
+        *,
+        image_text: str,
+        is_static: bool,
+        drawbox: list[float] | None,
+        ground_offset: int,
+        scale: float | None = None,
+        speed: float | None = None,
+        draw_shadow: bool | None = None,
+    ) -> None:
         """Update fields from drawing model."""
         self._image_edit.setText(image_text)
         self._drawbox_group.setVisible(is_static)
@@ -115,6 +152,24 @@ class DrawingVisualSection(QGroupBox):
         self._ground_offset_spin.blockSignals(True)
         self._ground_offset_spin.setValue(float(ground_offset))
         self._ground_offset_spin.blockSignals(False)
+
+        # Dynamic entity properties
+        self._scale_spin.setVisible(not is_static)
+        self._speed_spin.setVisible(not is_static)
+        self._draw_shadow_chk.setVisible(not is_static)
+
+        if not is_static:
+            self._scale_spin.blockSignals(True)
+            self._scale_spin.setValue(float(scale) if scale is not None else 1.0)
+            self._scale_spin.blockSignals(False)
+
+            self._speed_spin.blockSignals(True)
+            self._speed_spin.setValue(float(speed) if speed is not None else 0.0)
+            self._speed_spin.blockSignals(False)
+
+            self._draw_shadow_chk.blockSignals(True)
+            self._draw_shadow_chk.setChecked(bool(draw_shadow) if draw_shadow is not None else True)
+            self._draw_shadow_chk.blockSignals(False)
 
     def _on_browse_asset(self) -> None:
         """Open scoped asset picker for drawing image."""
@@ -193,3 +248,15 @@ class DrawingVisualSection(QGroupBox):
     def _on_ground_offset_changed(self, *, value: float) -> None:
         """Update ground offset."""
         self._context.update_drawing_properties(drawing_id=self._drawing_id, ground_offset=int(value))
+
+    def _on_scale_changed(self, *, value: float) -> None:
+        """Update visual scale factor."""
+        self._context.update_drawing_properties(drawing_id=self._drawing_id, scale=float(value))
+
+    def _on_speed_changed(self, *, value: float) -> None:
+        """Update movement speed."""
+        self._context.update_drawing_properties(drawing_id=self._drawing_id, speed=float(value))
+
+    def _on_draw_shadow_toggled(self, *, checked: bool) -> None:
+        """Update drop shadow rendering."""
+        self._context.update_drawing_properties(drawing_id=self._drawing_id, draw_shadow=bool(checked))
