@@ -60,8 +60,8 @@ def test_runner_launch_with_scene_file_arg(
 
     assert launched is True
     mock_start.assert_called_once()
-    _call_args = mock_start.call_args[0]
-    args_list = _call_args[1]
+    call_args = mock_start.call_args[0]
+    args_list = call_args[1]
     assert "--scene-file" in args_list
     assert str(Path(staged_path).resolve()) in args_list
 
