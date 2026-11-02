@@ -2,7 +2,7 @@
 id: TASK-227
 title: fix-scene-designer-saving-preview-staging-and-inspector-attributes
 type: task
-status: in_progress
+status: COMPLETED
 task_type: BUG_FIX
 description: "Task TASK-227: Fix Scene Designer scene serialization data loss, preview runner staged scene loading, and missing inspector properties."
 tags: [task, bug_fix, designer, scene_io, preview, inspector, drawings, movement]
@@ -11,7 +11,7 @@ tags: [task, bug_fix, designer, scene_io, preview, inspector, drawings, movement
 # TASK-227: Fix Scene Designer Saving, Preview Staging, and Inspector Attributes
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [DSN-PROJECT-IO](../../../product/specs/dsn/DSN-PROJECT-IO.md), [DSN-CANVAS](../../../product/specs/dsn/DSN-CANVAS.md)
@@ -20,7 +20,7 @@ tags: [task, bug_fix, designer, scene_io, preview, inspector, drawings, movement
   - Active Guidelines: [python_guideline.md](../../guidelines/code/python_guideline.md), [python_pyside6_guideline.md](../../guidelines/code/python_pyside6_guideline.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `5ddfda9b-5f5e-4607-b3f8-164699804202`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `5ddfda9b-5f5e-4607-b3f8-164699804202`
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -244,21 +244,32 @@ The following audit compares all fields present in the reference scene [room_str
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 17 user turns / 499 agent steps
+- **Phases (Tools & Turns):** Prep: 129 tools (7 user turns) | Impl: 351 tools (10 user turns)
+- **Orientation Overhead:** Impl Orient: 17 calls (before first code edit) | Prep Orient: 129 calls
+- **Total Tool Invocations:** 480
+- **Top Tools:** `run_command`: 392 (81.7%), `edit_file`: 48 (10.0%), `read_file`: 24 (5.0%), `write_file`: 16 (3.3%)
+- **Code Churn:** +1628 / -716 lines (Net: +912, Total: 2344 across 29 files)
+- **Read-to-Write Ratio:** 0.70 | **AST-to-View Ratio:** 6.75 | **Targeted Inspection Ratio:** 6.75
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots (>=4 views):**
+  - `TASK-227-fix-scene-designer-saving-preview-staging-and-inspector-attributes.md` (6 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-227-fix-scene-designer-saving-preview-staging-and-inspector-attributes.md`
+  - `task_template.md` (5 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Frequent file inspection (6x on 'TASK-227-fix-scene-designer-saving-preview-staging-and-inspector-attributes.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'task_template.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (17 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (16 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (24 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Immediate Production Edits on Known Hypotheses (Anti-Scratch Drift):** When a bug's root cause and failure mechanism have been identified with high confidence (e.g. suppressed scene transition event), apply the minimal targeted fix directly to the target framework file and verify with existing pytest unit tests, rather than authoring ad-hoc scratch reproduction scripts that risk syntax/argument drift and unnecessary turn delays.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-227-logs.zip` and place it in the same directory as this file.
