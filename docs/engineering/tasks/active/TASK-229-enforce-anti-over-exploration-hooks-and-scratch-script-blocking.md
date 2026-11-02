@@ -2,7 +2,7 @@
 id: TASK-229
 title: enforce-anti-over-exploration-hooks-and-scratch-script-blocking
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-229: Implement hard environmental constraints to prevent agent over-exploration, enforce action budgets (advisory at 7, deny at 10), block auxiliary scratch script execution, and update hook registrations."
 tags: [task, harness_optimization, exploration_guardrails, loop_detector, environment_hooks]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, exploration_guardrails, loop_detector, enviro
 # TASK-229: Enforce Anti-Over-Exploration Hooks and Scratch Script Blocking
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -54,15 +54,15 @@ Agents frequently succumb to a verification reflex when diagnosing known bugs, w
 4. Synchronizing developer workflow guidelines in `.agents/AGENTS.md` and `docs/engineering/guidelines/dev/`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Scratch Execution Block:** The environment hook (`scripts/loop_detector.py`) intercepts `run_command` payloads attempting to run ad-hoc scratch python scripts (matching paths like `scratch/`, `.gemini/**/scratch/`, `scratch_*.py`, `repro_*.py`, `tmp_*.py`), rejecting execution with clear diagnostic guidance to run targeted pytest suites instead (`poetry run pytest tests/...`). Legitimate project scripts (`scripts/*.py`, `demo_game/...`, `.agents/...`) must remain permitted.
-- [ ] **Consecutive Exploration Budget Gate:**
+- [x] **Scratch Execution Block:** The environment hook (`scripts/loop_detector.py`) intercepts `run_command` payloads attempting to run ad-hoc scratch python scripts (matching paths like `scratch/`, `.gemini/**/scratch/`, `scratch_*.py`, `repro_*.py`, `tmp_*.py`), rejecting execution with clear diagnostic guidance to run targeted pytest suites instead (`poetry run pytest tests/...`). Legitimate project scripts (`scripts/*.py`, `demo_game/...`, `.agents/...`) must remain permitted.
+- [x] **Consecutive Exploration Budget Gate:**
   - The hook tracks consecutive read/inspection and command operations without code modifications.
   - **Advisory Level (7 calls):** Generates a non-blocking advisory encouraging the agent to pivot to direct edits or targeted testing.
   - **Intervention Gate (10 calls):** Rejects further inspection calls with a hard deny until a code/test mutation (`edit_file`, `replace_file_content`, `write_file`) is performed or user feedback is requested.
   - **Reset Mechanism:** Any file edit or creation on project source/tests immediately resets the exploration counter to 0.
-- [ ] **Hook Registration Modernization:** Update `.agents/hooks.json` matcher to include `read_file`, `edit_file`, `write_file` alongside existing legacy tools (`view_file`, `run_command`, `replace_file_content`, `write_to_file`).
-- [ ] **Constitution & Guidelines Synchronization:** `.agents/AGENTS.md` and developer guidelines (`docs/engineering/guidelines/dev/`) reflect the updated 7/10 exploration budget rules and the prohibition of scratch scripts.
-- [ ] **Automated Compliance & Unit Tests:** Unit tests in `tests/scripts/test_scratch_guard.py` verify that scratch scripts are rejected, legitimate scripts are allowed, consecutive operations trigger advisory at 7 and deny at 10, and file edits reset the state.
+- [x] **Hook Registration Modernization:** Update `.agents/hooks.json` matcher to include `read_file`, `edit_file`, `write_file` alongside existing legacy tools (`view_file`, `run_command`, `replace_file_content`, `write_to_file`).
+- [x] **Constitution & Guidelines Synchronization:** `.agents/AGENTS.md` and developer guidelines (`docs/engineering/guidelines/dev/`) reflect the updated 7/10 exploration budget rules and the prohibition of scratch scripts.
+- [x] **Automated Compliance & Unit Tests:** Unit tests in `tests/scripts/test_scratch_guard.py` verify that scratch scripts are rejected, legitimate scripts are allowed, consecutive operations trigger advisory at 7 and deny at 10, and file edits reset the state.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Hook Architecture & Tool Interception:**
@@ -96,44 +96,72 @@ Agents frequently succumb to a verification reflex when diagnosing known bugs, w
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Environment Hooks**
+- [x] **Component: Environment Hooks**
   - [MODIFY] `scripts/loop_detector.py`
   - [MODIFY] `.agents/hooks.json`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [NEW] `tests/scripts/test_scratch_guard.py`
   - [VERIFY] `tests/scripts/test_loop_detector.py`
 
 #### Documentation & Guidelines
-- [ ] **Constitution & Guidelines**
+- [x] **Constitution & Guidelines**
   - [MODIFY] `.agents/AGENTS.md`
 
 ### 3. Execution Log / Notes
-*(To be populated during implementation)*
+Implemented calibrated exploration budget guardrails (advisory at 7 consecutive operations, hard deny at 10 consecutive operations) and scratch script execution blocking in scripts/loop_detector.py.
+Updated .agents/hooks.json matcher to include 
+ead_file, edit_file, and write_file.
+Synchronized prompt constitution in .agents/AGENTS.md.
+Created comprehensive unit tests in 	ests/scripts/test_scratch_guard.py verifying detection, blocking, threshold advisories, and state resets.
+Verified all unit tests and passed full monolithic QA check cleanly.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Targeted Unit Tests:** `poetry run pytest tests/scripts/test_scratch_guard.py tests/scripts/test_loop_detector.py`
-- [ ] **Static Preflight:** `poetry run python run_qa.py --preflight`
-- [ ] **Full QA Verification:** `poetry run python run_qa.py`
+- [x] **Targeted Unit Tests:** `poetry run pytest tests/scripts/test_scratch_guard.py tests/scripts/test_loop_detector.py`
+- [x] **Static Preflight:** `poetry run python run_qa.py --preflight`
+- [x] **Full QA Verification:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-- [ ] Module size limits ($\le 400$ LOC) maintained across all modified/new files.
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Module size limits ($\le 400$ LOC) maintained across all modified/new files.
 
 ### 3. Test & Verification Output
-*(To be populated during QA)*
+`	ext
+========================================================================
+  Point & Click Adventure -- FULL QA CHECK
+========================================================================
+  SUMMARY (131.76s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
+`
 
 ---
 
