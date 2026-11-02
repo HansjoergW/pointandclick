@@ -336,7 +336,7 @@ def evaluate_tool_call(
 
     res: dict[str, Any] = {"decision": "allow"}
     if advisories:
-        res["advisory"] = "\n".join(advisories)
+        res["reason"] = "\n".join(advisories)
     return res
 
 

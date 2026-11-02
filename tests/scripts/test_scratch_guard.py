@@ -68,9 +68,9 @@ def test_exploration_budget_advisory_and_deny(tmp_path: Path) -> None:
         }
         res = evaluate_tool_call(payload=payload, history_file=hist_file)
         assert res["decision"] == "allow"
-        assert "advisory" not in res
+        assert "reason" not in res
 
-    # Call 7 to 9 should be allowed but include advisory
+    # Call 7 to 9 should be allowed but include advisory in reason
     for i in range(EXPLORATION_ADVISORY_THRESHOLD, EXPLORATION_DENY_THRESHOLD):
         payload = {
             "conversationId": "test_budget",
@@ -81,8 +81,8 @@ def test_exploration_budget_advisory_and_deny(tmp_path: Path) -> None:
         }
         res = evaluate_tool_call(payload=payload, history_file=hist_file)
         assert res["decision"] == "allow"
-        assert "advisory" in res
-        assert "EXPLORATION_BUDGET" in res["advisory"]
+        assert "reason" in res
+        assert "EXPLORATION_BUDGET" in res["reason"]
 
     # Call 10 should be hard denied
     payload_10 = {
@@ -134,5 +134,5 @@ def test_exploration_budget_resets_on_edit_tools(tmp_path: Path) -> None:
     }
     next_res = evaluate_tool_call(payload=next_view, history_file=hist_file)
     assert next_res["decision"] == "allow"
-    assert "advisory" not in next_res
+    assert "reason" not in next_res
 

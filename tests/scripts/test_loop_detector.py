@@ -226,9 +226,9 @@ def test_loop_detector_broad_view_advisory(tmp_path: Path) -> None:
     }
     res1 = evaluate_tool_call(payload=call_unbounded, history_file=hist_file, threshold=3)
     assert res1["decision"] == "allow"
-    assert "advisory" in res1
-    assert "BROAD_VIEW" in res1["advisory"]
-    assert "inspect_ast.py map" in res1["advisory"]
+    assert "reason" in res1
+    assert "BROAD_VIEW" in res1["reason"]
+    assert "inspect_ast.py map" in res1["reason"]
 
     # 2. Broad slice (>100 lines)
     call_slice = {
@@ -240,9 +240,9 @@ def test_loop_detector_broad_view_advisory(tmp_path: Path) -> None:
     }
     res2 = evaluate_tool_call(payload=call_slice, history_file=hist_file, threshold=3)
     assert res2["decision"] == "allow"
-    assert "advisory" in res2
-    assert "BROAD_VIEW" in res2["advisory"]
-    assert "inspect_ast.py body" in res2["advisory"]
+    assert "reason" in res2
+    assert "BROAD_VIEW" in res2["reason"]
+    assert "inspect_ast.py body" in res2["reason"]
 
     # 3. Narrow slice (<= 80 lines) is silent
     call_narrow = {
@@ -254,7 +254,7 @@ def test_loop_detector_broad_view_advisory(tmp_path: Path) -> None:
     }
     res3 = evaluate_tool_call(payload=call_narrow, history_file=hist_file, threshold=3)
     assert res3["decision"] == "allow"
-    assert "advisory" not in res3
+    assert "reason" not in res3
 
 
 def test_loop_detector_early_multi_view_advisory(tmp_path: Path) -> None:
@@ -286,6 +286,6 @@ def test_loop_detector_early_multi_view_advisory(tmp_path: Path) -> None:
     }
     res4 = evaluate_tool_call(payload=call_4th, history_file=hist_file, threshold=3)
     assert res4["decision"] == "allow"
-    assert "advisory" in res4
-    assert "MULTI_VIEW" in res4["advisory"]
-    assert "inspect_ast.py body" in res4["advisory"]
+    assert "reason" in res4
+    assert "MULTI_VIEW" in res4["reason"]
+    assert "inspect_ast.py body" in res4["reason"]
