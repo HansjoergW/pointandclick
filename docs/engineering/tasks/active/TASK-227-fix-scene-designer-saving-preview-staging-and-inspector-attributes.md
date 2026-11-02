@@ -156,121 +156,87 @@ The following audit compares all fields present in the reference scene [room_str
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: SceneIO & Persistence**
+- [x] **Component: SceneIO & Persistence**
   - [MODIFY] `src/pacdesigner/state/scene_io.py`
   - [MODIFY] `src/pacdesigner/commands/movement_commands.py`
-- [ ] **Component: Preview Runner & CLI**
+  - [MODIFY] `src/pacdesigner/commands/__init__.py`
+  - [MODIFY] `src/pacdesigner/state/drawing_mutator.py`
+  - [MODIFY] `src/pacdesigner/state/document_context.py`
+- [x] **Component: Preview Runner & CLI**
   - [MODIFY] `src/pacframework/cli/commands/preview.py`
   - [MODIFY] `src/pacdesigner/preview/subprocess_runner.py`
   - [MODIFY] `src/pacframework/presentation/preview_bootstrap.py`
-- [ ] **Component: Inspector Sections**
+  - [MODIFY] `src/pacframework/core/json/loader.py`
+  - [MODIFY] `src/pacframework/core/scene/scene_manager.py`
+- [x] **Component: Inspector Sections**
   - [NEW] `src/pacdesigner/inspector/movement/stationary_section.py`
   - [MODIFY] `src/pacdesigner/inspector/movement/registry.py`
   - [MODIFY] `src/pacdesigner/inspector/movement/patrol_section.py`
   - [MODIFY] `src/pacdesigner/inspector/drawing_visual_section.py`
+  - [MODIFY] `src/pacdesigner/inspector/drawing_inspector.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [MODIFY] `tests/functional/unit/pacdesigner/state/test_scene_io.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/commands/test_movement_commands.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py`
   - [MODIFY] `tests/functional/unit/pacframework/cli/commands/test_preview.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/inspector/movement/test_registry.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py`
+  - [MODIFY] `tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py`
 
 ### 3. Execution Log / Notes
+- **WP1:** Fixed polymorphic slicing in `SceneIO.scene_to_dict()` by explicitly dumping each drawing via `[d.model_dump(exclude_none=True, by_alias=True) for d in scene.scenery.drawings]`. Added `ModifyPatrolModeCommand` to track patrol mode changes in undo stack.
+- **WP2:** Added `--scene-file` option to `pacframework.cli.commands.preview.preview_cmd`, updated `SceneManager.load_scene_from_file`, and configured `create_preview_environment` to load staged scene YAML directly.
+- **WP3:** Created `StationaryMovementSection` (`position`, `action`, `fps`) with discrete `ModifyStationaryMovementCommand`, registered in `MovementInspectorRegistry`. Added `scale`, `speed`, and `draw_shadow` controls to `DrawingVisualSection` and hooked into `DrawingMutator` and `DrawingInspector`.
+- **WP4:** Added `test_preview_environment_with_explicit_scene_file` to bring `preview_bootstrap.py` to 85% coverage and updated docstring audit cache and test codebase index. Full QA passed 100%.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# Terminal output will be pasted here upon QA run
-```
+========================================================================
+  Point & Click Adventure - FULL QA CHECK
+========================================================================
 
----
-
-## IV. Retrospective & Efficiency Analysis
-
-### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
-
-### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
-
-### 3. Detected Recurrences & Lessons Evaluated
-- None
-
-### 4. Actionable Lessons Learned for Repository
-- None
-
----
-
-## V. Post-Implementation & Archiving
-- [ ] Zip the conversation log folder to `TASK-227-logs.zip` and place it in the same directory as this file.
-- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
-- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
-
-
----
-
-## II. HOW (Implementation Log)
-
-### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
-
-### 2. Implementation Checklist & Files Changed
-
-#### Source Code Changes
-- [ ] **Component: SceneIO & Persistence**
-  - [MODIFY] `src/pacdesigner/state/scene_io.py`
-- [ ] **Component: Preview Runner & CLI**
-  - [MODIFY] `src/pacframework/cli/commands/preview.py`
-  - [MODIFY] `src/pacdesigner/preview/subprocess_runner.py`
-- [ ] **Component: Inspector Sections**
-  - [NEW] `src/pacdesigner/inspector/movement/stationary_section.py`
-  - [MODIFY] `src/pacdesigner/inspector/movement/registry.py`
-  - [MODIFY] `src/pacdesigner/inspector/movement/patrol_section.py`
-
-#### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [MODIFY] `tests/functional/unit/pacdesigner/state/test_scene_io.py`
-  - [NEW] `tests/functional/unit/pacdesigner/inspector/movement/test_stationary_section.py`
-
-### 3. Execution Log / Notes
-
----
-
-## III. QA (Validation & Quality Gate)
-
-### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
-
-### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-
-### 3. Test & Verification Output
-```bash
-# Terminal output will be pasted here upon QA run
+========================================================================
+  SUMMARY (139.73s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
