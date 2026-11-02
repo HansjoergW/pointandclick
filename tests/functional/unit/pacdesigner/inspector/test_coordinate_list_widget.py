@@ -114,6 +114,25 @@ def test_coordinate_list_widget_spinbox_dispatch_and_commit(qapp: object) -> Non
     assert ctx.scene.player.walkbox.vertices[0].x == 0.0
 
 
+def test_coordinate_list_widget_realtime_typing_preserves_focus(qapp: object) -> None:
+    """Verify typing digits in spinbox does not lose focus or steal line edit focus."""
+    ctx = DocumentContext()
+    ctx.scene.player.walkbox = Polygon(
+        vertices=[
+            Point(x=10.0, y=20.0),
+            Point(x=30.0, y=40.0),
+            Point(x=50.0, y=60.0),
+        ]
+    )
+    adapter = WalkboxPolygonAdapter(context=ctx)
+    widget = CoordinateListWidget(adapter=adapter)
+
+    x_spin, _ = widget._spinners[0]
+    # When keyboard tracking is enabled, typing immediately updates and calls update_coordinate
+    # but keyboardTracking should be False so user can type freely without real-time interrupt
+    assert x_spin.keyboardTracking() is False
+
+
 @pytest.mark.constraint("F-DSN-INSPECTOR-006-C-004", hash="14cf5")
 def test_coordinate_list_widget_reorder_add_delete(qapp: object) -> None:
     """Verify inline reordering, add, and delete commands with Undo/Redo."""

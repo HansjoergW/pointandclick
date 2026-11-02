@@ -129,3 +129,35 @@ def test_canvas_pane_widget_zoom_and_pan(qapp: object) -> None:
     # Trigger repaint event
     widget.repaint()
     QApplication.processEvents()
+
+
+def test_canvas_pane_widget_updates_on_scene_signals(qapp: object) -> None:
+    """Verify CanvasPaneWidget repaints when scene geometry signals are emitted."""
+    ctx = DocumentContext()
+    scene_model = CanvasSceneModel()
+    game_pane = GamePane(model=scene_model, active=True)
+    pane_manager = CanvasPaneManager(panes=[game_pane])
+
+    widget = CanvasPaneWidget(pane_manager=pane_manager, context=ctx)
+
+    update_calls = 0
+    orig_update = widget.update
+
+    def mock_update() -> None:
+        nonlocal update_calls
+        update_calls += 1
+        orig_update()
+
+    widget.update = mock_update  # type: ignore[method-assign]
+
+    # Emitting walkbox_changed should trigger canvas update
+    ctx.walkbox_changed.emit()
+    assert update_calls == 1
+
+    # Emitting hotspot_changed should trigger canvas update
+    ctx.hotspot_changed.emit("hs_test")
+    assert update_calls == 2
+
+    # Emitting drawing_changed should trigger canvas update
+    ctx.drawing_changed.emit("draw_test")
+    assert update_calls == 3
