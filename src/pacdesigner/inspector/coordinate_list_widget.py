@@ -180,6 +180,7 @@ class CoordinateListWidget(QWidget):
     def _create_row_spinbox(self, *, value: float, index: int) -> QDoubleSpinBox:
         """Create and configure a coordinate spinbox."""
         spin = QDoubleSpinBox(self)
+        spin.setKeyboardTracking(False)
         spin.setRange(-9999.0, 9999.0)
         spin.setValue(value)
         spin.valueChanged.connect(self._create_realtime_handler(index=index))

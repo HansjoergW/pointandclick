@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_updated": "2026-11-02T17:54:57.507660+00:00",
-  "total_symbols": 951,
+  "last_updated": "2026-11-02T19:59:32.232460+00:00",
+  "total_symbols": 952,
   "symbols": {
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
     "pacdesigner.app.main_window.MainWindow.action_open_project": "58e08b5952213b82927cd051fe4e6cb25f0a248d847c723af13b382ca2129b8b",
@@ -336,6 +336,7 @@
     "pacdesigner.inspector.coordinate_list_widget.CoordinateListWidget.set_selected_vertex": "51a3f81d0035446b5a4668b73a0262f9b9f80979120b934d7404d982e14d58da",
     "pacdesigner.inspector.dialogs.audio_preview_picker.AudioPreviewPicker.get_selected_asset": "a0a422c1fb3cc5a492dfb9d44652e33d666f8b3ca8316340ab7126202b46b48b",
     "pacdesigner.inspector.dialogs.scoped_asset_picker.ScopedAssetPicker.get_selected_asset": "9d3da580c49b174d430efba5be05da29278a2e86a02e6116c573d3007b6b2301",
+    "pacdesigner.inspector.dialogs.scoped_asset_picker.ScopedAssetPicker.set_scope_dir": "dcb18da6327e83fdfce1e1ccff7239ad8b09ac34c35728023afb786fc299d09c",
     "pacdesigner.inspector.dialogs.thumbnail_cache.ThumbnailCache.clear": "548b02bc33f2da6fb9ffbf9e5c3e7668b5ff60dfdfe8e1d7b5fb8d5a68a8e084",
     "pacdesigner.inspector.dialogs.thumbnail_cache.ThumbnailCache.get_icon": "fb4ec8c07fa4dd7703b30a344550b6876265e7d60dbd7533d546bd7f711b3ee5",
     "pacdesigner.inspector.dialogs.thumbnail_cache.ThumbnailCache.get_thumbnail": "ebf2c4f2d544fc01831191d1d2ce8f8367aa6282b92ff7f04d3568cd26d1443f",

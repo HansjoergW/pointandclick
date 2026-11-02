@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-02T19:19:24.586179+00:00",
+  "generated_at": "2026-11-02T19:55:47.165683+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1180,9 +1180,10 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py": {
       "summary": "Unit tests for CanvasPaneWidget viewport and interaction.",
       "category": "unit",
-      "hash": "sha256:0d8f6ab41504130b14bc2feb4353905306027993623649e3b045d631998090d0",
+      "hash": "sha256:65c0e4935bb450a66139443ad3ea94a1801dadd8e96937af8c2fd21c79533e31",
       "compliance_rules": [],
       "test_cases": [
+        "test_canvas_pane_widget_updates_on_scene_signals",
         "test_canvas_pane_widget_zoom_and_pan"
       ]
     },
@@ -1356,9 +1357,10 @@
     "tests/functional/unit/pacdesigner/inspector/dialogs/test_scoped_asset_picker.py": {
       "summary": "Unit tests for ScopedAssetPicker and ThumbnailCache.",
       "category": "unit",
-      "hash": "sha256:b690f80bbd5166ebaccf51f681a055076ee130b3b689441afc5f727427fed701",
+      "hash": "sha256:ee8be01f2acd1ee750e6c5a65c7661de0a45297674ead7bc99c22177a116ebd8",
       "compliance_rules": [],
       "test_cases": [
+        "test_scoped_asset_picker_directory_switching",
         "test_scoped_asset_picker_import_action",
         "test_scoped_asset_picker_lists_and_selects",
         "test_thumbnail_cache_generation"
@@ -1367,7 +1369,7 @@
     "tests/functional/unit/pacdesigner/inspector/environment/test_audio_inspector.py": {
       "summary": "Unit tests for AudioInspector.",
       "category": "unit",
-      "hash": "sha256:9446b5a86757a929f77124c5af16dc7a9dbe29a9e2579ad70d402c0e730ccc96",
+      "hash": "sha256:d8e6daa23e551655f4fb5f211b8b91a0044cf6f2238a520fe571b1e83012d65b",
       "compliance_rules": [],
       "test_cases": [
         "test_audio_inspector_clear_and_param_update",
@@ -1456,10 +1458,11 @@
     "tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py": {
       "summary": "Unit tests for CoordinateListWidget.",
       "category": "unit",
-      "hash": "sha256:94e17eb65429f37e033a3f6ddb43596f6ae1fdf4709a5a6b7e401f1798c68438",
+      "hash": "sha256:c74f5f8d2d07a8496b45ba8f1df28a06312e07d5c97b7412f29a2cf5b2b5524d",
       "compliance_rules": [],
       "test_cases": [
         "test_coordinate_list_widget_initialization_and_refresh",
+        "test_coordinate_list_widget_realtime_typing_preserves_focus",
         "test_coordinate_list_widget_reorder_add_delete",
         "test_coordinate_list_widget_selection_and_signals",
         "test_coordinate_list_widget_spinbox_dispatch_and_commit",

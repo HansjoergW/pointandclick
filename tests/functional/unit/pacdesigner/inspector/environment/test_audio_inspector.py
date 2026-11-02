@@ -23,6 +23,7 @@ def test_audio_inspector_refresh(tmp_path: Path, qapp: QApplication) -> None:
     inspector = AudioInspector(context=context)
     assert inspector._music_path_edit.text() == "assets/audio/bgm.ogg"
     assert abs(inspector._music_spin.value() - 0.75) < 0.01
+    assert inspector._music_slider.value() == 75
     assert inspector._music_loop.isChecked()
     assert abs(inspector._music_fade.value() - 2.0) < 0.01
     assert inspector._ambience_path_edit.text() == "(None)"

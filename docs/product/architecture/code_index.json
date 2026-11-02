@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-02T17:55:53.896426+00:00",
+  "generated_at": "2026-11-02T19:55:46.180930+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1782,7 +1782,7 @@
     "src/pacdesigner/canvaspane/canvas_pane_widget.py": {
       "summary": "CanvasPaneWidget embedding CanvasPaneManager rendering and view navigation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:ed4fc7a13f002df0766791645baaece0426ac06b4ebf54f828bfbba8f85ec090",
+      "hash": "sha256:f3cbaaba6302cc78ac85809e035491a3b38875ac0f2a7b9ae727a0d090c37466",
       "symbols": [
         "CanvasPaneWidget"
       ]
@@ -1960,7 +1960,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:e9770cde2f13789b9d5b7aace8a2728e334ff64a7b737460f483dc7a4e614221",
+      "hash": "sha256:db8fa379eb0429f658e1004f0756110a583897dc2533ac6c1dce9ccdc2b72cd7",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -2217,7 +2217,7 @@
     "src/pacdesigner/inspector/coordinate_list_widget.py": {
       "summary": "Reusable coordinate list editing widget with inline reordering, deletion, and insertion controls.",
       "layer": "designer.inspector",
-      "hash": "sha256:27b71470a3e50fa18b7a42183b7785b3c90832c07443379d21d744d6c68f5499",
+      "hash": "sha256:b72035ec3891faf8f90d62f95cd5f7d899539e4f0aae8b845601d798072222de",
       "symbols": [
         "CoordinateListAdapterProtocol",
         "CoordinateListWidget"
@@ -2244,7 +2244,7 @@
     "src/pacdesigner/inspector/dialogs/scoped_asset_picker.py": {
       "summary": "Scoped visual asset picker dialog for selecting project images with preview.",
       "layer": "designer.inspector",
-      "hash": "sha256:e4f9ad4ac393e09684702c2d446ddfdc5bd1fca3c63910814f61bd1b49eaf819",
+      "hash": "sha256:176d06aa69c77ee2ea0394d73aaf68410eb507d2d6e1d7ad18521cd755b8df8f",
       "symbols": [
         "ScopedAssetPicker"
       ]
@@ -2285,7 +2285,7 @@
     "src/pacdesigner/inspector/environment/audio_inspector.py": {
       "summary": "AudioInspector configuring background music and ambience audio channels.",
       "layer": "designer.inspector",
-      "hash": "sha256:4f2458555adeb53e66c5b87490b7373796e6876de70762f764de4fae0ea2e49a",
+      "hash": "sha256:d492041ca5b455f0445edb7a28662b80b55f6e873dcb08a335f56310f7d47e08",
       "symbols": [
         "AudioInspector"
       ]

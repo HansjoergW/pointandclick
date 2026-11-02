@@ -60,6 +60,31 @@ def test_scoped_asset_picker_lists_and_selects(tmp_path: Path, qapp: QApplicatio
     assert picker.get_selected_asset() == "assets/backgrounds/bg2.png"
 
 
+def test_scoped_asset_picker_directory_switching(tmp_path: Path, qapp: QApplication) -> None:
+    """Verify ScopedAssetPicker supports switching asset directories and selects assets outside initial scope."""
+    bg_dir = tmp_path / "assets" / "backgrounds"
+    spr_dir = tmp_path / "assets" / "sprites"
+    bg_dir.mkdir(parents=True)
+    spr_dir.mkdir(parents=True)
+
+    im = QImage(64, 64, QImage.Format.Format_RGB32)
+    im.fill(0x00FF00)
+    im.save(str(bg_dir / "bg.png"))
+    im.save(str(spr_dir / "anim.png"))
+
+    context = DocumentContext()
+    context.set_project_root(project_root=tmp_path)
+
+    picker = ScopedAssetPicker(
+        context=context,
+        scope_dir="assets/backgrounds",
+    )
+    # Check directory dropdown allows navigating across asset folders
+    assert picker.current_scope_dir == "assets/backgrounds"
+    picker.set_scope_dir(scope_dir="assets/sprites")
+    assert picker.get_selected_asset() == "assets/sprites/anim.png"
+
+
 @pytest.mark.feature("F-DSN-INSPECTOR-007", hash="e864e")
 @pytest.mark.constraint("F-DSN-INSPECTOR-007-C-001", hash="87a0d")
 def test_scoped_asset_picker_import_action(tmp_path: Path, qapp: QApplication) -> None:

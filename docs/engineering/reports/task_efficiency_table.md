@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **200** (Chronologically sorted by completion date)
+Total Tasks Tracked: **201** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-11-02 | `TASK-231` | fix-scene-designer-inspector-inputs-a... | 586 (8/291) | 281 (118/163) | 15 | +667 | -361 | +306 | 1.1:1 | 8 | 276 (34367) | 234 (23397) | `07a884c` |
 | 2026-11-02 | `TASK-230` | enforce-bugfix-reproduction-test-work... | 264 (8/129) | 109 (22/87) | 25 | +270 | -138 | +132 | 2.2:1 | 3 | 276 (34296) | 234 (23320) | `f7a4b35` |
 | 2026-11-02 | `TASK-229` | enforce-anti-over-exploration-hooks-a... | 277 (9/138) | 122 (26/96) | 23 | +489 | -253 | +236 | 2.3:1 | 5 | 276 (34296) | 234 (23320) | `f2ef6a3` |
 | 2026-11-02 | `TASK-228` | homogenize-coordinate-list-editor-for... | 747 (8/373) | 358 (39/319) | 27 | +1150 | -396 | +754 | 1.4:1 | 6 | 276 (34296) | 234 (23320) | `acf2717` |

@@ -2,7 +2,7 @@
 id: TASK-231
 title: fix-scene-designer-inspector-inputs-and-asset-navigation
 type: task
-status: ready_to_implement
+status: COMPLETED
 task_type: BUG_FIX
 description: "Task TASK-231: Fix Scene Designer UI bugs: waypoint coordinate spinner focus loss, canvas refresh synchronization on inspector edits, volume slider initial position, and asset file picker directory navigation flexibility."
 tags: [task, bug_fix, pacdesigner, inspector, canvas, asset_picker, ui]
@@ -11,7 +11,7 @@ tags: [task, bug_fix, pacdesigner, inspector, canvas, asset_picker, ui]
 # TASK-231: Fix Scene Designer Inspector Inputs, Canvas Sync, and Asset Picker Flexibility
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:**
   - Requirement: None
@@ -20,7 +20,7 @@ tags: [task, bug_fix, pacdesigner, inspector, canvas, asset_picker, ui]
   - Active Guidelines: [task_workflow_guideline.md](../../guidelines/document/task_workflow_guideline.md), [python_pyside6_guideline.md](../../guidelines/code/python_pyside6_guideline.md), [test_structure_guideline.md](../../guidelines/code/test_structure_guideline.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `2591e31f-a5a7-45cc-8cc8-2e52c8cbc3da`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `2591e31f-a5a7-45cc-8cc8-2e52c8cbc3da`
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -143,42 +143,70 @@ Fix four reported usability and synchronization defects in `pacdesigner`:
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Coordinate List Widget**
+- [x] **Component: Coordinate List Widget**
   - [MODIFY] `src/pacdesigner/inspector/coordinate_list_widget.py`
-- [ ] **Component: Audio Inspector**
+- [x] **Component: Audio Inspector**
   - [MODIFY] `src/pacdesigner/inspector/environment/audio_inspector.py`
-- [ ] **Component: Canvas Pane Widget & Projection Builder**
+- [x] **Component: Canvas Pane Widget & Projection Builder**
   - [MODIFY] `src/pacdesigner/canvaspane/canvas_pane_widget.py`
   - [MODIFY] `src/pacdesigner/canvaspane/projection_builder.py`
-- [ ] **Component: Scoped Asset Picker & Visual Section**
+- [x] **Component: Scoped Asset Picker & Visual Section**
   - [MODIFY] `src/pacdesigner/inspector/dialogs/scoped_asset_picker.py`
   - [MODIFY] `src/pacdesigner/inspector/drawing_visual_section.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [MODIFY] `tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/inspector/environment/test_audio_inspector.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/inspector/dialogs/test_scoped_asset_picker.py`
 
 ### 3. Execution Log / Notes
-- To be filled during implementation.
+- **WP1 Completed:** Implemented bug reproduction tests across all 4 issue areas in `tests/functional/unit/pacdesigner/`. Verified defect reproduction failures with targeted pytest, and verified clean linting/typing via Ruff and Pyright.
+- **WP2 Completed:** Fixed coordinate spinner focus by disabling keyboard tracking (`setKeyboardTracking(False)` on spinbox creation, allowing discrete typing without focus loss), and fixed audio inspector initial slider position in `_refresh_channel`. All targeted tests pass.
+- **WP3 Completed:** Connected `CanvasPaneWidget` to `walkbox_changed`, `hotspot_changed`, and `drawing_changed` for immediate reactive repaint, and updated `SceneProjectionBuilder` to reproject geometry on walkbox and hotspot modifications.
+- **WP4 Completed:** Enhanced `ScopedAssetPicker` with folder switcher `_dir_combo`, `current_scope_dir` property, and `set_scope_dir` method to discover and traverse all subfolders under `assets/` seamlessly. All unit tests pass.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/` (248 passed)
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py` (All checks passed)
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
-```bash
-# To be populated after QA run
+```text
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (147.71s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
@@ -186,21 +214,30 @@ Fix four reported usability and synchronization defects in `pacdesigner`:
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 8 user turns / 291 agent steps
+- **Phases (Tools & Turns):** Prep: 118 tools (6 user turns) | Impl: 163 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 15 calls (before first code edit) | Prep Orient: 118 calls
+- **Total Tool Invocations:** 281
+- **Top Tools:** `run_command`: 158 (56.2%), `call_mcp_tool`: 66 (23.5%), `edit_file`: 32 (11.4%), `read_file`: 16 (5.7%), `manage_task`: 7 (2.5%)
+- **Code Churn:** +667 / -361 lines (Net: +306, Total: 1028 across 11 files)
+- **Read-to-Write Ratio:** 1.10 | **AST-to-View Ratio:** 4.88 | **Targeted Inspection Ratio:** 4.88
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- `LL-IMP-009`: Two-Tier Dispatch for Responsive Qt Spinners with Atomic Undo
+- 💡 High orientation overhead (15 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (13 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (8 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (16 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- Disable `keyboardTracking` (`setKeyboardTracking(False)`) on `QDoubleSpinBox` for coordinate list editors to prevent immediate re-entrant value/style changes from stealing text focus while typing.
+- Always synchronize companion slider controls (`slider.setValue(...)`) with `blockSignals(True)` during programmatic inspector refresh to prevent sliders from being left at 0.
+- Connect presentation views (`CanvasPaneWidget`) reactively to all scene mutator signals (`walkbox_changed`, `hotspot_changed`, `drawing_changed`) rather than relying purely on selection or mouse events.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder (from the Agent's workspace/appData session) to `TASK-231-logs.zip` and place it in the same directory as this file.
