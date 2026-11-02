@@ -148,3 +148,48 @@ def test_preview_state_payload_restoration(tmp_path: Path) -> None:
     # Verify background_color is set and view.clear() executes without AttributeError
     assert gameplay_view.background_color is not None
     gameplay_view.clear()
+
+
+def test_preview_environment_with_explicit_scene_file(tmp_path: Path) -> None:
+    """Test that scene_file directly overrides scene loader during preview environment setup."""
+    from pacdesigner.state.scene_io import SceneIO
+
+    config_dir = tmp_path / "assets" / "config"
+    config_dir.mkdir(parents=True, exist_ok=True)
+    config_file = config_dir / "game_config.json"
+    config_content = (
+        '{"assets": {"assets_dir": "assets", "scenes_dir": "data/scenes", '
+        '"items_file": "data/items.json", "player_sprite": "sprites/player.png"}, '
+        '"gameplay": {"starting_scene": "original_room"}}'
+    )
+    config_file.write_text(config_content, encoding="utf-8")
+
+    data_dir = tmp_path / "assets" / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    (data_dir / "items.json").write_text('{"items": []}', encoding="utf-8")
+
+    sprites_dir = tmp_path / "assets" / "sprites"
+    sprites_dir.mkdir(parents=True, exist_ok=True)
+    (sprites_dir / "player.png").write_bytes(b"")
+
+    scenes_dir = data_dir / "scenes"
+    scenes_dir.mkdir(parents=True, exist_ok=True)
+    orig_json = (
+        '{"id": "original_room", "player": {"walkbox": [[0,0],[100,0],[100,100],[0,100]]}, '
+        '"scenery": {}, "hotspots": []}'
+    )
+    (scenes_dir / "original_room.json").write_text(orig_json, encoding="utf-8")
+
+    staged_scene = SceneIO.create_empty_scene(scene_id="staged_room")
+    staged_file = tmp_path / "staged.yaml"
+    SceneIO.save_scene(scene=staged_scene, target_path=staged_file)
+
+    _, gameplay_view = create_preview_environment(
+        project_root=tmp_path,
+        scene_id="staged_room",
+        scene_file=staged_file,
+    )
+    gameplay_view.setup()
+
+    assert gameplay_view.context.scene_manager.current_scene is not None
+    assert gameplay_view.context.scene_manager.current_scene.id == "staged_room"

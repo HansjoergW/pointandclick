@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, override
 from pacdesigner.commands.base_command import BaseCommand
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
+from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
 from pacframework.core.navigation.geometry import Point
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
@@ -58,6 +59,110 @@ class ModifyPatrolWaypointsCommand(BaseCommand):
         if not isinstance(drawing.movement, PatrolMovementConfig):
             return
         drawing.movement.waypoints = [Point(x=p.x, y=p.y) for p in waypoints]
+        self._context.drawing_changed.emit(self._drawing_id)
+
+
+class ModifyPatrolModeCommand(BaseCommand):
+    """Command to modify patrol movement traversal mode with discrete undo/redo support."""
+
+    def __init__(
+        self,
+        *,
+        context: "DocumentContext",
+        drawing_id: str,
+        old_mode: str,
+        new_mode: str,
+    ) -> None:
+        """Initialize ModifyPatrolModeCommand.
+
+        Args:
+            context: DocumentContext reference.
+            drawing_id: Identifier of the owner drawing entity.
+            old_mode: Previous patrol mode string.
+            new_mode: New patrol mode string.
+        """
+        super().__init__(context=context, text=f"Modify Patrol Mode for {drawing_id}")
+        self._drawing_id: str = drawing_id
+        self._old_mode: str = old_mode
+        self._new_mode: str = new_mode
+
+    @override
+    def redo(self) -> None:
+        """Apply new patrol mode to document drawing config."""
+        self._apply_mode(mode=self._new_mode)
+
+    @override
+    def undo(self) -> None:
+        """Revert patrol mode to original state."""
+        self._apply_mode(mode=self._old_mode)
+
+    def _apply_mode(self, *, mode: str) -> None:
+        """Internal helper to set mode on the target drawing."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            return
+        if not isinstance(drawing.movement, PatrolMovementConfig):
+            return
+        drawing.movement.mode = mode  # type: ignore[assignment]
+        self._context.drawing_changed.emit(self._drawing_id)
+
+
+class ModifyStationaryMovementCommand(BaseCommand):
+    """Command to modify stationary movement parameters with discrete undo/redo support."""
+
+    def __init__(
+        self,
+        *,
+        context: "DocumentContext",
+        drawing_id: str,
+        old_position: Point,
+        new_position: Point,
+        old_action: str,
+        new_action: str,
+        old_fps: float | None,
+        new_fps: float | None,
+    ) -> None:
+        """Initialize ModifyStationaryMovementCommand.
+
+        Args:
+            context: DocumentContext reference.
+            drawing_id: Identifier of the owner drawing entity.
+            old_position: Previous spawn position.
+            new_position: New spawn position.
+            old_action: Previous action name.
+            new_action: New action name.
+            old_fps: Previous FPS value.
+            new_fps: New FPS value.
+        """
+        super().__init__(context=context, text=f"Modify Stationary Movement for {drawing_id}")
+        self._drawing_id: str = drawing_id
+        self._old_position: Point = Point(x=old_position.x, y=old_position.y)
+        self._new_position: Point = Point(x=new_position.x, y=new_position.y)
+        self._old_action: str = old_action
+        self._new_action: str = new_action
+        self._old_fps: float | None = old_fps
+        self._new_fps: float | None = new_fps
+
+    @override
+    def redo(self) -> None:
+        """Apply new stationary attributes to document drawing config."""
+        self._apply(position=self._new_position, action=self._new_action, fps=self._new_fps)
+
+    @override
+    def undo(self) -> None:
+        """Revert stationary attributes to original state."""
+        self._apply(position=self._old_position, action=self._old_action, fps=self._old_fps)
+
+    def _apply(self, *, position: Point, action: str, fps: float | None) -> None:
+        """Internal helper to set stationary attributes on the target drawing."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            return
+        if not isinstance(drawing.movement, StationaryMovementConfig):
+            return
+        drawing.movement.position = Point(x=position.x, y=position.y)
+        drawing.movement.action = action
+        drawing.movement.fps = fps
         self._context.drawing_changed.emit(self._drawing_id)
 
 

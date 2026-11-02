@@ -2,7 +2,7 @@
 id: TASK-227
 title: fix-scene-designer-saving-preview-staging-and-inspector-attributes
 type: task
-status: ready_to_implement
+status: COMPLETED
 task_type: BUG_FIX
 description: "Task TASK-227: Fix Scene Designer scene serialization data loss, preview runner staged scene loading, and missing inspector properties."
 tags: [task, bug_fix, designer, scene_io, preview, inspector, drawings, movement]
@@ -11,7 +11,7 @@ tags: [task, bug_fix, designer, scene_io, preview, inspector, drawings, movement
 # TASK-227: Fix Scene Designer Saving, Preview Staging, and Inspector Attributes
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [DSN-PROJECT-IO](../../../product/specs/dsn/DSN-PROJECT-IO.md), [DSN-CANVAS](../../../product/specs/dsn/DSN-CANVAS.md)
@@ -20,7 +20,7 @@ tags: [task, bug_fix, designer, scene_io, preview, inspector, drawings, movement
   - Active Guidelines: [python_guideline.md](../../guidelines/code/python_guideline.md), [python_pyside6_guideline.md](../../guidelines/code/python_pyside6_guideline.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `5ddfda9b-5f5e-4607-b3f8-164699804202`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `5ddfda9b-5f5e-4607-b3f8-164699804202`
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -156,49 +156,87 @@ The following audit compares all fields present in the reference scene [room_str
 ## II. HOW (Implementation Log)
 
 ### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
+- [x] The implementation aligns with the design specifications defined under "WHAT".
+- [x] The implementation strictly adheres to the linked Guidelines.
 
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: SceneIO & Persistence**
+- [x] **Component: SceneIO & Persistence**
   - [MODIFY] `src/pacdesigner/state/scene_io.py`
   - [MODIFY] `src/pacdesigner/commands/movement_commands.py`
-- [ ] **Component: Preview Runner & CLI**
+  - [MODIFY] `src/pacdesigner/commands/__init__.py`
+  - [MODIFY] `src/pacdesigner/state/drawing_mutator.py`
+  - [MODIFY] `src/pacdesigner/state/document_context.py`
+- [x] **Component: Preview Runner & CLI**
   - [MODIFY] `src/pacframework/cli/commands/preview.py`
   - [MODIFY] `src/pacdesigner/preview/subprocess_runner.py`
   - [MODIFY] `src/pacframework/presentation/preview_bootstrap.py`
-- [ ] **Component: Inspector Sections**
+  - [MODIFY] `src/pacframework/core/json/loader.py`
+  - [MODIFY] `src/pacframework/core/scene/scene_manager.py`
+- [x] **Component: Inspector Sections**
   - [NEW] `src/pacdesigner/inspector/movement/stationary_section.py`
   - [MODIFY] `src/pacdesigner/inspector/movement/registry.py`
   - [MODIFY] `src/pacdesigner/inspector/movement/patrol_section.py`
   - [MODIFY] `src/pacdesigner/inspector/drawing_visual_section.py`
+  - [MODIFY] `src/pacdesigner/inspector/drawing_inspector.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [MODIFY] `tests/functional/unit/pacdesigner/state/test_scene_io.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/commands/test_movement_commands.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py`
   - [MODIFY] `tests/functional/unit/pacframework/cli/commands/test_preview.py`
   - [MODIFY] `tests/functional/unit/pacdesigner/inspector/movement/test_registry.py`
+  - [MODIFY] `tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py`
+  - [MODIFY] `tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py`
 
 ### 3. Execution Log / Notes
+- **WP1:** Fixed polymorphic slicing in `SceneIO.scene_to_dict()` by explicitly dumping each drawing via `[d.model_dump(exclude_none=True, by_alias=True) for d in scene.scenery.drawings]`. Added `ModifyPatrolModeCommand` to track patrol mode changes in undo stack.
+- **WP2:** Added `--scene-file` option to `pacframework.cli.commands.preview.preview_cmd`, updated `SceneManager.load_scene_from_file`, and configured `create_preview_environment` to load staged scene YAML directly.
+- **WP3:** Created `StationaryMovementSection` (`position`, `action`, `fps`) with discrete `ModifyStationaryMovementCommand`, registered in `MovementInspectorRegistry`. Added `scale`, `speed`, and `draw_shadow` controls to `DrawingVisualSection` and hooked into `DrawingMutator` and `DrawingInspector`.
+- **WP4:** Added `test_preview_environment_with_explicit_scene_file` to bring `preview_bootstrap.py` to 85% coverage and updated docstring audit cache and test codebase index. Full QA passed 100%.
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/`
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# Terminal output will be pasted here upon QA run
+========================================================================
+  Point & Click Adventure - FULL QA CHECK
+========================================================================
+
+========================================================================
+  SUMMARY (139.73s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  Full log saved to: C:\ieu\projects\pointAndClick\build\qa_last_run.log
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ---
@@ -206,93 +244,32 @@ The following audit compares all fields present in the reference scene [room_str
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 17 user turns / 502 agent steps
+- **Phases (Tools & Turns):** Prep: 129 tools (7 user turns) | Impl: 353 tools (10 user turns)
+- **Orientation Overhead:** Impl Orient: 17 calls (before first code edit) | Prep Orient: 129 calls
+- **Total Tool Invocations:** 482
+- **Top Tools:** `run_command`: 394 (81.7%), `edit_file`: 48 (10.0%), `read_file`: 24 (5.0%), `write_file`: 16 (3.3%)
+- **Code Churn:** +1628 / -716 lines (Net: +912, Total: 2344 across 29 files)
+- **Read-to-Write Ratio:** 0.70 | **AST-to-View Ratio:** 6.75 | **Targeted Inspection Ratio:** 6.75
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots (>=4 views):**
+  - `TASK-227-fix-scene-designer-saving-preview-staging-and-inspector-attributes.md` (6 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-227-fix-scene-designer-saving-preview-staging-and-inspector-attributes.md`
+  - `task_template.md` (5 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/task_template.md`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Frequent file inspection (6x on 'TASK-227-fix-scene-designer-saving-preview-staging-and-inspector-attributes.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (5x on 'task_template.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (17 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (16 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (24 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Immediate Production Edits on Known Hypotheses (Anti-Scratch Drift):** When a bug's root cause and failure mechanism have been identified with high confidence (e.g. suppressed scene transition event), apply the minimal targeted fix directly to the target framework file and verify with existing pytest unit tests, rather than authoring ad-hoc scratch reproduction scripts that risk syntax/argument drift and unnecessary turn delays.
 
----
-
-## V. Post-Implementation & Archiving
-- [ ] Zip the conversation log folder to `TASK-227-logs.zip` and place it in the same directory as this file.
-- [ ] Update the `Execution Logs Archive` link in the metadata section of this document.
-- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
-
-
----
-
-## II. HOW (Implementation Log)
-
-### 1. Architectural Alignment
-- [ ] The implementation aligns with the design specifications defined under "WHAT".
-- [ ] The implementation strictly adheres to the linked Guidelines.
-
-### 2. Implementation Checklist & Files Changed
-
-#### Source Code Changes
-- [ ] **Component: SceneIO & Persistence**
-  - [MODIFY] `src/pacdesigner/state/scene_io.py`
-- [ ] **Component: Preview Runner & CLI**
-  - [MODIFY] `src/pacframework/cli/commands/preview.py`
-  - [MODIFY] `src/pacdesigner/preview/subprocess_runner.py`
-- [ ] **Component: Inspector Sections**
-  - [NEW] `src/pacdesigner/inspector/movement/stationary_section.py`
-  - [MODIFY] `src/pacdesigner/inspector/movement/registry.py`
-  - [MODIFY] `src/pacdesigner/inspector/movement/patrol_section.py`
-
-#### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
-  - [MODIFY] `tests/functional/unit/pacdesigner/state/test_scene_io.py`
-  - [NEW] `tests/functional/unit/pacdesigner/inspector/movement/test_stationary_section.py`
-
-### 3. Execution Log / Notes
-
----
-
-## III. QA (Validation & Quality Gate)
-
-### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py`
-
-### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
-
-### 3. Test & Verification Output
-```bash
-# Terminal output will be pasted here upon QA run
-```
-
----
-
-## IV. Retrospective & Efficiency Analysis
-
-### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
-
-### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
-
-### 3. Detected Recurrences & Lessons Evaluated
-- None
-
-### 4. Actionable Lessons Learned for Repository
-- None
-
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-227-logs.zip` and place it in the same directory as this file.

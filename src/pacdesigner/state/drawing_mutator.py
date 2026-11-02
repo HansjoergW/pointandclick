@@ -20,6 +20,9 @@ class DrawingMutator:
         image: str | None = None,
         drawbox: BoundingBox | None = None,
         ground_offset: int | None = None,
+        scale: float | None = None,
+        speed: float | None = None,
+        draw_shadow: bool | None = None,
         blocks_movement: bool | None = None,
         obstacle_depth_y: float | None = None,
         obstacle_width: float | None = None,
@@ -32,6 +35,9 @@ class DrawingMutator:
             image: Optional relative asset image path.
             drawbox: Optional BoundingBox bounds.
             ground_offset: Optional ground offset in pixels.
+            scale: Optional visual scale factor.
+            speed: Optional movement speed in pixels per second.
+            draw_shadow: Optional shadow rendering flag.
             blocks_movement: Optional blocking pathfinding flag.
             obstacle_depth_y: Optional vertical obstacle thickness.
             obstacle_width: Optional explicit horizontal obstacle width.
@@ -50,6 +56,12 @@ class DrawingMutator:
             drawing.drawbox = drawbox
         if ground_offset is not None:
             drawing.ground_offset = ground_offset
+        if scale is not None and isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            drawing.scale = scale
+        if speed is not None and isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            drawing.speed = speed
+        if draw_shadow is not None and isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            drawing.draw_shadow = draw_shadow
         if blocks_movement is not None:
             drawing.blocks_movement = blocks_movement
         if obstacle_depth_y is not None:

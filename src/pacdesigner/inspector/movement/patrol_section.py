@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 from pacdesigner.canvas.canvas_command_dispatcher import CanvasCommandDispatcher
+from pacdesigner.commands.movement_commands import ModifyPatrolModeCommand
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
@@ -129,8 +130,15 @@ class PatrolMovementSection(QWidget):
         if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
             return
         if isinstance(drawing.movement, PatrolMovementConfig):
-            drawing.movement.mode = mode  # type: ignore[assignment]
-            self._context.drawing_changed.emit(self._drawing_id)
+            old_mode = str(drawing.movement.mode)
+            if old_mode != mode:
+                cmd = ModifyPatrolModeCommand(
+                    context=self._context,
+                    drawing_id=self._drawing_id,
+                    old_mode=old_mode,
+                    new_mode=mode,
+                )
+                self._context.undo_stack.push(cmd)
 
     def _on_coord_changed(self, *, index: int, x: int | None, y: int | None) -> None:
         """Handle numeric edit in waypoint coordinate spinboxes."""

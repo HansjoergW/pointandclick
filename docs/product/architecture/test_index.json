@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-01T18:39:38.797545+00:00",
+  "generated_at": "2026-11-02T16:06:46.169756+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1271,10 +1271,11 @@
     "tests/functional/unit/pacdesigner/commands/test_movement_commands.py": {
       "summary": "Tests for pacdesigner movement trajectory commands.",
       "category": "unit",
-      "hash": "sha256:db61ec797d794839bb95ba661f32cb0a9783e4beee59decd2f138a651019fcc0",
+      "hash": "sha256:9a8f7e91b5968a522871814d42abaef412e061e1a9f20febeb0cc653ce257d15",
       "compliance_rules": [],
       "test_cases": [
         "test_modify_ellipse_geometry_command_redo_and_undo",
+        "test_modify_patrol_mode_command_redo_and_undo",
         "test_modify_patrol_waypoints_command_redo_and_undo",
         "test_translate_trajectory_command_redo_and_undo"
       ]
@@ -1393,12 +1394,13 @@
     "tests/functional/unit/pacdesigner/inspector/movement/test_registry.py": {
       "summary": "Functional tests for Movement Inspector sub-widgets and registry.",
       "category": "unit",
-      "hash": "sha256:233c53f085ddd22f86e41927071e7f37c1d88f30d33d95ab645f4a5691415ae0",
+      "hash": "sha256:f3a366c537a353e3e4cc7a3bb8806dab2dc3b7362b62e4853afc06c8cc2ab473",
       "compliance_rules": [],
       "test_cases": [
         "test_ellipse_movement_section_refresh",
         "test_movement_inspector_registry_resolution",
-        "test_patrol_movement_section_refresh"
+        "test_patrol_movement_section_refresh",
+        "test_stationary_movement_section_refresh_and_commit"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/player/test_entrances_inspector.py": {
@@ -1442,10 +1444,11 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Targeted unit tests for DrawingVisualSection.",
       "category": "unit",
-      "hash": "sha256:4397dd1c81577488262d1120535e2e37fbcb1c420a0ce41abf55115bc1475ce0",
+      "hash": "sha256:2c2622f926c9692933d1c407eabb8430e18528b27561737306b67884ec22040a",
       "compliance_rules": [],
       "test_cases": [
-        "test_drawing_visual_section_drawbox_and_aspect"
+        "test_drawing_visual_section_drawbox_and_aspect",
+        "test_drawing_visual_section_dynamic_properties"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py": {
@@ -1494,11 +1497,12 @@
     "tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py": {
       "summary": "Unit tests for pacdesigner SubprocessPreviewRunner.",
       "category": "unit",
-      "hash": "sha256:07e9bf383ba0379a9bc65ac81fc1c3031213521f8e115a532bf794a25cedf67b",
+      "hash": "sha256:cfaa2724fd26d9022a9a8c7f39ce2eadd45b92d9082f81131c6f7de6d2126f18",
       "compliance_rules": [],
       "test_cases": [
         "test_runner_initial_state",
         "test_runner_launch_emits_started",
+        "test_runner_launch_with_scene_file_arg",
         "test_runner_slots_and_signals",
         "test_runner_stop_when_running",
         "test_runner_stop_without_running"
@@ -1545,11 +1549,12 @@
     "tests/functional/unit/pacdesigner/state/test_scene_io.py": {
       "summary": "Tests for SceneIO YAML serialization and coordinate formatting.",
       "category": "unit",
-      "hash": "sha256:a54422fd0f5c9b2e83e81f6eb548ae81741dd5ea6efd2bd5fa9d55a760296757",
+      "hash": "sha256:0db67a80014440b93263a91183d02108cd595f95f3e5d615e473bf951fd7ad89",
       "compliance_rules": [],
       "test_cases": [
         "test_create_empty_scene",
-        "test_scene_to_dict_flow_coordinates"
+        "test_scene_to_dict_flow_coordinates",
+        "test_scene_to_dict_preserves_polymorphic_drawings"
       ]
     },
     "tests/functional/unit/pacdesigner/state/test_scene_settings_manager.py": {
@@ -1631,11 +1636,12 @@
     "tests/functional/unit/pacframework/cli/commands/test_preview.py": {
       "summary": "Unit tests for 'pac preview' CLI command.",
       "category": "unit",
-      "hash": "sha256:752f87778e84f962e6069e0f825022c49488629e1cebb7776941c0687b236597",
+      "hash": "sha256:6357adddf1d7d2dd5803247df867d4cfb50e612d2519cf5781776d43cac9efce",
       "compliance_rules": [],
       "test_cases": [
         "test_preview_cmd_missing_scene_and_state",
         "test_preview_cmd_with_scene",
+        "test_preview_cmd_with_scene_file",
         "test_preview_cmd_with_state_file"
       ]
     },
@@ -2818,9 +2824,10 @@
     "tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py": {
       "summary": "Unit tests for scene preview isolation and exit suppression.",
       "category": "unit",
-      "hash": "sha256:e8765c414fcb47720aa4ea13562f42f820aa729d26db8f52f8f6753d1e2590ae",
+      "hash": "sha256:f8c087d46e6b39f58314f6bc5c031e8e905cf9005b8b8d1343941a5c987f099b",
       "compliance_rules": [],
       "test_cases": [
+        "test_preview_environment_with_explicit_scene_file",
         "test_preview_state_payload_restoration",
         "test_scene_change_suppression_when_isolated"
       ]

@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QWidget
 
 from pacdesigner.inspector.movement.ellipse_section import EllipseMovementSection
 from pacdesigner.inspector.movement.patrol_section import PatrolMovementSection
+from pacdesigner.inspector.movement.stationary_section import StationaryMovementSection
 from pacdesigner.state.document_context import DocumentContext
 
 
@@ -51,6 +52,7 @@ class MovementInspectorRegistry:
         """Register built-in movement inspector sections."""
         self.register(movement_type="patrol", factory=PatrolMovementSection)
         self.register(movement_type="ellipse", factory=EllipseMovementSection)
+        self.register(movement_type="stationary", factory=StationaryMovementSection)
 
     def create_section(
         self,

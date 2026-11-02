@@ -4,6 +4,7 @@ from unittest.mock import MagicMock
 
 from pacdesigner.commands.movement_commands import (
     ModifyEllipseGeometryCommand,
+    ModifyPatrolModeCommand,
     ModifyPatrolWaypointsCommand,
     TranslateTrajectoryCommand,
 )
@@ -49,6 +50,39 @@ def test_modify_patrol_waypoints_command_redo_and_undo() -> None:
     cmd.undo()
     assert drawing.movement.waypoints[0].x == 10.0
     assert drawing.movement.waypoints[0].y == 10.0
+
+
+def test_modify_patrol_mode_command_redo_and_undo() -> None:
+    """Verify ModifyPatrolModeCommand applies and reverts patrol traversal mode."""
+    context = DocumentContext()
+    drawing = MovingImageDrawingModel(
+        id="guard",
+        image="guard.png",
+        drawbox=BoundingBox(bottom_left=Point(x=10.0, y=10.0), top_right=Point(x=50.0, y=50.0)),
+        movement=PatrolMovementConfig(
+            waypoints=[Point(x=10.0, y=10.0), Point(x=100.0, y=10.0)],
+            mode="loop",
+        ),
+    )
+    context.scene.scenery.drawings = [drawing]
+    drawing_changed_mock = MagicMock()
+    context.drawing_changed.connect(drawing_changed_mock)
+
+    cmd = ModifyPatrolModeCommand(
+        context=context,
+        drawing_id="guard",
+        old_mode="loop",
+        new_mode="pingpong",
+    )
+
+    cmd.redo()
+    assert drawing.movement is not None
+    assert isinstance(drawing.movement, PatrolMovementConfig)
+    assert drawing.movement.mode == "pingpong"
+    drawing_changed_mock.assert_called_with("guard")
+
+    cmd.undo()
+    assert drawing.movement.mode == "loop"
 
 
 def test_modify_ellipse_geometry_command_redo_and_undo() -> None:

@@ -94,7 +94,19 @@ class SceneLoader:
             SceneNotFoundError: If the scene file does not exist.
         """
         scene_file = cls.find_scene_file(scenes_path=scenes_path, scene_id=scene_id)
-        data = load_data_file(path=scene_file)
+        return cls.load_scene_from_file(path=scene_file)
+
+    @classmethod
+    def load_scene_from_file(cls, *, path: Path | str) -> SceneModel:
+        """Load and validate a SceneModel directly from a scene file path.
+
+        Args:
+            path: Path to the JSON or YAML scene definition file.
+
+        Returns:
+            The parsed and validated SceneModel.
+        """
+        data = load_data_file(path=path)
         return SceneModel.model_validate(data)
 
 

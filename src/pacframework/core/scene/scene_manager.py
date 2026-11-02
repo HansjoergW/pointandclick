@@ -94,6 +94,21 @@ class SceneManager:
         logger.info("Activated scene: %s", scene_id)
         return scene
 
+    def load_scene_from_file(self, *, path: Path | str) -> SceneModel:
+        """Load and activate a scene directly from an explicit file path.
+
+        Args:
+            path: Target file path to JSON or YAML scene definition.
+
+        Returns:
+            The parsed SceneModel.
+        """
+        self.entities.clear()
+        scene = SceneLoader.load_scene_from_file(path=path)
+        self.current_scene = scene
+        logger.info("Activated scene from file: %s (id: %s)", path, scene.id)
+        return scene
+
     def activate_scene_model(self, *, scene: SceneModel) -> None:
         """Activate an in-memory SceneModel directly without loading from disk.
 

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-01T18:06:57.905162+00:00",
+  "generated_at": "2026-11-02T15:59:35.128072+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -79,7 +79,7 @@
     "src/pacframework/cli/commands/preview.py": {
       "summary": "Subcommand 'pac preview' to run a scene preview with state injection.",
       "layer": "cli",
-      "hash": "sha256:c1fb537b0b2389afb3fc7d935da489f43fed8d5305c783604a8b0603ff80776a",
+      "hash": "sha256:3a0629bfa0ffa5eae6f59e42f99aef428a60008aceb69268b91fa5e50935abf5",
       "symbols": [
         "preview_cmd"
       ]
@@ -494,7 +494,7 @@
     "src/pacframework/core/json/loader.py": {
       "summary": "Universal data file loader (JSON & YAML) and SceneLoader.",
       "layer": "core",
-      "hash": "sha256:05011b587132354f3fc08f8bc2dbd62c8210f91490f4c025c103bf66c0cd784d",
+      "hash": "sha256:9b2a4e922217d15331bc5524e1211112a5fd3667f6a4a25eacad9f805903c40d",
       "symbols": [
         "SceneLoader",
         "load_data_file"
@@ -921,7 +921,7 @@
     "src/pacframework/core/scene/scene_manager.py": {
       "summary": "Scene Manager — Manages the state of the active gameplay scene.",
       "layer": "core",
-      "hash": "sha256:9123be8ca851047c32fddf304023bafe9b3b332edc246f1eb3f0a24725dd7c87",
+      "hash": "sha256:67fe10f073e01f73f4cd5ea07b04479a8a871b89d23584c53fe70fca057b80a2",
       "symbols": [
         "SceneManager",
         "evaluate_condition"
@@ -1121,7 +1121,7 @@
     "src/pacframework/presentation/preview_bootstrap.py": {
       "summary": "Preview bootstrap helper configuring and launching Arcade window for preview mode.",
       "layer": "presentation",
-      "hash": "sha256:10b9b834d00870bc44b7ba8f90c4cc46d6ef5ffd9b563772e8f88320cf62752f",
+      "hash": "sha256:f4fc4086c3f1cb27f22c6fe61b64f2b7f18d2e712aae4f0cfc5eeb1651106a62",
       "symbols": [
         "create_preview_environment",
         "launch_preview_window"
@@ -2067,14 +2067,16 @@
     "src/pacdesigner/commands/__init__.py": {
       "summary": "",
       "layer": "designer.commands",
-      "hash": "sha256:f570d1ab35733770b2661494bcae8f957c22c61eecc6837c2682041d6e6ef33d",
+      "hash": "sha256:adcf106a7f9b8c405f32a29ad0f9102d0aed0c63331f61d15137042d6c06dd18",
       "symbols": [
         "AddHotspotCommand",
         "BaseCommand",
         "DeleteVertexCommand",
         "InsertVertexCommand",
         "ModifyEllipseGeometryCommand",
+        "ModifyPatrolModeCommand",
         "ModifyPatrolWaypointsCommand",
+        "ModifyStationaryMovementCommand",
         "MoveHotspotVertexCommand",
         "MoveMultipleVerticesCommand",
         "MovePolygonCommand",
@@ -2118,10 +2120,12 @@
     "src/pacdesigner/commands/movement_commands.py": {
       "summary": "Commands for modifying drawing entity movement trajectories.",
       "layer": "designer.commands",
-      "hash": "sha256:86d10dbe9f2a0950e2b4978518392abf2bfc2c0fa88712ab5eb3d46b86d3d36f",
+      "hash": "sha256:7d0d7d278c79e78218802e0e0741c9c6339b3f963d9e0bdeaf4a6cf12743f3ca",
       "symbols": [
         "ModifyEllipseGeometryCommand",
+        "ModifyPatrolModeCommand",
         "ModifyPatrolWaypointsCommand",
+        "ModifyStationaryMovementCommand",
         "TranslateTrajectoryCommand"
       ]
     },
@@ -2247,7 +2251,7 @@
     "src/pacdesigner/inspector/drawing_inspector.py": {
       "summary": "Composite drawing inspector hosting collapsible component cards with focus anchors.",
       "layer": "designer.inspector",
-      "hash": "sha256:a2276e458fc22d831c7d0437c625efd12f62842d684cc21b19f7d9909bb1f476",
+      "hash": "sha256:e652c0a8907b98829e186fe6d49a213327d2208d420ce40aeeaab244fb1ce748",
       "symbols": [
         "DrawingInspector"
       ]
@@ -2255,7 +2259,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:822a59b2f225e3806e43211920e6b6d71f19044a327d0676e3acac807f64aa8a",
+      "hash": "sha256:bf7c6c71564763d1f3a333af2e486f7f9101ccbfc4d4497a9d1a37f37b9a1b2e",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2331,7 +2335,7 @@
     "src/pacdesigner/inspector/movement/patrol_section.py": {
       "summary": "Inspector section for editing Patrol movement trajectory.",
       "layer": "designer.inspector",
-      "hash": "sha256:f78e8f0e416b0d91e8e8a39986cd2bcf2d0b3c8dc1c10e0fbf0cbc9618aa9852",
+      "hash": "sha256:b57f6c2c4136d25d88b5d26487a90124890969fc47a5949468df63f76e243523",
       "symbols": [
         "PatrolMovementSection"
       ]
@@ -2339,10 +2343,18 @@
     "src/pacdesigner/inspector/movement/registry.py": {
       "summary": "Registry mapping movement configuration types to inspector sub-widget factories.",
       "layer": "designer.inspector",
-      "hash": "sha256:0c308bd47508ee4ca10dab954007334d309297d135664fe3086d1f3dac0826fb",
+      "hash": "sha256:29fd72f50e05411ef05116b0cbdde7ee86157c3c9b773ae74f7bd33b3907a7b6",
       "symbols": [
         "MovementInspectorRegistry",
         "MovementSectionWidgetProtocol"
+      ]
+    },
+    "src/pacdesigner/inspector/movement/stationary_section.py": {
+      "summary": "Inspector section for editing stationary movement attributes (position, action, fps).",
+      "layer": "designer.inspector",
+      "hash": "sha256:90177a6a4729e4e2757f052a60bde1605f39c2b77cee3e43956845693b06fc72",
+      "symbols": [
+        "StationaryMovementSection"
       ]
     },
     "src/pacdesigner/inspector/player/__init__.py": {
@@ -2457,7 +2469,7 @@
     "src/pacdesigner/preview/subprocess_runner.py": {
       "summary": "Subprocess runner managing QProcess lifecycle for scene preview.",
       "layer": "designer.preview",
-      "hash": "sha256:9c9dcf5f78910d1a26405e62437db0bd46ceaec9b720fd1ec31d785703bab85a",
+      "hash": "sha256:e6570bf809c621958b557ba01e9a4477059139d85c8bebc8faf8b9b11d1b0263",
       "symbols": [
         "SubprocessPreviewRunner"
       ]
@@ -2488,7 +2500,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:61d9375f6f8c39fc38d70880195baec4978bd6fda187faf48f195b9466083454",
+      "hash": "sha256:5e45a7a5f01881d89ed6d06f1451303fca7972b364821dfe419e16c6a3fcb6a1",
       "symbols": [
         "DocumentContext"
       ]
@@ -2496,7 +2508,7 @@
     "src/pacdesigner/state/drawing_mutator.py": {
       "summary": "Mutators for updating drawing attributes and embedded hotspots.",
       "layer": "designer.state",
-      "hash": "sha256:2b8cfcb616b0e1a46ad96bf9d084a471fd5ea8e0ea434844f3bfcd7f0a981ce4",
+      "hash": "sha256:b4bec132fdb1e419eb60b063a1144e7d8da9260624542d5acbf73a0f40d753c6",
       "symbols": [
         "DrawingMutator"
       ]
@@ -2520,7 +2532,7 @@
     "src/pacdesigner/state/scene_io.py": {
       "summary": "Deterministic YAML serialization for scene models preserving coordinate flow sequences.",
       "layer": "designer.state",
-      "hash": "sha256:b73c977b97053055b6c409c27a42920fe68ef9ee70a468f4dde8613db36c188a",
+      "hash": "sha256:575c26053c7b474ee0b2b52b70c5b87e01d9bf8fe34cdc733476fa76c178283a",
       "symbols": [
         "CustomYamlDumper",
         "FlowSequence",

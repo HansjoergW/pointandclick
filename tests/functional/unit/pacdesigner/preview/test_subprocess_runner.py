@@ -42,6 +42,30 @@ def test_runner_launch_emits_started(
     mock_write_state.assert_called_once()
 
 
+@patch("pacdesigner.preview.subprocess_runner.PreviewStateBuilder.write_state_file")
+@patch("pacdesigner.preview.subprocess_runner.QProcess.start")
+def test_runner_launch_with_scene_file_arg(
+    mock_start: MagicMock,
+    mock_write_state: MagicMock,
+    runner: SubprocessPreviewRunner,
+    tmp_path: Path,
+    qtbot,
+) -> None:
+    """Test launching preview includes --scene-file argument when staged path is configured."""
+    staged_path = str(tmp_path / "staged.yaml")
+    config = PreviewConfigModel(scene_id="scene_main", scene_file_path=staged_path)
+
+    with qtbot.waitSignal(runner.started, timeout=1000):
+        launched = runner.launch(project_root=tmp_path, config=config)
+
+    assert launched is True
+    mock_start.assert_called_once()
+    call_args = mock_start.call_args[0]
+    args_list = call_args[1]
+    assert "--scene-file" in args_list
+    assert str(Path(staged_path).resolve()) in args_list
+
+
 def test_runner_stop_without_running(runner: SubprocessPreviewRunner) -> None:
     """Test calling stop when not running does not raise error."""
     runner.stop()

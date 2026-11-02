@@ -124,6 +124,10 @@ class SceneIO:
             Dictionary payload ready for YAML dumping.
         """
         data = scene.model_dump(exclude_none=True, by_alias=True)
+        if scene.scenery and scene.scenery.drawings:
+            data["scenery"]["drawings"] = [
+                d.model_dump(exclude_none=True, by_alias=True) for d in scene.scenery.drawings
+            ]
         return cls._transform_coordinates_to_flow(data=data)
 
     @classmethod

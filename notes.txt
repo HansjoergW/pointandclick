@@ -18,7 +18,8 @@ nächste Schritte:
   - wenn werte im inspektor verändert werden, muss die guide-pane angepasst werden
   - weiter müssen wir noch neue Elemente hinzufügen können, wo machen wir das? Auf dem Tree?
 
-
+  - homogenisieren walkbox Elemente und Patrol waypoints -> standard UI um Koordination hinzuzufügen, 
+    zu entfernen und die REihenfolge zu ändern
 
 
     dann müssen wir uns auch überlegen, wann und wie wir die effektive Szene updaten

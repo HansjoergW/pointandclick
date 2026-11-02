@@ -80,6 +80,9 @@ class SubprocessPreviewRunner(QObject):
             "--state-file",
             str(self._temp_state_file.resolve()),
         ]
+        if config.scene_file_path:
+            args.extend(["--scene-file", str(Path(config.scene_file_path).resolve())])
+
         if config.isolate_scene:
             args.append("--isolate-scene")
         else:

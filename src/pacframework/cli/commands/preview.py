@@ -36,6 +36,12 @@ logger = logging.getLogger(__name__)
     help="Optional path to a SaveGameDataModel JSON state file.",
 )
 @click.option(
+    "--scene-file",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    default=None,
+    help="Optional path to a specific scene YAML/JSON file (e.g. staged scene).",
+)
+@click.option(
     "--isolate-scene/--no-isolate-scene",
     default=True,
     help="Suppress scene change transitions to stay inside the previewed scene.",
@@ -50,6 +56,7 @@ def preview_cmd(
     project: Path,
     scene: str | None,
     state_file: Path | None,
+    scene_file: Path | None = None,
     isolate_scene: bool,
     disable_menu: bool,
 ) -> None:
@@ -59,6 +66,7 @@ def preview_cmd(
         project: Project root directory.
         scene: Target scene ID to preview.
         state_file: Optional path to SaveGameDataModel JSON.
+        scene_file: Optional explicit scene definition file path (e.g. staged scene).
         isolate_scene: Suppress scene exit transitions.
         disable_menu: Disable in-game menu modals and ESC hotkey.
     """
@@ -74,12 +82,20 @@ def preview_cmd(
     if target_scene is None and state_payload is not None:
         target_scene = state_payload.scene_id
 
+    if not target_scene and scene_file is not None:
+        from pacframework.core.json.loader import SceneLoader
+
+        target_scene = SceneLoader.load_scene_from_file(path=scene_file).id
+
     if not target_scene:
-        raise click.UsageError("Must specify either --scene or provide a --state-file containing a scene_id.")
+        raise click.UsageError(
+            "Must specify either --scene, --scene-file, or provide a --state-file containing a scene_id."
+        )
 
     launch_preview_window(
         project_root=project,
         scene_id=target_scene,
+        scene_file=scene_file,
         state_payload=state_payload,
         isolate_scene=isolate_scene,
         disable_menu=disable_menu,

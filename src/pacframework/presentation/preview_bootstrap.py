@@ -56,6 +56,7 @@ def create_preview_environment(
     *,
     project_root: Path,
     scene_id: str,
+    scene_file: Path | None = None,
     state_payload: SaveGameDataModel | None = None,
     isolate_scene: bool = True,
     disable_menu: bool = True,
@@ -65,6 +66,7 @@ def create_preview_environment(
     Args:
         project_root: Project root containing assets/config.
         scene_id: Scene ID to load.
+        scene_file: Optional explicit file path to scene definition (e.g. staged scene).
         state_payload: Optional serialized state payload to restore.
         isolate_scene: Whether to suppress scene exit transitions.
         disable_menu: Whether to disable in-game menu chrome.
@@ -83,8 +85,40 @@ def create_preview_environment(
     # Build gameplay view
     gameplay_view = GameEnvironmentBuilder.build_default(config=config)
 
-    # Apply injected state payload if provided
-    if state_payload is not None:
+    # If an explicit scene file (such as a staged scene) is provided, override initial scene loading
+    if scene_file is not None:
+        original_setup = gameplay_view.setup
+
+        def _staged_scene_setup() -> None:
+            # Load scene directly from explicit file path (e.g. staged scene)
+            staged_scene = gameplay_view.scene_manager.load_scene_from_file(path=scene_file)
+            # Re-register player on loaded scene
+            gameplay_view.player.perspective_scaling = staged_scene.player.perspective_scaling
+            gameplay_view.player.waypoints.clear()
+            gameplay_view.player.on_arrival = None
+            gameplay_view.scene_manager.register_entity(entity_id="player", entity=gameplay_view.player)
+
+            # Notify UI and subsystems (populates scene_section scenery renderers & animators)
+            from pacframework.core.events.scene import SceneChangedEvent
+
+            gameplay_view.event_bus.publish(
+                event=SceneChangedEvent(
+                    old_scene_id=None,
+                    new_scene_id=scene_id,
+                    scene=staged_scene,
+                )
+            )
+
+            # Position player at scene entrance or default start point
+            spawn_pos = staged_scene.player.start_point
+            if spawn_pos is not None:
+                gameplay_view.player.set_position(position=spawn_pos)
+
+            if state_payload is not None:
+                _inject_preview_state(gameplay_view=gameplay_view, state_payload=state_payload)
+
+        gameplay_view.setup = _staged_scene_setup  # type: ignore[method-assign]
+    elif state_payload is not None:
         original_setup = gameplay_view.setup
 
         def _wrapped_setup() -> None:
@@ -100,6 +134,7 @@ def launch_preview_window(
     *,
     project_root: Path,
     scene_id: str,
+    scene_file: Path | None = None,
     state_payload: SaveGameDataModel | None = None,
     isolate_scene: bool = True,
     disable_menu: bool = True,
@@ -110,6 +145,7 @@ def launch_preview_window(
     Args:
         project_root: Project root directory.
         scene_id: Scene ID to preview.
+        scene_file: Optional explicit file path to scene definition (e.g. staged scene).
         state_payload: Optional SaveGameDataModel payload.
         isolate_scene: Whether to suppress scene exits.
         disable_menu: Whether to disable in-game menus.
@@ -118,6 +154,7 @@ def launch_preview_window(
     config, gameplay_view = create_preview_environment(
         project_root=project_root,
         scene_id=scene_id,
+        scene_file=scene_file,
         state_payload=state_payload,
         isolate_scene=isolate_scene,
         disable_menu=disable_menu,
