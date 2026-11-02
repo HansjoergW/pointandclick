@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-02T15:48:02.492745+00:00",
+  "generated_at": "2026-11-02T15:52:53.381244+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -79,7 +79,7 @@
     "src/pacframework/cli/commands/preview.py": {
       "summary": "Subcommand 'pac preview' to run a scene preview with state injection.",
       "layer": "cli",
-      "hash": "sha256:c1fb537b0b2389afb3fc7d935da489f43fed8d5305c783604a8b0603ff80776a",
+      "hash": "sha256:3a0629bfa0ffa5eae6f59e42f99aef428a60008aceb69268b91fa5e50935abf5",
       "symbols": [
         "preview_cmd"
       ]
@@ -494,7 +494,7 @@
     "src/pacframework/core/json/loader.py": {
       "summary": "Universal data file loader (JSON & YAML) and SceneLoader.",
       "layer": "core",
-      "hash": "sha256:05011b587132354f3fc08f8bc2dbd62c8210f91490f4c025c103bf66c0cd784d",
+      "hash": "sha256:9b2a4e922217d15331bc5524e1211112a5fd3667f6a4a25eacad9f805903c40d",
       "symbols": [
         "SceneLoader",
         "load_data_file"
@@ -921,7 +921,7 @@
     "src/pacframework/core/scene/scene_manager.py": {
       "summary": "Scene Manager — Manages the state of the active gameplay scene.",
       "layer": "core",
-      "hash": "sha256:9123be8ca851047c32fddf304023bafe9b3b332edc246f1eb3f0a24725dd7c87",
+      "hash": "sha256:67fe10f073e01f73f4cd5ea07b04479a8a871b89d23584c53fe70fca057b80a2",
       "symbols": [
         "SceneManager",
         "evaluate_condition"
@@ -1121,7 +1121,7 @@
     "src/pacframework/presentation/preview_bootstrap.py": {
       "summary": "Preview bootstrap helper configuring and launching Arcade window for preview mode.",
       "layer": "presentation",
-      "hash": "sha256:10b9b834d00870bc44b7ba8f90c4cc46d6ef5ffd9b563772e8f88320cf62752f",
+      "hash": "sha256:f4fc4086c3f1cb27f22c6fe61b64f2b7f18d2e712aae4f0cfc5eeb1651106a62",
       "symbols": [
         "create_preview_environment",
         "launch_preview_window"
@@ -2459,7 +2459,7 @@
     "src/pacdesigner/preview/subprocess_runner.py": {
       "summary": "Subprocess runner managing QProcess lifecycle for scene preview.",
       "layer": "designer.preview",
-      "hash": "sha256:9c9dcf5f78910d1a26405e62437db0bd46ceaec9b720fd1ec31d785703bab85a",
+      "hash": "sha256:e6570bf809c621958b557ba01e9a4477059139d85c8bebc8faf8b9b11d1b0263",
       "symbols": [
         "SubprocessPreviewRunner"
       ]

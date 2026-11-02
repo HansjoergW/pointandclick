@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-02T15:48:03.478491+00:00",
+  "generated_at": "2026-11-02T15:52:54.238051+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1495,11 +1495,12 @@
     "tests/functional/unit/pacdesigner/preview/test_subprocess_runner.py": {
       "summary": "Unit tests for pacdesigner SubprocessPreviewRunner.",
       "category": "unit",
-      "hash": "sha256:07e9bf383ba0379a9bc65ac81fc1c3031213521f8e115a532bf794a25cedf67b",
+      "hash": "sha256:89f76eda9a39cc30aaefb2d0b6ffcefa0115e20af30eeae22e28fc25d75bfafc",
       "compliance_rules": [],
       "test_cases": [
         "test_runner_initial_state",
         "test_runner_launch_emits_started",
+        "test_runner_launch_with_scene_file_arg",
         "test_runner_slots_and_signals",
         "test_runner_stop_when_running",
         "test_runner_stop_without_running"
@@ -1633,11 +1634,12 @@
     "tests/functional/unit/pacframework/cli/commands/test_preview.py": {
       "summary": "Unit tests for 'pac preview' CLI command.",
       "category": "unit",
-      "hash": "sha256:752f87778e84f962e6069e0f825022c49488629e1cebb7776941c0687b236597",
+      "hash": "sha256:6357adddf1d7d2dd5803247df867d4cfb50e612d2519cf5781776d43cac9efce",
       "compliance_rules": [],
       "test_cases": [
         "test_preview_cmd_missing_scene_and_state",
         "test_preview_cmd_with_scene",
+        "test_preview_cmd_with_scene_file",
         "test_preview_cmd_with_state_file"
       ]
     },

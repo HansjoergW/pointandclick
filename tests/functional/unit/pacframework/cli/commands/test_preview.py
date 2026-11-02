@@ -14,7 +14,28 @@ def test_preview_cmd_missing_scene_and_state(tmp_path: Path) -> None:
     runner = CliRunner()
     result = runner.invoke(preview_cmd, ["--project", str(tmp_path)])
     assert result.exit_code != 0
-    assert "Must specify either --scene or provide a --state-file" in result.output
+    assert "Must specify either --scene, --scene-file, or provide a --state-file" in result.output
+
+
+@patch("pacframework.presentation.preview_bootstrap.launch_preview_window")
+def test_preview_cmd_with_scene_file(mock_launch: MagicMock, tmp_path: Path) -> None:
+    """Test preview command with explicit scene file."""
+    from pacdesigner.state.scene_io import SceneIO
+
+    scene = SceneIO.create_empty_scene(scene_id="staged_room")
+    scene_file = tmp_path / "staged_room.staged.yaml"
+    SceneIO.save_scene(scene=scene, target_path=scene_file)
+
+    runner = CliRunner()
+    result = runner.invoke(
+        preview_cmd,
+        ["--project", str(tmp_path), "--scene-file", str(scene_file)],
+    )
+    assert result.exit_code == 0
+    mock_launch.assert_called_once()
+    kwargs = mock_launch.call_args.kwargs
+    assert kwargs["scene_id"] == "staged_room"
+    assert kwargs["scene_file"] == scene_file
 
 
 @patch("pacframework.presentation.preview_bootstrap.launch_preview_window")
