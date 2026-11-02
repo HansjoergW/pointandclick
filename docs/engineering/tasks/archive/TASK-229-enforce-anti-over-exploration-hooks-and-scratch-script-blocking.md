@@ -2,7 +2,7 @@
 id: TASK-229
 title: enforce-anti-over-exploration-hooks-and-scratch-script-blocking
 type: task
-status: in_progress
+status: COMPLETED
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-229: Implement hard environmental constraints to prevent agent over-exploration, enforce action budgets (advisory at 7, deny at 10), block auxiliary scratch script execution, and update hook registrations."
 tags: [task, harness_optimization, exploration_guardrails, loop_detector, environment_hooks]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, exploration_guardrails, loop_detector, enviro
 # TASK-229: Enforce Anti-Over-Exploration Hooks and Scratch Script Blocking
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -21,7 +21,7 @@ tags: [task, harness_optimization, exploration_guardrails, loop_detector, enviro
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `acf3820c-2257-450f-9300-97e375199abd`
   - **Review Conversation ID:** `acf3820c-2257-450f-9300-97e375199abd`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `acf3820c-2257-450f-9300-97e375199abd`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -168,18 +168,32 @@ Verified all unit tests and passed full monolithic QA check cleanly.
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-*(Populated during archiving)*
+- **User Turns / Agent Steps:** 9 user turns / 138 agent steps
+- **Phases (Tools & Turns):** Prep: 26 tools (5 user turns) | Impl: 96 tools (4 user turns)
+- **Orientation Overhead:** Impl Orient: 23 calls (before first code edit) | Prep Orient: 26 calls
+- **Total Tool Invocations:** 122
+- **Top Tools:** `run_command`: 67 (54.9%), `read_file`: 31 (25.4%), `edit_file`: 17 (13.9%), `write_file`: 4 (3.3%), `manage_task`: 2 (1.6%)
+- **Code Churn:** +489 / -253 lines (Net: +236, Total: 742 across 7 files)
+- **Read-to-Write Ratio:** 2.30 | **AST-to-View Ratio:** 0.10 | **Targeted Inspection Ratio:** 0.10
 
 ### 2. File Inspection Hotspots & Friction Loops
-*(Populated during archiving)*
+- **Inspection Hotspots (>=4 views):**
+  - `loop_detector.py` (14 views): `c:/ieu/projects/pointAndClick/scripts/loop_detector.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-*(Populated during archiving)*
+- 💡 Frequent file inspection (14x on 'loop_detector.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (23 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (7 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (31 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Phase-Aware Guardrails:** Exploration budgets must be conditioned on having an active implementation task so that exploratory phases (scoping, requirements, task definition, and spec drafting) are never blocked.
+- **Categorical Exemption of Safe Inspection Tools:** Non-destructive analysis commands (inspect_ast.py, check_spec_drift.py, git status/diff, doc reading) must be exempted from consecutive non-edit limits so that genuine research does not trigger false positive denials.
+- **Hook JSON Proto Schema Compliance:** PreToolUse hook responses must only use schema-supported fields (decision,
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-229-logs.zip` and place it in the same directory as this file.
