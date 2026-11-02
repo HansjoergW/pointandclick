@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from typing import Protocol, runtime_checkable
 
+import shiboken6
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QDoubleSpinBox,
@@ -22,24 +23,12 @@ class CoordinateListAdapterProtocol(Protocol):
         """Get list of (x, y) coordinates."""
         ...
 
-    def get_vertices(self) -> list[tuple[float, float]]:
-        """Backwards-compatible alias for get_coordinates."""
-        ...
-
     def update_coordinate(self, *, index: int, coord: tuple[float, float]) -> None:
         """Update a single coordinate in the underlying model in-memory."""
         ...
 
-    def update_vertex(self, *, index: int, coord: tuple[float, float]) -> None:
-        """Backwards-compatible alias for update_coordinate."""
-        ...
-
     def min_coordinates(self) -> int:
         """Get the minimum allowable coordinate count."""
-        ...
-
-    def min_vertices(self) -> int:
-        """Backwards-compatible alias for min_coordinates."""
         ...
 
     def connect_changed(self, *, slot: Callable[[], None]) -> None:
@@ -147,9 +136,14 @@ class CoordinateListWidget(QWidget):
 
     def refresh(self) -> None:
         """Reload rows from adapter model."""
+        if not shiboken6.isValid(self):
+            return
+
         coords = self._adapter.get_coordinates()
 
-        if len(self._spinners) == len(coords):
+        if len(self._spinners) == len(coords) and all(
+            shiboken6.isValid(xs) and shiboken6.isValid(ys) for xs, ys in self._spinners
+        ):
             self._is_updating = True
             try:
                 for (x_spin, y_spin), (cx, cy) in zip(self._spinners, coords, strict=False):

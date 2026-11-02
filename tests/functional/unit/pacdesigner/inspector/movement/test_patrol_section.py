@@ -40,4 +40,3 @@ def test_patrol_movement_section_refresh(qapp: object) -> None:
     # Delete waypoint via coordinate list button
     section.coordinate_list._del_buttons[2].click()
     assert len(drawing.movement.waypoints) == 2
-

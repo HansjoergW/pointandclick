@@ -9,12 +9,8 @@ from pacdesigner.commands.vertex_commands import (
     MoveWalkboxVertexCommand,
     ReorderVertexCommand,
 )
-from pacdesigner.inspector.coordinate_list_widget import CoordinateListAdapterProtocol
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.geometry import Point, Polygon
-
-# Type alias maintaining full backwards-compatibility with existing polygon references
-PolygonAdapterProtocol = CoordinateListAdapterProtocol
 
 
 class WalkboxPolygonAdapter:
@@ -35,10 +31,6 @@ class WalkboxPolygonAdapter:
             return []
         return [(v.x, v.y) for v in wb.vertices]
 
-    def get_vertices(self) -> list[tuple[float, float]]:
-        """Alias for get_coordinates."""
-        return self.get_coordinates()
-
     def update_coordinate(self, *, index: int, coord: tuple[float, float]) -> None:
         """Update walkbox vertex in-memory and emit change."""
         wb = self._context.scene.player.walkbox
@@ -50,17 +42,9 @@ class WalkboxPolygonAdapter:
             self._context.scene.player.walkbox = Polygon(vertices=verts)
             self._context.walkbox_changed.emit()
 
-    def update_vertex(self, *, index: int, coord: tuple[float, float]) -> None:
-        """Alias for update_coordinate."""
-        self.update_coordinate(index=index, coord=coord)
-
     def min_coordinates(self) -> int:
         """Closed walkbox requires at least 3 vertices."""
         return 3
-
-    def min_vertices(self) -> int:
-        """Alias for min_coordinates."""
-        return self.min_coordinates()
 
     def connect_changed(self, *, slot: Callable[[], None]) -> None:
         """Connect change notification signal to slot."""
@@ -148,10 +132,6 @@ class HotspotPolygonAdapter:
             return []
         return [(v.x, v.y) for v in hs.polygon.vertices]
 
-    def get_vertices(self) -> list[tuple[float, float]]:
-        """Alias for get_coordinates."""
-        return self.get_coordinates()
-
     def update_coordinate(self, *, index: int, coord: tuple[float, float]) -> None:
         """Update hotspot vertex in-memory and emit change."""
         hs = self._context.get_hotspot(hotspot_id=self._hotspot_id)
@@ -163,17 +143,9 @@ class HotspotPolygonAdapter:
             hs.polygon = Polygon(vertices=verts)
             self._context.hotspot_changed.emit(self._hotspot_id)
 
-    def update_vertex(self, *, index: int, coord: tuple[float, float]) -> None:
-        """Alias for update_coordinate."""
-        self.update_coordinate(index=index, coord=coord)
-
     def min_coordinates(self) -> int:
         """Closed hotspot polygon requires at least 3 vertices."""
         return 3
-
-    def min_vertices(self) -> int:
-        """Alias for min_coordinates."""
-        return self.min_coordinates()
 
     def connect_changed(self, *, slot: Callable[[], None]) -> None:
         """Connect change notification signal to slot."""

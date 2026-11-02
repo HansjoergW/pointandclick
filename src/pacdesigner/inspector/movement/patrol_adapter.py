@@ -38,10 +38,6 @@ class PatrolWaypointsAdapter:
             return []
         return [(p.x, p.y) for p in mov.waypoints]
 
-    def get_vertices(self) -> list[tuple[float, float]]:
-        """Backwards-compatible alias for get_coordinates."""
-        return self.get_coordinates()
-
     def update_coordinate(self, *, index: int, coord: tuple[float, float]) -> None:
         """Update waypoint in-memory and emit change."""
         mov = self._get_movement()
@@ -51,17 +47,9 @@ class PatrolWaypointsAdapter:
             mov.waypoints[index] = Point(x=coord[0], y=coord[1])
             self._context.drawing_changed.emit(self._drawing_id)
 
-    def update_vertex(self, *, index: int, coord: tuple[float, float]) -> None:
-        """Backwards-compatible alias for update_coordinate."""
-        self.update_coordinate(index=index, coord=coord)
-
     def min_coordinates(self) -> int:
         """Patrol trajectory requires at least 2 waypoints."""
         return 2
-
-    def min_vertices(self) -> int:
-        """Backwards-compatible alias for min_coordinates."""
-        return self.min_coordinates()
 
     def connect_changed(self, *, slot: Callable[[], None]) -> None:
         """Connect change notification signal to slot."""

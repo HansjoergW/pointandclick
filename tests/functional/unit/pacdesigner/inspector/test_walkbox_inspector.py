@@ -26,4 +26,3 @@ def test_walkbox_inspector_initialization_and_refresh(qapp: object) -> None:
     ctx.scene.player.walkbox = None
     inspector.refresh()
     assert "Total Vertices: 0" in inspector._info_label.text()
-
