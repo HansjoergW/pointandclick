@@ -80,8 +80,8 @@ last_audited_task: TASK-228
 
 ### LL-IMP-009: Two-Tier Dispatch for Responsive Qt Spinners with Atomic Undo
 
-- **Status:** [ESCALATE] | **Occurrences:** 3 | **Last Seen:** TASK-219
-- **Tasks:** TASK-185, TASK-186, TASK-219
+- **Status:** [ESCALATE] | **Occurrences:** 4 | **Last Seen:** TASK-228
+- **Tasks:** TASK-185, TASK-186, TASK-219, TASK-228
 - **Summary:** Binding numeric property fields (`QDoubleSpinBox`) solely to `editingFinished` guarantees atomic `QUndoCommand` entries, but produces sluggish UI feedback because clicking up/down arrow buttons or typing does not update the visual canvas until focus is lost. Conversely, binding `valueChanged` directly to commands floods the undo history.
 - **Actionable Rule:** Implement a two-tier dispatch pattern for inspector spinners:
   1. **Visual Tier (`valueChanged`):** Dispatches real-time visual updates to the document context / canvas without pushing commands.
