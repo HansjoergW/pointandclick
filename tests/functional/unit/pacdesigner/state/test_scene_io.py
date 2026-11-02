@@ -33,3 +33,61 @@ def test_scene_to_dict_flow_coordinates(tmp_path: Path) -> None:
     assert loaded.id == "flow_test"
     assert len(loaded.player.walkbox.vertices) == 4
     assert loaded.player.walkbox.vertices[0] == Point(x=100, y=50)
+
+
+def test_scene_to_dict_preserves_polymorphic_drawings(tmp_path: Path) -> None:
+    """Verify that polymorphic drawing models retain subclass attributes during serialization."""
+    from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
+    from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
+    from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+
+    scene = SceneIO.create_empty_scene(scene_id="poly_test")
+    drawing_patrol = AnimatedSpriteDrawingModel(
+        id="character_patrol",
+        image="assets/sprites/character.yaml",
+        scale=1.5,
+        speed=45.0,
+        ground_offset=-10,
+        draw_shadow=True,
+        movement=PatrolMovementConfig(
+            waypoints=[Point(x=100, y=200), Point(x=300, y=200)],
+            mode="pingpong",
+        ),
+    )
+    drawing_stationary = AnimatedSpriteDrawingModel(
+        id="smoke",
+        image="assets/sprites/smoke.yaml",
+        scale=2.0,
+        speed=0.0,
+        movement=StationaryMovementConfig(
+            position=Point(x=50, y=80),
+            action="smoke_loop",
+            fps=8.0,
+        ),
+    )
+    scene.scenery.drawings = [drawing_patrol, drawing_stationary]
+
+    file_path = tmp_path / "poly_scene.yaml"
+    SceneIO.save_scene(scene=scene, target_path=file_path)
+
+    loaded = SceneIO.load_scene(path=file_path)
+    assert len(loaded.scenery.drawings) == 2
+
+    p_dr = loaded.scenery.drawings[0]
+    assert isinstance(p_dr, AnimatedSpriteDrawingModel)
+    assert p_dr.id == "character_patrol"
+    assert p_dr.image == "assets/sprites/character.yaml"
+    assert p_dr.scale == 1.5
+    assert p_dr.speed == 45.0
+    assert isinstance(p_dr.movement, PatrolMovementConfig)
+    assert p_dr.movement.mode == "pingpong"
+    assert len(p_dr.movement.waypoints) == 2
+    assert p_dr.movement.waypoints[0] == Point(x=100, y=200)
+
+    s_dr = loaded.scenery.drawings[1]
+    assert isinstance(s_dr, AnimatedSpriteDrawingModel)
+    assert s_dr.id == "smoke"
+    assert isinstance(s_dr.movement, StationaryMovementConfig)
+    assert s_dr.movement.action == "smoke_loop"
+    assert s_dr.movement.fps == 8.0
+    assert s_dr.movement.position == Point(x=50, y=80)

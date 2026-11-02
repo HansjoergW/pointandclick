@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-01T18:06:57.905162+00:00",
+  "generated_at": "2026-11-02T15:48:02.492745+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -2067,13 +2067,14 @@
     "src/pacdesigner/commands/__init__.py": {
       "summary": "",
       "layer": "designer.commands",
-      "hash": "sha256:f570d1ab35733770b2661494bcae8f957c22c61eecc6837c2682041d6e6ef33d",
+      "hash": "sha256:fe29683cba2ca1cf22525a4457c8d7c529a68de1c8c662e00aa47ce7d758bdeb",
       "symbols": [
         "AddHotspotCommand",
         "BaseCommand",
         "DeleteVertexCommand",
         "InsertVertexCommand",
         "ModifyEllipseGeometryCommand",
+        "ModifyPatrolModeCommand",
         "ModifyPatrolWaypointsCommand",
         "MoveHotspotVertexCommand",
         "MoveMultipleVerticesCommand",
@@ -2118,9 +2119,10 @@
     "src/pacdesigner/commands/movement_commands.py": {
       "summary": "Commands for modifying drawing entity movement trajectories.",
       "layer": "designer.commands",
-      "hash": "sha256:86d10dbe9f2a0950e2b4978518392abf2bfc2c0fa88712ab5eb3d46b86d3d36f",
+      "hash": "sha256:71332878d35eec98114c559cfb47590f0ea52429d5748645d52ecfa7f4d29975",
       "symbols": [
         "ModifyEllipseGeometryCommand",
+        "ModifyPatrolModeCommand",
         "ModifyPatrolWaypointsCommand",
         "TranslateTrajectoryCommand"
       ]
@@ -2331,7 +2333,7 @@
     "src/pacdesigner/inspector/movement/patrol_section.py": {
       "summary": "Inspector section for editing Patrol movement trajectory.",
       "layer": "designer.inspector",
-      "hash": "sha256:f78e8f0e416b0d91e8e8a39986cd2bcf2d0b3c8dc1c10e0fbf0cbc9618aa9852",
+      "hash": "sha256:b57f6c2c4136d25d88b5d26487a90124890969fc47a5949468df63f76e243523",
       "symbols": [
         "PatrolMovementSection"
       ]
@@ -2520,7 +2522,7 @@
     "src/pacdesigner/state/scene_io.py": {
       "summary": "Deterministic YAML serialization for scene models preserving coordinate flow sequences.",
       "layer": "designer.state",
-      "hash": "sha256:b73c977b97053055b6c409c27a42920fe68ef9ee70a468f4dde8613db36c188a",
+      "hash": "sha256:575c26053c7b474ee0b2b52b70c5b87e01d9bf8fe34cdc733476fa76c178283a",
       "symbols": [
         "CustomYamlDumper",
         "FlowSequence",

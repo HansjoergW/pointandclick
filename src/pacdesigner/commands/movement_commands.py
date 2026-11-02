@@ -61,6 +61,51 @@ class ModifyPatrolWaypointsCommand(BaseCommand):
         self._context.drawing_changed.emit(self._drawing_id)
 
 
+class ModifyPatrolModeCommand(BaseCommand):
+    """Command to modify patrol movement traversal mode with discrete undo/redo support."""
+
+    def __init__(
+        self,
+        *,
+        context: "DocumentContext",
+        drawing_id: str,
+        old_mode: str,
+        new_mode: str,
+    ) -> None:
+        """Initialize ModifyPatrolModeCommand.
+
+        Args:
+            context: DocumentContext reference.
+            drawing_id: Identifier of the owner drawing entity.
+            old_mode: Previous patrol mode string.
+            new_mode: New patrol mode string.
+        """
+        super().__init__(context=context, text=f"Modify Patrol Mode for {drawing_id}")
+        self._drawing_id: str = drawing_id
+        self._old_mode: str = old_mode
+        self._new_mode: str = new_mode
+
+    @override
+    def redo(self) -> None:
+        """Apply new patrol mode to document drawing config."""
+        self._apply_mode(mode=self._new_mode)
+
+    @override
+    def undo(self) -> None:
+        """Revert patrol mode to original state."""
+        self._apply_mode(mode=self._old_mode)
+
+    def _apply_mode(self, *, mode: str) -> None:
+        """Internal helper to set mode on the target drawing."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        if not isinstance(drawing, (MovingImageDrawingModel, AnimatedSpriteDrawingModel)):
+            return
+        if not isinstance(drawing.movement, PatrolMovementConfig):
+            return
+        drawing.movement.mode = mode  # type: ignore[assignment]
+        self._context.drawing_changed.emit(self._drawing_id)
+
+
 class ModifyEllipseGeometryCommand(BaseCommand):
     """Command to modify ellipse movement parameters with discrete undo/redo support."""
 

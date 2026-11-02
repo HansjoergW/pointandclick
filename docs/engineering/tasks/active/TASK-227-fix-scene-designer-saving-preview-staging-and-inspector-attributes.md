@@ -2,7 +2,7 @@
 id: TASK-227
 title: fix-scene-designer-saving-preview-staging-and-inspector-attributes
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: BUG_FIX
 description: "Task TASK-227: Fix Scene Designer scene serialization data loss, preview runner staged scene loading, and missing inspector properties."
 tags: [task, bug_fix, designer, scene_io, preview, inspector, drawings, movement]
@@ -11,7 +11,7 @@ tags: [task, bug_fix, designer, scene_io, preview, inspector, drawings, movement
 # TASK-227: Fix Scene Designer Saving, Preview Staging, and Inspector Attributes
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [DSN-PROJECT-IO](../../../product/specs/dsn/DSN-PROJECT-IO.md), [DSN-CANVAS](../../../product/specs/dsn/DSN-CANVAS.md)

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-01T18:39:38.797545+00:00",
+  "generated_at": "2026-11-02T15:48:03.478491+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1271,10 +1271,11 @@
     "tests/functional/unit/pacdesigner/commands/test_movement_commands.py": {
       "summary": "Tests for pacdesigner movement trajectory commands.",
       "category": "unit",
-      "hash": "sha256:db61ec797d794839bb95ba661f32cb0a9783e4beee59decd2f138a651019fcc0",
+      "hash": "sha256:9a8f7e91b5968a522871814d42abaef412e061e1a9f20febeb0cc653ce257d15",
       "compliance_rules": [],
       "test_cases": [
         "test_modify_ellipse_geometry_command_redo_and_undo",
+        "test_modify_patrol_mode_command_redo_and_undo",
         "test_modify_patrol_waypoints_command_redo_and_undo",
         "test_translate_trajectory_command_redo_and_undo"
       ]
@@ -1545,11 +1546,12 @@
     "tests/functional/unit/pacdesigner/state/test_scene_io.py": {
       "summary": "Tests for SceneIO YAML serialization and coordinate formatting.",
       "category": "unit",
-      "hash": "sha256:a54422fd0f5c9b2e83e81f6eb548ae81741dd5ea6efd2bd5fa9d55a760296757",
+      "hash": "sha256:0db67a80014440b93263a91183d02108cd595f95f3e5d615e473bf951fd7ad89",
       "compliance_rules": [],
       "test_cases": [
         "test_create_empty_scene",
-        "test_scene_to_dict_flow_coordinates"
+        "test_scene_to_dict_flow_coordinates",
+        "test_scene_to_dict_preserves_polymorphic_drawings"
       ]
     },
     "tests/functional/unit/pacdesigner/state/test_scene_settings_manager.py": {
