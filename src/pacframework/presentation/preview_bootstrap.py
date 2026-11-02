@@ -90,8 +90,30 @@ def create_preview_environment(
         original_setup = gameplay_view.setup
 
         def _staged_scene_setup() -> None:
-            gameplay_view.scene_manager.load_scene_from_file(path=scene_file)
-            original_setup(starting_scene=scene_id)
+            # Load scene directly from explicit file path (e.g. staged scene)
+            staged_scene = gameplay_view.scene_manager.load_scene_from_file(path=scene_file)
+            # Re-register player on loaded scene
+            gameplay_view.player.perspective_scaling = staged_scene.player.perspective_scaling
+            gameplay_view.player.waypoints.clear()
+            gameplay_view.player.on_arrival = None
+            gameplay_view.scene_manager.register_entity(entity_id="player", entity=gameplay_view.player)
+
+            # Notify UI and subsystems (populates scene_section scenery renderers & animators)
+            from pacframework.core.events.scene import SceneChangedEvent
+
+            gameplay_view.event_bus.publish(
+                event=SceneChangedEvent(
+                    old_scene_id=None,
+                    new_scene_id=scene_id,
+                    scene=staged_scene,
+                )
+            )
+
+            # Position player at scene entrance or default start point
+            spawn_pos = staged_scene.player.start_point
+            if spawn_pos is not None:
+                gameplay_view.player.set_position(position=spawn_pos)
+
             if state_payload is not None:
                 _inject_preview_state(gameplay_view=gameplay_view, state_payload=state_payload)
 
