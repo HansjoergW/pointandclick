@@ -28,6 +28,17 @@ last_audited_task: TASK-227
 
 ## 3. Implementation & Verification
 
+### LL-IMP-017: Anti-Scratch Execution and High-Confidence Action Bias
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-227
+- **Tasks:** TASK-227
+- **Summary:** When diagnosing known faults whose failure mechanism has been identified with high confidence, authoring ad-hoc scratch reproduction scripts (`scratch/*.py`) creates cognitive derailment, platform quoting hurdles on Windows PowerShell, and repetitive non-edit tool loops.
+- **Actionable Rule:** Never create standalone scratch scripts to reproduce an already identified fault. Apply the minimal targeted fix directly to the target production code, and verify immediately via existing targeted pytest suites (`poetry run pytest tests/path/to/test.py`) and fast static preflight (`poetry run python run_qa.py --preflight`).
+- **Examples:**
+  - ❌ Bad: Writing temporary Python scripts in scratch/ to simulate scene loading and debugging script import errors.
+  - ✅ Good: Editing the target function directly and executing existing pytest files that already configure fixtures, paths, and mocks.
+
+
 ### LL-IMP-003: Headless Modals and Native Dialogs in PySide6 Tests
 
 - **Status:** [ESCALATE] | **Occurrences:** 5 | **Last Seen:** TASK-226
