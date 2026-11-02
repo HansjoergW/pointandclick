@@ -130,12 +130,38 @@ Canvas handle synchronization is preserved via `vertex_selected` signal and `set
 ---
 
 ## II. HOW (Implementation Log)
-<!--
-To be filled out continuously by the executing Agent / Developer during implementation.
--->
 
 ### Step 1: Initialize Task & Branch
-- Status: Planned draft created and reviewed. Ready to implement.
+- Created dedicated feature branch `feat/task-228-coordinate-list-editor`.
+- Moved task to active directory `docs/engineering/tasks/active/` and updated status to `IN_PROGRESS`.
+
+### Step 2: Work Package 1 (WP1) - Unified Coordinate List Component, Protocol & Adapters
+- Created `CoordinateListAdapterProtocol` and `CoordinateListWidget` in `src/pacdesigner/inspector/coordinate_list_widget.py` with inline reorder (`▲`/`▼`), delete (`✕`), add buttons, and selection synchronization (`vertex_selected` / `set_selected_vertex`).
+- Created `PatrolWaypointsAdapter` in `src/pacdesigner/inspector/movement/patrol_adapter.py` to adapt patrol movement waypoints to `CoordinateListAdapterProtocol`.
+- Updated `WalkboxPolygonAdapter` and `HotspotPolygonAdapter` in `src/pacdesigner/inspector/polygon_adapters.py` to support `CoordinateListAdapterProtocol`.
+- Authored unit test suites:
+  - `tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py`
+  - `tests/functional/unit/pacdesigner/inspector/movement/test_patrol_adapter.py`
+- Verified targeted tests pass (7/7 passed) and preflight static checks pass cleanly.
+
+### Step 3: Work Package 2 (WP2) - Inspector Integration & Clean Replacement
+- Integrated `CoordinateListWidget` into `WalkboxInspector` (`src/pacdesigner/inspector/walkbox_inspector.py`).
+- Integrated `CoordinateListWidget` into `HotspotInspector` (`src/pacdesigner/inspector/hotspot_inspector.py`).
+- Refactored `PatrolMovementSection` (`src/pacdesigner/inspector/movement/patrol_section.py`) to delegate waypoints container to `CoordinateListWidget` with `PatrolWaypointsAdapter`.
+- Deleted obsolete table-based `src/pacdesigner/inspector/polygon_detail_widget.py` cleanly.
+- Added and updated tests:
+  - `tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py`
+  - `tests/functional/unit/pacdesigner/inspector/movement/test_patrol_section.py`
+  - Updated `tests/functional/unit/pacdesigner/inspector/test_polygon_detail_widget.py` and `test_registry.py`.
+- Verified 37/37 inspector tests pass and preflight static checks pass cleanly.
+
+### Step 4: Work Package 3 (WP3) - Full Quality Gate & Cleanup
+- Removed obsolete test file `tests/functional/unit/pacdesigner/inspector/test_polygon_detail_widget.py`.
+- Removed legacy alias `PolygonAdapterProtocol` from `polygon_adapters.py` in strict compliance with `CDE-PYT-009` (no backwards compatibility shims).
+- Hardened `CoordinateListWidget.refresh()` against PySide6/Qt C++ object lifetime lifecycle deletions (`shiboken6.isValid`).
+- Updated and verified docstring audit cache (`scripts/audit_docstrings.py --update`).
+- Synchronized codebase index, test index, and module map.
+- Full verification suite executed: `poetry run python run_qa.py` passed with 100% compliance across all 14 quality gates.
 
 ---
 
