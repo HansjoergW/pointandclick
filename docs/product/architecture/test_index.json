@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-02T18:31:17.054212+00:00",
+  "generated_at": "2026-11-02T18:34:32.405040+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -3540,7 +3540,7 @@
     "tests/scripts/test_scratch_guard.py": {
       "summary": "Multi-tier unit tests for scratch script blocking and exploration budget guardrails.",
       "category": "scripts",
-      "hash": "sha256:7ce8c0a9f6a03998114b1b584809e10b62c52dc134f3eb0bf108d0ff3b118b46",
+      "hash": "sha256:d44fd18de397508239f0745e8b5771b75b3d00550deaa0f98c3090a9e43ff1af",
       "compliance_rules": [],
       "test_cases": [
         "test_exploration_budget_advisory_and_deny",

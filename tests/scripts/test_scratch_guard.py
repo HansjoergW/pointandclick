@@ -33,7 +33,7 @@ def test_is_scratch_script_command_detection() -> None:
     # Negative matches (legitimate commands)
     assert not _is_scratch_script_command("poetry run pytest tests/scripts/test_loop_detector.py")
     assert not _is_scratch_script_command("poetry run python scripts/loop_detector.py")
-    assert not _is_scratch_script_command("poetry run python demo_game/src/game/main.py")
+    assert not _is_scratch_script_command("poetry run python src/pacframework/cli/main.py")
     assert not _is_scratch_script_command("poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py map")
 
 
@@ -135,4 +135,3 @@ def test_exploration_budget_resets_on_edit_tools(tmp_path: Path) -> None:
     next_res = evaluate_tool_call(payload=next_view, history_file=hist_file)
     assert next_res["decision"] == "allow"
     assert "reason" not in next_res
-
