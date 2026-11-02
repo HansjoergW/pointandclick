@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-02T16:06:46.169756+00:00",
+  "generated_at": "2026-11-02T17:59:13.759302+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1391,10 +1391,30 @@
         "test_embedded_hotspot_section_visibility"
       ]
     },
+    "tests/functional/unit/pacdesigner/inspector/movement/test_patrol_adapter.py": {
+      "summary": "Unit tests for PatrolWaypointsAdapter.",
+      "category": "unit",
+      "hash": "sha256:8e54bac3cc2f6947cfe2ba4a761ff66a64f5c8381d16e292d129be2280122395",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_patrol_adapter_commands_undo_redo",
+        "test_patrol_adapter_coordinates_and_min",
+        "test_patrol_adapter_update_and_connect_changed"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/movement/test_patrol_section.py": {
+      "summary": "Unit tests for PatrolMovementSection.",
+      "category": "unit",
+      "hash": "sha256:8169d9400919b673335aca932d3cbabcd3101bcba8551a053d27d22dc1b1c65d",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_patrol_movement_section_refresh"
+      ]
+    },
     "tests/functional/unit/pacdesigner/inspector/movement/test_registry.py": {
       "summary": "Functional tests for Movement Inspector sub-widgets and registry.",
       "category": "unit",
-      "hash": "sha256:f3a366c537a353e3e4cc7a3bb8806dab2dc3b7362b62e4853afc06c8cc2ab473",
+      "hash": "sha256:2d972bbfb54b424097ce99d02a311759ee63ead51bf6a20887759fb62dcdf91b",
       "compliance_rules": [],
       "test_cases": [
         "test_ellipse_movement_section_refresh",
@@ -1431,6 +1451,20 @@
         "test_entity_section_registry_priority_order"
       ]
     },
+    "tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py": {
+      "summary": "Unit tests for CoordinateListWidget.",
+      "category": "unit",
+      "hash": "sha256:94e17eb65429f37e033a3f6ddb43596f6ae1fdf4709a5a6b7e401f1798c68438",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_coordinate_list_widget_initialization_and_refresh",
+        "test_coordinate_list_widget_reorder_add_delete",
+        "test_coordinate_list_widget_selection_and_signals",
+        "test_coordinate_list_widget_spinbox_dispatch_and_commit",
+        "test_hotspot_polygon_adapter_full_operations",
+        "test_walkbox_polygon_adapter_full_operations"
+      ]
+    },
     "tests/functional/unit/pacdesigner/inspector/test_drawing_inspector.py": {
       "summary": "Unit tests for DrawingInspector and InspectorPanel integration.",
       "category": "unit",
@@ -1462,15 +1496,13 @@
         "test_walkbox_inspector_spinners"
       ]
     },
-    "tests/functional/unit/pacdesigner/inspector/test_polygon_detail_widget.py": {
-      "summary": "Unit tests for PolygonDetailWidget, WalkboxPolygonAdapter, and HotspotPolygonAdapter.",
+    "tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py": {
+      "summary": "Unit tests for WalkboxInspector.",
       "category": "unit",
-      "hash": "sha256:02b2b01c3996de5472bd4bc1aad896198db4c5c4fe7dfdb473ccabecc5cc0bc9",
+      "hash": "sha256:ccfec345fec4e96028a66b9abbad3418442e6c616edeca34865c0f65501035fb",
       "compliance_rules": [],
       "test_cases": [
-        "test_hotspot_polygon_adapter_operations",
-        "test_polygon_detail_widget_table_and_actions",
-        "test_walkbox_polygon_adapter_operations"
+        "test_walkbox_inspector_initialization_and_refresh"
       ]
     },
     "tests/functional/unit/pacdesigner/preview/test_run_dialog.py": {

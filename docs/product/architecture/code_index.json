@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-02T15:59:35.128072+00:00",
+  "generated_at": "2026-11-02T17:55:53.896426+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1121,7 +1121,7 @@
     "src/pacframework/presentation/preview_bootstrap.py": {
       "summary": "Preview bootstrap helper configuring and launching Arcade window for preview mode.",
       "layer": "presentation",
-      "hash": "sha256:f4fc4086c3f1cb27f22c6fe61b64f2b7f18d2e712aae4f0cfc5eeb1651106a62",
+      "hash": "sha256:cc2aa7fe5353910bf395795f0fb91d8dd63d349b2ea95d18d00a92111f5cff5a",
       "symbols": [
         "create_preview_environment",
         "launch_preview_window"
@@ -2214,6 +2214,15 @@
       "hash": "sha256:f2aaddd17629b122f6441e5158db7d65761278eeccbdc21157c63661f01e269c",
       "symbols": []
     },
+    "src/pacdesigner/inspector/coordinate_list_widget.py": {
+      "summary": "Reusable coordinate list editing widget with inline reordering, deletion, and insertion controls.",
+      "layer": "designer.inspector",
+      "hash": "sha256:27b71470a3e50fa18b7a42183b7785b3c90832c07443379d21d744d6c68f5499",
+      "symbols": [
+        "CoordinateListAdapterProtocol",
+        "CoordinateListWidget"
+      ]
+    },
     "src/pacdesigner/inspector/dialogs/__init__.py": {
       "summary": "Package exports for scoped asset picker dialogs.",
       "layer": "designer.inspector",
@@ -2300,7 +2309,7 @@
     "src/pacdesigner/inspector/hotspot_inspector.py": {
       "summary": "HotspotInspector providing field and polygon editors for hotspot attributes.",
       "layer": "designer.inspector",
-      "hash": "sha256:a31d45afa3c65222517f8cb8a16e1942ee93e55fc4df8328018c0bf4b4e0f387",
+      "hash": "sha256:dd03d175ff5507e33a7caabacfa235479a9b18d4205392e65cee10ef4e6cfcd7",
       "symbols": [
         "HotspotInspector"
       ]
@@ -2332,10 +2341,18 @@
         "EllipseMovementSection"
       ]
     },
+    "src/pacdesigner/inspector/movement/patrol_adapter.py": {
+      "summary": "Adapter for editing Patrol movement waypoints via CoordinateListAdapterProtocol.",
+      "layer": "designer.inspector",
+      "hash": "sha256:b86350fc63dfe0671d3a029582ff00aff163f652e30adfdcb9620e3718177b4a",
+      "symbols": [
+        "PatrolWaypointsAdapter"
+      ]
+    },
     "src/pacdesigner/inspector/movement/patrol_section.py": {
       "summary": "Inspector section for editing Patrol movement trajectory.",
       "layer": "designer.inspector",
-      "hash": "sha256:b57f6c2c4136d25d88b5d26487a90124890969fc47a5949468df63f76e243523",
+      "hash": "sha256:3b50351733509c666be854c6cb35b46925acac21a09356ded2ddab4f73c8654f",
       "symbols": [
         "PatrolMovementSection"
       ]
@@ -2383,21 +2400,12 @@
       ]
     },
     "src/pacdesigner/inspector/polygon_adapters.py": {
-      "summary": "Adapters for adapting DocumentContext scene entities to PolygonAdapterProtocol.",
+      "summary": "Adapters for adapting DocumentContext scene entities to CoordinateListAdapterProtocol.",
       "layer": "designer.inspector",
-      "hash": "sha256:3eaaa240c7bfa18d39db68aa41778f37b7408760ed0e2bb8de111ea1a2886b28",
+      "hash": "sha256:f89b2c370e4295e78b31679016f77d9717db326f5d836dd9eac4b07ae64f594d",
       "symbols": [
         "HotspotPolygonAdapter",
-        "PolygonAdapterProtocol",
         "WalkboxPolygonAdapter"
-      ]
-    },
-    "src/pacdesigner/inspector/polygon_detail_widget.py": {
-      "summary": "Reusable widget for inspecting, reordering, and editing polygon vertices.",
-      "layer": "designer.inspector",
-      "hash": "sha256:2db4f3d354dcd5b2f46758783e6b61d29add8ea16f001bc92b9a4db5e41387f0",
-      "symbols": [
-        "PolygonDetailWidget"
       ]
     },
     "src/pacdesigner/inspector/registry/__init__.py": {
@@ -2423,7 +2431,7 @@
     "src/pacdesigner/inspector/walkbox_inspector.py": {
       "summary": "WalkboxInspector providing numeric coordinate editors for walkbox polygon.",
       "layer": "designer.inspector",
-      "hash": "sha256:14f2d814d2b48992ff6f71b952184744ead753571b52f18641e77dfe52357789",
+      "hash": "sha256:7d5eb0585ac5ffb84b807f4cdd8f66a7b9ba97b773eb261448a5bd30af35166d",
       "symbols": [
         "WalkboxInspector"
       ]

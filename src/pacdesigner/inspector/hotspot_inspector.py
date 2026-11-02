@@ -11,8 +11,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from pacdesigner.inspector.coordinate_list_widget import CoordinateListWidget
 from pacdesigner.inspector.polygon_adapters import HotspotPolygonAdapter
-from pacdesigner.inspector.polygon_detail_widget import PolygonDetailWidget
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.geometry import Point
 
@@ -72,17 +72,22 @@ class HotspotInspector(QWidget):
         # Polygon Boundary Detail Widget
         self._polygon_group = QGroupBox("Polygon Boundary", self)
         group_layout = QVBoxLayout(self._polygon_group)
-        self._polygon_detail = PolygonDetailWidget(adapter=self._adapter, parent=self._polygon_group)
-        group_layout.addWidget(self._polygon_detail)
+        self._coordinate_list = CoordinateListWidget(
+            adapter=self._adapter,
+            label_prefix="#",
+            add_button_label="+ Add Point",
+            parent=self._polygon_group,
+        )
+        group_layout.addWidget(self._coordinate_list)
         self._layout.addWidget(self._polygon_group)
 
         self._layout.addStretch()
         self.refresh()
 
     @property
-    def polygon_detail(self) -> PolygonDetailWidget:
-        """Get embedded PolygonDetailWidget."""
-        return self._polygon_detail
+    def coordinate_list(self) -> CoordinateListWidget:
+        """Get embedded CoordinateListWidget."""
+        return self._coordinate_list
 
     def refresh(self) -> None:
         """Reload form fields from active hotspot model."""
@@ -102,7 +107,7 @@ class HotspotInspector(QWidget):
         self._walk_x_spin.blockSignals(False)
         self._walk_y_spin.blockSignals(False)
 
-        self._polygon_detail.refresh()
+        self._coordinate_list.refresh()
 
     def _on_name_committed(self) -> None:
         """Dispatch name changes to DocumentContext via QUndoCommand."""

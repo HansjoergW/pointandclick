@@ -1,7 +1,6 @@
-"""Adapters for adapting DocumentContext scene entities to PolygonAdapterProtocol."""
+"""Adapters for adapting DocumentContext scene entities to CoordinateListAdapterProtocol."""
 
 from collections.abc import Callable
-from typing import Protocol
 
 from pacdesigner.commands.vertex_commands import (
     DeleteVertexCommand,
@@ -14,65 +13,8 @@ from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.geometry import Point, Polygon
 
 
-class PolygonAdapterProtocol(Protocol):
-    """Protocol abstracting polygon/geometry coordinate collections."""
-
-    def get_vertices(self) -> list[tuple[float, float]]:
-        """Get list of (x, y) coordinates."""
-        ...
-
-    def update_vertex(self, *, index: int, coord: tuple[float, float]) -> None:
-        """Update a single vertex coordinate in the underlying model."""
-        ...
-
-    def min_vertices(self) -> int:
-        """Get the minimum allowable vertex count."""
-        ...
-
-    def connect_changed(self, *, slot: Callable[[], None]) -> None:
-        """Connect change notification signal to slot."""
-        ...
-
-    def create_move_command(
-        self,
-        *,
-        index: int,
-        old_coord: tuple[float, float],
-        new_coord: tuple[float, float],
-    ) -> None:
-        """Commit an atomic move command to document context."""
-        ...
-
-    def create_insert_command(
-        self,
-        *,
-        index: int,
-        coord: tuple[float, float],
-    ) -> None:
-        """Commit an insert command to document context."""
-        ...
-
-    def create_delete_command(
-        self,
-        *,
-        index: int,
-        deleted_coord: tuple[float, float],
-    ) -> None:
-        """Commit a delete command to document context."""
-        ...
-
-    def create_reorder_command(
-        self,
-        *,
-        from_index: int,
-        to_index: int,
-    ) -> None:
-        """Commit a reorder command to document context."""
-        ...
-
-
 class WalkboxPolygonAdapter:
-    """Polygon adapter for the active scene walkbox."""
+    """Polygon adapter for the active scene walkbox conforming to CoordinateListAdapterProtocol."""
 
     def __init__(self, *, context: DocumentContext) -> None:
         """Initialize WalkboxPolygonAdapter.
@@ -82,14 +24,14 @@ class WalkboxPolygonAdapter:
         """
         self._context: DocumentContext = context
 
-    def get_vertices(self) -> list[tuple[float, float]]:
+    def get_coordinates(self) -> list[tuple[float, float]]:
         """Get list of walkbox vertex coordinates."""
         wb = self._context.scene.player.walkbox
         if not wb or not wb.vertices:
             return []
         return [(v.x, v.y) for v in wb.vertices]
 
-    def update_vertex(self, *, index: int, coord: tuple[float, float]) -> None:
+    def update_coordinate(self, *, index: int, coord: tuple[float, float]) -> None:
         """Update walkbox vertex in-memory and emit change."""
         wb = self._context.scene.player.walkbox
         if not wb or not wb.vertices:
@@ -100,7 +42,7 @@ class WalkboxPolygonAdapter:
             self._context.scene.player.walkbox = Polygon(vertices=verts)
             self._context.walkbox_changed.emit()
 
-    def min_vertices(self) -> int:
+    def min_coordinates(self) -> int:
         """Closed walkbox requires at least 3 vertices."""
         return 3
 
@@ -171,7 +113,7 @@ class WalkboxPolygonAdapter:
 
 
 class HotspotPolygonAdapter:
-    """Polygon adapter for a selected scene hotspot."""
+    """Polygon adapter for a selected scene hotspot conforming to CoordinateListAdapterProtocol."""
 
     def __init__(self, *, hotspot_id: str, context: DocumentContext) -> None:
         """Initialize HotspotPolygonAdapter.
@@ -183,14 +125,14 @@ class HotspotPolygonAdapter:
         self._hotspot_id: str = hotspot_id
         self._context: DocumentContext = context
 
-    def get_vertices(self) -> list[tuple[float, float]]:
+    def get_coordinates(self) -> list[tuple[float, float]]:
         """Get list of hotspot polygon coordinates."""
         hs = self._context.get_hotspot(hotspot_id=self._hotspot_id)
         if not hs or not hs.polygon or not hs.polygon.vertices:
             return []
         return [(v.x, v.y) for v in hs.polygon.vertices]
 
-    def update_vertex(self, *, index: int, coord: tuple[float, float]) -> None:
+    def update_coordinate(self, *, index: int, coord: tuple[float, float]) -> None:
         """Update hotspot vertex in-memory and emit change."""
         hs = self._context.get_hotspot(hotspot_id=self._hotspot_id)
         if not hs or not hs.polygon or not hs.polygon.vertices:
@@ -201,7 +143,7 @@ class HotspotPolygonAdapter:
             hs.polygon = Polygon(vertices=verts)
             self._context.hotspot_changed.emit(self._hotspot_id)
 
-    def min_vertices(self) -> int:
+    def min_coordinates(self) -> int:
         """Closed hotspot polygon requires at least 3 vertices."""
         return 3
 

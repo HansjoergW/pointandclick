@@ -1,0 +1,261 @@
+"""Unit tests for CoordinateListWidget."""
+
+import pytest
+from PySide6.QtWidgets import QDoubleSpinBox
+
+from pacdesigner.inspector.coordinate_list_widget import (
+    CoordinateListAdapterProtocol,
+    CoordinateListWidget,
+)
+from pacdesigner.inspector.polygon_adapters import (
+    HotspotPolygonAdapter,
+    WalkboxPolygonAdapter,
+)
+from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.interactions.models import HotspotModel
+from pacframework.core.navigation.geometry import Point, Polygon
+
+
+@pytest.mark.feature("F-DSN-INSPECTOR-006", hash="5214b")
+@pytest.mark.constraint("F-DSN-INSPECTOR-006-C-001", hash="d7e8d")
+def test_coordinate_list_widget_initialization_and_refresh(qapp: object) -> None:
+    """Verify CoordinateListWidget populates row spinboxes and buttons."""
+    ctx = DocumentContext()
+    ctx.scene.player.walkbox = Polygon(
+        vertices=[
+            Point(x=10.0, y=20.0),
+            Point(x=110.0, y=20.0),
+            Point(x=110.0, y=120.0),
+            Point(x=10.0, y=120.0),
+        ]
+    )
+    adapter = WalkboxPolygonAdapter(context=ctx)
+    assert isinstance(adapter, CoordinateListAdapterProtocol)
+
+    widget = CoordinateListWidget(adapter=adapter, label_prefix="#", add_button_label="+ Add Point")
+
+    assert len(widget._spinners) == 4
+    assert len(widget._row_widgets) == 4
+    assert widget._spinners[0][0].value() == 10.0
+    assert widget._spinners[0][1].value() == 20.0
+
+    # Inline button state constraints:
+    # First row has disabled up button
+    assert not widget._up_buttons[0].isEnabled()
+    assert widget._down_buttons[0].isEnabled()
+    # Last row has disabled down button
+    assert widget._up_buttons[3].isEnabled()
+    assert not widget._down_buttons[3].isEnabled()
+    # All delete buttons enabled since count (4) > min_coordinates (3)
+    assert widget._del_buttons[0].isEnabled()
+
+    # In-place refresh preserves spinners when count matches
+    initial_spinners = list(widget._spinners)
+    widget.refresh()
+    assert widget._spinners == initial_spinners
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-006-C-002", hash="07c28")
+def test_coordinate_list_widget_selection_and_signals(qapp: object) -> None:
+    """Verify coordinate row selection and signal emissions."""
+    ctx = DocumentContext()
+    ctx.scene.player.walkbox = Polygon(
+        vertices=[
+            Point(x=0.0, y=0.0),
+            Point(x=100.0, y=0.0),
+            Point(x=100.0, y=100.0),
+        ]
+    )
+    adapter = WalkboxPolygonAdapter(context=ctx)
+    widget = CoordinateListWidget(adapter=adapter)
+
+    emitted: list[int] = []
+    widget.vertex_selected.connect(lambda idx: emitted.append(idx))
+
+    # External selection highlight
+    widget.set_selected_vertex(index=1)
+    assert widget._selected_index == 1
+    assert "background-color" in widget._row_widgets[1].styleSheet()
+    assert widget._row_widgets[0].styleSheet() == ""
+
+    # Row click handler emits signal
+    widget._on_row_clicked(index=2)
+    assert 2 in emitted
+    assert widget._selected_index == 2
+
+
+def test_coordinate_list_widget_spinbox_dispatch_and_commit(qapp: object) -> None:
+    """Verify two-tier dispatch: valueChanged updates in-memory, editingFinished commits undo command."""
+    ctx = DocumentContext()
+    ctx.scene.player.walkbox = Polygon(
+        vertices=[
+            Point(x=0.0, y=0.0),
+            Point(x=100.0, y=0.0),
+            Point(x=100.0, y=100.0),
+        ]
+    )
+    adapter = WalkboxPolygonAdapter(context=ctx)
+    widget = CoordinateListWidget(adapter=adapter)
+
+    x_spin, _ = widget._spinners[0]
+    assert isinstance(x_spin, QDoubleSpinBox)
+
+    # Realtime change
+    x_spin.setValue(45.0)
+    assert ctx.scene.player.walkbox.vertices[0].x == 45.0
+    assert ctx.undo_stack.count() == 0
+
+    # Commit on editingFinished
+    x_spin.editingFinished.emit()
+    assert ctx.undo_stack.count() == 1
+
+    # Undo reverts to original
+    ctx.undo_stack.undo()
+    assert ctx.scene.player.walkbox.vertices[0].x == 0.0
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-006-C-004", hash="14cf5")
+def test_coordinate_list_widget_reorder_add_delete(qapp: object) -> None:
+    """Verify inline reordering, add, and delete commands with Undo/Redo."""
+    ctx = DocumentContext()
+    ctx.scene.player.walkbox = Polygon(
+        vertices=[
+            Point(x=10.0, y=10.0),
+            Point(x=20.0, y=20.0),
+            Point(x=30.0, y=30.0),
+            Point(x=40.0, y=40.0),
+        ]
+    )
+    adapter = WalkboxPolygonAdapter(context=ctx)
+    widget = CoordinateListWidget(adapter=adapter)
+
+    # Reorder down (move index 0 down to index 1)
+    widget._down_buttons[0].click()
+    assert ctx.scene.player.walkbox.vertices[0].x == 20.0
+    assert ctx.scene.player.walkbox.vertices[1].x == 10.0
+    assert ctx.undo_stack.count() == 1
+
+    ctx.undo_stack.undo()
+    assert ctx.scene.player.walkbox.vertices[0].x == 10.0
+
+    # Add coordinate at end
+    widget.set_selected_vertex(index=3)
+    widget._add_btn.click()
+    assert len(ctx.scene.player.walkbox.vertices) == 5
+    assert ctx.scene.player.walkbox.vertices[-1].x == 90.0  # 40.0 + 50.0
+
+    # Delete coordinate
+    widget._del_buttons[4].click()
+    assert len(ctx.scene.player.walkbox.vertices) == 4
+
+    # Delete down to min_coordinates (3)
+    widget._del_buttons[3].click()
+    assert len(ctx.scene.player.walkbox.vertices) == 3
+    # Delete buttons now disabled
+    assert not widget._del_buttons[0].isEnabled()
+    assert not widget._del_buttons[1].isEnabled()
+    assert not widget._del_buttons[2].isEnabled()
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-006-C-003", hash="eec96")
+def test_walkbox_polygon_adapter_full_operations(qapp: object) -> None:
+    """Verify WalkboxPolygonAdapter gets, updates, inserts, deletes, and reorders walkbox vertices."""
+    ctx = DocumentContext()
+    ctx.scene.player.walkbox = Polygon(
+        vertices=[
+            Point(x=10.0, y=10.0),
+            Point(x=100.0, y=100.0),
+            Point(x=10.0, y=100.0),
+        ]
+    )
+    adapter = WalkboxPolygonAdapter(context=ctx)
+
+    assert len(adapter.get_coordinates()) == 3
+    assert adapter.min_coordinates() == 3
+
+    # Update
+    adapter.update_coordinate(index=0, coord=(15.0, 15.0))
+    assert ctx.scene.player.walkbox.vertices[0].x == 15.0
+
+    # Command: Move
+    adapter.create_move_command(index=0, old_coord=(10.0, 10.0), new_coord=(20.0, 20.0))
+    assert ctx.scene.player.walkbox.vertices[0].x == 20.0
+    ctx.undo_stack.undo()
+    assert ctx.scene.player.walkbox.vertices[0].x == 10.0
+    ctx.undo_stack.redo()
+    assert ctx.scene.player.walkbox.vertices[0].x == 20.0
+
+    # Command: Insert
+    adapter.create_insert_command(index=1, coord=(50.0, 10.0))
+    assert len(ctx.scene.player.walkbox.vertices) == 4
+    assert ctx.scene.player.walkbox.vertices[1].x == 50.0
+    ctx.undo_stack.undo()
+    assert len(ctx.scene.player.walkbox.vertices) == 3
+
+    # Command: Delete
+    adapter.create_delete_command(index=1, deleted_coord=(100.0, 100.0))
+    assert len(ctx.scene.player.walkbox.vertices) == 2
+    ctx.undo_stack.undo()
+    assert len(ctx.scene.player.walkbox.vertices) == 3
+
+    # Command: Reorder
+    adapter.create_reorder_command(from_index=0, to_index=1)
+    assert ctx.scene.player.walkbox.vertices[1].x == 20.0
+    ctx.undo_stack.undo()
+    assert ctx.scene.player.walkbox.vertices[0].x == 20.0
+
+
+@pytest.mark.constraint("F-DSN-INSPECTOR-003-C-003", hash="aa0f1")
+def test_hotspot_polygon_adapter_full_operations(qapp: object) -> None:
+    """Verify HotspotPolygonAdapter gets, updates, inserts, deletes, and reorders hotspot vertices."""
+    ctx = DocumentContext()
+    ctx.scene.hotspots.append(
+        HotspotModel(
+            id="hs_barrel",
+            name="Wooden Barrel",
+            polygon=Polygon(
+                vertices=[
+                    Point(x=0.0, y=0.0),
+                    Point(x=50.0, y=0.0),
+                    Point(x=50.0, y=50.0),
+                    Point(x=0.0, y=50.0),
+                ]
+            ),
+            actions={},
+        )
+    )
+    adapter = HotspotPolygonAdapter(hotspot_id="hs_barrel", context=ctx)
+
+    assert len(adapter.get_coordinates()) == 4
+    assert adapter.min_coordinates() == 3
+
+    # Update in-memory
+    adapter.update_coordinate(index=1, coord=(60.0, 5.0))
+    hs = ctx.get_hotspot(hotspot_id="hs_barrel")
+    assert hs is not None
+    assert hs.polygon is not None
+    assert hs.polygon.vertices[1].x == 60.0
+
+    # Command: Move
+    adapter.create_move_command(index=1, old_coord=(50.0, 0.0), new_coord=(65.0, 10.0))
+    assert hs.polygon.vertices[1].x == 65.0
+    ctx.undo_stack.undo()
+    assert hs.polygon.vertices[1].x == 50.0
+
+    # Command: Insert
+    adapter.create_insert_command(index=2, coord=(75.0, 25.0))
+    assert len(hs.polygon.vertices) == 5
+    ctx.undo_stack.undo()
+    assert len(hs.polygon.vertices) == 4
+
+    # Command: Delete
+    adapter.create_delete_command(index=2, deleted_coord=(50.0, 50.0))
+    assert len(hs.polygon.vertices) == 3
+    ctx.undo_stack.undo()
+    assert len(hs.polygon.vertices) == 4
+
+    # Command: Reorder
+    adapter.create_reorder_command(from_index=0, to_index=1)
+    assert hs.polygon.vertices[1].x == 0.0
+    ctx.undo_stack.undo()
+    assert hs.polygon.vertices[0].x == 0.0

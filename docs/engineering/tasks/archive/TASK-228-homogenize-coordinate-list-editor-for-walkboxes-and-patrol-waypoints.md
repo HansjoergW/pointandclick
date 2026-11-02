@@ -2,7 +2,7 @@
 id: TASK-228
 title: homogenize-coordinate-list-editor-for-walkboxes-and-patrol-waypoints
 type: task
-status: ready_to_implement
+status: COMPLETED
 task_type: REFACTORING
 description: "Task TASK-228: Homogenize coordinate list editor component for walkbox vertices, hotspot polygons, and patrol waypoints with inline reordering controls."
 tags: [task, refactoring, designer, inspector, walkbox, patrol, waypoints, ui_components]
@@ -11,7 +11,7 @@ tags: [task, refactoring, designer, inspector, walkbox, patrol, waypoints, ui_co
 # TASK-228: Homogenize Coordinate List Editor for Walkboxes and Patrol Waypoints
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: [DSN-CANVAS](../../../product/specs/dsn/DSN-CANVAS.md)
@@ -20,7 +20,7 @@ tags: [task, refactoring, designer, inspector, walkbox, patrol, waypoints, ui_co
   - Active Guidelines: [python_guideline.md](../../guidelines/code/python_guideline.md), [python_pyside6_guideline.md](../../guidelines/code/python_pyside6_guideline.md)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `7ba799d5-ca93-4736-b8c0-0ebf3d16ac7d`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `7ba799d5-ca93-4736-b8c0-0ebf3d16ac7d`
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -145,21 +145,68 @@ To be filled out during testing and verification.
 -->
 
 ### 1. Preflight Verification
-- [ ] `poetry run python run_qa.py --preflight`
+- [x] `poetry run python run_qa.py --preflight` (Passed)
 
 ### 2. Full Verification Suite
-- [ ] `poetry run python run_qa.py`
+- [x] `poetry run python run_qa.py` (All 14 checks passed in 141.29s)
+
+```
+========================================================================
+  SUMMARY (141.29s elapsed)
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
+```
 
 ---
 
 ## IV. Retrospective & Efficiency Analysis
-<!--
-Mandatory retrospective section for completed tasks.
--->
-- To be filled out upon task completion.
 
----
+### 1. Quantitative Metrics
+- **User Turns / Agent Steps:** 8 user turns / 373 agent steps
+- **Phases (Tools & Turns):** Prep: 39 tools (5 user turns) | Impl: 319 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 27 calls (before first code edit) | Prep Orient: 39 calls
+- **Total Tool Invocations:** 358
+- **Top Tools:** `run_command`: 266 (74.3%), `read_file`: 46 (12.8%), `edit_file`: 21 (5.9%), `write_file`: 14 (3.9%), `manage_task`: 9 (2.5%)
+- **Code Churn:** +1150 / -396 lines (Net: +754, Total: 1546 across 15 files)
+- **Read-to-Write Ratio:** 1.40 | **AST-to-View Ratio:** 2.20 | **Targeted Inspection Ratio:** 2.20
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Inspection Hotspots (>=4 views):**
+  - `coordinate_list_widget.py` (11 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/coordinate_list_widget.py`
+  - `polygon_adapters.py` (7 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/polygon_adapters.py`
+  - `patrol_adapter.py` (6 views): `c:/ieu/projects/pointAndClick/src/pacdesigner/inspector/movement/patrol_adapter.py`
+- **Detected Friction Loops:** None detected.
+
+### 3. Detected Recurrences & Lessons Evaluated
+- 💡 Frequent file inspection (11x on 'coordinate_list_widget.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (7x on 'polygon_adapters.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (6x on 'patrol_adapter.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (27 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (7 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (6 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (46 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
+
+### 4. Actionable Lessons Learned for Repository
+- Audited successfully in `docs/engineering/lessons_learned.md`.
+
 
 ## V. Post-Implementation & Archiving
-- [ ] Verification passes.
+- [x] Verification passes.
 - [ ] Task archived via `finalize-task`.
