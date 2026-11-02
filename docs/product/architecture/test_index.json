@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-02T15:58:40.534544+00:00",
+  "generated_at": "2026-11-02T16:06:46.169756+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -2824,9 +2824,10 @@
     "tests/functional/unit/pacframework/presentation/test_preview_bootstrap.py": {
       "summary": "Unit tests for scene preview isolation and exit suppression.",
       "category": "unit",
-      "hash": "sha256:e8765c414fcb47720aa4ea13562f42f820aa729d26db8f52f8f6753d1e2590ae",
+      "hash": "sha256:f8c087d46e6b39f58314f6bc5c031e8e905cf9005b8b8d1343941a5c987f099b",
       "compliance_rules": [],
       "test_cases": [
+        "test_preview_environment_with_explicit_scene_file",
         "test_preview_state_payload_restoration",
         "test_scene_change_suppression_when_isolated"
       ]
