@@ -107,6 +107,56 @@ def _extract_target_key(*, tool_name: str, args: dict[str, Any]) -> str:
     return tool_name
 
 
+def _has_active_implementation_task(*, workspace_paths: list[str] | None = None) -> bool:
+    """Check if there is an active implementation task under docs/engineering/tasks/active/."""
+    try:
+        if workspace_paths and len(workspace_paths) > 0:
+            root = Path(workspace_paths[0])
+        elif Path.cwd().name == ".agents":
+            root = Path.cwd().parent
+        else:
+            root = Path.cwd()
+        active_dir = root / "docs" / "engineering" / "tasks" / "active"
+        if not active_dir.is_dir():
+            return False
+        for f in active_dir.iterdir():
+            if f.is_file() and f.name.endswith(".md") and not f.name.startswith("."):
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def _is_exempt_from_exploration_budget(*, tool_name: str, args: dict[str, Any]) -> bool:
+    """Check if an operation is exempt from the consecutive non-edit exploration budget.
+
+    Exemptions include:
+    - Reading documentation, tasks, specifications, or notes (.md, .txt, /docs/)
+    - AST inspection navigation commands (inspect_ast.py)
+    - Git status/log/diff inspection commands
+    - Test execution commands (pytest, run_qa.py)
+    """
+    if tool_name in ("view_file", "read_file"):
+        raw_path = str(args.get("AbsolutePath") or args.get("Path", "")).replace("\\", "/").lower()
+        if raw_path.endswith((".md", ".txt", ".json")) or "/docs/" in raw_path or ".agents" in raw_path:
+            return True
+        return False
+
+    if tool_name == "run_command":
+        cmd_raw = str(args.get("CommandLine", "")).lower()
+        if (
+            "pytest" in cmd_raw
+            or "run_qa.py" in cmd_raw
+            or "inspect_ast.py" in cmd_raw
+            or "check_spec_drift.py" in cmd_raw
+            or cmd_raw.strip().startswith(("git status", "git diff", "git log", "git branch"))
+        ):
+            return True
+        return False
+
+    return False
+
+
 def _is_exempt_from_file_thrashing(target_path: str) -> bool:
     """Check if the target path is a markdown/text document exempt from file thrashing limit."""
     norm = target_path.replace("\\", "/").lower()
@@ -244,25 +294,32 @@ def evaluate_tool_call(
             history = []
             consecutive_non_edit_calls = 0
 
-    # Verification / test commands reset or do not increment the non-edit exploration count
+    # Verification / test commands reset the non-edit exploration count
     if tool_name == "run_command":
         cmd_raw = str(args.get("CommandLine", "")).lower()
         if "pytest" in cmd_raw or "run_qa.py" in cmd_raw:
             consecutive_non_edit_calls = 0
 
-    # Increment non-edit exploration count
-    consecutive_non_edit_calls += 1
+    # The exploration budget is only enforced during an active implementation task
+    is_active_task_mode = _has_active_implementation_task(workspace_paths=workspace_paths)
 
-    # Check hard exploration gate (10 consecutive calls without an edit)
-    if consecutive_non_edit_calls >= exploration_deny_threshold:
-        return {
-            "decision": "deny",
-            "reason": (
-                f"[EXPLORATION_GATE_BLOCKED]: {consecutive_non_edit_calls} consecutive inspection/command "
-                "calls executed without modifying project code or tests. Execution is halted to prevent analysis loops. "
-                "Please apply a targeted code edit or request feedback from the user."
-            ),
-        }
+    # Check if the current call is exempt from exploration counting (docs, AST tools, git)
+    is_exempt_budget = _is_exempt_from_exploration_budget(tool_name=tool_name, args=args)
+
+    # Only increment and check exploration budget if in active task mode on non-exempt resources
+    if is_active_task_mode and not is_exempt_budget:
+        consecutive_non_edit_calls += 1
+
+        # Check hard exploration gate (10 consecutive calls without an edit)
+        if consecutive_non_edit_calls >= exploration_deny_threshold:
+            return {
+                "decision": "deny",
+                "reason": (
+                    f"[EXPLORATION_GATE_BLOCKED]: {consecutive_non_edit_calls} consecutive inspection/command "
+                    "calls executed on source code without modifying project code or tests. Execution is halted to prevent analysis loops. "
+                    "Please apply a targeted code edit or request feedback from the user."
+                ),
+            }
 
     # Check consecutive exact matches on same signature
     consecutive_exact = 0
@@ -303,11 +360,11 @@ def evaluate_tool_call(
     # Advisories
     advisories: list[str] = []
 
-    # Exploration budget advisory (>= 7 non-edit calls)
-    if consecutive_non_edit_calls >= exploration_advisory_threshold:
+    # Exploration budget advisory (>= 7 non-edit calls on source code during active task)
+    if is_active_task_mode and not is_exempt_budget and consecutive_non_edit_calls >= exploration_advisory_threshold:
         advisories.append(
             f"[ADVISORY: EXPLORATION_BUDGET] You have executed {consecutive_non_edit_calls} consecutive "
-            "inspections/commands without modifying code. Consider applying a targeted edit or verifying via unit tests."
+            "inspections/commands on source code without modifying code. Consider applying a targeted edit or verifying via unit tests."
         )
 
     if tool_name in ("view_file", "read_file"):
