@@ -244,11 +244,11 @@ The following audit compares all fields present in the reference scene [room_str
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **User Turns / Agent Steps:** 17 user turns / 499 agent steps
-- **Phases (Tools & Turns):** Prep: 129 tools (7 user turns) | Impl: 351 tools (10 user turns)
+- **User Turns / Agent Steps:** 17 user turns / 502 agent steps
+- **Phases (Tools & Turns):** Prep: 129 tools (7 user turns) | Impl: 353 tools (10 user turns)
 - **Orientation Overhead:** Impl Orient: 17 calls (before first code edit) | Prep Orient: 129 calls
-- **Total Tool Invocations:** 480
-- **Top Tools:** `run_command`: 392 (81.7%), `edit_file`: 48 (10.0%), `read_file`: 24 (5.0%), `write_file`: 16 (3.3%)
+- **Total Tool Invocations:** 482
+- **Top Tools:** `run_command`: 394 (81.7%), `edit_file`: 48 (10.0%), `read_file`: 24 (5.0%), `write_file`: 16 (3.3%)
 - **Code Churn:** +1628 / -716 lines (Net: +912, Total: 2344 across 29 files)
 - **Read-to-Write Ratio:** 0.70 | **AST-to-View Ratio:** 6.75 | **Targeted Inspection Ratio:** 6.75
 
