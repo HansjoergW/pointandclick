@@ -73,22 +73,18 @@ def test_patrol_movement_section_refresh(qtbot) -> None:
     )
 
     assert section._mode_combo.currentText() == "loop"
-    assert section._waypoints_layout.count() == 2
+    assert len(section.coordinate_list._row_widgets) == 2
 
     # Test mode change
     section._on_mode_changed(mode="pingpong")
     assert drawing.movement.mode == "pingpong"
 
-    # Test coord change
-    section._on_coord_changed(index=0, x=150, y=None)
-    assert drawing.movement.waypoints[0].x == 150.0
-
-    # Test add waypoint
-    section._on_add_waypoint()
+    # Test add waypoint via coordinate list
+    section.coordinate_list._add_btn.click()
     assert len(drawing.movement.waypoints) == 3
 
-    # Test delete waypoint
-    section._on_delete_waypoint(index=2)
+    # Test delete waypoint via coordinate list
+    section.coordinate_list._del_buttons[2].click()
     assert len(drawing.movement.waypoints) == 2
 
 

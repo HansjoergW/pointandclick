@@ -7,8 +7,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from pacdesigner.inspector.coordinate_list_widget import CoordinateListWidget
 from pacdesigner.inspector.polygon_adapters import WalkboxPolygonAdapter
-from pacdesigner.inspector.polygon_detail_widget import PolygonDetailWidget
 from pacdesigner.state.document_context import DocumentContext
 
 
@@ -33,22 +33,27 @@ class WalkboxInspector(QWidget):
 
         self._vertices_group = QGroupBox("Polygon Vertices", self)
         group_layout = QVBoxLayout(self._vertices_group)
-        self._polygon_detail = PolygonDetailWidget(adapter=self._adapter, parent=self._vertices_group)
-        group_layout.addWidget(self._polygon_detail)
+        self._coordinate_list = CoordinateListWidget(
+            adapter=self._adapter,
+            label_prefix="#",
+            add_button_label="+ Add Point",
+            parent=self._vertices_group,
+        )
+        group_layout.addWidget(self._coordinate_list)
         self._layout.addWidget(self._vertices_group)
         self._layout.addStretch()
 
         self.refresh()
 
     @property
-    def polygon_detail(self) -> PolygonDetailWidget:
-        """Get the embedded PolygonDetailWidget."""
-        return self._polygon_detail
+    def coordinate_list(self) -> CoordinateListWidget:
+        """Get the embedded CoordinateListWidget."""
+        return self._coordinate_list
 
     @property
     def _spinners(self) -> list[tuple[object, object]]:
-        """Compatibility property forwarding to polygon detail spinners."""
-        return [(s[0], s[1]) for s in self._polygon_detail._spinners]
+        """Compatibility property forwarding to coordinate list spinners."""
+        return [(s[0], s[1]) for s in self._coordinate_list._spinners]
 
     def refresh(self) -> None:
         """Reload form data from current walkbox model."""
@@ -56,6 +61,6 @@ class WalkboxInspector(QWidget):
         if walkbox is not None:
             count = len(walkbox.vertices) if walkbox.vertices else 0
             self._info_label.setText(f"Total Vertices: {count}")
-            self._polygon_detail.refresh()
+            self._coordinate_list.refresh()
         else:
             self._info_label.setText("Total Vertices: 0")

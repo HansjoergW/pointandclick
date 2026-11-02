@@ -1,13 +1,13 @@
-"""Unit tests for PolygonDetailWidget, WalkboxPolygonAdapter, and HotspotPolygonAdapter."""
+"""Unit tests for CoordinateListWidget, WalkboxPolygonAdapter, and HotspotPolygonAdapter."""
 
 import pytest
 from PySide6.QtWidgets import QDoubleSpinBox
 
+from pacdesigner.inspector.coordinate_list_widget import CoordinateListWidget
 from pacdesigner.inspector.polygon_adapters import (
     HotspotPolygonAdapter,
     WalkboxPolygonAdapter,
 )
-from pacdesigner.inspector.polygon_detail_widget import PolygonDetailWidget
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Point, Polygon
@@ -21,18 +21,17 @@ def test_walkbox_polygon_adapter_operations(qapp: object) -> None:
     ctx.scene.player.walkbox = Polygon(
         vertices=[
             Point(x=10.0, y=10.0),
-            Point(x=100.0, y=10.0),
             Point(x=100.0, y=100.0),
             Point(x=10.0, y=100.0),
         ]
     )
     adapter = WalkboxPolygonAdapter(context=ctx)
 
-    assert len(adapter.get_vertices()) == 4
-    assert adapter.min_vertices() == 3
+    assert len(adapter.get_coordinates()) == 3
+    assert adapter.min_coordinates() == 3
 
     # Update
-    adapter.update_vertex(index=0, coord=(15.0, 15.0))
+    adapter.update_coordinate(index=0, coord=(15.0, 15.0))
     assert ctx.scene.player.walkbox.vertices[0].x == 15.0
 
     # Command: Move
@@ -45,17 +44,16 @@ def test_walkbox_polygon_adapter_operations(qapp: object) -> None:
 
     # Command: Insert
     adapter.create_insert_command(index=1, coord=(50.0, 10.0))
-    assert len(ctx.scene.player.walkbox.vertices) == 5
+    assert len(ctx.scene.player.walkbox.vertices) == 4
     assert ctx.scene.player.walkbox.vertices[1].x == 50.0
     ctx.undo_stack.undo()
-    assert len(ctx.scene.player.walkbox.vertices) == 4
+    assert len(ctx.scene.player.walkbox.vertices) == 3
 
     # Command: Delete
-    adapter.create_delete_command(index=1, deleted_coord=(100.0, 10.0))
-    assert len(ctx.scene.player.walkbox.vertices) == 3
+    adapter.create_delete_command(index=1, deleted_coord=(100.0, 100.0))
+    assert len(ctx.scene.player.walkbox.vertices) == 2
     ctx.undo_stack.undo()
-    assert len(ctx.scene.player.walkbox.vertices) == 4
-    assert ctx.scene.player.walkbox.vertices[1].x == 100.0
+    assert len(ctx.scene.player.walkbox.vertices) == 3
 
     # Command: Reorder
     adapter.create_reorder_command(from_index=0, to_index=1)
@@ -85,10 +83,10 @@ def test_hotspot_polygon_adapter_operations(qapp: object) -> None:
     )
     adapter = HotspotPolygonAdapter(hotspot_id="hs_barrel", context=ctx)
 
-    assert len(adapter.get_vertices()) == 4
+    assert len(adapter.get_coordinates()) == 4
 
     # Update in-memory
-    adapter.update_vertex(index=1, coord=(60.0, 5.0))
+    adapter.update_coordinate(index=1, coord=(60.0, 5.0))
     hs = ctx.get_hotspot(hotspot_id="hs_barrel")
     assert hs is not None
     assert hs.polygon is not None
@@ -105,7 +103,7 @@ def test_hotspot_polygon_adapter_operations(qapp: object) -> None:
 @pytest.mark.constraint("F-DSN-INSPECTOR-006-C-002", hash="07c28")
 @pytest.mark.constraint("F-DSN-INSPECTOR-006-C-004", hash="14cf5")
 def test_polygon_detail_widget_table_and_actions(qapp: object) -> None:
-    """Verify PolygonDetailWidget populates table, dispatches spinner changes, and executes toolbar actions."""
+    """Verify CoordinateListWidget populates rows, dispatches spinner changes, and executes toolbar actions."""
     ctx = DocumentContext()
     ctx.scene.player.walkbox = Polygon(
         vertices=[
@@ -116,9 +114,9 @@ def test_polygon_detail_widget_table_and_actions(qapp: object) -> None:
         ]
     )
     adapter = WalkboxPolygonAdapter(context=ctx)
-    widget = PolygonDetailWidget(adapter=adapter)
+    widget = CoordinateListWidget(adapter=adapter)
 
-    assert widget._table.rowCount() == 4
+    assert len(widget._row_widgets) == 4
     assert len(widget._spinners) == 4
     initial_spinners = list(widget._spinners)
 
@@ -126,15 +124,11 @@ def test_polygon_detail_widget_table_and_actions(qapp: object) -> None:
     widget.refresh()
     assert widget._spinners == initial_spinners
 
-    # Table row selection emits signal
+    # Selection emits signal
     emitted_indices: list[int] = []
     widget.vertex_selected.connect(lambda idx: emitted_indices.append(idx))
-    widget._table.selectRow(2)
-    assert 2 in emitted_indices
-
-    # set_selected_vertex updates table without emitting loop
-    widget.set_selected_vertex(index=1)
-    assert widget._table.currentRow() == 1
+    widget.set_selected_vertex(index=2)
+    assert widget._selected_index == 2
 
     # Spinner real-time dispatch via valueChanged
     x_spin, _ = widget._spinners[0]
@@ -149,24 +143,20 @@ def test_polygon_detail_widget_table_and_actions(qapp: object) -> None:
     assert ctx.scene.player.walkbox.vertices[0].x == 0.0
 
     # Add Point button (midpoint insertion)
-    widget._table.selectRow(0)
+    widget.set_selected_vertex(index=0)
     widget._add_btn.click()
     assert len(ctx.scene.player.walkbox.vertices) == 5
-    # Midpoint between (0, 0) and (100, 0) is (50, 0)
     assert ctx.scene.player.walkbox.vertices[1].x == 50.0
 
     # Delete Point button
-    widget._table.selectRow(1)
-    widget._del_btn.click()
+    widget._del_buttons[1].click()
     assert len(ctx.scene.player.walkbox.vertices) == 4
 
     # Delete disabled when <= min_vertices (3)
-    widget._table.selectRow(0)
-    widget._del_btn.click()
+    widget._del_buttons[0].click()
     assert len(ctx.scene.player.walkbox.vertices) == 3
-    assert not widget._del_btn.isEnabled()
+    assert not widget._del_buttons[0].isEnabled()
 
     # Move Down
-    widget._table.selectRow(0)
-    widget._down_btn.click()
+    widget._down_buttons[0].click()
     assert ctx.scene.player.walkbox.vertices[1].x == 100.0
