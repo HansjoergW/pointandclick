@@ -2,7 +2,7 @@
 id: TASK-228
 title: homogenize-coordinate-list-editor-for-walkboxes-and-patrol-waypoints
 type: task
-status: planned
+status: ready_to_implement
 task_type: REFACTORING
 description: "Task TASK-228: Homogenize coordinate list editor component for walkbox vertices, hotspot polygons, and patrol waypoints with inline reordering controls."
 tags: [task, refactoring, designer, inspector, walkbox, patrol, waypoints, ui_components]
@@ -11,7 +11,7 @@ tags: [task, refactoring, designer, inspector, walkbox, patrol, waypoints, ui_co
 # TASK-228: Homogenize Coordinate List Editor for Walkboxes and Patrol Waypoints
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: [DSN-CANVAS](../../../product/specs/dsn/DSN-CANVAS.md)
@@ -19,7 +19,7 @@ tags: [task, refactoring, designer, inspector, walkbox, patrol, waypoints, ui_co
   - ADR (Architecture Decision Record): None
   - Active Guidelines: [python_guideline.md](../../guidelines/code/python_guideline.md), [python_pyside6_guideline.md](../../guidelines/code/python_pyside6_guideline.md)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `e6307b00-92fb-4027-80c7-26d63e8003c5`
+  - **Preparation Conversation ID:** `7ba799d5-ca93-4736-b8c0-0ebf3d16ac7d`
   - **Implementation Conversation ID:** None
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
@@ -46,49 +46,86 @@ tags: [task, refactoring, designer, inspector, walkbox, patrol, waypoints, ui_co
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Currently, Walkbox/Hotspot polygons use a QTableWidget inside `PolygonDetailWidget` with separate bottom action buttons (`Add Point`, `Delete Point`, `Up`, `Down`), while `PatrolMovementSection` uses a custom dynamic row layout (label, X spinner, Y spinner, Delete button `✕`) without reordering capabilities.
-The goal is to replace this disparity with a unified, reusable `CoordinateListWidget` (or modernized `PolygonDetailWidget`) adopting the clean row-based layout from the Patrol Waypoints view, augmented with inline row controls (`▲` Move Up, `▼` Move Down, and `✕` Delete) where button availability automatically adapts to position (e.g. `▲` disabled on first item, `▼` disabled on last item, `✕` disabled when minimum vertex count reached), plus a standardized bottom `+ Add Point` / `+ Add Waypoint` button.
+Currently, Walkbox and Hotspot polygons use a `QTableWidget` inside `PolygonDetailWidget` with separate bottom action buttons (`Add Point`, `Delete Point`, `Up`, `Down`), while `PatrolMovementSection` uses a custom dynamic row layout (label, X spinner, Y spinner, Delete button `✕`) without reordering capabilities.
+The goal is to replace this disparity with a unified, reusable `CoordinateListWidget` in `src/pacdesigner/inspector/coordinate_list_widget.py` adopting the clean row-based layout from the Patrol Waypoints view, augmented with inline row controls (`▲` Move Up, `▼` Move Down, and `✕` Delete) where button availability automatically adapts to position (e.g. `▲` disabled on first item, `▼` disabled on last item, `✕` disabled when minimum vertex count reached), plus a standardized bottom `+ Add Point` / `+ Add Waypoint` button.
+Canvas handle synchronization is preserved via `vertex_selected` signal and `set_selected_vertex()` method with visual selection highlighting.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] A reusable coordinate list editing widget exists in `src/pacdesigner/inspector/` that supports both closed polygons (Walkbox, Hotspot) and open waypoint sequences (Patrol Waypoints).
-- [ ] Each row presents: coordinate index label (e.g. `#0` / `WP 1:`), X coordinate spinbox, Y coordinate spinbox, `▲` Up button, `▼` Down button, and `✕` Delete button.
+- [ ] A reusable `CoordinateListWidget` component exists in `src/pacdesigner/inspector/coordinate_list_widget.py` replacing the table-based `PolygonDetailWidget`.
+- [ ] Protocol `CoordinateListAdapterProtocol` (replacing or serving as the base for `PolygonAdapterProtocol`) defines the unified coordinate sequence abstraction (`get_coordinates()`, `min_coordinates()`, `create_move_command()`, `create_insert_command()`, `create_delete_command()`, `create_reorder_command()`, `connect_changed()`).
+- [ ] Walkbox and Hotspot adapters conform to `CoordinateListAdapterProtocol` in `src/pacdesigner/inspector/polygon_adapters.py`.
+- [ ] A dedicated `PatrolWaypointsAdapter` is introduced in `src/pacdesigner/inspector/movement/patrol_adapter.py` conforming to `CoordinateListAdapterProtocol` and delegating commands to `ModifyPatrolWaypointsCommand`, keeping `polygon_adapters.py` clean under its LOC ceiling.
+- [ ] Each coordinate row presents: coordinate index label (e.g. `#0` / `WP 1:`), X coordinate spinbox, Y coordinate spinbox, `▲` Up button, `▼` Down button, and `✕` Delete button.
 - [ ] The `▲` button is disabled for the first element (`index == 0`).
 - [ ] The `▼` button is disabled for the last element (`index == count - 1`).
-- [ ] The `✕` Delete button is disabled when the current vertex count equals or falls below the adapter's `min_vertices` requirement (e.g. min 3 for Walkbox/Hotspot polygons, min 2 for Patrol waypoints).
-- [ ] Clicking `▲` or `▼` swaps coordinates atomically via the underlying command architecture (`QUndoCommand`), enabling full Undo/Redo.
-- [ ] Clicking `+ Add Point` / `+ Add Waypoint` appends a new vertex with intelligent default offset and emits appropriate commands.
-- [ ] Walkbox inspector (`WalkboxInspector`), Hotspot inspector (`HotspotInspector`), and Patrol movement section (`PatrolMovementSection`) all share and reuse this unified component.
-- [ ] All existing tests and new unit tests for the unified component pass with full coverage.
+- [ ] The `✕` Delete button is disabled when the current vertex count equals or falls below the adapter's `min_coordinates` requirement (min 3 for Walkbox/Hotspot polygons, min 2 for Patrol waypoints).
+- [ ] Two-Tier Dispatch (LL-IMP-009): Spinners update model/view immediately on `valueChanged` while committing atomic `QUndoCommand` on `editingFinished`.
+- [ ] Selection synchronization: `CoordinateListWidget` exposes `vertex_selected = Signal(int)` and `set_selected_vertex(index: int)` with visual active row highlighting, preserving bi-directional canvas gizmo handle selection.
+- [ ] Clicking `▲` or `▼` swaps coordinates atomically via `create_reorder_command()`, enabling full Undo/Redo.
+- [ ] Clicking `+ Add Point` / `+ Add Waypoint` appends a new vertex with intelligent default offset and commits via `create_insert_command()`.
+- [ ] Walkbox inspector (`WalkboxInspector`), Hotspot inspector (`HotspotInspector`), and Patrol movement section (`PatrolMovementSection`) all share and reuse `CoordinateListWidget`.
+- [ ] Obsolete `PolygonDetailWidget` is deleted cleanly without legacy shims.
+- [ ] All existing tests and new unit tests for the unified component and adapters pass with full coverage.
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Component Architecture:**
-  - Create/Refactor the coordinate list editor into `src/pacdesigner/inspector/coordinate_list_widget.py` (or modernize `polygon_detail_widget.py` to `coordinate_list_widget.py` and implement an adapter for Patrol waypoints conforming to `PolygonAdapterProtocol` or a generic `CoordinateListAdapterProtocol`).
-  - Introduce `PatrolWaypointsAdapter` in `src/pacdesigner/inspector/polygon_adapters.py` (or dedicated adapter module) conforming to the coordinate list protocol, delegating `create_reorder_command`, `create_insert_command`, `create_delete_command`, and `create_move_command` to `ModifyPatrolWaypointsCommand`.
-- **Interface & API Changes:**
-  - Unified `CoordinateListWidget(adapter, label_prefix="Point", parent=None)` (e.g., `label_prefix="WP"` for patrol, `"#"` for walkbox/hotspot).
+  - Component: `src/pacdesigner/inspector/coordinate_list_widget.py`:
+    - `CoordinateListWidget(adapter: CoordinateListAdapterProtocol, *, label_prefix: str = "#", add_button_label: str = "+ Add Point", parent: QWidget | None = None)`
+    - Exposes `vertex_selected = Signal(int)` emitted when a row or its controls receive focus/click.
+    - Exposes `set_selected_vertex(index: int)` to highlight a row without re-triggering signal emission loops.
+    - Manages dynamic row widgets with in-place updates when count matches (`CDE-QT6-001`, `CDE-QT6-003`).
+    - Two-tier spinbox dispatch: tracks `old_coord` on focus/start and creates move command on `editingFinished` (`LL-IMP-009`).
+  - Protocol: `CoordinateListAdapterProtocol` in `src/pacdesigner/inspector/coordinate_list_widget.py` (or `polygon_adapters.py`):
+    - `get_coordinates() -> list[tuple[float, float]]`
+    - `update_coordinate(*, index: int, coord: tuple[float, float]) -> None`
+    - `min_coordinates() -> int`
+    - `connect_changed(*, slot: Callable[[], None]) -> None`
+    - `create_move_command(*, index: int, old_coord: tuple[float, float], new_coord: tuple[float, float]) -> None`
+    - `create_insert_command(*, index: int, coord: tuple[float, float]) -> None`
+    - `create_delete_command(*, index: int, deleted_coord: tuple[float, float]) -> None`
+    - `create_reorder_command(*, from_index: int, to_index: int) -> None`
+  - Adapters:
+    - `WalkboxPolygonAdapter` and `HotspotPolygonAdapter` in `src/pacdesigner/inspector/polygon_adapters.py` implement `CoordinateListAdapterProtocol`.
+    - `PatrolWaypointsAdapter` in `src/pacdesigner/inspector/movement/patrol_adapter.py` implements `CoordinateListAdapterProtocol` for `PatrolMovementConfig.waypoints` with `min_coordinates = 2` and creates `ModifyPatrolWaypointsCommand`.
 - **Target Files & Work Packages:**
-  - **WP1: Unified Coordinate List Component & Adapters**
-    - Source: `src/pacdesigner/inspector/coordinate_list_widget.py`, `src/pacdesigner/inspector/polygon_adapters.py`
-    - Tests: `tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py`
+  - **WP1: Unified Coordinate List Component, Protocol & Adapters**
+    - Source:
+      - `src/pacdesigner/inspector/coordinate_list_widget.py` (New unified widget & protocol)
+      - `src/pacdesigner/inspector/movement/patrol_adapter.py` (New patrol adapter, keeping `polygon_adapters.py` under ceiling)
+      - `src/pacdesigner/inspector/polygon_adapters.py` (Update walkbox and hotspot adapters to implement protocol)
+    - Tests:
+      - `tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py` (New tests for widget, selection, inline reorder, two-tier dispatch)
+      - `tests/functional/unit/pacdesigner/inspector/movement/test_patrol_adapter.py` (New tests for patrol adapter commands)
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight`
   - **WP2: Inspector Integration (Walkbox, Hotspot, Patrol Section)**
-    - Source: `src/pacdesigner/inspector/walkbox_inspector.py`, `src/pacdesigner/inspector/hotspot_inspector.py`, `src/pacdesigner/inspector/movement/patrol_section.py`
-    - Tests: `tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py`, `tests/functional/unit/pacdesigner/inspector/movement/test_patrol_section.py`
+    - Source:
+      - `src/pacdesigner/inspector/walkbox_inspector.py` (Use `CoordinateListWidget`)
+      - `src/pacdesigner/inspector/hotspot_inspector.py` (Use `CoordinateListWidget`)
+      - `src/pacdesigner/inspector/movement/patrol_section.py` (Delegate waypoints section to `CoordinateListWidget`)
+      - Remove obsolete `src/pacdesigner/inspector/polygon_detail_widget.py`
+    - Tests:
+      - `tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py`
+      - `tests/functional/unit/pacdesigner/inspector/movement/test_patrol_section.py`
+      - Remove or adapt `tests/functional/unit/pacdesigner/inspector/test_polygon_detail_widget.py`
     - Gate: Targeted pytest + `poetry run python run_qa.py --preflight`
-  - **WP3: Full Quality Gate & Cleanup**
-    - Deprecate/remove obsolete table-based widgets cleanly.
-    - Verification: `poetry run python run_qa.py` (Full monolithic QA gate)
+  - **WP3: Full Quality Gate & Index Synchronization**
+    - Verification: `poetry run python run_qa.py` (Monolithic QA gate: Ruff, Pyright, Pytest >90% coverage)
+    - Synchronize module map and codebase indices.
 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
-  | Target File | Type | Current LOC | Est. Additions | Action Required (>200 LOC: Decompose upfront) |
+  | Target File | Type | Current LOC | Est. Additions / Delta | Action Required (>200 LOC: Decompose upfront) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `src/pacdesigner/inspector/coordinate_list_widget.py` | Source (New/Refactored) | 0 | +180 | Keep (<200 LOC) |
-  | `src/pacdesigner/inspector/polygon_adapters.py` | Source | 275 | +60 | Watch LOC (keep <= 340 LOC, split if needed) |
-  | `src/pacdesigner/inspector/movement/patrol_section.py` | Source | 194 | -80 (delegates to widget) | Keep (<140 LOC) |
-  | `src/pacdesigner/inspector/walkbox_inspector.py` | Source | 61 | +10 | Keep (<80 LOC) |
-  | `src/pacdesigner/inspector/hotspot_inspector.py` | Source | 139 | +10 | Keep (<160 LOC) |
-  | `tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py` | Test (New) | 0 | +160 | Keep (<200 LOC) |
-  | `tests/functional/unit/pacdesigner/inspector/movement/test_patrol_section.py` | Test (New) | 0 | +120 | Keep (<200 LOC) |
+  | `src/pacdesigner/inspector/coordinate_list_widget.py` | Source (New) | 0 | +190 | Keep (<200 LOC) |
+  | `src/pacdesigner/inspector/movement/patrol_adapter.py` | Source (New) | 0 | +90 | Keep (<120 LOC) |
+  | `src/pacdesigner/inspector/polygon_adapters.py` | Source | 275 | -10 | Keep (<280 LOC) |
+  | `src/pacdesigner/inspector/movement/patrol_section.py` | Source | 194 | -70 (delegates to widget) | Keep (<130 LOC) |
+  | `src/pacdesigner/inspector/walkbox_inspector.py` | Source | 61 | 0 | Keep (<70 LOC) |
+  | `src/pacdesigner/inspector/hotspot_inspector.py` | Source | 139 | 0 | Keep (<150 LOC) |
+  | `src/pacdesigner/inspector/polygon_detail_widget.py` | Source (Delete) | 234 | -234 | Clean deletion |
+  | `tests/functional/unit/pacdesigner/inspector/test_coordinate_list_widget.py` | Test (New) | 0 | +180 | Keep (<200 LOC) |
+  | `tests/functional/unit/pacdesigner/inspector/movement/test_patrol_adapter.py` | Test (New) | 0 | +70 | Keep (<100 LOC) |
+  | `tests/functional/unit/pacdesigner/inspector/movement/test_patrol_section.py` | Test (New) | 0 | +90 | Keep (<110 LOC) |
+  | `tests/functional/unit/pacdesigner/inspector/test_polygon_detail_widget.py` | Test (Delete) | 172 | -172 | Clean deletion |
 
 ---
 
@@ -98,7 +135,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 -->
 
 ### Step 1: Initialize Task & Branch
-- Status: Planned draft created.
+- Status: Planned draft created and reviewed. Ready to implement.
 
 ---
 
@@ -126,4 +163,3 @@ Mandatory retrospective section for completed tasks.
 ## V. Post-Implementation & Archiving
 - [ ] Verification passes.
 - [ ] Task archived via `finalize-task`.
-
