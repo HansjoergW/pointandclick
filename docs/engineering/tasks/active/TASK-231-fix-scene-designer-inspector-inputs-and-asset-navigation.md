@@ -147,7 +147,7 @@ Fix four reported usability and synchronization defects in `pacdesigner`:
   - [MODIFY] `src/pacdesigner/inspector/coordinate_list_widget.py`
 - [x] **Component: Audio Inspector**
   - [MODIFY] `src/pacdesigner/inspector/environment/audio_inspector.py`
-- [ ] **Component: Canvas Pane Widget & Projection Builder**
+- [x] **Component: Canvas Pane Widget & Projection Builder**
   - [MODIFY] `src/pacdesigner/canvaspane/canvas_pane_widget.py`
   - [MODIFY] `src/pacdesigner/canvaspane/projection_builder.py`
 - [ ] **Component: Scoped Asset Picker & Visual Section**
@@ -164,6 +164,7 @@ Fix four reported usability and synchronization defects in `pacdesigner`:
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Implemented bug reproduction tests across all 4 issue areas in `tests/functional/unit/pacdesigner/`. Verified defect reproduction failures with targeted pytest, and verified clean linting/typing via Ruff and Pyright.
 - **WP2 Completed:** Fixed coordinate spinner focus by disabling keyboard tracking (`setKeyboardTracking(False)` on spinbox creation, allowing discrete typing without focus loss), and fixed audio inspector initial slider position in `_refresh_channel`. All targeted tests pass.
+- **WP3 Completed:** Connected `CanvasPaneWidget` to `walkbox_changed`, `hotspot_changed`, and `drawing_changed` for immediate reactive repaint, and updated `SceneProjectionBuilder` to reproject geometry on walkbox and hotspot modifications.
 
 ---
 

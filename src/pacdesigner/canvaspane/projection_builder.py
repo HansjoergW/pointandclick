@@ -54,6 +54,8 @@ class SceneProjectionBuilder(QObject):
             )
         )
         self._context.drawing_changed.connect(lambda drawing_id: self._on_drawing_changed(drawing_id=drawing_id))
+        self._context.walkbox_changed.connect(self._rebuild_geometry)
+        self._context.hotspot_changed.connect(lambda _: self._rebuild_geometry())
 
         # Initial projection build
         self._rebuild_all()
@@ -118,10 +120,15 @@ class SceneProjectionBuilder(QObject):
             self._scene_model.add_element(element=fg_element)
 
         # 5. Geometry Elements (Walkbox, Hotspots, Navigation Points for GuidePane)
+        self._rebuild_geometry()
+
+    def _rebuild_geometry(self) -> None:
+        """Projects walkbox, hotspots, and navigation points into CanvasSceneModel."""
+        _, target_h = self._context.target_dimensions
         project_geometry_elements(
             context=self._context,
             scene_model=self._scene_model,
-            scene_height=scene_height,
+            scene_height=float(target_h),
         )
 
     def _on_layer_visibility_changed(self, *, layer_name: str, visible: bool) -> None:
