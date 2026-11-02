@@ -173,6 +173,33 @@ last_audited_task: TASK-228
 - **Summary:** When migrating or supporting sprite and animation manifests (`.yaml`/`.json`), scene files or legacy configurations may still reference raw image paths (`.png`). Attempting to load binary image files directly with text parsers (`load_data_file`) causes sudden `UnicodeDecodeError` crashes at runtime.
 - **Actionable Rule:** In asset loaders and drawing adapters expecting manifests, defensively probe for a companion `.yaml`, `.yml`, or `.json` file sharing the stem before opening files as text. If no manifest is found and a binary image was passed, raise a descriptive domain error (e.g. `InvalidAssetManifestError`) instead of allowing raw text decoders to crash.
 
+### LL-IMP-019: PySide6 / Shiboken Child Lifecycle Guarding in Replaced Inspector Widgets
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-228
+- **Tasks:** TASK-228
+- **Summary:** In PySide6 inspector panels, dynamically replacing active editor widgets inside container layouts or scroll areas (e.g. `QScrollArea.setWidget()`) causes C++ underlying child widgets (`QDoubleSpinBox`) to be deleted. Any pending event callbacks, signal handlers, or deferred `refresh()` routines accessing deleted child widgets raise `RuntimeError: libshiboken: Internal C++ object already deleted`.
+- **Actionable Rule:** In composite editor widgets that can be replaced or cleared dynamically, guard public refresh and synchronization loops by verifying object validity using `shiboken6.isValid(self)`. Additionally, verify `shiboken6.isValid(child)` before blocking signals or reading attributes on cached child references.
+- **Examples:**
+  - ❌ Bad:
+    ```python
+    def refresh(self) -> None:
+        self.blockSignals(True)  # Crashes with RuntimeError if C++ object deleted!
+        for spin in self._spinners:
+            spin.setValue(...)
+    ```
+  - ✅ Good:
+    ```python
+    import shiboken6
+
+    def refresh(self) -> None:
+        if not shiboken6.isValid(self):
+            return
+        for spin in self._spinners:
+            if not shiboken6.isValid(spin):
+                continue
+            spin.setValue(...)
+    ```
+
 ---
 
 ## 4. Tooling & Agent Execution
