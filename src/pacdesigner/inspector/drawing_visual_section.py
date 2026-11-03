@@ -15,7 +15,9 @@ from PySide6.QtWidgets import (
 )
 
 from pacdesigner.inspector.dialogs.scoped_asset_picker import ScopedAssetPicker
+from pacdesigner.inspector.dialogs.spritesheet_picker import SpriteSheetPicker
 from pacdesigner.state.document_context import DocumentContext
+from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
@@ -173,10 +175,29 @@ class DrawingVisualSection(QGroupBox):
 
     def _on_browse_asset(self) -> None:
         """Open scoped asset picker for drawing image."""
+        drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+        current_val = self._image_edit.text() if self._image_edit.text() != "(None)" else None
+
+        if isinstance(drawing, AnimatedSpriteDrawingModel):
+            sprite_dlg = SpriteSheetPicker(
+                context=self._context,
+                current_asset=current_val,
+                parent=self,
+            )
+            if sprite_dlg.exec() == SpriteSheetPicker.DialogCode.Accepted:
+                selected_yaml = sprite_dlg.get_selected_asset()
+                if selected_yaml:
+                    self._context.update_drawing_properties(
+                        drawing_id=self._drawing_id,
+                        image=selected_yaml,
+                    )
+                    self._image_edit.setText(selected_yaml)
+            return
+
         dlg = ScopedAssetPicker(
             context=self._context,
             scope_dir="assets/objects",
-            current_asset=self._image_edit.text() if self._image_edit.text() != "(None)" else None,
+            current_asset=current_val,
             parent=self,
         )
         if dlg.exec() == ScopedAssetPicker.DialogCode.Accepted:
@@ -186,20 +207,20 @@ class DrawingVisualSection(QGroupBox):
                     drawing_id=self._drawing_id,
                     image=selected,
                 )
-                drawing = self._context.get_drawing(drawing_id=self._drawing_id)
-                if drawing and isinstance(drawing, StaticImageDrawingModel):
+                updated_drawing = self._context.get_drawing(drawing_id=self._drawing_id)
+                if updated_drawing and isinstance(updated_drawing, StaticImageDrawingModel):
                     self.refresh(
                         image_text=selected,
                         is_static=True,
                         drawbox=[
-                            drawing.drawbox.bottom_left.x,
-                            drawing.drawbox.bottom_left.y,
-                            drawing.drawbox.top_right.x,
-                            drawing.drawbox.top_right.y,
+                            updated_drawing.drawbox.bottom_left.x,
+                            updated_drawing.drawbox.bottom_left.y,
+                            updated_drawing.drawbox.top_right.x,
+                            updated_drawing.drawbox.top_right.y,
                         ]
-                        if drawing.drawbox
+                        if updated_drawing.drawbox
                         else None,
-                        ground_offset=drawing.ground_offset,
+                        ground_offset=updated_drawing.ground_offset,
                     )
 
     def _on_drawbox_x_changed(self) -> None:
