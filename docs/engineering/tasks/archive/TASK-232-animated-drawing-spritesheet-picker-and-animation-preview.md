@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, inspector, asset_picker, animatio
 # TASK-232: Animated Drawing SpriteSheet Picker and Interactive Animation Preview
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:** 
   - Requirement: [DSN-INSPECTOR.md](../../../product/specs/dsn/DSN-INSPECTOR.md) (`F-DSN-INSPECTOR-007`)
@@ -170,22 +170,27 @@ When configuring an animated drawing in the Scene Designer, the user currently o
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 15 user turns / 249 agent steps
+- **Phases (Tools & Turns):** Prep: 93 tools (12 user turns) | Impl: 140 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 5 calls (before first code edit) | Prep Orient: 93 calls
+- **Total Tool Invocations:** 233
+- **Top Tools:** `run_command`: 161 (69.1%), `edit_file`: 33 (14.2%), `read_file`: 15 (6.4%), `manage_task`: 12 (5.2%), `write_file`: 11 (4.7%)
+- **Code Churn:** +953 / -265 lines (Net: +688, Total: 1218 across 11 files)
+- **Read-to-Write Ratio:** 0.70 | **AST-to-View Ratio:** 1.80 | **Targeted Inspection Ratio:** 1.80
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (7 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (15 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - **Qt Positional API Whitelisting:** Any newly called PySide6 C++ binding methods that do not support Python keyword arguments (such as `QComboBox.itemText` or `QDir.entryList`) must be registered in `pyproject.toml` under `[tool.compliance.keyword_only_calls]` `pyside6_qt` during pre-flight to prevent compliance test failures (`CDE-PYT-007`).
 - **Default Animation Priority Ordering:** Interactive sprite pickers benefit from deterministic default animation heuristics: prioritizing `"loop"` first, then directional `"south"` (idle/walk), before falling back to the first defined clip.
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip conversation log folder to `TASK-232-logs.zip`.
