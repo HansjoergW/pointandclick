@@ -149,6 +149,9 @@ Provides scoped asset pickers restricted to project assets directories with thum
 | `F-DSN-INSPECTOR-007-C-001` | Restricts asset browsing strictly within relative project asset paths such as assets/backgrounds/, assets/audio/, and assets/sprites/. | `IMPLEMENTED` | `true` | `87a0d` |
 | `F-DSN-INSPECTOR-007-C-002` | Provides image preview thumbnails and dimension metadata within the image asset selection dialog. | `IMPLEMENTED` | `true` | `9702d` |
 | `F-DSN-INSPECTOR-007-C-003` | Provides audio pre-play playback controls allowing preview auditioning before assigning audio files. | `IMPLEMENTED` | `true` | `a890f` |
+| `F-DSN-INSPECTOR-007-C-004` | Filters asset browsing strictly to YAML spritesheet manifests (*.yaml) within assets/sprites/ and its subdirectories. | `DEFINED` | `false` | `e1091` |
+| `F-DSN-INSPECTOR-007-C-005` | Extracts the first frame of the primary animation clip from the companion texture and renders it as a scaled list item thumbnail icon. | `DEFINED` | `false` | `f21a2` |
+| `F-DSN-INSPECTOR-007-C-006` | Renders an interactive animation preview pane with clip selection dropdown, QTimer-driven loop playback, play/pause toggle, and frame/fps metadata. | `DEFINED` | `false` | `6608d` |
 
 ### F-DSN-INSPECTOR-008: Scene Environment and Audio Property Inspectors
 - **Status:** IMPLEMENTED
