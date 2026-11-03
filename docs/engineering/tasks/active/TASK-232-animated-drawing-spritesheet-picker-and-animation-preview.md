@@ -182,7 +182,8 @@ When configuring an animated drawing in the Scene Designer, the user currently o
 - None
 
 ### 4. Actionable Lessons Learned for Repository
-- None
+- **Qt Positional API Whitelisting:** Any newly called PySide6 C++ binding methods that do not support Python keyword arguments (such as `QComboBox.itemText` or `QDir.entryList`) must be registered in `pyproject.toml` under `[tool.compliance.keyword_only_calls]` `pyside6_qt` during pre-flight to prevent compliance test failures (`CDE-PYT-007`).
+- **Default Animation Priority Ordering:** Interactive sprite pickers benefit from deterministic default animation heuristics: prioritizing `"loop"` first, then directional `"south"` (idle/walk), before falling back to the first defined clip.
 
 ---
 
