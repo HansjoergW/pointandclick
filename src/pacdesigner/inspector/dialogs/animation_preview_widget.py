@@ -101,9 +101,12 @@ class AnimationPreviewWidget(QWidget):
         self._play_button.setEnabled(True)
 
         if manifest_data.animations:
-            first_clip = manifest_data.primary_animation_name
-            if first_clip:
-                self._select_clip(clip_name=first_clip)
+            default_clip = manifest_data.primary_animation_name
+            if default_clip:
+                idx = self._clip_combo.findText(default_clip)
+                if idx >= 0:
+                    self._clip_combo.setCurrentIndex(idx)
+                self._select_clip(clip_name=default_clip)
         else:
             self._preview_label.clear()
             self._info_label.setText(

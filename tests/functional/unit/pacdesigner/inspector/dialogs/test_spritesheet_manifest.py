@@ -4,7 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from pacdesigner.inspector.dialogs.spritesheet_manifest import parse_spritesheet_manifest
+from pacdesigner.inspector.dialogs.spritesheet_manifest import (
+    AnimationClipData,
+    SpriteSheetManifestData,
+    parse_spritesheet_manifest,
+)
 
 
 @pytest.mark.constraint("F-DSN-INSPECTOR-007-C-004", hash="e1091")
@@ -73,3 +77,48 @@ image: test.png
         encoding="utf-8",
     )
     assert parse_spritesheet_manifest(manifest_path=manifest_file) is None
+
+
+def test_primary_animation_priority(tmp_path: Path) -> None:
+    """Test priority selection: loop -> *south -> first defined."""
+    # Case 1: Has loop
+    m1 = SpriteSheetManifestData(
+        sprite_id="s1",
+        image_rel_path="a.png",
+        image_abs_path=tmp_path / "a.png",
+        frame_width=16,
+        frame_height=16,
+        animations={
+            "walk_south": AnimationClipData(name="walk_south", frames=[(0, 0)], fps=5.0, loop=True),
+            "LOOP": AnimationClipData(name="LOOP", frames=[(0, 0)], fps=5.0, loop=True),
+        },
+    )
+    assert m1.primary_animation_name == "LOOP"
+
+    # Case 2: No loop, has south
+    m2 = SpriteSheetManifestData(
+        sprite_id="s2",
+        image_rel_path="a.png",
+        image_abs_path=tmp_path / "a.png",
+        frame_width=16,
+        frame_height=16,
+        animations={
+            "walk_north": AnimationClipData(name="walk_north", frames=[(0, 0)], fps=5.0, loop=True),
+            "Idle_South": AnimationClipData(name="Idle_South", frames=[(0, 0)], fps=5.0, loop=True),
+        },
+    )
+    assert m2.primary_animation_name == "Idle_South"
+
+    # Case 3: Neither loop nor south -> first defined
+    m3 = SpriteSheetManifestData(
+        sprite_id="s3",
+        image_rel_path="a.png",
+        image_abs_path=tmp_path / "a.png",
+        frame_width=16,
+        frame_height=16,
+        animations={
+            "stand": AnimationClipData(name="stand", frames=[(0, 0)], fps=5.0, loop=True),
+            "jump": AnimationClipData(name="jump", frames=[(0, 0)], fps=5.0, loop=True),
+        },
+    )
+    assert m3.primary_animation_name == "stand"

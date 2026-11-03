@@ -31,7 +31,7 @@ def test_animation_preview_widget_empty_state(qtbot: pytest.FixtureRequest) -> N
     assert widget._play_button.isEnabled() is True  # default button state before load
 
 
-@pytest.mark.constraint("F-DSN-INSPECTOR-007-C-006", hash="6608d")
+@pytest.mark.constraint("F-DSN-INSPECTOR-007-C-006", hash="91bca")
 def test_animation_preview_widget_load_and_playback(qtbot: pytest.FixtureRequest, dummy_sheet_texture: Path) -> None:
     """Test loading a manifest, starting playback, switching clips, and pausing."""
     manifest = SpriteSheetManifestData(

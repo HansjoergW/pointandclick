@@ -30,9 +30,27 @@ class SpriteSheetManifestData:
 
     @property
     def primary_animation_name(self) -> str | None:
-        """Return the name of the first animation in the manifest, if any."""
+        """Return the prioritized default animation name in the manifest.
+
+        Priority order (case-insensitive):
+        1. An animation named 'loop'
+        2. First animation ending with 'south' (e.g. 'walk_south', 'idle_south')
+        3. First animation defined in the manifest
+        """
         if not self.animations:
             return None
+
+        # Priority 1: "loop"
+        for name in self.animations:
+            if name.lower() == "loop":
+                return name
+
+        # Priority 2: ends with "south"
+        for name in self.animations:
+            if name.lower().endswith("south"):
+                return name
+
+        # Priority 3: first defined animation
         return next(iter(self.animations.keys()))
 
     @property

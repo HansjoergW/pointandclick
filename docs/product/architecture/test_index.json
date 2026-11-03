@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-03T16:54:17.939238+00:00",
+  "generated_at": "2026-11-03T17:02:25.809919+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1347,7 +1347,7 @@
     "tests/functional/unit/pacdesigner/inspector/dialogs/test_animation_preview_widget.py": {
       "summary": "Unit tests for animation preview widget.",
       "category": "unit",
-      "hash": "sha256:4a245c662e3ab99c32dc0735ea1ee7af8d642f55f81d1bef1d149da60c87aa1d",
+      "hash": "sha256:acff8c36d62ad9a54aef8931a2da2ecb79b4feea64fdce628c14e5b3a8c3e424",
       "compliance_rules": [],
       "test_cases": [
         "test_animation_preview_widget_empty_state",
@@ -1379,13 +1379,14 @@
     "tests/functional/unit/pacdesigner/inspector/dialogs/test_spritesheet_manifest.py": {
       "summary": "Unit tests for spritesheet manifest parser.",
       "category": "unit",
-      "hash": "sha256:3b176b273d9d5bb96cd2c11617b2089bbb9a68c4af650871038f3ea6b32bf183",
+      "hash": "sha256:0ea307806896e774c1abae4b53139a995087e480b375be37a231858766fae658",
       "compliance_rules": [],
       "test_cases": [
         "test_parse_spritesheet_manifest_invalid_yaml",
         "test_parse_spritesheet_manifest_missing_dimensions",
         "test_parse_spritesheet_manifest_missing_file",
-        "test_parse_spritesheet_manifest_valid"
+        "test_parse_spritesheet_manifest_valid",
+        "test_primary_animation_priority"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/dialogs/test_spritesheet_picker.py": {
