@@ -214,7 +214,7 @@ class AnimationPreviewWidget(QWidget):
         """Explicitly stop timer and cleanup."""
         self._timer.stop()
 
-    def hideEvent(self, event: QHideEvent | Any, /) -> None:
+    def hideEvent(self, event: QHideEvent | Any, /) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Stop animation timer when widget is hidden."""
         self._timer.stop()
         super().hideEvent(event)
