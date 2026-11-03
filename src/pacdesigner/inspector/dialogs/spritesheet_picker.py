@@ -57,7 +57,7 @@ class SpriteSheetPicker(QDialog):
         folder_layout = QHBoxLayout()
         folder_label = QLabel("Folder:", self)
         self._folder_combo = QComboBox(self)
-        self._folder_combo.currentIndexChanged.connect(self._on_dir_changed)
+        self._folder_combo.currentIndexChanged.connect(lambda: self._on_dir_changed())
         folder_layout.addWidget(folder_label)
         folder_layout.addWidget(self._folder_combo, stretch=1)
         layout.addLayout(folder_layout)
@@ -68,7 +68,7 @@ class SpriteSheetPicker(QDialog):
         # Left list widget
         self._list_widget = QListWidget(self)
         self._list_widget.setIconSize(QSize(40, 40))
-        self._list_widget.currentItemChanged.connect(self._on_asset_selected)
+        self._list_widget.currentItemChanged.connect(lambda current, _: self._on_asset_selected(current=current))
         self._list_widget.itemDoubleClicked.connect(self.accept)
         splitter.addWidget(self._list_widget)
 
@@ -178,7 +178,7 @@ class SpriteSheetPicker(QDialog):
         elif self._list_widget.count() > 0:
             self._list_widget.setCurrentRow(0)
 
-    def _on_asset_selected(self, current: QListWidgetItem | None, _: QListWidgetItem | None = None) -> None:
+    def _on_asset_selected(self, *, current: QListWidgetItem | None) -> None:
         """Handle selection change in asset list."""
         if not current:
             self._selected_relative_path = None

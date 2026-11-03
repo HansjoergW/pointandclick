@@ -63,7 +63,8 @@ def test_spritesheet_picker_discovery_and_selection(
     item = dlg._list_widget.item(0)
     assert item is not None
     assert item.text() == "rat.yaml"
-    assert "assets/sprites/animals/rat.yaml" in dlg.get_selected_asset() or ""
+    selected_asset = dlg.get_selected_asset()
+    assert selected_asset is not None and "assets/sprites/animals/rat.yaml" in selected_asset
     assert not item.icon().isNull()
 
     # Verify preview widget loaded the manifest
