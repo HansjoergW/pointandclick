@@ -14,30 +14,13 @@ wie gehen wir mit der perspektiven-scaling im ? pro figur, pro scene? wie stelle
 
 
 nächste Schritte:
-
-  - homogenisieren walkbox Elemente und Patrol waypoints -> standard UI um Koordination hinzuzufügen, 
-    zu entfernen und die REihenfolge zu ändern
-
-
-    dann müssen wir uns auch überlegen, wann und wie wir die effektive Szene updaten
-    Im Designer sollte man in der Lage sein, den aktuellen Szenenzustand zu laden,
-    dan zu verändern, zu testen (in der run preview) und dann erst auf die effektive
-    Szene runterzuschreiben. Man muss also so etwas wie einen lokalen Cache haben.
-    bezieht sich das aber nur auf Szenenkonfig, oder bezieht sich das auch auf die Ressourcen/Assets?
-
-
-
   - die playerfigur ist in allen Szenen (ausser street) deutlich zu klein gezeichnet
   - wide street mit den multi scroll panes müssen wir auch noch definieren
-  - In der Implementierung sind sehr viele Ifs / isinstance Abfragen:
-    eigentlich hätte die Modul Struktur so sein sollen, dass die entsprechende Logik immer klar
-    in den richtigen Klassen gezeichnet werden kann. Aber mit der Projektion scheint das jetzt 
-    ziemlich durcheinender zu kommen. 
-    In den ProjectionKlasse sollte eigentlich nicht mehr geprüft werden müssen, ob es eni bestimmter Typ xy ist, oder so
-    Dass müsste über die entsprechenden Element-Klassen alles klar sein. 
-    So wie es jetzt iimplementiert ist, können wir das praktisch nicht über eine Registry erweitern. => Task 215
 
   => erst wenn das alles sauber ist, macht es Sinn, sich mit der Editorpane zu beschäftigen
+     Editor Pane -> sollte auch entfernen des alten Canvas Packages enthalten
+
+E2E Tests vervollständigen
 
 zoom-in in cutscenes funktioniert für Run/Debug Ansicht aus dem designer heraus nicht (direktes des games ist ok)
 
@@ -46,12 +29,11 @@ designer
 
 vielleicht sollten compliance checks nicht als Pytess implementiert sein, da dies nicht brauchbaren output liefert.
 
+Probleme
+- Preview für Animationen zeigt nur das Bild. Aber eigentlich müsste man auch das ymal selektieren können
+  Ausserdem sollte nicht das ganze PNG sichtbar sein, sondern eine vorhandene Animation, die im yaml definiert ist.
+  oder man kann in der preview gleioch selbst bestimmen, welche animation man sehen will.
 
-Probleme:
- -> eingabe von Waypoint werden. Digit eingeben -> Fokus ist nicht mehr im Feld
- -> update in guide-pane -> erst nachdem click auf canvas
- -> Lautstärke einstellung: slider ist initial bei 0, auch wenn ein Wert gesetzt ist
- -> Auswahl von AssetFile -> scheint auf assets/objects fixiert zu sein, aber Animationen können auch woanders liegen
 
 
 Sonst:

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-02T19:55:47.165683+00:00",
+  "generated_at": "2026-11-03T16:54:17.939238+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -1344,6 +1344,16 @@
         "test_scene_tree_view_selection_and_empty_click"
       ]
     },
+    "tests/functional/unit/pacdesigner/inspector/dialogs/test_animation_preview_widget.py": {
+      "summary": "Unit tests for animation preview widget.",
+      "category": "unit",
+      "hash": "sha256:4a245c662e3ab99c32dc0735ea1ee7af8d642f55f81d1bef1d149da60c87aa1d",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_animation_preview_widget_empty_state",
+        "test_animation_preview_widget_load_and_playback"
+      ]
+    },
     "tests/functional/unit/pacdesigner/inspector/dialogs/test_audio_preview_picker.py": {
       "summary": "Unit tests for AudioPreviewPicker dialog.",
       "category": "unit",
@@ -1364,6 +1374,27 @@
         "test_scoped_asset_picker_import_action",
         "test_scoped_asset_picker_lists_and_selects",
         "test_thumbnail_cache_generation"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/dialogs/test_spritesheet_manifest.py": {
+      "summary": "Unit tests for spritesheet manifest parser.",
+      "category": "unit",
+      "hash": "sha256:3b176b273d9d5bb96cd2c11617b2089bbb9a68c4af650871038f3ea6b32bf183",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_parse_spritesheet_manifest_invalid_yaml",
+        "test_parse_spritesheet_manifest_missing_dimensions",
+        "test_parse_spritesheet_manifest_missing_file",
+        "test_parse_spritesheet_manifest_valid"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/dialogs/test_spritesheet_picker.py": {
+      "summary": "Unit tests for scoped spritesheet picker dialog.",
+      "category": "unit",
+      "hash": "sha256:cf658c463481676fa92e7d6992f9e80e639cc48bc23f9dd9066454bc1e339c79",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_spritesheet_picker_discovery_and_selection"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/environment/test_audio_inspector.py": {

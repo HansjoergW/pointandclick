@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-02T19:55:46.180930+00:00",
+  "generated_at": "2026-11-03T16:54:16.462889+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -2233,6 +2233,14 @@
         "ThumbnailCache"
       ]
     },
+    "src/pacdesigner/inspector/dialogs/animation_preview_widget.py": {
+      "summary": "Interactive animation preview widget for cycling sprite sheet animation frames.",
+      "layer": "designer.inspector",
+      "hash": "sha256:af86b7c663949514ec833348de5d5272a4b7ceed642a32721c8cef073fb15888",
+      "symbols": [
+        "AnimationPreviewWidget"
+      ]
+    },
     "src/pacdesigner/inspector/dialogs/audio_preview_picker.py": {
       "summary": "Scoped audio picker dialog with play/stop pre-play preview auditioning.",
       "layer": "designer.inspector",
@@ -2247,6 +2255,24 @@
       "hash": "sha256:176d06aa69c77ee2ea0394d73aaf68410eb507d2d6e1d7ad18521cd755b8df8f",
       "symbols": [
         "ScopedAssetPicker"
+      ]
+    },
+    "src/pacdesigner/inspector/dialogs/spritesheet_manifest.py": {
+      "summary": "Lightweight spritesheet YAML manifest parser for inspector dialogs and previews.",
+      "layer": "designer.inspector",
+      "hash": "sha256:318769afd601dd559322ec3d78d0681e469e7d119b9597e9c67600151147498b",
+      "symbols": [
+        "AnimationClipData",
+        "SpriteSheetManifestData",
+        "parse_spritesheet_manifest"
+      ]
+    },
+    "src/pacdesigner/inspector/dialogs/spritesheet_picker.py": {
+      "summary": "Scoped spritesheet manifest picker dialog with animated preview.",
+      "layer": "designer.inspector",
+      "hash": "sha256:668453d6f6a8d41ca79ba46e723b9d89fc575e08b2fac86af742a6b536affef9",
+      "symbols": [
+        "SpriteSheetPicker"
       ]
     },
     "src/pacdesigner/inspector/dialogs/thumbnail_cache.py": {
@@ -2268,7 +2294,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:bf7c6c71564763d1f3a333af2e486f7f9101ccbfc4d4497a9d1a37f37b9a1b2e",
+      "hash": "sha256:c3141f200e837fc1b8ceaa6fd5c887907696cc852ea321246f6e20f8015be6d0",
       "symbols": [
         "DrawingVisualSection"
       ]
