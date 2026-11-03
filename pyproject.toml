@@ -214,7 +214,8 @@ pyside6_qt = [
     "drawLine", "drawEllipse", "drawRect", "drawPixmap", "united", "adjusted", "translated", "at",
     "removeWidget", "takeAt", "removeFromGroup", "moveTo", "lineTo", "drawText",
     "addStretch", "addLayout", "indexAt", "fillRect", "translate", "drawPolygon", "setPen", "setBrush",
-    "drawPath", "setSectionResizeMode", "resizeSection", "restoreGeometry", "removePath"
+    "drawPath", "setSectionResizeMode", "resizeSection", "restoreGeometry", "removePath",
+    "itemText", "entryList"
 ]
 
 

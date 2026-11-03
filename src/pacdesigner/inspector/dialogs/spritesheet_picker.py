@@ -1,7 +1,6 @@
 """Scoped spritesheet manifest picker dialog with animated preview."""
 
 from pathlib import Path
-from typing import Any
 
 from PySide6.QtCore import QDir, QRect, QSize, Qt
 from PySide6.QtGui import QIcon, QImageReader, QPixmap
@@ -23,6 +22,7 @@ from pacdesigner.inspector.dialogs.spritesheet_manifest import (
     SpriteSheetManifestData,
     parse_spritesheet_manifest,
 )
+from pacdesigner.state.document_context import DocumentContext
 
 
 class SpriteSheetPicker(QDialog):
@@ -31,7 +31,7 @@ class SpriteSheetPicker(QDialog):
     def __init__(
         self,
         *,
-        context: Any,
+        context: DocumentContext,
         current_asset: str | None = None,
         parent: QWidget | None = None,
     ) -> None:
