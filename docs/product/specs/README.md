@@ -62,7 +62,7 @@ graph TD
 
 | Domain | Context ID | Specification Title | Status | Features | Path |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `dsn` | `[DSN-CANVAS](./dsn/DSN-CANVAS.md)` | Scene Designer Canvas Viewport, Visual Tools, and Interactive Guides | `ACTIVE` | 9 | [DSN-CANVAS.md](./dsn/DSN-CANVAS.md) |
+| `dsn` | `[DSN-CANVAS](./dsn/DSN-CANVAS.md)` | Scene Designer Canvas Viewport, Visual Tools, and Interactive Guides | `ACTIVE` | 14 | [DSN-CANVAS.md](./dsn/DSN-CANVAS.md) |
 | `dsn` | `[DSN-COMMAND-UNDO](./dsn/DSN-COMMAND-UNDO.md)` | Scene Designer Command History, Atomic Undo/Redo, and Dirty Tracking | `ACTIVE` | 3 | [DSN-COMMAND-UNDO.md](./dsn/DSN-COMMAND-UNDO.md) |
 | `dsn` | `[DSN-HIERARCHY](./dsn/DSN-HIERARCHY.md)` | Scene Designer Hierarchy Tree View and Entity Organization | `ACTIVE` | 5 | [DSN-HIERARCHY.md](./dsn/DSN-HIERARCHY.md) |
 | `dsn` | `[DSN-INSPECTOR](./dsn/DSN-INSPECTOR.md)` | Scene Designer Property Inspectors and Contextual Panels | `ACTIVE` | 10 | [DSN-INSPECTOR.md](./dsn/DSN-INSPECTOR.md) |

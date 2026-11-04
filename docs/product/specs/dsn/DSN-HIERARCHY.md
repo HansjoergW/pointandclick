@@ -60,6 +60,8 @@ Provides the hierarchical scene tree model and view displaying all elements in t
 | `F-DSN-HIERARCHY-001-C-007` | Player node in tree view provides child items for initial placement and optional individual Perspective Scaling. | `DEFINED` | `false` | `904dd` |
 | `F-DSN-HIERARCHY-001-C-008` | Tree node labels display clean identifiers and category names without file paths, start coordinates, vertex counts, obstacle dimensions, or redundant item count badges. | `DEFINED` | `false` | `8ecdb` |
 | `F-DSN-HIERARCHY-001-C-009` | Drawing and entrance tree nodes display bare identifiers without redundant Drawing: or Entrance: title prefixes. | `DEFINED` | `false` | `dcb67` |
+| `F-DSN-HIERARCHY-001-C-010` | Tree view context menu on scenery hotspots category node provides an action to create a new hotspot entity in the active scene. | `DEFINED` | `false` | `bf730` |
+| `F-DSN-HIERARCHY-001-C-011` | Context menu creation action dispatches a command that registers the new hotspot and immediately selects it in the hierarchy tree. | `DEFINED` | `false` | `f1088` |
 
 
 ### F-DSN-HIERARCHY-002: Granular Model Updates and Document Synchronization

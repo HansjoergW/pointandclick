@@ -75,10 +75,10 @@ Provides a structured top menu bar (File, Edit, View, Run, Help) coordinating ac
 ### F-DSN-SHELL-003: Main Toolbar and Quick Actions
 - **Status:** IMPLEMENTED
 - **Tested:** true
-- **Hash:** `e65ab`
+- **Hash:** `5e5c5`
 - **References:** [Ref: Shell Architecture](#ref-shell-architecture)
 
-Main application toolbar provides quick-access buttons for project opening, scene selection via dropdown combobox, saving, and canvas zoom controls.
+Main application toolbar provides quick-access buttons for project opening, scene selection via dropdown combobox, saving, and canvas zoom controls without geometry editing actions.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
@@ -87,6 +87,7 @@ Main application toolbar provides quick-access buttons for project opening, scen
 | `F-DSN-SHELL-003-C-002` | Selecting a scene from the toolbar combobox loads that scene immediately into the workspace. | `IMPLEMENTED` | `true` | `464b7` |
 | `F-DSN-SHELL-003-C-003` | Toolbar and View menu provide mutually independent toggle actions for GamePane, GuidePane, and EditorPane visibility. | `DEFINED` | `false` | `b1236` |
 | `F-DSN-SHELL-003-C-004` | Pane toggle actions bind accelerator shortcuts Ctrl+1 for Game Pane, Ctrl+2 (or G) for Guide Pane, and Ctrl+3 for Edit Pane in MainWindow. | `DEFINED` | `false` | `06884` |
+| `F-DSN-SHELL-003-C-005` | Geometry editing actions such as Add Vertex and Create Hotspot are omitted from the main toolbar. | `DEFINED` | `false` | `5f25a` |
 
 ---
 

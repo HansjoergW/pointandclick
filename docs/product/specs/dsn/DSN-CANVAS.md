@@ -202,6 +202,106 @@ Renders neutral, non-interactive reference wireframes and motion trajectories fo
 | `F-DSN-CANVAS-009-C-013` | Scene geometry elements (walkboxes, hotspots, entrances) are projected as CanvasElement instances in CanvasSceneModel and delegate rendering to draw_guide_pane. | `DEFINED` | `false` | `1fbc9` |
 | `F-DSN-CANVAS-009-C-014` | Disabling GuidePane does not affect or hide the interactive edit handles of the currently selected entity on EditorPane. | `DEFINED` | `false` | `15756` |
 
+### F-DSN-CANVAS-010: Selection-Exclusive Geometry Direct Manipulation (EditorPane)
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `aa00c`
+- **References:** [Ref: Canvas Architecture](#ref-canvas-architecture), [Ref: Walkbox Manipulation](#ref-walkbox-manipulation), [Ref: Hotspot Manipulation](#ref-hotspot-manipulation)
+
+Interactive direct manipulation handles, vertex multi-selection, dragging, and keyboard nudging on EditorPane (Z=3) for selected scene geometry entities (walkboxes, hotspots) with atomic undo/redo dispatch.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-CANVAS-010-C-001` | When a walkbox or hotspot entity is selected in the hierarchy tree, EditorPane renders its polygon outline with high-contrast, visually prominent vertex handles. | `DEFINED` | `false` | `700de` |
+| `F-DSN-CANVAS-010-C-002` | A single vertex handle on the selected entity can be selected via mouse click, highlighting the handle. | `DEFINED` | `false` | `34e18` |
+| `F-DSN-CANVAS-010-C-003` | Multiple vertex handles can be selected additively by clicking with the Shift modifier key pressed. | `DEFINED` | `false` | `a4674` |
+| `F-DSN-CANVAS-010-C-004` | Dragging one or more selected vertex handles moves all selected vertices synchronously in scene space by the mouse drag delta. | `DEFINED` | `false` | `6e522` |
+| `F-DSN-CANVAS-010-C-005` | Dropping the dragged vertices commits the final coordinates to the model, synchronizes the inspector and other active panes, and pushes a single atomic QUndoCommand with previous and new coordinates. | `DEFINED` | `false` | `c053c` |
+| `F-DSN-CANVAS-010-C-006` | Selected vertex handles can be nudged using keyboard arrow keys by exactly 1 pixel in scene resolution per keystroke. | `DEFINED` | `false` | `cfa87` |
+| `F-DSN-CANVAS-010-C-007` | Holding Shift while pressing arrow keys nudges selected vertex handles by 5 pixels in scene resolution per keystroke. | `DEFINED` | `false` | `6fd60` |
+| `F-DSN-CANVAS-010-C-008` | Each keyboard arrow nudge pushes an atomic QUndoCommand and immediately updates EditorPane, GuidePane, GamePane, and the Inspector. | `DEFINED` | `false` | `309e6` |
+| `F-DSN-CANVAS-010-C-009` | Adding and deleting polygon vertices is managed exclusively through the Inspector coordinate list widget, updating all canvas panes immediately upon change. | `DEFINED` | `false` | `bf610` |
+| `F-DSN-CANVAS-010-C-010` | Any vertex modification in the Inspector immediately synchronizes vertex handles on EditorPane and reference outlines on GuidePane without requiring tree reselection. | `DEFINED` | `false` | `5e3bb` |
+
+### F-DSN-CANVAS-011: Drawable Anchor and Patrol Trajectory Direct Manipulation (EditorPane)
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `f720d`
+- **References:** [Ref: Canvas Architecture](#ref-canvas-architecture), [Ref: Scenery Drawables Architecture](#ref-scenery-drawables-architecture), [Ref: Gizmo Registry Architecture](#ref-gizmo-registry-architecture)
+
+Interactive direct manipulation on EditorPane (Z=3) for stationary drawables via anchor point crosshairs and moving drawables via patrol waypoint handles, with scaling delegated strictly to the Inspector.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-CANVAS-011-C-001` | Direct canvas scaling handles are omitted, and entity scaling is managed exclusively through Inspector property controls. | `DEFINED` | `false` | `87b3d` |
+| `F-DSN-CANVAS-011-C-002` | When a stationary drawable is selected in the hierarchy tree, EditorPane renders solely its ground anchor crosshair as an interactive manipulation handle. | `DEFINED` | `false` | `fb3ce` |
+| `F-DSN-CANVAS-011-C-003` | Dragging the ground anchor crosshair moves the stationary drawable position, pushing an atomic QUndoCommand on mouse release and updating Inspector coordinates immediately. | `DEFINED` | `false` | `8126b` |
+| `F-DSN-CANVAS-011-C-004` | Selected stationary drawable anchor points can be nudged with keyboard arrow keys by 1 pixel, or 5 pixels with Shift held, dispatching atomic undo commands. | `DEFINED` | `false` | `6a959` |
+| `F-DSN-CANVAS-011-C-005` | When a drawable with patrol movement is selected in the hierarchy tree, EditorPane renders its trajectory path and interactive waypoint handles. | `DEFINED` | `false` | `81f56` |
+| `F-DSN-CANVAS-011-C-006` | A single patrol waypoint handle can be selected via mouse click, and multiple waypoints can be selected additively by clicking with Shift held. | `DEFINED` | `false` | `95589` |
+| `F-DSN-CANVAS-011-C-007` | Dragging one or more selected patrol waypoints translates all selected waypoints synchronously by the mouse drag delta, pushing an atomic QUndoCommand on release. | `DEFINED` | `false` | `a2ee9` |
+| `F-DSN-CANVAS-011-C-008` | Selected patrol waypoints can be nudged using keyboard arrow keys by 1 pixel, or 5 pixels with Shift held, immediately updating coordinates and active panes. | `DEFINED` | `false` | `e660f` |
+| `F-DSN-CANVAS-011-C-009` | Adding and removing patrol waypoints is managed exclusively through the Inspector waypoint coordinate list, synchronizing canvas handles immediately. | `DEFINED` | `false` | `e66fd` |
+| `F-DSN-CANVAS-011-C-010` | Modifications to waypoint coordinates in the Inspector immediately update waypoint handles on EditorPane and trajectory reference lines on GuidePane. | `DEFINED` | `false` | `d10af` |
+
+### F-DSN-CANVAS-012: Ellipse Trajectory Direct Manipulation (EditorPane)
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `66ccc`
+- **References:** [Ref: Canvas Architecture](#ref-canvas-architecture), [Ref: Gizmo Registry Architecture](#ref-gizmo-registry-architecture)
+
+Interactive direct manipulation on EditorPane (Z=3) for ellipse movement trajectories via ground anchor, vertical altitude flight center, and axis-constrained radius handles.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-CANVAS-012-C-001` | When a drawable with ellipse movement is selected in hierarchy tree, EditorPane renders ground anchor, connecting altitude stem, orbital ring, and active manipulation handles. | `DEFINED` | `false` | `a5db2` |
+| `F-DSN-CANVAS-012-C-002` | Ground anchor handle can be selected and translated horizontally and vertically via drag or arrow keys, translating the entire flight trajectory synchronously. | `DEFINED` | `false` | `bcd18` |
+| `F-DSN-CANVAS-012-C-003` | Vertical altitude handle is rendered above ground anchor only when entity defines a non-zero y-offset altitude. | `DEFINED` | `false` | `3815a` |
+| `F-DSN-CANVAS-012-C-004` | Vertical altitude handle manipulation is strictly constrained to vertical axis, adjusting flight altitude without modifying ground anchor position. | `DEFINED` | `false` | `5bff3` |
+| `F-DSN-CANVAS-012-C-005` | Horizontal radius handle is positioned at right apex of orbital ellipse, constrained to horizontal dragging and nudging adjusting radius_x. | `DEFINED` | `false` | `2b07d` |
+| `F-DSN-CANVAS-012-C-006` | Vertical radius handle is positioned at bottom apex of orbital ellipse, constrained to vertical dragging and nudging adjusting radius_y. | `DEFINED` | `false` | `8c44f` |
+| `F-DSN-CANVAS-012-C-007` | Manipulating any ellipse handle pushes an atomic QUndoCommand upon mouse release or keyboard nudge. | `DEFINED` | `false` | `ec604` |
+| `F-DSN-CANVAS-012-C-008` | Modifications to ellipse parameters in Inspector immediately update handles and trajectory lines on EditorPane and GuidePane. | `DEFINED` | `false` | `b32bb` |
+
+### F-DSN-CANVAS-013: Hotspot Walk-To Pin Direct Manipulation (EditorPane)
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `1b2e3`
+- **References:** [Ref: Canvas Architecture](#ref-canvas-architecture), [Ref: Hotspot Manipulation](#ref-hotspot-manipulation)
+
+Interactive direct manipulation on EditorPane (Z=3) for hotspot walk-to target pins, supporting unified multi-selection with polygon vertices and atomic undo dispatch.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-CANVAS-013-C-001` | When a hotspot entity defining a walk-to coordinate is selected, EditorPane renders the walk-to target pin in a distinct color and shape from polygon vertices, connected by a dashed guide line. | `DEFINED` | `false` | `3e65a` |
+| `F-DSN-CANVAS-013-C-002` | A single mouse click selects the walk-to pin exclusively, highlighting the pin. | `DEFINED` | `false` | `3ab9f` |
+| `F-DSN-CANVAS-013-C-003` | Holding Shift while clicking allows unified additive multi-selection of the walk-to pin together with one or more hotspot polygon vertices. | `DEFINED` | `false` | `6812c` |
+| `F-DSN-CANVAS-013-C-004` | Dragging selected handles translates the walk-to pin and any simultaneously selected polygon vertices synchronously in scene space by the mouse drag delta. | `DEFINED` | `false` | `19b23` |
+| `F-DSN-CANVAS-013-C-005` | Dropping the dragged handles commits new coordinates to the model, updating Inspector walk-to fields and pushing a single atomic QUndoCommand. | `DEFINED` | `false` | `81518` |
+| `F-DSN-CANVAS-013-C-006` | Selected walk-to pins can be nudged using keyboard arrow keys by 1 pixel, or 5 pixels with Shift held, dispatching atomic undo commands. | `DEFINED` | `false` | `31478` |
+| `F-DSN-CANVAS-013-C-007` | Modifications to walk-to coordinates in the Inspector immediately update the walk-to pin handle position on EditorPane and guide marker on GuidePane. | `DEFINED` | `false` | `485e2` |
+
+### F-DSN-CANVAS-014: Player Spawn and Scene Entrance Direct Manipulation (EditorPane)
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `a29de`
+- **References:** [Ref: Canvas Architecture](#ref-canvas-architecture)
+
+Interactive direct manipulation on EditorPane (Z=3) for player spawn anchor and scene entrance target pins with dedicated individual entrance inspector form.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-CANVAS-014-C-001` | When Player node is selected in hierarchy tree, EditorPane renders solely the player spawn ground anchor crosshair as an interactive manipulation handle. | `DEFINED` | `false` | `43077` |
+| `F-DSN-CANVAS-014-C-002` | Dragging the player spawn anchor or nudging via arrow keys repositions player start coordinates, dispatching atomic QUndoCommand and synchronizing Inspector. | `DEFINED` | `false` | `6e88b` |
+| `F-DSN-CANVAS-014-C-003` | When an individual entrance node is selected in hierarchy tree, Inspector displays a dedicated form editing entrance name, x coordinate, y coordinate, and facing direction. | `DEFINED` | `false` | `f7f13` |
+| `F-DSN-CANVAS-014-C-004` | When an individual entrance node is selected in hierarchy tree, EditorPane renders its target pin marker as an interactive manipulation handle. | `DEFINED` | `false` | `0be04` |
+| `F-DSN-CANVAS-014-C-005` | Dragging an individual entrance pin or nudging via arrow keys repositions entrance coordinates, dispatching atomic QUndoCommand and updating Inspector and GuidePane immediately. | `DEFINED` | `false` | `504dc` |
+
 ---
 
 ## References
