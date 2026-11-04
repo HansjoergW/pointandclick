@@ -170,16 +170,17 @@ Provides dedicated inspector forms for scene environment background, foreground,
 ### F-DSN-INSPECTOR-009: Player Start, Scaling, and Scene Entrances Inspectors
 - **Status:** IMPLEMENTED
 - **Tested:** true
-- **Hash:** `33e14`
+- **Hash:** `47946`
 - **References:** [Ref: Inspector Architecture](#ref-inspector-architecture)
 
-Provides dedicated property forms for player start configuration and numeric perspective scaling parameters.
+Provides dedicated property forms for player start configuration, individual scene entrance configuration, and numeric perspective scaling parameters.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-INSPECTOR-009-C-001` | Player inspector allows numeric editing of start position coordinates and optional scene-level perspective scaling planes. | `IMPLEMENTED` | `true` | `c1022` |
 | `F-DSN-INSPECTOR-009-C-002` | Entrances inspector embeds a table widget to view, add, modify, and delete scene entrance positions and directions with atomic undo. | `IMPLEMENTED` | `true` | `bdafb` |
+| `F-DSN-INSPECTOR-009-C-003` | Selecting an individual entrance child node mounts an individual entrance inspector form to edit entrance identifier, x coordinate, y coordinate, and facing direction with atomic undo. | `DEFINED` | `false` | `9f8e4` |
 
 ### F-DSN-INSPECTOR-010: Extensible Component Section Registry and Metadata Pipeline
 - **Status:** IMPLEMENTED
