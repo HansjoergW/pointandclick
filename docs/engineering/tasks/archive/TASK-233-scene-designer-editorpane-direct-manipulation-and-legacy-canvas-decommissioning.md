@@ -2,7 +2,7 @@
 id: TASK-233
 title: scene-designer-editorpane-direct-manipulation-and-legacy-canvas-decommissioning
 type: task
-status: in_progress
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-233: Implement selection-exclusive EditorPane direct manipulation (polygons, walkboxes, hotspots, walk-to pins, drawables, patrol waypoints, ellipse trajectories, player & entrances), update toolbar/tree context menus, decommission legacy canvas package, and run full QA."
 tags: [task, feature_implementation, designer, canvaspane, editor_pane, direct_manipulation, gizmos, deprecation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, canvaspane, editor_pane, direct_m
 # TASK-233: Scene Designer EditorPane Direct Manipulation & Legacy Canvas Decommissioning
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specifications:
@@ -161,6 +161,8 @@ Complete Phase 4 and Phase 5 of the Autonomous 3-Pane Canvas Migration. Implemen
 
 ## III. QA (Quality Gate & Verification)
 
+- [x] `poetry run python run_qa.py` (Full QA Gate passed with 100%)
+
 ### Preflight Static Checks
 - **Ruff Format Check (Framework):** PASS
 - **Ruff Lint Check (Framework):** PASS
@@ -186,7 +188,9 @@ Complete Phase 4 and Phase 5 of the Autonomous 3-Pane Canvas Migration. Implemen
 
 ## IV. Retrospective & Lessons Learned
 
-*(To be populated during post-implementation retrospective)*
+### Section IV.4 (Actionable Lessons Learned for Repository)
+- **Module Size Decomposition Upfront:** Complex direct manipulation gizmos and perspective projection math can quickly inflate canvas element classes; proactively splitting gizmos into dedicated submodules (`ellipse_movement_gizmo.py`, `perspective_scaling.py`) early prevents hitting the 400 LOC ceiling during final QA.
+- **Specification Marker Traceability across Refactorings:** When decommissioning deprecated packages (like the legacy `pacdesigner.canvas`), any spec feature and constraint test markers placed on legacy unit tests must immediately be re-anchored to the corresponding successor tests to maintain compliance traceability without friction.
 
 ---
 
