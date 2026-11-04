@@ -37,6 +37,9 @@ class StubMovementGizmo:
     def on_mouse_release(self, *, event: object) -> bool:
         return False
 
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        return False
+
 
 @pytest.fixture
 def sample_sprite_file(tmp_path: Path) -> Path:

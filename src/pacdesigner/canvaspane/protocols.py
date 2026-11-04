@@ -74,6 +74,10 @@ class MovementGizmo(Protocol):
         """Handles mouse release on movement gizmo handles. Returns True if consumed."""
         ...
 
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        """Nudges movement gizmo handles or trajectory. Returns True if consumed."""
+        ...
+
 
 @runtime_checkable
 class BoundedElement(Protocol):
