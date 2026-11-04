@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-03T17:02:25.809919+00:00",
+  "generated_at": "2026-11-04T16:51:26.046859+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -782,7 +782,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:123d975703e40d49a08aaba8c7ea742ab77ac3ed544fa53d56a1eef5859d16f5",
+      "hash": "sha256:aac33b0e06b51343170f456203f86526ec1e1a31571cc8c73d381b098a7e543d",
       "compliance_rules": [],
       "test_cases": [
         "test_main_window_initialization",
@@ -1335,10 +1335,11 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_scene_tree_view.py": {
       "summary": "Unit tests for SceneTreeView component and context actions.",
       "category": "unit",
-      "hash": "sha256:d013b0b1eb662970e4ce3a6bfa76c362b87c8f8f234bc290f6d7e35ce2906736",
+      "hash": "sha256:3b0f84fe052e6e24ce2a1ff20dcdb2539ec87cb890f578100eee4ec509454834",
       "compliance_rules": [],
       "test_cases": [
         "test_scene_tree_view_context_menu_actions",
+        "test_scene_tree_view_create_hotspot_action",
         "test_scene_tree_view_delete_action",
         "test_scene_tree_view_prompt_add_drawing",
         "test_scene_tree_view_selection_and_empty_click"

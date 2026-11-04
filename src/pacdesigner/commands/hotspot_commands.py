@@ -101,15 +101,19 @@ class AddHotspotCommand(BaseCommand):
         """Add hotspot to scene and notify."""
         if self._hotspot not in self._context.scene.hotspots:
             self._context.scene.hotspots.append(self._hotspot)
+        self._context._set_dirty(is_dirty=True)
         self._context.hotspot_changed.emit(self._hotspot.id)
+        self._context.scene_loaded.emit()
 
     @override
     def undo(self) -> None:
         """Remove hotspot from scene and notify."""
         self._context.scene.hotspots = [hs for hs in self._context.scene.hotspots if hs.id != self._hotspot.id]
-        if self._context.selected_item_id == self._hotspot.id:
+        if self._context.selected_item_id in (self._hotspot.id, f"hotspot:{self._hotspot.id}"):
             self._context.set_selection(item_id=None)
+        self._context._set_dirty(is_dirty=True)
         self._context.hotspot_changed.emit(self._hotspot.id)
+        self._context.scene_loaded.emit()
 
 
 class RemoveHotspotCommand(BaseCommand):
@@ -140,9 +144,11 @@ class RemoveHotspotCommand(BaseCommand):
         if not self._saved_hotspot:
             return
         self._context.scene.hotspots = [hs for hs in self._context.scene.hotspots if hs.id != self._hotspot_id]
-        if self._context.selected_item_id == self._hotspot_id:
+        if self._context.selected_item_id in (self._hotspot_id, f"hotspot:{self._hotspot_id}"):
             self._context.set_selection(item_id=None)
+        self._context._set_dirty(is_dirty=True)
         self._context.hotspot_changed.emit(self._hotspot_id)
+        self._context.scene_loaded.emit()
 
     @override
     def undo(self) -> None:
@@ -151,4 +157,6 @@ class RemoveHotspotCommand(BaseCommand):
             return
         if not any(hs.id == self._saved_hotspot.id for hs in self._context.scene.hotspots):
             self._context.scene.hotspots.append(self._saved_hotspot)
+        self._context._set_dirty(is_dirty=True)
         self._context.hotspot_changed.emit(self._saved_hotspot.id)
+        self._context.scene_loaded.emit()

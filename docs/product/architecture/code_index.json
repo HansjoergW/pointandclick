@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-03T17:02:19.594578+00:00",
+  "generated_at": "2026-11-04T16:52:25.187794+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1535,7 +1535,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:dade3d4a86045f084a6961803359a540533d635aabc6b45c90f51fb0958b7477",
+      "hash": "sha256:b3bc61bb05da4f6e2c0ff52ac107088e793bd9baf1fa7a68be1534b5aa3a41f1",
       "symbols": [
         "MainWindow"
       ]
@@ -2110,7 +2110,7 @@
     "src/pacdesigner/commands/hotspot_commands.py": {
       "summary": "Reversible commands for hotspot entity creation, deletion, and property updates.",
       "layer": "designer.commands",
-      "hash": "sha256:0fdee599e9656c40a076ed098bbbe3888e20568e46c084eb2d0e382051c9928f",
+      "hash": "sha256:99d024c214ab38b16ebb1a16720a34f7a15a0c0520dfbbfa2e6c26aeea49149f",
       "symbols": [
         "AddHotspotCommand",
         "RemoveHotspotCommand",
@@ -2179,7 +2179,7 @@
     "src/pacdesigner/hierarchy/scene_tree_view.py": {
       "summary": "Tree view displaying scene component hierarchy with dual-column visibility toggles and selection sync.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:33ea76d9ccda5308b93b25a45b69b793ba14098e2a58764e42f34af1b61d36ca",
+      "hash": "sha256:cc3032a7cc58099120774616fe17c1a590d3dea976cb4ac9c8683961859e2431",
       "symbols": [
         "SceneTreeView"
       ]

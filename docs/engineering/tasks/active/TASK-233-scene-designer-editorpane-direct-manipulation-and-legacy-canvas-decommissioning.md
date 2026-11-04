@@ -2,7 +2,7 @@
 id: TASK-233
 title: scene-designer-editorpane-direct-manipulation-and-legacy-canvas-decommissioning
 type: task
-status: under_review
+status: in_progress
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-233: Implement selection-exclusive EditorPane direct manipulation (polygons, walkboxes, hotspots, walk-to pins, drawables, patrol waypoints, ellipse trajectories, player & entrances), update toolbar/tree context menus, decommission legacy canvas package, and run full QA."
 tags: [task, feature_implementation, designer, canvaspane, editor_pane, direct_manipulation, gizmos, deprecation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, canvaspane, editor_pane, direct_m
 # TASK-233: Scene Designer EditorPane Direct Manipulation & Legacy Canvas Decommissioning
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** IN_PROGRESS
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specifications:
@@ -25,7 +25,7 @@ tags: [task, feature_implementation, designer, canvaspane, editor_pane, direct_m
   - Active Guidelines: `docs/engineering/guidelines/`
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `51d59c53-1bef-4a05-8507-5e78e7f5491b`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `8a3c3469-060f-4866-9c25-38faa98825f8`
   - **Retrospective Conversation ID:** `None`
   - **Execution Logs Archive:**
     - Preparation Logs: [TASK-233-preparation-logs.zip](./TASK-233-preparation-logs.zip) (Optional)
@@ -53,7 +53,7 @@ tags: [task, feature_implementation, designer, canvaspane, editor_pane, direct_m
 Complete Phase 4 and Phase 5 of the Autonomous 3-Pane Canvas Migration. Implement selection-exclusive direct manipulation on `EditorPane` (Z=3) for all interactive scene entities (walkboxes, hotspots, walk-to pins, drawables, waypoints, ellipse trajectories, player spawn, and entrances) with synchronous multi-selection, drag-and-drop, arrow key nudging, and atomic `QUndoCommand` dispatch. Remove redundant toolbar editing tools in favor of tree context actions, decommission the deprecated `src/pacdesigner/canvas/` package and its legacy tests, and run full project QA.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (Toolbar & Tree Cleanup):** "Add Vertex" and "Create Hotspot" buttons are removed from the main application toolbar (`F-DSN-SHELL-003-C-005`). A context menu action on the "Scenery Hotspots" hierarchy node creates a new hotspot with default rectangular 4-vertex geometry centered in the viewport, default walk-to coordinate, and selects it (`F-DSN-HIERARCHY-001-C-010` to `C-012`).
+- [x] **AC-1 (Toolbar & Tree Cleanup):** "Add Vertex" and "Create Hotspot" buttons are removed from the main application toolbar (`F-DSN-SHELL-003-C-005`). A context menu action on the "Scenery Hotspots" hierarchy node creates a new hotspot with default rectangular 4-vertex geometry centered in the viewport, default walk-to coordinate, and selects it (`F-DSN-HIERARCHY-001-C-010` to `C-012`).
 - [ ] **AC-2 (Walkbox & Hotspot Polygon Editing):** Selecting a walkbox or hotspot renders high-contrast vertex handles on `EditorPane` (`F-DSN-CANVAS-010-C-001`). Vertices can be selected, multi-selected via `Shift+Click`, dragged synchronously, and nudged with Arrow keys (1 px) or `Shift+Arrow` (5 px) with atomic `QUndoCommand` dispatch on drop/nudge. Direct manipulation is strictly handle-driven (clicking/dragging polygon interior does not translate shape). Clicking empty canvas space deselects active handles while preserving tree entity selection. Point addition/deletion is managed via the Inspector and synchronizes canvas handles immediately (`F-DSN-CANVAS-010-C-002` through `C-012`).
 - [ ] **AC-3 (Drawables & Patrol Waypoint Editing):** Scaling is strictly managed via Inspector (`F-DSN-CANVAS-011-C-001`). Stationary drawables render solely their ground anchor crosshair for dragging/nudging (`F-DSN-CANVAS-011-C-002` to `C-004`). Patrol movement renders trajectory lines and interactive waypoints with `Shift+Click` multi-selection, drag, arrow nudging, and atomic undo (`F-DSN-CANVAS-011-C-005` to `C-010`).
 - [ ] **AC-4 (Ellipse Trajectory Editing):** Ellipse movement renders ground anchor (translates entire trajectory), vertical altitude handle (only when `y_offset != 0`, constrained to 1D vertical axis), and $R_x$ (right apex, 1D horizontal) and $R_y$ (bottom apex, 1D vertical) radius handles with non-negative minimum clamping and atomic undo (`F-DSN-CANVAS-012-C-001` through `C-009`).
@@ -123,7 +123,12 @@ Complete Phase 4 and Phase 5 of the Autonomous 3-Pane Canvas Migration. Implemen
 ## II. HOW (Implementation Log)
 
 ### Work Package Execution Log
-*(To be populated during task execution)*
+- **WP1: Shell Toolbar Cleanup & Hotspot Tree Context Action**
+  - Removed "Add Vertex" and "Create Hotspot" buttons from `MainWindow._setup_toolbar` (`F-DSN-SHELL-003-C-005`).
+  - Added context menu action on `scenery_hotspots` tree category to generate a centered default 4-vertex hotspot with walk-to pin and atomic selection via `AddHotspotCommand` (`F-DSN-HIERARCHY-001-C-010` to `C-012`).
+  - Added context menu action to delete individual scenery hotspots via `RemoveHotspotCommand`.
+  - Updated `AddHotspotCommand` and `RemoveHotspotCommand` to clear selection and emit `scene_loaded` to update tree view and inspectors synchronously.
+  - Implemented unit tests in `test_main_window.py` and `test_scene_tree_view.py` with full coverage and pass. Fast preflight check passed.
 
 ---
 

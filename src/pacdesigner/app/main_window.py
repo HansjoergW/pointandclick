@@ -237,8 +237,6 @@ class MainWindow(QMainWindow):
 
         # Canvas tools in toolbar
         toolbar.addAction(self._select_tool_action)
-        toolbar.addAction(self._add_vertex_tool_action)
-        toolbar.addAction(self._create_hotspot_tool_action)
 
     def _set_active_tool(self, *, tool_id: str) -> None:
         """Switch active canvas tool (stub until EditorPane integration in Phase 4)."""
