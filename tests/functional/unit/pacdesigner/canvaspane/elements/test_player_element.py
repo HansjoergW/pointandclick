@@ -1,14 +1,17 @@
 """Tests for PlayerCharacterElement."""
 
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
-from PySide6.QtCore import QPointF
+from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter
 
 from pacdesigner.canvaspane.drawing.static_drawing import StaticDrawing
 from pacdesigner.canvaspane.elements.player_element import PlayerCharacterElement
+from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.protocols import CanvasElement
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.drawings import PerspectiveScalingModel
 
 
@@ -152,3 +155,27 @@ def test_player_character_element_layout_delegation(
     assert call["scale"] == 1.2
     assert call["ground_offset"] == -10.0
     assert call["render_y_offset"] == 8.0
+
+
+def test_player_element_manipulation() -> None:
+    """Exercise player spawn anchor drag and nudging."""
+    ctx = MagicMock()
+    ctx.scene.height = 600.0
+    mock_drawing = MagicMock()
+    mock_drawing.get_bounding_rect.return_value = None
+    elem = PlayerCharacterElement(
+        element_id="player",
+        drawing=mock_drawing,
+        spawn_point=QPointF(100.0, 500.0),
+        scene_height=600.0,
+        context=ctx,
+    )
+
+    # Anchor selected
+    press_evt = CanvasMouseEvent(scene_pos=Point(x=100.0, y=500.0), button=Qt.MouseButton.LeftButton)
+    assert elem.on_edit_mouse_press(event=press_evt) is True
+    assert elem.nudge(dx=3.0, dy=-3.0) is True
+
+    move_evt = CanvasMouseEvent(scene_pos=Point(x=105.0, y=495.0), button=Qt.MouseButton.LeftButton)
+    elem.on_edit_mouse_move(event=move_evt)
+    elem.on_edit_mouse_release(event=move_evt)

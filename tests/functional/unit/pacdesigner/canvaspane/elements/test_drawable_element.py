@@ -1,9 +1,10 @@
 """Tests for DrawableElement."""
 
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
-from PySide6.QtCore import QPointF
+from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter
 
 from pacdesigner.canvaspane.drawing.static_drawing import StaticDrawing
@@ -11,7 +12,9 @@ from pacdesigner.canvaspane.elements.drawable_element import (
     DrawableElement,
     calculate_perspective_scale,
 )
+from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.protocols import CanvasElement
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.drawings import PerspectiveScalingModel
 
 
@@ -250,3 +253,27 @@ def test_drawable_element_guide_pane_canonical_obstacle_polygon(qapp: object, sa
         elem.draw_guide_pane(painter=painter)
     finally:
         painter.end()
+
+
+@pytest.mark.feature("F-DSN-CANVAS-005")
+@pytest.mark.constraint("F-DSN-CANVAS-005-C-001")
+def test_drawable_element_manipulation() -> None:
+    """Exercise stationary ground anchor dragging and nudging."""
+    ctx = MagicMock()
+    mock_drawing = MagicMock()
+    elem = DrawableElement(
+        element_id="tree_1",
+        drawing=mock_drawing,
+        pivot=QPointF(200.0, 400.0),
+        scene_height=600.0,
+        context=ctx,
+    )
+
+    # Select anchor
+    press_anchor = CanvasMouseEvent(scene_pos=Point(x=200.0, y=400.0), button=Qt.MouseButton.LeftButton)
+    assert elem.on_edit_mouse_press(event=press_anchor) is True
+    assert elem.nudge(dx=4.0, dy=4.0) is True
+
+    move_anchor = CanvasMouseEvent(scene_pos=Point(x=205.0, y=405.0), button=Qt.MouseButton.LeftButton)
+    elem.on_edit_mouse_move(event=move_anchor)
+    elem.on_edit_mouse_release(event=move_anchor)

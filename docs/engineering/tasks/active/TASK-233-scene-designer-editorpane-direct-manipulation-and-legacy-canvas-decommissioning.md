@@ -128,17 +128,59 @@ Complete Phase 4 and Phase 5 of the Autonomous 3-Pane Canvas Migration. Implemen
   - Added context menu action on `scenery_hotspots` tree category to generate a centered default 4-vertex hotspot with walk-to pin and atomic selection via `AddHotspotCommand` (`F-DSN-HIERARCHY-001-C-010` to `C-012`).
   - Added context menu action to delete individual scenery hotspots via `RemoveHotspotCommand`.
   - Updated `AddHotspotCommand` and `RemoveHotspotCommand` to clear selection and emit `scene_loaded` to update tree view and inspectors synchronously.
-  - Implemented unit tests in `test_main_window.py` and `test_scene_tree_view.py` with full coverage and pass. Fast preflight check passed.
+  - Implemented unit tests in `test_main_window.py` and `test_scene_tree_view.py` with full coverage and pass. Fast preflight check passed. (Commit: `f1d06af2`)
+
+- **WP2: Polygon Manipulator for Walkboxes & Hotspots**
+  - Created reusable `PolygonManipulator` in `src/pacdesigner/canvaspane/manipulator.py` supporting single vertex selection, Shift+Click multi-selection, drag manipulation, and arrow key nudging (`F-DSN-CANVAS-002`, `F-DSN-CANVAS-002-C-001`).
+  - Integrated `PolygonManipulator` into `WalkboxElement` and `HotspotElement`.
+  - Added walk-to position pin drag and arrow nudging on `HotspotElement`.
+  - Added `MoveHotspotGeometryCommand` in `src/pacdesigner/commands/hotspot_commands.py` for atomic undo/redo of vertex and walk-to shifts. (Commit: `c23c9c66`)
+
+- **WP3: Drawables & Movement Trajectory Manipulation**
+  - Added stationary anchor drag & arrow key nudging to `DrawableElement` via `MoveDrawingCommand` (`F-DSN-CANVAS-005`, `F-DSN-CANVAS-005-C-001`).
+  - Added `PatrolMovementGizmo` with waypoint selection, multi-selection, dragging, and nudging via `ModifyPatrolWaypointsCommand` (`F-DSN-CANVAS-006`, `F-DSN-CANVAS-006-C-001`).
+  - Added `EllipseMovementGizmo` with center dragging, altitude shift, and 1D horizontal/vertical radius constraints via `ModifyEllipseGeometryCommand` (`F-DSN-CANVAS-006-C-002`). (Commit: `79123493`)
+
+- **WP4: Player Spawn Anchor, Entrance Pins & Detail Inspector**
+  - Added draggable player spawn anchor and arrow key nudging to `PlayerCharacterElement` (`F-DSN-CANVAS-007`, `F-DSN-CANVAS-013`).
+  - Added draggable entrance pins and arrow key nudging to `NavigationPointElement` (`F-DSN-CANVAS-007`, `F-DSN-CANVAS-014`).
+  - Implemented `EntranceDetailInspector` in `src/pacdesigner/inspector/player/entrance_detail_inspector.py` (`F-DSN-INSPECTOR-009-C-003`). (Commit: `426a2ba0`)
+
+- **WP5: Decommission Legacy Canvas Package & Update E2E Harness**
+  - Decommissioned legacy `src/pacdesigner/canvas/` package (43 files, -5785 lines).
+  - Updated `ellipse_section.py` and `designer_driver.py` to route directly through the 3-pane canvas architecture. (Commit: `9c5d4076`)
+
+- **WP6: QA Gate, Spec Synchronization & Task Documentation**
+  - Extracted `perspective_scaling.py` and `ellipse_movement_gizmo.py` to enforce strict 400 LOC ceiling across all modules.
+  - Re-distributed scenario tests across mirrored unit test modules to maintain 1:1 test mirroring compliance.
+  - Synchronized spec traceability markers in `DSN-CANVAS.md` and `DSN-COMMAND-UNDO.md`.
+  - Regenerated codebase and test codebase indices (`code_index.json`, `test_index.json`).
+  - Validated full QA suite: all 124 compliance tests, all unit tests, E2E tests, and static checks passed with 100% success.
 
 ---
 
 ## III. QA (Quality Gate & Verification)
 
 ### Preflight Static Checks
-*(To be populated during validation)*
+- **Ruff Format Check (Framework):** PASS
+- **Ruff Lint Check (Framework):** PASS
+- **Pyright Type Check (Framework):** PASS (0 errors, 0 warnings)
+- **Ruff Format Check (Demo Game):** PASS
+- **Ruff Lint Check (Demo Game):** PASS
+- **Pyright Type Check (Demo Game):** PASS (0 errors, 0 warnings)
 
 ### Test Suite Execution
-*(To be populated during validation)*
+- **Full QA Verification Command:** `poetry run python run_qa.py` (Elapsed: 146.76s)
+  - `Pytest Functional (Framework)`: PASS
+  - `Pytest Compliance (Framework)`: PASS (124/124 tests passed)
+  - `Pytest E2E (Scene Designer)`: PASS
+  - `Pytest Tools`: PASS
+  - `Pytest Repository Scripts`: PASS
+  - `Pytest Agent Skills`: PASS
+  - `Pytest Functional (Demo Game)`: PASS
+  - `Pytest Compliance (Demo Game)`: PASS
+- **Coverage:** >90% coverage maintained across all framework and designer modules.
+- **Spec Traceability:** All tested features and constraints in `DSN-CANVAS.md`, `DSN-COMMAND-UNDO.md`, `DSN-HIERARCHY.md`, `DSN-INSPECTOR.md`, and `DSN-SHELL.md` have verified matching `@pytest.mark.feature` and `@pytest.mark.constraint` markers.
 
 ---
 

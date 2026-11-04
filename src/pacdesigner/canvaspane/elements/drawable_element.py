@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPolygonF
 
+from pacdesigner.canvaspane.elements.perspective_scaling import calculate_perspective_scale
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.manipulator import _get_coord
 from pacdesigner.canvaspane.protocols import Drawing, MovementGizmo
@@ -14,34 +15,6 @@ from pacframework.rendering.layout import calculate_entity_sprite_rect, project_
 
 if TYPE_CHECKING:
     from pacdesigner.state.document_context import DocumentContext
-
-
-def calculate_perspective_scale(
-    *, ground_y: float, base_scale: float, perspective: PerspectiveScalingModel | None
-) -> float:
-    """Calculates effective scale factor with runtime framework parity.
-
-    Args:
-        ground_y: The entity's ground anchor Y coordinate.
-        base_scale: Base scaling multiplier.
-        perspective: Optional perspective scaling configuration.
-
-    Returns:
-        Effective scale multiplier.
-    """
-    if perspective is None:
-        return base_scale
-
-    if perspective.y_far == perspective.y_near:
-        return base_scale * perspective.scale_near
-
-    y_min = min(perspective.y_near, perspective.y_far)
-    y_max = max(perspective.y_near, perspective.y_far)
-    clamped_y = max(y_min, min(y_max, ground_y))
-
-    t = (clamped_y - perspective.y_near) / (perspective.y_far - perspective.y_near)
-    factor = perspective.scale_near + t * (perspective.scale_far - perspective.scale_near)
-    return base_scale * factor
 
 
 class DrawableElement:

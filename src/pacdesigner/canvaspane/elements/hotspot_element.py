@@ -265,8 +265,10 @@ class HotspotElement:
         # Hit test walk-to pin
         is_shift = bool(event.modifiers & Qt.KeyboardModifier.ShiftModifier)
         if self._walk_to is not None:
-            dx = self._walk_to.x() - event.scene_pos.x
-            dy = self._walk_to.y() - event.scene_pos.y
+            wx = float(self._walk_to.x()) if isinstance(self._walk_to, QPointF) else float(self._walk_to.x)
+            wy = float(self._walk_to.y()) if isinstance(self._walk_to, QPointF) else float(self._walk_to.y)
+            dx = wx - event.scene_pos.x
+            dy = wy - event.scene_pos.y
             if (dx * dx + dy * dy) <= 49.0:  # 7px radius
                 if is_shift:
                     self._walk_to_selected = not self._walk_to_selected

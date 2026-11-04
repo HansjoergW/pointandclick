@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-04T16:52:25.187794+00:00",
+  "generated_at": "2026-11-04T18:22:55.938581+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1556,223 +1556,6 @@
         "WorkspaceCoordinator"
       ]
     },
-    "src/pacdesigner/canvas/__init__.py": {
-      "summary": "Canvas and GraphicsItems for pacdesigner.",
-      "layer": "designer.canvas",
-      "hash": "sha256:e2cfd444cb4095c661eb716f7e626f4185a82a8d2096100874b922e91f66016a",
-      "symbols": []
-    },
-    "src/pacdesigner/canvas/canvas_command_dispatcher.py": {
-      "summary": "CanvasCommandDispatcher coordinating QUndoCommand construction for vertex and polygon manipulations.",
-      "layer": "designer.canvas",
-      "hash": "sha256:d67ea0ec26aaf3954ca6411ed88cdef31cc2ac05eb7a3636dcd172c32fa8a4d8",
-      "symbols": [
-        "CanvasCommandDispatcher",
-        "CoordinateConverter"
-      ]
-    },
-    "src/pacdesigner/canvas/items/__init__.py": {
-      "summary": "Canvas items for pacdesigner.",
-      "layer": "designer.canvas",
-      "hash": "sha256:83f2b5bce6cfb019da75293ad2f13fded5c318e155a910250b07d350cefe1878",
-      "symbols": []
-    },
-    "src/pacdesigner/canvas/items/drawable_item.py": {
-      "summary": "DrawableGraphicsItem for static and stationary drawings with gizmos and drag interaction.",
-      "layer": "designer.canvas",
-      "hash": "sha256:4fa43d4973aff675bee110c53d9b4fc67a6fccf4a5d60be249f36805c088ddc1",
-      "symbols": [
-        "DrawableGraphicsItem"
-      ]
-    },
-    "src/pacdesigner/canvas/items/gizmos/__init__.py": {
-      "summary": "Gizmos module for scene designer canvas items.",
-      "layer": "designer.canvas",
-      "hash": "sha256:74b6953e9840f0a8c89663100e48252fe1bf81411349115efa94aa40f34f2811",
-      "symbols": []
-    },
-    "src/pacdesigner/canvas/items/gizmos/ground_pivot_gizmo.py": {
-      "summary": "GroundPivotGizmo rendering anchor crosshair/marker and altitude guide on the ground plane.",
-      "layer": "designer.canvas",
-      "hash": "sha256:253557fc57087072765ae6397aa1ad17188f1c5f9ce3e17f83478c75d20f4504",
-      "symbols": [
-        "GroundPivotGizmo"
-      ]
-    },
-    "src/pacdesigner/canvas/items/gizmos/movement/__init__.py": {
-      "summary": "Movement trajectory gizmo subsystem for pacdesigner canvas.",
-      "layer": "designer.canvas",
-      "hash": "sha256:e2ab80451e6e9c99829d471bc0d51e5b2337929bc2b267dff13d0ee08da20fd3",
-      "symbols": [
-        "DefaultSpawnGizmo",
-        "EllipseGizmo",
-        "MovementGizmoProtocol",
-        "MovementGizmoRegistry",
-        "PatrolGizmo",
-        "default_movement_gizmo_registry"
-      ]
-    },
-    "src/pacdesigner/canvas/items/gizmos/movement/default_spawn_gizmo.py": {
-      "summary": "Default fallback spawn gizmo rendered for movement configs without custom editor guides.",
-      "layer": "designer.canvas",
-      "hash": "sha256:bd4aadc869705b01114844ee05edb43b32f3add05d6fc4594aa1020686a3348a",
-      "symbols": [
-        "DefaultSpawnGizmo"
-      ]
-    },
-    "src/pacdesigner/canvas/items/gizmos/movement/ellipse_gizmo.py": {
-      "summary": "Ellipse orbit and altitude trajectory gizmo for pacdesigner canvas.",
-      "layer": "designer.canvas",
-      "hash": "sha256:de80e82ea43c5b3d844488d66ff4e2bbd3c39a7e3ad93e853c591c189b6e92ea",
-      "symbols": [
-        "EllipseGeometryCommitCallback",
-        "EllipseGizmo",
-        "EllipseHandleItem"
-      ]
-    },
-    "src/pacdesigner/canvas/items/gizmos/movement/patrol_gizmo.py": {
-      "summary": "Patrol trajectory gizmo rendering interactive waypoints, paths, arrows, and loop/pingpong styling.",
-      "layer": "designer.canvas",
-      "hash": "sha256:d6f352e3ed37124660341012d3942c43b618c4b21d1103bde81b51ee8d68b3ac",
-      "symbols": [
-        "PatrolGizmo",
-        "WaypointCommitCallback",
-        "WaypointHandleItem"
-      ]
-    },
-    "src/pacdesigner/canvas/items/gizmos/movement/protocol.py": {
-      "summary": "Protocol defining the interface for canvas movement trajectory gizmos.",
-      "layer": "designer.canvas",
-      "hash": "sha256:a387bdfffd1fbf11d96b8bbc969bfc56d9734e1d86b34ca5b2500648f8146cbb",
-      "symbols": [
-        "MovementGizmoProtocol"
-      ]
-    },
-    "src/pacdesigner/canvas/items/gizmos/movement/registry.py": {
-      "summary": "Registry mapping movement configuration types to canvas gizmo factory classes.",
-      "layer": "designer.canvas",
-      "hash": "sha256:02cdd8978ef69d013a2dc0ce6d9eecb1f3d4a7c4ca8bbf1a86492115a74131ce",
-      "symbols": [
-        "MovementGizmoRegistry"
-      ]
-    },
-    "src/pacdesigner/canvas/items/gizmos/obstacle_gizmo.py": {
-      "summary": "ObstacleGizmo rendering hatched/colored collision footprint polygon.",
-      "layer": "designer.canvas",
-      "hash": "sha256:615201ffbdd3c55779d346f0aa2c5501aeed57c46dedaf743ea41fc9a9b25cd5",
-      "symbols": [
-        "ObstacleGizmo"
-      ]
-    },
-    "src/pacdesigner/canvas/items/hotspot_item.py": {
-      "summary": "HotspotGraphicsItem rendering polygon boundary, ID label, vertex handles, and drag manipulation.",
-      "layer": "designer.canvas",
-      "hash": "sha256:b9f23579dd91fed675993bedf5f6905d43740a0a03112c7ac1aa7cfca8e9a04a",
-      "symbols": [
-        "HotspotGraphicsItem"
-      ]
-    },
-    "src/pacdesigner/canvas/items/walkbox_item.py": {
-      "summary": "WalkboxGraphicsItem rendering polygon and draggable vertex handles.",
-      "layer": "designer.canvas",
-      "hash": "sha256:156cde59852e0e047f6a7c204e2e764405eb63631fa4ff28bf19859a217b5572",
-      "symbols": [
-        "VertexHandleItem",
-        "WalkboxGraphicsItem"
-      ]
-    },
-    "src/pacdesigner/canvas/layer_constants.py": {
-      "summary": "Z-order stacking layer constants for pacdesigner canvas viewport.",
-      "layer": "designer.canvas",
-      "hash": "sha256:c01aaf7abac4d1cf69bbafceea71ac39594a0aa61f9b2dc616d3976f8c3f467d",
-      "symbols": [
-        "CanvasLayerZ"
-      ]
-    },
-    "src/pacdesigner/canvas/scene_canvas_view.py": {
-      "summary": "SceneCanvasView providing smooth middle-drag panning and cursor-centered wheel zoom.",
-      "layer": "designer.canvas",
-      "hash": "sha256:af514dee255ce7ccb031a8ea8865357983340bcdd968dd69d043a6fea107295c",
-      "symbols": [
-        "SceneCanvasView"
-      ]
-    },
-    "src/pacdesigner/canvas/scene_drawing_manager.py": {
-      "summary": "SceneDrawingManager coordinating lifecycle, conversion, and updates for drawable graphics items.",
-      "layer": "designer.canvas",
-      "hash": "sha256:f2a7b6792446871954b532aaf9c30974f0f0f7e0f5d3b683e19e49ecaefcc1b6",
-      "symbols": [
-        "SceneDrawingManager"
-      ]
-    },
-    "src/pacdesigner/canvas/scene_graphics_scene.py": {
-      "summary": "SceneGraphicsScene managing walkbox and hotspot graphics items and delegating layers/commands.",
-      "layer": "designer.canvas",
-      "hash": "sha256:2ad0151bfbb74448394f214a89504de916d950da50fde2ab3a9851cf3e28810b",
-      "symbols": [
-        "SceneGraphicsScene"
-      ]
-    },
-    "src/pacdesigner/canvas/scene_layer_manager.py": {
-      "summary": "SceneLayerManager managing background and foreground pixmap items and visibility.",
-      "layer": "designer.canvas",
-      "hash": "sha256:239b6d6bd1342203172326c40e40b566f92995cd470161f1cb3fdf791b852029",
-      "symbols": [
-        "SceneLayerManager"
-      ]
-    },
-    "src/pacdesigner/canvas/tools/__init__.py": {
-      "summary": "Package initialization for pacdesigner canvas tools.",
-      "layer": "designer.canvas",
-      "hash": "sha256:22056cf05e9a4df8a5ed8b2faff5331b6e3cd688ac82d71e17684238d462aeeb",
-      "symbols": [
-        "AddVertexTool",
-        "CanvasTool",
-        "HotspotCreationTool",
-        "SelectTool",
-        "ToolManager"
-      ]
-    },
-    "src/pacdesigner/canvas/tools/base_tool.py": {
-      "summary": "Base interface and protocol for canvas interaction tools.",
-      "layer": "designer.canvas",
-      "hash": "sha256:f451855bd56c803828447c2440fc530d642969b8ef9148f726c3dd61e2c8b6b8",
-      "symbols": [
-        "CanvasTool"
-      ]
-    },
-    "src/pacdesigner/canvas/tools/hotspot_creation_tool.py": {
-      "summary": "HotspotCreationTool for drawing new hotspot polygons directly on the canvas.",
-      "layer": "designer.canvas",
-      "hash": "sha256:2c2be13380a6360d2e05103776d09e0bf1a9b8241f9b0a658f14739bfda82146",
-      "symbols": [
-        "HotspotCreationTool"
-      ]
-    },
-    "src/pacdesigner/canvas/tools/select_tool.py": {
-      "summary": "SelectTool providing standard selection, vertex dragging, and deletion.",
-      "layer": "designer.canvas",
-      "hash": "sha256:975a607039b4ab892a61f5c0fe807a4cbfc1470f590acc086a7da191065db1b3",
-      "symbols": [
-        "SelectTool"
-      ]
-    },
-    "src/pacdesigner/canvas/tools/tool_manager.py": {
-      "summary": "ToolManager coordinating active interaction modes for SceneCanvasView.",
-      "layer": "designer.canvas",
-      "hash": "sha256:aeeffbfc649e23d07817ad3c385730d0b92419e2d174b8b0e239271832a7a3dd",
-      "symbols": [
-        "ToolManager"
-      ]
-    },
-    "src/pacdesigner/canvas/tools/vertex_tool.py": {
-      "summary": "AddVertexTool allowing inserting vertices on walkbox and hotspot polygon edges.",
-      "layer": "designer.canvas",
-      "hash": "sha256:2e841afccefa9347e0e28d66dcd3068e749a06569049f2ea661914643daaaa6b",
-      "symbols": [
-        "AddVertexTool"
-      ]
-    },
     "src/pacdesigner/canvaspane/__init__.py": {
       "summary": "Scene Designer autonomous 3-pane canvas architecture package.",
       "layer": "designer.canvaspane",
@@ -1782,7 +1565,7 @@
     "src/pacdesigner/canvaspane/canvas_pane_widget.py": {
       "summary": "CanvasPaneWidget embedding CanvasPaneManager rendering and view navigation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:f3cbaaba6302cc78ac85809e035491a3b38875ac0f2a7b9ae727a0d090c37466",
+      "hash": "sha256:15b8aa7e218ed108a9c235a7e5183bcb24dc4abbfba7401aff2daf02d125a169",
       "symbols": [
         "CanvasPaneWidget"
       ]
@@ -1815,7 +1598,7 @@
     "src/pacdesigner/canvaspane/elements/__init__.py": {
       "summary": "Concrete canvas elements for the scene designer canvas.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:ce8788b9fabb9c115b1a11df238930ec709c82ef040f97dc31071eea33a700ad",
+      "hash": "sha256:2c6fa3d5e9a4533830beb8580967bd50917efad87261a418888afbbe54da9bd4",
       "symbols": [
         "BackgroundElement",
         "DrawableElement",
@@ -1830,7 +1613,7 @@
     "src/pacdesigner/canvaspane/elements/background_element.py": {
       "summary": "Background canvas element for scene presentation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:11485a7c82ca5561b0b866b69d63cf2f532e8a9863af9edb5768652072868598",
+      "hash": "sha256:03bd9db1413c56e08d95fa3ed43180d4b9298fbc72f8942bb72b38f8b2f1659d",
       "symbols": [
         "BackgroundElement"
       ]
@@ -1838,16 +1621,15 @@
     "src/pacdesigner/canvaspane/elements/drawable_element.py": {
       "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:a84f0285075066e97ad95820ab29e2ea16f9bf53b58aad2ea8017aab0f6f7c3d",
+      "hash": "sha256:9ce1abddcb3c0e7be2f2f5d13289662b6f04832cb0a46206003f316128a9f08a",
       "symbols": [
-        "DrawableElement",
-        "calculate_perspective_scale"
+        "DrawableElement"
       ]
     },
     "src/pacdesigner/canvaspane/elements/foreground_element.py": {
       "summary": "Foreground canvas element for scene presentation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:69d77c1ac4a2f06106bf6cf031d6d3a525ba08a1e4468f451ea2fd7bb49f2bd3",
+      "hash": "sha256:1d4913480cf0f28b173bed0edbfe30803ed9d7c6dc7884edade7a567a82a5bb1",
       "symbols": [
         "ForegroundElement"
       ]
@@ -1855,7 +1637,7 @@
     "src/pacdesigner/canvaspane/elements/hotspot_element.py": {
       "summary": "Hotspot canvas element rendering passive reference boundary polygons and walk-to target pins on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:56b599015dffee46686a33f008d34500c9b002c10b10f5712e80077ad50c15d4",
+      "hash": "sha256:eb803bd6a695c32c4f1706ee3dff69c60997417148fb4fb473985fd9af316009",
       "symbols": [
         "HotspotElement"
       ]
@@ -1863,15 +1645,23 @@
     "src/pacdesigner/canvaspane/elements/navigation_element.py": {
       "summary": "Navigation point canvas element rendering scene entrances and player spawn pins on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:d1d9cac1ac7b7c35472629d8ea06f293e0747b9c942479e0134696e2df3408f4",
+      "hash": "sha256:e706a0bdd3341ac45b43f70e0b7b94750c7ef6f92719fd59c0cf6794bcbb574f",
       "symbols": [
         "NavigationPointElement"
+      ]
+    },
+    "src/pacdesigner/canvaspane/elements/perspective_scaling.py": {
+      "summary": "Perspective scaling utility functions for canvas elements.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:e1f1edba9489884bad75b7075b549be5c0f22f491575c7a0931723c18d4e001b",
+      "symbols": [
+        "calculate_perspective_scale"
       ]
     },
     "src/pacdesigner/canvaspane/elements/player_element.py": {
       "summary": "Player character preview canvas element.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:81b2376103ba7c6fc170a8ca5ccd2fbcc8ed05b8997f428b85b0069d186d88e7",
+      "hash": "sha256:093d674e8c89d5e0e578e53165f77cc0202cb998108f10556a7e7b2ef34a26e7",
       "symbols": [
         "PlayerCharacterElement"
       ]
@@ -1879,9 +1669,17 @@
     "src/pacdesigner/canvaspane/elements/walkbox_element.py": {
       "summary": "Walkbox canvas element rendering passive reference boundary polygons on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:99fe8e86c45e5d1a1daebceff57efab819328550a3cc1aadd8b2bf3e0a279997",
+      "hash": "sha256:0eff993916eddbfc1246657776b4fff725df42b56ca2b17ec8af4ef9ad6d13ee",
       "symbols": [
         "WalkboxElement"
+      ]
+    },
+    "src/pacdesigner/canvaspane/ellipse_movement_gizmo.py": {
+      "summary": "Interactive editing gizmo for elliptical movement trajectories.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:0b92bc7b198366ddf2e0b2c2521cdeac07a4fb6d5367e8c7c265a388040d5f76",
+      "symbols": [
+        "EllipseMovementGizmo"
       ]
     },
     "src/pacdesigner/canvaspane/events.py": {
@@ -1890,6 +1688,24 @@
       "hash": "sha256:03e730eab3de3f23bf8893118a74ee87f888b9ec018d2ed0761f5d6ce9d06de1",
       "symbols": [
         "CanvasMouseEvent"
+      ]
+    },
+    "src/pacdesigner/canvaspane/manipulator.py": {
+      "summary": "Handle state and direct manipulation helpers for canvas editing elements.",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:67d33dd593de8940177f6a4f68ac97418ee871cf901648698a0da2cdf415d4ee",
+      "symbols": [
+        "PolygonManipulator",
+        "VertexHandle"
+      ]
+    },
+    "src/pacdesigner/canvaspane/movement_gizmos.py": {
+      "summary": "Interactive editing gizmos for movement trajectories (Patrol and Ellipse).",
+      "layer": "designer.canvaspane",
+      "hash": "sha256:f188999bf947e2416c171d99a1be033a5d321cf09ee29d9e50d21d98aca1a8a4",
+      "symbols": [
+        "EllipseMovementGizmo",
+        "PatrolMovementGizmo"
       ]
     },
     "src/pacdesigner/canvaspane/pane_manager.py": {
@@ -1913,7 +1729,7 @@
     "src/pacdesigner/canvaspane/panes/editor_pane.py": {
       "summary": "Selection-exclusive interactive workspace canvas pane (Z=3).",
       "layer": "designer.canvaspane",
-      "hash": "sha256:7f47fdc21c6b92b3d45375f02fc813fd3e5aaa61402deac3f7f4f835c3ad554e",
+      "hash": "sha256:436ae73e651f870c4996c2c44c7b0d6c2e7a70e101b66a3d1c39d3cd1a4addd3",
       "symbols": [
         "EditorPane"
       ]
@@ -1943,7 +1759,7 @@
     "src/pacdesigner/canvaspane/projection/drawable_projection.py": {
       "summary": "Drawable projection functions for static images, animated sprites, and player character.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:d28b069d4b4c954aca8800892c2d917c7993e9cad23b3797c9060433c651972a",
+      "hash": "sha256:3e28f85670d10e73fbd9c46ebb81f7505e2a0831143658424d2e625e80ad8e4a",
       "symbols": [
         "create_drawable_element",
         "create_player_element"
@@ -1952,7 +1768,7 @@
     "src/pacdesigner/canvaspane/projection/geometry_projection.py": {
       "summary": "Geometry projection functions for walkboxes, hotspots, and navigation markers.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:b08f2193a59979b93c23553c9414b6724c20eb252985aacf61bc316e47cbb234",
+      "hash": "sha256:1004b50e7a42adb0fb411ee9e49a4dd6d828068173d6446005cc01e8b06c8888",
       "symbols": [
         "project_geometry_elements"
       ]
@@ -1960,7 +1776,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:db8fa379eb0429f658e1004f0756110a583897dc2533ac6c1dce9ccdc2b72cd7",
+      "hash": "sha256:79acb595be3a3105934a04c674a43d49e1b87c4c440b1a1038cad4656849f85b",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1968,7 +1784,7 @@
     "src/pacdesigner/canvaspane/protocols.py": {
       "summary": "Protocols defining the contracts of the autonomous 3-pane canvas architecture.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:ba597cf3e885daf9c62fc57664f27659276b19957cf3d0a8d296c9f6f90c85f7",
+      "hash": "sha256:900d83619263b572b57a197a4bf930e23a6124aefd9773b77b87d27fd5c04fa2",
       "symbols": [
         "BoundedElement",
         "CanvasElement",
@@ -2013,7 +1829,7 @@
     "src/pacdesigner/canvaspane/registries/drawing_strategies.py": {
       "summary": "Default drawing projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:d7914063a04aff71a54e6e64c2b769cdd78cffd32e9f7c00efcce0e981a459e7",
+      "hash": "sha256:e0d0ee596d3b9bcc98c870e4e91905bb0718ad63c9bd913f9ee4ac0ca677803c",
       "symbols": [
         "project_animated_sprite_drawing",
         "project_static_image_drawing"
@@ -2022,7 +1838,7 @@
     "src/pacdesigner/canvaspane/registries/movement_registry.py": {
       "summary": "Movement trajectory registry managing canvas movement gizmo factories.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:cbc04e683fa46cccefa7da282b3b361fd40305f3169b35a3651a98b949a5c3d1",
+      "hash": "sha256:4f44e3389dc9531011f5f8b4043079df0110d0377a8fb1a5ef4e3bd458368c69",
       "symbols": [
         "create_projected_movement_gizmo"
       ]
@@ -2030,7 +1846,7 @@
     "src/pacdesigner/canvaspane/registries/movement_strategies.py": {
       "summary": "Default movement trajectory projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:da5e4f1b7eff599ded5bffaa98e2e1ccff967deca8b10ad353c79861446cf22c",
+      "hash": "sha256:abacd145132feced1bc90520b9cdd8e845543e302a6145e6a3b0a9a5f5ed74aa",
       "symbols": [
         "project_ellipse_trajectory",
         "project_patrol_trajectory",
@@ -2057,7 +1873,7 @@
     "src/pacdesigner/canvaspane/trajectories.py": {
       "summary": "Movement trajectory guide strategies for GuidePane rendering.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:1da2c67522816b137c0f136b759ed9b0c674d640c01b5815753556d8bebc2535",
+      "hash": "sha256:6133536dd1681e4e44f899f2b3f8830e436ba10ca314861ddf673c5dce45f33c",
       "symbols": [
         "EllipseTrajectoryGuide",
         "PatrolTrajectoryGuide",
@@ -2110,9 +1926,10 @@
     "src/pacdesigner/commands/hotspot_commands.py": {
       "summary": "Reversible commands for hotspot entity creation, deletion, and property updates.",
       "layer": "designer.commands",
-      "hash": "sha256:99d024c214ab38b16ebb1a16720a34f7a15a0c0520dfbbfa2e6c26aeea49149f",
+      "hash": "sha256:320608206ab4fcb381a8df33e0478ce7c118713bb2b60f94551dcf4a4e560a55",
       "symbols": [
         "AddHotspotCommand",
+        "MoveHotspotGeometryCommand",
         "RemoveHotspotCommand",
         "UpdateHotspotPropertyCommand"
       ]
@@ -2343,7 +2160,7 @@
     "src/pacdesigner/inspector/inspector_panel.py": {
       "summary": "InspectorPanel hosting dynamic property forms based on active selection.",
       "layer": "designer.inspector",
-      "hash": "sha256:2ea59172409d0d40132bc8584f4bfca48c8e1a73a1fb60f8d7e05cb46a81670c",
+      "hash": "sha256:26306f6053f12f3eaeeeb24d9c20497ca5bc0a121b142ea10f1af5b6e6a89fdc",
       "symbols": [
         "InspectorPanel"
       ]
@@ -2362,7 +2179,7 @@
     "src/pacdesigner/inspector/movement/ellipse_section.py": {
       "summary": "Inspector section for editing Ellipse movement trajectory parameters.",
       "layer": "designer.inspector",
-      "hash": "sha256:ac680af692150e8802a77764733f84deb19d43e5da2e20e5173cdd97d218e157",
+      "hash": "sha256:553a7569d9abb311a3feb55fa47c59a25d8cc7d042c873e57a465cd13f1e85ec",
       "symbols": [
         "EllipseMovementSection"
       ]
@@ -2407,6 +2224,14 @@
       "symbols": [
         "EntrancesInspector",
         "PlayerInspector"
+      ]
+    },
+    "src/pacdesigner/inspector/player/entrance_detail_inspector.py": {
+      "summary": "Individual entrance inspector for editing target entrance coordinates and properties.",
+      "layer": "designer.inspector",
+      "hash": "sha256:d3a0aaf9c403e3813e8b757d4836710c38f8b2143bee9e1d06ea2cfa8a48242a",
+      "symbols": [
+        "EntranceDetailInspector"
       ]
     },
     "src/pacdesigner/inspector/player/entrances_inspector.py": {

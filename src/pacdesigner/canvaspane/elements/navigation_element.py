@@ -1,11 +1,15 @@
 """Navigation point canvas element rendering scene entrances and player spawn pins on GuidePane."""
 
 from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
+
+if TYPE_CHECKING:
+    from pacdesigner.state.document_context import DocumentContext
 
 
 class NavigationPointElement:
@@ -21,7 +25,7 @@ class NavigationPointElement:
         is_spawn: bool = False,
         visible: bool = True,
         on_selected: Callable[[str], None] | None = None,
-        context: object | None = None,
+        context: "DocumentContext | None" = None,
         scene_height: float = 0.0,
     ) -> None:
         """Initialize NavigationPointElement.
@@ -44,8 +48,8 @@ class NavigationPointElement:
         self._is_spawn: bool = is_spawn
         self._visible: bool = visible
         self._on_selected: Callable[[str], None] | None = on_selected
-        self._context = context
-        self._scene_height = scene_height
+        self._context: DocumentContext | None = context
+        self._scene_height: float = scene_height
         self._selected: bool = False
         self._is_dragging: bool = False
         self._drag_start: QPointF = QPointF()
@@ -234,9 +238,8 @@ class NavigationPointElement:
         if not self._selected:
             return False
 
-        from pacdesigner.state.document_context import DocumentContext
-
-        if isinstance(self._context, DocumentContext) and not self._is_spawn:
+        target_name = self._name or self._id
+        if self._context is not None and not self._is_spawn:
             from pacdesigner.commands.scene_property_commands import SetEntranceCommand
             from pacframework.core.interactions.models import EntranceModel
             from pacframework.core.navigation.geometry import Point
@@ -246,7 +249,7 @@ class NavigationPointElement:
             new_game_y = self._scene_height - new_canvas_y
 
             entrances = self._context.scene.player.entrances if self._context.scene.player else {}
-            old_entrance = entrances.get(self._name) if entrances else None
+            old_entrance = entrances.get(target_name) if entrances else None
             if old_entrance:
                 new_entrance = EntranceModel(
                     position=Point(x=new_canvas_x, y=new_game_y),
@@ -255,7 +258,7 @@ class NavigationPointElement:
                 )
                 cmd = SetEntranceCommand(
                     context=self._context,
-                    entrance_id=self._name,
+                    entrance_id=target_name,
                     entrance=new_entrance,
                 )
                 self._context.push_command(command=cmd)

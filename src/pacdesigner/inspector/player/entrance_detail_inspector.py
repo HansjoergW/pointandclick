@@ -14,7 +14,6 @@ from PySide6.QtWidgets import (
 from pacdesigner.commands.scene_property_commands import SetEntranceCommand
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import EntranceModel
-from pacframework.core.navigation.direction import Direction
 
 
 class EntranceDetailInspector(QWidget):
@@ -53,8 +52,8 @@ class EntranceDetailInspector(QWidget):
         form.addRow("Position Y:", self._y_spin)
 
         self._direction_combo = QComboBox()
-        for d in Direction:
-            self._direction_combo.addItem(d.value, d.value)
+        for d in ("left", "right", "up", "down"):
+            self._direction_combo.addItem(d, d)
         self._direction_combo.currentIndexChanged.connect(self._on_property_changed)
         form.addRow("Facing Direction:", self._direction_combo)
 

@@ -1,11 +1,14 @@
 """Unit tests for NavigationPointElement."""
 
+from unittest.mock import MagicMock
+
 import pytest
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QImage, QPainter
 
 from pacdesigner.canvaspane.elements.navigation_element import NavigationPointElement
 from pacdesigner.canvaspane.events import CanvasMouseEvent
+from pacframework.core.interactions.models import EntranceModel
 from pacframework.core.navigation.geometry import Point
 
 
@@ -89,3 +92,27 @@ def test_navigation_element_mouse_events_interaction() -> None:
     )
     assert elem.on_edit_mouse_press(event=miss_evt) is True
     assert elem._selected is False
+
+
+def test_navigation_element_manipulation() -> None:
+    """Exercise entrance pin selection, drag, and nudging."""
+    ctx = MagicMock()
+    ctx.scene.height = 600.0
+    ctx.scene.player.entrances = {
+        "door_a": EntranceModel(position=Point(x=50.0, y=50.0), direction="left", initial_action=None)
+    }
+    elem = NavigationPointElement(
+        element_id="door_a",
+        position=QPointF(50.0, 550.0),
+        scene_height=600.0,
+        context=ctx,
+    )
+
+    # Select entrance pin
+    press_evt = CanvasMouseEvent(scene_pos=Point(x=50.0, y=550.0), button=Qt.MouseButton.LeftButton)
+    assert elem.on_edit_mouse_press(event=press_evt) is True
+    assert elem.nudge(dx=1.0, dy=1.0) is True
+
+    move_evt = CanvasMouseEvent(scene_pos=Point(x=55.0, y=545.0), button=Qt.MouseButton.LeftButton)
+    elem.on_edit_mouse_move(event=move_evt)
+    elem.on_edit_mouse_release(event=move_evt)

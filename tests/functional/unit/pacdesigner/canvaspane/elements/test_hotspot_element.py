@@ -1,5 +1,7 @@
 """Unit tests for HotspotElement."""
 
+from unittest.mock import MagicMock
+
 import pytest
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QImage, QPainter, QPolygonF
@@ -9,6 +11,8 @@ from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacframework.core.navigation.geometry import Point
 
 
+@pytest.mark.feature("F-DSN-CANVAS-004")
+@pytest.mark.constraint("F-DSN-CANVAS-004-C-001")
 @pytest.mark.trace("F-DSN-CANVAS-009")
 def test_hotspot_element_properties() -> None:
     """Verifies HotspotElement properties, exit distinction, and 0% GamePane visibility."""
@@ -72,3 +76,64 @@ def test_hotspot_element_mouse_events_noop() -> None:
     assert elem.on_edit_mouse_press(event=event) is False
     assert elem.on_edit_mouse_move(event=event) is False
     assert elem.on_edit_mouse_release(event=event) is False
+
+
+def test_hotspot_element_manipulation() -> None:
+    """Exercise hotspot direct manipulation and walk_to pin move."""
+    ctx = MagicMock()
+    ctx.scene.height = 600.0
+    poly = QPolygonF([QPointF(10.0, 590.0), QPointF(50.0, 590.0), QPointF(50.0, 550.0), QPointF(10.0, 550.0)])
+    elem = HotspotElement(
+        element_id="hs_1",
+        polygon=poly,
+        walk_to=QPointF(30.0, 570.0),
+        scene_height=600.0,
+        context=ctx,
+    )
+
+    # Select walk_to pin at (30, 570)
+    press_wt = CanvasMouseEvent(scene_pos=Point(x=30.0, y=570.0), button=Qt.MouseButton.LeftButton)
+    assert elem.on_edit_mouse_press(event=press_wt) is True
+
+    # Nudge selected walk_to
+    assert elem.nudge(dx=2.0, dy=2.0) is True
+
+    move_wt = CanvasMouseEvent(scene_pos=Point(x=35.0, y=565.0), button=Qt.MouseButton.LeftButton)
+    elem.on_edit_mouse_move(event=move_wt)
+    elem.on_edit_mouse_release(event=move_wt)
+
+
+def test_hotspot_element_vertex_drag_and_commit() -> None:
+    """Exercise vertex manipulation on HotspotElement."""
+    ctx = MagicMock()
+    ctx.scene.height = 600.0
+    qpoly = QPolygonF([QPointF(10.0, 590.0), QPointF(50.0, 590.0), QPointF(50.0, 550.0), QPointF(10.0, 550.0)])
+    elem = HotspotElement(
+        element_id="hotspot:hs_1",
+        polygon=qpoly,
+        walk_to=QPointF(30.0, 570.0),
+        scene_height=600.0,
+        context=ctx,
+    )
+
+    # Click on vertex 0
+    press_v = CanvasMouseEvent(scene_pos=Point(x=10.0, y=590.0), button=Qt.MouseButton.LeftButton)
+    assert elem.on_edit_mouse_press(event=press_v) is True
+
+    # Drag vertex 0
+    move_v = CanvasMouseEvent(scene_pos=Point(x=15.0, y=585.0), button=Qt.MouseButton.LeftButton)
+    elem.on_edit_mouse_move(event=move_v)
+    elem.on_edit_mouse_release(event=move_v)
+    assert ctx.push_command.called
+
+    # Shift-click walk_to to multi-select
+    ctx.push_command.reset_mock()
+    press_shift_wt = CanvasMouseEvent(
+        scene_pos=Point(x=30.0, y=570.0),
+        button=Qt.MouseButton.LeftButton,
+        modifiers=Qt.KeyboardModifier.ShiftModifier,
+    )
+    elem.on_edit_mouse_press(event=press_shift_wt)
+    assert elem._walk_to_selected is True
+    elem._commit_manipulator_move(displacements=[(0, (10.0, 590.0), (12.0, 588.0))])
+    assert ctx.push_command.called

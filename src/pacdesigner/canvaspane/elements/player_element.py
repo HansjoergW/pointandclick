@@ -1,13 +1,18 @@
 """Player character preview canvas element."""
 
+from typing import TYPE_CHECKING
+
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
 
-from pacdesigner.canvaspane.elements.drawable_element import calculate_perspective_scale
+from pacdesigner.canvaspane.elements.perspective_scaling import calculate_perspective_scale
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.protocols import Drawing
 from pacframework.core.scene.drawings import PerspectiveScalingModel
 from pacframework.rendering.layout import calculate_entity_sprite_rect, project_bottom_left_to_top_left
+
+if TYPE_CHECKING:
+    from pacdesigner.state.document_context import DocumentContext
 
 
 class PlayerCharacterElement:
@@ -23,7 +28,7 @@ class PlayerCharacterElement:
         perspective_scaling: PerspectiveScalingModel | None = None,
         scene_ground_y: float | None = None,
         visible: bool = True,
-        context: object | None = None,
+        context: "DocumentContext | None" = None,
         scene_height: float = 0.0,
     ) -> None:
         """Initialize PlayerCharacterElement.
@@ -47,7 +52,8 @@ class PlayerCharacterElement:
         self._scene_ground_y: float = float(scene_ground_y) if scene_ground_y is not None else self._spawn_point.y()
         self._game_visible: bool = visible
         self._guide_visible: bool = visible
-        self._context = context
+        self._context: DocumentContext | None = context
+        self._scene_height: float = scene_height
         self._scene_height = scene_height
         self._is_dragging: bool = False
         self._drag_start: QPointF = QPointF()
@@ -230,9 +236,8 @@ class PlayerCharacterElement:
             return False
 
         self._is_dragging = False
-        from pacdesigner.state.document_context import DocumentContext
 
-        if isinstance(self._context, DocumentContext):
+        if self._context is not None:
             from pacdesigner.commands.scene_property_commands import UpdatePlayerPropertyCommand
             from pacframework.core.navigation.geometry import Point
 
@@ -251,9 +256,7 @@ class PlayerCharacterElement:
         if not self._selected:
             return False
 
-        from pacdesigner.state.document_context import DocumentContext
-
-        if isinstance(self._context, DocumentContext):
+        if self._context is not None:
             from pacdesigner.commands.scene_property_commands import UpdatePlayerPropertyCommand
             from pacframework.core.navigation.geometry import Point
 
