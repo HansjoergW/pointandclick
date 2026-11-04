@@ -2,6 +2,7 @@
 
 from unittest.mock import MagicMock, patch
 
+import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QApplication
@@ -52,23 +53,82 @@ def test_scene_tree_view_context_menu_actions(qapp: QApplication) -> None:
     view = SceneTreeView(context=context)
     model = SceneTreeModel(context=context)
     view.setModel(model)
+    view._exec_menu = MagicMock()  # type: ignore[reportAttributeAccessIssue]
 
     # 1. Invalid index
     view.indexAt = MagicMock(return_value=model.index(99, 99))
     evt = QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(10, 10), QPoint(100, 100))
     view.contextMenuEvent(evt)
+    assert not view._exec_menu.called
 
     # 2. Drawings container
-    drawings_idx = model.index(2, 0)
+    drawings_idx = model.find_index_by_id(item_id="drawings")
+    assert drawings_idx.isValid()
     view.indexAt = MagicMock(return_value=drawings_idx)
-    with patch("PySide6.QtWidgets.QMenu.exec"):
-        view.contextMenuEvent(evt)
+    view.contextMenuEvent(evt)
+    assert view._exec_menu.called
 
     # 3. Drawing item
-    item_idx = model.index(0, 0, drawings_idx)
+    view._exec_menu.reset_mock()
+    item_idx = model.find_index_by_id(item_id="barrel_x")
+    assert item_idx.isValid()
     view.indexAt = MagicMock(return_value=item_idx)
-    with patch("PySide6.QtWidgets.QMenu.exec"):
+    view.contextMenuEvent(evt)
+    assert view._exec_menu.called
+
+    # 4. Scenery Hotspots category
+    view._exec_menu.reset_mock()
+    hs_cat_idx = model.find_index_by_id(item_id="scenery_hotspots")
+    assert hs_cat_idx.isValid()
+    view.indexAt = MagicMock(return_value=hs_cat_idx)
+    view.contextMenuEvent(evt)
+    assert view._exec_menu.called
+
+    # 5. Scenery Hotspot item
+    view._exec_menu.reset_mock()
+    hs_item_idx = model.find_index_by_id(item_id="hotspot:hs_window")
+    if hs_item_idx.isValid():
+        view.indexAt = MagicMock(return_value=hs_item_idx)
         view.contextMenuEvent(evt)
+        assert view._exec_menu.called
+
+
+@pytest.mark.feature("F-DSN-HIERARCHY-001", hash="af015")
+@pytest.mark.constraint("F-DSN-HIERARCHY-001-C-010", hash="bf730")
+@pytest.mark.constraint("F-DSN-HIERARCHY-001-C-011", hash="f1088")
+@pytest.mark.constraint("F-DSN-HIERARCHY-001-C-012", hash="fc70f")
+def test_scene_tree_view_create_hotspot_action(qapp: QApplication) -> None:
+    """Verify tree context menu creation action creates centered 4-vertex hotspot and selects it."""
+    context = DocumentContext()
+    view = SceneTreeView(context=context)
+    model = SceneTreeModel(context=context)
+    view.setModel(model)
+
+    initial_count = len(context.scene.hotspots)
+    view._create_scenery_hotspot()
+
+    assert len(context.scene.hotspots) == initial_count + 1
+    new_hs = context.scene.hotspots[-1]
+    assert new_hs.id.startswith("hotspot_")
+    assert new_hs.polygon is not None
+    assert len(new_hs.polygon.vertices) == 4
+    assert new_hs.walk_to is not None
+    assert context.selected_item_id == f"hotspot:{new_hs.id}"
+
+    # Verify undo / redo
+    context.undo_stack.undo()
+    assert len(context.scene.hotspots) == initial_count
+    assert context.selected_item_id is None
+
+    context.undo_stack.redo()
+    assert len(context.scene.hotspots) == initial_count + 1
+    assert context.scene.hotspots[-1].id == new_hs.id
+
+    # Verify delete hotspot
+    view._delete_hotspot(hotspot_id=new_hs.id)
+    assert len(context.scene.hotspots) == initial_count
+    context.undo_stack.undo()
+    assert len(context.scene.hotspots) == initial_count + 1
 
 
 def test_scene_tree_view_selection_and_empty_click(qapp: QApplication) -> None:

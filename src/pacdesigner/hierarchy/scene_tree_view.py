@@ -1,6 +1,6 @@
 """Tree view displaying scene component hierarchy with dual-column visibility toggles and selection sync."""
 
-from PySide6.QtCore import QItemSelection, QModelIndex, Qt
+from PySide6.QtCore import QItemSelection, QModelIndex, QPoint, Qt
 from PySide6.QtGui import QContextMenuEvent, QMouseEvent
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -11,9 +11,12 @@ from PySide6.QtWidgets import (
 )
 
 from pacdesigner.commands.drawing_commands import AddDrawingCommand, DeleteDrawingCommand
+from pacdesigner.commands.hotspot_commands import AddHotspotCommand, RemoveHotspotCommand
 from pacdesigner.hierarchy.add_drawing_dialog import AddDrawingDialog
 from pacdesigner.hierarchy.scene_tree_model import SceneTreeModel
 from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.interactions.models import HotspotModel
+from pacframework.core.navigation.geometry import Point, Polygon
 
 
 class SceneTreeView(QTreeView):
@@ -119,12 +122,63 @@ class SceneTreeView(QTreeView):
         if item_id == "drawings":
             add_act = menu.addAction("Add Drawing...")
             add_act.triggered.connect(self._prompt_add_drawing)
+        elif item_id == "scenery_hotspots":
+            add_hs_act = menu.addAction("Create Hotspot")
+            add_hs_act.triggered.connect(self._create_scenery_hotspot)
+        elif item_id and item_id.startswith("hotspot:"):
+            hs_id = item_id.removeprefix("hotspot:")
+            del_hs_act = menu.addAction(f"Delete Hotspot '{hs_id}'")
+            del_hs_act.triggered.connect(lambda: self._delete_hotspot(hotspot_id=hs_id))
         elif item_id and self._context.get_drawing(drawing_id=item_id):
             del_act = menu.addAction(f"Delete Drawing '{item_id}'")
             del_act.triggered.connect(lambda: self._delete_drawing(drawing_id=item_id))
 
         if not menu.isEmpty():
-            menu.exec(event.globalPos())
+            self._exec_menu(menu=menu, pos=event.globalPos())
+
+    def _exec_menu(self, *, menu: QMenu, pos: QPoint) -> None:
+        """Display popup context menu at global coordinate."""
+        menu.exec(pos)
+
+    def _create_scenery_hotspot(self) -> None:
+        """Create new scenery hotspot centered in viewport and select it."""
+        width, height = self._context.target_dimensions
+        cx = width / 2.0
+        cy = height / 2.0
+        half_w = 60.0
+        half_h = 40.0
+
+        existing_ids = {hs.id for hs in self._context.scene.hotspots}
+        idx = 1
+        new_id = f"hotspot_{idx}"
+        while new_id in existing_ids:
+            idx += 1
+            new_id = f"hotspot_{idx}"
+
+        polygon = Polygon(
+            vertices=[
+                Point(x=cx - half_w, y=cy - half_h),
+                Point(x=cx + half_w, y=cy - half_h),
+                Point(x=cx + half_w, y=cy + half_h),
+                Point(x=cx - half_w, y=cy + half_h),
+            ]
+        )
+        walk_to = Point(x=cx, y=cy - half_h - 20.0)
+        new_hotspot = HotspotModel(
+            id=new_id,
+            name=f"Hotspot {idx}",
+            polygon=polygon,
+            walk_to=walk_to,
+            actions={},
+        )
+        cmd = AddHotspotCommand(context=self._context, hotspot=new_hotspot)
+        self._context.push_command(command=cmd)
+        self._context.set_selection(item_id=f"hotspot:{new_id}")
+
+    def _delete_hotspot(self, *, hotspot_id: str) -> None:
+        """Delete scenery hotspot via undo stack."""
+        cmd = RemoveHotspotCommand(context=self._context, hotspot_id=hotspot_id)
+        self._context.push_command(command=cmd)
 
     def _prompt_add_drawing(self) -> None:
         """Open creation dialog for new drawing."""

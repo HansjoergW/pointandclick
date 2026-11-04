@@ -1,5 +1,7 @@
 """Unit tests for WalkboxElement."""
 
+from unittest.mock import MagicMock
+
 import pytest
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QImage, QPainter, QPolygonF
@@ -9,6 +11,8 @@ from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacframework.core.navigation.geometry import Point
 
 
+@pytest.mark.feature("F-DSN-CANVAS-003")
+@pytest.mark.constraint("F-DSN-CANVAS-003-C-001")
 @pytest.mark.trace("F-DSN-CANVAS-009")
 def test_walkbox_element_properties() -> None:
     """Verifies WalkboxElement properties and 0% GamePane visibility."""
@@ -58,3 +62,23 @@ def test_walkbox_element_mouse_events_noop() -> None:
     assert elem.on_edit_mouse_press(event=event) is False
     assert elem.on_edit_mouse_move(event=event) is False
     assert elem.on_edit_mouse_release(event=event) is False
+
+
+def test_walkbox_element_manipulation() -> None:
+    """Exercise walkbox manipulation methods."""
+    ctx = MagicMock()
+    ctx.scene.height = 600.0
+    poly = QPolygonF([QPointF(10.0, 590.0), QPointF(50.0, 590.0), QPointF(50.0, 550.0), QPointF(10.0, 550.0)])
+    elem = WalkboxElement(element_id="wb_1", polygon=poly, scene_height=600.0, context=ctx)
+
+    # Click on vertex at (10, 590) to select it
+    press_evt = CanvasMouseEvent(scene_pos=Point(x=10.0, y=590.0), button=Qt.MouseButton.LeftButton)
+    assert elem.on_edit_mouse_press(event=press_evt) is True
+
+    # Nudge selected vertex
+    assert elem.nudge(dx=5.0, dy=-5.0) is True
+
+    # Move and release
+    move_evt = CanvasMouseEvent(scene_pos=Point(x=20.0, y=580.0), button=Qt.MouseButton.LeftButton)
+    elem.on_edit_mouse_move(event=move_evt)
+    elem.on_edit_mouse_release(event=move_evt)

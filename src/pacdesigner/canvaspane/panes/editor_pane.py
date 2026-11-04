@@ -99,3 +99,18 @@ class EditorPane:
         if selected is not None and selected.is_editable:
             return selected.on_edit_mouse_release(event=event)
         return False
+
+    def nudge_selected(self, *, dx: float, dy: float) -> bool:
+        """Nudge active handles on the selected element by (dx, dy).
+
+        Args:
+            dx: Horizontal scene displacement.
+            dy: Vertical scene displacement.
+
+        Returns:
+            True if consumed by the element, else False.
+        """
+        selected = self._model.selected_element
+        if selected is not None and selected.is_editable:
+            return selected.nudge(dx=dx, dy=dy)
+        return False

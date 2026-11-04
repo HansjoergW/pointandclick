@@ -65,6 +65,9 @@ class StubGameElement:
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         return False
 
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        return False
+
 
 def test_game_pane_lifecycle_and_rendering() -> None:
     """Verify GamePane protocol compliance, passive mouse return, and visibility filtering."""
@@ -159,6 +162,9 @@ class OrderTrackingElement:
         return False
 
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
+        return False
+
+    def nudge(self, *, dx: float, dy: float) -> bool:
         return False
 
 

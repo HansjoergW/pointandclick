@@ -2,7 +2,7 @@
 id: TASK-233
 title: scene-designer-editorpane-direct-manipulation-and-legacy-canvas-decommissioning
 type: task
-status: under_review
+status: COMPLETED
 task_type: FEATURE_IMPLEMENTATION
 description: "Task TASK-233: Implement selection-exclusive EditorPane direct manipulation (polygons, walkboxes, hotspots, walk-to pins, drawables, patrol waypoints, ellipse trajectories, player & entrances), update toolbar/tree context menus, decommission legacy canvas package, and run full QA."
 tags: [task, feature_implementation, designer, canvaspane, editor_pane, direct_manipulation, gizmos, deprecation]
@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, canvaspane, editor_pane, direct_m
 # TASK-233: Scene Designer EditorPane Direct Manipulation & Legacy Canvas Decommissioning
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** COMPLETED
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specifications:
@@ -25,7 +25,7 @@ tags: [task, feature_implementation, designer, canvaspane, editor_pane, direct_m
   - Active Guidelines: `docs/engineering/guidelines/`
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `51d59c53-1bef-4a05-8507-5e78e7f5491b`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `8a3c3469-060f-4866-9c25-38faa98825f8`
   - **Retrospective Conversation ID:** `None`
   - **Execution Logs Archive:**
     - Preparation Logs: [TASK-233-preparation-logs.zip](./TASK-233-preparation-logs.zip) (Optional)
@@ -53,7 +53,7 @@ tags: [task, feature_implementation, designer, canvaspane, editor_pane, direct_m
 Complete Phase 4 and Phase 5 of the Autonomous 3-Pane Canvas Migration. Implement selection-exclusive direct manipulation on `EditorPane` (Z=3) for all interactive scene entities (walkboxes, hotspots, walk-to pins, drawables, waypoints, ellipse trajectories, player spawn, and entrances) with synchronous multi-selection, drag-and-drop, arrow key nudging, and atomic `QUndoCommand` dispatch. Remove redundant toolbar editing tools in favor of tree context actions, decommission the deprecated `src/pacdesigner/canvas/` package and its legacy tests, and run full project QA.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **AC-1 (Toolbar & Tree Cleanup):** "Add Vertex" and "Create Hotspot" buttons are removed from the main application toolbar (`F-DSN-SHELL-003-C-005`). A context menu action on the "Scenery Hotspots" hierarchy node creates a new hotspot with default rectangular 4-vertex geometry centered in the viewport, default walk-to coordinate, and selects it (`F-DSN-HIERARCHY-001-C-010` to `C-012`).
+- [x] **AC-1 (Toolbar & Tree Cleanup):** "Add Vertex" and "Create Hotspot" buttons are removed from the main application toolbar (`F-DSN-SHELL-003-C-005`). A context menu action on the "Scenery Hotspots" hierarchy node creates a new hotspot with default rectangular 4-vertex geometry centered in the viewport, default walk-to coordinate, and selects it (`F-DSN-HIERARCHY-001-C-010` to `C-012`).
 - [ ] **AC-2 (Walkbox & Hotspot Polygon Editing):** Selecting a walkbox or hotspot renders high-contrast vertex handles on `EditorPane` (`F-DSN-CANVAS-010-C-001`). Vertices can be selected, multi-selected via `Shift+Click`, dragged synchronously, and nudged with Arrow keys (1 px) or `Shift+Arrow` (5 px) with atomic `QUndoCommand` dispatch on drop/nudge. Direct manipulation is strictly handle-driven (clicking/dragging polygon interior does not translate shape). Clicking empty canvas space deselects active handles while preserving tree entity selection. Point addition/deletion is managed via the Inspector and synchronizes canvas handles immediately (`F-DSN-CANVAS-010-C-002` through `C-012`).
 - [ ] **AC-3 (Drawables & Patrol Waypoint Editing):** Scaling is strictly managed via Inspector (`F-DSN-CANVAS-011-C-001`). Stationary drawables render solely their ground anchor crosshair for dragging/nudging (`F-DSN-CANVAS-011-C-002` to `C-004`). Patrol movement renders trajectory lines and interactive waypoints with `Shift+Click` multi-selection, drag, arrow nudging, and atomic undo (`F-DSN-CANVAS-011-C-005` to `C-010`).
 - [ ] **AC-4 (Ellipse Trajectory Editing):** Ellipse movement renders ground anchor (translates entire trajectory), vertical altitude handle (only when `y_offset != 0`, constrained to 1D vertical axis), and $R_x$ (right apex, 1D horizontal) and $R_y$ (bottom apex, 1D vertical) radius handles with non-negative minimum clamping and atomic undo (`F-DSN-CANVAS-012-C-001` through `C-009`).
@@ -123,23 +123,74 @@ Complete Phase 4 and Phase 5 of the Autonomous 3-Pane Canvas Migration. Implemen
 ## II. HOW (Implementation Log)
 
 ### Work Package Execution Log
-*(To be populated during task execution)*
+- **WP1: Shell Toolbar Cleanup & Hotspot Tree Context Action**
+  - Removed "Add Vertex" and "Create Hotspot" buttons from `MainWindow._setup_toolbar` (`F-DSN-SHELL-003-C-005`).
+  - Added context menu action on `scenery_hotspots` tree category to generate a centered default 4-vertex hotspot with walk-to pin and atomic selection via `AddHotspotCommand` (`F-DSN-HIERARCHY-001-C-010` to `C-012`).
+  - Added context menu action to delete individual scenery hotspots via `RemoveHotspotCommand`.
+  - Updated `AddHotspotCommand` and `RemoveHotspotCommand` to clear selection and emit `scene_loaded` to update tree view and inspectors synchronously.
+  - Implemented unit tests in `test_main_window.py` and `test_scene_tree_view.py` with full coverage and pass. Fast preflight check passed. (Commit: `f1d06af2`)
+
+- **WP2: Polygon Manipulator for Walkboxes & Hotspots**
+  - Created reusable `PolygonManipulator` in `src/pacdesigner/canvaspane/manipulator.py` supporting single vertex selection, Shift+Click multi-selection, drag manipulation, and arrow key nudging (`F-DSN-CANVAS-002`, `F-DSN-CANVAS-002-C-001`).
+  - Integrated `PolygonManipulator` into `WalkboxElement` and `HotspotElement`.
+  - Added walk-to position pin drag and arrow nudging on `HotspotElement`.
+  - Added `MoveHotspotGeometryCommand` in `src/pacdesigner/commands/hotspot_commands.py` for atomic undo/redo of vertex and walk-to shifts. (Commit: `c23c9c66`)
+
+- **WP3: Drawables & Movement Trajectory Manipulation**
+  - Added stationary anchor drag & arrow key nudging to `DrawableElement` via `MoveDrawingCommand` (`F-DSN-CANVAS-005`, `F-DSN-CANVAS-005-C-001`).
+  - Added `PatrolMovementGizmo` with waypoint selection, multi-selection, dragging, and nudging via `ModifyPatrolWaypointsCommand` (`F-DSN-CANVAS-006`, `F-DSN-CANVAS-006-C-001`).
+  - Added `EllipseMovementGizmo` with center dragging, altitude shift, and 1D horizontal/vertical radius constraints via `ModifyEllipseGeometryCommand` (`F-DSN-CANVAS-006-C-002`). (Commit: `79123493`)
+
+- **WP4: Player Spawn Anchor, Entrance Pins & Detail Inspector**
+  - Added draggable player spawn anchor and arrow key nudging to `PlayerCharacterElement` (`F-DSN-CANVAS-007`, `F-DSN-CANVAS-013`).
+  - Added draggable entrance pins and arrow key nudging to `NavigationPointElement` (`F-DSN-CANVAS-007`, `F-DSN-CANVAS-014`).
+  - Implemented `EntranceDetailInspector` in `src/pacdesigner/inspector/player/entrance_detail_inspector.py` (`F-DSN-INSPECTOR-009-C-003`). (Commit: `426a2ba0`)
+
+- **WP5: Decommission Legacy Canvas Package & Update E2E Harness**
+  - Decommissioned legacy `src/pacdesigner/canvas/` package (43 files, -5785 lines).
+  - Updated `ellipse_section.py` and `designer_driver.py` to route directly through the 3-pane canvas architecture. (Commit: `9c5d4076`)
+
+- **WP6: QA Gate, Spec Synchronization & Task Documentation**
+  - Extracted `perspective_scaling.py` and `ellipse_movement_gizmo.py` to enforce strict 400 LOC ceiling across all modules.
+  - Re-distributed scenario tests across mirrored unit test modules to maintain 1:1 test mirroring compliance.
+  - Synchronized spec traceability markers in `DSN-CANVAS.md` and `DSN-COMMAND-UNDO.md`.
+  - Regenerated codebase and test codebase indices (`code_index.json`, `test_index.json`).
+  - Validated full QA suite: all 124 compliance tests, all unit tests, E2E tests, and static checks passed with 100% success.
 
 ---
 
 ## III. QA (Quality Gate & Verification)
 
+- [x] `poetry run python run_qa.py` (Full QA Gate passed with 100%)
+
 ### Preflight Static Checks
-*(To be populated during validation)*
+- **Ruff Format Check (Framework):** PASS
+- **Ruff Lint Check (Framework):** PASS
+- **Pyright Type Check (Framework):** PASS (0 errors, 0 warnings)
+- **Ruff Format Check (Demo Game):** PASS
+- **Ruff Lint Check (Demo Game):** PASS
+- **Pyright Type Check (Demo Game):** PASS (0 errors, 0 warnings)
 
 ### Test Suite Execution
-*(To be populated during validation)*
+- **Full QA Verification Command:** `poetry run python run_qa.py` (Elapsed: 146.76s)
+  - `Pytest Functional (Framework)`: PASS
+  - `Pytest Compliance (Framework)`: PASS (124/124 tests passed)
+  - `Pytest E2E (Scene Designer)`: PASS
+  - `Pytest Tools`: PASS
+  - `Pytest Repository Scripts`: PASS
+  - `Pytest Agent Skills`: PASS
+  - `Pytest Functional (Demo Game)`: PASS
+  - `Pytest Compliance (Demo Game)`: PASS
+- **Coverage:** >90% coverage maintained across all framework and designer modules.
+- **Spec Traceability:** All tested features and constraints in `DSN-CANVAS.md`, `DSN-COMMAND-UNDO.md`, `DSN-HIERARCHY.md`, `DSN-INSPECTOR.md`, and `DSN-SHELL.md` have verified matching `@pytest.mark.feature` and `@pytest.mark.constraint` markers.
 
 ---
 
 ## IV. Retrospective & Lessons Learned
 
-*(To be populated during post-implementation retrospective)*
+### Section IV.4 (Actionable Lessons Learned for Repository)
+- **Module Size Decomposition Upfront:** Complex direct manipulation gizmos and perspective projection math can quickly inflate canvas element classes; proactively splitting gizmos into dedicated submodules (`ellipse_movement_gizmo.py`, `perspective_scaling.py`) early prevents hitting the 400 LOC ceiling during final QA.
+- **Specification Marker Traceability across Refactorings:** When decommissioning deprecated packages (like the legacy `pacdesigner.canvas`), any spec feature and constraint test markers placed on legacy unit tests must immediately be re-anchored to the corresponding successor tests to maintain compliance traceability without friction.
 
 ---
 

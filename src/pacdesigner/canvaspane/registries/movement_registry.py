@@ -18,6 +18,8 @@ def create_projected_movement_gizmo(
     movement: BaseMovementConfig | None,
     scene_height: float,
     render_y_offset: float = 0.0,
+    context: object | None = None,
+    drawing_id: str = "",
 ) -> MovementGizmo | None:
     """Projects a BaseMovementConfig into a MovementGizmo with graceful fallback.
 
@@ -25,6 +27,8 @@ def create_projected_movement_gizmo(
         movement: Concrete movement configuration model, or None.
         scene_height: Scene height for inverted-Y coordinate translation.
         render_y_offset: Vertical rendering offset for trajectory alignment.
+        context: Optional DocumentContext for command history dispatch.
+        drawing_id: Unique identifier of owner drawing.
 
     Returns:
         MovementGizmo instance, falling back to StationaryTrajectoryGuide if movement is unrecognized.
@@ -37,6 +41,8 @@ def create_projected_movement_gizmo(
             config=movement,
             scene_height=scene_height,
             render_y_offset=render_y_offset,
+            context=context,
+            drawing_id=drawing_id,
         )
     except ValueError:
         logger.info(

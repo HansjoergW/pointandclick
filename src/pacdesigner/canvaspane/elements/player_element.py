@@ -1,13 +1,18 @@
 """Player character preview canvas element."""
 
-from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QPainter, QPen
+from typing import TYPE_CHECKING
 
-from pacdesigner.canvaspane.elements.drawable_element import calculate_perspective_scale
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QBrush, QColor, QPainter, QPen
+
+from pacdesigner.canvaspane.elements.perspective_scaling import calculate_perspective_scale
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.protocols import Drawing
 from pacframework.core.scene.drawings import PerspectiveScalingModel
 from pacframework.rendering.layout import calculate_entity_sprite_rect, project_bottom_left_to_top_left
+
+if TYPE_CHECKING:
+    from pacdesigner.state.document_context import DocumentContext
 
 
 class PlayerCharacterElement:
@@ -23,6 +28,8 @@ class PlayerCharacterElement:
         perspective_scaling: PerspectiveScalingModel | None = None,
         scene_ground_y: float | None = None,
         visible: bool = True,
+        context: "DocumentContext | None" = None,
+        scene_height: float = 0.0,
     ) -> None:
         """Initialize PlayerCharacterElement.
 
@@ -34,6 +41,8 @@ class PlayerCharacterElement:
             perspective_scaling: Optional perspective scaling configuration.
             scene_ground_y: Optional un-inverted game coordinate Y for perspective scaling.
             visible: Whether the preview is visible in GamePane.
+            context: Optional DocumentContext for command history dispatch.
+            scene_height: Scene height for inverted-Y coordinate translation.
         """
         self._id: str = element_id
         self._drawing: Drawing = drawing
@@ -43,6 +52,13 @@ class PlayerCharacterElement:
         self._scene_ground_y: float = float(scene_ground_y) if scene_ground_y is not None else self._spawn_point.y()
         self._game_visible: bool = visible
         self._guide_visible: bool = visible
+        self._context: DocumentContext | None = context
+        self._scene_height: float = scene_height
+        self._scene_height = scene_height
+        self._is_dragging: bool = False
+        self._drag_start: QPointF = QPointF()
+        self._initial_spawn: QPointF = QPointF()
+        self._selected: bool = False
 
     @property
     def id(self) -> str:
@@ -168,16 +184,92 @@ class PlayerCharacterElement:
         painter.drawLine(QPointF(x, y - size), QPointF(x, y + size))
 
     def draw_edit_pane(self, *, painter: QPainter) -> None:
-        """Explicit no-op for EditorPane."""
+        """Renders interactive spawn anchor handle on EditorPane."""
+        px = self._spawn_point.x()
+        py = self._spawn_point.y()
+        r = 6.0
+        pen_color = QColor(255, 215, 0) if self._selected else QColor(0, 220, 255)
+        painter.setPen(QPen(pen_color, 2.0))
+        painter.drawLine(QPointF(px - r, py), QPointF(px + r, py))
+        painter.drawLine(QPointF(px, py - r), QPointF(px, py + r))
+        painter.setBrush(QBrush(QColor(pen_color.red(), pen_color.green(), pen_color.blue(), 120)))
+        painter.drawEllipse(self._spawn_point, 5.0, 5.0)
 
     def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
-        """Explicit no-op returning False."""
+        """Hit test spawn anchor handle."""
+        if event.button != Qt.MouseButton.LeftButton:
+            return False
+
+        from pacdesigner.canvaspane.manipulator import _get_coord
+
+        sx, sy = _get_coord(pos=event.scene_pos)
+        dx = sx - self._spawn_point.x()
+        dy = sy - self._spawn_point.y()
+        if (dx * dx + dy * dy) <= 64.0:
+            self._selected = True
+            self._is_dragging = True
+            self._drag_start = QPointF(sx, sy)
+            self._initial_spawn = QPointF(self._spawn_point)
+            return True
+
+        if self._selected:
+            self._selected = False
+            return True
         return False
 
     def on_edit_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
-        """Explicit no-op returning False."""
-        return False
+        """Drags spawn anchor handle."""
+        if not self._is_dragging:
+            return False
+
+        from pacdesigner.canvaspane.manipulator import _get_coord
+
+        sx, sy = _get_coord(pos=event.scene_pos)
+        dx = sx - self._drag_start.x()
+        dy = sy - self._drag_start.y()
+        self._spawn_point = QPointF(self._initial_spawn.x() + dx, self._initial_spawn.y() + dy)
+        return True
 
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
-        """Explicit no-op returning False."""
+        """Commits atomic UpdatePlayerPropertyCommand on drag release."""
+        if not self._is_dragging:
+            return False
+
+        self._is_dragging = False
+
+        if self._context is not None:
+            from pacdesigner.commands.scene_property_commands import UpdatePlayerPropertyCommand
+            from pacframework.core.navigation.geometry import Point
+
+            new_game_y = self._scene_height - self._spawn_point.y()
+            new_pt = Point(x=self._spawn_point.x(), y=new_game_y)
+
+            cmd = UpdatePlayerPropertyCommand(
+                context=self._context,
+                start_point=new_pt,
+            )
+            self._context.push_command(command=cmd)
+        return True
+
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        """Nudges player spawn point with UpdatePlayerPropertyCommand."""
+        if not self._selected:
+            return False
+
+        if self._context is not None:
+            from pacdesigner.commands.scene_property_commands import UpdatePlayerPropertyCommand
+            from pacframework.core.navigation.geometry import Point
+
+            new_canvas_x = self._spawn_point.x() + dx
+            new_canvas_y = self._spawn_point.y() + dy
+            new_game_y = self._scene_height - new_canvas_y
+            new_pt = Point(x=new_canvas_x, y=new_game_y)
+
+            cmd = UpdatePlayerPropertyCommand(
+                context=self._context,
+                start_point=new_pt,
+            )
+            self._context.push_command(command=cmd)
+            self._spawn_point = QPointF(new_canvas_x, new_canvas_y)
+            return True
         return False

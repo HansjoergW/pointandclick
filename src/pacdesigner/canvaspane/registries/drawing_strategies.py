@@ -121,6 +121,8 @@ def project_static_image_drawing(
         obstacle_polygon=obstacle_poly,
         is_animated=False,
         visible=is_visible,
+        context=context,
+        scene_height=scene_height,
     )
 
 
@@ -181,6 +183,8 @@ def project_animated_sprite_drawing(
         movement=config.movement,
         scene_height=scene_height,
         render_y_offset=float(config.effective_render_y_offset),
+        context=context,
+        drawing_id=drawing_id,
     )
     obstacle_poly = _calculate_obstacle_polygon(
         model=config,
@@ -205,4 +209,6 @@ def project_animated_sprite_drawing(
         obstacle_polygon=obstacle_poly,
         is_animated=True,
         visible=is_visible,
+        context=context,
+        scene_height=scene_height,
     )

@@ -164,33 +164,23 @@ def test_main_window_open_and_save_as_dialogs(qapp: object, tmp_path: object, mo
 
 
 @pytest.mark.feature("F-DSN-SHELL-002", hash="804b5")
+@pytest.mark.feature("F-DSN-SHELL-003", hash="e65ab")
+@pytest.mark.constraint("F-DSN-SHELL-003-C-005", hash="5f25a")
 def test_main_window_tool_actions(qapp: object) -> None:
-    """Verify tool action switching and sync in MainWindow."""
+    """Verify toolbar omits Add Vertex and Create Hotspot geometry editing actions."""
+    from PySide6.QtWidgets import QToolBar
+
     ctx = DocumentContext()
     window = MainWindow(context=ctx)
 
-    # Initial tool: select
-    assert window._select_tool_action.isChecked()
-    assert not window._add_vertex_tool_action.isChecked()
-    assert not window._create_hotspot_tool_action.isChecked()
+    toolbars = window.findChildren(QToolBar)
+    assert len(toolbars) > 0
+    main_toolbar = toolbars[0]
+    toolbar_actions = main_toolbar.actions()
 
-    # Trigger Add Vertex action
-    window._add_vertex_tool_action.trigger()
-    assert not window._select_tool_action.isChecked()
-    assert window._add_vertex_tool_action.isChecked()
-    assert not window._create_hotspot_tool_action.isChecked()
-
-    # Trigger Create Hotspot action
-    window._create_hotspot_tool_action.trigger()
-    assert not window._select_tool_action.isChecked()
-    assert not window._add_vertex_tool_action.isChecked()
-    assert window._create_hotspot_tool_action.isChecked()
-
-    # Trigger Select action
-    window._select_tool_action.trigger()
-    assert window._select_tool_action.isChecked()
-    assert not window._add_vertex_tool_action.isChecked()
-    assert not window._create_hotspot_tool_action.isChecked()
+    assert window._add_vertex_tool_action not in toolbar_actions
+    assert window._create_hotspot_tool_action not in toolbar_actions
+    assert window._select_tool_action in toolbar_actions
 
 
 def test_main_window_toggle_panes(qapp: object) -> None:

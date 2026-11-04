@@ -56,9 +56,11 @@ class SceneProjectionBuilder(QObject):
         self._context.drawing_changed.connect(lambda drawing_id: self._on_drawing_changed(drawing_id=drawing_id))
         self._context.walkbox_changed.connect(self._rebuild_geometry)
         self._context.hotspot_changed.connect(lambda _: self._rebuild_geometry())
+        self._context.selection_changed.connect(lambda sel_id: self._scene_model.set_selection(entity_id=sel_id))
 
         # Initial projection build
         self._rebuild_all()
+        self._scene_model.set_selection(entity_id=self._context.selected_item_id)
 
     def _rebuild_all(self) -> None:
         """Rebuilds the complete CanvasSceneModel projection from the active SceneModel."""

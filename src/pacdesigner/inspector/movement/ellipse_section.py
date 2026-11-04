@@ -9,9 +9,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from pacdesigner.canvas.canvas_command_dispatcher import CanvasCommandDispatcher
+from pacdesigner.commands.movement_commands import ModifyEllipseGeometryCommand
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
+from pacframework.core.navigation.geometry import Point
 from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
 from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
@@ -36,10 +37,6 @@ class EllipseMovementSection(QWidget):
         super().__init__(parent)
         self._drawing_id: str = drawing_id
         self._context: DocumentContext = context
-        self._dispatcher = CanvasCommandDispatcher(
-            context=context,
-            converter=self._make_dummy_converter(),
-        )
 
         self._layout = QVBoxLayout(self)
         self._form = QFormLayout()
@@ -137,15 +134,19 @@ class EllipseMovementSection(QWidget):
             float(x) if x is not None else old_center[0],
             float(y) if y is not None else old_center[1],
         )
-        self._dispatcher.commit_ellipse_geometry(
+        cmd = ModifyEllipseGeometryCommand(
+            context=self._context,
             drawing_id=self._drawing_id,
-            old_center=old_center,
-            new_center=new_center,
+            old_center=Point(x=old_center[0], y=old_center[1]),
+            new_center=Point(x=new_center[0], y=new_center[1]),
             old_radius_x=drawing.movement.radius_x,
             new_radius_x=drawing.movement.radius_x,
             old_radius_y=drawing.movement.radius_y,
             new_radius_y=drawing.movement.radius_y,
+            old_render_y_offset=drawing.movement.render_y_offset,
+            new_render_y_offset=drawing.movement.render_y_offset,
         )
+        self._context.push_command(command=cmd)
 
     def _on_radii_changed(self, *, rx: float | None, ry: float | None) -> None:
         """Handle radius edit."""
@@ -159,15 +160,19 @@ class EllipseMovementSection(QWidget):
         old_ry = drawing.movement.radius_y
         new_rx = rx if rx is not None else old_rx
         new_ry = ry if ry is not None else old_ry
-        self._dispatcher.commit_ellipse_geometry(
+        cmd = ModifyEllipseGeometryCommand(
+            context=self._context,
             drawing_id=self._drawing_id,
-            old_center=center,
-            new_center=center,
+            old_center=Point(x=center[0], y=center[1]),
+            new_center=Point(x=center[0], y=center[1]),
             old_radius_x=old_rx,
             new_radius_x=new_rx,
             old_radius_y=old_ry,
             new_radius_y=new_ry,
+            old_render_y_offset=drawing.movement.render_y_offset,
+            new_render_y_offset=drawing.movement.render_y_offset,
         )
+        self._context.push_command(command=cmd)
 
     def _on_altitude_changed(self, *, value: float) -> None:
         """Handle altitude edit."""
@@ -180,10 +185,11 @@ class EllipseMovementSection(QWidget):
         rx = drawing.movement.radius_x
         ry = drawing.movement.radius_y
         old_offset = drawing.movement.render_y_offset
-        self._dispatcher.commit_ellipse_geometry(
+        cmd = ModifyEllipseGeometryCommand(
+            context=self._context,
             drawing_id=self._drawing_id,
-            old_center=center,
-            new_center=center,
+            old_center=Point(x=center[0], y=center[1]),
+            new_center=Point(x=center[0], y=center[1]),
             old_radius_x=rx,
             new_radius_x=rx,
             old_radius_y=ry,
@@ -191,6 +197,7 @@ class EllipseMovementSection(QWidget):
             old_render_y_offset=old_offset,
             new_render_y_offset=value,
         )
+        self._context.push_command(command=cmd)
 
     def _on_drift_changed(self, *, value: float) -> None:
         """Handle drift edit."""

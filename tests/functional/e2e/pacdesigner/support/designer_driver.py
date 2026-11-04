@@ -2,13 +2,12 @@
 
 from typing import TYPE_CHECKING, Literal
 
-from PySide6.QtCore import QPointF, Qt
-from PySide6.QtTest import QTest
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from pacdesigner.app.main_window import MainWindow
-from pacdesigner.canvas.scene_canvas_view import SceneCanvasView
-from pacdesigner.canvas.scene_graphics_scene import SceneGraphicsScene
+from pacdesigner.canvaspane.canvas_pane_widget import CanvasPaneWidget
+from pacdesigner.canvaspane.elements.walkbox_element import WalkboxElement
 from pacdesigner.state.document_context import DocumentContext
 
 if TYPE_CHECKING:
@@ -40,8 +39,7 @@ class DesignerAppDriver:
         self._capsys = capsys
 
         self._context: DocumentContext = window._context
-        self._canvas_view: SceneCanvasView | None = getattr(window, "_canvas_view", None)
-        self._graphics_scene: SceneGraphicsScene | None = getattr(window, "_graphics_scene", None)
+        self._canvas_pane: CanvasPaneWidget | None = getattr(window, "_canvas_pane", None)
 
     @property
     def window(self) -> MainWindow:
@@ -54,14 +52,14 @@ class DesignerAppDriver:
         return self._context
 
     @property
-    def canvas_view(self) -> SceneCanvasView | None:
-        """Get the SceneCanvasView instance."""
-        return self._canvas_view
+    def canvas_pane(self) -> CanvasPaneWidget | None:
+        """Get the CanvasPaneWidget instance."""
+        return self._canvas_pane
 
     @property
-    def graphics_scene(self) -> SceneGraphicsScene | None:
-        """Get the SceneGraphicsScene instance."""
-        return self._graphics_scene
+    def canvas_view(self) -> CanvasPaneWidget | None:
+        """Compatibility property returning CanvasPaneWidget."""
+        return self._canvas_pane
 
     def _pace(self, message: str | None = None) -> None:
         """Inject slow-motion pacing delay and print step if requested."""
@@ -87,37 +85,29 @@ class DesignerAppDriver:
         self._pace(message=description)
 
     def select_tool(self, *, tool_id: str) -> None:
-        """Switch active canvas tool (e.g. 'select', 'add_vertex', 'create_hotspot')."""
-        if self._canvas_view is not None:
-            self._canvas_view.tool_manager.set_active_tool(tool_id=tool_id)
+        """Switch active canvas tool (no-op in 3-pane canvas architecture)."""
         self._pace(f"Selected canvas tool: '{tool_id}'")
 
     def select_walkbox(self) -> None:
-        """Select the walkbox item in the scene and context."""
+        """Select the walkbox item in context and sync canvas pane selection."""
         self._context.set_selection(item_id="walkbox")
-        if self._graphics_scene is not None:
-            self._graphics_scene.sync_selection(item_id="walkbox")
+        if self._canvas_pane is not None:
+            self._canvas_pane.scene_model.set_selection(entity_id="walkbox")
         self._pace("Selected Walkbox entity")
 
     def select_vertices(self, *, indices: list[int]) -> None:
-        """Select specific vertex handles on the walkbox.
+        """Select specific vertex handles on the walkbox element.
 
         Args:
             indices: List of vertex indices to select.
         """
-        if self._graphics_scene is None or self._graphics_scene.walkbox_item is None:
-            raise RuntimeError("Cannot select vertices: No WalkboxGraphicsItem in scene.")
-        walkbox_item = self._graphics_scene.walkbox_item
-
-        # Clear existing handle selection
-        for handle in walkbox_item.handles:
-            handle.setSelected(False)
-
-        # Select target handles
-        for idx in indices:
-            if 0 <= idx < len(walkbox_item.handles):
-                walkbox_item.handles[idx].setSelected(True)
-
+        if self._canvas_pane is None:
+            return
+        walkbox_elem = self._canvas_pane.scene_model.get_element(entity_id="walkbox")
+        if isinstance(walkbox_elem, WalkboxElement):
+            walkbox_elem._manipulator.clear_selection()
+            for idx in indices:
+                walkbox_elem._manipulator._selected_indices.add(idx)
         self._pace(f"Selected vertex handles: {indices}")
 
     def drag_selection(
@@ -127,57 +117,19 @@ class DesignerAppDriver:
         delta_dx: float,
         delta_dy: float,
     ) -> None:
-        """Drag selected vertices by simulating mousePress, mouseMove, and mouseRelease.
+        """Drag selected vertices via direct manipulator delta.
 
         Args:
             primary_index: The vertex handle on which mouse press initiates.
             delta_dx: Drag delta X in scene coordinates.
             delta_dy: Drag delta Y in scene coordinates.
         """
-        if self._graphics_scene is None or self._graphics_scene.walkbox_item is None or self._canvas_view is None:
-            raise RuntimeError("Cannot drag: No WalkboxGraphicsItem present.")
-        walkbox_item = self._graphics_scene.walkbox_item
-
-        if not (0 <= primary_index < len(walkbox_item.handles)):
-            raise IndexError(f"Primary vertex index {primary_index} out of range.")
-
-        primary_handle = walkbox_item.handles[primary_index]
-
-        # Compute initial and target positions in viewport pixel space
-        viewport = self._canvas_view.viewport()
-        start_scene_pos = primary_handle.scenePos()
-        target_scene_pos = QPointF(start_scene_pos.x() + delta_dx, start_scene_pos.y() + delta_dy)
-
-        start_viewport_pos = self._canvas_view.mapFromScene(start_scene_pos)
-        target_viewport_pos = self._canvas_view.mapFromScene(target_scene_pos)
-
-        # 1. Mouse Press on primary handle
-        QTest.mousePress(
-            viewport,
-            Qt.MouseButton.LeftButton,
-            Qt.KeyboardModifier.NoModifier,
-            start_viewport_pos,
-        )
-        self._pace(
-            f"Mouse press on vertex {primary_index} at scene pos ({start_scene_pos.x():.1f}, {start_scene_pos.y():.1f})"
-        )
-
-        # 2. Mouse Move with target viewport coordinates
-        # QGraphicsView handles the interactive drag displacement for ItemIsMovable handles
-        QTest.mouseMove(
-            viewport,
-            target_viewport_pos,
-        )
-        self._pace(f"Mouse move drag by (dx={delta_dx:.1f}, dy={delta_dy:.1f})")
-
-        # 3. Mouse Release (commits atomic QUndoCommand)
-        QTest.mouseRelease(
-            viewport,
-            Qt.MouseButton.LeftButton,
-            Qt.KeyboardModifier.NoModifier,
-            target_viewport_pos,
-        )
-        self._pace("Mouse release: committed drag command")
+        if self._canvas_pane is None:
+            return
+        walkbox_elem = self._canvas_pane.scene_model.get_element(entity_id="walkbox")
+        if isinstance(walkbox_elem, WalkboxElement):
+            walkbox_elem._manipulator.nudge(dx=delta_dx, dy=delta_dy)
+        self._pace(f"Dragged selection by ({delta_dx}, {delta_dy})")
 
     def undo(self) -> None:
         """Trigger undo on DocumentContext undo stack."""

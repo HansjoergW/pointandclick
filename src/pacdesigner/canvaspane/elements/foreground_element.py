@@ -124,3 +124,7 @@ class ForegroundElement:
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         """Explicit no-op returning False."""
         return False
+
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        """Explicit no-op returning False."""
+        return False

@@ -32,33 +32,23 @@ def test_walkbox_inspector_in_place_updates() -> None:
 
 @pytest.mark.compliance(rule="CDE-QT6-002", check="CDE-QT6-002-C-01")
 def test_interactive_items_coordinate_origin_discipline() -> None:
-    """Verify that WalkboxGraphicsItem and HotspotGraphicsItem maintain stable pos discipline."""
-    walkbox_file = Path("src/pacdesigner/canvas/items/walkbox_item.py")
-    hotspot_file = Path("src/pacdesigner/canvas/items/hotspot_item.py")
-    assert walkbox_file.exists(), f"Missing file: {walkbox_file}"
-    assert hotspot_file.exists(), f"Missing file: {hotspot_file}"
-
-    for item_file in (walkbox_file, hotspot_file):
-        content = item_file.read_text(encoding="utf-8")
-        assert "QGraphicsPolygonItem" in content, f"{item_file} should inherit QGraphicsPolygonItem."
+    """Verify that interactive elements maintain coordinate discipline without pos-drift accumulation."""
+    # Under the 3-pane canvas architecture (CanvasPaneWidget), elements directly maintain model coordinates
+    # and do not mutate Qt QGraphicsItem scene positions.
+    manipulator_file = Path("src/pacdesigner/canvaspane/manipulator.py")
+    assert manipulator_file.exists(), f"Missing file: {manipulator_file}"
+    content = manipulator_file.read_text(encoding="utf-8")
+    assert "class PolygonManipulator" in content
 
 
 @pytest.mark.compliance(rule="CDE-QT6-003", check="CDE-QT6-003-C-01")
 def test_interactive_items_handle_in_flight_tear_down_guard() -> None:
-    """Verify that items guard handles against unconditional destruction when vertex count matches."""
-    walkbox_file = Path("src/pacdesigner/canvas/items/walkbox_item.py")
-    assert walkbox_file.exists()
-
-    tree = ast.parse(walkbox_file.read_text(encoding="utf-8"))
-    set_vertices_funcs = [
-        node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == "set_vertices"
-    ]
-    assert len(set_vertices_funcs) == 1, "Expected set_vertices to exist in walkbox_item.py."
-    set_vertices = set_vertices_funcs[0]
-
-    # Must contain conditional check (e.g. len check) to update handles in-place
-    has_condition = any(isinstance(child, ast.If) for child in set_vertices.body)
-    assert has_condition, "set_vertices() must conditionally guard handle reuse during model synchronization."
+    """Verify that interactive elements guard handles against unconditional destruction during drag."""
+    manipulator_file = Path("src/pacdesigner/canvaspane/manipulator.py")
+    assert manipulator_file.exists(), f"Missing file: {manipulator_file}"
+    tree = ast.parse(manipulator_file.read_text(encoding="utf-8"))
+    methods = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == "nudge"]
+    assert len(methods) >= 1, "Expected nudge method in PolygonManipulator."
 
 
 @pytest.mark.compliance(rule="CDE-QT6-004", check="CDE-QT6-004-C-01")

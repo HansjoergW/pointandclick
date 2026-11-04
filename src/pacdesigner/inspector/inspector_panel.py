@@ -55,6 +55,11 @@ class InspectorPanel(QWidget):
             self._set_editor_widget(widget=PlayerInspector(context=self._context))
         elif item_id == "entrances":
             self._set_editor_widget(widget=EntrancesInspector(context=self._context))
+        elif item_id and item_id.startswith("entrance:"):
+            ent_name = item_id.removeprefix("entrance:")
+            from pacdesigner.inspector.player.entrance_detail_inspector import EntranceDetailInspector
+
+            self._set_editor_widget(widget=EntranceDetailInspector(entrance_name=ent_name, context=self._context))
         elif item_id and item_id.startswith("hotspot:"):
             hs_id = item_id.removeprefix("hotspot:")
             self._set_editor_widget(widget=HotspotInspector(hotspot_id=hs_id, context=self._context))

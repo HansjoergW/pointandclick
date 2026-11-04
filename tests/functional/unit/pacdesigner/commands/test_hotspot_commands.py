@@ -96,3 +96,32 @@ def test_remove_hotspot_command_redo_and_undo() -> None:
     restored = context.get_hotspot(hotspot_id="hs_door")
     assert restored is not None
     assert restored.name == "Old Door"
+
+
+def test_move_hotspot_geometry_command_redo_and_undo() -> None:
+    """Verify MoveHotspotGeometryCommand updates vertices and walk_to with undo/redo."""
+    context, hotspot = _create_mock_context()
+    from pacdesigner.commands.hotspot_commands import MoveHotspotGeometryCommand
+
+    cmd = MoveHotspotGeometryCommand(
+        context=context,
+        hotspot_id=hotspot.id,
+        vertex_displacements=[(0, (10.0, 10.0), (25.0, 35.0))],
+        walk_to_displacement=((15.0, 20.0), (30.0, 45.0)),
+    )
+
+    cmd.redo()
+    assert hotspot.polygon is not None
+    assert hotspot.polygon.vertices[0].x == 25.0
+    assert hotspot.polygon.vertices[0].y == 35.0
+    assert hotspot.walk_to is not None
+    assert hotspot.walk_to.x == 30.0
+    assert hotspot.walk_to.y == 45.0
+
+    cmd.undo()
+    assert hotspot.polygon is not None
+    assert hotspot.polygon.vertices[0].x == 10.0
+    assert hotspot.polygon.vertices[0].y == 10.0
+    assert hotspot.walk_to is not None
+    assert hotspot.walk_to.x == 15.0
+    assert hotspot.walk_to.y == 20.0

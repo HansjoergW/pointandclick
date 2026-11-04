@@ -74,6 +74,10 @@ class MovementGizmo(Protocol):
         """Handles mouse release on movement gizmo handles. Returns True if consumed."""
         ...
 
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        """Nudges movement gizmo handles or trajectory. Returns True if consumed."""
+        ...
+
 
 @runtime_checkable
 class BoundedElement(Protocol):
@@ -148,6 +152,10 @@ class CanvasElement(Protocol):
 
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         """Handles mouse release on interactive handles. Returns True if consumed."""
+        ...
+
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        """Nudges active interactive handles by delta (dx, dy). Returns True if consumed."""
         ...
 
 

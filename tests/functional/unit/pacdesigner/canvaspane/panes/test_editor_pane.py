@@ -72,6 +72,9 @@ class StubEditElement:
         self.release_count += 1
         return self._consumes
 
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        return self._consumes
+
 
 def test_editor_pane_selection_exclusive_lifecycle() -> None:
     """Verify EditorPane renders and dispatches events exclusively for the selected entity."""

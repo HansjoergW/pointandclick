@@ -33,6 +33,8 @@ def _create_mock_context() -> MagicMock:
     return context
 
 
+@pytest.mark.feature("F-DSN-COMMAND-UNDO-001")
+@pytest.mark.constraint("F-DSN-COMMAND-UNDO-001-C-001")
 def test_move_walkbox_vertex_command_redo_and_undo() -> None:
     """Verify MoveWalkboxVertexCommand updates vertex on redo and restores on undo."""
     context = _create_mock_context()

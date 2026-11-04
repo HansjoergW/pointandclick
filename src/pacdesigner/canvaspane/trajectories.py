@@ -34,6 +34,11 @@ class StationaryTrajectoryGuide:
         del event
         return False
 
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        """Stationary guide does not consume nudge events."""
+        del dx, dy
+        return False
+
 
 class PatrolTrajectoryGuide:
     """Renders non-interactive patrol trajectory paths and circular waypoint ghost markers."""

@@ -1,42 +1,20 @@
 """Drawable canvas element combining visual drawing strategy and movement gizmo."""
 
 from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPolygonF
 
+from pacdesigner.canvaspane.elements.perspective_scaling import calculate_perspective_scale
 from pacdesigner.canvaspane.events import CanvasMouseEvent
+from pacdesigner.canvaspane.manipulator import _get_coord
 from pacdesigner.canvaspane.protocols import Drawing, MovementGizmo
 from pacframework.core.scene.drawings import PerspectiveScalingModel
 from pacframework.rendering.layout import calculate_entity_sprite_rect, project_bottom_left_to_top_left
 
-
-def calculate_perspective_scale(
-    *, ground_y: float, base_scale: float, perspective: PerspectiveScalingModel | None
-) -> float:
-    """Calculates effective scale factor with runtime framework parity.
-
-    Args:
-        ground_y: The entity's ground anchor Y coordinate.
-        base_scale: Base scaling multiplier.
-        perspective: Optional perspective scaling configuration.
-
-    Returns:
-        Effective scale multiplier.
-    """
-    if perspective is None:
-        return base_scale
-
-    if perspective.y_far == perspective.y_near:
-        return base_scale * perspective.scale_near
-
-    y_min = min(perspective.y_near, perspective.y_far)
-    y_max = max(perspective.y_near, perspective.y_far)
-    clamped_y = max(y_min, min(y_max, ground_y))
-
-    t = (clamped_y - perspective.y_near) / (perspective.y_far - perspective.y_near)
-    factor = perspective.scale_near + t * (perspective.scale_far - perspective.scale_near)
-    return base_scale * factor
+if TYPE_CHECKING:
+    from pacdesigner.state.document_context import DocumentContext
 
 
 class DrawableElement:
@@ -60,6 +38,8 @@ class DrawableElement:
         is_animated: bool = False,
         visible: bool = True,
         on_selected: Callable[[str], None] | None = None,
+        context: "DocumentContext | None" = None,
+        scene_height: float = 0.0,
     ) -> None:
         """Initialize DrawableElement.
 
@@ -96,6 +76,11 @@ class DrawableElement:
         self._visible: bool = visible
         self._visible_in_guide: bool = visible
         self._on_selected: Callable[[str], None] | None = on_selected
+        self._context: DocumentContext | None = context
+        self._scene_height: float = scene_height
+        self._is_dragging_anchor: bool = False
+        self._anchor_drag_start: QPointF = QPointF()
+        self._anchor_selected: bool = False
 
     @property
     def id(self) -> str:
@@ -317,24 +302,81 @@ class DrawableElement:
         return QRectF(tl_x, tl_y, w, h)
 
     def draw_edit_pane(self, *, painter: QPainter) -> None:
-        """Renders interactive movement gizmo handles if gizmo exists."""
+        """Renders interactive movement gizmo handles or stationary ground anchor crosshair."""
         if self._movement is not None:
             self._movement.draw_edit_handles(painter=painter)
 
+        # Render high-contrast ground anchor crosshair (6px handle radius)
+        px = self._pivot.x()
+        py = self._pivot.y()
+        r = 6.0
+        pen_color = QColor(255, 215, 0) if self._anchor_selected else QColor(0, 220, 255)
+        pen = QPen(pen_color, 2.0)
+        painter.setPen(pen)
+        painter.drawLine(QPointF(px - r, py), QPointF(px + r, py))
+        painter.drawLine(QPointF(px, py - r), QPointF(px, py + r))
+        painter.setBrush(QColor(pen_color.red(), pen_color.green(), pen_color.blue(), 100))
+        painter.drawEllipse(self._pivot, 4.0, 4.0)
+
     def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
-        """Delegates mouse press to movement gizmo if present."""
-        if self._movement is not None:
-            return self._movement.on_mouse_press(event=event)
+        """Delegates mouse press to movement gizmo or checks anchor handle hit."""
+        if self._movement is not None and self._movement.on_mouse_press(event=event):
+            return True
+
+        if event.button == Qt.MouseButton.LeftButton:
+            sx, sy = _get_coord(pos=event.scene_pos)
+            dx = sx - self._pivot.x()
+            dy = sy - self._pivot.y()
+            if (dx * dx + dy * dy) <= 64.0:  # 8px radius
+                self._anchor_selected = True
+                self._is_dragging_anchor = True
+                self._anchor_drag_start = QPointF(sx, sy)
+                return True
+            if self._anchor_selected:
+                self._anchor_selected = False
+                return True
         return False
 
     def on_edit_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
-        """Delegates mouse drag to movement gizmo if present."""
-        if self._movement is not None:
-            return self._movement.on_mouse_move(event=event)
+        """Delegates mouse drag to movement gizmo or drags ground anchor."""
+        if self._movement is not None and self._movement.on_mouse_move(event=event):
+            return True
+
+        if self._is_dragging_anchor:
+            sx, sy = _get_coord(pos=event.scene_pos)
+            dx = sx - self._anchor_drag_start.x()
+            dy = sy - self._anchor_drag_start.y()
+            self._pivot = QPointF(self._pivot.x() + dx, self._pivot.y() + dy)
+            self._anchor_drag_start = QPointF(sx, sy)
+            return True
         return False
 
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
-        """Delegates mouse release to movement gizmo if present."""
-        if self._movement is not None:
-            return self._movement.on_mouse_release(event=event)
+        """Delegates mouse release to movement gizmo or commits anchor move."""
+        if self._movement is not None and self._movement.on_mouse_release(event=event):
+            return True
+
+        if self._is_dragging_anchor:
+            self._is_dragging_anchor = False
+            return True
+        return False
+
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        """Nudges movement gizmo or anchor point with MoveDrawingCommand commit."""
+        if self._movement is not None and self._movement.nudge(dx=dx, dy=dy):
+            return True
+
+        if self._anchor_selected and self._context:
+            from pacdesigner.commands.drawing_commands import MoveDrawingCommand
+
+            game_dy = -dy
+            cmd = MoveDrawingCommand(
+                context=self._context,
+                drawing_id=self._id,
+                delta_x=dx,
+                delta_y=game_dy,
+            )
+            self._context.push_command(command=cmd)
+            self._pivot = QPointF(self._pivot.x() + dx, self._pivot.y() + dy)
+            return True
         return False

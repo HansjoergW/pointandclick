@@ -1,9 +1,8 @@
 """Default movement trajectory projection strategies registered in the canvas registry."""
 
+from pacdesigner.canvaspane.movement_gizmos import EllipseMovementGizmo, PatrolMovementGizmo
 from pacdesigner.canvaspane.protocols import MovementGizmo
 from pacdesigner.canvaspane.trajectories import (
-    EllipseTrajectoryGuide,
-    PatrolTrajectoryGuide,
     StationaryTrajectoryGuide,
 )
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
@@ -16,13 +15,20 @@ def project_patrol_trajectory(
     config: BaseMovementConfig,
     scene_height: float,
     render_y_offset: float = 0.0,
+    context: object | None = None,
+    drawing_id: str = "",
 ) -> MovementGizmo:
-    """Projects PatrolMovementConfig into PatrolTrajectoryGuide."""
+    """Projects PatrolMovementConfig into PatrolMovementGizmo."""
     del render_y_offset
     assert isinstance(config, PatrolMovementConfig)
-    return PatrolTrajectoryGuide(
+    from pacdesigner.state.document_context import DocumentContext
+
+    ctx = context if isinstance(context, DocumentContext) else None
+    return PatrolMovementGizmo(
         config=config,
         scene_height=scene_height,
+        context=ctx,
+        drawing_id=drawing_id,
     )
 
 
@@ -31,13 +37,20 @@ def project_ellipse_trajectory(
     config: BaseMovementConfig,
     scene_height: float,
     render_y_offset: float = 0.0,
+    context: object | None = None,
+    drawing_id: str = "",
 ) -> MovementGizmo:
-    """Projects EllipseMovementConfig into EllipseTrajectoryGuide."""
+    """Projects EllipseMovementConfig into EllipseMovementGizmo."""
     assert isinstance(config, EllipseMovementConfig)
-    return EllipseTrajectoryGuide(
+    from pacdesigner.state.document_context import DocumentContext
+
+    ctx = context if isinstance(context, DocumentContext) else None
+    return EllipseMovementGizmo(
         config=config,
         scene_height=scene_height,
         render_y_offset=render_y_offset,
+        context=ctx,
+        drawing_id=drawing_id,
     )
 
 

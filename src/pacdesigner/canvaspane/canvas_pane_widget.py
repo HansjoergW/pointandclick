@@ -3,11 +3,12 @@
 from typing import override
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QMouseEvent, QPainter, QPaintEvent, QWheelEvent
+from PySide6.QtGui import QColor, QKeyEvent, QMouseEvent, QPainter, QPaintEvent, QWheelEvent
 from PySide6.QtWidgets import QWidget
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.pane_manager import CanvasPaneManager
+from pacdesigner.canvaspane.panes.editor_pane import EditorPane
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.geometry import Point
 
@@ -217,3 +218,31 @@ class CanvasPaneWidget(QWidget):
             return
 
         super().mouseReleaseEvent(event)
+
+    @override
+    def keyPressEvent(self, event: QKeyEvent) -> None:
+        """Handle arrow key nudging on active editor pane."""
+        step = 5.0 if event.modifiers() & Qt.KeyboardModifier.ShiftModifier else 1.0
+        dx = 0.0
+        dy = 0.0
+
+        key = event.key()
+        if key == Qt.Key.Key_Left:
+            dx = -step
+        elif key == Qt.Key.Key_Right:
+            dx = step
+        elif key == Qt.Key.Key_Up:
+            # Canvas Y is down, so Up is negative dy
+            dy = -step
+        elif key == Qt.Key.Key_Down:
+            dy = step
+        else:
+            super().keyPressEvent(event)
+            return
+
+        editor_pane = self._pane_manager.get_pane(name="editor_pane")
+        if isinstance(editor_pane, EditorPane) and editor_pane.nudge_selected(dx=dx, dy=dy):
+            self.update()
+            event.accept()
+        else:
+            super().keyPressEvent(event)
