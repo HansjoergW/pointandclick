@@ -21,6 +21,8 @@ class NavigationPointElement:
         is_spawn: bool = False,
         visible: bool = True,
         on_selected: Callable[[str], None] | None = None,
+        context: object | None = None,
+        scene_height: float = 0.0,
     ) -> None:
         """Initialize NavigationPointElement.
 
@@ -32,6 +34,8 @@ class NavigationPointElement:
             is_spawn: Whether this is the default scene start spawn point.
             visible: Whether the navigation pin is visible in GuidePane.
             on_selected: Optional callback triggered on selection.
+            context: Optional DocumentContext for command history dispatch.
+            scene_height: Scene height for inverted-Y coordinate translation.
         """
         self._id: str = element_id
         self._position: QPointF = position
@@ -40,6 +44,12 @@ class NavigationPointElement:
         self._is_spawn: bool = is_spawn
         self._visible: bool = visible
         self._on_selected: Callable[[str], None] | None = on_selected
+        self._context = context
+        self._scene_height = scene_height
+        self._selected: bool = False
+        self._is_dragging: bool = False
+        self._drag_start: QPointF = QPointF()
+        self._initial_pos: QPointF = QPointF()
 
     @property
     def id(self) -> str:
@@ -142,20 +152,113 @@ class NavigationPointElement:
                 painter.drawLine(self._position, QPointF(x + dx, y + dy))
 
     def draw_edit_pane(self, *, painter: QPainter) -> None:
-        """Interactive handles are rendered in Phase 4 EditorPane."""
+        """Renders interactive entrance pin handle on EditorPane."""
+        px = self._position.x()
+        py = self._position.y()
+        r = 6.0
+        pen_color = QColor(255, 215, 0) if self._selected else QColor(255, 140, 0)
+        painter.setPen(QPen(pen_color, 2.0))
+        painter.drawLine(QPointF(px - r, py), QPointF(px + r, py))
+        painter.drawLine(QPointF(px, py - r), QPointF(px, py + r))
+        painter.setBrush(QBrush(QColor(pen_color.red(), pen_color.green(), pen_color.blue(), 140)))
+        painter.drawEllipse(self._position, 5.0, 5.0)
 
     def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
-        """Interactive mouse handling implemented in Phase 4 EditorPane."""
+        """Hit test entrance pin handle."""
+        if event.button != Qt.MouseButton.LeftButton:
+            return False
+
+        from pacdesigner.canvaspane.manipulator import _get_coord
+
+        sx, sy = _get_coord(pos=event.scene_pos)
+        dx = sx - self._position.x()
+        dy = sy - self._position.y()
+        if (dx * dx + dy * dy) <= 64.0:
+            self._selected = True
+            self._is_dragging = True
+            self._drag_start = QPointF(sx, sy)
+            self._initial_pos = QPointF(self._position)
+            return True
+
+        if self._selected:
+            self._selected = False
+            return True
         return False
 
     def on_edit_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
-        """Interactive mouse handling implemented in Phase 4 EditorPane."""
-        return False
+        """Drags entrance pin handle."""
+        if not self._is_dragging:
+            return False
+
+        from pacdesigner.canvaspane.manipulator import _get_coord
+
+        sx, sy = _get_coord(pos=event.scene_pos)
+        dx = sx - self._drag_start.x()
+        dy = sy - self._drag_start.y()
+        self._position = QPointF(self._initial_pos.x() + dx, self._initial_pos.y() + dy)
+        return True
 
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
-        """Interactive mouse handling implemented in Phase 4 EditorPane."""
-        return False
+        """Commits atomic SetEntranceCommand on drag release."""
+        if not self._is_dragging:
+            return False
+
+        self._is_dragging = False
+        from pacdesigner.state.document_context import DocumentContext
+
+        if isinstance(self._context, DocumentContext) and not self._is_spawn:
+            from pacdesigner.commands.scene_property_commands import SetEntranceCommand
+            from pacframework.core.interactions.models import EntranceModel
+            from pacframework.core.navigation.geometry import Point
+
+            new_game_y = self._scene_height - self._position.y()
+
+            entrances = self._context.scene.player.entrances if self._context.scene.player else {}
+            old_entrance = entrances.get(self._name) if entrances else None
+            if old_entrance:
+                new_entrance = EntranceModel(
+                    position=Point(x=self._position.x(), y=new_game_y),
+                    direction=old_entrance.direction,
+                    initial_action=old_entrance.initial_action,
+                )
+                cmd = SetEntranceCommand(
+                    context=self._context,
+                    entrance_id=self._name,
+                    entrance=new_entrance,
+                )
+                self._context.push_command(command=cmd)
+        return True
 
     def nudge(self, *, dx: float, dy: float) -> bool:
-        """Nudges navigation point."""
+        """Nudges entrance pin position with SetEntranceCommand."""
+        if not self._selected:
+            return False
+
+        from pacdesigner.state.document_context import DocumentContext
+
+        if isinstance(self._context, DocumentContext) and not self._is_spawn:
+            from pacdesigner.commands.scene_property_commands import SetEntranceCommand
+            from pacframework.core.interactions.models import EntranceModel
+            from pacframework.core.navigation.geometry import Point
+
+            new_canvas_x = self._position.x() + dx
+            new_canvas_y = self._position.y() + dy
+            new_game_y = self._scene_height - new_canvas_y
+
+            entrances = self._context.scene.player.entrances if self._context.scene.player else {}
+            old_entrance = entrances.get(self._name) if entrances else None
+            if old_entrance:
+                new_entrance = EntranceModel(
+                    position=Point(x=new_canvas_x, y=new_game_y),
+                    direction=old_entrance.direction,
+                    initial_action=old_entrance.initial_action,
+                )
+                cmd = SetEntranceCommand(
+                    context=self._context,
+                    entrance_id=self._name,
+                    entrance=new_entrance,
+                )
+                self._context.push_command(command=cmd)
+                self._position = QPointF(new_canvas_x, new_canvas_y)
+                return True
         return False

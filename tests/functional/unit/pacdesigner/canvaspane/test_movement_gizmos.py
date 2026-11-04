@@ -1,8 +1,7 @@
 """Unit tests for movement gizmos direct manipulation."""
 
 import pytest
-from PySide6.QtCore import QPointF, Qt
-from PySide6.QtGui import QColor, QImage, QPainter
+from PySide6.QtCore import Qt
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.movement_gizmos import EllipseMovementGizmo, PatrolMovementGizmo

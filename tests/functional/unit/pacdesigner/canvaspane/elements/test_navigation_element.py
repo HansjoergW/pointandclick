@@ -70,14 +70,22 @@ def test_navigation_element_draw_guide_pane() -> None:
 
 
 @pytest.mark.trace("F-DSN-CANVAS-009")
-def test_navigation_element_mouse_events_noop() -> None:
-    """Verifies mouse event handlers return False."""
+def test_navigation_element_mouse_events_interaction() -> None:
+    """Verifies mouse event handling and drag on navigation element."""
     elem = NavigationPointElement(element_id="pin_1", position=QPointF(10.0, 10.0))
     event = CanvasMouseEvent(
         scene_pos=Point(x=10.0, y=10.0),
         button=Qt.MouseButton.LeftButton,
         modifiers=Qt.KeyboardModifier.NoModifier,
     )
-    assert elem.on_edit_mouse_press(event=event) is False
-    assert elem.on_edit_mouse_move(event=event) is False
-    assert elem.on_edit_mouse_release(event=event) is False
+    assert elem.on_edit_mouse_press(event=event) is True
+    assert elem._selected is True
+
+    # Miss click deselects
+    miss_evt = CanvasMouseEvent(
+        scene_pos=Point(x=100.0, y=100.0),
+        button=Qt.MouseButton.LeftButton,
+        modifiers=Qt.KeyboardModifier.NoModifier,
+    )
+    assert elem.on_edit_mouse_press(event=miss_evt) is True
+    assert elem._selected is False

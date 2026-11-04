@@ -73,4 +73,6 @@ def create_player_element(
         perspective_scaling=player_config.perspective_scaling,
         scene_ground_y=scene_start_y,
         visible=True,
+        context=context,
+        scene_height=scene_height,
     )

@@ -156,6 +156,8 @@ def _project_navigation_points(
             name="Start Point",
             is_spawn=True,
             visible=True,
+            context=context,
+            scene_height=scene_height,
         )
         scene_model.add_element(element=spawn_elem)
 
@@ -166,10 +168,12 @@ def _project_navigation_points(
             ent_elem = NavigationPointElement(
                 element_id=f"entrance_{entrance_id}",
                 position=QPointF(float(entrance.position.x), ent_y),
-                name=f"Entrance: {entrance_id}",
+                name=entrance_id,
                 direction=direction,
                 is_spawn=False,
                 visible=True,
+                context=context,
+                scene_height=scene_height,
             )
             scene_model.add_element(element=ent_elem)
 
