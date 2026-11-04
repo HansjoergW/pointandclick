@@ -34,6 +34,9 @@ class DummyMovementGizmo:
     def on_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         return False
 
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        return False
+
 
 class DummyElement:
     """Dummy element satisfying CanvasElement."""
@@ -86,6 +89,9 @@ class DummyElement:
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         return False
 
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        return False
+
 
 class DummyPane:
     """Dummy pane satisfying CanvasPane."""
@@ -118,6 +124,9 @@ class DummyPane:
         return False
 
     def on_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
+        return False
+
+    def nudge(self, *, dx: float, dy: float) -> bool:
         return False
 
 

@@ -160,3 +160,66 @@ class RemoveHotspotCommand(BaseCommand):
         self._context._set_dirty(is_dirty=True)
         self._context.hotspot_changed.emit(self._saved_hotspot.id)
         self._context.scene_loaded.emit()
+
+
+class MoveHotspotGeometryCommand(BaseCommand):
+    """Reversible command translating hotspot vertices and optional walk_to pin simultaneously."""
+
+    def __init__(
+        self,
+        *,
+        context: "DocumentContext",
+        hotspot_id: str,
+        vertex_displacements: list[tuple[int, tuple[float, float], tuple[float, float]]],
+        walk_to_displacement: tuple[tuple[float, float], tuple[float, float]] | None = None,
+        text: str = "Move Hotspot Geometry",
+    ) -> None:
+        """Initialize MoveHotspotGeometryCommand.
+
+        Args:
+            context: Reference to DocumentContext.
+            hotspot_id: Identifier of target hotspot.
+            vertex_displacements: List of (index, old_coord, new_coord) for polygon vertices.
+            walk_to_displacement: Optional ((old_x, old_y), (new_x, new_y)) for walk_to position.
+            text: Command description text.
+        """
+        super().__init__(context=context, text=text)
+        self._hotspot_id: str = hotspot_id
+        self._vertex_displacements: list[tuple[int, tuple[float, float], tuple[float, float]]] = list(
+            vertex_displacements
+        )
+        self._walk_to_displacement: tuple[tuple[float, float], tuple[float, float]] | None = walk_to_displacement
+
+    @override
+    def redo(self) -> None:
+        """Apply new coordinates to vertices and walk-to point."""
+        self._apply(use_new=True)
+
+    @override
+    def undo(self) -> None:
+        """Revert back to old coordinates on vertices and walk-to point."""
+        self._apply(use_new=False)
+
+    def _apply(self, *, use_new: bool) -> None:
+        """Apply coordinates to target hotspot."""
+        from pacframework.core.navigation.geometry import Point, Polygon
+
+        hs = self._context.get_hotspot(hotspot_id=self._hotspot_id)
+        if not hs:
+            return
+
+        if hs.polygon and hs.polygon.vertices and self._vertex_displacements:
+            verts = list(hs.polygon.vertices)
+            for idx, old_coord, new_coord in self._vertex_displacements:
+                coord = new_coord if use_new else old_coord
+                if 0 <= idx < len(verts):
+                    verts[idx] = Point(x=coord[0], y=coord[1])
+            hs.polygon = Polygon(vertices=verts)
+
+        if self._walk_to_displacement is not None:
+            old_wt, new_wt = self._walk_to_displacement
+            wt_coord = new_wt if use_new else old_wt
+            hs.walk_to = Point(x=wt_coord[0], y=wt_coord[1])
+
+        self._context._set_dirty(is_dirty=True)
+        self._context.hotspot_changed.emit(self._hotspot_id)

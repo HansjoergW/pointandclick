@@ -61,6 +61,9 @@ class MockElement:
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         return False
 
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        return False
+
 
 def test_canvas_scene_model_lifecycle(qapp: object) -> None:
     """Verify element registration, retrieval, removal, and clearing."""

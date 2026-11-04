@@ -155,3 +155,7 @@ class NavigationPointElement:
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         """Interactive mouse handling implemented in Phase 4 EditorPane."""
         return False
+
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        """Nudges navigation point."""
+        return False

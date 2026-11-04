@@ -150,6 +150,10 @@ class CanvasElement(Protocol):
         """Handles mouse release on interactive handles. Returns True if consumed."""
         ...
 
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        """Nudges active interactive handles by delta (dx, dy). Returns True if consumed."""
+        ...
+
 
 @runtime_checkable
 class CanvasPane(Protocol):

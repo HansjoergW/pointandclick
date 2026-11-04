@@ -338,3 +338,7 @@ class DrawableElement:
         if self._movement is not None:
             return self._movement.on_mouse_release(event=event)
         return False
+
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        """Nudges movement gizmo or anchor point."""
+        return False

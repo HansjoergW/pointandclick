@@ -29,6 +29,8 @@ def _project_walkbox(
             polygon=QPolygonF(points),
             name="Walkbox",
             visible=walkbox_visible,
+            context=context,
+            scene_height=scene_height,
         )
         scene_model.add_element(element=wb_elem)
 
@@ -89,6 +91,8 @@ def _project_hotspots(
             visible=hotspots_visible and entity_vis,
             target_entity_id=hs.target_entity_id,
             target_drawable=target_drawable,
+            context=context,
+            scene_height=scene_height,
         )
         scene_model.add_element(element=hs_elem)
 
@@ -127,6 +131,8 @@ def _project_hotspots(
             visible=hotspots_visible and entity_vis,
             target_entity_id=d_id,
             target_drawable=target_drawable,
+            context=context,
+            scene_height=scene_height,
         )
         scene_model.add_element(element=hs_elem)
 

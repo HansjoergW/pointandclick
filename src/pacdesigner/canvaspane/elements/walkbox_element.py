@@ -2,10 +2,13 @@
 
 from collections.abc import Callable
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPolygonF
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
+from pacdesigner.canvaspane.manipulator import PolygonManipulator
+from pacdesigner.commands.vertex_commands import MoveMultipleVerticesCommand
+from pacdesigner.state.document_context import DocumentContext
 
 
 class WalkboxElement:
@@ -19,6 +22,8 @@ class WalkboxElement:
         name: str = "",
         visible: bool = True,
         on_selected: Callable[[str], None] | None = None,
+        context: DocumentContext | None = None,
+        scene_height: float = 0.0,
     ) -> None:
         """Initialize WalkboxElement.
 
@@ -34,6 +39,52 @@ class WalkboxElement:
         self._name: str = name
         self._visible: bool = visible
         self._on_selected: Callable[[str], None] | None = on_selected
+        self._context: DocumentContext | None = context
+        self._scene_height: float = scene_height
+
+        self._manipulator: PolygonManipulator = PolygonManipulator(
+            get_vertices=self._get_manipulator_vertices,
+            set_vertex=self._set_manipulator_vertex,
+            commit_move=self._commit_manipulator_move,
+        )
+
+    def _get_manipulator_vertices(self) -> list[QPointF]:
+        """Return list of QPointF vertices."""
+        return [self._polygon.at(i) for i in range(self._polygon.count())]
+
+    def _set_manipulator_vertex(self, *, index: int, pos: QPointF) -> None:
+        """Update a live polygon vertex during dragging."""
+        if 0 <= index < self._polygon.count():
+            pts = [self._polygon.at(i) for i in range(self._polygon.count())]
+            pts[index] = pos
+            self._polygon = QPolygonF(pts)
+
+    def _commit_manipulator_move(
+        self,
+        *,
+        displacements: list[tuple[int, tuple[float, float], tuple[float, float]]],
+    ) -> None:
+        """Convert canvas displacements to game coordinates and dispatch command."""
+        if not self._context:
+            return
+        game_displacements: list[tuple[int, tuple[float, float], tuple[float, float]]] = []
+        for idx, old_pt, new_pt in displacements:
+            old_game = (old_pt[0], self._scene_height - old_pt[1])
+            new_game = (new_pt[0], self._scene_height - new_pt[1])
+            game_displacements.append((idx, old_game, new_game))
+
+        cmd = MoveMultipleVerticesCommand(
+            context=self._context,
+            target_type="walkbox",
+            displacements=game_displacements,
+            text="Move Walkbox Vertices",
+        )
+        self._context.push_command(command=cmd)
+
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        """Nudge selected vertices by (dx, dy) in scene resolution."""
+        # Convert canvas delta (dy downward) to game delta (dy upward)
+        return self._manipulator.nudge(dx=dx, dy=dy)
 
     @property
     def id(self) -> str:
@@ -93,16 +144,17 @@ class WalkboxElement:
         painter.drawPolygon(self._polygon)
 
     def draw_edit_pane(self, *, painter: QPainter) -> None:
-        """Interactive handles are rendered in Phase 4 EditorPane."""
+        """Draw interactive polygon vertex handles on EditorPane."""
+        self._manipulator.draw_handles(painter=painter)
 
     def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
-        """Interactive mouse handling implemented in Phase 4 EditorPane."""
-        return False
+        """Route mouse press to vertex handle manipulator."""
+        return self._manipulator.on_mouse_press(event=event)
 
     def on_edit_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
-        """Interactive mouse handling implemented in Phase 4 EditorPane."""
-        return False
+        """Route mouse move to vertex handle manipulator."""
+        return self._manipulator.on_mouse_move(event=event)
 
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
-        """Interactive mouse handling implemented in Phase 4 EditorPane."""
-        return False
+        """Route mouse release to vertex handle manipulator."""
+        return self._manipulator.on_mouse_release(event=event)

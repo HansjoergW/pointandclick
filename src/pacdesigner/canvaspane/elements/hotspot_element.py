@@ -6,7 +6,10 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPolygonF
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
+from pacdesigner.canvaspane.manipulator import PolygonManipulator
 from pacdesigner.canvaspane.protocols import BoundedElement
+from pacdesigner.commands.hotspot_commands import MoveHotspotGeometryCommand
+from pacdesigner.state.document_context import DocumentContext
 
 
 class HotspotElement:
@@ -24,6 +27,8 @@ class HotspotElement:
         on_selected: Callable[[str], None] | None = None,
         target_entity_id: str | None = None,
         target_drawable: BoundedElement | None = None,
+        context: DocumentContext | None = None,
+        scene_height: float = 0.0,
     ) -> None:
         """Initialize HotspotElement.
 
@@ -47,6 +52,89 @@ class HotspotElement:
         self._on_selected: Callable[[str], None] | None = on_selected
         self._target_entity_id: str | None = target_entity_id
         self._target_drawable: object | None = target_drawable
+        self._context: DocumentContext | None = context
+        self._scene_height: float = scene_height
+
+        self._walk_to_selected: bool = False
+        self._manipulator: PolygonManipulator = PolygonManipulator(
+            get_vertices=self._get_manipulator_vertices,
+            set_vertex=self._set_manipulator_vertex,
+            commit_move=self._commit_manipulator_move,
+        )
+
+    def _get_manipulator_vertices(self) -> list[QPointF]:
+        """Return list of polygon vertices."""
+        poly = self.polygon
+        return [poly.at(i) for i in range(poly.count())]
+
+    def _set_manipulator_vertex(self, *, index: int, pos: QPointF) -> None:
+        """Update live vertex during dragging."""
+        if 0 <= index < self._polygon.count():
+            pts = [self._polygon.at(i) for i in range(self._polygon.count())]
+            if self._target_drawable and isinstance(self._target_drawable, BoundedElement):
+                bounds = self._target_drawable.get_bounding_rect()
+                if bounds:
+                    pts[index] = QPointF(pos.x() - bounds.left(), pos.y() - bounds.top())
+                else:
+                    pts[index] = pos
+            else:
+                pts[index] = pos
+            self._polygon = QPolygonF(pts)
+
+    def _commit_manipulator_move(
+        self,
+        *,
+        displacements: list[tuple[int, tuple[float, float], tuple[float, float]]],
+    ) -> None:
+        """Dispatch MoveHotspotGeometryCommand on drop or nudge."""
+        if not self._context:
+            return
+        raw_hs_id = self._id.removeprefix("hotspot:")
+        game_displacements: list[tuple[int, tuple[float, float], tuple[float, float]]] = []
+        for idx, old_pt, new_pt in displacements:
+            old_game = (old_pt[0], self._scene_height - old_pt[1])
+            new_game = (new_pt[0], self._scene_height - new_pt[1])
+            game_displacements.append((idx, old_game, new_game))
+
+        walk_to_disp = None
+        if self._walk_to_selected and self._walk_to is not None and displacements:
+            # Shift walk_to along with the dragged vertices
+            _, old_pt0, new_pt0 = displacements[0]
+            dx = new_pt0[0] - old_pt0[0]
+            dy = new_pt0[1] - old_pt0[1]
+            old_wt_game = (self._walk_to.x(), self._scene_height - self._walk_to.y())
+            new_wt_game = (self._walk_to.x() + dx, self._scene_height - (self._walk_to.y() + dy))
+            walk_to_disp = (old_wt_game, new_wt_game)
+            self._walk_to = QPointF(self._walk_to.x() + dx, self._walk_to.y() + dy)
+
+        cmd = MoveHotspotGeometryCommand(
+            context=self._context,
+            hotspot_id=raw_hs_id,
+            vertex_displacements=game_displacements,
+            walk_to_displacement=walk_to_disp,
+            text=f"Move Hotspot '{raw_hs_id}' Geometry",
+        )
+        self._context.push_command(command=cmd)
+
+    def nudge(self, *, dx: float, dy: float) -> bool:
+        """Nudge selected vertices or walk-to pin by (dx, dy) in scene resolution."""
+        if self._walk_to_selected and not self._manipulator.selected_indices:
+            if self._walk_to is not None and self._context:
+                raw_hs_id = self._id.removeprefix("hotspot:")
+                old_wt_game = (self._walk_to.x(), self._scene_height - self._walk_to.y())
+                new_wt_game = (self._walk_to.x() + dx, self._scene_height - (self._walk_to.y() + dy))
+                self._walk_to = QPointF(self._walk_to.x() + dx, self._walk_to.y() + dy)
+                cmd = MoveHotspotGeometryCommand(
+                    context=self._context,
+                    hotspot_id=raw_hs_id,
+                    vertex_displacements=[],
+                    walk_to_displacement=(old_wt_game, new_wt_game),
+                    text=f"Nudge Hotspot '{raw_hs_id}' Walk-To",
+                )
+                self._context.push_command(command=cmd)
+                return True
+            return False
+        return self._manipulator.nudge(dx=dx, dy=dy)
 
     @property
     def id(self) -> str:
@@ -149,16 +237,53 @@ class HotspotElement:
             painter.drawEllipse(self._walk_to, 3.5, 3.5)
 
     def draw_edit_pane(self, *, painter: QPainter) -> None:
-        """Interactive handles are rendered in Phase 4 EditorPane."""
+        """Draw high-contrast vertex handles and walk-to pin on EditorPane."""
+        self._manipulator.draw_handles(painter=painter)
+        if self._walk_to is not None:
+            # Draw dashed line to polygon center
+            poly = self.polygon
+            if poly.count() > 0:
+                cx = sum(poly.at(i).x() for i in range(poly.count())) / poly.count()
+                cy = sum(poly.at(i).y() for i in range(poly.count())) / poly.count()
+                guide_pen = QPen(QColor(255, 100, 255), 1.0, Qt.PenStyle.DashLine)
+                painter.setPen(guide_pen)
+                painter.drawLine(QPointF(cx, cy), self._walk_to)
+
+            # Draw walk-to pin
+            pin_pen = QPen(QColor(255, 255, 255) if self._walk_to_selected else QColor(0, 0, 0), 2.0)
+            pin_brush = QColor(255, 100, 255)  # Magenta pin
+            painter.setPen(pin_pen)
+            painter.setBrush(pin_brush)
+            r = 7.0 if self._walk_to_selected else 5.5
+            painter.drawEllipse(self._walk_to, r, r)
 
     def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
-        """Interactive mouse handling implemented in Phase 4 EditorPane."""
-        return False
+        """Route mouse press to vertex handle manipulator or walk-to pin."""
+        if event.button != Qt.MouseButton.LeftButton:
+            return False
+
+        # Hit test walk-to pin
+        is_shift = bool(event.modifiers & Qt.KeyboardModifier.ShiftModifier)
+        if self._walk_to is not None:
+            dx = self._walk_to.x() - event.scene_pos.x
+            dy = self._walk_to.y() - event.scene_pos.y
+            if (dx * dx + dy * dy) <= 49.0:  # 7px radius
+                if is_shift:
+                    self._walk_to_selected = not self._walk_to_selected
+                else:
+                    self._walk_to_selected = True
+                    self._manipulator.clear_selection()
+                return True
+
+        if not is_shift and not self._manipulator.hit_test(scene_pos=event.scene_pos):
+            self._walk_to_selected = False
+
+        return self._manipulator.on_mouse_press(event=event)
 
     def on_edit_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
-        """Interactive mouse handling implemented in Phase 4 EditorPane."""
-        return False
+        """Route mouse move to vertex handle manipulator."""
+        return self._manipulator.on_mouse_move(event=event)
 
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
-        """Interactive mouse handling implemented in Phase 4 EditorPane."""
-        return False
+        """Route mouse release to vertex handle manipulator."""
+        return self._manipulator.on_mouse_release(event=event)
