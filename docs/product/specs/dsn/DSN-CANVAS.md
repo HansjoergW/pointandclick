@@ -223,6 +223,8 @@ Interactive direct manipulation handles, vertex multi-selection, dragging, and k
 | `F-DSN-CANVAS-010-C-008` | Each keyboard arrow nudge pushes an atomic QUndoCommand and immediately updates EditorPane, GuidePane, GamePane, and the Inspector. | `DEFINED` | `false` | `309e6` |
 | `F-DSN-CANVAS-010-C-009` | Adding and deleting polygon vertices is managed exclusively through the Inspector coordinate list widget, updating all canvas panes immediately upon change. | `DEFINED` | `false` | `bf610` |
 | `F-DSN-CANVAS-010-C-010` | Any vertex modification in the Inspector immediately synchronizes vertex handles on EditorPane and reference outlines on GuidePane without requiring tree reselection. | `DEFINED` | `false` | `5e3bb` |
+| `F-DSN-CANVAS-010-C-011` | Clicking on empty canvas space outside any handle deselects all currently selected handles while maintaining entity selection in hierarchy tree. | `DEFINED` | `false` | `493b6` |
+| `F-DSN-CANVAS-010-C-012` | Direct manipulation is strictly handle-driven; clicking or dragging inside the filled polygon body does not translate the polygon. | `DEFINED` | `false` | `729ef` |
 
 ### F-DSN-CANVAS-011: Drawable Anchor and Patrol Trajectory Direct Manipulation (EditorPane)
 - **Status:** DEFINED
@@ -265,6 +267,7 @@ Interactive direct manipulation on EditorPane (Z=3) for ellipse movement traject
 | `F-DSN-CANVAS-012-C-006` | Vertical radius handle is positioned at bottom apex of orbital ellipse, constrained to vertical dragging and nudging adjusting radius_y. | `DEFINED` | `false` | `8c44f` |
 | `F-DSN-CANVAS-012-C-007` | Manipulating any ellipse handle pushes an atomic QUndoCommand upon mouse release or keyboard nudge. | `DEFINED` | `false` | `ec604` |
 | `F-DSN-CANVAS-012-C-008` | Modifications to ellipse parameters in Inspector immediately update handles and trajectory lines on EditorPane and GuidePane. | `DEFINED` | `false` | `b32bb` |
+| `F-DSN-CANVAS-012-C-009` | Inward dragging or keyboard nudging of horizontal and vertical radius handles is clamped to a non-negative minimum threshold preventing radius inversion. | `DEFINED` | `false` | `537bc` |
 
 ### F-DSN-CANVAS-013: Hotspot Walk-To Pin Direct Manipulation (EditorPane)
 - **Status:** DEFINED
