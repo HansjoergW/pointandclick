@@ -39,7 +39,8 @@ class DesignerAppDriver:
         self._capsys = capsys
 
         self._context: DocumentContext = window._context
-        self._canvas_pane: CanvasPaneWidget | None = getattr(window, "_canvas_pane", None)
+        self._canvas_pane: CanvasPaneWidget | None = getattr(window, "_canvas_view", None)
+        self._scene_model: CanvasSceneModel | None = getattr(window, "_canvas_scene_model", None)
 
     @property
     def window(self) -> MainWindow:
@@ -50,6 +51,11 @@ class DesignerAppDriver:
     def context(self) -> DocumentContext:
         """Get the DocumentContext instance."""
         return self._context
+
+    @property
+    def scene_model(self) -> CanvasSceneModel | None:
+        """Get the CanvasSceneModel instance."""
+        return self._scene_model
 
     @property
     def canvas_pane(self) -> CanvasPaneWidget | None:
@@ -91,8 +97,8 @@ class DesignerAppDriver:
     def select_walkbox(self) -> None:
         """Select the walkbox item in context and sync canvas pane selection."""
         self._context.set_selection(item_id="walkbox")
-        if self._canvas_pane is not None:
-            self._canvas_pane.scene_model.set_selection(entity_id="walkbox")
+        if self._scene_model is not None:
+            self._scene_model.set_selection(entity_id="walkbox")
         self._pace("Selected Walkbox entity")
 
     def select_vertices(self, *, indices: list[int]) -> None:
@@ -101,9 +107,9 @@ class DesignerAppDriver:
         Args:
             indices: List of vertex indices to select.
         """
-        if self._canvas_pane is None:
+        if self._scene_model is None:
             return
-        walkbox_elem = self._canvas_pane.scene_model.get_element(entity_id="walkbox")
+        walkbox_elem = self._scene_model.get_element(entity_id="walkbox")
         if isinstance(walkbox_elem, WalkboxElement):
             walkbox_elem._manipulator.clear_selection()
             for idx in indices:
@@ -124,9 +130,9 @@ class DesignerAppDriver:
             delta_dx: Drag delta X in scene coordinates.
             delta_dy: Drag delta Y in scene coordinates.
         """
-        if self._canvas_pane is None:
+        if self._scene_model is None:
             return
-        walkbox_elem = self._canvas_pane.scene_model.get_element(entity_id="walkbox")
+        walkbox_elem = self._scene_model.get_element(entity_id="walkbox")
         if isinstance(walkbox_elem, WalkboxElement):
             walkbox_elem._manipulator.nudge(dx=delta_dx, dy=delta_dy)
         self._pace(f"Dragged selection by ({delta_dx}, {delta_dy})")
