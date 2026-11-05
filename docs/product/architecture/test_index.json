@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-04T18:22:56.877629+00:00",
+  "generated_at": "2026-11-05T17:58:37.435728+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -673,6 +673,15 @@
         "test_ruff_lint_configuration_enforces_guideline_rules"
       ]
     },
+    "tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py": {
+      "summary": "End-to-End test for direct manipulation of walkbox and hotspots in EditorPane (UC-DSN-004).",
+      "category": "e2e",
+      "hash": "sha256:729c2a07662e91e8505261193758e15ac0fc1e59f623a77f1c62f2395609d478",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_editor_pane_direct_manipulation_e2e"
+      ]
+    },
     "tests/functional/e2e/pacdesigner/test_e2e_pane_and_hierarchy_visibility.py": {
       "summary": "End-to-End test for independent 3-pane toggles and selective guide/game hierarchy visibility.",
       "category": "e2e",
@@ -685,7 +694,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py": {
       "summary": "End-to-End test for walkbox multi-vertex manipulation and undo/redo.",
       "category": "e2e",
-      "hash": "sha256:11e1c764f3e202b1144b8f04c7e4d6e0f80a228b3e6c89e34e6b8d087a1dba60",
+      "hash": "sha256:8ff4e9b270b08f05a9c4215174494d474b4d923e45fd46b3048d19dcc621e48c",
       "compliance_rules": [],
       "test_cases": [
         "test_walkbox_multi_vertex_drag_and_undo"
@@ -876,7 +885,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py": {
       "summary": "Tests for DrawableElement.",
       "category": "unit",
-      "hash": "sha256:202bdfaad1ad34e14ab436a61723acfd9eb56e2d7e5338188c43a11ca6ee5893",
+      "hash": "sha256:78a41cd7e22ee61f91cdf5afd26a400c82faf62e01b2d3fadde5a953773dd7e1",
       "compliance_rules": [],
       "test_cases": [
         "test_drawable_element_drawbox_rect_rendering",
@@ -901,7 +910,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_hotspot_element.py": {
       "summary": "Unit tests for HotspotElement.",
       "category": "unit",
-      "hash": "sha256:ec30029375ce3152ae5afa9348c9337c554510ce7ece8a8c08f9b288d2e83ab7",
+      "hash": "sha256:860cf1d2f26a5edb74cafaf36f1c8748fa6a78eb4fac650b1fffd8440536da36",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_element_draw_guide_pane_exit_and_regular",
@@ -939,7 +948,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_walkbox_element.py": {
       "summary": "Unit tests for WalkboxElement.",
       "category": "unit",
-      "hash": "sha256:0c11b8835a4d95182e5e520eb7fdf5290c51275f89041a1344a7cafef779c56c",
+      "hash": "sha256:65593057c7dfc4426d39978f2dfe3cf94f780da2136ce870b65f16c2461c3c63",
       "compliance_rules": [],
       "test_cases": [
         "test_walkbox_element_draw_guide_pane",
@@ -955,6 +964,18 @@
       "compliance_rules": [],
       "test_cases": [
         "test_editor_pane_selection_exclusive_lifecycle"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane_interactions.py": {
+      "summary": "Unit reproduction tests isolating regressions in EditorPane interactions and selection lifecycle.",
+      "category": "unit",
+      "hash": "sha256:5c8a938aeabd2b58dc1606af5cd6f6219d3c81e5d134554fe0afc3c387a071df",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_reproduce_hotspot_geometry_update_clears_selection",
+        "test_reproduce_walkbox_draw_edit_pane_empty",
+        "test_reproduce_walkbox_element_id_consistency",
+        "test_scene"
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py": {
@@ -1029,7 +1050,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py": {
       "summary": "Unit tests for CanvasPaneWidget viewport and interaction.",
       "category": "unit",
-      "hash": "sha256:6fcc2d3af52fb9afe7f946627f25cd12cb0928d84d37c455cb88e92c62386aea",
+      "hash": "sha256:1f07e63448b1891cef8b308185d1aa154e6adb1d05937461e2e1908ae1187840",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_pane_widget_updates_on_scene_signals",
@@ -1048,7 +1069,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_manipulator.py": {
       "summary": "Tests for PolygonManipulator direct manipulation helper.",
       "category": "unit",
-      "hash": "sha256:690834bbc0923c8b0cc6ae4cc811cab8b6d8fbc84c4c6a9205ef7191c9de5493",
+      "hash": "sha256:03e0720b94a99ca533c002f28a66f1f472ac57d065d919792182e89559b7209f",
       "compliance_rules": [],
       "test_cases": [
         "test_manipulator_draw",
@@ -1218,6 +1239,15 @@
         "test_scene_tree_view_delete_action",
         "test_scene_tree_view_prompt_add_drawing",
         "test_scene_tree_view_selection_and_empty_click"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/hierarchy/test_tree_node_label_integrity.py": {
+      "summary": "Unit reproduction tests isolating SceneTreeModel node label corruption.",
+      "category": "unit",
+      "hash": "sha256:4d0c2b7bd3b703f8d5f529f441addef5d2c87d16a66ab3941a716145ba2f1807",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_reproduce_hotspot_tree_node_title_does_not_mutate_format"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/dialogs/test_animation_preview_widget.py": {

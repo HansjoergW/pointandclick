@@ -9,6 +9,7 @@ from pacdesigner.canvaspane.elements.background_element import BackgroundElement
 from pacdesigner.canvaspane.elements.foreground_element import ForegroundElement
 from pacdesigner.canvaspane.projection.drawable_projection import create_drawable_element, create_player_element
 from pacdesigner.canvaspane.projection.geometry_projection import project_geometry_elements
+from pacdesigner.canvaspane.protocols import VertexSelectableElement
 from pacdesigner.canvaspane.registries.bootstrap import register_default_canvas_projectors
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
@@ -56,11 +57,14 @@ class SceneProjectionBuilder(QObject):
         self._context.drawing_changed.connect(lambda drawing_id: self._on_drawing_changed(drawing_id=drawing_id))
         self._context.walkbox_changed.connect(self._rebuild_geometry)
         self._context.hotspot_changed.connect(lambda _: self._rebuild_geometry())
-        self._context.selection_changed.connect(lambda sel_id: self._scene_model.set_selection(entity_id=sel_id))
+        self._context.selection_changed.connect(
+            lambda sel_id: self._scene_model.set_selection(entity_id="walkbox_main" if sel_id == "walkbox" else sel_id)
+        )
 
         # Initial projection build
         self._rebuild_all()
-        self._scene_model.set_selection(entity_id=self._context.selected_item_id)
+        init_sel = self._context.selected_item_id
+        self._scene_model.set_selection(entity_id="walkbox_main" if init_sel == "walkbox" else init_sel)
 
     def _rebuild_all(self) -> None:
         """Rebuilds the complete CanvasSceneModel projection from the active SceneModel."""
@@ -125,13 +129,27 @@ class SceneProjectionBuilder(QObject):
         self._rebuild_geometry()
 
     def _rebuild_geometry(self) -> None:
-        """Projects walkbox, hotspots, and navigation points into CanvasSceneModel."""
+        """Projects walkbox, hotspots, and navigation points into CanvasSceneModel, preserving selection."""
+        prev_selected_id = self._scene_model.selected_id or self._context.selected_item_id
+        if prev_selected_id == "walkbox":
+            prev_selected_id = "walkbox_main"
+        prev_elem = self._scene_model.get_element(entity_id=prev_selected_id) if prev_selected_id else None
+        prev_indices: set[int] = set()
+        if isinstance(prev_elem, VertexSelectableElement):
+            prev_indices = set(prev_elem.selected_vertex_indices)
+
         _, target_h = self._context.target_dimensions
         project_geometry_elements(
             context=self._context,
             scene_model=self._scene_model,
             scene_height=float(target_h),
         )
+        if prev_selected_id:
+            self._scene_model.set_selection(entity_id=prev_selected_id)
+            if prev_indices:
+                new_elem = self._scene_model.get_element(entity_id=prev_selected_id)
+                if isinstance(new_elem, VertexSelectableElement):
+                    new_elem.restore_selected_vertex_indices(indices=prev_indices)
 
     def _on_layer_visibility_changed(self, *, layer_name: str, visible: bool) -> None:
         """Updates visibility of elements on layer visibility change."""

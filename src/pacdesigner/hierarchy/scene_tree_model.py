@@ -91,7 +91,7 @@ class SceneTreeModel(QAbstractItemModel):
             node: TreeNode = idx.internalPointer()  # type: ignore[reportAssignmentType]
             hs = self._context.get_hotspot(hotspot_id=hotspot_id)
             if hs:
-                node.title = f"{hs.id}: {hs.name or '(No Name)'}"
+                node.title = hs.id
                 right_idx = self.index(idx.row(), self.COLUMN_COUNT - 1, idx.parent())
                 self.dataChanged.emit(idx, right_idx, [Qt.ItemDataRole.DisplayRole])
 

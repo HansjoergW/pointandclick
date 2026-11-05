@@ -255,8 +255,8 @@ def test_drawable_element_guide_pane_canonical_obstacle_polygon(qapp: object, sa
         painter.end()
 
 
-@pytest.mark.feature("F-DSN-CANVAS-005")
-@pytest.mark.constraint("F-DSN-CANVAS-005-C-001")
+@pytest.mark.feature("F-DSN-CANVAS-005", spec_hash="4d569")
+@pytest.mark.constraint("F-DSN-CANVAS-005-C-001", spec_hash="793b8")
 def test_drawable_element_manipulation() -> None:
     """Exercise stationary ground anchor dragging and nudging."""
     ctx = MagicMock()

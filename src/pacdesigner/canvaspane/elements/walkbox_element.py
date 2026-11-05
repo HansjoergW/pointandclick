@@ -87,6 +87,15 @@ class WalkboxElement:
         return self._manipulator.nudge(dx=dx, dy=dy)
 
     @property
+    def selected_vertex_indices(self) -> set[int]:
+        """Returns the set of currently selected vertex indices."""
+        return set(self._manipulator.selected_indices)
+
+    def restore_selected_vertex_indices(self, *, indices: set[int]) -> None:
+        """Restores selected vertex indices on the manipulator."""
+        self._manipulator.set_selected_indices(indices=indices)
+
+    @property
     def id(self) -> str:
         """Unique entity identifier."""
         return self._id
@@ -144,7 +153,13 @@ class WalkboxElement:
         painter.drawPolygon(self._polygon)
 
     def draw_edit_pane(self, *, painter: QPainter) -> None:
-        """Draw interactive polygon vertex handles on EditorPane."""
+        """Draw interactive polygon boundary outline and vertex handles on EditorPane."""
+        if not self._polygon.isEmpty():
+            pen = QPen(QColor(0, 220, 180, 240), 2.0, Qt.PenStyle.SolidLine)
+            pen.setCosmetic(True)
+            painter.setPen(pen)
+            painter.setBrush(QBrush(QColor(0, 200, 160, 40)))
+            painter.drawPolygon(self._polygon)
         self._manipulator.draw_handles(painter=painter)
 
     def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:

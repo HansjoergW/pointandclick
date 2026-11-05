@@ -137,6 +137,15 @@ class HotspotElement:
         return self._manipulator.nudge(dx=dx, dy=dy)
 
     @property
+    def selected_vertex_indices(self) -> set[int]:
+        """Returns the set of currently selected vertex indices."""
+        return set(self._manipulator.selected_indices)
+
+    def restore_selected_vertex_indices(self, *, indices: set[int]) -> None:
+        """Restores selected vertex indices on the manipulator."""
+        self._manipulator.set_selected_indices(indices=indices)
+
+    @property
     def id(self) -> str:
         """Unique entity identifier."""
         return self._id

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-04T18:22:55.938581+00:00",
+  "generated_at": "2026-11-05T17:58:36.601834+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1565,7 +1565,7 @@
     "src/pacdesigner/canvaspane/canvas_pane_widget.py": {
       "summary": "CanvasPaneWidget embedding CanvasPaneManager rendering and view navigation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:15b8aa7e218ed108a9c235a7e5183bcb24dc4abbfba7401aff2daf02d125a169",
+      "hash": "sha256:abb9576c27824874f02e9857a634319a7d224c29df9383c1b4590b95554cb2ef",
       "symbols": [
         "CanvasPaneWidget"
       ]
@@ -1669,7 +1669,7 @@
     "src/pacdesigner/canvaspane/elements/walkbox_element.py": {
       "summary": "Walkbox canvas element rendering passive reference boundary polygons on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:0eff993916eddbfc1246657776b4fff725df42b56ca2b17ec8af4ef9ad6d13ee",
+      "hash": "sha256:5e9a28b58cdc2492b33ccef47ab9f764725f33034beea83077c57459172328bf",
       "symbols": [
         "WalkboxElement"
       ]
@@ -1776,7 +1776,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:79acb595be3a3105934a04c674a43d49e1b87c4c440b1a1038cad4656849f85b",
+      "hash": "sha256:26fac1c577a5374a2881f6a8507d922c436864fe8ba2bbc5dd112f862f16204c",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1988,7 +1988,7 @@
     "src/pacdesigner/hierarchy/scene_tree_model.py": {
       "summary": "SceneTreeModel representing scene structure in a hierarchical QAbstractItemModel.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:c60c64cafe8a3bc5e0a51efb1bc773e4b47eaf12250a36a155a2398f22bb2380",
+      "hash": "sha256:746aa8cce5d12d6b7b50f2bd57b8e95d3502cfd04c5e3fc20db6f201fb7fe917",
       "symbols": [
         "SceneTreeModel"
       ]

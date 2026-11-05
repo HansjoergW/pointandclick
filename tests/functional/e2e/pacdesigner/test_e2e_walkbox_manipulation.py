@@ -6,10 +6,6 @@ from tests.functional.e2e.pacdesigner.support.designer_driver import DesignerApp
 
 @pytest.mark.e2e
 @pytest.mark.usecase("UC-DSN-001")
-@pytest.mark.xfail(
-    reason="EditorPane interactive direct vertex manipulation will be implemented in Phase 4 (TASK-207).",
-    strict=False,
-)
 def test_walkbox_multi_vertex_drag_and_undo(designer_driver: DesignerAppDriver) -> None:
     """UC-DSN-001: Multi-Vertex Selection, Move and Undo in Walkbox.
 
