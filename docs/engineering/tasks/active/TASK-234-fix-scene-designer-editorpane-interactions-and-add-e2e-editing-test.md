@@ -2,7 +2,7 @@
 id: TASK-234
 title: fix-scene-designer-editorpane-interactions-and-add-e2e-editing-test
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: BUG_FIX
 description: "Task TASK-234: Author isolating regression tests and E2E tests, then fix EditorPane polygon/walkbox/hotspot interactions, tree label preservation, vertex manipulation, selection synchronization, and align drifted canvaspane spec hashes."
 tags: [task, bug_fix, pacdesigner, editorpane, e2e]
@@ -11,7 +11,7 @@ tags: [task, bug_fix, pacdesigner, editorpane, e2e]
 # TASK-234: Fix Scene Designer EditorPane Interactions and Add E2E Editing Test
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** in_progress
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [FR-DSN-010](../../../product/requirements/designer/FR-DSN-010-walkbox-and-hotspot-editor.md)
