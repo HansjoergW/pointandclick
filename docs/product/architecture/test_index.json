@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-05T17:41:30.977480+00:00",
+  "generated_at": "2026-11-05T17:45:04.063153+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -676,7 +676,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py": {
       "summary": "End-to-End test for direct manipulation of walkbox and hotspots in EditorPane (UC-DSN-004).",
       "category": "e2e",
-      "hash": "sha256:23c6487657f6a8ff0de8b9813fd9693d010cc97ef7d6432b6ba4a63ecf2a8d75",
+      "hash": "sha256:30db11ceb8c8b58c8024a0c2c1f206f5b4a24006052d3f6d60d61a5712cca0b0",
       "compliance_rules": [],
       "test_cases": [
         "test_editor_pane_direct_manipulation_e2e"
@@ -969,7 +969,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane_interactions.py": {
       "summary": "Unit reproduction tests isolating regressions in EditorPane interactions and selection lifecycle.",
       "category": "unit",
-      "hash": "sha256:ef00a4a43149e0a3372f43f781517077d604990a3f8c0cf2e0b3d427f98f21d2",
+      "hash": "sha256:5b69b350fc7dccbad66864f323a5f1387cdbd81db87db65347c91c712b044d81",
       "compliance_rules": [],
       "test_cases": [
         "test_reproduce_hotspot_geometry_update_clears_selection",
@@ -1244,7 +1244,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_tree_node_label_integrity.py": {
       "summary": "Unit reproduction tests isolating SceneTreeModel node label corruption.",
       "category": "unit",
-      "hash": "sha256:82f621329ab96afef2ae5e20dfd840c49d38f6db651f8f1709a1c195db1b0daa",
+      "hash": "sha256:d8282a33d7ce20db4a50fb34c1d3cfb10f4b67378e09e6db4ba6d1aa676f0bac",
       "compliance_rules": [],
       "test_cases": [
         "test_reproduce_hotspot_tree_node_title_does_not_mutate_format"

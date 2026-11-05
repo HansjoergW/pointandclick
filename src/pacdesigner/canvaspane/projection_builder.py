@@ -125,13 +125,16 @@ class SceneProjectionBuilder(QObject):
         self._rebuild_geometry()
 
     def _rebuild_geometry(self) -> None:
-        """Projects walkbox, hotspots, and navigation points into CanvasSceneModel."""
+        """Projects walkbox, hotspots, and navigation points into CanvasSceneModel, preserving selection."""
+        prev_selected_id = self._scene_model.selected_id or self._context.selected_item_id
         _, target_h = self._context.target_dimensions
         project_geometry_elements(
             context=self._context,
             scene_model=self._scene_model,
             scene_height=float(target_h),
         )
+        if prev_selected_id:
+            self._scene_model.set_selection(entity_id=prev_selected_id)
 
     def _on_layer_visibility_changed(self, *, layer_name: str, visible: bool) -> None:
         """Updates visibility of elements on layer visibility change."""

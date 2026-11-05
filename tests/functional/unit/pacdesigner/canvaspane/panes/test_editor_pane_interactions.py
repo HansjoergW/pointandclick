@@ -1,8 +1,8 @@
 """Unit reproduction tests isolating regressions in EditorPane interactions and selection lifecycle."""
 
+import pytest
 from PySide6.QtCore import QPointF
 from PySide6.QtGui import QPolygonF
-import pytest
 
 from pacdesigner.canvaspane.elements.walkbox_element import WalkboxElement
 from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
@@ -18,9 +18,7 @@ def test_scene() -> SceneModel:
     return SceneModel(
         id="test_scene",
         player=PlayerSceneModel(
-            walkbox=Polygon(
-                vertices=[Point(x=0, y=0), Point(x=100, y=0), Point(x=100, y=100), Point(x=0, y=100)]
-            )
+            walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=100, y=0), Point(x=100, y=100), Point(x=0, y=100)])
         ),
         scenery=SceneryModel(
             background_image="bg.png",
@@ -29,9 +27,7 @@ def test_scene() -> SceneModel:
             HotspotModel(
                 id="door",
                 name="Door",
-                polygon=Polygon(
-                    vertices=[Point(x=10, y=10), Point(x=50, y=10), Point(x=50, y=50), Point(x=10, y=50)]
-                ),
+                polygon=Polygon(vertices=[Point(x=10, y=10), Point(x=50, y=10), Point(x=50, y=50), Point(x=10, y=50)]),
                 actions={"look_at": "look"},
             )
         ],
@@ -48,7 +44,9 @@ def test_reproduce_walkbox_element_id_consistency(document_context: DocumentCont
     scene_model = CanvasSceneModel()
     _ = SceneProjectionBuilder(context=document_context, scene_model=scene_model)
     wb = scene_model.get_element(entity_id="walkbox")
-    assert wb is not None, "Walkbox element was registered with non-canonical ID (e.g. walkbox_main instead of walkbox)!"
+    assert wb is not None, (
+        "Walkbox element was registered with non-canonical ID (e.g. walkbox_main instead of walkbox)!"
+    )
 
 
 def test_reproduce_walkbox_draw_edit_pane_empty():
@@ -77,6 +75,4 @@ def test_reproduce_hotspot_geometry_update_clears_selection(
     document_context.hotspot_changed.emit("door")
 
     # Due to remove_element inside add_element during _rebuild_geometry, selection is currently wiped!
-    assert scene_model.selected_id == target_id, (
-        f"Selection was wiped to {scene_model.selected_id} on hotspot update!"
-    )
+    assert scene_model.selected_id == target_id, f"Selection was wiped to {scene_model.selected_id} on hotspot update!"

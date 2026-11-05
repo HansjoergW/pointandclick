@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-04T18:22:55.938581+00:00",
+  "generated_at": "2026-11-05T17:44:29.476260+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1565,7 +1565,7 @@
     "src/pacdesigner/canvaspane/canvas_pane_widget.py": {
       "summary": "CanvasPaneWidget embedding CanvasPaneManager rendering and view navigation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:15b8aa7e218ed108a9c235a7e5183bcb24dc4abbfba7401aff2daf02d125a169",
+      "hash": "sha256:abb9576c27824874f02e9857a634319a7d224c29df9383c1b4590b95554cb2ef",
       "symbols": [
         "CanvasPaneWidget"
       ]
@@ -1669,7 +1669,7 @@
     "src/pacdesigner/canvaspane/elements/walkbox_element.py": {
       "summary": "Walkbox canvas element rendering passive reference boundary polygons on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:0eff993916eddbfc1246657776b4fff725df42b56ca2b17ec8af4ef9ad6d13ee",
+      "hash": "sha256:5e9a28b58cdc2492b33ccef47ab9f764725f33034beea83077c57459172328bf",
       "symbols": [
         "WalkboxElement"
       ]
@@ -1768,7 +1768,7 @@
     "src/pacdesigner/canvaspane/projection/geometry_projection.py": {
       "summary": "Geometry projection functions for walkboxes, hotspots, and navigation markers.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:1004b50e7a42adb0fb411ee9e49a4dd6d828068173d6446005cc01e8b06c8888",
+      "hash": "sha256:3300c57685e0561888c235661d8481aa9801fededa220a4438ba330f0f6d4643",
       "symbols": [
         "project_geometry_elements"
       ]
@@ -1776,7 +1776,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:79acb595be3a3105934a04c674a43d49e1b87c4c440b1a1038cad4656849f85b",
+      "hash": "sha256:10957a56cb9009cf766f2e1421ec22043e1f256d976f4546cf342fffa082be00",
       "symbols": [
         "SceneProjectionBuilder"
       ]

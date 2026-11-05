@@ -144,7 +144,13 @@ class WalkboxElement:
         painter.drawPolygon(self._polygon)
 
     def draw_edit_pane(self, *, painter: QPainter) -> None:
-        """Draw interactive polygon vertex handles on EditorPane."""
+        """Draw interactive polygon boundary outline and vertex handles on EditorPane."""
+        if not self._polygon.isEmpty():
+            pen = QPen(QColor(0, 220, 180, 240), 2.0, Qt.PenStyle.SolidLine)
+            pen.setCosmetic(True)
+            painter.setPen(pen)
+            painter.setBrush(QBrush(QColor(0, 200, 160, 40)))
+            painter.drawPolygon(self._polygon)
         self._manipulator.draw_handles(painter=painter)
 
     def on_edit_mouse_press(self, *, event: CanvasMouseEvent) -> bool:

@@ -14,9 +14,7 @@ def test_reproduce_hotspot_tree_node_title_does_not_mutate_format():
     scene = SceneModel(
         id="test_scene",
         player=PlayerSceneModel(
-            walkbox=Polygon(
-                vertices=[Point(x=0, y=0), Point(x=100, y=0), Point(x=100, y=100), Point(x=0, y=100)]
-            )
+            walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=100, y=0), Point(x=100, y=100), Point(x=0, y=100)])
         ),
         scenery=SceneryModel(
             background_image="bg.png",

@@ -23,6 +23,8 @@ def test_editor_pane_direct_manipulation_e2e(designer_driver: DesignerAppDriver)
 
     # Step 2: Nudge selection
     driver.step("Step 2: Nudge walkbox selection and verify selection is retained")
+    assert driver.canvas_pane is not None, "CanvasPaneWidget must be accessible"
+    assert driver.scene_model is not None, "CanvasSceneModel must be accessible"
     editor_pane = driver.canvas_pane.pane_manager.get_pane(name="editor")
     assert editor_pane is not None
     editor_pane.nudge_selected(dx=5.0, dy=0.0)
