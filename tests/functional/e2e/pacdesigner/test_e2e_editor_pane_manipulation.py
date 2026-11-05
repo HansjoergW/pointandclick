@@ -1,8 +1,6 @@
 """End-to-End test for direct manipulation of walkbox and hotspots in EditorPane (UC-DSN-004)."""
 
 import pytest
-from PySide6.QtCore import Qt
-
 from tests.functional.e2e.pacdesigner.support.designer_driver import DesignerAppDriver
 
 
@@ -22,19 +20,19 @@ def test_editor_pane_direct_manipulation_e2e(designer_driver: DesignerAppDriver)
     # Step 1: Select walkbox entity in context / tree
     driver.step("Step 1: Select walkbox and verify EditorPane activation")
     driver.select_walkbox()
-    walkbox_elem = driver.scene_model.get_element(entity_id="walkbox")
-    assert walkbox_elem is not None, "Walkbox element must be registered as 'walkbox'"
-    assert driver.scene_model.selected_id == "walkbox", "Walkbox must be selected in CanvasSceneModel"
+    assert driver.scene_model is not None, "CanvasSceneModel must be accessible"
+    walkbox_elem = driver.scene_model.get_element(entity_id="walkbox_main")
+    assert walkbox_elem is not None, "Walkbox element must be registered as 'walkbox_main'"
+    assert driver.scene_model.selected_id == "walkbox_main", "Walkbox must be selected in CanvasSceneModel"
 
     # Step 2: Nudge selection
     driver.step("Step 2: Nudge walkbox selection and verify selection is retained")
     assert driver.canvas_pane is not None, "CanvasPaneWidget must be accessible"
-    assert driver.scene_model is not None, "CanvasSceneModel must be accessible"
     editor_pane = driver.canvas_pane.pane_manager.get_pane(name="editor_pane")
     assert editor_pane is not None, "EditorPane must be registered in pane_manager"
     editor_pane.nudge_selected(dx=5.0, dy=0.0)
 
-    assert driver.scene_model.selected_id == "walkbox", "Selection was cleared after nudging walkbox!"
+    assert driver.scene_model.selected_id == "walkbox_main", "Selection was cleared after nudging walkbox!"
 
     # Step 3: Select Hotspot entity
     driver.step("Step 3: Select hotspot entity in scene tree")

@@ -163,3 +163,42 @@ def test_canvas_pane_widget_updates_on_scene_signals(qapp: object) -> None:
     # Emitting drawing_changed should trigger canvas update
     ctx.drawing_changed.emit("draw_test")
     assert update_calls == 3
+
+    # Click outside with active selection clears selection in context
+    ctx.set_selection(item_id="item_1")
+    assert ctx.selected_item_id == "item_1"
+    press_outside = QMouseEvent(
+        QMouseEvent.Type.MouseButtonPress,
+        QPoint(10, 10),
+        Qt.MouseButton.LeftButton,
+        Qt.MouseButton.LeftButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    widget.mousePressEvent(press_outside)
+    assert ctx.selected_item_id is None
+
+    # Test keyPressEvent arrow nudging
+    from PySide6.QtGui import QKeyEvent
+
+    left_key = QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_Left, Qt.KeyboardModifier.NoModifier)
+    widget.keyPressEvent(left_key)
+    shift_right_key = QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_Right, Qt.KeyboardModifier.ShiftModifier)
+    widget.keyPressEvent(shift_right_key)
+    up_key = QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_Up, Qt.KeyboardModifier.NoModifier)
+    widget.keyPressEvent(up_key)
+    down_key = QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_Down, Qt.KeyboardModifier.NoModifier)
+    widget.keyPressEvent(down_key)
+    other_key = QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_A, Qt.KeyboardModifier.NoModifier)
+    widget.keyPressEvent(other_key)
+
+    # Test middle button release to end pan
+    widget._is_panning = True
+    release_mid = QMouseEvent(
+        QMouseEvent.Type.MouseButtonRelease,
+        QPoint(10, 10),
+        Qt.MouseButton.MiddleButton,
+        Qt.MouseButton.MiddleButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    widget.mouseReleaseEvent(release_mid)
+    assert widget._is_panning is False

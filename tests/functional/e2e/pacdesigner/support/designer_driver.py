@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QApplication
 from pacdesigner.app.main_window import MainWindow
 from pacdesigner.canvaspane.canvas_pane_widget import CanvasPaneWidget
 from pacdesigner.canvaspane.elements.walkbox_element import WalkboxElement
+from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
 
 if TYPE_CHECKING:
@@ -98,7 +99,7 @@ class DesignerAppDriver:
         """Select the walkbox item in context and sync canvas pane selection."""
         self._context.set_selection(item_id="walkbox")
         if self._scene_model is not None:
-            self._scene_model.set_selection(entity_id="walkbox")
+            self._scene_model.set_selection(entity_id="walkbox_main")
         self._pace("Selected Walkbox entity")
 
     def select_vertices(self, *, indices: list[int]) -> None:
@@ -109,7 +110,7 @@ class DesignerAppDriver:
         """
         if self._scene_model is None:
             return
-        walkbox_elem = self._scene_model.get_element(entity_id="walkbox")
+        walkbox_elem = self._scene_model.get_element(entity_id="walkbox_main")
         if isinstance(walkbox_elem, WalkboxElement):
             walkbox_elem._manipulator.clear_selection()
             for idx in indices:
@@ -132,7 +133,7 @@ class DesignerAppDriver:
         """
         if self._scene_model is None:
             return
-        walkbox_elem = self._scene_model.get_element(entity_id="walkbox")
+        walkbox_elem = self._scene_model.get_element(entity_id="walkbox_main")
         if isinstance(walkbox_elem, WalkboxElement):
             walkbox_elem._manipulator.nudge(dx=delta_dx, dy=delta_dy)
         self._pace(f"Dragged selection by ({delta_dx}, {delta_dy})")

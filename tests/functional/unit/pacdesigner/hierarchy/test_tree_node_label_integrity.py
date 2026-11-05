@@ -3,6 +3,7 @@
 from PySide6.QtCore import Qt
 
 from pacdesigner.hierarchy.scene_tree_model import SceneTreeModel
+from pacdesigner.hierarchy.tree_node import TreeNode
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import HotspotModel
 from pacframework.core.navigation.geometry import Point, Polygon
@@ -34,6 +35,8 @@ def test_reproduce_hotspot_tree_node_title_does_not_mutate_format():
     # Initial title
     idx = model.find_index_by_id(item_id="hotspot:door")
     assert idx.isValid(), "Index for hotspot:door not found!"
+    node: TreeNode = idx.internalPointer()  # type: ignore[reportAssignmentType]
+    assert isinstance(node, TreeNode)
     initial_title = model.data(idx, Qt.ItemDataRole.DisplayRole)
     assert initial_title == "door", f"Expected initial title 'door', got '{initial_title}'"
 

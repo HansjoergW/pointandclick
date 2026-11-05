@@ -56,11 +56,14 @@ class SceneProjectionBuilder(QObject):
         self._context.drawing_changed.connect(lambda drawing_id: self._on_drawing_changed(drawing_id=drawing_id))
         self._context.walkbox_changed.connect(self._rebuild_geometry)
         self._context.hotspot_changed.connect(lambda _: self._rebuild_geometry())
-        self._context.selection_changed.connect(lambda sel_id: self._scene_model.set_selection(entity_id=sel_id))
+        self._context.selection_changed.connect(
+            lambda sel_id: self._scene_model.set_selection(entity_id="walkbox_main" if sel_id == "walkbox" else sel_id)
+        )
 
         # Initial projection build
         self._rebuild_all()
-        self._scene_model.set_selection(entity_id=self._context.selected_item_id)
+        init_sel = self._context.selected_item_id
+        self._scene_model.set_selection(entity_id="walkbox_main" if init_sel == "walkbox" else init_sel)
 
     def _rebuild_all(self) -> None:
         """Rebuilds the complete CanvasSceneModel projection from the active SceneModel."""
@@ -127,6 +130,8 @@ class SceneProjectionBuilder(QObject):
     def _rebuild_geometry(self) -> None:
         """Projects walkbox, hotspots, and navigation points into CanvasSceneModel, preserving selection."""
         prev_selected_id = self._scene_model.selected_id or self._context.selected_item_id
+        if prev_selected_id == "walkbox":
+            prev_selected_id = "walkbox_main"
         _, target_h = self._context.target_dimensions
         project_geometry_elements(
             context=self._context,

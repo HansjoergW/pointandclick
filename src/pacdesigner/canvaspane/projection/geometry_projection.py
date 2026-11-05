@@ -25,7 +25,7 @@ def _project_walkbox(
         walkbox_visible = context.get_layer_visible(layer="walkbox")
         points = [QPointF(float(p.x), scene_height - float(p.y)) for p in scene.player.walkbox.vertices]
         wb_elem = WalkboxElement(
-            element_id="walkbox",
+            element_id="walkbox_main",
             polygon=QPolygonF(points),
             name="Walkbox",
             visible=walkbox_visible,

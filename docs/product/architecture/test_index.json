@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-05T17:46:31.045230+00:00",
+  "generated_at": "2026-11-05T17:58:37.435728+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -676,7 +676,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py": {
       "summary": "End-to-End test for direct manipulation of walkbox and hotspots in EditorPane (UC-DSN-004).",
       "category": "e2e",
-      "hash": "sha256:30db11ceb8c8b58c8024a0c2c1f206f5b4a24006052d3f6d60d61a5712cca0b0",
+      "hash": "sha256:729c2a07662e91e8505261193758e15ac0fc1e59f623a77f1c62f2395609d478",
       "compliance_rules": [],
       "test_cases": [
         "test_editor_pane_direct_manipulation_e2e"
@@ -694,7 +694,7 @@
     "tests/functional/e2e/pacdesigner/test_e2e_walkbox_manipulation.py": {
       "summary": "End-to-End test for walkbox multi-vertex manipulation and undo/redo.",
       "category": "e2e",
-      "hash": "sha256:11e1c764f3e202b1144b8f04c7e4d6e0f80a228b3e6c89e34e6b8d087a1dba60",
+      "hash": "sha256:8ff4e9b270b08f05a9c4215174494d474b4d923e45fd46b3048d19dcc621e48c",
       "compliance_rules": [],
       "test_cases": [
         "test_walkbox_multi_vertex_drag_and_undo"
@@ -969,7 +969,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane_interactions.py": {
       "summary": "Unit reproduction tests isolating regressions in EditorPane interactions and selection lifecycle.",
       "category": "unit",
-      "hash": "sha256:5b69b350fc7dccbad66864f323a5f1387cdbd81db87db65347c91c712b044d81",
+      "hash": "sha256:5c8a938aeabd2b58dc1606af5cd6f6219d3c81e5d134554fe0afc3c387a071df",
       "compliance_rules": [],
       "test_cases": [
         "test_reproduce_hotspot_geometry_update_clears_selection",
@@ -1050,7 +1050,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py": {
       "summary": "Unit tests for CanvasPaneWidget viewport and interaction.",
       "category": "unit",
-      "hash": "sha256:7c8093450fbaada663db737d913a901f7e5ead10a774df0026de541cdfcf5ec9",
+      "hash": "sha256:1f07e63448b1891cef8b308185d1aa154e6adb1d05937461e2e1908ae1187840",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_pane_widget_updates_on_scene_signals",
@@ -1244,7 +1244,7 @@
     "tests/functional/unit/pacdesigner/hierarchy/test_tree_node_label_integrity.py": {
       "summary": "Unit reproduction tests isolating SceneTreeModel node label corruption.",
       "category": "unit",
-      "hash": "sha256:d8282a33d7ce20db4a50fb34c1d3cfb10f4b67378e09e6db4ba6d1aa676f0bac",
+      "hash": "sha256:4d0c2b7bd3b703f8d5f529f441addef5d2c87d16a66ab3941a716145ba2f1807",
       "compliance_rules": [],
       "test_cases": [
         "test_reproduce_hotspot_tree_node_title_does_not_mutate_format"
