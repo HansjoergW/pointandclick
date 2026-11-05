@@ -13,9 +13,9 @@ from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
 
 
-@pytest.mark.feature("F-DSN-CANVAS-001")
-@pytest.mark.constraint("F-DSN-CANVAS-001-C-001")
-@pytest.mark.feature("F-DSN-CANVAS-008")
+@pytest.mark.feature("F-DSN-CANVAS-001", spec_hash="8ad2f")
+@pytest.mark.constraint("F-DSN-CANVAS-001-C-001", spec_hash="90ac5")
+@pytest.mark.feature("F-DSN-CANVAS-008", spec_hash="97298")
 def test_canvas_pane_widget_zoom_and_pan(qapp: object) -> None:
     """Verify CanvasPaneWidget handles zoom and middle-drag panning cleanly."""
     ctx = DocumentContext()

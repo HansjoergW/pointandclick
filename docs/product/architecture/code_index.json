@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-05T17:44:29.476260+00:00",
+  "generated_at": "2026-11-05T17:46:30.177839+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1988,7 +1988,7 @@
     "src/pacdesigner/hierarchy/scene_tree_model.py": {
       "summary": "SceneTreeModel representing scene structure in a hierarchical QAbstractItemModel.",
       "layer": "designer.hierarchy",
-      "hash": "sha256:c60c64cafe8a3bc5e0a51efb1bc773e4b47eaf12250a36a155a2398f22bb2380",
+      "hash": "sha256:746aa8cce5d12d6b7b50f2bd57b8e95d3502cfd04c5e3fc20db6f201fb7fe917",
       "symbols": [
         "SceneTreeModel"
       ]

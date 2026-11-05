@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-05T17:45:04.063153+00:00",
+  "generated_at": "2026-11-05T17:46:31.045230+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -885,7 +885,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py": {
       "summary": "Tests for DrawableElement.",
       "category": "unit",
-      "hash": "sha256:202bdfaad1ad34e14ab436a61723acfd9eb56e2d7e5338188c43a11ca6ee5893",
+      "hash": "sha256:78a41cd7e22ee61f91cdf5afd26a400c82faf62e01b2d3fadde5a953773dd7e1",
       "compliance_rules": [],
       "test_cases": [
         "test_drawable_element_drawbox_rect_rendering",
@@ -910,7 +910,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_hotspot_element.py": {
       "summary": "Unit tests for HotspotElement.",
       "category": "unit",
-      "hash": "sha256:ec30029375ce3152ae5afa9348c9337c554510ce7ece8a8c08f9b288d2e83ab7",
+      "hash": "sha256:860cf1d2f26a5edb74cafaf36f1c8748fa6a78eb4fac650b1fffd8440536da36",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_element_draw_guide_pane_exit_and_regular",
@@ -948,7 +948,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_walkbox_element.py": {
       "summary": "Unit tests for WalkboxElement.",
       "category": "unit",
-      "hash": "sha256:0c11b8835a4d95182e5e520eb7fdf5290c51275f89041a1344a7cafef779c56c",
+      "hash": "sha256:65593057c7dfc4426d39978f2dfe3cf94f780da2136ce870b65f16c2461c3c63",
       "compliance_rules": [],
       "test_cases": [
         "test_walkbox_element_draw_guide_pane",
@@ -1050,7 +1050,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py": {
       "summary": "Unit tests for CanvasPaneWidget viewport and interaction.",
       "category": "unit",
-      "hash": "sha256:6fcc2d3af52fb9afe7f946627f25cd12cb0928d84d37c455cb88e92c62386aea",
+      "hash": "sha256:7c8093450fbaada663db737d913a901f7e5ead10a774df0026de541cdfcf5ec9",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_pane_widget_updates_on_scene_signals",
@@ -1069,7 +1069,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_manipulator.py": {
       "summary": "Tests for PolygonManipulator direct manipulation helper.",
       "category": "unit",
-      "hash": "sha256:690834bbc0923c8b0cc6ae4cc811cab8b6d8fbc84c4c6a9205ef7191c9de5493",
+      "hash": "sha256:03e0720b94a99ca533c002f28a66f1f472ac57d065d919792182e89559b7209f",
       "compliance_rules": [],
       "test_cases": [
         "test_manipulator_draw",

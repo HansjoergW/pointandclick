@@ -11,8 +11,8 @@ from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacframework.core.navigation.geometry import Point
 
 
-@pytest.mark.feature("F-DSN-CANVAS-003")
-@pytest.mark.constraint("F-DSN-CANVAS-003-C-001")
+@pytest.mark.feature("F-DSN-CANVAS-003", spec_hash="75370")
+@pytest.mark.constraint("F-DSN-CANVAS-003-C-001", spec_hash="b9ed1")
 @pytest.mark.trace("F-DSN-CANVAS-009")
 def test_walkbox_element_properties() -> None:
     """Verifies WalkboxElement properties and 0% GamePane visibility."""

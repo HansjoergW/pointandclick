@@ -11,8 +11,8 @@ from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacframework.core.navigation.geometry import Point
 
 
-@pytest.mark.feature("F-DSN-CANVAS-004")
-@pytest.mark.constraint("F-DSN-CANVAS-004-C-001")
+@pytest.mark.feature("F-DSN-CANVAS-004", spec_hash="57576")
+@pytest.mark.constraint("F-DSN-CANVAS-004-C-001", spec_hash="6e254")
 @pytest.mark.trace("F-DSN-CANVAS-009")
 def test_hotspot_element_properties() -> None:
     """Verifies HotspotElement properties, exit distinction, and 0% GamePane visibility."""
