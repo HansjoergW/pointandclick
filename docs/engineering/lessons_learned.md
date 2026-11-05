@@ -28,6 +28,17 @@ last_audited_task: TASK-234
 
 ## 3. Implementation & Verification
 
+### LL-IMP-021: Ephemeral Canvas Element Recreation Requires State Preservation Protocol
+
+- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-234
+- **Tasks:** TASK-234
+- **Summary:** When canvas projection builders reconstruct visual elements on domain change signals (e.g. after moving a vertex handle via nudge or drag), sub-entity interaction state such as selected vertex handle indices is lost if new element instances are created with clean state.
+- **Actionable Rule:** When a projection builder performs geometry or element reconstruction, extract sub-entity selection states (e.g. active vertex handle indices) prior to rebuild using an explicit protocol (e.g. `VertexSelectableElement`), and restore the selection on the newly instantiated element immediately after re-selecting it in the scene model.
+- **Examples:**
+  - ❌ Bad: Re-instantiating `WalkboxElement` or `HotspotElement` on `hotspot_changed`/`walkbox_changed` signals without capturing or restoring `selected_vertex_indices`, causing the vertex handle to immediately deselect after a single arrow key nudge.
+  - ✅ Good: Introducing `VertexSelectableElement` protocol with `selected_vertex_indices` and `restore_selected_vertex_indices(indices=...)`, and having `SceneProjectionBuilder._rebuild_geometry` restore the handle selection upon reconstruction.
+
+
 ### LL-IMP-020: Phase-Aware Environmental Guardrails & IDE Hook Protobuf Schema Compliance
 
 - **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-229
