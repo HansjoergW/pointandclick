@@ -160,6 +160,20 @@ class CanvasElement(Protocol):
 
 
 @runtime_checkable
+class VertexSelectableElement(Protocol):
+    """Protocol for canvas elements supporting vertex handle selection preservation."""
+
+    @property
+    def selected_vertex_indices(self) -> set[int]:
+        """Returns the set of currently selected vertex indices."""
+        ...
+
+    def restore_selected_vertex_indices(self, *, indices: set[int]) -> None:
+        """Restores selected vertex indices on the element manipulator."""
+        ...
+
+
+@runtime_checkable
 class CanvasPane(Protocol):
     """Protocol defining the lifecycle, rendering, and interaction contract of a canvas pane."""
 

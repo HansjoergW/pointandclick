@@ -73,7 +73,19 @@ def test_reproduce_hotspot_geometry_update_clears_selection(
     # Simulate vertex change signal emitted on drop / nudge
     editor_pane = EditorPane(model=scene_model)
     assert editor_pane.name == "editor_pane"
+
+    # Select a vertex handle
+    elem = scene_model.get_element(entity_id=target_id)
+    assert elem is not None
+    assert hasattr(elem, "_manipulator")
+    elem._manipulator.select_index(index=1)
+    assert elem.selected_vertex_indices == {1}
+
+    # Emit hotspot change signal (e.g. from command execution after nudge)
     document_context.hotspot_changed.emit("door")
 
-    # Due to remove_element inside add_element during _rebuild_geometry, selection is currently wiped!
+    # Both element selection AND vertex handle selection must be preserved!
     assert scene_model.selected_id == target_id, f"Selection was wiped to {scene_model.selected_id} on hotspot update!"
+    new_elem = scene_model.get_element(entity_id=target_id)
+    assert new_elem is not None
+    assert new_elem.selected_vertex_indices == {1}

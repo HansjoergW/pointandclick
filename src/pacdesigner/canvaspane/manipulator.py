@@ -62,6 +62,10 @@ class PolygonManipulator:
         """Set of currently selected vertex indices."""
         return set(self._selected_indices)
 
+    def set_selected_indices(self, *, indices: set[int]) -> None:
+        """Set currently selected vertex indices."""
+        self._selected_indices = set(indices)
+
     @property
     def is_dragging(self) -> bool:
         """Whether a drag gesture is currently in progress."""
