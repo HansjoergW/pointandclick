@@ -11,7 +11,7 @@ tags: [task, bug_fix, pacdesigner, editorpane, e2e]
 # TASK-234: Fix Scene Designer EditorPane Interactions and Add E2E Editing Test
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [FR-DSN-010](../../../product/requirements/designer/FR-DSN-010-walkbox-and-hotspot-editor.md)
@@ -234,21 +234,28 @@ Isolate and resolve interaction regressions in Scene Designer's `EditorPane`, `C
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** 4 Work Packages executed with atomic commits
-- **Tool Distribution:** inspect_ast, edit_file, pytest, run_qa
-- **Code Churn:** ~130 additions, ~50 deletions
+- **User Turns / Agent Steps:** 17 user turns / 446 agent steps
+- **Phases (Tools & Turns):** Prep: 7 tools (1 user turns) | Impl: 412 tools (16 user turns)
+- **Orientation Overhead:** Impl Orient: 78 calls (before first code edit) | Prep Orient: 7 calls
+- **Total Tool Invocations:** 419
+- **Top Tools:** `run_command`: 320 (76.4%), `edit_file`: 46 (11.0%), `write_file`: 29 (6.9%), `read_file`: 12 (2.9%), `manage_task`: 10 (2.4%)
+- **Code Churn:** +1781 / -319 lines (Net: +1462, Total: 2100 across 22 files)
+- **Read-to-Write Ratio:** 0.30 | **AST-to-View Ratio:** 11.17 | **Targeted Inspection Ratio:** 11.17
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None (>4 inspections avoided via inspect_ast)
-- **Inspection Loops:** None
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- Rebuilding scene projections must always preserve active entity selection state across geometry reloads.
+- 💡 High orientation overhead (78 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (5 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (11 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (12 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-234-logs.zip`.
