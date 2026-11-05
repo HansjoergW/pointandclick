@@ -29,13 +29,6 @@ designer
 
 vielleicht sollten compliance checks nicht als Pytess implementiert sein, da dies nicht brauchbaren output liefert.
 
-Probleme
-- Preview für Animationen zeigt nur das Bild. Aber eigentlich müsste man auch das ymal selektieren können
-  Ausserdem sollte nicht das ganze PNG sichtbar sein, sondern eine vorhandene Animation, die im yaml definiert ist.
-  oder man kann in der preview gleioch selbst bestimmen, welche animation man sehen will.
-
-
-
 Sonst:
 
 - Menü, Inventar, Standarddialoge (wie laden/speichern) müssen irgendwie übersteuert werden können.
