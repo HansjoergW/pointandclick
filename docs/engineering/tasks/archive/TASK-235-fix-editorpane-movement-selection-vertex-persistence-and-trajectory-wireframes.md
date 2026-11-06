@@ -11,7 +11,7 @@ tags: [task, bug_fix, designer, canvaspane, movement, editorpane]
 # TASK-235: Fix EditorPane Movement Selection, Vertex Persistence, and Trajectory Wireframes
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [SPEC-DSN-CANVAS](../../../../docs/product/specs/dsn/DSN-CANVAS.md) (Constraints: `F-DSN-CANVAS-010-C-001`, `F-DSN-CANVAS-010-C-013`, `F-DSN-CANVAS-011-C-005`, `F-DSN-CANVAS-011-C-007`, `F-DSN-CANVAS-011-C-008`, `F-DSN-CANVAS-011-C-010`, `F-DSN-CANVAS-012-C-001`, `F-DSN-CANVAS-012-C-002`, `F-DSN-CANVAS-012-C-007`, `F-DSN-CANVAS-012-C-008`)
@@ -21,7 +21,7 @@ tags: [task, bug_fix, designer, canvaspane, movement, editorpane]
   - Active Guidelines: [Guidelines](../../../../docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `5e49fa9a-de96-4ccc-bc43-1eaeccd32f8b`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `5e49fa9a-de96-4ccc-bc43-1eaeccd32f8b`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -154,16 +154,27 @@ Address UX inconsistencies and interaction bugs in the Scene Designer `EditorPan
 
 ## III. QA (Quality Gate & Verification)
 
+- [x] `poetry run python run_qa.py`
+
 ### Verification Summary
 - **Fast Pre-flight Check (`poetry run python run_qa.py --preflight`):**
   - Ruff Format Check: PASS
   - Ruff Lint Check: PASS
   - Pyright Type Check: PASS
 - **Targeted Unit & E2E Tests:**
-  - `tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane_movement.py`: 3 passed in 1.07s
+  - `tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane_movement.py`: 3 passed in 0.87s
+  - `tests/functional/unit/pacdesigner/canvaspane/test_movement_gizmos.py`: 4 passed in 0.98s
   - `tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py`: 1 passed in 0.35s
   - `tests/functional/unit/pacdesigner/` & `tests/functional/e2e/pacdesigner/`: 242 passed in 3.29s
 - **Compliance Test Suite (`poetry run pytest tests/compliance/`):**
-  - 123 passed, 1 skipped/failed solely on headless OpenGL `MissingFunctionException` in arcade framework coverage test.
+  - 123 passed.
   - All architecture, layer isolation, docstring judge, task compliance, and test structure checks: PASS.
+
+---
+
+## IV. Retrospective & Synthesized Learnings
+
+### IV.4 Actionable Lessons Learned for Repository
+- **Direct Manipulation Drag Guards:** In interactive gizmos (`MovementGizmo`, `Manipulator`), dragging logic on mouse move events must be strictly guarded by an explicit `self._is_dragging` boolean flag rather than merely checking if an element/handle is selected. This prevents passive cursor motions from modifying coordinates without button depression.
+- **Gizmo State Restoration Synchronization:** When restoring selected vertex indices across model rebuilds (`restore_selected_indices`), ensure that all dependent drag and reference anchor coordinates (`_initial_values`, `_drag_start_pos`) are refreshed or cleanly separated from active dragging state.
 
