@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-05T17:58:37.435728+00:00",
+  "generated_at": "2026-11-06T14:58:49.829721+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -969,7 +969,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane_interactions.py": {
       "summary": "Unit reproduction tests isolating regressions in EditorPane interactions and selection lifecycle.",
       "category": "unit",
-      "hash": "sha256:5c8a938aeabd2b58dc1606af5cd6f6219d3c81e5d134554fe0afc3c387a071df",
+      "hash": "sha256:9dbc14a0119bc0e7c2cf2961926ebd448fcab8f43718e2f680df53316acaf623",
       "compliance_rules": [],
       "test_cases": [
         "test_reproduce_hotspot_geometry_update_clears_selection",

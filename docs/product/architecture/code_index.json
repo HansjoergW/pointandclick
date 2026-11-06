@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-05T17:58:36.601834+00:00",
+  "generated_at": "2026-11-06T14:58:48.823828+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1637,7 +1637,7 @@
     "src/pacdesigner/canvaspane/elements/hotspot_element.py": {
       "summary": "Hotspot canvas element rendering passive reference boundary polygons and walk-to target pins on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:eb803bd6a695c32c4f1706ee3dff69c60997417148fb4fb473985fd9af316009",
+      "hash": "sha256:2b294c44798075e96316b722db886d2d98ead3fd82440ea204651b2afc23bf38",
       "symbols": [
         "HotspotElement"
       ]
@@ -1669,7 +1669,7 @@
     "src/pacdesigner/canvaspane/elements/walkbox_element.py": {
       "summary": "Walkbox canvas element rendering passive reference boundary polygons on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:5e9a28b58cdc2492b33ccef47ab9f764725f33034beea83077c57459172328bf",
+      "hash": "sha256:caecb2739ca267845919290306a625432be02fa842c8f15547e25df3ae46af2a",
       "symbols": [
         "WalkboxElement"
       ]
@@ -1693,7 +1693,7 @@
     "src/pacdesigner/canvaspane/manipulator.py": {
       "summary": "Handle state and direct manipulation helpers for canvas editing elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:67d33dd593de8940177f6a4f68ac97418ee871cf901648698a0da2cdf415d4ee",
+      "hash": "sha256:f5c215e7c0ac9dc5daa2e3f1a3ef10f9078ed2a4967374467ee20f0d92a622b6",
       "symbols": [
         "PolygonManipulator",
         "VertexHandle"
@@ -1776,7 +1776,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:26fac1c577a5374a2881f6a8507d922c436864fe8ba2bbc5dd112f862f16204c",
+      "hash": "sha256:d2bc71d397f9d97ea073fbcd8f86cde618c5245af0107fb0bdf56fa51a48b35c",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1784,14 +1784,15 @@
     "src/pacdesigner/canvaspane/protocols.py": {
       "summary": "Protocols defining the contracts of the autonomous 3-pane canvas architecture.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:900d83619263b572b57a197a4bf930e23a6124aefd9773b77b87d27fd5c04fa2",
+      "hash": "sha256:74d38169724addcb59e634319616f0975490f04b11de0d331fa2ce1407a9618d",
       "symbols": [
         "BoundedElement",
         "CanvasElement",
         "CanvasPane",
         "Drawing",
         "MovementGizmo",
-        "PainterLike"
+        "PainterLike",
+        "VertexSelectableElement"
       ]
     },
     "src/pacdesigner/canvaspane/registries/__init__.py": {
