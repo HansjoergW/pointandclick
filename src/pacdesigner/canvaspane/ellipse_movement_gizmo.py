@@ -48,8 +48,29 @@ class EllipseMovementGizmo:
         for idx in indices:
             if idx in rev_mapping:
                 self._active_handle = rev_mapping[idx]
+                center_x = float(self._config.center.x)
+                ground_center_y = self._scene_height - float(self._config.center.y)
+                flight_center_y = ground_center_y - self._render_y_offset
+                rx = float(self._config.radius_x)
+                ry = float(self._config.radius_y)
+                handle_points = {
+                    "ry": (center_x, flight_center_y + ry),
+                    "rx": (center_x + rx, flight_center_y),
+                    "altitude": (center_x, flight_center_y),
+                    "center": (center_x, ground_center_y),
+                }
+                hx, hy = handle_points[self._active_handle]
+                self._drag_start_pos = QPointF(hx, hy)
+                self._initial_values = {
+                    "center_x": center_x,
+                    "center_y": float(self._config.center.y),
+                    "render_y_offset": self._render_y_offset,
+                    "radius_x": rx,
+                    "radius_y": ry,
+                }
                 return
         self._active_handle = None
+        self._initial_values = {}
 
     def draw_guide(self, *, painter: QPainter) -> None:
         """Renders ground anchor crosshair, flight altitude ellipse, and vertical stem."""
