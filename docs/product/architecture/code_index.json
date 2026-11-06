@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-06T15:38:47.532253+00:00",
+  "generated_at": "2026-11-06T16:14:03.353780+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1677,7 +1677,7 @@
     "src/pacdesigner/canvaspane/ellipse_movement_gizmo.py": {
       "summary": "Interactive editing gizmo for elliptical movement trajectories.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:1583017b35b76ad3f13e20ee11d876c4d0320a9cc2b75776fc2682b34e8ca417",
+      "hash": "sha256:0818f5bcd04f8fcbad200f8b0caacd06ec8bc229f2d66630433bfd59309b564f",
       "symbols": [
         "EllipseMovementGizmo"
       ]
