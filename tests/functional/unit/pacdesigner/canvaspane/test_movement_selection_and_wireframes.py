@@ -3,10 +3,8 @@
 from unittest.mock import MagicMock
 
 from PySide6.QtCore import QPointF, Qt
-from PySide6.QtGui import QImage, QPainter
 
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
-from pacdesigner.canvaspane.ellipse_movement_gizmo import EllipseMovementGizmo
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.movement_gizmos import PatrolMovementGizmo
 from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
@@ -14,12 +12,8 @@ from pacdesigner.canvaspane.protocols import VertexSelectableElement
 from pacdesigner.canvaspane.registries.bootstrap import register_default_canvas_projectors
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
-from pacframework.core.interactions.models import HotspotModel
-from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
-from pacframework.core.navigation.controllers.stationary import StationaryMovementConfig
 from pacframework.core.scene.models import PlayerSceneModel, Point, Polygon, SceneModel, SceneryModel
-from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
 def _create_mock_context() -> MagicMock:
@@ -36,10 +30,11 @@ def test_reproduce_movement_subnode_selection_activation() -> None:
     Selecting `<drawing_id>` parent node must only activate entity anchor, NOT movement waypoints.
     """
     register_default_canvas_projectors()
-    drawing = StaticImageDrawingModel(
+    from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+
+    drawing = AnimatedSpriteDrawingModel(
         id="guard",
         image="",
-        position=Point(x=100.0, y=100.0),
         movement=PatrolMovementConfig(
             waypoints=[Point(x=100.0, y=100.0), Point(x=200.0, y=100.0)],
             mode="loop",

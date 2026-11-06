@@ -6,6 +6,7 @@ from typing import Literal
 from PySide6.QtCore import QObject
 
 from pacdesigner.canvaspane.elements.background_element import BackgroundElement
+from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.elements.foreground_element import ForegroundElement
 from pacdesigner.canvaspane.projection.drawable_projection import create_drawable_element, create_player_element
 from pacdesigner.canvaspane.projection.geometry_projection import project_geometry_elements
@@ -57,14 +58,37 @@ class SceneProjectionBuilder(QObject):
         self._context.drawing_changed.connect(lambda drawing_id: self._on_drawing_changed(drawing_id=drawing_id))
         self._context.walkbox_changed.connect(self._rebuild_geometry)
         self._context.hotspot_changed.connect(lambda _: self._rebuild_geometry())
-        self._context.selection_changed.connect(
-            lambda sel_id: self._scene_model.set_selection(entity_id="walkbox_main" if sel_id == "walkbox" else sel_id)
-        )
+        self._context.selection_changed.connect(lambda sel_id: self._on_selection_changed(item_id=sel_id))
 
         # Initial projection build
         self._rebuild_all()
         init_sel = self._context.selected_item_id
-        self._scene_model.set_selection(entity_id="walkbox_main" if init_sel == "walkbox" else init_sel)
+        self._on_selection_changed(item_id=init_sel)
+
+    def _resolve_selection(self, *, item_id: str | None) -> tuple[str | None, str]:
+        """Resolves DocumentContext item_id to (element_id, edit_mode)."""
+        if item_id is None:
+            return None, "anchor"
+        if item_id == "walkbox":
+            return "walkbox_main", "anchor"
+        if ":" in item_id:
+            parent_id, aspect = item_id.split(":", 1)
+            if aspect == "movement":
+                return parent_id, "movement"
+        return item_id, "anchor"
+
+    def _on_selection_changed(self, *, item_id: str | None) -> None:
+        """Handles selection change from context, mapping subnodes to elements and edit modes."""
+        elem_id, mode = self._resolve_selection(item_id=item_id)
+        # Update edit mode on previous and newly selected element if DrawableElement
+        prev_elem = self._scene_model.selected_element
+        if isinstance(prev_elem, DrawableElement):
+            prev_elem.set_edit_mode(mode="anchor")
+
+        self._scene_model.set_selection(entity_id=elem_id)
+        new_elem = self._scene_model.selected_element
+        if isinstance(new_elem, DrawableElement):
+            new_elem.set_edit_mode(mode=mode)
 
     def _rebuild_all(self) -> None:
         """Rebuilds the complete CanvasSceneModel projection from the active SceneModel."""
@@ -229,6 +253,14 @@ class SceneProjectionBuilder(QObject):
             self._scene_model.remove_element(entity_id=drawing_id)
             return
 
+        # Preserve handle selection state if currently selected
+        prev_elem = self._scene_model.get_element(entity_id=drawing_id)
+        prev_indices: set[int] = set()
+        prev_mode = "anchor"
+        if isinstance(prev_elem, DrawableElement):
+            prev_indices = set(prev_elem.selected_vertex_indices)
+            prev_mode = prev_elem.edit_mode
+
         _, target_h = self._context.target_dimensions
         drawings_layer_visible = self._context.get_layer_visible(layer="drawings")
         elem = create_drawable_element(
@@ -240,3 +272,6 @@ class SceneProjectionBuilder(QObject):
         )
         if elem is not None:
             self._scene_model.add_element(element=elem)
+            elem.set_edit_mode(mode=prev_mode)
+            if prev_indices:
+                elem.restore_selected_vertex_indices(indices=prev_indices)

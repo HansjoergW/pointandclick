@@ -34,6 +34,23 @@ class EllipseMovementGizmo:
         self._drag_start_pos: QPointF = QPointF()
         self._initial_values: dict[str, float] = {}
 
+    @property
+    def selected_indices(self) -> set[int]:
+        """Returns the active handle index mapped from string identifier."""
+        mapping = {"center": 0, "altitude": 1, "rx": 2, "ry": 3}
+        if self._active_handle in mapping:
+            return {mapping[self._active_handle]}
+        return set()
+
+    def restore_selected_indices(self, *, indices: set[int]) -> None:
+        """Restores the active handle from an index set."""
+        rev_mapping = {0: "center", 1: "altitude", 2: "rx", 3: "ry"}
+        for idx in indices:
+            if idx in rev_mapping:
+                self._active_handle = rev_mapping[idx]
+                return
+        self._active_handle = None
+
     def draw_guide(self, *, painter: QPainter) -> None:
         """Renders ground anchor crosshair, flight altitude ellipse, and vertical stem."""
         center_x = float(self._config.center.x)

@@ -36,6 +36,16 @@ class PatrolMovementGizmo:
         self._drag_start_pos: QPointF = QPointF()
         self._initial_coords: dict[int, QPointF] = {}
 
+    @property
+    def selected_indices(self) -> set[int]:
+        """Returns the set of currently selected waypoint indices."""
+        return set(self._selected_indices)
+
+    def restore_selected_indices(self, *, indices: set[int]) -> None:
+        """Restores selected waypoint indices."""
+        valid_indices = {i for i in indices if 0 <= i < len(self._config.waypoints)}
+        self._selected_indices = valid_indices
+
     def draw_guide(self, *, painter: QPainter) -> None:
         """Renders passive trajectory line and waypoint ghost markers."""
         waypoints = self._config.waypoints
