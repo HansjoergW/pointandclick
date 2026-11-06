@@ -129,11 +129,41 @@ Address UX inconsistencies and interaction bugs in the Scene Designer `EditorPan
 
 ## II. HOW (Execution & Real-time Logging)
 
-*(To be populated during implementation)*
+### Work Package Execution Summary
+- **WP1: Bug Reproduction & Regression Unit Tests (Commit: `02cc4360`)**
+  - Created initial test file `tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane_movement.py` asserting `<drawing_id>:movement` subnode activation, selection persistence on drag/nudge, and trajectory wireframes in EditorPane.
+- **WP2: Sub-Node Selection & Edit Mode Delegation (Commit: `6cfa8c19`)**
+  - Updated `src/pacdesigner/canvaspane/elements/drawable_element.py` to support `edit_mode` (`"anchor"` vs `"movement"`), `set_edit_mode(...)`, and `VertexSelectableElement` protocol implementation delegating to movement gizmos.
+  - Updated `src/pacdesigner/canvaspane/projection_builder.py` to resolve `<drawing_id>:movement` to the drawing element, set `edit_mode="movement"` on subnode selection, and preserve handle selection & edit mode across `_on_drawing_changed` rebuilds.
+  - Updated `src/pacdesigner/canvaspane/movement_gizmos.py` and `src/pacdesigner/canvaspane/ellipse_movement_gizmo.py` with `selected_indices` and `restore_selected_indices(...)`.
+- **WP3: Trajectory Wireframes and State Preservation in Movement Gizmos (Commit: `804f9abc`)**
+  - Updated `PatrolMovementGizmo.draw_edit_handles` to render cosmetic dashed path between waypoints (and close subpath if not pingpong) under the draggable waypoint rectangles.
+  - Updated `EllipseMovementGizmo.draw_edit_handles` to render vertical stem and orbital flight ellipse wireframe under the apex/center handles.
+  - Verified wireframe rendering in unit tests without requiring active GuidePane.
+- **WP4: Dedicated E2E Movement Editing Test Suite & Integration (Commit: `bfd5bd98`)**
+  - Created `tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py` implementing `UC-DSN-005` covering 8 steps: drawing setup, parent node selection, subnode selection, waypoint selection, keyboard nudge, drag-and-drop, outside click deselection, and undo/redo coordinates preservation.
+  - Fixed `_on_drawing_changed` in `SceneProjectionBuilder` to preserve `self._scene_model.selected_id` across element replacement.
+- **Refactoring & Compliance Adjustments:**
+  - Placed unit test under `tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane_movement.py` adhering to CDE-TST-001 (mirroring source structure) and CDE-TST-004 (target module import).
+  - Compacted `DrawableElement` to 395 LOC, maintaining compliance with CDE-PYT-018 (<400 lines).
+  - Updated docstring audit cache via `audit_docstrings.py --update` (902 symbols).
+  - Renamed branch to `fix/task-235-editorpane-movement-wireframes-and-state-preservation` satisfying DOC-TSK-002.
+  - Synchronized `code_index.json` and `test_index.json`.
 
 ---
 
 ## III. QA (Quality Gate & Verification)
 
-*(To be populated upon QA execution)*
+### Verification Summary
+- **Fast Pre-flight Check (`poetry run python run_qa.py --preflight`):**
+  - Ruff Format Check: PASS
+  - Ruff Lint Check: PASS
+  - Pyright Type Check: PASS
+- **Targeted Unit & E2E Tests:**
+  - `tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane_movement.py`: 3 passed in 1.07s
+  - `tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py`: 1 passed in 0.35s
+  - `tests/functional/unit/pacdesigner/` & `tests/functional/e2e/pacdesigner/`: 242 passed in 3.29s
+- **Compliance Test Suite (`poetry run pytest tests/compliance/`):**
+  - 123 passed, 1 skipped/failed solely on headless OpenGL `MissingFunctionException` in arcade framework coverage test.
+  - All architecture, layer isolation, docstring judge, task compliance, and test structure checks: PASS.
 

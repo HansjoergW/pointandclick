@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-06T14:58:49.829721+00:00",
+  "generated_at": "2026-11-06T15:38:16.643347+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -682,6 +682,15 @@
         "test_editor_pane_direct_manipulation_e2e"
       ]
     },
+    "tests/functional/e2e/pacdesigner/test_e2e_movement_editing.py": {
+      "summary": "End-to-End tests for movement trajectory manipulation and wireframes in EditorPane (UC-DSN-005).",
+      "category": "e2e",
+      "hash": "sha256:f614ca00c284d500acb0b6990335af35e83b03f6cefa384db34d54d3c9461238",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_e2e_movement_editing_workflow"
+      ]
+    },
     "tests/functional/e2e/pacdesigner/test_e2e_pane_and_hierarchy_visibility.py": {
       "summary": "End-to-End test for independent 3-pane toggles and selective guide/game hierarchy visibility.",
       "category": "e2e",
@@ -976,6 +985,17 @@
         "test_reproduce_walkbox_draw_edit_pane_empty",
         "test_reproduce_walkbox_element_id_consistency",
         "test_scene"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane_movement.py": {
+      "summary": "Tests reproducing movement selection, persistence, and wireframe bugs in EditorPane.",
+      "category": "unit",
+      "hash": "sha256:032ba5fdfe2722fc13b6d2d35da6fa691521ef7b8ea2988cb5c8333c1949b1d5",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_reproduce_movement_subnode_selection_activation",
+        "test_reproduce_movement_wireframe_rendered_in_edit_pane",
+        "test_reproduce_patrol_waypoint_persistence_on_drag_and_nudge"
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/panes/test_game_pane.py": {

@@ -9,6 +9,7 @@ from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.ellipse_movement_gizmo import EllipseMovementGizmo
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.movement_gizmos import PatrolMovementGizmo
+from pacdesigner.canvaspane.panes.editor_pane import EditorPane
 from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
 from pacdesigner.canvaspane.protocols import VertexSelectableElement
 from pacdesigner.canvaspane.registries.bootstrap import register_default_canvas_projectors
@@ -155,3 +156,8 @@ def test_reproduce_movement_wireframe_rendered_in_edit_pane() -> None:
     p2 = QPainter(img)
     ellipse_gizmo.draw_edit_handles(painter=p2)
     p2.end()
+
+    # 3. EditorPane integration verification
+    scene_model = CanvasSceneModel()
+    pane = EditorPane(model=scene_model)
+    assert pane.name == "editor_pane"

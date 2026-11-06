@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-06T14:58:48.823828+00:00",
+  "generated_at": "2026-11-06T15:38:47.532253+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1621,7 +1621,7 @@
     "src/pacdesigner/canvaspane/elements/drawable_element.py": {
       "summary": "Drawable canvas element combining visual drawing strategy and movement gizmo.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:9ce1abddcb3c0e7be2f2f5d13289662b6f04832cb0a46206003f316128a9f08a",
+      "hash": "sha256:8e1b6b19923d29c703761d64bdc1376aa5410a5a6c564a6c02870e01654406a3",
       "symbols": [
         "DrawableElement"
       ]
@@ -1677,7 +1677,7 @@
     "src/pacdesigner/canvaspane/ellipse_movement_gizmo.py": {
       "summary": "Interactive editing gizmo for elliptical movement trajectories.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:0b92bc7b198366ddf2e0b2c2521cdeac07a4fb6d5367e8c7c265a388040d5f76",
+      "hash": "sha256:1583017b35b76ad3f13e20ee11d876c4d0320a9cc2b75776fc2682b34e8ca417",
       "symbols": [
         "EllipseMovementGizmo"
       ]
@@ -1702,7 +1702,7 @@
     "src/pacdesigner/canvaspane/movement_gizmos.py": {
       "summary": "Interactive editing gizmos for movement trajectories (Patrol and Ellipse).",
       "layer": "designer.canvaspane",
-      "hash": "sha256:f188999bf947e2416c171d99a1be033a5d321cf09ee29d9e50d21d98aca1a8a4",
+      "hash": "sha256:f687b9c4919747e1b78440a6eafa38c5f5469a919007c3d4401034c81c70a70f",
       "symbols": [
         "EllipseMovementGizmo",
         "PatrolMovementGizmo"
@@ -1776,7 +1776,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:d2bc71d397f9d97ea073fbcd8f86cde618c5245af0107fb0bdf56fa51a48b35c",
+      "hash": "sha256:3c9e5b060efba9a8eef83a9c760c8abf0441c04453e1153f45c629e1f5a567e5",
       "symbols": [
         "SceneProjectionBuilder"
       ]

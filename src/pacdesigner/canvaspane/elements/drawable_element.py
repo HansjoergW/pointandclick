@@ -252,29 +252,21 @@ class DrawableElement:
         if not self._visible_in_guide:
             return
 
-        # 1. Hatched obstacle footprint if blocking movement
         if self._blocks_movement:
             pen = QPen(QColor(220, 50, 50, 200), 1.0, Qt.PenStyle.SolidLine)
             pen.setCosmetic(True)
-            brush = QBrush(QColor(220, 50, 50, 80), Qt.BrushStyle.BDiagPattern)
             painter.setPen(pen)
-            painter.setBrush(brush)
-
+            painter.setBrush(QBrush(QColor(220, 50, 50, 80), Qt.BrushStyle.BDiagPattern))
             if isinstance(self._obstacle_polygon, QPolygonF) and not self._obstacle_polygon.isEmpty():
                 painter.drawPolygon(self._obstacle_polygon)
             else:
                 rect = self.get_bounding_rect()
                 if rect is not None and not rect.isEmpty():
                     footprint_height = max(6.0, rect.height() * 0.1)
-                    footprint_rect = QRectF(
-                        rect.left(),
-                        rect.bottom() - footprint_height,
-                        rect.width(),
-                        footprint_height,
+                    painter.drawRect(
+                        QRectF(rect.left(), rect.bottom() - footprint_height, rect.width(), footprint_height)
                     )
-                    painter.drawRect(footprint_rect)
 
-        # 2. Animated idle bounding frame
         if self._is_animated:
             rect = self.get_bounding_rect()
             if rect is not None and not rect.isEmpty():
@@ -284,17 +276,13 @@ class DrawableElement:
                 painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.drawRect(rect)
 
-        # 3. Ground anchor crosshair
-        px = self._pivot.x()
-        py = self._pivot.y()
-        size = 6.0
+        px, py, size = self._pivot.x(), self._pivot.y(), 6.0
         pen = QPen(QColor(100, 200, 255, 220), 1.5, Qt.PenStyle.SolidLine)
         pen.setCosmetic(True)
         painter.setPen(pen)
         painter.drawLine(QPointF(px - size, py), QPointF(px + size, py))
         painter.drawLine(QPointF(px, py - size), QPointF(px, py + size))
 
-        # 4. Movement trajectory guide delegation
         if self._movement is not None:
             self._movement.draw_guide(painter=painter)
 
