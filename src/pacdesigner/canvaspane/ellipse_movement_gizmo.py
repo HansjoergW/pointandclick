@@ -81,13 +81,29 @@ class EllipseMovementGizmo:
         painter.drawEllipse(ellipse_rect)
 
     def draw_edit_handles(self, *, painter: QPainter) -> None:
-        """Renders handles for center, altitude, Rx, and Ry."""
+        """Renders orbital ellipse wireframe, stem line, and handles for center, altitude, Rx, and Ry."""
         center_x = float(self._config.center.x)
         ground_center_y = self._scene_height - float(self._config.center.y)
         flight_center_y = ground_center_y - self._render_y_offset
         rx = float(self._config.radius_x)
         ry = float(self._config.radius_y)
 
+        # 1. Wireframe: vertical stem connecting ground anchor to flight altitude
+        if abs(self._render_y_offset) > 0.1:
+            stem_pen = QPen(QColor(160, 180, 240, 180), 1.0, Qt.PenStyle.DotLine)
+            stem_pen.setCosmetic(True)
+            painter.setPen(stem_pen)
+            painter.drawLine(QPointF(center_x, ground_center_y), QPointF(center_x, flight_center_y))
+
+        # 2. Wireframe: orbital flight ellipse
+        ellipse_rect = QRectF(center_x - rx, flight_center_y - ry, 2 * rx, 2 * ry)
+        ellipse_pen = QPen(QColor(100, 200, 255, 220), 1.5, Qt.PenStyle.DashLine)
+        ellipse_pen.setCosmetic(True)
+        painter.setPen(ellipse_pen)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawEllipse(ellipse_rect)
+
+        # 3. Interactive handles
         handles = {
             "center": (QPointF(center_x, ground_center_y), QColor(255, 200, 50)),
             "altitude": (QPointF(center_x, flight_center_y), QColor(100, 255, 100)),

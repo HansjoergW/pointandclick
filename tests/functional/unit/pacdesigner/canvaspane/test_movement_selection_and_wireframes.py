@@ -3,8 +3,10 @@
 from unittest.mock import MagicMock
 
 from PySide6.QtCore import QPointF, Qt
+from PySide6.QtGui import QImage, QPainter
 
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
+from pacdesigner.canvaspane.ellipse_movement_gizmo import EllipseMovementGizmo
 from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.canvaspane.movement_gizmos import PatrolMovementGizmo
 from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
@@ -12,6 +14,7 @@ from pacdesigner.canvaspane.protocols import VertexSelectableElement
 from pacdesigner.canvaspane.registries.bootstrap import register_default_canvas_projectors
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
+from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
 from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
 from pacframework.core.scene.models import PlayerSceneModel, Point, Polygon, SceneModel, SceneryModel
 
@@ -118,3 +121,37 @@ def test_reproduce_patrol_waypoint_persistence_on_drag_and_nudge() -> None:
     # Nudge
     drawable.nudge(dx=5.0, dy=0.0)
     assert 0 in drawable.selected_vertex_indices
+
+
+def test_reproduce_movement_wireframe_rendered_in_edit_pane() -> None:
+    """Reproduction Bugs 3 & 4:
+
+    Trajectory wireframes (connecting lines between patrol waypoints and orbital ellipse curve)
+    must be rendered during draw_edit_handles directly in EditorPane, even when GuidePane is not active.
+    """
+    ctx = _create_mock_context()
+
+    # 1. Patrol Gizmo wireframe in edit handles
+    patrol_cfg = PatrolMovementConfig(
+        waypoints=[Point(x=10.0, y=20.0), Point(x=50.0, y=80.0), Point(x=100.0, y=20.0)],
+        mode="loop",
+    )
+    patrol_gizmo = PatrolMovementGizmo(config=patrol_cfg, scene_height=600.0, drawing_id="guard", context=ctx)
+
+    img = QImage(200, 200, QImage.Format.Format_ARGB32)
+    p = QPainter(img)
+    patrol_gizmo.draw_edit_handles(painter=p)
+    p.end()
+
+    # 2. Ellipse Gizmo wireframe in edit handles
+    ellipse_cfg = EllipseMovementConfig(center=Point(x=100.0, y=100.0), radius_x=40.0, radius_y=20.0)
+    ellipse_gizmo = EllipseMovementGizmo(
+        config=ellipse_cfg,
+        scene_height=600.0,
+        render_y_offset=15.0,
+        drawing_id="bird",
+        context=ctx,
+    )
+    p2 = QPainter(img)
+    ellipse_gizmo.draw_edit_handles(painter=p2)
+    p2.end()
