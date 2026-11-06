@@ -36,6 +36,16 @@ class PatrolMovementGizmo:
         self._drag_start_pos: QPointF = QPointF()
         self._initial_coords: dict[int, QPointF] = {}
 
+    @property
+    def selected_indices(self) -> set[int]:
+        """Returns the set of currently selected waypoint indices."""
+        return set(self._selected_indices)
+
+    def restore_selected_indices(self, *, indices: set[int]) -> None:
+        """Restores selected waypoint indices."""
+        valid_indices = {i for i in indices if 0 <= i < len(self._config.waypoints)}
+        self._selected_indices = valid_indices
+
     def draw_guide(self, *, painter: QPainter) -> None:
         """Renders passive trajectory line and waypoint ghost markers."""
         waypoints = self._config.waypoints
@@ -69,10 +79,31 @@ class PatrolMovementGizmo:
             painter.drawEllipse(pt, 3.0, 3.0)
 
     def draw_edit_handles(self, *, painter: QPainter) -> None:
-        """Renders interactive draggable waypoint handles with index badges."""
+        """Renders trajectory wireframe path and interactive draggable waypoint handles."""
         waypoints = self._config.waypoints
-        for idx, wp in enumerate(waypoints):
-            pt = QPointF(float(wp.x), self._scene_height - float(wp.y))
+        if not waypoints:
+            return
+
+        qt_points = [QPointF(float(wp.x), self._scene_height - float(wp.y)) for wp in waypoints]
+
+        # 1. Trajectory wireframe path connecting waypoints
+        path_pen = QPen(QColor(80, 200, 220, 220), 1.5, Qt.PenStyle.DashLine)
+        path_pen.setCosmetic(True)
+        painter.setPen(path_pen)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+
+        path = QPainterPath()
+        path.moveTo(qt_points[0])
+        for pt in qt_points[1:]:
+            path.lineTo(pt)
+
+        is_ping_pong = self._config.mode == "pingpong"
+        if not is_ping_pong and len(qt_points) > 2:
+            path.closeSubpath()
+        painter.drawPath(path)
+
+        # 2. Interactive waypoint handles
+        for idx, pt in enumerate(qt_points):
             is_selected = idx in self._selected_indices
 
             if is_selected:

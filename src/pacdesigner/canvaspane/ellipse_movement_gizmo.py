@@ -30,9 +30,26 @@ class EllipseMovementGizmo:
         self._render_y_offset: float = render_y_offset
         self._drawing_id: str = drawing_id
         self._context: DocumentContext | None = context
+        self._selected_indices: set[int] = set()
+        self._is_dragging: bool = False
         self._active_handle: str | None = None  # "center", "altitude", "rx", "ry"
         self._drag_start_pos: QPointF = QPointF()
         self._initial_values: dict[str, float] = {}
+
+    @property
+    def selected_indices(self) -> set[int]:
+        """Returns the set of selected handle indices."""
+        return set(self._selected_indices)
+
+    def restore_selected_indices(self, *, indices: set[int]) -> None:
+        """Restores the selected handle from an index set."""
+        self._selected_indices = set(indices)
+        rev_mapping = {0: "center", 1: "altitude", 2: "rx", 3: "ry"}
+        for idx in indices:
+            if idx in rev_mapping:
+                self._active_handle = rev_mapping[idx]
+                return
+        self._active_handle = None
 
     def draw_guide(self, *, painter: QPainter) -> None:
         """Renders ground anchor crosshair, flight altitude ellipse, and vertical stem."""
@@ -64,23 +81,39 @@ class EllipseMovementGizmo:
         painter.drawEllipse(ellipse_rect)
 
     def draw_edit_handles(self, *, painter: QPainter) -> None:
-        """Renders handles for center, altitude, Rx, and Ry."""
+        """Renders orbital ellipse wireframe, stem line, and handles for center, altitude, Rx, and Ry."""
         center_x = float(self._config.center.x)
         ground_center_y = self._scene_height - float(self._config.center.y)
         flight_center_y = ground_center_y - self._render_y_offset
         rx = float(self._config.radius_x)
         ry = float(self._config.radius_y)
 
+        # 1. Wireframe: vertical stem connecting ground anchor to flight altitude
+        if abs(self._render_y_offset) > 0.1:
+            stem_pen = QPen(QColor(160, 180, 240, 180), 1.0, Qt.PenStyle.DotLine)
+            stem_pen.setCosmetic(True)
+            painter.setPen(stem_pen)
+            painter.drawLine(QPointF(center_x, ground_center_y), QPointF(center_x, flight_center_y))
+
+        # 2. Wireframe: orbital flight ellipse
+        ellipse_rect = QRectF(center_x - rx, flight_center_y - ry, 2 * rx, 2 * ry)
+        ellipse_pen = QPen(QColor(100, 200, 255, 220), 1.5, Qt.PenStyle.DashLine)
+        ellipse_pen.setCosmetic(True)
+        painter.setPen(ellipse_pen)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawEllipse(ellipse_rect)
+
+        # 3. Interactive handles
         handles = {
-            "center": (QPointF(center_x, ground_center_y), QColor(255, 200, 50)),
-            "altitude": (QPointF(center_x, flight_center_y), QColor(100, 255, 100)),
-            "rx": (QPointF(center_x + rx, flight_center_y), QColor(255, 100, 100)),
-            "ry": (QPointF(center_x, flight_center_y - ry), QColor(100, 100, 255)),
+            "center": (QPointF(center_x, ground_center_y), QColor(255, 200, 50), 0),
+            "altitude": (QPointF(center_x, flight_center_y), QColor(100, 255, 100), 1),
+            "rx": (QPointF(center_x + rx, flight_center_y), QColor(255, 100, 100), 2),
+            "ry": (QPointF(center_x, flight_center_y + ry), QColor(100, 100, 255), 3),
         }
 
-        for name, (pt, color) in handles.items():
+        for name, (pt, color, idx) in handles.items():
             painter.setPen(QPen(QColor(0, 0, 0, 200), 1.0))
-            if self._active_handle == name:
+            if idx in self._selected_indices or self._active_handle == name:
                 painter.setBrush(QBrush(QColor(255, 255, 255)))
                 painter.drawRect(QRectF(pt.x() - 4.5, pt.y() - 4.5, 9.0, 9.0))
             else:
@@ -109,6 +142,9 @@ class EllipseMovementGizmo:
         for name, (hx, hy) in handle_points.items():
             if abs(px - hx) <= tolerance and abs(py - hy) <= tolerance:
                 self._active_handle = name
+                mapping = {"center": 0, "altitude": 1, "rx": 2, "ry": 3}
+                self._selected_indices = {mapping[name]}
+                self._is_dragging = True
                 self._drag_start_pos = QPointF(px, py)
                 self._initial_values = {
                     "center_x": center_x,
@@ -120,11 +156,13 @@ class EllipseMovementGizmo:
                 return True
 
         self._active_handle = None
+        self._selected_indices.clear()
+        self._is_dragging = False
         return False
 
     def on_mouse_move(self, *, event: CanvasMouseEvent) -> bool:
         """Drags active handle with 1D constraint."""
-        if self._active_handle is None:
+        if not self._is_dragging or self._active_handle is None:
             return False
 
         pos = event.scene_pos
@@ -151,9 +189,10 @@ class EllipseMovementGizmo:
 
     def on_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         """Commits ellipse modification to undo stack via ModifyEllipseGeometryCommand."""
-        if self._active_handle is None:
+        if not self._is_dragging or self._active_handle is None:
             return False
 
+        self._is_dragging = False
         if self._context and self._drawing_id:
             from pacdesigner.commands.movement_commands import ModifyEllipseGeometryCommand
             from pacframework.core.navigation.geometry import Point
