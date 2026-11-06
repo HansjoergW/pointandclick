@@ -254,6 +254,7 @@ class SceneProjectionBuilder(QObject):
             return
 
         # Preserve handle selection state if currently selected
+        was_selected = self._scene_model.selected_id == drawing_id
         prev_elem = self._scene_model.get_element(entity_id=drawing_id)
         prev_indices: set[int] = set()
         prev_mode = "anchor"
@@ -272,6 +273,8 @@ class SceneProjectionBuilder(QObject):
         )
         if elem is not None:
             self._scene_model.add_element(element=elem)
+            if was_selected:
+                self._scene_model.set_selection(entity_id=drawing_id)
             elem.set_edit_mode(mode=prev_mode)
             if prev_indices:
                 elem.restore_selected_vertex_indices(indices=prev_indices)
