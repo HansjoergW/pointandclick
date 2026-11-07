@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-07T17:22:12.550743+00:00",
+  "generated_at": "2026-11-07T17:28:20.053662+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -816,12 +816,14 @@
     "tests/functional/unit/pacdesigner/app/test_main_window_file_actions.py": {
       "summary": "Unit tests for MainWindowFileActions.",
       "category": "unit",
-      "hash": "sha256:a0a1050533341efca2b68204c8c1f82c4e04ba77d61c53356b20f1654f81d723",
+      "hash": "sha256:42ffad4e14bcaee00665255fb3c418bd529d5b17e69b48ebed5ced5772f758a6",
       "compliance_rules": [],
       "test_cases": [
         "test_main_window_file_actions_open_project",
         "test_main_window_file_actions_open_scene",
-        "test_main_window_file_actions_save_scene"
+        "test_main_window_file_actions_open_scene_error",
+        "test_main_window_file_actions_save_scene",
+        "test_main_window_file_actions_save_scene_with_existing_path"
       ]
     },
     "tests/functional/unit/pacdesigner/app/test_main_window_undo.py": {
@@ -1092,7 +1094,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py": {
       "summary": "Unit tests for CanvasPaneWidget viewport and interaction.",
       "category": "unit",
-      "hash": "sha256:1f07e63448b1891cef8b308185d1aa154e6adb1d05937461e2e1908ae1187840",
+      "hash": "sha256:683f235d3643fb5889d7f21374a658e4e25eb0cf72c2006e4b5d49c6fb05c578",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_pane_widget_updates_on_scene_signals",
@@ -1492,10 +1494,11 @@
     "tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py": {
       "summary": "Unit tests for InspectorPanel, WalkboxInspector, and HotspotInspector.",
       "category": "unit",
-      "hash": "sha256:fc6c954768b0a6bca587e9bda21a9992bc8eabb022fbdd8b2e86d4edb39cfc85",
+      "hash": "sha256:69a0819d9abfbb1a62d54adc0b0e2905749d62efb4a6b0d94d25dec35ac6cde5",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_inspector_fields",
+        "test_hotspot_inspector_vertex_selected_slot",
         "test_inspector_panel_switching",
         "test_walkbox_inspector_spinners"
       ]

@@ -43,3 +43,29 @@ def test_main_window_file_actions_save_scene() -> None:
     ):
         MainWindowFileActions.action_save_scene(window=window)
     window._context.save.assert_called_once_with(path="/saved/scene.yaml")
+
+
+def test_main_window_file_actions_save_scene_with_existing_path() -> None:
+    """Verify action_save_scene calls context.save() directly when path exists."""
+    window = MagicMock()
+    window._context.file_path = "/existing/scene.yaml"
+    MainWindowFileActions.action_save_scene(window=window)
+    window._context.save.assert_called_once_with()
+
+
+def test_main_window_file_actions_open_scene_error() -> None:
+    """Verify action_open_scene catches exceptions and displays error."""
+    window = MagicMock()
+    window._workspace_coordinator.prepare_scene_switch.return_value = True
+    window._context.project_root = None
+    window._context.load_scene.side_effect = RuntimeError("Invalid Scene")
+
+    with (
+        patch(
+            "pacdesigner.app.main_window_file_actions.QFileDialog.getOpenFileName",
+            return_value=("/path/scene.yaml", ""),
+        ),
+        patch("pacdesigner.app.main_window_file_actions.QMessageBox.critical") as mock_crit,
+    ):
+        MainWindowFileActions.action_open_scene(window=window)
+        mock_crit.assert_called_once()

@@ -164,7 +164,7 @@ def test_canvas_pane_widget_updates_on_scene_signals(qapp: object) -> None:
     ctx.drawing_changed.emit("draw_test")
     assert update_calls == 3
 
-    # Click outside with active selection clears selection in context
+    # Click on empty area with active selection retains selection in context (F-DSN-CANVAS-015)
     ctx.set_selection(item_id="item_1")
     assert ctx.selected_item_id == "item_1"
     press_outside = QMouseEvent(
@@ -175,7 +175,7 @@ def test_canvas_pane_widget_updates_on_scene_signals(qapp: object) -> None:
         Qt.KeyboardModifier.NoModifier,
     )
     widget.mousePressEvent(press_outside)
-    assert ctx.selected_item_id is None
+    assert ctx.selected_item_id == "item_1"
 
     # Test keyPressEvent arrow nudging
     from PySide6.QtGui import QKeyEvent
