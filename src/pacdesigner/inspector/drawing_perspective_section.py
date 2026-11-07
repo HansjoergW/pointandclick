@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import shiboken6
 from PySide6.QtWidgets import QDoubleSpinBox, QFormLayout, QGroupBox, QVBoxLayout, QWidget
 
 from pacdesigner.commands.drawing_perspective_commands import UpdateDrawingPerspectiveScalingCommand
@@ -71,6 +72,8 @@ class DrawingPerspectiveSection(QWidget):
 
     def _on_drawing_changed(self, *, drawing_id: str) -> None:
         """Refresh controls when active drawing changes externally (e.g. undo/redo)."""
+        if not shiboken6.isValid(self):
+            return
         if self._drawing_id == drawing_id:
             self.set_drawing(drawing_id=drawing_id)
 
@@ -80,6 +83,8 @@ class DrawingPerspectiveSection(QWidget):
         Args:
             drawing_id: Identifier of active drawing.
         """
+        if not shiboken6.isValid(self):
+            return
         self._drawing_id = drawing_id
         drawing = self._context.get_drawing(drawing_id=drawing_id)
         if not isinstance(drawing, (AnimatedSpriteDrawingModel, MovingImageDrawingModel)):

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-07T17:01:50.679052+00:00",
+  "generated_at": "2026-11-07T17:20:26.357204+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1535,9 +1535,17 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:83db47a7d7c40a4f457d574976f75fda28efb709525cf4dadd6a04c0c4f19f62",
+      "hash": "sha256:0cdadaa9fea2f8d94eea6b8854d69b52bc307130bad26abd151fbf199e3cf38c",
       "symbols": [
         "MainWindow"
+      ]
+    },
+    "src/pacdesigner/app/main_window_file_actions.py": {
+      "summary": "File dialog and scene IO action handlers for MainWindow.",
+      "layer": "designer.app",
+      "hash": "sha256:c8fdd17a2146469d5f129d9f14e4f7f4fd0adfde27855d7ef50955368f90b20c",
+      "symbols": [
+        "MainWindowFileActions"
       ]
     },
     "src/pacdesigner/app/preview_actions_coordinator.py": {
@@ -1546,6 +1554,14 @@
       "hash": "sha256:3222fc50ed945e3b7f2efe9da3fef2d3c433a8932b8ac1f350c9afdff252b57a",
       "symbols": [
         "PreviewActionsCoordinator"
+      ]
+    },
+    "src/pacdesigner/app/undo_shortcut_filter.py": {
+      "summary": "Event filter redirecting undo/redo keyboard shortcuts to DocumentContext.undo_stack.",
+      "layer": "designer.app",
+      "hash": "sha256:7a498e088f2ba1c5757a33f522f21041d1f6b8c8b43cbd524eca3ff321f7b73d",
+      "symbols": [
+        "UndoRedoShortcutFilter"
       ]
     },
     "src/pacdesigner/app/workspace_coordinator.py": {
@@ -2121,7 +2137,7 @@
     "src/pacdesigner/inspector/drawing_perspective_section.py": {
       "summary": "DrawingPerspectiveSection providing collapsible perspective scaling controls for drawing models.",
       "layer": "designer.inspector",
-      "hash": "sha256:d34d2b893d0eb2007cb5b6f5d1855243173379b0664153dac09e6c838621c18c",
+      "hash": "sha256:7e9432bb9a9f72e45ef5568f5859e5dc08ec10baa20922e338e82361e8d61c06",
       "symbols": [
         "DrawingPerspectiveSection"
       ]
@@ -2170,7 +2186,7 @@
     "src/pacdesigner/inspector/hotspot_inspector.py": {
       "summary": "HotspotInspector providing field and polygon editors for hotspot attributes.",
       "layer": "designer.inspector",
-      "hash": "sha256:c9c56df19a3dba5adf02f5544cd387340c0e5150c195ce12cfff2c6b03e75e2e",
+      "hash": "sha256:b893343d1ed8e3c92066465ed5ca5059ac1fa5589f249c817fa4b1393f48e475",
       "symbols": [
         "HotspotInspector"
       ]
@@ -2300,7 +2316,7 @@
     "src/pacdesigner/inspector/walkbox_inspector.py": {
       "summary": "WalkboxInspector providing numeric coordinate editors for walkbox polygon.",
       "layer": "designer.inspector",
-      "hash": "sha256:0ed405e7c1a0636621068f37af7e4503da2f49f69124d145f5cc363ab528dbd9",
+      "hash": "sha256:09c57a2540a74c3c3433271218e6bf5e17403e9a96f9674bf7f71209ed0856b4",
       "symbols": [
         "WalkboxInspector"
       ]

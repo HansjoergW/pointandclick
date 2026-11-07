@@ -1,5 +1,6 @@
 """WalkboxInspector providing numeric coordinate editors for walkbox polygon."""
 
+import shiboken6
 from PySide6.QtWidgets import (
     QGroupBox,
     QLabel,
@@ -44,12 +45,14 @@ class WalkboxInspector(QWidget):
         self._layout.addStretch()
 
         # Connect context vertex selection to coordinate list
-        self._context.vertex_selected.connect(self._on_vertex_selected)
+        self._context.vertex_selected.connect(lambda idx: self._on_vertex_selected(index=idx))
 
         self.refresh()
 
     def _on_vertex_selected(self, *, index: object) -> None:
         """Highlight matching coordinate row when canvas vertex is selected."""
+        if not shiboken6.isValid(self):
+            return
         if isinstance(index, int):
             self._coordinate_list.set_selected_vertex(index=index)
         elif index is None:

@@ -311,7 +311,7 @@ Interactive direct manipulation on EditorPane (Z=3) for player spawn anchor and 
 ### F-DSN-CANVAS-015: Zoom-Invariant Handles, Contextual Hotspot Wireframes & Selection Retention
 - **Status:** DEFINED
 - **Tested:** false
-- **Hash:** `00000`
+- **Hash:** `7ee79`
 - **References:** [Ref: Canvas Architecture](#ref-canvas-architecture), [Ref: Hotspot Manipulation](#ref-hotspot-manipulation)
 
 Consistent visual sizing for manipulation gizmos across zoom levels, persistent hierarchy selection, and contextual hotspot polygon outlines.
@@ -319,9 +319,9 @@ Consistent visual sizing for manipulation gizmos across zoom levels, persistent 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-CANVAS-015-C-001` | Vertex handles, ground anchor crosshairs, and walk-to pins maintain a constant visual screen diameter and hit tolerance regardless of viewport zoom level. | `DEFINED` | `false` | `00000` |
-| `F-DSN-CANVAS-015-C-002` | When a scenery or drawable hotspot is selected in EditorPane, its polygon boundary edges and translucent fill are rendered clearly, independent of GuidePane visibility. | `DEFINED` | `false` | `00000` |
-| `F-DSN-CANVAS-015-C-003` | Clicking into empty canvas areas does not clear the active hierarchy tree selection; elements remain selected and active in EditorPane until explicitly changed. | `DEFINED` | `false` | `00000` |
+| `F-DSN-CANVAS-015-C-001` | Vertex handles, ground anchor crosshairs, and walk-to pins maintain a constant visual screen diameter and hit tolerance regardless of viewport zoom level. | `DEFINED` | `false` | `c8969` |
+| `F-DSN-CANVAS-015-C-002` | When a scenery or drawable hotspot is selected in EditorPane, its polygon boundary edges and translucent fill are rendered clearly, independent of GuidePane visibility. | `DEFINED` | `false` | `9e8ba` |
+| `F-DSN-CANVAS-015-C-003` | Clicking into empty canvas areas does not clear the active hierarchy tree selection; elements remain selected and active in EditorPane until explicitly changed. | `DEFINED` | `false` | `f95ed` |
 
 ---
 

@@ -200,7 +200,7 @@ Provides an extensible component inspector registry and dynamic metadata-driven 
 ### F-DSN-INSPECTOR-011: Drawing Perspective Scaling & Bidirectional Vertex Selection Sync
 - **Status:** DEFINED
 - **Tested:** false
-- **Hash:** `00000`
+- **Hash:** `b647e`
 - **References:** [Ref: Inspector Architecture](#ref-inspector-architecture)
 
 Support for entity-level perspective scaling configuration in DrawingInspector and bidirectional synchronization between canvas vertex selection and CoordinateListWidget.
@@ -208,8 +208,8 @@ Support for entity-level perspective scaling configuration in DrawingInspector a
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-INSPECTOR-011-C-001` | DrawingInspector incorporates an optional/checkable Perspective Scaling card allowing numeric configuration of entity y_near, scale_near, y_far, and scale_far with undo/redo. | `DEFINED` | `false` | `00000` |
-| `F-DSN-INSPECTOR-011-C-002` | Selecting a vertex or handle on EditorPane automatically highlights the corresponding row in CoordinateListWidget and scrolls it into view. | `DEFINED` | `false` | `00000` |
+| `F-DSN-INSPECTOR-011-C-001` | DrawingInspector incorporates an optional/checkable Perspective Scaling card allowing numeric configuration of entity y_near, scale_near, y_far, and scale_far with undo/redo. | `DEFINED` | `false` | `fb5af` |
+| `F-DSN-INSPECTOR-011-C-002` | Selecting a vertex or handle on EditorPane automatically highlights the corresponding row in CoordinateListWidget and scrolls it into view. | `DEFINED` | `false` | `90f09` |
 
 ---
 

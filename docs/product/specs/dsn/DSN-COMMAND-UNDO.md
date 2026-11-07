@@ -85,7 +85,7 @@ Provides atomic undoable commands for inserting and deleting walkbox vertices wi
 ### F-DSN-COMMAND-UNDO-004: Window-Level Undo Forwarding from Focused Input Editors
 - **Status:** DEFINED
 - **Tested:** false
-- **Hash:** `00000`
+- **Hash:** `192b3`
 - **References:** [Ref: Command Undo Architecture](#ref-command-undo-architecture)
 
 Direct dispatch of global Ctrl+Z undo and Ctrl+Y / Ctrl+Shift+Z redo when focus is held within coordinate spinboxes, line edits, or form fields.
@@ -93,8 +93,8 @@ Direct dispatch of global Ctrl+Z undo and Ctrl+Y / Ctrl+Shift+Z redo when focus 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-COMMAND-UNDO-004-C-001` | Pressing Ctrl+Z while keyboard focus resides inside a coordinate spinbox or property field immediately triggers DocumentContext undo without requiring focus loss. | `DEFINED` | `false` | `00000` |
-| `F-DSN-COMMAND-UNDO-004-C-002` | Pressing Ctrl+Y or Ctrl+Shift+Z while keyboard focus resides inside an inspector field immediately triggers DocumentContext redo without requiring focus loss. | `DEFINED` | `false` | `00000` |
+| `F-DSN-COMMAND-UNDO-004-C-001` | Pressing Ctrl+Z while keyboard focus resides inside a coordinate spinbox or property field immediately triggers DocumentContext undo without requiring focus loss. | `DEFINED` | `false` | `95b6a` |
+| `F-DSN-COMMAND-UNDO-004-C-002` | Pressing Ctrl+Y or Ctrl+Shift+Z while keyboard focus resides inside an inspector field immediately triggers DocumentContext redo without requiring focus loss. | `DEFINED` | `false` | `204fb` |
 
 ---
 

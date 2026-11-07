@@ -4,7 +4,13 @@ title: fix-drawing-perspective-inspector-hotspot-wireframes-zoom-invariant-handl
 status: IN_PROGRESS
 created_date: '2026-11-07'
 owner: agent
-type: bugfix
+type: task
+task_type: BUG_FIX
+tags:
+  - pacdesigner
+  - canvas
+  - inspector
+  - bugfix
 priority: high
 description: "Fix drawing-level perspective scaling in DrawingInspector, render hotspot boundary wireframes in EditorPane, implement zoom-invariant vertex handles, retain tree selection on empty canvas clicks, restore bidirectional vertex selection sync, and enable immediate Ctrl+Z undo from active input fields/spinners."
 dependencies:
@@ -91,11 +97,14 @@ To prevent monolithic file bloat and adhere strictly to `CDE-PYT-018` ($\le 400$
 
 ### 4. Work Packages
 
-#### WP1: Specification Updates (`DSN-CANVAS.md`, `DSN-INSPECTOR.md`, `DSN-COMMAND-UNDO.md`)
+#### WP1: Bug Reproduction & Regression Tests, Specification Updates (`DSN-CANVAS.md`, `DSN-INSPECTOR.md`, `DSN-COMMAND-UNDO.md`)
+- Author regression tests reproducing perspective editing, missing wireframe, zoom sensitivity, empty canvas deselection, and input field undo locks.
 - Document zoom-invariant handle sizing and hit-test tolerance in `DSN-CANVAS.md`.
 - Document contextual hotspot polygon boundary rendering on `EditorPane` in `DSN-CANVAS.md`.
 - Document drawing perspective scaling inspector controls and bidirectional vertex sync in `DSN-INSPECTOR.md`.
 - Document input editor window-level undo routing in `DSN-COMMAND-UNDO.md`.
+
+
 
 #### WP2: Drawing Perspective Inspector Section
 - Implement `DrawingPerspectiveSection` in `src/pacdesigner/inspector/drawing_perspective_section.py`.
@@ -120,9 +129,55 @@ To prevent monolithic file bloat and adhere strictly to `CDE-PYT-018` ($\le 400$
 ---
 
 ## SECTION II: HOW (Execution Log)
-*(To be populated during task execution)*
+
+### Work Package Implementation Summary
+1. **WP1: Bug Reproduction & Regression Tests, Specification Updates**
+   - Added `F-DSN-CANVAS-015` in `DSN-CANVAS.md` (zoom-invariant handles, contextual hotspot wireframes, and selection retention on empty clicks).
+
+   - Added `F-DSN-INSPECTOR-011` in `DSN-INSPECTOR.md` (drawing perspective scaling section and bidirectional vertex selection sync).
+   - Added `F-DSN-COMMAND-UNDO-004` in `DSN-COMMAND-UNDO.md` (window-level undo/redo forwarding from focused child inputs).
+   - Regenerated hashes via `scripts/spec_hash.py` and updated spec overviews.
+
+2. **WP2: Drawing Perspective Inspector Section**
+   - Implemented `DrawingPerspectiveSection` in `src/pacdesigner/inspector/drawing_perspective_section.py` with collapsible checkable QGroupBox (`perspective_scaling` enabled/disabled), `y_near`, `scale_near`, `y_far`, and `scale_far` double spinners.
+   - Mounted `DrawingPerspectiveSection` inside `DrawingInspector` (`src/pacdesigner/inspector/drawing_inspector.py`).
+   - Implemented `UpdateDrawingPerspectiveScalingCommand` in `src/pacdesigner/commands/drawing_perspective_commands.py` for undo/redo support.
+   - Added unit test `tests/functional/unit/pacdesigner/inspector/test_drawing_perspective_section.py`.
+
+3. **WP3: Hotspot Wireframe & Zoom-Invariant Handles**
+   - Added zoom-invariant handle drawing (`HANDLE_RADIUS_PX / zoom`) and inversely scaled hit-testing tolerance (`HANDLE_HIT_RADIUS_PX / zoom`) to `PolygonManipulator` in `src/pacdesigner/canvaspane/manipulator.py`.
+   - Updated `HotspotElement.draw_edit_pane` (`src/pacdesigner/canvaspane/elements/hotspot_element.py`) to render the polygon boundary wireframe and translucent fill when active in `EditorPane`.
+   - Added `ZoomAwareElement` protocol in `src/pacdesigner/canvaspane/protocols.py` and propagated zoom through `CanvasPaneWidget` -> `EditorPane` -> `HotspotElement` / `WalkboxElement`.
+   - Integrated unit tests into `tests/functional/unit/pacdesigner/canvaspane/elements/test_hotspot_element.py`.
+
+4. **WP4: Selection Retention & Bidirectional Vertex Sync**
+   - Removed empty canvas click deselection from `CanvasPaneWidget.mousePressEvent` so tree/canvas selections persist across clicks.
+   - Added `vertex_selected = Signal(object)` on `DocumentContext`.
+   - Connected `PolygonManipulator.on_selection_changed` through `WalkboxElement` and `HotspotElement` to emit `vertex_selected`.
+   - Wired `DocumentContext.vertex_selected` in `WalkboxInspector` and `HotspotInspector` to highlight and scroll to selected rows in `CoordinateListWidget`.
+   - Integrated unit test into `tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py`.
+
+5. **WP5: Window-Level Undo Forwarding & Architectural Decomposition**
+   - Created `UndoRedoShortcutFilter` in `src/pacdesigner/app/undo_shortcut_filter.py` and installed it on `MainWindow` to intercept `Ctrl+Z` / `Ctrl+Y` and dispatch immediately to `DocumentContext.undo_stack` regardless of input focus.
+   - Extracted file dialog actions to `MainWindowFileActions` in `src/pacdesigner/app/main_window_file_actions.py` to keep `MainWindow` well under the 400 LOC ceiling (373 LOC).
+   - Added unit tests in `test_undo_shortcut_filter.py` and `test_main_window_file_actions.py`.
 
 ---
 
 ## SECTION III: QA (Verification & Quality Gate)
-*(To be populated during task verification)*
+
+### Static Pre-Flight
+- `poetry run python run_qa.py --preflight`: **PASS**
+  - Ruff format check: PASS
+  - Ruff lint check: PASS
+  - Pyright type check: PASS
+  - Compliance docstring judge: PASS
+
+### Automated Full QA Gate
+- `poetry run python run_qa.py`: **PASS** (all 10 verification checks passed)
+  - Framework Compliance Tests: 156 passed
+  - Framework Functional & Unit Tests: 660 passed
+  - Demo Game Compliance Tests: 4 passed
+  - Demo Game Functional Tests: 60 passed
+  - All target files $\le 400$ LOC (`main_window.py` = 373 lines, `hotspot_element.py` = 191 lines, `drawing_perspective_section.py` = 143 lines, `undo_shortcut_filter.py` = 45 lines).
+
