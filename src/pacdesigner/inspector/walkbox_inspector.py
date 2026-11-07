@@ -43,7 +43,18 @@ class WalkboxInspector(QWidget):
         self._layout.addWidget(self._vertices_group)
         self._layout.addStretch()
 
+        # Connect context vertex selection to coordinate list
+        self._context.vertex_selected.connect(self._on_vertex_selected)
+
         self.refresh()
+
+    def _on_vertex_selected(self, index: object) -> None:
+        """Highlight matching coordinate row when canvas vertex is selected."""
+        if isinstance(index, int):
+            self._coordinate_list.set_selected_vertex(index=index)
+        elif index is None:
+            self._coordinate_list._selected_index = None
+            self._coordinate_list._apply_row_selection_styles()
 
     @property
     def coordinate_list(self) -> CoordinateListWidget:

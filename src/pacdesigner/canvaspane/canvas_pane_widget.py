@@ -176,13 +176,6 @@ class CanvasPaneWidget(QWidget):
             event.accept()
             return
 
-        # Click outside any active handle/element deselects in DocumentContext
-        if event.button() == Qt.MouseButton.LeftButton and self._context.selected_item_id is not None:
-            self._context.set_selection(item_id=None)
-            self.update()
-            event.accept()
-            return
-
         super().mousePressEvent(event)
 
     @override
