@@ -7,7 +7,7 @@ from pacdesigner.inspector.inspector_panel import InspectorPanel
 from pacdesigner.inspector.walkbox_inspector import WalkboxInspector
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.interactions.models import HotspotModel
-from pacframework.core.navigation.geometry import Point
+from pacframework.core.navigation.geometry import Point, Polygon
 
 
 @pytest.mark.feature("F-DSN-INSPECTOR-002", hash="e7010")
@@ -101,7 +101,7 @@ def test_hotspot_inspector_vertex_selected_slot(qapp: object) -> None:
             id="hs_door",
             name="Door",
             walk_to=Point(x=10, y=10),
-            polygon=[Point(x=10, y=10), Point(x=20, y=10), Point(x=20, y=20)],
+            polygon=Polygon(vertices=[Point(x=10, y=10), Point(x=20, y=10), Point(x=20, y=20)]),
             actions={},
         )
     )
