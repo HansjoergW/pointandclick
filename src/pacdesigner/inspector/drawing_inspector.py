@@ -20,6 +20,7 @@ from pacdesigner.commands.drawing_commands import (
     AttachEntityComponentCommand,
     DetachEntityComponentCommand,
 )
+from pacdesigner.inspector.drawing_perspective_section import DrawingPerspectiveSection
 from pacdesigner.inspector.drawing_visual_section import DrawingVisualSection
 from pacdesigner.inspector.hotspot.embedded_hotspot_section import EmbeddedHotspotSection
 from pacdesigner.inspector.movement.ellipse_section import EllipseMovementSection
@@ -86,6 +87,9 @@ class DrawingInspector(QWidget):
 
         # Obstacle footprint section
         self._setup_obstacle_section()
+
+        # Perspective scaling section
+        self._setup_perspective_section()
 
         # Add Component toolbar
         self._setup_add_component_bar()
@@ -172,6 +176,15 @@ class DrawingInspector(QWidget):
 
         self._sections["obstacle"] = self._obstacle_box
         self._layout.addWidget(self._obstacle_box)
+
+    def _setup_perspective_section(self) -> None:
+        """Create perspective scaling component card."""
+        self._perspective_section = DrawingPerspectiveSection(
+            context=self._context,
+            parent=self,
+        )
+        self._sections["perspective"] = self._perspective_section
+        self._layout.addWidget(self._perspective_section)
 
     def _setup_add_component_bar(self) -> None:
         """Create '+ Add Component' dropdown button."""
@@ -283,6 +296,9 @@ class DrawingInspector(QWidget):
         self._obstacle_width_spin.blockSignals(True)
         self._obstacle_width_spin.setValue(drawing.obstacle_width if drawing.obstacle_width is not None else 0.0)
         self._obstacle_width_spin.blockSignals(False)
+
+        # Perspective scaling section
+        self._perspective_section.set_drawing(drawing_id=self._drawing_id)
 
         # Add Component actions
         self._act_add_hotspot.setEnabled(drawing.hotspot is None)

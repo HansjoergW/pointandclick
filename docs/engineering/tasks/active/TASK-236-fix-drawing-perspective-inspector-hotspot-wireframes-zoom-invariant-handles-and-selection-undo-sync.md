@@ -1,7 +1,7 @@
 ---
 id: TASK-236
 title: fix-drawing-perspective-inspector-hotspot-wireframes-zoom-invariant-handles-and-selection-undo-sync
-status: UNDER_REVIEW
+status: IN_PROGRESS
 created_date: '2026-11-07'
 owner: agent
 type: bugfix

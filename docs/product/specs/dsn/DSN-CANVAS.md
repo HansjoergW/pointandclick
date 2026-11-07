@@ -308,6 +308,21 @@ Interactive direct manipulation on EditorPane (Z=3) for player spawn anchor and 
 | `F-DSN-CANVAS-014-C-004` | When an individual entrance node is selected in hierarchy tree, EditorPane renders its target pin marker as an interactive manipulation handle. | `DEFINED` | `false` | `0be04` |
 | `F-DSN-CANVAS-014-C-005` | Dragging an individual entrance pin or nudging via arrow keys repositions entrance coordinates, dispatching atomic QUndoCommand and updating Inspector and GuidePane immediately. | `DEFINED` | `false` | `504dc` |
 
+### F-DSN-CANVAS-015: Zoom-Invariant Handles, Contextual Hotspot Wireframes & Selection Retention
+- **Status:** DEFINED
+- **Tested:** false
+- **Hash:** `00000`
+- **References:** [Ref: Canvas Architecture](#ref-canvas-architecture), [Ref: Hotspot Manipulation](#ref-hotspot-manipulation)
+
+Consistent visual sizing for manipulation gizmos across zoom levels, persistent hierarchy selection, and contextual hotspot polygon outlines.
+
+#### Constraints
+| Constraint ID | Description | Status | Tested | Hash |
+| :--- | :--- | :--- | :--- | :--- |
+| `F-DSN-CANVAS-015-C-001` | Vertex handles, ground anchor crosshairs, and walk-to pins maintain a constant visual screen diameter and hit tolerance regardless of viewport zoom level. | `DEFINED` | `false` | `00000` |
+| `F-DSN-CANVAS-015-C-002` | When a scenery or drawable hotspot is selected in EditorPane, its polygon boundary edges and translucent fill are rendered clearly, independent of GuidePane visibility. | `DEFINED` | `false` | `00000` |
+| `F-DSN-CANVAS-015-C-003` | Clicking into empty canvas areas does not clear the active hierarchy tree selection; elements remain selected and active in EditorPane until explicitly changed. | `DEFINED` | `false` | `00000` |
+
 ---
 
 ## References
