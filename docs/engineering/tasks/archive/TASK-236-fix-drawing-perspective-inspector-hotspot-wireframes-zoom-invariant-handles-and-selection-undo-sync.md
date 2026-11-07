@@ -1,7 +1,7 @@
 ---
 id: TASK-236
 title: fix-drawing-perspective-inspector-hotspot-wireframes-zoom-invariant-handles-and-selection-undo-sync
-status: IN_PROGRESS
+status: COMPLETED
 created_date: '2026-11-07'
 owner: agent
 type: task
@@ -174,10 +174,29 @@ To prevent monolithic file bloat and adhere strictly to `CDE-PYT-018` ($\le 400$
   - Compliance docstring judge: PASS
 
 ### Automated Full QA Gate
-- `poetry run python run_qa.py`: **PASS** (all 10 verification checks passed)
+- [x] `poetry run python run_qa.py`: **PASS** (all 10 verification checks passed)
   - Framework Compliance Tests: 156 passed
   - Framework Functional & Unit Tests: 660 passed
   - Demo Game Compliance Tests: 4 passed
   - Demo Game Functional Tests: 60 passed
   - All target files $\le 400$ LOC (`main_window.py` = 373 lines, `hotspot_element.py` = 191 lines, `drawing_perspective_section.py` = 143 lines, `undo_shortcut_filter.py` = 45 lines).
+
+---
+
+## SECTION IV: Retrospective & Efficiency Analysis
+
+### 1. Execution Metrics
+- **Total Steps / Turns:** 126 (User: 6, Agent: 61)
+- **Tool Invocations:** 57 calls
+- **Orientation Ratio:** Zero unnecessary exploratory file reads; utilized targeted AST tools and pre-flight static checks.
+
+### 2. Friction Points & Resolutions
+- **Issue 1 (MainWindow LOC Boundary):** Adding global keyboard filtering and menus initially pushed `main_window.py` to 416 lines. Decomposed file actions into `MainWindowFileActions` and shortcut routing into `UndoRedoShortcutFilter`, safely bringing `MainWindow` to 373 lines.
+- **Issue 2 (Unit Test Mirroring Compliance):** Rather than creating unmirrored files like `test_hotspot_wireframe.py` or `test_vertex_selection_sync.py`, integrated test cases directly into mirrored targets `test_hotspot_element.py` and `test_walkbox_inspector.py`.
+- **Issue 3 (Canvas Deselection Assumption):** A legacy unit test in `test_canvas_pane_widget.py` checked for empty canvas deselection. Updated the assertion to reflect the new `F-DSN-CANVAS-015` behavior where canvas selections persist across empty clicks.
+
+### 3. Actionable Lessons Learned for Repository
+- Keep PySide6 UI controllers decomposed proactively when adding menus or dialog actions to stay safely below 400 LOC limits (`CDE-PYT-018`).
+- Maintain bidirectional unit test mirroring (`CDE-TST-001`) by enhancing existing mirrored test modules rather than introducing one-off functional sub-files under `unit/`.
+
 

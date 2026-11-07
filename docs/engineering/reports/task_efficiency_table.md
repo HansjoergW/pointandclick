@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **205** (Chronologically sorted by completion date)
+Total Tasks Tracked: **206** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-11-07 | `TASK-236` | fix-drawing-perspective-inspector-hot... | 1137 (8/551) | 534 (58/476) | 20 | +2276 | -907 | +1369 | 1.5:1 | 16 | 262 (33355) | 234 (23108) | `19aa2ba` |
 | 2026-11-06 | `TASK-235` | fix-editorpane-movement-selection-ver... | 996 (11/497) | 468 (154/314) | 4 | +1455 | -721 | +734 | 1.5:1 | 11 | 258 (32852) | 231 (22846) | `b306890` |
 | 2026-11-05 | `TASK-234` | fix-scene-designer-editorpane-interac... | 895 (17/446) | 419 (7/412) | 78 | +1781 | -319 | +1462 | 0.3:1 | 11 | 258 (32727) | 229 (22572) | `367852a` |
 | 2026-11-04 | `TASK-233` | scene-designer-editorpane-direct-mani... | 2558 (8/1253) | 1212 (14/1198) | 66 | +4582 | -2827 | +1755 | 0.9:1 | 37 | 258 (32660) | 226 (22326) | `aa93e05` |
