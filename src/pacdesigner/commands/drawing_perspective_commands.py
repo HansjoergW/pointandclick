@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
-from typing_extensions import override
+from typing import TYPE_CHECKING, override
 
 from pacdesigner.commands.base_command import BaseCommand
 from pacframework.core.scene.models import PerspectiveScalingModel
+from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.moving_image import MovingImageDrawingModel
 
 if TYPE_CHECKING:
     from pacdesigner.state.document_context import DocumentContext
@@ -43,14 +43,17 @@ class UpdateDrawingPerspectiveScalingCommand(BaseCommand):
 
         drawing = context.get_drawing(drawing_id=drawing_id)
         self._old_scaling: PerspectiveScalingModel | None = None
-        if drawing and drawing.perspective_scaling is not None:
+        if (
+            isinstance(drawing, (AnimatedSpriteDrawingModel, MovingImageDrawingModel))
+            and drawing.perspective_scaling is not None
+        ):
             self._old_scaling = drawing.perspective_scaling.model_copy(deep=True)
 
     @override
     def redo(self) -> None:
         """Apply new perspective scaling to drawing model."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
-        if not drawing:
+        if not isinstance(drawing, (AnimatedSpriteDrawingModel, MovingImageDrawingModel)):
             return
         if self._clear:
             drawing.perspective_scaling = None
@@ -65,10 +68,8 @@ class UpdateDrawingPerspectiveScalingCommand(BaseCommand):
     def undo(self) -> None:
         """Restore previous perspective scaling configuration on drawing model."""
         drawing = self._context.get_drawing(drawing_id=self._drawing_id)
-        if not drawing:
+        if not isinstance(drawing, (AnimatedSpriteDrawingModel, MovingImageDrawingModel)):
             return
-        drawing.perspective_scaling = (
-            self._old_scaling.model_copy(deep=True) if self._old_scaling is not None else None
-        )
+        drawing.perspective_scaling = self._old_scaling.model_copy(deep=True) if self._old_scaling is not None else None
         self._context._set_dirty(is_dirty=True)
         self._context.drawing_changed.emit(self._drawing_id)

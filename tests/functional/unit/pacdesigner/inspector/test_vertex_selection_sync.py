@@ -1,7 +1,5 @@
 """Unit tests for bidirectional vertex selection synchronization."""
 
-from unittest.mock import MagicMock
-
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QPolygonF
 from PySide6.QtWidgets import QApplication
@@ -11,7 +9,6 @@ from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.inspector.walkbox_inspector import WalkboxInspector
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.geometry import Point
-from pacframework.core.scene.models import SceneModel
 
 
 def test_vertex_selection_sync_from_canvas_to_inspector(qapp: QApplication) -> None:

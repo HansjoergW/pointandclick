@@ -3,6 +3,7 @@
 from PySide6.QtGui import QPainter
 
 from pacdesigner.canvaspane.events import CanvasMouseEvent
+from pacdesigner.canvaspane.protocols import ZoomAwareElement
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 
 
@@ -39,7 +40,7 @@ class EditorPane:
         """
         self._zoom = float(zoom)
         selected = self._model.selected_element
-        if selected is not None and hasattr(selected, "set_zoom"):
+        if isinstance(selected, ZoomAwareElement):
             selected.set_zoom(zoom=self._zoom)
 
     @property
@@ -73,7 +74,7 @@ class EditorPane:
         """
         selected = self._model.selected_element
         if selected is not None and selected.is_editable:
-            if hasattr(selected, "set_zoom"):
+            if isinstance(selected, ZoomAwareElement):
                 selected.set_zoom(zoom=self._zoom)
             selected.draw_edit_pane(painter=painter)
 

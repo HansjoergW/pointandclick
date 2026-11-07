@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-06T15:38:16.643347+00:00",
+  "generated_at": "2026-11-07T17:00:03.216074+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -673,6 +673,15 @@
         "test_ruff_lint_configuration_enforces_guideline_rules"
       ]
     },
+    "tests/functional/e2e/pacdesigner/test_canvas_editing_ux_e2e.py": {
+      "summary": "E2E and lifecycle test verifying UX fixes from TASK-236.",
+      "category": "e2e",
+      "hash": "sha256:e5dfee64b6d9c3f1fa336c2ff6a0c5988eeb815d2353c970a30d2e81b79e8252",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_canvas_editing_ux_e2e"
+      ]
+    },
     "tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py": {
       "summary": "End-to-End test for direct manipulation of walkbox and hotspots in EditorPane (UC-DSN-004).",
       "category": "e2e",
@@ -927,6 +936,16 @@
         "test_hotspot_element_mouse_events_noop",
         "test_hotspot_element_properties",
         "test_hotspot_element_vertex_drag_and_commit"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/canvaspane/elements/test_hotspot_wireframe.py": {
+      "summary": "Unit tests for HotspotElement wireframe rendering and zoom-invariant handles.",
+      "category": "unit",
+      "hash": "sha256:c52a4fa7545c8cbbb6a95501698ae90c4af77bf8121d99e1266ee196ea359d00",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_hotspot_element_renders_polygon_wireframe_in_edit_pane",
+        "test_hotspot_manipulator_zoom_invariance"
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_navigation_element.py": {
@@ -1447,6 +1466,16 @@
         "test_inspector_panel_drawing_switching"
       ]
     },
+    "tests/functional/unit/pacdesigner/inspector/test_drawing_perspective_section.py": {
+      "summary": "Unit tests for DrawingPerspectiveSection in pacdesigner.",
+      "category": "unit",
+      "hash": "sha256:9fa0de25cdd0ee5be9c83c6ccf62edc865de15e0bda6fc4ab90acba6d6dc543c",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_drawing_perspective_section_initialization",
+        "test_drawing_perspective_section_toggle_and_undo"
+      ]
+    },
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Targeted unit tests for DrawingVisualSection.",
       "category": "unit",
@@ -1466,6 +1495,15 @@
         "test_hotspot_inspector_fields",
         "test_inspector_panel_switching",
         "test_walkbox_inspector_spinners"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/inspector/test_vertex_selection_sync.py": {
+      "summary": "Unit tests for bidirectional vertex selection synchronization.",
+      "category": "unit",
+      "hash": "sha256:8b645d85ab555806538eb11bb0a40d0cd2e5cc217421d36b8922f6b53b3d2e87",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_vertex_selection_sync_from_canvas_to_inspector"
       ]
     },
     "tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py": {

@@ -1,15 +1,14 @@
 """MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations."""
 
 from pathlib import Path
+from typing import override
 
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import QEvent, QObject, Qt
 from PySide6.QtGui import QAction, QCloseEvent, QKeyEvent, QKeySequence
 from PySide6.QtWidgets import (
-    QAbstractSpinBox,
     QComboBox,
     QFileDialog,
     QLabel,
-    QLineEdit,
     QMainWindow,
     QMessageBox,
     QToolBar,
@@ -396,7 +395,8 @@ class MainWindow(QMainWindow):
         proj_name = self._context.project_root.name if self._context.project_root else "None"
         self._status_label.setText(f"Project: {proj_name} | Scene: {scene_id} | Hotspots: {hotspots_cnt}")
 
-    def eventFilter(self, watched: object, event: QEvent) -> bool:
+    @override
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
         """Route Ctrl+Z / Ctrl+Y directly to UndoStack even when focused in spinbox or line edit."""
         if event.type() == QEvent.Type.KeyPress and isinstance(event, QKeyEvent):
             key = event.key()
@@ -404,13 +404,13 @@ class MainWindow(QMainWindow):
             has_ctrl = bool(modifiers & Qt.KeyboardModifier.ControlModifier)
             has_shift = bool(modifiers & Qt.KeyboardModifier.ShiftModifier)
 
-            if has_ctrl and not has_shift and key == Qt.Key.Key_Z:
-                if self._context.undo_stack.canUndo():
-                    self._context.undo_stack.undo()
-                    return True
-            elif (has_ctrl and key == Qt.Key.Key_Y) or (has_ctrl and has_shift and key == Qt.Key.Key_Z):
-                if self._context.undo_stack.canRedo():
-                    self._context.undo_stack.redo()
-                    return True
+            if has_ctrl and not has_shift and key == Qt.Key.Key_Z and self._context.undo_stack.canUndo():
+                self._context.undo_stack.undo()
+                return True
+            if (
+                (has_ctrl and key == Qt.Key.Key_Y) or (has_ctrl and has_shift and key == Qt.Key.Key_Z)
+            ) and self._context.undo_stack.canRedo():
+                self._context.undo_stack.redo()
+                return True
 
         return super().eventFilter(watched, event)

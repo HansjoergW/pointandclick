@@ -1,11 +1,10 @@
 """Unit tests for HotspotElement wireframe rendering and zoom-invariant handles."""
 
-from PySide6.QtCore import QPointF, Qt
+from PySide6.QtCore import QPointF
 from PySide6.QtGui import QColor, QImage, QPainter, QPolygonF
 from PySide6.QtWidgets import QApplication
 
 from pacdesigner.canvaspane.elements.hotspot_element import HotspotElement
-from pacdesigner.canvaspane.events import CanvasMouseEvent
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.geometry import Point
 

@@ -96,7 +96,8 @@ hotspots:
     spin.setFocus()
     spin.setValue(95.0)
     rat_drawing = ctx.get_drawing(drawing_id="test_rat")
-    assert rat_drawing is not None and rat_drawing.perspective_scaling is not None
+    assert rat_drawing is not None
+    assert rat_drawing.perspective_scaling is not None
     assert rat_drawing.perspective_scaling.y_near == 95.0
 
     # Send Ctrl+Z key press event to focused spinner

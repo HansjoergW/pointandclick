@@ -40,7 +40,7 @@ class PolygonManipulator:
         get_vertices: Callable[[], list[QPointF]],
         set_vertex: Callable[..., None],
         commit_move: Callable[..., None],
-        on_selection_changed: Callable[[int | None], None] | None = None,
+        on_selection_changed: Callable[..., None] | None = None,
     ) -> None:
         """Initialize PolygonManipulator.
 
@@ -53,7 +53,7 @@ class PolygonManipulator:
         self._get_vertices: Callable[[], list[QPointF]] = get_vertices
         self._set_vertex: Callable[..., None] = set_vertex
         self._commit_move: Callable[..., None] = commit_move
-        self._on_selection_changed: Callable[[int | None], None] | None = on_selection_changed
+        self._on_selection_changed: Callable[..., None] | None = on_selection_changed
 
         self._selected_indices: set[int] = set()
         self._is_dragging: bool = False
@@ -104,13 +104,13 @@ class PolygonManipulator:
         """Select a single vertex index."""
         self._selected_indices = {index}
         if self._on_selection_changed:
-            self._on_selection_changed(index)
+            self._on_selection_changed(index=index)
 
     def clear_selection(self) -> None:
         """Deselect all active handles."""
         self._selected_indices.clear()
         if self._on_selection_changed:
-            self._on_selection_changed(None)
+            self._on_selection_changed(index=None)
 
     def hit_test(self, *, scene_pos: Any) -> int | None:
         """Find vertex handle index within handle radius of the given scene position."""
@@ -170,7 +170,7 @@ class PolygonManipulator:
                 self._selected_indices = {hit_idx}
 
         if self._on_selection_changed:
-            self._on_selection_changed(hit_idx)
+            self._on_selection_changed(index=hit_idx)
 
         self._is_dragging = True
         sx, sy = _get_coord(pos=event.scene_pos)

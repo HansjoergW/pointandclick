@@ -35,7 +35,7 @@ class DrawingPerspectiveSection(QWidget):
         self._group_box = QGroupBox("Perspective Scaling", self)
         self._group_box.setCheckable(True)
         self._group_box.setChecked(False)
-        self._group_box.toggled.connect(self._on_toggled)
+        self._group_box.toggled.connect(lambda chk: self._on_toggled(checked=chk))
 
         form_layout = QFormLayout(self._group_box)
         form_layout.setContentsMargins(8, 8, 8, 8)
@@ -67,9 +67,9 @@ class DrawingPerspectiveSection(QWidget):
         self._layout.addWidget(self._group_box)
 
         # Connect document context drawing change to refresh UI
-        self._context.drawing_changed.connect(self._on_drawing_changed)
+        self._context.drawing_changed.connect(lambda did: self._on_drawing_changed(drawing_id=did))
 
-    def _on_drawing_changed(self, drawing_id: str) -> None:
+    def _on_drawing_changed(self, *, drawing_id: str) -> None:
         """Refresh controls when active drawing changes externally (e.g. undo/redo)."""
         if self._drawing_id == drawing_id:
             self.set_drawing(drawing_id=drawing_id)
@@ -109,7 +109,7 @@ class DrawingPerspectiveSection(QWidget):
                 self._y_far_spin.blockSignals(False)
                 self._scale_far_spin.blockSignals(False)
 
-    def _on_toggled(self, checked: bool) -> None:
+    def _on_toggled(self, *, checked: bool) -> None:
         """Handle toggling the perspective scaling group box.
 
         Args:

@@ -49,7 +49,7 @@ class WalkboxElement:
             on_selection_changed=self._on_manipulator_vertex_selected,
         )
 
-    def _on_manipulator_vertex_selected(self, index: int | None) -> None:
+    def _on_manipulator_vertex_selected(self, *, index: int | None) -> None:
         """Notify DocumentContext when a walkbox vertex is selected or deselected."""
         if self._context:
             self._context.vertex_selected.emit(index)
@@ -179,10 +179,6 @@ class WalkboxElement:
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         """Route mouse release to vertex handle manipulator."""
         return self._manipulator.on_mouse_release(event=event)
-
-    def nudge(self, *, dx: float, dy: float) -> bool:
-        """Nudge selected walkbox vertices by delta."""
-        return self._manipulator.nudge(dx=dx, dy=dy)
 
     def set_zoom(self, *, zoom: float) -> None:
         """Propagate active viewport zoom to manipulator handles."""

@@ -88,7 +88,7 @@ class HotspotInspector(QWidget):
 
         self.refresh()
 
-    def _on_vertex_selected(self, index: object) -> None:
+    def _on_vertex_selected(self, *, index: object) -> None:
         """Highlight matching coordinate row when canvas vertex is selected."""
         if isinstance(index, int):
             self._coordinate_list.set_selected_vertex(index=index)

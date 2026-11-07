@@ -63,7 +63,7 @@ class HotspotElement:
             on_selection_changed=self._on_manipulator_vertex_selected,
         )
 
-    def _on_manipulator_vertex_selected(self, index: int | None) -> None:
+    def _on_manipulator_vertex_selected(self, *, index: int | None) -> None:
         """Notify DocumentContext when a hotspot vertex is selected or deselected."""
         if self._context:
             self._context.vertex_selected.emit(index)
