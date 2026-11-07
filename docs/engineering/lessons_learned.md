@@ -197,8 +197,8 @@ last_audited_task: TASK-236
 
 ### LL-IMP-019: PySide6 / Shiboken Child Lifecycle Guarding in Replaced Inspector Widgets
 
-- **Status:** [ACTIVE] | **Occurrences:** 1 | **Last Seen:** TASK-228
-- **Tasks:** TASK-228
+- **Status:** [ACTIVE] | **Occurrences:** 2 | **Last Seen:** TASK-236
+- **Tasks:** TASK-228, TASK-236
 - **Summary:** In PySide6 inspector panels, dynamically replacing active editor widgets inside container layouts or scroll areas (e.g. `QScrollArea.setWidget()`) causes C++ underlying child widgets (`QDoubleSpinBox`) to be deleted. Any pending event callbacks, signal handlers, or deferred `refresh()` routines accessing deleted child widgets raise `RuntimeError: libshiboken: Internal C++ object already deleted`.
 - **Actionable Rule:** In composite editor widgets that can be replaced or cleared dynamically, guard public refresh and synchronization loops by verifying object validity using `shiboken6.isValid(self)`. Additionally, verify `shiboken6.isValid(child)` before blocking signals or reading attributes on cached child references.
 - **Examples:**
