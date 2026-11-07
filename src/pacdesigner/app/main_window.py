@@ -2,8 +2,19 @@
 
 from pathlib import Path
 
-from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
-from PySide6.QtWidgets import QComboBox, QFileDialog, QLabel, QMainWindow, QMessageBox, QToolBar, QWidget
+from PySide6.QtCore import QEvent, Qt
+from PySide6.QtGui import QAction, QCloseEvent, QKeyEvent, QKeySequence
+from PySide6.QtWidgets import (
+    QAbstractSpinBox,
+    QComboBox,
+    QFileDialog,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QMessageBox,
+    QToolBar,
+    QWidget,
+)
 
 from pacdesigner.app.layout_manager import LayoutManager
 from pacdesigner.app.preview_actions_coordinator import PreviewActionsCoordinator
@@ -91,6 +102,9 @@ class MainWindow(QMainWindow):
         self._update_title(is_dirty=self._context.is_dirty)
         self._update_status()
         self._refresh_scene_selector()
+
+        # Install application-level event filter for immediate Ctrl+Z/Ctrl+Y undo/redo in input fields
+        self.installEventFilter(self)
 
         # Restore workspace geometry and panes if project root already active
         if self._context.project_root:
@@ -189,10 +203,14 @@ class MainWindow(QMainWindow):
         edit_menu = menubar.addMenu("&Edit")
         undo_action = self._context.undo_stack.createUndoAction(self, "&Undo")
         undo_action.setShortcut(QKeySequence.StandardKey.Undo)
+        undo_action.setShortcutContext(Qt.ShortcutContext.WindowShortcut)
         redo_action = self._context.undo_stack.createRedoAction(self, "&Redo")
         redo_action.setShortcut(QKeySequence.StandardKey.Redo)
+        redo_action.setShortcutContext(Qt.ShortcutContext.WindowShortcut)
         edit_menu.addAction(undo_action)
         edit_menu.addAction(redo_action)
+        self.addAction(undo_action)
+        self.addAction(redo_action)
 
         view_menu = menubar.addMenu("&View")
         view_menu.addAction(self._zoom_fit_action)
@@ -377,3 +395,22 @@ class MainWindow(QMainWindow):
         hotspots_cnt = len(self._context.scene.hotspots)
         proj_name = self._context.project_root.name if self._context.project_root else "None"
         self._status_label.setText(f"Project: {proj_name} | Scene: {scene_id} | Hotspots: {hotspots_cnt}")
+
+    def eventFilter(self, watched: object, event: QEvent) -> bool:
+        """Route Ctrl+Z / Ctrl+Y directly to UndoStack even when focused in spinbox or line edit."""
+        if event.type() == QEvent.Type.KeyPress and isinstance(event, QKeyEvent):
+            key = event.key()
+            modifiers = event.modifiers()
+            has_ctrl = bool(modifiers & Qt.KeyboardModifier.ControlModifier)
+            has_shift = bool(modifiers & Qt.KeyboardModifier.ShiftModifier)
+
+            if has_ctrl and not has_shift and key == Qt.Key.Key_Z:
+                if self._context.undo_stack.canUndo():
+                    self._context.undo_stack.undo()
+                    return True
+            elif (has_ctrl and key == Qt.Key.Key_Y) or (has_ctrl and has_shift and key == Qt.Key.Key_Z):
+                if self._context.undo_stack.canRedo():
+                    self._context.undo_stack.redo()
+                    return True
+
+        return super().eventFilter(watched, event)
