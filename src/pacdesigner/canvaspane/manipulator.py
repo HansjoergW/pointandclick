@@ -40,6 +40,7 @@ class PolygonManipulator:
         get_vertices: Callable[[], list[QPointF]],
         set_vertex: Callable[..., None],
         commit_move: Callable[..., None],
+        on_selection_changed: Callable[[int | None], None] | None = None,
     ) -> None:
         """Initialize PolygonManipulator.
 
@@ -47,15 +48,43 @@ class PolygonManipulator:
             get_vertices: Callback returning list of current vertex coordinates in canvas space.
             set_vertex: Callback updating live vertex coordinate during dragging or nudging.
             commit_move: Callback pushing atomic command with displacements [(idx, old_xy, new_xy)].
+            on_selection_changed: Optional callback when a single vertex index is selected or deselected.
         """
         self._get_vertices: Callable[[], list[QPointF]] = get_vertices
         self._set_vertex: Callable[..., None] = set_vertex
         self._commit_move: Callable[..., None] = commit_move
+        self._on_selection_changed: Callable[[int | None], None] | None = on_selection_changed
 
         self._selected_indices: set[int] = set()
         self._is_dragging: bool = False
         self._drag_start_pos: QPointF = QPointF()
         self._initial_coords: dict[int, QPointF] = {}
+        self._zoom: float = 1.0
+
+    @property
+    def zoom(self) -> float:
+        """Current viewport zoom factor applied to handle sizing."""
+        return self._zoom
+
+    def set_zoom(self, *, zoom: float) -> None:
+        """Set active zoom factor to ensure handles remain zoom-invariant.
+
+        Args:
+            zoom: Viewport zoom scale factor.
+        """
+        if zoom > 0.0:
+            self._zoom = float(zoom)
+
+    def _get_handle_radius(self, *, is_sel: bool) -> float:
+        """Calculate zoom-invariant handle radius in scene coordinates."""
+        base_screen_r = self.HANDLE_RADIUS + (1.5 if is_sel else 0.0)
+        return base_screen_r / max(self._zoom, 0.01)
+
+    def _get_hit_tolerance_sq(self) -> float:
+        """Calculate zoom-invariant hit tolerance squared in scene coordinates."""
+        tolerance_screen = self.HANDLE_RADIUS
+        tolerance_scene = tolerance_screen / max(self._zoom, 0.01)
+        return tolerance_scene * tolerance_scene
 
     @property
     def selected_indices(self) -> set[int]:
@@ -74,17 +103,21 @@ class PolygonManipulator:
     def select_index(self, *, index: int) -> None:
         """Select a single vertex index."""
         self._selected_indices = {index}
+        if self._on_selection_changed:
+            self._on_selection_changed(index)
 
     def clear_selection(self) -> None:
         """Deselect all active handles."""
         self._selected_indices.clear()
+        if self._on_selection_changed:
+            self._on_selection_changed(None)
 
     def hit_test(self, *, scene_pos: Any) -> int | None:
         """Find vertex handle index within handle radius of the given scene position."""
         vertices = self._get_vertices()
         sx, sy = _get_coord(pos=scene_pos)
         pt = QPointF(sx, sy)
-        radius_sq = self.HANDLE_RADIUS * self.HANDLE_RADIUS
+        radius_sq = self._get_hit_tolerance_sq()
         for idx, v in enumerate(vertices):
             dx = v.x() - pt.x()
             dy = v.y() - pt.y()
@@ -93,7 +126,7 @@ class PolygonManipulator:
         return None
 
     def draw_handles(self, *, painter: QPainter) -> None:
-        """Render high-contrast vertex handles on EditorPane."""
+        """Render high-contrast, zoom-invariant vertex handles on EditorPane."""
         vertices = self._get_vertices()
         if not vertices:
             return
@@ -107,9 +140,10 @@ class PolygonManipulator:
                 pen = QPen(QColor(0, 0, 0), 1.5)
                 brush_color = QColor(0, 220, 255)  # Cyan
 
+            pen.setCosmetic(True)
             painter.setPen(pen)
             painter.setBrush(brush_color)
-            r = self.HANDLE_RADIUS + (1.5 if is_sel else 0.0)
+            r = self._get_handle_radius(is_sel=is_sel)
             painter.drawEllipse(v, r, r)
 
     def on_mouse_press(self, *, event: CanvasMouseEvent) -> bool:
@@ -134,6 +168,9 @@ class PolygonManipulator:
         else:
             if hit_idx not in self._selected_indices:
                 self._selected_indices = {hit_idx}
+
+        if self._on_selection_changed:
+            self._on_selection_changed(hit_idx)
 
         self._is_dragging = True
         sx, sy = _get_coord(pos=event.scene_pos)

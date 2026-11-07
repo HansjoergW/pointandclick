@@ -24,6 +24,23 @@ class EditorPane:
         """
         self._model = model
         self._active = active
+        self._zoom: float = 1.0
+
+    @property
+    def zoom(self) -> float:
+        """Active viewport zoom factor."""
+        return self._zoom
+
+    def set_zoom(self, *, zoom: float) -> None:
+        """Update active viewport zoom and propagate to selected element.
+
+        Args:
+            zoom: Viewport zoom scale factor.
+        """
+        self._zoom = float(zoom)
+        selected = self._model.selected_element
+        if selected is not None and hasattr(selected, "set_zoom"):
+            selected.set_zoom(zoom=self._zoom)
 
     @property
     def name(self) -> str:
@@ -56,6 +73,8 @@ class EditorPane:
         """
         selected = self._model.selected_element
         if selected is not None and selected.is_editable:
+            if hasattr(selected, "set_zoom"):
+                selected.set_zoom(zoom=self._zoom)
             selected.draw_edit_pane(painter=painter)
 
     def on_mouse_press(self, *, event: CanvasMouseEvent) -> bool:

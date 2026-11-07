@@ -160,6 +160,15 @@ class CanvasElement(Protocol):
 
 
 @runtime_checkable
+class ZoomAwareElement(Protocol):
+    """Protocol for canvas elements capable of receiving viewport zoom updates for zoom-invariance."""
+
+    def set_zoom(self, *, zoom: float) -> None:
+        """Propagate active viewport zoom to element manipulation handles for zoom-invariance."""
+        ...
+
+
+@runtime_checkable
 class VertexSelectableElement(Protocol):
     """Protocol for canvas elements supporting vertex handle selection preservation."""
 

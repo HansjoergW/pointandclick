@@ -126,6 +126,11 @@ class CanvasPaneWidget(QWidget):
         # Draw scene bounding boundary frame
         painter.fillRect(QRectF(0.0, 0.0, float(target_w), float(target_h)), QColor(20, 20, 20))
 
+        # Propagate zoom to EditorPane for zoom-invariant handles
+        editor_pane = self._pane_manager.get_pane(name="editor_pane")
+        if isinstance(editor_pane, EditorPane):
+            editor_pane.set_zoom(zoom=self._zoom)
+
         # Delegate rendering across all active panes bottom-up
         self._pane_manager.render(painter=painter)
 
