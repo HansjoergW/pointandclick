@@ -72,7 +72,17 @@ Rules are simple, declarative classes implementing targeted check hooks.
 ```python
 from dataclasses import dataclass
 from pathlib import Path
+from typing import ClassVar
 import ast
+
+# Standard framework categories (built-in baseline)
+BUILTIN_CATEGORIES = {
+    "architecture",
+    "code",
+    "docs",
+    "tests",
+    "project",
+}
 
 @dataclass(frozen=True)
 class Violation:
@@ -92,20 +102,24 @@ class Violation:
         return diag
 
 
-class ASTFileRule:
-    """Base class for AST-based single file inspections."""
+class BaseRule:
+    """Base interface for all compliance rules."""
     rule_id: str
     description: str
+    # Category is open-ended string (builtin or project-defined e.g. "game", "designer", "ink")
+    category: str
     default_severity: str = "error"
+
+
+class ASTFileRule(BaseRule):
+    """Base class for AST-based single file inspections."""
 
     def check(self, context: "ASTContext") -> list[Violation]:
         raise NotImplementedError
 
 
-class ProjectRule:
+class ProjectRule(BaseRule):
     """Base class for whole-project inspections (cross-file graphs, doc indices)."""
-    rule_id: str
-    description: str
 
     def check(self, context: "ProjectContext") -> list[Violation]:
         raise NotImplementedError
@@ -113,7 +127,38 @@ class ProjectRule:
 
 ---
 
-## 5. Configuration Schema
+## 5. Execution Flexibility & CLI Filter Matrix
+
+To support fast iterative development without running the entire suite, the CLI must support selective execution:
+
+### Supported Execution Modes
+1. **Full Scan (Default)**:
+   ```bash
+   poetry run ase-compliance check
+   ```
+2. **By Category (single or multiple)**:
+   ```bash
+   poetry run ase-compliance check --category architecture
+   poetry run ase-compliance check --category code,docs
+   ```
+3. **By Specific Rule ID or List of Rule IDs**:
+   ```bash
+   poetry run ase-compliance check --rule CDE-PYT-018
+   poetry run ase-compliance check --rules CDE-PYT-018,ARC-LAY-005,DOC-TSK-001
+   ```
+4. **By File / Directory Target with Rule Filtering**:
+   ```bash
+   poetry run ase-compliance check src/pacframework/core/ --rule ARC-LAY-005
+   ```
+5. **Interactive / Discovery Mode**:
+   ```bash
+   poetry run ase-compliance list-rules
+   poetry run ase-compliance list-rules --category architecture
+   ```
+
+---
+
+## 6. Configuration Schema
 
 Configuration can live directly in `pyproject.toml` (or fallback to an external `ase-compliance.json`):
 
@@ -121,6 +166,12 @@ Configuration can live directly in `pyproject.toml` (or fallback to an external 
 [tool.ase-compliance]
 # Extra paths to scan for project-specific custom rule classes
 rule_paths = ["rules/compliance"]
+
+# Project-defined custom categories extending framework defaults (architecture, code, docs, tests, project)
+categories = [
+    { id = "game", description = "Point & Click narrative and scene schema rules" },
+    { id = "designer", description = "PySide6 PAC Designer specific guidelines" }
+]
 
 # Exclude patterns from compliance scanning
 exclude = [
@@ -153,7 +204,7 @@ format = "text"
 
 ---
 
-## 6. Target Output Format (Agent-Optimized)
+## 7. Target Output Format (Agent-Optimized)
 
 ### In-Flight Failure Output (Token-efficient)
 ```text
