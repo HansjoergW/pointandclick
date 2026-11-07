@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-06T15:38:16.643347+00:00",
+  "generated_at": "2026-11-07T17:31:05.989895+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -813,6 +813,19 @@
         "test_pacdesigner_main_cli"
       ]
     },
+    "tests/functional/unit/pacdesigner/app/test_main_window_file_actions.py": {
+      "summary": "Unit tests for MainWindowFileActions.",
+      "category": "unit",
+      "hash": "sha256:42ffad4e14bcaee00665255fb3c418bd529d5b17e69b48ebed5ced5772f758a6",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_main_window_file_actions_open_project",
+        "test_main_window_file_actions_open_scene",
+        "test_main_window_file_actions_open_scene_error",
+        "test_main_window_file_actions_save_scene",
+        "test_main_window_file_actions_save_scene_with_existing_path"
+      ]
+    },
     "tests/functional/unit/pacdesigner/app/test_main_window_undo.py": {
       "summary": "Unit tests for Undo/Redo integration in MainWindow.",
       "category": "unit",
@@ -833,6 +846,15 @@
         "test_preview_actions_coordinator_setup",
         "test_preview_actions_coordinator_signals_and_run_config",
         "test_preview_actions_coordinator_stop"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/app/test_undo_shortcut_filter.py": {
+      "summary": "Unit tests for UndoRedoShortcutFilter.",
+      "category": "unit",
+      "hash": "sha256:f0d86b9b4835d5d136b244568190d9bfc667eed38ed54879ba9a96ded434e917",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_undo_redo_shortcut_filter_dispatches_undo"
       ]
     },
     "tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py": {
@@ -919,14 +941,16 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_hotspot_element.py": {
       "summary": "Unit tests for HotspotElement.",
       "category": "unit",
-      "hash": "sha256:860cf1d2f26a5edb74cafaf36f1c8748fa6a78eb4fac650b1fffd8440536da36",
+      "hash": "sha256:672c744f926a2e4230ea898f7d1607126a59e5865a1f515a4edb734857a60463",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_element_draw_guide_pane_exit_and_regular",
         "test_hotspot_element_manipulation",
         "test_hotspot_element_mouse_events_noop",
         "test_hotspot_element_properties",
-        "test_hotspot_element_vertex_drag_and_commit"
+        "test_hotspot_element_renders_polygon_wireframe_in_edit_pane",
+        "test_hotspot_element_vertex_drag_and_commit",
+        "test_hotspot_manipulator_zoom_invariance"
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_navigation_element.py": {
@@ -1070,7 +1094,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/test_canvas_pane_widget.py": {
       "summary": "Unit tests for CanvasPaneWidget viewport and interaction.",
       "category": "unit",
-      "hash": "sha256:1f07e63448b1891cef8b308185d1aa154e6adb1d05937461e2e1908ae1187840",
+      "hash": "sha256:683f235d3643fb5889d7f21374a658e4e25eb0cf72c2006e4b5d49c6fb05c578",
       "compliance_rules": [],
       "test_cases": [
         "test_canvas_pane_widget_updates_on_scene_signals",
@@ -1447,6 +1471,16 @@
         "test_inspector_panel_drawing_switching"
       ]
     },
+    "tests/functional/unit/pacdesigner/inspector/test_drawing_perspective_section.py": {
+      "summary": "Unit tests for DrawingPerspectiveSection in pacdesigner.",
+      "category": "unit",
+      "hash": "sha256:9fa0de25cdd0ee5be9c83c6ccf62edc865de15e0bda6fc4ab90acba6d6dc543c",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_drawing_perspective_section_initialization",
+        "test_drawing_perspective_section_toggle_and_undo"
+      ]
+    },
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Targeted unit tests for DrawingVisualSection.",
       "category": "unit",
@@ -1460,10 +1494,11 @@
     "tests/functional/unit/pacdesigner/inspector/test_inspector_panel.py": {
       "summary": "Unit tests for InspectorPanel, WalkboxInspector, and HotspotInspector.",
       "category": "unit",
-      "hash": "sha256:fc6c954768b0a6bca587e9bda21a9992bc8eabb022fbdd8b2e86d4edb39cfc85",
+      "hash": "sha256:739346b258524c97adb06adca390268e25a4564cacf17376b2221de201250d78",
       "compliance_rules": [],
       "test_cases": [
         "test_hotspot_inspector_fields",
+        "test_hotspot_inspector_vertex_selected_slot",
         "test_inspector_panel_switching",
         "test_walkbox_inspector_spinners"
       ]
@@ -1471,9 +1506,10 @@
     "tests/functional/unit/pacdesigner/inspector/test_walkbox_inspector.py": {
       "summary": "Unit tests for WalkboxInspector.",
       "category": "unit",
-      "hash": "sha256:ccfec345fec4e96028a66b9abbad3418442e6c616edeca34865c0f65501035fb",
+      "hash": "sha256:3702552b92b483587c1578992749a4052edad9aee8b5682f31be8b681af9b036",
       "compliance_rules": [],
       "test_cases": [
+        "test_vertex_selection_sync_from_canvas_to_inspector",
         "test_walkbox_inspector_initialization_and_refresh"
       ]
     },

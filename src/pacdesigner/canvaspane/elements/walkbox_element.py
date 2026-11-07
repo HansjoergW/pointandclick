@@ -46,7 +46,13 @@ class WalkboxElement:
             get_vertices=self._get_manipulator_vertices,
             set_vertex=self._set_manipulator_vertex,
             commit_move=self._commit_manipulator_move,
+            on_selection_changed=self._on_manipulator_vertex_selected,
         )
+
+    def _on_manipulator_vertex_selected(self, *, index: int | None) -> None:
+        """Notify DocumentContext when a walkbox vertex is selected or deselected."""
+        if self._context:
+            self._context.vertex_selected.emit(index)
 
     def _get_manipulator_vertices(self) -> list[QPointF]:
         """Return list of QPointF vertices."""
@@ -173,3 +179,7 @@ class WalkboxElement:
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         """Route mouse release to vertex handle manipulator."""
         return self._manipulator.on_mouse_release(event=event)
+
+    def set_zoom(self, *, zoom: float) -> None:
+        """Propagate active viewport zoom to manipulator handles."""
+        self._manipulator.set_zoom(zoom=zoom)

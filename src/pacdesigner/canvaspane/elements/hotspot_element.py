@@ -60,7 +60,13 @@ class HotspotElement:
             get_vertices=self._get_manipulator_vertices,
             set_vertex=self._set_manipulator_vertex,
             commit_move=self._commit_manipulator_move,
+            on_selection_changed=self._on_manipulator_vertex_selected,
         )
+
+    def _on_manipulator_vertex_selected(self, *, index: int | None) -> None:
+        """Notify DocumentContext when a hotspot vertex is selected or deselected."""
+        if self._context:
+            self._context.vertex_selected.emit(index)
 
     def _get_manipulator_vertices(self) -> list[QPointF]:
         """Return list of polygon vertices."""
@@ -246,7 +252,17 @@ class HotspotElement:
             painter.drawEllipse(self._walk_to, 3.5, 3.5)
 
     def draw_edit_pane(self, *, painter: QPainter) -> None:
-        """Draw high-contrast vertex handles and walk-to pin on EditorPane."""
+        """Draw high-contrast vertex handles, polygon outline wireframe, and walk-to pin on EditorPane."""
+        if not self._polygon.isEmpty():
+            # High-contrast contextual polygon outline on EditorPane
+            stroke_color = QColor(220, 80, 220, 240) if self._is_exit else QColor(255, 170, 0, 240)
+            fill_color = QColor(220, 80, 220, 45) if self._is_exit else QColor(255, 170, 0, 45)
+            pen = QPen(stroke_color, 2.0, Qt.PenStyle.SolidLine)
+            pen.setCosmetic(True)
+            painter.setPen(pen)
+            painter.setBrush(QBrush(fill_color))
+            painter.drawPolygon(self._polygon)
+
         self._manipulator.draw_handles(painter=painter)
         if self._walk_to is not None:
             # Draw dashed line to polygon center
@@ -255,11 +271,13 @@ class HotspotElement:
                 cx = sum(poly.at(i).x() for i in range(poly.count())) / poly.count()
                 cy = sum(poly.at(i).y() for i in range(poly.count())) / poly.count()
                 guide_pen = QPen(QColor(255, 100, 255), 1.0, Qt.PenStyle.DashLine)
+                guide_pen.setCosmetic(True)
                 painter.setPen(guide_pen)
                 painter.drawLine(QPointF(cx, cy), self._walk_to)
 
             # Draw walk-to pin
             pin_pen = QPen(QColor(255, 255, 255) if self._walk_to_selected else QColor(0, 0, 0), 2.0)
+            pin_pen.setCosmetic(True)
             pin_brush = QColor(255, 100, 255)  # Magenta pin
             painter.setPen(pin_pen)
             painter.setBrush(pin_brush)
@@ -298,3 +316,7 @@ class HotspotElement:
     def on_edit_mouse_release(self, *, event: CanvasMouseEvent) -> bool:
         """Route mouse release to vertex handle manipulator."""
         return self._manipulator.on_mouse_release(event=event)
+
+    def set_zoom(self, *, zoom: float) -> None:
+        """Propagate active viewport zoom to manipulator handles."""
+        self._manipulator.set_zoom(zoom=zoom)

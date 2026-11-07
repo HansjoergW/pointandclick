@@ -126,6 +126,11 @@ class CanvasPaneWidget(QWidget):
         # Draw scene bounding boundary frame
         painter.fillRect(QRectF(0.0, 0.0, float(target_w), float(target_h)), QColor(20, 20, 20))
 
+        # Propagate zoom to EditorPane for zoom-invariant handles
+        editor_pane = self._pane_manager.get_pane(name="editor_pane")
+        if isinstance(editor_pane, EditorPane):
+            editor_pane.set_zoom(zoom=self._zoom)
+
         # Delegate rendering across all active panes bottom-up
         self._pane_manager.render(painter=painter)
 
@@ -167,13 +172,6 @@ class CanvasPaneWidget(QWidget):
             modifiers=event.modifiers(),
         )
         if self._pane_manager.dispatch_mouse_press(event=canvas_event):
-            self.update()
-            event.accept()
-            return
-
-        # Click outside any active handle/element deselects in DocumentContext
-        if event.button() == Qt.MouseButton.LeftButton and self._context.selected_item_id is not None:
-            self._context.set_selection(item_id=None)
             self.update()
             event.accept()
             return

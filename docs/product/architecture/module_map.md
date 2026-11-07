@@ -62,7 +62,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | Package / Subsystem | Primary Responsibility | Key Entrypoint Symbols |
 | :--- | :--- | :--- |
 | [`pacdesigner`](file:///src/pacdesigner) | Entry point and application lifecycle for pacdesigner. | `main` |
-| [`app`](file:///src/pacdesigner/app) | Application shell and window management for pacdesigner. | `LayoutManager`, `MainWindow`, `PreviewActionsCoordinator`, `WorkspaceCoordinator` |
+| [`app`](file:///src/pacdesigner/app) | Application shell and window management for pacdesigner. | `LayoutManager`, `MainWindow`, `MainWindowFileActions`, `PreviewActionsCoordinator` |
 | [`canvaspane`](file:///src/pacdesigner/canvaspane) | Scene Designer autonomous 3-pane canvas architecture package. | `BoundedElement`, `CanvasElement`, `CanvasMouseEvent`, `CanvasPane` |
 | [`drawing`](file:///src/pacdesigner/canvaspane/drawing) | Concrete visual drawing strategies for the scene designer canvas. | `AnimatedDrawing`, `StaticDrawing` |
 | [`elements`](file:///src/pacdesigner/canvaspane/elements) | Concrete canvas elements for the scene designer canvas. | `BackgroundElement`, `DrawableElement`, `ForegroundElement`, `HotspotElement` |
@@ -71,7 +71,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`registries`](file:///src/pacdesigner/canvaspane/registries) | Canvas projection strategies and registries package. | `DrawingProjectorCallable`, `MovementTrajectoryProjectorCallable`, `create_projected_drawing`, `create_projected_movement_gizmo` |
 | [`commands`](file:///src/pacdesigner/commands) | Base command wrapper inheriting from PySide6 QUndoCommand. | `AddHotspotCommand`, `BaseCommand`, `DeleteVertexCommand`, `InsertVertexCommand` |
 | [`hierarchy`](file:///src/pacdesigner/hierarchy) | Hierarchy tree components for pacdesigner. | `AddDrawingDialog`, `SceneTreeModel`, `SceneTreeView`, `TreeBuilder` |
-| [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `CoordinateListAdapterProtocol`, `CoordinateListWidget`, `DrawingInspector`, `DrawingVisualSection` |
+| [`inspector`](file:///src/pacdesigner/inspector) | Property inspector components for pacdesigner. | `CoordinateListAdapterProtocol`, `CoordinateListWidget`, `DrawingInspector`, `DrawingPerspectiveSection` |
 | [`dialogs`](file:///src/pacdesigner/inspector/dialogs) | Package exports for scoped asset picker dialogs. | `AudioPreviewPicker`, `ScopedAssetPicker`, `ThumbnailCache` |
 | [`environment`](file:///src/pacdesigner/inspector/environment) | Package exports for environment property inspectors. | `AudioInspector`, `EnvironmentInspector` |
 | [`movement`](file:///src/pacdesigner/inspector/movement) | Movement inspector subsystem for pacdesigner. | `EllipseMovementSection`, `MovementInspectorRegistry`, `PatrolMovementSection`, `default_movement_inspector_registry` |

@@ -2,11 +2,21 @@
 
 from pathlib import Path
 
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
-from PySide6.QtWidgets import QComboBox, QFileDialog, QLabel, QMainWindow, QMessageBox, QToolBar, QWidget
+from PySide6.QtWidgets import (
+    QComboBox,
+    QLabel,
+    QMainWindow,
+    QMessageBox,
+    QToolBar,
+    QWidget,
+)
 
 from pacdesigner.app.layout_manager import LayoutManager
+from pacdesigner.app.main_window_file_actions import MainWindowFileActions
 from pacdesigner.app.preview_actions_coordinator import PreviewActionsCoordinator
+from pacdesigner.app.undo_shortcut_filter import UndoRedoShortcutFilter
 from pacdesigner.app.workspace_coordinator import WorkspaceCoordinator
 from pacdesigner.canvaspane.canvas_pane_widget import CanvasPaneWidget
 from pacdesigner.canvaspane.pane_manager import CanvasPaneManager
@@ -92,6 +102,10 @@ class MainWindow(QMainWindow):
         self._update_status()
         self._refresh_scene_selector()
 
+        # Install application-level event filter for immediate Ctrl+Z/Ctrl+Y undo/redo in input fields
+        self._undo_filter = UndoRedoShortcutFilter(context=self._context, parent=self)
+        self.installEventFilter(self._undo_filter)
+
         # Restore workspace geometry and panes if project root already active
         if self._context.project_root:
             self._workspace_coordinator.restore_workspace_state()
@@ -129,114 +143,137 @@ class MainWindow(QMainWindow):
         self._zoom_fit_action.triggered.connect(self._canvas_view.zoom_to_fit)
 
         # 3-Pane Visibility Actions
-        self._toggle_game_pane_action = QAction("&Game Pane", self)
-        self._toggle_game_pane_action.setCheckable(True)
-        self._toggle_game_pane_action.setChecked(self._context.game_pane_visible)
-        self._toggle_game_pane_action.setShortcut(QKeySequence("Ctrl+1"))
-        self._toggle_game_pane_action.toggled.connect(
-            lambda checked: self._context.set_game_pane_visible(visible=checked)
+        self._toggle_game_pane_action = self._create_pane_action(
+            text="&Game Pane",
+            shortcut="Ctrl+1",
+            initial=self._context.game_pane_visible,
+            setter=self._context.set_game_pane_visible,
         )
-
-        self._toggle_guide_pane_action = QAction("Gu&ide Pane", self)
-        self._toggle_guide_pane_action.setCheckable(True)
-        self._toggle_guide_pane_action.setChecked(self._context.guide_pane_visible)
-        self._toggle_guide_pane_action.setShortcut(QKeySequence("Ctrl+2"))
-        self._toggle_guide_pane_action.toggled.connect(
-            lambda checked: self._context.set_guide_pane_visible(visible=checked)
+        self._toggle_guide_pane_action = self._create_pane_action(
+            text="Gu&ide Pane",
+            shortcut="Ctrl+2",
+            initial=self._context.guide_pane_visible,
+            setter=self._context.set_guide_pane_visible,
         )
-
-        self._toggle_edit_pane_action = QAction("&Edit Pane", self)
-        self._toggle_edit_pane_action.setCheckable(True)
-        self._toggle_edit_pane_action.setChecked(self._context.edit_pane_visible)
-        self._toggle_edit_pane_action.setShortcut(QKeySequence("Ctrl+3"))
-        self._toggle_edit_pane_action.toggled.connect(
-            lambda checked: self._context.set_edit_pane_visible(visible=checked)
+        self._toggle_edit_pane_action = self._create_pane_action(
+            text="&Edit Pane",
+            shortcut="Ctrl+3",
+            initial=self._context.edit_pane_visible,
+            setter=self._context.set_edit_pane_visible,
         )
 
         # Tool Mode Actions
-        self._select_tool_action = QAction("&Select / Move", self)
-        self._select_tool_action.setCheckable(True)
-        self._select_tool_action.setChecked(True)
-        self._select_tool_action.setShortcut(QKeySequence("S"))
-        self._select_tool_action.triggered.connect(lambda: self._set_active_tool(tool_id="select"))
-
-        self._add_vertex_tool_action = QAction("&Add Vertex", self)
-        self._add_vertex_tool_action.setCheckable(True)
-        self._add_vertex_tool_action.setShortcut(QKeySequence("A"))
-        self._add_vertex_tool_action.triggered.connect(lambda: self._set_active_tool(tool_id="add_vertex"))
-
-        self._create_hotspot_tool_action = QAction("Create &Hotspot", self)
-        self._create_hotspot_tool_action.setCheckable(True)
-        self._create_hotspot_tool_action.setShortcut(QKeySequence("H"))
-        self._create_hotspot_tool_action.triggered.connect(lambda: self._set_active_tool(tool_id="create_hotspot"))
+        self._select_tool_action = self._create_tool_action(
+            text="&Select / Move",
+            shortcut="S",
+            tool_id="select",
+            default=True,
+        )
+        self._add_vertex_tool_action = self._create_tool_action(
+            text="&Add Vertex",
+            shortcut="A",
+            tool_id="add_vertex",
+        )
+        self._create_hotspot_tool_action = self._create_tool_action(
+            text="Create &Hotspot",
+            shortcut="H",
+            tool_id="create_hotspot",
+        )
 
         self._exit_action = QAction("E&xit", self)
         self._exit_action.setShortcut(QKeySequence.StandardKey.Quit)
         self._exit_action.triggered.connect(self.close)
 
+    def _create_pane_action(self, *, text: str, shortcut: str, initial: bool, setter: object) -> QAction:
+        """Helper to create toggleable pane action."""
+        act = QAction(text, self)
+        act.setCheckable(True)
+        act.setChecked(initial)
+        act.setShortcut(QKeySequence(shortcut))
+        act.toggled.connect(lambda chk: setter(visible=chk))  # type: ignore[operator]
+        return act
+
+    def _create_tool_action(self, *, text: str, shortcut: str, tool_id: str, default: bool = False) -> QAction:
+        """Helper to create selectable tool action."""
+        act = QAction(text, self)
+        act.setCheckable(True)
+        act.setChecked(default)
+        act.setShortcut(QKeySequence(shortcut))
+        act.triggered.connect(lambda: self._set_active_tool(tool_id=tool_id))
+        return act
+
     def _setup_menus(self) -> None:
         """Create application menu bar."""
         menubar = self.menuBar()
         file_menu = menubar.addMenu("&File")
-        file_menu.addAction(self._open_project_action)
-        file_menu.addSeparator()
-        file_menu.addAction(self._open_action)
-        file_menu.addAction(self._save_action)
-        file_menu.addAction(self._save_as_action)
-        file_menu.addSeparator()
-        file_menu.addAction(self._exit_action)
+        for act in (
+            self._open_project_action,
+            None,
+            self._open_action,
+            self._save_action,
+            self._save_as_action,
+            None,
+            self._exit_action,
+        ):
+            if act is None:
+                file_menu.addSeparator()
+            else:
+                file_menu.addAction(act)
 
         edit_menu = menubar.addMenu("&Edit")
         undo_action = self._context.undo_stack.createUndoAction(self, "&Undo")
         undo_action.setShortcut(QKeySequence.StandardKey.Undo)
+        undo_action.setShortcutContext(Qt.ShortcutContext.WindowShortcut)
         redo_action = self._context.undo_stack.createRedoAction(self, "&Redo")
         redo_action.setShortcut(QKeySequence.StandardKey.Redo)
-        edit_menu.addAction(undo_action)
-        edit_menu.addAction(redo_action)
+        redo_action.setShortcutContext(Qt.ShortcutContext.WindowShortcut)
+        for act in (undo_action, redo_action):
+            edit_menu.addAction(act)
+            self.addAction(act)
 
         view_menu = menubar.addMenu("&View")
         view_menu.addAction(self._zoom_fit_action)
         view_menu.addSeparator()
 
         panes_menu = view_menu.addMenu("&Panes")
-        panes_menu.addAction(self._toggle_game_pane_action)
-        panes_menu.addAction(self._toggle_guide_pane_action)
-        panes_menu.addAction(self._toggle_edit_pane_action)
+        for act in (self._toggle_game_pane_action, self._toggle_guide_pane_action, self._toggle_edit_pane_action):
+            panes_menu.addAction(act)
 
         tools_menu = menubar.addMenu("&Tools")
-        tools_menu.addAction(self._select_tool_action)
-        tools_menu.addAction(self._add_vertex_tool_action)
-        tools_menu.addAction(self._create_hotspot_tool_action)
+        for act in (self._select_tool_action, self._add_vertex_tool_action, self._create_hotspot_tool_action):
+            tools_menu.addAction(act)
 
         run_menu = menubar.addMenu("&Run")
+
         toolbar = self.addToolBar("Main Toolbar")
         toolbar.setMovable(False)
         self._preview_coordinator.attach_to_menu_and_toolbar(run_menu=run_menu, toolbar=toolbar)
 
     def _setup_toolbar(self) -> None:
         """Create top action toolbar."""
-        # Find already created main toolbar
         toolbars = self.findChildren(QToolBar)
         toolbar = toolbars[0] if toolbars else self.addToolBar("Main Toolbar")
         toolbar.addAction(self._open_project_action)
         toolbar.addSeparator()
-
         toolbar.addWidget(QLabel(" Scene: "))
         self._scene_selector.currentIndexChanged.connect(lambda idx: self._on_scene_selected_from_combobox(index=idx))
         toolbar.addWidget(self._scene_selector)
-
-        toolbar.addAction(self._open_action)
-        toolbar.addAction(self._save_action)
-        toolbar.addSeparator()
-        toolbar.addAction(self._zoom_fit_action)
-        toolbar.addSeparator()
-        toolbar.addAction(self._toggle_game_pane_action)
-        toolbar.addAction(self._toggle_guide_pane_action)
-        toolbar.addAction(self._toggle_edit_pane_action)
-        toolbar.addSeparator()
-
-        # Canvas tools in toolbar
-        toolbar.addAction(self._select_tool_action)
+        for act in (
+            self._open_action,
+            self._save_action,
+            None,
+            self._zoom_fit_action,
+            None,
+            self._toggle_game_pane_action,
+            self._toggle_guide_pane_action,
+            self._toggle_edit_pane_action,
+            None,
+            self._select_tool_action,
+        ):
+            if act is None:
+                toolbar.addSeparator()
+            else:
+                toolbar.addAction(act)
 
     def _set_active_tool(self, *, tool_id: str) -> None:
         """Switch active canvas tool (stub until EditorPane integration in Phase 4)."""
@@ -256,62 +293,19 @@ class MainWindow(QMainWindow):
 
     def action_open_project(self) -> None:
         """Prompt user with folder dialog to set game project root."""
-        if not self._workspace_coordinator.prepare_scene_switch():
-            return
-
-        dir_path = QFileDialog.getExistingDirectory(
-            self,
-            "Select Game Project Root",
-            str(self._context.project_root) if self._context.project_root else "",
-        )
-        if dir_path:
-            self._context.set_project_root(project_root=dir_path)
-            self._workspace_coordinator.restore_workspace_state()
+        MainWindowFileActions.action_open_project(window=self)
 
     def action_open_scene(self) -> None:
         """Prompt user with file dialog to open scene YAML/JSON."""
-        if not self._workspace_coordinator.prepare_scene_switch():
-            return
-        start_dir = ""
-        if self._context.project_root:
-            scenes_dir = self._context.project_root / "assets" / "data" / "scenes"
-            start_dir = str(scenes_dir if scenes_dir.exists() else self._context.project_root)
-
-        file_path, _ = QFileDialog.getOpenFileName(
-            self,
-            "Open Scene",
-            start_dir,
-            "Scene Definitions (*.yaml *.json);;All Files (*)",
-        )
-        if file_path:
-            try:
-                self._context.load_scene(path=file_path)
-            except Exception as exc:
-                QMessageBox.critical(self, "Error Loading Scene", f"Failed to load scene:\n{exc}")
+        MainWindowFileActions.action_open_scene(window=self)
 
     def action_save_scene(self) -> None:
         """Save active scene back to file."""
-        if not self._context.file_path:
-            self.action_save_as_scene()
-            return
-        try:
-            self._context.save()
-        except Exception as exc:
-            QMessageBox.critical(self, "Error Saving Scene", f"Failed to save scene:\n{exc}")
+        MainWindowFileActions.action_save_scene(window=self)
 
     def action_save_as_scene(self) -> None:
         """Prompt user to choose destination path and save scene."""
-        file_path, _ = QFileDialog.getSaveFileName(
-            self,
-            "Save Scene As",
-            "",
-            "Scene YAML (*.yaml);;All Files (*)",
-        )
-        if file_path:
-            try:
-                self._context.save(path=file_path)
-            except Exception as exc:
-                QMessageBox.critical(self, "Error Saving Scene", f"Failed to save scene:\n{exc}")
+        MainWindowFileActions.action_save_as_scene(window=self)
 
     def _refresh_scene_selector(self) -> None:
         """Refresh items in the toolbar scene combobox."""

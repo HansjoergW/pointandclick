@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-06T16:14:03.353780+00:00",
+  "generated_at": "2026-11-07T17:31:43.029077+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1535,9 +1535,17 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:b3bc61bb05da4f6e2c0ff52ac107088e793bd9baf1fa7a68be1534b5aa3a41f1",
+      "hash": "sha256:0cdadaa9fea2f8d94eea6b8854d69b52bc307130bad26abd151fbf199e3cf38c",
       "symbols": [
         "MainWindow"
+      ]
+    },
+    "src/pacdesigner/app/main_window_file_actions.py": {
+      "summary": "File dialog and scene IO action handlers for MainWindow.",
+      "layer": "designer.app",
+      "hash": "sha256:c8fdd17a2146469d5f129d9f14e4f7f4fd0adfde27855d7ef50955368f90b20c",
+      "symbols": [
+        "MainWindowFileActions"
       ]
     },
     "src/pacdesigner/app/preview_actions_coordinator.py": {
@@ -1546,6 +1554,14 @@
       "hash": "sha256:3222fc50ed945e3b7f2efe9da3fef2d3c433a8932b8ac1f350c9afdff252b57a",
       "symbols": [
         "PreviewActionsCoordinator"
+      ]
+    },
+    "src/pacdesigner/app/undo_shortcut_filter.py": {
+      "summary": "Event filter redirecting undo/redo keyboard shortcuts to DocumentContext.undo_stack.",
+      "layer": "designer.app",
+      "hash": "sha256:7a498e088f2ba1c5757a33f522f21041d1f6b8c8b43cbd524eca3ff321f7b73d",
+      "symbols": [
+        "UndoRedoShortcutFilter"
       ]
     },
     "src/pacdesigner/app/workspace_coordinator.py": {
@@ -1565,7 +1581,7 @@
     "src/pacdesigner/canvaspane/canvas_pane_widget.py": {
       "summary": "CanvasPaneWidget embedding CanvasPaneManager rendering and view navigation.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:abb9576c27824874f02e9857a634319a7d224c29df9383c1b4590b95554cb2ef",
+      "hash": "sha256:3c3cce6ead6fb035c52604725e30b4f67c5a01bc4d6d313f8e9921fa4d1473ea",
       "symbols": [
         "CanvasPaneWidget"
       ]
@@ -1637,7 +1653,7 @@
     "src/pacdesigner/canvaspane/elements/hotspot_element.py": {
       "summary": "Hotspot canvas element rendering passive reference boundary polygons and walk-to target pins on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:2b294c44798075e96316b722db886d2d98ead3fd82440ea204651b2afc23bf38",
+      "hash": "sha256:622ab3aa61b674e3cab15ad2145c96ee745ad19b303707ea8da66903bf1d066b",
       "symbols": [
         "HotspotElement"
       ]
@@ -1669,7 +1685,7 @@
     "src/pacdesigner/canvaspane/elements/walkbox_element.py": {
       "summary": "Walkbox canvas element rendering passive reference boundary polygons on GuidePane.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:caecb2739ca267845919290306a625432be02fa842c8f15547e25df3ae46af2a",
+      "hash": "sha256:e937630a079bcec86e118a1fdfc56432c245a33423771b9a1b8d6a0db3758fa3",
       "symbols": [
         "WalkboxElement"
       ]
@@ -1693,7 +1709,7 @@
     "src/pacdesigner/canvaspane/manipulator.py": {
       "summary": "Handle state and direct manipulation helpers for canvas editing elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:f5c215e7c0ac9dc5daa2e3f1a3ef10f9078ed2a4967374467ee20f0d92a622b6",
+      "hash": "sha256:65706984d17afe4faa6740d46d7c65d71c723701fe1a6413e496b2bad695b567",
       "symbols": [
         "PolygonManipulator",
         "VertexHandle"
@@ -1729,7 +1745,7 @@
     "src/pacdesigner/canvaspane/panes/editor_pane.py": {
       "summary": "Selection-exclusive interactive workspace canvas pane (Z=3).",
       "layer": "designer.canvaspane",
-      "hash": "sha256:436ae73e651f870c4996c2c44c7b0d6c2e7a70e101b66a3d1c39d3cd1a4addd3",
+      "hash": "sha256:9c1a96dea4e6108b378970fa35ee850c8105bc79559d77f1844e6803b38d4791",
       "symbols": [
         "EditorPane"
       ]
@@ -1784,7 +1800,7 @@
     "src/pacdesigner/canvaspane/protocols.py": {
       "summary": "Protocols defining the contracts of the autonomous 3-pane canvas architecture.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:74d38169724addcb59e634319616f0975490f04b11de0d331fa2ce1407a9618d",
+      "hash": "sha256:53212fdeacb276489cb68a876fb3d0567eeed9dfcf17780c2f365fcb153bbc7d",
       "symbols": [
         "BoundedElement",
         "CanvasElement",
@@ -1792,7 +1808,8 @@
         "Drawing",
         "MovementGizmo",
         "PainterLike",
-        "VertexSelectableElement"
+        "VertexSelectableElement",
+        "ZoomAwareElement"
       ]
     },
     "src/pacdesigner/canvaspane/registries/__init__.py": {
@@ -1922,6 +1939,14 @@
         "DeleteDrawingCommand",
         "DetachEntityComponentCommand",
         "MoveDrawingCommand"
+      ]
+    },
+    "src/pacdesigner/commands/drawing_perspective_commands.py": {
+      "summary": "Reversible commands for updating Drawing model perspective scaling.",
+      "layer": "designer.commands",
+      "hash": "sha256:c68ce088357ea79356774220168ba20685b8776426642ed47548d43735f8703b",
+      "symbols": [
+        "UpdateDrawingPerspectiveScalingCommand"
       ]
     },
     "src/pacdesigner/commands/hotspot_commands.py": {
@@ -2104,9 +2129,17 @@
     "src/pacdesigner/inspector/drawing_inspector.py": {
       "summary": "Composite drawing inspector hosting collapsible component cards with focus anchors.",
       "layer": "designer.inspector",
-      "hash": "sha256:e652c0a8907b98829e186fe6d49a213327d2208d420ce40aeeaab244fb1ce748",
+      "hash": "sha256:919c97f19a88a37753634eda12105b2c40faa99a6052b6ceefaa904fe54e4f6d",
       "symbols": [
         "DrawingInspector"
+      ]
+    },
+    "src/pacdesigner/inspector/drawing_perspective_section.py": {
+      "summary": "DrawingPerspectiveSection providing collapsible perspective scaling controls for drawing models.",
+      "layer": "designer.inspector",
+      "hash": "sha256:7e9432bb9a9f72e45ef5568f5859e5dc08ec10baa20922e338e82361e8d61c06",
+      "symbols": [
+        "DrawingPerspectiveSection"
       ]
     },
     "src/pacdesigner/inspector/drawing_visual_section.py": {
@@ -2153,7 +2186,7 @@
     "src/pacdesigner/inspector/hotspot_inspector.py": {
       "summary": "HotspotInspector providing field and polygon editors for hotspot attributes.",
       "layer": "designer.inspector",
-      "hash": "sha256:dd03d175ff5507e33a7caabacfa235479a9b18d4205392e65cee10ef4e6cfcd7",
+      "hash": "sha256:b893343d1ed8e3c92066465ed5ca5059ac1fa5589f249c817fa4b1393f48e475",
       "symbols": [
         "HotspotInspector"
       ]
@@ -2283,7 +2316,7 @@
     "src/pacdesigner/inspector/walkbox_inspector.py": {
       "summary": "WalkboxInspector providing numeric coordinate editors for walkbox polygon.",
       "layer": "designer.inspector",
-      "hash": "sha256:7d5eb0585ac5ffb84b807f4cdd8f66a7b9ba97b773eb261448a5bd30af35166d",
+      "hash": "sha256:09c57a2540a74c3c3433271218e6bf5e17403e9a96f9674bf7f71209ed0856b4",
       "symbols": [
         "WalkboxInspector"
       ]
@@ -2360,7 +2393,7 @@
     "src/pacdesigner/state/document_context.py": {
       "summary": "Document context managing active scene, selection state, and change signals.",
       "layer": "designer.state",
-      "hash": "sha256:5e45a7a5f01881d89ed6d06f1451303fca7972b364821dfe419e16c6a3fcb6a1",
+      "hash": "sha256:f293b06e2d1154b4f4b120afbd58b8e4fa14d7e3453c421e114a90504ca5f7bc",
       "symbols": [
         "DocumentContext"
       ]
