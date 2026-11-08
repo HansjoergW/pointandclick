@@ -7,16 +7,15 @@ next steps:
 
 nächste Schritte:
   - wide street mit den multi scroll panes müssen wir auch noch definieren
-
-E2E Tests vervollständigen
-
-zoom-in in cutscenes funktioniert für Run/Debug Ansicht aus dem designer heraus nicht (direktes des games ist ok)
+  - menü und toolbar überarbeiten / mit icons?
+  - E2E Tests vervollständigen
 
 designer
 - cutscenes
 
 Probleme:
 - minor: wenn vertex direkt in inspector editor eiditiert wird (via spinner), dann funktioniert Ctrl Z nicht, solange Zelle noch aktiv. Erst wenn ausserhalb geklickt wird, reagiert Ctrl Z
+-zoom-in in cutscenes funktioniert für Run/Debug Ansicht aus dem designer heraus nicht (direktes des games ist ok)
 
 Sonst:
 
