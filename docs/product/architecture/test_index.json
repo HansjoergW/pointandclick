@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-08T08:01:51.450671+00:00",
+  "generated_at": "2026-11-08T08:03:34.251308+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -3711,6 +3711,16 @@
         "test_prohibit_runtime_mutation_rule"
       ]
     },
+    "tests/tools/ase_compliance/test_builtin_doc_rules.py": {
+      "summary": "Unit tests for built-in doc rules (DOC-GEN-001, DOC-TSK-001).",
+      "category": "tools",
+      "hash": "sha256:8b84f76d2c55de63cdd8830d5739e2bcd51c07fef7d9bc9a8ce87152b70757bb",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_language_policy_rule",
+        "test_task_workflow_rule"
+      ]
+    },
     "tests/tools/ase_compliance/test_builtin_rules.py": {
       "summary": "Unit tests for built-in rules (CDE-PYT-018 and CDE-TST-011).",
       "category": "tools",
@@ -3719,6 +3729,16 @@
       "test_cases": [
         "test_source_module_size_rule",
         "test_test_module_size_rule"
+      ]
+    },
+    "tests/tools/ase_compliance/test_builtin_test_rules.py": {
+      "summary": "Unit tests for built-in test rules (CDE-TST-001, CDE-TST-014).",
+      "category": "tools",
+      "hash": "sha256:f527aa775e87da035ff1adc6964559a169b88222385bc0d4560a4aa9ddd5cb22",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_test_ancestry_arithmetic_rule",
+        "test_unit_test_path_mirroring_rule"
       ]
     },
     "tests/tools/ase_compliance/test_engine.py": {
