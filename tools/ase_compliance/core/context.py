@@ -1,6 +1,7 @@
 """Inspection contexts for file-level, AST-level, and project-level checks."""
 
 import ast
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -11,7 +12,7 @@ class FileContext:
 
     file_path: Path
     content: str
-    lines: list[str]
+    lines: Sequence[str]
 
     @classmethod
     def from_file(cls, *, path: Path) -> "FileContext":

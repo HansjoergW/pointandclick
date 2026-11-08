@@ -89,6 +89,18 @@ def create_parser() -> argparse.ArgumentParser:
         help="Filter by category.",
     )
     docs_parser.add_argument(
+        "--output-dir",
+        dest="output_dir",
+        type=Path,
+        help="Output directory to save generated markdown documentation.",
+    )
+    docs_parser.add_argument(
+        "--split-categories",
+        action="store_true",
+        dest="split_categories",
+        help="Save separate markdown files per category (e.g. code.md, architecture.md).",
+    )
+    docs_parser.add_argument(
         "--workspace-root",
         type=Path,
         default=Path(),
@@ -120,10 +132,40 @@ def _handle_list_rules(*, registry: RuleRegistry, category: str | None, workspac
     return 0
 
 
-def _handle_docs(*, registry: RuleRegistry, category: str | None) -> int:
-    """Render and print markdown documentation for rules."""
+def _handle_docs(
+    *,
+    registry: RuleRegistry,
+    category: str | None,
+    output_dir: Path | None,
+    split_categories: bool,
+) -> int:
+    """Render and print/write markdown documentation for rules."""
     category_filter = [category] if category else None
     active_rules = registry.filter_rules(categories=category_filter)
+
+    if output_dir:
+        output_dir.mkdir(parents=True, exist_ok=True)
+        if split_categories:
+            # Group rules by category
+            categories_map: dict[str, list] = {}
+            for r in active_rules:
+                cat = r.metadata.category
+                categories_map.setdefault(cat, []).append(r)
+
+            for cat, rules in sorted(categories_map.items()):
+                file_path = output_dir / f"{cat}.md"
+                frontmatter = f"---\nid: GDL-{cat.upper()}\ntitle: {cat.capitalize()} Guidelines\ntype: guideline\nstatus: active\ndescription: Automatically generated compliance guidelines for category {cat}.\ntags: [guidelines, compliance, {cat}]\n---\n\n"
+                md_content = DiagnosticReporter.render_markdown_documentation(rules=rules)
+                file_path.write_text(frontmatter + md_content + "\n", encoding="utf-8")
+                print(f"Generated category documentation: {file_path}")
+            return 0
+        else:
+            file_path = output_dir / "rules_catalog.md"
+            md_content = DiagnosticReporter.render_markdown_documentation(rules=active_rules)
+            file_path.write_text(md_content + "\n", encoding="utf-8")
+            print(f"Generated unified documentation: {file_path}")
+            return 0
+
     doc_md = DiagnosticReporter.render_markdown_documentation(rules=active_rules)
     print(doc_md)
     return 0
@@ -204,6 +246,8 @@ def run_cli(*, args: Sequence[str] | None = None) -> int:
         return _handle_docs(
             registry=registry,
             category=getattr(parsed_args, "category", None),
+            output_dir=getattr(parsed_args, "output_dir", None),
+            split_categories=getattr(parsed_args, "split_categories", False),
         )
 
     if parsed_args.command == "check":

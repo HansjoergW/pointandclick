@@ -60,10 +60,11 @@ These 5 reference rules serve as the primary end-to-end verification of the fram
 ## 2. General Code Quality & Style Rules (`code/`)
 
 ### Built-in Framework Candidates (`tools/ase_compliance/builtin_rules/code/`)
-- [ ] **`CDE-PYT-001`**: Keyword-Only Arguments Policy (Zero Positional Arguments for public APIs)
+- [x] **`CDE-PYT-001`**: Keyword-Only Arguments Policy (Zero Positional Arguments for public APIs)
   - **Type:** Built-in
   - **Hooks:** `check_ast`
-  - **Existing test:** `tests/compliance/code/test_keyword_only_parameters.py`
+  - **Existing test:** `tests/compliance/code/test_keyword_only_calls.py`
+  - **Status:** Migrated in TASK-239
 - [ ] **`CDE-PYT-002`**: Type Annotation Completeness
   - **Type:** Built-in
   - **Hooks:** `check_ast`
@@ -72,32 +73,42 @@ These 5 reference rules serve as the primary end-to-end verification of the fram
   - **Type:** Built-in
   - **Hooks:** `check_ast`
   - **Existing test:** `tests/compliance/code/test_docstring_completeness.py`
-- [ ] **`CDE-PYT-005`**: Pathlib Enforcement (Prohibit `os.path` where Pathlib is required)
+- [x] **`CDE-PYT-005`**: Pathlib Enforcement (Prohibit `os.path` where Pathlib is required)
   - **Type:** Built-in
   - **Hooks:** `check_ast`
   - **Existing test:** `tests/compliance/code/test_pathlib_usage.py`
-- [ ] **`CDE-PYT-006`**: Logging Enforcement (No raw `print` calls in production engine code)
+  - **Status:** Migrated in TASK-239
+- [x] **`CDE-PYT-006`**: Logging Enforcement (No raw `print` calls in production engine code)
   - **Type:** Built-in
   - **Hooks:** `check_ast`
   - **Existing test:** `tests/compliance/code/test_logging_rules.py`
-- [ ] **`CDE-PYT-008`**: Prohibit Dynamic `hasattr`/`getattr` in Production Code
+  - **Status:** Migrated in TASK-239
+- [x] **`CDE-PYT-008`**: Prohibit Dynamic `hasattr`/`getattr` in Production Code
   - **Type:** Built-in
   - **Hooks:** `check_ast`
   - **Existing test:** `tests/compliance/code/test_prohibit_hasattr.py`
-- [ ] **`CDE-PYT-010`**: Prohibit Dynamic Runtime Event/Domain Mutation (`object.__setattr__`)
+  - **Status:** Migrated in TASK-239
+- [x] **`CDE-PYT-010`**: Prohibit Dynamic Runtime Event/Domain Mutation (`object.__setattr__`)
   - **Type:** Built-in
   - **Hooks:** `check_ast`
   - **Existing test:** `tests/compliance/code/test_runtime_mutation.py`
-- [ ] **`CDE-PYT-015`**: Prohibit Dynamic Import Bypass (`importlib.import_module`)
+  - **Status:** Migrated in TASK-239
+- [x] **`CDE-PYT-015`**: Prohibit Dynamic Import Bypass (`importlib.import_module`)
   - **Type:** Built-in
   - **Hooks:** `check_ast`
   - **Existing test:** `tests/compliance/code/test_static_imports.py`
+  - **Status:** Migrated in TASK-239
+- [x] **`CDE-PYT-017`**: Semantic AST Refactoring Mandate
+  - **Type:** Built-in
+  - **Hooks:** `check_ast`
+  - **Status:** Migrated in TASK-239
 
 ### Project-Specific Code Candidates (`rules/compliance/code/`)
-- [ ] **`CDE-PYT-004`**: PAC Exception Hierarchy (Must inherit from EngineError)
-  - **Type:** Project-Specific (`rules/compliance/code/pac_exceptions.py`)
+- [x] **`CDE-PYT-004`**: PAC Exception Hierarchy (Must inherit from EngineError)
+  - **Type:** Project-Specific (`rules/compliance/code/exception_hierarchy.py`)
   - **Hooks:** `check_ast`
-  - **Existing test:** `tests/compliance/code/test_exception_hierarchy.py`
+  - **Existing test:** `tests/compliance/code/test_exception_hierarchy_and_naming.py`
+  - **Status:** Migrated in TASK-239
 
 ---
 
@@ -110,14 +121,16 @@ These 5 reference rules serve as the primary end-to-end verification of the fram
   - **Existing test:** `tests/compliance/architecture/test_layers_dependencies.py`
 
 ### Project-Specific Architecture Candidates (`rules/compliance/architecture/`)
-- [ ] **`ARC-LAY-002`**: PAC Submodule Encapsulation (Private symbols `_` not imported across packages)
-  - **Type:** Project-Specific (`rules/compliance/architecture/submodule_encapsulation.py`)
+- [x] **`ARC-LAY-002`**: PAC Framework and Game Layer Isolation
+  - **Type:** Project-Specific (`rules/compliance/architecture/game_isolation.py`)
   - **Hooks:** `check_ast`
-  - **Existing test:** `tests/compliance/architecture/test_submodule_encapsulation.py`
-- [ ] **`ARC-LAY-003`**: PAC Reactive Encapsulation & EventBus Boundary
+  - **Existing test:** `tests/compliance/architecture/test_layers_cleanliness.py`
+  - **Status:** Migrated in TASK-239
+- [x] **`ARC-LAY-011`**: PAC Reactive Encapsulation & EventBus Boundary
   - **Type:** Project-Specific (`rules/compliance/architecture/reactive_encapsulation.py`)
   - **Hooks:** `check_ast`
   - **Existing test:** `tests/compliance/architecture/test_reactive_encapsulation.py`
+  - **Status:** Migrated in TASK-239
 - [ ] **`ARC-MAP-001`**: Architecture Module Map Synchronization (`docs/product/architecture/module_map.md`)
   - **Type:** Project-Specific (`rules/compliance/architecture/module_map_sync.py`)
   - **Hooks:** `check_project`
@@ -132,32 +145,30 @@ These 5 reference rules serve as the primary end-to-end verification of the fram
 ## 4. Test Suite Structure Rules (`tests/`)
 
 ### Built-in Framework Candidates (`tools/ase_compliance/builtin_rules/tests/`)
-- [ ] **`CDE-TST-001`**: Mandatory Bi-Directional Unit Test Path Mirroring
+- [x] **`CDE-TST-001`**: Mandatory Bi-Directional Unit Test Path Mirroring
   - **Type:** Built-in
   - **Hooks:** `check_project`
-  - **Existing test:** `tests/compliance/code/test_test_structure_rules.py`
-- [ ] **`CDE-TST-003`**: Test Directory Whitelist Enforcement
-  - **Type:** Built-in
-  - **Hooks:** `check_project`
-  - **Existing test:** `tests/compliance/code/test_test_structure_rules.py`
-- [ ] **`CDE-TST-005`**: Test Traceability Markers (`@pytest.mark.trace(...)`)
+  - **Status:** Migrated in TASK-239
+- [x] **`CDE-TST-014`**: Central Test Path Constants Enforcement
   - **Type:** Built-in
   - **Hooks:** `check_ast`
-  - **Existing test:** `tests/compliance/code/test_test_traceability.py`
+  - **Existing test:** `tests/compliance/code/test_central_test_paths.py`
+  - **Status:** Migrated in TASK-239
 
 ---
 
 ## 5. Documentation & Task Lifecycle Rules (`docs/`)
 
 ### Built-in Framework Candidates (`tools/ase_compliance/builtin_rules/docs/`)
-- [ ] **`DOC-TSK-001`**: Task File Frontmatter & Mandatory Metadata Format
+- [x] **`DOC-GEN-001`**: Mandatory English Language Policy
   - **Type:** Built-in
   - **Hooks:** `check_text`
-  - **Existing test:** `tests/compliance/document/test_task_workflow_rules.py`
-- [ ] **`DOC-TSK-002`**: Task File Structure (Section I, II, III, IV, V presence)
+  - **Existing test:** `tests/compliance/document/test_language_policy.py`
+  - **Status:** Migrated in TASK-239
+- [x] **`DOC-TSK-001`**: Task Document Structure and Section Completeness
   - **Type:** Built-in
   - **Hooks:** `check_text`
-  - **Existing test:** `tests/compliance/document/test_task_workflow_rules.py`
+  - **Status:** Migrated in TASK-239
 - [ ] **`DOC-TSK-003`**: Work Packages and Target Files Specification
   - **Type:** Built-in
   - **Hooks:** `check_text`

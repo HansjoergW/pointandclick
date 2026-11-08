@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **207** (Chronologically sorted by completion date)
+Total Tasks Tracked: **208** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-11-08 | `TASK-239` | migrate-remaining-compliance-rules-to... | 401 (8/200) | 175 (35/140) | 14 | +1290 | -165 | +1125 | 2.2:1 | 9 | 262 (33355) | 234 (23108) | `1e672d0` |
 | 2026-11-08 | `TASK-238` | implement-ase-compliance-framework-an... | 686 (18/335) | 293 (27/266) | 67 | +2855 | -251 | +2604 | 0.6:1 | 17 | 262 (33355) | 234 (23108) | `1634dd6` |
 | 2026-11-07 | `TASK-236` | fix-drawing-perspective-inspector-hot... | 1137 (8/551) | 534 (58/476) | 20 | +2276 | -907 | +1369 | 1.5:1 | 16 | 262 (33355) | 234 (23108) | `19aa2ba` |
 | 2026-11-06 | `TASK-235` | fix-editorpane-movement-selection-ver... | 996 (11/497) | 468 (154/314) | 4 | +1455 | -721 | +734 | 1.5:1 | 11 | 258 (32852) | 231 (22846) | `b306890` |
