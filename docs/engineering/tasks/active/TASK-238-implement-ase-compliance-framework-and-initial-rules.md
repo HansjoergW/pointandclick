@@ -168,7 +168,7 @@ To be filled out continuously by the executing Agent / Developer during implemen
 
 ### Work Package Execution
 - [x] **WP1: Core Engine, Data Model, Dynamic Plugin Registry, and CLI Interface**
-- [ ] **WP2: Built-in Framework Rules & Project-Specific Custom Rules**
+- [x] **WP2: Built-in Framework Rules & Project-Specific Custom Rules**
 - [ ] **WP3: QA Preflight Integration, pyproject.toml Configuration, and Target Rules Checklist**
 
 ---
