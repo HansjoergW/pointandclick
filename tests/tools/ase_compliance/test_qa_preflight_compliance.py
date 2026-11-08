@@ -22,4 +22,3 @@ def test_build_check_suite_includes_ase_compliance_in_full_run() -> None:
     suite = build_check_suite(is_preflight=False, demo_python=sys.executable)
     check_names = [name for name, _, _ in suite]
     assert "ASE Static Compliance Check" in check_names
-

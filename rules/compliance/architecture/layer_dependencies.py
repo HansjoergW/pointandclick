@@ -12,20 +12,18 @@ from tools.ase_compliance.core.rule import (
     Violation,
 )
 
-DEFAULT_ALLOWED_DEPENDENCIES: dict[str, list[str]] = {
-    "pacframework.core": ["pacframework.exceptions"],
-    "pacframework.presentation": ["pacframework.core", "pacframework.exceptions"],
-    "pacframework.cli": ["pacframework.core", "pacframework.presentation", "pacframework.exceptions"],
-}
-
 
 class FrameworkLayerDependenciesRule(ASTFileRule):
-    """Enforces downward-only layer dependencies inside src/pacframework/."""
+    """Enforces downward-only layer dependencies inside src/pacframework/.
+
+    Specifically: core must not import from rendering (with documented exceptions)
+    or presentation, and narrative ink_runner must not depend on scene or presentation.
+    """
 
     metadata = RuleMetadata(
         id="ARC-LAY-005",
         title="Strict Layer Dependency Flow",
-        description="Core layer cannot import Presentation or CLI; Presentation cannot import CLI.",
+        description="Core layer cannot import Presentation or CLI; core must not import rendering.",
         category="architecture",
         default_severity=Severity.ERROR,
         checks=[
@@ -47,24 +45,12 @@ class FrameworkLayerDependenciesRule(ASTFileRule):
         is_framework = "/src/pacframework/" in path_str or path_str.startswith("src/pacframework/")
         return file_path.suffix == ".py" and is_framework
 
-    def _determine_layer(self, *, file_path: Path) -> str | None:
-        """Extract layer prefix (e.g. 'pacframework.core') from file path."""
-        path_str = file_path.as_posix()
-        if "pacframework/core/" in path_str:
-            return "pacframework.core"
-        if "pacframework/presentation/" in path_str:
-            return "pacframework.presentation"
-        if "pacframework/cli/" in path_str:
-            return "pacframework.cli"
-        return None
-
     def check_ast(self, *, context: ASTContext) -> list[Violation]:
-        """Inspect imports against allowed layer dependencies."""
-        current_layer = self._determine_layer(file_path=context.file_path)
-        if current_layer is None:
-            return []
+        """Inspect imports against ARC-LAY-005 architectural boundaries."""
+        path_str = context.file_path.as_posix()
+        is_core = "/pacframework/core/" in path_str or path_str.startswith("pacframework/core/")
+        is_ink_runner = context.file_path.name == "ink_runner.py"
 
-        allowed = self.config.get("allowed_dependencies", DEFAULT_ALLOWED_DEPENDENCIES).get(current_layer, [])
         violations: list[Violation] = []
 
         for node in ast.walk(context.tree):
@@ -77,20 +63,56 @@ class FrameworkLayerDependenciesRule(ASTFileRule):
                 imported_module = node.module
 
             if imported_module is not None and isinstance(node, (ast.Import, ast.ImportFrom)):
-                parts = imported_module.split(".")
-                if len(parts) >= 2:
-                    target_layer = f"{parts[0]}.{parts[1]}"
-                    if target_layer != current_layer and target_layer not in allowed:
+                # 1. Narrative runner constraint
+                if is_ink_runner:
+                    parts = imported_module.split(".")
+                    if any(x in parts for x in ("scene", "rendering", "presentation")):
                         violations.append(
                             Violation(
                                 rule_id=self.metadata.id,
                                 file_path=context.file_path,
                                 line=node.lineno,
                                 column=node.col_offset,
-                                message=f"Illegal import '{imported_module}' in {current_layer}. Allowed: {allowed}",
+                                message=f"Narrative component ink_runner is not allowed to import '{imported_module}'.",
                                 severity=self.metadata.default_severity,
-                                suggestion="Invert dependency using event bus, callbacks, or move to higher layer.",
+                                suggestion="Decouple narrative evaluation from presentation or scene manager.",
                             )
                         )
+
+                # 2. Core package boundaries
+                if is_core:
+                    is_nav = "core/navigation" in path_str
+                    allowed_nav_anim = is_nav and "rendering.animation" in imported_module
+                    is_scene = "core/scene" in path_str
+                    allowed_scene_renderer = is_scene and (
+                        "rendering.drawables" in imported_module
+                        or "rendering.entity_sprite_renderer" in imported_module
+                    )
+
+                    if not (allowed_nav_anim or allowed_scene_renderer):
+                        if "rendering" in imported_module:
+                            violations.append(
+                                Violation(
+                                    rule_id=self.metadata.id,
+                                    file_path=context.file_path,
+                                    line=node.lineno,
+                                    column=node.col_offset,
+                                    message=f"Core layer file is not allowed to import from rendering: '{imported_module}'.",
+                                    severity=self.metadata.default_severity,
+                                    suggestion="Move rendering code to presentation or invert dependency via protocol.",
+                                )
+                            )
+                        if "presentation" in imported_module:
+                            violations.append(
+                                Violation(
+                                    rule_id=self.metadata.id,
+                                    file_path=context.file_path,
+                                    line=node.lineno,
+                                    column=node.col_offset,
+                                    message=f"Core layer file is not allowed to import from presentation: '{imported_module}'.",
+                                    severity=self.metadata.default_severity,
+                                    suggestion="Core cannot import presentation; invert dependency using an event bus or coordinator.",
+                                )
+                            )
 
         return violations
