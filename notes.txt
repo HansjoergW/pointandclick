@@ -5,12 +5,7 @@ next steps:
 
 - Featureübersicht
 
-  
-wie gehen wir mit der perspektiven-scaling im ? pro figur, pro scene? wie stellen wir das in der GuidePane dar?
-
-
 nächste Schritte:
-  - die playerfigur ist in allen Szenen (ausser street) deutlich zu klein gezeichnet
   - wide street mit den multi scroll panes müssen wir auch noch definieren
 
 E2E Tests vervollständigen
@@ -53,4 +48,4 @@ Sonst:
      und auch der Betrachtungswinkel und damit die Beweungsmöglichkeiten sollten ähnlich sein.
      man bräuchte eine art "perspektivisches" Frame, mit welchem die Bildgeneratorn gefütter werden können.
      immer auch schwierig, dass nur ohne "Details" gezeichnet werden soll, so dass man die Detals darüber legen kann.
-- Multiwalkboxen -> je nach walkbox andere Animation -> gehen oder Leiter hoch steigen
+- Multiwalkboxen -> je nach walkbox andere Animationenmöglich -> gehen oder Leiter hoch steigen
