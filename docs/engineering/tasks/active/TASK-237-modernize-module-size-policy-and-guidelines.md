@@ -166,10 +166,36 @@ Modernize the module size limit rules (`CDE-PYT-018` for source files and `CDE-T
   - Passed `poetry run python run_qa.py --preflight` (33.7s).
 
 #### WP3: Artificial Micro-Fragmentation Audit
-*(In progress)*
+An audit was conducted across `src/pacframework/` and `src/pacdesigner/` to identify clusters of micro-modules ($\le 50$ LOC) that were artificially extracted to avoid hitting the legacy 400 LOC ceiling:
+
+1. **`src/pacframework/presentation/views/gameplay_view_render_pipeline.py` (40 LOC) $\leftrightarrow$ `gameplay_view.py` (370 LOC):**
+   - *History:* Split out during TASK-128 specifically to keep `gameplay_view.py` below 400 LOC.
+   - *Assessment:* Merging `gameplay_view_render_pipeline.py` back into `gameplay_view.py` would yield ~410 LOC—well inside the new green zone ($\le 500$ LOC), eliminating indirection and an artificial submodule.
+   - *Recommendation:* Prime candidate for consolidation in a follow-up refactoring task.
+
+2. **`src/pacframework/core/engine/*_config.py` & primitives (11–28 LOC each):**
+   - `resolution.py` (11 LOC)
+   - `window.py` (12 LOC)
+   - `controls_config.py` (18 LOC)
+   - `gameplay_config.py` (21 LOC)
+   - `i18n_config.py` (27 LOC)
+   - `audio_config.py` (28 LOC)
+   - *History:* Fragmented during TASK-120/TASK-121 modularization.
+   - *Assessment:* These 6 tiny models total only ~117 LOC. Consolidated with `game_config.py` (254 LOC), the entire cohesive subsystem would comfortably stand at ~370 LOC (green zone).
+   - *Recommendation:* Candidate for a future engine config consolidation task.
+
+3. **`src/pacframework/core/events/*.py` (11–23 LOC each):**
+   - `narrative.py` (11 LOC), `cutscene.py` (13 LOC), `inventory.py` (15 LOC), `camera.py` (19 LOC), `interaction.py` (21 LOC), `scene.py` (23 LOC).
+   - *Assessment:* Totaling ~102 LOC across 6 files, having individual files for 1-2 event dataclasses is excessive file splintering. Combining them into cohesive domain clusters (e.g. `domain_events.py` or grouping related ones) would reduce file lookup overhead without exceeding 200 LOC.
+   - *Recommendation:* Evaluate during next narrative/event subsystem pass.
+
+4. **`src/pacdesigner/canvaspane/registries/` (37–54 LOC each):**
+   - `protocols.py` (37 LOC), `drawing_registry.py` (51 LOC), `movement_registry.py` (52 LOC), `bootstrap.py` (54 LOC).
+   - *Assessment:* Totaling ~194 LOC, these could be unified into a cohesive registry module (`registries.py`) or merged with strategies under the 500 LOC threshold.
+   - *Recommendation:* Candidate for future canvaspane registry maintenance.
 
 #### WP4: Full Quality Gate Verification
-*(Pending)*
+*(In progress)*
 
 ---
 
