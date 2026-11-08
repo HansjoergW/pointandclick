@@ -2,7 +2,7 @@
 id: TASK-224
 title: modularize-developer-and-architecture-scripts-into-tools-packages
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-224: Catalog and modularize architectural, documentation, and governance scripts into cohesive tools packages (indexing, arch_graph, spec_governance)."
 tags: [task, harness_optimization, tooling, refactoring, scripts]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, tooling, refactoring, scripts]
 # TASK-224: Modularize Developer and Architecture Scripts into `tools/` Packages
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -20,7 +20,7 @@ tags: [task, harness_optimization, tooling, refactoring, scripts]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `cc92e7b9-aa37-4a30-a037-3c53a8b9a581`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `cc92e7b9-aa37-4a30-a037-3c53a8b9a581`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-224-thoughts.md](../../../scratch/TASK-224-thoughts.md)
   - **Execution Logs Archive:**
@@ -177,7 +177,24 @@ The refactoring is divided into four sequential Work Packages:
 ---
 
 ## II. HOW (Implementation Log)
-To be populated during execution.
+
+### 1. Source Code Modifications
+- [x] [tools/indexing/\_\_init\_\_.py](file:///c:/ieu/projects/pointAndClick/tools/indexing/__init__.py): Package entry points and public symbols export.
+- [x] [tools/indexing/ast_common.py](file:///c:/ieu/projects/pointAndClick/tools/indexing/ast_common.py): Shared AST extraction and helper routines.
+- [x] [tools/indexing/code_index.py](file:///c:/ieu/projects/pointAndClick/tools/indexing/code_index.py): Core code index scanning and integrity verification.
+- [x] [tools/indexing/test_index.py](file:///c:/ieu/projects/pointAndClick/tools/indexing/test_index.py): Core test index scanning and compliance mapping.
+- [x] [tools/indexing/module_map.py](file:///c:/ieu/projects/pointAndClick/tools/indexing/module_map.py): Core module map Markdown generation and verification.
+- [x] [scripts/update_code_index.py](file:///c:/ieu/projects/pointAndClick/scripts/update_code_index.py): Thin root forwarder to `tools.indexing.code_index`.
+- [x] [scripts/update_test_index.py](file:///c:/ieu/projects/pointAndClick/scripts/update_test_index.py): Thin root forwarder to `tools.indexing.test_index`.
+- [x] [scripts/update_module_map.py](file:///c:/ieu/projects/pointAndClick/scripts/update_module_map.py): Thin root forwarder to `tools.indexing.module_map`.
+
+### 2. Test Code Modifications
+- [x] [tests/tools/indexing/test_code_index.py](file:///c:/ieu/projects/pointAndClick/tests/tools/indexing/test_code_index.py): Unit tests for `code_index`.
+- [x] [tests/tools/indexing/test_test_index.py](file:///c:/ieu/projects/pointAndClick/tests/tools/indexing/test_test_index.py): Unit tests for `test_index`.
+- [x] [tests/tools/indexing/test_module_map.py](file:///c:/ieu/projects/pointAndClick/tests/tools/indexing/test_module_map.py): Migrated and updated unit tests from `tests/scripts/test_update_module_map.py`.
+
+### 3. Execution Log & Notes
+- **WP1 Completed:** Implemented `tools/indexing/` package consolidating `code_index.py`, `test_index.py`, `module_map.py`, and `ast_common.py`. Added backward-compatible thin wrappers in `scripts/`. Migrated tests to `tests/tools/indexing/` and passed all 14 targeted unit and compliance tests. Static pre-flight passed cleanly.
 
 ---
 
