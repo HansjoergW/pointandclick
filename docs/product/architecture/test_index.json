@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-08T07:57:33.384312+00:00",
+  "generated_at": "2026-11-08T08:01:51.450671+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -3743,6 +3743,16 @@
       "test_cases": [
         "test_build_check_suite_includes_ase_compliance_in_full_run",
         "test_build_check_suite_includes_ase_compliance_in_preflight"
+      ]
+    },
+    "tests/tools/compliance_rules/test_arch_rules.py": {
+      "summary": "Unit tests for migrated architecture rules (ARC-LAY-002, ARC-LAY-011).",
+      "category": "tools",
+      "hash": "sha256:d03a36efea7066430114f0030d6af4f24dbb07c10476db9be2b97b3d934ac99b",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_framework_game_isolation_rule",
+        "test_reactive_encapsulation_rule"
       ]
     },
     "tests/tools/compliance_rules/test_designer_isolation_rule.py": {
