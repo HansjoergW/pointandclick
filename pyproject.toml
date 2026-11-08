@@ -250,3 +250,28 @@ excluded_function_names = [
 [build-system]
 requires = ["poetry-core>=2.0"]
 build-backend = "poetry.core.masonry.api"
+
+
+[tool.ase-compliance]
+rule_paths = ["rules/compliance"]
+exclude = [
+    "build/**",
+    ".venv/**",
+    "docs/engineering/tasks/archive/**",
+    "tests/fixtures/**",
+    "demo_game/assets/**"
+]
+format = "text"
+fail_on = "error"
+
+categories = [
+    { id = "game", description = "Point & Click narrative, scene schema, and asset rules" },
+    { id = "designer", description = "PySide6 PAC Designer specific guidelines" }
+]
+
+[tool.ase-compliance.rules]
+"CDE-PYT-018" = { enabled = true, severity = "error", max_lines = 400 }
+"CDE-TST-011" = { enabled = true, severity = "error", max_lines = 400 }
+"DES-ARC-001" = { enabled = true, severity = "error" }
+"ARC-LAY-005" = { enabled = true, severity = "error" }
+"DES-ARC-003" = { enabled = true, severity = "error", scenes_dir = "demo_game/assets/data/scenes" }

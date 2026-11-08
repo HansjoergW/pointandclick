@@ -14,46 +14,46 @@ This document tracks all engineering guidelines and rules targeted for migration
 These 5 reference rules serve as the primary end-to-end verification of the framework, exercising built-in rules, dynamically loaded project rules, and all lifecycle hooks (`check_text`, `check_ast`, `check_project`).
 
 ### Built-in Framework Rules (`tools/ase_compliance/builtin_rules/`)
-- [ ] **`CDE-PYT-018`**: Source Module Size Limits ($\le 400$ LOC)
+- [x] **`CDE-PYT-018`**: Source Module Size Limits ($\le 400$ LOC)
   - **Type:** Built-in Framework Rule (`tools/ase_compliance/builtin_rules/code/module_size.py`)
   - **Category:** `code`
   - **Hooks:** `check_text`
   - **Target:** Files in configured source directories (e.g. `src/`)
   - **Existing test:** `tests/compliance/code/test_module_size.py`
-  - **Status:** Planned in TASK-238
+  - **Status:** Completed in TASK-238
 
-- [ ] **`CDE-TST-011`**: Test Module Size Limits ($\le 400$ LOC)
+- [x] **`CDE-TST-011`**: Test Module Size Limits ($\le 400$ LOC)
   - **Type:** Built-in Framework Rule (`tools/ase_compliance/builtin_rules/code/module_size.py`)
   - **Category:** `tests`
   - **Hooks:** `check_text`
   - **Target:** Files in configured test directories (e.g. `tests/`)
   - **Existing test:** `tests/compliance/code/test_test_structure_rules.py`
-  - **Status:** Planned in TASK-238
+  - **Status:** Completed in TASK-238
 
 ### Project-Specific Custom Rules (`rules/compliance/`)
-- [ ] **`DES-ARC-001`**: Standalone Designer Layer & Package Isolation
+- [x] **`DES-ARC-001`**: Standalone Designer Layer & Package Isolation
   - **Type:** Project Rule (`rules/compliance/architecture/designer_isolation.py`)
   - **Category:** `architecture` / `designer`
   - **Hooks:** `check_ast`
   - **Target:** Verify `src/pacframework/` and `demo_game/` never import `pacdesigner`
   - **Existing test:** `tests/compliance/architecture/test_designer_layer_isolation.py`
-  - **Status:** Planned in TASK-238
+  - **Status:** Completed in TASK-238
 
-- [ ] **`ARC-LAY-005`**: Strict Layer Dependency Flow
+- [x] **`ARC-LAY-005`**: Strict Layer Dependency Flow
   - **Type:** Project Rule (`rules/compliance/architecture/layer_dependencies.py`)
   - **Category:** `architecture`
   - **Hooks:** `check_ast`
   - **Target:** Enforce allowed directional imports (Core cannot import Presentation/CLI)
   - **Existing test:** `tests/compliance/architecture/test_layers_dependencies.py`
-  - **Status:** Planned in TASK-238
+  - **Status:** Completed in TASK-238
 
-- [ ] **`DES-ARC-003`**: Scene YAML Flow Coordinates & Scene Asset Integrity (Multi-Faceted)
+- [x] **`DES-ARC-003`**: Scene YAML Flow Coordinates & Scene Asset Integrity (Multi-Faceted)
   - **Type:** Project Rule (`rules/compliance/game/scene_persistence.py`)
   - **Category:** `designer` / `game`
   - **Hooks:** `check_text` (flow sequence formatting) + `check_project` (referenced assets exist)
   - **Target:** Files in `demo_game/assets/data/scenes/*.yaml`
   - **Existing test:** `tests/compliance/document/test_yaml_coordinate_format.py`
-  - **Status:** Planned in TASK-238
+  - **Status:** Completed in TASK-238
 
 ---
 

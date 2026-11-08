@@ -30,8 +30,7 @@ class ComplianceConfig:
         """Build ComplianceConfig from a dictionary (e.g. parsed from pyproject.toml)."""
         raw_paths = data.get("rule_paths", [])
         resolved_rule_paths: list[Path] = [
-            (workspace_root / p).resolve() if not Path(p).is_absolute() else Path(p)
-            for p in raw_paths
+            (workspace_root / p).resolve() if not Path(p).is_absolute() else Path(p) for p in raw_paths
         ]
 
         raw_categories = data.get("categories", [])
