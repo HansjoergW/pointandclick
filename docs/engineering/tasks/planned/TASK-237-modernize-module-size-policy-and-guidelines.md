@@ -2,7 +2,7 @@
 id: TASK-237
 title: modernize-module-size-policy-and-guidelines
 type: task
-status: planned
+status: ready_to_implement
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-237: Modernize module size limit rules (CDE-PYT-018, CDE-TST-011) from rigid 400 LOC ceilings to flexible, tiered thresholds enabled by AST inspector navigation."
 tags: [task, harness_optimization, guidelines, compliance, ast]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, guidelines, compliance, ast]
 # TASK-237: Modernize Module Size Policy and Guidelines
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
@@ -19,12 +19,12 @@ tags: [task, harness_optimization, guidelines, compliance, ast]
   - Test Structure Guideline: [docs/engineering/guidelines/code/test_structure_guideline.md](../../guidelines/code/test_structure_guideline.md)
   - Constitution / Agent Rules: [.agents/AGENTS.md](../../../.agents/AGENTS.md)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `f7907f0a-55e0-43cd-b068-c5094c93b14d`
+  - **Preparation Conversation ID:** `648a7fc4-0e44-421a-8a02-e2a1bc88b605`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
-    - Preparation Logs: None
+    - Preparation Logs: [TASK-237-preparation-logs.zip](./TASK-237-preparation-logs.zip)
     - Implementation Logs: [TASK-237-logs.zip](./TASK-237-logs.zip)
     - Retrospective Logs: None
 
@@ -50,39 +50,79 @@ Modernize the module size limit rules (`CDE-PYT-018` for source files and `CDE-T
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] Tiered size thresholds defined for production source code (`src/`):
-  - Normal/Green Zone: $\le 500$ LOC (standard cohesive module).
-  - Soft Advisory Zone: $500$–$800$ LOC (allowed for cohesive classes/views like `main_window.py` or complex state coordinators).
-  - Hard Ceiling: $> 800$ LOC (strict failure requiring architectural decomposition).
+  - Normal/Green Zone: $\le 500$ LOC (standard cohesive module, silent pass).
+  - Soft Advisory Zone: $500$–$800$ LOC (allowed for cohesive classes/views like `main_window.py` or complex state coordinators; emits `Severity.WARNING` / advisory).
+  - Hard Ceiling: $> 800$ LOC (strict `Severity.ERROR` failure requiring architectural decomposition).
 - [ ] Tiered size thresholds defined for test code (`tests/`):
   - Normal/Green Zone: $\le 500$ LOC.
-  - Soft Advisory Zone: $500$–$800$ LOC.
-  - Hard Ceiling: $> 800$ LOC.
+  - Soft Advisory Zone: $500$–$800$ LOC (emits `Severity.WARNING` / advisory).
+  - Hard Ceiling: $> 800$ LOC (strict `Severity.ERROR` failure).
+- [ ] Configurable thresholds via `pyproject.toml` under `[tool.ase-compliance.rules."CDE-PYT-018"]` and `[tool.ase-compliance.rules."CDE-TST-011"]` (`max_lines = 800`, `advisory_lines = 500`).
+- [ ] Modernized `ase-compliance` built-in rules:
+  - `tools/ase_compliance/builtin_rules/code/module_size.py` implementing tiered check logic (error vs warning violations).
+  - Unit tests updated in `tests/tools/ase_compliance/test_builtin_rules.py`.
 - [ ] Updated engineering guidelines:
   - `docs/engineering/guidelines/code/python_coding_guideline.md` (`CDE-PYT-018`).
   - `docs/engineering/guidelines/code/test_structure_guideline.md` (`CDE-TST-011`).
-- [ ] Updated constitution directives in `.agents/AGENTS.md` to reflect the modernized guidelines.
+  - Regenerated/synchronized `docs/engineering/guidelines/code.md`.
+- [ ] Updated constitution directives in `.agents/AGENTS.md` and agent skills (`create-task`, `implement-task`, `implement-python-logic`, `review-task`).
 - [ ] Updated compliance checks and test assertions:
   - `tests/compliance/code/test_module_size.py`
   - `tests/compliance/code/test_test_module_size.py`
-  - Any pre-flight checks or task creation templates enforcing $\le 400$ LOC.
+  - `docs/engineering/tasks/task_template.md`
+- [ ] Audit & Component Consolidation Report:
+  - Audit existing modules and subpackages that were artificially fragmented under the former 400 LOC ceiling.
+  - Produce a structured candidate list in Section II of modules that are prime candidates for re-merging in follow-up refactoring tasks.
 - [ ] Full QA suite passes (`poetry run python run_qa.py`).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 - **Policy Evolution:**
   - Transition from binary pass/fail at 400 LOC to a tiered model (Normal $\le 500$, Advisory $500$–$800$, Hard Failure $> 800$).
   - Clarify when modules in the 500–800 range are legitimate (single cohesive class, UI window shell, complex reducer) vs when they breach Single Responsibility Principle.
+- **Configuration Design in `pyproject.toml`:**
+  ```toml
+  [tool.ase-compliance.rules."CDE-PYT-018"]
+  enabled = true
+  max_lines = 800
+  advisory_lines = 500
+
+  [tool.ase-compliance.rules."CDE-TST-011"]
+  enabled = true
+  max_lines = 800
+  advisory_lines = 500
+  ```
 - **Target Files & Work Packages:**
-  - **WP1: Guidelines and Constitution Alignment**
-    - Target: `docs/engineering/guidelines/code/python_coding_guideline.md` (`CDE-PYT-018`)
-    - Target: `docs/engineering/guidelines/code/test_structure_guideline.md` (`CDE-TST-011`)
-    - Target: `.agents/AGENTS.md` (Module size directives)
+  - **Module Size Pre-Flight Check:**
+    | Target File | Current Lines | Anticipated Change | Expected Lines | Status / Decomposition Plan |
+    |---|---|---|---|---|
+    | `tools/ase_compliance/builtin_rules/code/module_size.py` | 116 | +35 | ~151 | In green zone (<= 500) |
+    | `tests/tools/ase_compliance/test_builtin_rules.py` | 42 | +30 | ~72 | In green zone (<= 500) |
+    | `tests/compliance/code/test_module_size.py` | 64 | +10 | ~74 | In green zone (<= 500) |
+    | `tests/compliance/code/test_test_module_size.py` | 31 | +10 | ~41 | In green zone (<= 500) |
+    | `pyproject.toml` | 277 | +5 | ~282 | Config file |
+    | `.agents/AGENTS.md` | 273 | +10 | ~283 | Agent constitution |
+    | `docs/engineering/tasks/task_template.md` | 148 | +5 | ~153 | Template |
+    | `.agents/skills/create-task/SKILL.md` | 89 | +5 | ~94 | Skill |
+    | `.agents/skills/implement-task/SKILL.md` | 85 | +5 | ~90 | Skill |
+    | `.agents/skills/implement-python-logic/SKILL.md` | 84 | +5 | ~89 | Skill |
+    | `.agents/skills/review-task/SKILL.md` | 79 | +5 | ~84 | Skill |
+
+  - **WP1: `ase-compliance` Built-in Rules & Config Modernization**
+    - Target: `tools/ase_compliance/builtin_rules/code/module_size.py` (support `advisory_lines` producing `Severity.WARNING` and `max_lines` producing `Severity.ERROR`).
+    - Target: `pyproject.toml` (update rule config with `max_lines = 800`, `advisory_lines = 500`).
+    - Target: `tests/tools/ase_compliance/test_builtin_rules.py` (test tiered thresholds: clean pass <= advisory, warning violation <= max_lines, error violation > max_lines).
+    - Target: `tests/compliance/code/test_module_size.py` and `tests/compliance/code/test_test_module_size.py` (update thresholds and error assertions).
+  - **WP2: Guidelines, Constitution, and Skills Alignment**
+    - Target: `tools/ase_compliance/builtin_rules/code/module_size.py` metadata updating rule descriptions.
+    - Target: Run `poetry run python -m tools.ase_compliance.cli docs --output-dir docs/engineering/guidelines --split-categories` to synchronize `docs/engineering/guidelines/code.md` and `docs/engineering/guidelines/tests.md`.
+    - Target: `.agents/AGENTS.md` (Section 6: Module size directives)
     - Target: `docs/engineering/tasks/task_template.md`
-  - **WP2: Compliance Tests Refactoring**
-    - Target: `tests/compliance/code/test_module_size.py`
-    - Target: `tests/compliance/code/test_test_module_size.py`
-    - Verify: `poetry run pytest tests/compliance/code/test_module_size.py tests/compliance/code/test_test_module_size.py`
-  - **WP3: Full Quality Gate Verification**
-    - Target: Run full `poetry run python run_qa.py`.
+    - Target: Local agent skills (`create-task`, `implement-task`, `implement-python-logic`, `review-task`).
+  - **WP3: Artificial Micro-Fragmentation Audit**
+    - Analyze existing codebase under `src/pacframework/` and `src/pacdesigner/` for micro-modules ($\le 50$ LOC siblings, splintered builders/handlers) introduced primarily to beat the 400 LOC limit.
+    - Document findings and recommendations in Section II for future consolidation tasks.
+  - **WP4: Full Quality Gate Verification**
+    - Run `poetry run python -m tools.ase_compliance.cli check` and full `poetry run python run_qa.py`.
 
 ---
 
