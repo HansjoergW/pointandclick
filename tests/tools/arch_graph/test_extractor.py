@@ -27,4 +27,3 @@ def test_extract_modules_and_edges(tmp_path: Path) -> None:
     assert "pacframework.alpha" in data.modules
     assert "pacframework.beta" in data.modules
     assert ("pacframework.alpha", "pacframework.beta") in data.edges
-

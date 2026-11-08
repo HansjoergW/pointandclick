@@ -195,6 +195,14 @@ The refactoring is divided into four sequential Work Packages:
 - [x] [scripts/generate_dependency_graph.py](file:///c:/ieu/projects/pointAndClick/scripts/generate_dependency_graph.py): Thin root forwarder to `tools.arch_graph.dependency_graph`.
 - [x] [scripts/generate_interactive_graph.py](file:///c:/ieu/projects/pointAndClick/scripts/generate_interactive_graph.py): Thin root forwarder to `tools.arch_graph.interactive_graph`.
 - [x] [.agents/skills/finalize-task/scripts/finalize_task.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/finalize-task/scripts/finalize_task.py): Integrated auto-regeneration and git staging of both dependency graphs during task archiving.
+- [x] [tools/spec_governance/\_\_init\_\_.py](file:///c:/ieu/projects/pointAndClick/tools/spec_governance/__init__.py): Package exports for spec governance.
+- [x] [tools/spec_governance/hasher.py](file:///c:/ieu/projects/pointAndClick/tools/spec_governance/hasher.py): Specification normalized hashing utility.
+- [x] [tools/spec_governance/parser.py](file:///c:/ieu/projects/pointAndClick/tools/spec_governance/parser.py): Specification markdown frontmatter and body collector.
+- [x] [tools/spec_governance/overview.py](file:///c:/ieu/projects/pointAndClick/tools/spec_governance/overview.py): Multi-domain and root README overview generator.
+- [x] [tools/spec_governance/drift.py](file:///c:/ieu/projects/pointAndClick/tools/spec_governance/drift.py): Specification drift auditor comparing spec hashes with pytest markers.
+- [x] [scripts/spec_hash.py](file:///c:/ieu/projects/pointAndClick/scripts/spec_hash.py): Thin root forwarder to `tools.spec_governance.hasher`.
+- [x] [scripts/generate_spec_overview.py](file:///c:/ieu/projects/pointAndClick/scripts/generate_spec_overview.py): Thin root forwarder to `tools.spec_governance.overview`.
+- [x] [scripts/check_spec_drift.py](file:///c:/ieu/projects/pointAndClick/scripts/check_spec_drift.py): Thin root forwarder to `tools.spec_governance.drift`.
 
 ### 2. Test Code Modifications
 - [x] [tests/tools/indexing/test_code_index.py](file:///c:/ieu/projects/pointAndClick/tests/tools/indexing/test_code_index.py): Unit tests for `code_index`.
@@ -203,10 +211,14 @@ The refactoring is divided into four sequential Work Packages:
 - [x] [tests/tools/arch_graph/test_extractor.py](file:///c:/ieu/projects/pointAndClick/tests/tools/arch_graph/test_extractor.py): Unit tests for AST module and edge extraction.
 - [x] [tests/tools/arch_graph/test_dependency_graph.py](file:///c:/ieu/projects/pointAndClick/tests/tools/arch_graph/test_dependency_graph.py): Unit tests for Mermaid dependency graph generation.
 - [x] [tests/tools/arch_graph/test_interactive_graph.py](file:///c:/ieu/projects/pointAndClick/tests/tools/arch_graph/test_interactive_graph.py): Unit tests for interactive HTML dependency graph generator.
+- [x] [tests/tools/spec_governance/test_hasher.py](file:///c:/ieu/projects/pointAndClick/tests/tools/spec_governance/test_hasher.py): Migrated unit tests from `tests/scripts/test_spec_hash.py`.
+- [x] [tests/tools/spec_governance/test_overview.py](file:///c:/ieu/projects/pointAndClick/tests/tools/spec_governance/test_overview.py): Migrated unit tests from `tests/scripts/test_generate_spec_overview.py`.
+- [x] [tests/tools/spec_governance/test_drift.py](file:///c:/ieu/projects/pointAndClick/tests/tools/spec_governance/test_drift.py): Migrated unit tests from `tests/scripts/test_check_spec_drift.py`.
 
 ### 3. Execution Log & Notes
 - **WP1 Completed:** Implemented `tools/indexing/` package consolidating `code_index.py`, `test_index.py`, `module_map.py`, and `ast_common.py`. Added backward-compatible thin wrappers in `scripts/`. Migrated tests to `tests/tools/indexing/` and passed all 14 targeted unit and compliance tests. Static pre-flight passed cleanly.
 - **WP2 Completed:** Modularized architecture graph tools into `tools/arch_graph/` (`extractor.py`, `dependency_graph.py`, `interactive_graph.py`, `html_templates.py`). Decomposed 525 LOC monolithic script into clean modules under 250 LOC. Integrated auto-regeneration of both graphs into `finalize_task.py`. Added unit tests in `tests/tools/arch_graph/` and verified with preflight.
+- **WP3 Completed:** Modularized specification governance into `tools/spec_governance/` (`hasher.py`, `parser.py`, `overview.py`, `drift.py`). Replaced scripts with thin forwarding wrappers. Migrated test suite to `tests/tools/spec_governance/` (12 tests passed). Pre-flight static verification passed cleanly.
 
 ---
 

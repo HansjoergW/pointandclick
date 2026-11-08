@@ -69,4 +69,3 @@ def extract_modules_and_edges(
             resolved_edges.add((src, matched_dst))
 
     return DependencyGraphData(modules=modules, edges=resolved_edges)
-

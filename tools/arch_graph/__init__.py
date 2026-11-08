@@ -12,4 +12,3 @@ __all__ = [
     "generate_mermaid_graph",
     "update_dependency_graph",
 ]
-

@@ -38,4 +38,3 @@ def test_update_dependency_graph(tmp_path: Path) -> None:
 
     # Second call returns False
     assert update_dependency_graph(out_file=out_file, source_roots=(src_dir,)) is False
-

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-08T16:44:41.082558+00:00",
+  "generated_at": "2026-11-08T16:46:59.123489+00:00",
   "test_modules": {
     "tests/__init__.py": {
       "summary": "",
@@ -3552,30 +3552,6 @@
       ],
       "rules": []
     },
-    "tests/scripts/test_check_spec_drift.py": {
-      "summary": "Unit tests for the specification drift audit tool (scripts/check_spec_drift.py).",
-      "category": "scripts",
-      "hash": "sha256:646095ea28b211322c563600ebe3516e57dd1f009669d3159689da3871993534",
-      "test_cases": [
-        "test_audit_spec_drift_detection",
-        "test_audit_spec_drift_no_drift",
-        "test_scan_specification_items"
-      ],
-      "rules": []
-    },
-    "tests/scripts/test_generate_spec_overview.py": {
-      "summary": "Unit tests for specification overview generator (scripts/generate_spec_overview.py).",
-      "category": "scripts",
-      "hash": "sha256:992bf38a4af65b3715a3a070d3fbcbf77eaa4c8784f6d71a84601279ec603afb",
-      "test_cases": [
-        "test_build_mermaid_graph_renders_subgraphs_and_edges",
-        "test_collect_specs_finds_dsn_specifications",
-        "test_generate_domain_readme_for_dsn",
-        "test_generate_root_readme_contains_table_and_diagram",
-        "test_update_all_spec_overviews_is_idempotent"
-      ],
-      "rules": []
-    },
     "tests/scripts/test_loop_detector.py": {
       "summary": "Multi-tier unit tests for loop_detector.py hook and real-world log replay.",
       "category": "scripts",
@@ -3628,18 +3604,6 @@
         "test_exploration_budget_resets_on_edit_tools",
         "test_is_scratch_script_command_detection",
         "test_scratch_script_execution_denied"
-      ],
-      "rules": []
-    },
-    "tests/scripts/test_spec_hash.py": {
-      "summary": "Unit tests for the specification text normalization and hashing utility (scripts/spec_hash.py).",
-      "category": "scripts",
-      "hash": "sha256:c4a682914eb60b02991def5a452185f76cd279fdc155dade332621d640a3a5f9",
-      "test_cases": [
-        "test_compute_spec_hash_different_texts_produce_different_hashes",
-        "test_compute_spec_hash_length_and_determinism",
-        "test_normalize_spec_text_lowercasing_and_whitespace",
-        "test_normalize_spec_text_removes_punctuation"
       ],
       "rules": []
     },
@@ -3998,6 +3962,42 @@
         "test_run_check_success",
         "test_should_run_designer_e2e_explicit_flag",
         "test_should_run_designer_e2e_git_status"
+      ],
+      "rules": []
+    },
+    "tests/tools/spec_governance/test_drift.py": {
+      "summary": "Unit tests for the specification drift audit tool (scripts/check_spec_drift.py).",
+      "category": "tools",
+      "hash": "sha256:646095ea28b211322c563600ebe3516e57dd1f009669d3159689da3871993534",
+      "test_cases": [
+        "test_audit_spec_drift_detection",
+        "test_audit_spec_drift_no_drift",
+        "test_scan_specification_items"
+      ],
+      "rules": []
+    },
+    "tests/tools/spec_governance/test_hasher.py": {
+      "summary": "Unit tests for the specification text normalization and hashing utility (scripts/spec_hash.py).",
+      "category": "tools",
+      "hash": "sha256:c4a682914eb60b02991def5a452185f76cd279fdc155dade332621d640a3a5f9",
+      "test_cases": [
+        "test_compute_spec_hash_different_texts_produce_different_hashes",
+        "test_compute_spec_hash_length_and_determinism",
+        "test_normalize_spec_text_lowercasing_and_whitespace",
+        "test_normalize_spec_text_removes_punctuation"
+      ],
+      "rules": []
+    },
+    "tests/tools/spec_governance/test_overview.py": {
+      "summary": "Unit tests for specification overview generator (scripts/generate_spec_overview.py).",
+      "category": "tools",
+      "hash": "sha256:992bf38a4af65b3715a3a070d3fbcbf77eaa4c8784f6d71a84601279ec603afb",
+      "test_cases": [
+        "test_build_mermaid_graph_renders_subgraphs_and_edges",
+        "test_collect_specs_finds_dsn_specifications",
+        "test_generate_domain_readme_for_dsn",
+        "test_generate_root_readme_contains_table_and_diagram",
+        "test_update_all_spec_overviews_is_idempotent"
       ],
       "rules": []
     },

@@ -39,4 +39,3 @@ def test_generate_interactive_html(tmp_path: Path) -> None:
         )
         is False
     )
-
