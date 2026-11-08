@@ -2,16 +2,16 @@
 id: TASK-224
 title: modularize-developer-and-architecture-scripts-into-tools-packages
 type: task
-status: planned
+status: under_review
 task_type: HARNESS_OPTIMIZATION
-description: "Task TASK-224: Catalog and modularize architectural, documentation, and lifecycle scripts into cohesive tools packages (indexing, arch_graph, task_lifecycle, spec_governance)."
+description: "Task TASK-224: Catalog and modularize architectural, documentation, and governance scripts into cohesive tools packages (indexing, arch_graph, spec_governance)."
 tags: [task, harness_optimization, tooling, refactoring, scripts]
 ---
 
 # TASK-224: Modularize Developer and Architecture Scripts into `tools/` Packages
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** UNDER_REVIEW
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
@@ -19,7 +19,7 @@ tags: [task, harness_optimization, tooling, refactoring, scripts]
   - ADR (Architecture Decision Record): None
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `5cd0ad23-81aa-456c-881d-2935039127df`
+  - **Preparation Conversation ID:** `cc92e7b9-aa37-4a30-a037-3c53a8b9a581`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** [TASK-224-thoughts.md](../../../scratch/TASK-224-thoughts.md)
@@ -46,53 +46,127 @@ tags: [task, harness_optimization, tooling, refactoring, scripts]
 ## I. WHAT (Definition & Scope)
 
 ### 1. Goal
-Over the course of the project, numerous developer automations, architectural visualizers, and governance routines were authored as standalone scripts in `scripts/` and across various `.agents/skills/*/scripts/`.
-While simple asset pipeline helpers (such as sprite crop/conversion tools) appropriately belong in `scripts/`, several complex subsystems exceed or approach the 400 LOC ceiling or duplicate AST/git logic across separate files.
+Over the course of the project, numerous developer automations, architectural visualizers, and governance routines were authored as standalone scripts in `scripts/`.
+While simple asset pipeline helpers (such as sprite crop/conversion tools) appropriately belong in `scripts/`, several complex subsystems exceed or approach the 400 LOC ceiling or duplicate AST/parsing logic across separate files.
 This task catalogs all candidate subsystems for Phase 2 modularization into dedicated `tools/` packages. The exact subset to implement will be decided during task review/elaboration.
 
 ### 2. Functional & Technical Acceptance Criteria
 - [ ] **Subsystem Candidate Catalog:** All candidate clusters are clearly evaluated with LOC metrics, cohesion rationale, and proposed `tools/` package targets.
 - [ ] **Selection & Scope Freeze:** During task refinement, select which candidate packages will be moved and structured under `tools/`.
-- [ ] **Decomposition & Ceiling Compliance:** Any target module exceeding 250–300 LOC (such as `generate_interactive_graph.py` at 468 LOC or `finalize_task.py` at 402 LOC) is decomposed into cohesive submodules strictly $\le 400$ LOC.
-- [ ] **Test Coverage & Location:** All migrated logic is tested under `tests/tools/<subsystem>/`.
-- [ ] **Backward-Compatible Entry Points:** Thin root forwarding scripts remain in `scripts/` (e.g. `scripts/update_code_index.py`) so existing commands in developer workflows and prechecks continue to function seamlessly.
+- [ ] **Tiered Module Sizing Compliance (CDE-PYT-018):**
+  - Standard zone ($\le 500$ LOC): clean cohesive modules.
+  - Soft advisory zone ($500$–$800$ LOC): permissible with clear cohesion.
+  - Hard ceiling ($> 800$ LOC): strict error requiring decomposition.
+  - Submodules with high cyclomatic complexity or mixed concerns (such as `generate_interactive_graph.py` at 468 LOC combining AST traversal, graph layout algorithms, and HTML/CSS/JS frontend generation) are decomposed into cohesive submodules $\le 500$ LOC.
+- [ ] **Co-located Test Migration:** All existing tests for migrated scripts (e.g. `tests/scripts/test_update_module_map.py`, `tests/scripts/test_check_spec_drift.py`, `tests/scripts/test_spec_hash.py`, `tests/scripts/test_generate_spec_overview.py`) are moved and expanded under `tests/tools/<subsystem>/` to mirror package structure and preserve coverage.
+- [ ] **Backward-Compatible Entry Points:** Thin root forwarding scripts remain in `scripts/` (e.g. `scripts/update_code_index.py`, `scripts/generate_interactive_graph.py`, `scripts/generate_dependency_graph.py`) so existing developer workflows, prechecks, and task commands function seamlessly.
+- [ ] **Finalize-Task Integration for Architecture Graphs:** Ensure `finalize_task.py` executes both architecture graph generation scripts (`generate_dependency_graph.py` and `generate_interactive_graph.py`) so architecture graphs are automatically regenerated and updated during task closure alongside task efficiency reports and lessons learned.
 
 ### 3. Architecture & Design Specification (Candidate Clusters)
 
 The following candidates are identified across the workspace:
 
-#### Candidate 1: Architectural Indices & Module Mapping (`tools/indexing/` or `tools/codebase_index/`)
-- **Current Scripts:**
-  - `scripts/update_module_map.py` (251 LOC)
-  - `scripts/update_code_index.py` (227 LOC)
-  - `scripts/update_test_index.py` (266 LOC)
-- **Rationale:** All three scripts perform AST parsing, layer mapping, and JSON formatting with shared filesystem heuristics. Consolidating them into a cohesive package eliminates code duplication and simplifies index maintenance.
-- **Proposed Target:** `tools/indexing/` (`module_map.py`, `code_index.py`, `test_index.py`, `ast_common.py`).
+### 3. Architecture & Design Specification (Target Packages & Work Packages)
 
-#### Candidate 2: Architecture Graph & Visualization (`tools/arch_graph/` or `tools/graph/`)
-- **Current Scripts:**
-  - `scripts/generate_interactive_graph.py` (468 LOC - currently exceeds 400 LOC ceiling!)
-  - `scripts/generate_dependency_graph.py` (95 LOC)
-- **Rationale:** `generate_interactive_graph.py` embeds data extraction, graph layout calculations, and large HTML/CSS/JS strings into a single file. Decomposing it into `tools/arch_graph/` (e.g. `extractor.py`, `layout.py`, `html_renderer.py`) resolves compliance violations and improves maintainability.
+The refactoring is divided into four sequential Work Packages:
 
-#### Candidate 3: Task & Session Lifecycle Engine (`tools/task_lifecycle/`)
-- **Current Scripts:**
-  - `.agents/skills/finalize-task/scripts/finalize_task.py` (402 LOC - at 400 LOC ceiling!)
-  - `.agents/skills/finalize-preparation-task/scripts/finalize_preparation.py` (165 LOC)
-  - `.agents/skills/finalize-retro/scripts/finalize_retro.py` (163 LOC)
-  - `.agents/skills/finalize-spec-session/scripts/finalize_spec_session.py` (203 LOC)
-- **Rationale:** These scripts duplicate git checks, branch verifications, zip archiving of conversation logs, and YAML frontmatter manipulations. Extracting them into `tools/task_lifecycle/` unifies common archive/git utilities.
+#### WP1: Architectural Indexing Engine (`tools/indexing/`)
+- **Package Layout:**
+  - `tools/indexing/__init__.py`: Package export.
+  - `tools/indexing/ast_common.py`: Shared AST parsing, docstring extraction, and directory tree heuristics.
+  - `tools/indexing/code_index.py`: Core logic for updating `docs/product/architecture/code_index.json`.
+  - `tools/indexing/test_index.py`: Core logic for updating `docs/product/architecture/test_index.json`.
+  - `tools/indexing/module_map.py`: Core generator for `docs/product/architecture/module_map.md`.
+- **Root Forwarding Scripts (`scripts/`):**
+  - `scripts/update_module_map.py` -> forwards to `tools.indexing.module_map.main()`.
+  - `scripts/update_code_index.py` -> forwards to `tools.indexing.code_index.main()`.
+  - `scripts/update_test_index.py` -> forwards to `tools.indexing.test_index.main()`.
+- **Test Relocation & New Unit Tests (`tests/tools/indexing/`):**
+  - Move `tests/scripts/test_update_module_map.py` to `tests/tools/indexing/test_module_map.py`.
+  - Add `tests/tools/indexing/test_code_index.py` and `tests/tools/indexing/test_test_index.py`.
 
-#### Candidate 4: Specification Governance & Drift Engine (`tools/spec_governance/`)
-- **Current Scripts:**
-  - `scripts/generate_spec_overview.py` (216 LOC)
-  - `scripts/check_spec_drift.py` (214 LOC)
-  - `scripts/spec_hash.py` (26 LOC)
-- **Rationale:** Combines spec document parsing, feature/requirement hash generation, and drift detection against test decorators into a unified specification governance engine.
+#### WP2: Architecture Graph & Visualization (`tools/arch_graph/`)
+- **Package Layout:**
+  - `tools/arch_graph/__init__.py`: Package export.
+  - `tools/arch_graph/extractor.py`: AST dependency extraction and node/edge dictionary generation for `pacframework` & `pacdesigner`.
+  - `tools/arch_graph/dependency_graph.py`: Generator for Markdown Mermaid diagram (`docs/product/architecture/module_dependencies_graph.md`).
+  - `tools/arch_graph/interactive_graph.py`: Generator for VisJS HTML dependency graph (`docs/product/architecture/dependency_graph.html`).
+  - `tools/arch_graph/html_templates.py`: HTML/CSS/JS template strings and assets.
+- **Root Forwarding Scripts (`scripts/`):**
+  - `scripts/generate_dependency_graph.py` -> forwards to `tools.arch_graph.dependency_graph.main()`.
+  - `scripts/generate_interactive_graph.py` -> forwards to `tools.arch_graph.interactive_graph.main()`.
+- **Task Finalization Integration:**
+  - Update `.agents/skills/finalize-task/scripts/finalize_task.py` to execute both graph generators during task finalization so architecture graphs stay synchronized on every task close.
+- **Test Relocation & New Unit Tests (`tests/tools/arch_graph/`):**
+  - Add `tests/tools/arch_graph/test_extractor.py`, `tests/tools/arch_graph/test_dependency_graph.py`, and `tests/tools/arch_graph/test_interactive_graph.py`.
+
+#### WP3: Specification Governance & Drift Engine (`tools/spec_governance/`)
+- **Package Layout:**
+  - `tools/spec_governance/__init__.py`: Package export.
+  - `tools/spec_governance/hasher.py`: Feature and constraint hashing logic (migrated from `scripts/spec_hash.py`).
+  - `tools/spec_governance/parser.py`: Spec markdown document parsing (`docs/product/specs/`).
+  - `tools/spec_governance/overview.py`: Specification overview table generator (`docs/product/specs/overview.md`).
+  - `tools/spec_governance/drift.py`: Spec drift checker comparing spec hashes with pytest `@pytest.mark.spec` decorators.
+- **Root Forwarding Scripts (`scripts/`):**
+  - `scripts/spec_hash.py` -> forwards to `tools.spec_governance.hasher.main()`.
+  - `scripts/generate_spec_overview.py` -> forwards to `tools.spec_governance.overview.main()`.
+  - `scripts/check_spec_drift.py` -> forwards to `tools.spec_governance.drift.main()`.
+- **Test Relocation & New Unit Tests (`tests/tools/spec_governance/`):**
+  - Move `tests/scripts/test_spec_hash.py` to `tests/tools/spec_governance/test_hasher.py`.
+  - Move `tests/scripts/test_generate_spec_overview.py` to `tests/tools/spec_governance/test_overview.py`.
+  - Move `tests/scripts/test_check_spec_drift.py` to `tests/tools/spec_governance/test_drift.py`.
+
+#### WP4: Tooling Verification & QA Gate Integration
+- Update any direct import or invocation in `run_qa.py` (if applicable) and verify all root forwarding scripts function without breaking CLI commands.
+- Run full `poetry run python run_qa.py` quality gate ensuring 0 warnings, standard-compliant formatting/linting, and $\ge 90\%$ test coverage across all new `tools/` modules.
+
+---
+
+### 4. Module Size Pre-Flight Check (CDE-PYT-018 / CDE-TST-011)
+
+| File Path | Current LOC | Estimated LOC | Architectural Zone / Rationale |
+| :--- | :--- | :--- | :--- |
+| **WP1: Indexing** | | | |
+| `tools/indexing/__init__.py` | NEW | ~15 | Standard ($\le 500$) |
+| `tools/indexing/ast_common.py` | NEW | ~120 | Standard ($\le 500$) |
+| `tools/indexing/code_index.py` | NEW | ~220 | Standard ($\le 500$) |
+| `tools/indexing/test_index.py` | NEW | ~260 | Standard ($\le 500$) |
+| `tools/indexing/module_map.py` | NEW | ~240 | Standard ($\le 500$) |
+| `scripts/update_module_map.py` | 308 | ~25 | Standard (Thin forwarder) |
+| `scripts/update_code_index.py` | 289 | ~25 | Standard (Thin forwarder) |
+| `scripts/update_test_index.py` | 337 | ~25 | Standard (Thin forwarder) |
+| `tests/tools/indexing/test_module_map.py` | 96 (moved) | ~110 | Standard ($\le 500$) |
+| `tests/tools/indexing/test_code_index.py` | NEW | ~80 | Standard ($\le 500$) |
+| `tests/tools/indexing/test_test_index.py` | NEW | ~80 | Standard ($\le 500$) |
+| **WP2: Arch Graph** | | | |
+| `tools/arch_graph/__init__.py` | NEW | ~15 | Standard ($\le 500$) |
+| `tools/arch_graph/extractor.py` | NEW | ~160 | Standard ($\le 500$) |
+| `tools/arch_graph/dependency_graph.py` | NEW | ~100 | Standard ($\le 500$) |
+| `tools/arch_graph/interactive_graph.py` | NEW | ~220 | Standard ($\le 500$) |
+| `tools/arch_graph/html_templates.py` | NEW | ~180 | Standard ($\le 500$) |
+| `scripts/generate_interactive_graph.py` | 525 | ~25 | Standard (Thin forwarder) |
+| `scripts/generate_dependency_graph.py` | 120 | ~25 | Standard (Thin forwarder) |
+| `.agents/skills/finalize-task/scripts/finalize_task.py` | 472 | ~490 | Soft Advisory ($500\text{--}800$) |
+| `tests/tools/arch_graph/test_extractor.py` | NEW | ~70 | Standard ($\le 500$) |
+| `tests/tools/arch_graph/test_dependency_graph.py` | NEW | ~60 | Standard ($\le 500$) |
+| `tests/tools/arch_graph/test_interactive_graph.py` | NEW | ~70 | Standard ($\le 500$) |
+| **WP3: Spec Governance** | | | |
+| `tools/spec_governance/__init__.py` | NEW | ~15 | Standard ($\le 500$) |
+| `tools/spec_governance/hasher.py` | NEW | ~35 | Standard ($\le 500$) |
+| `tools/spec_governance/parser.py` | NEW | ~120 | Standard ($\le 500$) |
+| `tools/spec_governance/overview.py` | NEW | ~160 | Standard ($\le 500$) |
+| `tools/spec_governance/drift.py` | NEW | ~210 | Standard ($\le 500$) |
+| `scripts/spec_hash.py` | 37 | ~20 | Standard (Thin forwarder) |
+| `scripts/generate_spec_overview.py` | 264 | ~25 | Standard (Thin forwarder) |
+| `scripts/check_spec_drift.py` | 256 | ~25 | Standard (Thin forwarder) |
+| `tests/tools/spec_governance/test_hasher.py` | 39 (moved) | ~45 | Standard ($\le 500$) |
+| `tests/tools/spec_governance/test_overview.py` | 102 (moved) | ~110 | Standard ($\le 500$) |
+| `tests/tools/spec_governance/test_drift.py` | 116 (moved) | ~125 | Standard ($\le 500$) |
 
 ---
 
 ### Non-Candidate Scripts (Preserved in `scripts/` or local skills)
+- Skill lifecycle scripts (`.agents/skills/*/scripts/` such as `finalize_task.py`, `finalize_preparation.py`, `finalize_retro.py`, `finalize_spec_session.py`) — retained in their respective skill bundles to maintain skill self-containment and portability.
 - `scripts/compile_story.py` (63 LOC)
 - `scripts/build_player_spritesheet.py` (62 LOC)
 - `scripts/apply_spritesheet_transparency.py` (38 LOC)
