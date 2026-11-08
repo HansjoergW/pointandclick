@@ -98,6 +98,85 @@ def create_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _handle_list_rules(*, registry: RuleRegistry, category: str | None, workspace_root: Path) -> int:
+    """Print registered rules with their built-in or custom file origin."""
+    category_filter = [category] if category else None
+    active_rules = registry.filter_rules(categories=category_filter)
+    print(f"Registered Compliance Rules ({len(active_rules)} found):")
+    for r in sorted(active_rules, key=lambda r: r.metadata.id):
+        info = registry.rule_info.get(r.metadata.id)
+        if info and info.is_builtin:
+            origin_str = "[built-in]"
+        elif info and info.source_file:
+            try:
+                rel_source = info.source_file.relative_to(workspace_root)
+            except ValueError:
+                rel_source = info.source_file
+            origin_str = f"[{rel_source}]"
+        else:
+            origin_str = "[custom]"
+
+        print(f"  - [{r.metadata.id}] ({r.metadata.category}) {r.metadata.title} {origin_str}")
+    return 0
+
+
+def _handle_docs(*, registry: RuleRegistry, category: str | None) -> int:
+    """Render and print markdown documentation for rules."""
+    category_filter = [category] if category else None
+    active_rules = registry.filter_rules(categories=category_filter)
+    doc_md = DiagnosticReporter.render_markdown_documentation(rules=active_rules)
+    print(doc_md)
+    return 0
+
+
+def _handle_check(
+    *,
+    args: argparse.Namespace,
+    workspace_root: Path,
+    registry: RuleRegistry,
+    config: ComplianceConfig,
+) -> int:
+    """Run check command against target files and format results."""
+    categories = args.categories.split(",") if args.categories else None
+    rule_ids: list[str] | None = None
+    if args.rule:
+        rule_ids = [args.rule.strip()]
+    elif args.rules:
+        rule_ids = [r.strip() for r in args.rules.split(",")]
+
+    active_rules = registry.filter_rules(categories=categories, rule_ids=rule_ids)
+    targets = [t.resolve() for t in args.targets] if args.targets else [workspace_root]
+    is_single_file = len(targets) == 1 and targets[0].is_file()
+
+    start_time = time.perf_counter()
+    engine = ComplianceEngine(
+        workspace_root=workspace_root,
+        registry=registry,
+        config=config,
+    )
+    violations = engine.run_checks(
+        targets=targets,
+        rules=active_rules,
+        is_single_file_target=is_single_file,
+    )
+    elapsed = time.perf_counter() - start_time
+
+    output_format = args.format or config.format
+    if output_format == "json":
+        print(DiagnosticReporter.format_json(violations=violations))
+    else:
+        if violations:
+            print(DiagnosticReporter.format_text(violations=violations))
+            error_count = sum(1 for v in violations if v.severity == Severity.ERROR)
+            warning_count = sum(1 for v in violations if v.severity == Severity.WARNING)
+            msg = f"\n[FAIL] {len(violations)} violations ({error_count} errors, {warning_count} warnings)"
+            print(f"{msg} in {elapsed:.3f}s.")
+        else:
+            print(f"[PASS] 0 violations found ({len(active_rules)} rules) in {elapsed:.3f}s.")
+
+    return 1 if any(v.severity == Severity.ERROR for v in violations) else 0
+
+
 def run_cli(*, args: Sequence[str] | None = None) -> int:
     """Execute the CLI application, returning status exit code."""
     parser = create_parser()
@@ -115,60 +194,25 @@ def run_cli(*, args: Sequence[str] | None = None) -> int:
     registry.discover_all(builtin_dir=builtin_dir)
 
     if parsed_args.command == "list-rules":
-        category_filter = [parsed_args.category] if getattr(parsed_args, "category", None) else None
-        active_rules = registry.filter_rules(categories=category_filter)
-        print(f"Registered Compliance Rules ({len(active_rules)} found):")
-        for r in sorted(active_rules, key=lambda r: r.metadata.id):
-            print(f"  - [{r.metadata.id}] ({r.metadata.category}) {r.metadata.title}")
-        return 0
+        return _handle_list_rules(
+            registry=registry,
+            category=getattr(parsed_args, "category", None),
+            workspace_root=workspace_root,
+        )
 
     if parsed_args.command == "docs":
-        category_filter = [parsed_args.category] if getattr(parsed_args, "category", None) else None
-        active_rules = registry.filter_rules(categories=category_filter)
-        doc_md = DiagnosticReporter.render_markdown_documentation(rules=active_rules)
-        print(doc_md)
-        return 0
+        return _handle_docs(
+            registry=registry,
+            category=getattr(parsed_args, "category", None),
+        )
 
     if parsed_args.command == "check":
-        categories = parsed_args.categories.split(",") if parsed_args.categories else None
-        rule_ids: list[str] | None = None
-        if parsed_args.rule:
-            rule_ids = [parsed_args.rule.strip()]
-        elif parsed_args.rules:
-            rule_ids = [r.strip() for r in parsed_args.rules.split(",")]
-
-        active_rules = registry.filter_rules(categories=categories, rule_ids=rule_ids)
-        targets = [t.resolve() for t in parsed_args.targets] if parsed_args.targets else [workspace_root]
-        is_single_file = len(targets) == 1 and targets[0].is_file()
-
-        start_time = time.perf_counter()
-        engine = ComplianceEngine(
+        return _handle_check(
+            args=parsed_args,
             workspace_root=workspace_root,
             registry=registry,
             config=config,
         )
-        violations = engine.run_checks(
-            targets=targets,
-            rules=active_rules,
-            is_single_file_target=is_single_file,
-        )
-        elapsed = time.perf_counter() - start_time
-
-        output_format = parsed_args.format or config.format
-        if output_format == "json":
-            print(DiagnosticReporter.format_json(violations=violations))
-        else:
-            if violations:
-                print(DiagnosticReporter.format_text(violations=violations))
-                error_count = sum(1 for v in violations if v.severity == Severity.ERROR)
-                warning_count = sum(1 for v in violations if v.severity == Severity.WARNING)
-                msg = f"\n[FAIL] {len(violations)} violations ({error_count} errors, {warning_count} warnings)"
-                print(f"{msg} in {elapsed:.3f}s.")
-            else:
-                print(f"[PASS] 0 violations found ({len(active_rules)} rules) in {elapsed:.3f}s.")
-
-        has_blocking_errors = any(v.severity == Severity.ERROR for v in violations)
-        return 1 if has_blocking_errors else 0
 
     return 0
 

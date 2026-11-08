@@ -2,6 +2,7 @@
 
 import importlib.util
 import inspect
+from dataclasses import dataclass
 from pathlib import Path
 
 from tools.ase_compliance.core.config import ComplianceConfig
@@ -15,6 +16,16 @@ from tools.ase_compliance.core.rule import (
 CORE_BASE_CLASSES = {BaseRule, TextFileRule, ASTFileRule, ProjectRule}
 
 
+@dataclass(frozen=True)
+class RegisteredRuleInfo:
+    """Metadata describing a registered rule, including its origin path."""
+
+    rule_id: str
+    rule_instance: BaseRule
+    is_builtin: bool
+    source_file: Path | None = None
+
+
 class RuleRegistry:
     """Registry maintaining active rules, categories, and dynamic loaders."""
 
@@ -23,13 +34,25 @@ class RuleRegistry:
         self.config: ComplianceConfig = config or ComplianceConfig()
         self._rules: dict[str, BaseRule] = {}
         self._rule_classes: dict[str, type[BaseRule]] = {}
+        self._rule_info: dict[str, RegisteredRuleInfo] = {}
 
     @property
     def rules(self) -> dict[str, BaseRule]:
         """All registered and instantiated active rules."""
         return self._rules
 
-    def register_rule_class(self, *, rule_cls: type[BaseRule]) -> None:
+    @property
+    def rule_info(self) -> dict[str, RegisteredRuleInfo]:
+        """Mapping from rule ID to detailed registration info."""
+        return self._rule_info
+
+    def register_rule_class(
+        self,
+        *,
+        rule_cls: type[BaseRule],
+        is_builtin: bool = False,
+        source_file: Path | None = None,
+    ) -> None:
         """Register a concrete rule class and instantiate it with its configuration."""
         if not hasattr(rule_cls, "metadata") or not rule_cls.metadata.id:
             return
@@ -38,14 +61,19 @@ class RuleRegistry:
         self._rule_classes[rule_id] = rule_cls
 
         rule_cfg = self.config.rules.get(rule_id, {})
-        # If explicitly disabled in config, skip instantiating
         if rule_cfg.get("enabled") is False:
             return
 
         rule_instance = rule_cls(config=rule_cfg)
         self._rules[rule_id] = rule_instance
+        self._rule_info[rule_id] = RegisteredRuleInfo(
+            rule_id=rule_id,
+            rule_instance=rule_instance,
+            is_builtin=is_builtin,
+            source_file=source_file,
+        )
 
-    def load_from_directory(self, *, directory: Path) -> int:
+    def load_from_directory(self, *, directory: Path, is_builtin: bool = False) -> int:
         """Dynamically load and register rule classes from a directory tree.
 
         Returns:
@@ -70,7 +98,11 @@ class RuleRegistry:
 
                 for _, obj in inspect.getmembers(module, inspect.isclass):
                     if issubclass(obj, BaseRule) and obj not in CORE_BASE_CLASSES and hasattr(obj, "metadata"):
-                        self.register_rule_class(rule_cls=obj)
+                        self.register_rule_class(
+                            rule_cls=obj,
+                            is_builtin=is_builtin,
+                            source_file=py_file.resolve(),
+                        )
                         registered_count += 1
             except Exception:
                 continue
@@ -80,10 +112,10 @@ class RuleRegistry:
     def discover_all(self, *, builtin_dir: Path | None = None) -> None:
         """Discover built-in rules and project-specific rules from config."""
         if builtin_dir and builtin_dir.exists():
-            self.load_from_directory(directory=builtin_dir)
+            self.load_from_directory(directory=builtin_dir, is_builtin=True)
 
         for path in self.config.rule_paths:
-            self.load_from_directory(directory=path)
+            self.load_from_directory(directory=path, is_builtin=False)
 
     def filter_rules(
         self,
