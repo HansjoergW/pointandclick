@@ -13,25 +13,29 @@ from tools.ase_compliance.core.rule import (
 
 
 class SourceModuleSizeRule(TextFileRule):
-    """Rule enforcing source module line ceiling (CDE-PYT-018)."""
+    """Rule enforcing source module line ceiling and tiered sizing (CDE-PYT-018)."""
 
     metadata = RuleMetadata(
         id="CDE-PYT-018",
         title="Source Module Size Limits and Proactive Decomposition",
-        description="Source modules under src/ must strictly remain <= 400 lines.",
+        description="Source modules under src/ should remain <= 500 lines, with a hard ceiling at 800 lines.",
         category="code",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
                 id="CDE-PYT-018-C-01",
-                description="Source modules <= 400 lines of code.",
+                description="Source modules <= 500 lines (advisory) and <= 800 lines (hard ceiling).",
                 check_type="Static",
                 reference="SourceModuleSizeRule",
             )
         ],
-        rationale="Monolithic files increase cognitive load, create merge conflicts, and exceed agent token windows.",
-        bad_example="# Monolithic file with > 400 lines",
-        good_example="# Decomposed into submodules, handlers, or coordinators",
+        rationale=(
+            "Monolithic files increase cognitive load, create merge conflicts, and degrade maintainability. "
+            "Modules up to 500 LOC are normal; 500-800 LOC are soft advisory for cohesive units; "
+            "> 800 LOC require architectural decomposition."
+        ),
+        bad_example="# Monolithic file with > 800 lines",
+        good_example="# Decomposed into submodules, handlers, or coordinators (< 500 lines)",
     )
 
     def applies_to(self, *, file_path: Path) -> bool:
@@ -42,9 +46,11 @@ class SourceModuleSizeRule(TextFileRule):
         return file_path.suffix == ".py" and ("/src/" in path_str or path_str.startswith("src/"))
 
     def check_text(self, *, context: FileContext) -> list[Violation]:
-        """Check line count against max_lines threshold."""
-        max_lines = self.config.get("max_lines", 400)
+        """Check line count against tiered advisory_lines and max_lines thresholds."""
+        max_lines = self.config.get("max_lines", 800)
+        advisory_lines = self.config.get("advisory_lines", 500)
         line_count = len(context.lines)
+
         if line_count > max_lines:
             return [
                 Violation(
@@ -52,36 +58,58 @@ class SourceModuleSizeRule(TextFileRule):
                     file_path=context.file_path,
                     line=max_lines + 1,
                     column=1,
-                    message=f"File length ({line_count} lines) exceeds ceiling of {max_lines} lines.",
-                    severity=self.metadata.default_severity,
+                    message=f"File length ({line_count} lines) exceeds hard ceiling of {max_lines} lines.",
+                    severity=Severity.ERROR,
                     suggestion="Decompose into submodules, handlers, builders, or helper packages.",
+                )
+            ]
+        if line_count > advisory_lines:
+            return [
+                Violation(
+                    rule_id=self.metadata.id,
+                    file_path=context.file_path,
+                    line=advisory_lines + 1,
+                    column=1,
+                    message=(
+                        f"File length ({line_count} lines) exceeds advisory threshold of {advisory_lines} lines "
+                        f"(hard ceiling is {max_lines} lines)."
+                    ),
+                    severity=Severity.WARNING,
+                    suggestion=(
+                        "Verify module cohesion. If the module combines multiple concerns, "
+                        "proactively decompose into submodules or coordinators."
+                    ),
                 )
             ]
         return []
 
 
 class TestSuiteModuleSizeRule(TextFileRule):
-    """Rule enforcing test module line ceiling (CDE-TST-011)."""
+    """Rule enforcing test module line ceiling and tiered sizing (CDE-TST-011)."""
 
     __test__ = False  # Prevent pytest from attempting to collect this rule class as a test suite
 
     metadata = RuleMetadata(
         id="CDE-TST-011",
         title="Test File Maximum Length Limit",
-        description="Test modules under tests/ must strictly remain <= 400 lines.",
+        description="Test modules under tests/ should remain <= 500 lines, with a hard ceiling at 800 lines.",
         category="tests",
         default_severity=Severity.ERROR,
         checks=[
             CheckItem(
                 id="CDE-TST-011-C-01",
-                description="Test modules <= 400 lines of code.",
+                description="Test modules <= 500 lines (advisory) and <= 800 lines (hard ceiling).",
                 check_type="Static",
                 reference="TestSuiteModuleSizeRule",
             )
         ],
-        rationale="Large test files make diagnosing assertion failures harder and exceed token limits.",
-        bad_example="# Monolithic test file with > 400 lines",
-        good_example="# Decomposed into separate test scenarios or helper fixtures",
+        rationale=(
+            "Large test files make diagnosing assertion failures harder and degrade test suite clarity. "
+            "Tests up to 500 LOC are normal; 500-800 LOC are soft advisory for cohesive scenario suites; "
+            "> 800 LOC require decomposition."
+        ),
+        bad_example="# Monolithic test file with > 800 lines",
+        good_example="# Decomposed into separate test scenarios or helper fixtures (< 500 lines)",
     )
 
     def applies_to(self, *, file_path: Path) -> bool:
@@ -98,9 +126,11 @@ class TestSuiteModuleSizeRule(TextFileRule):
         return file_path.suffix == ".py" and is_test_dir
 
     def check_text(self, *, context: FileContext) -> list[Violation]:
-        """Check test file line count against max_lines threshold."""
-        max_lines = self.config.get("max_lines", 400)
+        """Check test file line count against tiered advisory_lines and max_lines thresholds."""
+        max_lines = self.config.get("max_lines", 800)
+        advisory_lines = self.config.get("advisory_lines", 500)
         line_count = len(context.lines)
+
         if line_count > max_lines:
             return [
                 Violation(
@@ -108,8 +138,23 @@ class TestSuiteModuleSizeRule(TextFileRule):
                     file_path=context.file_path,
                     line=max_lines + 1,
                     column=1,
-                    message=f"Test file length ({line_count} lines) exceeds ceiling of {max_lines} lines.",
-                    severity=self.metadata.default_severity,
+                    message=f"Test file length ({line_count} lines) exceeds hard ceiling of {max_lines} lines.",
+                    severity=Severity.ERROR,
+                    suggestion="Decompose into dedicated scenario test files or extract reusable fixtures.",
+                )
+            ]
+        if line_count > advisory_lines:
+            return [
+                Violation(
+                    rule_id=self.metadata.id,
+                    file_path=context.file_path,
+                    line=advisory_lines + 1,
+                    column=1,
+                    message=(
+                        f"Test file length ({line_count} lines) exceeds advisory threshold of {advisory_lines} lines "
+                        f"(hard ceiling is {max_lines} lines)."
+                    ),
+                    severity=Severity.WARNING,
                     suggestion="Decompose into dedicated scenario test files or extract reusable fixtures.",
                 )
             ]

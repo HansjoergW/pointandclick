@@ -2,7 +2,7 @@
 id: TASK-237
 title: modernize-module-size-policy-and-guidelines
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-237: Modernize module size limit rules (CDE-PYT-018, CDE-TST-011) from rigid 400 LOC ceilings to flexible, tiered thresholds enabled by AST inspector navigation."
 tags: [task, harness_optimization, guidelines, compliance, ast]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, guidelines, compliance, ast]
 # TASK-237: Modernize Module Size Policy and Guidelines
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:**
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
@@ -129,7 +129,33 @@ Modernize the module size limit rules (`CDE-PYT-018` for source files and `CDE-T
 ## II. HOW (Real-Time Implementation Log)
 
 ### Work Packages Execution
-*(To be filled during task implementation)*
+
+#### WP1: `ase-compliance` Built-in Rules & Config Modernization
+- **Modernized Rule Implementations (`tools/ase_compliance/builtin_rules/code/module_size.py`):**
+  - Updated `SourceModuleSizeRule` (`CDE-PYT-018`) and `TestSuiteModuleSizeRule` (`CDE-TST-011`) to support configurable tiered sizing.
+  - Implemented `advisory_lines` threshold (default 500 lines) emitting `Severity.WARNING`.
+  - Implemented `max_lines` threshold (default 800 lines) emitting `Severity.ERROR`.
+  - Added suggestion messages to guide developers on whether decomposition is advisory or mandatory.
+- **Configured `pyproject.toml`:**
+  - Configured `[tool.ase-compliance.rules."CDE-PYT-018"]` with `max_lines = 800` and `advisory_lines = 500`.
+  - Configured `[tool.ase-compliance.rules."CDE-TST-011"]` with `max_lines = 800` and `advisory_lines = 500`.
+- **Refactored Tests:**
+  - Updated `tests/tools/ase_compliance/test_builtin_rules.py` to test green zone (pass), advisory zone (warning), and hard ceiling (error) for both rules.
+  - Updated `tests/compliance/code/test_module_size.py` and `tests/compliance/code/test_test_module_size.py` to assert the 800-line hard ceiling.
+- **Verification:**
+  - `poetry run pytest tests/compliance/code/test_module_size.py tests/compliance/code/test_test_module_size.py tests/tools/ase_compliance/test_builtin_rules.py` passed (5/5 tests).
+  - `poetry run python -m tools.ase_compliance.cli check --rule CDE-PYT-018 src` passed cleanly.
+  - `poetry run python -m tools.ase_compliance.cli check --rule CDE-TST-011 tests` passed cleanly.
+  - `poetry run python run_qa.py --preflight` passed cleanly (32.5s).
+
+#### WP2: Guidelines, Constitution, and Skills Alignment
+*(In progress)*
+
+#### WP3: Artificial Micro-Fragmentation Audit
+*(Pending)*
+
+#### WP4: Full Quality Gate Verification
+*(Pending)*
 
 ---
 

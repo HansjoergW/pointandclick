@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-08T08:11:34.624724+00:00",
+  "generated_at": "2026-11-08T09:09:00.713496+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -227,7 +227,7 @@
     "tests/compliance/code/test_module_size.py": {
       "summary": "Compliance tests for Module Size Limits (CDE-PYT-018).",
       "category": "compliance",
-      "hash": "sha256:b554be4baaf33543b1d1c00d639a4b283fcf0650484bcb389ba0b87ba2322277",
+      "hash": "sha256:c6afa504719f8e328d6e2e7ece1932be7300c4cae6751bbfc3daa57a7d23afca",
       "compliance_rules": [
         "CDE-PYT-018-C-01"
       ],
@@ -398,7 +398,7 @@
     "tests/compliance/code/test_test_module_size.py": {
       "summary": "Compliance tests for Test Module Size Limits (CDE-TST-011).",
       "category": "compliance",
-      "hash": "sha256:bd01cc9035da8370b4f42626f0b7bd70df3dd97ff18996d3df5fc819b9c6c897",
+      "hash": "sha256:b28a0b908f64fbc409d62dbd2572e7ab674e87e02a465cfaf7d14ff4151e9885",
       "compliance_rules": [
         "CDE-TST-011-C-01"
       ],
@@ -3655,7 +3655,7 @@
     "tests/tools/ase_compliance/test_builtin_rules.py": {
       "summary": "Unit tests for built-in rules (CDE-PYT-018 and CDE-TST-011).",
       "category": "tools",
-      "hash": "sha256:32e11a14f6f887fa1290c694994f05fa12d96a8558cd7680a1d3c785e8686804",
+      "hash": "sha256:d7094833e455a9aef3633d58a00e2b6cd8dbc3b6a96da4633aea7a0f1ca80336",
       "compliance_rules": [],
       "test_cases": [
         "test_source_module_size_rule",
