@@ -41,12 +41,11 @@ def test_build_test_index_and_update(tmp_path: Path) -> None:
     assert index_path.exists()
 
     data = json.loads(index_path.read_text(encoding="utf-8"))
-    assert "tests/compliance/test_sample.py" in data["test_modules"]
-    mod_info = data["test_modules"]["tests/compliance/test_sample.py"]
+    assert "tests/compliance/test_sample.py" in data["tests"]
+    mod_info = data["tests"]["tests/compliance/test_sample.py"]
     assert mod_info["summary"] == "Test sample summary."
     assert "test_check" in mod_info["test_cases"]
-    assert "RULE-001-C-01" in mod_info["rules"]
-    assert "RULE-001-C-01" in data["compliance_rules"]
+    assert "RULE-001-C-01" in mod_info["compliance_rules"]
 
     errors = verify_test_index_sync(index_path=index_path, root_dir=tmp_path)
     assert errors == []

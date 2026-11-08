@@ -21,4 +21,3 @@ def compute_spec_hash(*, text: str) -> str:
     """Compute the deterministic 5-character SHA-256 hash of a normalized specification text."""
     normalized = normalize_spec_text(text=text)
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:5]
-

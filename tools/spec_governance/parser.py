@@ -93,4 +93,3 @@ def collect_specs(*, specs_dir: Path = SPECS_ROOT) -> list[SpecItem]:
         )
 
     return specs
-

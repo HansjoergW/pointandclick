@@ -18,7 +18,6 @@ from tools.indexing.module_map import (
     generate_module_map,
     generate_module_map_content,
     main,
-    render_module_map_markdown,
     scan_subsystems,
     update_module_map,
     update_module_map_file,

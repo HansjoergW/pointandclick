@@ -16,4 +16,3 @@ __all__ = [
     "scan_specification_items",
     "scan_test_markers",
 ]
-

@@ -17,8 +17,6 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from tools.indexing.ast_common import get_first_docstring_line
-
 DEFAULT_TEST_INDEX_PATH = Path("docs/product/architecture/test_index.json")
 TESTS_DIR = Path("tests")
 
@@ -33,7 +31,14 @@ def compute_normalized_sha256(*, file_path: Path) -> str:
 
 def extract_module_summary(*, tree: ast.Module) -> str:
     """Extract the first non-empty line of the module docstring."""
-    return get_first_docstring_line(ast.get_docstring(tree))
+    docstring = ast.get_docstring(tree)
+    if not docstring:
+        return ""
+    for line in docstring.splitlines():
+        stripped = line.strip()
+        if stripped:
+            return stripped
+    return ""
 
 
 def determine_test_category(*, relative_path: Path) -> str:
@@ -115,7 +120,6 @@ def build_test_index(*, root_dir: Path | None = None) -> dict[str, Any]:
     target_tests_dir = root / TESTS_DIR
 
     tests_dict: dict[str, Any] = {}
-    rule_mapping: dict[str, list[str]] = {}
 
     if target_tests_dir.is_dir():
         py_files = sorted(
@@ -132,11 +136,11 @@ def build_test_index(*, root_dir: Path | None = None) -> dict[str, Any]:
             try:
                 tree = ast.parse(raw_content, filename=str(py_file))
                 summary = extract_module_summary(tree=tree)
-                test_cases, rules = extract_test_cases_and_rules(tree=tree)
+                test_cases, compliance_rules = extract_test_cases_and_rules(tree=tree)
             except SyntaxError:
                 summary = ""
                 test_cases = []
-                rules = []
+                compliance_rules = []
 
             category = determine_test_category(relative_path=rel_to_tests)
 
@@ -144,22 +148,15 @@ def build_test_index(*, root_dir: Path | None = None) -> dict[str, Any]:
                 "summary": summary,
                 "category": category,
                 "hash": file_hash,
+                "compliance_rules": compliance_rules,
                 "test_cases": test_cases,
-                "rules": rules,
             }
-
-            for r in rules:
-                rule_mapping.setdefault(r, []).append(rel_to_root)
-
-    for r_id in rule_mapping:
-        rule_mapping[r_id] = sorted(set(rule_mapping[r_id]))
 
     iso_timestamp = datetime.datetime.now(datetime.UTC).isoformat()
     return {
         "version": "1.0",
         "generated_at": iso_timestamp,
-        "test_modules": tests_dict,
-        "compliance_rules": dict(sorted(rule_mapping.items())),
+        "tests": tests_dict,
     }
 
 
@@ -178,9 +175,7 @@ def update_test_index_file(
         try:
             existing_content = target_path.read_text(encoding="utf-8")
             existing_data = json.loads(existing_content)
-            modules_match = existing_data.get("test_modules") == new_index["test_modules"]
-            rules_match = existing_data.get("compliance_rules") == new_index["compliance_rules"]
-            if modules_match and rules_match:
+            if existing_data.get("tests") == new_index["tests"]:
                 return False
         except (json.JSONDecodeError, OSError):
             pass
@@ -199,7 +194,7 @@ def verify_test_index_sync(
     index_path: Path | None = None,
     root_dir: Path | None = None,
 ) -> list[str]:
-    """Verify synchronization between disk test modules and test_index.json."""
+    """Verify synchronization between disk test files and test_index.json."""
     root = (root_dir or Path()).resolve()
     target_path = root / (index_path or DEFAULT_TEST_INDEX_PATH)
 
@@ -211,15 +206,15 @@ def verify_test_index_sync(
     except json.JSONDecodeError as exc:
         return [f"Failed to parse test codebase index JSON: {exc}"]
 
-    indexed_tests: dict[str, Any] = index_data.get("test_modules", {})
+    indexed_tests: dict[str, Any] = index_data.get("tests", {})
     current_index = build_test_index(root_dir=root)
-    current_tests: dict[str, Any] = current_index["test_modules"]
+    current_tests: dict[str, Any] = current_index["tests"]
 
     errors: list[str] = []
 
     for test_path, cur_info in current_tests.items():
         if test_path not in indexed_tests:
-            errors.append(f"Test module '{test_path}' exists on disk but is missing from test_index.json.")
+            errors.append(f"Test file '{test_path}' exists on disk but is missing from test index.")
         else:
             idx_info = indexed_tests[test_path]
             if idx_info.get("hash") != cur_info["hash"]:
@@ -229,7 +224,7 @@ def verify_test_index_sync(
 
     for test_path in indexed_tests:
         if test_path not in current_tests:
-            errors.append(f"test_index.json contains orphaned test module '{test_path}' which does not exist on disk.")
+            errors.append(f"Test index contains orphaned file '{test_path}' which does not exist on disk.")
 
     return errors
 
@@ -240,8 +235,8 @@ update_test_index = update_test_index_file
 
 
 def main() -> None:
-    """CLI entry point for update_test_index."""
-    parser = argparse.ArgumentParser(description="Generate and verify test codebase index.")
+    """CLI entry point for update_test_index.py."""
+    parser = argparse.ArgumentParser(description="Generate and verify pacframework test codebase index.")
     parser.add_argument(
         "--check",
         action="store_true",

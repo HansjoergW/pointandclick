@@ -11,7 +11,24 @@ from tools.spec_governance.parser import (
     SPECS_ROOT,
     SpecItem,
     collect_specs,
+    parse_frontmatter,
 )
+
+__all__ = [
+    "ALLOWED_DOMAINS",
+    "DOMAIN_TITLES",
+    "REPO_ROOT",
+    "SPECS_ROOT",
+    "SpecItem",
+    "build_mermaid_graph",
+    "collect_specs",
+    "generate_all_overviews",
+    "generate_domain_readme",
+    "generate_root_readme",
+    "main",
+    "parse_frontmatter",
+    "update_all_spec_overviews",
+]
 
 
 def build_mermaid_graph(*, specs: list[SpecItem]) -> str:
