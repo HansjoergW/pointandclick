@@ -1,0 +1,81 @@
+"""Inspection contexts for file-level, AST-level, and project-level checks."""
+
+import ast
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class FileContext:
+    """Context holding raw text content and metadata for a single file."""
+
+    file_path: Path
+    content: str
+    lines: list[str]
+
+    @classmethod
+    def from_file(cls, *, path: Path) -> "FileContext":
+        """Construct FileContext by reading file text with utf-8 fallback."""
+        try:
+            content = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            content = path.read_text(encoding="latin-1")
+        lines = content.splitlines()
+        return cls(file_path=path, content=content, lines=lines)
+
+
+@dataclass(frozen=True)
+class ASTContext:
+    """Context holding parsed AST and raw file context for a Python source file."""
+
+    file_context: FileContext
+    tree: ast.AST
+
+    @property
+    def file_path(self) -> Path:
+        """Convenience accessor for file path."""
+        return self.file_context.file_path
+
+    @property
+    def content(self) -> str:
+        """Convenience accessor for file content."""
+        return self.file_context.content
+
+    @property
+    def lines(self) -> list[str]:
+        """Convenience accessor for file lines."""
+        return self.file_context.lines
+
+    @classmethod
+    def from_file_context(cls, *, file_context: FileContext) -> "ASTContext | None":
+        """Parse Python source into ASTContext, returning None if parsing fails."""
+        try:
+            tree = ast.parse(file_context.content, filename=str(file_context.file_path))
+            return cls(file_context=file_context, tree=tree)
+        except SyntaxError:
+            return None
+
+    @classmethod
+    def from_file(cls, *, path: Path) -> "ASTContext | None":
+        """Convenience constructor from file path."""
+        file_ctx = FileContext.from_file(path=path)
+        return cls.from_file_context(file_context=file_ctx)
+
+
+@dataclass(frozen=True)
+class ProjectContext:
+    """Context holding workspace-wide files, directories, and cache paths."""
+
+    workspace_root: Path
+    all_files: list[Path]
+
+    @classmethod
+    def from_workspace(
+        cls,
+        *,
+        workspace_root: Path,
+        all_files: list[Path] | None = None,
+    ) -> "ProjectContext":
+        """Construct ProjectContext for a given workspace root."""
+        resolved_files = all_files if all_files is not None else []
+        return cls(workspace_root=workspace_root, all_files=resolved_files)
