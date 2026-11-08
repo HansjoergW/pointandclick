@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-07T17:31:43.029077+00:00",
+  "generated_at": "2026-11-08T12:41:29.267305+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1535,7 +1535,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:0cdadaa9fea2f8d94eea6b8854d69b52bc307130bad26abd151fbf199e3cf38c",
+      "hash": "sha256:f24fa055e304b5fa217d8f318ef9a71f7ef344603ff063b92a8395c7da9c609f",
       "symbols": [
         "MainWindow"
       ]
@@ -1669,7 +1669,7 @@
     "src/pacdesigner/canvaspane/elements/perspective_scaling.py": {
       "summary": "Perspective scaling utility functions for canvas elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:e1f1edba9489884bad75b7075b549be5c0f22f491575c7a0931723c18d4e001b",
+      "hash": "sha256:ac8a9e669e774ec94efdd6919e85c34f088d97b09c92a49d244cf36cd3a1900e",
       "symbols": [
         "calculate_perspective_scale"
       ]
@@ -1775,7 +1775,7 @@
     "src/pacdesigner/canvaspane/projection/drawable_projection.py": {
       "summary": "Drawable projection functions for static images, animated sprites, and player character.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:3e28f85670d10e73fbd9c46ebb81f7505e2a0831143658424d2e625e80ad8e4a",
+      "hash": "sha256:6a0b3f0d4debdda05ac1b179943c5fac0a7df6a09d29077323d0898b657c764c",
       "symbols": [
         "create_drawable_element",
         "create_player_element"

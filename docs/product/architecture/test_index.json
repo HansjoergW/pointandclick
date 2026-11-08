@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-08T09:09:00.713496+00:00",
+  "generated_at": "2026-11-08T12:41:30.187907+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -731,7 +731,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:aac33b0e06b51343170f456203f86526ec1e1a31571cc8c73d381b098a7e543d",
+      "hash": "sha256:dcec69d0bcecc59a2757432dec87f524c177d4f281ec388466d481a5270f73a5",
       "compliance_rules": [],
       "test_cases": [
         "test_main_window_initialization",
@@ -847,7 +847,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/elements/test_drawable_element.py": {
       "summary": "Tests for DrawableElement.",
       "category": "unit",
-      "hash": "sha256:78a41cd7e22ee61f91cdf5afd26a400c82faf62e01b2d3fadde5a953773dd7e1",
+      "hash": "sha256:8a681a768045040f63e3770852b9517fbf8835d7cc921dd599ff33dff01abf46",
       "compliance_rules": [],
       "test_cases": [
         "test_drawable_element_drawbox_rect_rendering",
@@ -977,13 +977,14 @@
     "tests/functional/unit/pacdesigner/canvaspane/projection/test_drawable_projection.py": {
       "summary": "Tests for drawable and player character projection functions.",
       "category": "unit",
-      "hash": "sha256:f131d1f8877326825ea1111b0117a7091f5aa19ca7d594bf57e7f71ff0419eaa",
+      "hash": "sha256:d9b5a824cc1f9242047bfdb31c3c40019ab6d6146d37ebdb28b35dd7fdfc98ca",
       "compliance_rules": [],
       "test_cases": [
         "test_create_drawable_element_animated_patrol_spawn",
         "test_create_drawable_element_ellipse_and_obstacle",
         "test_create_drawable_element_static_image",
-        "test_create_player_element"
+        "test_create_player_element",
+        "test_create_player_element_without_perspective_defaults_to_canonical_base_scale"
       ]
     },
     "tests/functional/unit/pacdesigner/canvaspane/projection/test_geometry_projection.py": {

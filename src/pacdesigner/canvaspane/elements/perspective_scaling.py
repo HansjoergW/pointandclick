@@ -8,9 +8,14 @@ def calculate_perspective_scale(
 ) -> float:
     """Calculates effective scale factor with runtime framework parity.
 
+    In the pacframework runtime (MovingEntity.current_scale), if perspective scaling is configured,
+    the interpolated perspective scale directly defines the entity scale (i.e. scale_near and
+    scale_far are absolute scales, not multipliers on base_scale). If perspective is None,
+    the entity's base_scale is used.
+
     Args:
         ground_y: The entity's ground anchor Y coordinate.
-        base_scale: Base scaling multiplier.
+        base_scale: Base scaling multiplier used when perspective scaling is None.
         perspective: Perspective scaling model configuration.
 
     Returns:
@@ -20,12 +25,11 @@ def calculate_perspective_scale(
         return base_scale
 
     if perspective.y_far == perspective.y_near:
-        return base_scale * perspective.scale_near
+        return perspective.scale_near
 
     y_min = min(perspective.y_near, perspective.y_far)
     y_max = max(perspective.y_near, perspective.y_far)
     clamped_y = max(y_min, min(y_max, ground_y))
 
     t = (clamped_y - perspective.y_near) / (perspective.y_far - perspective.y_near)
-    factor = perspective.scale_near + t * (perspective.scale_far - perspective.scale_near)
-    return base_scale * factor
+    return perspective.scale_near + t * (perspective.scale_far - perspective.scale_near)

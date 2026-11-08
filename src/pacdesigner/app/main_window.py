@@ -94,6 +94,7 @@ class MainWindow(QMainWindow):
 
         self._context.dirty_changed.connect(lambda is_dirty: self._update_title(is_dirty=is_dirty))
         self._context.scene_loaded.connect(self._update_status)
+        self._context.scene_loaded.connect(self._refresh_scene_selector)
         self._context.scene_loaded.connect(self._canvas_view.zoom_to_fit)
         self._context.scene_saved.connect(self._update_status)
         self._context.project_root_changed.connect(lambda _: self._refresh_scene_selector())
@@ -259,7 +260,6 @@ class MainWindow(QMainWindow):
         self._scene_selector.currentIndexChanged.connect(lambda idx: self._on_scene_selected_from_combobox(index=idx))
         toolbar.addWidget(self._scene_selector)
         for act in (
-            self._open_action,
             self._save_action,
             None,
             self._zoom_fit_action,
@@ -267,8 +267,6 @@ class MainWindow(QMainWindow):
             self._toggle_game_pane_action,
             self._toggle_guide_pane_action,
             self._toggle_edit_pane_action,
-            None,
-            self._select_tool_action,
         ):
             if act is None:
                 toolbar.addSeparator()
