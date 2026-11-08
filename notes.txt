@@ -5,10 +5,6 @@ next steps:
 
 - Featureübersicht
 
-
-Inneffiziente Compliance Tests
-- wenn z.B.Frontmatter fehlschlägt, wird der ganze Frontmatter Test Code gelesen.
-  Eigentlich sollte die Fehlermeldung klare Anweisung geben, damit das nicht notwendig ist.
   
 wie gehen wir mit der perspektiven-scaling im ? pro figur, pro scene? wie stellen wir das in der GuidePane dar?
 
@@ -23,8 +19,6 @@ zoom-in in cutscenes funktioniert für Run/Debug Ansicht aus dem designer heraus
 
 designer
 - cutscenes
-
-vielleicht sollten compliance checks nicht als Pytess implementiert sein, da dies nicht brauchbaren output liefert.
 
 Probleme:
 - minor: wenn vertex direkt in inspector editor eiditiert wird (via spinner), dann funktioniert Ctrl Z nicht, solange Zelle noch aktiv. Erst wenn ausserhalb geklickt wird, reagiert Ctrl Z
