@@ -149,10 +149,24 @@ Modernize the module size limit rules (`CDE-PYT-018` for source files and `CDE-T
   - `poetry run python run_qa.py --preflight` passed cleanly (32.5s).
 
 #### WP2: Guidelines, Constitution, and Skills Alignment
-*(In progress)*
+- **Synchronized Guidelines (`docs/engineering/guidelines/`):**
+  - Executed `poetry run python -m tools.ase_compliance.cli docs --output-dir docs/engineering/guidelines --split-categories`.
+  - Regenerated `docs/engineering/guidelines/code.md` with updated `CDE-PYT-018` checklist and description.
+  - Regenerated `docs/engineering/guidelines/tests.md` with updated `CDE-TST-011` checklist and description.
+- **Updated Constitution (`.agents/AGENTS.md`):**
+  - Modernized Section 6 (*Module Size Limits & Proactive Decomposition*) to define tiered thresholds: green zone $\le 500$, soft advisory zone $500$–$800$, hard ceiling $> 800$ LOC.
+- **Updated Task Template & Agent Skills:**
+  - Modernized `docs/engineering/tasks/task_template.md`.
+  - Aligned `.agents/skills/create-task/SKILL.md`.
+  - Aligned `.agents/skills/review-task/SKILL.md`.
+  - Aligned `.agents/skills/implement-task/SKILL.md`.
+  - Aligned `.agents/skills/implement-python-logic/SKILL.md`.
+- **Verification:**
+  - Verified static compliance with `poetry run python -m tools.ase_compliance.cli check docs/engineering/guidelines`.
+  - Passed `poetry run python run_qa.py --preflight` (33.7s).
 
 #### WP3: Artificial Micro-Fragmentation Audit
-*(Pending)*
+*(In progress)*
 
 #### WP4: Full Quality Gate Verification
 *(Pending)*

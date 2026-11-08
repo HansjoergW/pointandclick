@@ -30,23 +30,23 @@ tests/functional/unit/pacframework/core/test_engine.py <-> src/pacframework/core
 ---
 
 ## CDE-TST-011 Test File Maximum Length Limit
-**Description:** Test modules under tests/ must strictly remain <= 400 lines.
+**Description:** Test modules under tests/ should remain <= 500 lines, with a hard ceiling at 800 lines.
 
-**Rationale:** Large test files make diagnosing assertion failures harder and exceed token limits.
+**Rationale:** Large test files make diagnosing assertion failures harder and degrade test suite clarity. Tests up to 500 LOC are normal; 500-800 LOC are soft advisory for cohesive scenario suites; > 800 LOC require decomposition.
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-TST-011-C-01 | Test modules <= 400 lines of code. | Static | TestSuiteModuleSizeRule |
+| CDE-TST-011-C-01 | Test modules <= 500 lines (advisory) and <= 800 lines (hard ceiling). | Static | TestSuiteModuleSizeRule |
 
 ### Examples
 ❌ **Incorrect:**
 ```python
-# Monolithic test file with > 400 lines
+# Monolithic test file with > 800 lines
 ```
 ✅ **Correct:**
 ```python
-# Decomposed into separate test scenarios or helper fixtures
+# Decomposed into separate test scenarios or helper fixtures (< 500 lines)
 ```
 
 ---

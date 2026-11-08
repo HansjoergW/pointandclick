@@ -177,8 +177,11 @@ This workflow is strictly mandatory for any code modifications (except trivial c
 - All code must be fully type-annotated (function signatures, return types, class attributes).
 
 ### Module Size Limits & Proactive Decomposition (CDE-PYT-018 / CDE-TST-011)
-- Source modules under `src/` and test modules under `tests/` must strictly remain $\le 400$ lines.
-- **Upfront Pre-Flight Check:** During task planning and review, all target files must be inspected for current line counts. If any target file is $\ge 200$ LOC or likely to exceed $250$–$300$ LOC, tasks must be designed with decomposed submodules (builders, handlers, renderers, coordinators) upfront rather than appending to existing files.
+- **Tiered Module Sizing:**
+  - **Normal Zone ($\le 500$ LOC):** Standard cohesive module (silent pass).
+  - **Soft Advisory Zone ($500$–$800$ LOC):** Permissible for cohesive units (emits an advisory warning, does not fail the build).
+  - **Hard Ceiling ($> 800$ LOC):** Strict error failure requiring architectural decomposition.
+- **Upfront Pre-Flight Check:** During task planning and review, all target files must be inspected for current line counts. If any target file is $\ge 500$ LOC or likely to exceed $600$–$700$ LOC, tasks must evaluate whether the module remains single-responsibility or should be designed with decomposed submodules (builders, handlers, renderers, coordinators) upfront rather than appending to existing files.
 
 ### Static Import Integrity
 - Production code under `src/pacframework/` must rely strictly on static module imports. Dynamic import workarounds (`importlib.import_module`, `__import__`) to bypass circular dependency checks are strictly forbidden. Architectural cycles must be broken cleanly using protocols, dependency injection, or event-driven patterns.

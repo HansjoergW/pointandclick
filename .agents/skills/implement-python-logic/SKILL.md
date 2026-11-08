@@ -25,7 +25,7 @@ Before writing or editing code, execute this checklist to prevent common complia
      ```
      or consult `docs/product/architecture/code_index.json`. Never guess or hallucinate imports.
 2. **Upfront Module Line Count Check (`CDE-PYT-018`):**
-   - Source files must remain $\le 400$ LOC. If an existing target file has $\ge 200$ LOC or the new logic is substantial, proactively decompose it into dedicated submodules (e.g. renderers, handlers, coordinators) instead of appending.
+   - Source files should remain $\le 500$ LOC (advisory $500$–$800$ LOC, hard ceiling $> 800$ LOC). If an existing target file has $\ge 500$ LOC or the new logic is substantial, evaluate cohesion and proactively decompose into dedicated submodules (e.g. renderers, handlers, coordinators) instead of appending.
 
 ## 3. Mandatory Compliance Rules (Top Failure Triggers)
 
