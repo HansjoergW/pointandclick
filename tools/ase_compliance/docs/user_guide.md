@@ -299,9 +299,7 @@ class ScenePersistenceRule(BaseRule):
     # --- Check 2: Project-level inspection (Asset cross-reference) ---
     def check_project(self, context: ProjectContext) -> list[Violation]:
         violations: list[Violation] = []
-        scenes_dir = context.workspace_root / self.config.get(
-            "scenes_dir", "demo_game/assets/data/scenes"
-        )
+        scenes_dir = context.workspace_root / self.config.get("scenes_dir", "demo_game/assets/data/scenes")
         assets_dir = context.workspace_root / "demo_game/assets"
 
         if not scenes_dir.exists():

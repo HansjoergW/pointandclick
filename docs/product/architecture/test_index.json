@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-07T17:31:05.989895+00:00",
+  "generated_at": "2026-11-08T06:51:05.492061+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -3695,6 +3695,68 @@
       "test_cases": [
         "test_refactor_symbol_script_apply",
         "test_refactor_symbol_script_dry_run"
+      ]
+    },
+    "tests/tools/ase_compliance/test_builtin_rules.py": {
+      "summary": "Unit tests for built-in rules (CDE-PYT-018 and CDE-TST-011).",
+      "category": "tools",
+      "hash": "sha256:32e11a14f6f887fa1290c694994f05fa12d96a8558cd7680a1d3c785e8686804",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_source_module_size_rule",
+        "test_test_module_size_rule"
+      ]
+    },
+    "tests/tools/ase_compliance/test_engine.py": {
+      "summary": "Unit tests for ase-compliance core engine, registry, reporter, and CLI.",
+      "category": "tools",
+      "hash": "sha256:c6bc85764d6a0efc29973ab9bd9425165ac946ab74a68320c41493a65175e65d",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cli_execution_commands",
+        "test_compliance_engine_execution",
+        "test_registry_dynamic_loading",
+        "test_registry_registration_and_filtering",
+        "test_reporter_formatting",
+        "test_rule_metadata_and_markdown_rendering"
+      ]
+    },
+    "tests/tools/ase_compliance/test_qa_preflight_compliance.py": {
+      "summary": "Unit tests for QA preflight integration with ase-compliance.",
+      "category": "tools",
+      "hash": "sha256:30d7571d0a862cd9ef2ca892fec0459e33dc7cbd748cf7c1c4c9bf00e26a5ccf",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_build_check_suite_includes_ase_compliance_in_full_run",
+        "test_build_check_suite_includes_ase_compliance_in_preflight"
+      ]
+    },
+    "tests/tools/compliance_rules/test_designer_isolation_rule.py": {
+      "summary": "Unit tests for DesignerLayerIsolationRule (DES-ARC-001).",
+      "category": "tools",
+      "hash": "sha256:bfbc3388eaeb01847da909ce37812b3a91a25ded30459c524ed586ad46966b11",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_designer_layer_isolation_catches_illegal_import"
+      ]
+    },
+    "tests/tools/compliance_rules/test_layer_dependencies_rule.py": {
+      "summary": "Unit tests for FrameworkLayerDependenciesRule (ARC-LAY-005).",
+      "category": "tools",
+      "hash": "sha256:b34d530c82451c47cfe373fc03ff342b6a0fdca8e65d3032e8d9a77e86f5bb7c",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_layer_dependencies_rule_catches_upward_import"
+      ]
+    },
+    "tests/tools/compliance_rules/test_scene_persistence_rule.py": {
+      "summary": "Unit tests for ScenePersistenceRule (DES-ARC-003).",
+      "category": "tools",
+      "hash": "sha256:db68215b05da4fa2380733d684f737e45a67efd0e00d50751e4a3ba217a61d3e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_scene_persistence_catches_missing_background_asset",
+        "test_scene_persistence_catches_multiline_coordinates"
       ]
     },
     "tests/tools/runqa/test_cli.py": {

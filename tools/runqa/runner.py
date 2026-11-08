@@ -150,6 +150,11 @@ def build_check_suite(
         ("Ruff Format Check (Framework)", [sys.executable, "-m", "ruff", "format", "--check", "src/", "tests/"], "."),
         ("Ruff Lint Check (Framework)", [sys.executable, "-m", "ruff", "check", "src/", "tests/"], "."),
         ("Pyright Type Check (Framework)", [sys.executable, "-m", "pyright"], "."),
+        (
+            "ASE Static Compliance Check",
+            [sys.executable, "-m", "tools.ase_compliance", "check", "src/", "tests/", "demo_game/src/", "rules/"],
+            ".",
+        ),
     ]
 
     if not is_preflight:

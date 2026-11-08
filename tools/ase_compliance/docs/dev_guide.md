@@ -115,13 +115,9 @@ In contrast to legacy compliance testing in Pytest (where the test *was* the rul
        # Create synthetic workspace layout in tmp_path
        scenes_dir = tmp_path / "demo_game" / "assets" / "data" / "scenes"
        scenes_dir.mkdir(parents=True)
-       (scenes_dir / "office.yaml").write_text(
-           "background:\n  image: images/missing_bg.png\n", encoding="utf-8"
-       )
+       (scenes_dir / "office.yaml").write_text("background:\n  image: images/missing_bg.png\n", encoding="utf-8")
 
-       rule = ScenePersistenceRule(
-           config={"scenes_dir": "demo_game/assets/data/scenes"}
-       )
+       rule = ScenePersistenceRule(config={"scenes_dir": "demo_game/assets/data/scenes"})
        context = ProjectContext(workspace_root=tmp_path)
 
        violations = rule.check_project(context)
