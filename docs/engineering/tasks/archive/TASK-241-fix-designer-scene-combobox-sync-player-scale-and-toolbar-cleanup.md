@@ -2,7 +2,7 @@
 id: TASK-241
 title: fix-designer-scene-combobox-sync-player-scale-and-toolbar-cleanup
 type: task
-status: ready_to_implement
+status: COMPLETED
 task_type: BUG_FIX
 description: "Fix pacdesigner scene combobox synchronization on startup/load, align preview player base scale with runtime engine default, and clean up redundant open scene and select/move toolbar actions."
 tags: [pacdesigner, toolbar, scene_selector, player_scale, bug_fix]
@@ -11,7 +11,7 @@ tags: [pacdesigner, toolbar, scene_selector, player_scale, bug_fix]
 # TASK-241: fix-designer-scene-combobox-sync-player-scale-and-toolbar-cleanup
 
 ## metadata
-- **Status:** VALIDATING
+- **Status:** COMPLETED
 - **Task Type:** BUG_FIX
 - **References:** 
   - Requirement: [docs/product/specs/dsn/DSN-SHELL.md](../../../product/specs/dsn/DSN-SHELL.md)
@@ -25,7 +25,7 @@ tags: [pacdesigner, toolbar, scene_selector, player_scale, bug_fix]
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
     - Preparation Logs: None
-    - Implementation Logs: None
+    - Implementation Logs: [TASK-241-logs.zip](./TASK-241-logs.zip)
     - Retrospective Logs: None
 
 ## Mandatory Task Guardrails (Non-Negotiable)
@@ -154,21 +154,28 @@ Address three ergonomic and parity defects in pacdesigner:
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** TBD
-- **Tool Distribution:** TBD
-- **Code Churn:** TBD
+- **User Turns / Agent Steps:** 8 user turns / 234 agent steps
+- **Phases (Tools & Turns):** Prep: 93 tools (5 user turns) | Impl: 132 tools (3 user turns)
+- **Orientation Overhead:** Impl Orient: 25 calls (before first code edit) | Prep Orient: 93 calls
+- **Total Tool Invocations:** 225
+- **Top Tools:** `run_command`: 186 (82.7%), `edit_file`: 16 (7.1%), `read_file`: 11 (4.9%), `manage_task`: 6 (2.7%), `schedule`: 5 (2.2%)
+- **Code Churn:** +349 / -293 lines (Net: +56, Total: 642 across 10 files)
+- **Read-to-Write Ratio:** 0.80 | **AST-to-View Ratio:** 6.36 | **Targeted Inspection Ratio:** 6.36
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots:** None (all files inspected < 4 times).
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 High orientation overhead (25 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (5 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (5 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (11 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-241-logs.zip` and place it in the archive directory.
