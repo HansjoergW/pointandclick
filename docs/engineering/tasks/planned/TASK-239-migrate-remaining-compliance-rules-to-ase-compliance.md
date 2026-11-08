@@ -1,0 +1,190 @@
+---
+id: TASK-239
+title: migrate-remaining-compliance-rules-to-ase-compliance
+type: task
+status: planned
+task_type: HARNESS_OPTIMIZATION
+description: "Task TASK-239: Migrate remaining static compliance test suites to ase-compliance rules (built-in and project-specific), updating target_rules.md and retiring redundant pytest compliance tests."
+tags: [task, harness_optimization, compliance, static_analysis, ast, tooling]
+---
+
+# TASK-239: Migrate Remaining Compliance Rules to ASE Compliance Framework
+
+## metadata
+- **Status:** READY_TO_IMPLEMENT
+- **Task Type:** HARNESS_OPTIMIZATION
+- **References:** 
+  - Requirement: None (Internal Developer Tooling / Harness Optimization)
+  - Bug Report: None
+  - ADR (Architecture Decision Record): [tools/ase_compliance/docs/architecture.md](../../../../tools/ase_compliance/docs/architecture.md)
+  - Active Guidelines: [docs/engineering/guidelines/](../../../../docs/engineering/guidelines/)
+- **Traceability & History (For Analysis):**
+  - **Preparation Conversation ID:** `154e7a8d-7b5a-42f0-bcd0-52d4adb6e5e4`
+  - **Implementation Conversation ID:** None
+  - **Retrospective Conversation ID:** None
+  - **Design & Thought Log:** None
+  - **Execution Logs Archive:**
+    - Preparation Logs: [TASK-239-preparation-logs.zip](./TASK-239-preparation-logs.zip)
+    - Implementation Logs: None
+    - Retrospective Logs: None
+
+## Mandatory Task Guardrails (Non-Negotiable)
+- 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
+- 🚫 **No Backwards Compatibility / Legacy Shims:** Cleanly replace or delete old structures; do not keep deprecated shims or unused fallback code.
+- 🛠️ **Canonical Attribute Access:** Objects and test fixtures must be fully and correctly initialized according to their canonical type contracts. Optional domain fields must be typed explicitly as `T | None = None` on dataclasses/models and checked with `if obj.field is not None:`.
+- 🛠️ **Semantic Symbol Refactoring:** Always use the AST Refactoring Tool (`refactor-symbol` / `.agents/skills/refactor-symbol/scripts/refactor_symbol.py`) for renaming classes, methods, or modules. Never use manual text-search-and-replace.
+- 🔒 **Zero Positional Arguments Policy:** Public methods and dataclasses/constructors must enforce keyword-only arguments (`*`).
+- 🔍 **Strict 3-Stage Orientation Funnel (Module-Map -> AST -> Targeted View):**
+  1. **Bird's Eye:** Consult `docs/product/architecture/module_map.md` or execute `poetry run python .agents/skills/inspect-ast/scripts/inspect_ast.py map [package]` to identify subsystem responsibilities and package entrypoints before touching unfamiliar modules.
+  2. **AST Navigation:** Explore package inventories, symbol signatures, methods, docstrings, dependencies, refactoring impact, class hierarchies, and test suites strictly via `inspect_ast.py` (`modules`, `symbol`, `find`, `tests`, `signature`, `body`, `imports`, `impact`, `subclasses`, `callers`) or indices (`code_index.json`, `test_index.json`).
+  3. **Targeted View Only:** Exploratory full-file reads (`view_file`) on Python source files (>200 lines) and raw index files are strictly prohibited. `view_file` is reserved exclusively for pinpointing exact line ranges immediately before applying edits with `replace_file_content`.
+- 🧭 **Strict Ubiquitous Language:** Adhere 100% to terms in `docs/domain/glossary.md` (no "Screen", "Click Zone", etc.).
+- 🧪 **Test-First & QA Gate:** All changes must maintain >90% test coverage and pass `poetry run python run_qa.py` (Ruff, Pyright, Pytest).
+
+---
+
+## I. WHAT (Definition & Scope)
+
+### 1. Goal
+Migrate the remaining static compliance rules currently tested via slow, context-flooding pytest suites under `tests/compliance/` into the newly implemented `ase-compliance` static analysis tool. Implement general built-in rules under `tools/ase_compliance/builtin_rules/` and project-specific rules under `rules/compliance/` according to `tools/ase_compliance/docs/target_rules.md`, update documentation, and retire or streamline the legacy pytest tests.
+
+### 2. Functional & Technical Acceptance Criteria
+- [ ] Migrate candidate rules outlined in [tools/ase_compliance/docs/target_rules.md](../../../../tools/ase_compliance/docs/target_rules.md):
+  - **Code Quality Built-ins (`tools/ase_compliance/builtin_rules/code/`):**
+    - `CDE-PYT-001`: Keyword-Only Arguments Policy
+    - `CDE-PYT-005`: Pathlib Enforcement (`os.path` prohibition)
+    - `CDE-PYT-006`: Logging Enforcement (prohibit raw `print`)
+    - `CDE-PYT-008`: Prohibit Dynamic `hasattr`/`getattr` in Production Code
+    - `CDE-PYT-010`: Prohibit Dynamic Runtime Event/Domain Mutation (`object.__setattr__`)
+    - `CDE-PYT-015`: Prohibit Dynamic Import Bypass (`importlib.import_module`)
+  - **Project-Specific Code Rules (`rules/compliance/code/`):**
+    - `CDE-PYT-004`: PAC Exception Hierarchy (`EngineError` inheritance)
+  - **Architecture Rules (`rules/compliance/architecture/`):**
+    - `ARC-CYC-001`: Circular Dependency Detection
+    - `ARC-LAY-002`: Submodule Encapsulation (`_` private imports)
+    - `ARC-LAY-003`: Reactive Encapsulation & EventBus Boundary
+  - **Test Suite Rules (`tools/ase_compliance/builtin_rules/tests/`):**
+    - `CDE-TST-001`: Mandatory Bi-Directional Unit Test Path Mirroring
+    - `CDE-TST-003`: Test Directory Whitelist Enforcement
+    - `CDE-TST-005`: Test Traceability Markers (`@pytest.mark.trace`)
+  - **Documentation & Workflow Rules (`tools/ase_compliance/builtin_rules/docs/`):**
+    - `DOC-TSK-001`: Task File Frontmatter & Metadata Format
+    - `DOC-TSK-002`: Task File Structure & Section Presence
+    - `DOC-TSK-003`: Work Packages and Target Files Specification
+    - `DOC-TSK-004`: Module Size Pre-Flight Check Table
+    - `DOC-GEN-001`: Strictly Prohibit Conversational German in Code & Documentation
+- [ ] Implement unit tests for each migrated rule under `tests/tools/ase_compliance/` (for built-in rules) and `tests/tools/compliance_rules/` (for project-specific custom rules).
+- [ ] Retire or deprecate corresponding legacy pytest tests in `tests/compliance/` to avoid redundant double-execution in QA runs.
+- [ ] Support category-based export in `ase-compliance docs` (e.g. `--output-dir docs/engineering/guidelines/ --split-categories`) generating clean per-category Markdown files (`code.md`, `architecture.md`, `tests.md`, `docs.md`, `designer.md`).
+- [ ] Create concise `docs/engineering/guidelines/README.md` defining how rules are governed, authored, tested, and exported from `ase-compliance`.
+- [ ] Delete legacy static guideline documents under `docs/engineering/guidelines/` (since git history preserves them and `ase-compliance` is now the single source of truth).
+- [ ] Update checklist in `tools/ase_compliance/docs/target_rules.md`.
+- [ ] Full project verification passes cleanly: `poetry run python run_qa.py` (including `--preflight`).
+
+### 3. Architecture & Design Specification (The "Design-Freeze")
+- **Work Package Decomposition:**
+  - **WP1: General Python AST Code Rules Migration (CDE-PYT-*)**
+    - Built-in rules: `CDE-PYT-001`, `CDE-PYT-005`, `CDE-PYT-006`, `CDE-PYT-008`, `CDE-PYT-010`, `CDE-PYT-015`
+    - Custom rule: `CDE-PYT-004` (Exception hierarchy)
+    - Unit tests: `tests/tools/ase_compliance/test_code_rules.py`, `tests/tools/compliance_rules/test_exception_hierarchy_rule.py`
+  - **WP2: Architecture & Dependency Rules Migration (ARC-*)**
+    - Built-in / Custom rules: `ARC-CYC-001`, `ARC-LAY-002`, `ARC-LAY-003`, `ARC-MAP-001`, `ARC-IDX-001`
+    - Unit tests under `tests/tools/compliance_rules/`
+  - **WP3: Test Suite & Documentation/Workflow Rules Migration (CDE-TST-* & DOC-*)**
+    - Test rules: `CDE-TST-001`, `CDE-TST-003`, `CDE-TST-005`
+    - Doc/Task rules: `DOC-TSK-001`, `DOC-TSK-002`, `DOC-TSK-003`, `DOC-TSK-004`, `DOC-GEN-001`, `DOC-GDL-001`
+    - Unit tests under `tests/tools/ase_compliance/`
+  - **WP4: Legacy Cleanup, Docs Sync & Full QA Verification**
+    - Enhance `ase-compliance docs` CLI to support `--output-dir` and per-category exports (`--split-categories`).
+    - Generate category-split guidelines under `docs/engineering/guidelines/` (`code.md`, `architecture.md`, `tests.md`, `docs.md`, `designer.md`).
+    - Author concise `docs/engineering/guidelines/README.md` documenting rule definition, authoring, and SSoT workflow.
+    - Remove legacy static guideline files in `docs/engineering/guidelines/architecture/`, `docs/engineering/guidelines/code/`, and `docs/engineering/guidelines/document/`.
+    - Retire migrated tests under `tests/compliance/`.
+    - Update `target_rules.md` checklist.
+    - Run full `poetry run python run_qa.py`.
+
+- **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>200 LOC: Decompose upfront) |
+  | :--- | :--- | :--- | :--- | :--- |
+  | `tools/ase_compliance/builtin_rules/code/python_rules.py` | Source (New) | 0 | ~200 | Decompose into focused rule modules |
+  | `tools/ase_compliance/builtin_rules/tests/test_rules.py` | Source (New) | 0 | ~180 | Keep |
+  | `tools/ase_compliance/builtin_rules/docs/doc_rules.py` | Source (New) | 0 | ~180 | Keep |
+  | `rules/compliance/code/exception_hierarchy.py` | Source (New) | 0 | ~70 | Keep |
+  | `rules/compliance/architecture/submodule_encapsulation.py` | Source (New) | 0 | ~90 | Keep |
+  | `rules/compliance/architecture/reactive_encapsulation.py` | Source (New) | 0 | ~90 | Keep |
+  | `tests/tools/ase_compliance/test_builtin_code_rules.py` | Test (New) | 0 | ~150 | Keep |
+  | `tests/tools/ase_compliance/test_builtin_test_rules.py` | Test (New) | 0 | ~120 | Keep |
+  | `tests/tools/ase_compliance/test_builtin_doc_rules.py` | Test (New) | 0 | ~140 | Keep |
+  | `tests/tools/compliance_rules/test_arch_rules.py` | Test (New) | 0 | ~150 | Keep |
+
+---
+
+## II. HOW (Implementation Log)
+
+### 1. Architectural Alignment
+- [ ] The implementation aligns with the design specifications defined under "WHAT".
+- [ ] The implementation strictly adheres to the linked [Guidelines](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/).
+
+### 2. Implementation Checklist & Files Changed
+
+#### Source Code Changes
+- [ ] **Component: Built-in Rules**
+  - [NEW] `tools/ase_compliance/builtin_rules/code/...`
+  - [NEW] `tools/ase_compliance/builtin_rules/tests/...`
+  - [NEW] `tools/ase_compliance/builtin_rules/docs/...`
+- [ ] **Component: Custom Project Rules**
+  - [NEW] `rules/compliance/code/exception_hierarchy.py`
+  - [NEW] `rules/compliance/architecture/submodule_encapsulation.py`
+  - [NEW] `rules/compliance/architecture/reactive_encapsulation.py`
+
+#### Test Code Changes (New & Modified Tests)
+- [ ] **Unit Tests**
+  - [NEW] `tests/tools/ase_compliance/...`
+  - [NEW] `tests/tools/compliance_rules/...`
+
+### 3. Execution Log / Notes
+
+---
+
+## III. QA (Validation & Quality Gate)
+
+### 1. Automated Verification
+- [ ] **Unit Tests:** `poetry run pytest tests/tools/ase_compliance/ tests/tools/compliance_rules/`
+- [ ] **Static Code Analysis (Linting/Formatting & Preflight):** `poetry run python run_qa.py --preflight`
+- [ ] **Monolithic QA Gate:** `poetry run python run_qa.py`
+
+### 2. Compliance Check
+- [ ] Layer boundaries are respected.
+- [ ] Test coverage meets the framework's threshold requirements (90%+).
+
+### 3. Test & Verification Output
+```bash
+# Terminal output of successful test runs
+```
+
+---
+
+## IV. Retrospective & Efficiency Analysis
+
+### 1. Quantitative Metrics
+- **Turns & Steps:** [Turns / Tool Calls]
+- **Tool Distribution:** [Tool Percentages]
+- **Code Churn:** [Lines added/deleted/net]
+
+### 2. File Inspection Hotspots & Friction Loops
+- **Hotspots:** [Files inspected >= 4 times]
+- **Inspection Loops:** [Repeated identical view ranges or redundant AST queries]
+
+### 3. Detected Recurrences & Lessons Evaluated
+- None
+
+### 4. Actionable Lessons Learned for Repository
+- None
+
+---
+
+## V. Post-Implementation & Archiving
+- [ ] Zip the conversation log folder to `TASK-239-logs.zip` and place it in the archive directory.
+- [ ] Update the `Execution Logs Archive` link in the metadata section.
+- [ ] Commit the completed task markdown file and the zipped logs archive to version control.
+
