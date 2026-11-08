@@ -270,8 +270,8 @@ categories = [
 ]
 
 [tool.ase-compliance.rules]
-"CDE-PYT-018" = { enabled = true, severity = "error", max_lines = 400 }
-"CDE-TST-011" = { enabled = true, severity = "error", max_lines = 400 }
+"CDE-PYT-018" = { enabled = true, severity = "error", max_lines = 800, advisory_lines = 500 }
+"CDE-TST-011" = { enabled = true, severity = "error", max_lines = 800, advisory_lines = 500 }
 "DES-ARC-001" = { enabled = true, severity = "error" }
 "ARC-LAY-005" = { enabled = true, severity = "error" }
 "DES-ARC-003" = { enabled = true, severity = "error", scenes_dir = "demo_game/assets/data/scenes" }

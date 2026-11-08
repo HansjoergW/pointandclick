@@ -24,7 +24,7 @@ Before writing any code:
    - **Step 2: Bi-Directional Test Mirroring Check (`CDE-TST-001`):**
      Ensure every new or modified source file under `src/` has its exact corresponding mirrored test path under `tests/functional/unit/`.
    - **Step 3: Upfront Module Line Count Check (`CDE-PYT-018` & `CDE-TST-011`):**
-     Verify line counts of targeted source and test modules. All files must stay $\le 400$ LOC; decompose proactively if approaching threshold.
+     Verify line counts of targeted source and test modules against tiered sizing (green $\le 500$, advisory $500$–$800$, hard ceiling $> 800$ LOC); check cohesion and decompose proactively if approaching threshold.
    - **Step 4: Canonical Contracts & Docstrings:**
      Prepare keyword-only signatures (`*`), `Point`/`Dimension` coordinate encapsulation, canonical attribute access (no `hasattr`/`getattr`), and full Google-style docstrings (`CDE-PYT-004`).
    - **Step 5: Implementation Lessons Learned Check:**

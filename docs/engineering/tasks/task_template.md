@@ -83,11 +83,11 @@ If a decision affects the global architecture, write an ADR first or update the 
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   <!--
   Mandatory line count check for all targeted source AND test files.
-  Hard ceiling: <= 400 lines (CDE-PYT-018 for src/, CDE-TST-011 for tests/).
-  Proactive decomposition: If any target file is >= 200 LOC or new additions will push it >250-300 LOC,
-  decompose into dedicated submodules or split test scenario files upfront.
+  Tiered thresholds: <= 500 lines (green zone), 500-800 lines (advisory zone), > 800 lines (hard ceiling).
+  Proactive decomposition: If any target file is >= 500 LOC or new additions will push it > 600-700 LOC,
+  evaluate cohesion and decompose into dedicated submodules or split test scenario files upfront.
   -->
-  | Target File | Type | Current LOC | Est. Additions | Action Required (>200 LOC: Decompose upfront) |
+  | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
   | `src/...` | Source | ... | ... | Keep / Split |
   | `tests/...` | Test | ... | ... | Keep / Split |

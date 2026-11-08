@@ -184,21 +184,21 @@ poetry run python .agents/skills/refactor-symbol/scripts/refactor_symbol.py rena
 ---
 
 ## CDE-PYT-018 Source Module Size Limits and Proactive Decomposition
-**Description:** Source modules under src/ must strictly remain <= 400 lines.
+**Description:** Source modules under src/ should remain <= 500 lines, with a hard ceiling at 800 lines.
 
-**Rationale:** Monolithic files increase cognitive load, create merge conflicts, and exceed agent token windows.
+**Rationale:** Monolithic files increase cognitive load, create merge conflicts, and degrade maintainability. Modules up to 500 LOC are normal; 500-800 LOC are soft advisory for cohesive units; > 800 LOC require architectural decomposition.
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-PYT-018-C-01 | Source modules <= 400 lines of code. | Static | SourceModuleSizeRule |
+| CDE-PYT-018-C-01 | Source modules <= 500 lines (advisory) and <= 800 lines (hard ceiling). | Static | SourceModuleSizeRule |
 
 ### Examples
 ❌ **Incorrect:**
 ```python
-# Monolithic file with > 400 lines
+# Monolithic file with > 800 lines
 ```
 ✅ **Correct:**
 ```python
-# Decomposed into submodules, handlers, or coordinators
+# Decomposed into submodules, handlers, or coordinators (< 500 lines)
 ```
