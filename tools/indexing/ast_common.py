@@ -35,4 +35,3 @@ def determine_subsystem(rel_path: Path) -> str:
     if len(parts) >= 2 and parts[0] == "tests":
         return parts[1]
     return "root"
-

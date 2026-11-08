@@ -187,14 +187,26 @@ The refactoring is divided into four sequential Work Packages:
 - [x] [scripts/update_code_index.py](file:///c:/ieu/projects/pointAndClick/scripts/update_code_index.py): Thin root forwarder to `tools.indexing.code_index`.
 - [x] [scripts/update_test_index.py](file:///c:/ieu/projects/pointAndClick/scripts/update_test_index.py): Thin root forwarder to `tools.indexing.test_index`.
 - [x] [scripts/update_module_map.py](file:///c:/ieu/projects/pointAndClick/scripts/update_module_map.py): Thin root forwarder to `tools.indexing.module_map`.
+- [x] [tools/arch_graph/\_\_init\_\_.py](file:///c:/ieu/projects/pointAndClick/tools/arch_graph/__init__.py): Package exports for architecture graph.
+- [x] [tools/arch_graph/extractor.py](file:///c:/ieu/projects/pointAndClick/tools/arch_graph/extractor.py): AST dependency extractor and node/edge model.
+- [x] [tools/arch_graph/dependency_graph.py](file:///c:/ieu/projects/pointAndClick/tools/arch_graph/dependency_graph.py): Mermaid markdown diagram generator.
+- [x] [tools/arch_graph/interactive_graph.py](file:///c:/ieu/projects/pointAndClick/tools/arch_graph/interactive_graph.py): VisJS interactive HTML graph generator.
+- [x] [tools/arch_graph/html_templates.py](file:///c:/ieu/projects/pointAndClick/tools/arch_graph/html_templates.py): HTML/CSS/JS frontend templates and color palette.
+- [x] [scripts/generate_dependency_graph.py](file:///c:/ieu/projects/pointAndClick/scripts/generate_dependency_graph.py): Thin root forwarder to `tools.arch_graph.dependency_graph`.
+- [x] [scripts/generate_interactive_graph.py](file:///c:/ieu/projects/pointAndClick/scripts/generate_interactive_graph.py): Thin root forwarder to `tools.arch_graph.interactive_graph`.
+- [x] [.agents/skills/finalize-task/scripts/finalize_task.py](file:///c:/ieu/projects/pointAndClick/.agents/skills/finalize-task/scripts/finalize_task.py): Integrated auto-regeneration and git staging of both dependency graphs during task archiving.
 
 ### 2. Test Code Modifications
 - [x] [tests/tools/indexing/test_code_index.py](file:///c:/ieu/projects/pointAndClick/tests/tools/indexing/test_code_index.py): Unit tests for `code_index`.
 - [x] [tests/tools/indexing/test_test_index.py](file:///c:/ieu/projects/pointAndClick/tests/tools/indexing/test_test_index.py): Unit tests for `test_index`.
 - [x] [tests/tools/indexing/test_module_map.py](file:///c:/ieu/projects/pointAndClick/tests/tools/indexing/test_module_map.py): Migrated and updated unit tests from `tests/scripts/test_update_module_map.py`.
+- [x] [tests/tools/arch_graph/test_extractor.py](file:///c:/ieu/projects/pointAndClick/tests/tools/arch_graph/test_extractor.py): Unit tests for AST module and edge extraction.
+- [x] [tests/tools/arch_graph/test_dependency_graph.py](file:///c:/ieu/projects/pointAndClick/tests/tools/arch_graph/test_dependency_graph.py): Unit tests for Mermaid dependency graph generation.
+- [x] [tests/tools/arch_graph/test_interactive_graph.py](file:///c:/ieu/projects/pointAndClick/tests/tools/arch_graph/test_interactive_graph.py): Unit tests for interactive HTML dependency graph generator.
 
 ### 3. Execution Log & Notes
 - **WP1 Completed:** Implemented `tools/indexing/` package consolidating `code_index.py`, `test_index.py`, `module_map.py`, and `ast_common.py`. Added backward-compatible thin wrappers in `scripts/`. Migrated tests to `tests/tools/indexing/` and passed all 14 targeted unit and compliance tests. Static pre-flight passed cleanly.
+- **WP2 Completed:** Modularized architecture graph tools into `tools/arch_graph/` (`extractor.py`, `dependency_graph.py`, `interactive_graph.py`, `html_templates.py`). Decomposed 525 LOC monolithic script into clean modules under 250 LOC. Integrated auto-regeneration of both graphs into `finalize_task.py`. Added unit tests in `tests/tools/arch_graph/` and verified with preflight.
 
 ---
 

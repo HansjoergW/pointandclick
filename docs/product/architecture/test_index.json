@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-08T16:42:32.124659+00:00",
+  "generated_at": "2026-11-08T16:44:41.082558+00:00",
   "test_modules": {
     "tests/__init__.py": {
       "summary": "",
@@ -3766,6 +3766,34 @@
       "category": "support",
       "hash": "sha256:f2a52003339edf9db256385514be2643df4ca10f435334bf5db4f0346b0317c3",
       "test_cases": [],
+      "rules": []
+    },
+    "tests/tools/arch_graph/test_dependency_graph.py": {
+      "summary": "Unit tests for tools.arch_graph.dependency_graph.",
+      "category": "tools",
+      "hash": "sha256:50e137bbb7e1efc42933c51b856978a3ffa085c299ec033c59458d67a481390c",
+      "test_cases": [
+        "test_generate_mermaid_graph",
+        "test_update_dependency_graph"
+      ],
+      "rules": []
+    },
+    "tests/tools/arch_graph/test_extractor.py": {
+      "summary": "Unit tests for tools.arch_graph.extractor.",
+      "category": "tools",
+      "hash": "sha256:922d79efb537d3cf4e42933cfe2cadb9793e4d25246a139f13f4561aed0b8b69",
+      "test_cases": [
+        "test_extract_modules_and_edges"
+      ],
+      "rules": []
+    },
+    "tests/tools/arch_graph/test_interactive_graph.py": {
+      "summary": "Unit tests for tools.arch_graph.interactive_graph.",
+      "category": "tools",
+      "hash": "sha256:ca27057003b9e6679649d314bc42854914e14af91b1b6768a3d865c4546ec8b0",
+      "test_cases": [
+        "test_generate_interactive_html"
+      ],
       "rules": []
     },
     "tests/tools/ase_compliance/test_builtin_code_rules.py": {
