@@ -168,7 +168,7 @@ Renders a 100% passive, game-accurate visual preview of the scene world (Z=1) co
 | `F-DSN-CANVAS-008-C-002` | Foreground layer visibility is toggled independently and is disabled by default upon loading any scene. | `DEFINED` | `false` | `04d4c` |
 | `F-DSN-CANVAS-008-C-003` | Animated sprites on GamePane render initial keyframe (Frame 0) statically at rest. | `DEFINED` | `false` | `a4c2c` |
 | `F-DSN-CANVAS-008-C-004` | Moving objects on GamePane render at initial spawn coordinates without trajectories or gizmos. | `DEFINED` | `false` | `44623` |
-| `F-DSN-CANVAS-008-C-005` | Player character sprite is rendered on GamePane at active spawn point with perspective scaling applied for spatial verification. | `DEFINED` | `false` | `7acd5` |
+| `F-DSN-CANVAS-008-C-005` | Player character sprite is rendered on GamePane at active spawn point with perspective scaling applied for spatial verification, defaulting to canonical framework base scale 1.5. | `DEFINED` | `false` | `3ef3b` |
 | `F-DSN-CANVAS-008-C-006` | Player character position defaults to scene start_point or selected entrance without rendering gizmos on GamePane. | `DEFINED` | `false` | `ac8bd` |
 | `F-DSN-CANVAS-008-C-007` | All drawables and character sprites are rendered applying base scale and perspective scaling if defined. | `DEFINED` | `false` | `19e50` |
 | `F-DSN-CANVAS-008-C-008` | Walkboxes, hotspots, and entrance navigation markers are never drawn on GamePane in any form. | `DEFINED` | `false` | `4770f` |

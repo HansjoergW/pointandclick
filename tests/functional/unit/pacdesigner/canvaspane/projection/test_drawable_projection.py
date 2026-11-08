@@ -190,3 +190,30 @@ def test_create_player_element(qapp: object, tmp_path: Path) -> None:
     assert player_elem.scene_ground_y == 50.0
     assert player_elem.ground_y == 670.0
     assert player_elem.effective_scale == 1.5
+
+
+def test_create_player_element_without_perspective_defaults_to_canonical_base_scale(
+    qapp: object, tmp_path: Path
+) -> None:
+    """Verifies player character element defaults to canonical base_scale=1.5 when perspective scaling is None."""
+    player_config = PlayerSceneModel(
+        start_point=Point(x=320.0, y=90.0),
+        walkbox=Polygon(vertices=[Point(x=0, y=0), Point(x=10, y=0), Point(x=10, y=10)]),
+        perspective_scaling=None,
+    )
+    scene = SceneModel(
+        id="room_inside",
+        scenery=SceneryModel(drawings=[]),
+        player=player_config,
+        hotspots=[],
+    )
+    context = DocumentContext(scene=scene)
+    context.set_project_root(project_root=tmp_path)
+
+    player_elem = create_player_element(
+        context=context,
+        scene_height=360.0,
+    )
+    assert player_elem is not None
+    assert player_elem._base_scale == 1.5
+    assert player_elem.effective_scale == 1.5

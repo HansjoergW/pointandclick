@@ -96,8 +96,8 @@ def test_pacdesigner_main_cli(monkeypatch: object, tmp_path: object) -> None:
     designer_main.main()
 
 
-@pytest.mark.feature("F-DSN-SHELL-003", hash="e65ab")
-@pytest.mark.constraint("F-DSN-SHELL-003-C-001", hash="6cf06")
+@pytest.mark.feature("F-DSN-SHELL-003", hash="28cca")
+@pytest.mark.constraint("F-DSN-SHELL-003-C-001", hash="09149")
 @pytest.mark.constraint("F-DSN-SHELL-003-C-002", hash="464b7")
 def test_main_window_project_and_scene_selector(qapp: object, tmp_path: object, monkeypatch: object) -> None:
     """Verify project root setting updates scene selector combobox and loads scene on selection."""
@@ -112,24 +112,32 @@ def test_main_window_project_and_scene_selector(qapp: object, tmp_path: object, 
     scenes_dir = project_root / "assets" / "data" / "scenes"
     scenes_dir.mkdir(parents=True)
     scene_file = scenes_dir / "room_diner.yaml"
+    scene_file_2 = scenes_dir / "room_kitchen.yaml"
     from pacdesigner.state.scene_io import SceneIO
 
     SceneIO.save_scene(scene=SceneIO.create_empty_scene(scene_id="room_diner"), target_path=scene_file)
+    SceneIO.save_scene(scene=SceneIO.create_empty_scene(scene_id="room_kitchen"), target_path=scene_file_2)
 
     # Mock QFileDialog.getExistingDirectory
     monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args, **kwargs: str(project_root))
     window.action_open_project()
 
     assert ctx.project_root == project_root.resolve()
-    assert window._scene_selector.count() == 1
+    assert window._scene_selector.count() == 2
     assert window._scene_selector.itemText(0) == "room_diner.yaml"
+    assert window._scene_selector.itemText(1) == "room_kitchen.yaml"
 
     # Verify Zoom to Fit action is bound and triggers
     window._zoom_fit_action.trigger()
 
     # Selecting item from combobox triggers load_scene
-    window._on_scene_selected_from_combobox(index=0)
-    assert ctx.file_path == scene_file.resolve()
+    window._on_scene_selected_from_combobox(index=1)
+    assert ctx.file_path == scene_file_2.resolve()
+
+    # Verify that external/auto scene_load updates combobox index (combobox sync on scene_loaded)
+    ctx.load_scene(path=scene_file)
+    assert window._scene_selector.currentIndex() == 0
+    assert window._scene_selector.currentText() == "room_diner.yaml"
 
 
 def test_main_window_open_and_save_as_dialogs(qapp: object, tmp_path: object, monkeypatch: object) -> None:
@@ -164,10 +172,10 @@ def test_main_window_open_and_save_as_dialogs(qapp: object, tmp_path: object, mo
 
 
 @pytest.mark.feature("F-DSN-SHELL-002", hash="804b5")
-@pytest.mark.feature("F-DSN-SHELL-003", hash="e65ab")
-@pytest.mark.constraint("F-DSN-SHELL-003-C-005", hash="5f25a")
+@pytest.mark.feature("F-DSN-SHELL-003", hash="28cca")
+@pytest.mark.constraint("F-DSN-SHELL-003-C-005", hash="68f59")
 def test_main_window_tool_actions(qapp: object) -> None:
-    """Verify toolbar omits Add Vertex and Create Hotspot geometry editing actions."""
+    """Verify toolbar omits Add Vertex, Create Hotspot, Select/Move, and redundant Open Scene actions."""
     from PySide6.QtWidgets import QToolBar
 
     ctx = DocumentContext()
@@ -180,7 +188,8 @@ def test_main_window_tool_actions(qapp: object) -> None:
 
     assert window._add_vertex_tool_action not in toolbar_actions
     assert window._create_hotspot_tool_action not in toolbar_actions
-    assert window._select_tool_action in toolbar_actions
+    assert window._select_tool_action not in toolbar_actions
+    assert window._open_action not in toolbar_actions
 
 
 def test_main_window_toggle_panes(qapp: object) -> None:
