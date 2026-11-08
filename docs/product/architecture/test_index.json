@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-08T06:51:05.492061+00:00",
+  "generated_at": "2026-11-08T07:57:33.384312+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -3697,6 +3697,20 @@
         "test_refactor_symbol_script_dry_run"
       ]
     },
+    "tests/tools/ase_compliance/test_builtin_code_rules.py": {
+      "summary": "Unit tests for built-in code rules (CDE-PYT-001, CDE-PYT-005, CDE-PYT-006, CDE-PYT-008, CDE-PYT-010, CDE-PYT-015).",
+      "category": "tools",
+      "hash": "sha256:2d9c2635de9d428c3e500be51d5db3bc892ba994e1d265d5d951852e4451cbd6",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_keyword_only_calls_rule",
+        "test_logging_enforcement_rule",
+        "test_pathlib_enforcement_rule",
+        "test_prohibit_dynamic_imports_rule",
+        "test_prohibit_hasattr_rule",
+        "test_prohibit_runtime_mutation_rule"
+      ]
+    },
     "tests/tools/ase_compliance/test_builtin_rules.py": {
       "summary": "Unit tests for built-in rules (CDE-PYT-018 and CDE-TST-011).",
       "category": "tools",
@@ -3738,6 +3752,15 @@
       "compliance_rules": [],
       "test_cases": [
         "test_designer_layer_isolation_catches_illegal_import"
+      ]
+    },
+    "tests/tools/compliance_rules/test_exception_hierarchy_rule.py": {
+      "summary": "Unit tests for PAC exception hierarchy rule (CDE-PYT-004).",
+      "category": "tools",
+      "hash": "sha256:3b6c1b696591e80ac91640b70e2ea3fafb989b32e8fc322ef48d048cb354d62e",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_pac_exception_hierarchy_rule"
       ]
     },
     "tests/tools/compliance_rules/test_layer_dependencies_rule.py": {
