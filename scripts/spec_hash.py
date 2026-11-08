@@ -1,37 +1,17 @@
-"""Specification content hashing utility for computing normalized 5-character SHA-256 hashes."""
+#!/usr/bin/env python3
+"""Thin root forwarder to tools.spec_governance.hasher."""
 
 from __future__ import annotations
 
-import hashlib
-import re
-import string
+import sys
+from pathlib import Path
 
-PUNCTUATION_TABLE = str.maketrans("", "", string.punctuation)
-WHITESPACE_PATTERN = re.compile(r"\s+")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
+from tools.spec_governance.hasher import compute_spec_hash, normalize_spec_text
 
-def normalize_spec_text(*, text: str) -> str:
-    """Normalize specification description text by stripping punctuation and collapsing whitespace.
-
-    Args:
-        text: Raw text string from specification feature description or constraint table cell.
-
-    Returns:
-        Cleaned, lowercased string with punctuation removed and whitespace collapsed.
-    """
-    cleaned = text.strip().lower()
-    cleaned = cleaned.translate(PUNCTUATION_TABLE)
-    return WHITESPACE_PATTERN.sub(" ", cleaned).strip()
-
-
-def compute_spec_hash(*, text: str) -> str:
-    """Compute the deterministic 5-character SHA-256 hash of a normalized specification text.
-
-    Args:
-        text: Raw text string to normalize and hash.
-
-    Returns:
-        5-character hexadecimal hash string.
-    """
-    normalized = normalize_spec_text(text=text)
-    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:5]
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        print(compute_spec_hash(text=" ".join(sys.argv[1:])))

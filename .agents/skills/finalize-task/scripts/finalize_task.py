@@ -380,6 +380,17 @@ def finalize_task(
     print("📝 Updating task status to COMPLETED...")
     updated_content = update_task_metadata(task_content=content, task_id=task_id, conversation_id=conv_id)
 
+    # Step 3b: Regenerate architecture graphs
+    print("🗺️ Regenerating architecture dependency graphs...")
+    try:
+        from tools.arch_graph.dependency_graph import update_dependency_graph
+        from tools.arch_graph.interactive_graph import generate_interactive_html
+
+        update_dependency_graph(out_file=repo_root / "docs" / "product" / "architecture" / "module_dependencies_graph.md")
+        generate_interactive_html(out_html=repo_root / "docs" / "product" / "architecture" / "dependency_graph.html")
+    except Exception as exc:
+        print(f"⚠️ Warning: Could not regenerate architecture graphs: {exc}")
+
     # Step 4: Move/Write to archive directory
     print(f"🚚 Moving task file to archive: {target_task_file.relative_to(repo_root)}")
     if task_file.resolve() != target_task_file.resolve():
@@ -410,6 +421,12 @@ def finalize_task(
     lessons_file = repo_root / "docs" / "engineering" / "lessons_learned.md"
     if lessons_file.exists():
         run_git_cmd(["add", str(lessons_file.relative_to(repo_root))])
+    arch_md = repo_root / "docs" / "product" / "architecture" / "module_dependencies_graph.md"
+    arch_html = repo_root / "docs" / "product" / "architecture" / "dependency_graph.html"
+    if arch_md.exists():
+        run_git_cmd(["add", str(arch_md.relative_to(repo_root))])
+    if arch_html.exists():
+        run_git_cmd(["add", str(arch_html.relative_to(repo_root))])
 
     # Check if there are staged changes for archiving
     status_res = run_git_cmd(["diff", "--cached", "--name-only"])

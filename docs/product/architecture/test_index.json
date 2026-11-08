@@ -1,7 +1,28 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-08T12:41:30.187907+00:00",
+  "generated_at": "2026-11-08T17:00:17.708175+00:00",
   "tests": {
+    "tests/__init__.py": {
+      "summary": "",
+      "category": "__init__.py",
+      "hash": "sha256:735469839c842bc3fbc34792d87ecca2fb190d80bc5c631024bb850a07b5bbfb",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/compliance/__init__.py": {
+      "summary": "",
+      "category": "compliance",
+      "hash": "sha256:bc4792dd844954efd954e78aca053c1c034425b15a48a27eab715910f4518c01",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/compliance/architecture/__init__.py": {
+      "summary": "",
+      "category": "compliance",
+      "hash": "sha256:3a714c2cbc01ef25a6d47444ef3d0f41cb7cb590294c85d1059a0a7985ebddf7",
+      "compliance_rules": [],
+      "test_cases": []
+    },
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
       "category": "compliance",
@@ -144,6 +165,13 @@
         "test_bidirectional_dependency_isolation",
         "test_submodule_private_encapsulation"
       ]
+    },
+    "tests/compliance/code/__init__.py": {
+      "summary": "",
+      "category": "compliance",
+      "hash": "sha256:3a714c2cbc01ef25a6d47444ef3d0f41cb7cb590294c85d1059a0a7985ebddf7",
+      "compliance_rules": [],
+      "test_cases": []
     },
     "tests/compliance/code/test_ast_refactoring_mandate.py": {
       "summary": "Compliance test for CDE-PYT-017: Semantic AST Refactoring Mandate.",
@@ -437,6 +465,13 @@
         "test_unit_tests_mirror_source_structure"
       ]
     },
+    "tests/compliance/document/__init__.py": {
+      "summary": "",
+      "category": "compliance",
+      "hash": "sha256:3a714c2cbc01ef25a6d47444ef3d0f41cb7cb590294c85d1059a0a7985ebddf7",
+      "compliance_rules": [],
+      "test_cases": []
+    },
     "tests/compliance/document/test_asset_catalog.py": {
       "summary": "Compliance tests for asset catalog and schema validation.",
       "category": "compliance",
@@ -552,6 +587,27 @@
         "test_yaml_coordinate_flow_format"
       ]
     },
+    "tests/compliance/support/__init__.py": {
+      "summary": "Compliance support utilities and configuration loaders.",
+      "category": "compliance",
+      "hash": "sha256:e178e1ca93b5d3120f1d5adab999a7c974a0e3d37c8135280555ceba8f6b87dd",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/compliance/support/config_loader.py": {
+      "summary": "Configuration loader for engineering compliance rules.",
+      "category": "compliance",
+      "hash": "sha256:e202da01dd15f4b9c3000eedd8ad9d9a138228a5f8b11c83e6fc50e154826fe9",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/compliance/support/docstring_cache.py": {
+      "summary": "Docstring audit cache utilities, hashing, and delta-scanning engine.",
+      "category": "compliance",
+      "hash": "sha256:2cfbcc29e8b4608895ae51e8a0bc2358bfed62f7ad7c7d5f56f2168f463370d0",
+      "compliance_rules": [],
+      "test_cases": []
+    },
     "tests/compliance/support/test_compliance_config_loader.py": {
       "summary": "Unit tests for compliance configuration loader.",
       "category": "compliance",
@@ -603,6 +659,48 @@
         "test_ruff_format_configuration",
         "test_ruff_lint_configuration_enforces_guideline_rules"
       ]
+    },
+    "tests/conftest.py": {
+      "summary": "Root pytest configuration and shared test fixtures.",
+      "category": "conftest.py",
+      "hash": "sha256:0e9e0f8fcad6c22d05ea7da7b7d73ff536bc508070756433d262100228c7ab26",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/__init__.py": {
+      "summary": "",
+      "category": "functional",
+      "hash": "sha256:3a714c2cbc01ef25a6d47444ef3d0f41cb7cb590294c85d1059a0a7985ebddf7",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/__init__.py": {
+      "summary": "",
+      "category": "e2e",
+      "hash": "sha256:3a714c2cbc01ef25a6d47444ef3d0f41cb7cb590294c85d1059a0a7985ebddf7",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacdesigner/conftest.py": {
+      "summary": "Pytest fixtures and configuration for pacdesigner End-to-End (E2E) tests.",
+      "category": "e2e",
+      "hash": "sha256:d777c28b6009cf5c1bcabee2dc370d9ae1b8f274cdcb8c93f5cdb4d6aa6acb83",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacdesigner/support/designer_driver.py": {
+      "summary": "High-level Action-State DSL driver for pacdesigner End-to-End tests.",
+      "category": "e2e",
+      "hash": "sha256:dccd8ba47b2f8cb26d5ec0c64e1ebb57cb7bd906c4fbfd77d18dac10284c85b5",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/e2e/pacdesigner/support/sandbox_fixture.py": {
+      "summary": "Synthetic project builder and fixtures for pacdesigner E2E testing.",
+      "category": "e2e",
+      "hash": "sha256:0b5a530cf6acd9438a4d8c14f4d0b4bc60ef01cdd27d10c3d668b6f01f2635cb",
+      "compliance_rules": [],
+      "test_cases": []
     },
     "tests/functional/e2e/pacdesigner/test_e2e_editor_pane_manipulation.py": {
       "summary": "End-to-End test for direct manipulation of walkbox and hotspots in EditorPane (UC-DSN-004).",
@@ -657,6 +755,13 @@
       "test_cases": [
         "test_e2e_workspace_session_and_staging"
       ]
+    },
+    "tests/functional/integration/__init__.py": {
+      "summary": "",
+      "category": "integration",
+      "hash": "sha256:3a714c2cbc01ef25a6d47444ef3d0f41cb7cb590294c85d1059a0a7985ebddf7",
+      "compliance_rules": [],
+      "test_cases": []
     },
     "tests/functional/integration/pacframework/core/components/test_dynamic_scenery_pipeline_flow.py": {
       "summary": "",
@@ -727,6 +832,41 @@
         "test_manifest_spritesheet_generation",
         "test_solid_image_and_cutouts"
       ]
+    },
+    "tests/functional/support/fixtures/designer_fixtures.py": {
+      "summary": "Shared fixtures for pacdesigner tests.",
+      "category": "functional",
+      "hash": "sha256:26454502f4a073e57297f0557c113fef69bef0c0f6cb28dfdef8b65d0a1a9492",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/support/helpers/pixel_assert.py": {
+      "summary": "Pixel Assertion and Mathematical Frame Color Verifiers for Visual Tests.",
+      "category": "functional",
+      "hash": "sha256:b5e8755b17cffbaddb962af80849322de94be14690c24975d9464e002e3d6bbd",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/support/resources/generator.py": {
+      "summary": "Synthetic Test Asset Generator.",
+      "category": "functional",
+      "hash": "sha256:c17ba016a9bc380899cebb888a551bf6079b4c684f222191fb205177a0a0093c",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/support/resources/test_constants.py": {
+      "summary": "Standardized Color Palette, Dimensions & Identifiers for Synthetic Test Assets.",
+      "category": "functional",
+      "hash": "sha256:468b4e85757fa6da6ddd7a39cab45127061eaed64938398b9c5aa618be478bbf",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/functional/unit/__init__.py": {
+      "summary": "",
+      "category": "unit",
+      "hash": "sha256:3a714c2cbc01ef25a6d47444ef3d0f41cb7cb590294c85d1059a0a7985ebddf7",
+      "compliance_rules": [],
+      "test_cases": []
     },
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
@@ -3412,30 +3552,6 @@
         "test_validate_ink_knots_success_and_failure"
       ]
     },
-    "tests/scripts/test_check_spec_drift.py": {
-      "summary": "Unit tests for the specification drift audit tool (scripts/check_spec_drift.py).",
-      "category": "scripts",
-      "hash": "sha256:646095ea28b211322c563600ebe3516e57dd1f009669d3159689da3871993534",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_audit_spec_drift_detection",
-        "test_audit_spec_drift_no_drift",
-        "test_scan_specification_items"
-      ]
-    },
-    "tests/scripts/test_generate_spec_overview.py": {
-      "summary": "Unit tests for specification overview generator (scripts/generate_spec_overview.py).",
-      "category": "scripts",
-      "hash": "sha256:992bf38a4af65b3715a3a070d3fbcbf77eaa4c8784f6d71a84601279ec603afb",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_build_mermaid_graph_renders_subgraphs_and_edges",
-        "test_collect_specs_finds_dsn_specifications",
-        "test_generate_domain_readme_for_dsn",
-        "test_generate_root_readme_contains_table_and_diagram",
-        "test_update_all_spec_overviews_is_idempotent"
-      ]
-    },
     "tests/scripts/test_loop_detector.py": {
       "summary": "Multi-tier unit tests for loop_detector.py hook and real-world log replay.",
       "category": "scripts",
@@ -3489,33 +3605,6 @@
         "test_exploration_budget_resets_on_edit_tools",
         "test_is_scratch_script_command_detection",
         "test_scratch_script_execution_denied"
-      ]
-    },
-    "tests/scripts/test_spec_hash.py": {
-      "summary": "Unit tests for the specification text normalization and hashing utility (scripts/spec_hash.py).",
-      "category": "scripts",
-      "hash": "sha256:c4a682914eb60b02991def5a452185f76cd279fdc155dade332621d640a3a5f9",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_compute_spec_hash_different_texts_produce_different_hashes",
-        "test_compute_spec_hash_length_and_determinism",
-        "test_normalize_spec_text_lowercasing_and_whitespace",
-        "test_normalize_spec_text_removes_punctuation"
-      ]
-    },
-    "tests/scripts/test_update_module_map.py": {
-      "summary": "Unit tests for scripts/update_module_map.py.",
-      "category": "scripts",
-      "hash": "sha256:0f0356252b2b43a2d78ff6bf1e5572dbe33117c0644fc7fa21de64b58d5080b2",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_extract_docstring_summary_empty_or_missing",
-        "test_extract_docstring_summary_valid",
-        "test_extract_key_symbols_fallback_classes",
-        "test_extract_key_symbols_with_all",
-        "test_generate_module_map_content_within_bounds",
-        "test_scan_subsystems_finds_project_packages",
-        "test_update_and_verify_module_map_sync"
       ]
     },
     "tests/skills/test_arcade_guide.py": {
@@ -3627,6 +3716,48 @@
       "test_cases": [
         "test_refactor_symbol_script_apply",
         "test_refactor_symbol_script_dry_run"
+      ]
+    },
+    "tests/support/__init__.py": {
+      "summary": "",
+      "category": "support",
+      "hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/support/paths.py": {
+      "summary": "Canonical path constants shared by all test categories (CDE-TST-014).",
+      "category": "support",
+      "hash": "sha256:f2a52003339edf9db256385514be2643df4ca10f435334bf5db4f0346b0317c3",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/tools/arch_graph/test_dependency_graph.py": {
+      "summary": "Unit tests for tools.arch_graph.dependency_graph.",
+      "category": "tools",
+      "hash": "sha256:50e137bbb7e1efc42933c51b856978a3ffa085c299ec033c59458d67a481390c",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_generate_mermaid_graph",
+        "test_update_dependency_graph"
+      ]
+    },
+    "tests/tools/arch_graph/test_extractor.py": {
+      "summary": "Unit tests for tools.arch_graph.extractor.",
+      "category": "tools",
+      "hash": "sha256:922d79efb537d3cf4e42933cfe2cadb9793e4d25246a139f13f4561aed0b8b69",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_extract_modules_and_edges"
+      ]
+    },
+    "tests/tools/arch_graph/test_interactive_graph.py": {
+      "summary": "Unit tests for tools.arch_graph.interactive_graph.",
+      "category": "tools",
+      "hash": "sha256:ca27057003b9e6679649d314bc42854914e14af91b1b6768a3d865c4546ec8b0",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_generate_interactive_html"
       ]
     },
     "tests/tools/ase_compliance/test_builtin_code_rules.py": {
@@ -3744,6 +3875,49 @@
         "test_scene_persistence_catches_multiline_coordinates"
       ]
     },
+    "tests/tools/indexing/test_code_index.py": {
+      "summary": "Unit tests for tools.indexing.code_index.",
+      "category": "tools",
+      "hash": "sha256:9774b058804367289f44ac1012aecfdb5ae6d218e3be60961fdac369937d8883",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_build_code_index_and_update",
+        "test_compute_normalized_sha256",
+        "test_determine_layer"
+      ]
+    },
+    "tests/tools/indexing/test_module_map.py": {
+      "summary": "Unit tests for scripts/update_module_map.py.",
+      "category": "tools",
+      "hash": "sha256:0f0356252b2b43a2d78ff6bf1e5572dbe33117c0644fc7fa21de64b58d5080b2",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_extract_docstring_summary_empty_or_missing",
+        "test_extract_docstring_summary_valid",
+        "test_extract_key_symbols_fallback_classes",
+        "test_extract_key_symbols_with_all",
+        "test_generate_module_map_content_within_bounds",
+        "test_scan_subsystems_finds_project_packages",
+        "test_update_and_verify_module_map_sync"
+      ]
+    },
+    "tests/tools/indexing/test_test_index.py": {
+      "summary": "Unit tests for tools.indexing.test_index.",
+      "category": "tools",
+      "hash": "sha256:5447c8606579218de18b86783b2ffa94e91e9485165af22cee52e67de0839fbb",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_build_test_index_and_update",
+        "test_determine_test_category"
+      ]
+    },
+    "tests/tools/runqa/__init__.py": {
+      "summary": "Tests for QA runner tools and harnesses.",
+      "category": "tools",
+      "hash": "sha256:58163c1c1b698047770bd77b847460edb8cdaa1fc4e31275f9f7776272b69ca9",
+      "compliance_rules": [],
+      "test_cases": []
+    },
     "tests/tools/runqa/test_cli.py": {
       "summary": "Unit tests for CLI dispatcher and reporter in tools.runqa.",
       "category": "tools",
@@ -3790,6 +3964,49 @@
         "test_should_run_designer_e2e_explicit_flag",
         "test_should_run_designer_e2e_git_status"
       ]
+    },
+    "tests/tools/spec_governance/test_drift.py": {
+      "summary": "Unit tests for the specification drift audit tool (scripts/check_spec_drift.py).",
+      "category": "tools",
+      "hash": "sha256:646095ea28b211322c563600ebe3516e57dd1f009669d3159689da3871993534",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_audit_spec_drift_detection",
+        "test_audit_spec_drift_no_drift",
+        "test_scan_specification_items"
+      ]
+    },
+    "tests/tools/spec_governance/test_hasher.py": {
+      "summary": "Unit tests for the specification text normalization and hashing utility (scripts/spec_hash.py).",
+      "category": "tools",
+      "hash": "sha256:c4a682914eb60b02991def5a452185f76cd279fdc155dade332621d640a3a5f9",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_compute_spec_hash_different_texts_produce_different_hashes",
+        "test_compute_spec_hash_length_and_determinism",
+        "test_normalize_spec_text_lowercasing_and_whitespace",
+        "test_normalize_spec_text_removes_punctuation"
+      ]
+    },
+    "tests/tools/spec_governance/test_overview.py": {
+      "summary": "Unit tests for specification overview generator (scripts/generate_spec_overview.py).",
+      "category": "tools",
+      "hash": "sha256:992bf38a4af65b3715a3a070d3fbcbf77eaa4c8784f6d71a84601279ec603afb",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_build_mermaid_graph_renders_subgraphs_and_edges",
+        "test_collect_specs_finds_dsn_specifications",
+        "test_generate_domain_readme_for_dsn",
+        "test_generate_root_readme_contains_table_and_diagram",
+        "test_update_all_spec_overviews_is_idempotent"
+      ]
+    },
+    "tests/tools/task_efficiency/__init__.py": {
+      "summary": "Test package for tools.task_efficiency.",
+      "category": "tools",
+      "hash": "sha256:eb688f5cf7f26147d1fe13521b17606687aad6af76bcc28a9be24da464066c38",
+      "compliance_rules": [],
+      "test_cases": []
     },
     "tests/tools/task_efficiency/test_churn.py": {
       "summary": "Unit tests for code churn, ratios, and precision metrics in analyze-task-efficiency.",
