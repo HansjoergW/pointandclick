@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "last_updated": "2026-11-07T17:26:30.495161+00:00",
+  "last_updated": "2026-11-08T12:45:16.230512+00:00",
   "total_symbols": 915,
   "symbols": {
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
@@ -90,7 +90,7 @@
     "pacdesigner.canvaspane.elements.navigation_element.NavigationPointElement.on_edit_mouse_release": "e4222726fe512bf3f39b0533ed99e498485724c0b438dd9c41c1b6579d9c9d12",
     "pacdesigner.canvaspane.elements.navigation_element.NavigationPointElement.set_visible_in_game_pane": "959cf3da74db18041699e17e3f0a93a253e303e7d5e6cfeb2411ba05a358c9a3",
     "pacdesigner.canvaspane.elements.navigation_element.NavigationPointElement.set_visible_in_guide_pane": "ff3962d3da16215b226cb45221207f70fafcd258086da026b4144dbf2811ccaf",
-    "pacdesigner.canvaspane.elements.perspective_scaling.calculate_perspective_scale": "9715f17b84488f3249fe226fb9de3ce7cd8161287f0175838988af6651268d4e",
+    "pacdesigner.canvaspane.elements.perspective_scaling.calculate_perspective_scale": "4e4352570562e4baf2b84d8ea46c2ba672c1feef3ee00be765742f6aded43159",
     "pacdesigner.canvaspane.elements.player_element.PlayerCharacterElement.draw_edit_pane": "1c52cb6e75ea97129ef5fde514a3ed23c1bbe997150de5f59a50b459de6adf5e",
     "pacdesigner.canvaspane.elements.player_element.PlayerCharacterElement.draw_game_pane": "5a43dea6019af70897072e426572d7b9bb5175c3c2dbe51001276322f88fa1bb",
     "pacdesigner.canvaspane.elements.player_element.PlayerCharacterElement.draw_guide_pane": "3dca9b679316b518c9e7b3ba67f4a1533ed34479a62f0524d51ce0ec6e0f9dc2",

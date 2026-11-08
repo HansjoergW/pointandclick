@@ -69,7 +69,7 @@ def create_player_element(
         element_id="player",
         drawing=drawing,
         spawn_point=spawn_point,
-        base_scale=1.0,
+        base_scale=1.5,
         perspective_scaling=player_config.perspective_scaling,
         scene_ground_y=scene_start_y,
         visible=True,
