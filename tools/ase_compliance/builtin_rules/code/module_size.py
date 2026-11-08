@@ -37,6 +37,8 @@ class SourceModuleSizeRule(TextFileRule):
     def applies_to(self, *, file_path: Path) -> bool:
         """Applies to Python source files under src/."""
         path_str = file_path.as_posix()
+        if ".venv" in path_str or "site-packages" in path_str:
+            return False
         return file_path.suffix == ".py" and ("/src/" in path_str or path_str.startswith("src/"))
 
     def check_text(self, *, context: FileContext) -> list[Violation]:
@@ -85,6 +87,8 @@ class TestSuiteModuleSizeRule(TextFileRule):
     def applies_to(self, *, file_path: Path) -> bool:
         """Applies to Python test files under tests/ or demo_game/tests/."""
         path_str = file_path.as_posix()
+        if ".venv" in path_str or "site-packages" in path_str:
+            return False
         is_test_dir = (
             "/tests/" in path_str
             or path_str.startswith("tests/")
