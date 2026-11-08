@@ -84,6 +84,7 @@ BUILTIN_CATEGORIES = {
     "project",
 }
 
+
 @dataclass(frozen=True)
 class Violation:
     rule_id: str
@@ -104,6 +105,7 @@ class Violation:
 
 class BaseRule:
     """Base interface for all compliance rules."""
+
     rule_id: str
     description: str
     # Category is open-ended string (builtin or project-defined e.g. "game", "designer", "ink")

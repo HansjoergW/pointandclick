@@ -1,0 +1,131 @@
+# Developer Guide: Project Architecture & Testing Strategy for Compliance Rules
+
+## 1. Directory Layout & Separation Rationale
+
+This document records the architectural decisions regarding where compliance code, project-specific custom rules, and their corresponding tests are located in this repository.
+
+### Directory Mapping
+```
+pointAndClick/
+├── tools/ase_compliance/             # Framework Engine (Project-agnostic, extractable)
+│   ├── core/                         # Rule protocols, contexts, engine, registry, reporter
+│   ├── builtin_rules/                # General built-in ASE rules (module size, docstrings, task format)
+│   ├── cli.py                        # CLI entrypoint (poetry run python -m tools.ase_compliance)
+│   └── docs/                         # Architecture, developer guide, user guide, target rules
+│
+├── rules/compliance/                 # Project-Specific Custom Rules (Point & Click Adventure Engine)
+│   ├── architecture/                 # Designer isolation (DES-ARC-001), layer dependencies (ARC-LAY-005)
+│   ├── game/                         # Scene schema & asset persistence (DES-ARC-003)
+│   └── code/                         # Engine exception hierarchy (CDE-PYT-004)
+│
+├── tests/
+│   ├── tools/ase_compliance/         # Unit & functional tests for the Framework Engine
+│   │   ├── test_engine.py
+│   │   ├── test_registry.py
+│   │   ├── test_builtin_rules.py
+│   │   └── test_cli.py
+│   │
+│   └── rules/                        # Unit tests for project-specific custom rules
+│       ├── test_designer_isolation_rule.py
+│       ├── test_layer_dependencies_rule.py
+│       └── test_scene_persistence_rule.py
+```
+
+---
+
+## 2. Why Custom Rules Live in `rules/compliance/` (Not `src/`)
+
+1. **Clean Packaging & Wheel Distribution**:
+   - `src/` is explicitly declared in `pyproject.toml` as containing the production runtime packages:
+     ```toml
+     [tool.poetry]
+     packages = [
+         { include = "pacframework", from = "src" },
+         { include = "pacdesigner", from = "src" },
+     ]
+     ```
+   - Compliance rules are developer and build-time tooling. Placing them under `src/` would bundle static analysis linters into production game releases and engine wheels.
+
+2. **Decoupled Architecture & Project Governance**:
+   - `rules/compliance/` cleanly separates project governance from game runtime logic, similar to how `.agents/` holds agent definitions and `docs/` holds specifications.
+   - It serves as a drop-in directory configured declaratively in `pyproject.toml` via `rule_paths = ["rules/compliance"]`.
+
+---
+
+## 3. Why Tests Live in `tests/tools/` and `tests/rules/` (Not `tests/functional/unit/`)
+
+In this project, guideline `CDE-TST-001` strictly mandates:
+> **Bi-Directional Unit Test Path Mirroring:** Every unit test file under `tests/functional/unit/` must strictly mirror a module or package inside `src/`.
+
+Placing tests for `tools/ase_compliance/` or `rules/compliance/` inside `tests/functional/unit/` would fail `CDE-TST-001`. Therefore:
+- Engine tests follow the repository convention for tooling: **`tests/tools/ase_compliance/`** (matching `tests/tools/runqa/` and `tests/tools/task_efficiency/`).
+- Custom project rules tests live in: **`tests/rules/`**.
+
+---
+
+## 4. How Compliance Rules are Tested (Best Practices)
+
+In contrast to legacy compliance testing in Pytest (where the test *was* the rule and inspected the real repository workspace), `ase-compliance` rules are tested as **isolated units**:
+
+1. **Synthetic Code & Fixtures**:
+   - Tests instantiate the rule class directly: `rule = DesignerLayerIsolationRule()`.
+   - Tests construct synthetic violating and compliant code snippets in temporary directories (`tmp_path`) or in-memory contexts.
+   - Fast execution: each test executes in **< 1 millisecond**.
+
+2. **Testing Pattern Example (AST Rule)**:
+   ```python
+   from pathlib import Path
+   from rules.compliance.architecture.designer_isolation import DesignerLayerIsolationRule
+   from tools.ase_compliance.core.context import ASTContext
+
+
+   def test_designer_isolation_catches_illegal_import(tmp_path: Path):
+       rule = DesignerLayerIsolationRule()
+
+       # 1. Test violation (positive case)
+       bad_code = "from pacdesigner.canvas import CanvasWidget\n"
+       bad_file = tmp_path / "src" / "pacframework" / "core" / "scene.py"
+       bad_file.parent.mkdir(parents=True)
+       bad_file.write_text(bad_code, encoding="utf-8")
+
+       context = ASTContext.from_file(bad_file)
+       violations = rule.check_ast(context)
+
+       assert len(violations) == 1
+       assert violations[0].rule_id == "DES-ARC-001"
+       assert violations[0].line == 1
+
+       # 2. Test clean code (negative case / false-positive check)
+       good_code = "from pacframework.exceptions import EngineError\n"
+       good_file = tmp_path / "src" / "pacframework" / "core" / "good.py"
+       good_file.write_text(good_code, encoding="utf-8")
+
+       good_context = ASTContext.from_file(good_file)
+       assert rule.check_ast(good_context) == []
+```
+
+3. **Testing Pattern Example (Multi-Faceted / Project Rule)**:
+   ```python
+   from pathlib import Path
+   from rules.compliance.game.scene_persistence import ScenePersistenceRule
+   from tools.ase_compliance.core.context import ProjectContext
+
+
+   def test_scene_persistence_detects_missing_asset(tmp_path: Path):
+       # Create synthetic workspace layout in tmp_path
+       scenes_dir = tmp_path / "demo_game" / "assets" / "data" / "scenes"
+       scenes_dir.mkdir(parents=True)
+       (scenes_dir / "office.yaml").write_text(
+           "background:\n  image: images/missing_bg.png\n", encoding="utf-8"
+       )
+
+       rule = ScenePersistenceRule(
+           config={"scenes_dir": "demo_game/assets/data/scenes"}
+       )
+       context = ProjectContext(workspace_root=tmp_path)
+
+       violations = rule.check_project(context)
+       assert len(violations) == 1
+       assert "missing_bg.png" in violations[0].message
+```
+
