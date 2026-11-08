@@ -2,7 +2,7 @@
 id: TASK-224
 title: modularize-developer-and-architecture-scripts-into-tools-packages
 type: task
-status: under_review
+status: ready_to_implement
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-224: Catalog and modularize architectural, documentation, and governance scripts into cohesive tools packages (indexing, arch_graph, spec_governance)."
 tags: [task, harness_optimization, tooling, refactoring, scripts]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, tooling, refactoring, scripts]
 # TASK-224: Modularize Developer and Architecture Scripts into `tools/` Packages
 
 ## metadata
-- **Status:** UNDER_REVIEW
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None
