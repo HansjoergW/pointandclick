@@ -21,12 +21,12 @@ tags: [pacdesigner, toolbar, scene_selector, player_scale, bug_fix]
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `0e3637ab-ca3a-44dd-93b8-92466fd12e4f`
   - **Implementation Conversation ID:** `0e3637ab-ca3a-44dd-93b8-92466fd12e4f`
-  - **Retrospective Conversation ID:** None
+  - **Retrospective Conversation ID:** `0e3637ab-ca3a-44dd-93b8-92466fd12e4f`
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
     - Preparation Logs: None
     - Implementation Logs: [TASK-241-logs.zip](./TASK-241-logs.zip)
-    - Retrospective Logs: None
+    - Retrospective Logs: [TASK-241-retro-logs.zip](./TASK-241-retro-logs.zip)
 
 ## Mandatory Task Guardrails (Non-Negotiable)
 - 🚫 **No Defensive hasattr/getattr Fallbacks:** Production code under `src/` must never use dynamic existence checks (`hasattr`, `getattr`) to inspect domain objects, entities, views, or context protocols.
