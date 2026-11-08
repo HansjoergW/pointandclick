@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-08T08:03:34.251308+00:00",
+  "generated_at": "2026-11-08T08:11:34.624724+00:00",
   "tests": {
     "tests/compliance/architecture/test_code_index_sync.py": {
       "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
@@ -132,19 +132,6 @@
         "test_module_map_synchronized_with_disk"
       ]
     },
-    "tests/compliance/architecture/test_reactive_encapsulation.py": {
-      "summary": "Compliance tests for Reactive Encapsulation of Event-Consuming Components (ARC-LAY-011).",
-      "category": "compliance",
-      "hash": "sha256:7e9335b5e844838cbc62b38aaf63962935ad20887c10ca3c0582bfcb0be528b4",
-      "compliance_rules": [
-        "ARC-LAY-011-C-01",
-        "ARC-LAY-011-C-02"
-      ],
-      "test_cases": [
-        "test_no_direct_mutation_calls_on_coordinators",
-        "test_no_event_bus_bypass_fallbacks_in_coordinators"
-      ]
-    },
     "tests/compliance/architecture/test_submodule_encapsulation.py": {
       "summary": "Compliance tests for Submodule Encapsulation (ARC-LAY-013) and Bidirectional Isolation (ARC-LAY-014).",
       "category": "compliance",
@@ -161,7 +148,7 @@
     "tests/compliance/code/test_ast_refactoring_mandate.py": {
       "summary": "Compliance test for CDE-PYT-017: Semantic AST Refactoring Mandate.",
       "category": "compliance",
-      "hash": "sha256:b40c5c8305fd6b91439b45353139caa382c04b4b186d8778279af95ca5c761be",
+      "hash": "sha256:f997966735dba7ccd25015ba6aef81ef8e2df14cab29a54f5e3d1d92f3afed90",
       "compliance_rules": [
         "CDE-PYT-017-C-01"
       ],
@@ -178,18 +165,6 @@
       ],
       "test_cases": [
         "test_no_composite_and_assertions_in_tests"
-      ]
-    },
-    "tests/compliance/code/test_central_test_paths.py": {
-      "summary": "Compliance test enforcing central test path constants (CDE-TST-014).",
-      "category": "compliance",
-      "hash": "sha256:3fdb6643ccf2d06ea41a7f7b270039c23f53fcc319734f6ed404832f8a5caf25",
-      "compliance_rules": [
-        "CDE-TST-014-C-01"
-      ],
-      "test_cases": [
-        "test_ancestry_detector_flags_only_file_rooted_arithmetic",
-        "test_no_file_ancestry_arithmetic_in_tests"
       ]
     },
     "tests/compliance/code/test_code_complexity.py": {
@@ -235,17 +210,6 @@
       ],
       "test_cases": [
         "test_public_functions_document_raised_exceptions"
-      ]
-    },
-    "tests/compliance/code/test_exception_hierarchy_and_naming.py": {
-      "summary": "Compliance tests for CDE-PYT-011 and CDE-PYT-012.",
-      "category": "compliance",
-      "hash": "sha256:f782817ff60a4af83a2f32cfc4b70309929e915770a3dca610925329ff4c5b85",
-      "compliance_rules": [
-        "CDE-PYT-011-C-01"
-      ],
-      "test_cases": [
-        "test_custom_exceptions_naming_and_inheritance"
       ]
     },
     "tests/compliance/code/test_keyword_only_calls.py": {
@@ -326,17 +290,6 @@
       ],
       "test_cases": [
         "test_geometric_and_positional_parameter_encapsulation"
-      ]
-    },
-    "tests/compliance/code/test_pathlib_usage.py": {
-      "summary": "Compliance test for CDE-PYT-014: Idiomatic Pathlib Operations.",
-      "category": "compliance",
-      "hash": "sha256:b405de9c9f7d781824e81d15d08787f210d76b023d2c24b321359f5c5c57ac54",
-      "compliance_rules": [
-        "CDE-PYT-014-C-02"
-      ],
-      "test_cases": [
-        "test_no_builtin_open_in_src"
       ]
     },
     "tests/compliance/code/test_pyside6_e2e_guideline.py": {
@@ -508,19 +461,6 @@
         "test_tasks_have_standardized_task_type"
       ]
     },
-    "tests/compliance/document/test_language_policy.py": {
-      "summary": "Compliance test enforcing English language policy across all documentation (DOC-GEN-003).",
-      "category": "compliance",
-      "hash": "sha256:f4f74028f5d5ee6556ad24d1e1f81a38802de83256756c64cab36cfa3a6aa246",
-      "compliance_rules": [
-        "DOC-GEN-003-C-01",
-        "DOC-GEN-003-C-02"
-      ],
-      "test_cases": [
-        "test_all_documentation_is_in_english",
-        "test_all_skills_are_in_english"
-      ]
-    },
     "tests/compliance/document/test_markdown_svg.py": {
       "summary": "Compliance tests for SVG embedding in markdown files.",
       "category": "compliance",
@@ -634,15 +574,6 @@
         "test_load_audit_cache_missing_or_corrupt",
         "test_normalize_and_hash_docstring",
         "test_save_and_load_audit_cache"
-      ]
-    },
-    "tests/compliance/test_guideline_coverage.py": {
-      "summary": "Meta-test verifying that all guideline rules of Type: Test are covered by a compliance test.",
-      "category": "compliance",
-      "hash": "sha256:e1bba563266fb88cfd772f58e283178384a0fcdcafd57474eb4a8ecac7eef51e",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_guideline_test_coverage"
       ]
     },
     "tests/compliance/test_tool_config_compliance.py": {

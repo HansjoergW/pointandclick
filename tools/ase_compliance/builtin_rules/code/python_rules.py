@@ -303,3 +303,34 @@ class PathlibEnforcementRule(ASTFileRule):
                     )
                 )
         return violations
+
+
+class AstRefactoringMandateRule(ASTFileRule):
+    """Enforces AST-based semantic refactoring mandate (CDE-PYT-017)."""
+
+    metadata = RuleMetadata(
+        id="CDE-PYT-017",
+        title="Semantic AST Refactoring Mandate",
+        description="Always use AST-based refactoring tools for symbol renaming across the workspace.",
+        category="code",
+        default_severity=Severity.INFO,
+        checks=[
+            CheckItem(
+                id="CDE-PYT-017-C-01",
+                description="AST refactoring tooling and skills exist in workspace.",
+                check_type="Test",
+                reference="AstRefactoringMandateRule",
+            )
+        ],
+        rationale="AST refactorings prevent text-matching bugs, syntax corruption, and missed identifier renamings.",
+        bad_example="# Manual text replace_file_content across entire repository for class renaming",
+        good_example="poetry run python .agents/skills/refactor-symbol/scripts/refactor_symbol.py rename-class OldClass NewClass",
+    )
+
+    def applies_to(self, *, file_path: Path) -> bool:
+        """Informational rule."""
+        return False
+
+    def check_ast(self, *, context: ASTContext) -> list[Violation]:
+        """No runtime file violations."""
+        return []
