@@ -176,10 +176,15 @@ The 37 remaining test modules in `tests/compliance/` are mapped below:
 
 #### Source Code Changes
 - [ ] **Component: Built-in Rules (`tools/ase_compliance/builtin_rules/`)**
-- [ ] **Component: Project-Specific Rules (`rules/compliance/`)**
+- [x] **Component: Project-Specific Rules (`rules/compliance/`)**
+  - [NEW] `rules/compliance/architecture/index_sync.py` (implements `ARC-LAY-012` index synchronization)
+  - [NEW] `rules/compliance/designer/pyside6_rules.py` (implements `CDE-QT6-*` desktop guidelines)
+  - [NEW] `rules/compliance/designer/e2e_rules.py` (implements `CDE-E2E-*` testing guidelines)
 
 #### Test Code Changes
-- [ ] **Unit Tests (`tests/tools/ase_compliance/` & `tests/tools/compliance_rules/`)**
+- [x] **Unit Tests (`tests/tools/ase_compliance/` & `tests/tools/compliance_rules/`)**
+  - [NEW] `tests/tools/compliance_rules/test_index_sync_rules.py`
+  - [NEW] `tests/tools/compliance_rules/test_pyside6_rules.py`
 - [x] **Retired Pytest Suites (`tests/compliance/`)**
   - [DELETE] `tests/compliance/architecture/test_designer_layer_isolation.py` (covered by `DES-ARC-001`)
   - [DELETE] `tests/compliance/code/test_module_size.py` (covered by `CDE-PYT-018`)
@@ -188,6 +193,11 @@ The 37 remaining test modules in `tests/compliance/` are mapped below:
   - [DELETE] `tests/compliance/code/test_ast_refactoring_mandate.py` (covered by `CDE-PYT-017`)
   - [MODIFY] `tests/compliance/code/test_keyword_only_calls.py` (pruned duplicate `test_all_calls_use_keyword_arguments`)
   - [MODIFY] `tests/compliance/code/test_python_ast_rules.py` (pruned duplicate dynamic import and `object.__setattr__` tests)
+  - [DELETE] `tests/compliance/architecture/test_module_map_sync.py` (covered by `ARC-LAY-012`)
+  - [DELETE] `tests/compliance/architecture/test_code_index_sync.py` (covered by `ARC-LAY-012`)
+  - [DELETE] `tests/compliance/code/test_test_index_sync.py` (covered by `ARC-LAY-012`)
+  - [DELETE] `tests/compliance/code/test_pyside6_guidelines.py` (covered by `CDE-QT6-001`)
+  - [DELETE] `tests/compliance/code/test_pyside6_e2e_guideline.py` (covered by `CDE-E2E-001`)
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:**
@@ -195,6 +205,13 @@ The 37 remaining test modules in `tests/compliance/` are mapped below:
   - Pruned duplicate assertions in `test_keyword_only_calls.py` and `test_python_ast_rules.py`.
   - Synchronized `test_index.json`.
   - Verified preflight (`run_qa.py --preflight`) passes cleanly with zero errors.
+- **WP2 Completed:**
+  - Implemented `ARC-LAY-012` (`IndexSynchronizationRule`) for module map, code index, and test index sync under `rules/compliance/architecture/index_sync.py`.
+  - Implemented `CDE-QT6-001` (`PySide6DesktopGuidelinesRule`) for PySide6 desktop rules under `rules/compliance/designer/pyside6_rules.py`.
+  - Implemented `CDE-E2E-001` (`PySide6E2ETestingRule`) for E2E tests under `rules/compliance/designer/e2e_rules.py`.
+  - Added unit test suites `test_index_sync_rules.py` and `test_pyside6_rules.py` with 100% pass rate.
+  - Retired 5 legacy test suites in `tests/compliance/`.
+  - Verified preflight passes cleanly.
 
 ---
 

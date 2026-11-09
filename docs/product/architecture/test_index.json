@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-09T17:13:53.082531+00:00",
+  "generated_at": "2026-11-09T17:17:10.941230+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -22,18 +22,6 @@
       "hash": "sha256:3a714c2cbc01ef25a6d47444ef3d0f41cb7cb590294c85d1059a0a7985ebddf7",
       "compliance_rules": [],
       "test_cases": []
-    },
-    "tests/compliance/architecture/test_code_index_sync.py": {
-      "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
-      "category": "compliance",
-      "hash": "sha256:7f6fdf540f9af1d45dd5b34a99280eff176ce85812cd56d94480fc789138d2b3",
-      "compliance_rules": [
-        "ARC-LAY-012-C-01"
-      ],
-      "test_cases": [
-        "test_codebase_index_file_exists",
-        "test_codebase_index_synchronized_with_disk"
-      ]
     },
     "tests/compliance/architecture/test_designer_architecture_compliance.py": {
       "summary": "Compliance tests for Standalone Scene Designer architecture guidelines (DES-ARC).",
@@ -126,18 +114,6 @@
         "test_models_and_entities_have_no_arcade_dependency",
         "test_no_internal_imports_from_cli",
         "test_no_monolithic_root_models_or_config"
-      ]
-    },
-    "tests/compliance/architecture/test_module_map_sync.py": {
-      "summary": "Compliance tests for Architectural Module Map Synchronization (ARC-LAY-012-C-02).",
-      "category": "compliance",
-      "hash": "sha256:0c6e309879d1c8e0e19025c5a5633c99d5adc423cc408c6d4dc40c4a6e3a571f",
-      "compliance_rules": [
-        "ARC-LAY-012-C-02"
-      ],
-      "test_cases": [
-        "test_module_map_file_exists",
-        "test_module_map_synchronized_with_disk"
       ]
     },
     "tests/compliance/architecture/test_submodule_encapsulation.py": {
@@ -281,50 +257,6 @@
         "test_geometric_and_positional_parameter_encapsulation"
       ]
     },
-    "tests/compliance/code/test_pyside6_e2e_guideline.py": {
-      "summary": "Compliance tests for PySide6 End-to-End Testing Guidelines (GDL-PYTHON-PYSIDE6-E2E).",
-      "category": "compliance",
-      "hash": "sha256:352a6acee36e84b9ebbcf5d1bb18c1fca860acf7cc2ce3b93e3a26e39a2e70f8",
-      "compliance_rules": [
-        "CDE-E2E-001-C-01",
-        "CDE-E2E-002-C-01",
-        "CDE-E2E-003-C-01",
-        "CDE-E2E-004-C-01",
-        "CDE-E2E-006-C-01"
-      ],
-      "test_cases": [
-        "test_driver_uses_qtbot_pacing",
-        "test_e2e_functions_announce_steps",
-        "test_e2e_functions_have_traceability_markers",
-        "test_e2e_modules_do_not_import_qtest",
-        "test_synthetic_textures_are_valid"
-      ]
-    },
-    "tests/compliance/code/test_pyside6_guidelines.py": {
-      "summary": "Compliance tests for PySide6 desktop guidelines (CDE-QT6).",
-      "category": "compliance",
-      "hash": "sha256:35c669bf3cd13ecfdc7a7ef2fa93ec343b41a587dbf641d453349249135533a4",
-      "compliance_rules": [
-        "CDE-QT6-001-C-01",
-        "CDE-QT6-002-C-01",
-        "CDE-QT6-003-C-01",
-        "CDE-QT6-004-C-01",
-        "CDE-QT6-005-C-01",
-        "CDE-QT6-007-C-01",
-        "CDE-QT6-008-C-01",
-        "CDE-QT6-011-C-01"
-      ],
-      "test_cases": [
-        "test_interactive_items_coordinate_origin_discipline",
-        "test_interactive_items_handle_in_flight_tear_down_guard",
-        "test_lambda_signal_adapters_use_keyword_arguments",
-        "test_qundo_command_classes_inherit_and_implement_methods",
-        "test_state_managers_use_signals_over_callback_lists",
-        "test_tree_models_do_not_call_reset_model_in_fine_grained_updates",
-        "test_tree_view_disables_stretch_last_section_with_fixed_trailing_columns",
-        "test_walkbox_inspector_in_place_updates"
-      ]
-    },
     "tests/compliance/code/test_pytest_plugins_location.py": {
       "summary": "Compliance test for Pytest Plugin Location (CDE-TST-015).",
       "category": "compliance",
@@ -364,18 +296,6 @@
         "test_docstring_cache_integrity",
         "test_semantic_judge_detects_mutations",
         "test_subagent_judge_docstring_semantic_quality"
-      ]
-    },
-    "tests/compliance/code/test_test_index_sync.py": {
-      "summary": "Compliance tests for Test Codebase Index Synchronization (CDE-TST-012).",
-      "category": "compliance",
-      "hash": "sha256:1ec2be176d051456905f06523f774af044792b33fcb46ee72442c6e5fe7fd012",
-      "compliance_rules": [
-        "CDE-TST-012-C-01"
-      ],
-      "test_cases": [
-        "test_test_codebase_index_file_exists",
-        "test_test_codebase_index_synchronized_with_disk"
       ]
     },
     "tests/compliance/code/test_test_structure.py": {
@@ -3716,6 +3636,18 @@
         "test_pac_exception_hierarchy_rule"
       ]
     },
+    "tests/tools/compliance_rules/test_index_sync_rules.py": {
+      "summary": "Unit tests for ARC-LAY-012 IndexSynchronizationRule.",
+      "category": "tools",
+      "hash": "sha256:59073149ddaf99aa4e85151e22884890637ddf60a9f94b945aaf7ea7f0152155",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_index_sync_rule_detects_drift_errors",
+        "test_index_sync_rule_detects_missing_files",
+        "test_index_sync_rule_metadata",
+        "test_index_sync_rule_passes_when_synced"
+      ]
+    },
     "tests/tools/compliance_rules/test_layer_dependencies_rule.py": {
       "summary": "Unit tests for FrameworkLayerDependenciesRule (ARC-LAY-005).",
       "category": "tools",
@@ -3723,6 +3655,19 @@
       "compliance_rules": [],
       "test_cases": [
         "test_layer_dependencies_rule_catches_upward_import"
+      ]
+    },
+    "tests/tools/compliance_rules/test_pyside6_rules.py": {
+      "summary": "Unit tests for PySide6 desktop and E2E compliance rules.",
+      "category": "tools",
+      "hash": "sha256:fb54cb4c1a737c3659772768ebd72bdc2af9f58f70578cf5664994088234f0f6",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_e2e_rule_clean_passes",
+        "test_e2e_rule_detects_direct_qtest_and_missing_steps",
+        "test_pyside6_desktop_rule_clean_passes",
+        "test_pyside6_desktop_rule_detects_callback_lists_in_doc_context",
+        "test_pyside6_desktop_rule_detects_positional_lambda"
       ]
     },
     "tests/tools/compliance_rules/test_scene_persistence_rule.py": {
