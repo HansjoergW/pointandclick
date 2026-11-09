@@ -1,0 +1,467 @@
+[
+  {
+    "rule_id": "DES-ARC-001",
+    "title": "Layer & Package Isolation",
+    "file": "docs/engineering/guidelines/architecture/designer_architecture_guideline.md"
+  },
+  {
+    "rule_id": "DES-ARC-002",
+    "title": "Decoupled State / DocumentContext Pattern",
+    "file": "docs/engineering/guidelines/architecture/designer_architecture_guideline.md"
+  },
+  {
+    "rule_id": "DES-ARC-003",
+    "title": "Flow Coordinates Persistence",
+    "file": "docs/engineering/guidelines/architecture/designer_architecture_guideline.md"
+  },
+  {
+    "rule_id": "DES-ARC-004",
+    "title": "Framework Layout Calculation Reuse (Single Source of Truth)",
+    "file": "docs/engineering/guidelines/architecture/designer_architecture_guideline.md"
+  },
+  {
+    "rule_id": "ARC-GAM-001",
+    "title": "Separation of Render and Game State",
+    "file": "docs/engineering/guidelines/architecture/game_architecture_guideline.md"
+  },
+  {
+    "rule_id": "ARC-GAM-002",
+    "title": "Walk-To Point Scene Transitions",
+    "file": "docs/engineering/guidelines/architecture/game_architecture_guideline.md"
+  },
+  {
+    "rule_id": "ARC-GAM-003",
+    "title": "View and Section Modular Architecture",
+    "file": "docs/engineering/guidelines/architecture/game_architecture_guideline.md"
+  },
+  {
+    "rule_id": "ARC-GAM-004",
+    "title": "Component Registry Pattern for Extensibility",
+    "file": "docs/engineering/guidelines/architecture/game_architecture_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-001",
+    "title": "Reusable Framework vs. Game Application",
+    "file": "docs/engineering/guidelines/architecture/layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-002",
+    "title": "Dependency Direction Flow",
+    "file": "docs/engineering/guidelines/architecture/layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-003",
+    "title": "Generic Resource Loading",
+    "file": "docs/engineering/guidelines/architecture/layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-004",
+    "title": "Separation of Model, Entity, Drawable, and Renderer",
+    "file": "docs/engineering/guidelines/architecture/layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-005",
+    "title": "Core Package Decoupling",
+    "file": "docs/engineering/guidelines/architecture/layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-006",
+    "title": "Subsystem Modularization & Prohibition of Monolithic Files",
+    "file": "docs/engineering/guidelines/architecture/layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-007",
+    "title": "Semantic Class Naming Suffixes",
+    "file": "docs/engineering/guidelines/architecture/layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-008",
+    "title": "CLI Layer Decoupling",
+    "file": "docs/engineering/guidelines/architecture/layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-009",
+    "title": "Event-Driven Inter-Subsystem Communication",
+    "file": "docs/engineering/guidelines/architecture/layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-010",
+    "title": "Localization of Framework Events in Core",
+    "file": "docs/engineering/guidelines/architecture/layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-011",
+    "title": "Reactive Encapsulation of Event-Consuming Components",
+    "file": "docs/engineering/guidelines/architecture/layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-012",
+    "title": "Codebase Index Synchronization",
+    "file": "docs/engineering/guidelines/architecture/layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-013",
+    "title": "Submodule Naming & Private Encapsulation",
+    "file": "docs/engineering/guidelines/architecture/layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-014",
+    "title": "Bidirectional Dependency Isolation",
+    "file": "docs/engineering/guidelines/architecture/layers_module_guideline.md"
+  },
+  {
+    "rule_id": "CDE-INK-001",
+    "title": "Ink State Authority",
+    "file": "docs/engineering/guidelines/code/narrative_integration_guideline.md"
+  },
+  {
+    "rule_id": "CDE-INK-002",
+    "title": "Hotspot Action Routing",
+    "file": "docs/engineering/guidelines/code/narrative_integration_guideline.md"
+  },
+  {
+    "rule_id": "CDE-INK-003",
+    "title": "Ink Knot Validation",
+    "file": "docs/engineering/guidelines/code/narrative_integration_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-001",
+    "title": "Strict Naming Conventions",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-002",
+    "title": "Mandatory Typing and Linting",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-003",
+    "title": "Standardized Documentation and Logging",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-004",
+    "title": "Standardized Dependency Management",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-005",
+    "title": "Conventional Commits",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-006",
+    "title": "Code Complexity and Metrics Limits",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-007",
+    "title": "Named and Keyword-Only Arguments",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-008",
+    "title": "Geometric and Positional Parameter Encapsulation",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-009",
+    "title": "No Backwards Compatibility Shims or Legacy Aliases",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-010",
+    "title": "Mandatory Exception Documentation in Docstrings",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-011",
+    "title": "Strict Exception Naming and Inheritance",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-012",
+    "title": "Explicit Exception Chaining and Traceback Logging",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-013",
+    "title": "Abstract Input Collections in Signatures",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-014",
+    "title": "Idiomatic Pathlib Operations",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-015",
+    "title": "Boolean Flag and Property Naming Consistency",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-016",
+    "title": "Google-Style Docstring Completeness",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-017",
+    "title": "Semantic AST Refactoring Mandate",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-018",
+    "title": "Module Size Limit",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-019",
+    "title": "Static Import Integrity (No Dynamic Importlib Bypasses)",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-020",
+    "title": "Prohibit Runtime Mutation of Frozen Domain Objects and Events",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-021",
+    "title": "UI Method Decomposition by Concern",
+    "file": "docs/engineering/guidelines/code/python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-E2E-001",
+    "title": "Page Object Facade Discipline",
+    "file": "docs/engineering/guidelines/code/python_pyside6_end2end_guideline.md"
+  },
+  {
+    "rule_id": "CDE-E2E-002",
+    "title": "Mandatory Step Announcements in E2E Scenarios",
+    "file": "docs/engineering/guidelines/code/python_pyside6_end2end_guideline.md"
+  },
+  {
+    "rule_id": "CDE-E2E-003",
+    "title": "Mandatory E2E Traceability Markers",
+    "file": "docs/engineering/guidelines/code/python_pyside6_end2end_guideline.md"
+  },
+  {
+    "rule_id": "CDE-E2E-004",
+    "title": "Headed and Slow-Motion Compatibility",
+    "file": "docs/engineering/guidelines/code/python_pyside6_end2end_guideline.md"
+  },
+  {
+    "rule_id": "CDE-E2E-005",
+    "title": "Sub-Pixel Quantization Tolerance in UI Drag Assertions",
+    "file": "docs/engineering/guidelines/code/python_pyside6_end2end_guideline.md"
+  },
+  {
+    "rule_id": "CDE-E2E-006",
+    "title": "Synthetic Texture & Asset Integrity",
+    "file": "docs/engineering/guidelines/code/python_pyside6_end2end_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-001",
+    "title": "In-Place Widget Update & Signal Blocking",
+    "file": "docs/engineering/guidelines/code/python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-002",
+    "title": "GraphicsItem Coordinate Origin Discipline",
+    "file": "docs/engineering/guidelines/code/python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-003",
+    "title": "Interactive GraphicsItem In-Flight Tear-Down Guard",
+    "file": "docs/engineering/guidelines/code/python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-004",
+    "title": "Native Signals Over Manual Callback Lists",
+    "file": "docs/engineering/guidelines/code/python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-005",
+    "title": "Granular Model Notifications Over ResetModel",
+    "file": "docs/engineering/guidelines/code/python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-006",
+    "title": "Canvas Tool Lifecycle & Preview Encapsulation",
+    "file": "docs/engineering/guidelines/code/python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-007",
+    "title": "QUndoCommand Architecture & Discrete Gesture Commit",
+    "file": "docs/engineering/guidelines/code/python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-008",
+    "title": "Keyword-Only Qt Slot Signatures and Lambda Signal Adapters",
+    "file": "docs/engineering/guidelines/code/python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-009",
+    "title": "Inverted Coordinate Mapping and Mock Scene Heights in Qt Canvas Tests",
+    "file": "docs/engineering/guidelines/code/python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-010",
+    "title": "Upfront Whitelisting of C++ Qt Binding Methods for Keyword-Only Compliance",
+    "file": "docs/engineering/guidelines/code/python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-011",
+    "title": "Disable stretchLastSection for Fixed Trailing Columns in Multi-Column TreeViews",
+    "file": "docs/engineering/guidelines/code/python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-001",
+    "title": "Mirrored Source Structure and Naming for Unit Tests",
+    "file": "docs/engineering/guidelines/code/test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-002",
+    "title": "Functional Directory Whitelist and Cleanliness",
+    "file": "docs/engineering/guidelines/code/test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-003",
+    "title": "Hierarchical Organization of Integration Tests",
+    "file": "docs/engineering/guidelines/code/test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-004",
+    "title": "Target Module Import and Direct Invocation in Unit Tests",
+    "file": "docs/engineering/guidelines/code/test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-005",
+    "title": "Test Coverage Thresholds",
+    "file": "docs/engineering/guidelines/code/test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-006",
+    "title": "Mandatory Scenario Documentation for Integration Tests",
+    "file": "docs/engineering/guidelines/code/test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-007",
+    "title": "Test Resource Isolation",
+    "file": "docs/engineering/guidelines/code/test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-008",
+    "title": "Atomic Pytest Assertions",
+    "file": "docs/engineering/guidelines/code/test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-009",
+    "title": "Test Suite Type Safety & Assertion Narrowing",
+    "file": "docs/engineering/guidelines/code/test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-010",
+    "title": "Dedicated Directory Structure for Agent Skill and Tooling Tests",
+    "file": "docs/engineering/guidelines/code/test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-011",
+    "title": "Test Module Size Limit",
+    "file": "docs/engineering/guidelines/code/test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-012",
+    "title": "Separation of Repository Script Tests",
+    "file": "docs/engineering/guidelines/code/test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-013",
+    "title": "Root Test Directory Whitelist",
+    "file": "docs/engineering/guidelines/code/test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-014",
+    "title": "Central Test Path Constants",
+    "file": "docs/engineering/guidelines/code/test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-015",
+    "title": "Root-Level pytest_plugins Exclusivity",
+    "file": "docs/engineering/guidelines/code/test_structure_guideline.md"
+  },
+  {
+    "rule_id": "DOC-AST-001",
+    "title": "Asset Catalog Schema Standardization",
+    "file": "docs/engineering/guidelines/document/asset_catalog_guideline.md"
+  },
+  {
+    "rule_id": "DOC-AST-002",
+    "title": "Resource Directory Organization",
+    "file": "docs/engineering/guidelines/document/asset_catalog_guideline.md"
+  },
+  {
+    "rule_id": "DOC-AST-003",
+    "title": "YAML Flow Coordinate Formatting",
+    "file": "docs/engineering/guidelines/document/asset_catalog_guideline.md"
+  },
+  {
+    "rule_id": "DOC-GEN-001",
+    "title": "SVG Diagram Embedding",
+    "file": "docs/engineering/guidelines/document/general_guideline.md"
+  },
+  {
+    "rule_id": "DOC-GEN-002",
+    "title": "Markdown YAML Frontmatter Standardization",
+    "file": "docs/engineering/guidelines/document/general_guideline.md"
+  },
+  {
+    "rule_id": "DOC-GEN-003",
+    "title": "English Language Policy for Documentation and Skills",
+    "file": "docs/engineering/guidelines/document/general_guideline.md"
+  },
+  {
+    "rule_id": "DOC-SPC-001",
+    "title": "Specification Document Location, Structure, and Domain Separation",
+    "file": "docs/engineering/guidelines/document/specification_guideline.md"
+  },
+  {
+    "rule_id": "DOC-SPC-002",
+    "title": "Feature and Constraint Hierarchy, ID Formatting, and Content Hashing",
+    "file": "docs/engineering/guidelines/document/specification_guideline.md"
+  },
+  {
+    "rule_id": "DOC-SPC-003",
+    "title": "Traceability and Implementation Integrity",
+    "file": "docs/engineering/guidelines/document/specification_guideline.md"
+  },
+  {
+    "rule_id": "DOC-SPC-004",
+    "title": "Context Boundaries, Related Specifications, and E2E Traceability",
+    "file": "docs/engineering/guidelines/document/specification_guideline.md"
+  },
+  {
+    "rule_id": "DOC-TSK-001",
+    "title": "Single Active Task and Branch Matching",
+    "file": "docs/engineering/guidelines/document/task_workflow_guideline.md"
+  },
+  {
+    "rule_id": "DOC-TSK-002",
+    "title": "Task Type Standardization & Category Classification",
+    "file": "docs/engineering/guidelines/document/task_workflow_guideline.md"
+  },
+  {
+    "rule_id": "DOC-TSK-003",
+    "title": "Per-Work-Package Preflight Verification and Atomic Commit",
+    "file": "docs/engineering/guidelines/document/task_workflow_guideline.md"
+  },
+  {
+    "rule_id": "DOC-TSK-004",
+    "title": "Anti-Loop Watchdog and Proactive AST Advisories",
+    "file": "docs/engineering/guidelines/document/task_workflow_guideline.md"
+  },
+  {
+    "rule_id": "DOC-TSK-005",
+    "title": "Mandatory Bug Reproduction & Regression Test Work Package for BugFix Tasks",
+    "file": "docs/engineering/guidelines/document/task_workflow_guideline.md"
+  }
+]
