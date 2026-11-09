@@ -12,7 +12,7 @@ from pacdesigner.canvaspane.movement_gizmos import PatrolMovementGizmo
 from pacdesigner.canvaspane.panes.editor_pane import EditorPane
 from pacdesigner.canvaspane.projection_builder import SceneProjectionBuilder
 from pacdesigner.canvaspane.protocols import VertexSelectableElement
-from pacdesigner.canvaspane.registries.bootstrap import register_default_canvas_projectors
+from pacdesigner.canvaspane.registries import register_default_canvas_projectors
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig

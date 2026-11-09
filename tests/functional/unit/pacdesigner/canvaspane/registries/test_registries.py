@@ -1,14 +1,22 @@
-"""Tests for canvas drawing projector registry and movement trajectory registry."""
+"""Consolidated unit tests for PacDesigner canvaspane registries."""
 
-from pacdesigner.canvaspane.registries.drawing_registry import (
+from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
+from pacdesigner.canvaspane.movement_gizmos import EllipseMovementGizmo, PatrolMovementGizmo
+from pacdesigner.canvaspane.registries.registries import (
     create_projected_drawing,
-)
-from pacdesigner.canvaspane.registries.movement_registry import (
     create_projected_movement_gizmo,
+    movement_trajectory_registry,
+    reset_canvas_projector_registries,
 )
 from pacdesigner.canvaspane.trajectories import StationaryTrajectoryGuide
+from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
+from pacframework.core.navigation.controllers.ellipse import EllipseMovementConfig
+from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
+from pacframework.core.navigation.geometry import Point
 from pacframework.core.scene.drawings import DrawingBaseModel
+from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
 
 
 class DummyDrawingModel(DrawingBaseModel):
@@ -29,8 +37,6 @@ class CustomUnregisteredMovement(BaseMovementConfig):
 
 def test_drawing_registry_unregistered_graceful_fallback() -> None:
     """Verifies that an unregistered drawing model gracefully returns None instead of raising."""
-    from pacdesigner.state.document_context import DocumentContext
-
     context = DocumentContext()
     model = CustomUnregisteredDrawing(id="custom")
     result = create_projected_drawing(
@@ -61,11 +67,6 @@ def test_movement_registry_none_returns_none() -> None:
 
 def test_drawing_registry_project_static_image() -> None:
     """Verifies that StaticImageDrawingModel projects to a valid DrawableElement."""
-    from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
-    from pacdesigner.canvaspane.registries.bootstrap import reset_canvas_projector_registries
-    from pacdesigner.state.document_context import DocumentContext
-    from pacframework.rendering.drawables.static_image import StaticImageDrawingModel
-
     reset_canvas_projector_registries()
     context = DocumentContext()
     model = StaticImageDrawingModel(id="barrel", image="test.png")
@@ -83,13 +84,6 @@ def test_drawing_registry_project_static_image() -> None:
 
 def test_drawing_registry_project_animated_sprite() -> None:
     """Verifies that AnimatedSpriteDrawingModel projects to a valid DrawableElement."""
-    from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
-    from pacdesigner.canvaspane.registries.bootstrap import reset_canvas_projector_registries
-    from pacdesigner.state.document_context import DocumentContext
-    from pacframework.core.navigation.controllers.patrol import PatrolMovementConfig
-    from pacframework.core.navigation.geometry import Point
-    from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
-
     reset_canvas_projector_registries()
     context = DocumentContext()
     movement = PatrolMovementConfig(waypoints=[Point(x=0.0, y=0.0), Point(x=10.0, y=10.0)])
@@ -104,3 +98,64 @@ def test_drawing_registry_project_animated_sprite() -> None:
     assert isinstance(element, DrawableElement)
     assert element.id == "torch"
     assert element.is_animated
+
+
+def test_patrol_movement_trajectory_projection() -> None:
+    """Verifies that PatrolMovementConfig resolves to PatrolMovementGizmo."""
+    reset_canvas_projector_registries()
+    config = PatrolMovementConfig(waypoints=[Point(x=10.0, y=20.0), Point(x=30.0, y=40.0)])
+    gizmo = create_projected_movement_gizmo(
+        movement=config,
+        scene_height=600.0,
+        render_y_offset=0.0,
+    )
+    assert isinstance(gizmo, PatrolMovementGizmo)
+
+
+def test_ellipse_movement_trajectory_projection() -> None:
+    """Verifies that EllipseMovementConfig resolves to EllipseMovementGizmo."""
+    reset_canvas_projector_registries()
+    config = EllipseMovementConfig(
+        center=Point(x=100.0, y=100.0),
+        radius_x=50.0,
+        radius_y=20.0,
+    )
+    gizmo = create_projected_movement_gizmo(
+        movement=config,
+        scene_height=600.0,
+        render_y_offset=10.0,
+    )
+    assert isinstance(gizmo, EllipseMovementGizmo)
+
+
+def test_custom_unknown_movement_trajectory_fallback() -> None:
+    """Verifies that unregistered movement configs gracefully fall back to StationaryTrajectoryGuide."""
+    reset_canvas_projector_registries()
+    config = CustomUnregisteredMovement()
+    gizmo = create_projected_movement_gizmo(
+        movement=config,
+        scene_height=600.0,
+        render_y_offset=0.0,
+    )
+    assert isinstance(gizmo, StationaryTrajectoryGuide)
+
+
+def test_custom_movement_registration() -> None:
+    """Verifies that third-party / external movement types can be dynamically registered."""
+    reset_canvas_projector_registries()
+
+    class CustomTrajectory(StationaryTrajectoryGuide):
+        pass
+
+    movement_trajectory_registry.register(
+        type_name="custom_movement",
+        config_model=CustomUnregisteredMovement,
+        factory=lambda *, config, scene_height, render_y_offset=0.0, context=None, drawing_id="": CustomTrajectory(),
+    )
+
+    gizmo = create_projected_movement_gizmo(
+        movement=CustomUnregisteredMovement(),
+        scene_height=600.0,
+    )
+    assert isinstance(gizmo, CustomTrajectory)
+

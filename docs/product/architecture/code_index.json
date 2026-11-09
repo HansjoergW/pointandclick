@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-09T15:26:06.602985+00:00",
+  "generated_at": "2026-11-09T15:32:15.243400+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1725,7 +1725,7 @@
     "src/pacdesigner/canvaspane/projection/drawable_projection.py": {
       "summary": "Drawable projection functions for static images, animated sprites, and player character.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:6a0b3f0d4debdda05ac1b179943c5fac0a7df6a09d29077323d0898b657c764c",
+      "hash": "sha256:a07cb189a4d0d980bbebde1a86871ff0f0898fce28e2b0ead7475ba9abc386f8",
       "symbols": [
         "create_drawable_element",
         "create_player_element"
@@ -1742,7 +1742,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:3c9e5b060efba9a8eef83a9c760c8abf0441c04453e1153f45c629e1f5a567e5",
+      "hash": "sha256:27f3e6beed958eefef8dc16a14d5e382ffef6ab9e73408dee5e185919d90a286",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1765,7 +1765,7 @@
     "src/pacdesigner/canvaspane/registries/__init__.py": {
       "summary": "Canvas projection strategies and registries package.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:d480b1a174a2121cfdfbad6c47263ff5c69f1c4c56d4c11cda2b28e1db142c15",
+      "hash": "sha256:4f4d4718f2f997e35149810f1ddf48b028d1c321ce115157f21775327c50b5f1",
       "symbols": [
         "DrawingProjectorCallable",
         "MovementTrajectoryProjectorCallable",
@@ -1777,38 +1777,13 @@
         "reset_canvas_projector_registries"
       ]
     },
-    "src/pacdesigner/canvaspane/registries/bootstrap.py": {
-      "summary": "Bootstrap initialization routines for default canvas projection strategies.",
-      "layer": "designer.canvaspane",
-      "hash": "sha256:b5c83776271fb33ba48499528e4bbf810b230f09986696005d1905fc7826f82b",
-      "symbols": [
-        "register_default_canvas_projectors",
-        "reset_canvas_projector_registries"
-      ]
-    },
-    "src/pacdesigner/canvaspane/registries/drawing_registry.py": {
-      "summary": "Drawing projector registry managing canvas drawing projection factories.",
-      "layer": "designer.canvaspane",
-      "hash": "sha256:6b79b44c2831b1d1fe40f2ce5222460ac5f530ecb6cdc0d244d38966ac184462",
-      "symbols": [
-        "create_projected_drawing"
-      ]
-    },
     "src/pacdesigner/canvaspane/registries/drawing_strategies.py": {
       "summary": "Default drawing projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:e0d0ee596d3b9bcc98c870e4e91905bb0718ad63c9bd913f9ee4ac0ca677803c",
+      "hash": "sha256:eda131a69722b4b3dcbf9e37b7de0703a7f88187b1284bc0a577eb748d241c7a",
       "symbols": [
         "project_animated_sprite_drawing",
         "project_static_image_drawing"
-      ]
-    },
-    "src/pacdesigner/canvaspane/registries/movement_registry.py": {
-      "summary": "Movement trajectory registry managing canvas movement gizmo factories.",
-      "layer": "designer.canvaspane",
-      "hash": "sha256:4f44e3389dc9531011f5f8b4043079df0110d0377a8fb1a5ef4e3bd458368c69",
-      "symbols": [
-        "create_projected_movement_gizmo"
       ]
     },
     "src/pacdesigner/canvaspane/registries/movement_strategies.py": {
@@ -1821,13 +1796,19 @@
         "project_stationary_trajectory"
       ]
     },
-    "src/pacdesigner/canvaspane/registries/protocols.py": {
-      "summary": "Protocols and typing definitions for canvas scene projection registries.",
+    "src/pacdesigner/canvaspane/registries/registries.py": {
+      "summary": "Unified canvas projection strategies and registries module for PacDesigner.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:f01c940a855dd688fd0929702ad6a0f4d96c9b41bdb19080bb503a1af22d79fb",
+      "hash": "sha256:ca65442717d6076b0ace9aeb54639fad6954e6e6bfc4673791268f8d8e40f39f",
       "symbols": [
         "DrawingProjectorCallable",
-        "MovementTrajectoryProjectorCallable"
+        "MovementTrajectoryProjectorCallable",
+        "create_projected_drawing",
+        "create_projected_movement_gizmo",
+        "drawing_projector_registry",
+        "movement_trajectory_registry",
+        "register_default_canvas_projectors",
+        "reset_canvas_projector_registries"
       ]
     },
     "src/pacdesigner/canvaspane/scene_model.py": {

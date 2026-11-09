@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-09T15:28:19.056660+00:00",
+  "generated_at": "2026-11-09T15:33:05.022402+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1085,7 +1085,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/panes/test_editor_pane_movement.py": {
       "summary": "Tests reproducing movement selection, persistence, and wireframe bugs in EditorPane.",
       "category": "unit",
-      "hash": "sha256:032ba5fdfe2722fc13b6d2d35da6fa691521ef7b8ea2988cb5c8333c1949b1d5",
+      "hash": "sha256:259c7d45d12c698f8756cb634cfea2e1548e93af43a9271f3f245218e71ef02e",
       "compliance_rules": [],
       "test_cases": [
         "test_reproduce_movement_subnode_selection_activation",
@@ -1138,28 +1138,20 @@
         "test_project_geometry_elements_target_entity_hotspot"
       ]
     },
-    "tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_registry.py": {
-      "summary": "Tests for canvas drawing projector registry and movement trajectory registry.",
+    "tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py": {
+      "summary": "Consolidated unit tests for PacDesigner canvaspane registries.",
       "category": "unit",
-      "hash": "sha256:cc69a915304e04fb168a7f60c40204bc0c8761b43b8964c8b13fa3e9ccf5e6cc",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_drawing_registry_project_animated_sprite",
-        "test_drawing_registry_project_static_image",
-        "test_drawing_registry_unregistered_graceful_fallback",
-        "test_movement_registry_none_returns_none",
-        "test_movement_registry_unregistered_graceful_fallback"
-      ]
-    },
-    "tests/functional/unit/pacdesigner/canvaspane/registries/test_movement_registry.py": {
-      "summary": "Tests for canvas movement trajectory registry strategies and fallback handling.",
-      "category": "unit",
-      "hash": "sha256:27618122e3653fc3e7abc6fcc0c06dac8d7219e259838b4f5a9f0e01c0cfb153",
+      "hash": "sha256:8e1d762afb2388eb2793b42817be8acd9632cc8ea6228300c590491b61080f0b",
       "compliance_rules": [],
       "test_cases": [
         "test_custom_movement_registration",
         "test_custom_unknown_movement_trajectory_fallback",
+        "test_drawing_registry_project_animated_sprite",
+        "test_drawing_registry_project_static_image",
+        "test_drawing_registry_unregistered_graceful_fallback",
         "test_ellipse_movement_trajectory_projection",
+        "test_movement_registry_none_returns_none",
+        "test_movement_registry_unregistered_graceful_fallback",
         "test_patrol_movement_trajectory_projection"
       ]
     },

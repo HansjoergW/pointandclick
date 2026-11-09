@@ -5,7 +5,7 @@ from PySide6.QtCore import QPointF
 from pacdesigner.canvaspane.drawing import AnimatedDrawing
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
 from pacdesigner.canvaspane.elements.player_element import PlayerCharacterElement
-from pacdesigner.canvaspane.registries.drawing_registry import create_projected_drawing
+from pacdesigner.canvaspane.registries import create_projected_drawing
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.scene.drawings import DrawingBaseModel
 

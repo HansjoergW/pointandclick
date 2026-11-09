@@ -11,7 +11,7 @@ from pacdesigner.canvaspane.elements.foreground_element import ForegroundElement
 from pacdesigner.canvaspane.projection.drawable_projection import create_drawable_element, create_player_element
 from pacdesigner.canvaspane.projection.geometry_projection import project_geometry_elements
 from pacdesigner.canvaspane.protocols import VertexSelectableElement
-from pacdesigner.canvaspane.registries.bootstrap import register_default_canvas_projectors
+from pacdesigner.canvaspane.registries import register_default_canvas_projectors
 from pacdesigner.canvaspane.scene_model import CanvasSceneModel
 from pacdesigner.state.document_context import DocumentContext
 

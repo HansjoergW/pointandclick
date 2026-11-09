@@ -57,7 +57,7 @@ Consolidate micro-modules and artificial helper files that were splintered acros
   - Tiny config dataclasses (`resolution.py`, `window.py`, `controls_config.py`, `gameplay_config.py`, `i18n_config.py`, `audio_config.py`, each 11–28 LOC) consolidated into `src/pacframework/core/engine/game_config.py`.
   - Consolidated `game_config.py` remains in the green zone ($\le 500$ LOC, target ~370 LOC).
   - Package exports in `src/pacframework/core/engine/__init__.py` updated and verified.
-- [ ] **Consolidation 3 (PacDesigner Canvaspane Registries):**
+- [x] **Consolidation 3 (PacDesigner Canvaspane Registries):**
   - Splintered registry modules (`drawing_registry.py`, `movement_registry.py`, `protocols.py`, `bootstrap.py`, each 37–54 LOC) consolidated into `src/pacdesigner/canvaspane/registries/registries.py`.
   - Obsolete micro-files removed and callers redirected cleanly.
 - [ ] **Test & Index Synchronization:**
@@ -124,7 +124,7 @@ Consolidate micro-modules and artificial helper files that were splintered acros
   - [DELETE] `src/pacframework/core/engine/gameplay_config.py`
   - [DELETE] `src/pacframework/core/engine/i18n_config.py`
   - [DELETE] `src/pacframework/core/engine/audio_config.py`
-- [ ] **Component: Canvaspane Registries**
+- [x] **Component: Canvaspane Registries**
   - [NEW] `src/pacdesigner/canvaspane/registries/registries.py`
   - [DELETE] `src/pacdesigner/canvaspane/registries/drawing_registry.py`
   - [DELETE] `src/pacdesigner/canvaspane/registries/movement_registry.py`
@@ -142,13 +142,14 @@ Consolidate micro-modules and artificial helper files that were splintered acros
   - [DELETE] `tests/functional/unit/pacframework/core/engine/test_gameplay_config.py`
   - [DELETE] `tests/functional/unit/pacframework/core/engine/test_i18n_config.py`
   - [DELETE] `tests/functional/unit/pacframework/core/engine/test_audio_config.py`
-  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py`
+  - [x] `tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py`
   - [DELETE] `tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_registry.py`
   - [DELETE] `tests/functional/unit/pacdesigner/canvaspane/registries/test_movement_registry.py`
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Merged `GameplayRenderPipeline` into `PACGameplayView.on_draw()` in `src/pacframework/presentation/views/gameplay_view.py`. Removed `src/pacframework/presentation/views/gameplay_view_render_pipeline.py`. Consolidated tests into `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py` and deleted obsolete test file. Preflight static check passed (Ruff, Pyright, ASE static compliance). Line count of `gameplay_view.py` is 380 LOC (well within green zone $\le 500$ LOC).
 - **WP2 Completed:** Consolidated config dataclasses (`ResolutionConfig`, `WindowConfig`, `ControlsConfig`, `GameplayConfig`, `I18nConfig`, `AudioConfig`) directly into `src/pacframework/core/engine/game_config.py`. Updated `src/pacframework/core/engine/__init__.py`. Deleted the 6 micro-module files. Consolidated unit tests into `tests/functional/unit/pacframework/core/engine/test_game_config.py` and deleted obsolete micro test files. Updated all test suites importing these configs. Preflight static check passed (0 errors) and targeted unit tests passed (13/13). Line count of `game_config.py` is 341 LOC (green zone $\le 500$ LOC).
+- **WP3 Completed:** Consolidated canvaspane registries (`drawing_registry.py`, `movement_registry.py`, `protocols.py`, `bootstrap.py`) into `src/pacdesigner/canvaspane/registries/registries.py`. Re-exported public symbols cleanly in `src/pacdesigner/canvaspane/registries/__init__.py`. Consolidated unit tests into `tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py`. Updated callers in `projection_builder.py`, `drawable_projection.py`, and `drawing_strategies.py`. Preflight static check passed (0 errors) and all canvaspane functional tests passed (97/97). Line count of `registries.py` is 209 LOC (green zone $\le 500$ LOC).
 
 ---
 
