@@ -25,7 +25,7 @@ tags: [task, harness_optimization, compliance, static_analysis, ast, tooling, gu
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
-    - Preparation Logs: None
+    - Preparation Logs: [TASK-243-preparation-logs.zip](./TASK-243-preparation-logs.zip)
     - Implementation Logs: None
     - Retrospective Logs: None
 
