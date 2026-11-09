@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-09T15:33:05.022402+00:00",
+  "generated_at": "2026-11-09T16:32:53.084434+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1141,7 +1141,7 @@
     "tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py": {
       "summary": "Consolidated unit tests for PacDesigner canvaspane registries.",
       "category": "unit",
-      "hash": "sha256:8e1d762afb2388eb2793b42817be8acd9632cc8ea6228300c590491b61080f0b",
+      "hash": "sha256:b02846fd780b08fb65ea76bdca0c37b57a58c9a228b68763081c885ebfe70e54",
       "compliance_rules": [],
       "test_cases": [
         "test_custom_movement_registration",

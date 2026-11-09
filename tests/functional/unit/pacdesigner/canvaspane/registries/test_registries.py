@@ -158,4 +158,3 @@ def test_custom_movement_registration() -> None:
         scene_height=600.0,
     )
     assert isinstance(gizmo, CustomTrajectory)
-
