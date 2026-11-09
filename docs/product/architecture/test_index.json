@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-09T17:19:10.877651+00:00",
+  "generated_at": "2026-11-09T17:21:28.048910+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -334,21 +334,6 @@
       ],
       "test_cases": [
         "test_markdown_svg_rules"
-      ]
-    },
-    "tests/compliance/document/test_spec_document_structure.py": {
-      "summary": "Compliance tests for specification document location, naming, and frontmatter (DOC-SPC-001).",
-      "category": "compliance",
-      "hash": "sha256:7a0c1f5aa7d519ff5129b08e79a3ab9e4b38a6243d8340976bd626faf7977952",
-      "compliance_rules": [
-        "DOC-SPC-001-C-01",
-        "DOC-SPC-001-C-02",
-        "DOC-SPC-004-C-01"
-      ],
-      "test_cases": [
-        "test_spec_document_frontmatter",
-        "test_spec_document_placement_and_naming",
-        "test_spec_document_related_specs"
       ]
     },
     "tests/compliance/document/test_spec_feature_hashes.py": {
@@ -3656,6 +3641,17 @@
       "test_cases": [
         "test_scene_persistence_catches_missing_background_asset",
         "test_scene_persistence_catches_multiline_coordinates"
+      ]
+    },
+    "tests/tools/compliance_rules/test_spec_rules.py": {
+      "summary": "Unit tests for DOC-SPC-001 SpecificationDocumentRule.",
+      "category": "tools",
+      "hash": "sha256:df0c19ff652d9694494a13b150532f6378d4372a305d9cdd17d0a76c9e3362b9",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_spec_rule_clean_passes",
+        "test_spec_rule_detects_invalid_domain",
+        "test_spec_rule_detects_lowercase_name"
       ]
     },
     "tests/tools/indexing/test_code_index.py": {

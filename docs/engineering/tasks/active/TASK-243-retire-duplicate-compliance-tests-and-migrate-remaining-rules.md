@@ -182,12 +182,14 @@ The 37 remaining test modules in `tests/compliance/` are mapped below:
   - [NEW] `rules/compliance/architecture/index_sync.py` (implements `ARC-LAY-012` index synchronization)
   - [NEW] `rules/compliance/designer/pyside6_rules.py` (implements `CDE-QT6-*` desktop guidelines)
   - [NEW] `rules/compliance/designer/e2e_rules.py` (implements `CDE-E2E-*` testing guidelines)
+  - [NEW] `rules/compliance/spec/spec_rules.py` (implements `DOC-SPC-001` specification structure)
 
 #### Test Code Changes
 - [x] **Unit Tests (`tests/tools/ase_compliance/` & `tests/tools/compliance_rules/`)**
   - [NEW] `tests/tools/compliance_rules/test_index_sync_rules.py`
   - [NEW] `tests/tools/compliance_rules/test_pyside6_rules.py`
   - [NEW] `tests/tools/ase_compliance/test_builtin_frontmatter_and_assertions.py`
+  - [NEW] `tests/tools/compliance_rules/test_spec_rules.py`
 - [x] **Retired Pytest Suites (`tests/compliance/`)**
   - [DELETE] `tests/compliance/architecture/test_designer_layer_isolation.py` (covered by `DES-ARC-001`)
   - [DELETE] `tests/compliance/code/test_module_size.py` (covered by `CDE-PYT-018`)
@@ -204,6 +206,7 @@ The 37 remaining test modules in `tests/compliance/` are mapped below:
   - [DELETE] `tests/compliance/document/test_docs_frontmatter_compliance.py` (covered by `DOC-GEN-002`)
   - [DELETE] `tests/compliance/code/test_atomic_assertions.py` (covered by `CDE-TST-008`)
   - [DELETE] `tests/compliance/code/test_pytest_plugins_location.py` (covered by `CDE-TST-015`)
+  - [DELETE] `tests/compliance/document/test_spec_document_structure.py` (covered by `DOC-SPC-001`)
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:**
@@ -223,6 +226,11 @@ The 37 remaining test modules in `tests/compliance/` are mapped below:
   - Implemented `CDE-TST-008` & `CDE-TST-015` (`AssertionAndPluginLocationRule`) under `tools/ase_compliance/builtin_rules/tests/test_assertion_rules.py`.
   - Added unit tests in `test_builtin_frontmatter_and_assertions.py` (5/5 passed).
   - Retired legacy `test_docs_frontmatter_compliance.py`, `test_atomic_assertions.py`, and `test_pytest_plugins_location.py`.
+  - Verified preflight passes cleanly.
+- **WP4 Completed:**
+  - Implemented `DOC-SPC-001` (`SpecificationDocumentRule`) under `rules/compliance/spec/spec_rules.py`.
+  - Added unit tests in `test_spec_rules.py` (3/3 passed).
+  - Retired legacy `test_spec_document_structure.py`.
   - Verified preflight passes cleanly.
 
 ---
