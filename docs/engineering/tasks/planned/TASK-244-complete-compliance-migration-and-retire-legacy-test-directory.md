@@ -53,7 +53,7 @@ Complete the 100% migration of all remaining compliance checks from `tests/compl
 ---
 
 ### 2. Mandatory End-State Conditions (Zero Tolerances)
-1. **The directory `tests/compliance/` must no longer exist.**
+1. **The directory `tests/compliance/` must no longer exist on disk.**
 2. **Every single check from the original guidelines** must have a documented, verifiable implementation in either:
    - `tools/ase_compliance/builtin_rules/` (for generic Python & ASE guidelines)
    - `rules/compliance/` (for Point & Click domain, PySide6 GUI, and narrative engine rules)
@@ -63,106 +63,79 @@ Complete the 100% migration of all remaining compliance checks from `tests/compl
 
 ---
 
-### 3. Detailed Work Packages (Structured Migration Groups)
+### 3. Architecture & Design Freeze: Exact Migration Matrix
 
-To ensure clean, verifiable, and manageable execution, the remaining 26 test files are grouped into sequential Work Packages:
+Below is the frozen mapping for every single remaining file and test function in `tests/compliance/`, defining whether it is a **Built-in Rule** or a **Project-Specific Rule**, its target class, and destination path:
 
-#### **WP1: Python AST Code Quality & Shims (Built-in Rules)**
-*Target files in `tests/compliance/`:*
-- `code/test_no_backwards_compatibility_shims.py` (`CDE-PYT-009`)
-- `code/test_python_ast_rules.py` (remaining checks: broad exceptions `CDE-PYT-012`, abstract collections `CDE-PYT-013`, predicate naming `CDE-PYT-015`)
-- `code/test_parameter_encapsulation.py` (`CDE-PYT-008` parameter encapsulation)
-- `code/test_packaging_compliance.py` (`CDE-PYT-004` / `CDE-PYT-019`)
-- `test_tool_config_compliance.py` (`CDE-PYT-020`)
-- `code/test_code_complexity.py` (`CDE-PYT-006`)
-*Target Implementation:*
-- `tools/ase_compliance/builtin_rules/code/`
-- Unit tests in `tests/tools/ase_compliance/test_builtin_code_rules.py`
-- Delete files from `tests/compliance/` upon green unit tests and preflight check.
-
----
-
-#### **WP2: Docstrings & Documentation Lifecycle (Built-in Rules)**
-*Target files in `tests/compliance/`:*
-- `code/test_docstring_completeness.py` (`CDE-PYT-016` Google docstrings)
-- `code/test_docstring_exceptions.py` (`CDE-PYT-010` exception docs)
-- `document/test_markdown_svg.py` (`DOC-GEN-001` SVG embedding)
-- `document/test_tasks.py` (`DOC-TSK-001`..`005` branch matching, bug reproduction WP, loop detector)
-- `code/test_semantic_docstring_judge.py` & `support/docstring_cache.py` (move judge harness to dedicated `tools/docstring_judge/`)
-*Target Implementation:*
-- `tools/ase_compliance/builtin_rules/docs/` & `tools/ase_compliance/builtin_rules/code/`
-- Unit tests in `tests/tools/ase_compliance/`
-- Delete files from `tests/compliance/`.
-
----
-
-#### **WP3: Test Suite Architecture & Mirroring Rules (Built-in Rules)**
-*Target files in `tests/compliance/`:*
-- `code/test_test_structure.py` (`CDE-TST-001`..`007`, `CDE-TST-010`, `CDE-TST-013` directory whitelisting, scenario docs, unit test imports)
-- `code/test_coverage_compliance.py` (`CDE-TST-005` coverage thresholds)
-- `code/test_keyword_only_calls.py` (remaining tests: prefix and event heuristics)
-- `support/config_loader.py` & `support/test_compliance_config_loader.py`
-*Target Implementation:*
-- `tools/ase_compliance/builtin_rules/tests/`
-- Unit tests in `tests/tools/ase_compliance/test_builtin_test_rules.py`
-- Delete files from `tests/compliance/`.
+| Existing Test File in `tests/compliance/` | Test Functions in File | Target Scope & Destination | Implementing Rule Class / Destination Module |
+| :--- | :--- | :--- | :--- |
+| **`code/test_no_backwards_compatibility_shims.py`** | - `test_no_backwards_compatibility_shims`<br>- `test_no_untyped_context_handlers`<br>- `test_no_defensive_hasattr_getattr` | **Built-in**<br>`tools/ase_compliance/builtin_rules/code/` | `LegacyShimsAndUntypedHandlersRule` (`CDE-PYT-009`) in `tools/ase_compliance/builtin_rules/code/shims.py` |
+| **`code/test_python_ast_rules.py`** | - `test_no_broad_exceptions_without_logging`<br>- `test_public_methods_favor_abstract_collection_protocols`<br>- `test_boolean_attributes_use_predicate_naming` | **Built-in**<br>`tools/ase_compliance/builtin_rules/code/` | Expanded in `PythonAstQualityRule` (`CDE-PYT-012`, `CDE-PYT-013`, `CDE-PYT-015`) in `tools/ase_compliance/builtin_rules/code/python_rules.py` |
+| **`code/test_parameter_encapsulation.py`** | - `test_geometric_and_positional_parameter_encapsulation` | **Project-Specific**<br>`rules/compliance/code/` | `ParameterEncapsulationRule` (`CDE-PYT-008`) in `rules/compliance/code/parameter_encapsulation.py` |
+| **`code/test_packaging_compliance.py`** | - `test_pyproject_contains_poetry_or_project_section`<br>- `test_poetry_lock_exists_in_root`<br>- `test_requirements_txt_is_absent` | **Built-in**<br>`tools/ase_compliance/builtin_rules/code/` | `PackagingHygieneRule` (`CDE-PYT-004`/`019`) in `tools/ase_compliance/builtin_rules/code/packaging.py` |
+| **`test_tool_config_compliance.py`** | - `test_ruff_lint_configuration_enforces_guideline_rules`<br>- `test_ruff_format_configuration`<br>- `test_pyright_configuration_present` | **Built-in**<br>`tools/ase_compliance/builtin_rules/code/` | `ToolingConfigComplianceRule` (`CDE-PYT-020`) in `tools/ase_compliance/builtin_rules/code/tool_config.py` |
+| **`code/test_code_complexity.py`** | - `test_ruff_complexity_and_metrics_configuration` | **Built-in**<br>`tools/ase_compliance/builtin_rules/code/` | Integrated into `ToolingConfigComplianceRule` (`CDE-PYT-006`) |
+| **`code/test_docstring_completeness.py`** | - `test_public_functions_have_complete_google_docstrings` | **Built-in**<br>`tools/ase_compliance/builtin_rules/code/` | `GoogleDocstringCompletenessRule` (`CDE-PYT-016`) in `tools/ase_compliance/builtin_rules/code/docstrings.py` |
+| **`code/test_docstring_exceptions.py`** | - `test_public_functions_document_raised_exceptions` | **Built-in**<br>`tools/ase_compliance/builtin_rules/code/` | `DocstringExceptionDocumentationRule` (`CDE-PYT-010`) in `tools/ase_compliance/builtin_rules/code/docstrings.py` |
+| **`document/test_markdown_svg.py`** | - `test_markdown_svg_rules` | **Built-in**<br>`tools/ase_compliance/builtin_rules/docs/` | `MarkdownSvgProhibitionRule` (`DOC-GEN-001`) in `tools/ase_compliance/builtin_rules/docs/markdown_rules.py` |
+| **`document/test_tasks.py`** | - `test_active_task_and_branch_matching`<br>- `test_task_template_structure_compliance`<br>- `test_loop_detector_advisories_compliance`<br>- `test_bugfix_tasks_require_reproduction_test_workpackage` | **Built-in**<br>`tools/ase_compliance/builtin_rules/docs/` | `TaskWorkflowIntegrityRule` (`DOC-TSK-001`, `003`, `004`, `005`) in `tools/ase_compliance/builtin_rules/docs/task_rules.py` |
+| **`code/test_semantic_docstring_judge.py`** & `support/docstring_cache.py` | - `test_subagent_judge_docstring_semantic_quality`<br>- `test_docstring_cache_integrity`<br>- `test_semantic_judge_detects_mutations` | **Independent Tooling**<br>`tools/docstring_judge/` | Move judge harness and cache to dedicated `tools/docstring_judge/` with its own test suite in `tests/tools/docstring_judge/` |
+| **`code/test_test_structure.py`** | - `test_no_loose_tests_in_functional_root`<br>- `test_functional_subdirectories_whitelist`<br>- `test_unit_tests_mirror_source_structure`<br>- `test_source_modules_have_mirrored_unit_tests`<br>- `test_integration_tests_naming_and_scope`<br>- `test_unit_tests_import_target_module`<br>- `test_integration_tests_scenario_documentation`<br>- `test_functional_tests_resource_isolation`<br>- `test_skill_tests_naming_and_isolation`<br>- `test_no_scripts_tests_in_functional`<br>- `test_root_test_directory_whitelist` | **Built-in**<br>`tools/ase_compliance/builtin_rules/tests/` | `TestSuiteStructureRule` (`CDE-TST-001`..`007`, `CDE-TST-010`, `CDE-TST-013`) in `tools/ase_compliance/builtin_rules/tests/test_structure.py` |
+| **`code/test_coverage_compliance.py`** | - `test_coverage_thresholds` | **QA Runner Native** | Enforced natively as a post-pytest coverage check in `tools/runqa/runner.py` / `pyproject.toml` |
+| **`code/test_keyword_only_calls.py`** | - `test_positional_call_checker_prefix_and_event_heuristics` | **Built-in Tests** | Move unit test directly into `tests/tools/ase_compliance/test_keyword_only_rule.py` |
+| **`support/config_loader.py` & `test_compliance_config_loader.py`** | - `test_get_keyword_only_config_loads_populated_config`<br>- `test_get_parameter_encapsulation_config_loads_populated_config` | **Built-in / Project Support** | Relocate to `tools/ase_compliance/core/config.py` and `tests/tools/ase_compliance/test_config.py` |
+| **`architecture/test_layers_dependencies.py`** | - `test_framework_internal_dependencies`<br>- `test_models_and_entities_have_no_arcade_dependency`<br>- `test_drawables_implement_protocol_and_delegate_rendering`<br>- `test_no_monolithic_root_models_or_config`<br>- `test_class_naming_conventions`<br>- `test_no_internal_imports_from_cli`<br>- `test_events_reside_exclusively_in_core_events` | **Project-Specific**<br>`rules/compliance/architecture/` | Expand `FrameworkLayerDependenciesRule` (`ARC-LAY-004`, `005`, `006`, `007`, `008`, `010`) in `rules/compliance/architecture/layer_dependencies.py` |
+| **`architecture/test_layers_cleanliness.py`** | - `test_framework_root_cleanliness`<br>- `test_framework_does_not_import_game`<br>- `test_framework_tests_do_not_reference_demo_game`<br>- `test_framework_has_no_hardcoded_data_paths` | **Project-Specific**<br>`rules/compliance/architecture/` | `FrameworkCleanlinessRule` (`ARC-LAY-001`, `ARC-LAY-002`, `ARC-LAY-003`) in `rules/compliance/architecture/framework_cleanliness.py` |
+| **`architecture/test_submodule_encapsulation.py`** | - `test_submodule_private_encapsulation`<br>- `test_bidirectional_dependency_isolation` | **Project-Specific**<br>`rules/compliance/architecture/` | `SubmoduleEncapsulationRule` (`ARC-LAY-013`, `ARC-LAY-014`) in `rules/compliance/architecture/submodule_encapsulation.py` |
+| **`architecture/test_event_driven_architecture.py`** | - `test_no_presentation_methods_on_core_contexts`<br>- `test_registry_handlers_publish_events` | **Project-Specific**<br>`rules/compliance/architecture/` | `EventDrivenArchitectureRule` (`ARC-LAY-009`) in `rules/compliance/architecture/event_driven.py` |
+| **`architecture/test_game_architecture_rules.py`** | - `test_no_state_mutation_in_on_draw`<br>- `test_scene_transitions_support_walk_to_point`<br>- `test_ui_components_inherit_section_or_view`<br>- `test_component_registries_exist_and_are_used`<br>- `test_component_models_and_logic_are_co_located` | **Project-Specific**<br>`rules/compliance/game/` | `GameArchitectureRule` (`ARC-GAM-001`..`004`) in `rules/compliance/game/game_architecture.py` |
+| **`code/test_narrative_rules.py`** | - `test_ink_runner_encapsulates_story_state`<br>- `test_hotspot_action_resolution_is_declarative`<br>- `test_framework_has_no_hardcoded_scenes_or_story_files` | **Project-Specific**<br>`rules/compliance/game/` | `NarrativeIntegrationRule` (`CDE-INK-001`..`003`) in `rules/compliance/game/narrative_rules.py` |
+| **`architecture/test_designer_architecture_compliance.py`** | - `test_designer_ui_never_mutates_scene_models_directly`<br>- `test_workspace_scene_yaml_files_validate_against_schema`<br>- `test_canvaspane_delegates_layout_math_to_pacframework` | **Project-Specific**<br>`rules/compliance/designer/` | `DesignerArchitectureRule` (`DES-ARC-002`, `DES-ARC-004`) in `rules/compliance/designer/designer_architecture.py` |
+| **`document/test_asset_catalog.py`** | - `test_runtime_resources_are_inside_assets` | **Project-Specific**<br>`rules/compliance/game/` | `AssetCatalogRule` (`DOC-AST-001`, `DOC-AST-002`) in `rules/compliance/game/asset_catalog.py` |
+| **`document/test_spec_feature_hashes.py`** | - `test_spec_feature_and_constraint_hierarchy`<br>- `test_spec_feature_and_constraint_statuses`<br>- `test_spec_feature_and_constraint_hashes_match_content` | **Project-Specific**<br>`rules/compliance/spec/` | `SpecificationFeatureHashesRule` (`DOC-SPC-002`) in `rules/compliance/spec/spec_hashes.py` |
+| **`document/test_spec_traceability.py`** | - `test_implemented_requires_tested_true`<br>- `test_tested_items_have_matching_pytest_markers`<br>- `test_spec_references_resolve` | **Project-Specific**<br>`rules/compliance/spec/` | `SpecificationTraceabilityRule` (`DOC-SPC-003`, `DOC-SPC-004`) in `rules/compliance/spec/spec_traceability.py` |
+| **`document/test_spec_support.py`** | (Shared spec parser helper functions) | **Project-Specific Support** | Relocate to `rules/compliance/spec/support.py` |
 
 ---
 
-#### **WP4: Engine Architecture & Submodule Encapsulation (Project-Specific Rules)**
-*Target files in `tests/compliance/`:*
-- `architecture/test_layers_dependencies.py` (remaining checks: no Arcade in models `ARC-LAY-004`, protocol drawables, naming conventions `ARC-LAY-007`, event directory `ARC-LAY-010`)
-- `architecture/test_layers_cleanliness.py` (remaining checks: framework root cleanliness `ARC-LAY-001`, data path restrictions `ARC-LAY-003`)
-- `architecture/test_submodule_encapsulation.py` (`ARC-LAY-013` private submodules & `ARC-LAY-014` bidirectional isolation)
-- `architecture/test_event_driven_architecture.py` (`ARC-LAY-009` EventBus handlers)
-*Target Implementation:*
-- `rules/compliance/architecture/`
-- Unit tests in `tests/tools/compliance_rules/test_arch_rules.py`
-- Delete files from `tests/compliance/`.
+### 4. Work Packages & Execution Sequence
 
----
-
-#### **WP5: Game, Narrative & Scene Designer Architecture (Project-Specific Rules)**
-*Target files in `tests/compliance/`:*
-- `architecture/test_game_architecture_rules.py` (`ARC-GAM-001`..`004` render/state separation, walk-to transitions, UI sections, registries)
-- `code/test_narrative_rules.py` (`CDE-INK-001`..`003` ink state authority, declarative actions, knot validation)
-- `architecture/test_designer_architecture_compliance.py` (`DES-ARC-002`, `DES-ARC-004` UI direct mutation prohibition, framework layout reuse)
-- `document/test_asset_catalog.py` (`DOC-AST-001`, `DOC-AST-002` runtime resource placement)
-*Target Implementation:*
-- `rules/compliance/game/` & `rules/compliance/designer/`
-- Unit tests in `tests/tools/compliance_rules/`
-- Delete files from `tests/compliance/`.
-
----
-
-#### **WP6: Specification Governance & Traceability (Project-Specific Rules)**
-*Target files in `tests/compliance/`:*
-- `document/test_spec_feature_hashes.py` (`DOC-SPC-002` feature & constraint hierarchy, status, and content hashes)
-- `document/test_spec_traceability.py` (`DOC-SPC-003`, `DOC-SPC-004` test marker resolution & context traceability)
-- `document/test_spec_support.py` (shared parser utilities moved to `rules/compliance/spec/support.py`)
-*Target Implementation:*
-- `rules/compliance/spec/`
-- Unit tests in `tests/tools/compliance_rules/test_spec_rules.py`
-- Delete files from `tests/compliance/`.
-
----
-
-#### **WP7: Complete Retirement of `tests/compliance/` & `run_qa.py` Adaptation**
-- Verify that `tests/compliance/` is completely empty.
-- Delete the empty directory tree `tests/compliance/`.
-- Update `tools/runqa/runner.py` and `run_qa.py` to remove the `"Pytest Compliance (Framework)"` step.
-- Update `pyproject.toml` and test indexes (`scripts/update_test_index.py`).
-- Run `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories`.
-
----
-
-#### **WP8: Final Traceability Audit Report & Monolithic QA Gate**
-- Run an exhaustive audit script that parses `tools/ase_compliance/docs/guidelines_source_matrix.json`.
-- Author the definitive report: `docs/engineering/reports/compliance_migration_final_report.md`.
-  - Must include an unbroken Markdown table listing **all 93 rules and 117 checklist items**.
-  - For every rule, list: Original Rule ID, Original Title, Original Guideline, Target Scope (Built-in / Project / Tooling), Implementing Python Class, and Unit Test File Path.
-  - Zero rules marked as "legacy pytest" or "pending".
-- Execute full `poetry run python run_qa.py` with 100% green pass.
+- **WP1: Python AST Code Quality & Shims (Built-ins)**
+  - Migrate `test_no_backwards_compatibility_shims.py`, remaining AST checks from `test_python_ast_rules.py`, `test_packaging_compliance.py`, and `test_tool_config_compliance.py`.
+  - Add unit tests under `tests/tools/ase_compliance/`.
+  - Delete migrated files from `tests/compliance/`.
+- **WP2: Docstrings & Documentation Lifecycle (Built-ins)**
+  - Migrate `test_docstring_completeness.py`, `test_docstring_exceptions.py`, `test_markdown_svg.py`, and `test_tasks.py`.
+  - Relocate semantic docstring judge harness to `tools/docstring_judge/`.
+  - Add unit tests under `tests/tools/ase_compliance/`.
+  - Delete migrated files from `tests/compliance/`.
+- **WP3: Test Suite Architecture & Mirroring Rules (Built-ins)**
+  - Migrate `test_test_structure.py` and `test_keyword_only_calls.py` heuristics.
+  - Relocate compliance config loader to `tools/ase_compliance/core/config.py`.
+  - Integrate coverage threshold validation directly into `tools/runqa/runner.py`.
+  - Delete migrated files from `tests/compliance/`.
+- **WP4: Engine Architecture & Submodule Encapsulation (Project-Specific)**
+  - Migrate `test_layers_dependencies.py`, `test_layers_cleanliness.py`, `test_submodule_encapsulation.py`, and `test_event_driven_architecture.py` into `rules/compliance/architecture/`.
+  - Add unit tests under `tests/tools/compliance_rules/`.
+  - Delete migrated files from `tests/compliance/`.
+- **WP5: Game, Narrative & Scene Designer Architecture (Project-Specific)**
+  - Migrate `test_game_architecture_rules.py`, `test_narrative_rules.py`, `test_designer_architecture_compliance.py`, and `test_asset_catalog.py` into `rules/compliance/game/` and `designer/`.
+  - Add unit tests under `tests/tools/compliance_rules/`.
+  - Delete migrated files from `tests/compliance/`.
+- **WP6: Specification Governance & Traceability (Project-Specific)**
+  - Migrate `test_spec_feature_hashes.py` and `test_spec_traceability.py` into `rules/compliance/spec/`.
+  - Relocate `test_spec_support.py` helpers to `rules/compliance/spec/support.py`.
+  - Add unit tests under `tests/tools/compliance_rules/`.
+  - Delete migrated files from `tests/compliance/`.
+- **WP7: Complete Retirement of `tests/compliance/` & `run_qa.py` Adaptation**
+  - Delete the empty `tests/compliance/` directory.
+  - Update `tools/runqa/runner.py` to remove `Pytest Compliance (Framework)`.
+  - Update `scripts/update_test_index.py` and synchronize `test_index.json`.
+  - Run `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories`.
+- **WP8: Final Traceability Report & Full QA Gate**
+  - Generate the complete, exhaustive report `docs/engineering/reports/compliance_migration_final_report.md`.
+  - Verify that 100% of the 93 original guideline rules and 117 checklist items are accounted for as `MIGRATED_ASE_COMPLIANCE` or `ENFORCED_VIA_TOOLING` (0 remaining legacy).
+  - Execute full `poetry run python run_qa.py` with 100% green pass.
 
 ---
 
