@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-08T17:00:17.708175+00:00",
+  "generated_at": "2026-11-09T15:24:01.003567+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3274,13 +3274,15 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:8abdfd90a0aa45d765a48a6c0a916d1a22cb5f0af527573b791d82af9d581fd8",
+      "hash": "sha256:72d02440b5d22b4895d6eaa9f68ec08d05c687b67934f78ef00ecf21aa2b354b",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",
         "test_gameplay_view_cutscene_runner_receives_event",
         "test_gameplay_view_draw_and_clicks",
         "test_gameplay_view_game_loaded_restores_state",
+        "test_gameplay_view_on_draw_executes_all_passes",
+        "test_gameplay_view_on_draw_handles_none_cameras",
         "test_mouse_motion_hover_bars",
         "test_pac_gameplay_view_audio_events_and_menu_sound",
         "test_pac_gameplay_view_pause_behavior",
@@ -3312,16 +3314,6 @@
         "test_pac_gameplay_view_camera_tracking_and_scrolled_mouse_coordinates",
         "test_pac_gameplay_view_mouse_unprojection",
         "test_pac_gameplay_view_resize_and_fullscreen"
-      ]
-    },
-    "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_render_pipeline.py": {
-      "summary": "Unit tests for GameplayRenderPipeline.",
-      "category": "unit",
-      "hash": "sha256:0b0507b5c2435616f98abcbc3e7b48c98627dc8f55ac21ac0509245e90016181",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_render_pipeline_executes_all_passes",
-        "test_render_pipeline_handles_none_cameras"
       ]
     },
     "tests/functional/unit/pacframework/rendering/animation/test_manifest.py": {

@@ -2,7 +2,7 @@
 id: TASK-240
 title: consolidate-artificially-fragmented-modules
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: REFACTORING
 description: "Task TASK-240: Consolidate artificially fragmented micro-modules identified in TASK-237 audit into cohesive, single-responsibility modules under the modernized tiered sizing thresholds."
 tags: [task, refactoring, consolidation, module_size, clean_architecture]
@@ -11,7 +11,7 @@ tags: [task, refactoring, consolidation, module_size, clean_architecture]
 # TASK-240: Consolidate Artificially Fragmented Modules
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None (Internal Architectural Consolidation)
@@ -20,7 +20,7 @@ tags: [task, refactoring, consolidation, module_size, clean_architecture]
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `7106edec-8343-42a7-a349-71a351662568`
-  - **Implementation Conversation ID:** None
+  - **Implementation Conversation ID:** `7106edec-8343-42a7-a349-71a351662568`
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -49,7 +49,7 @@ tags: [task, refactoring, consolidation, module_size, clean_architecture]
 Consolidate micro-modules and artificial helper files that were splintered across earlier tasks solely to satisfy the legacy 400 LOC ceiling. With TASK-237's tiered sizing policy now in effect ($\le 500$ LOC normal green zone, $500$–$800$ LOC advisory zone), these related components can be re-merged into cohesive, single-responsibility modules. This eliminates unnecessary module indirection, reduces import hopping, and simplifies codebase mental models without violating single responsibility principles.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Consolidation 1 (Gameplay View Render Pipeline):**
+- [x] **Consolidation 1 (Gameplay View Render Pipeline):**
   - `src/pacframework/presentation/views/gameplay_view_render_pipeline.py` (40 LOC) merged back into `gameplay_view.py`.
   - Consolidated `gameplay_view.py` remains in the green zone ($\le 500$ LOC, target ~410 LOC).
   - Obsolete pipeline module removed; all callers/imports updated cleanly.
@@ -112,7 +112,7 @@ Consolidate micro-modules and artificial helper files that were splintered acros
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Gameplay View**
+- [x] **Component: Gameplay View**
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
   - [DELETE] `src/pacframework/presentation/views/gameplay_view_render_pipeline.py`
 - [ ] **Component: Engine Config**
@@ -132,7 +132,7 @@ Consolidate micro-modules and artificial helper files that were splintered acros
   - [DELETE] `src/pacdesigner/canvaspane/registries/bootstrap.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py`
   - [DELETE] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view_render_pipeline.py`
   - [MODIFY] `tests/functional/unit/pacframework/core/engine/test_game_config.py`
@@ -147,6 +147,7 @@ Consolidate micro-modules and artificial helper files that were splintered acros
   - [DELETE] `tests/functional/unit/pacdesigner/canvaspane/registries/test_movement_registry.py`
 
 ### 3. Execution Log / Notes
+- **WP1 Completed:** Merged `GameplayRenderPipeline` into `PACGameplayView.on_draw()` in `src/pacframework/presentation/views/gameplay_view.py`. Removed `src/pacframework/presentation/views/gameplay_view_render_pipeline.py`. Consolidated tests into `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py` and deleted obsolete test file. Preflight static check passed (Ruff, Pyright, ASE static compliance). Line count of `gameplay_view.py` is 380 LOC (well within green zone $\le 500$ LOC).
 
 ---
 

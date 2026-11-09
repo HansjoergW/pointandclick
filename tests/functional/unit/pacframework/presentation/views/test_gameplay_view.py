@@ -331,3 +331,39 @@ def test_gameplay_view_game_loaded_restores_state(default_config: PACGameConfig)
     assert view.player.current_direction == Direction.WEST
     assert view.playtime_seconds == 777.0
     win.close()
+
+
+def test_gameplay_view_on_draw_executes_all_passes() -> None:
+    """Verify on_draw executes clear, world camera pass, and GUI camera pass."""
+    from unittest.mock import MagicMock
+
+    view = PACGameplayView.__new__(PACGameplayView)
+    view.clear = MagicMock()
+    view.viewport_coordinator = MagicMock()
+    view.scene_section = MagicMock()
+    view.ui_manager = MagicMock()
+
+    PACGameplayView.on_draw(view)
+
+    view.clear.assert_called_once()
+    view.viewport_coordinator.world_camera.use.assert_called_once()
+    view.scene_section.on_draw.assert_called_once()
+    view.viewport_coordinator.gui_camera.use.assert_called_once()
+    view.ui_manager.draw.assert_called_once()
+
+
+def test_gameplay_view_on_draw_handles_none_cameras() -> None:
+    """Verify on_draw gracefully handles uninitialized cameras."""
+    from unittest.mock import MagicMock
+
+    view = PACGameplayView.__new__(PACGameplayView)
+    view.clear = MagicMock()
+    view.viewport_coordinator = MagicMock(world_camera=None, gui_camera=None)
+    view.scene_section = MagicMock()
+    view.ui_manager = MagicMock()
+
+    PACGameplayView.on_draw(view)
+
+    view.clear.assert_called_once()
+    view.scene_section.on_draw.assert_called_once()
+    view.ui_manager.draw.assert_called_once()

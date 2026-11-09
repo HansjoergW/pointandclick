@@ -27,7 +27,6 @@ from pacframework.presentation.coordinators.window_coordinator import WindowLife
 from pacframework.presentation.ui.protocols import DialogUIProtocol
 from pacframework.presentation.ui.save_load_dialog import SaveLoadModalUI
 from pacframework.presentation.ui.scene_section import SceneSection
-from pacframework.presentation.views.gameplay_view_render_pipeline import GameplayRenderPipeline
 
 logger = logging.getLogger(__name__)
 
@@ -131,7 +130,6 @@ class PACGameplayView(arcade.View):
         )
         self.command_dispatcher = CommandDispatcher(context=self.command_context)
 
-        self.render_pipeline = GameplayRenderPipeline(view=self)
         self.window_coordinator = WindowLifecycleCoordinator(
             ui_manager=self.ui_manager,
             input_action_registry=self.input_action_registry,
@@ -299,8 +297,20 @@ class PACGameplayView(arcade.View):
             super().clear(color=color, color_normalized=color_normalized, viewport=viewport)
 
     def on_draw(self) -> None:
-        """Render the scene and UI overlays using dedicated render pipeline."""
-        self.render_pipeline.render()
+        """Render the scene and UI overlays (screen clear, world camera pass, and GUI camera pass)."""
+        self.clear()
+
+        # 1. Render World with World Camera
+        world_camera = self.viewport_coordinator.world_camera
+        if world_camera is not None:
+            world_camera.use()
+        self.scene_section.on_draw()
+
+        # 2. Render GUI with GUI Camera via PriorityUIManager
+        gui_camera = self.viewport_coordinator.gui_camera
+        if gui_camera is not None:
+            gui_camera.use()
+        self.ui_manager.draw()
 
     def on_mouse_press(self, x: float, y: float, button: int, modifiers: int) -> None:  # ruff: ignore[too-many-positional-arguments]
         """Delegate unprojected mouse press events with modal/priority routing.

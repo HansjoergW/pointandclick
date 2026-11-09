@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-08T12:41:29.267305+00:00",
+  "generated_at": "2026-11-09T15:23:52.819479+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1301,17 +1301,9 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:d3bf83d2c93425a08bdfb87dda775d36121d5122e615555d00ad7958d79ecbeb",
+      "hash": "sha256:bc00a84af2a3efe8e98dbb583c3eeb87c7b78f90fbd87d034f21e9a6572a7850",
       "symbols": [
         "PACGameplayView"
-      ]
-    },
-    "src/pacframework/presentation/views/gameplay_view_render_pipeline.py": {
-      "summary": "Render pipeline orchestrating scene passes and GUI drawing for PACGameplayView.",
-      "layer": "presentation",
-      "hash": "sha256:dba67c14965c216d6abbd192eee5b3fb15fa34981ca2dc40ded0ff06094d09e1",
-      "symbols": [
-        "GameplayRenderPipeline"
       ]
     },
     "src/pacframework/rendering/__init__.py": {
