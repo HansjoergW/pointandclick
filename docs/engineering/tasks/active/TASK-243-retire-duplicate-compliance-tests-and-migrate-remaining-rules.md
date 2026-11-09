@@ -2,7 +2,7 @@
 id: TASK-243
 title: retire-duplicate-compliance-tests-and-migrate-remaining-rules
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-243: Retire duplicate legacy pytest compliance suites already covered by ase-compliance, clearly categorize all remaining compliance checks into built-in vs project-specific rules, migrate the remaining checks into ase-compliance, and verify 100% traceability against all 93 historical guideline rules and checks."
 tags: [task, harness_optimization, compliance, static_analysis, ast, tooling, guidelines, traceability]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, compliance, static_analysis, ast, tooling, gu
 # TASK-243: Retire Duplicate Compliance Tests & Migrate Remaining Rules
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None (Internal Developer Tooling / Harness Optimization)
@@ -21,7 +21,7 @@ tags: [task, harness_optimization, compliance, static_analysis, ast, tooling, gu
   - Historical Guideline Rules Matrix: [tools/ase_compliance/docs/guidelines_source_matrix.json](../../../../tools/ase_compliance/docs/guidelines_source_matrix.json)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `3b1bcb2d-e864-4cec-a1b7-531df1560cc7`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `3b1bcb2d-e864-4cec-a1b7-531df1560cc7`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -180,9 +180,21 @@ The 37 remaining test modules in `tests/compliance/` are mapped below:
 
 #### Test Code Changes
 - [ ] **Unit Tests (`tests/tools/ase_compliance/` & `tests/tools/compliance_rules/`)**
-- [ ] **Retired Pytest Suites (`tests/compliance/`)**
+- [x] **Retired Pytest Suites (`tests/compliance/`)**
+  - [DELETE] `tests/compliance/architecture/test_designer_layer_isolation.py` (covered by `DES-ARC-001`)
+  - [DELETE] `tests/compliance/code/test_module_size.py` (covered by `CDE-PYT-018`)
+  - [DELETE] `tests/compliance/code/test_test_module_size.py` (covered by `CDE-TST-011`)
+  - [DELETE] `tests/compliance/document/test_yaml_coordinate_format.py` (covered by `DES-ARC-003`)
+  - [DELETE] `tests/compliance/code/test_ast_refactoring_mandate.py` (covered by `CDE-PYT-017`)
+  - [MODIFY] `tests/compliance/code/test_keyword_only_calls.py` (pruned duplicate `test_all_calls_use_keyword_arguments`)
+  - [MODIFY] `tests/compliance/code/test_python_ast_rules.py` (pruned duplicate dynamic import and `object.__setattr__` tests)
 
 ### 3. Execution Log / Notes
+- **WP1 Completed:**
+  - Removed 5 duplicate compliance test files whose checks are executed natively in `ase-compliance`.
+  - Pruned duplicate assertions in `test_keyword_only_calls.py` and `test_python_ast_rules.py`.
+  - Synchronized `test_index.json`.
+  - Verified preflight (`run_qa.py --preflight`) passes cleanly with zero errors.
 
 ---
 
