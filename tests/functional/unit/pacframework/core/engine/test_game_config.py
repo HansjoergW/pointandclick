@@ -7,11 +7,15 @@ import pytest
 from pydantic import ValidationError
 
 from pacframework.core.engine.asset_config import AssetConfig
-from pacframework.core.engine.game_config import PACGameConfig
-from pacframework.core.engine.gameplay_config import GameplayConfig
-from pacframework.core.engine.i18n_config import I18nConfig
-from pacframework.core.engine.resolution import ResolutionConfig
-from pacframework.core.engine.window import WindowConfig
+from pacframework.core.engine.game_config import (
+    AudioConfig,
+    ControlsConfig,
+    GameplayConfig,
+    I18nConfig,
+    PACGameConfig,
+    ResolutionConfig,
+    WindowConfig,
+)
 
 
 def test_pac_game_config_from_dict_structured(tmp_path: Path) -> None:
@@ -162,3 +166,133 @@ def test_pac_game_config_resolve_asset_path(tmp_path: Path) -> None:
     # 3. Path prefixed with root directory name
     prefixed_path = config.resolve_asset_path(path_str="game_assets/sounds/click.wav")
     assert prefixed_path == sample_file
+
+
+# ---------------------------------------------------------------------------
+# Consolidated Sub-Configuration Unit Tests
+# ---------------------------------------------------------------------------
+
+
+def test_resolution_config_defaults_and_custom() -> None:
+    """Verifies default and custom virtual resolution and filtering."""
+    cfg_default = ResolutionConfig()
+    assert cfg_default.virtual_width == 1280
+    assert cfg_default.virtual_height == 720
+    assert cfg_default.pixel_perfect_filter is True
+
+    cfg_custom = ResolutionConfig(virtual_width=640, virtual_height=360, pixel_perfect_filter=False)
+    assert cfg_custom.virtual_width == 640
+    assert cfg_custom.virtual_height == 360
+    assert cfg_custom.pixel_perfect_filter is False
+
+    with pytest.raises(ValidationError):
+        ResolutionConfig(virtual_width=0)
+    with pytest.raises(ValidationError):
+        ResolutionConfig(virtual_height=-10)
+
+
+def test_window_config_defaults_and_custom() -> None:
+    """Verifies default and custom window parameters and validation."""
+    cfg_default = WindowConfig()
+    assert cfg_default.width == 1280
+    assert cfg_default.height == 720
+    assert cfg_default.title == "Point & Click Adventure"
+    assert cfg_default.fullscreen is False
+
+    cfg_custom = WindowConfig(width=1920, height=1080, title="Custom Title", fullscreen=True)
+    assert cfg_custom.width == 1920
+    assert cfg_custom.height == 1080
+    assert cfg_custom.title == "Custom Title"
+    assert cfg_custom.fullscreen is True
+
+    with pytest.raises(ValidationError):
+        WindowConfig(width=0)
+    with pytest.raises(ValidationError):
+        WindowConfig(height=-50)
+
+
+def test_controls_config_defaults_and_custom() -> None:
+    """Verifies default and custom keybindings mappings."""
+    cfg = ControlsConfig()
+    assert cfg.keybindings["quick_save"] == "F5"
+    assert cfg.keybindings["quick_load"] == "F9"
+    assert cfg.keybindings["toggle_debug"] == "F3"
+    assert cfg.keybindings["toggle_fullscreen"] == "F11"
+    assert cfg.keybindings["toggle_pause"] == "P"
+
+    custom_cfg = ControlsConfig(keybindings={"custom_action": "SPACE", "quick_save": "CTRL+S"})
+    assert custom_cfg.keybindings["custom_action"] == "SPACE"
+    assert custom_cfg.keybindings["quick_save"] == "CTRL+S"
+
+
+def test_gameplay_config_defaults_and_custom() -> None:
+    """Verifies default and custom gameplay configuration parameters."""
+    cfg = GameplayConfig()
+    assert cfg.starting_scene == "intro_scene"
+    assert cfg.player_start_position == (160.0, 90.0)
+    assert cfg.initial_items == []
+    assert cfg.fallback_use_item_payload == "ink:fallback_use_item"
+    assert cfg.save_directory == "saves"
+    assert cfg.max_slots == 10
+    assert cfg.allow_scene_transitions is True
+
+    custom = GameplayConfig(
+        starting_scene="scene_forest",
+        player_start_position=(300.0, 150.0),
+        initial_items=["torch", "key"],
+        fallback_use_item_payload="ink:cannot_use",
+        save_directory="user_saves",
+        max_slots=5,
+        allow_scene_transitions=False,
+    )
+    assert custom.starting_scene == "scene_forest"
+    assert custom.player_start_position == (300.0, 150.0)
+    assert custom.initial_items == ["torch", "key"]
+    assert custom.fallback_use_item_payload == "ink:cannot_use"
+    assert custom.save_directory == "user_saves"
+    assert custom.max_slots == 5
+    assert custom.allow_scene_transitions is False
+
+
+def test_i18n_config_defaults_and_path_resolution(tmp_path: Path) -> None:
+    """Verifies default language codes and path resolution for i18n_dir."""
+    cfg = I18nConfig()
+    assert cfg.default_language == "en"
+    assert cfg.fallback_language == "en"
+    assert cfg.i18n_dir is None
+
+    custom = I18nConfig(i18n_dir=tmp_path / "locale", default_language="de", fallback_language="en")
+    assert custom.default_language == "de"
+    assert custom.fallback_language == "en"
+    assert custom.i18n_dir == (tmp_path / "locale").resolve()
+
+
+def test_audio_config_defaults_bounds_and_validation() -> None:
+    """Verifies audio bus volume levels, bounds checking, and validation."""
+    cfg = AudioConfig()
+    assert cfg.master_volume == 1.0
+    assert cfg.music_volume == 0.8
+    assert cfg.ambience_volume == 0.7
+    assert cfg.sfx_volume == 1.0
+    assert cfg.ui_volume == 1.0
+    assert cfg.voice_volume == 1.0
+    assert cfg.mute is False
+    assert cfg.preload_sounds == []
+
+    custom = AudioConfig(
+        master_volume=0.0,
+        music_volume=1.0,
+        ambience_volume=0.5,
+        sfx_volume=0.2,
+        ui_volume=0.3,
+        voice_volume=0.9,
+        mute=True,
+    )
+    assert custom.master_volume == 0.0
+    assert custom.music_volume == 1.0
+    assert custom.mute is True
+
+    with pytest.raises(ValidationError):
+        AudioConfig(master_volume=-0.1)
+    with pytest.raises(ValidationError):
+        AudioConfig(music_volume=1.1)

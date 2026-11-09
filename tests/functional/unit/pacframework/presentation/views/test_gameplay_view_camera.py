@@ -5,11 +5,8 @@ import pytest
 from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.builder.environment_builder import GameEnvironmentBuilder
-from pacframework.core.engine import PACGameConfig
+from pacframework.core.engine import GameplayConfig, PACGameConfig, ResolutionConfig, WindowConfig
 from pacframework.core.engine.asset_config import AssetConfig
-from pacframework.core.engine.gameplay_config import GameplayConfig
-from pacframework.core.engine.resolution import ResolutionConfig
-from pacframework.core.engine.window import WindowConfig
 from pacframework.core.events import ToggleFullscreenRequestedEvent
 from pacframework.core.navigation.geometry import Dimension, Point
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI

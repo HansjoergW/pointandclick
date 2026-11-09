@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-08T12:41:29.267305+00:00",
+  "generated_at": "2026-11-09T15:32:15.243400+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -225,7 +225,7 @@
     "src/pacframework/core/engine/__init__.py": {
       "summary": "Engine bootstrapping and configuration package.",
       "layer": "core",
-      "hash": "sha256:9dc498f918d84107b1a22614a25bc4badcd98f0c2faf3be5d7747429f0b66e69",
+      "hash": "sha256:2f9f5d3a762e151b62409a496c1fb0dcb35f1ed9b891cc1c1b4a989b147dbfc3",
       "symbols": [
         "AssetConfig",
         "AudioConfig",
@@ -245,59 +245,17 @@
         "AssetConfig"
       ]
     },
-    "src/pacframework/core/engine/audio_config.py": {
-      "summary": "Configuration models for engine audio buses and volume levels.",
-      "layer": "core",
-      "hash": "sha256:ba459a7e90a1de1b18b5bf851e75fb6d8e795cf88b2f4975f7966e5bb9d1f112",
-      "symbols": [
-        "AudioConfig"
-      ]
-    },
-    "src/pacframework/core/engine/controls_config.py": {
-      "summary": "Input controls and keybindings configuration model.",
-      "layer": "core",
-      "hash": "sha256:a1a4e326ec610fb675d20cd5c1c1866e61df422183435db50387e8f1d9240419",
-      "symbols": [
-        "ControlsConfig"
-      ]
-    },
     "src/pacframework/core/engine/game_config.py": {
       "summary": "Top-level game configuration model compositing modular sub-configurations.",
       "layer": "core",
-      "hash": "sha256:d198ca77d8247fcb9b3d22d2b37d10ef136d1ab317ea259a4963c2ed46a9c0f3",
+      "hash": "sha256:4dea05c1afcca1fc3598f541155189e381b86b5e1212104cdbfa8cc95e7da024",
       "symbols": [
-        "PACGameConfig"
-      ]
-    },
-    "src/pacframework/core/engine/gameplay_config.py": {
-      "summary": "Gameplay rules and initial state configuration model.",
-      "layer": "core",
-      "hash": "sha256:414f328395e16cf52a5b5f6992f43f41d8e66216332f3cb00a03007ead051e71",
-      "symbols": [
-        "GameplayConfig"
-      ]
-    },
-    "src/pacframework/core/engine/i18n_config.py": {
-      "summary": "Internationalization configuration model.",
-      "layer": "core",
-      "hash": "sha256:5055e8034fa53a65834eac157a3f8b4d64c65e551ef3dbce5cd56ccaa026a1b2",
-      "symbols": [
-        "I18nConfig"
-      ]
-    },
-    "src/pacframework/core/engine/resolution.py": {
-      "summary": "Resolution and aspect ratio configuration model.",
-      "layer": "core",
-      "hash": "sha256:1ee61c1b4fc400cd4f8389476b476bfcf3e6615d7ab67cdf2fcaf4ce6b1b5adb",
-      "symbols": [
-        "ResolutionConfig"
-      ]
-    },
-    "src/pacframework/core/engine/window.py": {
-      "summary": "Window and display configuration model.",
-      "layer": "core",
-      "hash": "sha256:e00cb5bbbb06163d1ad8a76085ddca1ffaed0dfdcc1aea94f3f25f8e681ffb81",
-      "symbols": [
+        "AudioConfig",
+        "ControlsConfig",
+        "GameplayConfig",
+        "I18nConfig",
+        "PACGameConfig",
+        "ResolutionConfig",
         "WindowConfig"
       ]
     },
@@ -1301,17 +1259,9 @@
     "src/pacframework/presentation/views/gameplay_view.py": {
       "summary": "PACGameplayView — Core gameplay orchestration view in the PAC Framework.",
       "layer": "presentation",
-      "hash": "sha256:d3bf83d2c93425a08bdfb87dda775d36121d5122e615555d00ad7958d79ecbeb",
+      "hash": "sha256:bc00a84af2a3efe8e98dbb583c3eeb87c7b78f90fbd87d034f21e9a6572a7850",
       "symbols": [
         "PACGameplayView"
-      ]
-    },
-    "src/pacframework/presentation/views/gameplay_view_render_pipeline.py": {
-      "summary": "Render pipeline orchestrating scene passes and GUI drawing for PACGameplayView.",
-      "layer": "presentation",
-      "hash": "sha256:dba67c14965c216d6abbd192eee5b3fb15fa34981ca2dc40ded0ff06094d09e1",
-      "symbols": [
-        "GameplayRenderPipeline"
       ]
     },
     "src/pacframework/rendering/__init__.py": {
@@ -1775,7 +1725,7 @@
     "src/pacdesigner/canvaspane/projection/drawable_projection.py": {
       "summary": "Drawable projection functions for static images, animated sprites, and player character.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:6a0b3f0d4debdda05ac1b179943c5fac0a7df6a09d29077323d0898b657c764c",
+      "hash": "sha256:a07cb189a4d0d980bbebde1a86871ff0f0898fce28e2b0ead7475ba9abc386f8",
       "symbols": [
         "create_drawable_element",
         "create_player_element"
@@ -1792,7 +1742,7 @@
     "src/pacdesigner/canvaspane/projection_builder.py": {
       "summary": "Projection builder coordinator mapping DocumentContext scene state to CanvasSceneModel elements.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:3c9e5b060efba9a8eef83a9c760c8abf0441c04453e1153f45c629e1f5a567e5",
+      "hash": "sha256:27f3e6beed958eefef8dc16a14d5e382ffef6ab9e73408dee5e185919d90a286",
       "symbols": [
         "SceneProjectionBuilder"
       ]
@@ -1815,7 +1765,7 @@
     "src/pacdesigner/canvaspane/registries/__init__.py": {
       "summary": "Canvas projection strategies and registries package.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:d480b1a174a2121cfdfbad6c47263ff5c69f1c4c56d4c11cda2b28e1db142c15",
+      "hash": "sha256:4f4d4718f2f997e35149810f1ddf48b028d1c321ce115157f21775327c50b5f1",
       "symbols": [
         "DrawingProjectorCallable",
         "MovementTrajectoryProjectorCallable",
@@ -1827,38 +1777,13 @@
         "reset_canvas_projector_registries"
       ]
     },
-    "src/pacdesigner/canvaspane/registries/bootstrap.py": {
-      "summary": "Bootstrap initialization routines for default canvas projection strategies.",
-      "layer": "designer.canvaspane",
-      "hash": "sha256:b5c83776271fb33ba48499528e4bbf810b230f09986696005d1905fc7826f82b",
-      "symbols": [
-        "register_default_canvas_projectors",
-        "reset_canvas_projector_registries"
-      ]
-    },
-    "src/pacdesigner/canvaspane/registries/drawing_registry.py": {
-      "summary": "Drawing projector registry managing canvas drawing projection factories.",
-      "layer": "designer.canvaspane",
-      "hash": "sha256:6b79b44c2831b1d1fe40f2ce5222460ac5f530ecb6cdc0d244d38966ac184462",
-      "symbols": [
-        "create_projected_drawing"
-      ]
-    },
     "src/pacdesigner/canvaspane/registries/drawing_strategies.py": {
       "summary": "Default drawing projection strategies registered in the canvas registry.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:e0d0ee596d3b9bcc98c870e4e91905bb0718ad63c9bd913f9ee4ac0ca677803c",
+      "hash": "sha256:eda131a69722b4b3dcbf9e37b7de0703a7f88187b1284bc0a577eb748d241c7a",
       "symbols": [
         "project_animated_sprite_drawing",
         "project_static_image_drawing"
-      ]
-    },
-    "src/pacdesigner/canvaspane/registries/movement_registry.py": {
-      "summary": "Movement trajectory registry managing canvas movement gizmo factories.",
-      "layer": "designer.canvaspane",
-      "hash": "sha256:4f44e3389dc9531011f5f8b4043079df0110d0377a8fb1a5ef4e3bd458368c69",
-      "symbols": [
-        "create_projected_movement_gizmo"
       ]
     },
     "src/pacdesigner/canvaspane/registries/movement_strategies.py": {
@@ -1871,13 +1796,19 @@
         "project_stationary_trajectory"
       ]
     },
-    "src/pacdesigner/canvaspane/registries/protocols.py": {
-      "summary": "Protocols and typing definitions for canvas scene projection registries.",
+    "src/pacdesigner/canvaspane/registries/registries.py": {
+      "summary": "Unified canvas projection strategies and registries module for PacDesigner.",
       "layer": "designer.canvaspane",
-      "hash": "sha256:f01c940a855dd688fd0929702ad6a0f4d96c9b41bdb19080bb503a1af22d79fb",
+      "hash": "sha256:ca65442717d6076b0ace9aeb54639fad6954e6e6bfc4673791268f8d8e40f39f",
       "symbols": [
         "DrawingProjectorCallable",
-        "MovementTrajectoryProjectorCallable"
+        "MovementTrajectoryProjectorCallable",
+        "create_projected_drawing",
+        "create_projected_movement_gizmo",
+        "drawing_projector_registry",
+        "movement_trajectory_registry",
+        "register_default_canvas_projectors",
+        "reset_canvas_projector_registries"
       ]
     },
     "src/pacdesigner/canvaspane/scene_model.py": {

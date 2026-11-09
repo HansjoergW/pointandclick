@@ -4,7 +4,7 @@ from PySide6.QtCore import QPointF, QRectF
 
 from pacdesigner.canvaspane.drawing import AnimatedDrawing, StaticDrawing
 from pacdesigner.canvaspane.elements.drawable_element import DrawableElement
-from pacdesigner.canvaspane.registries.movement_registry import create_projected_movement_gizmo
+from pacdesigner.canvaspane.registries.registries import create_projected_movement_gizmo
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.controllers.base import BaseMovementConfig
 from pacframework.core.scene.drawings import (
