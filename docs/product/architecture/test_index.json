@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-09T17:21:28.048910+00:00",
+  "generated_at": "2026-11-09T17:29:17.738882+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1432,7 +1432,7 @@
     "tests/functional/unit/pacdesigner/state/test_disk_watcher.py": {
       "summary": "Unit tests for DiskChangeWatcher.",
       "category": "unit",
-      "hash": "sha256:0bf987d17e587f914337892ab365c22be38a1c5e1fc8fdf5cac022ea84332ce7",
+      "hash": "sha256:a82099397eb05e45295f49350ef9514510e99e1cbe0af24c8b7057417c9b3250",
       "compliance_rules": [],
       "test_cases": [
         "test_disk_watcher_suppress_next",

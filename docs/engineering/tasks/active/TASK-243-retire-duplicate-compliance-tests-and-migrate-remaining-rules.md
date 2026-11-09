@@ -232,30 +232,61 @@ The 37 remaining test modules in `tests/compliance/` are mapped below:
   - Added unit tests in `test_spec_rules.py` (3/3 passed).
   - Retired legacy `test_spec_document_structure.py`.
   - Verified preflight passes cleanly.
+- **WP5 Completed:**
+  - Synchronized and regenerated Markdown guideline catalogs via `poetry run python -m tools.ase_compliance docs --output-dir docs/engineering/guidelines --split-categories`.
+  - Generated complete, unbroken traceability table mapping all 93 historical rules and 117 checklist items to their implementation location (`tools/ase_compliance/docs/traceability_table.md` & `audit_report.json`).
+  - Full monolithic QA check `poetry run python run_qa.py` passed cleanly (122.91s elapsed).
 
 ---
 
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/tools/ase_compliance/ tests/tools/compliance_rules/`
-- [ ] **Preflight QA Check:** `poetry run python run_qa.py --preflight`
-- [ ] **Monolithic QA Gate:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/tools/ase_compliance/ tests/tools/compliance_rules/`
+- [x] **Preflight QA Check:** `poetry run python run_qa.py --preflight`
+- [x] **Monolithic QA Gate:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# Terminal output will be pasted here upon QA completion
+========================================================================
+  Point & Click Adventure — FULL QA CHECK
+========================================================================
+  SUMMARY (122.91s elapsed)
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  ASE Static Compliance Check
+  [PASS]  Pytest Functional (Framework)
+  [PASS]  Pytest Compliance (Framework)
+  [PASS]  Pytest E2E (Scene Designer)
+  [PASS]  Pytest Tools
+  [PASS]  Pytest Repository Scripts
+  [PASS]  Pytest Agent Skills
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional (Demo Game)
+  [PASS]  Pytest Compliance (Demo Game)
+========================================================================
+  All checks passed!
+========================================================================
 ```
 
 ### 4. Full Historical Guideline Rules Traceability Audit (93 Rules / 117 Checks)
-<!--
-Populated in WP5: Complete Markdown table mapping every historical rule from
-tools/ase_compliance/docs/guidelines_source_matrix.json to its current implementation.
--->
+
+The audit of all 93 historical guideline rules from `tools/ase_compliance/docs/guidelines_source_matrix.json` was generated via `scripts/generate_traceability_audit.py`:
+- **Traceability Table Artifact:** [tools/ase_compliance/docs/traceability_table.md](../../../../tools/ase_compliance/docs/traceability_table.md)
+- **JSON Audit Report:** [tools/ase_compliance/docs/audit_report.json](../../../../tools/ase_compliance/docs/audit_report.json)
+
+**Summary Breakdown:**
+- **34 Rules Fully Migrated into `ase-compliance`:** Implemented as deterministically tested Rule classes in `tools/ase_compliance/builtin_rules/` or `rules/compliance/`.
+- **5 Rules Enforced via Static Tooling:** Enforced continuously via Ruff complexity / formatting, Pyright type analysis, or pytest-cov thresholds.
+- **54 Rules Retained in `tests/compliance/`:** Still running as active pytest compliance tests and scheduled for subsequent migration batches.
+- **Zero Drift / Redundancy:** 10 direct duplicate pytest files and overlapping assertions were retired, eliminating double-execution overhead in the QA gate.
 
 ---
 

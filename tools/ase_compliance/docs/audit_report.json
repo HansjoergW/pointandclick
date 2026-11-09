@@ -1,0 +1,746 @@
+[
+  {
+    "rule_id": "DES-ARC-001",
+    "title": "Layer & Package Isolation",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/architecture/designer_isolation.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "designer_architecture_guideline.md"
+  },
+  {
+    "rule_id": "DES-ARC-002",
+    "title": "Decoupled State / DocumentContext Pattern",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/designer_architecture.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "designer_architecture_guideline.md"
+  },
+  {
+    "rule_id": "DES-ARC-003",
+    "title": "Flow Coordinates Persistence",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/game/scene_persistence.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "designer_architecture_guideline.md"
+  },
+  {
+    "rule_id": "DES-ARC-004",
+    "title": "Framework Layout Calculation Reuse (Single Source of Truth)",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/designer_architecture.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "designer_architecture_guideline.md"
+  },
+  {
+    "rule_id": "ARC-GAM-001",
+    "title": "Separation of Render and Game State",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/game_architecture.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "game_architecture_guideline.md"
+  },
+  {
+    "rule_id": "ARC-GAM-002",
+    "title": "Walk-To Point Scene Transitions",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/game_architecture.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "game_architecture_guideline.md"
+  },
+  {
+    "rule_id": "ARC-GAM-003",
+    "title": "View and Section Modular Architecture",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/game_architecture.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "game_architecture_guideline.md"
+  },
+  {
+    "rule_id": "ARC-GAM-004",
+    "title": "Component Registry Pattern for Extensibility",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/game_architecture.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "game_architecture_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-001",
+    "title": "Reusable Framework vs. Game Application",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/layers_module.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-002",
+    "title": "Dependency Direction Flow",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/architecture/game_isolation.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-003",
+    "title": "Generic Resource Loading",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/layers_module.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-004",
+    "title": "Separation of Model, Entity, Drawable, and Renderer",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/layers_module.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-005",
+    "title": "Core Package Decoupling",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/architecture/layer_dependencies.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-006",
+    "title": "Subsystem Modularization & Prohibition of Monolithic Files",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/layers_module.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-007",
+    "title": "Semantic Class Naming Suffixes",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/layers_module.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-008",
+    "title": "CLI Layer Decoupling",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/layers_module.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-009",
+    "title": "Event-Driven Inter-Subsystem Communication",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/layers_module.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-010",
+    "title": "Localization of Framework Events in Core",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/layers_module.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-011",
+    "title": "Reactive Encapsulation of Event-Consuming Components",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/architecture/reactive_encapsulation.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-012",
+    "title": "Codebase Index Synchronization",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/architecture/index_sync.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-013",
+    "title": "Submodule Naming & Private Encapsulation",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/layers_module.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "layers_module_guideline.md"
+  },
+  {
+    "rule_id": "ARC-LAY-014",
+    "title": "Bidirectional Dependency Isolation",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/layers_module.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "layers_module_guideline.md"
+  },
+  {
+    "rule_id": "CDE-INK-001",
+    "title": "Ink State Authority",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/narrative_integration.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "narrative_integration_guideline.md"
+  },
+  {
+    "rule_id": "CDE-INK-002",
+    "title": "Hotspot Action Routing",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/narrative_integration.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "narrative_integration_guideline.md"
+  },
+  {
+    "rule_id": "CDE-INK-003",
+    "title": "Ink Knot Validation",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/narrative_integration.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "narrative_integration_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-001",
+    "title": "Strict Naming Conventions",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/code/keyword_only.py",
+    "type": "Built-in Rule",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-002",
+    "title": "Mandatory Typing and Linting",
+    "status": "ENFORCED_VIA_TOOLING",
+    "location": "Tooling: Pyright (Type Checking in pyproject.toml) + Ruff",
+    "type": "Static Analysis / Tool Config",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-003",
+    "title": "Standardized Documentation and Logging",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_coding.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-004",
+    "title": "Standardized Dependency Management",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/code/exception_hierarchy.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-005",
+    "title": "Conventional Commits",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/code/python_rules.py",
+    "type": "Built-in Rule",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-006",
+    "title": "Code Complexity and Metrics Limits",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/code/python_rules.py",
+    "type": "Built-in Rule",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-007",
+    "title": "Named and Keyword-Only Arguments",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_coding.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-008",
+    "title": "Geometric and Positional Parameter Encapsulation",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/code/python_rules.py",
+    "type": "Built-in Rule",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-009",
+    "title": "No Backwards Compatibility Shims or Legacy Aliases",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_coding.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-010",
+    "title": "Mandatory Exception Documentation in Docstrings",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/code/python_rules.py",
+    "type": "Built-in Rule",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-011",
+    "title": "Strict Exception Naming and Inheritance",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_coding.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-012",
+    "title": "Explicit Exception Chaining and Traceback Logging",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_coding.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-013",
+    "title": "Abstract Input Collections in Signatures",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_coding.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-014",
+    "title": "Idiomatic Pathlib Operations",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_coding.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-015",
+    "title": "Boolean Flag and Property Naming Consistency",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/code/python_rules.py",
+    "type": "Built-in Rule",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-016",
+    "title": "Google-Style Docstring Completeness",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_coding.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-017",
+    "title": "Semantic AST Refactoring Mandate",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/code/python_rules.py",
+    "type": "Built-in Rule",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-018",
+    "title": "Module Size Limit",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/code/module_size.py",
+    "type": "Built-in Rule",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-019",
+    "title": "Static Import Integrity (No Dynamic Importlib Bypasses)",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_coding.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-020",
+    "title": "Prohibit Runtime Mutation of Frozen Domain Objects and Events",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_coding.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-PYT-021",
+    "title": "UI Method Decomposition by Concern",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_coding.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_coding_guideline.md"
+  },
+  {
+    "rule_id": "CDE-E2E-001",
+    "title": "Page Object Facade Discipline",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/designer/e2e_rules.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "python_pyside6_end2end_guideline.md"
+  },
+  {
+    "rule_id": "CDE-E2E-002",
+    "title": "Mandatory Step Announcements in E2E Scenarios",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/designer/e2e_rules.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "python_pyside6_end2end_guideline.md"
+  },
+  {
+    "rule_id": "CDE-E2E-003",
+    "title": "Mandatory E2E Traceability Markers",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/designer/e2e_rules.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "python_pyside6_end2end_guideline.md"
+  },
+  {
+    "rule_id": "CDE-E2E-004",
+    "title": "Headed and Slow-Motion Compatibility",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_pyside6_end2end.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_pyside6_end2end_guideline.md"
+  },
+  {
+    "rule_id": "CDE-E2E-005",
+    "title": "Sub-Pixel Quantization Tolerance in UI Drag Assertions",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_pyside6_end2end.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_pyside6_end2end_guideline.md"
+  },
+  {
+    "rule_id": "CDE-E2E-006",
+    "title": "Synthetic Texture & Asset Integrity",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_pyside6_end2end.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_pyside6_end2end_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-001",
+    "title": "In-Place Widget Update & Signal Blocking",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/designer/pyside6_rules.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-002",
+    "title": "GraphicsItem Coordinate Origin Discipline",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_pyside6.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-003",
+    "title": "Interactive GraphicsItem In-Flight Tear-Down Guard",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_pyside6.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-004",
+    "title": "Native Signals Over Manual Callback Lists",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/designer/pyside6_rules.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-005",
+    "title": "Granular Model Notifications Over ResetModel",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/designer/pyside6_rules.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-006",
+    "title": "Canvas Tool Lifecycle & Preview Encapsulation",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_pyside6.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-007",
+    "title": "QUndoCommand Architecture & Discrete Gesture Commit",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/designer/pyside6_rules.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-008",
+    "title": "Keyword-Only Qt Slot Signatures and Lambda Signal Adapters",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/designer/pyside6_rules.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-009",
+    "title": "Inverted Coordinate Mapping and Mock Scene Heights in Qt Canvas Tests",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_pyside6.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-010",
+    "title": "Upfront Whitelisting of C++ Qt Binding Methods for Keyword-Only Compliance",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/python_pyside6.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-QT6-011",
+    "title": "Disable stretchLastSection for Fixed Trailing Columns in Multi-Column TreeViews",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/designer/pyside6_rules.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "python_pyside6_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-001",
+    "title": "Mirrored Source Structure and Naming for Unit Tests",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/tests/test_rules.py",
+    "type": "Built-in Rule",
+    "source_guideline": "test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-002",
+    "title": "Functional Directory Whitelist and Cleanliness",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/test_structure.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-003",
+    "title": "Hierarchical Organization of Integration Tests",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/test_structure.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-004",
+    "title": "Target Module Import and Direct Invocation in Unit Tests",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/test_structure.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-005",
+    "title": "Test Coverage Thresholds",
+    "status": "ENFORCED_VIA_TOOLING",
+    "location": "Tooling / QA: pytest-cov (>90% threshold in pyproject.toml / run_qa.py)",
+    "type": "Static Analysis / Tool Config",
+    "source_guideline": "test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-006",
+    "title": "Mandatory Scenario Documentation for Integration Tests",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/test_structure.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-007",
+    "title": "Test Resource Isolation",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/test_structure.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-008",
+    "title": "Atomic Pytest Assertions",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/tests/test_assertion_rules.py",
+    "type": "Built-in Rule",
+    "source_guideline": "test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-009",
+    "title": "Test Suite Type Safety & Assertion Narrowing",
+    "status": "ENFORCED_VIA_TOOLING",
+    "location": "Tooling: Pyright type checking across test files in pyproject.toml",
+    "type": "Static Analysis / Tool Config",
+    "source_guideline": "test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-010",
+    "title": "Dedicated Directory Structure for Agent Skill and Tooling Tests",
+    "status": "ENFORCED_VIA_TOOLING",
+    "location": "Built-in / Test Layout: tests/tools/ and tests/agent_skills/ directory structure",
+    "type": "Static Analysis / Tool Config",
+    "source_guideline": "test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-011",
+    "title": "Test Module Size Limit",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/code/module_size.py",
+    "type": "Built-in Rule",
+    "source_guideline": "test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-012",
+    "title": "Separation of Repository Script Tests",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/test_structure.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-013",
+    "title": "Root Test Directory Whitelist",
+    "status": "ENFORCED_VIA_TOOLING",
+    "location": "Built-in / Test Layout: root test directory whitelist in run_qa.py / pyproject.toml",
+    "type": "Static Analysis / Tool Config",
+    "source_guideline": "test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-014",
+    "title": "Central Test Path Constants",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/tests/test_rules.py",
+    "type": "Built-in Rule",
+    "source_guideline": "test_structure_guideline.md"
+  },
+  {
+    "rule_id": "CDE-TST-015",
+    "title": "Root-Level pytest_plugins Exclusivity",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/tests/test_assertion_rules.py",
+    "type": "Built-in Rule",
+    "source_guideline": "test_structure_guideline.md"
+  },
+  {
+    "rule_id": "DOC-AST-001",
+    "title": "Asset Catalog Schema Standardization",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/asset_catalog.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "asset_catalog_guideline.md"
+  },
+  {
+    "rule_id": "DOC-AST-002",
+    "title": "Resource Directory Organization",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/asset_catalog.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "asset_catalog_guideline.md"
+  },
+  {
+    "rule_id": "DOC-AST-003",
+    "title": "YAML Flow Coordinate Formatting",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/asset_catalog.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "asset_catalog_guideline.md"
+  },
+  {
+    "rule_id": "DOC-GEN-001",
+    "title": "SVG Diagram Embedding",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/docs/doc_rules.py",
+    "type": "Built-in Rule",
+    "source_guideline": "general_guideline.md"
+  },
+  {
+    "rule_id": "DOC-GEN-002",
+    "title": "Markdown YAML Frontmatter Standardization",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/docs/frontmatter.py",
+    "type": "Built-in Rule",
+    "source_guideline": "general_guideline.md"
+  },
+  {
+    "rule_id": "DOC-GEN-003",
+    "title": "English Language Policy for Documentation and Skills",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/general.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "general_guideline.md"
+  },
+  {
+    "rule_id": "DOC-SPC-001",
+    "title": "Specification Document Location, Structure, and Domain Separation",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "rules/compliance/spec/spec_rules.py",
+    "type": "Project-Specific Rule",
+    "source_guideline": "specification_guideline.md"
+  },
+  {
+    "rule_id": "DOC-SPC-002",
+    "title": "Feature and Constraint Hierarchy, ID Formatting, and Content Hashing",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/specification.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "specification_guideline.md"
+  },
+  {
+    "rule_id": "DOC-SPC-003",
+    "title": "Traceability and Implementation Integrity",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/specification.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "specification_guideline.md"
+  },
+  {
+    "rule_id": "DOC-SPC-004",
+    "title": "Context Boundaries, Related Specifications, and E2E Traceability",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/specification.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "specification_guideline.md"
+  },
+  {
+    "rule_id": "DOC-TSK-001",
+    "title": "Single Active Task and Branch Matching",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/docs/doc_rules.py",
+    "type": "Built-in Rule",
+    "source_guideline": "task_workflow_guideline.md"
+  },
+  {
+    "rule_id": "DOC-TSK-002",
+    "title": "Task Type Standardization & Category Classification",
+    "status": "MIGRATED_ASE_COMPLIANCE",
+    "location": "tools/ase_compliance/builtin_rules/docs/frontmatter.py",
+    "type": "Built-in Rule",
+    "source_guideline": "task_workflow_guideline.md"
+  },
+  {
+    "rule_id": "DOC-TSK-003",
+    "title": "Per-Work-Package Preflight Verification and Atomic Commit",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/task_workflow.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "task_workflow_guideline.md"
+  },
+  {
+    "rule_id": "DOC-TSK-004",
+    "title": "Anti-Loop Watchdog and Proactive AST Advisories",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/task_workflow.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "task_workflow_guideline.md"
+  },
+  {
+    "rule_id": "DOC-TSK-005",
+    "title": "Mandatory Bug Reproduction & Regression Test Work Package for BugFix Tasks",
+    "status": "LEGACY_PYTEST",
+    "location": "tests/compliance/task_workflow.py",
+    "type": "Active Pytest Suite",
+    "source_guideline": "task_workflow_guideline.md"
+  }
+]
