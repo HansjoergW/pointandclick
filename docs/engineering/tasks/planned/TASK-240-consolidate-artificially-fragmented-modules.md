@@ -2,7 +2,7 @@
 id: TASK-240
 title: consolidate-artificially-fragmented-modules
 type: task
-status: planned
+status: ready_to_implement
 task_type: REFACTORING
 description: "Task TASK-240: Consolidate artificially fragmented micro-modules identified in TASK-237 audit into cohesive, single-responsibility modules under the modernized tiered sizing thresholds."
 tags: [task, refactoring, consolidation, module_size, clean_architecture]
@@ -11,7 +11,7 @@ tags: [task, refactoring, consolidation, module_size, clean_architecture]
 # TASK-240: Consolidate Artificially Fragmented Modules
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** REFACTORING
 - **References:** 
   - Requirement: None (Internal Architectural Consolidation)
@@ -19,7 +19,7 @@ tags: [task, refactoring, consolidation, module_size, clean_architecture]
   - ADR (Architecture Decision Record): None
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `648a7fc4-0e44-421a-8a02-e2a1bc88b605`
+  - **Preparation Conversation ID:** `7106edec-8343-42a7-a349-71a351662568`
   - **Implementation Conversation ID:** None
   - **Retrospective Conversation ID:** None
   - **Design & Thought Log:** None
@@ -88,12 +88,18 @@ Consolidate micro-modules and artificial helper files that were splintered acros
 - **Module Size Pre-Flight Check (CDE-PYT-018 & CDE-TST-011):**
   | Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
   | :--- | :--- | :--- | :--- | :--- |
-  | `src/pacframework/presentation/views/gameplay_view.py` | Source | 370 | +40 | Merge pipeline (yields ~410 LOC, green zone) |
+  | `src/pacframework/presentation/views/gameplay_view.py` | Source | 370 | +40 | Merge pipeline (yields ~410 LOC, green zone $\le 500$) |
   | `src/pacframework/presentation/views/gameplay_view_render_pipeline.py` | Source | 40 | -40 | Delete after merge |
-  | `src/pacframework/core/engine/game_config.py` | Source | 254 | +115 | Merge config models (yields ~369 LOC, green zone) |
-  | `src/pacframework/core/engine/*_config.py` (6 files) | Source | 117 | -117 | Delete after merge |
-  | `src/pacdesigner/canvaspane/registries/registries.py` | Source | 0 | +190 | New consolidated module (~190 LOC, green zone) |
-  | `src/pacdesigner/canvaspane/registries/*.py` (4 files) | Source | 194 | -194 | Consolidate into `registries.py` |
+  | `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py` | Test | 333 | +35 | Incorporate pipeline tests (yields ~368 LOC, green zone $\le 500$) |
+  | `tests/functional/unit/pacframework/presentation/views/test_gameplay_view_render_pipeline.py` | Test | 40 | -40 | Delete after merge |
+  | `src/pacframework/core/engine/game_config.py` | Source | 254 | +115 | Merge config models (yields ~369 LOC, green zone $\le 500$) |
+  | `src/pacframework/core/engine/*_config.py` (6 files: `resolution`, `window`, `controls`, `gameplay`, `i18n`, `audio`) | Source | 117 | -117 | Delete after merge |
+  | `tests/functional/unit/pacframework/core/engine/test_game_config.py` | Test | 164 | +140 | Merge micro-config tests (yields ~304 LOC, green zone $\le 500$) |
+  | `tests/functional/unit/pacframework/core/engine/test_*_config.py` (6 test files) | Test | 195 | -195 | Delete after merge |
+  | `src/pacdesigner/canvaspane/registries/registries.py` | Source | 0 | +190 | New consolidated module (~190 LOC, green zone $\le 500$) |
+  | `src/pacdesigner/canvaspane/registries/*.py` (4 files: `drawing_registry`, `movement_registry`, `protocols`, `bootstrap`) | Source | 194 | -194 | Consolidate into `registries.py` |
+  | `tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py` | Test | 0 | +180 | Consolidated registry test file (~180 LOC, green zone $\le 500$) |
+  | `tests/functional/unit/pacdesigner/canvaspane/registries/test_*_registry.py` (2 test files) | Test | 185 | -185 | Delete after merge into `test_registries.py` |
 
 ---
 
@@ -128,7 +134,17 @@ Consolidate micro-modules and artificial helper files that were splintered acros
 #### Test Code Changes (New & Modified Tests)
 - [ ] **Unit Tests**
   - [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py`
+  - [DELETE] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view_render_pipeline.py`
   - [MODIFY] `tests/functional/unit/pacframework/core/engine/test_game_config.py`
+  - [DELETE] `tests/functional/unit/pacframework/core/engine/test_resolution.py`
+  - [DELETE] `tests/functional/unit/pacframework/core/engine/test_window.py`
+  - [DELETE] `tests/functional/unit/pacframework/core/engine/test_controls_config.py`
+  - [DELETE] `tests/functional/unit/pacframework/core/engine/test_gameplay_config.py`
+  - [DELETE] `tests/functional/unit/pacframework/core/engine/test_i18n_config.py`
+  - [DELETE] `tests/functional/unit/pacframework/core/engine/test_audio_config.py`
+  - [NEW] `tests/functional/unit/pacdesigner/canvaspane/registries/test_registries.py`
+  - [DELETE] `tests/functional/unit/pacdesigner/canvaspane/registries/test_drawing_registry.py`
+  - [DELETE] `tests/functional/unit/pacdesigner/canvaspane/registries/test_movement_registry.py`
 
 ### 3. Execution Log / Notes
 
