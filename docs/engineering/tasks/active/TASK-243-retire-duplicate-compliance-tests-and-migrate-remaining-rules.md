@@ -175,7 +175,9 @@ The 37 remaining test modules in `tests/compliance/` are mapped below:
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Built-in Rules (`tools/ase_compliance/builtin_rules/`)**
+- [x] **Component: Built-in Rules (`tools/ase_compliance/builtin_rules/`)**
+  - [NEW] `tools/ase_compliance/builtin_rules/docs/frontmatter.py` (implements `DOC-GEN-002`, `DOC-TSK-002`)
+  - [NEW] `tools/ase_compliance/builtin_rules/tests/test_assertion_rules.py` (implements `CDE-TST-008`, `CDE-TST-015`)
 - [x] **Component: Project-Specific Rules (`rules/compliance/`)**
   - [NEW] `rules/compliance/architecture/index_sync.py` (implements `ARC-LAY-012` index synchronization)
   - [NEW] `rules/compliance/designer/pyside6_rules.py` (implements `CDE-QT6-*` desktop guidelines)
@@ -185,6 +187,7 @@ The 37 remaining test modules in `tests/compliance/` are mapped below:
 - [x] **Unit Tests (`tests/tools/ase_compliance/` & `tests/tools/compliance_rules/`)**
   - [NEW] `tests/tools/compliance_rules/test_index_sync_rules.py`
   - [NEW] `tests/tools/compliance_rules/test_pyside6_rules.py`
+  - [NEW] `tests/tools/ase_compliance/test_builtin_frontmatter_and_assertions.py`
 - [x] **Retired Pytest Suites (`tests/compliance/`)**
   - [DELETE] `tests/compliance/architecture/test_designer_layer_isolation.py` (covered by `DES-ARC-001`)
   - [DELETE] `tests/compliance/code/test_module_size.py` (covered by `CDE-PYT-018`)
@@ -198,6 +201,9 @@ The 37 remaining test modules in `tests/compliance/` are mapped below:
   - [DELETE] `tests/compliance/code/test_test_index_sync.py` (covered by `ARC-LAY-012`)
   - [DELETE] `tests/compliance/code/test_pyside6_guidelines.py` (covered by `CDE-QT6-001`)
   - [DELETE] `tests/compliance/code/test_pyside6_e2e_guideline.py` (covered by `CDE-E2E-001`)
+  - [DELETE] `tests/compliance/document/test_docs_frontmatter_compliance.py` (covered by `DOC-GEN-002`)
+  - [DELETE] `tests/compliance/code/test_atomic_assertions.py` (covered by `CDE-TST-008`)
+  - [DELETE] `tests/compliance/code/test_pytest_plugins_location.py` (covered by `CDE-TST-015`)
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:**
@@ -211,6 +217,12 @@ The 37 remaining test modules in `tests/compliance/` are mapped below:
   - Implemented `CDE-E2E-001` (`PySide6E2ETestingRule`) for E2E tests under `rules/compliance/designer/e2e_rules.py`.
   - Added unit test suites `test_index_sync_rules.py` and `test_pyside6_rules.py` with 100% pass rate.
   - Retired 5 legacy test suites in `tests/compliance/`.
+  - Verified preflight passes cleanly.
+- **WP3 Completed:**
+  - Implemented `DOC-GEN-002` (`MarkdownFrontmatterRule`) under `tools/ase_compliance/builtin_rules/docs/frontmatter.py`.
+  - Implemented `CDE-TST-008` & `CDE-TST-015` (`AssertionAndPluginLocationRule`) under `tools/ase_compliance/builtin_rules/tests/test_assertion_rules.py`.
+  - Added unit tests in `test_builtin_frontmatter_and_assertions.py` (5/5 passed).
+  - Retired legacy `test_docs_frontmatter_compliance.py`, `test_atomic_assertions.py`, and `test_pytest_plugins_location.py`.
   - Verified preflight passes cleanly.
 
 ---

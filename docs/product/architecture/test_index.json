@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-09T17:17:10.941230+00:00",
+  "generated_at": "2026-11-09T17:19:10.877651+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -136,17 +136,6 @@
       "compliance_rules": [],
       "test_cases": []
     },
-    "tests/compliance/code/test_atomic_assertions.py": {
-      "summary": "Compliance test for CDE-TST-008: Atomic Pytest Assertions.",
-      "category": "compliance",
-      "hash": "sha256:fd10bdb96f5606137840aaab4cc15da9ab0311df0fb86b879949bfae0060e899",
-      "compliance_rules": [
-        "CDE-TST-008-C-02"
-      ],
-      "test_cases": [
-        "test_no_composite_and_assertions_in_tests"
-      ]
-    },
     "tests/compliance/code/test_code_complexity.py": {
       "summary": "Compliance tests for Python coding complexity and metrics rules.",
       "category": "compliance",
@@ -257,17 +246,6 @@
         "test_geometric_and_positional_parameter_encapsulation"
       ]
     },
-    "tests/compliance/code/test_pytest_plugins_location.py": {
-      "summary": "Compliance test for Pytest Plugin Location (CDE-TST-015).",
-      "category": "compliance",
-      "hash": "sha256:2ddd12f647a34d7e86b92ba2106873c04d78fda7a7715e9f3ae5820b23b8894a",
-      "compliance_rules": [
-        "CDE-TST-015-C-01"
-      ],
-      "test_cases": [
-        "test_pytest_plugins_only_in_root_conftest"
-      ]
-    },
     "tests/compliance/code/test_python_ast_rules.py": {
       "summary": "Compliance tests for AST-level Python coding rules.",
       "category": "compliance",
@@ -345,19 +323,6 @@
       ],
       "test_cases": [
         "test_runtime_resources_are_inside_assets"
-      ]
-    },
-    "tests/compliance/document/test_docs_frontmatter_compliance.py": {
-      "summary": "Compliance test for Markdown frontmatter standardization (DOC-GEN-002).",
-      "category": "compliance",
-      "hash": "sha256:49a499515e1d5983ff92812997d95b7187a1ad25f651cdbe1f23d8127d3e0ba3",
-      "compliance_rules": [
-        "DOC-GEN-002-C-01",
-        "DOC-TSK-002-C-01"
-      ],
-      "test_cases": [
-        "test_all_docs_have_valid_frontmatter",
-        "test_tasks_have_standardized_task_type"
       ]
     },
     "tests/compliance/document/test_markdown_svg.py": {
@@ -3562,6 +3527,19 @@
       "test_cases": [
         "test_language_policy_rule",
         "test_task_workflow_rule"
+      ]
+    },
+    "tests/tools/ase_compliance/test_builtin_frontmatter_and_assertions.py": {
+      "summary": "Unit tests for DOC-GEN-002 and CDE-TST-008 built-in rules.",
+      "category": "tools",
+      "hash": "sha256:be29903d267053264b53652ef0fc49edec2c502ae42e1e2dfee145950bb233a7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_compound_assertion_detected",
+        "test_frontmatter_rule_clean_passes",
+        "test_frontmatter_rule_detects_invalid_task_type",
+        "test_frontmatter_rule_detects_missing_fields",
+        "test_pytest_plugins_in_nested_conftest_detected"
       ]
     },
     "tests/tools/ase_compliance/test_builtin_rules.py": {
