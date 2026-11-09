@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-09T15:24:01.003567+00:00",
+  "generated_at": "2026-11-09T15:28:19.056660+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -1705,7 +1705,7 @@
     "tests/functional/unit/pacframework/builder/test_context_builder.py": {
       "summary": "Unit tests for GameContextBuilder.",
       "category": "unit",
-      "hash": "sha256:12f1b3603888817b41005ec06515d6bcda97cf4405d32ce103a80faf964dbb15",
+      "hash": "sha256:bdf371bc60899dce5b8242274ab327e3a8bacecede03e3fb17968b3d416ece73",
       "compliance_rules": [],
       "test_cases": [
         "test_config",
@@ -1715,7 +1715,7 @@
     "tests/functional/unit/pacframework/builder/test_environment_builder.py": {
       "summary": "Unit tests for GameEnvironmentBuilder.",
       "category": "unit",
-      "hash": "sha256:a42031ee77752c9bb5b81f578f3a1961bb1e272ade863f008700490501c5d773",
+      "hash": "sha256:d4ee6c07994f8fec1fc200c27195acb6e642ec24d981ca04650fb342d58cde00",
       "compliance_rules": [],
       "test_cases": [
         "test_build_context_defaults",
@@ -1728,7 +1728,7 @@
     "tests/functional/unit/pacframework/builder/test_ui_builder.py": {
       "summary": "Unit tests for GameUIBuilder.",
       "category": "unit",
-      "hash": "sha256:2bd1e946d965ea0c49f305a4eef2b9acdf84504698434107af49890306b4fa5b",
+      "hash": "sha256:1241232c5a91dced34e3705a0037aef13037b08f1ca31e23abcefaec66fa8fb0",
       "compliance_rules": [],
       "test_cases": [
         "test_config",
@@ -1951,82 +1951,25 @@
         "test_asset_config_missing_assets_dir"
       ]
     },
-    "tests/functional/unit/pacframework/core/engine/test_audio_config.py": {
-      "summary": "Unit tests for AudioConfig defaults, volume ranges, and attributes.",
-      "category": "unit",
-      "hash": "sha256:8ef12c3df8df2aba00a3f7e3ec268f141755852cb945bae1ee85285028f2de61",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_audio_config_defaults",
-        "test_audio_config_invalid_bounds",
-        "test_audio_config_valid_bounds"
-      ]
-    },
-    "tests/functional/unit/pacframework/core/engine/test_controls_config.py": {
-      "summary": "Unit tests for ControlsConfig keybindings mappings.",
-      "category": "unit",
-      "hash": "sha256:13c56e47a8904939eb00d2e4c5165a7e8125ae89e995e53e4dbff62c2060b127",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_controls_config_custom_bindings",
-        "test_controls_config_defaults"
-      ]
-    },
     "tests/functional/unit/pacframework/core/engine/test_game_config.py": {
       "summary": "Unit tests for top-level PACGameConfig parsing, file loading, and sub-config extraction.",
       "category": "unit",
-      "hash": "sha256:c979a7b0040cc70b194f006602af10b43c524e40f65f4c63832a11c3bc7dfd95",
+      "hash": "sha256:b0a40bc85c29fcf72a8c62ef1c389c47a637bd9da41e366d42ddd9650debc2e6",
       "compliance_rules": [],
       "test_cases": [
+        "test_audio_config_defaults_bounds_and_validation",
+        "test_controls_config_defaults_and_custom",
+        "test_gameplay_config_defaults_and_custom",
+        "test_i18n_config_defaults_and_path_resolution",
         "test_pac_game_config_from_dict_structured",
         "test_pac_game_config_from_file_json",
         "test_pac_game_config_from_file_missing_file",
         "test_pac_game_config_get_sub_configs",
         "test_pac_game_config_missing_assets_dir",
         "test_pac_game_config_rejects_flat_dict",
-        "test_pac_game_config_resolve_asset_path"
-      ]
-    },
-    "tests/functional/unit/pacframework/core/engine/test_gameplay_config.py": {
-      "summary": "Unit tests for GameplayConfig settings, defaults, and overrides.",
-      "category": "unit",
-      "hash": "sha256:ff6e16669ea38cdf4d72c8b3cf7335807d3fb91d18210a0a19e895fda8a5d4ba",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_gameplay_config_custom_values",
-        "test_gameplay_config_defaults"
-      ]
-    },
-    "tests/functional/unit/pacframework/core/engine/test_i18n_config.py": {
-      "summary": "Unit tests for I18nConfig language codes and path resolution.",
-      "category": "unit",
-      "hash": "sha256:9a67bfa169db7683cd08534703115f7d9c10a8e22dd7601ecaa19aa70dda8264",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_i18n_config_defaults",
-        "test_i18n_config_path_resolution"
-      ]
-    },
-    "tests/functional/unit/pacframework/core/engine/test_resolution.py": {
-      "summary": "Unit tests for ResolutionConfig virtual canvas dimensions and filter.",
-      "category": "unit",
-      "hash": "sha256:a8b3f815619d6b6e0b182adda90309350f7c222d03f27be7e2cf97f60616477b",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_resolution_config_bounds",
-        "test_resolution_config_custom_values",
-        "test_resolution_config_defaults"
-      ]
-    },
-    "tests/functional/unit/pacframework/core/engine/test_window.py": {
-      "summary": "Unit tests for WindowConfig display properties.",
-      "category": "unit",
-      "hash": "sha256:cd4cc1ce94c77d65526ea71ec719066e41ef41981c6e2ef5e96831eac2afc267",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_window_config_bounds",
-        "test_window_config_custom_values",
-        "test_window_config_defaults"
+        "test_pac_game_config_resolve_asset_path",
+        "test_resolution_config_defaults_and_custom",
+        "test_window_config_defaults_and_custom"
       ]
     },
     "tests/functional/unit/pacframework/core/events/test_bus.py": {
@@ -2706,7 +2649,7 @@
     "tests/functional/unit/pacframework/core/test_context.py": {
       "summary": "Unit tests for GameContext.",
       "category": "unit",
-      "hash": "sha256:0fd1a74084f169995a037d654a11902ee2b5b2225affdefa062a26307b51108d",
+      "hash": "sha256:48a2fb8aa0dc6c459ff51e82a5f52e3398942eb86f864ac6344a5c97d5898eb1",
       "compliance_rules": [],
       "test_cases": [
         "test_game_context_initialization"
@@ -3274,7 +3217,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py": {
       "summary": "Unit tests for PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:72d02440b5d22b4895d6eaa9f68ec08d05c687b67934f78ef00ecf21aa2b354b",
+      "hash": "sha256:c7cecf43fb181ebd1868f0fec2ffe0362918a4d69b66c479b2adbd551c0c8fb4",
       "compliance_rules": [],
       "test_cases": [
         "test_evaluate_condition_variable",
@@ -3293,7 +3236,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_audio.py": {
       "summary": "Unit tests for audio handling in PACGameplayView.",
       "category": "unit",
-      "hash": "sha256:d7ada4d02e67c8a55b079ed221a126384f59de40eb16115af9d8ed87bdd3f93c",
+      "hash": "sha256:8333025ef0e913e641bd125ac11982b239e368405ec437ea6cfb228e716e4dbe",
       "compliance_rules": [],
       "test_cases": [
         "test_gameplay_view_audio_preload_on_setup",
@@ -3307,7 +3250,7 @@
     "tests/functional/unit/pacframework/presentation/views/test_gameplay_view_camera.py": {
       "summary": "Unit tests for PACGameplayView camera and viewport lifecycle and transformations.",
       "category": "unit",
-      "hash": "sha256:1b8762ce584b1e990dd78964cbf4a093a0883ee2873c6f35636f52d5adc8f21c",
+      "hash": "sha256:0757fada70b4370cfee70ea59ad0726a2689876bba98033d1cf40b7486257c64",
       "compliance_rules": [],
       "test_cases": [
         "test_pac_gameplay_view_camera_setup",

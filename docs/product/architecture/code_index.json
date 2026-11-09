@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-09T15:23:52.819479+00:00",
+  "generated_at": "2026-11-09T15:26:06.602985+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -225,7 +225,7 @@
     "src/pacframework/core/engine/__init__.py": {
       "summary": "Engine bootstrapping and configuration package.",
       "layer": "core",
-      "hash": "sha256:9dc498f918d84107b1a22614a25bc4badcd98f0c2faf3be5d7747429f0b66e69",
+      "hash": "sha256:2f9f5d3a762e151b62409a496c1fb0dcb35f1ed9b891cc1c1b4a989b147dbfc3",
       "symbols": [
         "AssetConfig",
         "AudioConfig",
@@ -245,59 +245,17 @@
         "AssetConfig"
       ]
     },
-    "src/pacframework/core/engine/audio_config.py": {
-      "summary": "Configuration models for engine audio buses and volume levels.",
-      "layer": "core",
-      "hash": "sha256:ba459a7e90a1de1b18b5bf851e75fb6d8e795cf88b2f4975f7966e5bb9d1f112",
-      "symbols": [
-        "AudioConfig"
-      ]
-    },
-    "src/pacframework/core/engine/controls_config.py": {
-      "summary": "Input controls and keybindings configuration model.",
-      "layer": "core",
-      "hash": "sha256:a1a4e326ec610fb675d20cd5c1c1866e61df422183435db50387e8f1d9240419",
-      "symbols": [
-        "ControlsConfig"
-      ]
-    },
     "src/pacframework/core/engine/game_config.py": {
       "summary": "Top-level game configuration model compositing modular sub-configurations.",
       "layer": "core",
-      "hash": "sha256:d198ca77d8247fcb9b3d22d2b37d10ef136d1ab317ea259a4963c2ed46a9c0f3",
+      "hash": "sha256:4dea05c1afcca1fc3598f541155189e381b86b5e1212104cdbfa8cc95e7da024",
       "symbols": [
-        "PACGameConfig"
-      ]
-    },
-    "src/pacframework/core/engine/gameplay_config.py": {
-      "summary": "Gameplay rules and initial state configuration model.",
-      "layer": "core",
-      "hash": "sha256:414f328395e16cf52a5b5f6992f43f41d8e66216332f3cb00a03007ead051e71",
-      "symbols": [
-        "GameplayConfig"
-      ]
-    },
-    "src/pacframework/core/engine/i18n_config.py": {
-      "summary": "Internationalization configuration model.",
-      "layer": "core",
-      "hash": "sha256:5055e8034fa53a65834eac157a3f8b4d64c65e551ef3dbce5cd56ccaa026a1b2",
-      "symbols": [
-        "I18nConfig"
-      ]
-    },
-    "src/pacframework/core/engine/resolution.py": {
-      "summary": "Resolution and aspect ratio configuration model.",
-      "layer": "core",
-      "hash": "sha256:1ee61c1b4fc400cd4f8389476b476bfcf3e6615d7ab67cdf2fcaf4ce6b1b5adb",
-      "symbols": [
-        "ResolutionConfig"
-      ]
-    },
-    "src/pacframework/core/engine/window.py": {
-      "summary": "Window and display configuration model.",
-      "layer": "core",
-      "hash": "sha256:e00cb5bbbb06163d1ad8a76085ddca1ffaed0dfdcc1aea94f3f25f8e681ffb81",
-      "symbols": [
+        "AudioConfig",
+        "ControlsConfig",
+        "GameplayConfig",
+        "I18nConfig",
+        "PACGameConfig",
+        "ResolutionConfig",
         "WindowConfig"
       ]
     },

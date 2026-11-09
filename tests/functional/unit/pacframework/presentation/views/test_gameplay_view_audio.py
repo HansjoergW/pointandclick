@@ -9,12 +9,9 @@ from tests.support.paths import SUPPORT_RESOURCES_DIR
 from pacframework.builder.environment_builder import GameEnvironmentBuilder
 from pacframework.core.audio.audio_manager import AudioManager
 from pacframework.core.audio.driver import HeadlessAudioDriver
+from pacframework.core.engine import AudioConfig, GameplayConfig, ResolutionConfig, WindowConfig
 from pacframework.core.engine.asset_config import AssetConfig
-from pacframework.core.engine.audio_config import AudioConfig
 from pacframework.core.engine.game_config import PACGameConfig
-from pacframework.core.engine.gameplay_config import GameplayConfig
-from pacframework.core.engine.resolution import ResolutionConfig
-from pacframework.core.engine.window import WindowConfig
 from pacframework.core.events import SceneChangeRequestedEvent
 from pacframework.core.navigation.geometry import Polygon
 from pacframework.core.scene.models import HotspotModel

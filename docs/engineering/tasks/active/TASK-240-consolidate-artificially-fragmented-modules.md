@@ -53,7 +53,7 @@ Consolidate micro-modules and artificial helper files that were splintered acros
   - `src/pacframework/presentation/views/gameplay_view_render_pipeline.py` (40 LOC) merged back into `gameplay_view.py`.
   - Consolidated `gameplay_view.py` remains in the green zone ($\le 500$ LOC, target ~410 LOC).
   - Obsolete pipeline module removed; all callers/imports updated cleanly.
-- [ ] **Consolidation 2 (Engine Configuration Primitives):**
+- [x] **Consolidation 2 (Engine Configuration Primitives):**
   - Tiny config dataclasses (`resolution.py`, `window.py`, `controls_config.py`, `gameplay_config.py`, `i18n_config.py`, `audio_config.py`, each 11–28 LOC) consolidated into `src/pacframework/core/engine/game_config.py`.
   - Consolidated `game_config.py` remains in the green zone ($\le 500$ LOC, target ~370 LOC).
   - Package exports in `src/pacframework/core/engine/__init__.py` updated and verified.
@@ -115,7 +115,7 @@ Consolidate micro-modules and artificial helper files that were splintered acros
 - [x] **Component: Gameplay View**
   - [MODIFY] `src/pacframework/presentation/views/gameplay_view.py`
   - [DELETE] `src/pacframework/presentation/views/gameplay_view_render_pipeline.py`
-- [ ] **Component: Engine Config**
+- [x] **Component: Engine Config**
   - [MODIFY] `src/pacframework/core/engine/game_config.py`
   - [MODIFY] `src/pacframework/core/engine/__init__.py`
   - [DELETE] `src/pacframework/core/engine/resolution.py`
@@ -135,7 +135,7 @@ Consolidate micro-modules and artificial helper files that were splintered acros
 - [x] **Unit Tests**
   - [MODIFY] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py`
   - [DELETE] `tests/functional/unit/pacframework/presentation/views/test_gameplay_view_render_pipeline.py`
-  - [MODIFY] `tests/functional/unit/pacframework/core/engine/test_game_config.py`
+  - [x] `tests/functional/unit/pacframework/core/engine/test_game_config.py`
   - [DELETE] `tests/functional/unit/pacframework/core/engine/test_resolution.py`
   - [DELETE] `tests/functional/unit/pacframework/core/engine/test_window.py`
   - [DELETE] `tests/functional/unit/pacframework/core/engine/test_controls_config.py`
@@ -148,6 +148,7 @@ Consolidate micro-modules and artificial helper files that were splintered acros
 
 ### 3. Execution Log / Notes
 - **WP1 Completed:** Merged `GameplayRenderPipeline` into `PACGameplayView.on_draw()` in `src/pacframework/presentation/views/gameplay_view.py`. Removed `src/pacframework/presentation/views/gameplay_view_render_pipeline.py`. Consolidated tests into `tests/functional/unit/pacframework/presentation/views/test_gameplay_view.py` and deleted obsolete test file. Preflight static check passed (Ruff, Pyright, ASE static compliance). Line count of `gameplay_view.py` is 380 LOC (well within green zone $\le 500$ LOC).
+- **WP2 Completed:** Consolidated config dataclasses (`ResolutionConfig`, `WindowConfig`, `ControlsConfig`, `GameplayConfig`, `I18nConfig`, `AudioConfig`) directly into `src/pacframework/core/engine/game_config.py`. Updated `src/pacframework/core/engine/__init__.py`. Deleted the 6 micro-module files. Consolidated unit tests into `tests/functional/unit/pacframework/core/engine/test_game_config.py` and deleted obsolete micro test files. Updated all test suites importing these configs. Preflight static check passed (0 errors) and targeted unit tests passed (13/13). Line count of `game_config.py` is 341 LOC (green zone $\le 500$ LOC).
 
 ---
 

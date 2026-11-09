@@ -5,11 +5,9 @@ from tests.support.paths import SUPPORT_RESOURCES_DIR
 
 from pacframework.builder.context_builder import GameContextBuilder
 from pacframework.core.context import GameContext
+from pacframework.core.engine import GameplayConfig, ResolutionConfig, WindowConfig
 from pacframework.core.engine.asset_config import AssetConfig
 from pacframework.core.engine.game_config import PACGameConfig
-from pacframework.core.engine.gameplay_config import GameplayConfig
-from pacframework.core.engine.resolution import ResolutionConfig
-from pacframework.core.engine.window import WindowConfig
 
 
 @pytest.fixture

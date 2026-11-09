@@ -3,15 +3,102 @@
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from pacframework.core.engine.asset_config import AssetConfig
-from pacframework.core.engine.audio_config import AudioConfig
-from pacframework.core.engine.controls_config import ControlsConfig
-from pacframework.core.engine.gameplay_config import GameplayConfig
-from pacframework.core.engine.i18n_config import I18nConfig
-from pacframework.core.engine.resolution import ResolutionConfig
-from pacframework.core.engine.window import WindowConfig
+
+
+class ResolutionConfig(BaseModel):
+    """Configuration for virtual game resolution and scaling."""
+
+    virtual_width: int = Field(default=1280, ge=1, description="Target virtual resolution width in pixels.")
+    virtual_height: int = Field(default=720, ge=1, description="Target virtual resolution height in pixels.")
+    pixel_perfect_filter: bool = Field(default=True, description="Whether to apply pixel-perfect texture filtering.")
+
+
+class WindowConfig(BaseModel):
+    """Configuration for application window settings."""
+
+    width: int = Field(default=1280, ge=1, description="Initial window width in pixels.")
+    height: int = Field(default=720, ge=1, description="Initial window height in pixels.")
+    title: str = Field(default="Point & Click Adventure", description="Window title.")
+    fullscreen: bool = Field(default=False, description="Whether to start in fullscreen mode.")
+
+
+class ControlsConfig(BaseModel):
+    """Declarative keybinding configuration mapping logical action IDs to key strings."""
+
+    keybindings: dict[str, str] = Field(
+        default_factory=lambda: {
+            "quick_save": "F5",
+            "quick_load": "F9",
+            "toggle_debug": "F3",
+            "toggle_fullscreen": "F11",
+            "toggle_pause": "P",
+        },
+        description="Map of logical action IDs to key names or combinations (e.g., 'F5', 'CTRL+S').",
+    )
+
+
+class GameplayConfig(BaseModel):
+    """Configuration for starting scene, player initial position, items, and savegame settings."""
+
+    starting_scene: str = Field(default="intro_scene", description="ID of the starting scene.")
+    player_start_position: tuple[float, float] = Field(
+        default=(160.0, 90.0), description="Initial spawn coordinates (x, y) for player."
+    )
+    initial_items: list[str] = Field(default_factory=list, description="Item IDs added to player inventory at start.")
+    fallback_use_item_payload: str = Field(
+        default="ink:fallback_use_item", description="Fallback narrative payload for unmatched item interactions."
+    )
+    save_directory: str = Field(default="saves", description="Directory path for storing savegame files.")
+    max_slots: int = Field(default=10, description="Maximum number of player savegame slots.")
+    allow_scene_transitions: bool = Field(
+        default=True, description="Whether runtime scene transitions between rooms are permitted."
+    )
+
+
+class I18nConfig(BaseModel):
+    """Configuration for internationalization and localization."""
+
+    i18n_dir: Path | None = Field(default=None, description="Directory containing translation manifests.")
+    default_language: str = Field(default="en", description="Default ISO 639-1 language code.")
+    fallback_language: str = Field(default="en", description="Fallback language code if key is missing.")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _resolve_paths(cls, data: Any) -> Any:  # ruff: ignore[too-many-positional-arguments]
+        """Resolve path to absolute if given as relative or string."""
+        if not isinstance(data, dict):
+            return data
+
+        raw_i18n = data.get("i18n_dir")
+        if raw_i18n is not None:
+            p = Path(raw_i18n)
+            data["i18n_dir"] = p.resolve()
+        return data
+
+
+class AudioConfig(BaseModel):
+    """Audio bus settings and volume levels."""
+
+    master_volume: float = Field(default=1.0, ge=0.0, le=1.0, description="Master volume multiplier.")
+    music_volume: float = Field(default=0.8, ge=0.0, le=1.0, description="Music bus volume multiplier.")
+    ambience_volume: float = Field(default=0.7, ge=0.0, le=1.0, description="Ambience bus volume multiplier.")
+    sfx_volume: float = Field(default=1.0, ge=0.0, le=1.0, description="SFX bus volume multiplier.")
+    ui_volume: float = Field(default=1.0, ge=0.0, le=1.0, description="UI bus volume multiplier.")
+    voice_volume: float = Field(default=1.0, ge=0.0, le=1.0, description="Voice bus volume multiplier.")
+    ui_click_sound: str | None = Field(default=None, description="Optional relative path to default UI click sound.")
+    puzzle_solved_sound: str | None = Field(
+        default=None, description="Optional relative path to victory / puzzle solved jingle."
+    )
+    action_failed_sound: str | None = Field(
+        default=None, description="Optional relative path to failure / cannot do jingle."
+    )
+    preload_sounds: list[str] = Field(
+        default_factory=list, description="List of relative sound paths to preload on startup."
+    )
+    mute: bool = Field(default=False, description="Global master mute toggle.")
 
 
 class PACGameConfig(BaseModel):

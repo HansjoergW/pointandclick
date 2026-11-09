@@ -4,11 +4,9 @@ import arcade
 import pytest
 
 from pacframework.builder.environment_builder import GameEnvironmentBuilder
+from pacframework.core.engine import GameplayConfig, ResolutionConfig, WindowConfig
 from pacframework.core.engine.asset_config import AssetConfig
 from pacframework.core.engine.game_config import PACGameConfig
-from pacframework.core.engine.gameplay_config import GameplayConfig
-from pacframework.core.engine.resolution import ResolutionConfig
-from pacframework.core.engine.window import WindowConfig
 from pacframework.presentation.ui.dialog_ui import DefaultDialogUI
 from pacframework.presentation.ui.inventory_ui import DefaultInventoryUI
 from pacframework.presentation.views.gameplay_view import PACGameplayView
