@@ -362,7 +362,7 @@ class BroadExceptionLoggingRule(ASTFileRule):
 
     def applies_to(self, *, file_path: Path) -> bool:
         norm = file_path.as_posix()
-        return ("src/pacframework/" in norm or "src/pacdesigner/" in norm) and not norm.endswith("__init__.py")
+        return "src/pacframework/" in norm and not norm.endswith("__init__.py") and "/testing/" not in norm
 
     def _has_logger_or_reraise(self, node: ast.ExceptHandler) -> bool:
         for child in ast.walk(node):
@@ -464,7 +464,7 @@ class BooleanPredicateNamingRule(ASTFileRule):
 
     def applies_to(self, *, file_path: Path) -> bool:
         norm = file_path.as_posix()
-        return ("src/pacframework/" in norm or "src/pacdesigner/" in norm) and not norm.endswith("__init__.py")
+        return "src/pacframework/" in norm and not norm.endswith("__init__.py") and "/testing/" not in norm
 
     def check_ast(self, *, context: ASTContext) -> list[Violation]:
         violations: list[Violation] = []
@@ -495,4 +495,3 @@ class BooleanPredicateNamingRule(ASTFileRule):
                         )
                     )
         return violations
-

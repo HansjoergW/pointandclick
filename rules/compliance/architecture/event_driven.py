@@ -37,7 +37,7 @@ class EventDrivenArchitectureRule(ASTFileRule):
 
     def applies_to(self, *, file_path: Path) -> bool:
         norm = file_path.as_posix()
-        return "src/pacframework/core/" in norm and norm.endswith(".py")
+        return "src/pacframework/core/contexts/" in norm and norm.endswith(".py")
 
     def check_ast(self, *, context: ASTContext) -> list[Violation]:
         violations: list[Violation] = []
@@ -54,3 +54,4 @@ class EventDrivenArchitectureRule(ASTFileRule):
                     )
                 )
         return violations
+

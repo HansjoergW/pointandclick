@@ -1,8 +1,6 @@
 """Rule DOC-TSK-001: Task workflow, active task branch matching, and template integrity."""
 
 from pathlib import Path
-import re
-import subprocess
 
 from tools.ase_compliance.core.context import FileContext
 from tools.ase_compliance.core.rule import (

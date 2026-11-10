@@ -4,7 +4,6 @@ import ast
 from pathlib import Path
 
 from tools.ase_compliance.core.config_loader import KeywordOnlyConfig, get_keyword_only_config
-
 from tools.ase_compliance.core.context import ASTContext
 from tools.ase_compliance.core.rule import (
     ASTFileRule,

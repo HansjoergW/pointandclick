@@ -18,6 +18,7 @@ import subprocess
 from typing import Any
 
 import pytest
+from tests.support.paths import REPO_ROOT as PROJECT_ROOT
 
 from tools.docstring_judge.cache import (
     DEFAULT_CACHE_PATH,
@@ -25,7 +26,6 @@ from tools.docstring_judge.cache import (
     extract_public_docstrings,
     load_audit_cache,
 )
-from tests.support.paths import REPO_ROOT as PROJECT_ROOT
 
 SRC_DIR = PROJECT_ROOT / "src" / "pacframework"
 SRC_ROOTS = [

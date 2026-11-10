@@ -1,7 +1,7 @@
 """Rule DOC-GEN-001: Markdown SVG embedding rules."""
 
-from pathlib import Path
 import re
+from pathlib import Path
 
 from tools.ase_compliance.core.context import FileContext
 from tools.ase_compliance.core.rule import (

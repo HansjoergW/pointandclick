@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-10T05:57:24.189112+00:00",
+  "generated_at": "2026-11-10T06:03:29.562037+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3104,13 +3104,11 @@
       ]
     },
     "tests/tools/ase_compliance/test_docstring_and_doc_rules.py": {
-      "summary": "Unit tests for docstring and markdown/task builtin rules.",
+      "summary": "Unit tests for markdown/task builtin rules.",
       "category": "tools",
-      "hash": "sha256:91fd1441ecb800e2687d93ecbd8ebbd1485a0a8bf1d6e6d850ceae84d244951d",
+      "hash": "sha256:8384b15843787ba2e7dc5939752990d3453198de0991806c93eb702a276051d9",
       "compliance_rules": [],
       "test_cases": [
-        "test_docstring_exceptions_rule",
-        "test_google_docstrings_rule",
         "test_markdown_svg_rule",
         "test_task_workflow_rule"
       ]
@@ -3142,7 +3140,7 @@
     "tests/tools/ase_compliance/test_shims_rule.py": {
       "summary": "Unit tests for LegacyShimsAndUntypedHandlersRule (CDE-PYT-009).",
       "category": "tools",
-      "hash": "sha256:041350d21c6b2547b25dc0de61874c1874e582fd17526a192c8a85b892ad6372",
+      "hash": "sha256:405bd6d18bdad6fdbabf7a93c720956b75d1b9b7501f82f69ec8ebb889484abc",
       "compliance_rules": [],
       "test_cases": [
         "test_shims_rule_detects_alias_and_hasattr",
@@ -3162,7 +3160,7 @@
     "tests/tools/compliance_rules/test_architecture_rules.py": {
       "summary": "Unit tests for WP4 architecture rules.",
       "category": "tools",
-      "hash": "sha256:4ef85b32bf6988d98aa7e46333b296675e55cb8a0e03257f5d942b8aba7efa52",
+      "hash": "sha256:197356f6ab1896a7dc9cd76643e423ee72511f1d04fdabb0efdb54d4a6ab203c",
       "compliance_rules": [],
       "test_cases": [
         "test_event_driven_architecture_rule",
@@ -3191,7 +3189,7 @@
     "tests/tools/compliance_rules/test_game_and_designer_rules.py": {
       "summary": "Unit tests for WP5 game and designer rules.",
       "category": "tools",
-      "hash": "sha256:30c58a9dffa14de189ff458bcfcad820c79a72c526a633545047b249740554c6",
+      "hash": "sha256:1f4e31d19b3bb104463b6ae121adb632a4b7f9a431b7744f69fd04bb556d36f8",
       "compliance_rules": [],
       "test_cases": [
         "test_game_architecture_detects_mutation_in_on_draw"
@@ -3221,7 +3219,7 @@
     "tests/tools/compliance_rules/test_parameter_encapsulation_rule.py": {
       "summary": "Unit tests for ParameterEncapsulationRule (CDE-PYT-008).",
       "category": "tools",
-      "hash": "sha256:52d0c9aab2887f3d00cd899e637a16deaf3836c66cacf7ff50f5d18159136efb",
+      "hash": "sha256:ea89a9c985ee36b7e1d7253cea9e52853d3606f52b590c2f55a15d24ecab24f7",
       "compliance_rules": [],
       "test_cases": [
         "test_parameter_encapsulation_detects_loose_coordinates"
@@ -3285,7 +3283,7 @@
     "tests/tools/docstring_judge/test_semantic_judge.py": {
       "summary": "Compliance test using an AI-as-a-Judge / SubAgent harness to evaluate semantic docstring depth.",
       "category": "tools",
-      "hash": "sha256:e59192d15e3242bda679b92e9e334ecf9437f04c63890072ef1da44516e27970",
+      "hash": "sha256:6ed1ceaec7f161a8b630f8f3e581ae3a5b6790109346281fc1c87f00f4d7848b",
       "compliance_rules": [
         "CDE-PYT-016-C-02",
         "CDE-PYT-016-C-03",
@@ -3375,7 +3373,7 @@
     "tests/tools/runqa/test_runner.py": {
       "summary": "Unit tests for check execution, environment detection, and suite building in tools.runqa.runner.",
       "category": "tools",
-      "hash": "sha256:ebf0e21e82daa2c2c2ac69a2d27da143b421b77faa34b956d13f27e9fb70dbe5",
+      "hash": "sha256:f87db6770d45f28db5b8aaf90a4739234d855bbf44c168ecef692cf78f83c8d8",
       "compliance_rules": [],
       "test_cases": [
         "test_build_check_suite_full",

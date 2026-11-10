@@ -1,6 +1,5 @@
 """Rule CDE-TST-001..007, 010, 013: Test suite structure, bi-directional unit mirroring, and isolation."""
 
-import ast
 from pathlib import Path
 
 from tools.ase_compliance.core.context import FileContext

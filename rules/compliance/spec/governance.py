@@ -46,3 +46,4 @@ class SpecificationGovernanceRule(TextFileRule):
 
     def check_text(self, *, context: FileContext) -> list[Violation]:
         return []
+

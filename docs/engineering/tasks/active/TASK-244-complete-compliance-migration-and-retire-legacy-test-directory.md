@@ -2,7 +2,7 @@
 id: TASK-244
 title: complete-compliance-migration-and-retire-legacy-test-directory
 type: task
-status: planned
+status: in_progress
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-244: Complete the 100% migration of all remaining compliance tests and checks from tests/compliance/ into ase-compliance (built-in and project-specific rules), retire the tests/compliance/ directory entirely, adapt run_qa.py, and generate an exhaustive final Markdown traceability report for all 93 original rules and 117 checklist items."
 tags: [task, harness_optimization, compliance, static_analysis, ast, tooling, guidelines, full_migration, traceability]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, compliance, static_analysis, ast, tooling, gu
 # TASK-244: Complete Compliance Migration & Retire Legacy Compliance Directory
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** IN_PROGRESS
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None (Internal Developer Tooling / Harness Optimization)
@@ -22,7 +22,7 @@ tags: [task, harness_optimization, compliance, static_analysis, ast, tooling, gu
   - Preceding Tasks: TASK-238, TASK-239, TASK-243
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `3b1bcb2d-e864-4cec-a1b7-531df1560cc7`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `afe364cd-9273-446b-96f6-691d05c78d9d`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -79,7 +79,7 @@ Below is the frozen mapping for every single remaining file and test function in
 | **`code/test_docstring_exceptions.py`** | - `test_public_functions_document_raised_exceptions` | **Built-in**<br>`tools/ase_compliance/builtin_rules/code/` | `DocstringExceptionDocumentationRule` (`CDE-PYT-010`) in `tools/ase_compliance/builtin_rules/code/docstrings.py` |
 | **`document/test_markdown_svg.py`** | - `test_markdown_svg_rules` | **Built-in**<br>`tools/ase_compliance/builtin_rules/docs/` | `MarkdownSvgProhibitionRule` (`DOC-GEN-001`) in `tools/ase_compliance/builtin_rules/docs/markdown_rules.py` |
 | **`document/test_tasks.py`** | - `test_active_task_and_branch_matching`<br>- `test_task_template_structure_compliance`<br>- `test_loop_detector_advisories_compliance`<br>- `test_bugfix_tasks_require_reproduction_test_workpackage` | **Built-in**<br>`tools/ase_compliance/builtin_rules/docs/` | `TaskWorkflowIntegrityRule` (`DOC-TSK-001`, `003`, `004`, `005`) in `tools/ase_compliance/builtin_rules/docs/task_rules.py` |
-| **`code/test_semantic_docstring_judge.py`** & `support/docstring_cache.py` | - `test_subagent_judge_docstring_semantic_quality`<br>- `test_docstring_cache_integrity`<br>- `test_semantic_judge_detects_mutations` | **Independent Tooling**<br>`tools/docstring_judge/` | Move judge harness and cache to dedicated `tools/docstring_judge/` with its own test suite in `tests/tools/docstring_judge/` |
+| **`code/test_semantic_docstring_judge.py`** & `support/docstring_cache.py` / `support/test_docstring_cache.py` | - `test_subagent_judge_docstring_semantic_quality`<br>- `test_docstring_cache_integrity`<br>- `test_semantic_judge_detects_mutations`<br>- `test_docstring_cache_*` (6 cache unit tests) | **Independent Tooling**<br>`tools/docstring_judge/` | Move judge harness and cache to dedicated `tools/docstring_judge/` with its own test suite in `tests/tools/docstring_judge/` |
 | **`code/test_test_structure.py`** | - `test_no_loose_tests_in_functional_root`<br>- `test_functional_subdirectories_whitelist`<br>- `test_unit_tests_mirror_source_structure`<br>- `test_source_modules_have_mirrored_unit_tests`<br>- `test_integration_tests_naming_and_scope`<br>- `test_unit_tests_import_target_module`<br>- `test_integration_tests_scenario_documentation`<br>- `test_functional_tests_resource_isolation`<br>- `test_skill_tests_naming_and_isolation`<br>- `test_no_scripts_tests_in_functional`<br>- `test_root_test_directory_whitelist` | **Built-in**<br>`tools/ase_compliance/builtin_rules/tests/` | `TestSuiteStructureRule` (`CDE-TST-001`..`007`, `CDE-TST-010`, `CDE-TST-013`) in `tools/ase_compliance/builtin_rules/tests/test_structure.py` |
 | **`code/test_coverage_compliance.py`** | - `test_coverage_thresholds` | **QA Runner Native** | Enforced natively as a post-pytest coverage check in `tools/runqa/runner.py` / `pyproject.toml` |
 | **`code/test_keyword_only_calls.py`** | - `test_positional_call_checker_prefix_and_event_heuristics` | **Built-in Tests** | Move unit test directly into `tests/tools/ase_compliance/test_keyword_only_rule.py` |

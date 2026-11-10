@@ -53,3 +53,4 @@ class SubmoduleEncapsulationRule(TextFileRule):
                     )
                 )
         return violations
+

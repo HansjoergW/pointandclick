@@ -1,7 +1,7 @@
 """Rule CDE-PYT-020: Tooling configuration compliance for Ruff, Pyright, and metrics."""
 
-from pathlib import Path
 import tomllib
+from pathlib import Path
 
 from tools.ase_compliance.core.context import FileContext
 from tools.ase_compliance.core.rule import (
@@ -90,10 +90,23 @@ class ToolingConfigComplianceRule(TextFileRule):
 
         select_set = set(lint_table.get("select", []))
         mandatory_select_rules = {
-            "E", "F", "W", "I", "UP", "B", "SIM", "RUF",
-            "complex-structure", "too-many-branches", "too-many-statements",
-            "too-many-positional-arguments", "too-many-nested-blocks", "PTH",
-            "verbose-raise", "error-instead-of-exception", "pytest-composite-assertion",
+            "E",
+            "F",
+            "W",
+            "I",
+            "UP",
+            "B",
+            "SIM",
+            "RUF",
+            "complex-structure",
+            "too-many-branches",
+            "too-many-statements",
+            "too-many-positional-arguments",
+            "too-many-nested-blocks",
+            "PTH",
+            "verbose-raise",
+            "error-instead-of-exception",
+            "pytest-composite-assertion",
         }
         missing_select = mandatory_select_rules - select_set
         if missing_select:

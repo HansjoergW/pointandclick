@@ -8,13 +8,7 @@ from tools.ase_compliance.core.context import ASTContext, FileContext
 
 
 def test_shims_rule_detects_alias_and_hasattr():
-    code = (
-        "class Old:\n"
-        "    pass\n"
-        "New = Old\n"
-        "def foo(x):\n"
-        "    return hasattr(x, 'bar')\n"
-    )
+    code = "class Old:\n    pass\nNew = Old\ndef foo(x):\n    return hasattr(x, 'bar')\n"
     tree = ast.parse(code, filename="src/pacframework/test.py")
     file_ctx = FileContext(
         file_path=Path("src/pacframework/test.py"),

@@ -6,6 +6,7 @@ from pathlib import Path
 from rules.compliance.architecture.event_driven import EventDrivenArchitectureRule
 from rules.compliance.architecture.framework_cleanliness import FrameworkCleanlinessRule
 from rules.compliance.architecture.submodule_encapsulation import SubmoduleEncapsulationRule
+
 from tools.ase_compliance.core.context import ASTContext, FileContext
 
 
