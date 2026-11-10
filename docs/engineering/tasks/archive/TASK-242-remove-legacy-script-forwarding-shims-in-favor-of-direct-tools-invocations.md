@@ -2,7 +2,7 @@
 id: TASK-242
 title: remove-legacy-script-forwarding-shims-in-favor-of-direct-tools-invocations
 type: task
-status: READY_TO_IMPLEMENT
+status: COMPLETED
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-242: Remove legacy script forwarding shims in scripts/ in favor of canonical direct invocations via tools packages."
 tags: [task, harness_optimization, tooling, refactoring, cleanup]
@@ -11,7 +11,7 @@ tags: [task, harness_optimization, tooling, refactoring, cleanup]
 # TASK-242: Remove Legacy Script Forwarding Shims in Favor of Direct Tools Invocations
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** COMPLETED
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
   - Requirement: None (Internal Developer Tooling / Harness Optimization)
@@ -21,7 +21,7 @@ tags: [task, harness_optimization, tooling, refactoring, cleanup]
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `a6d63e36-2b40-42ea-bdb9-6e155c82979f`
   - **Review & Alignment Conversation ID:** `a6d63e36-2b40-42ea-bdb9-6e155c82979f`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `a6d63e36-2b40-42ea-bdb9-6e155c82979f`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** None
   - **Execution Logs Archive:**
@@ -240,21 +240,34 @@ The work is organized into 3 sequential Work Packages:
 ## IV. Retrospective & Efficiency Analysis
 
 ### 1. Quantitative Metrics
-- **Turns & Steps:** [Turns / Tool Calls]
-- **Tool Distribution:** [Tool Percentages]
-- **Code Churn:** [Lines added/deleted/net]
+- **User Turns / Agent Steps:** 7 user turns / 166 agent steps
+- **Phases (Tools & Turns):** Prep: 37 tools (5 user turns) | Impl: 109 tools (2 user turns)
+- **Orientation Overhead:** Impl Orient: 40 calls (before first code edit) | Prep Orient: 37 calls
+- **Total Tool Invocations:** 146
+- **Top Tools:** `run_command`: 75 (51.4%), `read_file`: 36 (24.7%), `edit_file`: 29 (19.9%), `write_file`: 6 (4.1%)
+- **Code Churn:** +622 / -350 lines (Net: +272, Total: 972 across 25 files)
+- **Read-to-Write Ratio:** 1.70 | **AST-to-View Ratio:** 0.00 | **Targeted Inspection Ratio:** 0.00
 
 ### 2. File Inspection Hotspots & Friction Loops
-- **Hotspots:** None
-- **Inspection Loops:** None
+- **Inspection Hotspots (>=4 views):**
+  - `TASK-242-remove-legacy-script-forwarding-shims-in-favor-of-direct-tools-invocations.md` (5 views): `c:/ieu/projects/pointAndClick/docs/engineering/tasks/active/TASK-242-remove-legacy-script-forwarding-shims-in-favor-of-direct-tools-invocations.md`
+  - `finalize_task.py` (4 views): `c:/ieu/projects/pointAndClick/.agents/skills/finalize-task/scripts/finalize_task.py`
+  - `index_sync.py` (4 views): `c:/ieu/projects/pointAndClick/rules/compliance/architecture/index_sync.py`
+- **Detected Friction Loops:** None detected.
 
 ### 3. Detected Recurrences & Lessons Evaluated
-- None
+- 💡 Frequent file inspection (5x on 'TASK-242-remove-legacy-script-forwarding-shims-in-favor-of-direct-tools-invocations.md'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'finalize_task.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 Frequent file inspection (4x on 'index_sync.py'). Consider decomposing this module, caching symbol references, or creating a specialized index.
+- 💡 High orientation overhead (40 exploration calls before first file edit). Consider initializing session with targeted skills or providing domain/module indexes.
+- 💡 High orientation overhead without index consultation. Consult 'code_index.json', 'test_index.json', or MCP tools to map symbols and tests rapidly.
+- 💡 Multiple failed commands detected (4 failures). Check for platform incompatibilities, test setup dependencies, or missing pre-flight validation.
+- 💡 Frequent file re-editing detected (4 files edited across separate turns). Indicates edit thrashing or iterative trial-and-error. Structure changes in a unified edit plan.
+- 💡 Extensive file inspections (36 file read calls) without consulting architectural indexes. Consult 'code_index.json', 'test_index.json', or MCP tools first to map symbols and tests efficiently.
 
 ### 4. Actionable Lessons Learned for Repository
 - None
 
----
 
 ## V. Post-Implementation & Archiving
 - [ ] Zip the conversation log folder to `TASK-242-logs.zip`.
