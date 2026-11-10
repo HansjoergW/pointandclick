@@ -7,24 +7,28 @@ description: Automatically generated compliance guidelines for category tests.
 tags: [guidelines, compliance, tests]
 ---
 
-## CDE-TST-001 Bi-Directional Unit Test Path Mirroring
-**Description:** Unit test files under tests/functional/unit/ must mirror source structure under src/.
+## CDE-TST-001 Test Suite Structure and Mirroring Architecture
+**Description:** Verify functional test directories, unit test mirroring, and test naming conventions.
 
-**Rationale:** Path mirroring guarantees 1:1 traceability, eliminates ambiguity, and simplifies automated discovery.
+**Rationale:** Bi-directional test mirroring and organized test directories ensure maintainable test harnesses.
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-TST-001-C-01 | Unit test files mirror existing source files in src/. | Static | UnitTestPathMirroringRule |
+| CDE-TST-001-C-01 | Unit tests mirror valid modules or packages under src/. | Static | TestSuiteStructureRule |
+| CDE-TST-001-C-02 | Production source modules have mirrored unit tests. | Static | TestSuiteStructureRule |
+| CDE-TST-002-C-01 | No loose test files directly in tests/functional/ root. | Static | TestSuiteStructureRule |
+| CDE-TST-002-C-02 | Only whitelisted subdirectories exist directly under tests/functional/. | Static | TestSuiteStructureRule |
+| CDE-TST-003-C-01 | Integration tests reside under game/ or pacframework/ subdirectories. | Static | TestSuiteStructureRule |
 
 ### Examples
 ❌ **Incorrect:**
 ```python
-tests/functional/unit/test_random.py (without matching src/random.py)
+tests/functional/test_loose.py or unmirrored unit test locations
 ```
 ✅ **Correct:**
 ```python
-tests/functional/unit/pacframework/core/test_engine.py <-> src/pacframework/core/engine.py
+tests/functional/unit/pacframework/test_module.py mirroring src/pacframework/module.py
 ```
 
 ---

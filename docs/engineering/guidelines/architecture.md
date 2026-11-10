@@ -7,6 +7,29 @@ description: Automatically generated compliance guidelines for category architec
 tags: [guidelines, compliance, architecture]
 ---
 
+## ARC-LAY-001 Framework Cleanliness and Isolation
+**Description:** Verify framework code does not import demo_game or contain hardcoded data paths.
+
+**Rationale:** Framework engine must remain reusable and 100% agnostic to any specific game application.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-001-C-01 | Framework root cleanliness: no game imports in src/pacframework/. | Static | FrameworkCleanlinessRule |
+| ARC-LAY-002-C-01 | Zero hardcoded asset data paths in framework code. | Static | FrameworkCleanlinessRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+from demo_game.src import ...
+```
+✅ **Correct:**
+```python
+Inject dependencies and paths via configuration protocols.
+```
+
+---
+
 ## ARC-LAY-002 Framework and Game Layer Isolation
 **Description:** Framework engine code under src/pacframework/ must never import from or reference demo_game.
 
@@ -47,6 +70,29 @@ from pacframework.presentation.views import GameplayView  # in core/scene
 ✅ **Correct:**
 ```python
 from pacframework.core.scene import SceneManager  # in presentation/views
+```
+
+---
+
+## ARC-LAY-009 Event-Driven Architecture and Decoupling
+**Description:** Verify core contexts do not expose presentation logic and handlers publish events.
+
+**Rationale:** Keeps core simulation decoupled from rendering views and UI frameworks.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-009-C-01 | No presentation methods on core contexts. | Static | EventDrivenArchitectureRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+class GameContext:
+    def draw_all(self): ...
+```
+✅ **Correct:**
+```python
+Dispatch domain events to event bus for presentation layer to handle.
 ```
 
 ---
@@ -93,4 +139,26 @@ event_bus.publish(SceneChangeEvent(target_scene_id='intro'))
 ✅ **Correct:**
 ```python
 poetry run python scripts/update_code_index.py && poetry run python scripts/update_test_index.py
+```
+
+---
+
+## ARC-LAY-013 Submodule Encapsulation and Isolation
+**Description:** Verify submodules do not expose internal private symbols or introduce cyclic links.
+
+**Rationale:** Clear boundaries within subsystems prevent tightly coupled dependency knots.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-013-C-01 | Submodule private encapsulation. | Static | SubmoduleEncapsulationRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+from pacframework.core.scene._private import secret
+```
+✅ **Correct:**
+```python
+Import only from public package surface.
 ```

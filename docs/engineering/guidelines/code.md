@@ -29,6 +29,31 @@ create_item(id='id', name='name', count=10)
 
 ---
 
+## CDE-PYT-003 Exception Handling and Logging
+**Description:** Broad except blocks must either log the error, re-raise, or perform meaningful handling.
+
+**Rationale:** Silent or unlogged broad exceptions swallow critical system faults.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-003-C-02 | Broad exception handlers must log or re-raise. | Static | BroadExceptionLoggingRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+except Exception:
+    pass
+```
+✅ **Correct:**
+```python
+except Exception:
+    logger.exception('Failed operation')
+    raise
+```
+
+---
+
 ## CDE-PYT-004 PAC Exception Hierarchy Enforcement
 **Description:** All custom exceptions defined in pacframework must inherit from EngineError.
 
@@ -95,24 +120,49 @@ logger.info('Starting engine...')
 
 ---
 
-## CDE-PYT-008 Prohibit Dynamic hasattr/getattr Fallbacks
-**Description:** Production code must rely on explicit typing and canonical attribute access.
+## CDE-PYT-008 Geometric and Positional Parameter Encapsulation
+**Description:** Functions must encapsulate coordinate and dimension pairs into Point and Dimension value objects.
 
-**Rationale:** Dynamic attribute checks mask typing bugs, violate object contracts, and prevent static analysis.
+**Rationale:** Loose pairs lead to parameter confusion and violate ubiquitous language domain modeling.
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| CDE-PYT-008-C-01 | Zero hasattr() or getattr() calls on domain entities/objects in src/. | Static | ProhibitHasattrRule |
+| CDE-PYT-008-C-01 | Zero loose (x, y) or (width, height) coordinate pairs on public functions. | Static | ParameterEncapsulationRule |
 
 ### Examples
 ❌ **Incorrect:**
 ```python
-if hasattr(entity, 'name'): print(entity.name)
+def draw_box(x: float, y: float, width: float, height: float): ...
 ```
 ✅ **Correct:**
 ```python
-if entity.name is not None: logger.info(entity.name)
+def draw_box(position: Point, size: Dimension): ...
+```
+
+---
+
+## CDE-PYT-009 No Backwards Compatibility Shims or Legacy Aliases
+**Description:** Verify no backwards compatibility shims, untyped context handlers, or hasattr/getattr calls exist.
+
+**Rationale:** Cleanly deprecate and remove legacy shims without retaining defensive fallback code.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-009-C-01 | Zero backwards compatibility shims or legacy aliases. | Static | LegacyShimsAndUntypedHandlersRule |
+| CDE-PYT-009-C-02 | Zero defensive hasattr/getattr calls in production code. | Static | LegacyShimsAndUntypedHandlersRule |
+| CDE-PYT-009-C-03 | Zero untyped Any or false optionality on context handlers/protocols. | Static | LegacyShimsAndUntypedHandlersRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+OldName = NewName
+hasattr(item, 'x')
+```
+✅ **Correct:**
+```python
+Use canonical naming and protocol contracts directly.
 ```
 
 ---
@@ -161,6 +211,37 @@ import module
 
 ---
 
+## CDE-PYT-016 Google-Style Docstring Completeness
+**Description:** Public functions and methods must have docstrings documenting arguments and return values.
+
+**Rationale:** Comprehensive docstrings provide immediate context and maintainable API documentation.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-016-C-01 | Public functions document Args: and Returns: in Google docstring format. | Static | GoogleDocstringCompletenessRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+def load_scene(path: str):
+    ...
+```
+✅ **Correct:**
+```python
+def load_scene(path: str) -> Scene:
+    """Load scene from path.
+
+    Args:
+        path: Path string.
+
+    Returns:
+        Loaded scene.
+    """
+```
+
+---
+
 ## CDE-PYT-017 Semantic AST Refactoring Mandate
 **Description:** Always use AST-based refactoring tools for symbol renaming across the workspace.
 
@@ -201,4 +282,29 @@ poetry run python .agents/skills/refactor-symbol/scripts/refactor_symbol.py rena
 ✅ **Correct:**
 ```python
 # Decomposed into submodules, handlers, or coordinators (< 500 lines)
+```
+
+---
+
+## CDE-PYT-020 Tooling Configuration Compliance
+**Description:** Verify tool configurations in pyproject.toml against engineering guidelines.
+
+**Rationale:** Guarantees that static analysis, linters, and formatting remain strictly configured across branches.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-PYT-020-C-01 | Ruff lint configuration enforces mandatory rules without shadowed ignores. | Static | ToolingConfigComplianceRule |
+| CDE-PYT-020-C-02 | Ruff format configuration adheres to 120 line length and double quotes. | Static | ToolingConfigComplianceRule |
+| CDE-PYT-020-C-03 | Pyright configuration is defined with extraPaths and dev dependency. | Static | ToolingConfigComplianceRule |
+| CDE-PYT-006-C-06 | Ruff complexity rules and metrics thresholds configured (McCabe <= 12, max-args = 0). | Static | ToolingConfigComplianceRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+pyproject.toml with missing PLR rules or relaxed complexity limits
+```
+✅ **Correct:**
+```python
+pyproject.toml with strictly enforced McCabe and Ruff metrics rules
 ```

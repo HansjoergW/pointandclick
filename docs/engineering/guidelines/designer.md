@@ -81,6 +81,28 @@ from pacframework.core.scene.scene_manager import SceneManager
 
 ---
 
+## DES-ARC-002 Scene Designer Model Immutability
+**Description:** Verify designer UI modifies scenes exclusively through commands and coordinators.
+
+**Rationale:** Direct model mutations bypass the undo/redo stack and canvas dirty notifications.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| DES-ARC-002-C-01 | Scene Designer UI never mutates scene models directly without undoable commands. | Static | DesignerArchitectureRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+scene.hotspots.append(item)
+```
+✅ **Correct:**
+```python
+command_stack.execute(AddHotspotCommand(hotspot=item))
+```
+
+---
+
 ## DES-ARC-003 Flow Coordinates Persistence & Scene Asset Integrity
 **Description:** Scene YAML coordinate lists must use compact flow sequences, and referenced background assets must exist on disk.
 

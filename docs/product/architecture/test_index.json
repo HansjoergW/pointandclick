@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-09T17:29:17.738882+00:00",
+  "generated_at": "2026-11-10T06:03:29.562037+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -8,460 +8,6 @@
       "hash": "sha256:735469839c842bc3fbc34792d87ecca2fb190d80bc5c631024bb850a07b5bbfb",
       "compliance_rules": [],
       "test_cases": []
-    },
-    "tests/compliance/__init__.py": {
-      "summary": "",
-      "category": "compliance",
-      "hash": "sha256:bc4792dd844954efd954e78aca053c1c034425b15a48a27eab715910f4518c01",
-      "compliance_rules": [],
-      "test_cases": []
-    },
-    "tests/compliance/architecture/__init__.py": {
-      "summary": "",
-      "category": "compliance",
-      "hash": "sha256:3a714c2cbc01ef25a6d47444ef3d0f41cb7cb590294c85d1059a0a7985ebddf7",
-      "compliance_rules": [],
-      "test_cases": []
-    },
-    "tests/compliance/architecture/test_designer_architecture_compliance.py": {
-      "summary": "Compliance tests for Standalone Scene Designer architecture guidelines (DES-ARC).",
-      "category": "compliance",
-      "hash": "sha256:c86f7712b6fb846eef01af392a9e289467742326071ed3a8dc50953b321804ee",
-      "compliance_rules": [
-        "DES-ARC-002-C-01",
-        "DES-ARC-003-C-01",
-        "DES-ARC-004-C-01"
-      ],
-      "test_cases": [
-        "TestDesignerArchitectureCompliance",
-        "TestDesignerArchitectureCompliance.test_canvaspane_delegates_layout_math_to_pacframework",
-        "TestDesignerArchitectureCompliance.test_designer_ui_never_mutates_scene_models_directly",
-        "TestDesignerArchitectureCompliance.test_workspace_scene_yaml_files_validate_against_schema",
-        "test_canvaspane_delegates_layout_math_to_pacframework",
-        "test_designer_ui_never_mutates_scene_models_directly",
-        "test_workspace_scene_yaml_files_validate_against_schema"
-      ]
-    },
-    "tests/compliance/architecture/test_event_driven_architecture.py": {
-      "summary": "Compliance tests for Event-Driven Inter-Subsystem Communication (ARC-LAY-009).",
-      "category": "compliance",
-      "hash": "sha256:075fb3b83db4a290af4f443ff1a398e7324541be5ca2a5125a3d76a419ff9174",
-      "compliance_rules": [
-        "ARC-LAY-009-C-01",
-        "ARC-LAY-009-C-02"
-      ],
-      "test_cases": [
-        "test_no_presentation_methods_on_core_contexts",
-        "test_registry_handlers_publish_events"
-      ]
-    },
-    "tests/compliance/architecture/test_game_architecture_rules.py": {
-      "summary": "Compliance tests for Game Architecture guidelines (ARC-GAM-001, ARC-GAM-002, ARC-GAM-003, ARC-GAM-004).",
-      "category": "compliance",
-      "hash": "sha256:4f11a7662fda48c4a37195af3f2d9c50dfd86f10760799584c468a7fb79a7fe6",
-      "compliance_rules": [
-        "ARC-GAM-001-C-01",
-        "ARC-GAM-002-C-01",
-        "ARC-GAM-003-C-01",
-        "ARC-GAM-004-C-01",
-        "ARC-GAM-004-C-02"
-      ],
-      "test_cases": [
-        "test_component_models_and_logic_are_co_located",
-        "test_component_registries_exist_and_are_used",
-        "test_no_state_mutation_in_on_draw",
-        "test_scene_transitions_support_walk_to_point",
-        "test_ui_components_inherit_section_or_view"
-      ]
-    },
-    "tests/compliance/architecture/test_layers_cleanliness.py": {
-      "summary": "Compliance tests for framework root cleanliness and game isolation (ARC-LAY-001, ARC-LAY-002, ARC-LAY-003).",
-      "category": "compliance",
-      "hash": "sha256:cff8e0b10a1270789c6637da15a650100c836ae70323e4c48bd249c75d5105e2",
-      "compliance_rules": [
-        "ARC-LAY-001-C-02",
-        "ARC-LAY-002-C-01",
-        "ARC-LAY-002-C-02",
-        "ARC-LAY-003-C-01"
-      ],
-      "test_cases": [
-        "test_framework_does_not_import_game",
-        "test_framework_has_no_hardcoded_data_paths",
-        "test_framework_root_cleanliness",
-        "test_framework_tests_do_not_reference_demo_game"
-      ]
-    },
-    "tests/compliance/architecture/test_layers_dependencies.py": {
-      "summary": "Compliance tests for framework layer dependencies and structure (ARC-LAY-004, 005, 006, 007, 008, 010).",
-      "category": "compliance",
-      "hash": "sha256:4a94bc9be3e714b3db7a64159f3e389f6ef5e75e5ce2bad1dd28a5a0896f14dc",
-      "compliance_rules": [
-        "ARC-LAY-004-C-01",
-        "ARC-LAY-004-C-02",
-        "ARC-LAY-005-C-01",
-        "ARC-LAY-006-C-01",
-        "ARC-LAY-007-C-01",
-        "ARC-LAY-007-C-02",
-        "ARC-LAY-007-C-03",
-        "ARC-LAY-008-C-01",
-        "ARC-LAY-010-C-01"
-      ],
-      "test_cases": [
-        "test_class_naming_conventions",
-        "test_drawables_implement_protocol_and_delegate_rendering",
-        "test_events_reside_exclusively_in_core_events",
-        "test_framework_internal_dependencies",
-        "test_models_and_entities_have_no_arcade_dependency",
-        "test_no_internal_imports_from_cli",
-        "test_no_monolithic_root_models_or_config"
-      ]
-    },
-    "tests/compliance/architecture/test_submodule_encapsulation.py": {
-      "summary": "Compliance tests for Submodule Encapsulation (ARC-LAY-013) and Bidirectional Isolation (ARC-LAY-014).",
-      "category": "compliance",
-      "hash": "sha256:2590b547f1c1b1649f1c0ab6dd31b682c6d3e95dbb5887d7ba8327fc6f6f26c6",
-      "compliance_rules": [
-        "ARC-LAY-013-C-01",
-        "ARC-LAY-014-C-01"
-      ],
-      "test_cases": [
-        "test_bidirectional_dependency_isolation",
-        "test_submodule_private_encapsulation"
-      ]
-    },
-    "tests/compliance/code/__init__.py": {
-      "summary": "",
-      "category": "compliance",
-      "hash": "sha256:3a714c2cbc01ef25a6d47444ef3d0f41cb7cb590294c85d1059a0a7985ebddf7",
-      "compliance_rules": [],
-      "test_cases": []
-    },
-    "tests/compliance/code/test_code_complexity.py": {
-      "summary": "Compliance tests for Python coding complexity and metrics rules.",
-      "category": "compliance",
-      "hash": "sha256:d4435c060341f4817463e5314a74b2200822b16a936e34d251f837cd9f3cdaa7",
-      "compliance_rules": [
-        "CDE-PYT-006-C-06",
-        "CDE-PYT-007-C-02"
-      ],
-      "test_cases": [
-        "test_ruff_complexity_and_metrics_configuration"
-      ]
-    },
-    "tests/compliance/code/test_coverage_compliance.py": {
-      "summary": "Compliance test for CDE-TST-005: Test Coverage Thresholds.",
-      "category": "compliance",
-      "hash": "sha256:aacb0da2577a624c1d6b3703564ca97c90d96a6df18a2d037a39cbd7d1a26e85",
-      "compliance_rules": [
-        "CDE-TST-005-C-01"
-      ],
-      "test_cases": [
-        "test_coverage_thresholds"
-      ]
-    },
-    "tests/compliance/code/test_docstring_completeness.py": {
-      "summary": "Compliance test for CDE-PYT-016: Google-Style Docstring Completeness.",
-      "category": "compliance",
-      "hash": "sha256:4bb0b76fcd4c046c7f350e8ffb8cbc1cbf2cdd711574cf80b860f524c87c634c",
-      "compliance_rules": [
-        "CDE-PYT-016-C-01"
-      ],
-      "test_cases": [
-        "test_public_functions_have_complete_google_docstrings"
-      ]
-    },
-    "tests/compliance/code/test_docstring_exceptions.py": {
-      "summary": "Compliance test for CDE-PYT-010: Mandatory Exception Documentation in Docstrings.",
-      "category": "compliance",
-      "hash": "sha256:fae4078266907c09f18e708f4f6114bfba9589c4ae49b90e42ed79a4d98de93c",
-      "compliance_rules": [
-        "CDE-PYT-010-C-01"
-      ],
-      "test_cases": [
-        "test_public_functions_document_raised_exceptions"
-      ]
-    },
-    "tests/compliance/code/test_keyword_only_calls.py": {
-      "summary": "Compliance tests for keyword-only argument invocations across the codebase.",
-      "category": "compliance",
-      "hash": "sha256:7bd6082eec4d575ea4c8135471665149dc6381882ee71961f03e2115c0536ae3",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_positional_call_checker_prefix_and_event_heuristics"
-      ]
-    },
-    "tests/compliance/code/test_narrative_rules.py": {
-      "summary": "Compliance tests for narrative integration rules (CDE-INK-001, CDE-INK-002, ARC-LAY-001).",
-      "category": "compliance",
-      "hash": "sha256:7f6d30025979bbc1ab5b80b0d8922ae308d24b5d8d795734ebe090aa8bb51398",
-      "compliance_rules": [
-        "ARC-LAY-001-C-01",
-        "CDE-INK-001-C-01",
-        "CDE-INK-002-C-01"
-      ],
-      "test_cases": [
-        "test_framework_has_no_hardcoded_scenes_or_story_files",
-        "test_hotspot_action_resolution_is_declarative",
-        "test_ink_runner_encapsulates_story_state"
-      ]
-    },
-    "tests/compliance/code/test_no_backwards_compatibility_shims.py": {
-      "summary": "Compliance tests for No Backwards Compatibility Shims or Legacy Aliases (CDE-PYT-009).",
-      "category": "compliance",
-      "hash": "sha256:b0ab423df6948dea82038817792464e10cd8444143955559f1bc06193f79c0b1",
-      "compliance_rules": [
-        "CDE-PYT-009-C-01",
-        "CDE-PYT-009-C-02",
-        "CDE-PYT-009-C-03"
-      ],
-      "test_cases": [
-        "test_no_backwards_compatibility_shims",
-        "test_no_defensive_hasattr_getattr",
-        "test_no_untyped_context_handlers"
-      ]
-    },
-    "tests/compliance/code/test_packaging_compliance.py": {
-      "summary": "Compliance tests for CDE-PYT-004: Python Packaging and Dependency Hygiene.",
-      "category": "compliance",
-      "hash": "sha256:deb7a0af5ebb57ec9547c375fbcf342986fe1fd2b5f4f4d129aafafe6c409fb8",
-      "compliance_rules": [
-        "CDE-PYT-004-C-01",
-        "CDE-PYT-004-C-02",
-        "CDE-PYT-004-C-03"
-      ],
-      "test_cases": [
-        "test_poetry_lock_exists_in_root",
-        "test_pyproject_contains_poetry_or_project_section",
-        "test_requirements_txt_is_absent"
-      ]
-    },
-    "tests/compliance/code/test_parameter_encapsulation.py": {
-      "summary": "Compliance tests for Geometric and Positional Parameter Encapsulation (CDE-PYT-008).",
-      "category": "compliance",
-      "hash": "sha256:6c3bf68e4328d39ed22e395870b3b75198fcecde0c44eaa5c4eafd1b0721b826",
-      "compliance_rules": [
-        "CDE-PYT-008-C-01"
-      ],
-      "test_cases": [
-        "test_geometric_and_positional_parameter_encapsulation"
-      ]
-    },
-    "tests/compliance/code/test_python_ast_rules.py": {
-      "summary": "Compliance tests for AST-level Python coding rules.",
-      "category": "compliance",
-      "hash": "sha256:79dc129e922f35db53132d5f4377210d1b88fc0a905f0bd2bc55b7d99ed07e8e",
-      "compliance_rules": [
-        "CDE-PYT-003-C-02",
-        "CDE-PYT-013-C-01",
-        "CDE-PYT-015-C-01"
-      ],
-      "test_cases": [
-        "test_boolean_attributes_use_predicate_naming",
-        "test_no_broad_exceptions_without_logging",
-        "test_public_methods_favor_abstract_collection_protocols"
-      ]
-    },
-    "tests/compliance/code/test_semantic_docstring_judge.py": {
-      "summary": "Compliance test using an AI-as-a-Judge / SubAgent harness to evaluate semantic docstring depth.",
-      "category": "compliance",
-      "hash": "sha256:3bd238c94b93651f52fa3c5473d3768f199bc45b3b1ae53d4498cef25800db0e",
-      "compliance_rules": [
-        "CDE-PYT-016-C-02",
-        "CDE-PYT-016-C-03",
-        "CDE-PYT-016-C-04"
-      ],
-      "test_cases": [
-        "test_docstring_cache_integrity",
-        "test_semantic_judge_detects_mutations",
-        "test_subagent_judge_docstring_semantic_quality"
-      ]
-    },
-    "tests/compliance/code/test_test_structure.py": {
-      "summary": "Compliance tests for functional and unit test directory and file structure.",
-      "category": "compliance",
-      "hash": "sha256:0402a33053dd4729a54a2ccec09de26739fe7fd0eb0cbb8add951173f3977031",
-      "compliance_rules": [
-        "CDE-TST-001-C-01",
-        "CDE-TST-001-C-02",
-        "CDE-TST-002-C-01",
-        "CDE-TST-002-C-02",
-        "CDE-TST-003-C-01",
-        "CDE-TST-004-C-01",
-        "CDE-TST-006-C-01",
-        "CDE-TST-007-C-01",
-        "CDE-TST-010-C-01",
-        "CDE-TST-012-C-01",
-        "CDE-TST-013-C-01"
-      ],
-      "test_cases": [
-        "test_functional_subdirectories_whitelist",
-        "test_functional_tests_resource_isolation",
-        "test_integration_tests_naming_and_scope",
-        "test_integration_tests_scenario_documentation",
-        "test_no_loose_tests_in_functional_root",
-        "test_no_scripts_tests_in_functional",
-        "test_root_test_directory_whitelist",
-        "test_skill_tests_naming_and_isolation",
-        "test_source_modules_have_mirrored_unit_tests",
-        "test_unit_tests_import_target_module",
-        "test_unit_tests_mirror_source_structure"
-      ]
-    },
-    "tests/compliance/document/__init__.py": {
-      "summary": "",
-      "category": "compliance",
-      "hash": "sha256:3a714c2cbc01ef25a6d47444ef3d0f41cb7cb590294c85d1059a0a7985ebddf7",
-      "compliance_rules": [],
-      "test_cases": []
-    },
-    "tests/compliance/document/test_asset_catalog.py": {
-      "summary": "Compliance tests for asset catalog and schema validation.",
-      "category": "compliance",
-      "hash": "sha256:863aeff7d240bfe099e58712aff7b891eee26aac2f61b22e45c22c1f1d9b1115",
-      "compliance_rules": [
-        "DOC-AST-002-C-01"
-      ],
-      "test_cases": [
-        "test_runtime_resources_are_inside_assets"
-      ]
-    },
-    "tests/compliance/document/test_markdown_svg.py": {
-      "summary": "Compliance tests for SVG embedding in markdown files.",
-      "category": "compliance",
-      "hash": "sha256:03f78dda41b2be190c4cfdd6f1c5c8ca581124572847163bcda3c1cf6749deee",
-      "compliance_rules": [
-        "DOC-GEN-001-C-01"
-      ],
-      "test_cases": [
-        "test_markdown_svg_rules"
-      ]
-    },
-    "tests/compliance/document/test_spec_feature_hashes.py": {
-      "summary": "Compliance tests for feature hierarchy, statuses, and content hashing (DOC-SPC-002).",
-      "category": "compliance",
-      "hash": "sha256:beb7e0041e2932ffb127b8947b74074f8c56a04f9602f80c6571ab6206fede79",
-      "compliance_rules": [
-        "DOC-SPC-002-C-01",
-        "DOC-SPC-002-C-02",
-        "DOC-SPC-002-C-05"
-      ],
-      "test_cases": [
-        "test_spec_feature_and_constraint_hashes_match_content",
-        "test_spec_feature_and_constraint_hierarchy",
-        "test_spec_feature_and_constraint_statuses"
-      ]
-    },
-    "tests/compliance/document/test_spec_support.py": {
-      "summary": "Shared helper functions and regular expressions for specification document compliance tests.",
-      "category": "compliance",
-      "hash": "sha256:0f1fc5302241e01435f7efb8bd72e8fcdea7e9a272decf456d7eb7a48a2657cf",
-      "compliance_rules": [],
-      "test_cases": []
-    },
-    "tests/compliance/document/test_spec_traceability.py": {
-      "summary": "Compliance tests for specification traceability and reference resolution (DOC-SPC-003).",
-      "category": "compliance",
-      "hash": "sha256:50460aa24a9b39e19e88040534451b038532257b7b9dda96d5ce7c6ff62efdc5",
-      "compliance_rules": [
-        "DOC-SPC-003-C-01",
-        "DOC-SPC-003-C-02",
-        "DOC-SPC-003-C-03"
-      ],
-      "test_cases": [
-        "test_implemented_requires_tested_true",
-        "test_spec_references_resolve",
-        "test_tested_items_have_matching_pytest_markers"
-      ]
-    },
-    "tests/compliance/document/test_tasks.py": {
-      "summary": "Compliance tests for task lifecycle and git branch hygiene (DOC-TSK-001).",
-      "category": "compliance",
-      "hash": "sha256:3a6166545d45d67e9836661c77fe24f9173b560f7f1ed6a204fff2d5d373e3e7",
-      "compliance_rules": [
-        "DOC-TSK-001-C-01",
-        "DOC-TSK-001-C-02",
-        "DOC-TSK-004-C-01",
-        "DOC-TSK-005-C-01"
-      ],
-      "test_cases": [
-        "test_active_task_and_branch_matching",
-        "test_bugfix_tasks_require_reproduction_test_workpackage",
-        "test_loop_detector_advisories_compliance",
-        "test_task_template_structure_compliance"
-      ]
-    },
-    "tests/compliance/support/__init__.py": {
-      "summary": "Compliance support utilities and configuration loaders.",
-      "category": "compliance",
-      "hash": "sha256:e178e1ca93b5d3120f1d5adab999a7c974a0e3d37c8135280555ceba8f6b87dd",
-      "compliance_rules": [],
-      "test_cases": []
-    },
-    "tests/compliance/support/config_loader.py": {
-      "summary": "Configuration loader for engineering compliance rules.",
-      "category": "compliance",
-      "hash": "sha256:e202da01dd15f4b9c3000eedd8ad9d9a138228a5f8b11c83e6fc50e154826fe9",
-      "compliance_rules": [],
-      "test_cases": []
-    },
-    "tests/compliance/support/docstring_cache.py": {
-      "summary": "Docstring audit cache utilities, hashing, and delta-scanning engine.",
-      "category": "compliance",
-      "hash": "sha256:2cfbcc29e8b4608895ae51e8a0bc2358bfed62f7ad7c7d5f56f2168f463370d0",
-      "compliance_rules": [],
-      "test_cases": []
-    },
-    "tests/compliance/support/test_compliance_config_loader.py": {
-      "summary": "Unit tests for compliance configuration loader.",
-      "category": "compliance",
-      "hash": "sha256:f8d335ca5d3f7afab2ef93a4af4bd93a4bcce8936c03ec266bbb18ce4bed0935",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_get_keyword_only_config_loads_populated_config",
-        "test_get_parameter_encapsulation_config_loads_populated_config"
-      ]
-    },
-    "tests/compliance/support/test_docstring_cache.py": {
-      "summary": "Tests for docstring audit cache support utilities.",
-      "category": "compliance",
-      "hash": "sha256:8842599996a2c42624a8562b4614bad69f5cb0a3cfa514a66bfbe8a17c0a6987",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_chunk_docstrings",
-        "test_compute_audit_delta",
-        "test_extract_public_docstrings",
-        "test_load_audit_cache_missing_or_corrupt",
-        "test_normalize_and_hash_docstring",
-        "test_save_and_load_audit_cache"
-      ]
-    },
-    "tests/compliance/test_tool_config_compliance.py": {
-      "summary": "Meta-compliance test verifying tool configurations in pyproject.toml against engineering guidelines.",
-      "category": "compliance",
-      "hash": "sha256:80a8af0ee18e735a56c33435be5cb74f3629219962b63c5aa6757af05c6ba4ae",
-      "compliance_rules": [
-        "CDE-PYT-001-C-01",
-        "CDE-PYT-002-C-01",
-        "CDE-PYT-002-C-02",
-        "CDE-PYT-002-C-03",
-        "CDE-PYT-003-C-01",
-        "CDE-PYT-006-C-01",
-        "CDE-PYT-006-C-02",
-        "CDE-PYT-006-C-03",
-        "CDE-PYT-006-C-04",
-        "CDE-PYT-006-C-05",
-        "CDE-PYT-007-C-01",
-        "CDE-PYT-012-C-01",
-        "CDE-PYT-012-C-02",
-        "CDE-PYT-014-C-01",
-        "CDE-TST-008-C-01",
-        "CDE-TST-009-C-01"
-      ],
-      "test_cases": [
-        "test_pyright_configuration_present",
-        "test_ruff_format_configuration",
-        "test_ruff_lint_configuration_enforces_guideline_rules"
-      ]
     },
     "tests/conftest.py": {
       "summary": "Root pytest configuration and shared test fixtures.",
@@ -3547,6 +3093,26 @@
         "test_unit_test_path_mirroring_rule"
       ]
     },
+    "tests/tools/ase_compliance/test_config_loader.py": {
+      "summary": "Unit tests for compliance configuration loader.",
+      "category": "tools",
+      "hash": "sha256:304df833269bbc388f0135dae775d8f67f43aeeac1b03ea3751223664597f1f1",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_get_keyword_only_config_loads_populated_config",
+        "test_get_parameter_encapsulation_config_loads_populated_config"
+      ]
+    },
+    "tests/tools/ase_compliance/test_docstring_and_doc_rules.py": {
+      "summary": "Unit tests for markdown/task builtin rules.",
+      "category": "tools",
+      "hash": "sha256:8384b15843787ba2e7dc5939752990d3453198de0991806c93eb702a276051d9",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_markdown_svg_rule",
+        "test_task_workflow_rule"
+      ]
+    },
     "tests/tools/ase_compliance/test_engine.py": {
       "summary": "Unit tests for ase-compliance core engine, registry, reporter, and CLI.",
       "category": "tools",
@@ -3571,6 +3137,16 @@
         "test_build_check_suite_includes_ase_compliance_in_preflight"
       ]
     },
+    "tests/tools/ase_compliance/test_shims_rule.py": {
+      "summary": "Unit tests for LegacyShimsAndUntypedHandlersRule (CDE-PYT-009).",
+      "category": "tools",
+      "hash": "sha256:405bd6d18bdad6fdbabf7a93c720956b75d1b9b7501f82f69ec8ebb889484abc",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_shims_rule_detects_alias_and_hasattr",
+        "test_shims_rule_detects_untyped_context"
+      ]
+    },
     "tests/tools/compliance_rules/test_arch_rules.py": {
       "summary": "Unit tests for migrated architecture rules (ARC-LAY-002, ARC-LAY-011).",
       "category": "tools",
@@ -3579,6 +3155,17 @@
       "test_cases": [
         "test_framework_game_isolation_rule",
         "test_reactive_encapsulation_rule"
+      ]
+    },
+    "tests/tools/compliance_rules/test_architecture_rules.py": {
+      "summary": "Unit tests for WP4 architecture rules.",
+      "category": "tools",
+      "hash": "sha256:197356f6ab1896a7dc9cd76643e423ee72511f1d04fdabb0efdb54d4a6ab203c",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_event_driven_architecture_rule",
+        "test_framework_cleanliness_rule",
+        "test_submodule_encapsulation_rule"
       ]
     },
     "tests/tools/compliance_rules/test_designer_isolation_rule.py": {
@@ -3597,6 +3184,15 @@
       "compliance_rules": [],
       "test_cases": [
         "test_pac_exception_hierarchy_rule"
+      ]
+    },
+    "tests/tools/compliance_rules/test_game_and_designer_rules.py": {
+      "summary": "Unit tests for WP5 game and designer rules.",
+      "category": "tools",
+      "hash": "sha256:1f4e31d19b3bb104463b6ae121adb632a4b7f9a431b7744f69fd04bb556d36f8",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_game_architecture_detects_mutation_in_on_draw"
       ]
     },
     "tests/tools/compliance_rules/test_index_sync_rules.py": {
@@ -3618,6 +3214,15 @@
       "compliance_rules": [],
       "test_cases": [
         "test_layer_dependencies_rule_catches_upward_import"
+      ]
+    },
+    "tests/tools/compliance_rules/test_parameter_encapsulation_rule.py": {
+      "summary": "Unit tests for ParameterEncapsulationRule (CDE-PYT-008).",
+      "category": "tools",
+      "hash": "sha256:ea89a9c985ee36b7e1d7253cea9e52853d3606f52b590c2f55a15d24ecab24f7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_parameter_encapsulation_detects_loose_coordinates"
       ]
     },
     "tests/tools/compliance_rules/test_pyside6_rules.py": {
@@ -3652,6 +3257,42 @@
         "test_spec_rule_clean_passes",
         "test_spec_rule_detects_invalid_domain",
         "test_spec_rule_detects_lowercase_name"
+      ]
+    },
+    "tests/tools/docstring_judge/__init__.py": {
+      "summary": "Unit and integration tests for docstring judge.",
+      "category": "tools",
+      "hash": "sha256:dff5fbbbf773645e9e12a84a65514a34163e6cf63fd8a0b3c4d14ddadf23d076",
+      "compliance_rules": [],
+      "test_cases": []
+    },
+    "tests/tools/docstring_judge/test_docstring_cache.py": {
+      "summary": "Tests for docstring audit cache support utilities.",
+      "category": "tools",
+      "hash": "sha256:c4d01919ccef4669358382d30690292ddc30605c424d8cedaf8244dc4c47b012",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_chunk_docstrings",
+        "test_compute_audit_delta",
+        "test_extract_public_docstrings",
+        "test_load_audit_cache_missing_or_corrupt",
+        "test_normalize_and_hash_docstring",
+        "test_save_and_load_audit_cache"
+      ]
+    },
+    "tests/tools/docstring_judge/test_semantic_judge.py": {
+      "summary": "Compliance test using an AI-as-a-Judge / SubAgent harness to evaluate semantic docstring depth.",
+      "category": "tools",
+      "hash": "sha256:6ed1ceaec7f161a8b630f8f3e581ae3a5b6790109346281fc1c87f00f4d7848b",
+      "compliance_rules": [
+        "CDE-PYT-016-C-02",
+        "CDE-PYT-016-C-03",
+        "CDE-PYT-016-C-04"
+      ],
+      "test_cases": [
+        "test_docstring_cache_integrity",
+        "test_semantic_judge_detects_mutations",
+        "test_subagent_judge_docstring_semantic_quality"
       ]
     },
     "tests/tools/indexing/test_code_index.py": {
@@ -3732,7 +3373,7 @@
     "tests/tools/runqa/test_runner.py": {
       "summary": "Unit tests for check execution, environment detection, and suite building in tools.runqa.runner.",
       "category": "tools",
-      "hash": "sha256:ebf0e21e82daa2c2c2ac69a2d27da143b421b77faa34b956d13f27e9fb70dbe5",
+      "hash": "sha256:f87db6770d45f28db5b8aaf90a4739234d855bbf44c168ecef692cf78f83c8d8",
       "compliance_rules": [],
       "test_cases": [
         "test_build_check_suite_full",

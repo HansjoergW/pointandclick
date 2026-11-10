@@ -334,3 +334,164 @@ class AstRefactoringMandateRule(ASTFileRule):
     def check_ast(self, *, context: ASTContext) -> list[Violation]:
         """No runtime file violations."""
         return []
+
+
+class BroadExceptionLoggingRule(ASTFileRule):
+    """Verifies that broad exception handlers log or re-raise the exception (CDE-PYT-003-C-02)."""
+
+    metadata = RuleMetadata(
+        id="CDE-PYT-003",
+        title="Exception Handling and Logging",
+        description="Broad except blocks must either log the error, re-raise, or perform meaningful handling.",
+        category="code",
+        default_severity=Severity.ERROR,
+        checks=[
+            CheckItem(
+                id="CDE-PYT-003-C-02",
+                description="Broad exception handlers must log or re-raise.",
+                check_type="Static",
+                reference="BroadExceptionLoggingRule",
+            )
+        ],
+        rationale="Silent or unlogged broad exceptions swallow critical system faults.",
+        bad_example="except Exception:\n    pass",
+        good_example="except Exception:\n    logger.exception('Failed operation')\n    raise",
+    )
+
+    LOGGER_METHODS = {"error", "exception", "warning", "info", "debug"}
+
+    def applies_to(self, *, file_path: Path) -> bool:
+        norm = file_path.as_posix()
+        return "src/pacframework/" in norm and not norm.endswith("__init__.py") and "/testing/" not in norm
+
+    def _has_logger_or_reraise(self, node: ast.ExceptHandler) -> bool:
+        for child in ast.walk(node):
+            if isinstance(child, ast.Raise):
+                return True
+            if (
+                isinstance(child, ast.Call)
+                and isinstance(child.func, ast.Attribute)
+                and isinstance(child.func.value, ast.Name)
+                and (child.func.value.id == "logger" or child.func.attr in self.LOGGER_METHODS)
+            ):
+                return True
+        return False
+
+    def check_ast(self, *, context: ASTContext) -> list[Violation]:
+        violations: list[Violation] = []
+        for node in ast.walk(context.tree):
+            if not isinstance(node, ast.ExceptHandler):
+                continue
+            is_broad = node.type is None or (
+                isinstance(node.type, ast.Name) and node.type.id in {"Exception", "BaseException"}
+            )
+            if not is_broad:
+                continue
+
+            if not self._has_logger_or_reraise(node):
+                has_meaningful_handling = any(
+                    isinstance(stmt, (ast.Assign, ast.Return, ast.Raise)) for stmt in node.body
+                )
+                if not has_meaningful_handling:
+                    violations.append(
+                        Violation(
+                            rule_id=self.metadata.id,
+                            file_path=context.file_path,
+                            line=node.lineno,
+                            column=node.col_offset + 1,
+                            message="[CDE-PYT-003-C-02] Unhandled broad exception without logger call or re-raise.",
+                            severity=self.metadata.default_severity,
+                            suggestion="Add logger.exception(...) or re-raise the caught exception.",
+                        )
+                    )
+        return violations
+
+
+class BooleanPredicateNamingRule(ASTFileRule):
+    """Checks that boolean model attributes and properties follow standard boolean naming conventions (CDE-PYT-015)."""
+
+    metadata = RuleMetadata(
+        id="CDE-PYT-015",
+        title="Boolean Predicate Naming Policy",
+        description="Public boolean fields on classes use predicate prefixes like is_, has_, can_.",
+        category="code",
+        default_severity=Severity.ERROR,
+        checks=[
+            CheckItem(
+                id="CDE-PYT-015-C-01",
+                description="Public boolean fields use predicate prefix or established flag name.",
+                check_type="Static",
+                reference="BooleanPredicateNamingRule",
+            )
+        ],
+        rationale="Standard boolean prefixes make truth-value state self-evident in models and conditions.",
+        bad_example="door_open: bool = True",
+        good_example="is_open: bool = True",
+    )
+
+    VALID_PREFIXES = (
+        "is_",
+        "has_",
+        "can_",
+        "should_",
+        "allow_",
+        "use_",
+        "enable_",
+        "show_",
+        "draw_",
+        "stop_",
+        "repeat_",
+        "blocks_",
+    )
+    ESTABLISHED_FLAGS = {
+        "debug",
+        "active",
+        "enabled",
+        "visible",
+        "running",
+        "paused",
+        "loop",
+        "muted",
+        "mute",
+        "fullscreen",
+        "passed",
+        "pixel_perfect_filter",
+        "auto_advance",
+        "sound_enabled",
+        "music_enabled",
+        "ambient_enabled",
+    }
+
+    def applies_to(self, *, file_path: Path) -> bool:
+        norm = file_path.as_posix()
+        return "src/pacframework/" in norm and not norm.endswith("__init__.py") and "/testing/" not in norm
+
+    def check_ast(self, *, context: ASTContext) -> list[Violation]:
+        violations: list[Violation] = []
+        for node in ast.walk(context.tree):
+            if not isinstance(node, ast.AnnAssign):
+                continue
+            if (
+                isinstance(node.target, ast.Name)
+                and isinstance(node.annotation, ast.Name)
+                and node.annotation.id == "bool"
+            ):
+                attr_name = node.target.id
+                is_valid = (
+                    attr_name.startswith("_")
+                    or attr_name in self.ESTABLISHED_FLAGS
+                    or any(attr_name.startswith(p) for p in self.VALID_PREFIXES)
+                )
+                if not is_valid:
+                    violations.append(
+                        Violation(
+                            rule_id=self.metadata.id,
+                            file_path=context.file_path,
+                            line=node.lineno,
+                            column=node.col_offset + 1,
+                            message=f"[CDE-PYT-015-C-01] Boolean field '{attr_name}' should use a predicate prefix (e.g. is_, has_, can_).",
+                            severity=self.metadata.default_severity,
+                            suggestion="Rename boolean attribute with prefix is_, has_, can_, etc.",
+                        )
+                    )
+        return violations

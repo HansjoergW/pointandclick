@@ -7,24 +7,30 @@ description: Automatically generated compliance guidelines for category docs.
 tags: [guidelines, compliance, docs]
 ---
 
-## DOC-GEN-001 Mandatory English Language Policy
-**Description:** All project documentation, specifications, guidelines, and task files must strictly be written in English.
+## DOC-GEN-001 Markdown SVG Embedding Policy
+**Description:** Verify SVG graphics in Markdown are directly embedded without code-block wrapping or blank lines.
 
-**Rationale:** A uniform language guarantees accessible international collaboration, prevents cognitive switching overhead, and optimizes LLM tokens.
+**Rationale:** Markdown renderers fail to display SVGs if wrapped in code blocks or disrupted by blank lines.
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| DOC-GEN-001-C-01 | Zero German conversational stopwords in documentation and task prose. | Static | LanguagePolicyRule |
+| DOC-GEN-001-C-01 | SVGs must be directly embedded without code blocks or internal blank lines. | Static | MarkdownSvgProhibitionRule |
 
 ### Examples
 ❌ **Incorrect:**
 ```python
-Dieser Task wurde erstellt für das neue Feature und muss getestet werden.
+```xml
+<svg>
+
+</svg>
+```
 ```
 ✅ **Correct:**
 ```python
-This task was created for the new feature and must be tested.
+<svg>
+<path .../>
+</svg>
 ```
 
 ---
@@ -82,26 +88,24 @@ docs/product/specs/dsn/DSN-CANVAS.md with id: SPEC-DSN-CANVAS
 
 ---
 
-## DOC-TSK-001 Task Document Structure and Section Completeness
-**Description:** Task markdown documents must contain standard Section headers (I. WHAT, II. HOW, III. QA).
+## DOC-TSK-001 Task Lifecycle and Workflow Integrity
+**Description:** Verify task templates, single active task limit, and feature branch matching.
 
-**Rationale:** Standardized structure enables automated extraction of acceptance criteria, implementation logs, and QA metrics.
+**Rationale:** Guarantees clean traceability between task definitions, git branches, and execution logs.
 
 ### Checklist
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
-| DOC-TSK-001-C-01 | Task document contains Section I, Section II, and Section III headers. | Static | TaskWorkflowRule |
+| DOC-TSK-001-C-01 | Active task and branch name matching. | Static | TaskWorkflowIntegrityRule |
+| DOC-TSK-001-C-02 | Task template structure integrity. | Static | TaskWorkflowIntegrityRule |
+| DOC-TSK-001-C-03 | Bugfix tasks require reproduction test workpackage. | Static | TaskWorkflowIntegrityRule |
 
 ### Examples
 ❌ **Incorrect:**
 ```python
-# Task
-Some notes without sections
+Working on main with multiple active tasks
 ```
 ✅ **Correct:**
 ```python
-# TASK-001
-## I. WHAT
-## II. HOW
-## III. QA
+feat/task-244-... branch with exactly 1 active task
 ```

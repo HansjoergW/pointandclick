@@ -1,1 +1,0 @@
-# Functional acceptance criteria tests.

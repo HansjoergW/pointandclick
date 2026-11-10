@@ -175,11 +175,6 @@ def build_check_suite(
                     ],
                     ".",
                 ),
-                (
-                    "Pytest Compliance (Framework)",
-                    [sys.executable, "-m", "pytest", "tests/compliance/", "-v", "--tb=short"],
-                    ".",
-                ),
             ]
         )
 

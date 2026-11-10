@@ -64,9 +64,9 @@ def test_build_check_suite_preflight() -> None:
 
 
 def test_build_check_suite_full() -> None:
-    """Verify build_check_suite includes functional and compliance tests in full mode."""
+    """Verify build_check_suite includes functional tests and ASE static compliance in full mode."""
     suite = build_check_suite(is_preflight=False, demo_python="python")
     names = [c[0] for c in suite]
     assert "Pytest Functional (Framework)" in names
-    assert "Pytest Compliance (Framework)" in names
+    assert "ASE Static Compliance Check" in names
     assert "Pytest Functional (Demo Game)" in names
