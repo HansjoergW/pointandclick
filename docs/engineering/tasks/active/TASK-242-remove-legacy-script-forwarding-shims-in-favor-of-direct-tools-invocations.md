@@ -147,11 +147,14 @@ The work is organized into 3 sequential Work Packages:
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **Component: Tools Package Entrypoints**
+- [x] **Component: Tools Package Entrypoints**
   - [NEW] `tools/indexing/__main__.py`
+  - [NEW] `tools/task_efficiency/dashboard/__main__.py`
   - [MODIFY] `tools/indexing/__init__.py`
-  - [MODIFY] `tools/runqa/prechecks.py`
-  - [MODIFY] `rules/compliance/architecture/index_sync.py`
+  - [MODIFY] `tools/arch_graph/__init__.py`
+  - [MODIFY] `tools/spec_governance/__init__.py`
+  - [ ] `tools/runqa/prechecks.py`
+  - [ ] `rules/compliance/architecture/index_sync.py`
 - [ ] **Component: Scripts Cleanup**
   - [DELETE] `scripts/update_code_index.py`
   - [DELETE] `scripts/update_test_index.py`
@@ -179,7 +182,12 @@ The work is organized into 3 sequential Work Packages:
   - [MODIFY] `tests/tools/compliance_rules/test_index_sync_rules.py`
 
 ### 3. Execution Log / Notes
-To be populated during execution.
+- **WP1 Completed:**
+  - Created `tools/indexing/__main__.py` allowing `python -m tools.indexing` (and `--check`) to orchestrate all three indexers.
+  - Created `tools/task_efficiency/dashboard/__main__.py` enabling direct execution via `python -m tools.task_efficiency.dashboard`.
+  - Harmonized `tools/indexing/__init__.py`, `tools/arch_graph/__init__.py`, and `tools/spec_governance/__init__.py` using lazy `__getattr__` and `TYPE_CHECKING` to eliminate `runpy` `RuntimeWarning` import collisions.
+  - Ran `pytest tests/tools/` (161 passed) and `run_qa.py --preflight` (all checks passed).
+
 
 ---
 
