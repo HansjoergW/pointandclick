@@ -2,7 +2,7 @@
 id: TASK-242
 title: remove-legacy-script-forwarding-shims-in-favor-of-direct-tools-invocations
 type: task
-status: planned
+status: READY_TO_IMPLEMENT
 task_type: HARNESS_OPTIMIZATION
 description: "Task TASK-242: Remove legacy script forwarding shims in scripts/ in favor of canonical direct invocations via tools packages."
 tags: [task, harness_optimization, tooling, refactoring, cleanup]
@@ -11,15 +11,16 @@ tags: [task, harness_optimization, tooling, refactoring, cleanup]
 # TASK-242: Remove Legacy Script Forwarding Shims in Favor of Direct Tools Invocations
 
 ## metadata
-- **Status:** PLANNED
+- **Status:** READY_TO_IMPLEMENT
 - **Task Type:** HARNESS_OPTIMIZATION
 - **References:** 
-  - Requirement: None
+  - Requirement: None (Internal Developer Tooling / Harness Optimization)
   - Bug Report: None
-  - ADR (Architecture Decision Record): None
+  - ADR (Architecture Decision Record): [tools/ase_compliance/docs/architecture.md](../../../../tools/ase_compliance/docs/architecture.md)
   - Active Guidelines: [docs/engineering/guidelines/](../../guidelines/)
 - **Traceability & History (For Analysis):**
-  - **Preparation Conversation ID:** `cc92e7b9-aa37-4a30-a037-3c53a8b9a581`
+  - **Preparation Conversation ID:** `a6d63e36-2b40-42ea-bdb9-6e155c82979f`
+  - **Review & Alignment Conversation ID:** `a6d63e36-2b40-42ea-bdb9-6e155c82979f`
   - **Implementation Conversation ID:** `None`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** None
@@ -47,10 +48,10 @@ tags: [task, harness_optimization, tooling, refactoring, cleanup]
 
 ### 1. Goal
 In TASK-224, developer tools for indexing, architecture graphs, and specification governance were modularized into dedicated packages under `tools/` (`tools/indexing/`, `tools/arch_graph/`, `tools/spec_governance/`, alongside existing `tools/task_efficiency/` and `tools/ase_compliance/`). Thin forwarding shims were temporarily retained in `scripts/` to preserve backward compatibility.
-In accordance with our core guideline (🚫 *No Backwards Compatibility / Legacy Shims: Cleanly replace or delete old structures*), this task removes all forwarding shims in `scripts/`, equips the `tools/` packages with standard executable module entry points (`__main__.py` where appropriate or direct module execution via `python -m tools.<pkg>.<mod>`), and updates all call sites, skills, and compliance tests across the workspace.
+In accordance with our core guideline (🚫 *No Backwards Compatibility / Legacy Shims: Cleanly replace or delete old structures*), this task removes all forwarding shims in `scripts/`, equips the `tools/` packages with standard executable module/package entry points (`__main__.py` where appropriate, avoiding import collisions and runtime warnings), and updates all call sites, skills, prechecks, and compliance rules across the workspace.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Delete Forwarding Shims:** The following forwarding shim scripts are completely deleted from `scripts/`:
+- [ ] **Delete Forwarding Shims:** The following 9 forwarding shim scripts are completely deleted from `scripts/`:
   - `scripts/update_code_index.py` (forwards to `tools.indexing.code_index`)
   - `scripts/update_test_index.py` (forwards to `tools.indexing.test_index`)
   - `scripts/update_module_map.py` (forwards to `tools.indexing.module_map`)
@@ -61,20 +62,25 @@ In accordance with our core guideline (🚫 *No Backwards Compatibility / Legacy
   - `scripts/check_spec_drift.py` (forwards to `tools.spec_governance.drift`)
   - `scripts/generate_efficiency_dashboard.py` (forwards to `tools.task_efficiency.dashboard`)
 - [ ] **Executable Package & Module CLI Support:**
-  - Verify each capability is directly and canonically executable via `poetry run python -m tools.<pkg>.<submodule>` or `poetry run python -m tools.<pkg>`:
-    - Indexing: `poetry run python -m tools.indexing.code_index`, `tools.indexing.test_index`, `tools.indexing.module_map`
+  - Verify each capability is directly and canonically executable without `RuntimeWarning` import collisions:
+    - Indexing: `poetry run python -m tools.indexing` (runs all indexers), or individual module runs `poetry run python -m tools.indexing.code_index`, `tools.indexing.test_index`, `tools.indexing.module_map`
     - Arch Graph: `poetry run python -m tools.arch_graph.interactive_graph`, `tools.arch_graph.dependency_graph`
     - Spec Governance: `poetry run python -m tools.spec_governance.drift`, `tools.spec_governance.overview`, `tools.spec_governance.hasher`
     - Task Efficiency: `poetry run python -m tools.task_efficiency.dashboard`, `tools.task_efficiency.cli`
-- [ ] **Synchronize Call Sites & Documentation:**
-  - Update all invocation instructions in `.agents/skills/init-session/SKILL.md` to reference canonical module executions.
-  - Update failure instructions and messages in compliance tests:
-    - `tests/compliance/architecture/test_code_index_sync.py`
-    - `tests/compliance/architecture/test_module_map_sync.py`
-    - `tests/compliance/code/test_test_index_sync.py`
-  - Update `inspect-ast` skill (`inspect_ast.py`) error messages instructing the user on how to regenerate `module_map.md`.
-  - Update developer tools documentation (`docs/product/architecture/tools.md`) to reflect direct `python -m tools.*` usage.
-- [ ] **Preserve Non-Shim Scripts:** True standalone asset utilities (`build_player_spritesheet.py`, `crop_backgrounds_to_16_9.py`, `apply_spritesheet_transparency.py`, `compile_story.py`, etc.) and the Antigravity hook `loop_detector.py` remain in `scripts/`.
+- [ ] **Update Compliance Rules & Unit Tests (Post TASK-244 Architecture):**
+  - Update `rules/compliance/architecture/index_sync.py` to import directly from `tools.indexing` instead of `scripts.*`.
+  - Update `tests/tools/compliance_rules/test_index_sync_rules.py` mocks to patch `tools.indexing.*` instead of `scripts.*`.
+- [ ] **Update Internal QA & Skill Invocations:**
+  - Update `tools/runqa/prechecks.py` to invoke or run `tools.indexing` directly instead of referencing `scripts/update_*.py`.
+  - Update `.agents/skills/finalize-spec-session/scripts/finalize_spec_session.py` to call `python -m tools.spec_governance.overview`.
+  - Update invocation instructions in skills:
+    - `.agents/skills/init-session/SKILL.md` (point to `python -m tools.indexing`)
+    - `.agents/skills/inspect-ast/scripts/lib/module_mapper.py` (reference `python -m tools.indexing.module_map`)
+    - `.agents/skills/review-spec/SKILL.md` (reference `python -m tools.spec_governance.hasher`)
+    - `.agents/skills/create-task/SKILL.md` & `.agents/skills/review-task/SKILL.md` (reference `python -m tools.spec_governance.drift`)
+    - `.agents/skills/analyze-task-efficiency/SKILL.md` (reference `python -m tools.task_efficiency.dashboard`)
+  - Update developer tools documentation (`docs/product/architecture/tools.md`, `docs/engineering/guidelines/architecture.md`, `docs/ase/spec_session_workflow_guide.md`).
+- [ ] **Preserve Non-Shim Scripts:** True standalone asset utilities (`build_player_spritesheet.py`, `crop_backgrounds_to_16_9.py`, `apply_spritesheet_transparency.py`, `compile_story.py`, etc.) and the Antigravity hook `loop_detector.py` remain intact in `scripts/`.
 - [ ] **Full QA Pass:** `poetry run python run_qa.py` passes completely with 0 errors or warnings.
 
 ---
@@ -83,29 +89,38 @@ In accordance with our core guideline (🚫 *No Backwards Compatibility / Legacy
 
 The work is organized into 3 sequential Work Packages:
 
-#### WP1: Canonical Module CLI Verification & __main__.py Provisioning
-- Verify that every target tool module contains a `main()` block and executes properly under `poetry run python -m tools.<package>.<module>`.
-- Add package-level `__main__.py` files where helpful (e.g. `tools/indexing/__main__.py` running all three index synchronizers by default).
+#### WP1: Package Entrypoint & Canonical Execution Harmonization
+- Create `tools/indexing/__main__.py` enabling `poetry run python -m tools.indexing` to run all 3 indexers in sequence (or `--check`).
+- Harmonize `tools/indexing/__init__.py`, `tools/arch_graph/__init__.py`, and `tools/spec_governance/__init__.py` to avoid runpy `RuntimeWarning` when executing individual submodules via `python -m`.
+- Verify CLI execution of all tool packages.
 
-#### WP2: Remove Forwarding Shims & Update Call Sites
-- Delete the 9 identified forwarding shims in `scripts/`.
-- Update references in:
-  - `.agents/skills/init-session/SKILL.md`
-  - `.agents/skills/inspect-ast/scripts/lib/module_mapper.py`
-  - `tests/compliance/architecture/test_code_index_sync.py`
-  - `tests/compliance/architecture/test_module_map_sync.py`
-  - `tests/compliance/code/test_test_index_sync.py`
-  - `docs/product/architecture/tools.md`
+#### WP2: Update Invocations, Rules & Remove Forwarding Shims
+- Update `rules/compliance/architecture/index_sync.py` and `tests/tools/compliance_rules/test_index_sync_rules.py`.
+- Update `tools/runqa/prechecks.py`.
+- Update skill scripts and markdown instructions (`finalize_spec_session.py`, `module_mapper.py`, `init-session`, `review-spec`, `create-task`, `review-task`, `analyze-task-efficiency`).
+- Update documentation in `docs/product/architecture/tools.md`, `docs/engineering/guidelines/architecture.md`, and `docs/ase/spec_session_workflow_guide.md`.
+- Delete the 9 forwarding shims in `scripts/`:
+  - `scripts/update_code_index.py`
+  - `scripts/update_test_index.py`
+  - `scripts/update_module_map.py`
+  - `scripts/generate_dependency_graph.py`
+  - `scripts/generate_interactive_graph.py`
+  - `scripts/spec_hash.py`
+  - `scripts/generate_spec_overview.py`
+  - `scripts/check_spec_drift.py`
+  - `scripts/generate_efficiency_dashboard.py`
 
 #### WP3: Quality Gate Verification & Index Synchronization
-- Re-run indices and verify that `test_index.json`, `code_index.json`, and `module_map.md` reflect the deleted scripts without regressions.
+- Re-run indexers: `poetry run python -m tools.indexing`.
+- Verify `test_index.json`, `code_index.json`, and `module_map.md` reflect changes cleanly.
+- Run targeted compliance tests: `poetry run pytest tests/tools/compliance_rules/test_index_sync_rules.py`.
 - Execute full 14-stage QA gate (`poetry run python run_qa.py`).
 
 ---
 
 ### 4. Module Size Pre-Flight Check (CDE-PYT-018 / CDE-TST-011)
 
-| Target File | Type | Current LOC | Est. Additions | Action Required (>500 LOC: Check Cohesion / Split) |
+| Target File | Type | Current LOC | Est. Changes | Action Required (>500 LOC: Check Cohesion / Split) |
 | :--- | :--- | :--- | :--- | :--- |
 | `scripts/update_code_index.py` | Shim | 28 | -28 | Delete file |
 | `scripts/update_test_index.py` | Shim | 27 | -27 | Delete file |
@@ -116,10 +131,10 @@ The work is organized into 3 sequential Work Packages:
 | `scripts/generate_spec_overview.py` | Shim | 28 | -28 | Delete file |
 | `scripts/check_spec_drift.py` | Shim | 25 | -25 | Delete file |
 | `scripts/generate_efficiency_dashboard.py` | Shim | 17 | -17 | Delete file |
-| `tools/indexing/__main__.py` | Source | NEW | ~30 | Create (Standard $\le 500$) |
-| `tests/compliance/architecture/test_code_index_sync.py` | Test | 33 | ~5 | Modify (Standard $\le 500$) |
-| `tests/compliance/architecture/test_module_map_sync.py` | Test | 33 | ~5 | Modify (Standard $\le 500$) |
-| `tests/compliance/code/test_test_index_sync.py` | Test | 33 | ~5 | Modify (Standard $\le 500$) |
+| `tools/indexing/__main__.py` | Source | NEW | ~35 | Create (Standard $\le 500$) |
+| `rules/compliance/architecture/index_sync.py` | Rule | 181 | ~10 | Standard ($\le 500$) |
+| `tests/tools/compliance_rules/test_index_sync_rules.py` | Test | 60 | ~10 | Standard ($\le 500$) |
+| `tools/runqa/prechecks.py` | Source | 134 | ~10 | Standard ($\le 500$) |
 
 ---
 
@@ -132,6 +147,11 @@ The work is organized into 3 sequential Work Packages:
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
+- [ ] **Component: Tools Package Entrypoints**
+  - [NEW] `tools/indexing/__main__.py`
+  - [MODIFY] `tools/indexing/__init__.py`
+  - [MODIFY] `tools/runqa/prechecks.py`
+  - [MODIFY] `rules/compliance/architecture/index_sync.py`
 - [ ] **Component: Scripts Cleanup**
   - [DELETE] `scripts/update_code_index.py`
   - [DELETE] `scripts/update_test_index.py`
@@ -142,14 +162,21 @@ The work is organized into 3 sequential Work Packages:
   - [DELETE] `scripts/generate_spec_overview.py`
   - [DELETE] `scripts/check_spec_drift.py`
   - [DELETE] `scripts/generate_efficiency_dashboard.py`
-- [ ] **Component: Tools Package Entrypoints**
-  - [NEW] `tools/indexing/__main__.py`
+- [ ] **Component: Skills & Documentation**
+  - [MODIFY] `.agents/skills/init-session/SKILL.md`
+  - [MODIFY] `.agents/skills/inspect-ast/scripts/lib/module_mapper.py`
+  - [MODIFY] `.agents/skills/finalize-spec-session/scripts/finalize_spec_session.py`
+  - [MODIFY] `.agents/skills/review-spec/SKILL.md`
+  - [MODIFY] `.agents/skills/create-task/SKILL.md`
+  - [MODIFY] `.agents/skills/review-task/SKILL.md`
+  - [MODIFY] `.agents/skills/analyze-task-efficiency/SKILL.md`
+  - [MODIFY] `docs/product/architecture/tools.md`
+  - [MODIFY] `docs/engineering/guidelines/architecture.md`
+  - [MODIFY] `docs/ase/spec_session_workflow_guide.md`
 
 #### Test Code Changes
-- [ ] **Compliance & Skills Tests**
-  - [MODIFY] `tests/compliance/architecture/test_code_index_sync.py`
-  - [MODIFY] `tests/compliance/architecture/test_module_map_sync.py`
-  - [MODIFY] `tests/compliance/code/test_test_index_sync.py`
+- [ ] **Compliance & Tool Tests**
+  - [MODIFY] `tests/tools/compliance_rules/test_index_sync_rules.py`
 
 ### 3. Execution Log / Notes
 To be populated during execution.
@@ -160,6 +187,7 @@ To be populated during execution.
 
 ### 1. Automated Verification
 - [ ] **Pre-flight Static Check:** `poetry run python run_qa.py --preflight`
+- [ ] **Targeted Test Execution:** `poetry run pytest tests/tools/compliance_rules/test_index_sync_rules.py tests/tools/indexing/`
 - [ ] **Full QA Verification:** `poetry run python run_qa.py`
 
 ### 2. Compliance Check
@@ -196,4 +224,3 @@ To be populated during execution.
 - [ ] Zip the conversation log folder to `TASK-242-logs.zip`.
 - [ ] Update the `Execution Logs Archive` link in the metadata section.
 - [ ] Commit the completed task markdown file and the zipped logs archive.
-
