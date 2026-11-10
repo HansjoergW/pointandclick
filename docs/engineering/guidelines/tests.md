@@ -29,6 +29,30 @@ tests/functional/unit/pacframework/core/test_engine.py <-> src/pacframework/core
 
 ---
 
+## CDE-TST-008 Atomic Pytest Assertions and Plugin Hygiene
+**Description:** Enforces atomic assertions (no composite 'and' in asserts) and root conftest exclusivity for pytest_plugins.
+
+**Rationale:** Guarantees clear, precise failure reporting when an assertion fails.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| CDE-TST-008-C-02 | Test functions use atomic assertions rather than compound 'and' expressions. | Static | TestAssertionAndPluginRule |
+| CDE-TST-015-C-01 | pytest_plugins is defined strictly in root tests/conftest.py. | Static | TestAssertionAndPluginRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+assert condition_a and condition_b
+```
+✅ **Correct:**
+```python
+assert condition_a
+assert condition_b
+```
+
+---
+
 ## CDE-TST-011 Test File Maximum Length Limit
 **Description:** Test modules under tests/ should remain <= 500 lines, with a hard ceiling at 800 lines.
 

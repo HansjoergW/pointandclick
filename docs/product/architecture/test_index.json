@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-09T16:32:53.084434+00:00",
+  "generated_at": "2026-11-09T17:29:17.738882+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -23,18 +23,6 @@
       "compliance_rules": [],
       "test_cases": []
     },
-    "tests/compliance/architecture/test_code_index_sync.py": {
-      "summary": "Compliance tests for Codebase Index Synchronization (ARC-LAY-012).",
-      "category": "compliance",
-      "hash": "sha256:7f6fdf540f9af1d45dd5b34a99280eff176ce85812cd56d94480fc789138d2b3",
-      "compliance_rules": [
-        "ARC-LAY-012-C-01"
-      ],
-      "test_cases": [
-        "test_codebase_index_file_exists",
-        "test_codebase_index_synchronized_with_disk"
-      ]
-    },
     "tests/compliance/architecture/test_designer_architecture_compliance.py": {
       "summary": "Compliance tests for Standalone Scene Designer architecture guidelines (DES-ARC).",
       "category": "compliance",
@@ -52,19 +40,6 @@
         "test_canvaspane_delegates_layout_math_to_pacframework",
         "test_designer_ui_never_mutates_scene_models_directly",
         "test_workspace_scene_yaml_files_validate_against_schema"
-      ]
-    },
-    "tests/compliance/architecture/test_designer_layer_isolation.py": {
-      "summary": "Compliance test ensuring pacframework and demo_game never import from pacdesigner.",
-      "category": "compliance",
-      "hash": "sha256:75e7cb16f2d6249d8ee92dbad2636ca9e521b7042b5ce653947a5acf9c4c560e",
-      "compliance_rules": [
-        "DES-ARC-001-C-01",
-        "DES-ARC-001-C-03"
-      ],
-      "test_cases": [
-        "test_canvaspane_never_imports_legacy_canvas",
-        "test_pacframework_never_imports_pacdesigner"
       ]
     },
     "tests/compliance/architecture/test_event_driven_architecture.py": {
@@ -141,18 +116,6 @@
         "test_no_monolithic_root_models_or_config"
       ]
     },
-    "tests/compliance/architecture/test_module_map_sync.py": {
-      "summary": "Compliance tests for Architectural Module Map Synchronization (ARC-LAY-012-C-02).",
-      "category": "compliance",
-      "hash": "sha256:0c6e309879d1c8e0e19025c5a5633c99d5adc423cc408c6d4dc40c4a6e3a571f",
-      "compliance_rules": [
-        "ARC-LAY-012-C-02"
-      ],
-      "test_cases": [
-        "test_module_map_file_exists",
-        "test_module_map_synchronized_with_disk"
-      ]
-    },
     "tests/compliance/architecture/test_submodule_encapsulation.py": {
       "summary": "Compliance tests for Submodule Encapsulation (ARC-LAY-013) and Bidirectional Isolation (ARC-LAY-014).",
       "category": "compliance",
@@ -172,28 +135,6 @@
       "hash": "sha256:3a714c2cbc01ef25a6d47444ef3d0f41cb7cb590294c85d1059a0a7985ebddf7",
       "compliance_rules": [],
       "test_cases": []
-    },
-    "tests/compliance/code/test_ast_refactoring_mandate.py": {
-      "summary": "Compliance test for CDE-PYT-017: Semantic AST Refactoring Mandate.",
-      "category": "compliance",
-      "hash": "sha256:f997966735dba7ccd25015ba6aef81ef8e2df14cab29a54f5e3d1d92f3afed90",
-      "compliance_rules": [
-        "CDE-PYT-017-C-01"
-      ],
-      "test_cases": [
-        "test_cde_pyt_017_ast_refactoring_tooling_and_skills_exist"
-      ]
-    },
-    "tests/compliance/code/test_atomic_assertions.py": {
-      "summary": "Compliance test for CDE-TST-008: Atomic Pytest Assertions.",
-      "category": "compliance",
-      "hash": "sha256:fd10bdb96f5606137840aaab4cc15da9ab0311df0fb86b879949bfae0060e899",
-      "compliance_rules": [
-        "CDE-TST-008-C-02"
-      ],
-      "test_cases": [
-        "test_no_composite_and_assertions_in_tests"
-      ]
     },
     "tests/compliance/code/test_code_complexity.py": {
       "summary": "Compliance tests for Python coding complexity and metrics rules.",
@@ -243,25 +184,10 @@
     "tests/compliance/code/test_keyword_only_calls.py": {
       "summary": "Compliance tests for keyword-only argument invocations across the codebase.",
       "category": "compliance",
-      "hash": "sha256:9d8061ba1bbf5d4b779fa9266da557b8e215fe911aed9dce9faeb7183b1eddce",
-      "compliance_rules": [
-        "CDE-PYT-007-C-02"
-      ],
+      "hash": "sha256:7bd6082eec4d575ea4c8135471665149dc6381882ee71961f03e2115c0536ae3",
+      "compliance_rules": [],
       "test_cases": [
-        "test_all_calls_use_keyword_arguments",
         "test_positional_call_checker_prefix_and_event_heuristics"
-      ]
-    },
-    "tests/compliance/code/test_module_size.py": {
-      "summary": "Compliance tests for Module Size Limits (CDE-PYT-018).",
-      "category": "compliance",
-      "hash": "sha256:c6afa504719f8e328d6e2e7ece1932be7300c4cae6751bbfc3daa57a7d23afca",
-      "compliance_rules": [
-        "CDE-PYT-018-C-01"
-      ],
-      "test_cases": [
-        "test_module_size_limit",
-        "test_no_unnecessary_whitelist_entries"
       ]
     },
     "tests/compliance/code/test_narrative_rules.py": {
@@ -320,79 +246,18 @@
         "test_geometric_and_positional_parameter_encapsulation"
       ]
     },
-    "tests/compliance/code/test_pyside6_e2e_guideline.py": {
-      "summary": "Compliance tests for PySide6 End-to-End Testing Guidelines (GDL-PYTHON-PYSIDE6-E2E).",
-      "category": "compliance",
-      "hash": "sha256:352a6acee36e84b9ebbcf5d1bb18c1fca860acf7cc2ce3b93e3a26e39a2e70f8",
-      "compliance_rules": [
-        "CDE-E2E-001-C-01",
-        "CDE-E2E-002-C-01",
-        "CDE-E2E-003-C-01",
-        "CDE-E2E-004-C-01",
-        "CDE-E2E-006-C-01"
-      ],
-      "test_cases": [
-        "test_driver_uses_qtbot_pacing",
-        "test_e2e_functions_announce_steps",
-        "test_e2e_functions_have_traceability_markers",
-        "test_e2e_modules_do_not_import_qtest",
-        "test_synthetic_textures_are_valid"
-      ]
-    },
-    "tests/compliance/code/test_pyside6_guidelines.py": {
-      "summary": "Compliance tests for PySide6 desktop guidelines (CDE-QT6).",
-      "category": "compliance",
-      "hash": "sha256:35c669bf3cd13ecfdc7a7ef2fa93ec343b41a587dbf641d453349249135533a4",
-      "compliance_rules": [
-        "CDE-QT6-001-C-01",
-        "CDE-QT6-002-C-01",
-        "CDE-QT6-003-C-01",
-        "CDE-QT6-004-C-01",
-        "CDE-QT6-005-C-01",
-        "CDE-QT6-007-C-01",
-        "CDE-QT6-008-C-01",
-        "CDE-QT6-011-C-01"
-      ],
-      "test_cases": [
-        "test_interactive_items_coordinate_origin_discipline",
-        "test_interactive_items_handle_in_flight_tear_down_guard",
-        "test_lambda_signal_adapters_use_keyword_arguments",
-        "test_qundo_command_classes_inherit_and_implement_methods",
-        "test_state_managers_use_signals_over_callback_lists",
-        "test_tree_models_do_not_call_reset_model_in_fine_grained_updates",
-        "test_tree_view_disables_stretch_last_section_with_fixed_trailing_columns",
-        "test_walkbox_inspector_in_place_updates"
-      ]
-    },
-    "tests/compliance/code/test_pytest_plugins_location.py": {
-      "summary": "Compliance test for Pytest Plugin Location (CDE-TST-015).",
-      "category": "compliance",
-      "hash": "sha256:2ddd12f647a34d7e86b92ba2106873c04d78fda7a7715e9f3ae5820b23b8894a",
-      "compliance_rules": [
-        "CDE-TST-015-C-01"
-      ],
-      "test_cases": [
-        "test_pytest_plugins_only_in_root_conftest"
-      ]
-    },
     "tests/compliance/code/test_python_ast_rules.py": {
       "summary": "Compliance tests for AST-level Python coding rules.",
       "category": "compliance",
-      "hash": "sha256:1fe3651a16f0d06229e56238fb8b6864af7d33e7dda5b30fb472bb4d5325bf9a",
+      "hash": "sha256:79dc129e922f35db53132d5f4377210d1b88fc0a905f0bd2bc55b7d99ed07e8e",
       "compliance_rules": [
         "CDE-PYT-003-C-02",
         "CDE-PYT-013-C-01",
-        "CDE-PYT-015-C-01",
-        "CDE-PYT-017-C-01",
-        "CDE-PYT-019-C-01",
-        "CDE-PYT-020-C-01"
+        "CDE-PYT-015-C-01"
       ],
       "test_cases": [
-        "test_ast_refactoring_script_is_valid_and_executable",
         "test_boolean_attributes_use_predicate_naming",
         "test_no_broad_exceptions_without_logging",
-        "test_no_dynamic_importlib_in_production_code",
-        "test_no_object_setattr_in_production_code",
         "test_public_methods_favor_abstract_collection_protocols"
       ]
     },
@@ -409,29 +274,6 @@
         "test_docstring_cache_integrity",
         "test_semantic_judge_detects_mutations",
         "test_subagent_judge_docstring_semantic_quality"
-      ]
-    },
-    "tests/compliance/code/test_test_index_sync.py": {
-      "summary": "Compliance tests for Test Codebase Index Synchronization (CDE-TST-012).",
-      "category": "compliance",
-      "hash": "sha256:1ec2be176d051456905f06523f774af044792b33fcb46ee72442c6e5fe7fd012",
-      "compliance_rules": [
-        "CDE-TST-012-C-01"
-      ],
-      "test_cases": [
-        "test_test_codebase_index_file_exists",
-        "test_test_codebase_index_synchronized_with_disk"
-      ]
-    },
-    "tests/compliance/code/test_test_module_size.py": {
-      "summary": "Compliance tests for Test Module Size Limits (CDE-TST-011).",
-      "category": "compliance",
-      "hash": "sha256:b28a0b908f64fbc409d62dbd2572e7ab674e87e02a465cfaf7d14ff4151e9885",
-      "compliance_rules": [
-        "CDE-TST-011-C-01"
-      ],
-      "test_cases": [
-        "test_test_module_size_limit"
       ]
     },
     "tests/compliance/code/test_test_structure.py": {
@@ -483,19 +325,6 @@
         "test_runtime_resources_are_inside_assets"
       ]
     },
-    "tests/compliance/document/test_docs_frontmatter_compliance.py": {
-      "summary": "Compliance test for Markdown frontmatter standardization (DOC-GEN-002).",
-      "category": "compliance",
-      "hash": "sha256:49a499515e1d5983ff92812997d95b7187a1ad25f651cdbe1f23d8127d3e0ba3",
-      "compliance_rules": [
-        "DOC-GEN-002-C-01",
-        "DOC-TSK-002-C-01"
-      ],
-      "test_cases": [
-        "test_all_docs_have_valid_frontmatter",
-        "test_tasks_have_standardized_task_type"
-      ]
-    },
     "tests/compliance/document/test_markdown_svg.py": {
       "summary": "Compliance tests for SVG embedding in markdown files.",
       "category": "compliance",
@@ -505,21 +334,6 @@
       ],
       "test_cases": [
         "test_markdown_svg_rules"
-      ]
-    },
-    "tests/compliance/document/test_spec_document_structure.py": {
-      "summary": "Compliance tests for specification document location, naming, and frontmatter (DOC-SPC-001).",
-      "category": "compliance",
-      "hash": "sha256:7a0c1f5aa7d519ff5129b08e79a3ab9e4b38a6243d8340976bd626faf7977952",
-      "compliance_rules": [
-        "DOC-SPC-001-C-01",
-        "DOC-SPC-001-C-02",
-        "DOC-SPC-004-C-01"
-      ],
-      "test_cases": [
-        "test_spec_document_frontmatter",
-        "test_spec_document_placement_and_naming",
-        "test_spec_document_related_specs"
       ]
     },
     "tests/compliance/document/test_spec_feature_hashes.py": {
@@ -574,17 +388,6 @@
         "test_bugfix_tasks_require_reproduction_test_workpackage",
         "test_loop_detector_advisories_compliance",
         "test_task_template_structure_compliance"
-      ]
-    },
-    "tests/compliance/document/test_yaml_coordinate_format.py": {
-      "summary": "Compliance tests for YAML coordinate flow formatting (DOC-AST-003).",
-      "category": "compliance",
-      "hash": "sha256:70e38ca1473e59144f1cbcff5acd73730d10aae3c454984cab20769a9a8e2b01",
-      "compliance_rules": [
-        "DOC-AST-003-C-01"
-      ],
-      "test_cases": [
-        "test_yaml_coordinate_flow_format"
       ]
     },
     "tests/compliance/support/__init__.py": {
@@ -1629,7 +1432,7 @@
     "tests/functional/unit/pacdesigner/state/test_disk_watcher.py": {
       "summary": "Unit tests for DiskChangeWatcher.",
       "category": "unit",
-      "hash": "sha256:0bf987d17e587f914337892ab365c22be38a1c5e1fc8fdf5cac022ea84332ce7",
+      "hash": "sha256:a82099397eb05e45295f49350ef9514510e99e1cbe0af24c8b7057417c9b3250",
       "compliance_rules": [],
       "test_cases": [
         "test_disk_watcher_suppress_next",
@@ -3711,6 +3514,19 @@
         "test_task_workflow_rule"
       ]
     },
+    "tests/tools/ase_compliance/test_builtin_frontmatter_and_assertions.py": {
+      "summary": "Unit tests for DOC-GEN-002 and CDE-TST-008 built-in rules.",
+      "category": "tools",
+      "hash": "sha256:be29903d267053264b53652ef0fc49edec2c502ae42e1e2dfee145950bb233a7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_compound_assertion_detected",
+        "test_frontmatter_rule_clean_passes",
+        "test_frontmatter_rule_detects_invalid_task_type",
+        "test_frontmatter_rule_detects_missing_fields",
+        "test_pytest_plugins_in_nested_conftest_detected"
+      ]
+    },
     "tests/tools/ase_compliance/test_builtin_rules.py": {
       "summary": "Unit tests for built-in rules (CDE-PYT-018 and CDE-TST-011).",
       "category": "tools",
@@ -3783,6 +3599,18 @@
         "test_pac_exception_hierarchy_rule"
       ]
     },
+    "tests/tools/compliance_rules/test_index_sync_rules.py": {
+      "summary": "Unit tests for ARC-LAY-012 IndexSynchronizationRule.",
+      "category": "tools",
+      "hash": "sha256:59073149ddaf99aa4e85151e22884890637ddf60a9f94b945aaf7ea7f0152155",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_index_sync_rule_detects_drift_errors",
+        "test_index_sync_rule_detects_missing_files",
+        "test_index_sync_rule_metadata",
+        "test_index_sync_rule_passes_when_synced"
+      ]
+    },
     "tests/tools/compliance_rules/test_layer_dependencies_rule.py": {
       "summary": "Unit tests for FrameworkLayerDependenciesRule (ARC-LAY-005).",
       "category": "tools",
@@ -3790,6 +3618,19 @@
       "compliance_rules": [],
       "test_cases": [
         "test_layer_dependencies_rule_catches_upward_import"
+      ]
+    },
+    "tests/tools/compliance_rules/test_pyside6_rules.py": {
+      "summary": "Unit tests for PySide6 desktop and E2E compliance rules.",
+      "category": "tools",
+      "hash": "sha256:fb54cb4c1a737c3659772768ebd72bdc2af9f58f70578cf5664994088234f0f6",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_e2e_rule_clean_passes",
+        "test_e2e_rule_detects_direct_qtest_and_missing_steps",
+        "test_pyside6_desktop_rule_clean_passes",
+        "test_pyside6_desktop_rule_detects_callback_lists_in_doc_context",
+        "test_pyside6_desktop_rule_detects_positional_lambda"
       ]
     },
     "tests/tools/compliance_rules/test_scene_persistence_rule.py": {
@@ -3800,6 +3641,17 @@
       "test_cases": [
         "test_scene_persistence_catches_missing_background_asset",
         "test_scene_persistence_catches_multiline_coordinates"
+      ]
+    },
+    "tests/tools/compliance_rules/test_spec_rules.py": {
+      "summary": "Unit tests for DOC-SPC-001 SpecificationDocumentRule.",
+      "category": "tools",
+      "hash": "sha256:df0c19ff652d9694494a13b150532f6378d4372a305d9cdd17d0a76c9e3362b9",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_spec_rule_clean_passes",
+        "test_spec_rule_detects_invalid_domain",
+        "test_spec_rule_detects_lowercase_name"
       ]
     },
     "tests/tools/indexing/test_code_index.py": {

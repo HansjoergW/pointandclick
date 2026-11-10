@@ -70,3 +70,27 @@ context.scene_coordinator.change_scene('intro')
 ```python
 event_bus.publish(SceneChangeEvent(target_scene_id='intro'))
 ```
+
+---
+
+## ARC-LAY-012 Codebase and Test Index Synchronization
+**Description:** Architectural module map, code index, and test index must match the disk state exactly.
+
+**Rationale:** Guarantees that AI agents and tools navigate an exact, zero-drift architectural model of the repository.
+
+### Checklist
+| ID | Description | Type | Reference |
+| :--- | :--- | :--- | :--- |
+| ARC-LAY-012-C-01 | code_index.json exists and is synchronized with src/pacframework/. | Static | IndexSynchronizationRule |
+| ARC-LAY-012-C-02 | module_map.md exists and is synchronized with src/. | Static | IndexSynchronizationRule |
+| CDE-TST-012-C-01 | test_index.json exists and is synchronized with tests/. | Static | IndexSynchronizationRule |
+
+### Examples
+❌ **Incorrect:**
+```python
+# Outdated test_index.json with missing new tests or stale hashes
+```
+✅ **Correct:**
+```python
+poetry run python scripts/update_code_index.py && poetry run python scripts/update_test_index.py
+```

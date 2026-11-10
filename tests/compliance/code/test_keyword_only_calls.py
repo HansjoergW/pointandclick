@@ -3,9 +3,7 @@
 import ast
 from pathlib import Path
 
-import pytest
-
-from tests.compliance.support.config_loader import KeywordOnlyConfig, get_keyword_only_config
+from tests.compliance.support.config_loader import KeywordOnlyConfig
 from tests.support.paths import REPO_ROOT as PROJECT_ROOT
 
 SRC_DIR = PROJECT_ROOT / "src"
@@ -70,27 +68,6 @@ class PositionalCallChecker(ast.NodeVisitor):
             )
 
         self.generic_visit(node)
-
-
-@pytest.mark.compliance(rule="CDE-PYT-007", check="CDE-PYT-007-C-02")
-def test_all_calls_use_keyword_arguments() -> None:
-    """Verifies that all function and method invocations in src/ use explicit keyword arguments."""
-    all_errors: list[str] = []
-    config = get_keyword_only_config()
-
-    for py_file in SRC_DIR.rglob("*.py"):
-        try:
-            tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
-            checker = PositionalCallChecker(
-                file_path=py_file.relative_to(PROJECT_ROOT),
-                config=config,
-            )
-            checker.visit(tree)
-            all_errors.extend(checker.errors)
-        except SyntaxError as e:
-            all_errors.append(f"Syntax error in {py_file}: {e}")
-
-    assert not all_errors, "Found positional call violations:\n\n" + "\n\n".join(all_errors[:50])
 
 
 def test_positional_call_checker_prefix_and_event_heuristics() -> None:
