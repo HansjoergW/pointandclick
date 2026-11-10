@@ -46,7 +46,7 @@ python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py
 # Generate interactive visual HTML dashboard:
 python .agents/skills/analyze-task-efficiency/scripts/analyze_task_efficiency.py --dashboard
 # or run the dedicated generator script:
-python .agents/skills/analyze-task-efficiency/scripts/generate_efficiency_dashboard.py
+poetry run python -m tools.task_efficiency.dashboard
 ```
 
 ### Relational Database Schema & Reference:
@@ -82,7 +82,7 @@ The metrics storage and analytical query interface are documented in detail unde
 
 7. **Token Efficiency & Tooling Adoption:**
    - **Skill Consultations:** Detects lookups under `.agents/skills/<skill-name>/`, especially token-efficiency skills (`inspect-ast`, `refactor-symbol`, `query-task-history`).
-   - **Efficiency Script Invocations:** Detects CLI executions of `inspect_ast.py`, `refactor_symbol.py`, and index update scripts (`update_code_index.py`, `update_test_index.py`).
+   - **Efficiency Script Invocations:** Detects CLI executions of `inspect_ast.py`, `refactor_symbol.py`, and index update tools (`tools.indexing`).
    - **AST-to-View Ratio:** $\frac{\text{inspect\_ast Aufrufe}}{\text{view\_file Aufrufe}}$. Target: $>0.20$ for exploration/inspection-heavy tasks.
    - **Targeted Inspection Ratio:** $\frac{\text{inspect\_ast Aufrufe} + \text{Index Lookups}}{\text{view\_file Aufrufe}}$. Target: $>0.30$. Higher ratios demonstrate disciplined, token-efficient orientation over monolithic file reading.
 

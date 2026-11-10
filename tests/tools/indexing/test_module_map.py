@@ -1,10 +1,10 @@
-"""Unit tests for scripts/update_module_map.py."""
+"""Unit tests for tools.indexing.module_map."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from scripts.update_module_map import (
+from tools.indexing.module_map import (
     extract_docstring_summary,
     extract_key_symbols,
     generate_module_map_content,

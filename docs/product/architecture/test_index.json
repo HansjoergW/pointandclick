@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-10T06:03:29.562037+00:00",
+  "generated_at": "2026-11-10T15:44:33.160165+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -3198,7 +3198,7 @@
     "tests/tools/compliance_rules/test_index_sync_rules.py": {
       "summary": "Unit tests for ARC-LAY-012 IndexSynchronizationRule.",
       "category": "tools",
-      "hash": "sha256:59073149ddaf99aa4e85151e22884890637ddf60a9f94b945aaf7ea7f0152155",
+      "hash": "sha256:7772657d4d20c6e15d2257c7a1bd44deb3b73dafafcf22ed6d5b7f51e601c126",
       "compliance_rules": [],
       "test_cases": [
         "test_index_sync_rule_detects_drift_errors",
@@ -3307,9 +3307,9 @@
       ]
     },
     "tests/tools/indexing/test_module_map.py": {
-      "summary": "Unit tests for scripts/update_module_map.py.",
+      "summary": "Unit tests for tools.indexing.module_map.",
       "category": "tools",
-      "hash": "sha256:0f0356252b2b43a2d78ff6bf1e5572dbe33117c0644fc7fa21de64b58d5080b2",
+      "hash": "sha256:0e4a503c6f222238200ec754e8f02ba56e3e7d7cd789725227856673ef03fc6b",
       "compliance_rules": [],
       "test_cases": [
         "test_extract_docstring_summary_empty_or_missing",
@@ -3386,9 +3386,9 @@
       ]
     },
     "tests/tools/spec_governance/test_drift.py": {
-      "summary": "Unit tests for the specification drift audit tool (scripts/check_spec_drift.py).",
+      "summary": "Unit tests for the specification drift audit tool (tools.spec_governance.drift).",
       "category": "tools",
-      "hash": "sha256:646095ea28b211322c563600ebe3516e57dd1f009669d3159689da3871993534",
+      "hash": "sha256:929c49b067643d2b64741414540f23b0071ca24559e0c0cc14857443c1bb7b6f",
       "compliance_rules": [],
       "test_cases": [
         "test_audit_spec_drift_detection",
@@ -3397,9 +3397,9 @@
       ]
     },
     "tests/tools/spec_governance/test_hasher.py": {
-      "summary": "Unit tests for the specification text normalization and hashing utility (scripts/spec_hash.py).",
+      "summary": "Unit tests for the specification text normalization and hashing utility (tools.spec_governance.hasher).",
       "category": "tools",
-      "hash": "sha256:c4a682914eb60b02991def5a452185f76cd279fdc155dade332621d640a3a5f9",
+      "hash": "sha256:15769ad2863f3950b48de6dcb3e5b55c50acc400a21eb5ec55309476fb196464",
       "compliance_rules": [],
       "test_cases": [
         "test_compute_spec_hash_different_texts_produce_different_hashes",
@@ -3409,9 +3409,9 @@
       ]
     },
     "tests/tools/spec_governance/test_overview.py": {
-      "summary": "Unit tests for specification overview generator (scripts/generate_spec_overview.py).",
+      "summary": "Unit tests for specification overview generator (tools.spec_governance.overview).",
       "category": "tools",
-      "hash": "sha256:992bf38a4af65b3715a3a070d3fbcbf77eaa4c8784f6d71a84601279ec603afb",
+      "hash": "sha256:6bf0011e70694bba319c83aee2b84a839535195da956cdc8b14a7b228041fe24",
       "compliance_rules": [],
       "test_cases": [
         "test_build_mermaid_graph_renders_subgraphs_and_edges",

@@ -41,7 +41,7 @@ class IndexSynchronizationRule(ProjectRule):
         ],
         rationale="Guarantees that AI agents and tools navigate an exact, zero-drift architectural model of the repository.",
         bad_example="# Outdated test_index.json with missing new tests or stale hashes",
-        good_example="poetry run python scripts/update_code_index.py && poetry run python scripts/update_test_index.py",
+        good_example="poetry run python -m tools.indexing",
     )
 
     def check_project(self, *, context: ProjectContext) -> list[Violation]:
@@ -51,7 +51,7 @@ class IndexSynchronizationRule(ProjectRule):
 
         # 1. Module map sync
         try:
-            from scripts.update_module_map import DEFAULT_MODULE_MAP_PATH, verify_module_map_sync
+            from tools.indexing.module_map import DEFAULT_MODULE_MAP_PATH, verify_module_map_sync
 
             map_path = root_dir / DEFAULT_MODULE_MAP_PATH
             if not map_path.exists():
@@ -63,7 +63,7 @@ class IndexSynchronizationRule(ProjectRule):
                         column=1,
                         message="Architectural module map does not exist.",
                         severity=Severity.ERROR,
-                        suggestion="Run 'poetry run python scripts/update_module_map.py' to generate it.",
+                        suggestion="Run 'poetry run python -m tools.indexing.module_map' to generate it.",
                     )
                 )
             else:
@@ -77,7 +77,7 @@ class IndexSynchronizationRule(ProjectRule):
                             column=1,
                             message=f"Module map desynchronized: {err}",
                             severity=Severity.ERROR,
-                            suggestion="Run 'poetry run python scripts/update_module_map.py' to update it.",
+                            suggestion="Run 'poetry run python -m tools.indexing.module_map' to update it.",
                         )
                     )
         except Exception as e:
@@ -94,7 +94,7 @@ class IndexSynchronizationRule(ProjectRule):
 
         # 2. Code index sync
         try:
-            from scripts.update_code_index import DEFAULT_INDEX_PATH, verify_code_index_sync
+            from tools.indexing.code_index import DEFAULT_INDEX_PATH, verify_code_index_sync
 
             code_idx_path = root_dir / DEFAULT_INDEX_PATH
             if not code_idx_path.exists():
@@ -106,7 +106,7 @@ class IndexSynchronizationRule(ProjectRule):
                         column=1,
                         message="Codebase index does not exist.",
                         severity=Severity.ERROR,
-                        suggestion="Run 'poetry run python scripts/update_code_index.py' to generate it.",
+                        suggestion="Run 'poetry run python -m tools.indexing.code_index' to generate it.",
                     )
                 )
             else:
@@ -120,7 +120,7 @@ class IndexSynchronizationRule(ProjectRule):
                             column=1,
                             message=f"Code index desynchronized: {err}",
                             severity=Severity.ERROR,
-                            suggestion="Run 'poetry run python scripts/update_code_index.py' to update it.",
+                            suggestion="Run 'poetry run python -m tools.indexing.code_index' to update it.",
                         )
                     )
         except Exception as e:
@@ -137,7 +137,7 @@ class IndexSynchronizationRule(ProjectRule):
 
         # 3. Test index sync
         try:
-            from scripts.update_test_index import DEFAULT_TEST_INDEX_PATH, verify_test_index_sync
+            from tools.indexing.test_index import DEFAULT_TEST_INDEX_PATH, verify_test_index_sync
 
             test_idx_path = root_dir / DEFAULT_TEST_INDEX_PATH
             if not test_idx_path.exists():
@@ -149,7 +149,7 @@ class IndexSynchronizationRule(ProjectRule):
                         column=1,
                         message="Test codebase index does not exist.",
                         severity=Severity.ERROR,
-                        suggestion="Run 'poetry run python scripts/update_test_index.py' to generate it.",
+                        suggestion="Run 'poetry run python -m tools.indexing.test_index' to generate it.",
                     )
                 )
             else:
@@ -163,7 +163,7 @@ class IndexSynchronizationRule(ProjectRule):
                             column=1,
                             message=f"Test index desynchronized: {err}",
                             severity=Severity.ERROR,
-                            suggestion="Run 'poetry run python scripts/update_test_index.py' to update it.",
+                            suggestion="Run 'poetry run python -m tools.indexing.test_index' to update it.",
                         )
                     )
         except Exception as e:

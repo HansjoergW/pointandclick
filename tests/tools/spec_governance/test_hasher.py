@@ -1,8 +1,8 @@
-"""Unit tests for the specification text normalization and hashing utility (scripts/spec_hash.py)."""
+"""Unit tests for the specification text normalization and hashing utility (tools.spec_governance.hasher)."""
 
 from __future__ import annotations
 
-from scripts.spec_hash import compute_spec_hash, normalize_spec_text
+from tools.spec_governance.hasher import compute_spec_hash, normalize_spec_text
 
 
 def test_normalize_spec_text_lowercasing_and_whitespace() -> None:

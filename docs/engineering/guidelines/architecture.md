@@ -138,7 +138,7 @@ event_bus.publish(SceneChangeEvent(target_scene_id='intro'))
 ```
 ✅ **Correct:**
 ```python
-poetry run python scripts/update_code_index.py && poetry run python scripts/update_test_index.py
+poetry run python -m tools.indexing
 ```
 
 ---

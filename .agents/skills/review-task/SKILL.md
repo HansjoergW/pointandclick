@@ -17,7 +17,7 @@ This skill ensures that tasks are fully refined, designed, and frozen before the
 ### 1. Verify Requirements Alignment & Specification Drift
 - Ensure the task's Section I (WHAT) clearly points to a specific requirement file, bug report, or refactoring rationale.
 - If requirements are refined or changed during review, update the original requirements file (`doc/product/requirements/`) *first*. Do not keep updated requirements solely inside the task document.
-- **Run Passive Specification Drift Audit:** Run `poetry run python scripts/check_spec_drift.py --json`. If drift is detected for specifications or test markers relevant to this task, query the user via `ask_question` whether adapting those test markers should be included in the task scope.
+- **Run Passive Specification Drift Audit:** Run `poetry run python -m tools.spec_governance.drift --json`. If drift is detected for specifications or test markers relevant to this task, query the user via `ask_question` whether adapting those test markers should be included in the task scope.
 
 ### 2. Verify Acceptance Criteria Completeness
 - Check that Section I.2 (Functional & Technical Acceptance Criteria) contains concrete, testable criteria.

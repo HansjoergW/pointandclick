@@ -42,9 +42,7 @@ def auto_update_code_index(*, separator: str) -> None:
     print(f"\n{separator}")
     print("  Pre-Check: Auto-Updating Codebase Index")
     print(separator)
-    update_script = Path("scripts") / "update_code_index.py"
-    if update_script.exists():
-        subprocess.run([sys.executable, str(update_script)], cwd=".")
+    subprocess.run([sys.executable, "-m", "tools.indexing.code_index"], cwd=".")
 
 
 def auto_update_test_index(*, separator: str) -> None:
@@ -56,9 +54,7 @@ def auto_update_test_index(*, separator: str) -> None:
     print(f"\n{separator}")
     print("  Pre-Check: Auto-Updating Test Codebase Index")
     print(separator)
-    update_script = Path("scripts") / "update_test_index.py"
-    if update_script.exists():
-        subprocess.run([sys.executable, str(update_script)], cwd=".")
+    subprocess.run([sys.executable, "-m", "tools.indexing.test_index"], cwd=".")
 
 
 def auto_update_module_map(*, separator: str) -> None:
@@ -70,9 +66,7 @@ def auto_update_module_map(*, separator: str) -> None:
     print(f"\n{separator}")
     print("  Pre-Check: Auto-Updating Module Map")
     print(separator)
-    update_script = Path("scripts") / "update_module_map.py"
-    if update_script.exists():
-        subprocess.run([sys.executable, str(update_script)], cwd=".")
+    subprocess.run([sys.executable, "-m", "tools.indexing.module_map"], cwd=".")
 
 
 def run_quiet_prechecks(*, demo_python: str) -> None:
@@ -109,14 +103,4 @@ def run_quiet_prechecks(*, demo_python: str) -> None:
             capture_output=True,
         )
 
-    update_code_script = Path("scripts") / "update_code_index.py"
-    if update_code_script.exists():
-        subprocess.run([sys.executable, str(update_code_script)], cwd=".", capture_output=True)
-
-    update_test_script = Path("scripts") / "update_test_index.py"
-    if update_test_script.exists():
-        subprocess.run([sys.executable, str(update_test_script)], cwd=".", capture_output=True)
-
-    update_map_script = Path("scripts") / "update_module_map.py"
-    if update_map_script.exists():
-        subprocess.run([sys.executable, str(update_map_script)], cwd=".", capture_output=True)
+    subprocess.run([sys.executable, "-m", "tools.indexing"], cwd=".", capture_output=True)
