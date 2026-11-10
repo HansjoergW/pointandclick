@@ -4,7 +4,7 @@ import ast
 from pathlib import Path
 
 from rules.compliance.code.parameter_encapsulation import ParameterEncapsulationRule
-from tests.compliance.support.config_loader import ParameterEncapsulationConfig
+from tools.ase_compliance.core.config_loader import ParameterEncapsulationConfig
 
 from tools.ase_compliance.core.context import ASTContext, FileContext
 

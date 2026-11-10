@@ -1,6 +1,6 @@
 """Unit tests for compliance configuration loader."""
 
-from tests.compliance.support.config_loader import (
+from tools.ase_compliance.core.config_loader import (
     KeywordOnlyConfig,
     ParameterEncapsulationConfig,
     get_keyword_only_config,

@@ -3,7 +3,7 @@
 import ast
 from pathlib import Path
 
-from tests.compliance.support.config_loader import ParameterEncapsulationConfig, get_parameter_encapsulation_config
+from tools.ase_compliance.core.config_loader import ParameterEncapsulationConfig, get_parameter_encapsulation_config
 
 from tools.ase_compliance.core.context import ASTContext
 from tools.ase_compliance.core.rule import (
