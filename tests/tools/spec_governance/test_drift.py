@@ -1,10 +1,10 @@
-"""Unit tests for the specification drift audit tool (scripts/check_spec_drift.py)."""
+"""Unit tests for the specification drift audit tool (tools.spec_governance.drift)."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from scripts.check_spec_drift import (
+from tools.spec_governance.drift import (
     MarkerRef,
     SpecItem,
     audit_spec_drift,

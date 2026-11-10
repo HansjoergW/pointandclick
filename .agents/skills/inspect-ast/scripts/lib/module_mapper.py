@@ -70,7 +70,7 @@ def get_module_map_markdown(*, package: str | None = None, map_path: Path | None
     if not target_path.is_file():
         return (
             f"Module map file not found at `{target_path}`.\n"
-            "Run `poetry run python scripts/update_module_map.py` to generate it."
+            "Run `poetry run python -m tools.indexing.module_map` to generate it."
         )
 
     content = target_path.read_text(encoding="utf-8")

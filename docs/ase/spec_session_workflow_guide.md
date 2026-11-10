@@ -130,7 +130,7 @@ def test_foreground_toggle_persists():
 
 ### 4.4 Passive Drift Audit (Anti-Reward-Hacking)
 - Outdated hashes in test markers do **not** fail the main QA gate (`run_qa.py`).
-- A dedicated audit tool (`scripts/check_spec_drift.py`) scans all test markers against the active specifications.
+- A dedicated audit tool (`python -m tools.spec_governance.drift`) scans all test markers against the active specifications.
 - **Interplay during Task Planning (`create-task` / `review-task`):**
   When a task is planned or reviewed, the agent runs the drift check. If test drift is detected, the agent asks the user:
   > *"Test `test_foreground_toggle_persists` references hash `a1b2c`, but the specification was updated to `9f8e7`. Should adapting these tests be included in the task scope?"*

@@ -153,9 +153,9 @@ The work is organized into 3 sequential Work Packages:
   - [MODIFY] `tools/indexing/__init__.py`
   - [MODIFY] `tools/arch_graph/__init__.py`
   - [MODIFY] `tools/spec_governance/__init__.py`
-  - [ ] `tools/runqa/prechecks.py`
-  - [ ] `rules/compliance/architecture/index_sync.py`
-- [ ] **Component: Scripts Cleanup**
+  - [x] `tools/runqa/prechecks.py`
+  - [x] `rules/compliance/architecture/index_sync.py`
+- [x] **Component: Scripts Cleanup**
   - [DELETE] `scripts/update_code_index.py`
   - [DELETE] `scripts/update_test_index.py`
   - [DELETE] `scripts/update_module_map.py`
@@ -165,10 +165,11 @@ The work is organized into 3 sequential Work Packages:
   - [DELETE] `scripts/generate_spec_overview.py`
   - [DELETE] `scripts/check_spec_drift.py`
   - [DELETE] `scripts/generate_efficiency_dashboard.py`
-- [ ] **Component: Skills & Documentation**
+- [x] **Component: Skills & Documentation**
   - [MODIFY] `.agents/skills/init-session/SKILL.md`
   - [MODIFY] `.agents/skills/inspect-ast/scripts/lib/module_mapper.py`
   - [MODIFY] `.agents/skills/finalize-spec-session/scripts/finalize_spec_session.py`
+  - [MODIFY] `.agents/skills/finalize-spec-session/SKILL.md`
   - [MODIFY] `.agents/skills/review-spec/SKILL.md`
   - [MODIFY] `.agents/skills/create-task/SKILL.md`
   - [MODIFY] `.agents/skills/review-task/SKILL.md`
@@ -178,15 +179,22 @@ The work is organized into 3 sequential Work Packages:
   - [MODIFY] `docs/ase/spec_session_workflow_guide.md`
 
 #### Test Code Changes
-- [ ] **Compliance & Tool Tests**
+- [x] **Compliance & Tool Tests**
   - [MODIFY] `tests/tools/compliance_rules/test_index_sync_rules.py`
+  - [MODIFY] `tests/tools/indexing/test_module_map.py`
+  - [MODIFY] `tests/tools/spec_governance/test_drift.py`
+  - [MODIFY] `tests/tools/spec_governance/test_hasher.py`
+  - [MODIFY] `tests/tools/spec_governance/test_overview.py`
 
 ### 3. Execution Log / Notes
-- **WP1 Completed:**
-  - Created `tools/indexing/__main__.py` allowing `python -m tools.indexing` (and `--check`) to orchestrate all three indexers.
-  - Created `tools/task_efficiency/dashboard/__main__.py` enabling direct execution via `python -m tools.task_efficiency.dashboard`.
-  - Harmonized `tools/indexing/__init__.py`, `tools/arch_graph/__init__.py`, and `tools/spec_governance/__init__.py` using lazy `__getattr__` and `TYPE_CHECKING` to eliminate `runpy` `RuntimeWarning` import collisions.
-  - Ran `pytest tests/tools/` (161 passed) and `run_qa.py --preflight` (all checks passed).
+- **WP2 Completed:**
+  - Deleted the 9 forwarding shims in `scripts/`.
+  - Updated `rules/compliance/architecture/index_sync.py` to import directly from `tools.indexing` and adjusted test mocks in `tests/tools/compliance_rules/test_index_sync_rules.py`.
+  - Updated tool unit tests (`test_module_map.py`, `test_drift.py`, `test_hasher.py`, `test_overview.py`) to import directly from their canonical `tools.*` modules.
+  - Updated `tools/runqa/prechecks.py` to call `tools.indexing` directly.
+  - Updated skill definitions and scripts across `init-session`, `inspect-ast`, `finalize-spec-session`, `review-spec`, `create-task`, `review-task`, and `analyze-task-efficiency`.
+  - Updated architecture docs and guidelines.
+  - Re-synchronized index and passed static preflight check.
 
 
 ---

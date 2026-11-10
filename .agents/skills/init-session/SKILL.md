@@ -37,9 +37,7 @@ Execute the following steps sequentially:
 3. **Synchronize & Consult Architectural Module Map and Indizes:**
    - Run index synchronizers to ensure orientation data is fresh:
      ```powershell
-     poetry run python scripts/update_module_map.py
-     poetry run python scripts/update_code_index.py
-     poetry run python scripts/update_test_index.py
+     poetry run python -m tools.indexing
      ```
    - Consult `docs/product/architecture/module_map.md` (<130 lines) as the primary bird's-eye architectural guide for package responsibilities and key entrypoints.
    - Consult `docs/product/architecture/code_index.json` via `inspect_ast.py` as the canonical reference for symbols and layers.

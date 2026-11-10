@@ -21,9 +21,9 @@ def test_index_sync_rule_passes_when_synced(tmp_path: Path) -> None:
 
     with (
         patch("pathlib.Path.exists", return_value=True),
-        patch("scripts.update_module_map.verify_module_map_sync", return_value=[]),
-        patch("scripts.update_code_index.verify_code_index_sync", return_value=[]),
-        patch("scripts.update_test_index.verify_test_index_sync", return_value=[]),
+        patch("tools.indexing.module_map.verify_module_map_sync", return_value=[]),
+        patch("tools.indexing.code_index.verify_code_index_sync", return_value=[]),
+        patch("tools.indexing.test_index.verify_test_index_sync", return_value=[]),
     ):
         violations = rule.check_project(context=context)
         assert not violations
@@ -48,9 +48,9 @@ def test_index_sync_rule_detects_drift_errors(tmp_path: Path) -> None:
 
     with (
         patch("pathlib.Path.exists", return_value=True),
-        patch("scripts.update_module_map.verify_module_map_sync", return_value=["Drift in map"]),
-        patch("scripts.update_code_index.verify_code_index_sync", return_value=["Drift in code"]),
-        patch("scripts.update_test_index.verify_test_index_sync", return_value=["Drift in test"]),
+        patch("tools.indexing.module_map.verify_module_map_sync", return_value=["Drift in map"]),
+        patch("tools.indexing.code_index.verify_code_index_sync", return_value=["Drift in code"]),
+        patch("tools.indexing.test_index.verify_test_index_sync", return_value=["Drift in test"]),
     ):
         violations = rule.check_project(context=context)
         assert len(violations) == 3

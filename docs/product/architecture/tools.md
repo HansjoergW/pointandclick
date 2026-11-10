@@ -49,17 +49,22 @@ poetry run python -m pacdesigner --project demo_game --scene demo_game/assets/da
 - **Granular Property Inspectors:** Edit hotspot actions, target scenes, walk-to positions, and walkbox attributes.
 
 
-## Developer Scripts & Codebase Indexing
+## Developer Tools & Codebase Indexing
 
-### Codebase Index Generator (`scripts/update_code_index.py`)
-Generates and verifies `docs/product/architecture/code_index.json`, cataloging all modules under `src/pacframework/` with docstring summaries, architectural layers, exported AST symbols, and SHA-256 content hashes.
+### Codebase & Test Indexing (`tools.indexing`)
+Generates and verifies `docs/product/architecture/code_index.json`, `docs/product/architecture/test_index.json`, and `docs/product/architecture/module_map.md`, cataloging modules with docstring summaries, architectural layers, exported AST symbols, and SHA-256 content hashes.
 
 ```bash
-# Update codebase index
-poetry run python scripts/update_code_index.py
+# Update all codebase indices and module map
+poetry run python -m tools.indexing
 
 # Check synchronization without updating
-poetry run python scripts/update_code_index.py --check
+poetry run python -m tools.indexing --check
+
+# Run individual indexing tools
+poetry run python -m tools.indexing.code_index [--check]
+poetry run python -m tools.indexing.test_index [--check]
+poetry run python -m tools.indexing.module_map [--check]
 ```
 
 ### AST Symbol Refactoring Tool (`.agents/skills/refactor-symbol/scripts/refactor_symbol.py`)
