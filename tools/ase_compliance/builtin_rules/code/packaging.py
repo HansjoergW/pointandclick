@@ -5,14 +5,14 @@ from pathlib import Path
 from tools.ase_compliance.core.context import FileContext
 from tools.ase_compliance.core.rule import (
     CheckItem,
-    FileRule,
     RuleMetadata,
     Severity,
+    TextFileRule,
     Violation,
 )
 
 
-class PackagingHygieneRule(FileRule):
+class PackagingHygieneRule(TextFileRule):
     """Enforces pyproject.toml packaging and reproducible lock file hygiene (CDE-PYT-004)."""
 
     metadata = RuleMetadata(
@@ -50,7 +50,7 @@ class PackagingHygieneRule(FileRule):
         norm = file_path.as_posix()
         return norm in ("pyproject.toml", "poetry.lock", "requirements.txt")
 
-    def check_file(self, *, context: FileContext) -> list[Violation]:
+    def check_text(self, *, context: FileContext) -> list[Violation]:
         violations: list[Violation] = []
         norm = context.file_path.as_posix()
 

@@ -6,14 +6,14 @@ import tomllib
 from tools.ase_compliance.core.context import FileContext
 from tools.ase_compliance.core.rule import (
     CheckItem,
-    FileRule,
     RuleMetadata,
     Severity,
+    TextFileRule,
     Violation,
 )
 
 
-class ToolingConfigComplianceRule(FileRule):
+class ToolingConfigComplianceRule(TextFileRule):
     """Enforces that pyproject.toml correctly configures Ruff lint/format, Pyright, and metrics limits."""
 
     metadata = RuleMetadata(
@@ -56,7 +56,7 @@ class ToolingConfigComplianceRule(FileRule):
     def applies_to(self, *, file_path: Path) -> bool:
         return file_path.as_posix() == "pyproject.toml"
 
-    def check_file(self, *, context: FileContext) -> list[Violation]:
+    def check_text(self, *, context: FileContext) -> list[Violation]:
         violations: list[Violation] = []
         try:
             pyproject = tomllib.loads(context.content)

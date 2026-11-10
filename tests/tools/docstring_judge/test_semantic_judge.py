@@ -19,7 +19,7 @@ from typing import Any
 
 import pytest
 
-from tests.compliance.support.docstring_cache import (
+from tools.docstring_judge.cache import (
     DEFAULT_CACHE_PATH,
     compute_audit_delta,
     extract_public_docstrings,
