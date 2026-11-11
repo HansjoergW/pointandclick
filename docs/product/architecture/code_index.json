@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-11T05:56:13.921850+00:00",
+  "generated_at": "2026-11-11T06:02:14.462761+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1493,7 +1493,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:f24fa055e304b5fa217d8f318ef9a71f7ef344603ff063b92a8395c7da9c609f",
+      "hash": "sha256:563892a875f9d2a87fe7f84a413d2888856bd494b5e79fb2f0937c63ab88c1a9",
       "symbols": [
         "MainWindow"
       ]
@@ -1509,7 +1509,7 @@
     "src/pacdesigner/app/preview_actions_coordinator.py": {
       "summary": "Coordinator managing preview actions, toolbar triggers, and runner lifecycle for MainWindow.",
       "layer": "designer.app",
-      "hash": "sha256:3222fc50ed945e3b7f2efe9da3fef2d3c433a8932b8ac1f350c9afdff252b57a",
+      "hash": "sha256:0a1011324b5ed4206b1f898abb8323243cbca1d1129697e6d51c78b1631c96b7",
       "symbols": [
         "PreviewActionsCoordinator"
       ]

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-11T05:56:14.465901+00:00",
+  "generated_at": "2026-11-11T06:03:04.259099+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -232,7 +232,7 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:dcec69d0bcecc59a2757432dec87f524c177d4f281ec388466d481a5270f73a5",
+      "hash": "sha256:2fa281eb090ef61335128a0dc23f338c41623958cb5bd7eb7ab31578bcdc5882",
       "compliance_rules": [],
       "test_cases": [
         "test_main_window_initialization",
