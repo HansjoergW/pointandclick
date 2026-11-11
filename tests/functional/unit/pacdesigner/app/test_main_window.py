@@ -179,7 +179,7 @@ def test_main_window_open_and_save_as_dialogs(qapp: object, tmp_path: object, mo
 @pytest.mark.constraint("F-DSN-SHELL-003-C-007", hash="2ad08")
 @pytest.mark.constraint("F-DSN-SHELL-003-C-008", hash="f8e46")
 def test_main_window_tool_actions(qapp: object) -> None:
-    """Verify toolbar omits Add Vertex, Create Hotspot, Select/Move, and redundant Open Scene actions, and adheres to 5 zones."""
+    """Verify toolbar omits editing tools, adheres to 5 zones, and menu bar has 6 ordered menus."""
     from PySide6.QtWidgets import QToolBar
 
     ctx = DocumentContext()

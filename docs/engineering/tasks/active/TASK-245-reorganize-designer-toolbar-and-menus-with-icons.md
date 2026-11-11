@@ -11,7 +11,7 @@ tags: [task, feature_implementation, designer, toolbar, menu, icons, dsn_shell]
 # TASK-245: Reorganize Scene Designer Toolbar and Menus with Icons
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** VALIDATING
 - **Task Type:** FEATURE_IMPLEMENTATION
 - **References:**
   - Specification: [docs/product/specs/dsn/DSN-SHELL.md](../../../product/specs/dsn/DSN-SHELL.md) (`F-DSN-SHELL-002`, `F-DSN-SHELL-003`, `Ref: Menu Hierarchy Specification`, `Ref: Toolbar Icon Specification`)
@@ -49,18 +49,18 @@ tags: [task, feature_implementation, designer, toolbar, menu, icons, dsn_shell]
 Reorganize `pacdesigner`'s menu bar and main toolbar into a standardized desktop structure with dedicated SVG vector icons, `QStyle` fallbacks, and tooltip shortcuts. The menu bar enforces the 6-menu hierarchy (`File`, `Edit`, `View`, `Tools`, `Run`, `Help`), and the main toolbar is structured into 5 strict functional zones (`Project`, `History`, `Scene`, `View/Panes`, `Preview`) while omitting geometry editing tools in accordance with `DSN-SHELL.md`.
 
 ### 2. Functional & Technical Acceptance Criteria
-- [ ] **Menu Bar Hierarchy (`F-DSN-SHELL-002-C-003`):** The application menu bar strictly contains the 6 top-level menus in order: `File`, `Edit`, `View`, `Tools`, `Run`, and `Help`, with separators structured per `Ref: Menu Hierarchy Specification`.
-- [ ] **Help Menu:** A new `Help` menu is created providing actions for `Documentation` (F1), `Keyboard Shortcuts`, and `About pacdesigner`.
-- [ ] **Toolbar 5-Zone Order (`F-DSN-SHELL-003-C-007`):** The toolbar displays actions organized in strict sequence:
+- [x] **Menu Bar Hierarchy (`F-DSN-SHELL-002-C-003`):** The application menu bar strictly contains the 6 top-level menus in order: `File`, `Edit`, `View`, `Tools`, `Run`, and `Help`, with separators structured per `Ref: Menu Hierarchy Specification`.
+- [x] **Help Menu:** A new `Help` menu is created providing actions for `Documentation` (F1), `Keyboard Shortcuts`, and `About pacdesigner`.
+- [x] **Toolbar 5-Zone Order (`F-DSN-SHELL-003-C-007`):** The toolbar displays actions organized in strict sequence:
   - Zone 1: `Open Project`, `Save Scene`
   - Zone 2: `Undo`, `Redo`
   - Zone 3: `Scene:` label and scene combobox
   - Zone 4: `Zoom to Fit`, `Game Pane`, `Guide Pane`, `Edit Pane`
   - Zone 5: `Run Preview`, `Stop Preview`, `Preview Settings`
-- [ ] **No Geometry Editing in Toolbar (`F-DSN-SHELL-003-C-005`):** `Select / Move`, `Add Vertex`, and `Create Hotspot` actions are completely omitted from the main toolbar (remain available in `Tools` menu and canvas shortcuts).
-- [ ] **Toolbar Undo / Redo Synchronization (`F-DSN-SHELL-003-C-008`):** `Undo` and `Redo` actions are present on the toolbar and automatically synchronize their enabled/disabled state with the application `QUndoStack`.
-- [ ] **Vector Icons & Fallbacks (`F-DSN-SHELL-003-C-006`):** Toolbar actions render icons using an `IconProvider` helper with `QStyle.StandardPixmap` fallback and informative tooltips including keyboard shortcuts.
-- [ ] **Drift Alignment:** Update test markers in `tests/functional/unit/pacdesigner/app/test_main_window.py` matching new hashes `3a5b4` (`F-DSN-SHELL-001`), `d6af3` (`F-DSN-SHELL-002`), and `e740c` (`F-DSN-SHELL-003`).
+- [x] **No Geometry Editing in Toolbar (`F-DSN-SHELL-003-C-005`):** `Select / Move`, `Add Vertex`, and `Create Hotspot` actions are completely omitted from the main toolbar (remain available in `Tools` menu and canvas shortcuts).
+- [x] **Toolbar Undo / Redo Synchronization (`F-DSN-SHELL-003-C-008`):** `Undo` and `Redo` actions are present on the toolbar and automatically synchronize their enabled/disabled state with the application `QUndoStack`.
+- [x] **Vector Icons & Fallbacks (`F-DSN-SHELL-003-C-006`):** Toolbar actions render icons using an `IconProvider` helper with `QStyle.StandardPixmap` fallback and informative tooltips including keyboard shortcuts.
+- [x] **Drift Alignment:** Update test markers in `tests/functional/unit/pacdesigner/app/test_main_window.py` matching new hashes `3a5b4` (`F-DSN-SHELL-001`), `d6af3` (`F-DSN-SHELL-002`), and `e740c` (`F-DSN-SHELL-003`).
 
 ### 3. Architecture & Design Specification (The "Design-Freeze")
 
@@ -180,17 +180,33 @@ Reorganize `pacdesigner`'s menu bar and main toolbar into a standardized desktop
 ## III. QA (Validation & Quality Gate)
 
 ### 1. Automated Verification
-- [ ] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/app/`
-- [ ] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py --preflight`
-- [ ] **Monolithic QA Gate:** `poetry run python run_qa.py`
+- [x] **Unit Tests:** `poetry run pytest tests/functional/unit/pacdesigner/app/` -> 34 passed
+- [x] **Static Code Analysis (Linting/Formatting):** `poetry run python run_qa.py --preflight` -> PASSED
+- [x] **Monolithic QA Gate:** `poetry run python run_qa.py` -> 100% PASSED
 
 ### 2. Compliance Check
-- [ ] Layer boundaries are respected.
-- [ ] Test coverage meets the framework's threshold requirements (90%+).
+- [x] Layer boundaries are respected.
+- [x] Test coverage meets the framework's threshold requirements (100.0% >= 90%+).
 
 ### 3. Test & Verification Output
 ```bash
-# To be populated after execution
+========================================================================
+  Point & Click Adventure Engine — Monolithic QA Verification
+========================================================================
+  [PASS]  Ruff Format Check (Framework)
+  [PASS]  Ruff Lint Check (Framework)
+  [PASS]  Pyright Type Check (Framework)
+  [PASS]  Pytest Functional Suite (Framework)
+  [PASS]  Test Coverage Verification (100.0% >= 90.0%)
+  [PASS]  ASE Static Compliance Check
+  [PASS]  Ruff Format Check (Demo Game)
+  [PASS]  Ruff Lint Check (Demo Game)
+  [PASS]  Pyright Type Check (Demo Game)
+  [PASS]  Pytest Functional Suite (Demo Game)
+========================================================================
+  SUMMARY (57.17s elapsed)
+  All checks passed successfully! Project quality gate cleared.
+========================================================================
 ```
 
 ---

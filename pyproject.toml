@@ -215,7 +215,8 @@ pyside6_qt = [
     "removeWidget", "takeAt", "removeFromGroup", "moveTo", "lineTo", "drawText",
     "addStretch", "addLayout", "indexAt", "fillRect", "translate", "drawPolygon", "setPen", "setBrush",
     "drawPath", "setSectionResizeMode", "resizeSection", "restoreGeometry", "removePath",
-    "itemText", "entryList", "installEventFilter", "eventFilter", "standardIcon"
+    "itemText", "entryList", "installEventFilter", "eventFilter", "standardIcon",
+    "information", "about"
 ]
 
 
