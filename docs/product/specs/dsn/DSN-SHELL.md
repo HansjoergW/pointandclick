@@ -5,7 +5,7 @@ title: "Scene Designer Application Shell, Window Layout, and Action Dispatch"
 type: specification
 status: ACTIVE
 description: "Application window shell, dockable workspace layout management, menu bar hierarchy, toolbar action dispatch, and status bar coordinate feedback."
-last_updated: 2026-10-19
+last_updated: 2026-11-11
 tags: [specification, designer, shell, window, actions]
 related_specs:
   - SPEC-DSN-CANVAS
@@ -21,7 +21,7 @@ related_specs:
 ## Context
 
 ### Scope & Boundaries
-- **In Scope:** Application window shell (`MainWindow`), dockable widget layout management (`LayoutManager`), menu bar hierarchy (File, Edit, View, Run, Help), main toolbar action triggers, status bar updates, and action dispatch coordinating subsystem requests.
+- **In Scope:** Application window shell (`MainWindow`), dockable widget layout management (`LayoutManager`), menu bar hierarchy (File, Edit, View, Tools, Run, Help), main toolbar action triggers, status bar updates, and action dispatch coordinating subsystem requests.
 - **Out of Scope:** Concrete graphics item rendering on the canvas (handled by `DSN-CANVAS`), undo/redo command execution mechanics (handled by `DSN-COMMAND-UNDO`), inspector widget forms (handled by `DSN-INSPECTOR`), scene tree model internal state (handled by `DSN-HIERARCHY`), preview subprocess launching (handled by `DSN-PREVIEW-RUNNER`), and YAML loading/saving disk serialization (handled by `DSN-PROJECT-IO`).
 
 ### Narrative Story
@@ -47,10 +47,10 @@ related_specs:
 ### F-DSN-SHELL-001: Application Window and Dockable Workspace Layout
 - **Status:** IMPLEMENTED
 - **Tested:** true
-- **Hash:** `b513c`
+- **Hash:** `3a5b4`
 - **References:** [Ref: Shell Architecture](#ref-shell-architecture)
 
-Provides the primary PySide6 application window containing a menu bar, customizable dock widgets for hierarchy and inspector panels, a central scene canvas, and a status bar displaying current tool and coordinate feedback.
+Provides the primary PySide6 application window containing a structured menu bar hierarchy, dedicated workspace dock widgets for hierarchy and inspector panels, a central scene canvas, and a status bar displaying current tool and coordinate feedback.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
@@ -61,24 +61,25 @@ Provides the primary PySide6 application window containing a menu bar, customiza
 ### F-DSN-SHELL-002: Menu Bar Hierarchy and Action Dispatch
 - **Status:** IMPLEMENTED
 - **Tested:** true
-- **Hash:** `804b5`
-- **References:** [Ref: Shell Architecture](#ref-shell-architecture)
+- **Hash:** `d6af3`
+- **References:** [Ref: Shell Architecture](#ref-shell-architecture), [Ref: Menu Hierarchy Specification](#ref-menu-hierarchy-specification)
 
-Provides a structured top menu bar (File, Edit, View, Run, Help) coordinating actions across editor subsystems and binding standard accelerator key sequences.
+Provides a structured desktop application menu bar hierarchy (File, Edit, View, Tools, Run, Help) coordinating actions across editor subsystems and binding standard accelerator key sequences.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
 | `F-DSN-SHELL-002-C-001` | Menu actions bind to standard accelerator keyboard shortcuts for rapid navigation. | `DEFINED` | `false` | `78cf8` |
 | `F-DSN-SHELL-002-C-002` | Actions disable gracefully when no active scene or project is loaded. | `DEFINED` | `false` | `4417e` |
+| `F-DSN-SHELL-002-C-003` | Menu bar must strictly adhere to the six top-level menus in order: File, Edit, View, Tools, Run, Help, with defined internal separator groupings per Ref: Menu Hierarchy Specification. | `DEFINED` | `false` | `8afac` |
 
 ### F-DSN-SHELL-003: Main Toolbar and Quick Actions
 - **Status:** IMPLEMENTED
 - **Tested:** true
-- **Hash:** `28cca`
-- **References:** [Ref: Shell Architecture](#ref-shell-architecture)
+- **Hash:** `e740c`
+- **References:** [Ref: Shell Architecture](#ref-shell-architecture), [Ref: Toolbar Icon Specification](#ref-toolbar-icon-specification)
 
-Main application toolbar provides quick-access buttons for project opening, scene selection via dropdown combobox, saving, and canvas zoom controls without redundant file dialogs or geometry editing actions.
+Main application toolbar provides quick-access buttons for project opening, scene selection via dropdown combobox, saving, canvas zoom controls, independent 3-pane layer toggles, and scene preview execution, omitting geometry editing and selection tool toggles.
 
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
@@ -86,8 +87,11 @@ Main application toolbar provides quick-access buttons for project opening, scen
 | `F-DSN-SHELL-003-C-001` | Toolbar scene combobox automatically populates with all detected scenes in the active project and synchronizes its selection when a scene is loaded into the workspace. | `IMPLEMENTED` | `true` | `09149` |
 | `F-DSN-SHELL-003-C-002` | Selecting a scene from the toolbar combobox loads that scene immediately into the workspace. | `IMPLEMENTED` | `true` | `464b7` |
 | `F-DSN-SHELL-003-C-003` | Toolbar and View menu provide mutually independent toggle actions for GamePane, GuidePane, and EditorPane visibility. | `DEFINED` | `false` | `b1236` |
-| `F-DSN-SHELL-003-C-004` | Pane toggle actions bind accelerator shortcuts Ctrl+1 for Game Pane, Ctrl+2 (or G) for Guide Pane, and Ctrl+3 for Edit Pane in MainWindow. | `DEFINED` | `false` | `06884` |
+| `F-DSN-SHELL-003-C-004` | Pane toggle actions bind accelerator shortcuts Ctrl+1 for Game Pane, Ctrl+2 for Guide Pane, and Ctrl+3 for Edit Pane in MainWindow. | `DEFINED` | `false` | `589af` |
 | `F-DSN-SHELL-003-C-005` | Geometry editing actions, selection tool toggles, and redundant scene open file dialog buttons are omitted from the main toolbar. | `DEFINED` | `false` | `68f59` |
+| `F-DSN-SHELL-003-C-006` | Toolbar buttons utilize dedicated crisp vector icons or standard QStyle fallbacks with clear tooltips rather than redundant text labels. | `DEFINED` | `false` | `e37d6` |
+| `F-DSN-SHELL-003-C-007` | Toolbar actions are organized into distinct functional zones in strict order: Zone 1 (Project), Zone 2 (History), Zone 3 (Scene), Zone 4 (View/Panes), and Zone 5 (Preview), separated by visual dividers. | `DEFINED` | `false` | `2ad08` |
+| `F-DSN-SHELL-003-C-008` | Undo and Redo actions are accessible directly from the main toolbar and automatically synchronize their enabled state with the application QUndoStack. | `DEFINED` | `false` | `f8e46` |
 
 ---
 
@@ -96,3 +100,76 @@ Main application toolbar provides quick-access buttons for project opening, scen
 ### Ref: Shell Architecture
 - Architecture reference: `src/pacdesigner/app/` (`main_window.py`, `layout_manager.py`, `preview_actions_coordinator.py`).
 - Design Record: [ADR-009: Standalone PySide6 Scene Editor Architecture](../../architecture/adr/ADR-009-scene-editor-pyside6-architecture.md).
+
+### Ref: Menu Hierarchy Specification
+- Top-level menu order: `File` $\rightarrow$ `Edit` $\rightarrow$ `View` $\rightarrow$ `Tools` $\rightarrow$ `Run` $\rightarrow$ `Help`
+- Submenu & separator structure:
+  ```
+  File (&File)
+  ├── Open Project...            (Ctrl+Shift+O)
+  ├── --------------------
+  ├── Open Scene...              (Ctrl+O)
+  ├── Save Scene                 (Ctrl+S)
+  ├── Save Scene As...           (Ctrl+Shift+S)
+  ├── --------------------
+  └── Exit                       (Ctrl+Q)
+
+  Edit (&Edit)
+  ├── Undo                       (Ctrl+Z)
+  ├── Redo                       (Ctrl+Y)
+  ├── --------------------
+  └── Delete                     (Del)
+
+  View (&View)
+  ├── Zoom to Fit                (Ctrl+0)
+  ├── Zoom In                    (Ctrl++)
+  ├── Zoom Out                   (Ctrl+-)
+  ├── Reset Zoom (100%)          (Ctrl+1)
+  ├── --------------------
+  ├── Panes >
+  │   ├── [✓] Game Pane          (Ctrl+1)
+  │   ├── [✓] Guide Pane         (Ctrl+2)
+  │   └── [✓] Edit Pane          (Ctrl+3)
+  ├── --------------------
+  └── Reset Window Layout
+
+  Tools (&Tools)
+  ├── (•) Select / Move          (S)
+  ├── ( ) Add Vertex             (A)
+  └── ( ) Create Hotspot         (H)
+
+  Run (&Run)
+  ├── Run Preview                (F5)
+  ├── Stop Preview               (Shift+F5)
+  ├── --------------------
+  └── Preview Settings...
+
+  Help (&Help)
+  ├── Documentation              (F1)
+  ├── Keyboard Shortcuts
+  ├── --------------------
+  └── About pacdesigner
+  ```
+
+### Ref: Toolbar Icon Specification
+- Icon Asset Path: `src/pacdesigner/assets/icons/`
+- Strict 5-zone sequence separated by `QToolBar.addSeparator()`:
+  - **Zone 1 (Project):** `Open Project`, `Save Scene`
+  - **Zone 2 (History):** `Undo`, `Redo`
+  - **Zone 3 (Scene):** `QLabel(" Scene: ")`, `QComboBox`
+  - **Zone 4 (View/Panes):** `Zoom to Fit`, `Game Pane` (checkable), `Guide Pane` (checkable), `Edit Pane` (checkable)
+  - **Zone 5 (Preview):** `Run Preview`, `Stop Preview`, `Preview Settings`
+- Standard vector icon candidates and Qt style fallbacks:
+  | Action | Toolbar Zone | SVG Asset Candidate | `QStyle` Standard Fallback | Tooltip / Shortcut |
+  | :--- | :--- | :--- | :--- | :--- |
+  | **Open Project** | Zone 1: Project | `folder-open.svg` | `QStyle.StandardPixmap.SP_DialogOpenButton` | `Open Project... (Ctrl+Shift+O)` |
+  | **Save Scene** | Zone 1: Project | `save.svg` | `QStyle.StandardPixmap.SP_DialogSaveButton` | `Save Scene (Ctrl+S)` |
+  | **Undo** | Zone 2: History | `undo.svg` | `QStyle.StandardPixmap.SP_ArrowBack` | `Undo (Ctrl+Z)` |
+  | **Redo** | Zone 2: History | `redo.svg` | `QStyle.StandardPixmap.SP_ArrowForward` | `Redo (Ctrl+Y)` |
+  | **Zoom to Fit** | Zone 4: View/Panes | `maximize.svg` / `fit.svg` | `QStyle.StandardPixmap.SP_TitleBarMaxButton` | `Zoom to Fit (Ctrl+0)` |
+  | **Game Pane** | Zone 4: View/Panes | `gamepad.svg` / `monitor.svg` | `QStyle.StandardPixmap.SP_DesktopIcon` | `Toggle Game Pane (Ctrl+1)` |
+  | **Guide Pane** | Zone 4: View/Panes | `ruler.svg` / `grid.svg` | `QStyle.StandardPixmap.SP_FileDialogTableView` | `Toggle Guide Pane (Ctrl+2)` |
+  | **Edit Pane** | Zone 4: View/Panes | `layers.svg` / `edit-3.svg` | `QStyle.StandardPixmap.SP_FileDialogContentsView` | `Toggle Edit Pane (Ctrl+3)` |
+  | **Run Preview** | Zone 5: Preview | `play.svg` | `QStyle.StandardPixmap.SP_MediaPlay` | `Run Preview (F5)` |
+  | **Stop Preview** | Zone 5: Preview | `square.svg` | `QStyle.StandardPixmap.SP_MediaStop` | `Stop Preview (Shift+F5)` |
+  | **Preview Config** | Zone 5: Preview | `settings.svg` | `QStyle.StandardPixmap.SP_FileDialogDetailedView` | `Preview Settings...` |
