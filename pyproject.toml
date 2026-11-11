@@ -264,7 +264,8 @@ exclude = [
     "demo_game/.venv/**",
     "docs/engineering/tasks/archive/**",
     "tests/fixtures/**",
-    "demo_game/assets/**"
+    "demo_game/assets/**",
+    "localtools/**"
 ]
 format = "text"
 fail_on = "error"
