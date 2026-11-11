@@ -1,7 +1,7 @@
 ---
 id: DOC-SCENE-EDITOR-ECOSYSTEM
 title: Visual Scene Editor & LPC Sprite Creator Concept
-type: idea
+type: architecture
 status: draft
 description: Feature concept, architecture breakdown, package structure, layer access rules, release phases, and priority roadmap for the Arcade-native Visual Scene Editor and LPC Sprite Creator.
 tags: [concept, scene-editor, lpc-sprite-creator, arcade, cli, debug-mode, visual-editing, package-architecture]

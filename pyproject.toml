@@ -257,6 +257,11 @@ rule_paths = ["rules/compliance"]
 exclude = [
     "build/**",
     ".venv/**",
+    ".git/**",
+    ".pytest_cache/**",
+    ".ruff_cache/**",
+    ".agents/**",
+    "demo_game/.venv/**",
     "docs/engineering/tasks/archive/**",
     "tests/fixtures/**",
     "demo_game/assets/**"

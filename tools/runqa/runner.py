@@ -152,7 +152,17 @@ def build_check_suite(
         ("Pyright Type Check (Framework)", [sys.executable, "-m", "pyright"], "."),
         (
             "ASE Static Compliance Check",
-            [sys.executable, "-m", "tools.ase_compliance", "check", "src/", "tests/", "demo_game/src/", "rules/"],
+            [
+                sys.executable,
+                "-m",
+                "tools.ase_compliance",
+                "check",
+                "src/",
+                "tests/",
+                "demo_game/src/",
+                "rules/",
+                "docs/",
+            ],
             ".",
         ),
     ]
