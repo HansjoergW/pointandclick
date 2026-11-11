@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **215** (Chronologically sorted by completion date)
+Total Tasks Tracked: **216** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-11-11 | `TASK-245` | reorganize-designer-toolbar-and-menus... | 554 (13/269) | 250 (109/141) | 8 | +931 | -505 | +426 | 1.3:1 | 7 | 253 (33481) | 227 (23120) | `4ace176` |
 | 2026-11-10 | `TASK-242` | remove-legacy-script-forwarding-shims... | 334 (7/166) | 146 (37/109) | 40 | +622 | -350 | +272 | 1.7:1 | 4 | 252 (33310) | 226 (23036) | `8a64acc` |
 | 2026-11-10 | `TASK-244` | complete-compliance-migration-and-ret... | 537 (8/262) | 246 (20/226) | 26 | +1720 | -321 | +1399 | 1.4:1 | 10 | 252 (33310) | 226 (23036) | `b08941a` |
 | 2026-11-09 | `TASK-243` | retire-duplicate-compliance-tests-and... | 479 (15/239) | 211 (71/140) | 8 | +1268 | -401 | +867 | 1.8:1 | 9 | 252 (33310) | 226 (23036) | `9f0b9b0` |
