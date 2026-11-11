@@ -103,27 +103,49 @@ def zip_conversation_logs(*, conversation_id: str, zip_destination: Path) -> boo
 
 
 def run_spec_compliance_gate() -> bool:
-    """Run compliance tests for specification documents using the spec_compliance marker."""
-    print("🧪 Running specification compliance gate (pytest -m spec_compliance)...")
+    """Run compliance tests for specification documents."""
+    print("🧪 Running specification compliance gate (tools.ase_compliance & spec rules)...")
     res = subprocess.run(
         [
             "poetry",
             "run",
             "pytest",
-            "tests/compliance/document/test_docs_frontmatter_compliance.py",
-            "tests/compliance/document/test_spec_feature_hashes.py",
-            "tests/compliance/document/test_spec_document_structure.py",
-            "tests/compliance/document/test_language_policy.py",
+            "tests/tools/compliance_rules/test_spec_rules.py",
         ],
         capture_output=True,
         text=True,
         check=False,
     )
     if res.returncode != 0:
-        print("❌ Spec compliance gate failed:")
+        print("❌ Spec compliance gate failed (pytest test_spec_rules.py):")
         print(res.stdout)
         print(res.stderr)
         return False
+
+    res_cli = subprocess.run(
+        [
+            "poetry",
+            "run",
+            "python",
+            "-m",
+            "tools.ase_compliance.cli",
+            "check",
+            "--rule",
+            "DOC-SPC-001",
+            "--rule",
+            "DOC-SPC-002",
+            "docs/product/specs/",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if res_cli.returncode != 0:
+        print("❌ Spec compliance gate failed (ase_compliance CLI check):")
+        print(res_cli.stdout)
+        print(res_cli.stderr)
+        return False
+
     print("✅ Specification compliance gate passed cleanly.")
     return True
 
