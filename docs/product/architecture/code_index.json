@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-09T15:32:15.243400+00:00",
+  "generated_at": "2026-11-11T05:56:13.921850+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1473,6 +1473,14 @@
       "layer": "designer.app",
       "hash": "sha256:4bde04c4dd5bd1f28e0cca4e1dc7f3e3b003e0f2094f52d9de12a08450f1c793",
       "symbols": []
+    },
+    "src/pacdesigner/app/icon_provider.py": {
+      "summary": "Icon asset resolver and standard QStyle fallback provider for pacdesigner.",
+      "layer": "designer.app",
+      "hash": "sha256:81e0a0e40d8b6ba7f060a787e12788eec7654f2b32514a05ffef4abf48d82e30",
+      "symbols": [
+        "IconProvider"
+      ]
     },
     "src/pacdesigner/app/layout_manager.py": {
       "summary": "LayoutManager responsible for structuring panels into QSplitter layouts.",
