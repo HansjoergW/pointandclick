@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-10T15:44:33.160165+00:00",
+  "generated_at": "2026-11-11T06:03:04.259099+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -217,10 +217,22 @@
       "compliance_rules": [],
       "test_cases": []
     },
+    "tests/functional/unit/pacdesigner/app/test_icon_provider.py": {
+      "summary": "Unit tests for IconProvider asset loading and QStyle fallbacks.",
+      "category": "unit",
+      "hash": "sha256:f38d7d9ba4c1470b2bcd05aed3fa077c32761c616835a2663432189972c0ab8f",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_icon_provider_falls_back_to_qstyle",
+        "test_icon_provider_loads_all_bundled_assets",
+        "test_icon_provider_resolves_existing_svg",
+        "test_icon_provider_returns_empty_icon_when_no_match"
+      ]
+    },
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:dcec69d0bcecc59a2757432dec87f524c177d4f281ec388466d481a5270f73a5",
+      "hash": "sha256:2fa281eb090ef61335128a0dc23f338c41623958cb5bd7eb7ab31578bcdc5882",
       "compliance_rules": [],
       "test_cases": [
         "test_main_window_initialization",

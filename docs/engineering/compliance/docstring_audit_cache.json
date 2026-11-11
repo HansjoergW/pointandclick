@@ -1,8 +1,9 @@
 {
   "version": 1,
-  "last_updated": "2026-11-09T16:35:35.696381+00:00",
-  "total_symbols": 914,
+  "last_updated": "2026-11-11T06:06:30.401202+00:00",
+  "total_symbols": 915,
   "symbols": {
+    "pacdesigner.app.icon_provider.IconProvider.get_icon": "3df7b6d7b0d7c4b92ac54b2004971575335f5ea91689faf4cc7e19950f8dd652",
     "pacdesigner.app.layout_manager.LayoutManager.create_central_widget": "f7fab56586b1288f9b2ba900f28cac051d6c40d5948f9f19a9acb9aeaf9f3fe1",
     "pacdesigner.app.main_window.MainWindow.action_open_project": "58e08b5952213b82927cd051fe4e6cb25f0a248d847c723af13b382ca2129b8b",
     "pacdesigner.app.main_window.MainWindow.action_open_scene": "59915d3f264c1b979e9e7d47e73e230ddb4163afec71fe356d97ed3c6e1548c0",

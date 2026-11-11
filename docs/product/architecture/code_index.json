@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-09T15:32:15.243400+00:00",
+  "generated_at": "2026-11-11T06:02:14.462761+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1474,6 +1474,14 @@
       "hash": "sha256:4bde04c4dd5bd1f28e0cca4e1dc7f3e3b003e0f2094f52d9de12a08450f1c793",
       "symbols": []
     },
+    "src/pacdesigner/app/icon_provider.py": {
+      "summary": "Icon asset resolver and standard QStyle fallback provider for pacdesigner.",
+      "layer": "designer.app",
+      "hash": "sha256:81e0a0e40d8b6ba7f060a787e12788eec7654f2b32514a05ffef4abf48d82e30",
+      "symbols": [
+        "IconProvider"
+      ]
+    },
     "src/pacdesigner/app/layout_manager.py": {
       "summary": "LayoutManager responsible for structuring panels into QSplitter layouts.",
       "layer": "designer.app",
@@ -1485,7 +1493,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:f24fa055e304b5fa217d8f318ef9a71f7ef344603ff063b92a8395c7da9c609f",
+      "hash": "sha256:563892a875f9d2a87fe7f84a413d2888856bd494b5e79fb2f0937c63ab88c1a9",
       "symbols": [
         "MainWindow"
       ]
@@ -1501,7 +1509,7 @@
     "src/pacdesigner/app/preview_actions_coordinator.py": {
       "summary": "Coordinator managing preview actions, toolbar triggers, and runner lifecycle for MainWindow.",
       "layer": "designer.app",
-      "hash": "sha256:3222fc50ed945e3b7f2efe9da3fef2d3c433a8932b8ac1f350c9afdff252b57a",
+      "hash": "sha256:0a1011324b5ed4206b1f898abb8323243cbca1d1129697e6d51c78b1631c96b7",
       "symbols": [
         "PreviewActionsCoordinator"
       ]
