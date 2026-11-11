@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="100%" height="100%">
+  <defs>
+    <filter id="shadowBox" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+    <linearGradient id="portalGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0.1"/>
+    </linearGradient>
+  </defs>
+
+  <style>
+    .header { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 20px; font-weight: bold; fill: #ffffff; }
+    .subheader { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px; fill: #94a3b8; }
+    .label { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px; font-weight: bold; fill: #ffffff; }
+    .sublabel { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 11px; fill: #cbd5e1; }
+    .actor-tag { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 11px; font-weight: bold; fill: #ffffff; }
+    .step-tag { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 12px; font-weight: bold; fill: #38bdf8; }
+  </style>
+
+  <!-- Background -->
+  <rect width="960" height="520" rx="12" fill="#0f172a"/>
+
+  <text x="32" y="36" class="header">Level 3: Multi-Plane Actor Navigation (Layer Transition)</text>
+  <text x="32" y="56" class="subheader">Walking into the depth: scaling down, changing walkbox plane, and sorting behind midground architecture</text>
+
+  <!-- Main Scene Viewport Area -->
+  <g transform="translate(32, 75)">
+    <!-- Main Frame -->
+    <rect width="896" height="300" rx="8" fill="#1e293b" stroke="#334155" stroke-width="2" filter="url(#shadowBox)"/>
+
+    <!-- 1. Background Plane (Back Alley) -->
+    <rect x="250" y="40" width="400" height="100" fill="#292524"/>
+    <path d="M 250 140 L 650 140 L 650 110 L 250 110 Z" fill="#3f3f46" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,4"/>
+    <text x="260" y="130" class="sublabel" fill="#38bdf8">PLANE 2: Background Walkbox (scale: 0.55, z_index: -5)</text>
+
+    <!-- Actor in Background Plane (Small scale) -->
+    <g transform="translate(390, 80)">
+      <!-- Scaled Down Actor (55%) -->
+      <circle cx="20" cy="15" r="7" fill="#fef08a"/>
+      <rect x="16" y="22" width="8" height="15" rx="2" fill="#3b82f6"/>
+      <line x1="17" y1="37" x2="14" y2="46" stroke="#1e293b" stroke-width="2.5"/>
+      <line x1="23" y1="37" x2="26" y2="46" stroke="#1e293b" stroke-width="2.5"/>
+      <rect x="-10" y="-12" width="60" height="18" rx="9" fill="#0284c7"/>
+      <text x="-4" y="1" class="actor-tag">SCALE 55%</text>
+    </g>
+
+    <!-- 2. Midground Building Wall & Archway (Occluding Structure) z_index: 0 -->
+    <g transform="translate(0, 0)">
+      <!-- Left Building -->
+      <rect x="0" y="30" width="310" height="180" fill="#57534e"/>
+      <polygon points="0,30 150,0 310,30" fill="#78350f"/>
+      
+      <!-- Right Building -->
+      <rect x="490" y="30" width="406" height="180" fill="#57534e"/>
+      <polygon points="490,30 700,0 896,30" fill="#78350f"/>
+
+      <!-- Connecting Archway overhead -->
+      <path d="M 310 30 L 490 30 L 490 100 Q 400 40 310 100 Z" fill="#44403c"/>
+      <text x="355" y="55" class="sublabel" fill="#fef08a">Archway (Occluder)</text>
+
+      <!-- Stairs / Transition Ramp connecting foreground and background -->
+      <polygon points="330,210 470,210 440,140 360,140" fill="url(#portalGrad)" stroke="#38bdf8" stroke-width="1.5"/>
+      <!-- Stair lines -->
+      <line x1="335" y1="195" x2="465" y2="195" stroke="#38bdf8" opacity="0.6"/>
+      <line x1="345" y1="180" x2="455" y2="180" stroke="#38bdf8" opacity="0.6"/>
+      <line x1="352" y1="165" x2="448" y2="165" stroke="#38bdf8" opacity="0.6"/>
+      <line x1="358" y1="150" x2="442" y2="150" stroke="#38bdf8" opacity="0.6"/>
+      
+      <!-- Transition Portal Marker -->
+      <rect x="360" y="170" width="80" height="20" rx="4" fill="#0f172a" stroke="#38bdf8"/>
+      <text x="368" y="184" class="sublabel" fill="#38bdf8">TRANSITION</text>
+    </g>
+
+    <!-- 3. Foreground Playfield Ground & Walkbox (z_index: +5 relative to back alley) -->
+    <rect x="0" y="210" width="896" height="90" fill="#334155"/>
+    <path d="M 20 280 L 876 280 L 876 230 L 20 230 Z" fill="#475569" stroke="#10b981" stroke-width="2" stroke-dasharray="4,4"/>
+    <text x="30" y="250" class="sublabel" fill="#34d399">PLANE 1: Foreground Promenade Walkbox (scale: 1.0, z_index: 0)</text>
+
+    <!-- Actor in Foreground Plane (100% scale) -->
+    <g transform="translate(180, 185)">
+      <!-- Full Size Actor (100%) -->
+      <circle cx="30" cy="22" r="12" fill="#fef08a"/>
+      <rect x="23" y="34" width="14" height="26" rx="3" fill="#3b82f6"/>
+      <line x1="25" y1="60" x2="20" y2="78" stroke="#1e293b" stroke-width="4"/>
+      <line x1="35" y1="60" x2="40" y2="78" stroke="#1e293b" stroke-width="4"/>
+      <rect x="-5" y="-12" width="70" height="20" rx="10" fill="#10b981"/>
+      <text x="3" y="2" class="actor-tag">SCALE 100%</text>
+    </g>
+
+    <!-- Movement Path Arrow from Foreground up into Background -->
+    <path d="M 230 220 Q 300 220 370 200 T 405 130" stroke="#f59e0b" stroke-width="3" fill="none" stroke-dasharray="6,4"/>
+    <polygon points="405,124 398,135 412,135" fill="#f59e0b"/>
+  </g>
+
+  <!-- Lower Phase Steps / Workflow -->
+  <g transform="translate(32, 395)">
+    <rect width="280" height="105" rx="6" fill="#1e293b" stroke="#334155"/>
+    <text x="16" y="25" class="step-tag">Step 1: Walk to Portal</text>
+    <text x="16" y="48" class="sublabel">• Player walks along Plane 1 (100% scale).</text>
+    <text x="16" y="66" class="sublabel">• Pathfinding directs actor toward the</text>
+    <text x="16" y="84" class="sublabel">  staircase / archway portal.</text>
+
+    <g transform="translate(305, 0)">
+      <rect width="285" height="105" rx="6" fill="#1e293b" stroke="#334155"/>
+      <text x="16" y="25" class="step-tag">Step 2: Depth Cross-Fade</text>
+      <text x="16" y="48" class="sublabel">• Character walks up stairs / ramp.</text>
+      <text x="16" y="66" class="sublabel">• Scale continuously interpolates (1.0 → 0.55).</text>
+      <text x="16" y="84" class="sublabel">• Z-sorting switches: actor moves behind wall.</text>
+    </g>
+
+    <g transform="translate(615, 0)">
+      <rect width="280" height="105" rx="6" fill="#1e293b" stroke="#334155"/>
+      <text x="16" y="25" class="step-tag">Step 3: Background Navigation</text>
+      <text x="16" y="48" class="sublabel">• Player is now on Plane 2 (Back Alley).</text>
+      <text x="16" y="66" class="sublabel">• Interacts only with Plane 2 hotspots.</text>
+      <text x="16" y="84" class="sublabel">• Occluded naturally by the midground building.</text>
+    </g>
+  </g>
+</svg>
+

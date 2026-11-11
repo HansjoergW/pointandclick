@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="100%" height="100%">
+  <defs>
+    <filter id="panelGlow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <style>
+    .title { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 18px; font-weight: bold; fill: #ffffff; }
+    .subtitle { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 12px; fill: #94a3b8; }
+    .bar-text { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 12px; font-weight: bold; fill: #ffffff; }
+    .prop-label { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 11px; fill: #94a3b8; }
+    .prop-val { font-family: 'Consolas', monospace; font-size: 11px; fill: #f8fafc; }
+    .cam-box { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 11px; font-weight: bold; fill: #38bdf8; }
+  </style>
+
+  <!-- Background -->
+  <rect width="960" height="480" rx="12" fill="#0f172a"/>
+
+  <text x="24" y="32" class="title">Designer Canvas &amp; Parallax Scrubbing Concept</text>
+  <text x="24" y="50" class="subtitle">World-space canvas (3840x720) with live camera frustum preview and dockable Layers Inspector</text>
+
+  <!-- Main Canvas Area (Center/Left) -->
+  <g transform="translate(24, 70)">
+    <!-- Canvas Frame (Wide Scene: 3840px scaled down) -->
+    <rect width="660" height="280" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5" filter="url(#panelGlow)"/>
+    <text x="12" y="22" class="prop-label">CANVAS: room_wide_street (world_bounds: 3840 x 720)</text>
+
+    <!-- Visual Content: Distant Mountains (tiled) -->
+    <path d="M 0 160 L 60 120 L 130 150 L 220 100 L 320 160 L 420 110 L 510 150 L 610 90 L 660 140 L 660 280 L 0 280 Z" fill="#334155" opacity="0.5"/>
+
+    <!-- Midground buildings -->
+    <rect x="80" y="140" width="80" height="140" fill="#475569"/>
+    <rect x="250" y="120" width="110" height="160" fill="#475569"/>
+    <rect x="480" y="130" width="130" height="150" fill="#475569"/>
+
+    <!-- Ground Promenade -->
+    <rect x="0" y="230" width="660" height="50" fill="#64748b"/>
+
+    <!-- Dynamic Camera Frustum (Viewport 1280x720 scaled) -->
+    <g transform="translate(180, 20)">
+      <rect width="220" height="250" rx="4" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6,4"/>
+      <!-- Camera corner handles -->
+      <rect x="-4" y="-4" width="8" height="8" fill="#38bdf8"/>
+      <rect x="216" y="-4" width="8" height="8" fill="#38bdf8"/>
+      <rect x="-4" y="246" width="8" height="8" fill="#38bdf8"/>
+      <rect x="216" y="246" width="8" height="8" fill="#38bdf8"/>
+      <rect x="35" y="-12" width="150" height="20" rx="10" fill="#0284c7"/>
+      <text x="45" y="2" class="cam-box" fill="#ffffff">CAMERA VIEWPORT (1280x720)</text>
+    </g>
+
+    <!-- Canvas Footer Toolbar with Parallax Scrubber Slider -->
+    <g transform="translate(0, 290)">
+      <rect width="660" height="42" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="14" y="25" class="prop-label">Parallax Scrubber:</text>
+      <!-- Slider Track -->
+      <rect x="120" y="18" width="420" height="6" rx="3" fill="#334155"/>
+      <rect x="120" y="18" width="150" height="6" rx="3" fill="#38bdf8"/>
+      <!-- Slider Thumb -->
+      <circle cx="270" cy="21" r="8" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+      <text x="560" y="25" class="prop-val">Cam X: 1100 px</text>
+    </g>
+  </g>
+
+  <!-- Right Side: Layers Dock Panel -->
+  <g transform="translate(700, 70)">
+    <rect width="236" height="332" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5" filter="url(#panelGlow)"/>
+    
+    <!-- Panel Header -->
+    <rect x="0" y="0" width="236" height="32" rx="6" fill="#334155"/>
+    <text x="12" y="21" class="bar-text">Scenery Layers</text>
+    <rect x="195" y="6" width="28" height="20" rx="3" fill="#0284c7"/>
+    <text x="204" y="20" class="bar-text">+</text>
+
+    <!-- Layer Item 1 (Selected) -->
+    <g transform="translate(8, 42)">
+      <rect width="220" height="52" rx="4" fill="#0369a1" stroke="#38bdf8"/>
+      <text x="10" y="20" class="bar-text" font-size="11">👁️ layer_promenade_ground</text>
+      <text x="10" y="38" class="prop-val" font-size="10">z: 0 | speed: 1.0x</text>
+      <text x="175" y="38" class="prop-label" font-size="10">MAIN</text>
+    </g>
+
+    <!-- Layer Item 2 -->
+    <g transform="translate(8, 100)">
+      <rect width="220" height="52" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="10" y="20" class="bar-text" font-size="11">👁️ layer_buildings_mid</text>
+      <text x="10" y="38" class="prop-val" font-size="10">z: -10 | speed: 0.6x</text>
+      <text x="175" y="38" class="prop-label" font-size="10">3 anims</text>
+    </g>
+
+    <!-- Layer Item 3 -->
+    <g transform="translate(8, 158)">
+      <rect width="220" height="52" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="10" y="20" class="bar-text" font-size="11">👁️ layer_mountains_far</text>
+      <text x="10" y="38" class="prop-val" font-size="10">z: -20 | speed: 0.2x</text>
+      <text x="175" y="38" class="prop-label" font-size="10">repeat</text>
+    </g>
+
+    <!-- Layer Item 4 (Foreground) -->
+    <g transform="translate(8, 216)">
+      <rect width="220" height="52" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="10" y="20" class="bar-text" font-size="11">👁️ layer_arch_foreground</text>
+      <text x="10" y="38" class="prop-val" font-size="10">z: +10 | speed: 1.15x</text>
+    </g>
+
+    <!-- World Bounds Quick Edit -->
+    <g transform="translate(8, 276)">
+      <rect width="220" height="48" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="8" y="18" class="prop-label">World Bounds:</text>
+      <text x="8" y="35" class="prop-val">W: 3840 px</text>
+      <text x="115" y="35" class="prop-val">H: 720 px</text>
+    </g>
+  </g>
+
+  <!-- Explanatory footnote -->
+  <text x="24" y="445" class="subtitle" fill="#cbd5e1">Scrubbing the camera preview slider smoothly translates all layers and attached animations in real-time right inside the Designer!</text>
+</svg>
+
