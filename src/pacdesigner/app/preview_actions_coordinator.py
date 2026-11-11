@@ -4,8 +4,9 @@ import logging
 from typing import TYPE_CHECKING
 
 from PySide6.QtGui import QAction, QKeySequence
-from PySide6.QtWidgets import QMenu, QMessageBox, QToolBar
+from PySide6.QtWidgets import QMenu, QMessageBox, QStyle, QToolBar
 
+from pacdesigner.app.icon_provider import IconProvider
 from pacdesigner.preview.models import PreviewConfigModel
 from pacdesigner.preview.run_dialog import RunConfigurationDialog
 from pacdesigner.preview.subprocess_runner import SubprocessPreviewRunner
@@ -49,14 +50,23 @@ class PreviewActionsCoordinator:
     def _setup_actions(self) -> None:
         """Create preview actions."""
         self._run_action = QAction("&Run Preview", self._window)
+        self._run_action.setIcon(IconProvider.get_icon(name="play", fallback=QStyle.StandardPixmap.SP_MediaPlay))
+        self._run_action.setToolTip("Run Preview (F5)")
         self._run_action.setShortcut(QKeySequence("F5"))
         self._run_action.triggered.connect(self.action_run_preview)
 
         self._stop_action = QAction("&Stop Preview", self._window)
+        self._stop_action.setIcon(IconProvider.get_icon(name="square", fallback=QStyle.StandardPixmap.SP_MediaStop))
+        self._stop_action.setToolTip("Stop Preview (Shift+F5)")
+        self._stop_action.setShortcut(QKeySequence("Shift+F5"))
         self._stop_action.setEnabled(False)
         self._stop_action.triggered.connect(self.action_stop_preview)
 
         self._config_action = QAction("&Run Configuration...", self._window)
+        self._config_action.setIcon(
+            IconProvider.get_icon(name="settings", fallback=QStyle.StandardPixmap.SP_FileDialogDetailedView)
+        )
+        self._config_action.setToolTip("Preview Settings...")
         self._config_action.triggered.connect(self.action_open_run_config)
 
     def attach_to_menu_and_toolbar(
@@ -71,8 +81,10 @@ class PreviewActionsCoordinator:
         run_menu.addSeparator()
         run_menu.addAction(self._config_action)
 
+        # Zone 5: Game Preview / Execution
         toolbar.addSeparator()
-        toolbar.addAction(self._run_action)
+        run_btn = toolbar.addAction(self._run_action.icon(), "Run", self._run_action.trigger)
+        run_btn.setToolTip("Run Preview (F5)")
         toolbar.addAction(self._stop_action)
         toolbar.addAction(self._config_action)
 

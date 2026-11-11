@@ -6,7 +6,7 @@ from pacdesigner.app.main_window import MainWindow
 from pacdesigner.state.document_context import DocumentContext
 
 
-@pytest.mark.feature("F-DSN-SHELL-001", hash="b513c")
+@pytest.mark.feature("F-DSN-SHELL-001", hash="3a5b4")
 def test_main_window_initialization(qapp: object) -> None:
     """Verify MainWindow initializes panels and actions cleanly."""
     ctx = DocumentContext()
@@ -96,7 +96,7 @@ def test_pacdesigner_main_cli(monkeypatch: object, tmp_path: object) -> None:
     designer_main.main()
 
 
-@pytest.mark.feature("F-DSN-SHELL-003", hash="28cca")
+@pytest.mark.feature("F-DSN-SHELL-003", hash="e740c")
 @pytest.mark.constraint("F-DSN-SHELL-003-C-001", hash="09149")
 @pytest.mark.constraint("F-DSN-SHELL-003-C-002", hash="464b7")
 def test_main_window_project_and_scene_selector(qapp: object, tmp_path: object, monkeypatch: object) -> None:
@@ -171,11 +171,15 @@ def test_main_window_open_and_save_as_dialogs(qapp: object, tmp_path: object, mo
     assert ctx.file_path == save_target.resolve()
 
 
-@pytest.mark.feature("F-DSN-SHELL-002", hash="804b5")
-@pytest.mark.feature("F-DSN-SHELL-003", hash="28cca")
+@pytest.mark.feature("F-DSN-SHELL-002", hash="d6af3")
+@pytest.mark.constraint("F-DSN-SHELL-002-C-003", hash="8afac")
+@pytest.mark.feature("F-DSN-SHELL-003", hash="e740c")
 @pytest.mark.constraint("F-DSN-SHELL-003-C-005", hash="68f59")
+@pytest.mark.constraint("F-DSN-SHELL-003-C-006", hash="e37d6")
+@pytest.mark.constraint("F-DSN-SHELL-003-C-007", hash="2ad08")
+@pytest.mark.constraint("F-DSN-SHELL-003-C-008", hash="f8e46")
 def test_main_window_tool_actions(qapp: object) -> None:
-    """Verify toolbar omits Add Vertex, Create Hotspot, Select/Move, and redundant Open Scene actions."""
+    """Verify toolbar omits Add Vertex, Create Hotspot, Select/Move, and redundant Open Scene actions, and adheres to 5 zones."""
     from PySide6.QtWidgets import QToolBar
 
     ctx = DocumentContext()
@@ -186,10 +190,40 @@ def test_main_window_tool_actions(qapp: object) -> None:
     main_toolbar = toolbars[0]
     toolbar_actions = main_toolbar.actions()
 
+    # Verify omission of geometry & selection tools
     assert window._add_vertex_tool_action not in toolbar_actions
     assert window._create_hotspot_tool_action not in toolbar_actions
     assert window._select_tool_action not in toolbar_actions
     assert window._open_action not in toolbar_actions
+
+    # Verify presence of undo / redo on toolbar
+    assert window._undo_action in toolbar_actions
+    assert window._redo_action in toolbar_actions
+
+    # Verify menu structure: 6 top level menus
+    menubar = window.menuBar()
+    menu_titles = [a.text() for a in menubar.actions()]
+    assert menu_titles == ["&File", "&Edit", "&View", "&Tools", "&Run", "&Help"]
+
+    # Verify Help menu actions
+    help_menu = next(a.menu() for a in menubar.actions() if a.text() == "&Help")
+    assert help_menu is not None
+    help_action_texts = [a.text() for a in help_menu.actions() if not a.isSeparator()]
+    assert "&Documentation" in help_action_texts
+    assert "&Keyboard Shortcuts" in help_action_texts
+    assert "&About pacdesigner" in help_action_texts
+
+    # Verify tooltips and icons on toolbar actions
+    assert window._undo_action.toolTip().startswith("Undo")
+    assert window._redo_action.toolTip().startswith("Redo")
+    assert window._open_project_action.toolTip().startswith("Open Project")
+    assert window._save_action.toolTip().startswith("Save Scene")
+    assert window._zoom_fit_action.toolTip().startswith("Zoom to Fit")
+    assert not window._open_project_action.icon().isNull()
+    assert not window._save_action.icon().isNull()
+    assert not window._undo_action.icon().isNull()
+    assert not window._redo_action.icon().isNull()
+    assert not window._zoom_fit_action.icon().isNull()
 
 
 def test_main_window_toggle_panes(qapp: object) -> None:

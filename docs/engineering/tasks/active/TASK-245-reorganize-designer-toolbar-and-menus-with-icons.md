@@ -160,18 +160,20 @@ Reorganize `pacdesigner`'s menu bar and main toolbar into a standardized desktop
 - [x] **Component: Scene Designer Shell & Icons (WP1)**
   - [NEW] `src/pacdesigner/app/icon_provider.py`
   - [NEW] `src/pacdesigner/assets/icons/*.svg`
-- [ ] **Component: Scene Designer Shell & Icons (WP2 & WP3)**
+- [x] **Component: Scene Designer Shell & Icons (WP2 & WP3)**
   - [MODIFY] `src/pacdesigner/app/main_window.py`
   - [MODIFY] `src/pacdesigner/app/preview_actions_coordinator.py`
 
 #### Test Code Changes (New & Modified Tests)
-- [ ] **Unit Tests**
+- [x] **Unit Tests**
   - [x] [NEW] `tests/functional/unit/pacdesigner/app/test_icon_provider.py`
-  - [ ] [MODIFY] `tests/functional/unit/pacdesigner/app/test_main_window.py`
-  - [ ] [MODIFY] `tests/functional/unit/pacdesigner/app/test_main_window_undo.py`
+  - [x] [MODIFY] `tests/functional/unit/pacdesigner/app/test_main_window.py`
+  - [x] [MODIFY] `tests/functional/unit/pacdesigner/app/test_main_window_undo.py`
 
 ### 3. Execution Log / Notes
-- **WP1 Completed:** Created `IconProvider` utility with fallback to `QStyle.StandardPixmap`, added 11 SVG icons under `src/pacdesigner/assets/icons/`, created comprehensive test suite `test_icon_provider.py`, passed preflight checks.
+- **WP1 Completed:** Created `IconProvider` utility with fallback to `QStyle.StandardPixmap`, added 11 SVG icons under `src/pacdesigner/assets/icons/`, created comprehensive test suite `test_icon_provider.py`, whitelisted `standardIcon` in `pyproject.toml`.
+- **WP2 Completed:** Structured 6-menu hierarchy in `MainWindow._setup_menus()` (`File`, `Edit`, `View`, `Tools`, `Run`, `Help`), implemented `Help` menu with documentation dialog, shortcuts info, and about box.
+- **WP3 Completed:** Restructured main toolbar into 5 decomposed zones (`_build_project_zone`, `_build_history_zone`, `_build_scene_zone`, `_build_view_zone`, and Zone 5 in `PreviewActionsCoordinator.attach_to_menu_and_toolbar`). Bound SVG vector icons and tooltips. Verified omission of geometry tools and presence of synchronized `Undo`/`Redo` on toolbar. All unit tests passed.
 
 ---
 
