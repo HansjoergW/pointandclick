@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QPainter, QPixmap
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QColorDialog, QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from pacdesigner.sprite_creator.exporter import build_sprite_manifest
 
@@ -45,6 +45,10 @@ class LpcPreviewWidget(QWidget):
         self._zoom_combo.setCurrentText("2x")
         self._zoom_combo.currentTextChanged.connect(lambda text: self._on_zoom_changed(text=text))
 
+        self._bg_combo = QComboBox(self)
+        self._bg_combo.addItems(["Dark", "Gray", "White", "Custom..."])
+        self._bg_combo.currentTextChanged.connect(lambda text: self._on_bg_changed(text=text))
+
         self._build_layout()
         self.set_include_extended(include_extended=False)
 
@@ -62,6 +66,8 @@ class LpcPreviewWidget(QWidget):
         controls = QHBoxLayout()
         controls.addWidget(self._play_btn)
         controls.addStretch(1)
+        controls.addWidget(QLabel("BG:", self))
+        controls.addWidget(self._bg_combo)
         controls.addWidget(QLabel("Zoom:", self))
         controls.addWidget(self._zoom_combo)
         root.addLayout(controls)
@@ -129,6 +135,17 @@ class LpcPreviewWidget(QWidget):
         self._zoom = max(1, factor)
         self._render_current_frame()
 
+    def _on_bg_changed(self, *, text: str) -> None:
+        """Update preview canvas background color."""
+        presets = {"Dark": "#11111b", "Gray": "#7f7f7f", "White": "#ffffff"}
+        if text in presets:
+            self._canvas_label.setStyleSheet(f"background-color: {presets[text]}; border: 1px solid #313244;")
+            return
+        if text == "Custom...":
+            color = QColorDialog.getColor(parent=self)
+            if color.isValid():
+                self._canvas_label.setStyleSheet(f"background-color: {color.name()}; border: 1px solid #313244;")
+
     def _restart_timer(self) -> None:
         """Start or update the frame timer based on the current animation FPS."""
         self._timer.stop()
@@ -174,4 +191,3 @@ class LpcPreviewWidget(QWidget):
         )
         self._canvas_label.setText("")
         self._canvas_label.setPixmap(scaled)
-

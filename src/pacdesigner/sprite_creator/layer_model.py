@@ -203,4 +203,3 @@ class LpcLayerModel:
     def clear(self) -> None:
         """Clear all layer selections."""
         self._selections.clear()
-

@@ -200,7 +200,21 @@ class LpcSpriteCreatorDialog(QDialog):
         text = current.text()
         value = None if text == _NOT_SELECTED_LABEL else text
         self._model.set_selection(main_key=self._current_main.key, sub_layer=self._current_sub, layer_path=value)
-        self._refresh_main_layers()
+
+        main_row = self._main_list.currentRow()
+        if 0 <= main_row < len(LPC_Z_ORDER_LAYERS):
+            spec = LPC_Z_ORDER_LAYERS[main_row]
+            count = self._model.active_count(main_key=spec.key)
+            main_item = self._main_list.item(main_row)
+            if main_item is not None:
+                main_item.setText(f"{spec.label} ({count})" if count > 0 else spec.label)
+
+        sub_row = self._sub_list.currentRow()
+        sub_item = self._sub_list.item(sub_row)
+        if sub_item is not None:
+            label = self._current_sub if self._current_sub else "(default)"
+            sub_item.setText(f"{label}: {value.split('::')[-1]}" if value else f"{label}: {_NOT_SELECTED_LABEL}")
+
         self._update_preview()
 
     def _on_anim_mode_changed(self, *, index: int) -> None:

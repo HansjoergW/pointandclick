@@ -169,4 +169,3 @@ def _run_lpcg_build(
         )
     finally:
         tmp_path.unlink(missing_ok=True)
-

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-13T12:55:54.222975+00:00",
+  "generated_at": "2026-11-13T13:53:57.691861+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -2334,7 +2334,7 @@
     "src/pacdesigner/sprite_creator/__main__.py": {
       "summary": "Standalone module entry point for launching the LPC Sprite Creator dialog.",
       "layer": "designer.sprite_creator",
-      "hash": "sha256:e7c1ca653d2a071d78d86ba39f151df1eb0a6f69fde53e64e8902ec926302a92",
+      "hash": "sha256:93bcbc3c9a541dd3b279ab90a16f44c1b84fe9d2373d1d665de66e02c49849d0",
       "symbols": [
         "main"
       ]
@@ -2351,7 +2351,7 @@
     "src/pacdesigner/sprite_creator/dialog.py": {
       "summary": "4-column PySide6 dialog for assembling and exporting LPC character spritesheets.",
       "layer": "designer.sprite_creator",
-      "hash": "sha256:38c35024dd5b98dc58eb3f33dba25faccc9bd5a95d214f67d1dee3d2d83e62a9",
+      "hash": "sha256:e793d33d024702184fb91b9fa072c9c703f978572d8bc5817ba89e83526f382c",
       "symbols": [
         "LpcSpriteCreatorDialog"
       ]
@@ -2359,7 +2359,7 @@
     "src/pacdesigner/sprite_creator/exporter.py": {
       "summary": "Definition loader and spritesheet/manifest exporter for the LPC Sprite Creator.",
       "layer": "designer.sprite_creator",
-      "hash": "sha256:797044bd85492f98e726cdcf61164ffd01ae7667ce21103989b241465c8b6a1e",
+      "hash": "sha256:1f277bb32a210cbd0ce2e967a2477e2e2b501f134fe4ff4d6092650f92ecaee9",
       "symbols": [
         "ExportResult",
         "build_sprite_manifest",
@@ -2370,7 +2370,7 @@
     "src/pacdesigner/sprite_creator/layer_model.py": {
       "summary": "Z-order layer and sub-layer model for the LPC Sprite Creator.",
       "layer": "designer.sprite_creator",
-      "hash": "sha256:2103fbec0fda5fa9ca4c1bdb157753012bdf79584fe9fc37a27f7e4c0666c48c",
+      "hash": "sha256:c7012501b8576bf5362ec0afdc36c68ac77b4b7e89e912ac55ad5cf73c8fbf60",
       "symbols": [
         "LpcLayerModel",
         "MainLayerSpec"
@@ -2379,7 +2379,7 @@
     "src/pacdesigner/sprite_creator/preview_widget.py": {
       "summary": "Live in-memory compositing and animation preview widget for the LPC Sprite Creator.",
       "layer": "designer.sprite_creator",
-      "hash": "sha256:d03bf49f2232888bb09f26495a71e30b51cb8897a8d060b4f6bf70fb83d2e0d9",
+      "hash": "sha256:21dd57f12d1afdccce127aeeba04109ea0c51af30edeb6bb6b839c3f194ce12b",
       "symbols": [
         "LpcPreviewWidget"
       ]

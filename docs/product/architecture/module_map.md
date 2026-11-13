@@ -78,6 +78,7 @@ tags: [architecture, module-map, orientation, subsystems]
 | [`player`](file:///src/pacdesigner/inspector/player) | Package exports for player and entrances property inspectors. | `EntrancesInspector`, `PlayerInspector` |
 | [`registry`](file:///src/pacdesigner/inspector/registry) | Package exports for inspector registries. | `EntityComponentInspectorProtocol`, `EntityInspectorSectionRegistry`, `EntitySectionFactoryProtocol` |
 | [`preview`](file:///src/pacdesigner/preview) | Preview package for pacdesigner. | `PreviewConfigModel`, `PreviewStateBuilder`, `RunConfigurationDialog`, `SubprocessPreviewRunner` |
+| [`sprite_creator`](file:///src/pacdesigner/sprite_creator) | LPC Sprite Creator package for PacDesigner. | `LpcSpriteCreatorDialog` |
 | [`state`](file:///src/pacdesigner/state) | State and Document model for pacdesigner. | `CameraConfigModel`, `CustomYamlDumper`, `DiskChangeWatcher`, `DocumentContext` |
 
 ### 5. Testing & Verification Alignment
