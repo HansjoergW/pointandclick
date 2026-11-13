@@ -25,9 +25,13 @@ graph TD
         DSN-COMMAND-UNDO["<b>DSN-COMMAND-UNDO</b><br>Scene Designer Command History, Atomic Undo/Redo, and Dirty Tracking"]
         DSN-HIERARCHY["<b>DSN-HIERARCHY</b><br>Scene Designer Hierarchy Tree View and Entity Organization"]
         DSN-INSPECTOR["<b>DSN-INSPECTOR</b><br>Scene Designer Property Inspectors and Contextual Panels"]
+        DSN-LPC-SPRITE-CREATOR["<b>DSN-LPC-SPRITE-CREATOR</b><br>LPC Sprite Creator UI & PacDesigner Integration"]
         DSN-PREVIEW-RUNNER["<b>DSN-PREVIEW-RUNNER</b><br>Scene Designer Gameplay Preview Subprocess and Debug Configuration"]
         DSN-PROJECT-IO["<b>DSN-PROJECT-IO</b><br>Scene Designer Workspace Project Resolution, Document Context, and YAML I/O"]
         DSN-SHELL["<b>DSN-SHELL</b><br>Scene Designer Application Shell, Window Layout, and Action Dispatch"]
+    end
+    subgraph FW["Framework & Engine Runtime (`fw`)"]
+        FW-LPC-CLI["<b>FW-LPC-CLI</b><br>LPC Sprite Creator CLI & Asset Setup"]
     end
     DSN-CANVAS --> DSN-COMMAND-UNDO
     DSN-CANVAS --> DSN-HIERARCHY
@@ -45,6 +49,7 @@ graph TD
     DSN-INSPECTOR --> DSN-COMMAND-UNDO
     DSN-INSPECTOR --> DSN-HIERARCHY
     DSN-INSPECTOR --> DSN-SHELL
+    DSN-LPC-SPRITE-CREATOR --> FW-LPC-CLI
     DSN-PREVIEW-RUNNER --> DSN-PROJECT-IO
     DSN-PREVIEW-RUNNER --> DSN-SHELL
     DSN-PROJECT-IO --> DSN-COMMAND-UNDO
@@ -56,6 +61,7 @@ graph TD
     DSN-SHELL --> DSN-INSPECTOR
     DSN-SHELL --> DSN-PREVIEW-RUNNER
     DSN-SHELL --> DSN-PROJECT-IO
+    FW-LPC-CLI --> DSN-LPC-SPRITE-CREATOR
 ```
 
 ## Master Specification Index
@@ -66,6 +72,8 @@ graph TD
 | `dsn` | `[DSN-COMMAND-UNDO](./dsn/DSN-COMMAND-UNDO.md)` | Scene Designer Command History, Atomic Undo/Redo, and Dirty Tracking | `ACTIVE` | 4 | [DSN-COMMAND-UNDO.md](./dsn/DSN-COMMAND-UNDO.md) |
 | `dsn` | `[DSN-HIERARCHY](./dsn/DSN-HIERARCHY.md)` | Scene Designer Hierarchy Tree View and Entity Organization | `ACTIVE` | 5 | [DSN-HIERARCHY.md](./dsn/DSN-HIERARCHY.md) |
 | `dsn` | `[DSN-INSPECTOR](./dsn/DSN-INSPECTOR.md)` | Scene Designer Property Inspectors and Contextual Panels | `ACTIVE` | 11 | [DSN-INSPECTOR.md](./dsn/DSN-INSPECTOR.md) |
+| `dsn` | `[DSN-LPC-SPRITE-CREATOR](./dsn/DSN-LPC-SPRITE-CREATOR.md)` | LPC Sprite Creator UI & PacDesigner Integration | `DRAFT` | 5 | [DSN-LPC-SPRITE-CREATOR.md](./dsn/DSN-LPC-SPRITE-CREATOR.md) |
 | `dsn` | `[DSN-PREVIEW-RUNNER](./dsn/DSN-PREVIEW-RUNNER.md)` | Scene Designer Gameplay Preview Subprocess and Debug Configuration | `ACTIVE` | 5 | [DSN-PREVIEW-RUNNER.md](./dsn/DSN-PREVIEW-RUNNER.md) |
 | `dsn` | `[DSN-PROJECT-IO](./dsn/DSN-PROJECT-IO.md)` | Scene Designer Workspace Project Resolution, Document Context, and YAML I/O | `ACTIVE` | 6 | [DSN-PROJECT-IO.md](./dsn/DSN-PROJECT-IO.md) |
 | `dsn` | `[DSN-SHELL](./dsn/DSN-SHELL.md)` | Scene Designer Application Shell, Window Layout, and Action Dispatch | `ACTIVE` | 3 | [DSN-SHELL.md](./dsn/DSN-SHELL.md) |
+| `fw` | `[FW-LPC-CLI](./fw/FW-LPC-CLI.md)` | LPC Sprite Creator CLI & Asset Setup | `DRAFT` | 2 | [FW-LPC-CLI.md](./fw/FW-LPC-CLI.md) |

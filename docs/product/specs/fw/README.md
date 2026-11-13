@@ -15,11 +15,14 @@ tags: [specification, fw, overview]
 
 ```mermaid
 graph TD
-    EMPTY[No specifications found]
+    subgraph FW["Framework & Engine Runtime (`fw`)"]
+        FW-LPC-CLI["<b>FW-LPC-CLI</b><br>LPC Sprite Creator CLI & Asset Setup"]
+    end
+    %% No inter-specification links declared
 ```
 
 ## Specifications
 
 | Context ID | Title | Status | Features | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| — | *(No specifications defined yet)* | — | — | — |
+| `[FW-LPC-CLI](./FW-LPC-CLI.md)` | LPC Sprite Creator CLI & Asset Setup | `DRAFT` | 2 | Defines the pacframework CLI commands for automated LPC spritesheet asset setup into localtools/lpc-spritesheets/ and standalone launching of the LPC Sprite Creator UI. |

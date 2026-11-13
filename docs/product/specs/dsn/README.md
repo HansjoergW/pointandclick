@@ -20,6 +20,7 @@ graph TD
         DSN-COMMAND-UNDO["<b>DSN-COMMAND-UNDO</b><br>Scene Designer Command History, Atomic Undo/Redo, and Dirty Tracking"]
         DSN-HIERARCHY["<b>DSN-HIERARCHY</b><br>Scene Designer Hierarchy Tree View and Entity Organization"]
         DSN-INSPECTOR["<b>DSN-INSPECTOR</b><br>Scene Designer Property Inspectors and Contextual Panels"]
+        DSN-LPC-SPRITE-CREATOR["<b>DSN-LPC-SPRITE-CREATOR</b><br>LPC Sprite Creator UI & PacDesigner Integration"]
         DSN-PREVIEW-RUNNER["<b>DSN-PREVIEW-RUNNER</b><br>Scene Designer Gameplay Preview Subprocess and Debug Configuration"]
         DSN-PROJECT-IO["<b>DSN-PROJECT-IO</b><br>Scene Designer Workspace Project Resolution, Document Context, and YAML I/O"]
         DSN-SHELL["<b>DSN-SHELL</b><br>Scene Designer Application Shell, Window Layout, and Action Dispatch"]
@@ -61,6 +62,7 @@ graph TD
 | `[DSN-COMMAND-UNDO](./DSN-COMMAND-UNDO.md)` | Scene Designer Command History, Atomic Undo/Redo, and Dirty Tracking | `ACTIVE` | 4 | Command history lifecycle via QUndoStack, batching atomic actions such as vertex drags and transformations with dirty state tracking. |
 | `[DSN-HIERARCHY](./DSN-HIERARCHY.md)` | Scene Designer Hierarchy Tree View and Entity Organization | `ACTIVE` | 5 | Interactive tree view reflecting entity layers, walkboxes, and hotspots with bidirectional canvas selection synchronization. |
 | `[DSN-INSPECTOR](./DSN-INSPECTOR.md)` | Scene Designer Property Inspectors and Contextual Panels | `ACTIVE` | 11 | Context-sensitive property inspectors for modifying selected scene entities, hotspots, walkboxes, and movement trajectories. |
+| `[DSN-LPC-SPRITE-CREATOR](./DSN-LPC-SPRITE-CREATOR.md)` | LPC Sprite Creator UI & PacDesigner Integration | `DRAFT` | 5 | Defines the 4-column LPC Sprite Creator UI, Z-order layer/sub-layer stack, body-type and animation-mode filtering, live preview, PacDesigner integration, and artifact export. |
 | `[DSN-PREVIEW-RUNNER](./DSN-PREVIEW-RUNNER.md)` | Scene Designer Gameplay Preview Subprocess and Debug Configuration | `ACTIVE` | 5 | Standalone game subprocess preview execution using configured scene, player position, and debug overrides. |
 | `[DSN-PROJECT-IO](./DSN-PROJECT-IO.md)` | Scene Designer Workspace Project Resolution, Document Context, and YAML I/O | `ACTIVE` | 6 | Project workspace resolution, scene YAML reading, and formatting with strict flow sequence rules for coordinates. |
 | `[DSN-SHELL](./DSN-SHELL.md)` | Scene Designer Application Shell, Window Layout, and Action Dispatch | `ACTIVE` | 3 | Application window shell, dockable workspace layout management, menu bar hierarchy, toolbar action dispatch, and status bar coordinate feedback. |
