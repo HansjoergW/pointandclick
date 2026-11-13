@@ -31,7 +31,7 @@ LPC_Z_ORDER_LAYERS: tuple[MainLayerSpec, ...] = (
         label="2. cape (behind)",
         sub_layers=("solid_behind", "tattered_behind"),
     ),
-    MainLayerSpec(key="quiver", folder="quiver", label="3. quiver", sub_layers=("")),
+    MainLayerSpec(key="quiver", folder="quiver", label="3. quiver", sub_layers=("",)),
     MainLayerSpec(
         key="backpack_back",
         folder="backpack",
@@ -127,7 +127,7 @@ LPC_Z_ORDER_LAYERS: tuple[MainLayerSpec, ...] = (
         label="20. neck",
         sub_layers=("necklace", "amulet", "charm", "gem", "tie", "cravat", "jabot", "scarf", "capeclip", "capetie"),
     ),
-    MainLayerSpec(key="hair", folder="hair", label="21. hair", sub_layers=("")),
+    MainLayerSpec(key="hair", folder="hair", label="21. hair", sub_layers=("",)),
     MainLayerSpec(
         key="hat",
         folder="hat",
@@ -203,3 +203,4 @@ class LpcLayerModel:
     def clear(self) -> None:
         """Clear all layer selections."""
         self._selections.clear()
+

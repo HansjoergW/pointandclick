@@ -162,10 +162,11 @@ def _run_lpcg_build(
 
     try:
         subprocess.run(
-            [sys.executable, str(script_path), "--config", str(tmp_path)],
+            args=[sys.executable, str(script_path), "--config", str(tmp_path)],
             check=True,
             capture_output=True,
             text=True,
         )
     finally:
         tmp_path.unlink(missing_ok=True)
+

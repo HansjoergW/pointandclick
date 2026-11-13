@@ -4,6 +4,7 @@ import click
 
 import pacframework
 from pacframework.cli.commands.info import info_cmd
+from pacframework.cli.commands.lpc_creator import lpc_creator_cmd
 from pacframework.cli.commands.preview import preview_cmd
 from pacframework.cli.commands.schema import schema_group
 from pacframework.cli.commands.sprite import sprite_group
@@ -30,6 +31,7 @@ cli.add_command(info_cmd)
 cli.add_command(schema_group)
 cli.add_command(preview_cmd)
 cli.add_command(sprite_group)
+cli.add_command(lpc_creator_cmd)
 
 
 def main() -> None:

@@ -30,7 +30,7 @@ class LpcPreviewWidget(QWidget):
         self._timer.timeout.connect(self._advance_frame)
 
         self._anim_combo = QComboBox(self)
-        self._anim_combo.currentTextChanged.connect(self._on_animation_changed)
+        self._anim_combo.currentTextChanged.connect(lambda name: self._on_animation_changed(name=name))
 
         self._canvas_label = QLabel("No layers selected", self)
         self._canvas_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -43,7 +43,7 @@ class LpcPreviewWidget(QWidget):
         self._zoom_combo = QComboBox(self)
         self._zoom_combo.addItems(["1x", "2x", "3x", "4x"])
         self._zoom_combo.setCurrentText("2x")
-        self._zoom_combo.currentTextChanged.connect(self._on_zoom_changed)
+        self._zoom_combo.currentTextChanged.connect(lambda text: self._on_zoom_changed(text=text))
 
         self._build_layout()
         self.set_include_extended(include_extended=False)
@@ -78,7 +78,7 @@ class LpcPreviewWidget(QWidget):
         self._anim_combo.setCurrentText(prev)
         self._anim_combo.blockSignals(False)
 
-        self._on_animation_changed(prev)
+        self._on_animation_changed(name=prev)
 
     def set_layers(self, *, layer_files: list[Path]) -> None:
         """Composite the given ordered PNG files in-memory and redraw the current frame."""
@@ -96,11 +96,11 @@ class LpcPreviewWidget(QWidget):
             if layer_pix.isNull():
                 continue
             if base is None:
-                base = QPixmap(layer_pix.size())
-                base.fill(Qt.GlobalColor.transparent)
-            painter = QPainter(base)
-            painter.drawPixmap(0, 0, layer_pix)
-            painter.end()
+                base = QPixmap(layer_pix)
+            else:
+                painter = QPainter(base)
+                painter.drawPixmap(0, 0, layer_pix)
+                painter.end()
 
         self._composite = base
         self._render_current_frame()
@@ -114,7 +114,7 @@ class LpcPreviewWidget(QWidget):
         else:
             self._timer.stop()
 
-    def _on_animation_changed(self, name: str) -> None:
+    def _on_animation_changed(self, *, name: str) -> None:
         """Switch active animation and restart the playback timer."""
         if not name or name not in self._animations:
             return
@@ -123,7 +123,7 @@ class LpcPreviewWidget(QWidget):
         self._restart_timer()
         self._render_current_frame()
 
-    def _on_zoom_changed(self, text: str) -> None:
+    def _on_zoom_changed(self, *, text: str) -> None:
         """Update zoom factor from dropdown text (e.g. '2x')."""
         factor = int(text.removesuffix("x"))
         self._zoom = max(1, factor)
@@ -174,3 +174,4 @@ class LpcPreviewWidget(QWidget):
         )
         self._canvas_label.setText("")
         self._canvas_label.setPixmap(scaled)
+

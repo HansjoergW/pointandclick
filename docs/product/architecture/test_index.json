@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-11T06:03:04.259099+00:00",
+  "generated_at": "2026-11-13T12:55:07.629780+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -987,6 +987,73 @@
         "test_extract_story_variables_from_scene_hotspots"
       ]
     },
+    "tests/functional/unit/pacdesigner/sprite_creator/test_asset_catalog.py": {
+      "summary": "Unit tests for LpcAssetCatalog scanning and filtering.",
+      "category": "unit",
+      "hash": "sha256:1209c5bad10712cb0705f125b99d7b45dbe855dcaad10ab465e80ae1ace47bc3",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestLpcAssetCatalog",
+        "TestLpcAssetCatalog.test_scan_and_filter_by_body_type_and_search",
+        "TestLpcAssetCatalog.test_scan_missing_directory_is_safe",
+        "test_scan_and_filter_by_body_type_and_search",
+        "test_scan_missing_directory_is_safe"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/sprite_creator/test_dialog.py": {
+      "summary": "Unit tests for LpcSpriteCreatorDialog.",
+      "category": "unit",
+      "hash": "sha256:dfedb47df072b08ed4f5b362814a3003a30d4fb53bf0c0770223d9651123303d",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestLpcSpriteCreatorDialog",
+        "TestLpcSpriteCreatorDialog.test_dialog_loads_definition_and_populates_columns",
+        "test_dialog_loads_definition_and_populates_columns"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/sprite_creator/test_exporter.py": {
+      "summary": "Unit tests for LPC definition loader and spritesheet/manifest exporter.",
+      "category": "unit",
+      "hash": "sha256:948bd881764ce6650c2925700e8ef1694dd553bedc55d14deaa3bf63bc101666",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestLpcExporter",
+        "TestLpcExporter.test_build_sprite_manifest_standard_vs_extended",
+        "TestLpcExporter.test_export_sprite_writes_yaml_and_invokes_builder",
+        "TestLpcExporter.test_load_definition_parses_character_and_layers",
+        "test_build_sprite_manifest_standard_vs_extended",
+        "test_export_sprite_writes_yaml_and_invokes_builder",
+        "test_load_definition_parses_character_and_layers"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/sprite_creator/test_layer_model.py": {
+      "summary": "Unit tests for LpcLayerModel and LPC Z-order definitions.",
+      "category": "unit",
+      "hash": "sha256:2b1c2cf2d8ed1dc566df49070bc64a3fd981a91ba600ebf340f1d85b7b805805",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestLpcLayerModel",
+        "TestLpcLayerModel.test_ordered_layers_follows_canonical_z_order",
+        "TestLpcLayerModel.test_set_selection_none_clears_slot_and_updates_active_count",
+        "TestLpcLayerModel.test_z_order_contains_all_expected_categories",
+        "test_ordered_layers_follows_canonical_z_order",
+        "test_set_selection_none_clears_slot_and_updates_active_count",
+        "test_z_order_contains_all_expected_categories"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/sprite_creator/test_preview_widget.py": {
+      "summary": "Unit tests for LpcPreviewWidget.",
+      "category": "unit",
+      "hash": "sha256:b6106ba3e0bd0bef4f4647da8368029c05ad5cec383062a1bbbfab1b6f2536f5",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestLpcPreviewWidget",
+        "TestLpcPreviewWidget.test_defaults_to_loop_and_composites_layers",
+        "TestLpcPreviewWidget.test_toggle_playback_updates_button_text",
+        "test_defaults_to_loop_and_composites_layers",
+        "test_toggle_playback_updates_button_text"
+      ]
+    },
     "tests/functional/unit/pacdesigner/state/test_disk_watcher.py": {
       "summary": "Unit tests for DiskChangeWatcher.",
       "category": "unit",
@@ -1141,6 +1208,19 @@
       "compliance_rules": [],
       "test_cases": [
         "test_cli_module_execution"
+      ]
+    },
+    "tests/functional/unit/pacframework/cli/test_lpc_creator.py": {
+      "summary": "Unit tests for the pac lpc-creator CLI command.",
+      "category": "unit",
+      "hash": "sha256:3f62dfdb8768fd5244d37da58d2f90dd3abe73b4e99ad3d257685ce28e5d550a",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestLpcCreatorCli",
+        "TestLpcCreatorCli.test_launches_dialog_when_assets_dir_exists",
+        "TestLpcCreatorCli.test_missing_assets_dir_reports_error",
+        "test_launches_dialog_when_assets_dir_exists",
+        "test_missing_assets_dir_reports_error"
       ]
     },
     "tests/functional/unit/pacframework/cli/test_main.py": {

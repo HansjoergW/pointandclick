@@ -128,12 +128,12 @@ class LpcSpriteCreatorDialog(QDialog):
 
     def _connect_signals(self) -> None:
         """Connect UI signals to model and preview updates."""
-        self._main_list.currentRowChanged.connect(self._on_main_row_changed)
-        self._sub_list.currentRowChanged.connect(self._on_sub_row_changed)
-        self._asset_list.currentItemChanged.connect(self._on_asset_selected)
+        self._main_list.currentRowChanged.connect(lambda row: self._on_main_row_changed(row=row))
+        self._sub_list.currentRowChanged.connect(lambda row: self._on_sub_row_changed(row=row))
+        self._asset_list.currentItemChanged.connect(lambda cur, prev: self._on_asset_selected(current=cur))
         self._search_edit.textChanged.connect(lambda _text: self._refresh_assets())
         self._body_type_combo.currentTextChanged.connect(lambda _text: self._refresh_assets())
-        self._anim_mode_combo.currentIndexChanged.connect(self._on_anim_mode_changed)
+        self._anim_mode_combo.currentIndexChanged.connect(lambda idx: self._on_anim_mode_changed(index=idx))
 
     def _refresh_main_layers(self) -> None:
         """Populate Column 1 with all 23 Z-ordered main layers and active counts."""
@@ -146,9 +146,9 @@ class LpcSpriteCreatorDialog(QDialog):
             self._main_list.addItem(text)
         self._main_list.setCurrentRow(min(current_row, len(LPC_Z_ORDER_LAYERS) - 1))
         self._main_list.blockSignals(False)
-        self._on_main_row_changed(self._main_list.currentRow())
+        self._on_main_row_changed(row=self._main_list.currentRow())
 
-    def _on_main_row_changed(self, row: int) -> None:
+    def _on_main_row_changed(self, *, row: int) -> None:
         """Update Column 2 when a main layer is selected."""
         if row < 0 or row >= len(LPC_Z_ORDER_LAYERS):
             return
@@ -162,9 +162,9 @@ class LpcSpriteCreatorDialog(QDialog):
             self._sub_list.addItem(display)
         self._sub_list.setCurrentRow(0)
         self._sub_list.blockSignals(False)
-        self._on_sub_row_changed(0)
+        self._on_sub_row_changed(row=0)
 
-    def _on_sub_row_changed(self, row: int) -> None:
+    def _on_sub_row_changed(self, *, row: int) -> None:
         """Update Column 3 when a sub-layer is selected."""
         if row < 0 or row >= len(self._current_main.sub_layers):
             return
@@ -193,7 +193,7 @@ class LpcSpriteCreatorDialog(QDialog):
         self._asset_list.setCurrentRow(selected_row)
         self._asset_list.blockSignals(False)
 
-    def _on_asset_selected(self, current: QListWidgetItem | None, _previous: QListWidgetItem | None) -> None:
+    def _on_asset_selected(self, *, current: QListWidgetItem | None) -> None:
         """Update the layer model and live preview when an asset is chosen."""
         if current is None:
             return
@@ -203,13 +203,15 @@ class LpcSpriteCreatorDialog(QDialog):
         self._refresh_main_layers()
         self._update_preview()
 
-    def _on_anim_mode_changed(self, index: int) -> None:
+    def _on_anim_mode_changed(self, *, index: int) -> None:
         """Toggle extended animations in the preview widget."""
         self._preview.set_include_extended(include_extended=(index == 1))
 
     def _update_preview(self) -> None:
         """Resolve ordered layer PNG paths and update the live preview."""
-        paths = [self._assets_dir.joinpath(*layer.split("::")).with_suffix(".png") for layer in self._model.ordered_layers()]
+        paths = [
+            Path(self._assets_dir, *layer.split("::")).with_suffix(".png") for layer in self._model.ordered_layers()
+        ]
         self._preview.set_layers(layer_files=paths)
 
     def _on_load_clicked(self) -> None:

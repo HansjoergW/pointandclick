@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-11T06:02:14.462761+00:00",
+  "generated_at": "2026-11-13T12:55:54.222975+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -76,6 +76,14 @@
         "info_cmd"
       ]
     },
+    "src/pacframework/cli/commands/lpc_creator.py": {
+      "summary": "CLI command to launch the standalone LPC Sprite Creator dialog.",
+      "layer": "cli",
+      "hash": "sha256:c709b0e9e72499aeb46e49f10811a1907b8e34145fca1ce8c4b5915db4e9f449",
+      "symbols": [
+        "lpc_creator_cmd"
+      ]
+    },
     "src/pacframework/cli/commands/preview.py": {
       "summary": "Subcommand 'pac preview' to run a scene preview with state injection.",
       "layer": "cli",
@@ -107,7 +115,7 @@
     "src/pacframework/cli/main.py": {
       "summary": "Main entry point and root command group for the PACFramework CLI.",
       "layer": "cli",
-      "hash": "sha256:85c2fe417b54736357d2c858f944671e5c39d6a57bcd36d12e0f7e9a0dfba19a",
+      "hash": "sha256:c28c59366eb9ce6fc3ee1bcc4e26d4daa9a27eb2a766c75286c2e8b01c607d78",
       "symbols": [
         "cli",
         "main"
@@ -2313,6 +2321,67 @@
       "symbols": [
         "discover_item_catalog",
         "extract_story_variables"
+      ]
+    },
+    "src/pacdesigner/sprite_creator/__init__.py": {
+      "summary": "LPC Sprite Creator package for PacDesigner.",
+      "layer": "designer.sprite_creator",
+      "hash": "sha256:9807fb84bde54775618a7786a0e254a46cf3f3e59232faaec459bec4306350fe",
+      "symbols": [
+        "LpcSpriteCreatorDialog"
+      ]
+    },
+    "src/pacdesigner/sprite_creator/__main__.py": {
+      "summary": "Standalone module entry point for launching the LPC Sprite Creator dialog.",
+      "layer": "designer.sprite_creator",
+      "hash": "sha256:e7c1ca653d2a071d78d86ba39f151df1eb0a6f69fde53e64e8902ec926302a92",
+      "symbols": [
+        "main"
+      ]
+    },
+    "src/pacdesigner/sprite_creator/asset_catalog.py": {
+      "summary": "Asset catalog scanner and filter for LPC spritesheet resources.",
+      "layer": "designer.sprite_creator",
+      "hash": "sha256:d3f32cc91095f6e0c058365cd734a7daa904ab4b51c58b67f12d9cf40c337e59",
+      "symbols": [
+        "LpcAssetCatalog",
+        "LpcAssetEntry"
+      ]
+    },
+    "src/pacdesigner/sprite_creator/dialog.py": {
+      "summary": "4-column PySide6 dialog for assembling and exporting LPC character spritesheets.",
+      "layer": "designer.sprite_creator",
+      "hash": "sha256:38c35024dd5b98dc58eb3f33dba25faccc9bd5a95d214f67d1dee3d2d83e62a9",
+      "symbols": [
+        "LpcSpriteCreatorDialog"
+      ]
+    },
+    "src/pacdesigner/sprite_creator/exporter.py": {
+      "summary": "Definition loader and spritesheet/manifest exporter for the LPC Sprite Creator.",
+      "layer": "designer.sprite_creator",
+      "hash": "sha256:797044bd85492f98e726cdcf61164ffd01ae7667ce21103989b241465c8b6a1e",
+      "symbols": [
+        "ExportResult",
+        "build_sprite_manifest",
+        "export_sprite",
+        "load_definition"
+      ]
+    },
+    "src/pacdesigner/sprite_creator/layer_model.py": {
+      "summary": "Z-order layer and sub-layer model for the LPC Sprite Creator.",
+      "layer": "designer.sprite_creator",
+      "hash": "sha256:2103fbec0fda5fa9ca4c1bdb157753012bdf79584fe9fc37a27f7e4c0666c48c",
+      "symbols": [
+        "LpcLayerModel",
+        "MainLayerSpec"
+      ]
+    },
+    "src/pacdesigner/sprite_creator/preview_widget.py": {
+      "summary": "Live in-memory compositing and animation preview widget for the LPC Sprite Creator.",
+      "layer": "designer.sprite_creator",
+      "hash": "sha256:d03bf49f2232888bb09f26495a71e30b51cb8897a8d060b4f6bf70fb83d2e0d9",
+      "symbols": [
+        "LpcPreviewWidget"
       ]
     },
     "src/pacdesigner/state/__init__.py": {
