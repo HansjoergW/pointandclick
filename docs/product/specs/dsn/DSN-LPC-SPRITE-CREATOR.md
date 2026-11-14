@@ -41,9 +41,9 @@ The LPC Sprite Creator is accessible directly from PacDesigner via `Tools -> LPC
 #### Constraints
 | Constraint ID | Description | Status | Tested | Hash |
 | :--- | :--- | :--- | :--- | :--- |
-| `F-DSN-LPC-SPRITE-CREATOR-001-C-001` | `Tools -> LPC Sprite Creator...` opens the creator dialog/window; creating from the Inspector `Create Sprite` button automatically assigns the exported `<id>.yaml` to the active entity upon export. | `DRAFT` | `false` | `pending` |
+| `F-DSN-LPC-SPRITE-CREATOR-001-C-001` | `Tools -> LPC Sprite Creator...` and a dedicated toolbar button (`sprite-creator.svg` in the Tools zone) open the creator dialog/window; creating from the Inspector `Create Sprite` button (next to Open/Browse for animated drawables) automatically assigns the exported `<id>.yaml` to the active entity upon export. | `DRAFT` | `false` | `pending` |
 | `F-DSN-LPC-SPRITE-CREATOR-001-C-002` | `Load Definition...` opens a file dialog (defaulting to `<project>/assets/sprites/` in PacDesigner or the current working directory in CLI mode), parses the selected `<id>_definition.yaml`, and restores the character ID, layers, and sub-layer selections in the UI. | `DRAFT` | `false` | `pending` |
-| `F-DSN-LPC-SPRITE-CREATOR-001-C-003` | The LPC spritesheet resources directory is configurable (not hardcoded) and persisted in PacDesigner's saved configuration (defaulting to `localtools/lpc-spritesheets/` if unset). | `DRAFT` | `false` | `pending` |
+| `F-DSN-LPC-SPRITE-CREATOR-001-C-003` | The LPC spritesheet resources directory is configurable via `Tools -> Set LPC Spritesheets Directory...` (not hardcoded) and persisted in PacDesigner's saved configuration (defaulting to `localtools/lpc-spritesheets/` if unset). | `DRAFT` | `false` | `pending` |
 
 ---
 
