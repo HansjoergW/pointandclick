@@ -7,7 +7,6 @@ next steps:
 
 nächste Schritte:
   - wide street mit den multi scroll panes müssen wir auch noch definieren
-  - menü und toolbar überarbeiten / mit icons?
   - E2E Tests vervollständigen
 
 designer
