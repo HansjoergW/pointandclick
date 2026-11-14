@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-14T05:57:46.411443+00:00",
+  "generated_at": "2026-11-14T06:26:57.079733+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -1428,7 +1428,7 @@
     "src/pacdesigner/app/main_window.py": {
       "summary": "MainWindow orchestrating menus, toolbar, 3-panel split layout, and scene operations.",
       "layer": "designer.app",
-      "hash": "sha256:563892a875f9d2a87fe7f84a413d2888856bd494b5e79fb2f0937c63ab88c1a9",
+      "hash": "sha256:56605910139f29d23770d7e694fc20a045738582436ec053bb2cf2584466a529",
       "symbols": [
         "MainWindow"
       ]
@@ -1460,7 +1460,7 @@
     "src/pacdesigner/app/workspace_coordinator.py": {
       "summary": "Coordinator managing workspace persistence, scene configuration, and preview lifecycle.",
       "layer": "designer.app",
-      "hash": "sha256:441eee4b17605afe2145fc9b9eab9a9bfbfd94311a45ad70e873e0ffe9d0e1ad",
+      "hash": "sha256:bd919f60ab01f1c8ce53aa7d1b16b3f6fb8dd0365d42a1e71eaaa9f10ad5f3f2",
       "symbols": [
         "WorkspaceCoordinator"
       ]
@@ -2019,7 +2019,7 @@
     "src/pacdesigner/inspector/drawing_visual_section.py": {
       "summary": "Visual component card for drawing inspector.",
       "layer": "designer.inspector",
-      "hash": "sha256:c3141f200e837fc1b8ceaa6fd5c887907696cc852ea321246f6e20f8015be6d0",
+      "hash": "sha256:d53edf9ce4ab50fb6f7eb711204cabb25f10bc364efa9dc3403d1b7d7263de9c",
       "symbols": [
         "DrawingVisualSection"
       ]
@@ -2278,7 +2278,7 @@
     "src/pacdesigner/sprite_creator/dialog.py": {
       "summary": "4-column PySide6 dialog for assembling and exporting LPC character spritesheets.",
       "layer": "designer.sprite_creator",
-      "hash": "sha256:e793d33d024702184fb91b9fa072c9c703f978572d8bc5817ba89e83526f382c",
+      "hash": "sha256:db8683c04d607ea3e0371fca0028a92699d2a3b68fea5f16546ebb606b3e7f23",
       "symbols": [
         "LpcSpriteCreatorDialog"
       ]
@@ -2402,7 +2402,7 @@
     "src/pacdesigner/state/workspace_models.py": {
       "summary": "Data models for pacdesigner workspace configuration and per-scene editor state.",
       "layer": "designer.state",
-      "hash": "sha256:a83ac214419f56741a0662fe45c6782e37d832dd75fa4ae29b8e055527d68bb1",
+      "hash": "sha256:cf41abcf0391819a3fff02f77fce3f3178e20436fd0f998cd5fa0d977fe95975",
       "symbols": [
         "CameraConfigModel",
         "GuidesConfigModel",
