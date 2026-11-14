@@ -2,7 +2,7 @@
 id: ADR-015
 title: Extract paccli as a Top-Level Package
 type: architecture
-status: ACCEPTED
+status: approved
 date: 2026-11-14
 tags: [adr, architecture, layering, cli, paccli]
 ---

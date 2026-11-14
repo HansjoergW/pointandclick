@@ -2,7 +2,7 @@
 id: TASK-247
 title: Extract paccli Top-Level Package and Update Layering Rules
 type: task
-status: ready_to_implement
+status: in_progress
 task_type: REFACTORING
 description: "Task TASK-247: Move src/pacframework/cli/ to src/paccli/, update ADR/guidelines/ASE rules (DES-ARC-001), and launch LpcSpriteCreatorDialog directly in-process."
 tags: [task, refactoring, cli, paccli, architecture, guidelines]
@@ -11,7 +11,7 @@ tags: [task, refactoring, cli, paccli, architecture, guidelines]
 # TASK-247: Extract paccli Top-Level Package and Update Layering Rules
 
 ## metadata
-- **Status:** READY_TO_IMPLEMENT
+- **Status:** IN_PROGRESS
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement: None (Architectural Refactoring)
@@ -20,7 +20,7 @@ tags: [task, refactoring, cli, paccli, architecture, guidelines]
   - Active Guidelines: [docs/engineering/guidelines/](file:///c:/ieu/projects/pointAndClick/docs/engineering/guidelines/)
 - **Traceability & History (For Analysis):**
   - **Preparation Conversation ID:** `74affbbe-606e-4e4a-9905-b1ab0ba5c005`
-  - **Implementation Conversation ID:** `None`
+  - **Implementation Conversation ID:** `74affbbe-606e-4e4a-9905-b1ab0ba5c005`
   - **Retrospective Conversation ID:** `None`
   - **Design & Thought Log:** `None`
   - **Execution Logs Archive:**
@@ -104,7 +104,7 @@ Extract `src/pacframework/cli/` into a dedicated top-level package `src/paccli/`
 ### 2. Implementation Checklist & Files Changed
 
 #### Source Code Changes
-- [ ] **WP1: Guidelines & Compliance (`DES-ARC-001`)**
+- [x] **WP1: Guidelines & Compliance (`DES-ARC-001`)**
 - [ ] **WP2: `src/paccli/` & `pyproject.toml`**
 - [ ] **WP3: `src/paccli/commands/lpc_creator.py`**
 

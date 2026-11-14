@@ -53,7 +53,7 @@ from demo_game.src.game import main
 ---
 
 ## ARC-LAY-005 Strict Layer Dependency Flow
-**Description:** Core layer cannot import Presentation or CLI; core must not import rendering.
+**Description:** Core layer cannot import Presentation or CLI (`paccli`); core must not import rendering. Top-level `paccli` may import both `pacdesigner` and `pacframework`, while `pacframework` remains isolated from both `pacdesigner` and `paccli`.
 
 **Rationale:** Preserves clean architectural boundaries and prevents circular dependencies.
 
