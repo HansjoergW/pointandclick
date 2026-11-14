@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-11T06:03:04.259099+00:00",
+  "generated_at": "2026-11-14T05:57:47.014517+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -216,6 +216,84 @@
       "hash": "sha256:3a714c2cbc01ef25a6d47444ef3d0f41cb7cb590294c85d1059a0a7985ebddf7",
       "compliance_rules": [],
       "test_cases": []
+    },
+    "tests/functional/unit/paccli/commands/test_info.py": {
+      "summary": "Unit tests for 'pac info' command.",
+      "category": "unit",
+      "hash": "sha256:11849e6c4555758dce258716262e2fd843a1b9feea029bd28c5567ab5259995a",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cli_info_command"
+      ]
+    },
+    "tests/functional/unit/paccli/commands/test_preview.py": {
+      "summary": "Unit tests for 'pac preview' CLI command.",
+      "category": "unit",
+      "hash": "sha256:0b1aa0d379ac5a4713f53ff62a04cc6c22a642d7fbb114900d8a4297874ee497",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_preview_cmd_missing_scene_and_state",
+        "test_preview_cmd_with_scene",
+        "test_preview_cmd_with_scene_file",
+        "test_preview_cmd_with_state_file"
+      ]
+    },
+    "tests/functional/unit/paccli/commands/test_schema.py": {
+      "summary": "Unit and functional tests for 'pac schema export' CLI command.",
+      "category": "unit",
+      "hash": "sha256:c47bb218ba1249890bbbaf8032f40e45005b60dd468bbe59b39bc83c5c6dbbd5",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_schema_export_all_schemas",
+        "test_schema_export_invalid_schema_name",
+        "test_schema_export_single_schema",
+        "test_schema_export_yaml_format",
+        "test_schema_group_help"
+      ]
+    },
+    "tests/functional/unit/paccli/commands/test_sprite.py": {
+      "summary": "Unit tests for 'pac sprite' CLI command group.",
+      "category": "unit",
+      "hash": "sha256:ebfbe7037878d7105285a7617b001a4d55f211765bce83ede7f098dd9cddc138",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_generate_lpc_manifest_dict",
+        "test_sprite_build_command",
+        "test_sprite_group_help"
+      ]
+    },
+    "tests/functional/unit/paccli/test___main__.py": {
+      "summary": "",
+      "category": "unit",
+      "hash": "sha256:0eeac5fb951b91f69976433c352c61e05793e8732835c7e5116b758fca32b2c7",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cli_module_execution"
+      ]
+    },
+    "tests/functional/unit/paccli/test_lpc_creator.py": {
+      "summary": "Unit tests for the pac lpc-creator CLI command.",
+      "category": "unit",
+      "hash": "sha256:c5e756dc1590a57abc5f6d18e591cadd5903fbf26c0cdbcfd3b715b8e9850698",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestLpcCreatorCli",
+        "TestLpcCreatorCli.test_launches_dialog_when_assets_dir_exists",
+        "TestLpcCreatorCli.test_missing_assets_dir_reports_error",
+        "test_launches_dialog_when_assets_dir_exists",
+        "test_missing_assets_dir_reports_error"
+      ]
+    },
+    "tests/functional/unit/paccli/test_main.py": {
+      "summary": "Unit tests for PACFramework CLI entry point and root command group.",
+      "category": "unit",
+      "hash": "sha256:1eb07db22e72fdf43a77f73a2e3e9747bcb619959ff14fa39bcfccf1ecc713b8",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_cli_help",
+        "test_cli_main_wrapper",
+        "test_cli_version"
+      ]
     },
     "tests/functional/unit/pacdesigner/app/test_icon_provider.py": {
       "summary": "Unit tests for IconProvider asset loading and QStyle fallbacks.",
@@ -987,6 +1065,73 @@
         "test_extract_story_variables_from_scene_hotspots"
       ]
     },
+    "tests/functional/unit/pacdesigner/sprite_creator/test_asset_catalog.py": {
+      "summary": "Unit tests for LpcAssetCatalog scanning and filtering.",
+      "category": "unit",
+      "hash": "sha256:1209c5bad10712cb0705f125b99d7b45dbe855dcaad10ab465e80ae1ace47bc3",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestLpcAssetCatalog",
+        "TestLpcAssetCatalog.test_scan_and_filter_by_body_type_and_search",
+        "TestLpcAssetCatalog.test_scan_missing_directory_is_safe",
+        "test_scan_and_filter_by_body_type_and_search",
+        "test_scan_missing_directory_is_safe"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/sprite_creator/test_dialog.py": {
+      "summary": "Unit tests for LpcSpriteCreatorDialog.",
+      "category": "unit",
+      "hash": "sha256:dfedb47df072b08ed4f5b362814a3003a30d4fb53bf0c0770223d9651123303d",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestLpcSpriteCreatorDialog",
+        "TestLpcSpriteCreatorDialog.test_dialog_loads_definition_and_populates_columns",
+        "test_dialog_loads_definition_and_populates_columns"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/sprite_creator/test_exporter.py": {
+      "summary": "Unit tests for LPC definition loader and spritesheet/manifest exporter.",
+      "category": "unit",
+      "hash": "sha256:948bd881764ce6650c2925700e8ef1694dd553bedc55d14deaa3bf63bc101666",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestLpcExporter",
+        "TestLpcExporter.test_build_sprite_manifest_standard_vs_extended",
+        "TestLpcExporter.test_export_sprite_writes_yaml_and_invokes_builder",
+        "TestLpcExporter.test_load_definition_parses_character_and_layers",
+        "test_build_sprite_manifest_standard_vs_extended",
+        "test_export_sprite_writes_yaml_and_invokes_builder",
+        "test_load_definition_parses_character_and_layers"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/sprite_creator/test_layer_model.py": {
+      "summary": "Unit tests for LpcLayerModel and LPC Z-order definitions.",
+      "category": "unit",
+      "hash": "sha256:2b1c2cf2d8ed1dc566df49070bc64a3fd981a91ba600ebf340f1d85b7b805805",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestLpcLayerModel",
+        "TestLpcLayerModel.test_ordered_layers_follows_canonical_z_order",
+        "TestLpcLayerModel.test_set_selection_none_clears_slot_and_updates_active_count",
+        "TestLpcLayerModel.test_z_order_contains_all_expected_categories",
+        "test_ordered_layers_follows_canonical_z_order",
+        "test_set_selection_none_clears_slot_and_updates_active_count",
+        "test_z_order_contains_all_expected_categories"
+      ]
+    },
+    "tests/functional/unit/pacdesigner/sprite_creator/test_preview_widget.py": {
+      "summary": "Unit tests for LpcPreviewWidget.",
+      "category": "unit",
+      "hash": "sha256:b6106ba3e0bd0bef4f4647da8368029c05ad5cec383062a1bbbfab1b6f2536f5",
+      "compliance_rules": [],
+      "test_cases": [
+        "TestLpcPreviewWidget",
+        "TestLpcPreviewWidget.test_defaults_to_loop_and_composites_layers",
+        "TestLpcPreviewWidget.test_toggle_playback_updates_button_text",
+        "test_defaults_to_loop_and_composites_layers",
+        "test_toggle_playback_updates_button_text"
+      ]
+    },
     "tests/functional/unit/pacdesigner/state/test_disk_watcher.py": {
       "summary": "Unit tests for DiskChangeWatcher.",
       "category": "unit",
@@ -1087,71 +1232,6 @@
         "test_config",
         "test_game_ui_builder",
         "test_game_ui_builder_with_preassembled_ui"
-      ]
-    },
-    "tests/functional/unit/pacframework/cli/commands/test_info.py": {
-      "summary": "Unit tests for 'pac info' command.",
-      "category": "unit",
-      "hash": "sha256:96be301ae62b9987eb80c9e9421126e1545f797a8e92af73ad18097b38f9a39e",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_cli_info_command"
-      ]
-    },
-    "tests/functional/unit/pacframework/cli/commands/test_preview.py": {
-      "summary": "Unit tests for 'pac preview' CLI command.",
-      "category": "unit",
-      "hash": "sha256:6357adddf1d7d2dd5803247df867d4cfb50e612d2519cf5781776d43cac9efce",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_preview_cmd_missing_scene_and_state",
-        "test_preview_cmd_with_scene",
-        "test_preview_cmd_with_scene_file",
-        "test_preview_cmd_with_state_file"
-      ]
-    },
-    "tests/functional/unit/pacframework/cli/commands/test_schema.py": {
-      "summary": "Unit and functional tests for 'pac schema export' CLI command.",
-      "category": "unit",
-      "hash": "sha256:ab2b38448227f4e6d1c8b99146999ac28cbc24ae96b72871faeaff961814ad1c",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_schema_export_all_schemas",
-        "test_schema_export_invalid_schema_name",
-        "test_schema_export_single_schema",
-        "test_schema_export_yaml_format",
-        "test_schema_group_help"
-      ]
-    },
-    "tests/functional/unit/pacframework/cli/commands/test_sprite.py": {
-      "summary": "Unit tests for 'pac sprite' CLI command group.",
-      "category": "unit",
-      "hash": "sha256:c345431772ebe4cb2d859e514a6b6fab3d045c36ba851a5559654d8431fb4169",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_generate_lpc_manifest_dict",
-        "test_sprite_build_command",
-        "test_sprite_group_help"
-      ]
-    },
-    "tests/functional/unit/pacframework/cli/test___main__.py": {
-      "summary": "",
-      "category": "unit",
-      "hash": "sha256:ed89dc580220619db6809d7b3c936c4d860d17a7d4809f5d42c73b3aa92bd800",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_cli_module_execution"
-      ]
-    },
-    "tests/functional/unit/pacframework/cli/test_main.py": {
-      "summary": "Unit tests for PACFramework CLI entry point and root command group.",
-      "category": "unit",
-      "hash": "sha256:1aee51182dd9b8a3b1427bf9bb7e2d379a43995ae2bcc7207fe64432a6115305",
-      "compliance_rules": [],
-      "test_cases": [
-        "test_cli_help",
-        "test_cli_main_wrapper",
-        "test_cli_version"
       ]
     },
     "tests/functional/unit/pacframework/core/assets/test_models.py": {

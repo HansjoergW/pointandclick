@@ -67,11 +67,11 @@ class SubprocessPreviewRunner(QObject):
         process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         process.setWorkingDirectory(str(project_root.resolve()))
 
-        # Command arguments to run CLI preview via python -m pacframework.cli
+        # Command arguments to run CLI preview via python -m paccli
         python_exe = sys.executable
         args = [
             "-m",
-            "pacframework.cli",
+            "paccli",
             "preview",
             "--project",
             str(project_root.resolve()),

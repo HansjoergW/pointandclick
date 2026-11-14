@@ -1,7 +1,7 @@
 ---
 id: DOC-LPC-SPRITE-CREATOR
 title: LPC Sprite Creator — Concept, Constraints & UI Design
-type: concept
+type: architecture
 status: draft
 description: Design concept, CLI/PacDesigner integration, LPC spritesheet constraints, layer hierarchy, output artifacts, and UI layout for the LPC Sprite Creator.
 tags: [concept, lpc-sprite-creator, pacdesigner, cli, lpc, spritesheet, ui-design]

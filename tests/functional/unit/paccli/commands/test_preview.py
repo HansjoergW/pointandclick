@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 from click.testing import CliRunner
 
-from pacframework.cli.commands.preview import preview_cmd
+from paccli.commands.preview import preview_cmd
 
 
 def test_preview_cmd_missing_scene_and_state(tmp_path: Path) -> None:

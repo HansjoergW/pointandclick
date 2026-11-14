@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-11T06:02:14.462761+00:00",
+  "generated_at": "2026-11-14T05:57:46.411443+00:00",
   "modules": {
     "src/pacframework/__init__.py": {
       "summary": "Point & Click Framework Package.",
@@ -46,71 +46,6 @@
       "hash": "sha256:6af9709e33aa332b413b9218c6dd94f758aa4019c315406fab923739b3af0418",
       "symbols": [
         "GameUIBuilder"
-      ]
-    },
-    "src/pacframework/cli/__init__.py": {
-      "summary": "Command line interface package for PACFramework.",
-      "layer": "cli",
-      "hash": "sha256:b037819bb9897f8a98a1ccef98cfb9e331fb18b178ee36c7fa7e59d4d765a071",
-      "symbols": [
-        "cli"
-      ]
-    },
-    "src/pacframework/cli/__main__.py": {
-      "summary": "Executable entry point when invoked via python -m pacframework.cli.",
-      "layer": "cli",
-      "hash": "sha256:7069b7d444e9c73a1d260f67eb4036836589676ae1a964bb88a20f0837922a61",
-      "symbols": []
-    },
-    "src/pacframework/cli/commands/__init__.py": {
-      "summary": "Subcommands package for pacframework CLI.",
-      "layer": "cli",
-      "hash": "sha256:3f7fe70d2a925de3e3019a77a55c212d2040b378c42fa1016f9c1b3c18a3151e",
-      "symbols": []
-    },
-    "src/pacframework/cli/commands/info.py": {
-      "summary": "Information command displaying engine and environment metadata.",
-      "layer": "cli",
-      "hash": "sha256:3f91184814115f4adddf3f425ea7e843127560a6a6d8a5b73f49e4fdc812f1c7",
-      "symbols": [
-        "info_cmd"
-      ]
-    },
-    "src/pacframework/cli/commands/preview.py": {
-      "summary": "Subcommand 'pac preview' to run a scene preview with state injection.",
-      "layer": "cli",
-      "hash": "sha256:3a0629bfa0ffa5eae6f59e42f99aef428a60008aceb69268b91fa5e50935abf5",
-      "symbols": [
-        "preview_cmd"
-      ]
-    },
-    "src/pacframework/cli/commands/schema.py": {
-      "summary": "",
-      "layer": "cli",
-      "hash": "sha256:018d29ca392cdd6e7abb8db5ca864dd71144400fc12e06aadb47221fa2b2f000",
-      "symbols": [
-        "SCHEMA_REGISTRY",
-        "export_cmd",
-        "schema_group"
-      ]
-    },
-    "src/pacframework/cli/commands/sprite.py": {
-      "summary": "CLI command group for sprite management and LPC generation.",
-      "layer": "cli",
-      "hash": "sha256:a286b3912a00de0465c2eaed3371b4662ed1900b7942c57d3ca20458290cfcc3",
-      "symbols": [
-        "build_cmd",
-        "generate_lpc_manifest_dict",
-        "sprite_group"
-      ]
-    },
-    "src/pacframework/cli/main.py": {
-      "summary": "Main entry point and root command group for the PACFramework CLI.",
-      "layer": "cli",
-      "hash": "sha256:85c2fe417b54736357d2c858f944671e5c39d6a57bcd36d12e0f7e9a0dfba19a",
-      "symbols": [
-        "cli",
-        "main"
       ]
     },
     "src/pacframework/core/__init__.py": {
@@ -2301,7 +2236,7 @@
     "src/pacdesigner/preview/subprocess_runner.py": {
       "summary": "Subprocess runner managing QProcess lifecycle for scene preview.",
       "layer": "designer.preview",
-      "hash": "sha256:e6570bf809c621958b557ba01e9a4477059139d85c8bebc8faf8b9b11d1b0263",
+      "hash": "sha256:76bba9168c463bb8f5920eabc264ce22722614d2055209c2a000046dbdff1881",
       "symbols": [
         "SubprocessPreviewRunner"
       ]
@@ -2313,6 +2248,67 @@
       "symbols": [
         "discover_item_catalog",
         "extract_story_variables"
+      ]
+    },
+    "src/pacdesigner/sprite_creator/__init__.py": {
+      "summary": "LPC Sprite Creator package for PacDesigner.",
+      "layer": "designer.sprite_creator",
+      "hash": "sha256:9807fb84bde54775618a7786a0e254a46cf3f3e59232faaec459bec4306350fe",
+      "symbols": [
+        "LpcSpriteCreatorDialog"
+      ]
+    },
+    "src/pacdesigner/sprite_creator/__main__.py": {
+      "summary": "Standalone module entry point for launching the LPC Sprite Creator dialog.",
+      "layer": "designer.sprite_creator",
+      "hash": "sha256:93bcbc3c9a541dd3b279ab90a16f44c1b84fe9d2373d1d665de66e02c49849d0",
+      "symbols": [
+        "main"
+      ]
+    },
+    "src/pacdesigner/sprite_creator/asset_catalog.py": {
+      "summary": "Asset catalog scanner and filter for LPC spritesheet resources.",
+      "layer": "designer.sprite_creator",
+      "hash": "sha256:d3f32cc91095f6e0c058365cd734a7daa904ab4b51c58b67f12d9cf40c337e59",
+      "symbols": [
+        "LpcAssetCatalog",
+        "LpcAssetEntry"
+      ]
+    },
+    "src/pacdesigner/sprite_creator/dialog.py": {
+      "summary": "4-column PySide6 dialog for assembling and exporting LPC character spritesheets.",
+      "layer": "designer.sprite_creator",
+      "hash": "sha256:e793d33d024702184fb91b9fa072c9c703f978572d8bc5817ba89e83526f382c",
+      "symbols": [
+        "LpcSpriteCreatorDialog"
+      ]
+    },
+    "src/pacdesigner/sprite_creator/exporter.py": {
+      "summary": "Definition loader and spritesheet/manifest exporter for the LPC Sprite Creator.",
+      "layer": "designer.sprite_creator",
+      "hash": "sha256:1f277bb32a210cbd0ce2e967a2477e2e2b501f134fe4ff4d6092650f92ecaee9",
+      "symbols": [
+        "ExportResult",
+        "build_sprite_manifest",
+        "export_sprite",
+        "load_definition"
+      ]
+    },
+    "src/pacdesigner/sprite_creator/layer_model.py": {
+      "summary": "Z-order layer and sub-layer model for the LPC Sprite Creator.",
+      "layer": "designer.sprite_creator",
+      "hash": "sha256:c7012501b8576bf5362ec0afdc36c68ac77b4b7e89e912ac55ad5cf73c8fbf60",
+      "symbols": [
+        "LpcLayerModel",
+        "MainLayerSpec"
+      ]
+    },
+    "src/pacdesigner/sprite_creator/preview_widget.py": {
+      "summary": "Live in-memory compositing and animation preview widget for the LPC Sprite Creator.",
+      "layer": "designer.sprite_creator",
+      "hash": "sha256:21dd57f12d1afdccce127aeeba04109ea0c51af30edeb6bb6b839c3f194ce12b",
+      "symbols": [
+        "LpcPreviewWidget"
       ]
     },
     "src/pacdesigner/state/__init__.py": {
