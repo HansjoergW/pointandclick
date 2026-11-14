@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-import subprocess
-import sys
 from pathlib import Path
 
 import click
+from PySide6.QtWidgets import QApplication
+
+from pacdesigner.sprite_creator import LpcSpriteCreatorDialog
 
 _DEFAULT_ASSETS_DIR = Path("localtools/lpc-spritesheets")
 
@@ -46,10 +47,10 @@ def lpc_creator_cmd(
             )
         )
 
-    cmd = [sys.executable, "-m", "pacdesigner.sprite_creator", "--assets-dir", str(resolved_assets)]
-    if definition is not None:
-        cmd.extend(["--definition", str(definition)])
-    if output is not None:
-        cmd.extend(["--output", str(output)])
-
-    subprocess.run(args=cmd, check=True)
+    _app = QApplication.instance() or QApplication([])
+    dialog = LpcSpriteCreatorDialog(
+        assets_dir=resolved_assets,
+        definition_path=definition,
+        default_dir=output,
+    )
+    dialog.exec()

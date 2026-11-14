@@ -22,10 +22,19 @@ class TestLpcCreatorCli:
         assert "LPC assets directory not found" in result.output
 
     def test_launches_dialog_when_assets_dir_exists(self, tmp_path: Path) -> None:
-        """Command invokes pacdesigner.sprite_creator module when assets exist."""
+        """Command instantiates and executes LpcSpriteCreatorDialog in-process when assets exist."""
         runner = CliRunner()
-        with patch("paccli.commands.lpc_creator.subprocess.run") as mock_run:
+        with (
+            patch("paccli.commands.lpc_creator.QApplication") as mock_qapp,
+            patch("paccli.commands.lpc_creator.LpcSpriteCreatorDialog") as mock_dialog_cls,
+        ):
+            mock_qapp.instance.return_value = mock_qapp
             result = runner.invoke(cli, ["lpc-creator", "--assets-dir", str(tmp_path)])
 
         assert result.exit_code == 0
-        mock_run.assert_called_once()
+        mock_dialog_cls.assert_called_once_with(
+            assets_dir=tmp_path,
+            definition_path=None,
+            default_dir=None,
+        )
+        mock_dialog_cls.return_value.exec.assert_called_once()

@@ -3,8 +3,8 @@
 import pytest
 from click.testing import CliRunner
 
-import pacframework
 import paccli.main as cli_main
+import pacframework
 from paccli.main import cli, main
 
 
