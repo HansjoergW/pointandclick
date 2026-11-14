@@ -9,10 +9,11 @@ tags: [report, metrics, efficiency, token-optimization, codebase-growth, task-au
 
 # Task Efficiency & Codebase Growth Table
 
-Total Tasks Tracked: **217** (Chronologically sorted by completion date)
+Total Tasks Tracked: **218** (Chronologically sorted by completion date)
 
 | Date | Task | Title | Steps | Tools (Prep/Impl) | Impl Orient | Added | Deleted | Net | Read/Write | Re-Edits | src Modules (LOC) | tests/func (LOC) | Commit |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 2026-11-14 | `TASK-247` | Extract paccli Top-Level Package and ... | 167 (11/59) | 94 (31/63) | 34 | +144 | -93 | +51 | 6.0:1 | 4 | 261 (34531) | 233 (23375) | `d4e93a4` |
 | 2026-11-13 | `TASK-246` | Implement LPC Sprite Creator UI in Pa... | 299 (29/119) | 145 (46/99) | 26 | +1230 | -205 | +1025 | 1.4:1 | 8 | 261 (34530) | 233 (23366) | `319d498` |
 | 2026-11-11 | `TASK-245` | reorganize-designer-toolbar-and-menus... | 554 (13/269) | 250 (109/141) | 8 | +931 | -505 | +426 | 1.3:1 | 7 | 253 (33481) | 227 (23120) | `4ace176` |
 | 2026-11-10 | `TASK-242` | remove-legacy-script-forwarding-shims... | 334 (7/166) | 146 (37/109) | 40 | +622 | -350 | +272 | 1.7:1 | 4 | 252 (33310) | 226 (23036) | `8a64acc` |

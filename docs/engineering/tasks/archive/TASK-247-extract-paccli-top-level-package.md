@@ -2,7 +2,7 @@
 id: TASK-247
 title: Extract paccli Top-Level Package and Update Layering Rules
 type: task
-status: in_progress
+status: COMPLETED
 task_type: REFACTORING
 description: "Task TASK-247: Move src/pacframework/cli/ to src/paccli/, update ADR/guidelines/ASE rules (DES-ARC-001), and launch LpcSpriteCreatorDialog directly in-process."
 tags: [task, refactoring, cli, paccli, architecture, guidelines]
@@ -11,7 +11,7 @@ tags: [task, refactoring, cli, paccli, architecture, guidelines]
 # TASK-247: Extract paccli Top-Level Package and Update Layering Rules
 
 ## metadata
-- **Status:** IN_PROGRESS
+- **Status:** COMPLETED
 - **Task Type:** REFACTORING
 - **References:**
   - Requirement: None (Architectural Refactoring)
@@ -119,6 +119,7 @@ Extract `src/pacframework/cli/` into a dedicated top-level package `src/paccli/`
 ## III. QA (Quality Assurance & Verification)
 
 ### 1. Automated Quality Gate (`poetry run python run_qa.py`)
+- [x] poetry run python run_qa.py
 - **Ruff (Format & Lint):** Pass (Framework & Demo Game)
 - **Pyright (Type Check):** Pass (`0 errors, 0 warnings` on `src/paccli/commands/lpc_creator.py` after `default_dir` fix)
 - **Pytest (Functional & Coverage):** Pass (Framework, E2E, Demo Game; `tests/functional/unit/paccli/test_lpc_creator.py` 2/2 passed)
