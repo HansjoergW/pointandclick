@@ -85,8 +85,8 @@ last_audited_task: TASK-248
 
 ### LL-IMP-003: Headless Modals and Native Dialogs in PySide6 Tests
 
-- **Status:** [ESCALATE] | **Occurrences:** 6 | **Last Seen:** TASK-246
-- **Tasks:** TASK-160, TASK-162, TASK-219, TASK-225, TASK-226, TASK-246
+- **Status:** [ESCALATE] | **Occurrences:** 7 | **Last Seen:** TASK-248
+- **Tasks:** TASK-160, TASK-162, TASK-219, TASK-225, TASK-226, TASK-246, TASK-248
 - **Summary:** Native file/folder dialogs (`QFileDialog.getExistingDirectory`, `QFileDialog.getOpenFileName`) can stall test suites if triggered without mocking in headless CI environments.
 - **Actionable Rule:** Always patch dialog methods via `monkeypatch.setattr(QFileDialog, "...", ...)` in unit tests. Ensure synthetic scenes created in tests define complete dimensions (`WorldBoundsModel(width=..., height=...)`).
 - **Examples:**
