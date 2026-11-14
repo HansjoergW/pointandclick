@@ -68,6 +68,7 @@ signal.connect(lambda val: handler(value=val))
 | ID | Description | Type | Reference |
 | :--- | :--- | :--- | :--- |
 | DES-ARC-001-C-01 | No file in src/pacframework/ or demo_game/ imports pacdesigner. | Static | DesignerLayerIsolationRule |
+| DES-ARC-001-C-02 | No file in src/pacframework/, src/pacdesigner/, or demo_game/ imports paccli. | Static | DesignerLayerIsolationRule |
 
 ### Examples
 ❌ **Incorrect:**
