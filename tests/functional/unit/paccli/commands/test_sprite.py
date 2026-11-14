@@ -5,7 +5,7 @@ from pathlib import Path
 import yaml
 from click.testing import CliRunner
 
-from pacframework.cli.commands.sprite import generate_lpc_manifest_dict, sprite_group
+from paccli.commands.sprite import generate_lpc_manifest_dict, sprite_group
 
 
 def test_sprite_group_help() -> None:

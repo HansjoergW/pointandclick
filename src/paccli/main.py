@@ -3,11 +3,11 @@
 import click
 
 import pacframework
-from pacframework.cli.commands.info import info_cmd
-from pacframework.cli.commands.lpc_creator import lpc_creator_cmd
-from pacframework.cli.commands.preview import preview_cmd
-from pacframework.cli.commands.schema import schema_group
-from pacframework.cli.commands.sprite import sprite_group
+from paccli.commands.info import info_cmd
+from paccli.commands.lpc_creator import lpc_creator_cmd
+from paccli.commands.preview import preview_cmd
+from paccli.commands.schema import schema_group
+from paccli.commands.sprite import sprite_group
 
 CONTEXT_SETTINGS = {"help_option_names": ["-h", "--help"]}
 

@@ -4,8 +4,8 @@ import pytest
 from click.testing import CliRunner
 
 import pacframework
-import pacframework.cli.main as cli_main
-from pacframework.cli.main import cli, main
+import paccli.main as cli_main
+from paccli.main import cli, main
 
 
 def test_cli_version() -> None:

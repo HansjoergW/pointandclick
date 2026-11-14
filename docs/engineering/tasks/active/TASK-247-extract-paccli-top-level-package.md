@@ -105,7 +105,7 @@ Extract `src/pacframework/cli/` into a dedicated top-level package `src/paccli/`
 
 #### Source Code Changes
 - [x] **WP1: Guidelines & Compliance (`DES-ARC-001`)**
-- [ ] **WP2: `src/paccli/` & `pyproject.toml`**
+- [x] **WP2: `src/paccli/` & `pyproject.toml`**
 - [ ] **WP3: `src/paccli/commands/lpc_creator.py`**
 
 #### Test Code Changes (New & Modified Tests)

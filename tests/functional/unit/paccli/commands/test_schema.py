@@ -5,7 +5,7 @@ from pathlib import Path
 
 from click.testing import CliRunner
 
-from pacframework.cli.commands.schema import SCHEMA_REGISTRY, schema_group
+from paccli.commands.schema import SCHEMA_REGISTRY, schema_group
 
 
 def test_schema_group_help() -> None:

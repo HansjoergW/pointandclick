@@ -7,8 +7,8 @@ import arcade
 from click.testing import CliRunner
 
 import pacframework
-from pacframework.cli.commands.info import info_cmd
-from pacframework.cli.main import cli
+from paccli.commands.info import info_cmd
+from paccli.main import cli
 
 
 def test_cli_info_command() -> None:
