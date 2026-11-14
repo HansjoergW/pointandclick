@@ -32,6 +32,8 @@ _NOT_SELECTED_LABEL = "<Not Selected>"
 class LpcSpriteCreatorDialog(QDialog):
     """4-column LPC Sprite Creator dialog with Z-order stack, asset browser, and live preview."""
 
+    sprite_exported = Signal(Path)
+
     def __init__(
         self,
         *,
@@ -273,6 +275,7 @@ class LpcSpriteCreatorDialog(QDialog):
             layers=self._model.ordered_layers(),
             include_extended=include_extended,
         )
+        self.sprite_exported.emit(result.manifest_path)
         QMessageBox.information(
             self,
             "Export Complete",

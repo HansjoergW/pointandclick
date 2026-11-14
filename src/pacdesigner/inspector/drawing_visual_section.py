@@ -53,9 +53,12 @@ class DrawingVisualSection(QGroupBox):
         self._image_edit.setReadOnly(True)
         browse_btn = QPushButton("Browse...", self)
         browse_btn.clicked.connect(self._on_browse_asset)
+        self._create_sprite_btn = QPushButton("Create Sprite", self)
+        self._create_sprite_btn.clicked.connect(self._on_create_sprite)
         img_row = QHBoxLayout()
         img_row.addWidget(self._image_edit)
         img_row.addWidget(browse_btn)
+        img_row.addWidget(self._create_sprite_btn)
         form.addRow("Asset File:", img_row)
 
         # Drawbox sub-group
@@ -133,6 +136,7 @@ class DrawingVisualSection(QGroupBox):
     ) -> None:
         """Update fields from drawing model."""
         self._image_edit.setText(image_text)
+        self._create_sprite_btn.setVisible(not is_static)
         self._drawbox_group.setVisible(is_static)
         if is_static and drawbox is not None and len(drawbox) == 4:
             self._x1_spin.blockSignals(True)
@@ -172,6 +176,36 @@ class DrawingVisualSection(QGroupBox):
             self._draw_shadow_chk.blockSignals(True)
             self._draw_shadow_chk.setChecked(bool(draw_shadow) if draw_shadow is not None else True)
             self._draw_shadow_chk.blockSignals(False)
+
+    def _on_create_sprite(self) -> None:
+        """Open LPC Sprite Creator dialog and auto-assign exported manifest."""
+        from pathlib import Path
+
+        from pacdesigner.sprite_creator.dialog import LpcSpriteCreatorDialog
+
+        default_dir = (
+            self._context.project_root / "assets" / "sprites"
+            if self._context.project_root is not None
+            else None
+        )
+        dialog = LpcSpriteCreatorDialog(
+            assets_dir=Path("localtools/lpc-spritesheets/"),
+            default_dir=default_dir,
+            parent=self,
+        )
+        dialog.sprite_exported.connect(self._on_sprite_exported)
+        dialog.exec()
+
+    def _on_sprite_exported(self, manifest_path: Path) -> None:
+        """Assign the exported sprite manifest path to the active drawable."""
+        rel_path = str(manifest_path)
+        if self._context.project_root is not None and manifest_path.is_relative_to(self._context.project_root):
+            rel_path = manifest_path.relative_to(self._context.project_root).as_posix()
+        self._context.update_drawing_properties(
+            drawing_id=self._drawing_id,
+            image=rel_path,
+        )
+        self._image_edit.setText(rel_path)
 
     def _on_browse_asset(self) -> None:
         """Open scoped asset picker for drawing image."""
