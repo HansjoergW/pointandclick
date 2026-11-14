@@ -184,23 +184,24 @@ class DrawingVisualSection(QGroupBox):
         from pacdesigner.sprite_creator.dialog import LpcSpriteCreatorDialog
 
         default_dir = (
-            self._context.project_root / "assets" / "sprites"
-            if self._context.project_root is not None
-            else None
+            self._context.project_root / "assets" / "sprites" if self._context.project_root is not None else None
         )
         dialog = LpcSpriteCreatorDialog(
             assets_dir=Path("localtools/lpc-spritesheets/"),
             default_dir=default_dir,
             parent=self,
         )
-        dialog.sprite_exported.connect(self._on_sprite_exported)
+        dialog.sprite_exported.connect(lambda p: self._on_sprite_exported(manifest_path=p))
         dialog.exec()
 
-    def _on_sprite_exported(self, manifest_path: Path) -> None:
+    def _on_sprite_exported(self, *, manifest_path: Path) -> None:
         """Assign the exported sprite manifest path to the active drawable."""
         rel_path = str(manifest_path)
-        if self._context.project_root is not None and manifest_path.is_relative_to(self._context.project_root):
-            rel_path = manifest_path.relative_to(self._context.project_root).as_posix()
+        if self._context.project_root is not None:
+            try:
+                rel_path = manifest_path.relative_to(self._context.project_root).as_posix()
+            except ValueError:
+                pass
         self._context.update_drawing_properties(
             drawing_id=self._drawing_id,
             image=rel_path,

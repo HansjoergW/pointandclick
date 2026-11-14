@@ -2,6 +2,11 @@
 
 import pytest
 
+from pathlib import Path
+from unittest.mock import patch
+
+from pytestqt.qtbot import QtBot
+
 from pacdesigner.app.main_window import MainWindow
 from pacdesigner.state.document_context import DocumentContext
 
@@ -260,9 +265,6 @@ def test_main_window_toggle_panes(qapp: object) -> None:
 
 def test_lpc_sprite_creator_menu_and_toolbar_actions(qtbot: QtBot, tmp_path: Path) -> None:
     """Test Tools -> LPC Sprite Creator... and Set LPC Spritesheets Directory... actions."""
-    from pathlib import Path
-    from unittest.mock import patch
-
     from PySide6.QtWidgets import QFileDialog
 
     ctx = DocumentContext()

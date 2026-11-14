@@ -214,20 +214,7 @@ class MainWindow(QMainWindow):
             shortcut="H",
             tool_id="create_hotspot",
         )
-
-        self._lpc_sprite_creator_action = QAction(
-            IconProvider.get_icon(
-                name="sprite-creator",
-                fallback=QStyle.StandardPixmap.SP_FileDialogDetailedView,
-            ),
-            "&LPC Sprite Creator...",
-            self,
-        )
-        self._lpc_sprite_creator_action.setToolTip("Open LPC Sprite Creator")
-        self._lpc_sprite_creator_action.triggered.connect(lambda: self._open_lpc_sprite_creator())
-
-        self._set_lpc_spritesheets_dir_action = QAction("Set LPC &Spritesheets Directory...", self)
-        self._set_lpc_spritesheets_dir_action.triggered.connect(self._set_lpc_spritesheets_dir)
+        self._setup_lpc_actions()
 
         # Help Actions
         self._documentation_action = QAction("&Documentation", self)
@@ -500,15 +487,29 @@ class MainWindow(QMainWindow):
         dirty_flag = " *" if is_dirty else ""
         self.setWindowTitle(f"pacdesigner — {doc_name}{dirty_flag}")
 
+    def _setup_lpc_actions(self) -> None:
+        """Create LPC Sprite Creator menu and toolbar actions."""
+        self._lpc_sprite_creator_action = QAction(
+            IconProvider.get_icon(
+                name="sprite-creator",
+                fallback=QStyle.StandardPixmap.SP_FileDialogDetailedView,
+            ),
+            "&LPC Sprite Creator...",
+            self,
+        )
+        self._lpc_sprite_creator_action.setToolTip("Open LPC Sprite Creator")
+        self._lpc_sprite_creator_action.triggered.connect(lambda: self._open_lpc_sprite_creator())
+
+        self._set_lpc_spritesheets_dir_action = QAction("Set LPC &Spritesheets Directory...", self)
+        self._set_lpc_spritesheets_dir_action.triggered.connect(self._set_lpc_spritesheets_dir)
+
     def _open_lpc_sprite_creator(self) -> None:
         """Open the LPC Sprite Creator dialog with configured resources and project sprites dir."""
         from pacdesigner.sprite_creator.dialog import LpcSpriteCreatorDialog
 
         assets_dir = self._workspace_coordinator.get_lpc_spritesheets_dir()
         default_dir = (
-            self._context.project_root / "assets" / "sprites"
-            if self._context.project_root is not None
-            else None
+            self._context.project_root / "assets" / "sprites" if self._context.project_root is not None else None
         )
         dialog = LpcSpriteCreatorDialog(assets_dir=assets_dir, default_dir=default_dir, parent=self)
         dialog.exec()
