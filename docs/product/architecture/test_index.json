@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-11-14T05:57:47.014517+00:00",
+  "generated_at": "2026-11-14T06:26:57.891331+00:00",
   "tests": {
     "tests/__init__.py": {
       "summary": "",
@@ -94,6 +94,15 @@
       "compliance_rules": [],
       "test_cases": [
         "test_e2e_inspector_lifecycle_and_editing"
+      ]
+    },
+    "tests/functional/e2e/pacdesigner/test_lpc_sprite_creator_e2e.py": {
+      "summary": "E2E tests for LPC Sprite Creator integration in PacDesigner.",
+      "category": "e2e",
+      "hash": "sha256:1bd65587cf2d8a912a8f20351aa7b45f4a842f8ddc313626ea77b886d00968dd",
+      "compliance_rules": [],
+      "test_cases": [
+        "test_lpc_sprite_creator_e2e_export_and_assign"
       ]
     },
     "tests/functional/e2e/pacdesigner/test_workspace_lifecycle_e2e.py": {
@@ -274,7 +283,7 @@
     "tests/functional/unit/paccli/test_lpc_creator.py": {
       "summary": "Unit tests for the pac lpc-creator CLI command.",
       "category": "unit",
-      "hash": "sha256:c5e756dc1590a57abc5f6d18e591cadd5903fbf26c0cdbcfd3b715b8e9850698",
+      "hash": "sha256:af54bf63cbf9c08f2306fe81b81cd493d66d8130c322dc5c569338472064bb2d",
       "compliance_rules": [],
       "test_cases": [
         "TestLpcCreatorCli",
@@ -310,9 +319,10 @@
     "tests/functional/unit/pacdesigner/app/test_main_window.py": {
       "summary": "Unit tests for MainWindow and application shell wiring.",
       "category": "unit",
-      "hash": "sha256:2fa281eb090ef61335128a0dc23f338c41623958cb5bd7eb7ab31578bcdc5882",
+      "hash": "sha256:6caaf8f534536385a43a62888da4348aadfcd3d5e7fccbe698b0cd4660479a45",
       "compliance_rules": [],
       "test_cases": [
+        "test_lpc_sprite_creator_menu_and_toolbar_actions",
         "test_main_window_initialization",
         "test_main_window_open_and_save_as_dialogs",
         "test_main_window_project_and_scene_selector",
@@ -370,9 +380,10 @@
     "tests/functional/unit/pacdesigner/app/test_workspace_coordinator.py": {
       "summary": "Unit tests for WorkspaceCoordinator.",
       "category": "unit",
-      "hash": "sha256:21229b34756cf09b76d0db6fc2b76325c9c9ed65d07f5d32be8d8cb9d0319c67",
+      "hash": "sha256:438af65b70d7577d8b6c5964074e67d909af8e9b19c05287df7ad3fbd4e84fd7",
       "compliance_rules": [],
       "test_cases": [
+        "test_lpc_spritesheets_dir_persistence",
         "test_on_external_file_modified",
         "test_on_project_root_changed_none",
         "test_prepare_scene_switch_clean",
@@ -987,9 +998,10 @@
     "tests/functional/unit/pacdesigner/inspector/test_drawing_visual_section.py": {
       "summary": "Targeted unit tests for DrawingVisualSection.",
       "category": "unit",
-      "hash": "sha256:2c2622f926c9692933d1c407eabb8430e18528b27561737306b67884ec22040a",
+      "hash": "sha256:a3a8a3f48ef6b4728996edf4186e4547389281ec06b5774d950f503cb3d2ea57",
       "compliance_rules": [],
       "test_cases": [
+        "test_create_sprite_button_visibility_and_auto_assign",
         "test_drawing_visual_section_drawbox_and_aspect",
         "test_drawing_visual_section_dynamic_properties"
       ]

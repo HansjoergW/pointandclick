@@ -136,7 +136,10 @@ Main application toolbar provides quick-access buttons for project opening, scen
   Tools (&Tools)
   ├── (•) Select / Move          (S)
   ├── ( ) Add Vertex             (A)
-  └── ( ) Create Hotspot         (H)
+  ├── ( ) Create Hotspot         (H)
+  ├── --------------------
+  ├── LPC Sprite Creator...
+  └── Set LPC Spritesheets Directory...
 
   Run (&Run)
   ├── Run Preview                (F5)
@@ -159,6 +162,7 @@ Main application toolbar provides quick-access buttons for project opening, scen
   - **Zone 3 (Scene):** `QLabel(" Scene: ")`, `QComboBox`
   - **Zone 4 (View/Panes):** `Zoom to Fit`, `Game Pane` (checkable), `Guide Pane` (checkable), `Edit Pane` (checkable)
   - **Zone 5 (Preview):** `Run Preview`, `Stop Preview`, `Preview Settings`
+  - **Zone 6 (Tools):** `LPC Sprite Creator`
 - Standard vector icon candidates and Qt style fallbacks:
   | Action | Toolbar Zone | SVG Asset Candidate | `QStyle` Standard Fallback | Tooltip / Shortcut |
   | :--- | :--- | :--- | :--- | :--- |

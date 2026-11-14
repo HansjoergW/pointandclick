@@ -251,6 +251,18 @@ class WorkspaceCoordinator(QObject):
             self._context.load_scene(path=path)
             self._window.statusBar().showMessage("Scene reloaded from disk.", 4000)
 
+    def get_lpc_spritesheets_dir(self) -> Path:
+        """Return the configured LPC spritesheets directory path."""
+        if self._workspace_manager is not None:
+            return Path(self._workspace_manager.config.lpc_spritesheets_dir)
+        return Path("localtools/lpc-spritesheets/")
+
+    def set_lpc_spritesheets_dir(self, *, path: Path) -> None:
+        """Persist the configured LPC spritesheets directory path."""
+        if self._workspace_manager is not None:
+            self._workspace_manager.config.lpc_spritesheets_dir = str(path)
+            self._workspace_manager.save_config()
+
     def shutdown(self) -> None:
         """Perform orderly shutdown: stop preview, persist settings, clean staging."""
         self.persist_current_scene_settings()

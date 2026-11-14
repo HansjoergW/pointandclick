@@ -6,6 +6,8 @@ from unittest.mock import patch
 import pytest
 from PySide6.QtWidgets import QApplication
 
+from pytestqt.qtbot import QtBot
+
 from pacdesigner.inspector.drawing_visual_section import DrawingVisualSection
 from pacdesigner.state.document_context import DocumentContext
 from pacframework.core.navigation.geometry import BoundingBox, Point
@@ -106,3 +108,35 @@ def test_drawing_visual_section_dynamic_properties(tmp_path: Path, qapp: QApplic
     assert drawing.speed == 80.0
     assert drawing.draw_shadow is False
     assert context.is_dirty is True
+
+
+def test_create_sprite_button_visibility_and_auto_assign(qtbot: QtBot, tmp_path: Path) -> None:
+    """Create Sprite button is visible only for animated drawables and auto-assigns exported YAML."""
+
+    from pacframework.rendering.drawables.animated_sprite import AnimatedSpriteDrawingModel
+
+    context = DocumentContext()
+    context.set_project_root(project_root=tmp_path)
+    drawing = AnimatedSpriteDrawingModel(
+        id="hero",
+        type="animated_sprite",
+        image="assets/sprites/old.yaml",
+        movement={"type": "stationary", "position": [0.0, 0.0]},
+    )
+    context.scene.scenery.drawings.append(drawing)
+
+    section = DrawingVisualSection(context=context, drawing_id="hero")
+    qtbot.addWidget(section)
+
+    section.refresh(
+        image_text="assets/sprites/old.yaml", is_static=True, drawbox=[0.0, 0.0, 10.0, 10.0], ground_offset=0
+    )
+    assert section._create_sprite_btn.isHidden()
+
+    section.refresh(image_text="assets/sprites/old.yaml", is_static=False, drawbox=None, ground_offset=0)
+    assert not section._create_sprite_btn.isHidden()
+
+    exported = tmp_path / "assets" / "sprites" / "hero_new.yaml"
+    section._on_sprite_exported(manifest_path=exported)
+    assert section._image_edit.text() == "assets/sprites/hero_new.yaml"
+    assert drawing.image == "assets/sprites/hero_new.yaml"

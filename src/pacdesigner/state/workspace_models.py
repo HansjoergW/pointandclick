@@ -61,6 +61,7 @@ class WorkspaceConfigModel:
     recent_scenes: list[str] = field(default_factory=list)
     window: WindowStateModel = field(default_factory=WindowStateModel)
     panes: PaneVisibilityModel = field(default_factory=PaneVisibilityModel)
+    lpc_spritesheets_dir: str = "localtools/lpc-spritesheets/"
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize workspace config to dictionary."""
@@ -70,6 +71,7 @@ class WorkspaceConfigModel:
             "recent_scenes": list(self.recent_scenes),
             "window": self.window.to_dict(),
             "panes": self.panes.to_dict(),
+            "lpc_spritesheets_dir": self.lpc_spritesheets_dir,
         }
 
     @classmethod
@@ -83,6 +85,7 @@ class WorkspaceConfigModel:
             recent_scenes=list(data.get("recent_scenes", [])),
             window=WindowStateModel.from_dict(data=window_data if isinstance(window_data, dict) else {}),
             panes=PaneVisibilityModel.from_dict(data=panes_data if isinstance(panes_data, dict) else {}),
+            lpc_spritesheets_dir=str(data.get("lpc_spritesheets_dir", "localtools/lpc-spritesheets/")),
         )
 
 

@@ -152,6 +152,7 @@ Provides scoped asset pickers restricted to project assets directories with thum
 | `F-DSN-INSPECTOR-007-C-004` | Filters asset browsing strictly to YAML spritesheet manifests (*.yaml) within assets/sprites/ and its subdirectories. | `DEFINED` | `false` | `e1091` |
 | `F-DSN-INSPECTOR-007-C-005` | Extracts the first frame of the primary animation clip from the companion texture and renders it as a scaled list item thumbnail icon. | `DEFINED` | `false` | `f21a2` |
 | `F-DSN-INSPECTOR-007-C-006` | Renders an interactive animation preview pane with clip selection dropdown, QTimer-driven loop playback, play/pause toggle, and frame/fps metadata, prioritizing default animation selection by loop, then *south, then first available clip (case-insensitive). | `DEFINED` | `false` | `91bca` |
+| `F-DSN-INSPECTOR-007-C-007` | Displays a `Create Sprite` button next to Open/Browse for animated drawables, launching `LpcSpriteCreatorDialog` (`DSN-LPC-SPRITE-CREATOR`) and auto-assigning the exported `<id>.yaml` path to the active entity. | `DEFINED` | `false` | `pending` |
 
 ### F-DSN-INSPECTOR-008: Scene Environment and Audio Property Inspectors
 - **Status:** IMPLEMENTED

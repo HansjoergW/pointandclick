@@ -214,6 +214,7 @@ class MainWindow(QMainWindow):
             shortcut="H",
             tool_id="create_hotspot",
         )
+        self._setup_lpc_actions()
 
         # Help Actions
         self._documentation_action = QAction("&Documentation", self)
@@ -297,6 +298,9 @@ class MainWindow(QMainWindow):
         tools_menu = menubar.addMenu("&Tools")
         for act in (self._select_tool_action, self._add_vertex_tool_action, self._create_hotspot_tool_action):
             tools_menu.addAction(act)
+        tools_menu.addSeparator()
+        tools_menu.addAction(self._lpc_sprite_creator_action)
+        tools_menu.addAction(self._set_lpc_spritesheets_dir_action)
 
         # 5. Run Menu
         run_menu = menubar.addMenu("&Run")
@@ -319,6 +323,10 @@ class MainWindow(QMainWindow):
 
         # Attach preview actions to run_menu and toolbar (Zone 5)
         self._preview_coordinator.attach_to_menu_and_toolbar(run_menu=run_menu, toolbar=toolbar)
+
+        # Zone 6: Tools
+        toolbar.addSeparator()
+        toolbar.addAction(self._lpc_sprite_creator_action)
 
     def _setup_toolbar(self) -> None:
         """Create top action toolbar."""
@@ -478,6 +486,46 @@ class MainWindow(QMainWindow):
         doc_name = self._context.file_path.name if self._context.file_path else "Untitled"
         dirty_flag = " *" if is_dirty else ""
         self.setWindowTitle(f"pacdesigner — {doc_name}{dirty_flag}")
+
+    def _setup_lpc_actions(self) -> None:
+        """Create LPC Sprite Creator menu and toolbar actions."""
+        self._lpc_sprite_creator_action = QAction(
+            IconProvider.get_icon(
+                name="sprite-creator",
+                fallback=QStyle.StandardPixmap.SP_FileDialogDetailedView,
+            ),
+            "&LPC Sprite Creator...",
+            self,
+        )
+        self._lpc_sprite_creator_action.setToolTip("Open LPC Sprite Creator")
+        self._lpc_sprite_creator_action.triggered.connect(lambda: self._open_lpc_sprite_creator())
+
+        self._set_lpc_spritesheets_dir_action = QAction("Set LPC &Spritesheets Directory...", self)
+        self._set_lpc_spritesheets_dir_action.triggered.connect(self._set_lpc_spritesheets_dir)
+
+    def _open_lpc_sprite_creator(self) -> None:
+        """Open the LPC Sprite Creator dialog with configured resources and project sprites dir."""
+        from pacdesigner.sprite_creator.dialog import LpcSpriteCreatorDialog
+
+        assets_dir = self._workspace_coordinator.get_lpc_spritesheets_dir()
+        default_dir = (
+            self._context.project_root / "assets" / "sprites" if self._context.project_root is not None else None
+        )
+        dialog = LpcSpriteCreatorDialog(assets_dir=assets_dir, default_dir=default_dir, parent=self)
+        dialog.exec()
+
+    def _set_lpc_spritesheets_dir(self) -> None:
+        """Prompt the user to select and persist the LPC spritesheets resources directory."""
+        from PySide6.QtWidgets import QFileDialog
+
+        current = self._workspace_coordinator.get_lpc_spritesheets_dir()
+        selected = QFileDialog.getExistingDirectory(
+            self,
+            "Select LPC Spritesheets Directory",
+            str(current),
+        )
+        if selected:
+            self._workspace_coordinator.set_lpc_spritesheets_dir(path=Path(selected))
 
     def _update_status(self) -> None:
         """Update status bar information."""
