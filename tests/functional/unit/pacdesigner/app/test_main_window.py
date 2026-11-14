@@ -256,3 +256,28 @@ def test_main_window_toggle_panes(qapp: object) -> None:
     window._toggle_edit_pane_action.trigger()
     assert ctx.edit_pane_visible is False
     assert window._toggle_edit_pane_action.isChecked() is False
+
+
+def test_lpc_sprite_creator_menu_and_toolbar_actions(qtbot: QtBot, tmp_path: Path) -> None:
+    """Test Tools -> LPC Sprite Creator... and Set LPC Spritesheets Directory... actions."""
+    from pathlib import Path
+    from unittest.mock import patch
+
+    from PySide6.QtWidgets import QFileDialog
+
+    ctx = DocumentContext()
+    ctx.set_project_root(project_root=tmp_path)
+    window = MainWindow(context=ctx)
+    qtbot.addWidget(window)
+
+    assert window._lpc_sprite_creator_action.text() == "&LPC Sprite Creator..."
+    assert window._set_lpc_spritesheets_dir_action.text() == "Set LPC &Spritesheets Directory..."
+
+    with patch("pacdesigner.sprite_creator.dialog.LpcSpriteCreatorDialog.exec", return_value=0) as mock_exec:
+        window._lpc_sprite_creator_action.trigger()
+        mock_exec.assert_called_once()
+
+    new_dir = str(tmp_path / "lpc_assets")
+    with patch.object(QFileDialog, "getExistingDirectory", return_value=new_dir):
+        window._set_lpc_spritesheets_dir_action.trigger()
+    assert window.workspace_coordinator.get_lpc_spritesheets_dir() == Path(new_dir)
